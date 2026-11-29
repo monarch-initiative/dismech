@@ -93,3 +93,12 @@ as expected for a recessive disorder with unaffected carriers.
 UniProt P16233; RefSeq NM_000936.4; PDB 1LPA, 1LPB, 1N8S; AlphaFold
 AF-P16233-F1 (model v6, mean pLDDT 94.8); AlphaMissense substitution table for
 P16233; gnomAD v4 gene and ClinVar tables for PNLIP, retrieved 2026-11-26.
+
+An independent run of the same placements, with code, is in the PNLIP gene
+review of `ai4curation/ai-gene-review`
+(`genes/human/PNLIP/PNLIP-bioinformatics/`). The two agree on numbering,
+burial, neighbouring residues, conservation and allele counts for every
+variant in the first table. That analysis also places both stop codons
+relative to the last exon junction: p.Trp102Ter 1,031 nucleotides upstream and
+p.Trp419Ter 80 nucleotides upstream, so nonsense-mediated decay is predicted
+for both and has been tested for neither.
