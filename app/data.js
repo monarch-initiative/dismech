@@ -188867,8 +188867,8 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "8",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "16",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Glomerulonephritis",
@@ -404984,7 +404984,9 @@ window.searchData = [
       "Antiseizure Medication",
       "Physical Therapy",
       "Speech and Language Therapy",
-      "Occupational Therapy"
+      "Occupational Therapy",
+      "Feeding, Nutritional, and Developmental Surveillance",
+      "Genetic Counseling"
     ],
     "environmental": [],
     "biochemical": [],
@@ -404993,8 +404995,8 @@ window.searchData = [
     "num_phenotypes": 17,
     "num_pathophysiology": 6,
     "num_genes": 1,
-    "num_treatments": 4,
-    "causal_graph_edges": "24",
+    "num_treatments": 6,
+    "causal_graph_edges": "35",
     "causal_graph_longest_path": "6"
   },
   {
@@ -461262,8 +461264,8 @@ window.searchMetrics = {
   "total_disorder_pages": 4229,
   "total_subtypes": 5195,
   "total_disorders_and_subtypes": 9424,
-  "total_unique_evidence_sources": 63635,
-  "total_unique_publications": 59455,
+  "total_unique_evidence_sources": 63637,
+  "total_unique_publications": 59456,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 316,
   "total_pathographs": 4227,
@@ -461272,6 +461274,6 @@ window.searchMetrics = {
   "total_research_reports": 4335,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 161
+  "total_groupings": 162
 };
 window.dispatchEvent(new Event('searchDataReady'));
