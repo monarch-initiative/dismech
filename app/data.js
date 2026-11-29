@@ -21730,7 +21730,8 @@ window.searchData = [
       "Defective nucleic acid metabolism and sensing",
       "Histone pre-mRNA processing defect",
       "SAMHD1-dependent replication fork processing defect",
-      "Endogenous nucleic acid-driven innate immune activation",
+      "Self-DNA-driven cGAS-STING activation",
+      "Self-dsRNA-driven MDA5-MAVS activation",
       "Constitutive type I interferon signaling",
       "Neuroinflammatory encephalopathy and leukodystrophy",
       "Systemic interferon-mediated inflammation and vasculopathy"
@@ -21747,6 +21748,7 @@ window.searchData = [
       "DNA replication",
       "replication fork processing",
       "cGAS/STING signaling pathway",
+      "MDA-5 signaling pathway",
       "type I interferon-mediated signaling pathway"
     ],
     "phenotypes": [
@@ -21853,10 +21855,10 @@ window.searchData = [
     "source_file": "Aicardi_Goutieres_Syndrome.yaml",
     "page_url": "../pages/disorders/Aicardi-Goutieres_Syndrome.html",
     "num_phenotypes": 30,
-    "num_pathophysiology": 8,
+    "num_pathophysiology": 9,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "43",
+    "causal_graph_edges": "45",
     "causal_graph_longest_path": "5"
   },
   {
@@ -180623,6 +180625,129 @@ window.searchData = [
     "causal_graph_longest_path": "6"
   },
   {
+    "name": "GABA Aminotransaminase Deficiency",
+    "disease_id": "MONDO:0013166",
+    "category": "Mendelian",
+    "parents": [
+      "gamma-amino butyric acid metabolism disorder",
+      "Inborn error of metabolism"
+    ],
+    "creation_date": "2026-11-26T19:30:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Ultra-rare autosomal recessive disorder of GABA catabolism caused by biallelic loss-of-function variants in ABAT, which encodes the mitochondrial pyridoxal 5'-phosphate-dependent enzyme 4-aminobutyrate aminotransferase (GABA transaminase). Loss of the enzyme blocks the first step of GABA degradation, so free GABA, its dipeptide homocarnosine and the alternative substrate beta-alanine accumulate in cerebrospinal fluid and brain. The clinical picture is a neonatal or early-infantile encephalopathy with hypotonia, hypersomnolence, seizures, choreoathetosis, severe developmental impairment, delayed myelination and accelerated linear growth with raised growth hormone.",
+    "pathophysiology": [
+      "ABAT Fold Destabilization",
+      "Impaired ABAT Catalysis and Dimer Assembly",
+      "Loss of GABA Transaminase Activity",
+      "GABA Accumulation",
+      "Beta-Alanine Accumulation",
+      "Homocarnosine Accumulation",
+      "Excess GABA Receptor Activation",
+      "Paradoxical Network Hyperexcitability",
+      "Growth Hormone Hypersecretion",
+      "White Matter Myelin Injury",
+      "Impaired Mitochondrial dNTP Supply",
+      "Mitochondrial DNA Depletion"
+    ],
+    "cell_types": [
+      "astrocyte",
+      "GABAergic neuron",
+      "neuron",
+      "oligodendrocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000127",
+      "CL:0000617",
+      "CL:0000540",
+      "CL:0000128"
+    ],
+    "biological_processes": [
+      "GABA catabolic process",
+      "gamma-aminobutyric acid signaling pathway",
+      "positive regulation of growth hormone secretion",
+      "central nervous system myelination",
+      "deoxyribonucleoside triphosphate biosynthetic process",
+      "mitochondrial DNA replication"
+    ],
+    "phenotypes": [
+      "Neonatal or Infantile Encephalopathy",
+      "Seizures",
+      "Hypotonia",
+      "Hypersomnolence",
+      "Choreoathetosis",
+      "Severe Psychomotor Delay",
+      "Hyperreflexia",
+      "Accelerated Linear Growth",
+      "EEG Burst Suppression",
+      "Hypsarrhythmia",
+      "Dystonia",
+      "Central Diabetes Insipidus",
+      "Delayed Myelination",
+      "Brain Atrophy",
+      "Central Hypoventilation",
+      "Polyhydramnios"
+    ],
+    "phenotype_categories": [
+      "Neurological",
+      "Growth",
+      "Endocrine",
+      "Respiratory",
+      "Prenatal"
+    ],
+    "phenotype_hpo_categories": [
+      "Endocrine",
+      "Growth",
+      "Musculoskeletal",
+      "Nervous System",
+      "Prenatal and Birth",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0001298",
+      "HP:0001250",
+      "HP:0001252",
+      "HP:0001262",
+      "HP:0001266",
+      "HP:0011344",
+      "HP:0001347",
+      "HP:0000098",
+      "HP:0010851",
+      "HP:0002521",
+      "HP:0001332",
+      "HP:0000863",
+      "HP:0012448",
+      "HP:0012444",
+      "HP:0007110",
+      "HP:0001561"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT"
+    ],
+    "genes": [
+      "ABAT pathogenic variants"
+    ],
+    "treatments": [
+      "Flumazenil"
+    ],
+    "environmental": [],
+    "biochemical": [
+      "Elevated cerebrospinal fluid GABA",
+      "Elevated cerebrospinal fluid homocarnosine",
+      "Elevated cerebrospinal fluid beta-alanine",
+      "Elevated 2-pyrrolidinone",
+      "Elevated serum growth hormone"
+    ],
+    "source_file": "GABA_Aminotransaminase_Deficiency.yaml",
+    "page_url": "../pages/disorders/GABA_Aminotransaminase_Deficiency.html",
+    "num_phenotypes": 16,
+    "num_pathophysiology": 12,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "46",
+    "causal_graph_longest_path": "6"
+  },
+  {
     "name": "GABRB3-Related Developmental and Epileptic Encephalopathy",
     "disease_id": "MONDO:0014921",
     "category": "Mendelian",
@@ -282239,7 +282364,7 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 0,
     "num_treatments": 3,
-    "causal_graph_edges": "11",
+    "causal_graph_edges": "12",
     "causal_graph_longest_path": "4"
   },
   {
@@ -314542,8 +314667,12 @@ window.searchData = [
       "Heterozygous KCNN2 Loss of Function",
       "Altered Neuronal Afterhyperpolarization and Firing"
     ],
-    "cell_types": [],
-    "cell_type_ids": [],
+    "cell_types": [
+      "central neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0000117"
+    ],
     "biological_processes": [
       "regulation of action potential firing pattern"
     ],
@@ -314620,7 +314749,7 @@ window.searchData = [
     "num_pathophysiology": 2,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "10",
+    "causal_graph_edges": "22",
     "causal_graph_longest_path": "3"
   },
   {
@@ -375527,8 +375656,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "20",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "29",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Renal Hypomagnesemia 4",
@@ -461130,17 +461259,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4228,
+  "total_disorder_pages": 4229,
   "total_subtypes": 5195,
-  "total_disorders_and_subtypes": 9423,
-  "total_unique_evidence_sources": 63613,
-  "total_unique_publications": 59433,
+  "total_disorders_and_subtypes": 9424,
+  "total_unique_evidence_sources": 63635,
+  "total_unique_publications": 59455,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 316,
-  "total_pathographs": 4226,
-  "total_unique_pathological_events": 28020,
+  "total_pathographs": 4227,
+  "total_unique_pathological_events": 28032,
   "total_modules": 242,
-  "total_research_reports": 4333,
+  "total_research_reports": 4335,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 161
