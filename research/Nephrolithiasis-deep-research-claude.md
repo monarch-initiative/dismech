@@ -3,8 +3,8 @@ provider: claude
 model: claude-opus-5-5
 cached: false
 start_time: '2026-11-29T03:30:00Z'
-end_time: '2026-11-29T04:30:00Z'
-duration_seconds: 3600
+end_time: '2026-11-29T03:46:00Z'
+duration_seconds: 960
 template_file: templates/disease_pathophysiology_research.md
 template_variables:
   disease_name: Nephrolithiasis
