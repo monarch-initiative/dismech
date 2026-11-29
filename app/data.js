@@ -14454,7 +14454,7 @@ window.searchData = [
     "creation_date": "2026-10-04T00:00:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "Acrodermatitis enteropathica is an autosomal recessive disorder of intestinal zinc absorption caused by biallelic pathogenic SLC39A4 variants affecting the ZIP4 transporter. Reduced zinc uptake produces systemic deficiency and can cause periorificial and acral dermatitis, alopecia, diarrhea, and growth impairment. The full triad is not obligatory. Clinical onset is often in infancy, including after weaning, and sustained oral zinc replacement is the central treatment. Variant studies distinguish impaired ZIP4 trafficking, processing, and transport; intestinal knockout models implicate Paneth-cell and epithelial dysfunction, with species and assay limits.",
+    "description": "Acrodermatitis enteropathica is an autosomal recessive disorder of intestinal zinc absorption caused by biallelic pathogenic SLC39A4 variants affecting the ZIP4 transporter. Reduced zinc uptake produces systemic deficiency and can cause periorificial and acral dermatitis, alopecia, diarrhea, and growth impairment, with neuropsychiatric change, delayed puberty and ocular-surface involvement reported less often. The full triad is not obligatory. Clinical onset is often in infancy, including after weaning, and sustained oral zinc replacement is the central treatment. Variant studies distinguish impaired ZIP4 trafficking, processing, and transport; intestinal knockout models implicate Paneth-cell and epithelial dysfunction, with species and assay limits.",
     "pathophysiology": [
       "SLC39A4 Missense Variants",
       "SLC39A4 Nonsense Variants",
@@ -14485,11 +14485,17 @@ window.searchData = [
       "CL:0000510"
     ],
     "biological_processes": [
+      "gene expression",
       "maintenance of protein localization in endoplasmic reticulum",
+      "protein localization to plasma membrane",
+      "membrane protein ectodomain proteolysis",
+      "zinc ion import across plasma membrane",
       "zinc ion transmembrane transport",
+      "intestinal absorption",
       "intracellular zinc ion homeostasis",
       "TORC1 signaling",
-      "cell population proliferation"
+      "cell population proliferation",
+      "maintenance of gastrointestinal epithelium"
     ],
     "phenotypes": [
       "Periorificial and Acral Dermatitis",
@@ -14498,12 +14504,20 @@ window.searchData = [
       "Failure to thrive",
       "Irritability",
       "Fever",
-      "Decreased alkaline phosphatase"
+      "Decreased alkaline phosphatase",
+      "Delayed puberty",
+      "Decreased serum zinc",
+      "Atypical behavior",
+      "Photophobia",
+      "Blepharitis"
     ],
     "phenotype_categories": [],
     "phenotype_hpo_categories": [
       "Digestive",
+      "Endocrine",
+      "Eye",
       "Growth",
+      "Head and Neck",
       "Immune",
       "Integument",
       "Metabolism",
@@ -14516,7 +14530,12 @@ window.searchData = [
       "HP:0001508",
       "HP:0000737",
       "HP:0001945",
-      "HP:0003282"
+      "HP:0003282",
+      "HP:0000823",
+      "HP:0031831",
+      "HP:0000708",
+      "HP:0000613",
+      "HP:0000498"
     ],
     "frequencies": [],
     "genes": [
@@ -14532,11 +14551,11 @@ window.searchData = [
     ],
     "source_file": "Acrodermatitis_Enteropathica.yaml",
     "page_url": "../pages/disorders/Acrodermatitis_Enteropathica.html",
-    "num_phenotypes": 7,
+    "num_phenotypes": 12,
     "num_pathophysiology": 19,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "49",
+    "causal_graph_edges": "54",
     "causal_graph_longest_path": "10"
   },
   {
@@ -19714,14 +19733,25 @@ window.searchData = [
       "Increased Visceral Sensitivity"
     ],
     "cell_types": [
-      "enterocyte"
+      "enterocyte",
+      "intestinal epithelial cell",
+      "colon epithelial cell (absorbs short-chain fatty acids from fermentation)"
     ],
     "cell_type_ids": [
-      "CL:0000584"
+      "CL:0000584",
+      "CL:0002563",
+      "CL:0011108"
     ],
     "biological_processes": [
+      "enhancer-driven LCT promoter activation (weaker with the ancestral non-persistence haplotype)",
       "LCT transcription",
-      "microbial lactose catabolism"
+      "small-intestinal lactose hydrolysis",
+      "small-intestinal absorption of lactose-derived monosaccharides",
+      "small-intestinal lactose catabolism",
+      "osmotic water movement into the intestinal lumen",
+      "microbial lactose catabolism",
+      "colonic microbial fermentation of malabsorbed lactose",
+      "visceral pain perception"
     ],
     "phenotypes": [
       "Diarrhea",
@@ -19730,10 +19760,13 @@ window.searchData = [
       "Abdominal Distension",
       "Nausea",
       "Vomiting",
-      "Borborygmi"
+      "Borborygmi",
+      "Lactose intolerance",
+      "Positive hydrogen breath test"
     ],
     "phenotype_categories": [
-      "Gastrointestinal"
+      "Gastrointestinal",
+      "Laboratory"
     ],
     "phenotype_hpo_categories": [
       "Constitutional",
@@ -19746,9 +19779,13 @@ window.searchData = [
       "HP:0003270",
       "HP:0002018",
       "HP:0002013",
-      "HP:0030143"
+      "HP:0030143",
+      "HP:0004789",
+      "HP:6000259"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "14/14"
+    ],
     "genes": [
       "LCT, the regulated lactase gene"
     ],
@@ -19767,11 +19804,11 @@ window.searchData = [
     ],
     "source_file": "Adult-Type_Hypolactasia.yaml",
     "page_url": "../pages/disorders/Adult-Type_Hypolactasia.html",
-    "num_phenotypes": 7,
+    "num_phenotypes": 9,
     "num_pathophysiology": 10,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "32",
+    "causal_graph_edges": "34",
     "causal_graph_longest_path": "8"
   },
   {
@@ -30735,7 +30772,9 @@ window.searchData = [
       "HP:0001650",
       "HP:0001631"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "FREQUENT"
+    ],
     "genes": [
       "ROBO4"
     ],
@@ -42290,8 +42329,10 @@ window.searchData = [
     ],
     "biological_processes": [
       "tectorial membrane matrix assembly",
+      "attachment of the tectorial membrane to the interdental cells of the spiral limbus",
       "detection of mechanical stimulus involved in sensory perception of sound",
-      "sensory perception of sound"
+      "sensory perception of sound",
+      "outer hair cell death"
     ],
     "phenotypes": [
       "Bilateral Sensorineural Hearing Impairment",
@@ -42299,7 +42340,13 @@ window.searchData = [
       "Mid-Frequency Hearing Loss",
       "High-Frequency Hearing Impairment",
       "Progressive Sensorineural Hearing Impairment",
-      "Absent Otoacoustic Emissions with Preserved Word Recognition"
+      "Absent Otoacoustic Emissions with Preserved Word Recognition",
+      "Prelingual Sensorineural Hearing Impairment",
+      "Childhood Onset Sensorineural Hearing Impairment",
+      "Postlingual Sensorineural Hearing Impairment",
+      "Mild Hearing Impairment",
+      "Moderate Sensorineural Hearing Impairment",
+      "Severe Sensorineural Hearing Impairment"
     ],
     "phenotype_categories": [
       "Auditory"
@@ -42311,9 +42358,15 @@ window.searchData = [
       "HP:0008619",
       "HP:0008527",
       "HP:0012781",
-      "HP:0005101",
+      "HP:0001757",
       "HP:0000408",
-      "HP:6000182"
+      "HP:6000182",
+      "HP:0000399",
+      "HP:0011474",
+      "HP:0008596",
+      "HP:0012712",
+      "HP:0008504",
+      "HP:0008625"
     ],
     "frequencies": [],
     "genes": [
@@ -42331,11 +42384,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Autosomal_Dominant_Nonsyndromic_Hearing_Loss_12.yaml",
     "page_url": "../pages/disorders/Autosomal_Dominant_Nonsyndromic_Hearing_Loss_12.html",
-    "num_phenotypes": 6,
+    "num_phenotypes": 12,
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "18",
+    "causal_graph_edges": "29",
     "causal_graph_longest_path": "6"
   },
   {
@@ -42805,11 +42858,15 @@ window.searchData = [
       "CL:0000589"
     ],
     "biological_processes": [
-      "purinergic nucleotide receptor signaling pathway"
+      "monoatomic cation transmembrane transport",
+      "purinergic nucleotide receptor signaling pathway",
+      "synapse organization"
     ],
     "phenotypes": [
       "Progressive Sensorineural Hearing Impairment",
       "Noise-Exacerbated High-Frequency Hearing Impairment",
+      "Severe Hearing Impairment by Early Adulthood",
+      "Profound Hearing Impairment",
       "Tinnitus",
       "Hyperalgesia"
     ],
@@ -42824,6 +42881,8 @@ window.searchData = [
     "phenotype_ids": [
       "HP:0000408",
       "HP:0001757",
+      "HP:0012714",
+      "HP:0012715",
       "HP:0000360",
       "HP:0012534"
     ],
@@ -42844,11 +42903,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Autosomal_Dominant_Nonsyndromic_Hearing_Loss_41.yaml",
     "page_url": "../pages/disorders/Autosomal_Dominant_Nonsyndromic_Hearing_Loss_41.html",
-    "num_phenotypes": 4,
+    "num_phenotypes": 6,
     "num_pathophysiology": 3,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "16",
+    "causal_graph_edges": "18",
     "causal_graph_longest_path": "4"
   },
   {
@@ -47410,7 +47469,8 @@ window.searchData = [
     ],
     "biological_processes": [
       "attachment of the tectorial membrane to the limbal surface",
-      "mechanical stimulation of the inner hair-cell bundle"
+      "mechanical stimulation of the inner hair-cell bundle",
+      "hearing"
     ],
     "phenotypes": [
       "Bilateral Sensorineural Hearing Loss",
@@ -47419,7 +47479,11 @@ window.searchData = [
       "High-Frequency Sensorineural Hearing Loss",
       "Low-Frequency Sensorineural Hearing Loss",
       "Mid-Frequency Hearing Loss",
-      "Progressive Sensorineural Hearing Loss"
+      "Progressive Sensorineural Hearing Loss",
+      "Moderate Sensorineural Hearing Loss",
+      "Severe Sensorineural Hearing Loss",
+      "Prelingual Onset",
+      "Childhood Onset"
     ],
     "phenotype_categories": [
       "Otologic"
@@ -47434,9 +47498,16 @@ window.searchData = [
       "HP:0001757",
       "HP:0008573",
       "HP:0012781",
-      "HP:0000408"
+      "HP:0000408",
+      "HP:0008504",
+      "HP:0008625",
+      "HP:0000399",
+      "HP:0011474"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT"
+    ],
     "genes": [
       "OTOA"
     ],
@@ -47451,11 +47522,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Autosomal_Recessive_Nonsyndromic_Hearing_Loss_22.yaml",
     "page_url": "../pages/disorders/Autosomal_Recessive_Nonsyndromic_Hearing_Loss_22.html",
-    "num_phenotypes": 7,
+    "num_phenotypes": 11,
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "10",
+    "causal_graph_edges": "20",
     "causal_graph_longest_path": "6"
   },
   {
@@ -60763,7 +60834,8 @@ window.searchData = [
       "Cognitive Behavioral Therapy",
       "Lisdexamfetamine Pharmacotherapy",
       "Combined CBT and Lisdexamfetamine",
-      "Juniver (App-Based Digital Intervention)"
+      "Juniver (App-Based Digital Intervention)",
+      "Residential Unified Treatment Model Program"
     ],
     "environmental": [],
     "biochemical": [],
@@ -60772,8 +60844,8 @@ window.searchData = [
     "num_phenotypes": 4,
     "num_pathophysiology": 3,
     "num_genes": 2,
-    "num_treatments": 5,
-    "causal_graph_edges": "10",
+    "num_treatments": 6,
+    "causal_graph_edges": "11",
     "causal_graph_longest_path": "1"
   },
   {
@@ -76084,7 +76156,7 @@ window.searchData = [
     "creation_date": "2026-09-02T00:00:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "CHEK2-related cancer predisposition is an autosomal dominant susceptibility associated with germline pathogenic variants in the checkpoint kinase gene CHEK2. Female breast cancer is the best-established manifestation, with increased contralateral breast and prostate cancer risks and a smaller absolute male breast cancer risk. Penetrance varies with the allele, age, sex, family history and other modifiers. Common lower-risk missense variants, including p.Ile157Thr, require different risk interpretation from truncating variants. CHK2 participates in DNA-damage signaling, but checkpoint defects are context dependent and CHEK2-associated tumors generally lack the BRCA-like homologous-recombination-deficiency profile. Somatic second hits occur in a subset of tumors; neither their presence nor their absence defines every carrier-associated cancer. Clinical management uses individualized surveillance and cancer-specific treatment. CHEK2 does not cause Li-Fraumeni syndrome.",
+    "description": "CHEK2-related cancer predisposition is an autosomal dominant susceptibility associated with germline pathogenic variants in the checkpoint kinase gene CHEK2. Female breast cancer is the best-established manifestation, with increased contralateral breast and prostate cancer risks and a smaller absolute male breast cancer risk. Modest kidney, bladder and chronic lymphocytic leukemia associations have replicated in two population biobanks, whereas thyroid and colorectal associations remain inconsistent; none of these currently carries organ-specific surveillance. Penetrance varies with the allele, age, sex, family history and other modifiers. Common lower-risk missense variants, including p.Ile157Thr, require different risk interpretation from truncating variants. CHK2 participates in DNA-damage signaling, but checkpoint defects are context dependent and CHEK2-associated tumors generally lack the BRCA-like homologous-recombination-deficiency profile. Somatic second hits occur in a subset of tumors; neither their presence nor their absence defines every carrier-associated cancer. Clinical management uses individualized surveillance and cancer-specific treatment. CHEK2 does not cause Li-Fraumeni syndrome.",
     "pathophysiology": [
       "Germline CHEK2 Loss of Function",
       "Somatic CHEK2 Second-Hit Alteration",
@@ -76093,31 +76165,51 @@ window.searchData = [
       "Reduced Damage-Induced Apoptosis",
       "Model-Specific Genomic Instability"
     ],
-    "cell_types": [],
-    "cell_type_ids": [],
+    "cell_types": [
+      "thymocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000893"
+    ],
     "biological_processes": [
       "DNA damage checkpoint signaling",
-      "apoptotic process"
+      "signal transduction in response to DNA damage",
+      "apoptotic process",
+      "intrinsic apoptotic signaling pathway in response to DNA damage"
     ],
     "phenotypes": [
       "Breast carcinoma",
       "Contralateral breast carcinoma",
       "Prostate cancer",
       "Testicular neoplasm",
-      "Male breast carcinoma"
+      "Male breast carcinoma",
+      "Kidney cancer",
+      "Bladder cancer",
+      "Chronic lymphocytic leukemia",
+      "Thyroid cancer",
+      "Colorectal cancer"
     ],
     "phenotype_categories": [
       "Neoplastic"
     ],
     "phenotype_hpo_categories": [
+      "Blood",
       "Breast",
+      "Digestive",
+      "Endocrine",
       "Genitourinary",
+      "Immune",
       "Neoplasm"
     ],
     "phenotype_ids": [
       "HP:0003002",
       "HP:0012125",
-      "HP:0010788"
+      "HP:0010788",
+      "HP:0005584",
+      "HP:0002862",
+      "HP:0005550",
+      "HP:0002890",
+      "HP:0003003"
     ],
     "frequencies": [],
     "genes": [
@@ -76137,11 +76229,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "CHEK2-related_Cancer_Predisposition.yaml",
     "page_url": "../pages/disorders/CHEK2-related_Cancer_Predisposition.html",
-    "num_phenotypes": 5,
+    "num_phenotypes": 10,
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 8,
-    "causal_graph_edges": "21",
+    "causal_graph_edges": "28",
     "causal_graph_longest_path": "6"
   },
   {
@@ -121334,6 +121426,106 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Congenital Pancreatic Lipase Deficiency",
+    "disease_id": "MONDO:0013700",
+    "category": "Mendelian",
+    "parents": [
+      "Exocrine Pancreatic Disorder",
+      "Inherited Lipid Metabolism Disorder"
+    ],
+    "creation_date": "2026-11-26T19:09:19Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Congenital pancreatic lipase deficiency is a rare autosomal recessive disorder of fat digestion caused by biallelic loss-of-function variants in PNLIP, which encodes pancreatic triglyceride lipase, the colipase-dependent enzyme that hydrolyses dietary triglycerides in the lumen of the small intestine. Without secreted lipase, long-chain triglycerides are incompletely digested and are lost in the stool, so affected children pass greasy, oily, voluminous stools from infancy, usually noticed when solid food is introduced. Fat-soluble vitamin, carotene and cholesterol levels can be low, but growth and development are usually normal, which separates the disorder from the generalized exocrine pancreatic insufficiency of cystic fibrosis or Shwachman-Diamond syndrome. Every disease allele tested so far removes lipase from the pancreatic secretion, either by abolishing the transcript or, for the missense alleles and one truncating allele, by misfolding and retention of the protein in the acinar cell. Whether that retained protein also injures the human pancreas, as it does in a knock-in mouse, is unresolved. Steatorrhea responds to pancreatic enzyme replacement.",
+    "pathophysiology": [
+      "Biallelic PNLIP Loss-of-Function Variants",
+      "Mutant PNLIP Misfolding and Failure of Secretion",
+      "Loss of Luminal Pancreatic Triglyceride Lipase Activity",
+      "Impaired Intraluminal Triglyceride Digestion",
+      "Reduced Intestinal Fat Absorption",
+      "Reduced Absorption of Fat-Soluble Vitamins and Cholesterol",
+      "Acinar Cell Endoplasmic Reticulum Stress",
+      "Acinar Cell Injury with Wider Exocrine Insufficiency"
+    ],
+    "cell_types": [
+      "pancreatic acinar cell",
+      "enterocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0002064",
+      "CL:0000584"
+    ],
+    "biological_processes": [
+      "protein secretion",
+      "protein folding in endoplasmic reticulum",
+      "lipid digestion",
+      "intestinal lipid absorption",
+      "response to endoplasmic reticulum stress",
+      "endoplasmic reticulum unfolded protein response"
+    ],
+    "phenotypes": [
+      "Steatorrhea",
+      "Fat malabsorption",
+      "Diarrhea",
+      "Abdominal pain",
+      "Flatulence",
+      "Decreased circulating vitamin E concentration",
+      "Decreased circulating beta-carotene concentration",
+      "Decreased circulating vitamin D concentration",
+      "Hypocholesterolemia",
+      "Decreased stool elastase level",
+      "Poor weight gain"
+    ],
+    "phenotype_categories": [
+      "Gastrointestinal",
+      "Laboratory",
+      "Growth"
+    ],
+    "phenotype_hpo_categories": [
+      "Constitutional",
+      "Digestive",
+      "Growth",
+      "Metabolism"
+    ],
+    "phenotype_ids": [
+      "HP:0002570",
+      "HP:0002630",
+      "HP:0002014",
+      "HP:0002027",
+      "HP:0033589",
+      "HP:0100513",
+      "HP:0430073",
+      "HP:0100512",
+      "HP:0003146",
+      "HP:0034469",
+      "HP:0001508"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT"
+    ],
+    "genes": [
+      "PNLIP"
+    ],
+    "treatments": [
+      "Pancreatic Enzyme Replacement Therapy",
+      "Fat-Soluble Vitamin Supplementation",
+      "Genetic Counseling"
+    ],
+    "environmental": [],
+    "biochemical": [
+      "Serum pancreatic lipase activity",
+      "Fecal fat"
+    ],
+    "source_file": "Congenital_Pancreatic_Lipase_Deficiency.yaml",
+    "page_url": "../pages/disorders/Congenital_Pancreatic_Lipase_Deficiency.html",
+    "num_phenotypes": 11,
+    "num_pathophysiology": 8,
+    "num_genes": 1,
+    "num_treatments": 3,
+    "causal_graph_edges": "33",
+    "causal_graph_longest_path": "7"
+  },
+  {
     "name": "Congenital Plasminogen Activator Inhibitor Type 1 Deficiency",
     "disease_id": "MONDO:0013227",
     "category": "Mendelian",
@@ -137275,7 +137467,7 @@ window.searchData = [
     "creation_date": "2026-10-03T21:57:29Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "Dentin dysplasia type II (DD-II, coronal dentin dysplasia) is a rare, non-syndromic, autosomal dominant hereditary dentin defect caused by heterozygous pathogenic variants in DSPP, the gene encoding dentin sialophosphoprotein, the most abundant non-collagenous protein of dentin. The primary dentition is amber, opalescent and translucent with pulp chambers obliterated by abnormal dentin, resembling dentinogenesis imperfecta, whereas the permanent teeth have crowns of normal or near-normal colour and shape but show radiographic thistle-tube (flame-shaped) pulp chambers, pulp stones and eventual pulp obliteration; roots are of normal length. DD-II is allelic with dentinogenesis imperfecta types II and III and sits at the mild end of a continuous DSPP phenotype spectrum. Most DD-II alleles are -1 frameshifts in the N-terminal part of the dentin phosphoprotein (DPP) repeat region of exon 5; a signal-peptide missense (p.Asp6Tyr) and an intron 2 splice-acceptor variant are also reported. Mutant DSPP is retained in the rough endoplasmic reticulum, where it can capture normal DSPP and reduce its secretion; the milder DD-II phenotype is thought to reflect less efficient capture of wild-type protein than in dentinogenesis imperfecta. The disorder causes dental morbidity (discoloration, attrition of primary teeth, difficult endodontic access) without systemic involvement.",
+    "description": "Dentin dysplasia type II (DD-II, coronal dentin dysplasia) is a rare, non-syndromic, autosomal dominant hereditary dentin defect caused by heterozygous pathogenic variants in DSPP, the gene encoding dentin sialophosphoprotein, the most abundant non-collagenous protein of dentin. The primary dentition is amber, opalescent and translucent with pulp chambers obliterated by abnormal dentin, resembling dentinogenesis imperfecta, whereas the permanent teeth have crowns of normal or near-normal colour and shape but show radiographic thistle-tube (flame-shaped) pulp chambers, pulp stones, narrowed irregular root canals and eventual, often partial, pulp obliteration; roots are of normal length, and some patients have mildly bulbous crowns. DD-II is allelic with dentinogenesis imperfecta types II and III and sits at the mild end of a continuous DSPP phenotype spectrum. Most DD-II alleles are -1 frameshifts in the N-terminal part of the dentin phosphoprotein (DPP) repeat region of exon 5; a signal-peptide missense (p.Asp6Tyr) and an intron 2 splice-acceptor variant are also reported. Mutant DSPP is retained in the rough endoplasmic reticulum, where it can capture normal DSPP and reduce its secretion; the milder DD-II phenotype is thought to reflect less efficient capture of wild-type protein than in dentinogenesis imperfecta. The disorder causes dental morbidity (discoloration, attrition of primary teeth, difficult endodontic access) without systemic involvement.",
     "pathophysiology": [
       "Heterozygous DSPP Pathogenic Variant",
       "Mutant DSPP Retention in the Rough Endoplasmic Reticulum",
@@ -137291,9 +137483,11 @@ window.searchData = [
     ],
     "biological_processes": [
       "endoplasmic reticulum to Golgi vesicle-mediated transport",
+      "protein targeting to ER (signal-peptide allele)",
       "protein secretion",
       "dentin mineralization",
-      "dentinogenesis"
+      "dentinogenesis",
+      "abnormal intrapulpal dentin deposition"
     ],
     "phenotypes": [
       "Dentinogenesis imperfecta-like primary dentition",
@@ -137302,7 +137496,9 @@ window.searchData = [
       "Abnormal dentin morphology",
       "Pulp obliteration",
       "Thistle tube shaped pulp",
-      "Pulp stones"
+      "Pulp stones",
+      "Bulbous tooth",
+      "Abnormal root canal morphology"
     ],
     "phenotype_categories": [
       "Clinical",
@@ -137320,7 +137516,9 @@ window.searchData = [
       "HP:0010299",
       "HP:0006350",
       "HP:0033790",
-      "HP:0003771"
+      "HP:0003771",
+      "HP:0033780",
+      "HP:0006479"
     ],
     "frequencies": [],
     "genes": [
@@ -137334,11 +137532,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Dentin_Dysplasia_Type_II.yaml",
     "page_url": "../pages/disorders/Dentin_Dysplasia_Type_II.html",
-    "num_phenotypes": 7,
+    "num_phenotypes": 9,
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "15",
+    "causal_graph_edges": "17",
     "causal_graph_longest_path": "6"
   },
   {
@@ -144141,6 +144339,8 @@ window.searchData = [
     "biological_processes": [
       "sarcomere organization",
       "cardiomyocyte maturation",
+      "ERK signalling",
+      "calcineurin-NFAT signalling",
       "cardiac conduction",
       "heart contraction"
     ],
@@ -144151,6 +144351,9 @@ window.searchData = [
       "Ventricular septal hypertrophy",
       "Congestive heart failure",
       "Ventricular arrhythmia",
+      "Syncope",
+      "Myocardial fibrosis",
+      "Increased density of left ventricular trabeculae",
       "Sudden cardiac death"
     ],
     "phenotype_categories": [
@@ -144158,7 +144361,8 @@ window.searchData = [
     ],
     "phenotype_hpo_categories": [
       "Cardiovascular",
-      "Constitutional"
+      "Constitutional",
+      "Nervous System"
     ],
     "phenotype_ids": [
       "HP:0001644",
@@ -144167,6 +144371,9 @@ window.searchData = [
       "HP:0005144",
       "HP:0001635",
       "HP:0004308",
+      "HP:0001279",
+      "HP:0001685",
+      "HP:0031194",
       "HP:0001645"
     ],
     "frequencies": [],
@@ -144183,11 +144390,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Dilated_Cardiomyopathy_1C.yaml",
     "page_url": "../pages/disorders/Dilated_Cardiomyopathy_1C.html",
-    "num_phenotypes": 7,
+    "num_phenotypes": 10,
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "27",
+    "causal_graph_edges": "30",
     "causal_graph_longest_path": "6"
   },
   {
@@ -145484,7 +145691,7 @@ window.searchData = [
     "creation_date": "2026-09-04T02:26:58Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "Dilated cardiomyopathy 1O (CMD1O) is the ABCC9-attributed node of the familial isolated dilated cardiomyopathy series, and it is the one member of that series whose proposed lesion is not sarcomeric or cytoskeletal. ABCC9 encodes sulfonylurea receptor 2; its cardiac splice form SUR2A is the regulatory subunit that, with the Kir6.2 pore encoded by KCNJ11, builds the sarcolemmal ATP-sensitive potassium (KATP) channel of the ventricular cardiomyocyte. That channel is not a contractile element at all \u2014 it is a metabolic sensor, a nucleotide-gated rheostat that reads the cytosolic ATP/ADP ratio and adjusts action-potential duration and membrane-potential-dependent work to match available energy. The disease is therefore modelled here as a channelopathy route into dilated cardiomyopathy: the failure is in metabolic-stress adaptation, not in force generation.\n\nThe two founding alleles both sit in exon 38, in conserved C-terminal sequence flanking the second catalytic ATPase pocket of SUR2A \u2014 a missense c.4537G>A p.(Ala1513Thr) and a frameshift c.4570_4572delTTAinsAAAT p.(Leu1524fs) that appends four aberrant residues and terminates early. The reported defect is correspondingly specific: recombinant mutant SUR2A redistributes the conformational states of its intrinsic ATP hydrolytic cycle, so the pore is no longer correctly gated by Mg-nucleotide occupancy. That is a catalytic/regulatory failure rather than an absence of potassium permeation, and this entry curates it at that level rather than collapsing it to generic loss of function.\n\nTHE GENE-DISEASE RELATIONSHIP IS NOT ESTABLISHED. The ClinGen Dilated Cardiomyopathy Gene Curation Expert Panel classified ABCC9-dilated cardiomyopathy as LIMITED on 2024-11-15 under SOP10, and the same panel's published curation of 51 DCM genes recommends that only high-evidence genes drive clinical practice. The human evidence is two index cases from a 323-patient screen, one affected but ungenotyped father, and a ClinVar spectrum dominated by variants of uncertain significance. The pathophysiology below is curated as a proposed mechanism, and the dispute is carried on the genetic block, in a dedicated discussion, and on the causal edges.\n\nCMD1O is not either of the other two ABCC9 diseases and must not be merged with them. AIMS (ABCC9-related intellectual disability and myopathy syndrome, curated separately) is autosomal RECESSIVE, caused by BIALLELIC loss of function, and presents with intellectual disability, myopathy and cerebral white matter disease \u2014 its heterozygous carriers show no conserved clinical pathology, which is precisely what CMD1O claims heterozygotes do have. Cantu syndrome is autosomal dominant but arises from GAIN-of-function ABCC9 variants and is mechanistically the opposite pole. CMD1O is the third position: dominant, cardiac-restricted, and attributed to a regulatory rather than a null defect.",
+    "description": "Dilated cardiomyopathy 1O (CMD1O) is the ABCC9-attributed node of the familial isolated dilated cardiomyopathy series, and it is the one member of that series whose proposed lesion is not sarcomeric or cytoskeletal. ABCC9 encodes sulfonylurea receptor 2; its cardiac splice form SUR2A is the regulatory subunit that, with the Kir6.2 pore encoded by KCNJ11, builds the sarcolemmal ATP-sensitive potassium (KATP) channel of the ventricular cardiomyocyte. That channel is not a contractile element at all \u2014 it is a metabolic sensor, a nucleotide-gated rheostat that reads the cytosolic ATP/ADP ratio and adjusts action-potential duration and membrane-potential-dependent work to match available energy. The disease is therefore modelled here as a channelopathy route into dilated cardiomyopathy: the failure is in metabolic-stress adaptation, not in force generation.\n\nThe two founding alleles both sit in exon 38, in conserved C-terminal sequence flanking the second catalytic ATPase pocket of SUR2A \u2014 a missense c.4537G>A p.(Ala1513Thr) and a frameshift c.4570_4572delTTAinsAAAT p.(Leu1524fs) that appends four aberrant residues and terminates early. The reported defect is correspondingly specific: recombinant mutant SUR2A redistributes the conformational states of its intrinsic ATP hydrolytic cycle, so the pore is no longer correctly gated by Mg-nucleotide occupancy. That is a catalytic/regulatory failure rather than an absence of potassium permeation, and this entry curates it at that level rather than collapsing it to generic loss of function.\n\nTHE GENE-DISEASE RELATIONSHIP IS NOT ESTABLISHED. The ClinGen Dilated Cardiomyopathy Gene Curation Expert Panel classified ABCC9-dilated cardiomyopathy as LIMITED on 2024-11-15 under SOP10, and the same panel's published curation of 51 DCM genes recommends that only high-evidence genes drive clinical practice. The human evidence is two index cases from a 323-patient screen, one affected but ungenotyped father, one later family carrying the founding frameshift with an arrhythmic phenotype and no remodeling, and a ClinVar spectrum dominated by variants of uncertain significance. The pathophysiology below is curated as a proposed mechanism, and the dispute is carried on the genetic block, in a dedicated discussion, and on the causal edges.\n\nCMD1O is not either of the other two ABCC9 diseases and must not be merged with them. AIMS (ABCC9-related intellectual disability and myopathy syndrome, curated separately) is autosomal RECESSIVE, caused by BIALLELIC loss of function, and presents with intellectual disability, myopathy and cerebral white matter disease \u2014 its heterozygous carriers show no conserved clinical pathology, which is precisely what CMD1O claims heterozygotes do have. Cantu syndrome is autosomal dominant but arises from GAIN-of-function ABCC9 variants and is mechanistically the opposite pole. CMD1O is the third position: dominant, cardiac-restricted, and attributed to a regulatory rather than a null defect.",
     "pathophysiology": [
       "ABCC9 C-Terminal Catalytic-Domain Variant",
       "Aberrant SUR2A ATP Hydrolytic Cycle",
@@ -145518,6 +145725,8 @@ window.searchData = [
       "Left ventricular dilatation",
       "Reduced left ventricular ejection fraction",
       "Ventricular tachycardia",
+      "Ventricular fibrillation",
+      "Premature ventricular contraction",
       "Congestive heart failure"
     ],
     "phenotype_categories": [
@@ -145531,6 +145740,8 @@ window.searchData = [
       "HP:4000141",
       "HP:0012664",
       "HP:0004756",
+      "HP:0001663",
+      "HP:0006682",
       "HP:0001635"
     ],
     "frequencies": [],
@@ -145549,11 +145760,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Dilated_Cardiomyopathy_1O.yaml",
     "page_url": "../pages/disorders/Dilated_Cardiomyopathy_1O.html",
-    "num_phenotypes": 5,
+    "num_phenotypes": 7,
     "num_pathophysiology": 10,
     "num_genes": 1,
     "num_treatments": 6,
-    "causal_graph_edges": "28",
+    "causal_graph_edges": "30",
     "causal_graph_longest_path": "9"
   },
   {
@@ -245658,7 +245869,7 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "22",
+    "causal_graph_edges": "28",
     "causal_graph_longest_path": "4"
   },
   {
@@ -260093,9 +260304,13 @@ window.searchData = [
       "retinal metabolic process",
       "aldehyde metabolic process",
       "cellular response to light stimulus",
+      "apoptotic process",
       "response to endoplasmic reticulum stress",
       "response to oxidative stress",
+      "endoplasmic reticulum unfolded protein response",
+      "intrinsic apoptotic signaling pathway in response to endoplasmic reticulum stress",
       "retinoid metabolic process",
+      "retinoic acid biosynthetic process",
       "photoreceptor cell maintenance"
     ],
     "phenotypes": [
@@ -260105,12 +260320,25 @@ window.searchData = [
       "Severely Reduced Visual Acuity",
       "Spicular Retinal Pigmentation",
       "Peripapillary Sparing",
-      "Mild Hyperopia"
+      "Mild Hyperopia",
+      "Reduced Electroretinogram Amplitude",
+      "Nystagmus",
+      "Nyctalopia",
+      "Strabismus",
+      "Constricted Peripheral Visual Field",
+      "Central Scotoma",
+      "Foveal Photoreceptor Layer Loss",
+      "Posterior Staphyloma",
+      "Optic Disc Pallor",
+      "Retinal Vascular Attenuation",
+      "High Hypermetropia",
+      "Cataract"
     ],
     "phenotype_categories": [
       "Ophthalmologic"
     ],
     "phenotype_hpo_categories": [
+      "Cardiovascular",
       "Eye"
     ],
     "phenotype_ids": [
@@ -260119,12 +260347,27 @@ window.searchData = [
       "HP:0000550",
       "HP:0001141",
       "HP:0007737",
-      "HP:0031728"
+      "HP:0031728",
+      "HP:0000654",
+      "HP:0000639",
+      "HP:0000662",
+      "HP:0000486",
+      "HP:0001133",
+      "HP:0000603",
+      "HP:0030609",
+      "HP:0030856",
+      "HP:0000543",
+      "HP:0007843",
+      "HP:0008499",
+      "HP:0000518"
     ],
     "frequencies": [
       "VERY_FREQUENT",
-      "FREQUENT",
-      "OCCASIONAL"
+      "18/23",
+      "6/14",
+      "16/36",
+      "23%",
+      "2/14"
     ],
     "genes": [
       "RDH12"
@@ -260139,12 +260382,12 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Leber_Congenital_Amaurosis_13.yaml",
     "page_url": "../pages/disorders/Leber_Congenital_Amaurosis_13.html",
-    "num_phenotypes": 7,
+    "num_phenotypes": 19,
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "16",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "28",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Leber Congenital Amaurosis 16",
@@ -261881,8 +262124,6 @@ window.searchData = [
       "Mycobacterial RNA Polymerase (Rifampicin Target)",
       "Mycobacterial Tetrahydrofolate Synthesis (Dapsone/DHPS Target)",
       "Intracellular Residence in Macrophages and Schwann Cells (Cell-Penetrant Drug Requirement)",
-      "Skin and peripheral nerve involvement",
-      "Peripheral nerve affinity",
       "M. leprae Adhesion to Schwann Cells via Laminin-Dystroglycan",
       "Host T Cell Response Determines the Tuberculoid-Lepromatous Spectrum",
       "Type I Interferon and IL-10 Suppression of the IFN-gamma Antimicrobial Response",
@@ -262015,7 +262256,7 @@ window.searchData = [
     "source_file": "Leprosy.yaml",
     "page_url": "../pages/disorders/Leprosy.html",
     "num_phenotypes": 18,
-    "num_pathophysiology": 19,
+    "num_pathophysiology": 17,
     "num_genes": 0,
     "num_treatments": 6,
     "causal_graph_edges": "38",
@@ -324101,7 +324342,7 @@ window.searchData = [
     "creation_date": "2026-08-20T00:00:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "Adult-onset open-angle glaucoma caused by heterozygous variants in optineurin (OPTN, the GLC1E locus on chromosome 10p14), inherited as an autosomal dominant Mendelian trait. OPTN was the second gene identified as a Mendelian cause of primary open-angle glaucoma, and the recurrent p.Glu50Lys (E50K) missense change is by far its best-characterized allele. What distinguishes this entity from the trabecular-outflow glaucomas is that the optic neuropathy develops at intraocular pressures within the statistically normal range: affected individuals characteristically present with normal-tension glaucoma, and the disease-causing lesion sits in the retinal ganglion cell rather than in the aqueous drainage apparatus. Mutant optineurin, an autophagy receptor, binds TBK1 abnormally tightly, becomes insoluble and covalently cross-linked, and blocks autophagic-lysosomal flux in retinal ganglion cells - and, on mechanistic grounds, OPTN-dependent mitophagy, which is demonstrated in gene-edited non-neuronal cell systems rather than in OPTN-mutant retina - driving apoptotic ganglion cell loss and a progressive glaucomatous optic neuropathy. Compared with mutation-negative normal-tension glaucoma, E50K carriers present younger, with deeper optic disc cupping and a much higher rate of progression to filtration surgery. This entry is scoped to the OPTN-caused Mendelian entity and deliberately does not re-derive the generic IOP-driven adult POAG content held in `Glaucoma.yaml`; the shared downstream neurodegeneration is expressed by conformance to the `glaucoma_optic_neuropathy` module rather than by duplicating its outflow arm, which does not apply here.\n",
+    "description": "Adult-onset open-angle glaucoma caused by heterozygous variants in optineurin (OPTN, the GLC1E locus on chromosome 10p14), inherited as an autosomal dominant Mendelian trait. OPTN was the second gene identified as a Mendelian cause of primary open-angle glaucoma, and the recurrent p.Glu50Lys (E50K) missense change is by far its best-characterized allele. What distinguishes this entity from the trabecular-outflow glaucomas is that the optic neuropathy develops at intraocular pressures within the statistically normal range: affected individuals characteristically present with normal-tension glaucoma, and the disease-causing lesion sits in the retinal ganglion cell rather than in the aqueous drainage apparatus. Mutant optineurin, an autophagy receptor, binds TBK1 abnormally tightly, becomes insoluble and covalently cross-linked, and blocks autophagic-lysosomal flux in retinal ganglion cells - and, on mechanistic grounds, OPTN-dependent mitophagy, whose initiation route is demonstrated in gene-edited non-neuronal cell systems; E50K mice do show abnormal axonal mitochondria in ganglion cells, though the direction of the mitophagy change there is contested - driving apoptotic ganglion cell loss and a progressive glaucomatous optic neuropathy. Compared with mutation-negative normal-tension glaucoma, E50K carriers present younger, with deeper optic disc cupping and a much higher rate of progression to filtration surgery. This entry is scoped to the OPTN-caused Mendelian entity and deliberately does not re-derive the generic IOP-driven adult POAG content held in `Glaucoma.yaml`; the shared downstream neurodegeneration is expressed by conformance to the `glaucoma_optic_neuropathy` module rather than by duplicating its outflow arm, which does not apply here.\n",
     "pathophysiology": [
       "OPTN Missense Variant and Optineurin Misfolding",
       "Impaired Autophagic Flux in Retinal Ganglion Cells",
@@ -324123,14 +324364,17 @@ window.searchData = [
       "Mitophagy",
       "Mitochondrion Organization",
       "Intracellular Protein Transport",
-      "Neuron Apoptotic Process"
+      "Transferrin Receptor Recycling",
+      "Neuron Apoptotic Process",
+      "Retinal Ganglion Cell Apoptosis"
     ],
     "phenotypes": [
       "Open Angle Glaucoma",
       "Normal Intraocular Pressure at Presentation",
       "Increased Cup-to-Disc Ratio",
       "Glaucomatous Visual Field Defect",
-      "Abnormal Retinal Nerve Fiber Layer Morphology"
+      "Abnormal Retinal Nerve Fiber Layer Morphology",
+      "Reduced Neuroretinal Rim Area"
     ],
     "phenotype_categories": [
       "Ophthalmological"
@@ -324142,7 +324386,8 @@ window.searchData = [
       "HP:0012108",
       "HP:0012796",
       "HP:0007854",
-      "HP:0020119"
+      "HP:0020119",
+      "HP:0012795"
     ],
     "frequencies": [
       "VERY_FREQUENT"
@@ -324161,12 +324406,12 @@ window.searchData = [
     "biochemical": [],
     "source_file": "OPTN-related_Open_Angle_Glaucoma.yaml",
     "page_url": "../pages/disorders/OPTN-related_Open_Angle_Glaucoma.html",
-    "num_phenotypes": 5,
+    "num_phenotypes": 6,
     "num_pathophysiology": 6,
     "num_genes": 2,
     "num_treatments": 4,
-    "causal_graph_edges": "17",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "22",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "ORAI1 Deficiency",
@@ -333994,8 +334239,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "15",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "19",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "PALB2-Related Cancer Predisposition",
@@ -403906,6 +404151,136 @@ window.searchData = [
     "causal_graph_longest_path": "6"
   },
   {
+    "name": "Singleton-Merten Syndrome 2",
+    "disease_id": "MONDO:0014575",
+    "category": "Mendelian",
+    "parents": [
+      "Type 1 Interferonopathy",
+      "Autoinflammatory Disease"
+    ],
+    "creation_date": "2026-11-26T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Singleton-Merten syndrome 2 is an autosomal dominant type I interferonopathy caused by heterozygous gain-of-function missense variants in RIGI (previously DDX58), which encodes the cytosolic RNA sensor RIG-I. RIG-I normally detects viral double-stranded RNA carrying a 5' triphosphate or diphosphate and signals through MAVS to induce type I interferon; its RNA-dependent ATPase removes it from self-RNA. The disease variants either cripple that ATPase (C268F, E373A) or lie in the Hel2i domain, where they weaken autoinhibition and the exclusion of self-RNA (E510V, Q517H, D550A, D550Y), so the receptor signals on the cell's own RNA. Childhood-onset glaucoma is the most penetrant feature. Calcification of the aorta and of the aortic and mitral valves, psoriasiform rash, acro-osteolysis and other skeletal changes, tendon rupture and nail hypoplasia occur variably, and expression differs widely within families. The condition was first described as an \"atypical\" form without the dental anomalies of the IFIH1 form, but later families have delayed tooth eruption and early tooth loss.",
+    "pathophysiology": [
+      "Heterozygous RIGI Gain-of-Function Variants",
+      "Loss of ATP-Hydrolysis-Driven Self-RNA Proofreading",
+      "Loosened CARD2-Hel2i Autoinhibition and RNA Gating",
+      "Constitutive RIG-I Signaling Through MAVS",
+      "Type I Interferon Overproduction and Interferon-Stimulated Gene Expression",
+      "Trabecular Meshwork Cell Loss",
+      "Psoriasiform Skin Inflammation",
+      "Vascular Smooth Muscle Osteogenic Signaling"
+    ],
+    "cell_types": [
+      "keratinocyte",
+      "fibroblast",
+      "trabecular meshwork cell",
+      "aortic smooth muscle cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000312",
+      "CL:0000057",
+      "CL:0002367",
+      "CL:0002539"
+    ],
+    "biological_processes": [
+      "RIG-I signaling pathway",
+      "type I interferon production",
+      "type I interferon-mediated signaling pathway",
+      "cell surface receptor signaling pathway via JAK-STAT",
+      "autophagy"
+    ],
+    "phenotypes": [
+      "Glaucoma",
+      "Band keratopathy",
+      "Calcification of the aorta",
+      "Aortic valve calcification",
+      "Mitral valve calcification",
+      "Arrhythmia",
+      "Psoriasiform dermatitis",
+      "Acro-osteolysis",
+      "Periarticular calcification",
+      "Flexion contracture",
+      "Osteopenia",
+      "Tendon rupture",
+      "Arthritis",
+      "Delayed eruption of teeth",
+      "Premature loss of teeth",
+      "Hypoplastic toenails",
+      "Basal ganglia calcification",
+      "Lipodystrophy",
+      "Cataract"
+    ],
+    "phenotype_categories": [
+      "Ocular",
+      "Cardiovascular",
+      "Dermatologic",
+      "Skeletal",
+      "Musculoskeletal",
+      "Dental",
+      "Integumentary",
+      "Neurologic",
+      "Metabolic"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Eye",
+      "Head and Neck",
+      "Immune",
+      "Integument",
+      "Limbs",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0000501",
+      "HP:0000585",
+      "HP:0004963",
+      "HP:0004380",
+      "HP:0004382",
+      "HP:0011675",
+      "HP:0003765",
+      "HP:0009839",
+      "HP:0025477",
+      "HP:0001371",
+      "HP:0000938",
+      "HP:0100550",
+      "HP:0001369",
+      "HP:0000684",
+      "HP:0006480",
+      "HP:0001800",
+      "HP:0002135",
+      "HP:0009125",
+      "HP:0000518"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "VERY_RARE"
+    ],
+    "genes": [
+      "RIGI"
+    ],
+    "treatments": [
+      "Glaucoma surgery",
+      "Ruxolitinib",
+      "Cardiac valve replacement"
+    ],
+    "environmental": [],
+    "biochemical": [
+      "Interferon-stimulated gene expression"
+    ],
+    "source_file": "Singleton-Merten_Syndrome_2.yaml",
+    "page_url": "../pages/disorders/Singleton-Merten_Syndrome_2.html",
+    "num_phenotypes": 19,
+    "num_pathophysiology": 8,
+    "num_genes": 1,
+    "num_treatments": 3,
+    "causal_graph_edges": "29",
+    "causal_graph_longest_path": "7"
+  },
+  {
     "name": "Sinoatrial Block",
     "disease_id": "MONDO:0020806",
     "category": "Complex",
@@ -409116,7 +409491,8 @@ window.searchData = [
       "CL:0000019"
     ],
     "biological_processes": [
-      "Sperm flagellum assembly"
+      "Sperm flagellum assembly",
+      "flagellated sperm motility"
     ],
     "phenotypes": [
       "Male infertility",
@@ -409156,7 +409532,7 @@ window.searchData = [
     "num_pathophysiology": 3,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "13",
+    "causal_graph_edges": "14",
     "causal_graph_longest_path": "4"
   },
   {
@@ -461261,17 +461637,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4229,
+  "total_disorder_pages": 4231,
   "total_subtypes": 5195,
-  "total_disorders_and_subtypes": 9424,
-  "total_unique_evidence_sources": 63637,
-  "total_unique_publications": 59456,
+  "total_disorders_and_subtypes": 9426,
+  "total_unique_evidence_sources": 63686,
+  "total_unique_publications": 59501,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 316,
-  "total_pathographs": 4227,
-  "total_unique_pathological_events": 28032,
+  "total_pathographs": 4229,
+  "total_unique_pathological_events": 28046,
   "total_modules": 242,
-  "total_research_reports": 4335,
+  "total_research_reports": 4338,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 162
