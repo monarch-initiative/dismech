@@ -147048,6 +147048,114 @@ window.searchData = [
     "causal_graph_longest_path": "10"
   },
   {
+    "name": "Diphyllobothriasis",
+    "disease_id": "MONDO:0015260",
+    "category": "Infectious Disease",
+    "parents": [
+      "Cestode infectious disease",
+      "Foodborne parasitic disease"
+    ],
+    "creation_date": "2026-11-29T05:55:54Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Diphyllobothriasis (diphyllobothriosis, fish or broad tapeworm infection) is intestinal infection of humans with adult tapeworms of the family Diphyllobothriidae, acquired by eating raw, marinated or undercooked fish that carry plerocercoid larvae. After the 2017 genus revision the main human agents are Dibothriocephalus latus (formerly Diphyllobothrium latum), mostly from freshwater fish, Dibothriocephalus nihonkaiensis, mostly from Pacific salmon, and Adenocephalus pacificus, from marine fish on the Pacific coast of South America. The worm attaches in the proximal small intestine and can live for years and reach many metres. Most infections are asymptomatic or cause mild gastrointestinal symptoms, and patients often present after passing a length of strobila. The characteristic systemic consequence is vitamin B12 deficiency, because the worm takes up dietary cobalamin before the host can absorb it; this can progress to megaloblastic anaemia and B12-deficiency neuropathy, mainly in long-standing D. latus infection. Rarely, the worm or migrating proglottids obstruct the bowel, appendix or biliary tree. Diagnosis rests on eggs or proglottids in stool, with molecular identification for the species, and a single dose of praziquantel is curative.",
+    "pathophysiology": [
+      "Intestinal Establishment of the Adult Broad Tapeworm",
+      "Parasite Uptake of Dietary Vitamin B12 in the Proximal Small Intestine",
+      "Host Vitamin B12 Deficiency",
+      "Luminal Worm Burden with Mild Gastrointestinal and Nonspecific Symptoms",
+      "Mechanical Obstruction by the Worm or Migrating Proglottids"
+    ],
+    "cell_types": [
+      "ileal enterocyte (bypassed absorption site)"
+    ],
+    "cell_type_ids": [
+      "CL:1000342"
+    ],
+    "biological_processes": [
+      "host intestinal cobalamin transport"
+    ],
+    "phenotypes": [
+      "Diarrhea",
+      "Abdominal pain",
+      "Abdominal distention",
+      "Dyspepsia",
+      "Vomiting",
+      "Constipation",
+      "Fatigue",
+      "Weight loss",
+      "Anorexia",
+      "Headache",
+      "Decreased circulating vitamin B12 concentration",
+      "Megaloblastic anemia",
+      "Peripheral neuropathy",
+      "Hypoesthesia",
+      "Vertigo",
+      "Intestinal obstruction",
+      "Cholangitis",
+      "Cholecystitis",
+      "Appendicitis"
+    ],
+    "phenotype_categories": [
+      "Gastrointestinal",
+      "Constitutional",
+      "Neurological",
+      "Hematological",
+      "Hepatobiliary"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Constitutional",
+      "Digestive",
+      "Ear",
+      "Growth",
+      "Immune",
+      "Metabolism",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0002014",
+      "HP:0002027",
+      "HP:0003270",
+      "HP:0410281",
+      "HP:0002013",
+      "HP:0002019",
+      "HP:0012378",
+      "HP:0001824",
+      "HP:0002039",
+      "HP:0002315",
+      "HP:0100502",
+      "HP:0001889",
+      "HP:0009830",
+      "HP:0033748",
+      "HP:0002321",
+      "HP:0005214",
+      "HP:0030151",
+      "HP:0001082",
+      "HP:6000143"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Praziquantel",
+      "Niclosamide",
+      "Vitamin B12 replacement",
+      "Prevention by freezing or cooking fish"
+    ],
+    "environmental": [
+      "Consumption of raw or undercooked fish"
+    ],
+    "biochemical": [],
+    "source_file": "Diphyllobothriasis.yaml",
+    "page_url": "../pages/disorders/Diphyllobothriasis.html",
+    "num_phenotypes": 19,
+    "num_pathophysiology": 5,
+    "num_genes": 0,
+    "num_treatments": 4,
+    "causal_graph_edges": "26",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Disabling Pansclerotic Morphea of Childhood",
     "disease_id": "MONDO:0957497",
     "category": "Mendelian",
@@ -310212,6 +310320,148 @@ window.searchData = [
     "causal_graph_longest_path": "12"
   },
   {
+    "name": "Nephrolithiasis",
+    "disease_id": "MONDO:0008171",
+    "category": "Complex",
+    "parents": [
+      "urolithiasis",
+      "kidney disorder"
+    ],
+    "creation_date": "2026-11-28T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [
+      "Cystinuria",
+      "Primary hyperoxaluria type 1",
+      "Primary hyperoxaluria type 2",
+      "Primary hyperoxaluria type 3",
+      "SLC26A6-related hyperoxaluria",
+      "Dent disease",
+      "Absorptive hypercalciuria 2",
+      "HHRH"
+    ],
+    "description": "Nephrolithiasis (kidney stone disease) is the formation of mineral calculi in the renal calyces and pelvis. It is a common, recurrent disease with roughly 50% heritability. Most cases arise from an interaction between diet, fluid intake, metabolic comorbidity and many genetic factors of small effect, but a minority of stone formers carry a rare variant of large effect in a single gene. These range from fully penetrant recessive Mendelian disorders (cystinuria, primary hyperoxaluria, Dent disease) to heterozygous risk alleles with incomplete penetrance (SLC34A3, ABCC6, monoallelic SLC7A9). Each form acts through one of a small set of urinary intermediates: excess urinary calcium, oxalate, phosphate or cystine, deficient citrate, or deficient pyrophosphate, a mineralization inhibitor. These raise urinary supersaturation with a lithogenic mineral or remove a brake on crystallization. The crystals nucleate, are retained on the papillary surface, often on interstitial calcium phosphate (Randall's) plaque, and grow into a calculus. This entry models the common disease and its shared chain. The fully penetrant Mendelian forms are curated in their own entries and listed here as pointer subtypes.",
+    "pathophysiology": [
+      "Increased Renal Calcium Excretion",
+      "Increased Renal Oxalate Excretion",
+      "Reduced Renal Citrate Excretion",
+      "Renal Phosphate Wasting",
+      "Increased Renal Cystine Excretion",
+      "Reduced Hepatic ATP Efflux via ABCC6",
+      "Pyrophosphate Mineralization Inhibitor Deficiency",
+      "Randall's Plaque Formation",
+      "Low Urine Volume",
+      "Insulin Resistance with Reduced Renal Ammoniagenesis",
+      "Persistently Acidic Urine",
+      "Urease-Producing Urinary Tract Infection",
+      "Urinary Supersaturation",
+      "Crystal Nucleation and Growth",
+      "Crystal Retention at the Papillary Surface",
+      "Calculus Growth and Recurrence",
+      "Ureteral Stone Obstruction"
+    ],
+    "cell_types": [
+      "proximal tubule epithelial cell",
+      "hepatocyte",
+      "renal tubular epithelial cell"
+    ],
+    "cell_type_ids": [
+      "CL:0002306",
+      "CL:0000182",
+      "CL:0002518"
+    ],
+    "biological_processes": [
+      "renal calcium excretion",
+      "renal oxalate excretion",
+      "renal citrate excretion",
+      "renal phosphate reabsorption",
+      "renal cystine reabsorption",
+      "ATP export",
+      "inhibition of ectopic mineralization",
+      "insulin signalling",
+      "renal excretion of lithogenic solutes",
+      "crystal-epithelial cell adhesion"
+    ],
+    "phenotypes": [
+      "Kidney stone",
+      "Calcium oxalate nephrolithiasis",
+      "Calcium phosphate nephrolithiasis",
+      "Hypercalciuria",
+      "Hyperoxaluria",
+      "Hypocitraturia",
+      "Hyperphosphaturia",
+      "Increased urinary cystine",
+      "Flank pain",
+      "Hematuria",
+      "Hydronephrosis",
+      "Uric acid nephrolithiasis",
+      "Struvite nephrolithiasis",
+      "Chronic kidney disease"
+    ],
+    "phenotype_categories": [
+      "Renal",
+      "Metabolic"
+    ],
+    "phenotype_hpo_categories": [
+      "Constitutional",
+      "Genitourinary",
+      "Metabolism"
+    ],
+    "phenotype_ids": [
+      "HP:0000787",
+      "HP:0008672",
+      "HP:0012580",
+      "HP:0002150",
+      "HP:0003159",
+      "HP:0012405",
+      "HP:0003109",
+      "HP:0003131",
+      "HP:0030157",
+      "HP:0000790",
+      "HP:0000126",
+      "HP:0000791",
+      "HP:0030035",
+      "HP:0012622"
+    ],
+    "frequencies": [
+      "OBLIGATE",
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "SLC34A3 heterozygous risk alleles",
+      "ABCC6 heterozygous risk alleles",
+      "SLC7A9 monoallelic variants",
+      "SLC34A1 monoallelic variants"
+    ],
+    "treatments": [
+      "Increased Fluid Intake",
+      "Thiazide Diuretics",
+      "Potassium Citrate",
+      "Tamsulosin Medical Expulsive Therapy",
+      "Ureteroscopy",
+      "Extracorporeal Shock Wave Lithotripsy",
+      "Percutaneous Nephrolithotomy",
+      "Allopurinol",
+      "Normal-Calcium, Low-Salt, Low-Animal-Protein Diet"
+    ],
+    "environmental": [
+      "Low fluid intake",
+      "High ambient temperature",
+      "High dietary salt intake",
+      "High animal-protein intake"
+    ],
+    "biochemical": [],
+    "source_file": "Nephrolithiasis.yaml",
+    "page_url": "../pages/disorders/Nephrolithiasis.html",
+    "num_phenotypes": 14,
+    "num_pathophysiology": 17,
+    "num_genes": 4,
+    "num_treatments": 9,
+    "causal_graph_edges": "48",
+    "causal_graph_longest_path": "8"
+  },
+  {
     "name": "Nephronophthisis",
     "disease_id": "MONDO:0019005",
     "category": "Genetic",
@@ -366564,6 +366814,7 @@ window.searchData = [
       "ABCC6 Transporter Loss of Function",
       "Reduced Hepatic ATP Efflux",
       "Plasma Pyrophosphate Deficiency",
+      "Renal Papillary Calcification (Randall's Plaque)",
       "Ectopic Elastic Fiber Mineralization",
       "Arterial Wall Calcification and Vasculopathy"
     ],
@@ -366590,6 +366841,7 @@ window.searchData = [
       "Cardiac Ischemia",
       "Gastrointestinal Hemorrhage",
       "Ischemic Stroke",
+      "Kidney Stones",
       "Renovascular Hypertension"
     ],
     "phenotype_categories": [
@@ -366621,9 +366873,12 @@ window.searchData = [
       "HP:0001658",
       "HP:0002239",
       "HP:0001297",
+      "HP:0000787",
       "HP:0100817"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "FREQUENT"
+    ],
     "genes": [
       "ABCC6 Biallelic Loss-of-Function"
     ],
@@ -366642,11 +366897,11 @@ window.searchData = [
     ],
     "source_file": "Pseudoxanthoma_Elasticum.yaml",
     "page_url": "../pages/disorders/Pseudoxanthoma_Elasticum.html",
-    "num_phenotypes": 11,
-    "num_pathophysiology": 5,
+    "num_phenotypes": 12,
+    "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 7,
-    "causal_graph_edges": "26",
+    "causal_graph_edges": "28",
     "causal_graph_longest_path": "6"
   },
   {
@@ -461652,17 +461907,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4231,
-  "total_subtypes": 5195,
-  "total_disorders_and_subtypes": 9426,
-  "total_unique_evidence_sources": 63688,
-  "total_unique_publications": 59503,
+  "total_disorder_pages": 4233,
+  "total_subtypes": 5203,
+  "total_disorders_and_subtypes": 9436,
+  "total_unique_evidence_sources": 63735,
+  "total_unique_publications": 59550,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 316,
-  "total_pathographs": 4229,
-  "total_unique_pathological_events": 28046,
+  "total_pathographs": 4231,
+  "total_unique_pathological_events": 28068,
   "total_modules": 242,
-  "total_research_reports": 4338,
+  "total_research_reports": 4340,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 162
