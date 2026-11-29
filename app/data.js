@@ -43080,15 +43080,23 @@ window.searchData = [
     ],
     "biological_processes": [
       "miRNA processing",
+      "pre-miRNA processing",
       "miRNA-mediated post-transcriptional gene silencing of the wild-type miR-96 target set",
       "miRNA-mediated post-transcriptional gene silencing of transcripts complementary to the mutant seed",
+      "regulation of gene expression in cochlear hair cells",
       "inner ear receptor cell differentiation",
-      "auditory receptor cell stereocilium organization"
+      "auditory receptor cell stereocilium organization",
+      "detection of mechanical stimulus involved in sensory perception of sound",
+      "synaptic vesicle exocytosis at the inner hair cell ribbon synapse",
+      "sensory perception of sound"
     ],
     "phenotypes": [
       "Progressive Sensorineural Hearing Impairment",
       "High-Frequency Hearing Impairment",
-      "Episodic Vertigo"
+      "Episodic Vertigo",
+      "Postlingual Sensorineural Hearing Impairment",
+      "Adult Onset Sensorineural Hearing Impairment",
+      "Profound Hearing Impairment"
     ],
     "phenotype_categories": [
       "Auditory",
@@ -43100,7 +43108,10 @@ window.searchData = [
     "phenotype_ids": [
       "HP:0000408",
       "HP:0005101",
-      "HP:0002321"
+      "HP:0002321",
+      "HP:0008596",
+      "HP:0008615",
+      "HP:0012715"
     ],
     "frequencies": [],
     "genes": [
@@ -43118,11 +43129,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Autosomal_Dominant_Nonsyndromic_Hearing_Loss_50.yaml",
     "page_url": "../pages/disorders/Autosomal_Dominant_Nonsyndromic_Hearing_Loss_50.html",
-    "num_phenotypes": 3,
+    "num_phenotypes": 6,
     "num_pathophysiology": 12,
     "num_genes": 1,
     "num_treatments": 6,
-    "causal_graph_edges": "30",
+    "causal_graph_edges": "33",
     "causal_graph_longest_path": "9"
   },
   {
@@ -61578,9 +61589,11 @@ window.searchData = [
     "biological_processes": [
       "insertion of the Rieske iron-sulfur protein into the inner membrane",
       "mitochondrial respiratory chain complex III assembly",
+      "mitochondrial respirasome assembly",
       "respiratory electron transport chain",
       "reactive oxygen species metabolic process",
-      "response to oxidative stress"
+      "response to oxidative stress",
+      "packing of cortical keratin intermediate filaments"
     ],
     "phenotypes": [
       "Pili torti",
@@ -61588,6 +61601,7 @@ window.searchData = [
       "Brittle hair",
       "Incomplete partition of the cochlea type I",
       "Sparse scalp hair",
+      "Hypopigmentation of hair",
       "Intellectual disability"
     ],
     "phenotype_categories": [
@@ -61607,6 +61621,7 @@ window.searchData = [
       "HP:0002299",
       "HP:0011374",
       "HP:0002209",
+      "HP:0005599",
       "HP:0001249"
     ],
     "frequencies": [],
@@ -61624,7 +61639,7 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Bjornstad_Syndrome.yaml",
     "page_url": "../pages/disorders/Bjornstad_Syndrome.html",
-    "num_phenotypes": 6,
+    "num_phenotypes": 7,
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 5,
@@ -461640,8 +461655,8 @@ window.searchMetrics = {
   "total_disorder_pages": 4231,
   "total_subtypes": 5195,
   "total_disorders_and_subtypes": 9426,
-  "total_unique_evidence_sources": 63686,
-  "total_unique_publications": 59501,
+  "total_unique_evidence_sources": 63688,
+  "total_unique_publications": 59503,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 316,
   "total_pathographs": 4229,
