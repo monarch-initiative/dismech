@@ -10422,8 +10422,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 0,
-    "causal_graph_edges": "21",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "29",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "ARHGDIA-Related Steroid-Resistant Nephrotic Syndrome",
@@ -33025,7 +33025,9 @@ window.searchData = [
     ],
     "biological_processes": [
       "ectopic mineralization",
+      "inhibition of ectopic mineralization",
       "blood vessel remodeling",
+      "arterial ectopic mineralization",
       "phosphate ion homeostasis"
     ],
     "phenotypes": [
@@ -93710,7 +93712,7 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "39",
+    "causal_graph_edges": "55",
     "causal_graph_longest_path": "6"
   },
   {
@@ -117566,7 +117568,9 @@ window.searchData = [
       "CL:0000233"
     ],
     "biological_processes": [
+      "protein secretion",
       "blood coagulation, intrinsic pathway",
+      "zymogen activation",
       "blood coagulation, fibrin clot formation",
       "tissue-factor/factor VIIa-initiated coagulation (unaffected)",
       "plasma kallikrein-kinin cascade"
@@ -117574,6 +117578,7 @@ window.searchData = [
     "phenotypes": [
       "Reduced Factor XII Activity",
       "Prolonged Partial Thromboplastin Time",
+      "Prolonged Whole-Blood Clotting Time",
       "Abnormal Bleeding"
     ],
     "phenotype_categories": [
@@ -117585,10 +117590,11 @@ window.searchData = [
     "phenotype_ids": [
       "HP:0004841",
       "HP:0003645",
+      "HP:0005542",
       "HP:0001892"
     ],
     "frequencies": [
-      "VERY_FREQUENT"
+      "51/51 (100%)"
     ],
     "genes": [
       "F12"
@@ -117601,11 +117607,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Congenital_Factor_XII_Deficiency.yaml",
     "page_url": "../pages/disorders/Congenital_Factor_XII_Deficiency.html",
-    "num_phenotypes": 3,
+    "num_phenotypes": 4,
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "13",
+    "causal_graph_edges": "14",
     "causal_graph_longest_path": "4"
   },
   {
@@ -124038,6 +124044,7 @@ window.searchData = [
       "Covalent hapten-protein adduct formation",
       "Hapten-driven keratinocyte electrophile sensing",
       "Keratinocyte inflammasome danger signalling",
+      "Hapten-driven keratinocyte ATP release",
       "Skin innate immune activation during sensitization",
       "Breakdown of regulatory T-cell-mediated hapten tolerance",
       "Allergen-specific T-cell priming",
@@ -124080,6 +124087,8 @@ window.searchData = [
       "NLRP3 inflammasome-mediated signalling",
       "caspase-1-dependent IL-1beta maturation and release",
       "caspase-1-dependent IL-18 maturation and release",
+      "hapten-driven reactive oxygen species production",
+      "pannexin-1-dependent ATP release",
       "dendritic cell antigen processing and presentation",
       "T cell activation",
       "type IV hypersensitivity",
@@ -124138,10 +124147,10 @@ window.searchData = [
     "source_file": "Contact_Dermatitis.yaml",
     "page_url": "../pages/disorders/Contact_Dermatitis.html",
     "num_phenotypes": 4,
-    "num_pathophysiology": 18,
+    "num_pathophysiology": 19,
     "num_genes": 2,
     "num_treatments": 4,
-    "causal_graph_edges": "57",
+    "causal_graph_edges": "59",
     "causal_graph_longest_path": "11"
   },
   {
@@ -130712,7 +130721,8 @@ window.searchData = [
       "Insulin Therapy for CFRD",
       "Ursodeoxycholic Acid",
       "Lung Transplantation",
-      "Genetic Counseling"
+      "Genetic Counseling",
+      "Variant-Selective RNA-Targeting Small Molecules (CTC20, CTC24) for W1282X"
     ],
     "environmental": [
       "Pseudomonas aeruginosa",
@@ -130739,7 +130749,7 @@ window.searchData = [
     "num_phenotypes": 26,
     "num_pathophysiology": 29,
     "num_genes": 4,
-    "num_treatments": 13,
+    "num_treatments": 14,
     "causal_graph_edges": "85",
     "causal_graph_longest_path": "12"
   },
@@ -131385,7 +131395,8 @@ window.searchData = [
     ],
     "environmental": [
       "Therapeutic engagement of T cells by an antineoplastic immune effector product",
-      "Anti-thymocyte globulin during transplant conditioning"
+      "Anti-thymocyte globulin during transplant conditioning",
+      "Muromonab-CD3 for allograft rejection"
     ],
     "biochemical": [
       "Serum interleukin-6"
@@ -131396,7 +131407,7 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "32",
+    "causal_graph_edges": "33",
     "causal_graph_longest_path": "7"
   },
   {
@@ -137013,6 +137024,134 @@ window.searchData = [
     "num_treatments": 6,
     "causal_graph_edges": "59",
     "causal_graph_longest_path": "9"
+  },
+  {
+    "name": "Demodicidosis",
+    "disease_id": "MONDO:0017280",
+    "category": "Infectious Disease",
+    "parents": [
+      "Parasitic infection",
+      "Skin disease"
+    ],
+    "creation_date": "2026-11-30T01:56:22Z",
+    "updated_date": null,
+    "subtypes": [
+      "Pityriasis Folliculorum",
+      "Papulopustular Demodicosis",
+      "Ocular Demodicosis",
+      "Auricular Demodicosis",
+      "Secondary Demodicosis"
+    ],
+    "description": "Demodicidosis (demodicosis) is skin and eyelid disease caused by overgrowth of the two human follicle mites, Demodex folliculorum and Demodex brevis. Both mites are normal commensals of human pilosebaceous units and are found on essentially every adult, so the disease is not acquisition of a pathogen but a rise in mite density above the low level the host normally tolerates, together with the host inflammatory response to the mites, their debris and the bacteria they carry. Primary demodicosis arises without a preceding skin disease and includes spinulate demodicosis (pityriasis folliculorum), papulopustular and nodulocystic (conglobate) facial demodicosis, ocular demodicosis (Demodex blepharitis with cylindrical dandruff, meibomian gland dysfunction and chalazia) and auricular demodicosis. Secondary demodicosis occurs with systemic or local immunosuppression, including HIV infection, haematological malignancy, transplantation and topical immunomodulators. Diagnosis rests on showing a raised mite density, classically more than 5 mites/cm2 on standardized skin surface biopsy or mites on epilated lashes, and treatment is with acaricides such as ivermectin, permethrin, tea tree oil derivatives and, for Demodex blepharitis, lotilaner 0.25% eye drops.",
+    "pathophysiology": [
+      "Demodex Commensal Colonization of Pilosebaceous Units",
+      "Loss of Host Immune Control of Mite Numbers",
+      "Demodex Mite Overgrowth",
+      "Follicular Epithelial Damage and Barrier Breach",
+      "Sebocyte TLR2 Signalling and Proinflammatory Cytokine Release",
+      "Exposure to Mite-Associated Bacillus oleronius Antigens",
+      "Perifollicular Inflammatory Infiltrate",
+      "Meibomian Gland and Lash Follicle Damage",
+      "Immune Reconstitution Inflammatory Flare"
+    ],
+    "cell_types": [
+      "T cell",
+      "sebocyte",
+      "lymphocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000084",
+      "CL:0000317",
+      "CL:0000542"
+    ],
+    "biological_processes": [
+      "toll-like receptor 2 signaling pathway",
+      "inflammatory response"
+    ],
+    "phenotypes": [
+      "Scaling skin",
+      "Facial erythema",
+      "Papule",
+      "Pustule",
+      "Skin nodule",
+      "Pruritus",
+      "Follicular hyperkeratosis",
+      "Anterior blepharitis",
+      "Posterior blepharitis",
+      "Chalazion",
+      "Keratoconjunctivitis",
+      "Conjunctivitis",
+      "Trichiasis",
+      "Loss of eyelashes",
+      "Ocular pruritus",
+      "Otitis externa",
+      "Periorbital edema"
+    ],
+    "phenotype_categories": [
+      "Dermatological",
+      "Ophthalmological",
+      "Otological"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Ear",
+      "Eye",
+      "Head and Neck",
+      "Immune",
+      "Integument",
+      "Metabolism"
+    ],
+    "phenotype_ids": [
+      "HP:0040189",
+      "HP:0001041",
+      "HP:0200034",
+      "HP:0200039",
+      "HP:0200036",
+      "HP:0000989",
+      "HP:0007502",
+      "HP:0025609",
+      "HP:0025610",
+      "HP:0010605",
+      "HP:0001096",
+      "HP:0000509",
+      "HP:0001128",
+      "HP:0011457",
+      "HP:0033841",
+      "HP:0410017",
+      "HP:0100539"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "HLA-C",
+      "HLA-A"
+    ],
+    "treatments": [
+      "Lotilaner Ophthalmic Solution 0.25%",
+      "Tea Tree Oil and Terpinen-4-ol Lid Hygiene",
+      "Topical Ivermectin 1%",
+      "Oral Ivermectin",
+      "Topical Permethrin",
+      "Metronidazole",
+      "Oral Doxycycline"
+    ],
+    "environmental": [
+      "HIV infection with low CD4 count",
+      "Haematological malignancy and stem cell or organ transplantation",
+      "Topical corticosteroid or calcineurin inhibitor use on the face"
+    ],
+    "biochemical": [],
+    "source_file": "Demodicidosis.yaml",
+    "page_url": "../pages/disorders/Demodicidosis.html",
+    "num_phenotypes": 17,
+    "num_pathophysiology": 9,
+    "num_genes": 2,
+    "num_treatments": 7,
+    "causal_graph_edges": "49",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Dengue",
@@ -146057,29 +146196,55 @@ window.searchData = [
       "CL:0000746"
     ],
     "biological_processes": [
+      "cardiac muscle contraction, altered at the sarcomere",
       "regulation of cardiac muscle contraction by the thin filament",
       "actin-myosin filament sliding",
+      "calcium-dependent regulation of thin-filament activation",
       "regulation of the force of heart contraction",
+      "adrenergically accelerated relaxation of cardiac muscle (lusitropy)",
       "cardiac muscle contraction"
     ],
     "phenotypes": [
       "Dilated Cardiomyopathy",
       "Reduced Left Ventricular Ejection Fraction",
       "Congestive Heart Failure",
-      "Sudden Death"
+      "Sudden Death",
+      "Cardiomegaly",
+      "Left Atrial Enlargement",
+      "Pulmonary Edema",
+      "Sinus Tachycardia",
+      "T-wave Inversion",
+      "Tachypnea",
+      "Hypotension",
+      "Hyperhidrosis",
+      "Heart Murmur"
     ],
     "phenotype_categories": [
-      "Cardiovascular"
+      "Cardiovascular",
+      "Respiratory",
+      "Integument"
     ],
     "phenotype_hpo_categories": [
       "Cardiovascular",
-      "Constitutional"
+      "Constitutional",
+      "Integument",
+      "Metabolism",
+      "Respiratory"
     ],
     "phenotype_ids": [
       "HP:0001644",
       "HP:0012664",
       "HP:0001635",
-      "HP:0001699"
+      "HP:0001699",
+      "HP:0001640",
+      "HP:0031295",
+      "HP:0100598",
+      "HP:0011703",
+      "HP:0010872",
+      "HP:0002789",
+      "HP:0002615",
+      "HP:0000975",
+      "HP:0030148"
     ],
     "frequencies": [
       "OBLIGATE"
@@ -146097,11 +146262,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Dilated_Cardiomyopathy_1R.yaml",
     "page_url": "../pages/disorders/Dilated_Cardiomyopathy_1R.html",
-    "num_phenotypes": 4,
+    "num_phenotypes": 13,
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "15",
+    "causal_graph_edges": "22",
     "causal_graph_longest_path": "6"
   },
   {
@@ -178524,7 +178689,9 @@ window.searchData = [
       "Fascioliasis",
       "Paragonimiasis",
       "Echinostomiasis",
-      "Fasciolopsiasis"
+      "Fasciolopsiasis",
+      "Heterophyiasis",
+      "Metagonimiasis"
     ],
     "description": "Foodborne trematodiases are infections with food-borne trematodes, including liver, lung, and intestinal flukes.",
     "pathophysiology": [],
@@ -188770,14 +188937,16 @@ window.searchData = [
     ],
     "biological_processes": [
       "Bilirubin conjugation",
-      "Bilirubin hepatic transport"
+      "Bilirubin hepatic transport",
+      "xenobiotic glucuronidation (SN-38 and other UGT1A1 drug substrates)"
     ],
     "phenotypes": [
       "Mild Unconjugated Hyperbilirubinemia",
       "Jaundice",
       "Jaundice-Associated Gastrointestinal Symptoms",
       "Cholelithiasis",
-      "Fatigue"
+      "Fatigue",
+      "Neonatal Hyperbilirubinemia"
     ],
     "phenotype_categories": [
       "Biochemical",
@@ -188794,7 +188963,8 @@ window.searchData = [
       "HP:0000952",
       "HP:0002027",
       "HP:0001081",
-      "HP:0012378"
+      "HP:0012378",
+      "HP:0003265"
     ],
     "frequencies": [
       "OBLIGATE",
@@ -188821,11 +188991,11 @@ window.searchData = [
     ],
     "source_file": "Gilberts_Syndrome.yaml",
     "page_url": "../pages/disorders/Gilbert's_Syndrome.html",
-    "num_phenotypes": 5,
+    "num_phenotypes": 6,
     "num_pathophysiology": 6,
     "num_genes": 5,
     "num_treatments": 3,
-    "causal_graph_edges": "26",
+    "causal_graph_edges": "27",
     "causal_graph_longest_path": "4"
   },
   {
@@ -192441,6 +192611,195 @@ window.searchData = [
     "num_treatments": 4,
     "causal_graph_edges": "33",
     "causal_graph_longest_path": "7"
+  },
+  {
+    "name": "Gnathostomiasis",
+    "disease_id": "MONDO:0005776",
+    "category": "Infectious Disease",
+    "parents": [
+      "Nematode infectious disease",
+      "Foodborne parasitic disease"
+    ],
+    "creation_date": "2026-11-30T01:56:23Z",
+    "updated_date": null,
+    "subtypes": [
+      "Deep Migratory Type",
+      "Superficial Creeping Eruption Type"
+    ],
+    "description": "Gnathostomiasis is a foodborne zoonotic infection with the advanced third-stage larva of spirurid nematodes of the genus Gnathostoma. Gnathostoma spinigerum causes most human disease and is the agent in Asia; G. binucleatum is the agent in the Americas; G. hispidum, G. doloresi and G. nipponicum cause sporadic, mostly superficial infections reported almost only from Japan. The adult worm lives in a tumour-like mass in the stomach or oesophageal wall of cats, dogs, pigs, weasels and other carnivores; eggs hatch in fresh water, copepods are the first intermediate host, and fish and amphibians are second intermediate hosts, with snakes, birds and other animals acting as paratenic hosts. People are infected mainly by eating raw or undercooked freshwater fish (dishes such as koi pla in Thailand, sashimi in Japan and ceviche in Latin America), frogs, snakes or poultry, and possibly by drinking water containing infected copepods. Humans are accidental dead-end hosts: the larva does not reach patency, but penetrates the gut wall and wanders through the tissues for months to years, releasing proteases and causing mechanical damage, haemorrhage and eosinophil-rich inflammation along its track. The commonest form is cutaneous larva migrans, seen as intermittent migratory subcutaneous swellings or, with superficial migration, serpiginous creeping eruptions. Visceral, ocular and neurological forms are less common; neurognathostomiasis, reported almost only from Thailand, presents as radiculomyelitis with severe radicular pain followed by paralysis, eosinophilic meningitis, and subarachnoid or intracerebral haemorrhage, and has a high case fatality. Blood eosinophilia is common. Diagnosis rests on exposure history, the clinical picture, eosinophilia and serology (an immunoblot detecting antibody to a 24 kDa larval antigen), with definitive diagnosis by recovering the larva and supportive MRI in CNS disease. Albendazole and ivermectin are the drugs used, relapse is frequent, and accessible larvae are removed surgically; corticosteroids are used as an adjunct in neurological disease without trial evidence.",
+    "pathophysiology": [
+      "Ingestion and Gut Wall Penetration by the Third-Stage Larva",
+      "Aberrant Larval Migration Without Maturation in the Human Host",
+      "Protease-Mediated Larval Invasion of Host Tissues",
+      "Mechanical Tissue Damage and Haemorrhage Along the Larval Track",
+      "Type 2 Immune Response to Larval Antigens",
+      "Eosinophil Expansion and Recruitment",
+      "Eosinophilic Inflammation Around the Migrating Larva",
+      "Deep Subcutaneous Larval Migration",
+      "Superficial Dermal Larval Migration",
+      "Visceral Larval Migration",
+      "Ocular Larval Invasion",
+      "Larval Invasion of Spinal Nerve Roots and Spinal Cord",
+      "Intracranial Larval Migration and Haemorrhage",
+      "Natural Death of the Larva and Resolution",
+      "Outward Migration and Expulsion of the Larva"
+    ],
+    "cell_types": [
+      "T-helper 2 cell",
+      "eosinophil"
+    ],
+    "cell_type_ids": [
+      "CL:0000546",
+      "CL:0000771"
+    ],
+    "biological_processes": [
+      "degradation of host extracellular matrix by larval proteases",
+      "type 2 immune response",
+      "eosinophil chemotaxis",
+      "inflammatory response"
+    ],
+    "phenotypes": [
+      "Fever",
+      "Abdominal pain",
+      "Nausea",
+      "Vomiting",
+      "Anorexia",
+      "Arthralgia",
+      "Intermittent migratory subcutaneous swelling",
+      "Serpiginous creeping eruption",
+      "Pruritus",
+      "Localized pain over the migrating lesion",
+      "Palpebral edema",
+      "Increased total eosinophil count",
+      "Cough",
+      "Chest pain",
+      "Pleural effusion",
+      "Pneumothorax",
+      "Gastric perforation",
+      "Hematuria",
+      "Tinnitus",
+      "Hearing impairment",
+      "Reduced visual acuity",
+      "Ocular pain",
+      "Red eye",
+      "Uveitis",
+      "Ocular hypertension",
+      "Blindness",
+      "Optic atrophy",
+      "Severe radicular pain",
+      "Paresthesia",
+      "Myelitis",
+      "Paraplegia",
+      "Tetraparesis",
+      "Neurogenic bladder",
+      "Eosinophilic meningitis",
+      "Cerebrospinal fluid eosinophilia",
+      "Subarachnoid hemorrhage",
+      "Cerebral hemorrhage",
+      "Headache",
+      "Nuchal rigidity",
+      "Cranial nerve paralysis",
+      "Hemiparesis",
+      "Coma"
+    ],
+    "phenotype_categories": [
+      "Systemic",
+      "Digestive",
+      "Musculoskeletal",
+      "Dermatological",
+      "Ocular",
+      "Hematological",
+      "Respiratory",
+      "Genitourinary",
+      "Ear",
+      "Neurological"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Constitutional",
+      "Digestive",
+      "Ear",
+      "Eye",
+      "Genitourinary",
+      "Head and Neck",
+      "Immune",
+      "Integument",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0001945",
+      "HP:0002027",
+      "HP:0002018",
+      "HP:0002013",
+      "HP:0002039",
+      "HP:0002829",
+      "HP:0012490",
+      "HP:0025527",
+      "HP:0000989",
+      "HP:0012531",
+      "HP:0100540",
+      "HP:0001880",
+      "HP:0012735",
+      "HP:0100749",
+      "HP:0002202",
+      "HP:0002107",
+      "HP:6000383",
+      "HP:0000790",
+      "HP:0000360",
+      "HP:0000365",
+      "HP:0007663",
+      "HP:0200026",
+      "HP:0025337",
+      "HP:0000554",
+      "HP:0007906",
+      "HP:0000618",
+      "HP:0000648",
+      "HP:0033345",
+      "HP:0003401",
+      "HP:0012486",
+      "HP:0010550",
+      "HP:0002273",
+      "HP:0000011",
+      "HP:0001287",
+      "HP:6000824",
+      "HP:0002138",
+      "HP:0001342",
+      "HP:0002315",
+      "HP:0031179",
+      "HP:0006824",
+      "HP:0001269",
+      "HP:0001259"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Albendazole",
+      "Ivermectin",
+      "Albendazole plus ivermectin",
+      "Surgical removal of the larva",
+      "Adjunctive corticosteroids in neurognathostomiasis"
+    ],
+    "environmental": [
+      "Eating raw or undercooked freshwater fish",
+      "Eating raw or undercooked frog meat",
+      "Eating raw or undercooked snake meat",
+      "Eating raw or undercooked poultry",
+      "Drinking untreated water containing infected copepods",
+      "Travel to or residence in an endemic area"
+    ],
+    "biochemical": [],
+    "source_file": "Gnathostomiasis.yaml",
+    "page_url": "../pages/disorders/Gnathostomiasis.html",
+    "num_phenotypes": 42,
+    "num_pathophysiology": 15,
+    "num_genes": 0,
+    "num_treatments": 5,
+    "causal_graph_edges": "70",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Goldberg-Shprintzen Syndrome",
@@ -209948,6 +210307,126 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Heterophyiasis",
+    "disease_id": "MONDO:0004662",
+    "category": "Infectious Disease",
+    "parents": [
+      "Trematode infectious disease",
+      "Foodborne parasitic disease",
+      "Intestinal helminthiasis"
+    ],
+    "creation_date": "2026-11-29T21:37:45Z",
+    "updated_date": null,
+    "subtypes": [
+      "H. heterophyes infection",
+      "H. nocens infection"
+    ],
+    "description": "Heterophyiasis is infection of the small intestine with minute heterophyid flukes of the genus Heterophyes, chiefly H. heterophyes in the Nile Delta of Egypt, Sudan, the Middle East and the Mediterranean, and H. nocens in Korea and Japan. People, dogs, cats and other fish-eating mammals and birds are infected by eating raw, undercooked or insufficiently salted brackish- or freshwater fish, mainly mullet, tilapia and gobies, that carry encysted metacercariae. The first intermediate hosts are brackish-water snails, Pirenella conica in the Middle East and Cerithidea species in East Asia. The adult flukes, 1-2 mm long, live in the crypts and between the villi of the middle small intestine, where they cause mild inflammation, superficial ulceration and, in animal models, villous atrophy with crypt hyperplasia. Most infections are asymptomatic or cause mild abdominal pain, diarrhoea, lethargy, anorexia and weight loss, and eosinophilia may be present. Rarely, flukes penetrate the mucosa and their eggs reach the bloodstream through the lymphatics; egg deposition in the brain has been reported with H. heterophyes and H. nocens, and egg deposition in the heart with myocardial and valvular damage has been reported, mainly in immunocompromised people and mostly with related heterophyid species. Diagnosis rests on small operculate eggs in stool, which cannot be told apart reliably from the eggs of other heterophyids or of Clonorchis and Opisthorchis, so species identification needs recovered adult worms or molecular methods. Praziquantel in a single dose is curative, and prevention depends on cooking fish.",
+    "pathophysiology": [
+      "Small-Intestinal Colonization by Heterophyes Flukes",
+      "Mucosal Inflammation at Fluke Attachment Sites",
+      "Enterocyte Apoptosis",
+      "Villous Atrophy",
+      "Impaired Intestinal Absorption",
+      "Host Antibody Response to Heterophyes",
+      "Mucosal Penetration and Lymphatic-Haematogenous Egg Dissemination",
+      "Cerebral Egg Deposition",
+      "Cardiac Egg Deposition"
+    ],
+    "cell_types": [
+      "enterocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000584"
+    ],
+    "biological_processes": [
+      "inflammatory response",
+      "apoptotic process",
+      "intestinal absorption",
+      "immunoglobulin production"
+    ],
+    "phenotypes": [
+      "Abdominal pain",
+      "Diarrhea",
+      "Anorexia",
+      "Nausea",
+      "Dyspepsia",
+      "Epigastric pain",
+      "Vomiting",
+      "Malabsorption",
+      "Weight loss",
+      "Lethargy",
+      "Fatigue",
+      "Increased total eosinophil count",
+      "Increased circulating IgE concentration",
+      "Seizure",
+      "Brain abscess",
+      "Abnormal myocardium morphology",
+      "Abnormal heart valve morphology"
+    ],
+    "phenotype_categories": [
+      "Gastrointestinal",
+      "Constitutional",
+      "Hematologic",
+      "Immunologic",
+      "Neurological",
+      "Cardiovascular"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Cellular",
+      "Constitutional",
+      "Digestive",
+      "Growth",
+      "Immune",
+      "Metabolism",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0002027",
+      "HP:0002014",
+      "HP:0002039",
+      "HP:0002018",
+      "HP:0410281",
+      "HP:0410019",
+      "HP:0002013",
+      "HP:0002024",
+      "HP:0001824",
+      "HP:0001254",
+      "HP:0012378",
+      "HP:0001880",
+      "HP:0003212",
+      "HP:0001250",
+      "HP:0030049",
+      "HP:0001637",
+      "HP:0001654"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Praziquantel",
+      "Niclosamide",
+      "Bithionol",
+      "Mirazid (myrrh extract)",
+      "Prevention by cooking or freezing fish and health education"
+    ],
+    "environmental": [
+      "Eating raw, undercooked or salted brackish- or freshwater fish",
+      "Fishing occupation and residence around the northern Nile Delta lakes",
+      "Immunosuppression"
+    ],
+    "biochemical": [],
+    "source_file": "Heterophyiasis.yaml",
+    "page_url": "../pages/disorders/Heterophyiasis.html",
+    "num_phenotypes": 17,
+    "num_pathophysiology": 9,
+    "num_genes": 0,
+    "num_treatments": 5,
+    "causal_graph_edges": "28",
+    "causal_graph_longest_path": "5"
+  },
+  {
     "name": "Heterotaxy Visceral 12 Autosomal",
     "disease_id": "MONDO:0859222",
     "category": "Mendelian",
@@ -211663,8 +212142,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 5,
     "num_treatments": 4,
-    "causal_graph_edges": "5",
-    "causal_graph_longest_path": "1"
+    "causal_graph_edges": "22",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Houge-Janssens Syndrome",
@@ -214716,8 +215195,10 @@ window.searchData = [
       "sodium ion transmembrane transport",
       "membrane depolarization",
       "regulation of membrane potential",
+      "repetitive muscle fibre action potentials (myotonic after-discharges)",
       "potassium ion transmembrane transport",
-      "skeletal muscle contraction"
+      "skeletal muscle contraction",
+      "muscle fibre action potential generation"
     ],
     "phenotypes": [
       "Episodic Flaccid Weakness",
@@ -214725,16 +215206,23 @@ window.searchData = [
       "Myotonia",
       "Paramyotonia",
       "Permanent Proximal Muscle Weakness",
-      "Weakness of Ocular, Bulbar, Respiratory and Trunk Muscles"
+      "Weakness of Ocular, Bulbar, Respiratory and Trunk Muscles",
+      "Myotonic Discharges on Needle EMG",
+      "Percussion Myotonia",
+      "Post-Exercise Decrement of Compound Muscle Action Potential Amplitude",
+      "Fatty Replacement of Lower-Limb Muscles",
+      "Skeletal Muscle Atrophy"
     ],
     "phenotype_categories": [
       "Clinical",
       "Laboratory",
-      "Musculoskeletal"
+      "Musculoskeletal",
+      "Electrophysiological"
     ],
     "phenotype_hpo_categories": [
       "Metabolism",
       "Musculoskeletal",
+      "Nervous System",
       "Respiratory"
     ],
     "phenotype_ids": [
@@ -214743,9 +215231,17 @@ window.searchData = [
       "HP:0002486",
       "HP:0011809",
       "HP:0009073",
-      "HP:0004889"
+      "HP:0004889",
+      "HP:0100284",
+      "HP:0010548",
+      "HP:0033383",
+      "HP:0012548",
+      "HP:0003202"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "FREQUENT",
+      "VERY_FREQUENT"
+    ],
     "genes": [
       "SCN4A"
     ],
@@ -214767,11 +215263,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Hyperkalemic_Periodic_Paralysis.yaml",
     "page_url": "../pages/disorders/Hyperkalemic_Periodic_Paralysis.html",
-    "num_phenotypes": 6,
+    "num_phenotypes": 11,
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 7,
-    "causal_graph_edges": "38",
+    "causal_graph_edges": "43",
     "causal_graph_longest_path": "6"
   },
   {
@@ -229006,7 +229502,7 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "21",
+    "causal_graph_edges": "24",
     "causal_graph_longest_path": "6"
   },
   {
@@ -238923,16 +239419,19 @@ window.searchData = [
       "CL:0000233"
     ],
     "biological_processes": [
+      "conversion of prekallikrein to kallikrein by factor XIIa",
       "Factor XII activation",
       "blood coagulation, intrinsic pathway",
       "tissue factor and factor VIIa initiated coagulation, unaffected",
       "plasma kallikrein-kinin cascade",
       "bradykinin biosynthetic process",
-      "fibrinolysis"
+      "fibrinolysis",
+      "kaolin-activated plasmin generation"
     ],
     "phenotypes": [
       "Severely Reduced Plasma Prekallikrein Activity",
       "Prolonged Partial Thromboplastin Time",
+      "Prolonged Whole-Blood Clotting Time",
       "Abnormal Bleeding",
       "Hypertension"
     ],
@@ -238948,6 +239447,7 @@ window.searchData = [
     "phenotype_ids": [
       "HP:0034371",
       "HP:0003645",
+      "HP:0005542",
       "HP:0001892",
       "HP:0000822"
     ],
@@ -238967,11 +239467,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Inherited_Prekallikrein_Deficiency.yaml",
     "page_url": "../pages/disorders/Inherited_Prekallikrein_Deficiency.html",
-    "num_phenotypes": 4,
+    "num_phenotypes": 5,
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "21",
+    "causal_graph_edges": "22",
     "causal_graph_longest_path": "6"
   },
   {
@@ -256933,6 +257433,7 @@ window.searchData = [
       "CL:0000681"
     ],
     "biological_processes": [
+      "basement membrane assembly",
       "basement membrane organization",
       "formation of radial glial scaffolds",
       "neuron migration",
@@ -257000,8 +257501,8 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "9",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "25",
+    "causal_graph_longest_path": "9"
   },
   {
     "name": "LAMB2-Related Infantile-Onset Nephrotic Syndrome",
@@ -271692,7 +272193,8 @@ window.searchData = [
       "CL:0000148"
     ],
     "biological_processes": [
-      "base-excision repair initiated by removal of deaminated bases"
+      "base-excision repair initiated by removal of deaminated bases",
+      "base-excision repair"
     ],
     "phenotypes": [
       "Uveal Melanoma",
@@ -273066,8 +273568,8 @@ window.searchData = [
     "num_pathophysiology": 9,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "17",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "22",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "MEGF10-Related Myopathy",
@@ -287984,6 +288486,112 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Metagonimiasis",
+    "disease_id": "MONDO:0004666",
+    "category": "Infectious Disease",
+    "parents": [
+      "Trematode infectious disease",
+      "Foodborne parasitic disease",
+      "Intestinal helminthiasis"
+    ],
+    "creation_date": "2026-11-29T23:59:43Z",
+    "updated_date": null,
+    "subtypes": [
+      "M. yokogawai infection",
+      "M. takahashii infection",
+      "M. miyatai infection"
+    ],
+    "description": "Metagonimiasis is infection of the small intestine with minute heterophyid flukes of the genus Metagonimus, chiefly M. yokogawai, with M. takahashii and M. miyatai as the other two human-infecting species in Korea and Japan. People, dogs, cats, rats and fish-eating birds are infected by eating raw or undercooked freshwater fish that carry encysted metacercariae, above all the sweetfish (ayu, Plecoglossus altivelis), and also dace, pale chub and carp. The first intermediate hosts are freshwater snails of the genus Semisulcospira. The disease is endemic in the Far East, with foci along the rivers and streams of the southern and eastern coasts of Korea, in Japan, China, Taiwan and the Amur and Ussuri valleys of the Russian Far East. The adult flukes, 1-2.5 mm long, live in the intervillous spaces and crypts of the jejunum, where they erode enterocytes and cause villous atrophy, crypt hyperplasia and inflammatory infiltration of the mucosa; brush-border enzyme activity falls and absorption is impaired. Most light infections are asymptomatic; heavier infections cause abdominal pain, diarrhoea, indigestion, lethargy, anorexia, malabsorption and weight loss, and eosinophilia can occur. The mucosal lesion regresses within about four weeks as a mucosal immune response develops. In immunosuppressed animals the flukes invade the submucosa, and egg migration to the heart and brain is stated to occur, though no case confirmed to Metagonimus was found. Diagnosis rests on small operculate eggs in stool, which cannot be told reliably from the eggs of other heterophyids or of Clonorchis, so species identification needs adult worms recovered after treatment or molecular methods. A single dose of praziquantel is curative, and prevention depends on not eating raw freshwater fish.",
+    "pathophysiology": [
+      "Small-Intestinal Colonization by Metagonimus Flukes",
+      "Enterocyte Erosion in the Intervillous Space",
+      "Villous Atrophy",
+      "Mucosal Inflammatory Cell Infiltration",
+      "Impaired Intestinal Absorption",
+      "Mucosal Immune Response to Metagonimus",
+      "Spontaneous Worm Expulsion",
+      "Submucosal Invasion in Immunocompromised Hosts",
+      "Extraintestinal Egg Migration"
+    ],
+    "cell_types": [
+      "enterocyte",
+      "mucosal mast cell",
+      "intraepithelial lymphocyte",
+      "small intestine goblet cell"
+    ],
+    "cell_type_ids": [
+      "CL:0019033",
+      "CL:0000485",
+      "CL:0002496",
+      "CL:1000495"
+    ],
+    "biological_processes": [
+      "inflammatory response",
+      "intestinal absorption",
+      "mucosal immune response"
+    ],
+    "phenotypes": [
+      "Abdominal pain",
+      "Diarrhea",
+      "Dyspepsia",
+      "Anorexia",
+      "Malabsorption",
+      "Weight loss",
+      "Lethargy",
+      "Increased total eosinophil count",
+      "Pleural effusion"
+    ],
+    "phenotype_categories": [
+      "Gastrointestinal",
+      "Constitutional",
+      "Hematologic",
+      "Respiratory"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Constitutional",
+      "Digestive",
+      "Growth",
+      "Immune",
+      "Metabolism",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0002027",
+      "HP:0002014",
+      "HP:0410281",
+      "HP:0002039",
+      "HP:0002024",
+      "HP:0001824",
+      "HP:0001254",
+      "HP:0001880",
+      "HP:0002202"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Praziquantel",
+      "Niclosamide",
+      "Albendazole",
+      "Prevention by not eating raw freshwater fish and health education"
+    ],
+    "environmental": [
+      "Eating raw or undercooked freshwater fish",
+      "Residence along endemic rivers and streams",
+      "Immunosuppression"
+    ],
+    "biochemical": [],
+    "source_file": "Metagonimiasis.yaml",
+    "page_url": "../pages/disorders/Metagonimiasis.html",
+    "num_phenotypes": 9,
+    "num_pathophysiology": 9,
+    "num_genes": 0,
+    "num_treatments": 4,
+    "causal_graph_edges": "30",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Metaphyseal anadysplasia",
     "disease_id": "MONDO:0015177",
     "category": "Mendelian",
@@ -300018,8 +300626,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 2,
     "num_treatments": 4,
-    "causal_graph_edges": "9",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "32",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Mullerian Aplasia and Hyperandrogenism",
@@ -306317,7 +306925,7 @@ window.searchData = [
     "creation_date": "2026-10-22T20:30:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "Nonsyndromic early-onset high myopia inherited as an autosomal dominant trait and caused by heterozygous loss-of-function variants in SLC39A5, which encodes the zinc transporter ZIP5. The founding family carried a nonsense variant and showed myopia before 10 years of age, refractive errors down to -25 diopters, axial lengths above 26 mm and myopic fundus changes. Later Chinese high myopia cohorts found further rare truncating and missense SLC39A5 variants in a small fraction of probands. Cell studies suggest that loss of ZIP5 lowers intracellular zinc, destabilizes Smad proteins and reduces TGF-beta-driven extracellular matrix synthesis, a plausible route to scleral weakening and axial elongation, but no animal model of the eye phenotype has been reported.",
+    "description": "Nonsyndromic early-onset high myopia inherited as an autosomal dominant trait and caused by heterozygous loss-of-function variants in SLC39A5, which encodes the zinc transporter ZIP5. The founding family carried a nonsense variant and showed myopia before 10 years of age, refractive errors down to -25 diopters, axial lengths above 26 mm and myopic fundus changes. Later Chinese high myopia cohorts found further rare truncating and missense SLC39A5 variants in a small fraction of probands. Knockout cells and patient lymphocytes suggest that loss of ZIP5 lowers intracellular zinc; in knockout cells this destabilizes Smad proteins and reduces TGF-beta-driven extracellular matrix synthesis, a plausible route to scleral weakening and axial elongation, but no animal model of the eye phenotype has been reported.",
     "pathophysiology": [
       "SLC39A5 Loss of Function",
       "Reduced Intracellular Zinc",
@@ -306329,7 +306937,11 @@ window.searchData = [
     "cell_type_ids": [],
     "biological_processes": [
       "zinc ion import across plasma membrane",
+      "intracellular zinc ion homeostasis",
       "TGF-beta receptor signaling pathway",
+      "SMAD protein signal transduction",
+      "BMP signaling pathway",
+      "Smad protein stabilization",
       "collagen biosynthetic process",
       "extracellular matrix organization"
     ],
@@ -310843,6 +311455,7 @@ window.searchData = [
       "SLC26A6-related hyperoxaluria",
       "Dent disease",
       "Absorptive hypercalciuria 2",
+      "Pseudoxanthoma elasticum",
       "HHRH"
     ],
     "description": "Nephrolithiasis (kidney stone disease) is the formation of mineral calculi in the renal calyces and pelvis. It is a common, recurrent disease with roughly 50% heritability. Most cases arise from an interaction between diet, fluid intake, metabolic comorbidity and many genetic factors of small effect, but a minority of stone formers carry a rare variant of large effect in a single gene. These range from fully penetrant recessive Mendelian disorders (cystinuria, primary hyperoxaluria, Dent disease) to heterozygous risk alleles with incomplete penetrance (SLC34A3, ABCC6, monoallelic SLC7A9). Each form acts through one of a small set of urinary intermediates: excess urinary calcium, oxalate, phosphate or cystine, deficient citrate, or deficient pyrophosphate, a mineralization inhibitor. These raise urinary supersaturation with a lithogenic mineral or remove a brake on crystallization. The crystals nucleate, are retained on the papillary surface, often on interstitial calcium phosphate (Randall's) plaque, and grow into a calculus. This entry models the common disease and its shared chain. The fully penetrant Mendelian forms are curated in their own entries and listed here as pointer subtypes.",
@@ -310883,6 +311496,7 @@ window.searchData = [
       "renal cystine reabsorption",
       "ATP export",
       "inhibition of ectopic mineralization",
+      "ectopic mineralization",
       "insulin signalling",
       "renal excretion of lithogenic solutes",
       "crystal-epithelial cell adhesion"
@@ -310901,7 +311515,9 @@ window.searchData = [
       "Hydronephrosis",
       "Uric acid nephrolithiasis",
       "Struvite nephrolithiasis",
-      "Chronic kidney disease"
+      "Chronic kidney disease",
+      "Nephrocalcinosis",
+      "Decreased plasma pyrophosphate"
     ],
     "phenotype_categories": [
       "Renal",
@@ -310926,7 +311542,9 @@ window.searchData = [
       "HP:0000126",
       "HP:0000791",
       "HP:0030035",
-      "HP:0012622"
+      "HP:0012622",
+      "HP:0000121",
+      "HP:0100529"
     ],
     "frequencies": [
       "OBLIGATE",
@@ -310960,11 +311578,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Nephrolithiasis.yaml",
     "page_url": "../pages/disorders/Nephrolithiasis.html",
-    "num_phenotypes": 14,
+    "num_phenotypes": 16,
     "num_pathophysiology": 17,
     "num_genes": 4,
     "num_treatments": 9,
-    "causal_graph_edges": "48",
+    "causal_graph_edges": "51",
     "causal_graph_longest_path": "8"
   },
   {
@@ -315894,8 +316512,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "23",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "41",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Neurodevelopmental Disorder With Poor Growth, Large Ears, And Dysmorphic Facies",
@@ -316045,7 +316663,9 @@ window.searchData = [
     "genes": [
       "EXOC7"
     ],
-    "treatments": [],
+    "treatments": [
+      "Supportive care"
+    ],
     "environmental": [],
     "biochemical": [],
     "source_file": "Neurodevelopmental_Disorder_With_Seizures_And_Brain_Atrophy.yaml",
@@ -316053,7 +316673,7 @@ window.searchData = [
     "num_phenotypes": 12,
     "num_pathophysiology": 5,
     "num_genes": 1,
-    "num_treatments": 0,
+    "num_treatments": 1,
     "causal_graph_edges": "23",
     "causal_graph_longest_path": "6"
   },
@@ -339482,7 +340102,7 @@ window.searchData = [
     "creation_date": "2026-10-25T00:00:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "PRPF8-related retinopathy (retinitis pigmentosa 13, RP13) is an autosomal dominant rod-cone degeneration caused by heterozygous variants in PRPF8, the central scaffold protein of the U5 snRNP and the spliceosome's catalytic core. Variants cluster in the C-terminal Jab1/MPN region that regulates the Brr2 RNA helicase, and most are thought to act through altered helicase regulation rather than simple loss of PRPF8. The result is defective 5' splice-site selection and cryptic splicing that falls mainly on ciliary and retina-specific transcripts, followed by photoreceptor degeneration with night blindness and constricting visual fields. Expressivity varies within families and penetrance is incomplete. PRPF8 accounts for about 2 to 3 percent of autosomal dominant retinitis pigmentosa, and cystoid macular edema is unusually common.",
+    "description": "PRPF8-related retinopathy (retinitis pigmentosa 13, RP13) is an autosomal dominant rod-cone degeneration caused by heterozygous variants in PRPF8, the central scaffold protein of the U5 snRNP and the spliceosome's catalytic core. Variants cluster in the C-terminal Jab1/MPN region that regulates the Brr2 RNA helicase, and most are thought to act through altered helicase regulation rather than simple loss of PRPF8. The result is defective 5' splice-site selection and cryptic splicing that falls mainly on ciliary and retina-specific transcripts, followed by photoreceptor degeneration with night blindness, usually beginning in childhood or the teens, constricting visual fields and, in some patients, RPE atrophy. Expressivity varies within families and penetrance is incomplete. PRPF8 accounts for about 2 to 3 percent of autosomal dominant retinitis pigmentosa, and cystoid macular edema is unusually common.",
     "pathophysiology": [
       "PRPF8 C-Terminal Variant",
       "Impaired Regulation of the Brr2 Helicase",
@@ -339502,15 +340122,21 @@ window.searchData = [
     ],
     "biological_processes": [
       "Brr2-driven U4/U6 release during spliceosome activation",
+      "U4/U6.U5 tri-snRNP assembly",
       "mRNA 5'-splice site recognition",
-      "photoreceptor cilium assembly"
+      "pre-mRNA splicing",
+      "photoreceptor cilium assembly",
+      "photoreceptor outer segment formation",
+      "RPE apicobasal polarity",
+      "RPE phagocytosis of outer segments"
     ],
     "phenotypes": [
       "Night blindness",
       "Constriction of peripheral visual field",
       "Rod-cone dystrophy",
       "Abnormal electroretinogram",
-      "Cystoid macular edema"
+      "Cystoid macular edema",
+      "Retinal pigment epithelial atrophy"
     ],
     "phenotype_categories": [
       "Ophthalmological"
@@ -339523,11 +340149,13 @@ window.searchData = [
       "HP:0001133",
       "HP:0000510",
       "HP:0000512",
-      "HP:0011505"
+      "HP:0011505",
+      "HP:0007722"
     ],
     "frequencies": [
       "VERY_FREQUENT",
-      "FREQUENT"
+      "FREQUENT",
+      "4/6 living affected members of one family"
     ],
     "genes": [
       "PRPF8"
@@ -339539,11 +340167,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "PRPF8-Related_Retinopathy.yaml",
     "page_url": "../pages/disorders/PRPF8-Related_Retinopathy.html",
-    "num_phenotypes": 5,
+    "num_phenotypes": 6,
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "10",
+    "causal_graph_edges": "11",
     "causal_graph_longest_path": "5"
   },
   {
@@ -340174,6 +340802,77 @@ window.searchData = [
     "num_treatments": 3,
     "causal_graph_edges": "28",
     "causal_graph_longest_path": "3"
+  },
+  {
+    "name": "PTPA-Related Early-Onset Parkinsonism with Intellectual Disability",
+    "disease_id": "MONDO:0957576",
+    "category": "Mendelian",
+    "parents": [
+      "Movement Disorder",
+      "Autosomal Recessive Early-Onset Parkinsonism"
+    ],
+    "creation_date": "2026-11-27T02:50:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "PTPA-related early-onset parkinsonism with intellectual disability (PARK25) is an autosomal-recessive disorder caused by biallelic missense variants in PTPA (previous symbol PPP2R4), which encodes a major activator of protein phosphatase 2A (PP2A). The disease-associated variants destabilise PTPA RNA and protein, lowering the level of assembled PP2A and impairing its activation. PP2A is the major serine/threonine phosphatase of the brain and regulates proteins central to neurodegeneration (alpha-synuclein, tau, LRRK2), so its failure defines a distinct PP2A/phosphatase arm of early-onset parkinsonism, separate from the mitochondrial (PRKN/PINK1, VPS13C) and presynaptic-endocytic (SYNJ1/DNAJC6) arms. The phenotype is juvenile-onset, levodopa-responsive akinetic-rigid parkinsonism accompanied by intellectual disability; the motor syndrome responds to levodopa and to subthalamic deep brain stimulation.",
+    "pathophysiology": [
+      "PP2A Phosphatase Activation Failure",
+      "Striatal Dopamine Deficiency and Basal Ganglia Circuit Dysfunction"
+    ],
+    "cell_types": [
+      "neuron",
+      "dopaminergic neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0000540",
+      "CL:0000700"
+    ],
+    "biological_processes": [
+      "dopamine secretion"
+    ],
+    "phenotypes": [
+      "Parkinsonism",
+      "Intellectual Disability",
+      "Tremor",
+      "Rigidity",
+      "Bradykinesia",
+      "Levodopa-induced Dyskinesia"
+    ],
+    "phenotype_categories": [
+      "Motor",
+      "Neurologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001300",
+      "HP:0001249",
+      "HP:0001337",
+      "HP:0002063",
+      "HP:0002067",
+      "HP:0100660"
+    ],
+    "frequencies": [],
+    "genes": [
+      "PTPA"
+    ],
+    "treatments": [
+      "Levodopa",
+      "Subthalamic Deep Brain Stimulation",
+      "Genetic Counseling"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "PTPA-Related_Early-Onset_Parkinsonism_With_Intellectual_Disability.yaml",
+    "page_url": "../pages/disorders/PTPA-Related_Early-Onset_Parkinsonism_with_Intellectual_Disability.html",
+    "num_phenotypes": 6,
+    "num_pathophysiology": 2,
+    "num_genes": 1,
+    "num_treatments": 3,
+    "causal_graph_edges": "13",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "PUM1-Associated Developmental Disability, Ataxia, and Seizure Syndrome",
@@ -367377,6 +368076,8 @@ window.searchData = [
     ],
     "biological_processes": [
       "ATP export",
+      "inhibition of ectopic mineralization",
+      "ectopic mineralization",
       "Biomineral tissue development"
     ],
     "phenotypes": [
@@ -367391,6 +368092,8 @@ window.searchData = [
       "Gastrointestinal Hemorrhage",
       "Ischemic Stroke",
       "Kidney Stones",
+      "Nephrocalcinosis",
+      "Decreased plasma pyrophosphate",
       "Renovascular Hypertension"
     ],
     "phenotype_categories": [
@@ -367399,7 +368102,8 @@ window.searchData = [
       "Cardiovascular",
       "Gastrointestinal",
       "Neurologic",
-      "Renal"
+      "Renal",
+      "Metabolic"
     ],
     "phenotype_hpo_categories": [
       "Blood",
@@ -367408,6 +368112,7 @@ window.searchData = [
       "Eye",
       "Genitourinary",
       "Integument",
+      "Metabolism",
       "Musculoskeletal",
       "Nervous System"
     ],
@@ -367423,6 +368128,8 @@ window.searchData = [
       "HP:0002239",
       "HP:0001297",
       "HP:0000787",
+      "HP:0000121",
+      "HP:0100529",
       "HP:0100817"
     ],
     "frequencies": [
@@ -367446,11 +368153,11 @@ window.searchData = [
     ],
     "source_file": "Pseudoxanthoma_Elasticum.yaml",
     "page_url": "../pages/disorders/Pseudoxanthoma_Elasticum.html",
-    "num_phenotypes": 12,
+    "num_phenotypes": 14,
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 7,
-    "causal_graph_edges": "28",
+    "causal_graph_edges": "30",
     "causal_graph_longest_path": "6"
   },
   {
@@ -400755,7 +401462,9 @@ window.searchData = [
     "biological_processes": [
       "protein refolding",
       "cellular respiration",
+      "mitochondrial respiratory chain complex I assembly",
       "reactive oxygen species production",
+      "regulation of mitochondrial membrane potential",
       "apoptotic process",
       "neutrophil differentiation"
     ],
@@ -400765,20 +401474,26 @@ window.searchData = [
       "Myeloid maturation arrest",
       "Myelodysplasia",
       "Neurological involvement",
-      "3-Methylglutaconic aciduria"
+      "3-Methylglutaconic aciduria",
+      "Seizure",
+      "Spasticity",
+      "Cataract"
     ],
     "phenotype_categories": [
       "Hematological",
       "Immunological",
       "Neoplasm",
       "Neurological",
-      "Metabolic"
+      "Metabolic",
+      "Ophthalmological"
     ],
     "phenotype_hpo_categories": [
       "Blood",
+      "Eye",
       "Genitourinary",
       "Immune",
       "Metabolism",
+      "Musculoskeletal",
       "Neoplasm",
       "Nervous System"
     ],
@@ -400788,9 +401503,15 @@ window.searchData = [
       "HP:0410253",
       "HP:0002863",
       "HP:0001263",
-      "HP:0003535"
+      "HP:0003535",
+      "HP:0001250",
+      "HP:0001257",
+      "HP:0000518"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "OBLIGATE",
+      "OCCASIONAL"
+    ],
     "genes": [
       "CLPB"
     ],
@@ -400802,7 +401523,7 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Severe_Congenital_Neutropenia_9.yaml",
     "page_url": "../pages/disorders/Severe_Congenital_Neutropenia_9.html",
-    "num_phenotypes": 6,
+    "num_phenotypes": 9,
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 2,
@@ -412139,18 +412860,23 @@ window.searchData = [
     "description": "Spinal cord ischemia is reduced blood flow to spinal cord tissue from vascular occlusion, systemic hypoperfusion, embolic disease, aortic disease, trauma, or procedure-associated interruption of spinal cord arterial supply. Prolonged ischemia can cause spinal cord infarction and acute noncompressive myelopathy with motor, sensory, and autonomic deficits.",
     "pathophysiology": [
       "Spinal arterial supply disruption",
+      "Ischemic Neuronal Death",
       "Anterior horn and spinal tract ischemic injury"
     ],
     "cell_types": [
       "endothelial cell",
-      "motor neuron"
+      "motor neuron",
+      "neuron"
     ],
     "cell_type_ids": [
       "CL:0000115",
-      "CL:0000100"
+      "CL:0000100",
+      "CL:0000540"
     ],
     "biological_processes": [
-      "response to hypoxia"
+      "response to hypoxia",
+      "response to oxidative stress",
+      "neuron apoptotic process"
     ],
     "phenotypes": [
       "Paraplegia or paraparesis",
@@ -412181,15 +412907,13 @@ window.searchData = [
       "HP:0004374",
       "HP:0002445",
       "HP:0002878",
+      "HP:0002196",
       "HP:0007328",
       "HP:0003418",
       "HP:0012531",
       "HP:0000020"
     ],
-    "frequencies": [
-      "OCCASIONAL",
-      "FREQUENT"
-    ],
+    "frequencies": [],
     "genes": [],
     "treatments": [
       "Rehabilitation and functional recovery planning",
@@ -412205,11 +412929,11 @@ window.searchData = [
     "source_file": "Spinal_Cord_Ischemia.yaml",
     "page_url": "../pages/disorders/Spinal_Cord_Ischemia.html",
     "num_phenotypes": 9,
-    "num_pathophysiology": 2,
+    "num_pathophysiology": 3,
     "num_genes": 0,
     "num_treatments": 3,
-    "causal_graph_edges": "4",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Spinal Muscular Atrophy",
@@ -421212,6 +421936,80 @@ window.searchData = [
     "num_treatments": 3,
     "causal_graph_edges": "26",
     "causal_graph_longest_path": "4"
+  },
+  {
+    "name": "Streptococcus Pneumoniae Discitis",
+    "disease_id": "MONDO:8000003",
+    "category": "Infectious Disease",
+    "parents": [
+      "Bacterial arthritis",
+      "Pneumococcal infection"
+    ],
+    "creation_date": "2026-11-14T11:25:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Streptococcus pneumoniae discitis is a rare invasive pneumococcal infection in which pneumococci involve the normally sterile vertebral endplate and intervertebral-disc space, producing pyogenic spondylodiscitis that presents with localized back pain, fever, elevated inflammatory markers, and usually pneumococcal bacteremia, and a broader spectrum that can include epidural or paraspinal abscesses. It is typically community-onset and hematogenous; the lumbar spine is most often involved, followed by the cervical spine.",
+    "pathophysiology": [
+      "Human Nasopharyngeal Pneumococcal Carriage",
+      "Pneumococcal Bloodstream Invasion",
+      "Disseminated Pneumococcal Spinal Disc Involvement",
+      "Pneumococcal Disc-Endplate Pyogenic Infection",
+      "Pneumococcal Epidural and Paraspinal Suppuration",
+      "Neural Element Compression"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [],
+    "phenotypes": [
+      "Back Pain",
+      "Elevated C-reactive protein",
+      "Bacteremia",
+      "Spinal Epidural Abscess",
+      "Paraspinal Abscess",
+      "Fever",
+      "Lower limb muscle weakness",
+      "Hypoesthesia"
+    ],
+    "phenotype_categories": [],
+    "phenotype_hpo_categories": [
+      "Constitutional",
+      "Immune",
+      "Limbs",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0003418",
+      "HP:0011227",
+      "HP:0031864",
+      "HP:0033181",
+      "HP:0001945",
+      "HP:0007340",
+      "HP:0033748"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT"
+    ],
+    "genes": [],
+    "treatments": [
+      "Susceptibility-guided antimicrobial therapy",
+      "Lumbar laminectomy/fenestration for epidural compression"
+    ],
+    "environmental": [
+      "Heavy alcohol intake",
+      "Recent epidural injection",
+      "Pyogenic spondylodiscitis host risk context"
+    ],
+    "biochemical": [],
+    "source_file": "Streptococcus_Pneumoniae_Discitis.yaml",
+    "page_url": "../pages/disorders/Streptococcus_Pneumoniae_Discitis.html",
+    "num_phenotypes": 8,
+    "num_pathophysiology": 6,
+    "num_genes": 0,
+    "num_treatments": 2,
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Striatal Degeneration, Autosomal Dominant 2",
@@ -441443,6 +442241,134 @@ window.searchData = [
     "causal_graph_longest_path": "5"
   },
   {
+    "name": "Tungiasis",
+    "disease_id": "MONDO:0019498",
+    "category": "Infectious Disease",
+    "parents": [
+      "Ectoparasitic infestation",
+      "Parasitic skin disease",
+      "Zoonosis"
+    ],
+    "creation_date": "2026-11-30T01:56:47Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Tungiasis (sand flea disease, jigger infestation) is an ectoparasitic skin disease caused by the female sand flea Tunga penetrans, and much more rarely by Tunga trimamillata, which burrows into the epidermis, mainly of the feet. The embedded flea undergoes a roughly 2,000-fold hypertrophy (neosomy), expels eggs onto the ground through an opening in the skin and dies in situ; the whole on-host cycle takes 4 to 6 weeks before the carcass is eliminated by skin repair. The growing foreign body provokes an intense local inflammation (pain, itching, oedema, erythema), the skin opening admits bacteria and occasionally tetanus spores, and constant reinfestation in endemic communities produces chronic sequelae: hyperkeratosis, fissures, ulcers, deformation and loss of nails and toes, mutilation of the feet and difficulty walking. It is a zoonosis of impoverished communities in Latin America, the Caribbean and sub-Saharan Africa, with pigs, dogs, cats and rats as reservoirs, and is driven by poverty, earthen floors and animals in the household. In travellers it is usually a benign, self-limiting single lesion.",
+    "pathophysiology": [
+      "Epidermal Penetration by the Female Sand Flea",
+      "Intraepidermal Neosomy of the Embedded Flea",
+      "Egg Expulsion and In Situ Death of the Embedded Flea",
+      "Release of Wolbachia Endosymbiont Products",
+      "Epidermal Opening at the Abdominal Cone",
+      "Secondary Bacterial Superinfection",
+      "Clostridium tetani Inoculation and Tetanus",
+      "Acute Perilesional Inflammation",
+      "Repeated Reinfestation and Chronic Inflammatory Damage",
+      "Carcass Elimination by Epidermal Repair",
+      "Regression of Morbidity After Interruption of Reinfestation"
+    ],
+    "cell_types": [
+      "neutrophil",
+      "eosinophil"
+    ],
+    "cell_type_ids": [
+      "CL:0000775",
+      "CL:0000771"
+    ],
+    "biological_processes": [
+      "host response to Wolbachia lipopolysaccharide",
+      "host defense response to bacterium",
+      "inflammatory response",
+      "tumor necrosis factor production",
+      "interferon-gamma production",
+      "chronic inflammatory response",
+      "wound healing"
+    ],
+    "phenotypes": [
+      "Foot Pain",
+      "Pruritus on Foot",
+      "Pedal Edema",
+      "Erythema",
+      "Papular or Nodular Skin Lesion",
+      "Sleep Disturbance",
+      "Diminished Ability to Concentrate",
+      "Gait Disturbance",
+      "Pustule",
+      "Abscess",
+      "Skin Ulcer",
+      "Cellulitis",
+      "Gangrene",
+      "Hyperkeratosis",
+      "Skin Fissure",
+      "Scaling Skin",
+      "Abnormal Toenail Morphology",
+      "Toe Deformity"
+    ],
+    "phenotype_categories": [
+      "Dermatological",
+      "Neurological",
+      "Musculoskeletal"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Constitutional",
+      "Immune",
+      "Integument",
+      "Limbs",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0025238",
+      "HP:0030900",
+      "HP:0010741",
+      "HP:0010783",
+      "HP:0200034",
+      "HP:0002360",
+      "HP:0031987",
+      "HP:0001288",
+      "HP:0200039",
+      "HP:0025615",
+      "HP:0200042",
+      "HP:0100658",
+      "HP:0100758",
+      "HP:0000962",
+      "HP:0031057",
+      "HP:0040189",
+      "HP:0008388",
+      "HP:0034398"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT"
+    ],
+    "genes": [],
+    "treatments": [
+      "Sterile Surgical Extraction of Embedded Fleas",
+      "Topical Two-Component Dimeticone",
+      "Topical Sodium Carbonate Solution",
+      "Plant-Based Repellent for Prevention",
+      "Tetanus Immunisation"
+    ],
+    "environmental": [
+      "Earthen floors in the home",
+      "Poverty and poor housing",
+      "Animal reservoirs in the household",
+      "Walking barefoot",
+      "Removal of fleas with unsterile sharp instruments",
+      "Low tetanus vaccination coverage"
+    ],
+    "biochemical": [],
+    "source_file": "Tungiasis.yaml",
+    "page_url": "../pages/disorders/Tungiasis.html",
+    "num_phenotypes": 18,
+    "num_pathophysiology": 11,
+    "num_genes": 0,
+    "num_treatments": 5,
+    "causal_graph_edges": "44",
+    "causal_graph_longest_path": "7"
+  },
+  {
     "name": "Turner Syndrome",
     "disease_id": "MONDO:0019499",
     "category": "Genetic",
@@ -445743,11 +446669,17 @@ window.searchData = [
       "CL:0000210"
     ],
     "biological_processes": [
+      "actin filament organization",
       "sensory perception of sound",
-      "visual perception"
+      "auditory receptor cell stereocilium organization",
+      "actin cytoskeleton organization",
+      "visual perception",
+      "neuron apoptotic process"
     ],
     "phenotypes": [
       "Progressive Postlingual Sensorineural Hearing Loss",
+      "High-Frequency Hearing Loss",
+      "Profound Hearing Loss",
       "Vestibular Dysfunction",
       "Retinitis Pigmentosa",
       "Night Blindness",
@@ -445764,6 +446696,8 @@ window.searchData = [
     ],
     "phenotype_ids": [
       "HP:0000408",
+      "HP:0005101",
+      "HP:0012715",
       "HP:0001751",
       "HP:0000510",
       "HP:0000662",
@@ -445783,11 +446717,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Usher_Syndrome_Type_3.yaml",
     "page_url": "../pages/disorders/Usher_Syndrome_Type_3.html",
-    "num_phenotypes": 5,
+    "num_phenotypes": 7,
     "num_pathophysiology": 4,
     "num_genes": 2,
     "num_treatments": 3,
-    "causal_graph_edges": "15",
+    "causal_graph_edges": "17",
     "causal_graph_longest_path": "4"
   },
   {
@@ -462692,17 +463626,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4236,
-  "total_subtypes": 5208,
-  "total_disorders_and_subtypes": 9444,
-  "total_unique_evidence_sources": 63827,
-  "total_unique_publications": 59641,
+  "total_disorder_pages": 4243,
+  "total_subtypes": 5223,
+  "total_disorders_and_subtypes": 9466,
+  "total_unique_evidence_sources": 64004,
+  "total_unique_publications": 59811,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 316,
-  "total_pathographs": 4234,
-  "total_unique_pathological_events": 28102,
-  "total_modules": 242,
-  "total_research_reports": 4343,
+  "total_pathographs": 4241,
+  "total_unique_pathological_events": 28161,
+  "total_modules": 243,
+  "total_research_reports": 4351,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 162
