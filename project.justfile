@@ -3006,10 +3006,17 @@ templates_dir := "templates"
 # at the end of the body, and a `reference_validation:` summary in the YAML
 # frontmatter. Lookups are cached into the same `references_cache/` the KB
 # validators read, so a reference checked here does not need re-fetching when it
-# is later cited from a `kb/` entry.
+# is later cited from a `kb/` entry. `--validation-trust-cache` (deep-research-client
+# >= 0.2.16) makes the run read a reference already in that directory exactly as
+# committed, never re-fetching or rewriting it; only new citations write files.
+# Without it a run re-fetched cached entries whose extractor stamp was missing and
+# rewrote their frontmatter (deep-research-client#122, dismech#9963).
 #
 # The report is written to disk BEFORE validation runs, so a network failure
-# during validation costs you the validation section, never the report.
+# during validation costs you the validation results, never the report. Since
+# 0.2.16 the report still records the attempt: its `reference_validation:` block
+# reads `status: failed`, with the error and `needs_review: true`, so a failed
+# run does not look like one that was never validated.
 #
 # THEREFORE: a non-zero exit from a research recipe does NOT mean the research
 # failed. Validation problems exit 3 with the report already saved. Do not re-run
@@ -3021,7 +3028,7 @@ templates_dir := "templates"
 # Not `dr_validation=''`: since deep-research-client 0.2.15 references are
 # validated by default, so an empty variable only drops our cache directory and
 # the run validates into ~/.deep_research_cache/references instead.
-dr_validation := "--validate-references --validation-cache-dir references_cache"
+dr_validation := "--validate-references --validation-cache-dir references_cache --validation-trust-cache"
 
 # Ontology term validation applied to a deep-research report as it is generated
 # (needs deep-research-client >= 0.2.11 and its `terms` extra, which pulls in
@@ -3459,6 +3466,7 @@ discover-dbgap-immport *args="":
 #   just research-disorder openai Huntingtons_Disease --model gpt-4o
 #   just research-disorder cborg Crohn_Disease
 #   just research-disorder claude_code Sarcoidosis   # no extra key; reuses Claude Code creds
+#   just research-disorder unsloth Sarcoidosis       # local model; needs Unsloth Studio + UNSLOTH_API_KEY
 [group('Research')]
 research-disorder provider disorder *args="":
     #!/usr/bin/env bash
@@ -3857,7 +3865,8 @@ research-providers:
 #
 # Rewrites each report in place, replacing any previous `## Reference Validation`
 # section, so it is safe to re-run. Lookups land in `references_cache/` like every
-# other reference fetch.
+# other reference fetch; `--trust-cache` leaves the committed files there as they
+# are and only adds files for references not yet cached.
 #
 # NOTE the asymmetry with generation-time validation: this adds the markdown
 # section but NOT a `reference_validation:` frontmatter block. Upstream only
@@ -3888,6 +3897,7 @@ research-providers:
 validate-research-reference +args:
     {{dr_client}} validate-references \
         --cache-dir references_cache \
+        --trust-cache \
         --in-place \
         {{args}}
 
