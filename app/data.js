@@ -57402,6 +57402,134 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Basidiobolomycosis",
+    "disease_id": "MONDO:0000302",
+    "category": "Infectious Disease",
+    "parents": [
+      "Entomophthoromycosis",
+      "Fungal infectious disease"
+    ],
+    "creation_date": "2026-11-30T04:10:58Z",
+    "updated_date": null,
+    "subtypes": [
+      "Subcutaneous",
+      "Gastrointestinal",
+      "Disseminated"
+    ],
+    "description": "Basidiobolomycosis is an uncommon fungal infection caused mainly by Basidiobolus ranarum, a saprophyte of soil and decaying vegetation that is also carried in the gut of frogs and other amphibians, lizards and insectivorous bats. It is one of the two forms of entomophthoromycosis, the disease caused by fungi of the order Entomophthorales. It is not a mucormycosis: the Mucorales cause an angioinvasive, necrotizing infection mostly in immunocompromised hosts, whereas Basidiobolus infects mostly immunocompetent people and provokes an eosinophil-rich granulomatous reaction with the Splendore-Hoeppli phenomenon around broad, thin-walled, sparsely septate hyphae. The classic form is a chronic, painless, hard subcutaneous swelling of the buttocks, thighs and trunk, mainly in children in tropical Africa and Asia, presumed to follow minor skin trauma or insect bites. A gastrointestinal form, thought to follow ingestion, causes abdominal pain and an inflammatory bowel-wall mass with eosinophilia that is often mistaken for cancer or Crohn's disease; it is emerging in Saudi Arabia, Iran and the desert US Southwest, and 18% of patients died in one pooled review. Rare disseminated disease occurs, mostly in immunocompromised hosts. Treatment is prolonged azole therapy (itraconazole or voriconazole), historically potassium iodide, and surgical resection for much gastrointestinal disease.",
+    "pathophysiology": [
+      "Traumatic Subcutaneous Inoculation of Basidiobolus",
+      "Ingestion of Basidiobolus into the Gastrointestinal Tract",
+      "Basidiobolus Hyphal Growth in Host Tissue",
+      "Eosinophilic Host Response with Splendore-Hoeppli Sheath",
+      "Eosinophil-Rich Granulomatous Inflammation",
+      "Hard Subcutaneous Granulomatous Plaque",
+      "Transmural Bowel-Wall Thickening with Fibrosis",
+      "Contiguous Extension to the Liver",
+      "Hematogenous Dissemination to Distant Organs",
+      "Systemic Inflammatory Response"
+    ],
+    "cell_types": [
+      "eosinophil",
+      "histiocyte",
+      "foreign-body giant cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000771",
+      "CL:0000235",
+      "CL:0000647"
+    ],
+    "biological_processes": [
+      "eosinophil migration",
+      "granuloma formation",
+      "inflammatory response",
+      "chronic inflammatory response"
+    ],
+    "phenotypes": [
+      "Subcutaneous swelling",
+      "Hyperpigmentation over the lesion",
+      "Abdominal pain",
+      "Abdominal mass",
+      "Fever",
+      "Peripheral eosinophilia",
+      "Peripheral eosinophilia",
+      "Liver involvement",
+      "Colon perforation",
+      "Anorexia",
+      "Weight loss",
+      "Constipation",
+      "Pallor",
+      "Vomiting",
+      "Abdominal distention",
+      "Hematochezia",
+      "Diarrhea",
+      "Anemia",
+      "Thrombocytosis",
+      "Elevated erythrocyte sedimentation rate"
+    ],
+    "phenotype_categories": [],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Constitutional",
+      "Digestive",
+      "Growth",
+      "Immune",
+      "Integument",
+      "Metabolism"
+    ],
+    "phenotype_ids": [
+      "HP:0001482",
+      "HP:0000953",
+      "HP:0002027",
+      "HP:0031500",
+      "HP:0001945",
+      "HP:0001880",
+      "HP:0001392",
+      "HP:0031369",
+      "HP:0002039",
+      "HP:0001824",
+      "HP:0002019",
+      "HP:0000980",
+      "HP:0002013",
+      "HP:0003270",
+      "HP:0002573",
+      "HP:0002014",
+      "HP:0001903",
+      "HP:0001894",
+      "HP:0003565"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT"
+    ],
+    "genes": [],
+    "treatments": [
+      "Itraconazole",
+      "Voriconazole",
+      "Posaconazole",
+      "Ketoconazole",
+      "Potassium Iodide",
+      "Amphotericin B",
+      "Surgical Resection"
+    ],
+    "environmental": [
+      "Exposure to soil and animal droppings in endemic areas",
+      "Ranitidine use",
+      "Immunosuppression",
+      "Diabetes mellitus"
+    ],
+    "biochemical": [],
+    "source_file": "Basidiobolomycosis.yaml",
+    "page_url": "../pages/disorders/Basidiobolomycosis.html",
+    "num_phenotypes": 20,
+    "num_pathophysiology": 10,
+    "num_genes": 0,
+    "num_treatments": 7,
+    "causal_graph_edges": "37",
+    "causal_graph_longest_path": "7"
+  },
+  {
     "name": "Basilicata-Akhtar Syndrome",
     "disease_id": "MONDO:0026730",
     "category": "Mendelian",
@@ -464132,17 +464260,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4247,
-  "total_subtypes": 5230,
-  "total_disorders_and_subtypes": 9477,
-  "total_unique_evidence_sources": 64097,
-  "total_unique_publications": 59902,
+  "total_disorder_pages": 4248,
+  "total_subtypes": 5233,
+  "total_disorders_and_subtypes": 9481,
+  "total_unique_evidence_sources": 64117,
+  "total_unique_publications": 59922,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 317,
-  "total_pathographs": 4245,
-  "total_unique_pathological_events": 28206,
+  "total_pathographs": 4246,
+  "total_unique_pathological_events": 28215,
   "total_modules": 244,
-  "total_research_reports": 4354,
+  "total_research_reports": 4355,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 162
