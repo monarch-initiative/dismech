@@ -10422,8 +10422,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 0,
-    "causal_graph_edges": "21",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "29",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "ARHGDIA-Related Steroid-Resistant Nephrotic Syndrome",
@@ -33025,7 +33025,9 @@ window.searchData = [
     ],
     "biological_processes": [
       "ectopic mineralization",
+      "inhibition of ectopic mineralization",
       "blood vessel remodeling",
+      "arterial ectopic mineralization",
       "phosphate ion homeostasis"
     ],
     "phenotypes": [
@@ -93710,7 +93712,7 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "39",
+    "causal_graph_edges": "55",
     "causal_graph_longest_path": "6"
   },
   {
@@ -117566,7 +117568,9 @@ window.searchData = [
       "CL:0000233"
     ],
     "biological_processes": [
+      "protein secretion",
       "blood coagulation, intrinsic pathway",
+      "zymogen activation",
       "blood coagulation, fibrin clot formation",
       "tissue-factor/factor VIIa-initiated coagulation (unaffected)",
       "plasma kallikrein-kinin cascade"
@@ -117574,6 +117578,7 @@ window.searchData = [
     "phenotypes": [
       "Reduced Factor XII Activity",
       "Prolonged Partial Thromboplastin Time",
+      "Prolonged Whole-Blood Clotting Time",
       "Abnormal Bleeding"
     ],
     "phenotype_categories": [
@@ -117585,10 +117590,11 @@ window.searchData = [
     "phenotype_ids": [
       "HP:0004841",
       "HP:0003645",
+      "HP:0005542",
       "HP:0001892"
     ],
     "frequencies": [
-      "VERY_FREQUENT"
+      "51/51 (100%)"
     ],
     "genes": [
       "F12"
@@ -117601,11 +117607,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Congenital_Factor_XII_Deficiency.yaml",
     "page_url": "../pages/disorders/Congenital_Factor_XII_Deficiency.html",
-    "num_phenotypes": 3,
+    "num_phenotypes": 4,
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "13",
+    "causal_graph_edges": "14",
     "causal_graph_longest_path": "4"
   },
   {
@@ -130712,7 +130718,8 @@ window.searchData = [
       "Insulin Therapy for CFRD",
       "Ursodeoxycholic Acid",
       "Lung Transplantation",
-      "Genetic Counseling"
+      "Genetic Counseling",
+      "Variant-Selective RNA-Targeting Small Molecules (CTC20, CTC24) for W1282X"
     ],
     "environmental": [
       "Pseudomonas aeruginosa",
@@ -130739,7 +130746,7 @@ window.searchData = [
     "num_phenotypes": 26,
     "num_pathophysiology": 29,
     "num_genes": 4,
-    "num_treatments": 13,
+    "num_treatments": 14,
     "causal_graph_edges": "85",
     "causal_graph_longest_path": "12"
   },
@@ -178551,7 +178558,8 @@ window.searchData = [
       "Paragonimiasis",
       "Echinostomiasis",
       "Fasciolopsiasis",
-      "Heterophyiasis"
+      "Heterophyiasis",
+      "Metagonimiasis"
     ],
     "description": "Foodborne trematodiases are infections with food-borne trematodes, including liver, lung, and intestinal flukes.",
     "pathophysiology": [],
@@ -211813,8 +211821,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 5,
     "num_treatments": 4,
-    "causal_graph_edges": "5",
-    "causal_graph_longest_path": "1"
+    "causal_graph_edges": "22",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Houge-Janssens Syndrome",
@@ -257104,6 +257112,7 @@ window.searchData = [
       "CL:0000681"
     ],
     "biological_processes": [
+      "basement membrane assembly",
       "basement membrane organization",
       "formation of radial glial scaffolds",
       "neuron migration",
@@ -257171,8 +257180,8 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "9",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "25",
+    "causal_graph_longest_path": "9"
   },
   {
     "name": "LAMB2-Related Infantile-Onset Nephrotic Syndrome",
@@ -273238,8 +273247,8 @@ window.searchData = [
     "num_pathophysiology": 9,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "17",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "22",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "MEGF10-Related Myopathy",
@@ -288156,6 +288165,112 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Metagonimiasis",
+    "disease_id": "MONDO:0004666",
+    "category": "Infectious Disease",
+    "parents": [
+      "Trematode infectious disease",
+      "Foodborne parasitic disease",
+      "Intestinal helminthiasis"
+    ],
+    "creation_date": "2026-11-29T23:59:43Z",
+    "updated_date": null,
+    "subtypes": [
+      "M. yokogawai infection",
+      "M. takahashii infection",
+      "M. miyatai infection"
+    ],
+    "description": "Metagonimiasis is infection of the small intestine with minute heterophyid flukes of the genus Metagonimus, chiefly M. yokogawai, with M. takahashii and M. miyatai as the other two human-infecting species in Korea and Japan. People, dogs, cats, rats and fish-eating birds are infected by eating raw or undercooked freshwater fish that carry encysted metacercariae, above all the sweetfish (ayu, Plecoglossus altivelis), and also dace, pale chub and carp. The first intermediate hosts are freshwater snails of the genus Semisulcospira. The disease is endemic in the Far East, with foci along the rivers and streams of the southern and eastern coasts of Korea, in Japan, China, Taiwan and the Amur and Ussuri valleys of the Russian Far East. The adult flukes, 1-2.5 mm long, live in the intervillous spaces and crypts of the jejunum, where they erode enterocytes and cause villous atrophy, crypt hyperplasia and inflammatory infiltration of the mucosa; brush-border enzyme activity falls and absorption is impaired. Most light infections are asymptomatic; heavier infections cause abdominal pain, diarrhoea, indigestion, lethargy, anorexia, malabsorption and weight loss, and eosinophilia can occur. The mucosal lesion regresses within about four weeks as a mucosal immune response develops. In immunosuppressed animals the flukes invade the submucosa, and egg migration to the heart and brain is stated to occur, though no case confirmed to Metagonimus was found. Diagnosis rests on small operculate eggs in stool, which cannot be told reliably from the eggs of other heterophyids or of Clonorchis, so species identification needs adult worms recovered after treatment or molecular methods. A single dose of praziquantel is curative, and prevention depends on not eating raw freshwater fish.",
+    "pathophysiology": [
+      "Small-Intestinal Colonization by Metagonimus Flukes",
+      "Enterocyte Erosion in the Intervillous Space",
+      "Villous Atrophy",
+      "Mucosal Inflammatory Cell Infiltration",
+      "Impaired Intestinal Absorption",
+      "Mucosal Immune Response to Metagonimus",
+      "Spontaneous Worm Expulsion",
+      "Submucosal Invasion in Immunocompromised Hosts",
+      "Extraintestinal Egg Migration"
+    ],
+    "cell_types": [
+      "enterocyte",
+      "mucosal mast cell",
+      "intraepithelial lymphocyte",
+      "small intestine goblet cell"
+    ],
+    "cell_type_ids": [
+      "CL:0019033",
+      "CL:0000485",
+      "CL:0002496",
+      "CL:1000495"
+    ],
+    "biological_processes": [
+      "inflammatory response",
+      "intestinal absorption",
+      "mucosal immune response"
+    ],
+    "phenotypes": [
+      "Abdominal pain",
+      "Diarrhea",
+      "Dyspepsia",
+      "Anorexia",
+      "Malabsorption",
+      "Weight loss",
+      "Lethargy",
+      "Increased total eosinophil count",
+      "Pleural effusion"
+    ],
+    "phenotype_categories": [
+      "Gastrointestinal",
+      "Constitutional",
+      "Hematologic",
+      "Respiratory"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Constitutional",
+      "Digestive",
+      "Growth",
+      "Immune",
+      "Metabolism",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0002027",
+      "HP:0002014",
+      "HP:0410281",
+      "HP:0002039",
+      "HP:0002024",
+      "HP:0001824",
+      "HP:0001254",
+      "HP:0001880",
+      "HP:0002202"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Praziquantel",
+      "Niclosamide",
+      "Albendazole",
+      "Prevention by not eating raw freshwater fish and health education"
+    ],
+    "environmental": [
+      "Eating raw or undercooked freshwater fish",
+      "Residence along endemic rivers and streams",
+      "Immunosuppression"
+    ],
+    "biochemical": [],
+    "source_file": "Metagonimiasis.yaml",
+    "page_url": "../pages/disorders/Metagonimiasis.html",
+    "num_phenotypes": 9,
+    "num_pathophysiology": 9,
+    "num_genes": 0,
+    "num_treatments": 4,
+    "causal_graph_edges": "30",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Metaphyseal anadysplasia",
     "disease_id": "MONDO:0015177",
     "category": "Mendelian",
@@ -300190,8 +300305,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 2,
     "num_treatments": 4,
-    "causal_graph_edges": "9",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "32",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Mullerian Aplasia and Hyperandrogenism",
@@ -311019,6 +311134,7 @@ window.searchData = [
       "SLC26A6-related hyperoxaluria",
       "Dent disease",
       "Absorptive hypercalciuria 2",
+      "Pseudoxanthoma elasticum",
       "HHRH"
     ],
     "description": "Nephrolithiasis (kidney stone disease) is the formation of mineral calculi in the renal calyces and pelvis. It is a common, recurrent disease with roughly 50% heritability. Most cases arise from an interaction between diet, fluid intake, metabolic comorbidity and many genetic factors of small effect, but a minority of stone formers carry a rare variant of large effect in a single gene. These range from fully penetrant recessive Mendelian disorders (cystinuria, primary hyperoxaluria, Dent disease) to heterozygous risk alleles with incomplete penetrance (SLC34A3, ABCC6, monoallelic SLC7A9). Each form acts through one of a small set of urinary intermediates: excess urinary calcium, oxalate, phosphate or cystine, deficient citrate, or deficient pyrophosphate, a mineralization inhibitor. These raise urinary supersaturation with a lithogenic mineral or remove a brake on crystallization. The crystals nucleate, are retained on the papillary surface, often on interstitial calcium phosphate (Randall's) plaque, and grow into a calculus. This entry models the common disease and its shared chain. The fully penetrant Mendelian forms are curated in their own entries and listed here as pointer subtypes.",
@@ -311059,6 +311175,7 @@ window.searchData = [
       "renal cystine reabsorption",
       "ATP export",
       "inhibition of ectopic mineralization",
+      "ectopic mineralization",
       "insulin signalling",
       "renal excretion of lithogenic solutes",
       "crystal-epithelial cell adhesion"
@@ -311077,7 +311194,9 @@ window.searchData = [
       "Hydronephrosis",
       "Uric acid nephrolithiasis",
       "Struvite nephrolithiasis",
-      "Chronic kidney disease"
+      "Chronic kidney disease",
+      "Nephrocalcinosis",
+      "Decreased plasma pyrophosphate"
     ],
     "phenotype_categories": [
       "Renal",
@@ -311102,7 +311221,9 @@ window.searchData = [
       "HP:0000126",
       "HP:0000791",
       "HP:0030035",
-      "HP:0012622"
+      "HP:0012622",
+      "HP:0000121",
+      "HP:0100529"
     ],
     "frequencies": [
       "OBLIGATE",
@@ -311136,11 +311257,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Nephrolithiasis.yaml",
     "page_url": "../pages/disorders/Nephrolithiasis.html",
-    "num_phenotypes": 14,
+    "num_phenotypes": 16,
     "num_pathophysiology": 17,
     "num_genes": 4,
     "num_treatments": 9,
-    "causal_graph_edges": "48",
+    "causal_graph_edges": "51",
     "causal_graph_longest_path": "8"
   },
   {
@@ -316221,7 +316342,9 @@ window.searchData = [
     "genes": [
       "EXOC7"
     ],
-    "treatments": [],
+    "treatments": [
+      "Supportive care"
+    ],
     "environmental": [],
     "biochemical": [],
     "source_file": "Neurodevelopmental_Disorder_With_Seizures_And_Brain_Atrophy.yaml",
@@ -316229,7 +316352,7 @@ window.searchData = [
     "num_phenotypes": 12,
     "num_pathophysiology": 5,
     "num_genes": 1,
-    "num_treatments": 0,
+    "num_treatments": 1,
     "causal_graph_edges": "23",
     "causal_graph_longest_path": "6"
   },
@@ -367561,6 +367684,8 @@ window.searchData = [
     ],
     "biological_processes": [
       "ATP export",
+      "inhibition of ectopic mineralization",
+      "ectopic mineralization",
       "Biomineral tissue development"
     ],
     "phenotypes": [
@@ -367575,6 +367700,8 @@ window.searchData = [
       "Gastrointestinal Hemorrhage",
       "Ischemic Stroke",
       "Kidney Stones",
+      "Nephrocalcinosis",
+      "Decreased plasma pyrophosphate",
       "Renovascular Hypertension"
     ],
     "phenotype_categories": [
@@ -367583,7 +367710,8 @@ window.searchData = [
       "Cardiovascular",
       "Gastrointestinal",
       "Neurologic",
-      "Renal"
+      "Renal",
+      "Metabolic"
     ],
     "phenotype_hpo_categories": [
       "Blood",
@@ -367592,6 +367720,7 @@ window.searchData = [
       "Eye",
       "Genitourinary",
       "Integument",
+      "Metabolism",
       "Musculoskeletal",
       "Nervous System"
     ],
@@ -367607,6 +367736,8 @@ window.searchData = [
       "HP:0002239",
       "HP:0001297",
       "HP:0000787",
+      "HP:0000121",
+      "HP:0100529",
       "HP:0100817"
     ],
     "frequencies": [
@@ -367630,11 +367761,11 @@ window.searchData = [
     ],
     "source_file": "Pseudoxanthoma_Elasticum.yaml",
     "page_url": "../pages/disorders/Pseudoxanthoma_Elasticum.html",
-    "num_phenotypes": 12,
+    "num_phenotypes": 14,
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 7,
-    "causal_graph_edges": "28",
+    "causal_graph_edges": "30",
     "causal_graph_longest_path": "6"
   },
   {
@@ -421412,6 +421543,80 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Streptococcus Pneumoniae Discitis",
+    "disease_id": "MONDO:8000003",
+    "category": "Infectious Disease",
+    "parents": [
+      "Bacterial arthritis",
+      "Pneumococcal infection"
+    ],
+    "creation_date": "2026-11-14T11:25:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Streptococcus pneumoniae discitis is a rare invasive pneumococcal infection in which pneumococci involve the normally sterile vertebral endplate and intervertebral-disc space, producing pyogenic spondylodiscitis that presents with localized back pain, fever, elevated inflammatory markers, and usually pneumococcal bacteremia, and a broader spectrum that can include epidural or paraspinal abscesses. It is typically community-onset and hematogenous; the lumbar spine is most often involved, followed by the cervical spine.",
+    "pathophysiology": [
+      "Human Nasopharyngeal Pneumococcal Carriage",
+      "Pneumococcal Bloodstream Invasion",
+      "Disseminated Pneumococcal Spinal Disc Involvement",
+      "Pneumococcal Disc-Endplate Pyogenic Infection",
+      "Pneumococcal Epidural and Paraspinal Suppuration",
+      "Neural Element Compression"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [],
+    "phenotypes": [
+      "Back Pain",
+      "Elevated C-reactive protein",
+      "Bacteremia",
+      "Spinal Epidural Abscess",
+      "Paraspinal Abscess",
+      "Fever",
+      "Lower limb muscle weakness",
+      "Hypoesthesia"
+    ],
+    "phenotype_categories": [],
+    "phenotype_hpo_categories": [
+      "Constitutional",
+      "Immune",
+      "Limbs",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0003418",
+      "HP:0011227",
+      "HP:0031864",
+      "HP:0033181",
+      "HP:0001945",
+      "HP:0007340",
+      "HP:0033748"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT"
+    ],
+    "genes": [],
+    "treatments": [
+      "Susceptibility-guided antimicrobial therapy",
+      "Lumbar laminectomy/fenestration for epidural compression"
+    ],
+    "environmental": [
+      "Heavy alcohol intake",
+      "Recent epidural injection",
+      "Pyogenic spondylodiscitis host risk context"
+    ],
+    "biochemical": [],
+    "source_file": "Streptococcus_Pneumoniae_Discitis.yaml",
+    "page_url": "../pages/disorders/Streptococcus_Pneumoniae_Discitis.html",
+    "num_phenotypes": 8,
+    "num_pathophysiology": 6,
+    "num_genes": 0,
+    "num_treatments": 2,
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "6"
+  },
+  {
     "name": "Striatal Degeneration, Autosomal Dominant 2",
     "disease_id": "MONDO:0014835",
     "category": "Mendelian",
@@ -445941,11 +446146,17 @@ window.searchData = [
       "CL:0000210"
     ],
     "biological_processes": [
+      "actin filament organization",
       "sensory perception of sound",
-      "visual perception"
+      "auditory receptor cell stereocilium organization",
+      "actin cytoskeleton organization",
+      "visual perception",
+      "neuron apoptotic process"
     ],
     "phenotypes": [
       "Progressive Postlingual Sensorineural Hearing Loss",
+      "High-Frequency Hearing Loss",
+      "Profound Hearing Loss",
       "Vestibular Dysfunction",
       "Retinitis Pigmentosa",
       "Night Blindness",
@@ -445962,6 +446173,8 @@ window.searchData = [
     ],
     "phenotype_ids": [
       "HP:0000408",
+      "HP:0005101",
+      "HP:0012715",
       "HP:0001751",
       "HP:0000510",
       "HP:0000662",
@@ -445981,11 +446194,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Usher_Syndrome_Type_3.yaml",
     "page_url": "../pages/disorders/Usher_Syndrome_Type_3.html",
-    "num_phenotypes": 5,
+    "num_phenotypes": 7,
     "num_pathophysiology": 4,
     "num_genes": 2,
     "num_treatments": 3,
-    "causal_graph_edges": "15",
+    "causal_graph_edges": "17",
     "causal_graph_longest_path": "4"
   },
   {
@@ -462890,17 +463103,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4237,
-  "total_subtypes": 5211,
-  "total_disorders_and_subtypes": 9448,
-  "total_unique_evidence_sources": 63855,
-  "total_unique_publications": 59667,
+  "total_disorder_pages": 4239,
+  "total_subtypes": 5216,
+  "total_disorders_and_subtypes": 9455,
+  "total_unique_evidence_sources": 63894,
+  "total_unique_publications": 59704,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 316,
-  "total_pathographs": 4235,
-  "total_unique_pathological_events": 28111,
-  "total_modules": 242,
-  "total_research_reports": 4344,
+  "total_pathographs": 4237,
+  "total_unique_pathological_events": 28124,
+  "total_modules": 243,
+  "total_research_reports": 4347,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 162
