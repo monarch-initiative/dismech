@@ -124044,6 +124044,7 @@ window.searchData = [
       "Covalent hapten-protein adduct formation",
       "Hapten-driven keratinocyte electrophile sensing",
       "Keratinocyte inflammasome danger signalling",
+      "Hapten-driven keratinocyte ATP release",
       "Skin innate immune activation during sensitization",
       "Breakdown of regulatory T-cell-mediated hapten tolerance",
       "Allergen-specific T-cell priming",
@@ -124086,6 +124087,8 @@ window.searchData = [
       "NLRP3 inflammasome-mediated signalling",
       "caspase-1-dependent IL-1beta maturation and release",
       "caspase-1-dependent IL-18 maturation and release",
+      "hapten-driven reactive oxygen species production",
+      "pannexin-1-dependent ATP release",
       "dendritic cell antigen processing and presentation",
       "T cell activation",
       "type IV hypersensitivity",
@@ -124144,10 +124147,10 @@ window.searchData = [
     "source_file": "Contact_Dermatitis.yaml",
     "page_url": "../pages/disorders/Contact_Dermatitis.html",
     "num_phenotypes": 4,
-    "num_pathophysiology": 18,
+    "num_pathophysiology": 19,
     "num_genes": 2,
     "num_treatments": 4,
-    "causal_graph_edges": "57",
+    "causal_graph_edges": "59",
     "causal_graph_longest_path": "11"
   },
   {
@@ -131392,7 +131395,8 @@ window.searchData = [
     ],
     "environmental": [
       "Therapeutic engagement of T cells by an antineoplastic immune effector product",
-      "Anti-thymocyte globulin during transplant conditioning"
+      "Anti-thymocyte globulin during transplant conditioning",
+      "Muromonab-CD3 for allograft rejection"
     ],
     "biochemical": [
       "Serum interleukin-6"
@@ -131403,7 +131407,7 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "32",
+    "causal_graph_edges": "33",
     "causal_graph_longest_path": "7"
   },
   {
@@ -137020,6 +137024,134 @@ window.searchData = [
     "num_treatments": 6,
     "causal_graph_edges": "59",
     "causal_graph_longest_path": "9"
+  },
+  {
+    "name": "Demodicidosis",
+    "disease_id": "MONDO:0017280",
+    "category": "Infectious Disease",
+    "parents": [
+      "Parasitic infection",
+      "Skin disease"
+    ],
+    "creation_date": "2026-11-30T01:56:22Z",
+    "updated_date": null,
+    "subtypes": [
+      "Pityriasis Folliculorum",
+      "Papulopustular Demodicosis",
+      "Ocular Demodicosis",
+      "Auricular Demodicosis",
+      "Secondary Demodicosis"
+    ],
+    "description": "Demodicidosis (demodicosis) is skin and eyelid disease caused by overgrowth of the two human follicle mites, Demodex folliculorum and Demodex brevis. Both mites are normal commensals of human pilosebaceous units and are found on essentially every adult, so the disease is not acquisition of a pathogen but a rise in mite density above the low level the host normally tolerates, together with the host inflammatory response to the mites, their debris and the bacteria they carry. Primary demodicosis arises without a preceding skin disease and includes spinulate demodicosis (pityriasis folliculorum), papulopustular and nodulocystic (conglobate) facial demodicosis, ocular demodicosis (Demodex blepharitis with cylindrical dandruff, meibomian gland dysfunction and chalazia) and auricular demodicosis. Secondary demodicosis occurs with systemic or local immunosuppression, including HIV infection, haematological malignancy, transplantation and topical immunomodulators. Diagnosis rests on showing a raised mite density, classically more than 5 mites/cm2 on standardized skin surface biopsy or mites on epilated lashes, and treatment is with acaricides such as ivermectin, permethrin, tea tree oil derivatives and, for Demodex blepharitis, lotilaner 0.25% eye drops.",
+    "pathophysiology": [
+      "Demodex Commensal Colonization of Pilosebaceous Units",
+      "Loss of Host Immune Control of Mite Numbers",
+      "Demodex Mite Overgrowth",
+      "Follicular Epithelial Damage and Barrier Breach",
+      "Sebocyte TLR2 Signalling and Proinflammatory Cytokine Release",
+      "Exposure to Mite-Associated Bacillus oleronius Antigens",
+      "Perifollicular Inflammatory Infiltrate",
+      "Meibomian Gland and Lash Follicle Damage",
+      "Immune Reconstitution Inflammatory Flare"
+    ],
+    "cell_types": [
+      "T cell",
+      "sebocyte",
+      "lymphocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000084",
+      "CL:0000317",
+      "CL:0000542"
+    ],
+    "biological_processes": [
+      "toll-like receptor 2 signaling pathway",
+      "inflammatory response"
+    ],
+    "phenotypes": [
+      "Scaling skin",
+      "Facial erythema",
+      "Papule",
+      "Pustule",
+      "Skin nodule",
+      "Pruritus",
+      "Follicular hyperkeratosis",
+      "Anterior blepharitis",
+      "Posterior blepharitis",
+      "Chalazion",
+      "Keratoconjunctivitis",
+      "Conjunctivitis",
+      "Trichiasis",
+      "Loss of eyelashes",
+      "Ocular pruritus",
+      "Otitis externa",
+      "Periorbital edema"
+    ],
+    "phenotype_categories": [
+      "Dermatological",
+      "Ophthalmological",
+      "Otological"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Ear",
+      "Eye",
+      "Head and Neck",
+      "Immune",
+      "Integument",
+      "Metabolism"
+    ],
+    "phenotype_ids": [
+      "HP:0040189",
+      "HP:0001041",
+      "HP:0200034",
+      "HP:0200039",
+      "HP:0200036",
+      "HP:0000989",
+      "HP:0007502",
+      "HP:0025609",
+      "HP:0025610",
+      "HP:0010605",
+      "HP:0001096",
+      "HP:0000509",
+      "HP:0001128",
+      "HP:0011457",
+      "HP:0033841",
+      "HP:0410017",
+      "HP:0100539"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "HLA-C",
+      "HLA-A"
+    ],
+    "treatments": [
+      "Lotilaner Ophthalmic Solution 0.25%",
+      "Tea Tree Oil and Terpinen-4-ol Lid Hygiene",
+      "Topical Ivermectin 1%",
+      "Oral Ivermectin",
+      "Topical Permethrin",
+      "Metronidazole",
+      "Oral Doxycycline"
+    ],
+    "environmental": [
+      "HIV infection with low CD4 count",
+      "Haematological malignancy and stem cell or organ transplantation",
+      "Topical corticosteroid or calcineurin inhibitor use on the face"
+    ],
+    "biochemical": [],
+    "source_file": "Demodicidosis.yaml",
+    "page_url": "../pages/disorders/Demodicidosis.html",
+    "num_phenotypes": 17,
+    "num_pathophysiology": 9,
+    "num_genes": 2,
+    "num_treatments": 7,
+    "causal_graph_edges": "49",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Dengue",
@@ -192481,6 +192613,195 @@ window.searchData = [
     "causal_graph_longest_path": "7"
   },
   {
+    "name": "Gnathostomiasis",
+    "disease_id": "MONDO:0005776",
+    "category": "Infectious Disease",
+    "parents": [
+      "Nematode infectious disease",
+      "Foodborne parasitic disease"
+    ],
+    "creation_date": "2026-11-30T01:56:23Z",
+    "updated_date": null,
+    "subtypes": [
+      "Deep Migratory Type",
+      "Superficial Creeping Eruption Type"
+    ],
+    "description": "Gnathostomiasis is a foodborne zoonotic infection with the advanced third-stage larva of spirurid nematodes of the genus Gnathostoma. Gnathostoma spinigerum causes most human disease and is the agent in Asia; G. binucleatum is the agent in the Americas; G. hispidum, G. doloresi and G. nipponicum cause sporadic, mostly superficial infections reported almost only from Japan. The adult worm lives in a tumour-like mass in the stomach or oesophageal wall of cats, dogs, pigs, weasels and other carnivores; eggs hatch in fresh water, copepods are the first intermediate host, and fish and amphibians are second intermediate hosts, with snakes, birds and other animals acting as paratenic hosts. People are infected mainly by eating raw or undercooked freshwater fish (dishes such as koi pla in Thailand, sashimi in Japan and ceviche in Latin America), frogs, snakes or poultry, and possibly by drinking water containing infected copepods. Humans are accidental dead-end hosts: the larva does not reach patency, but penetrates the gut wall and wanders through the tissues for months to years, releasing proteases and causing mechanical damage, haemorrhage and eosinophil-rich inflammation along its track. The commonest form is cutaneous larva migrans, seen as intermittent migratory subcutaneous swellings or, with superficial migration, serpiginous creeping eruptions. Visceral, ocular and neurological forms are less common; neurognathostomiasis, reported almost only from Thailand, presents as radiculomyelitis with severe radicular pain followed by paralysis, eosinophilic meningitis, and subarachnoid or intracerebral haemorrhage, and has a high case fatality. Blood eosinophilia is common. Diagnosis rests on exposure history, the clinical picture, eosinophilia and serology (an immunoblot detecting antibody to a 24 kDa larval antigen), with definitive diagnosis by recovering the larva and supportive MRI in CNS disease. Albendazole and ivermectin are the drugs used, relapse is frequent, and accessible larvae are removed surgically; corticosteroids are used as an adjunct in neurological disease without trial evidence.",
+    "pathophysiology": [
+      "Ingestion and Gut Wall Penetration by the Third-Stage Larva",
+      "Aberrant Larval Migration Without Maturation in the Human Host",
+      "Protease-Mediated Larval Invasion of Host Tissues",
+      "Mechanical Tissue Damage and Haemorrhage Along the Larval Track",
+      "Type 2 Immune Response to Larval Antigens",
+      "Eosinophil Expansion and Recruitment",
+      "Eosinophilic Inflammation Around the Migrating Larva",
+      "Deep Subcutaneous Larval Migration",
+      "Superficial Dermal Larval Migration",
+      "Visceral Larval Migration",
+      "Ocular Larval Invasion",
+      "Larval Invasion of Spinal Nerve Roots and Spinal Cord",
+      "Intracranial Larval Migration and Haemorrhage",
+      "Natural Death of the Larva and Resolution",
+      "Outward Migration and Expulsion of the Larva"
+    ],
+    "cell_types": [
+      "T-helper 2 cell",
+      "eosinophil"
+    ],
+    "cell_type_ids": [
+      "CL:0000546",
+      "CL:0000771"
+    ],
+    "biological_processes": [
+      "degradation of host extracellular matrix by larval proteases",
+      "type 2 immune response",
+      "eosinophil chemotaxis",
+      "inflammatory response"
+    ],
+    "phenotypes": [
+      "Fever",
+      "Abdominal pain",
+      "Nausea",
+      "Vomiting",
+      "Anorexia",
+      "Arthralgia",
+      "Intermittent migratory subcutaneous swelling",
+      "Serpiginous creeping eruption",
+      "Pruritus",
+      "Localized pain over the migrating lesion",
+      "Palpebral edema",
+      "Increased total eosinophil count",
+      "Cough",
+      "Chest pain",
+      "Pleural effusion",
+      "Pneumothorax",
+      "Gastric perforation",
+      "Hematuria",
+      "Tinnitus",
+      "Hearing impairment",
+      "Reduced visual acuity",
+      "Ocular pain",
+      "Red eye",
+      "Uveitis",
+      "Ocular hypertension",
+      "Blindness",
+      "Optic atrophy",
+      "Severe radicular pain",
+      "Paresthesia",
+      "Myelitis",
+      "Paraplegia",
+      "Tetraparesis",
+      "Neurogenic bladder",
+      "Eosinophilic meningitis",
+      "Cerebrospinal fluid eosinophilia",
+      "Subarachnoid hemorrhage",
+      "Cerebral hemorrhage",
+      "Headache",
+      "Nuchal rigidity",
+      "Cranial nerve paralysis",
+      "Hemiparesis",
+      "Coma"
+    ],
+    "phenotype_categories": [
+      "Systemic",
+      "Digestive",
+      "Musculoskeletal",
+      "Dermatological",
+      "Ocular",
+      "Hematological",
+      "Respiratory",
+      "Genitourinary",
+      "Ear",
+      "Neurological"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Constitutional",
+      "Digestive",
+      "Ear",
+      "Eye",
+      "Genitourinary",
+      "Head and Neck",
+      "Immune",
+      "Integument",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0001945",
+      "HP:0002027",
+      "HP:0002018",
+      "HP:0002013",
+      "HP:0002039",
+      "HP:0002829",
+      "HP:0012490",
+      "HP:0025527",
+      "HP:0000989",
+      "HP:0012531",
+      "HP:0100540",
+      "HP:0001880",
+      "HP:0012735",
+      "HP:0100749",
+      "HP:0002202",
+      "HP:0002107",
+      "HP:6000383",
+      "HP:0000790",
+      "HP:0000360",
+      "HP:0000365",
+      "HP:0007663",
+      "HP:0200026",
+      "HP:0025337",
+      "HP:0000554",
+      "HP:0007906",
+      "HP:0000618",
+      "HP:0000648",
+      "HP:0033345",
+      "HP:0003401",
+      "HP:0012486",
+      "HP:0010550",
+      "HP:0002273",
+      "HP:0000011",
+      "HP:0001287",
+      "HP:6000824",
+      "HP:0002138",
+      "HP:0001342",
+      "HP:0002315",
+      "HP:0031179",
+      "HP:0006824",
+      "HP:0001269",
+      "HP:0001259"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Albendazole",
+      "Ivermectin",
+      "Albendazole plus ivermectin",
+      "Surgical removal of the larva",
+      "Adjunctive corticosteroids in neurognathostomiasis"
+    ],
+    "environmental": [
+      "Eating raw or undercooked freshwater fish",
+      "Eating raw or undercooked frog meat",
+      "Eating raw or undercooked snake meat",
+      "Eating raw or undercooked poultry",
+      "Drinking untreated water containing infected copepods",
+      "Travel to or residence in an endemic area"
+    ],
+    "biochemical": [],
+    "source_file": "Gnathostomiasis.yaml",
+    "page_url": "../pages/disorders/Gnathostomiasis.html",
+    "num_phenotypes": 42,
+    "num_pathophysiology": 15,
+    "num_genes": 0,
+    "num_treatments": 5,
+    "causal_graph_edges": "70",
+    "causal_graph_longest_path": "6"
+  },
+  {
     "name": "Goldberg-Shprintzen Syndrome",
     "disease_id": "MONDO:0012280",
     "category": "Mendelian",
@@ -229181,7 +229502,7 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "21",
+    "causal_graph_edges": "24",
     "causal_graph_longest_path": "6"
   },
   {
@@ -316191,8 +316512,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "23",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "41",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Neurodevelopmental Disorder With Poor Growth, Large Ears, And Dysmorphic Facies",
@@ -441920,6 +442241,134 @@ window.searchData = [
     "causal_graph_longest_path": "5"
   },
   {
+    "name": "Tungiasis",
+    "disease_id": "MONDO:0019498",
+    "category": "Infectious Disease",
+    "parents": [
+      "Ectoparasitic infestation",
+      "Parasitic skin disease",
+      "Zoonosis"
+    ],
+    "creation_date": "2026-11-30T01:56:47Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Tungiasis (sand flea disease, jigger infestation) is an ectoparasitic skin disease caused by the female sand flea Tunga penetrans, and much more rarely by Tunga trimamillata, which burrows into the epidermis, mainly of the feet. The embedded flea undergoes a roughly 2,000-fold hypertrophy (neosomy), expels eggs onto the ground through an opening in the skin and dies in situ; the whole on-host cycle takes 4 to 6 weeks before the carcass is eliminated by skin repair. The growing foreign body provokes an intense local inflammation (pain, itching, oedema, erythema), the skin opening admits bacteria and occasionally tetanus spores, and constant reinfestation in endemic communities produces chronic sequelae: hyperkeratosis, fissures, ulcers, deformation and loss of nails and toes, mutilation of the feet and difficulty walking. It is a zoonosis of impoverished communities in Latin America, the Caribbean and sub-Saharan Africa, with pigs, dogs, cats and rats as reservoirs, and is driven by poverty, earthen floors and animals in the household. In travellers it is usually a benign, self-limiting single lesion.",
+    "pathophysiology": [
+      "Epidermal Penetration by the Female Sand Flea",
+      "Intraepidermal Neosomy of the Embedded Flea",
+      "Egg Expulsion and In Situ Death of the Embedded Flea",
+      "Release of Wolbachia Endosymbiont Products",
+      "Epidermal Opening at the Abdominal Cone",
+      "Secondary Bacterial Superinfection",
+      "Clostridium tetani Inoculation and Tetanus",
+      "Acute Perilesional Inflammation",
+      "Repeated Reinfestation and Chronic Inflammatory Damage",
+      "Carcass Elimination by Epidermal Repair",
+      "Regression of Morbidity After Interruption of Reinfestation"
+    ],
+    "cell_types": [
+      "neutrophil",
+      "eosinophil"
+    ],
+    "cell_type_ids": [
+      "CL:0000775",
+      "CL:0000771"
+    ],
+    "biological_processes": [
+      "host response to Wolbachia lipopolysaccharide",
+      "host defense response to bacterium",
+      "inflammatory response",
+      "tumor necrosis factor production",
+      "interferon-gamma production",
+      "chronic inflammatory response",
+      "wound healing"
+    ],
+    "phenotypes": [
+      "Foot Pain",
+      "Pruritus on Foot",
+      "Pedal Edema",
+      "Erythema",
+      "Papular or Nodular Skin Lesion",
+      "Sleep Disturbance",
+      "Diminished Ability to Concentrate",
+      "Gait Disturbance",
+      "Pustule",
+      "Abscess",
+      "Skin Ulcer",
+      "Cellulitis",
+      "Gangrene",
+      "Hyperkeratosis",
+      "Skin Fissure",
+      "Scaling Skin",
+      "Abnormal Toenail Morphology",
+      "Toe Deformity"
+    ],
+    "phenotype_categories": [
+      "Dermatological",
+      "Neurological",
+      "Musculoskeletal"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Constitutional",
+      "Immune",
+      "Integument",
+      "Limbs",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0025238",
+      "HP:0030900",
+      "HP:0010741",
+      "HP:0010783",
+      "HP:0200034",
+      "HP:0002360",
+      "HP:0031987",
+      "HP:0001288",
+      "HP:0200039",
+      "HP:0025615",
+      "HP:0200042",
+      "HP:0100658",
+      "HP:0100758",
+      "HP:0000962",
+      "HP:0031057",
+      "HP:0040189",
+      "HP:0008388",
+      "HP:0034398"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT"
+    ],
+    "genes": [],
+    "treatments": [
+      "Sterile Surgical Extraction of Embedded Fleas",
+      "Topical Two-Component Dimeticone",
+      "Topical Sodium Carbonate Solution",
+      "Plant-Based Repellent for Prevention",
+      "Tetanus Immunisation"
+    ],
+    "environmental": [
+      "Earthen floors in the home",
+      "Poverty and poor housing",
+      "Animal reservoirs in the household",
+      "Walking barefoot",
+      "Removal of fleas with unsterile sharp instruments",
+      "Low tetanus vaccination coverage"
+    ],
+    "biochemical": [],
+    "source_file": "Tungiasis.yaml",
+    "page_url": "../pages/disorders/Tungiasis.html",
+    "num_phenotypes": 18,
+    "num_pathophysiology": 11,
+    "num_genes": 0,
+    "num_treatments": 5,
+    "causal_graph_edges": "44",
+    "causal_graph_longest_path": "7"
+  },
+  {
     "name": "Turner Syndrome",
     "disease_id": "MONDO:0019499",
     "category": "Genetic",
@@ -463177,17 +463626,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4240,
-  "total_subtypes": 5216,
-  "total_disorders_and_subtypes": 9456,
-  "total_unique_evidence_sources": 63898,
-  "total_unique_publications": 59708,
+  "total_disorder_pages": 4243,
+  "total_subtypes": 5223,
+  "total_disorders_and_subtypes": 9466,
+  "total_unique_evidence_sources": 64004,
+  "total_unique_publications": 59811,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 316,
-  "total_pathographs": 4238,
-  "total_unique_pathological_events": 28125,
+  "total_pathographs": 4241,
+  "total_unique_pathological_events": 28161,
   "total_modules": 243,
-  "total_research_reports": 4348,
+  "total_research_reports": 4351,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 162
