@@ -43,7 +43,7 @@ merged into one group (its `group_id` joins the series IDs with `+`), so nothing
 is split.
 
 **Entries with no series are excluded** from the partition. The summary reports
-how many there are. Most of the KB is in this state, because series mappings
+how many there are, and `--unassigned PATH` writes their names, one per line. Most of the KB is in this state, because series mappings
 have only been recorded for a small part of the corpus.
 
 ## Weights (`--weight`)

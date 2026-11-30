@@ -213,6 +213,9 @@ def partition(
     Ties (equal unit weights, equal person loads) are broken by a ``seed``-ed
     shuffle, so the result is deterministic for a given seed.
 
+    Each unit's ``weight`` attribute is (re)set from ``weight`` in place, so the
+    returned units report the weights they were balanced on.
+
     >>> us = [Unit(str(i), "", [Entry(str(j), Path("x"), {}) for j in range(n)]) for i, n in enumerate([5, 4, 3, 3, 2, 1])]
     >>> out = partition(us, ["p1", "p2"])
     >>> sorted(sum(u.weight for u in v) for v in out.values())

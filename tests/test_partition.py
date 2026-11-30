@@ -179,6 +179,8 @@ def test_cli_partition_entries(tmp_path, kb, monkeypatch):
             str(out),
             "--summary",
             str(summary),
+            "--unassigned",
+            str(tmp_path / "unassigned.txt"),
         ],
     )
     assert result.exit_code == 0, result.output
@@ -189,6 +191,7 @@ def test_cli_partition_entries(tmp_path, kb, monkeypatch):
     assert {r["person"] for r in rows} == {"participant-1", "participant-2"}
     big = {r["person"] for r in rows if r["group_id"] == "OMIMPS:200000+OMIMPS:300000"}
     assert len(big) == 1  # the merged unit went to one person
+    assert (tmp_path / "unassigned.txt").read_text() == "Unmapped\n"
     text = summary.read_text()
     assert "2 units, 6 entries assigned to 2 people; 1 of 7 entries" in text
     assert "spread: max 5 - min 1 = 4" in text

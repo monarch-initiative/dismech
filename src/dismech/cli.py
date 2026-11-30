@@ -297,6 +297,12 @@ def partition_entries_command(
         resolve_path=True,
         help="Write the assignment TSV here instead of stdout.",
     ),
+    unassigned: Path | None = typer.Option(
+        None,
+        "--unassigned",
+        resolve_path=True,
+        help="Write the names of entries with no group key here, one per line.",
+    ),
     summary: Path | None = typer.Option(
         None,
         "--summary",
@@ -355,6 +361,12 @@ def partition_entries_command(
         ]
     )
     typer.echo(report, err=True)
+    if unassigned is not None:
+        unassigned.parent.mkdir(parents=True, exist_ok=True)
+        unassigned.write_text(
+            "".join(f"{e.name}\n" for e in sorted(unkeyed, key=lambda e: e.name)),
+            encoding="utf-8",
+        )
     if summary is not None:
         summary.parent.mkdir(parents=True, exist_ok=True)
         summary.write_text(report + "\n", encoding="utf-8")
