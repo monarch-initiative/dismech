@@ -146057,29 +146057,55 @@ window.searchData = [
       "CL:0000746"
     ],
     "biological_processes": [
+      "cardiac muscle contraction, altered at the sarcomere",
       "regulation of cardiac muscle contraction by the thin filament",
       "actin-myosin filament sliding",
+      "calcium-dependent regulation of thin-filament activation",
       "regulation of the force of heart contraction",
+      "adrenergically accelerated relaxation of cardiac muscle (lusitropy)",
       "cardiac muscle contraction"
     ],
     "phenotypes": [
       "Dilated Cardiomyopathy",
       "Reduced Left Ventricular Ejection Fraction",
       "Congestive Heart Failure",
-      "Sudden Death"
+      "Sudden Death",
+      "Cardiomegaly",
+      "Left Atrial Enlargement",
+      "Pulmonary Edema",
+      "Sinus Tachycardia",
+      "T-wave Inversion",
+      "Tachypnea",
+      "Hypotension",
+      "Hyperhidrosis",
+      "Heart Murmur"
     ],
     "phenotype_categories": [
-      "Cardiovascular"
+      "Cardiovascular",
+      "Respiratory",
+      "Integument"
     ],
     "phenotype_hpo_categories": [
       "Cardiovascular",
-      "Constitutional"
+      "Constitutional",
+      "Integument",
+      "Metabolism",
+      "Respiratory"
     ],
     "phenotype_ids": [
       "HP:0001644",
       "HP:0012664",
       "HP:0001635",
-      "HP:0001699"
+      "HP:0001699",
+      "HP:0001640",
+      "HP:0031295",
+      "HP:0100598",
+      "HP:0011703",
+      "HP:0010872",
+      "HP:0002789",
+      "HP:0002615",
+      "HP:0000975",
+      "HP:0030148"
     ],
     "frequencies": [
       "OBLIGATE"
@@ -146097,11 +146123,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Dilated_Cardiomyopathy_1R.yaml",
     "page_url": "../pages/disorders/Dilated_Cardiomyopathy_1R.html",
-    "num_phenotypes": 4,
+    "num_phenotypes": 13,
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "15",
+    "causal_graph_edges": "22",
     "causal_graph_longest_path": "6"
   },
   {
@@ -178524,7 +178550,8 @@ window.searchData = [
       "Fascioliasis",
       "Paragonimiasis",
       "Echinostomiasis",
-      "Fasciolopsiasis"
+      "Fasciolopsiasis",
+      "Heterophyiasis"
     ],
     "description": "Foodborne trematodiases are infections with food-borne trematodes, including liver, lung, and intestinal flukes.",
     "pathophysiology": [],
@@ -188770,14 +188797,16 @@ window.searchData = [
     ],
     "biological_processes": [
       "Bilirubin conjugation",
-      "Bilirubin hepatic transport"
+      "Bilirubin hepatic transport",
+      "xenobiotic glucuronidation (SN-38 and other UGT1A1 drug substrates)"
     ],
     "phenotypes": [
       "Mild Unconjugated Hyperbilirubinemia",
       "Jaundice",
       "Jaundice-Associated Gastrointestinal Symptoms",
       "Cholelithiasis",
-      "Fatigue"
+      "Fatigue",
+      "Neonatal Hyperbilirubinemia"
     ],
     "phenotype_categories": [
       "Biochemical",
@@ -188794,7 +188823,8 @@ window.searchData = [
       "HP:0000952",
       "HP:0002027",
       "HP:0001081",
-      "HP:0012378"
+      "HP:0012378",
+      "HP:0003265"
     ],
     "frequencies": [
       "OBLIGATE",
@@ -188821,11 +188851,11 @@ window.searchData = [
     ],
     "source_file": "Gilberts_Syndrome.yaml",
     "page_url": "../pages/disorders/Gilbert's_Syndrome.html",
-    "num_phenotypes": 5,
+    "num_phenotypes": 6,
     "num_pathophysiology": 6,
     "num_genes": 5,
     "num_treatments": 3,
-    "causal_graph_edges": "26",
+    "causal_graph_edges": "27",
     "causal_graph_longest_path": "4"
   },
   {
@@ -209948,6 +209978,126 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Heterophyiasis",
+    "disease_id": "MONDO:0004662",
+    "category": "Infectious Disease",
+    "parents": [
+      "Trematode infectious disease",
+      "Foodborne parasitic disease",
+      "Intestinal helminthiasis"
+    ],
+    "creation_date": "2026-11-29T21:37:45Z",
+    "updated_date": null,
+    "subtypes": [
+      "H. heterophyes infection",
+      "H. nocens infection"
+    ],
+    "description": "Heterophyiasis is infection of the small intestine with minute heterophyid flukes of the genus Heterophyes, chiefly H. heterophyes in the Nile Delta of Egypt, Sudan, the Middle East and the Mediterranean, and H. nocens in Korea and Japan. People, dogs, cats and other fish-eating mammals and birds are infected by eating raw, undercooked or insufficiently salted brackish- or freshwater fish, mainly mullet, tilapia and gobies, that carry encysted metacercariae. The first intermediate hosts are brackish-water snails, Pirenella conica in the Middle East and Cerithidea species in East Asia. The adult flukes, 1-2 mm long, live in the crypts and between the villi of the middle small intestine, where they cause mild inflammation, superficial ulceration and, in animal models, villous atrophy with crypt hyperplasia. Most infections are asymptomatic or cause mild abdominal pain, diarrhoea, lethargy, anorexia and weight loss, and eosinophilia may be present. Rarely, flukes penetrate the mucosa and their eggs reach the bloodstream through the lymphatics; egg deposition in the brain has been reported with H. heterophyes and H. nocens, and egg deposition in the heart with myocardial and valvular damage has been reported, mainly in immunocompromised people and mostly with related heterophyid species. Diagnosis rests on small operculate eggs in stool, which cannot be told apart reliably from the eggs of other heterophyids or of Clonorchis and Opisthorchis, so species identification needs recovered adult worms or molecular methods. Praziquantel in a single dose is curative, and prevention depends on cooking fish.",
+    "pathophysiology": [
+      "Small-Intestinal Colonization by Heterophyes Flukes",
+      "Mucosal Inflammation at Fluke Attachment Sites",
+      "Enterocyte Apoptosis",
+      "Villous Atrophy",
+      "Impaired Intestinal Absorption",
+      "Host Antibody Response to Heterophyes",
+      "Mucosal Penetration and Lymphatic-Haematogenous Egg Dissemination",
+      "Cerebral Egg Deposition",
+      "Cardiac Egg Deposition"
+    ],
+    "cell_types": [
+      "enterocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000584"
+    ],
+    "biological_processes": [
+      "inflammatory response",
+      "apoptotic process",
+      "intestinal absorption",
+      "immunoglobulin production"
+    ],
+    "phenotypes": [
+      "Abdominal pain",
+      "Diarrhea",
+      "Anorexia",
+      "Nausea",
+      "Dyspepsia",
+      "Epigastric pain",
+      "Vomiting",
+      "Malabsorption",
+      "Weight loss",
+      "Lethargy",
+      "Fatigue",
+      "Increased total eosinophil count",
+      "Increased circulating IgE concentration",
+      "Seizure",
+      "Brain abscess",
+      "Abnormal myocardium morphology",
+      "Abnormal heart valve morphology"
+    ],
+    "phenotype_categories": [
+      "Gastrointestinal",
+      "Constitutional",
+      "Hematologic",
+      "Immunologic",
+      "Neurological",
+      "Cardiovascular"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Cellular",
+      "Constitutional",
+      "Digestive",
+      "Growth",
+      "Immune",
+      "Metabolism",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0002027",
+      "HP:0002014",
+      "HP:0002039",
+      "HP:0002018",
+      "HP:0410281",
+      "HP:0410019",
+      "HP:0002013",
+      "HP:0002024",
+      "HP:0001824",
+      "HP:0001254",
+      "HP:0012378",
+      "HP:0001880",
+      "HP:0003212",
+      "HP:0001250",
+      "HP:0030049",
+      "HP:0001637",
+      "HP:0001654"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Praziquantel",
+      "Niclosamide",
+      "Bithionol",
+      "Mirazid (myrrh extract)",
+      "Prevention by cooking or freezing fish and health education"
+    ],
+    "environmental": [
+      "Eating raw, undercooked or salted brackish- or freshwater fish",
+      "Fishing occupation and residence around the northern Nile Delta lakes",
+      "Immunosuppression"
+    ],
+    "biochemical": [],
+    "source_file": "Heterophyiasis.yaml",
+    "page_url": "../pages/disorders/Heterophyiasis.html",
+    "num_phenotypes": 17,
+    "num_pathophysiology": 9,
+    "num_genes": 0,
+    "num_treatments": 5,
+    "causal_graph_edges": "28",
+    "causal_graph_longest_path": "5"
+  },
+  {
     "name": "Heterotaxy Visceral 12 Autosomal",
     "disease_id": "MONDO:0859222",
     "category": "Mendelian",
@@ -214716,8 +214866,10 @@ window.searchData = [
       "sodium ion transmembrane transport",
       "membrane depolarization",
       "regulation of membrane potential",
+      "repetitive muscle fibre action potentials (myotonic after-discharges)",
       "potassium ion transmembrane transport",
-      "skeletal muscle contraction"
+      "skeletal muscle contraction",
+      "muscle fibre action potential generation"
     ],
     "phenotypes": [
       "Episodic Flaccid Weakness",
@@ -214725,16 +214877,23 @@ window.searchData = [
       "Myotonia",
       "Paramyotonia",
       "Permanent Proximal Muscle Weakness",
-      "Weakness of Ocular, Bulbar, Respiratory and Trunk Muscles"
+      "Weakness of Ocular, Bulbar, Respiratory and Trunk Muscles",
+      "Myotonic Discharges on Needle EMG",
+      "Percussion Myotonia",
+      "Post-Exercise Decrement of Compound Muscle Action Potential Amplitude",
+      "Fatty Replacement of Lower-Limb Muscles",
+      "Skeletal Muscle Atrophy"
     ],
     "phenotype_categories": [
       "Clinical",
       "Laboratory",
-      "Musculoskeletal"
+      "Musculoskeletal",
+      "Electrophysiological"
     ],
     "phenotype_hpo_categories": [
       "Metabolism",
       "Musculoskeletal",
+      "Nervous System",
       "Respiratory"
     ],
     "phenotype_ids": [
@@ -214743,9 +214902,17 @@ window.searchData = [
       "HP:0002486",
       "HP:0011809",
       "HP:0009073",
-      "HP:0004889"
+      "HP:0004889",
+      "HP:0100284",
+      "HP:0010548",
+      "HP:0033383",
+      "HP:0012548",
+      "HP:0003202"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "FREQUENT",
+      "VERY_FREQUENT"
+    ],
     "genes": [
       "SCN4A"
     ],
@@ -214767,11 +214934,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Hyperkalemic_Periodic_Paralysis.yaml",
     "page_url": "../pages/disorders/Hyperkalemic_Periodic_Paralysis.html",
-    "num_phenotypes": 6,
+    "num_phenotypes": 11,
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 7,
-    "causal_graph_edges": "38",
+    "causal_graph_edges": "43",
     "causal_graph_longest_path": "6"
   },
   {
@@ -238923,16 +239090,19 @@ window.searchData = [
       "CL:0000233"
     ],
     "biological_processes": [
+      "conversion of prekallikrein to kallikrein by factor XIIa",
       "Factor XII activation",
       "blood coagulation, intrinsic pathway",
       "tissue factor and factor VIIa initiated coagulation, unaffected",
       "plasma kallikrein-kinin cascade",
       "bradykinin biosynthetic process",
-      "fibrinolysis"
+      "fibrinolysis",
+      "kaolin-activated plasmin generation"
     ],
     "phenotypes": [
       "Severely Reduced Plasma Prekallikrein Activity",
       "Prolonged Partial Thromboplastin Time",
+      "Prolonged Whole-Blood Clotting Time",
       "Abnormal Bleeding",
       "Hypertension"
     ],
@@ -238948,6 +239118,7 @@ window.searchData = [
     "phenotype_ids": [
       "HP:0034371",
       "HP:0003645",
+      "HP:0005542",
       "HP:0001892",
       "HP:0000822"
     ],
@@ -238967,11 +239138,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Inherited_Prekallikrein_Deficiency.yaml",
     "page_url": "../pages/disorders/Inherited_Prekallikrein_Deficiency.html",
-    "num_phenotypes": 4,
+    "num_phenotypes": 5,
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "21",
+    "causal_graph_edges": "22",
     "causal_graph_longest_path": "6"
   },
   {
@@ -271692,7 +271863,8 @@ window.searchData = [
       "CL:0000148"
     ],
     "biological_processes": [
-      "base-excision repair initiated by removal of deaminated bases"
+      "base-excision repair initiated by removal of deaminated bases",
+      "base-excision repair"
     ],
     "phenotypes": [
       "Uveal Melanoma",
@@ -306317,7 +306489,7 @@ window.searchData = [
     "creation_date": "2026-10-22T20:30:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "Nonsyndromic early-onset high myopia inherited as an autosomal dominant trait and caused by heterozygous loss-of-function variants in SLC39A5, which encodes the zinc transporter ZIP5. The founding family carried a nonsense variant and showed myopia before 10 years of age, refractive errors down to -25 diopters, axial lengths above 26 mm and myopic fundus changes. Later Chinese high myopia cohorts found further rare truncating and missense SLC39A5 variants in a small fraction of probands. Cell studies suggest that loss of ZIP5 lowers intracellular zinc, destabilizes Smad proteins and reduces TGF-beta-driven extracellular matrix synthesis, a plausible route to scleral weakening and axial elongation, but no animal model of the eye phenotype has been reported.",
+    "description": "Nonsyndromic early-onset high myopia inherited as an autosomal dominant trait and caused by heterozygous loss-of-function variants in SLC39A5, which encodes the zinc transporter ZIP5. The founding family carried a nonsense variant and showed myopia before 10 years of age, refractive errors down to -25 diopters, axial lengths above 26 mm and myopic fundus changes. Later Chinese high myopia cohorts found further rare truncating and missense SLC39A5 variants in a small fraction of probands. Knockout cells and patient lymphocytes suggest that loss of ZIP5 lowers intracellular zinc; in knockout cells this destabilizes Smad proteins and reduces TGF-beta-driven extracellular matrix synthesis, a plausible route to scleral weakening and axial elongation, but no animal model of the eye phenotype has been reported.",
     "pathophysiology": [
       "SLC39A5 Loss of Function",
       "Reduced Intracellular Zinc",
@@ -306329,7 +306501,11 @@ window.searchData = [
     "cell_type_ids": [],
     "biological_processes": [
       "zinc ion import across plasma membrane",
+      "intracellular zinc ion homeostasis",
       "TGF-beta receptor signaling pathway",
+      "SMAD protein signal transduction",
+      "BMP signaling pathway",
+      "Smad protein stabilization",
       "collagen biosynthetic process",
       "extracellular matrix organization"
     ],
@@ -339482,7 +339658,7 @@ window.searchData = [
     "creation_date": "2026-10-25T00:00:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "PRPF8-related retinopathy (retinitis pigmentosa 13, RP13) is an autosomal dominant rod-cone degeneration caused by heterozygous variants in PRPF8, the central scaffold protein of the U5 snRNP and the spliceosome's catalytic core. Variants cluster in the C-terminal Jab1/MPN region that regulates the Brr2 RNA helicase, and most are thought to act through altered helicase regulation rather than simple loss of PRPF8. The result is defective 5' splice-site selection and cryptic splicing that falls mainly on ciliary and retina-specific transcripts, followed by photoreceptor degeneration with night blindness and constricting visual fields. Expressivity varies within families and penetrance is incomplete. PRPF8 accounts for about 2 to 3 percent of autosomal dominant retinitis pigmentosa, and cystoid macular edema is unusually common.",
+    "description": "PRPF8-related retinopathy (retinitis pigmentosa 13, RP13) is an autosomal dominant rod-cone degeneration caused by heterozygous variants in PRPF8, the central scaffold protein of the U5 snRNP and the spliceosome's catalytic core. Variants cluster in the C-terminal Jab1/MPN region that regulates the Brr2 RNA helicase, and most are thought to act through altered helicase regulation rather than simple loss of PRPF8. The result is defective 5' splice-site selection and cryptic splicing that falls mainly on ciliary and retina-specific transcripts, followed by photoreceptor degeneration with night blindness, usually beginning in childhood or the teens, constricting visual fields and, in some patients, RPE atrophy. Expressivity varies within families and penetrance is incomplete. PRPF8 accounts for about 2 to 3 percent of autosomal dominant retinitis pigmentosa, and cystoid macular edema is unusually common.",
     "pathophysiology": [
       "PRPF8 C-Terminal Variant",
       "Impaired Regulation of the Brr2 Helicase",
@@ -339502,15 +339678,21 @@ window.searchData = [
     ],
     "biological_processes": [
       "Brr2-driven U4/U6 release during spliceosome activation",
+      "U4/U6.U5 tri-snRNP assembly",
       "mRNA 5'-splice site recognition",
-      "photoreceptor cilium assembly"
+      "pre-mRNA splicing",
+      "photoreceptor cilium assembly",
+      "photoreceptor outer segment formation",
+      "RPE apicobasal polarity",
+      "RPE phagocytosis of outer segments"
     ],
     "phenotypes": [
       "Night blindness",
       "Constriction of peripheral visual field",
       "Rod-cone dystrophy",
       "Abnormal electroretinogram",
-      "Cystoid macular edema"
+      "Cystoid macular edema",
+      "Retinal pigment epithelial atrophy"
     ],
     "phenotype_categories": [
       "Ophthalmological"
@@ -339523,11 +339705,13 @@ window.searchData = [
       "HP:0001133",
       "HP:0000510",
       "HP:0000512",
-      "HP:0011505"
+      "HP:0011505",
+      "HP:0007722"
     ],
     "frequencies": [
       "VERY_FREQUENT",
-      "FREQUENT"
+      "FREQUENT",
+      "4/6 living affected members of one family"
     ],
     "genes": [
       "PRPF8"
@@ -339539,11 +339723,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "PRPF8-Related_Retinopathy.yaml",
     "page_url": "../pages/disorders/PRPF8-Related_Retinopathy.html",
-    "num_phenotypes": 5,
+    "num_phenotypes": 6,
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "10",
+    "causal_graph_edges": "11",
     "causal_graph_longest_path": "5"
   },
   {
@@ -400755,7 +400939,9 @@ window.searchData = [
     "biological_processes": [
       "protein refolding",
       "cellular respiration",
+      "mitochondrial respiratory chain complex I assembly",
       "reactive oxygen species production",
+      "regulation of mitochondrial membrane potential",
       "apoptotic process",
       "neutrophil differentiation"
     ],
@@ -400765,20 +400951,26 @@ window.searchData = [
       "Myeloid maturation arrest",
       "Myelodysplasia",
       "Neurological involvement",
-      "3-Methylglutaconic aciduria"
+      "3-Methylglutaconic aciduria",
+      "Seizure",
+      "Spasticity",
+      "Cataract"
     ],
     "phenotype_categories": [
       "Hematological",
       "Immunological",
       "Neoplasm",
       "Neurological",
-      "Metabolic"
+      "Metabolic",
+      "Ophthalmological"
     ],
     "phenotype_hpo_categories": [
       "Blood",
+      "Eye",
       "Genitourinary",
       "Immune",
       "Metabolism",
+      "Musculoskeletal",
       "Neoplasm",
       "Nervous System"
     ],
@@ -400788,9 +400980,15 @@ window.searchData = [
       "HP:0410253",
       "HP:0002863",
       "HP:0001263",
-      "HP:0003535"
+      "HP:0003535",
+      "HP:0001250",
+      "HP:0001257",
+      "HP:0000518"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "OBLIGATE",
+      "OCCASIONAL"
+    ],
     "genes": [
       "CLPB"
     ],
@@ -400802,7 +401000,7 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Severe_Congenital_Neutropenia_9.yaml",
     "page_url": "../pages/disorders/Severe_Congenital_Neutropenia_9.html",
-    "num_phenotypes": 6,
+    "num_phenotypes": 9,
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 2,
@@ -462692,17 +462890,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4236,
-  "total_subtypes": 5208,
-  "total_disorders_and_subtypes": 9444,
-  "total_unique_evidence_sources": 63827,
-  "total_unique_publications": 59641,
+  "total_disorder_pages": 4237,
+  "total_subtypes": 5211,
+  "total_disorders_and_subtypes": 9448,
+  "total_unique_evidence_sources": 63855,
+  "total_unique_publications": 59667,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 316,
-  "total_pathographs": 4234,
-  "total_unique_pathological_events": 28102,
+  "total_pathographs": 4235,
+  "total_unique_pathological_events": 28111,
   "total_modules": 242,
-  "total_research_reports": 4343,
+  "total_research_reports": 4344,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 162
