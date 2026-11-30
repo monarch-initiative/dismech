@@ -29648,7 +29648,7 @@ window.searchData = [
     "num_pathophysiology": 13,
     "num_genes": 1,
     "num_treatments": 6,
-    "causal_graph_edges": "36",
+    "causal_graph_edges": "37",
     "causal_graph_longest_path": "6"
   },
   {
@@ -108860,6 +108860,7 @@ window.searchData = [
     ],
     "biological_processes": [
       "innate immune response",
+      "Arthroconidium-to-spherule morphogenetic switch",
       "chronic inflammatory response",
       "canonical inflammasome complex assembly",
       "NLRP3 inflammasome complex assembly",
@@ -343451,6 +343452,7 @@ window.searchData = [
       "CL:0000186"
     ],
     "biological_processes": [
+      "Conidia-to-yeast morphogenetic switch",
       "chronic inflammatory response",
       "macrophage activation",
       "T-helper 1 type immune response",
@@ -464133,13 +464135,13 @@ window.searchMetrics = {
   "total_disorder_pages": 4247,
   "total_subtypes": 5230,
   "total_disorders_and_subtypes": 9477,
-  "total_unique_evidence_sources": 64095,
+  "total_unique_evidence_sources": 64097,
   "total_unique_publications": 59902,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 317,
   "total_pathographs": 4245,
   "total_unique_pathological_events": 28206,
-  "total_modules": 243,
+  "total_modules": 244,
   "total_research_reports": 4354,
   "total_classifications": 21,
   "total_comorbidities": 58,
