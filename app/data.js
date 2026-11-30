@@ -181297,6 +181297,105 @@ window.searchData = [
     "causal_graph_longest_path": "6"
   },
   {
+    "name": "Fusariosis",
+    "disease_id": "MONDO:0016426",
+    "category": "Infectious Disease",
+    "parents": [
+      "Fungal infection"
+    ],
+    "creation_date": "2026-11-30T04:10:02Z",
+    "updated_date": null,
+    "subtypes": [
+      "Keratitis",
+      "Onychomycosis",
+      "Disseminated"
+    ],
+    "description": "Fusariosis is infection by filamentous fungi of the genus Fusarium, hyaline moulds that are ubiquitous saprotrophs of soil, plants and water. The clinical form is set far more by the host and the portal of entry than by the organism: in the immunocompetent host Fusarium produces localized disease after local inoculation \u2014 keratitis after corneal trauma or contact-lens wear, and onychomycosis \u2014 while in the profoundly immunocompromised host, above all the neutropenic patient with acute leukaemia or an allogeneic haematopoietic cell transplant, it produces acute, angioinvasive, disseminated disease with positive blood cultures and multiple painful metastatic skin lesions. This entry curates the shared infection biology \u2014 portal of entry, the neutrophil-dependent host defence that gates invasion, angioinvasion with haematogenous spread, and the adventitious sporulation in tissue that makes blood cultures positive \u2014 and carries keratitis, onychomycosis and disseminated disease as subtypes. Fusarium mycotoxicosis (ingestion of trichothecene or fumonisin mycotoxins in contaminated food or feed) is a distinct toxicological entity and is out of scope here, which curates infection only.",
+    "pathophysiology": [
+      "Mucocutaneous and Traumatic Inoculation of Fusarium",
+      "Inhalation of Airborne Fusarium Conidia",
+      "Failure of Neutrophil-Dependent Fungal Clearance",
+      "Fungal Antioxidant Defense Against Neutrophil Oxidants",
+      "Local Hyphal Tissue Invasion",
+      "Corneal Stromal Hyphal Invasion",
+      "Angioinvasion and Thrombotic Infarction",
+      "Hematogenous Dissemination with Adventitious Sporulation"
+    ],
+    "cell_types": [
+      "neutrophil",
+      "endothelial cell of vascular tree"
+    ],
+    "cell_type_ids": [
+      "CL:0000775",
+      "CL:0002139"
+    ],
+    "biological_processes": [
+      "defense response to fungus",
+      "response to oxidative stress",
+      "filamentous hyphal growth",
+      "blood coagulation"
+    ],
+    "phenotypes": [
+      "Painful Metastatic Skin Lesions",
+      "Cutaneous Necrosis",
+      "Fungemia",
+      "Pneumonia",
+      "Fungal Sinusitis",
+      "Antibiotic-Refractory Fever",
+      "Fungal Keratitis",
+      "Corneal Ulceration",
+      "Corneal Perforation",
+      "Monocular Blindness",
+      "Onychomycosis"
+    ],
+    "phenotype_categories": [
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye",
+      "Head and Neck",
+      "Immune",
+      "Integument",
+      "Metabolism",
+      "Musculoskeletal",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0200036",
+      "HP:0033126",
+      "HP:0034749",
+      "HP:0002090",
+      "HP:0000246",
+      "HP:0001945",
+      "HP:0000491",
+      "HP:0012804",
+      "HP:0100583",
+      "HP:0000618",
+      "HP:0012203"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Voriconazole",
+      "Lipid formulation amphotericin B",
+      "Posaconazole",
+      "Topical natamycin",
+      "Topical antifungal therapy for onychomycosis",
+      "Surgical debridement",
+      "Reversal of immunosuppression and neutrophil recovery"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Fusariosis.yaml",
+    "page_url": "../pages/disorders/Fusariosis.html",
+    "num_phenotypes": 11,
+    "num_pathophysiology": 8,
+    "num_genes": 0,
+    "num_treatments": 7,
+    "causal_graph_edges": "27",
+    "causal_graph_longest_path": "6"
+  },
+  {
     "name": "G6PC3 Deficiency",
     "disease_id": "MONDO:0012930",
     "category": "Mendelian",
@@ -343293,6 +343392,188 @@ window.searchData = [
     "causal_graph_longest_path": "1"
   },
   {
+    "name": "Paracoccidioidomycosis",
+    "disease_id": "MONDO:0005894",
+    "category": "Infectious Disease",
+    "parents": [
+      "Primary systemic mycosis"
+    ],
+    "creation_date": "2026-11-30T01:56:57Z",
+    "updated_date": null,
+    "subtypes": [
+      "Acute/subacute form",
+      "Chronic form"
+    ],
+    "description": "Paracoccidioidomycosis is a systemic granulomatous mycosis endemic to Latin America, from Mexico to Argentina, caused by the thermally dimorphic fungi of the genus Paracoccidioides: the P. brasiliensis complex (P. brasiliensis sensu stricto, P. americana, P. restrepiensis and P. venezuelensis, formerly the S1, PS2, PS3 and PS4 lineages) and P. lutzii. Infection follows inhalation of conidia from soil, mainly during rural agricultural work, and there is no person-to-person spread. In the lung the conidia convert to the pathogenic multiple-budding yeast. Most infected people contain the fungus in compact Th1-dependent granulomas, leaving latent foci. Only 1% to 2% of infected people ever develop disease. The acute/subacute (juvenile) form follows primary infection in children and young adults with a Th2/Th9-skewed response and disseminates through the mononuclear phagocyte system (lymphadenopathy, hepatosplenomegaly). The chronic (adult) form, 75-95% of cases and strongly male-predominant, arises years later from latent foci and involves the lungs and the mucosa of the upper aerodigestive tract (mulberry-like stomatitis, laryngeal lesions), and often the skin and adrenal glands. Healing is by fibrosis, so many treated patients are left with a residual form: pulmonary fibrosis and emphysema, adrenal insufficiency, laryngeal or tracheal stenosis, dysphonia and microstomia. Treatment is itraconazole for mild to moderate disease, trimethoprim-sulfamethoxazole as the alternative, and amphotericin B for severe or disseminated disease, for many months.",
+    "pathophysiology": [
+      "Inhalation of Paracoccidioides Conidia",
+      "Conidia-to-Yeast Transformation",
+      "Pulmonary Primary Complex and Lymphatic Drainage",
+      "Persistent Yeast Stimulus Resisting Macrophage Killing",
+      "Th1-Driven Macrophage Activation",
+      "Epithelioid and Multinucleated Giant Cell Transformation",
+      "Compact Granuloma Containment and Latent Foci",
+      "Th2/Th9-Skewed Immune Response",
+      "Endogenous Reactivation of Latent Foci",
+      "Lymphohematogenous Dissemination",
+      "Mononuclear Phagocyte System Infiltration",
+      "Chronic Pulmonary Granulomatous Inflammation",
+      "Granulomatous Mucocutaneous Lesions",
+      "Adrenal Granulomatous Destruction",
+      "Central Nervous System Involvement",
+      "Antifungal Clearance and Immune Recovery",
+      "Fibrotic Healing and Tissue Remodeling"
+    ],
+    "cell_types": [
+      "alveolar macrophage",
+      "macrophage",
+      "T-helper 1 cell",
+      "epithelioid macrophage",
+      "multinucleated giant cell",
+      "T-helper 2 cell",
+      "T-helper 9 cell",
+      "eosinophil",
+      "B cell",
+      "fibroblast",
+      "myofibroblast"
+    ],
+    "cell_type_ids": [
+      "CL:0000583",
+      "CL:0000235",
+      "CL:0000545",
+      "CL:0002150",
+      "CL:0000647",
+      "CL:0000546",
+      "CL:0002061",
+      "CL:0000771",
+      "CL:0000236",
+      "CL:0000057",
+      "CL:0000186"
+    ],
+    "biological_processes": [
+      "chronic inflammatory response",
+      "macrophage activation",
+      "T-helper 1 type immune response",
+      "syncytium formation by cell-cell fusion",
+      "inflammatory response",
+      "granuloma formation",
+      "type 2 immune response",
+      "collagen fibril organization"
+    ],
+    "phenotypes": [
+      "Stomatitis",
+      "Pulmonary infiltrates",
+      "Productive cough",
+      "Dyspnea",
+      "Lymphadenopathy",
+      "Skin ulcer",
+      "Abnormal larynx morphology",
+      "Hoarse voice",
+      "Dysphagia",
+      "Hepatomegaly",
+      "Splenomegaly",
+      "Fever",
+      "Weight loss",
+      "Anorexia",
+      "Increased total eosinophil count",
+      "Primary adrenal insufficiency",
+      "Hyperpigmentation of the skin",
+      "Seizure",
+      "Headache",
+      "Osteolysis",
+      "Pulmonary fibrosis",
+      "Emphysema",
+      "Dysphonia",
+      "Laryngeal stenosis",
+      "Tracheal stenosis",
+      "Narrow mouth",
+      "Intestinal obstruction"
+    ],
+    "phenotype_categories": [
+      "Mouth",
+      "Respiratory",
+      "Immune",
+      "Skin",
+      "Digestive",
+      "Hematologic",
+      "Systemic",
+      "Endocrine",
+      "Neurological",
+      "Skeletal"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Digestive",
+      "Endocrine",
+      "Growth",
+      "Head and Neck",
+      "Immune",
+      "Integument",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory",
+      "Voice"
+    ],
+    "phenotype_ids": [
+      "HP:0010280",
+      "HP:0002113",
+      "HP:0031245",
+      "HP:0002094",
+      "HP:0008940",
+      "HP:0200042",
+      "HP:0025423",
+      "HP:0001609",
+      "HP:0002015",
+      "HP:0002240",
+      "HP:0001744",
+      "HP:0001945",
+      "HP:0001824",
+      "HP:0002039",
+      "HP:0001880",
+      "HP:0008207",
+      "HP:0000953",
+      "HP:0001250",
+      "HP:0002315",
+      "HP:0002797",
+      "HP:0002206",
+      "HP:0002097",
+      "HP:0001618",
+      "HP:0001602",
+      "HP:0002777",
+      "HP:0000160",
+      "HP:0005214"
+    ],
+    "frequencies": [
+      "FREQUENT",
+      "OCCASIONAL",
+      "VERY_RARE"
+    ],
+    "genes": [],
+    "treatments": [
+      "Itraconazole",
+      "Trimethoprim-sulfamethoxazole",
+      "Amphotericin B",
+      "Adrenal hormone replacement"
+    ],
+    "environmental": [
+      "Rural soil exposure and agricultural work",
+      "Tobacco smoking",
+      "Alcohol consumption",
+      "HIV infection and other immunosuppression"
+    ],
+    "biochemical": [],
+    "source_file": "Paracoccidioidomycosis.yaml",
+    "page_url": "../pages/disorders/Paracoccidioidomycosis.html",
+    "num_phenotypes": 27,
+    "num_pathophysiology": 17,
+    "num_genes": 0,
+    "num_treatments": 4,
+    "causal_graph_edges": "58",
+    "causal_graph_longest_path": "11"
+  },
+  {
     "name": "Parainfluenza Virus Infection",
     "disease_id": "MONDO:0100197",
     "category": "Infectious Disease",
@@ -419421,6 +419702,117 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Sporotrichosis",
+    "disease_id": "MONDO:0005968",
+    "category": "Infectious Disease",
+    "parents": [
+      "Infectious Disease"
+    ],
+    "creation_date": "2026-11-30T15:34:26Z",
+    "updated_date": null,
+    "subtypes": [
+      "Cat-transmitted sporotrichosis",
+      "Disseminated sporotrichosis"
+    ],
+    "description": "Sporotrichosis is a subacute to chronic implantation mycosis caused by thermodimorphic fungi of the Sporothrix schenckii complex (S. schenckii sensu stricto, S. brasiliensis and S. globosa). The fungus is introduced into skin and subcutaneous tissue by traumatic inoculation from contaminated soil, thorns and plant debris (\"rose gardener's disease\") or, in the South American zoonotic epidemic driven by S. brasiliensis, by scratches and bites from infected cats; inhalational acquisition is rare. After a shift to body temperature the fungus converts to a tissue-phase yeast whose adhesins, melanin and thermotolerance support persistence, eliciting a mixed suppurative and granulomatous reaction that typically produces a lymphocutaneous chain of ascending nodules, or a fixed cutaneous plaque. Pulmonary, osteoarticular, ocular, meningeal and disseminated forms occur chiefly in immunocompromised hosts.",
+    "pathophysiology": [
+      "Traumatic Inoculation of Sporothrix",
+      "Thermodimorphic Conversion to the Yeast Form",
+      "Adhesin-Mediated Tissue Colonization",
+      "Melanin-Mediated Immune Evasion",
+      "Suppurative Granulomatous Inflammation",
+      "Sporotrichoid Lymphatic Spread",
+      "Hematogenous and Extracutaneous Dissemination",
+      "Impaired Cell-Mediated Immunity Permitting Dissemination",
+      "Sporothrix Lanosterol 14-alpha-Demethylation by CYP51 (ERG11)",
+      "Sporothrix Squalene Epoxidation by Squalene Epoxidase (ERG1)",
+      "Sporothrix Ergosterol Production"
+    ],
+    "cell_types": [
+      "macrophage",
+      "neutrophil",
+      "T-helper 17 cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000235",
+      "CL:0000775",
+      "CL:0000899"
+    ],
+    "biological_processes": [
+      "cell adhesion",
+      "autophagy",
+      "granuloma formation",
+      "chronic inflammatory response",
+      "T-helper 17 type immune response",
+      "ergosterol biosynthetic process",
+      "sterol biosynthetic process",
+      "ergosterol metabolic process"
+    ],
+    "phenotypes": [
+      "Subcutaneous nodule",
+      "Skin ulcer",
+      "Skin plaque",
+      "Conjunctivitis",
+      "Pneumonia",
+      "Arthritis",
+      "Osteomyelitis",
+      "Meningitis",
+      "Erythema nodosum"
+    ],
+    "phenotype_categories": [
+      "Dermatologic",
+      "Ophthalmologic",
+      "Respiratory",
+      "Musculoskeletal",
+      "Neurologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Eye",
+      "Head and Neck",
+      "Immune",
+      "Integument",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0001482",
+      "HP:0200042",
+      "HP:0200035",
+      "HP:0000509",
+      "HP:0002090",
+      "HP:0001369",
+      "HP:0002754",
+      "HP:0001287",
+      "HP:0012219"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Itraconazole",
+      "Terbinafine",
+      "Potassium iodide",
+      "Amphotericin B",
+      "Local hyperthermia",
+      "Surgical excision of localized extracutaneous lesions"
+    ],
+    "environmental": [
+      "Contact with soil and plant material",
+      "Contact with infected cats",
+      "Host immunosuppression and comorbidity"
+    ],
+    "biochemical": [],
+    "source_file": "Sporotrichosis.yaml",
+    "page_url": "../pages/disorders/Sporotrichosis.html",
+    "num_phenotypes": 9,
+    "num_pathophysiology": 11,
+    "num_genes": 0,
+    "num_treatments": 6,
+    "causal_graph_edges": "27",
+    "causal_graph_longest_path": "7"
+  },
+  {
     "name": "Spotted fever rickettsiosis",
     "disease_id": "MONDO:0001195",
     "category": "Infectious Disease",
@@ -431457,6 +431849,103 @@ window.searchData = [
     "num_treatments": 8,
     "causal_graph_edges": "47",
     "causal_graph_longest_path": "7"
+  },
+  {
+    "name": "Talaromycosis",
+    "disease_id": "MONDO:0000304",
+    "category": "Infectious Disease",
+    "parents": [],
+    "creation_date": "2026-11-30T04:10:21Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Talaromycosis (formerly penicilliosis marneffei) is an invasive, frequently disseminated mycosis caused by the thermally dimorphic fungus Talaromyces marneffei (formerly Penicillium marneffei), endemic to Southeast Asia, southern China and northeast India. It is predominantly an AIDS-defining opportunistic infection in people with advanced HIV disease (CD4 count below 100 cells/microL), but also occurs in HIV-negative hosts with anti-interferon-gamma autoantibodies or inborn errors of immunity. Humans acquire the fungus by inhaling conidia from an environmental reservoir shared with bamboo rats; after uptake by macrophages the fungus converts to an intracellular fission-yeast form, survives inside the phagocyte, and disseminates through the reticuloendothelial system, producing fever, anaemia, weight loss, umbilicated skin papules, hepatosplenomegaly and lymphadenopathy, with high mortality if untreated. Approximately 17,300 cases and 4,900 deaths occur worldwide each year.",
+    "pathophysiology": [
+      "Inhalation of environmental conidia",
+      "Phagocytosis of conidia by pulmonary macrophages",
+      "Thermally dimorphic conversion to intracellular fission yeast",
+      "Mp1p-mediated intracellular survival in macrophages",
+      "Impaired IFN-gamma-dependent macrophage activation",
+      "Hematogenous dissemination to the reticuloendothelial system",
+      "Granulomatous host tissue reaction"
+    ],
+    "cell_types": [
+      "macrophage"
+    ],
+    "cell_type_ids": [
+      "CL:0000235"
+    ],
+    "biological_processes": [
+      "phagocytosis",
+      "cellular response to interferon-gamma",
+      "macrophage activation"
+    ],
+    "phenotypes": [
+      "Fever",
+      "Weight loss",
+      "Anemia",
+      "Umbilicated cutaneous papules",
+      "Lymphadenopathy",
+      "Hepatomegaly",
+      "Splenomegaly",
+      "Pneumonia",
+      "Fungemia",
+      "Thrombocytopenia",
+      "Osteolytic bone lesions"
+    ],
+    "phenotype_categories": [],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Digestive",
+      "Growth",
+      "Immune",
+      "Integument",
+      "Metabolism",
+      "Musculoskeletal",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0001945",
+      "HP:0001824",
+      "HP:0001903",
+      "HP:0200034",
+      "HP:0002716",
+      "HP:0002240",
+      "HP:0001744",
+      "HP:0002090",
+      "HP:0034749",
+      "HP:0001873",
+      "HP:0002797"
+    ],
+    "frequencies": [],
+    "genes": [
+      "STAT1",
+      "CD40LG",
+      "IFNGR1",
+      "STAT3",
+      "IL2RG",
+      "ADA"
+    ],
+    "treatments": [
+      "Amphotericin B",
+      "Itraconazole",
+      "Voriconazole",
+      "Intravenous cyclophosphamide"
+    ],
+    "environmental": [
+      "Residence in or travel to endemic highland regions",
+      "Occupational exposure to soil, crops and farmed animals",
+      "Rainy (monsoon) season"
+    ],
+    "biochemical": [],
+    "source_file": "Talaromycosis.yaml",
+    "page_url": "../pages/disorders/Talaromycosis.html",
+    "num_phenotypes": 11,
+    "num_pathophysiology": 7,
+    "num_genes": 6,
+    "num_treatments": 4,
+    "causal_graph_edges": "25",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Talc Pneumoconiosis",
@@ -453376,7 +453865,10 @@ window.searchData = [
     ],
     "description": "Warburg micro syndrome is a rare autosomal recessive Mendelian neurodevelopmental disorder characterized by congenital ocular abnormalities, severe developmental impairment, microcephaly, corpus callosum malformation, progressive tone abnormalities, and genital hypoplasia. The disease series is caused by biallelic pathogenic variants in genes that converge on Rab GTPase regulation and membrane-trafficking biology, including RAB3GAP1, RAB3GAP2, RAB18, and TBC1D20.",
     "pathophysiology": [
-      "Rab GTPase regulatory complex dysfunction",
+      "RAB3GAP complex RAB18-GEF deficiency",
+      "TBC1D20 RAB18-GAP deficiency",
+      "RAB18 loss of function",
+      "RAB18 deficiency or dysregulation",
       "Membrane trafficking disruption",
       "Defective Autophagosome Maturation",
       "Lipid Droplet Homeostasis Defect",
@@ -453420,7 +453912,11 @@ window.searchData = [
       "Hypogonadotropic hypogonadism",
       "Polymicrogyria",
       "Cryptorchidism",
-      "Hypoplasia of penis"
+      "Hypoplasia of penis",
+      "Cerebral visual impairment",
+      "Seizure",
+      "Hypoplastic labia minora",
+      "Clitoral hypoplasia"
     ],
     "phenotype_categories": [
       "Neurodevelopmental",
@@ -453451,7 +453947,11 @@ window.searchData = [
       "HP:0000044",
       "HP:0002126",
       "HP:0000028",
-      "HP:0008736"
+      "HP:0008736",
+      "HP:0100704",
+      "HP:0001250",
+      "HP:0000064",
+      "HP:0000060"
     ],
     "frequencies": [],
     "genes": [
@@ -453462,6 +453962,10 @@ window.searchData = [
     ],
     "treatments": [
       "Supportive multidisciplinary management",
+      "Physical therapy for progressive spasticity",
+      "Seizure management",
+      "Orchiopexy",
+      "Hormone supplementation for hypogonadism",
       "Cataract surgery",
       "Genetic counseling"
     ],
@@ -453469,12 +453973,12 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Warburg_Micro_Syndrome.yaml",
     "page_url": "../pages/disorders/Warburg_micro_syndrome.html",
-    "num_phenotypes": 14,
-    "num_pathophysiology": 7,
+    "num_phenotypes": 18,
+    "num_pathophysiology": 10,
     "num_genes": 4,
-    "num_treatments": 3,
-    "causal_graph_edges": "33",
-    "causal_graph_longest_path": "5"
+    "num_treatments": 7,
+    "causal_graph_edges": "38",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Warsaw breakage syndrome",
@@ -463626,17 +464130,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4243,
-  "total_subtypes": 5223,
-  "total_disorders_and_subtypes": 9466,
-  "total_unique_evidence_sources": 64004,
-  "total_unique_publications": 59811,
+  "total_disorder_pages": 4247,
+  "total_subtypes": 5230,
+  "total_disorders_and_subtypes": 9477,
+  "total_unique_evidence_sources": 64095,
+  "total_unique_publications": 59902,
   "total_unique_disease_categories": 60,
-  "total_unique_phenotype_categories": 316,
-  "total_pathographs": 4241,
-  "total_unique_pathological_events": 28161,
+  "total_unique_phenotype_categories": 317,
+  "total_pathographs": 4245,
+  "total_unique_pathological_events": 28206,
   "total_modules": 243,
-  "total_research_reports": 4351,
+  "total_research_reports": 4354,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 162
