@@ -340483,6 +340483,77 @@ window.searchData = [
     "causal_graph_longest_path": "3"
   },
   {
+    "name": "PTPA-Related Early-Onset Parkinsonism with Intellectual Disability",
+    "disease_id": "MONDO:0957576",
+    "category": "Mendelian",
+    "parents": [
+      "Movement Disorder",
+      "Autosomal Recessive Early-Onset Parkinsonism"
+    ],
+    "creation_date": "2026-11-27T02:50:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "PTPA-related early-onset parkinsonism with intellectual disability (PARK25) is an autosomal-recessive disorder caused by biallelic missense variants in PTPA (previous symbol PPP2R4), which encodes a major activator of protein phosphatase 2A (PP2A). The disease-associated variants destabilise PTPA RNA and protein, lowering the level of assembled PP2A and impairing its activation. PP2A is the major serine/threonine phosphatase of the brain and regulates proteins central to neurodegeneration (alpha-synuclein, tau, LRRK2), so its failure defines a distinct PP2A/phosphatase arm of early-onset parkinsonism, separate from the mitochondrial (PRKN/PINK1, VPS13C) and presynaptic-endocytic (SYNJ1/DNAJC6) arms. The phenotype is juvenile-onset, levodopa-responsive akinetic-rigid parkinsonism accompanied by intellectual disability; the motor syndrome responds to levodopa and to subthalamic deep brain stimulation.",
+    "pathophysiology": [
+      "PP2A Phosphatase Activation Failure",
+      "Striatal Dopamine Deficiency and Basal Ganglia Circuit Dysfunction"
+    ],
+    "cell_types": [
+      "neuron",
+      "dopaminergic neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0000540",
+      "CL:0000700"
+    ],
+    "biological_processes": [
+      "dopamine secretion"
+    ],
+    "phenotypes": [
+      "Parkinsonism",
+      "Intellectual Disability",
+      "Tremor",
+      "Rigidity",
+      "Bradykinesia",
+      "Levodopa-induced Dyskinesia"
+    ],
+    "phenotype_categories": [
+      "Motor",
+      "Neurologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001300",
+      "HP:0001249",
+      "HP:0001337",
+      "HP:0002063",
+      "HP:0002067",
+      "HP:0100660"
+    ],
+    "frequencies": [],
+    "genes": [
+      "PTPA"
+    ],
+    "treatments": [
+      "Levodopa",
+      "Subthalamic Deep Brain Stimulation",
+      "Genetic Counseling"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "PTPA-Related_Early-Onset_Parkinsonism_With_Intellectual_Disability.yaml",
+    "page_url": "../pages/disorders/PTPA-Related_Early-Onset_Parkinsonism_with_Intellectual_Disability.html",
+    "num_phenotypes": 6,
+    "num_pathophysiology": 2,
+    "num_genes": 1,
+    "num_treatments": 3,
+    "causal_graph_edges": "13",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "PUM1-Associated Developmental Disability, Ataxia, and Seizure Syndrome",
     "disease_id": "MONDO:0958231",
     "category": "Mendelian",
@@ -412468,18 +412539,23 @@ window.searchData = [
     "description": "Spinal cord ischemia is reduced blood flow to spinal cord tissue from vascular occlusion, systemic hypoperfusion, embolic disease, aortic disease, trauma, or procedure-associated interruption of spinal cord arterial supply. Prolonged ischemia can cause spinal cord infarction and acute noncompressive myelopathy with motor, sensory, and autonomic deficits.",
     "pathophysiology": [
       "Spinal arterial supply disruption",
+      "Ischemic Neuronal Death",
       "Anterior horn and spinal tract ischemic injury"
     ],
     "cell_types": [
       "endothelial cell",
-      "motor neuron"
+      "motor neuron",
+      "neuron"
     ],
     "cell_type_ids": [
       "CL:0000115",
-      "CL:0000100"
+      "CL:0000100",
+      "CL:0000540"
     ],
     "biological_processes": [
-      "response to hypoxia"
+      "response to hypoxia",
+      "response to oxidative stress",
+      "neuron apoptotic process"
     ],
     "phenotypes": [
       "Paraplegia or paraparesis",
@@ -412510,15 +412586,13 @@ window.searchData = [
       "HP:0004374",
       "HP:0002445",
       "HP:0002878",
+      "HP:0002196",
       "HP:0007328",
       "HP:0003418",
       "HP:0012531",
       "HP:0000020"
     ],
-    "frequencies": [
-      "OCCASIONAL",
-      "FREQUENT"
-    ],
+    "frequencies": [],
     "genes": [],
     "treatments": [
       "Rehabilitation and functional recovery planning",
@@ -412534,11 +412608,11 @@ window.searchData = [
     "source_file": "Spinal_Cord_Ischemia.yaml",
     "page_url": "../pages/disorders/Spinal_Cord_Ischemia.html",
     "num_phenotypes": 9,
-    "num_pathophysiology": 2,
+    "num_pathophysiology": 3,
     "num_genes": 0,
     "num_treatments": 3,
-    "causal_graph_edges": "4",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Spinal Muscular Atrophy",
@@ -463103,17 +463177,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4239,
+  "total_disorder_pages": 4240,
   "total_subtypes": 5216,
-  "total_disorders_and_subtypes": 9455,
-  "total_unique_evidence_sources": 63894,
-  "total_unique_publications": 59704,
+  "total_disorders_and_subtypes": 9456,
+  "total_unique_evidence_sources": 63898,
+  "total_unique_publications": 59708,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 316,
-  "total_pathographs": 4237,
-  "total_unique_pathological_events": 28124,
+  "total_pathographs": 4238,
+  "total_unique_pathological_events": 28125,
   "total_modules": 243,
-  "total_research_reports": 4347,
+  "total_research_reports": 4348,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 162
