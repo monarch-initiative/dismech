@@ -108949,6 +108949,85 @@ window.searchData = [
     "causal_graph_longest_path": "7"
   },
   {
+    "name": "Cocaine Dependence",
+    "disease_id": "MONDO:0005186",
+    "category": "Psychiatric",
+    "parents": [
+      "Substance Use Disorder",
+      "Mental Health Disorder"
+    ],
+    "creation_date": "2026-11-19T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Cocaine dependence is a chronic, relapsing disorder of compulsive cocaine use. Its pharmacological trigger is unusually well localised: cocaine blocks the plasma-membrane transporters that clear dopamine, serotonin and noradrenaline from the synapse, and the potency with which a cocaine-like drug blocks the dopamine transporter predicts how hard an animal will work for it. What follows from that trigger is the shared addiction cycle. What does not follow is a treatment: no pharmacotherapy is approved for this disorder in the United States or Europe, and the best-supported intervention is a behavioural one. The entry therefore carries an unusual amount of its weight in the gap between a well-understood molecular target and the absence of a drug that exploits it.",
+    "pathophysiology": [
+      "Monoamine Transporter Blockade by Cocaine",
+      "Elevated Synaptic Dopamine in the Nucleus Accumbens",
+      "Serotonergic Contribution to Cocaine Reinforcement",
+      "DeltaFosB Accumulation in Striatal Neurons",
+      "Incentive Salience and Cocaine Cue Reactivity",
+      "Reward Deficit and Stress-System Recruitment in Cocaine Abstinence",
+      "Cocaine Withdrawal Syndrome",
+      "Prefrontal Executive Control Deficit",
+      "Compulsive Cocaine Seeking and Loss of Control",
+      "Sustained Cocaine Exposure"
+    ],
+    "cell_types": [
+      "dopaminergic neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0000700"
+    ],
+    "biological_processes": [
+      "synaptic dopamine reuptake",
+      "drug-cue conditioning and habit learning",
+      "reduced mesolimbic dopamine signalling",
+      "corticotropin-releasing factor signalling in the extended amygdala",
+      "prefrontal glutamatergic projection signalling"
+    ],
+    "phenotypes": [
+      "Addictive cocaine use",
+      "Dysphoria",
+      "Fatigue",
+      "Insomnia",
+      "Increased appetite"
+    ],
+    "phenotype_categories": [
+      "Behavioral",
+      "Neurologic",
+      "Constitutional",
+      "Metabolic"
+    ],
+    "phenotype_hpo_categories": [
+      "Constitutional",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0033513",
+      "HP:0033838",
+      "HP:0012378",
+      "HP:0100785"
+    ],
+    "frequencies": [],
+    "genes": [
+      "SLC6A3"
+    ],
+    "treatments": [
+      "Contingency management with a community reinforcement approach",
+      "Pharmacotherapy"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Cocaine_Dependence.yaml",
+    "page_url": "../pages/disorders/Cocaine_Dependence.html",
+    "num_phenotypes": 5,
+    "num_pathophysiology": 10,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "20",
+    "causal_graph_longest_path": "5"
+  },
+  {
     "name": "Cocaine Intoxication",
     "disease_id": "MONDO:0019544",
     "category": "Toxic Exposure Disorder",
@@ -411329,8 +411408,8 @@ window.searchData = [
     "num_pathophysiology": 3,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "16",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "19",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Spermatogenic Failure 23",
@@ -464750,15 +464829,15 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4251,
+  "total_disorder_pages": 4252,
   "total_subtypes": 5241,
-  "total_disorders_and_subtypes": 9492,
-  "total_unique_evidence_sources": 64218,
-  "total_unique_publications": 60011,
+  "total_disorders_and_subtypes": 9493,
+  "total_unique_evidence_sources": 64224,
+  "total_unique_publications": 60017,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 317,
-  "total_pathographs": 4249,
-  "total_unique_pathological_events": 28261,
+  "total_pathographs": 4250,
+  "total_unique_pathological_events": 28270,
   "total_modules": 244,
   "total_research_reports": 4357,
   "total_classifications": 21,
