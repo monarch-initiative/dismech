@@ -3507,7 +3507,17 @@ research-disorder provider disorder *args="":
     requested_provider="{{provider}}"
     staging_dir=$(mkdir -p {{dr_staging_dir}} && mktemp -d "{{dr_staging_dir}}/run.XXXXXX")
     staged_file="$staging_dir/$(basename "$output_file")"
-    template_file=$([[ "{{provider}}" == "asta" ]] && echo "{{templates_dir}}/disease_pathophysiology_research_asta.md" || echo "{{templates_dir}}/disease_pathophysiology_research.md")
+    # Asta takes a short query rather than instructions, so it gets a bare topic string.
+    # Unsloth Studio runs a local model, whose context window is small: it served
+    # phi-4 in 8192 tokens on an 8 GB GPU. The full template is 6,357 prompt tokens
+    # on its own, which leaves no room for the sources a run gathers, so the run
+    # plans, fetches, and only then fails -- Studio reports the overflow as "Local
+    # model never started producing output". The short form is 779 tokens.
+    case "{{provider}}" in
+        asta) template_file="{{templates_dir}}/disease_pathophysiology_research_asta.md" ;;
+        unsloth) template_file="{{templates_dir}}/disease_pathophysiology_research_short.md" ;;
+        *) template_file="{{templates_dir}}/disease_pathophysiology_research.md" ;;
+    esac
     echo "Researching: $disease_name [${mondo_id:-no MONDO ID}] ({{provider}}) -> $output_file"
     provider_arg=$([[ "{{provider}}" == "cborg" ]] && echo "--use-cborg" || echo "--provider {{provider}}")
     {{dr_client}} research \
