@@ -297,6 +297,12 @@ def partition_entries_command(
         resolve_path=True,
         help="Write the assignment TSV here instead of stdout.",
     ),
+    series_dir: Path | None = typer.Option(
+        None,
+        "--series-dir",
+        resolve_path=True,
+        help="Write one <participant>.txt per participant listing its series (group) names.",
+    ),
     unassigned: Path | None = typer.Option(
         None,
         "--unassigned",
@@ -312,8 +318,9 @@ def partition_entries_command(
 ) -> None:
     """Partition disorder entries among people in balanced, unsplit groups.
 
-    Entries are grouped by a criterion (default: OMIM phenotypic series); a
-    group is never split. Groups are dealt heaviest first to whoever carries
+    Entries are grouped by a criterion (omim-ps: OMIM phenotypic series;
+    dismech-series: subtyped entries and series-like groupings); a group is
+    never split. Groups are dealt heaviest first to whoever carries
     the least weight. Entries with no group key are excluded and counted.
     """
     from dismech import kb_cache
@@ -338,6 +345,12 @@ def partition_entries_command(
             "duplicate names in people list", param_hint="--people"
         )
 
+    if series_dir is not None:
+        try:
+            part.participant_filenames(names)
+        except ValueError as err:
+            raise typer.BadParameter(str(err), param_hint="--people") from err
+
     kb_cache.default_off()
     kb = part.load_kb(repo_root())
     units, unkeyed = part.build_units(kb.entries, part.CRITERIA[by](kb))
@@ -361,6 +374,8 @@ def partition_entries_command(
         ]
     )
     typer.echo(report, err=True)
+    if series_dir is not None:
+        part.write_series_lists(assignment, series_dir)
     if unassigned is not None:
         unassigned.parent.mkdir(parents=True, exist_ok=True)
         unassigned.write_text(
