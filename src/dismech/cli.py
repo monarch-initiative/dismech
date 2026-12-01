@@ -107,6 +107,286 @@ def pathograph_thumbnail_command(
     )
 
 
+@app.command("hdruk-definition")
+def hdruk_definition_command(
+    phenotype_ids: list[str] = typer.Argument(
+        ..., help="HDR UK phenotype ids, e.g. PH304 or HDRUK:PH304."
+    ),
+    detail_json: Path | None = typer.Option(
+        None,
+        "--detail-json",
+        exists=True,
+        dir_okay=False,
+        help="Offline: a saved detail payload (one id only).",
+    ),
+    codes_json: Path | None = typer.Option(
+        None,
+        "--codes-json",
+        exists=True,
+        dir_okay=False,
+        help="Offline: a saved codes-export payload (one id only).",
+    ),
+    write_cache: bool = typer.Option(
+        True,
+        "--write-cache/--no-write-cache",
+        help="Also write references_cache/HDRUK_<id>.md.",
+    ),
+    exclude_code_system: list[str] = typer.Option(
+        [],
+        "--exclude-code-system",
+        help=(
+            "Leave out every code of this CodeSystemEnum value (e.g. SNOMEDCT), "
+            "from both the definition and the cache file; repeatable. The "
+            "omission is recorded in each."
+        ),
+    ),
+    disorder: Path | None = typer.Option(
+        None,
+        "--disorder",
+        exists=True,
+        dir_okay=False,
+        help=(
+            "Append the definitions to this KB entry instead of printing them. "
+            "A record already cited there is skipped, as is one whose MONDO tag "
+            "names a different disease or that has no transcribable codes."
+        ),
+    ),
+) -> None:
+    """Draft dismech `definitions:` for HDR UK phenotype(s).
+
+    Fetches each record from the HDR UK Phenotype Library API (or reads the
+    saved payloads), writes its HDRUK: reference cache file so the evidence and
+    code lists verify, and prints the fragment as YAML, or with --disorder
+    appends it to that entry.
+    """
+    import json
+
+    import yaml
+
+    from dismech.computable_phenotypes import (
+        append_definitions,
+        cited_references,
+        definition_from_hdruk,
+        mondo_tag_conflict,
+        transcribable_codes,
+    )
+    from dismech.repo_root import repo_root
+    from dismech.structured_sources.hdruk import (
+        HDRUKSource,
+        entry_for,
+        omit_code_systems,
+        parse_record,
+    )
+    from dismech.yaml_io import safe_load_path
+
+    if (detail_json is None) != (codes_json is None):
+        raise typer.BadParameter("--detail-json and --codes-json go together.")
+    if detail_json is not None and len(phenotype_ids) != 1:
+        raise typer.BadParameter("Saved payloads describe one phenotype; give one id.")
+    cache_dir = repo_root() / "references_cache"
+    source = HDRUKSource(repo_root() / "data" / "hdruk", cache_dir=cache_dir)
+    definitions = []
+    for phenotype_id in phenotype_ids:
+        if detail_json is not None and codes_json is not None:
+            record = parse_record(
+                json.loads(detail_json.read_text(encoding="utf-8")),
+                json.loads(codes_json.read_text(encoding="utf-8")),
+            )
+        else:
+            record = source.fetch(phenotype_id)
+        record = omit_code_systems(record, set(exclude_code_system))
+        if not transcribable_codes(record):
+            typer.echo(f"SKIP {record.phenotype_id}: no transcribable codes", err=True)
+            continue
+        if disorder is not None:
+            entry_doc = safe_load_path(disorder)
+            if f"HDRUK:{record.phenotype_id}" in cited_references(entry_doc):
+                typer.echo(f"SKIP {record.phenotype_id}: already cited", err=True)
+                continue
+            conflict = mondo_tag_conflict(record, entry_doc)
+            if conflict:
+                typer.echo(f"SKIP {record.phenotype_id}: {conflict}", err=True)
+                continue
+        if write_cache:
+            entry = entry_for(record)
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            (cache_dir / entry.filename()).write_text(entry.render(), encoding="utf-8")
+        definitions.append(definition_from_hdruk(record))
+    if disorder is not None:
+        added = append_definitions(disorder, definitions)
+        typer.echo(f"{disorder}: added {len(added)} definition(s)", err=True)
+        return
+    typer.echo(
+        yaml.safe_dump(
+            {"definitions": definitions}, sort_keys=False, allow_unicode=True, width=100
+        ),
+        nl=False,
+    )
+
+
+@app.command("check-codelists")
+def check_codelists_command(
+    paths: list[Path] | None = typer.Argument(
+        None, help="KB files to check; default: every file under kb/."
+    ),
+) -> None:
+    """Check every CodeList in the KB against its code system and cached source.
+
+    Fails (exit 1) when a code's prefix is not its list's code_system, a code
+    is malformed for its system, a code or its label is absent from the cited
+    source_reference, or that source is not cached.
+    """
+    from dismech import kb_cache
+    from dismech.computable_phenotypes import check_document, iter_code_lists
+    from dismech.repo_root import repo_root
+
+    root = repo_root()
+    if paths:
+        files = list(paths)
+    else:
+        kb_cache.default_off()
+        # Only a file that spells the slot can hold a code list; skipping the
+        # rest avoids parsing the whole corpus (~25 s -> ~1 s).
+        files = [
+            p
+            for p in sorted((root / "kb").rglob("*.yaml"))
+            if "code_lists:" in p.read_text(encoding="utf-8")
+        ]
+    findings = []
+    lists = 0
+    for path in files:
+        doc = kb_cache.load_document(path)
+        file_findings = check_document(
+            doc, path, root / "references_cache", root / "cache"
+        )
+        findings.extend(file_findings)
+        lists += sum(1 for _ in iter_code_lists(doc))
+    for finding in findings:
+        typer.echo(finding.format())
+    typer.echo(
+        f"{len(files)} files scanned, {lists} code lists, {len(findings)} findings",
+        err=True,
+    )
+    if findings:
+        raise typer.Exit(code=1)
+
+
+@app.command("partition-entries")
+def partition_entries_command(
+    people: str = typer.Option(
+        ...,
+        "--people",
+        "-p",
+        help="A count N (labels participant-1..N), a file with one label per line, or a comma-separated list of labels.",
+    ),
+    by: str = typer.Option(
+        "omim-ps",
+        "--by",
+        help="Grouping criterion (registry: dismech.partition.CRITERIA).",
+    ),
+    weight: str = typer.Option(
+        "entries",
+        "--weight",
+        help="Unit weight function (registry: dismech.partition.WEIGHTS).",
+    ),
+    seed: int = typer.Option(0, "--seed", help="Seed for tie-breaking."),
+    out: Path | None = typer.Option(
+        None,
+        "--out",
+        "-o",
+        resolve_path=True,
+        help="Write the assignment TSV here instead of stdout.",
+    ),
+    series_dir: Path | None = typer.Option(
+        None,
+        "--series-dir",
+        resolve_path=True,
+        help="Write one <participant>.txt per participant listing its series (group) names.",
+    ),
+    unassigned: Path | None = typer.Option(
+        None,
+        "--unassigned",
+        resolve_path=True,
+        help="Write the names of entries with no group key here, one per line.",
+    ),
+    summary: Path | None = typer.Option(
+        None,
+        "--summary",
+        resolve_path=True,
+        help="Also write the summary table to this path.",
+    ),
+) -> None:
+    """Partition disorder entries among people in balanced, unsplit groups.
+
+    Entries are grouped by a criterion (omim-ps: OMIM phenotypic series;
+    dismech-series: subtyped entries and series-like groupings); a group is
+    never split. Groups are dealt heaviest first to whoever carries
+    the least weight. Entries with no group key are excluded and counted.
+    """
+    from dismech import kb_cache
+    from dismech import partition as part
+    from dismech.repo_root import repo_root
+
+    if by not in part.CRITERIA:
+        raise typer.BadParameter(
+            f"unknown criterion {by!r}; choose from {sorted(part.CRITERIA)}",
+            param_hint="--by",
+        )
+    if weight not in part.WEIGHTS:
+        raise typer.BadParameter(
+            f"unknown weight {weight!r}; choose from {sorted(part.WEIGHTS)}",
+            param_hint="--weight",
+        )
+    names = part.parse_people(people)
+    if not names:
+        raise typer.BadParameter("no names given", param_hint="--people")
+    if len(set(names)) != len(names):
+        raise typer.BadParameter(
+            "duplicate names in people list", param_hint="--people"
+        )
+
+    if series_dir is not None:
+        try:
+            part.participant_filenames(names)
+        except ValueError as err:
+            raise typer.BadParameter(str(err), param_hint="--people") from err
+
+    kb_cache.default_off()
+    kb = part.load_kb(repo_root())
+    units, unkeyed = part.build_units(kb.entries, part.CRITERIA[by](kb))
+    assignment = part.partition(units, names, part.WEIGHTS[weight], seed=seed)
+
+    if out is None:
+        part.write_assignments(assignment, typer.get_text_stream("stdout"))
+    else:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open("w", encoding="utf-8", newline="") as stream:
+            part.write_assignments(assignment, stream)
+    report = "\n".join(
+        [
+            f"criterion: {by}; weight: {weight}; seed: {seed}",
+            (
+                f"{len(units)} units, {sum(len(u.entries) for u in units)} entries "
+                f"assigned to {len(names)} people; {len(unkeyed)} of "
+                f"{len(kb.entries)} entries have no {by} key and are excluded"
+            ),
+            part.summary_table(assignment),
+        ]
+    )
+    typer.echo(report, err=True)
+    if series_dir is not None:
+        part.write_series_lists(assignment, series_dir)
+    if unassigned is not None:
+        unassigned.parent.mkdir(parents=True, exist_ok=True)
+        unassigned.write_text(
+            "".join(f"{e.name}\n" for e in sorted(unkeyed, key=lambda e: e.name)),
+            encoding="utf-8",
+        )
+    if summary is not None:
+        summary.parent.mkdir(parents=True, exist_ok=True)
+        summary.write_text(report + "\n", encoding="utf-8")
+
+
 def main() -> None:
     app()
 
