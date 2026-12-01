@@ -273533,19 +273533,27 @@ window.searchData = [
       "Progressive Spasticity",
       "Poor Speech Development",
       "Constipation",
+      "Gastroesophageal Reflux",
       "Autistic Features",
       "Developmental Regression",
       "Feeding Difficulties",
-      "Global Developmental Delay"
+      "Global Developmental Delay",
+      "Cutis Marmorata",
+      "Cryptorchidism"
     ],
     "phenotype_categories": [
       "Neurological",
       "Respiratory",
-      "Gastrointestinal"
+      "Gastrointestinal",
+      "Dermatological",
+      "Genitourinary"
     ],
     "phenotype_hpo_categories": [
+      "Cardiovascular",
       "Digestive",
+      "Genitourinary",
       "Immune",
+      "Integument",
       "Musculoskeletal",
       "Nervous System",
       "Respiratory"
@@ -273558,14 +273566,18 @@ window.searchData = [
       "HP:0002191",
       "HP:0000750",
       "HP:0002019",
+      "HP:0002020",
       "HP:0000729",
       "HP:0002376",
       "HP:0011968",
-      "HP:0001263"
+      "HP:0001263",
+      "HP:0000965",
+      "HP:0000028"
     ],
     "frequencies": [
       "VERY_FREQUENT",
-      "FREQUENT"
+      "FREQUENT",
+      "OCCASIONAL"
     ],
     "genes": [
       "MECP2",
@@ -273581,12 +273593,12 @@ window.searchData = [
     "biochemical": [],
     "source_file": "MECP2_Duplication_Syndrome.yaml",
     "page_url": "../pages/disorders/MECP2_Duplication_Syndrome.html",
-    "num_phenotypes": 11,
+    "num_phenotypes": 14,
     "num_pathophysiology": 2,
     "num_genes": 2,
     "num_treatments": 4,
-    "causal_graph_edges": "11",
-    "causal_graph_longest_path": "1"
+    "causal_graph_edges": "16",
+    "causal_graph_longest_path": "2"
   },
   {
     "name": "MED11-Related Disorder",
@@ -464832,8 +464844,8 @@ window.searchMetrics = {
   "total_disorder_pages": 4252,
   "total_subtypes": 5241,
   "total_disorders_and_subtypes": 9493,
-  "total_unique_evidence_sources": 64224,
-  "total_unique_publications": 60017,
+  "total_unique_evidence_sources": 64227,
+  "total_unique_publications": 60018,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 317,
   "total_pathographs": 4250,
