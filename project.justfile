@@ -2111,6 +2111,11 @@ check-codelists *files:
 # a grouping's); entries with no series are excluded and counted. Writes a TSV
 # (person, group_id, group_label, entry_name, weight) and a summary to stderr.
 #   just partition-entries --people tmp/people.txt --by omim-ps -o tmp/assignments.tsv
+# `--by dismech-series` groups by dismech's own series instead (entries with
+# >=2 subtypes, and groupings that cross-cut no other grouping); add
+# `--series-dir DIR` for one series-name list per participant. See
+# docs/partition-entries.md and the curate-series skill.
+#   just partition-entries --people 26 --by dismech-series --series-dir tmp/series
 #   just partition-entries --people 26 --seed 7    # participant-1..participant-26
 #   just partition-entries --people "team-a,team-b,team-c"
 [group('Curation')]
