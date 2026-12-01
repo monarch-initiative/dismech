@@ -62295,6 +62295,97 @@ window.searchData = [
     "causal_graph_longest_path": "8"
   },
   {
+    "name": "Blastomycosis",
+    "disease_id": "MONDO:0005672",
+    "category": "",
+    "parents": [
+      "primary systemic mycosis"
+    ],
+    "creation_date": "2026-11-15T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Blastomycosis is a systemic mycosis caused by thermally dimorphic Blastomyces species. Environmental mold-phase organisms form conidia that become airborne when soil and decaying organic material near water are disturbed; inhaled conidia or hyphal fragments convert to pathogenic budding yeasts in the lung. Yeast-phase cells express BAD1/WI-1, which promotes tissue adhesion and suppresses phagocyte TNF-alpha responses, enabling pyogranulomatous pulmonary infection that can disseminate hematogenously to skin, bone, genitourinary tissue, and the central nervous system. Diagnosis rests on culture, direct visualization of broad-based budding yeasts in stained specimens, and antigen testing; treatment uses itraconazole for mild-to-moderate non-CNS disease and amphotericin B induction with azole step-down for severe, CNS, disseminated, or immunosuppressed-host disease.",
+    "pathophysiology": [
+      "Conidial Inhalation and Yeast-Phase Conversion",
+      "BAD1-Mediated Yeast Adhesion and TNF Suppression",
+      "Impaired Th17/Tc17 Antifungal Containment",
+      "Pyogranulomatous Pulmonary Infection and Dissemination"
+    ],
+    "cell_types": [
+      "macrophage",
+      "neutrophil",
+      "T-helper 17 cell",
+      "Tc17 (IL-17-producing CD8+) T cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000235",
+      "CL:0000775",
+      "CL:0000899",
+      "CL:0000625"
+    ],
+    "biological_processes": [
+      "Blastomyces adhesion to host tissue",
+      "BAD1-mediated TNF-alpha suppression",
+      "Th17/Tc17 antifungal differentiation",
+      "granuloma formation",
+      "inflammatory response"
+    ],
+    "phenotypes": [
+      "Acute infectious pneumonia",
+      "Fever",
+      "Cough",
+      "Dyspnea",
+      "Chest pain",
+      "Skin plaque",
+      "Subcutaneous nodule",
+      "Osteomyelitis",
+      "Fungal meningitis",
+      "Acute respiratory distress syndrome"
+    ],
+    "phenotype_categories": [],
+    "phenotype_hpo_categories": [
+      "Constitutional",
+      "Immune",
+      "Integument",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0011949",
+      "HP:0001945",
+      "HP:0012735",
+      "HP:0002094",
+      "HP:0100749",
+      "HP:0200035",
+      "HP:0001482",
+      "HP:0002754",
+      "HP:0032159",
+      "HP:0033677"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Itraconazole for mild to moderate non-CNS blastomycosis",
+      "Amphotericin B induction for severe or disseminated blastomycosis",
+      "Voriconazole step-down for CNS blastomycosis"
+    ],
+    "environmental": [
+      "Soil and decaying organic matter in endemic freshwater regions",
+      "Host immunosuppression"
+    ],
+    "biochemical": [],
+    "source_file": "Blastomycosis.yaml",
+    "page_url": "../pages/disorders/Blastomycosis.html",
+    "num_phenotypes": 10,
+    "num_pathophysiology": 4,
+    "num_genes": 0,
+    "num_treatments": 3,
+    "causal_graph_edges": "20",
+    "causal_graph_longest_path": "5"
+  },
+  {
     "name": "Blau Syndrome",
     "disease_id": "MONDO:0008523",
     "category": "Mendelian",
@@ -197281,6 +197372,7 @@ window.searchData = [
       "ERBB2 (HER2) Amplification and Overexpression",
       "MAPK Pathway Activation",
       "PI3K-AKT Pathway Activation",
+      "Chromosomal Instability and TP53 Inactivation",
       "Enhanced Proliferation and Tumor Growth"
     ],
     "cell_types": [
@@ -197326,12 +197418,9 @@ window.searchData = [
       "HP:0001903",
       "HP:0012378"
     ],
-    "frequencies": [
-      "VERY_FREQUENT",
-      "FREQUENT"
-    ],
+    "frequencies": [],
     "genes": [
-      "ERBB2 (HER2)",
+      "ERBB2",
       "TP53",
       "PIK3CA"
     ],
@@ -197350,11 +197439,11 @@ window.searchData = [
     "source_file": "HER2_Positive_Gastric_Cancer.yaml",
     "page_url": "../pages/disorders/HER2-Positive_Gastric_Cancer.html",
     "num_phenotypes": 7,
-    "num_pathophysiology": 4,
+    "num_pathophysiology": 5,
     "num_genes": 3,
     "num_treatments": 5,
-    "causal_graph_edges": "3",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "19",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "HFM1-related gametogenic failure",
@@ -290014,6 +290103,7 @@ window.searchData = [
       "Visual disturbance",
       "Blindness",
       "Optic atrophy",
+      "Optic disc hyperemia and edema",
       "Hypotension",
       "Tachypnea",
       "Metabolic acidosis",
@@ -290048,6 +290138,7 @@ window.searchData = [
       "HP:0000622",
       "HP:0000618",
       "HP:0000648",
+      "HP:0001085",
       "HP:0002615",
       "HP:0002789",
       "HP:0001942",
@@ -290084,12 +290175,12 @@ window.searchData = [
     ],
     "source_file": "Methanol_Poisoning.yaml",
     "page_url": "../pages/disorders/Methanol_Poisoning.html",
-    "num_phenotypes": 14,
+    "num_phenotypes": 15,
     "num_pathophysiology": 11,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "22",
-    "causal_graph_longest_path": "8"
+    "causal_graph_edges": "38",
+    "causal_graph_longest_path": "9"
   },
   {
     "name": "Methotrexate Toxicity",
@@ -420811,6 +420902,144 @@ window.searchData = [
     "causal_graph_longest_path": "3"
   },
   {
+    "name": "St. Louis Encephalitis",
+    "disease_id": "MONDO:0005969",
+    "category": "Infectious Disease",
+    "parents": [
+      "Arbovirus Infection",
+      "Viral Encephalitis"
+    ],
+    "creation_date": "2026-11-30T12:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "St. Louis encephalitis (SLE) is the human disease caused by St. Louis encephalitis virus (SLEV), a single-stranded positive-sense RNA orthoflavivirus of the Japanese encephalitis serocomplex transmitted by Culex mosquitoes and amplified in passerine and columbiform birds across the Americas. Most infections are asymptomatic or produce an undifferentiated febrile illness; fewer than 1% progress to neuroinvasive disease, which presents as encephalitis, meningitis or acute flaccid paralysis, carries a 5% to 15% case-fatality rate among encephalitic patients, and is concentrated in older adults. The entity was recognised in the 1933 St. Louis, Missouri epidemic, receded in the United States after West Nile virus arrived in 1999, and re-emerged in Argentina in 2005 and in Arizona and California from 2014. Its most distinctive imaging and neuropathological feature is predilection for the substantia nigra, which accompanies tremor and parkinsonian signs; there is no licensed vaccine and no specific antiviral, so management is supportive.",
+    "pathophysiology": [
+      "Culex Mosquito Inoculation and Peripheral Viremia",
+      "Blood-Brain Barrier Traversal and CNS Neuroinvasion",
+      "Unrestrained SLEV Replication in the Brain Parenchyma",
+      "Neuronal Infection and Neuronal Death",
+      "Leukocyte Recruitment and CNS Neuroinflammation",
+      "Substantia Nigra Predilection",
+      "Diencephalic Injury and Inappropriate ADH Secretion"
+    ],
+    "cell_types": [
+      "astrocyte",
+      "neuron",
+      "leukocyte",
+      "neutrophil",
+      "microglial cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000127",
+      "CL:0000540",
+      "CL:0000738",
+      "CL:0000775",
+      "CL:0000129"
+    ],
+    "biological_processes": [
+      "viral genome replication",
+      "type I interferon-mediated signaling pathway",
+      "apoptotic process",
+      "neuroinflammatory response"
+    ],
+    "phenotypes": [
+      "Infectious encephalitis",
+      "Meningitis",
+      "Fever",
+      "Headache",
+      "Fatigue",
+      "Nausea and vomiting",
+      "Myalgia",
+      "Diarrhea",
+      "Confusion",
+      "Agitation",
+      "Dizziness",
+      "Tremor",
+      "Coma",
+      "Seizure",
+      "Status epilepticus",
+      "Tetraplegia",
+      "Tetraparesis",
+      "Respiratory insufficiency",
+      "Memory impairment",
+      "Nuchal rigidity",
+      "Paralysis",
+      "Hyponatremia",
+      "CSF pleocytosis",
+      "Increased CSF protein concentration",
+      "EEG abnormality"
+    ],
+    "phenotype_categories": [
+      "Neurological",
+      "Constitutional",
+      "Gastrointestinal",
+      "Musculoskeletal",
+      "Respiratory",
+      "Laboratory"
+    ],
+    "phenotype_hpo_categories": [
+      "Constitutional",
+      "Digestive",
+      "Ear",
+      "Head and Neck",
+      "Immune",
+      "Metabolism",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0002383",
+      "HP:0001287",
+      "HP:0001945",
+      "HP:0002315",
+      "HP:0012378",
+      "HP:0002017",
+      "HP:0003326",
+      "HP:0002014",
+      "HP:0001289",
+      "HP:0000713",
+      "HP:0002321",
+      "HP:0001337",
+      "HP:0001259",
+      "HP:0001250",
+      "HP:0002133",
+      "HP:0002445",
+      "HP:0002273",
+      "HP:0002093",
+      "HP:0002354",
+      "HP:0031179",
+      "HP:0003470",
+      "HP:0002902",
+      "HP:0012229",
+      "HP:0002922",
+      "HP:0002353"
+    ],
+    "frequencies": [
+      "FREQUENT",
+      "OCCASIONAL",
+      "VERY_FREQUENT",
+      "VERY_RARE"
+    ],
+    "genes": [],
+    "treatments": [
+      "Supportive Care",
+      "Mosquito Bite Avoidance",
+      "Interferon Alfa-2b"
+    ],
+    "environmental": [
+      "Drought and the rainfall-drought cycle in the vector habitat"
+    ],
+    "biochemical": [],
+    "source_file": "St._Louis_Encephalitis.yaml",
+    "page_url": "../pages/disorders/St._Louis_Encephalitis.html",
+    "num_phenotypes": 25,
+    "num_pathophysiology": 7,
+    "num_genes": 0,
+    "num_treatments": 3,
+    "causal_graph_edges": "22",
+    "causal_graph_longest_path": "6"
+  },
+  {
     "name": "Stankiewicz-Isidor syndrome",
     "disease_id": "MONDO:0054591",
     "category": "Mendelian",
@@ -464841,17 +465070,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4252,
+  "total_disorder_pages": 4254,
   "total_subtypes": 5241,
-  "total_disorders_and_subtypes": 9493,
-  "total_unique_evidence_sources": 64227,
-  "total_unique_publications": 60018,
+  "total_disorders_and_subtypes": 9495,
+  "total_unique_evidence_sources": 64265,
+  "total_unique_publications": 60056,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 317,
-  "total_pathographs": 4250,
-  "total_unique_pathological_events": 28270,
+  "total_pathographs": 4252,
+  "total_unique_pathological_events": 28282,
   "total_modules": 244,
-  "total_research_reports": 4357,
+  "total_research_reports": 4359,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 162
