@@ -739,6 +739,48 @@ window.searchData = [
     "source_file": "kb/disorders/Fabry_Disease.yaml"
   },
   {
+    "model_key": "Brucellosis--computational-model-blood-count-support-vector-machine-for-brucellosis--1",
+    "name": "Blood-count support vector machine for brucellosis",
+    "description": "A retrospective case-control study compared five algorithms using clinical information and blood-count indices. The support vector machine distinguished brucellosis cases from healthy controls with a reported test AUC of 0.991.",
+    "model_type": "Machine Learning",
+    "model_type_raw": "MACHINE_LEARNING",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:37859377",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Brucellosis",
+    "disease_id": "MONDO:0005683",
+    "category": "Infectious Disease",
+    "parents": [
+      "zoonotic bacterial infection",
+      "primary bacterial infectious disease"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [],
+    "num_mechanisms": 0,
+    "findings": [],
+    "num_findings": 0,
+    "evidence_refs": [
+      "PMID:37859377"
+    ],
+    "num_evidence": 1,
+    "notes": "The controls were healthy people from a different hospital. Performance among patients with other febrile illnesses was not evaluated.",
+    "creation_date": "2026-05-08T13:18:32Z",
+    "page_url": "../../pages/disorders/Brucellosis.html#computational-model-blood-count-support-vector-machine-for-brucellosis",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Brucellosis.yaml"
+  },
+  {
     "model_key": "Osteoporosis--computational-model-bone-cell-population-dynamics-model-of-the-remodeling-unit--1",
     "name": "Bone cell population dynamics model of the remodeling unit",
     "description": "A differential-equation model of autocrine and paracrine signalling between osteoblast and osteoclast lineages at a single remodeling site, solving for cell population dynamics and the resulting change in bone mass. It is the formal counterpart of this entry's Bone Remodeling Imbalance node.",
@@ -1260,6 +1302,56 @@ window.searchData = [
     "page_url": "../../pages/disorders/Heart_Failure.html#computational-model-circadapt-virtual-pacing-crt-response-twin",
     "model_page_url": "",
     "source_file": "kb/disorders/Heart_Failure.yaml"
+  },
+  {
+    "model_key": "Brucellosis--computational-model-clinical-nomogram-for-brucellar-spondylitis--0",
+    "name": "Clinical nomogram for brucellar spondylitis",
+    "description": "A logistic regression model estimates the probability of concurrent spondylitis in patients with brucellosis using age, disease duration, back pain, joint pain, white blood cell count and C-reactive protein.",
+    "model_type": "Machine Learning",
+    "model_type_raw": "MACHINE_LEARNING",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:41162916",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Brucellosis",
+    "disease_id": "MONDO:0005683",
+    "category": "Infectious Disease",
+    "parents": [
+      "zoonotic bacterial infection",
+      "primary bacterial infectious disease"
+    ],
+    "variables": [
+      "Presence of spondylitis"
+    ],
+    "variable_ids": [],
+    "variable_terms": [
+      "Spondylitis"
+    ],
+    "num_variables": 1,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "Osteoarticular seeding"
+    ],
+    "num_mechanisms": 1,
+    "findings": [
+      "Discrimination fell from an AUC of 0.93 in development (460 patients) to 0.87 in internal validation (198) and 0.77 at the second center (126)."
+    ],
+    "num_findings": 1,
+    "evidence_refs": [
+      "PMID:41162916"
+    ],
+    "num_evidence": 1,
+    "notes": "The retrospective study classified spinal disease present at assessment. Its performance for predicting future spinal involvement is unknown.",
+    "creation_date": "2026-05-08T13:18:32Z",
+    "page_url": "../../pages/disorders/Brucellosis.html#computational-model-clinical-nomogram-for-brucellar-spondylitis",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Brucellosis.yaml"
   },
   {
     "model_key": "Neuroblastoma--computational-model-clonal-evolution-model-of-induction-chemotherapy-in-neuroblastoma--4",
@@ -7717,8 +7809,8 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_models": 160,
-  "total_source_entries": 72,
+  "total_models": 162,
+  "total_source_entries": 73,
   "total_model_types": 11,
   "total_runnable": 4,
   "total_with_repository": 58
