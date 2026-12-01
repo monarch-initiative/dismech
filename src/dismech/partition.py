@@ -1,7 +1,8 @@
 """Partition KB entries among people in balanced, unsplit groups.
 
 A *criterion* maps each disorder entry to zero or more group keys (for
-``omim-ps``, the OMIM phenotypic series it is tied to). Entries that share a
+``omim-ps``, the OMIM phenotypic series it is tied to; for
+``dismech-series``, the top-most dismech series above it). Entries that share a
 key form one *unit*, and units that share an entry are merged, so a unit is
 never split between two people. Each unit gets a *weight* (by default the
 number of entries in it), and units are dealt out greedily, heaviest first, to
@@ -65,6 +66,8 @@ class Unit:
     label: str
     entries: list[Entry]
     weight: float = 0.0
+    #: The criterion keys merged into this unit (one per series).
+    keys: list[GroupKey] = field(default_factory=list)
 
 
 #: A criterion factory takes the corpus and returns ``entry -> keys``.
@@ -131,8 +134,176 @@ def build_omim_ps_criterion(kb: KB) -> Criterion:
     return criterion
 
 
+def _subtype_children(
+    entry: Entry, by_stem: dict[str, str], by_term: dict[str, set[str]], names: set[str]
+) -> set[str]:
+    """Names of other entries that ``entry``'s ``has_subtypes`` rows point at.
+
+    A subtype row points at another entry when its ``curated_in`` names that
+    entry's file stem, its ``subtype_term`` is that entry's ``disease_term``,
+    or, for a row with no ``subtype_term``, its ``name`` is exactly that
+    entry's ``name``. A grounded row never falls back to the name, so a
+    generic subtype name cannot pull in an unrelated entry once the row binds
+    its own term.
+
+    >>> e = Entry("P", Path("P.yaml"), {"has_subtypes": [
+    ...     {"name": "s1", "curated_in": "C1_File"},
+    ...     {"name": "s2", "subtype_term": {"term": {"id": "MONDO:2"}}},
+    ...     {"name": "C3"}, {"name": "inline only"}]})
+    >>> sorted(_subtype_children(e, {"C1_File": "C1"}, {"MONDO:2": {"C2"}}, {"P", "C1", "C2", "C3"}))
+    ['C1', 'C2', 'C3']
+    >>> grounded = Entry("P", Path("P.yaml"), {"has_subtypes": [
+    ...     {"name": "C3", "subtype_term": {"term": {"id": "MONDO:9"}}}]})
+    >>> _subtype_children(grounded, {}, {}, {"P", "C3"})
+    set()
+    """
+    children: set[str] = set()
+    for row in entry.data.get("has_subtypes") or []:
+        if not isinstance(row, dict):
+            continue
+        if row.get("curated_in") in by_stem:
+            children.add(by_stem[row["curated_in"]])
+            continue
+        term = ((row.get("subtype_term") or {}).get("term") or {}).get("id")
+        if term and by_term.get(term, set()) - {entry.name}:
+            children |= by_term[term] - {entry.name}
+            continue
+        if not term and row.get("name") in names:
+            children.add(row["name"])
+    children.discard(entry.name)
+    return children
+
+
+def series_groupings(groupings: dict[str, dict]) -> set[str]:
+    """Groupings that behave like a series rather than a thematic cross-cut.
+
+    A grouping qualifies when it has at least two disease members (counting
+    nested groupings' members) and every other grouping it shares a member
+    with is one it is nested in, or one nested in it. ``Lysosomal Storage
+    Disorders`` shares members with ``Leukodystrophies`` and so is a
+    cross-cut; ``Mucopolysaccharidoses``, nested inside it and overlapping
+    nothing else, is a series.
+
+    >>> gs = {
+    ...     "LSD": {"name": "LSD", "members": [{"member": "MPS", "member_type": "GROUPING"}, {"member": "Krabbe"}]},
+    ...     "MPS": {"name": "MPS", "members": [{"member": "MPS I"}, {"member": "MPS II"}]},
+    ...     "Leuko": {"name": "Leuko", "members": [{"member": "Krabbe"}, {"member": "Alexander"}]},
+    ... }
+    >>> sorted(series_groupings(gs))
+    ['MPS']
+    """
+    from dismech.groupings import grouping_disease_members
+
+    members = {g: grouping_disease_members(g, groupings) for g in groupings}
+    children = {
+        g: {
+            m["member"]
+            for m in (data.get("members") or [])
+            if m.get("member_type") == "GROUPING" and m.get("member") in groupings
+        }
+        for g, data in groupings.items()
+    }
+
+    def descendants(g: str, seen: frozenset[str] = frozenset()) -> set[str]:
+        out: set[str] = set()
+        for c in children[g] - seen:
+            out |= {c} | descendants(c, seen | {g})
+        return out
+
+    below = {g: descendants(g) for g in groupings}
+    above = {g: {h for h in groupings if g in below[h]} for g in groupings}
+    return {
+        g
+        for g in groupings
+        if len(members[g]) >= 2
+        and all(
+            h in below[g] or h in above[g]
+            for h in groupings
+            if h != g and members[g] & members[h]
+        )
+    }
+
+
+def build_dismech_series_criterion(kb: KB) -> Criterion:
+    """Tie each entry to the top-most dismech *series* above it.
+
+    A series is a dismech entry that groups others:
+
+    * a disorder entry with at least two ``has_subtypes`` rows; or
+    * a grouping that is not a thematic cross-cut (see :func:`series_groupings`).
+
+    An entry belongs to every series it sits under, following grouping
+    membership (including nested groupings) and subtype rows that point at
+    another entry (:func:`_subtype_children`). Only the top-most series count,
+    so a nested grouping or a subtyped disorder inside a series grouping stays
+    with that grouping. Entries under no series get no key and are excluded.
+
+    >>> p = Entry("Parent", Path("Parent.yaml"), {"has_subtypes": [{"name": "A", "curated_in": "Child"}, {"name": "B"}]})
+    >>> c = Entry("Child Disease", Path("Child.yaml"), {})
+    >>> m1 = Entry("M1", Path("M1.yaml"), {"has_subtypes": [{"name": "x"}, {"name": "y"}]})
+    >>> m2 = Entry("M2", Path("M2.yaml"), {})
+    >>> solo = Entry("Solo", Path("Solo.yaml"), {"has_subtypes": [{"name": "only"}]})
+    >>> g = {"G": {"name": "G", "members": [{"member": "M1"}, {"member": "M2"}]}}
+    >>> crit = build_dismech_series_criterion(KB([p, c, m1, m2, solo], g))
+    >>> {e.name: [k.id for k in crit(e)] for e in (p, c, m1, m2, solo)}
+    {'Parent': ['Parent'], 'Child Disease': ['Parent'], 'M1': ['G'], 'M2': ['G'], 'Solo': []}
+    """
+    names = {e.name for e in kb.entries}
+    by_stem = {e.path.stem: e.name for e in kb.entries}
+    by_term: dict[str, set[str]] = {}
+    for e in kb.entries:
+        term = ((e.data.get("disease_term") or {}).get("term") or {}).get("id")
+        if term:
+            by_term.setdefault(term, set()).add(e.name)
+
+    # Parent links between nodes; grouping nodes are prefixed to keep the
+    # namespaces apart.
+    parents: dict[str, set[str]] = {}
+    series: set[str] = set()
+    for e in kb.entries:
+        if len(e.data.get("has_subtypes") or []) >= 2:
+            series.add(e.name)
+        for child in _subtype_children(e, by_stem, by_term, names):
+            parents.setdefault(child, set()).add(e.name)
+    grouping_series = series_groupings(kb.groupings)
+    for g, data in kb.groupings.items():
+        node = f"grouping:{g}"
+        if g in grouping_series:
+            series.add(node)
+        for m in data.get("members") or []:
+            ref = m.get("member")
+            if not ref:
+                continue
+            child = f"grouping:{ref}" if m.get("member_type") == "GROUPING" else ref
+            parents.setdefault(child, set()).add(node)
+
+    def ancestors(node: str) -> set[str]:
+        seen: set[str] = set()
+        stack = [node]
+        while stack:
+            for p in parents.get(stack.pop(), ()):
+                if p not in seen:
+                    seen.add(p)
+                    stack.append(p)
+        return seen - {node}
+
+    def key(node: str) -> GroupKey:
+        label = node.removeprefix("grouping:")
+        return GroupKey(label, label)
+
+    def criterion(entry: Entry) -> Iterable[GroupKey]:
+        candidates = (ancestors(entry.name) | {entry.name}) & series
+        roots = {s for s in candidates if not (ancestors(s) & series)}
+        if candidates and not roots:  # a nesting cycle: pick one deterministically
+            roots = {min(candidates)}
+        return sorted((key(r) for r in roots), key=lambda k: k.id)
+
+    return criterion
+
+
 CRITERIA: dict[str, CriterionFactory] = {
     "omim-ps": build_omim_ps_criterion,
+    "dismech-series": build_dismech_series_criterion,
 }
 
 WEIGHTS: dict[str, WeightFunction] = {
@@ -197,6 +368,7 @@ def build_units(
                 id="+".join(ids),
                 label=" + ".join(labels.get(i) or i for i in ids),
                 entries=sorted(ents, key=lambda e: e.name),
+                keys=[GroupKey(i, labels.get(i) or i) for i in ids],
             )
         )
     return sorted(units, key=lambda u: u.id), unkeyed
@@ -278,6 +450,70 @@ def write_assignments(assignment: dict[str, list[Unit]], stream: IO[str]) -> int
                 )
                 rows += 1
     return rows
+
+
+def _slug(label: str) -> str:
+    """A filename-safe form of a participant label.
+
+    >>> _slug("Team A / north")
+    'team-a-north'
+    """
+    return "-".join("".join(c if c.isalnum() else " " for c in label.lower()).split())
+
+
+def participant_filenames(people: Sequence[str]) -> dict[str, str]:
+    """Map each participant to ``<slug>.txt``, rejecting clashes.
+
+    >>> participant_filenames(["participant-1", "Team B"])
+    {'participant-1': 'participant-1.txt', 'Team B': 'team-b.txt'}
+    >>> participant_filenames(["Team A", "team-a"])
+    Traceback (most recent call last):
+    ...
+    ValueError: participants 'Team A' and 'team-a' would share the file team-a.txt
+    >>> participant_filenames(["!!"])
+    Traceback (most recent call last):
+    ...
+    ValueError: participant '!!' has no letters or digits to name a file
+    """
+    names: dict[str, str] = {}
+    owner: dict[str, str] = {}
+    for person in people:
+        slug = _slug(person)
+        if not slug:
+            raise ValueError(
+                f"participant {person!r} has no letters or digits to name a file"
+            )
+        filename = f"{slug}.txt"
+        if filename in owner:
+            raise ValueError(
+                f"participants {owner[filename]!r} and {person!r} would share the file {filename}"
+            )
+        owner[filename] = person
+        names[person] = filename
+    return names
+
+
+def write_series_lists(
+    assignment: dict[str, list[Unit]], directory: Path
+) -> list[Path]:
+    """Write ``<participant>.txt`` per participant: one series name per line.
+
+    Series are listed heaviest unit first. A unit that merges several series
+    contributes each of their names, on consecutive lines.
+    """
+    filenames = participant_filenames(list(assignment))
+    directory.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for person, units in assignment.items():
+        lines = [
+            key.label or key.id
+            for unit in sorted(units, key=lambda u: (-u.weight, u.id))
+            for key in (unit.keys or [GroupKey(unit.id, unit.label)])
+        ]
+        path = directory / filenames[person]
+        path.write_text("".join(f"{line}\n" for line in lines), encoding="utf-8")
+        paths.append(path)
+    return paths
 
 
 def summary_table(assignment: dict[str, list[Unit]]) -> str:
