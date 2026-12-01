@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fasciolopsiasis · Claude Code · Deep Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+                :root {
+            /* Canonical dismech editorial palette — single source of truth.
+               Included by all page templates via Jinja2 include. */
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+            --max-width: 960px;
+            /* Legacy aliases */
+            --primary: var(--teal);
+            --primary-light: #0eb5c3;
+            --primary-dark: #006e79;
+            --secondary: #6366f1;
+            --bg: var(--gray-50);
+            --card-bg: #ffffff;
+            --card: #ffffff;
+            --text: var(--gray-800);
+            --text-muted: var(--gray-600);
+            --border: var(--gray-200);
+            --accent: var(--teal);
+            --accent-orange: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-sky: #0ea5e9;
+            --tree-border: var(--teal-light);
+            --chip-bg: #e0f2fe;
+            --chip-text: #0369a1;
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+                /* Reader-facing AI-curation / not-medical-advice disclaimer.
+           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
+           (grey, not amber) so it reads as distinct from the pre-alpha
+           ".notice-banner" it may sit alongside. Palette variables carry literal
+           fallbacks so this partial also renders correctly in templates that do
+           not include _palette.css.j2. */
+        .dismech-disclaimer {
+            /* Flex rather than an absolutely positioned button: the dismiss
+               control stays in flow, so it can never overlap the text however
+               the bar wraps on a narrow screen. */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 10px 16px;
+            background: var(--gray-100, #f3f4f6);
+            color: var(--gray-700, #374151);
+            border-bottom: 1px solid var(--gray-300, #d1d5db);
+            font-family: inherit;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* `display: flex` above outranks the UA rule for the `hidden`
+           attribute, so dismissal needs this to actually hide the bar. */
+        .dismech-disclaimer[hidden] {
+            display: none;
+        }
+
+        .dismech-disclaimer p {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: var(--max-width, 960px);
+            margin: 0 auto;
+        }
+
+        .dismech-disclaimer strong {
+            color: var(--gray-900, #111827);
+        }
+
+        .dismech-disclaimer a {
+            color: var(--primary, #00838f);
+            text-decoration: underline;
+        }
+
+        /* Hidden until the script confirms it can act on a click, so a reader
+           without JavaScript is never shown a dead control. */
+        .dismech-disclaimer-dismiss {
+            display: none;
+        }
+
+        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+            display: flex;
+            flex: 0 0 auto;
+            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
+               rightmost ~33px of every page that embeds the annotation client
+               (disorder.html.j2, module.html.j2) and swallows clicks there. The
+               offset is applied on every surface for consistency; it is only
+               whitespace on the pages without the client. Measured in headless
+               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
+            margin-right: 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dismech-disclaimer-dismiss:hover {
+            background: var(--gray-300, #d1d5db);
+        }
+
+        .dismech-disclaimer-dismiss:focus-visible {
+            outline: 2px solid var(--primary, #00838f);
+            outline-offset: 2px;
+        }
+
+        /* The button's footprint (28px wide + 28px clearance) sits only on the
+           right, so the centred text lands about half that left of true centre.
+           Mirroring the footprint fixes it, but costs the same width again — so
+           it is only applied where there is room to spare. Below this, a small
+           optical offset beats losing 56px of text width on a phone. */
+        @media (min-width: 900px) {
+            .dismech-disclaimer.is-dismissible::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 28px;
+                margin-left: 28px;
+            }
+        }
+
+        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
+           be dismissed for the session; this cannot, so the page never ends up
+           carrying no disclaimer at all. */
+        .dismech-disclaimer-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--gray-600, #4b5563);
+        }
+
+        /* `p.` is load-bearing. Both templates that use this partial also define
+           `.page-footer a` (teal, no underline) — equal specificity, but declared
+           thousands of lines later, so it would win. The extra type selector puts
+           this rule ahead of it. */
+        p.dismech-disclaimer-footer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--gray-800);
+            line-height: 1.7;
+            background:
+                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
+                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .report-subtitle {
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.75rem;
+        }
+
+        .report-date {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 999px;
+            color: var(--gray-700);
+        }
+
+        .meta-chip-prompt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.92em;
+        }
+
+        a.meta-chip-link {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        a.meta-chip-link:hover {
+            border-color: var(--teal-light);
+            text-decoration: none;
+        }
+
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        
+        .provider-pill.provider-edison {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        
+        .provider-pill.provider-asta {
+            border-color: #d9f99d;
+            background: #f7fee7;
+            color: #3f6212;
+        }
+        
+        .provider-pill.provider-openai {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        
+        .provider-pill.provider-cyberian {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        
+        .provider-pill.provider-perplexity {
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+        
+        .provider-pill.provider-claude-code {
+            border-color: #f3c2b3;
+            background: #fdf2ee;
+            color: #b8451f;
+        }
+        
+        .provider-pill.provider-antigravity {
+            border-color: #99f6e4;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        
+        .provider-pill.provider-fallback {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        .provider-pill.provider-openscientist {
+            border-color: #c4b5fd;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        
+        .provider-pill.provider-other {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+
+        .report-body {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1.6rem 1.8rem;
+            overflow-wrap: break-word;
+        }
+
+        .report-body h1,
+        .report-body h2,
+        .report-body h3,
+        .report-body h4 {
+            color: var(--gray-900);
+            line-height: 1.25;
+            margin: 1.4rem 0 0.6rem;
+        }
+
+        .report-body h1 { font-size: 1.5rem; }
+        .report-body h2 { font-size: 1.25rem; }
+        .report-body h3 { font-size: 1.08rem; }
+
+        .report-body h1:first-child,
+        .report-body h2:first-child,
+        .report-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-body p,
+        .report-body ul,
+        .report-body ol,
+        .report-body table,
+        .report-body blockquote,
+        .report-body pre {
+            margin-bottom: 1rem;
+        }
+
+        .report-body ul,
+        .report-body ol {
+            padding-left: 1.4rem;
+        }
+
+        .report-body a {
+            word-break: break-word;
+        }
+
+        .report-body table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-body th,
+        .report-body td {
+            border: 1px solid var(--gray-200);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-body thead {
+            background: var(--teal-50);
+        }
+
+        .report-body pre {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+
+        .report-body code {
+            font-size: 0.9em;
+        }
+
+        .report-body blockquote {
+            border-left: 3px solid var(--teal-light);
+            padding-left: 1rem;
+            color: var(--gray-600);
+        }
+
+        .report-body img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wide tables are collapsed by default and scroll horizontally when open. */
+        .report-body details.report-table {
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .report-body details.report-table > summary {
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--teal);
+            user-select: none;
+        }
+
+        .report-body details.report-table[open] > summary {
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .report-body .report-table-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .report-body details.report-table table {
+            margin-bottom: 0;
+        }
+
+        /* In-text citation links to the reference list. */
+        .report-body a[href^="#ref-"] {
+            color: var(--teal);
+            border-bottom: 1px dotted var(--teal-light);
+        }
+
+        .report-body a[href^="#ref-"]:hover {
+            text-decoration: none;
+            border-bottom-style: solid;
+        }
+
+        /* Keep an anchored reference clear of the sticky nav when jumped to. */
+        .report-body a[id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .side-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1rem 1.1rem;
+        }
+
+        .side-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--teal);
+            margin-bottom: 0.7rem;
+        }
+
+        .side-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .side-links a {
+            color: var(--gray-700);
+        }
+
+        .side-links a:hover {
+            color: var(--teal);
+        }
+
+        .side-links .current {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .side-links .provider-pill {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-nav a {
+            max-width: 45%;
+        }
+
+        .report-nav .disabled {
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1.3rem 1rem 2.5rem;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .report-body {
+                padding: 1.2rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+    <p>
+        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+    </p>
+    <button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</aside>
+
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+    <style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+    <div class="dm-nav-inner">
+        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+        <ul class="dm-nav-links">
+            <li><a href="../../app/index.html">Browse</a></li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Disorders</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Mechanisms</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/modules/index.html">Modules</a></li>
+                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                        <li><a href="../../pages/genes/index.html">Genes</a></li>
+                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                        <li><a href="../../app/models/index.html">Computational models</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu active">
+                    <summary>Research</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                        <li><a href="../../pages/projects/index.html">Projects</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Data</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                        <li><a href="../../downloads/index.html">Downloads</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Docs</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../details/index.html">Documentation</a></li>
+                        <li><a href="../../contributing/index.html">How to contribute</a></li>
+                        <li><a href="../../elements/index.html">Schema</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        </ul>
+    </div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+
+    <div class="layout">
+        <main>
+            <div class="breadcrumb">
+                <a href="../../index.html">Home</a>
+                <span> / </span>
+                <a href="index.html">Deep Research</a>
+                <span> / </span>
+                <span>Fasciolopsiasis</span>
+            </div>
+
+            <header class="report-header">
+                <h1>Fasciolopsiasis</h1>
+                
+                <p class="report-subtitle">Fasciolopsiasis (MONDO:0004672): Disease Characteristics Report</p>
+                
+                
+                <div class="report-date">2026-11-29</div>
+                
+                <div class="report-meta">
+                    <span class="provider-pill provider-claude-code">Claude Code</span>
+                    
+                    
+                    <a class="meta-chip meta-chip-link" href="http://purl.obolibrary.org/obo/MONDO_0004672" target="_blank" rel="noopener noreferrer">MONDO:0004672</a>
+                    
+                    
+                    
+                    <span class="meta-chip">Model: claude-haiku-5-5, claude-opus-5-5</span>
+                    
+                    
+                    <span class="meta-chip">16 citations</span>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+                        <a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+                        <code>f452f0a9c7e3</code>
+                    </span>
+                    
+                </div>
+            </header>
+
+            <article class="report-body">
+                <h1>Fasciolopsiasis (<a href="http://purl.obolibrary.org/obo/MONDO_0004672" target="_blank" rel="noopener noreferrer">MONDO:0004672</a>): Disease Characteristics Report</h1>
+<p><strong>How this report was scoped:</strong> Fasciolopsiasis is an infectious disease caused by the intestinal fluke <em>Fasciolopsis buski</em>. <strong>No human gene causes it, and none is recorded for it.</strong> I followed the MONDO ID you supplied (<a href="http://purl.obolibrary.org/obo/MONDO_0004672" target="_blank" rel="noopener noreferrer">MONDO:0004672</a>) but could not open the MONDO record itself during this session.</p>
+<p><strong>Sources and limits:</strong>
+- PubMed pages were blocked by a cookie gate. PMIDs and abstract quotes come from the Europe PMC API and from web searches.
+- Quotes are exact unless marked otherwise.
+- Records marked "[record summary only]" were seen only as summarised listings. Their abstracts were not read word for word.
+- No ontology ID (HPO, GO, CL, UBERON, NCIT, CHEBI, NCBITaxon) was checked against its ontology. Treat all of them as suggestions to verify.</p>
+<hr />
+<h2>1. Disease Information</h2>
+<p><strong>Overview.</strong> Fasciolopsiasis is a neglected foodborne zoonosis. The trematode <em>F. buski</em> lives in the small intestine of people and pigs.
+- Saikia et al. 2022 (EID, <a href="https://pubmed.ncbi.nlm.nih.gov/35608841/" target="_blank" rel="noopener noreferrer">PMID 35608841</a>): "The foodborne intestinal trematode Fasciolopsis buski causes the neglected zoonotic disease fasciolopsiasis."
+- Wu et al. 2020 (<a href="https://pubmed.ncbi.nlm.nih.gov/32959769/" target="_blank" rel="noopener noreferrer">PMID 32959769</a>) call it the largest intestinal fluke among the zoonotic trematodes and say it is found mainly in Southeast Asia, including China (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7695077/">PMC7695077</a>).
+- Zhou et al. 2025 (<a href="https://pubmed.ncbi.nlm.nih.gov/40550060/" target="_blank" rel="noopener noreferrer">PMID 40550060</a>): it "usually parasitizes the duodenum and jejunum in humans."</p>
+<p><strong>Identifiers</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Identifier</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MONDO</td>
+<td><a href="http://purl.obolibrary.org/obo/MONDO_0004672" target="_blank" rel="noopener noreferrer">MONDO:0004672</a></td>
+<td>As given by you; record not opened</td>
+</tr>
+<tr>
+<td>ICD-10 / ICD-10-CM</td>
+<td><strong>B66.5</strong> Fasciolopsiasis. Inclusion terms: "Infection due to Fasciolopsis buski", "Intestinal distomiasis"</td>
+<td>Confirmed (<a href="https://classbrowser.nhs.uk/ICD-10-5TH-Edition/vol1/block-b65-b83.htm">NHS ICD-10 browser</a>; <a href="https://aapc.com/codes/icd-10-codes/B66.5">AAPC</a>)</td>
+</tr>
+<tr>
+<td>MeSH</td>
+<td>No descriptor of its own. "Fasciolopsiasis" is an entry term under <strong>Trematode Infections, D014201</strong> (concept M0021866)</td>
+<td>Per search summary (<a href="https://meshb.nlm.nih.gov/record/ui?ui=D014201">MeSH D014201</a>)</td>
+</tr>
+<tr>
+<td>OMIM</td>
+<td>Not applicable (not a Mendelian disease)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Orphanet, ICD-11</td>
+<td>Not found</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Synonyms:</strong> intestinal distomiasis; <em>Fasciolopsis buski</em> infection; giant intestinal fluke infection.</p>
+<p><strong>Source type:</strong> Everything here is disease-level material: reviews, case series, field trials and CDC or Merck Manual summaries. None of it comes from EHR data.</p>
+<h2>2. Etiology</h2>
+<p><strong>Cause.</strong> Infection with <em>F. buski</em> (Trematoda: Fasciolidae).
+- People are infected by eating raw or undercooked aquatic plants that carry encysted larvae (metacercariae) (CDC, <a href="https://www.cdc.gov/fasciolopsis/about/">About Fasciolopsis</a>).
+- Ridha et al. 2021 (<a href="https://pubmed.ncbi.nlm.nih.gov/34903937/" target="_blank" rel="noopener noreferrer">PMID 34903937</a>): "Fasciolopsiasis occurs when contaminated raw or undercooked aquatic plants are consumed."
+- The CDC states that Fasciolopsis is not transmitted directly from person to person (<a href="https://www.cdc.gov/parasites/fasciolopsis/faqs.html">CDC FAQ</a>).</p>
+<p><strong>Risk factors</strong>
+- <strong>Genetic:</strong> none known. No GWAS, ClinVar or susceptibility-locus data exist.
+- <strong>Environmental and behavioural:</strong>
+  - Eating raw water plants (water chestnut, water caltrop and similar).
+  - Pig rearing next to ponds where plants grow, and faecal contamination of those ponds. The CDC names pigs as a major reservoir (<a href="https://www.cdc.gov/parasites/fasciolopsis/faqs.html">CDC FAQ</a>).
+  - Poverty and poor sanitation. Achra et al. 2015 (<a href="https://pubmed.ncbi.nlm.nih.gov/26068336/" target="_blank" rel="noopener noreferrer">PMID 26068336</a>) describe a Bihar focus "with a very high prevalence due to poverty."
+  - Childhood. School-age children carry the highest burden (see §9).</p>
+<p><strong>Protective factors</strong>
+- Thoroughly cooking aquatic plants, and not feeding raw plants to pigs (<a href="https://www.cdc.gov/parasites/fasciolopsis/faqs.html">CDC FAQ</a>).
+- Boiling water chestnut for 1–2 minutes is reported to be protective (Weng 1989, <a href="https://pubmed.ncbi.nlm.nih.gov/2805255/" target="_blank" rel="noopener noreferrer">PMID 2805255</a> [record summary only]).
+- No genetic protective factors are known.</p>
+<p><strong>Gene–environment interaction:</strong> No data.</p>
+<h2>3. Phenotypes</h2>
+<p>Most infections are light and cause no symptoms. In heavy infections, symptoms typically start 30–60 days after exposure (<a href="https://www.merckmanuals.com/professional/infectious-diseases/trematodes-flukes/fasciolopsiasis">Merck Manual</a>; <a href="https://www.cdc.gov/dpdx/fasciolopsiasis/">CDC DPDx</a>).</p>
+<p>The main quantified series is Saurabh et al. 2017 (<a href="https://pubmed.ncbi.nlm.nih.gov/29405148/" target="_blank" rel="noopener noreferrer">PMID 29405148</a>, 56 children, India): "Persistent diarrhoea (85.71%) was the most common presentation, whereas anaemia (71.42%) was the most common sign."</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>Type</th>
+<th>Frequency / note</th>
+<th>Suggested HPO term</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chronic or persistent diarrhoea</td>
+<td>Symptom</td>
+<td>85.7% in a paediatric series (<a href="https://pubmed.ncbi.nlm.nih.gov/29405148/" target="_blank" rel="noopener noreferrer">PMID 29405148</a>)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0002028" target="_blank" rel="noopener noreferrer">HP:0002028</a> Chronic diarrhea</td>
+</tr>
+<tr>
+<td>Anaemia</td>
+<td>Lab / sign</td>
+<td>71.4% (<a href="https://pubmed.ncbi.nlm.nih.gov/29405148/" target="_blank" rel="noopener noreferrer">PMID 29405148</a>). Vitamin B12 deficiency is also described (Merck)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001903" target="_blank" rel="noopener noreferrer">HP:0001903</a> Anemia</td>
+</tr>
+<tr>
+<td>Abdominal pain</td>
+<td>Symptom</td>
+<td>Heavy infections (CDC; <a href="https://pubmed.ncbi.nlm.nih.gov/19624087/" target="_blank" rel="noopener noreferrer">PMID 19624087</a>)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0002027" target="_blank" rel="noopener noreferrer">HP:0002027</a> Abdominal pain</td>
+</tr>
+<tr>
+<td>Nausea and vomiting; adult worms in vomitus</td>
+<td>Symptom</td>
+<td>Heavy infections (CDC; Naher 2013, <a href="https://pubmed.ncbi.nlm.nih.gov/23715369/" target="_blank" rel="noopener noreferrer">PMID 23715369</a>)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0002018" target="_blank" rel="noopener noreferrer">HP:0002018</a> Nausea; <a href="http://purl.obolibrary.org/obo/HP_0002013" target="_blank" rel="noopener noreferrer">HP:0002013</a> Vomiting</td>
+</tr>
+<tr>
+<td>Fever</td>
+<td>Sign</td>
+<td>Heavy infections (CDC)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001945" target="_blank" rel="noopener noreferrer">HP:0001945</a> Fever</td>
+</tr>
+<tr>
+<td>Malnutrition / failure to thrive</td>
+<td>Sign</td>
+<td>13 of 14 Bihar children moderately or severely malnourished (<a href="https://pubmed.ncbi.nlm.nih.gov/35608841/" target="_blank" rel="noopener noreferrer">PMID 35608841</a>)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0004395" target="_blank" rel="noopener noreferrer">HP:0004395</a> Malnutrition; <a href="http://purl.obolibrary.org/obo/HP_0001508" target="_blank" rel="noopener noreferrer">HP:0001508</a> Failure to thrive</td>
+</tr>
+<tr>
+<td>Oedema, ascites, anasarca (from protein loss)</td>
+<td>Sign</td>
+<td>Severe cases (Merck; <a href="https://pubmed.ncbi.nlm.nih.gov/19624087/" target="_blank" rel="noopener noreferrer">PMID 19624087</a>)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000969" target="_blank" rel="noopener noreferrer">HP:0000969</a> Edema; <a href="http://purl.obolibrary.org/obo/HP_0001541" target="_blank" rel="noopener noreferrer">HP:0001541</a> Ascites; <a href="http://purl.obolibrary.org/obo/HP_0012387" target="_blank" rel="noopener noreferrer">HP:0012387</a> Anasarca (verify ID)</td>
+</tr>
+<tr>
+<td>Hypoalbuminaemia</td>
+<td>Lab</td>
+<td>Inferred from the protein-loss mechanism; not directly quantified</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0003073" target="_blank" rel="noopener noreferrer">HP:0003073</a> Hypoalbuminemia</td>
+</tr>
+<tr>
+<td>Intestinal obstruction</td>
+<td>Sign / complication</td>
+<td>Heavy infections (CDC; <a href="https://pubmed.ncbi.nlm.nih.gov/32959769/" target="_blank" rel="noopener noreferrer">PMID 32959769</a>)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0005214" target="_blank" rel="noopener noreferrer">HP:0005214</a> Intestinal obstruction</td>
+</tr>
+<tr>
+<td>Mucosal ulceration</td>
+<td>Pathology</td>
+<td>(Merck; <a href="https://pubmed.ncbi.nlm.nih.gov/19624087/" target="_blank" rel="noopener noreferrer">PMID 19624087</a>)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0002583" target="_blank" rel="noopener noreferrer">HP:0002583</a> Colitis is not appropriate; use "small intestinal ulcer" (term to verify)</td>
+</tr>
+<tr>
+<td>Peripheral eosinophilia</td>
+<td>Lab</td>
+<td>"may be present" (MSD Manual)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001880" target="_blank" rel="noopener noreferrer">HP:0001880</a> Eosinophilia</td>
+</tr>
+<tr>
+<td>Malabsorption</td>
+<td>Sign</td>
+<td>Severe cases (Merck)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0002024" target="_blank" rel="noopener noreferrer">HP:0002024</a> Malabsorption</td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li><strong>Onset and course:</strong> mostly childhood. Symptoms begin subacutely and persist chronically while the worms remain; the adults live about one year (Merck).</li>
+<li><strong>Severity:</strong> scales with worm burden.</li>
+<li><strong>Quality of life:</strong> no EQ-5D or SF-36 data exist. The main burden is growth faltering and malnutrition in children (<a href="https://pubmed.ncbi.nlm.nih.gov/35608841/" target="_blank" rel="noopener noreferrer">PMID 35608841</a>).</li>
+</ul>
+<h2>4. Genetic/Molecular Information</h2>
+<p><strong>Host genetics:</strong> Not applicable. No human causal genes, pathogenic variants, modifier genes, epigenetic findings or chromosomal abnormalities are known. ClinVar, gnomAD and COSMIC have no relevant data.</p>
+<p><strong>Pathogen genomics</strong> (relevant to diagnostics and drug-target work):
+- <strong>Draft genome and transcriptome:</strong> Biswal et al. 2018, <em>PLoS ONE</em> (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6191129/">PMC6191129</a>; PMID not retrieved). Transcriptome reads assembled into 30,677 unigenes, and 12,380 genes were annotated.
+- <strong>Comparative genome:</strong> Choi et al. 2020, <em>Mol Biol Evol</em> (PMID not retrieved). The <em>F. buski</em> assembly is 748 Mb, with 11,218–12,647 protein-coding genes across the compared fasciolids and 91.5–93.0% BUSCO completeness. The assembly is GCA_008360955.1 (<a href="https://release-18.parasite.wormbase.org/Fasciolopsis_buski_prjna284521/Info/Index">WormBase ParaSite</a>).
+- <strong>Mitochondrial genome:</strong> Ma et al. 2017 (<a href="https://pubmed.ncbi.nlm.nih.gov/28228149/" target="_blank" rel="noopener noreferrer">PMID 28228149</a>): "The complete mt genome sequence of F. buski from China is 14,833 bp, with 36 genes." The authors add: "F. buski from China and India may represent distinct taxa." A second mitochondrial genome of 14,118 bp is reported by Biswal 2013 (<a href="https://pubmed.ncbi.nlm.nih.gov/24255820/" target="_blank" rel="noopener noreferrer">PMID 24255820</a>) [record summary only].
+- <strong>rDNA ITS markers:</strong>
+  - Prasad 2007 (<a href="https://pubmed.ncbi.nlm.nih.gov/17712571/" target="_blank" rel="noopener noreferrer">PMID 17712571</a>): "the ITS sequences are not stage specific."
+  - Prasad 2011 (<a href="https://pubmed.ncbi.nlm.nih.gov/21544167/" target="_blank" rel="noopener noreferrer">PMID 21544167</a>) designed "species-specific primers that can unequivocally discriminate one species from another."</p>
+<h2>5. Environmental Information</h2>
+<ul>
+<li><strong>Infectious agent:</strong> <em>Fasciolopsis buski</em>, phylum Platyhelminthes, class Trematoda, family Fasciolidae. I did not retrieve its NCBI Taxonomy ID; look it up in NCBI Taxonomy.</li>
+<li><strong>Snail intermediate hosts:</strong> small planorbid snails of the genera <em>Hippeutis</em> and <em>Segmentina</em> (<a href="https://www.cdc.gov/dpdx/fasciolopsiasis/">CDC DPDx</a>). <em>Indoplanorbis exustus</em> has been reported as a new intermediate host in Vietnam (Ha 2009, <a href="https://pubmed.ncbi.nlm.nih.gov/19827511/" target="_blank" rel="noopener noreferrer">PMID 19827511</a>).</li>
+<li><strong>Vehicle:</strong> aquatic plants such as water caltrop, water chestnut and water hyacinth carry the metacercariae.</li>
+<li><strong>Lifestyle:</strong> eating raw plants (including peeling them with the teeth) and using pig or human faeces to fertilise ponds.</li>
+<li><strong>Toxins and occupation:</strong> none relevant.</li>
+</ul>
+<h2>6. Mechanism / Pathophysiology</h2>
+<p><strong>Causal chain</strong> (from CDC DPDx, the Merck Manual and the case reports cited; much of it is inferred from clinicopathological descriptions, not experiments)</p>
+<ol>
+<li><strong>Ingestion:</strong> eating metacercariae on raw aquatic plants <strong>leads to</strong> excystation in the duodenum.</li>
+<li><strong>Maturation:</strong> juveniles attach to the wall of the duodenum and jejunum and <strong>develop into adults in about 3 months</strong> (<a href="https://www.cdc.gov/dpdx/fasciolopsiasis/">CDC</a>).</li>
+<li><strong>Mucosal injury:</strong> adults attach by their ventral sucker and <strong>result in</strong> mechanical mucosal injury, inflammation, ulceration and sometimes abscess (Merck).</li>
+<li>Mucosal injury then branches three ways:</li>
+<li><strong>4a. Ulceration and inflammation lead to</strong> abdominal pain, diarrhoea, eosinophilia and occasionally bleeding (eosinophilia is inferred to be a Th2-type response; no human immunology data exist).</li>
+<li><strong>4b. Damage to the absorptive surface results in</strong> malabsorption and protein-losing enteropathy, which <strong>leads to</strong> hypoalbuminaemia, oedema, ascites and anasarca, plus vitamin B12 deficiency and anaemia (Merck). The mechanism is inferred.</li>
+<li><strong>4c. A heavy worm mass leads to</strong> obstruction. Bhattacharjee 2009 (<a href="https://pubmed.ncbi.nlm.nih.gov/19624087/" target="_blank" rel="noopener noreferrer">PMID 19624087</a>) describes perforation in a child, and Wu 2020 (<a href="https://pubmed.ncbi.nlm.nih.gov/32959769/" target="_blank" rel="noopener noreferrer">PMID 32959769</a>) reviews intussusception and obstruction needing surgery. Biliary migration is rare (<a href="https://pubmed.ncbi.nlm.nih.gov/40550060/" target="_blank" rel="noopener noreferrer">PMID 40550060</a>).</li>
+<li><strong>Systemic effects:</strong> chronic protein and micronutrient loss <strong>result in</strong> malnutrition and growth faltering in children (<a href="https://pubmed.ncbi.nlm.nih.gov/35608841/" target="_blank" rel="noopener noreferrer">PMID 35608841</a>).</li>
+<li><strong>Absorption of toxic worm metabolites</strong> has historically been proposed as a cause of systemic symptoms. This is unproven.</li>
+</ol>
+<p><strong>Pathways, profiling and advanced technologies.</strong> No human transcriptomic, proteomic, metabolomic, single-cell or CRISPR data exist. What exists is parasite-side work:
+- Tegument ultrastructure: Roy 1996 (<a href="https://pubmed.ncbi.nlm.nih.gov/8801558/" target="_blank" rel="noopener noreferrer">PMID 8801558</a>) [record summary only for the related Roy 2009 study].
+- Parasite NADPH-diaphorase activity: Tandon 2001 (<a href="https://pubmed.ncbi.nlm.nih.gov/11595572/" target="_blank" rel="noopener noreferrer">PMID 11595572</a>) [record summary only].</p>
+<p><strong>Suggested terms (to verify)</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Suggested term</th>
+<th>ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GO process</td>
+<td>inflammatory response</td>
+<td><a href="http://purl.obolibrary.org/obo/GO_0006954" target="_blank" rel="noopener noreferrer">GO:0006954</a></td>
+</tr>
+<tr>
+<td>GO process</td>
+<td>eosinophil activation</td>
+<td><a href="http://purl.obolibrary.org/obo/GO_0043307" target="_blank" rel="noopener noreferrer">GO:0043307</a></td>
+</tr>
+<tr>
+<td>GO process</td>
+<td>type 2 immune response</td>
+<td><a href="http://purl.obolibrary.org/obo/GO_0042092" target="_blank" rel="noopener noreferrer">GO:0042092</a></td>
+</tr>
+<tr>
+<td>GO process</td>
+<td>intestinal absorption</td>
+<td><a href="http://purl.obolibrary.org/obo/GO_0050892" target="_blank" rel="noopener noreferrer">GO:0050892</a></td>
+</tr>
+<tr>
+<td>Cell type (CL)</td>
+<td>enterocyte</td>
+<td><a href="http://purl.obolibrary.org/obo/CL_0000584" target="_blank" rel="noopener noreferrer">CL:0000584</a></td>
+</tr>
+<tr>
+<td>Cell type (CL)</td>
+<td>eosinophil</td>
+<td><a href="http://purl.obolibrary.org/obo/CL_0000771" target="_blank" rel="noopener noreferrer">CL:0000771</a></td>
+</tr>
+<tr>
+<td>Cell type (CL)</td>
+<td>goblet cell</td>
+<td><a href="http://purl.obolibrary.org/obo/CL_0000160" target="_blank" rel="noopener noreferrer">CL:0000160</a></td>
+</tr>
+</tbody>
+</table></div></details>
+<h2>7. Anatomical Structures Affected</h2>
+<ul>
+<li><strong>Primary organs:</strong> small intestine, mainly the duodenum and jejunum.</li>
+<li><a href="http://purl.obolibrary.org/obo/UBERON_0002114" target="_blank" rel="noopener noreferrer">UBERON:0002114</a> duodenum</li>
+<li><a href="http://purl.obolibrary.org/obo/UBERON_0002115" target="_blank" rel="noopener noreferrer">UBERON:0002115</a> jejunum</li>
+<li><a href="http://purl.obolibrary.org/obo/UBERON_0002108" target="_blank" rel="noopener noreferrer">UBERON:0002108</a> small intestine</li>
+<li><strong>Rare sites:</strong> stomach, biliary tract (<a href="https://pubmed.ncbi.nlm.nih.gov/40550060/" target="_blank" rel="noopener noreferrer">PMID 40550060</a>), appendix (Cao 2015, <a href="https://pubmed.ncbi.nlm.nih.gov/25780318/" target="_blank" rel="noopener noreferrer">PMID 25780318</a> [record summary only]).</li>
+<li><strong>Secondary effects:</strong> peritoneal cavity (ascites); body-wide oedema; blood (anaemia).</li>
+<li><strong>Body system:</strong> digestive.</li>
+<li><strong>Tissue and cell level:</strong> intestinal mucosa and epithelium (<a href="http://purl.obolibrary.org/obo/UBERON_0001277" target="_blank" rel="noopener noreferrer">UBERON:0001277</a> intestinal epithelium), with enterocytes and eosinophils involved.</li>
+<li><strong>Subcellular level:</strong> not applicable.</li>
+<li><strong>Lateralization:</strong> not applicable.</li>
+</ul>
+<h2>8. Temporal Development</h2>
+<ul>
+<li><strong>Onset:</strong> the prepatent period to adulthood is about 3 months. Symptoms in heavy infections appear 30–60 days after exposure. Onset is subacute to insidious.</li>
+<li><strong>Course:</strong> chronic for as long as the worms survive (adults live about 1 year). Reinfection is common in endemic areas.</li>
+<li><strong>Stages:</strong> no formal staging. Clinically, infection runs from light and asymptomatic to heavy with complications.</li>
+<li><strong>Remission:</strong> treatment is curative. Spontaneous clearance is presumed once adults die, but this is not documented.</li>
+<li><strong>Critical period:</strong> childhood. Malnutrition accumulates over this period, so early treatment matters most.</li>
+</ul>
+<h2>9. Inheritance and Population</h2>
+<p><strong>Genetic parameters:</strong> Not applicable. Inheritance, penetrance, founder effects and carrier frequency do not apply to this infection.</p>
+<p><strong>Global burden.</strong> One review estimates about 10 million infections worldwide. I could not trace that figure to a primary source.
+- Mas-Coma 2005 (<a href="https://pubmed.ncbi.nlm.nih.gov/16150452/" target="_blank" rel="noopener noreferrer">PMID 16150452</a>): "Fasciolopsiasis has become a re-emerging infection in recent years" and "still remains a public health problem in many endemic areas despite sustained WHO control programmes."
+- Siles-Lucas 2021 (<a href="https://pubmed.ncbi.nlm.nih.gov/33278757/" target="_blank" rel="noopener noreferrer">PMID 33278757</a>): "The incidence of these trematodiases is underestimated due to under-reporting."</p>
+<p><strong>Geographic distribution:</strong> South and Southeast Asia (<a href="https://www.cdc.gov/parasites/fasciolopsis/faqs.html">CDC</a>).</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Country</th>
+<th>Finding</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>India (Assam, Bihar, Delhi, Meghalaya, Uttar Pradesh)</td>
+<td>Human and pig infection documented</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/35608841/" target="_blank" rel="noopener noreferrer">PMID 35608841</a></td>
+</tr>
+<tr>
+<td>Bangladesh</td>
+<td>"endemic focus ... to the south and the east of Dacca District"</td>
+<td>Gilman 1982, <a href="https://pubmed.ncbi.nlm.nih.gov/7102914/" target="_blank" rel="noopener noreferrer">PMID 7102914</a></td>
+</tr>
+<tr>
+<td>Bangladesh</td>
+<td>Infection rate 36.2%</td>
+<td>Rahman 1981, <a href="https://pubmed.ncbi.nlm.nih.gov/7194380/" target="_blank" rel="noopener noreferrer">PMID 7194380</a> [record summary only]</td>
+</tr>
+<tr>
+<td>Indonesia (Hulu Sungai Utara, South Kalimantan)</td>
+<td>148 of 548 people positive in 1985/86; up to 79.1% of elementary pupils</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/34903937/" target="_blank" rel="noopener noreferrer">PMID 34903937</a></td>
+</tr>
+<tr>
+<td>Thailand</td>
+<td>10.7% of 816 schoolchildren infected</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/6635761/" target="_blank" rel="noopener noreferrer">PMID 6635761</a></td>
+</tr>
+<tr>
+<td>Laos</td>
+<td>33.7% prevalence</td>
+<td>Quang 2008, <a href="https://pubmed.ncbi.nlm.nih.gov/19359231/" target="_blank" rel="noopener noreferrer">PMID 19359231</a> [record summary only]</td>
+</tr>
+<tr>
+<td>China, Taiwan, Vietnam, Nepal</td>
+<td>Endemic; Nepal autochthonous transmission "confirmed for the first time"</td>
+<td>Ma 2017, <a href="https://pubmed.ncbi.nlm.nih.gov/28228149/" target="_blank" rel="noopener noreferrer">PMID 28228149</a>; Lee 1989, <a href="https://pubmed.ncbi.nlm.nih.gov/2778869/" target="_blank" rel="noopener noreferrer">PMID 2778869</a>; Le 2004, <a href="https://pubmed.ncbi.nlm.nih.gov/15024930/" target="_blank" rel="noopener noreferrer">PMID 15024930</a>; Ha 2009, <a href="https://pubmed.ncbi.nlm.nih.gov/19827511/" target="_blank" rel="noopener noreferrer">PMID 19827511</a>; Sah 2019, <a href="https://pubmed.ncbi.nlm.nih.gov/31284353/" target="_blank" rel="noopener noreferrer">PMID 31284353</a></td>
+</tr>
+<tr>
+<td>Malaysia</td>
+<td>First case report</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/15916055/" target="_blank" rel="noopener noreferrer">PMID 15916055</a> [record summary only]</td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li><strong>Age:</strong> mainly school-age children. The Bihar series covered ages 3–12 (<a href="https://pubmed.ncbi.nlm.nih.gov/35608841/" target="_blank" rel="noopener noreferrer">PMID 35608841</a>), and Graczyk 2001 describes focal disease in school-age children (<a href="https://pubmed.ncbi.nlm.nih.gov/11199855/" target="_blank" rel="noopener noreferrer">PMID 11199855</a> [record summary only]).</li>
+<li><strong>Sex ratio:</strong> no robust data retrieved.</li>
+</ul>
+<h2>10. Diagnostics</h2>
+<ul>
+<li><strong>Stool microscopy (reference standard):</strong> detects the eggs, which are ellipsoidal, operculated, 130–150 × 60–90 µm, and unembryonated (<a href="https://www.cdc.gov/dpdx/fasciolopsiasis/">CDC DPDx</a>). Concentration methods help in light infections.</li>
+<li><strong>Pitfall:</strong> the eggs cannot be reliably told apart from <em>Fasciola hepatica</em> or <em>F. gigantica</em> eggs (DPDx).</li>
+<li><strong>Adult worms:</strong> may be seen in stool or vomitus (<a href="https://pubmed.ncbi.nlm.nih.gov/23715369/" target="_blank" rel="noopener noreferrer">PMID 23715369</a>). Adults are large, about 2–7.5 cm (DPDx).</li>
+<li><strong>Endoscopy:</strong> can show attached flukes in the duodenum (Jha 2020, <a href="https://pubmed.ncbi.nlm.nih.gov/32280779/" target="_blank" rel="noopener noreferrer">PMID 32280779</a> [record summary only]) or in the biliary tree at ERCP (<a href="https://pubmed.ncbi.nlm.nih.gov/40550060/" target="_blank" rel="noopener noreferrer">PMID 40550060</a>).</li>
+<li><strong>Molecular:</strong> ITS2 species-specific PCR primers exist (<a href="https://pubmed.ncbi.nlm.nih.gov/21544167/" target="_blank" rel="noopener noreferrer">PMID 21544167</a>), but they are a research tool, not routine diagnostics.</li>
+<li><strong>Supporting labs:</strong> blood count (eosinophilia, anaemia), serum albumin, vitamin B12.</li>
+<li><strong>Imaging:</strong> barium studies, ultrasound or CT for obstruction or intussusception (case reports; <a href="https://pubmed.ncbi.nlm.nih.gov/32959769/" target="_blank" rel="noopener noreferrer">PMID 32959769</a>).</li>
+<li><strong>Serology:</strong> no validated test.</li>
+<li><strong>Genetic testing and omics diagnostics:</strong> not applicable.</li>
+</ul>
+<p><strong>Differential diagnosis</strong> (distinguishing features need confirmation):
+- Fascioliasis: eggs look the same, but the disease is hepatobiliary and serology is available.
+- Echinostomiasis: smaller eggs; coinfection reported (<a href="https://pubmed.ncbi.nlm.nih.gov/35608841/" target="_blank" rel="noopener noreferrer">PMID 35608841</a>).
+- Heterophyid infections.
+- Hookworm and ascariasis (coinfection with <em>Ascaris</em> reported, <a href="https://pubmed.ncbi.nlm.nih.gov/35608841/" target="_blank" rel="noopener noreferrer">PMID 35608841</a>).
+- Giardiasis.
+- Other causes of protein-losing enteropathy.</p>
+<p><strong>Screening:</strong> stool surveys of schoolchildren in endemic foci. No formal programme guideline was retrieved.</p>
+<h2>11. Outcome/Prognosis</h2>
+<ul>
+<li><strong>Prognosis:</strong> good with treatment.</li>
+<li>All 14 Bihar children "were cured and discharged" (<a href="https://pubmed.ncbi.nlm.nih.gov/35608841/" target="_blank" rel="noopener noreferrer">PMID 35608841</a>).</li>
+<li>Cure rates were 100% in the praziquantel trials (PMIDs 6635761, 6542398).</li>
+<li><strong>Mortality:</strong> rare. Deaths are linked to heavy infections with obstruction, perforation or severe malnutrition and anasarca (case reports, PMIDs 19624087 and 32959769). No population mortality figures or disease-specific GBD estimates were found.</li>
+<li><strong>Morbidity:</strong> chronic diarrhoea, anaemia and childhood malnutrition.</li>
+<li><strong>Prognostic factors:</strong> worm burden, nutritional status and complications.</li>
+<li><strong>Biomarkers and QoL data:</strong> none.</li>
+</ul>
+<h2>12. Treatment</h2>
+<p><strong>Pharmacotherapy</strong></p>
+<p><strong>Praziquantel</strong> (anthelmintic; disrupts tegumental calcium homeostasis; <a href="http://purl.obolibrary.org/obo/CHEBI_8348" target="_blank" rel="noopener noreferrer">CHEBI:8348</a>; NCIT term "Praziquantel", ID to verify). It is the drug of choice.
+- Bunnag 1983 (<a href="https://pubmed.ncbi.nlm.nih.gov/6635761/" target="_blank" rel="noopener noreferrer">PMID 6635761</a>) and Harinasuta 1984 (<a href="https://pubmed.ncbi.nlm.nih.gov/6542398/" target="_blank" rel="noopener noreferrer">PMID 6542398</a>): "Cure rates in all regimens were 100%" with single doses of 15, 25 or 40 mg/kg. Side effects increased with dose. The authors "recommend a single dose of 15 mg/kg of praziquantel at bed time."
+- Treated worms showed "Large blisters ... on the tegument of F. buski passed in feces" (<a href="https://pubmed.ncbi.nlm.nih.gov/6635761/" target="_blank" rel="noopener noreferrer">PMID 6635761</a>).
+- <strong>Regimens differ between sources:</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Regimen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CDC</td>
+<td>75 mg/kg/day in 3 divided doses for 1 day; FDA-approved drug but investigational for this use (<a href="https://cdc.gov/fasciolopsis/hcp/clinical-care/index.html">CDC clinical care</a>)</td>
+</tr>
+<tr>
+<td>Bihar practice</td>
+<td>25 mg/kg three times a day (<a href="https://pubmed.ncbi.nlm.nih.gov/26068336/" target="_blank" rel="noopener noreferrer">PMID 26068336</a>)</td>
+</tr>
+<tr>
+<td>Indonesia</td>
+<td>Single 30 mg/kg dose (<a href="https://pubmed.ncbi.nlm.nih.gov/34903937/" target="_blank" rel="noopener noreferrer">PMID 34903937</a>)</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Alternatives:</strong>
+- Nitazoxanide (used in an Indian series, <a href="https://pubmed.ncbi.nlm.nih.gov/29405148/" target="_blank" rel="noopener noreferrer">PMID 29405148</a>).
+- Older drugs: tetrachloroethylene (Rabbani 1985, <a href="https://pubmed.ncbi.nlm.nih.gov/4082261/" target="_blank" rel="noopener noreferrer">PMID 4082261</a> [record summary only]), niclosamide and dichlorophen (Idris 1980, <a href="https://pubmed.ncbi.nlm.nih.gov/7381983/" target="_blank" rel="noopener noreferrer">PMID 7381983</a> [record summary only]).</p>
+<p><strong>Pharmacogenomics:</strong> no data.</p>
+<p><strong>Advanced therapeutics</strong> (gene, cell, RNA, targeted therapies, immunotherapy): not applicable.</p>
+<p><strong>Surgery:</strong> for obstruction, intussusception, perforation, appendicitis or biliary disease. Wu 2020 (<a href="https://pubmed.ncbi.nlm.nih.gov/32959769/" target="_blank" rel="noopener noreferrer">PMID 32959769</a>): "some infected patients need surgical intervention." ERCP extraction has been used for biliary flukes (<a href="https://pubmed.ncbi.nlm.nih.gov/40550060/" target="_blank" rel="noopener noreferrer">PMID 40550060</a>).</p>
+<p><strong>Supportive care:</strong> nutritional rehabilitation (<a href="https://pubmed.ncbi.nlm.nih.gov/35608841/" target="_blank" rel="noopener noreferrer">PMID 35608841</a>); iron and B12 replacement; correction of fluid and protein deficits.</p>
+<p><strong>Experimental:</strong>
+- No registered clinical trials were found.
+- In vitro, plant-derived compounds have been tested. Kar 2002 (<a href="https://pubmed.ncbi.nlm.nih.gov/12243779/" target="_blank" rel="noopener noreferrer">PMID 12243779</a>): genistein "cause[s] flaccid paralysis." Roy 2009 (<a href="https://pubmed.ncbi.nlm.nih.gov/23129888/" target="_blank" rel="noopener noreferrer">PMID 23129888</a>) tested <em>Alpinia nigra</em> extract against praziquantel.</p>
+<p><strong>Suggested NCIT terms:</strong> Praziquantel; Nitazoxanide; Anthelmintic Agent; Surgical Procedure; Endoscopic Retrograde Cholangiopancreatography; Nutritional Support. All IDs need verification.</p>
+<h2>13. Prevention</h2>
+<ul>
+<li><strong>Primary prevention:</strong></li>
+<li>Cook or boil aquatic plants before eating them.</li>
+<li>Stop faecal contamination of plant-growing ponds.</li>
+<li>Do not feed raw plants to pigs (<a href="https://www.cdc.gov/parasites/fasciolopsis/faqs.html">CDC FAQ</a>).</li>
+<li><strong>Secondary prevention:</strong> stool screening and treatment of schoolchildren in endemic foci. The Indonesian review criticises single-dose praziquantel "without further observation" (<a href="https://pubmed.ncbi.nlm.nih.gov/34903937/" target="_blank" rel="noopener noreferrer">PMID 34903937</a>).</li>
+<li><strong>Tertiary prevention:</strong> nutritional rehabilitation; early treatment of heavy infections to prevent obstruction.</li>
+<li><strong>Public health:</strong> sanitation, health education, snail control, and treating or confining pigs. A Taiwan control study exists (<a href="https://pubmed.ncbi.nlm.nih.gov/2778869/" target="_blank" rel="noopener noreferrer">PMID 2778869</a> [record summary only]). A One Health approach is implied by the pig reservoir. Saikia 2022: "proper diagnostic methods and surveillance are urgently needed."</li>
+<li><strong>Not applicable or not available:</strong> vaccines, chemoprophylaxis, genetic screening and genetic counselling.</li>
+</ul>
+<h2>14. Other Species / Natural Disease</h2>
+<ul>
+<li><strong>Natural definitive hosts:</strong> pigs (<em>Sus scrofa domesticus</em>) are the major reservoir, plus humans. Pig infection is documented in Assam (<a href="https://pubmed.ncbi.nlm.nih.gov/35608841/" target="_blank" rel="noopener noreferrer">PMID 35608841</a>), Jiangxi, China (Ma 2017, <a href="https://pubmed.ncbi.nlm.nih.gov/28228149/" target="_blank" rel="noopener noreferrer">PMID 28228149</a>) and Vietnam (Ha 2009, <a href="https://pubmed.ncbi.nlm.nih.gov/19827511/" target="_blank" rel="noopener noreferrer">PMID 19827511</a>: "the porcine parasite is encountered everywhere"). Other mammals have been reported but this is not verified here.</li>
+<li><strong>Snail intermediate hosts:</strong></li>
+<li><em>Segmentina</em>, <em>Hippeutis</em> (CDC) and <em>Indoplanorbis</em> (<a href="https://pubmed.ncbi.nlm.nih.gov/19827511/" target="_blank" rel="noopener noreferrer">PMID 19827511</a>).</li>
+<li>Gilman 1982 (<a href="https://pubmed.ncbi.nlm.nih.gov/7102914/" target="_blank" rel="noopener noreferrer">PMID 7102914</a>): "snail strain variation is unlikely to be a barrier to F. buski transmission."</li>
+<li>Graczyk 2000 (<a href="https://pubmed.ncbi.nlm.nih.gov/10780742/" target="_blank" rel="noopener noreferrer">PMID 10780742</a>) reports the snail histopathology is confined to the ovotestis [record summary only].</li>
+<li><strong>Zoonotic potential:</strong> high. The pig–plant–human cycle sustains transmission, but transmission is indirect, via plants, not direct contact.</li>
+<li><strong>Comparative biology:</strong> related to <em>Fasciola</em> spp. (Fasciolidae), which share snail hosts and plant-borne transmission (Mas-Coma 2005, <a href="https://pubmed.ncbi.nlm.nih.gov/16150452/" target="_blank" rel="noopener noreferrer">PMID 16150452</a>). Pathology in pigs is generally mild unless burdens are heavy (not verified in detail).</li>
+<li><strong>Not applicable:</strong> breed predispositions, OMIA entries, orthologous genes.</li>
+</ul>
+<h2>15. Model Organisms</h2>
+<ul>
+<li><strong>No laboratory model of human fasciolopsiasis was retrieved.</strong></li>
+<li><strong>Pigs:</strong> naturally infected pigs are the main source of adult worms for research (PMIDs 17712571, 28228149).</li>
+<li><strong>Snails:</strong> experimental snail infections are used to study larval development (<a href="https://pubmed.ncbi.nlm.nih.gov/10780742/" target="_blank" rel="noopener noreferrer">PMID 10780742</a>).</li>
+<li><strong>In vitro:</strong> adult worm cultures are used to screen anthelmintics (PMIDs 12243779, 23129888; Probert 1981, <a href="https://pubmed.ncbi.nlm.nih.gov/7264272/" target="_blank" rel="noopener noreferrer">PMID 7264272</a> [record summary only]).</li>
+<li><strong>Limitations:</strong> no small-animal model reproduces human intestinal disease, malnutrition or immunology.</li>
+<li><strong>Not applicable:</strong> genetic models (knockout or transgenic), MGI and IMPC resources.</li>
+</ul>
+<hr />
+<h3>Key evidence (PMIDs)</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>PMIDs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reviews</td>
+<td>16150452, 33278757, 34903937, 32959769</td>
+</tr>
+<tr>
+<td>Case series and epidemiology</td>
+<td>35608841, 29405148, 26068336, 7102914, 31284353</td>
+</tr>
+<tr>
+<td>Treatment</td>
+<td>6635761, 6542398</td>
+</tr>
+<tr>
+<td>Pathogen genome</td>
+<td>28228149; plus PMC6191129 (Biswal 2018)</td>
+</tr>
+<tr>
+<td>Complications</td>
+<td>19624087, 40550060</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Sources used:</strong>
+- <a href="https://www.cdc.gov/fasciolopsis/about/">CDC About Fasciolopsis</a>
+- <a href="https://www.cdc.gov/parasites/fasciolopsis/faqs.html">CDC FAQ</a>
+- <a href="https://www.cdc.gov/dpdx/fasciolopsiasis/">CDC DPDx</a>
+- <a href="https://cdc.gov/fasciolopsis/hcp/clinical-care/index.html">CDC Clinical Care</a>
+- <a href="https://www.merckmanuals.com/professional/infectious-diseases/trematodes-flukes/fasciolopsiasis">Merck Manual</a>
+- <a href="https://www.msdmanuals.com/professional/infectious-diseases/trematodes-flukes/fasciolopsiasis">MSD Manual</a>
+- <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8654757/">PMC8654757</a> (Ridha 2021, Indonesia review)
+- <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7695077/">PMC7695077</a> (Wu 2020, surgical review)
+- <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9155878/">PMC9155878</a> (Saikia 2022, India)
+- <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6191129/">PMC6191129</a> (Biswal 2018, genome)
+- <a href="https://release-18.parasite.wormbase.org/Fasciolopsis_buski_prjna284521/Info/Index">WormBase ParaSite</a>
+- <a href="https://classbrowser.nhs.uk/ICD-10-5TH-Edition/vol1/block-b65-b83.htm">NHS ICD-10 browser</a>
+- <a href="https://aapc.com/codes/icd-10-codes/B66.5">AAPC ICD-10-CM B66.5</a>
+- <a href="https://meshb.nlm.nih.gov/record/ui?ui=D014201">MeSH D014201</a>
+- <a href="https://pubmed.ncbi.nlm.nih.gov/16150452">PubMed 16150452</a>
+- <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/search">Europe PMC REST API</a></p>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>40</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>40</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Quoted claims checked</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Quoted claims found in source</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Quoted claims <strong>not</strong> found in source</td>
+<td>0</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>40</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>All extracted references resolved successfully.</p>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>29</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>25</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Terms whose name was checked</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Terms named correctly</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Terms named as a <strong>different</strong> term</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Terms whose name is worth a second look</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Terms the report names something else</h3>
+<p>These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:</p>
+<ul>
+<li><code>MONDO:0004672</code> (3 mentions) - the report calls it "MONDO"; MONDO calls it <strong>fasciolopsiasis</strong></li>
+</ul>
+<h3>Obsolete terms</h3>
+<p>These terms are real but deprecated. Citing one is not a fabrication; it does mean the report is naming something the ontology has retired:</p>
+<ul>
+<li><code>CHEBI:8348</code> (CHEBI_8348) (1 mention) - replaced by <code>CHEBI:258351</code></li>
+</ul>
+<h3>Terms whose name is worth a second look</h3>
+<p>The report's name for these is recognisably related to the term's own name without being one of them. A loose paraphrase reads the same way as a citation of the wrong sibling term - and so does a <em>related</em> synonym, which the ontology records precisely because it names something adjacent rather than the same thing - so these are listed rather than judged:</p>
+<ul>
+<li><code>CL:0000584</code> (1 mention) - the report calls it "enterocyte"; CL calls it <strong>mature enterocyte</strong>, and lists "enterocyte" among its other names</li>
+</ul>
+<h3>Terms the ontology service could not be reached for</h3>
+<p>3 term(s) could not be checked because the ontology service was unreachable (a timeout, 5xx, 408 or 429), not because anything looks wrong with them. Re-run when the service is reachable -- the label cache resumes, so only the unresolved terms are retried:</p>
+<ul>
+<li><code>HP:0002028</code> (1 mention)</li>
+<li><code>HP:0001903</code> (1 mention)</li>
+<li><code>HP:0002018</code> (1 mention)</li>
+</ul>
+<h3>Terms whose obsolescence could not be checked</h3>
+<p>1 term(s) resolved, so they exist, but the ontology service was unreachable for the deprecation check -- treat their obsolescence as unknown rather than clean, and re-run to confirm:</p>
+<ul>
+<li><code>HP:0002027</code> (1 mention)</li>
+</ul>
+            </article>
+
+            <nav class="report-nav" aria-label="Report navigation">
+                
+                <a href="FAS-related_Autoimmune_Lymphoproliferative_Syndrome-manual.html">← FAS-related Autoimmune Lymphoproliferative Syndrome (Manual)</a>
+                
+                
+                <a href="Fatal_Familial_Insomnia-falcon.html">Fatal Familial Insomnia (Falcon) →</a>
+                
+            </nav>
+        </main>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <h2>This Disorder</h2>
+                <ul class="side-links">
+                    
+                    <li><a href="../disorders/Fasciolopsiasis.html#literature-summaries">Disorder page ↗</a></li>
+                    
+                    <li><a href="index.html">All research reports</a></li>
+                    
+                    <li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/Fasciolopsiasis-deep-research-claude_code.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+                    
+                </ul>
+            </div>
+
+            
+            <div class="side-card">
+                <h2>Other Reports</h2>
+                <ul class="side-links">
+                    
+                    <li>
+                        
+                        <span class="provider-pill provider-claude-code" aria-current="page">Claude Code</span>
+                        <span class="current"> (this report)</span>
+                        
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+</body>
+</html>
