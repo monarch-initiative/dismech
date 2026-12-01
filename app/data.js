@@ -68138,7 +68138,7 @@ window.searchData = [
   {
     "name": "Breast Carcinoma",
     "disease_id": "MONDO:0004989",
-    "category": "",
+    "category": "Neoplastic",
     "parents": [
       "thoracic cancer"
     ],
@@ -68231,7 +68231,7 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 4,
     "num_treatments": 6,
-    "causal_graph_edges": "5",
+    "causal_graph_edges": "10",
     "causal_graph_longest_path": "4"
   },
   {
@@ -464753,8 +464753,8 @@ window.searchMetrics = {
   "total_disorder_pages": 4251,
   "total_subtypes": 5241,
   "total_disorders_and_subtypes": 9492,
-  "total_unique_evidence_sources": 64215,
-  "total_unique_publications": 60008,
+  "total_unique_evidence_sources": 64218,
+  "total_unique_publications": 60011,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 317,
   "total_pathographs": 4249,
