@@ -1,12 +1,16 @@
 """ProteomeXchange records can be hosted outside PRIDE."""
 
+import sys
 from pathlib import Path
 
 import pytest
-import verify_dataset_accessions as verifier
 import yaml
 
 from dismech.render import curie_to_url, render_disorder
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+import verify_dataset_accessions as verifier  # isort: skip
 
 CENTRAL = "https://proteomecentral.proteomexchange.org/api/proxi/v0.1/datasets/"
 IPROX = "https://www.iprox.cn/proxi/datasets/"
