@@ -204,3 +204,122 @@ def test_cli_rejects_unknown_criterion(tmp_path, kb, monkeypatch):
         app, ["partition-entries", "--people", "participant-1", "--by", "nope"]
     )
     assert result.exit_code != 0
+
+
+@pytest.fixture
+def series_kb() -> part.KB:
+    def subs(*rows: dict) -> dict:
+        return {"has_subtypes": list(rows)}
+
+    entries = [
+        # disorder series with a pointer subtype and a term-linked subtype
+        _entry(
+            "Parent",
+            subs(
+                {"name": "P1", "curated_in": "Child_A"},
+                {"name": "P2", "subtype_term": {"term": {"id": "MONDO:2"}}},
+                {"name": "P3"},
+            ),
+        ),
+        part.Entry("Child A", Path("Child_A.yaml"), {"name": "Child A"}),
+        _entry("Child B", {"disease_term": {"term": {"id": "MONDO:2"}}}),
+        # series grouping, with a nested grouping and a subtyped member
+        _entry("Member 1", subs({"name": "x"}, {"name": "y"})),
+        _entry("Member 2"),
+        _entry("Member 3"),
+        # cross-cut grouping members
+        _entry("Cross 1"),
+        _entry("Cross 2"),
+        # one subtype only: not a series
+        _entry("Single", subs({"name": "only"})),
+    ]
+    groupings = {
+        "Series G": {
+            "name": "Series G",
+            "members": [
+                {"member": "Member 1"},
+                {"member": "Inner G", "member_type": "GROUPING"},
+            ],
+        },
+        "Inner G": {
+            "name": "Inner G",
+            "members": [{"member": "Member 2"}, {"member": "Member 3"}],
+        },
+        "Theme X": {
+            "name": "Theme X",
+            "members": [{"member": "Cross 1"}, {"member": "Cross 2"}],
+        },
+        "Theme Y": {
+            "name": "Theme Y",
+            "members": [{"member": "Cross 2"}, {"member": "Child B"}],
+        },
+    }
+    return part.KB(entries, groupings)
+
+
+def test_series_groupings_exclude_cross_cuts(series_kb):
+    assert part.series_groupings(series_kb.groupings) == {"Series G", "Inner G"}
+
+
+def test_dismech_series_units(series_kb):
+    crit = part.CRITERIA["dismech-series"](series_kb)
+    units, unkeyed = part.build_units(series_kb.entries, crit)
+    by_id = {u.id: [e.name for e in u.entries] for u in units}
+    assert by_id == {
+        "Parent": ["Child A", "Child B", "Parent"],
+        "Series G": ["Member 1", "Member 2", "Member 3"],
+    }
+    assert sorted(e.name for e in unkeyed) == ["Cross 1", "Cross 2", "Single"]
+
+
+def test_series_lists_written_per_participant(tmp_path, series_kb):
+    crit = part.CRITERIA["dismech-series"](series_kb)
+    units, _ = part.build_units(series_kb.entries, crit)
+    assignment = part.partition(units, ["participant-1", "participant-2"])
+    paths = part.write_series_lists(assignment, tmp_path / "lists")
+    listed = sorted(line for p in paths for line in p.read_text().splitlines() if line)
+    assert listed == ["Parent", "Series G"]
+    assert {p.name for p in paths} == {"participant-1.txt", "participant-2.txt"}
+
+
+def test_cli_dismech_series(tmp_path, series_kb, monkeypatch):
+    _write_kb(tmp_path, series_kb)
+    monkeypatch.setenv("DISMECH_ROOT", str(tmp_path))
+    result = CliRunner().invoke(
+        app,
+        [
+            "partition-entries",
+            "--people",
+            "2",
+            "--by",
+            "dismech-series",
+            "-o",
+            str(tmp_path / "out.tsv"),
+            "--series-dir",
+            str(tmp_path / "series"),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert sorted(p.name for p in (tmp_path / "series").iterdir()) == [
+        "participant-1.txt",
+        "participant-2.txt",
+    ]
+
+
+def test_cli_rejects_clashing_series_filenames(tmp_path, series_kb, monkeypatch):
+    _write_kb(tmp_path, series_kb)
+    monkeypatch.setenv("DISMECH_ROOT", str(tmp_path))
+    result = CliRunner().invoke(
+        app,
+        [
+            "partition-entries",
+            "--people",
+            "Team A,team-a",
+            "--by",
+            "dismech-series",
+            "--series-dir",
+            str(tmp_path / "series"),
+        ],
+    )
+    assert result.exit_code != 0
+    assert not (tmp_path / "series").exists()

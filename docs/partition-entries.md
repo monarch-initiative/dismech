@@ -46,6 +46,47 @@ is split.
 how many there are, and `--unassigned PATH` writes their names, one per line. Most of the KB is in this state, because series mappings
 have only been recorded for a small part of the corpus.
 
+### `dismech-series`
+
+Uses dismech's own structure in place of OMIM. A **series** is a dismech entry
+that groups others:
+
+- a disorder entry with **at least two** `has_subtypes` rows. An entry with
+  one subtype or none is not a series. Or
+- a grouping in `kb/groupings/` with at least two disease members that
+  **cross-cuts no other grouping**: every grouping it shares a member with is
+  one it is nested in, or one nested in it. Most groupings are thematic
+  cross-cuts (by mechanism, gene family or phenotype), and treating those as
+  unsplittable units merges most of the grouped KB into one block. So
+  `Lysosomal Storage Disorders`, which overlaps `Leukodystrophies`, is not a
+  series, but `Mucopolysaccharidoses`, nested inside it and overlapping nothing
+  else, is.
+
+An entry belongs to the **top-most** series above it. The path upward follows
+grouping membership (nested groupings included) and subtype rows that point
+at another entry (`curated_in`, a `subtype_term` equal to that entry's
+`disease_term`, or, for a row with no `subtype_term`, a subtype `name` equal to
+its `name`). So a nested grouping
+or a subtyped disorder inside a series grouping stays with that grouping. When
+one entry sits under two top-most series, the two are assigned together and
+the group is labelled `A + B`.
+
+Entries under no series are excluded and counted, as with `omim-ps`.
+
+The weight counts disorder entries only: the series entry plus every disorder
+entry under it. A grouping file names its series but is not counted, since
+the curation work is in the member entries.
+
+`--series-dir DIR` writes one `<participant>.txt` per participant, listing
+the series names assigned to them (heaviest first), one per line. Each name is
+what the [`curate-series`](https://github.com/monarch-initiative/dismech/blob/main/.claude/skills/curate-series/SKILL.md)
+skill takes as its argument:
+
+```bash
+just partition-entries --people 12 --by dismech-series \
+    --series-dir tmp/series -o tmp/assignments.tsv
+```
+
 ## Weights (`--weight`)
 
 `entries` (default): the number of entries in the group.
