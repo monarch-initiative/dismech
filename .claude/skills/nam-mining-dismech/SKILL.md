@@ -1,18 +1,28 @@
 ---
-name: nam-mining
+name: nam-mining-dismech
 description: >
-  Take one paper, named by PMID or DOI, from an identifier to either a registry
-  record or a committed deep-research spec and run. Use when asked to mine, mill
-  or screen a NAM paper; when working a paper from the Complement-ARIE
+  DisMech's NAM mining: take one paper, named by PMID or DOI, to DisMech
+  mechanism links (ModelMechanismLink on a module or disorder node), or to a
+  registry record when it has no anchor, through a committed deep-research spec
+  and run. Its registry-first sibling is `nam-mining-registry`, in
+  monarch-initiative/nams-registry. Use when a NAM paper is to be
+  mined for DisMech mechanism links, including papers from the Complement-ARIE
   disease-paper corpus or the Toxicology NAMs special issue; when deciding
-  whether a paper earns a full OpenScientist run or only a registry record; and
+  whether a paper earns a full OpenScientist run against DisMech nodes; and
   when authoring a `templates/nam_mining/<slug>.yaml` spec. Covers the triage
   gate, which of the spec's fields can be derived and which cannot, how to find
   candidate mechanism anchors and the near-misses to warn a run away from, and
   the verification a returned report has to pass.
 ---
 
-# NAM mining
+# NAM mining (DisMech)
+
+This is the DisMech-anchored half of NAM mining: its run tests a paper's systems
+against named DisMech nodes and returns `ModelMechanismLink` rows. The registry's
+own procedure, `nam-mining-registry` in
+[monarch-initiative/nams-registry](https://github.com/monarch-initiative/nams-registry),
+starts from the registry record instead and treats a DisMech link as optional.
+When a paper has no mechanism to link, that is the skill to use.
 
 One paper in, and one of three things out: a registry record, a spec plus a run,
 or a recorded reason for neither. The deciding step is the triage gate below, and
