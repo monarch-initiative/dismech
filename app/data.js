@@ -204725,6 +204725,8 @@ window.searchData = [
       "TP53 Pathway Inactivation",
       "Enhanced Hepatocyte Proliferation",
       "Angiogenesis and VEGF Signaling",
+      "VSP Inhibitor Blockade of Systemic Endothelial VEGF Signaling",
+      "Treatment-Emergent Vasoconstriction and Increased Peripheral Vascular Resistance",
       "Immune Evasion and Immunosuppressive Microenvironment",
       "Aerobic Glycolysis and Metabolic Reprogramming",
       "MMP9 Upregulation",
@@ -204735,10 +204737,14 @@ window.searchData = [
     ],
     "cell_types": [
       "hepatocyte",
+      "vascular endothelial cell",
+      "vascular smooth muscle cell",
       "CD8-positive, alpha-beta T cell"
     ],
     "cell_type_ids": [
       "CL:0000182",
+      "CL:0000115",
+      "CL:0000359",
       "CL:0000625"
     ],
     "biological_processes": [
@@ -204754,6 +204760,9 @@ window.searchData = [
       "apoptotic process",
       "cell population proliferation",
       "angiogenesis",
+      "vascular endothelial growth factor receptor signaling pathway",
+      "vasoconstriction",
+      "blood vessel diameter maintenance",
       "Negative Regulation of T Cell Mediated Immunity",
       "Glycolytic Process",
       "CSNK1E protein stabilization",
@@ -204769,14 +204778,17 @@ window.searchData = [
       "Abdominal Pain",
       "Weight Loss",
       "Fatigue",
-      "Nausea"
+      "Nausea",
+      "Treatment-Emergent Hypertension"
     ],
     "phenotype_categories": [
       "Hepatic",
       "Gastrointestinal",
-      "Constitutional"
+      "Constitutional",
+      "Cardiovascular"
     ],
     "phenotype_hpo_categories": [
+      "Cardiovascular",
       "Constitutional",
       "Digestive",
       "Growth",
@@ -204789,7 +204801,8 @@ window.searchData = [
       "HP:0002027",
       "HP:0001824",
       "HP:0012378",
-      "HP:0002018"
+      "HP:0002018",
+      "HP:0000822"
     ],
     "frequencies": [
       "FREQUENT",
@@ -204826,11 +204839,11 @@ window.searchData = [
     ],
     "source_file": "Hepatocellular_Carcinoma.yaml",
     "page_url": "../pages/disorders/Hepatocellular_Carcinoma.html",
-    "num_phenotypes": 7,
-    "num_pathophysiology": 20,
+    "num_phenotypes": 8,
+    "num_pathophysiology": 22,
     "num_genes": 5,
     "num_treatments": 8,
-    "causal_graph_edges": "30",
+    "causal_graph_edges": "35",
     "causal_graph_longest_path": "5"
   },
   {
@@ -211507,6 +211520,164 @@ window.searchData = [
     "num_treatments": 5,
     "causal_graph_edges": "30",
     "causal_graph_longest_path": "8"
+  },
+  {
+    "name": "Histoplasmosis",
+    "disease_id": "MONDO:0018312",
+    "category": "Infectious Disease",
+    "parents": [],
+    "creation_date": "2026-11-30T17:30:00Z",
+    "updated_date": null,
+    "subtypes": [
+      "Asymptomatic pulmonary nodule",
+      "Acute pulmonary histoplasmosis",
+      "Chronic cavitary pulmonary histoplasmosis",
+      "Progressive disseminated histoplasmosis",
+      "Mediastinal granulomatous disease",
+      "African histoplasmosis"
+    ],
+    "description": "Histoplasmosis is an endemic systemic mycosis caused by thermally dimorphic fungi of the genus Histoplasma, acquired by inhaling aerosolized microconidia from soil enriched with bird or bat droppings. At body temperature the fungus converts to a yeast that is taken up by alveolar macrophages and survives inside them, neutralizing the phagolysosome, masking its cell wall beta-glucan from Dectin-1 behind alpha-(1,3)-glucan, and detoxifying phagocyte reactive oxygen with a secreted superoxide dismutase and two catalases. Infected mononuclear phagocytes carry the yeast to the mediastinal lymph nodes and the reticuloendothelial system before Th1 cell-mediated immunity contains it in granulomas that typically calcify. Most infections in immunocompetent hosts are asymptomatic or a self-limited acute pneumonia; impaired cellular immunity, most often advanced HIV disease, transplantation or tumour necrosis factor blockade, permits progressive disseminated infection, while pre-existing emphysema permits chronic cavitary pulmonary disease. Granulomatous mediastinal disease can progress to fibrosing mediastinitis long after the infection itself has resolved.",
+    "pathophysiology": [
+      "Inhalation of aerosolized microconidia",
+      "Hsp60-mediated adhesion to macrophage CD18 integrin receptors",
+      "Alveolar macrophage uptake of inhaled Histoplasma",
+      "Ryp-dependent conversion to the pathogenic yeast phase",
+      "Alpha-(1,3)-glucan masking of cell wall beta-glucan",
+      "Phagolysosomal pH neutralization",
+      "Secreted Sod3 detoxification of phagocyte superoxide",
+      "CatB and CatP detoxification of phagocyte peroxide",
+      "Intracellular yeast replication in mononuclear phagocytes",
+      "Cbp1-driven macrophage apoptosis and release of yeast",
+      "Lymphohematogenous dissemination within infected phagocytes",
+      "Th1 cell-mediated macrophage activation",
+      "Granulomatous containment of Histoplasma",
+      "Calcified pulmonary granuloma formation",
+      "Mediastinal lymph node granulomatous inflammation",
+      "Mediastinal fibrous encasement",
+      "Mechanical obstruction of mediastinal structures",
+      "Tumour necrosis factor blockade and loss of protective immunity",
+      "Failure of cell-mediated containment",
+      "Reticuloendothelial fungal burden",
+      "Adrenal cortical destruction",
+      "Central nervous system invasion",
+      "Cavitary destruction of emphysematous lung"
+    ],
+    "cell_types": [
+      "macrophage",
+      "alveolar macrophage",
+      "neutrophil",
+      "CD4-positive, alpha-beta T cell",
+      "epithelioid macrophage",
+      "fibroblast"
+    ],
+    "cell_type_ids": [
+      "CL:0000235",
+      "CL:0000583",
+      "CL:0000775",
+      "CL:0000624",
+      "CL:0002150",
+      "CL:0000057"
+    ],
+    "biological_processes": [
+      "phagocytosis",
+      "symbiont-mediated evasion of host immune response",
+      "cell wall polysaccharide biosynthetic process",
+      "phagosome acidification",
+      "response to oxidative stress",
+      "apoptotic process",
+      "cellular response to type II interferon",
+      "positive regulation of tumor necrosis factor production",
+      "granuloma formation"
+    ],
+    "phenotypes": [
+      "Persistent fever",
+      "Coughing",
+      "Breathlessness",
+      "Coughing up blood",
+      "Chest discomfort",
+      "Progressive weight loss",
+      "Drenching night sweats",
+      "Generalized fatigue",
+      "Loss of appetite",
+      "General malaise",
+      "Enlarged liver and spleen",
+      "Peripheral lymph node enlargement",
+      "Reduction in all blood cell lines",
+      "Haemophagocytosis",
+      "Enlarged mediastinal lymph nodes",
+      "Residual pulmonary nodule",
+      "Pulmonary cavity formation",
+      "Difficulty swallowing",
+      "Primary adrenal insufficiency",
+      "Meningeal inflammation",
+      "Oral mucosal ulceration"
+    ],
+    "phenotype_categories": [
+      "Clinical",
+      "Laboratory",
+      "Imaging"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Constitutional",
+      "Digestive",
+      "Endocrine",
+      "Growth",
+      "Head and Neck",
+      "Immune",
+      "Metabolism",
+      "Nervous System",
+      "Respiratory",
+      "Thoracic Cavity"
+    ],
+    "phenotype_ids": [
+      "HP:0001945",
+      "HP:0012735",
+      "HP:0002094",
+      "HP:0002105",
+      "HP:0100749",
+      "HP:0001824",
+      "HP:0030166",
+      "HP:0012378",
+      "HP:0002039",
+      "HP:0033834",
+      "HP:0001433",
+      "HP:0002716",
+      "HP:0001876",
+      "HP:0012156",
+      "HP:0100721",
+      "HP:0033608",
+      "HP:0033655",
+      "HP:0002015",
+      "HP:0000846",
+      "HP:0001287",
+      "HP:0000155"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Liposomal amphotericin B induction therapy",
+      "Itraconazole",
+      "Withholding antifungal therapy in mild and self-limited disease",
+      "Fluconazole avoidance"
+    ],
+    "environmental": [
+      "Disruption of soil enriched with bird or bat droppings",
+      "Soil disturbance during construction, excavation and land clearing",
+      "Tumour necrosis factor inhibitor therapy",
+      "Systemic corticosteroid therapy",
+      "Cigarette smoking"
+    ],
+    "biochemical": [],
+    "source_file": "Histoplasmosis.yaml",
+    "page_url": "../pages/disorders/Histoplasmosis.html",
+    "num_phenotypes": 21,
+    "num_pathophysiology": 23,
+    "num_genes": 0,
+    "num_treatments": 4,
+    "causal_graph_edges": "60",
+    "causal_graph_longest_path": "13"
   },
   {
     "name": "Hodgkin Lymphoma",
@@ -286347,8 +286518,13 @@ window.searchData = [
     "pathophysiology": [
       "Environmental host entry",
       "Intracellular invasion and phagosomal escape",
+      "Capsular resistance to serum complement and antimicrobial peptides",
+      "Suppression of macrophage nitric oxide and autophagy",
       "Actin-based motility and cell-to-cell spread",
+      "Direct neural translocation to the central nervous system",
       "Multinucleated giant cell formation",
+      "NLRP3/NLRC4 inflammasome activation and pyroptosis",
+      "Granuloma formation and latent persistence",
       "Innate immune activation and sepsis",
       "Abscess formation",
       "B. pseudomallei Peptidoglycan Cross-Linking (Beta-Lactam Target)",
@@ -286357,17 +286533,33 @@ window.searchData = [
       "Intrinsic antibiotic resistance"
     ],
     "cell_types": [
-      "macrophage"
+      "macrophage",
+      "epithelial cell",
+      "neutrophil",
+      "neuron",
+      "dendritic cell"
     ],
     "cell_type_ids": [
-      "CL:0000235"
+      "CL:0000235",
+      "CL:0000066",
+      "CL:0000775",
+      "CL:0000540",
+      "CL:0000451"
     ],
     "biological_processes": [
       "symbiont entry into host",
       "symbiont entry into host cell",
+      "symbiont-mediated evasion of host innate immune response",
+      "symbiont-mediated suppression of host innate immune response",
+      "negative regulation of autophagy",
+      "nitric oxide biosynthetic process",
       "actin nucleation",
       "syncytium formation by cell-cell fusion",
+      "inflammasome-mediated signaling pathway",
+      "granuloma formation",
       "inflammatory response",
+      "MyD88-dependent toll-like receptor signaling pathway",
+      "cytokine production involved in inflammatory response",
       "peptidoglycan biosynthetic process",
       "tetrahydrofolate biosynthetic process",
       "biological process involved in interaction with host",
@@ -286385,19 +286577,28 @@ window.searchData = [
       "Osteomyelitis",
       "Skin ulcer",
       "Fever",
-      "Neurological melioidosis"
+      "Neurological melioidosis",
+      "Parotid abscess",
+      "Brain abscess",
+      "Myelitis",
+      "Mediastinal lymphadenopathy",
+      "Pericarditis",
+      "Lymphadenitis",
+      "Subcutaneous abscess"
     ],
     "phenotype_categories": [],
     "phenotype_hpo_categories": [
       "Cardiovascular",
       "Digestive",
       "Genitourinary",
+      "Head and Neck",
       "Immune",
       "Integument",
       "Metabolism",
       "Musculoskeletal",
       "Nervous System",
-      "Respiratory"
+      "Respiratory",
+      "Thoracic Cavity"
     ],
     "phenotype_ids": [
       "HP:0002090",
@@ -286411,7 +286612,14 @@ window.searchData = [
       "HP:0002754",
       "HP:0200042",
       "HP:0001945",
-      "HP:0002383"
+      "HP:0002383",
+      "HP:0011850",
+      "HP:0030049",
+      "HP:0012486",
+      "HP:0100721",
+      "HP:0001701",
+      "HP:0002840",
+      "HP:0020116"
     ],
     "frequencies": [
       "FREQUENT",
@@ -286432,14 +286640,21 @@ window.searchData = [
       "Chronic lung disease",
       "Soil and surface water exposure"
     ],
-    "biochemical": [],
+    "biochemical": [
+      "Serum C-reactive protein (CRP)",
+      "Serum procalcitonin (PCT)",
+      "Plasma interleukin-6 (IL-6)",
+      "Plasma interleukin-18 (IL-18)",
+      "Plasma interleukin-1 beta (IL-1beta)",
+      "Plasma tumor necrosis factor (TNF)"
+    ],
     "source_file": "Melioidosis.yaml",
     "page_url": "../pages/disorders/Melioidosis.html",
-    "num_phenotypes": 12,
-    "num_pathophysiology": 10,
+    "num_phenotypes": 19,
+    "num_pathophysiology": 15,
     "num_genes": 0,
     "num_treatments": 3,
-    "causal_graph_edges": "28",
+    "causal_graph_edges": "58",
     "causal_graph_longest_path": "7"
   },
   {
@@ -464260,17 +464475,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4248,
-  "total_subtypes": 5233,
-  "total_disorders_and_subtypes": 9481,
-  "total_unique_evidence_sources": 64118,
-  "total_unique_publications": 59923,
+  "total_disorder_pages": 4249,
+  "total_subtypes": 5239,
+  "total_disorders_and_subtypes": 9488,
+  "total_unique_evidence_sources": 64170,
+  "total_unique_publications": 59968,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 317,
-  "total_pathographs": 4246,
-  "total_unique_pathological_events": 28215,
+  "total_pathographs": 4247,
+  "total_unique_pathological_events": 28242,
   "total_modules": 244,
-  "total_research_reports": 4355,
+  "total_research_reports": 4356,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 162
