@@ -2105,6 +2105,18 @@ update-coarse-phenotype-baseline:
 check-codelists *files:
     uv run dismech check-codelists "$@"
 
+# Partition disorder entries among N participants (or any labels) in balanced groups
+# that are never split. Default criterion `omim-ps`: one group per OMIM
+# phenotypic series plus every entry tied to it (by its own omimps_mappings or
+# a grouping's); entries with no series are excluded and counted. Writes a TSV
+# (person, group_id, group_label, entry_name, weight) and a summary to stderr.
+#   just partition-entries --people tmp/people.txt --by omim-ps -o tmp/assignments.tsv
+#   just partition-entries --people 26 --seed 7    # participant-1..participant-26
+#   just partition-entries --people "team-a,team-b,team-c"
+[group('Curation')]
+partition-entries *args:
+    uv run dismech partition-entries "$@"
+
 # Print a `definitions:` fragment for HDR UK Phenotype Library phenotype(s) and
 # cache their HDRUK: reference records. Needs network.
 #   just hdruk-definition PH304 PH3021
