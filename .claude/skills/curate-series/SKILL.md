@@ -75,6 +75,13 @@ uv run runoak -i sqlite:obo:omim info OMIMPS:<n>
 uv run runoak -i sqlite:obo:omim descendants -p i OMIMPS:<n>     # the series' OMIM members
 ```
 
+The first `sqlite:obo:omim` call downloads the OMIM build (about 44 MB
+compressed, 244 MB unpacked), so expect a pause. In that build the OMIM
+members of a series are linked to it by `rdfs:subClassOf`, so `descendants
+-p i` lists them. If it returns nothing for a series that `info` resolves,
+check the series page on omim.org before concluding the series has no
+members. An empty result is a fact about the build, not about the series.
+
 Also check the series' MONDO term for an `skos:exactMatch` to an `OMIMPS:`
 identifier. Then compare members both ways:
 

@@ -304,3 +304,22 @@ def test_cli_dismech_series(tmp_path, series_kb, monkeypatch):
         "participant-1.txt",
         "participant-2.txt",
     ]
+
+
+def test_cli_rejects_clashing_series_filenames(tmp_path, series_kb, monkeypatch):
+    _write_kb(tmp_path, series_kb)
+    monkeypatch.setenv("DISMECH_ROOT", str(tmp_path))
+    result = CliRunner().invoke(
+        app,
+        [
+            "partition-entries",
+            "--people",
+            "Team A,team-a",
+            "--by",
+            "dismech-series",
+            "--series-dir",
+            str(tmp_path / "series"),
+        ],
+    )
+    assert result.exit_code != 0
+    assert not (tmp_path / "series").exists()

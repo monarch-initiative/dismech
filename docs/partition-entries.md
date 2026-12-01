@@ -65,7 +65,8 @@ that groups others:
 An entry belongs to the **top-most** series above it. The path upward follows
 grouping membership (nested groupings included) and subtype rows that point
 at another entry (`curated_in`, a `subtype_term` equal to that entry's
-`disease_term`, or a subtype `name` equal to its `name`). So a nested grouping
+`disease_term`, or, for a row with no `subtype_term`, a subtype `name` equal to
+its `name`). So a nested grouping
 or a subtyped disorder inside a series grouping stays with that grouping. When
 one entry sits under two top-most series, the two are assigned together and
 the group is labelled `A + B`.

@@ -141,7 +141,10 @@ def _subtype_children(
 
     A subtype row points at another entry when its ``curated_in`` names that
     entry's file stem, its ``subtype_term`` is that entry's ``disease_term``,
-    or its ``name`` is that entry's ``name``.
+    or, for a row with no ``subtype_term``, its ``name`` is exactly that
+    entry's ``name``. A grounded row never falls back to the name, so a
+    generic subtype name cannot pull in an unrelated entry once the row binds
+    its own term.
 
     >>> e = Entry("P", Path("P.yaml"), {"has_subtypes": [
     ...     {"name": "s1", "curated_in": "C1_File"},
@@ -149,6 +152,10 @@ def _subtype_children(
     ...     {"name": "C3"}, {"name": "inline only"}]})
     >>> sorted(_subtype_children(e, {"C1_File": "C1"}, {"MONDO:2": {"C2"}}, {"P", "C1", "C2", "C3"}))
     ['C1', 'C2', 'C3']
+    >>> grounded = Entry("P", Path("P.yaml"), {"has_subtypes": [
+    ...     {"name": "C3", "subtype_term": {"term": {"id": "MONDO:9"}}}]})
+    >>> _subtype_children(grounded, {}, {}, {"P", "C3"})
+    set()
     """
     children: set[str] = set()
     for row in entry.data.get("has_subtypes") or []:
@@ -161,7 +168,7 @@ def _subtype_children(
         if term and by_term.get(term, set()) - {entry.name}:
             children |= by_term[term] - {entry.name}
             continue
-        if row.get("name") in names:
+        if not term and row.get("name") in names:
             children.add(row["name"])
     children.discard(entry.name)
     return children
@@ -454,6 +461,38 @@ def _slug(label: str) -> str:
     return "-".join("".join(c if c.isalnum() else " " for c in label.lower()).split())
 
 
+def participant_filenames(people: Sequence[str]) -> dict[str, str]:
+    """Map each participant to ``<slug>.txt``, rejecting clashes.
+
+    >>> participant_filenames(["participant-1", "Team B"])
+    {'participant-1': 'participant-1.txt', 'Team B': 'team-b.txt'}
+    >>> participant_filenames(["Team A", "team-a"])
+    Traceback (most recent call last):
+    ...
+    ValueError: participants 'Team A' and 'team-a' would share the file team-a.txt
+    >>> participant_filenames(["!!"])
+    Traceback (most recent call last):
+    ...
+    ValueError: participant '!!' has no letters or digits to name a file
+    """
+    names: dict[str, str] = {}
+    owner: dict[str, str] = {}
+    for person in people:
+        slug = _slug(person)
+        if not slug:
+            raise ValueError(
+                f"participant {person!r} has no letters or digits to name a file"
+            )
+        filename = f"{slug}.txt"
+        if filename in owner:
+            raise ValueError(
+                f"participants {owner[filename]!r} and {person!r} would share the file {filename}"
+            )
+        owner[filename] = person
+        names[person] = filename
+    return names
+
+
 def write_series_lists(
     assignment: dict[str, list[Unit]], directory: Path
 ) -> list[Path]:
@@ -462,6 +501,7 @@ def write_series_lists(
     Series are listed heaviest unit first. A unit that merges several series
     contributes each of their names, on consecutive lines.
     """
+    filenames = participant_filenames(list(assignment))
     directory.mkdir(parents=True, exist_ok=True)
     paths = []
     for person, units in assignment.items():
@@ -470,7 +510,7 @@ def write_series_lists(
             for unit in sorted(units, key=lambda u: (-u.weight, u.id))
             for key in (unit.keys or [GroupKey(unit.id, unit.label)])
         ]
-        path = directory / f"{_slug(person)}.txt"
+        path = directory / filenames[person]
         path.write_text("".join(f"{line}\n" for line in lines), encoding="utf-8")
         paths.append(path)
     return paths

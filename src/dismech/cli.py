@@ -345,6 +345,12 @@ def partition_entries_command(
             "duplicate names in people list", param_hint="--people"
         )
 
+    if series_dir is not None:
+        try:
+            part.participant_filenames(names)
+        except ValueError as err:
+            raise typer.BadParameter(str(err), param_hint="--people") from err
+
     kb_cache.default_off()
     kb = part.load_kb(repo_root())
     units, unkeyed = part.build_units(kb.entries, part.CRITERIA[by](kb))
