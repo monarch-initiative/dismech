@@ -570,6 +570,47 @@ window.searchData = [
     "source_file": "kb/disorders/Ataxia_Telangiectasia.yaml"
   },
   {
+    "model_key": "Cadmium_Poisoning--computational-model-atsdr-pbpk-tool-kit-cadmium-model--0",
+    "name": "ATSDR PBPK Tool Kit Cadmium Model",
+    "description": "The cadmium model in the ATSDR human PBPK tool kit, a set of previously published models re-coded in a common simulation language, each checked for fidelity against the original and then subjected to sensitivity analysis. The cadmium model was applied to interpret NHANES biomonitoring data, which is the use that matters here: it relates an external cadmium exposure to the internal measures this entry's absorption and renal nodes depend on.",
+    "model_type": "Physiological",
+    "model_type_raw": "PHYSIOLOGICAL",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:21120752",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Cadmium Poisoning",
+    "disease_id": "MONDO:0043523",
+    "category": "Environmental",
+    "parents": [
+      "heavy metal poisoning"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "Cadmium Absorption and Systemic Distribution"
+    ],
+    "num_mechanisms": 1,
+    "findings": [],
+    "num_findings": 0,
+    "evidence_refs": [],
+    "num_evidence": 0,
+    "notes": "Registered from the dosimetry inventory in PMID:26096925, which names a cadmium biokinetic model alongside single-compound models for lead, arsenic and manganese and states that few published models extend to metal mixtures. This record covers the dose side only. The tool kit also holds arsenic and mercury models; only the cadmium one is registered here, in the entry whose nodes it bears on.",
+    "creation_date": "2026-02-10T22:52:02Z",
+    "page_url": "../../pages/disorders/Cadmium_Poisoning.html#computational-model-atsdr-pbpk-tool-kit-cadmium-model",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Cadmium_Poisoning.yaml"
+  },
+  {
     "model_key": "Parkinson's_Disease--computational-model-basal-ganglia-spiking-neural-network--2",
     "name": "Basal Ganglia Spiking Neural Network",
     "description": "Computational model of the basal ganglia circuit capturing dopamine-modulated dynamics between striatum, globus pallidus, subthalamic nucleus, and substantia nigra. Simulates pathological beta-band oscillations and motor dysfunction in PD.\n",
@@ -742,6 +783,88 @@ window.searchData = [
     "source_file": "kb/disorders/Osteoporosis.yaml"
   },
   {
+    "model_key": "Neuroblastoma--computational-model-boolean-implication-network-of-neuroblastoma-differentiation--3",
+    "name": "Boolean implication network of neuroblastoma differentiation",
+    "description": "A network built from asymmetric as well as symmetric gene-expression relationships across neuroblastoma datasets, yielding interconnected gene clusters whose combined signature tracks differentiation state.",
+    "model_type": "Boolean Network",
+    "model_type_raw": "BOOLEAN_NETWORK",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:36680522",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Neuroblastoma",
+    "disease_id": "MONDO:0005072",
+    "category": "",
+    "parents": [
+      "neuroblastic tumor"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "Neural Crest Developmental Arrest"
+    ],
+    "num_mechanisms": 1,
+    "findings": [],
+    "num_findings": 0,
+    "evidence_refs": [],
+    "num_evidence": 0,
+    "notes": "The paper's supporting expression data are not recorded in this entry's datasets section; that is a separate curation step.",
+    "creation_date": "2026-01-26T02:55:13Z",
+    "page_url": "../../pages/disorders/Neuroblastoma.html#computational-model-boolean-implication-network-of-neuroblastoma-differentiation",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Neuroblastoma.yaml"
+  },
+  {
+    "model_key": "Neuroblastoma--computational-model-boolean-model-of-the-aurka-regulatory-network-in-neuroblastoma--2",
+    "name": "Boolean model of the AURKA regulatory network in neuroblastoma",
+    "description": "A dynamic Boolean model of the gene regulatory network controlling Aurora A protein level and activation through mitosis, used to ask what could account for Aurora A overexpression in neuroblastoma. Simulated Greatwall/MASTL activation predicted Aurora A stabilisation, which the authors then checked against patient expression data.",
+    "model_type": "Boolean Network",
+    "model_type_raw": "BOOLEAN_NETWORK",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:26616283",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Neuroblastoma",
+    "disease_id": "MONDO:0005072",
+    "category": "",
+    "parents": [
+      "neuroblastic tumor"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "Aurora A-Mediated N-Myc Protein Stabilization"
+    ],
+    "num_mechanisms": 1,
+    "findings": [],
+    "num_findings": 0,
+    "evidence_refs": [],
+    "num_evidence": 0,
+    "notes": "Not deposited in BioModels under a searchable accession at the time this record was written, so no model_id is given. This model is the computational side of the open question recorded in this entry's HUMAN_MODEL_MISMATCH discussion on Aurora A: it predicts why Aurora A is high, not why inhibiting it helps MYCN-amplified tumours least.",
+    "creation_date": "2026-01-26T02:55:13Z",
+    "page_url": "../../pages/disorders/Neuroblastoma.html#computational-model-boolean-model-of-the-aurka-regulatory-network-in-neuroblastoma",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Neuroblastoma.yaml"
+  },
+  {
     "model_key": "Fanconi_Anemia--computational-model-boolean-network-model-of-fa-brca-pathway--0",
     "name": "Boolean Network Model of FA/BRCA Pathway",
     "description": "A Boolean network model incorporating the FA/BRCA DNA repair pathway, checkpoint proteins, and alternative DNA repair pathways. Simulates ICL repair, checkpoint activation, and predicts which alternative repair pathways become active when the FA/BRCA pathway is defective. The largest network model incorporating a DNA repair pathway at time of publication.",
@@ -883,6 +1006,51 @@ window.searchData = [
     "page_url": "../../pages/disorders/CDK8-Related_Disorder.html#computational-model-cdk8-cyclin-c-molecular-dynamics",
     "model_page_url": "",
     "source_file": "kb/disorders/CDK8-Related_Disorder.yaml"
+  },
+  {
+    "model_key": "Melioidosis--computational-model-ceftazidime-continuous-infusion-vs-bolus-pk-pd-model-in-septicaemic-melioidosis--3",
+    "name": "Ceftazidime Continuous-Infusion vs Bolus PK/PD Model in Septicaemic Melioidosis",
+    "description": "Clinical pharmacokinetic/pharmacodynamic model and dosing simulation in patients with septicaemic melioidosis comparing constant intravenous infusion versus 8-hourly intermittent bolus ceftazidime against a 4x MIC (8 mg/L) target concentration, incorporating creatinine clearance scaling for renal failure.",
+    "model_type": "Physiological",
+    "model_type_raw": "PHYSIOLOGICAL",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:10930972",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Melioidosis",
+    "disease_id": "MONDO:0017775",
+    "category": "Infectious Disease",
+    "parents": [
+      "Bacterial Infection"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "B. pseudomallei Peptidoglycan Cross-Linking (Beta-Lactam Target)"
+    ],
+    "num_mechanisms": 1,
+    "findings": [
+      "Shows that continuous ceftazidime infusion prevents sub-therapeutic troughs below 4x MIC (8 mg/L) in patients with normal renal function and derives a renal-adjustment nomogram based on creatinine clearance."
+    ],
+    "num_findings": 1,
+    "evidence_refs": [
+      "PMID:10930972"
+    ],
+    "num_evidence": 1,
+    "notes": "",
+    "creation_date": "2026-08-08T00:00:00Z",
+    "page_url": "../../pages/disorders/Melioidosis.html#computational-model-ceftazidime-continuous-infusion-vs-bolus-pk-pd-model-in-septicaemic-melioidosis",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Melioidosis.yaml"
   },
   {
     "model_key": "Primary_Ciliary_Dyskinesia--computational-model-cfd-model-of-mucociliary-clearance-under-ciliary-abnormalities--0",
@@ -1092,6 +1260,92 @@ window.searchData = [
     "page_url": "../../pages/disorders/Heart_Failure.html#computational-model-circadapt-virtual-pacing-crt-response-twin",
     "model_page_url": "",
     "source_file": "kb/disorders/Heart_Failure.yaml"
+  },
+  {
+    "model_key": "Neuroblastoma--computational-model-clonal-evolution-model-of-induction-chemotherapy-in-neuroblastoma--4",
+    "name": "Clonal-evolution model of induction chemotherapy in neuroblastoma",
+    "description": "Ordinary differential equations for clonal evolution inside a neuroblastoma tumour under vincristine and cyclophosphamide, carrying both genetically conferred and phenotypic resistance alongside the two agents' pharmacokinetics, with an optimiser over dosing schedules.",
+    "model_type": "Kinetic",
+    "model_type_raw": "KINETIC",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:37046647",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Neuroblastoma",
+    "disease_id": "MONDO:0005072",
+    "category": "",
+    "parents": [
+      "neuroblastic tumor"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "Therapy-Resistant Relapse"
+    ],
+    "num_mechanisms": 1,
+    "findings": [],
+    "num_findings": 0,
+    "evidence_refs": [],
+    "num_evidence": 0,
+    "notes": "Recorded for its resistance mechanism. The optimised schedules it proposes are not curated as a treatment in this entry.",
+    "creation_date": "2026-01-26T02:55:13Z",
+    "page_url": "../../pages/disorders/Neuroblastoma.html#computational-model-clonal-evolution-model-of-induction-chemotherapy-in-neuroblastoma",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Neuroblastoma.yaml"
+  },
+  {
+    "model_key": "Melioidosis--computational-model-cotrimoxazole-tmp-smx-population-pk-pd-simulation-model-for-melioidosis-eradication--2",
+    "name": "Cotrimoxazole (TMP-SMX) Population PK/PD Simulation Model for Melioidosis Eradication",
+    "description": "Pharmacokinetic/pharmacodynamic (PK/PD) simulation model integrating literature bioavailability, protein binding, body-mass-scaled volumes of distribution, and in vitro concentration-dependent killing to evaluate oral trimethoprim-sulfamethoxazole eradication dosing regimens in Thai and Australian melioidosis populations.",
+    "model_type": "Physiological",
+    "model_type_raw": "PHYSIOLOGICAL",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:19620336",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Melioidosis",
+    "disease_id": "MONDO:0017775",
+    "category": "Infectious Disease",
+    "parents": [
+      "Bacterial Infection"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "B. pseudomallei Tetrahydrofolate Synthesis (TMP-SMX Target)"
+    ],
+    "num_mechanisms": 1,
+    "findings": [
+      "Demonstrates that the Australian 320/1,600 mg q12h regimen and the weight-based Thai regimen achieve the AUC0-24/MIC > 25 target for strains with MIC <= 1/19 mg/L, whereas the older fixed 160/800 mg q12h Thai regimen was underdosed."
+    ],
+    "num_findings": 1,
+    "evidence_refs": [
+      "PMID:19620336"
+    ],
+    "num_evidence": 1,
+    "notes": "",
+    "creation_date": "2026-08-08T00:00:00Z",
+    "page_url": "../../pages/disorders/Melioidosis.html#computational-model-cotrimoxazole-tmp-smx-population-pk-pd-simulation-model-for-melioidosis-eradication",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Melioidosis.yaml"
   },
   {
     "model_key": "Atrial_Fibrillation--computational-model-courtemanche-ramirez-nattel-human-atrial-action-potential-model--0",
@@ -1708,6 +1962,51 @@ window.searchData = [
     "source_file": "kb/disorders/Traumatic_Brain_Injury.yaml"
   },
   {
+    "model_key": "Melioidosis--computational-model-global-environmental-suitability-and-burden-model-of-burkholderia-pseudomallei--0",
+    "name": "Global Environmental Suitability and Burden Model of Burkholderia pseudomallei",
+    "description": "Boosted regression tree species distribution and burden model combining documented human and animal cases with environmental B. pseudomallei isolation records and geospatial covariates to predict global environmental suitability and annual human melioidosis incidence (165,000 cases; 89,000 deaths) across 79 endemic or predicted-endemic countries.",
+    "model_type": "Machine Learning",
+    "model_type_raw": "MACHINE_LEARNING",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:26877885",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Melioidosis",
+    "disease_id": "MONDO:0017775",
+    "category": "Infectious Disease",
+    "parents": [
+      "Bacterial Infection"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "Environmental host entry"
+    ],
+    "num_mechanisms": 1,
+    "findings": [
+      "Predicts 165,000 (95% CrI 68,000-412,000) human melioidosis cases and 89,000 (36,000-227,000) deaths per year worldwide, with severe underreporting in 45 known endemic countries and likely endemicity in 34 additional countries."
+    ],
+    "num_findings": 1,
+    "evidence_refs": [
+      "PMID:26877885"
+    ],
+    "num_evidence": 1,
+    "notes": "",
+    "creation_date": "2026-08-08T00:00:00Z",
+    "page_url": "../../pages/disorders/Melioidosis.html#computational-model-global-environmental-suitability-and-burden-model-of-burkholderia-pseudomallei",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Melioidosis.yaml"
+  },
+  {
     "model_key": "Phenylketonuria--computational-model-harvey-whole-body-pku-model--2",
     "name": "Harvey Whole-Body PKU Model",
     "description": "Sex-specific whole-body model for organ-resolved IEM biomarker prediction.",
@@ -2039,6 +2338,93 @@ window.searchData = [
     "source_file": "kb/disorders/Hyperinsulinemic_Hypoglycemia.yaml"
   },
   {
+    "model_key": "Melioidosis--computational-model-human-melioidosis-seair-environment-transmission-ode-model--1",
+    "name": "Human Melioidosis SEAIR-Environment Transmission ODE Model",
+    "description": "Six-compartment nonlinear ordinary differential equation (ODE) model coupling five human population states (susceptible S, latently infected E, asymptomatic infectious A, symptomatic infectious I, recovered R) with an environmental B. pseudomallei reservoir compartment (Bm) to derive the basic reproduction number (R0), equilibrium stability, and parameter sensitivity.",
+    "model_type": "Kinetic",
+    "model_type_raw": "KINETIC",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:36411894",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Melioidosis",
+    "disease_id": "MONDO:0017775",
+    "category": "Infectious Disease",
+    "parents": [
+      "Bacterial Infection"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "Environmental host entry"
+    ],
+    "num_mechanisms": 1,
+    "findings": [
+      "Decomposes R0 into environment-to-human and human-to-human components and proves global asymptotic stability of the disease-free equilibrium when R0 < 1."
+    ],
+    "num_findings": 1,
+    "evidence_refs": [
+      "PMID:36411894"
+    ],
+    "num_evidence": 1,
+    "notes": "",
+    "creation_date": "2026-08-08T00:00:00Z",
+    "page_url": "../../pages/disorders/Melioidosis.html#computational-model-human-melioidosis-seair-environment-transmission-ode-model",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Melioidosis.yaml"
+  },
+  {
+    "model_key": "Arsenic_Poisoning--computational-model-human-pbpk-model-for-inorganic-arsenic-and-its-methylated-metabolites--0",
+    "name": "Human PBPK Model for Inorganic Arsenic and its Methylated Metabolites",
+    "description": "A human physiologically based pharmacokinetic model that predicts arsenic and arsenic metabolite concentrations in tissues and urine after oral exposure to arsenate, arsenite or organoarsenical pesticides. It couples separate flow-limited submodels for inorganic arsenic, monomethylarsonic acid and dimethylarsinic acid across gut, lung, liver, kidney, muscle, skin, heart and brain, and represents hepatic methylation as reduction and oxidative methylation steps in which metabolites inhibit further methylation. It is the dosimetry counterpart of this entry's exposure and biotransformation nodes.",
+    "model_type": "Physiological",
+    "model_type_raw": "PHYSIOLOGICAL",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:17943421",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Arsenic Poisoning",
+    "disease_id": null,
+    "category": "Environmental",
+    "parents": [
+      "heavy metal poisoning"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "Systemic inorganic arsenic exposure",
+      "AS3MT-linked arsenic biotransformation"
+    ],
+    "num_mechanisms": 2,
+    "findings": [],
+    "num_findings": 0,
+    "evidence_refs": [],
+    "num_evidence": 0,
+    "notes": "Registered from the dosimetry inventory in PMID:26096925, which names this model alongside single-compound models for lead, cadmium and manganese and states that few published models extend to metal mixtures. The record covers the dose side only and asserts nothing about arsenic neurotoxicity, which this entry does not currently model.",
+    "creation_date": "2026-02-11T21:06:43Z",
+    "page_url": "../../pages/disorders/Arsenic_Poisoning.html#computational-model-human-pbpk-model-for-inorganic-arsenic-and-its-methylated-metabolites",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Arsenic_Poisoning.yaml"
+  },
+  {
     "model_key": "Carnitine-acylcarnitine_Translocase_Deficiency--computational-model-human-slc25a20-conformational-models-and-molecular-dynamics--0",
     "name": "Human SLC25A20 conformational models and molecular dynamics",
     "description": "AlphaFold2/ColabFold models of cytoplasmic-open and matrix-open human SLC25A20, molecular dynamics and substrate docking explore conformational asymmetry and binding determinants. Structural analysis suggests explanations for Asp231His and Ala281Val. The reported simulations do not directly quantify patient-mutant transport or clinical phenotype.",
@@ -2083,6 +2469,48 @@ window.searchData = [
     "page_url": "../../pages/disorders/Carnitine-acylcarnitine_Translocase_Deficiency.html#computational-model-human-slc25a20-conformational-models-and-molecular-dynamics",
     "model_page_url": "",
     "source_file": "kb/disorders/Carnitine-Acylcarnitine_Translocase_Deficiency.yaml"
+  },
+  {
+    "model_key": "Lead_Poisoning--computational-model-ieubk-model-for-lead-in-children--0",
+    "name": "IEUBK Model for Lead in Children",
+    "description": "The EPA Integrated Exposure Uptake Biokinetic (IEUBK) model converts multimedia lead intake from air, food, water, soil and dust into a predicted blood lead concentration. Absorption is modelled separately for each route, the absorbed lead is pooled into a blood plasma reservoir, and that reservoir is allocated to body tissues using age-specific biokinetic parameters. It is the dosimetry model used in lead risk assessment, and it is the quantitative counterpart of this entry's absorption and distribution nodes rather than of any mechanism downstream of them.",
+    "model_type": "Physiological",
+    "model_type_raw": "PHYSIOLOGICAL",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:9860910",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Lead Poisoning",
+    "disease_id": "MONDO:0018019",
+    "category": "Environmental",
+    "parents": [
+      "heavy metal poisoning"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "Lead absorption",
+      "Systemic lead distribution"
+    ],
+    "num_mechanisms": 2,
+    "findings": [],
+    "num_findings": 0,
+    "evidence_refs": [],
+    "num_evidence": 0,
+    "notes": "Registered from the dosimetry inventory in PMID:26096925, which names this model alongside single-compound PBPK models for arsenic, cadmium and manganese and states that few published models extend to metal mixtures. The record makes no claim about lead neurotoxicity; it covers the dose side only.",
+    "creation_date": "2026-03-10T20:45:26Z",
+    "page_url": "../../pages/disorders/Lead_Poisoning.html#computational-model-ieubk-model-for-lead-in-children",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Lead_Poisoning.yaml"
   },
   {
     "model_key": "Conserved_Cellular_Senescence_Module--computational-model-karin-alon-saturating-removal-model-of-senescent-cell-accumulation--1",
@@ -2417,6 +2845,47 @@ window.searchData = [
     "source_file": "kb/modules/inflammaging.yaml"
   },
   {
+    "model_key": "Neuroblastoma--computational-model-lombardo2018-expression-of-pdl1-in-neuroblastoma-cancer-cell--0",
+    "name": "Lombardo2018 - Expression of PDL1 in Neuroblastoma Cancer Cell",
+    "description": "An ordinary-differential-equation network of intracellular protein kinase cascades in neuroblastoma, with Michaelis-Menten kinetics on each reaction, built to ask how signalling state sets tumour-cell PD-L1 expression. Recorded here for its network structure only.",
+    "model_type": "Kinetic",
+    "model_type_raw": "KINETIC",
+    "model_format": "SBML",
+    "model_software": "COPASI",
+    "base_model": "",
+    "model_id": "MODEL1812070002",
+    "repository_url": "https://www.ebi.ac.uk/biomodels/MODEL1812070002",
+    "repository_host": "BioModels",
+    "publication": "PMID:31480495",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Neuroblastoma",
+    "disease_id": "MONDO:0005072",
+    "category": "",
+    "parents": [
+      "neuroblastic tumor"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "RAS-MAPK Pathway Hyperactivation"
+    ],
+    "num_mechanisms": 1,
+    "findings": [],
+    "num_findings": 0,
+    "evidence_refs": [],
+    "num_evidence": 0,
+    "notes": "Curation status read from BioModels when this record was written: Non-curated, SBML. The paper's second arm, which simulates PD-L1 modulation under kinase inhibitors, is deliberately not recorded here; only the network structure and its parameterisation are. No treatment record in this entry cites this model.",
+    "creation_date": "2026-01-26T02:55:13Z",
+    "page_url": "../../pages/disorders/Neuroblastoma.html#computational-model-lombardo2018-expression-of-pdl1-in-neuroblastoma-cancer-cell",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Neuroblastoma.yaml"
+  },
+  {
     "model_key": "Sickle_Cell_Disease--computational-model-lu-stochastic-kinetic-model-of-hbs-polymerization-and-erythrocyte-sickling--1",
     "name": "Lu stochastic kinetic model of HbS polymerization and erythrocyte sickling",
     "description": "Patient- and organ-parameterized model coupling oxygen-dependent HbS solubility, homogeneous and heterogeneous nucleation, fiber growth, and a mechanical criterion for red-cell sickling. Inputs include oxygen tension, deoxygenation time, temperature, cell volume, hemoglobin concentration, and hemoglobin composition.",
@@ -2683,6 +3152,52 @@ window.searchData = [
     "page_url": "../../pages/disorders/Fanconi_Anemia.html#computational-model-machine-learning-drug-repurposing-drexml",
     "model_page_url": "",
     "source_file": "kb/disorders/Fanconi_Anemia.yaml"
+  },
+  {
+    "model_key": "Manganism--computational-model-manganese-pbpk-model-family--0",
+    "name": "Manganese PBPK Model Family",
+    "description": "The family of physiologically based pharmacokinetic models for manganese, spanning adult, pregnant, lactating and neonatal rats, nonhuman primates and humans. Each carries dose-dependent saturable tissue capacities and an asymmetrical diffusional flux of manganese into brain, with separate influx and efflux rate and binding constants per brain region, so the models reproduce differential regional brain manganese concentrations rather than a single whole-brain value. The citation reviews that family and adds simulations for fetal, neonatal, pregnant and aged individuals, for people with liver disease, and for chronic inhalation.",
+    "model_type": "Physiological",
+    "model_type_raw": "PHYSIOLOGICAL",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:22645610",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Manganism",
+    "disease_id": "MONDO:0017638",
+    "category": "Environmental",
+    "parents": [
+      "heavy metal poisoning",
+      "toxic encephalopathy",
+      "Secondary Parkinsonism",
+      "Environmental Neurotoxicity"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "Manganese Transport Across the Blood-Brain Barrier",
+      "Pallidal Manganese Accumulation",
+      "Impaired Hepatobiliary Manganese Excretion"
+    ],
+    "num_mechanisms": 3,
+    "findings": [],
+    "num_findings": 0,
+    "evidence_refs": [],
+    "num_evidence": 0,
+    "notes": "Registered from the dosimetry inventory in PMID:26096925, which names manganese PBPK models alongside single-compound models for lead, arsenic and cadmium and states that few published models extend to metal mixtures. This record covers the dose side only and asserts nothing about the pallidal lesion or the motor syndrome. The life-stage members of this model family, covering fetal, neonatal, pregnant and lactating states, are not applicable to this entry as scoped, which is the acquired adult disease; they are noted because the interaction literature that motivated the registration is about early-life exposure.",
+    "creation_date": "2026-06-11T00:00:00Z",
+    "page_url": "../../pages/disorders/Manganism.html#computational-model-manganese-pbpk-model-family",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Manganism.yaml"
   },
   {
     "model_key": "Telomere_Attrition_Module--computational-model-mathematical-modelling-of-telomere-length-dynamics--3",
@@ -5137,6 +5652,45 @@ window.searchData = [
     "source_file": "kb/disorders/Cystic_Fibrosis.yaml"
   },
   {
+    "model_key": "Drug-Induced_Phospholipidosis_Module--computational-model-sar-qsar-models-of-carboxylic-acid-hepatic-lipid-accumulation--0",
+    "name": "SAR/QSAR models of carboxylic-acid hepatic lipid accumulation",
+    "description": "Structure-activity relationship (SAR) and quantitative structure-activity relationship (QSAR) models built on the high-content-screening results to identify the molecular substructures and descriptors that drive each lipid accumulation pattern, with physicochemical properties correlated to accumulation and two external datasets used to probe the applicability domain. The models predict the accumulation phenotype from chemical structure - for example implicating the presence of nitrogen and the arrangement of substitutions along the carbon chain - rather than observing the lysosomal mechanism, so they give a structure-based predictor of the phospholipidosis readout.",
+    "model_type": "Machine Learning",
+    "model_type_raw": "MACHINE_LEARNING",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:38428665",
+    "runnable": "Reference only",
+    "source_type": "Module",
+    "source_name": "Drug-Induced Phospholipidosis Module",
+    "disease_id": null,
+    "category": "",
+    "parents": [],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "Intralysosomal Phospholipid Accumulation"
+    ],
+    "num_mechanisms": 1,
+    "findings": [],
+    "num_findings": 0,
+    "evidence_refs": [],
+    "num_evidence": 0,
+    "notes": "Linked as the computational, structure-based counterpart of the HCS screen on the same node: the QSAR predicts the accumulation phenotype the HCS measures, which is why it carries a PROXY_QUANTITY divergence.",
+    "creation_date": "2026-11-13T00:00:00Z",
+    "page_url": "../../pages/modules/drug_induced_phospholipidosis.html#computational-model-sar-qsar-models-of-carboxylic-acid-hepatic-lipid-accumulation",
+    "model_page_url": "",
+    "source_file": "kb/modules/drug_induced_phospholipidosis.yaml"
+  },
+  {
     "model_key": "KEAP1-NRF2-ARE_Signaling_Module--computational-model-semi-mechanistic-nrf2-srxn1-dynamic-model--0",
     "name": "Semi-mechanistic NRF2-SRXN1 dynamic model",
     "description": "A semi-mechanistic mathematical model, fitted with a nonlinear mixed-effect approach with partially hierarchical parameters, of NRF2 and SRXN1 protein expression over time in HepG2 cells exposed, singly or repeatedly, to the NRF2-activating soft electrophiles sulforaphane, andrographolide, ethacrynic acid and CDDO-methyl across a wide concentration range. It reproduces the observed dynamics and concludes that NRF2 abundance alone does not set its transcription-factor activity \u2014 a cofactor or post-translational modification is required, in a time-, compound- and exposure-specific way.",
@@ -5279,6 +5833,47 @@ window.searchData = [
     "page_url": "../../pages/disorders/Noonan_Syndrome.html#computational-model-shp2-n308s-molecular-dynamics-and-interaction-network-model",
     "model_page_url": "",
     "source_file": "kb/disorders/Noonan_Syndrome.yaml"
+  },
+  {
+    "model_key": "Neuroblastoma--computational-model-simon2025-neuroblastoma-energy-metabolism--1",
+    "name": "Simon2025 - Neuroblastoma energy metabolism",
+    "description": "An ordinary-differential-equation model of energy metabolism in neuroblastoma cells, built on the authors' own measurements, used to separate the contributions of individual MYCN target enzymes to glycolytic flux.",
+    "model_type": "Kinetic",
+    "model_type_raw": "KINETIC",
+    "model_format": "SBML",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "MODEL2502190001",
+    "repository_url": "https://www.ebi.ac.uk/biomodels/MODEL2502190001",
+    "repository_host": "BioModels",
+    "publication": "PMID:40993267",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Neuroblastoma",
+    "disease_id": "MONDO:0005072",
+    "category": "",
+    "parents": [
+      "neuroblastic tumor"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "MYCN-Driven Proliferation"
+    ],
+    "num_mechanisms": 1,
+    "findings": [],
+    "num_findings": 0,
+    "evidence_refs": [],
+    "num_evidence": 0,
+    "notes": "Curation status read from BioModels when this record was written: Non-curated, SBML, recorded there as an ordinary differential equation model.",
+    "creation_date": "2026-01-26T02:55:13Z",
+    "page_url": "../../pages/disorders/Neuroblastoma.html#computational-model-simon2025-neuroblastoma-energy-metabolism",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Neuroblastoma.yaml"
   },
   {
     "model_key": "Mitochondrial_Dysfunction_Module--computational-model-sizek2023-midas-boolean-model--2",
@@ -6019,6 +6614,47 @@ window.searchData = [
     "page_url": "../../pages/disorders/Glioblastoma,_IDH-Wildtype.html#computational-model-tumortwin-high-grade-glioma-digital-twin",
     "model_page_url": "",
     "source_file": "kb/disorders/Glioblastoma_IDH_Wildtype.yaml"
+  },
+  {
+    "model_key": "Neuroblastoma--computational-model-two-time-point-kinetic-model-for-131i-mibg-dosimetry--5",
+    "name": "Two-time-point kinetic model for 131I-MIBG dosimetry",
+    "description": "A kinetic model that reconstructs tumour and organ time-activity curves, and from them time-integrated activity, using only two imaging time points instead of the three or more that conventional imaging-based dosimetry needs; validated against 124I-MIBG PET data.",
+    "model_type": "Kinetic",
+    "model_type_raw": "KINETIC",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:41854810",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Neuroblastoma",
+    "disease_id": "MONDO:0005072",
+    "category": "",
+    "parents": [
+      "neuroblastic tumor"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "Norepinephrine Transporter (NET/SLC6A2) Expression"
+    ],
+    "num_mechanisms": 1,
+    "findings": [],
+    "num_findings": 0,
+    "evidence_refs": [],
+    "num_evidence": 0,
+    "notes": "Recorded as a measurement method for MIBG handling. It is not evidence about any therapeutic effect of 131I-MIBG, and no treatment record in this entry cites it.",
+    "creation_date": "2026-01-26T02:55:13Z",
+    "page_url": "../../pages/disorders/Neuroblastoma.html#computational-model-two-time-point-kinetic-model-for-131i-mibg-dosimetry",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Neuroblastoma.yaml"
   },
   {
     "model_key": "COVID-19--computational-model-type-1-interferon-signalling-boolean-model--1",
@@ -7081,10 +7717,10 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_models": 145,
-  "total_source_entries": 65,
+  "total_models": 160,
+  "total_source_entries": 72,
   "total_model_types": 11,
   "total_runnable": 4,
-  "total_with_repository": 56
+  "total_with_repository": 58
 };
 window.dispatchEvent(new Event('searchDataReady'));

@@ -200,7 +200,10 @@ just dr_term_validation='' research-disorder falcon Marfan_Syndrome
 ```
 
 Validation runs **after** the report is written to disk, so a network failure
-during it costs you the validation section, never the report. Recover with
+during it costs you the validation results, never the report. Since
+deep-research-client 0.2.16 the report records the failure: its
+`term_validation:` block reads `status: failed` with the error and
+`needs_review: true`, and the run exits 3. Recover with
 `just validate-research-terms <the report that was written>`.
 
 Other options `deep-research-client` accepts (pass them through the recipe's

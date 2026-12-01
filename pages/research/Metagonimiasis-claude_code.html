@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metagonimiasis · Claude Code · Deep Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+                :root {
+            /* Canonical dismech editorial palette — single source of truth.
+               Included by all page templates via Jinja2 include. */
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+            --max-width: 960px;
+            /* Legacy aliases */
+            --primary: var(--teal);
+            --primary-light: #0eb5c3;
+            --primary-dark: #006e79;
+            --secondary: #6366f1;
+            --bg: var(--gray-50);
+            --card-bg: #ffffff;
+            --card: #ffffff;
+            --text: var(--gray-800);
+            --text-muted: var(--gray-600);
+            --border: var(--gray-200);
+            --accent: var(--teal);
+            --accent-orange: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-sky: #0ea5e9;
+            --tree-border: var(--teal-light);
+            --chip-bg: #e0f2fe;
+            --chip-text: #0369a1;
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+                /* Reader-facing AI-curation / not-medical-advice disclaimer.
+           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
+           (grey, not amber) so it reads as distinct from the pre-alpha
+           ".notice-banner" it may sit alongside. Palette variables carry literal
+           fallbacks so this partial also renders correctly in templates that do
+           not include _palette.css.j2. */
+        .dismech-disclaimer {
+            /* Flex rather than an absolutely positioned button: the dismiss
+               control stays in flow, so it can never overlap the text however
+               the bar wraps on a narrow screen. */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 10px 16px;
+            background: var(--gray-100, #f3f4f6);
+            color: var(--gray-700, #374151);
+            border-bottom: 1px solid var(--gray-300, #d1d5db);
+            font-family: inherit;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* `display: flex` above outranks the UA rule for the `hidden`
+           attribute, so dismissal needs this to actually hide the bar. */
+        .dismech-disclaimer[hidden] {
+            display: none;
+        }
+
+        .dismech-disclaimer p {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: var(--max-width, 960px);
+            margin: 0 auto;
+        }
+
+        .dismech-disclaimer strong {
+            color: var(--gray-900, #111827);
+        }
+
+        .dismech-disclaimer a {
+            color: var(--primary, #00838f);
+            text-decoration: underline;
+        }
+
+        /* Hidden until the script confirms it can act on a click, so a reader
+           without JavaScript is never shown a dead control. */
+        .dismech-disclaimer-dismiss {
+            display: none;
+        }
+
+        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+            display: flex;
+            flex: 0 0 auto;
+            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
+               rightmost ~33px of every page that embeds the annotation client
+               (disorder.html.j2, module.html.j2) and swallows clicks there. The
+               offset is applied on every surface for consistency; it is only
+               whitespace on the pages without the client. Measured in headless
+               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
+            margin-right: 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dismech-disclaimer-dismiss:hover {
+            background: var(--gray-300, #d1d5db);
+        }
+
+        .dismech-disclaimer-dismiss:focus-visible {
+            outline: 2px solid var(--primary, #00838f);
+            outline-offset: 2px;
+        }
+
+        /* The button's footprint (28px wide + 28px clearance) sits only on the
+           right, so the centred text lands about half that left of true centre.
+           Mirroring the footprint fixes it, but costs the same width again — so
+           it is only applied where there is room to spare. Below this, a small
+           optical offset beats losing 56px of text width on a phone. */
+        @media (min-width: 900px) {
+            .dismech-disclaimer.is-dismissible::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 28px;
+                margin-left: 28px;
+            }
+        }
+
+        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
+           be dismissed for the session; this cannot, so the page never ends up
+           carrying no disclaimer at all. */
+        .dismech-disclaimer-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--gray-600, #4b5563);
+        }
+
+        /* `p.` is load-bearing. Both templates that use this partial also define
+           `.page-footer a` (teal, no underline) — equal specificity, but declared
+           thousands of lines later, so it would win. The extra type selector puts
+           this rule ahead of it. */
+        p.dismech-disclaimer-footer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--gray-800);
+            line-height: 1.7;
+            background:
+                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
+                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .report-subtitle {
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.75rem;
+        }
+
+        .report-date {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 999px;
+            color: var(--gray-700);
+        }
+
+        .meta-chip-prompt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.92em;
+        }
+
+        a.meta-chip-link {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        a.meta-chip-link:hover {
+            border-color: var(--teal-light);
+            text-decoration: none;
+        }
+
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        
+        .provider-pill.provider-edison {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        
+        .provider-pill.provider-asta {
+            border-color: #d9f99d;
+            background: #f7fee7;
+            color: #3f6212;
+        }
+        
+        .provider-pill.provider-openai {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        
+        .provider-pill.provider-cyberian {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        
+        .provider-pill.provider-perplexity {
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+        
+        .provider-pill.provider-claude-code {
+            border-color: #f3c2b3;
+            background: #fdf2ee;
+            color: #b8451f;
+        }
+        
+        .provider-pill.provider-antigravity {
+            border-color: #99f6e4;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        
+        .provider-pill.provider-fallback {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        .provider-pill.provider-openscientist {
+            border-color: #c4b5fd;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        
+        .provider-pill.provider-other {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+
+        .report-body {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1.6rem 1.8rem;
+            overflow-wrap: break-word;
+        }
+
+        .report-body h1,
+        .report-body h2,
+        .report-body h3,
+        .report-body h4 {
+            color: var(--gray-900);
+            line-height: 1.25;
+            margin: 1.4rem 0 0.6rem;
+        }
+
+        .report-body h1 { font-size: 1.5rem; }
+        .report-body h2 { font-size: 1.25rem; }
+        .report-body h3 { font-size: 1.08rem; }
+
+        .report-body h1:first-child,
+        .report-body h2:first-child,
+        .report-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-body p,
+        .report-body ul,
+        .report-body ol,
+        .report-body table,
+        .report-body blockquote,
+        .report-body pre {
+            margin-bottom: 1rem;
+        }
+
+        .report-body ul,
+        .report-body ol {
+            padding-left: 1.4rem;
+        }
+
+        .report-body a {
+            word-break: break-word;
+        }
+
+        .report-body table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-body th,
+        .report-body td {
+            border: 1px solid var(--gray-200);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-body thead {
+            background: var(--teal-50);
+        }
+
+        .report-body pre {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+
+        .report-body code {
+            font-size: 0.9em;
+        }
+
+        .report-body blockquote {
+            border-left: 3px solid var(--teal-light);
+            padding-left: 1rem;
+            color: var(--gray-600);
+        }
+
+        .report-body img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wide tables are collapsed by default and scroll horizontally when open. */
+        .report-body details.report-table {
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .report-body details.report-table > summary {
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--teal);
+            user-select: none;
+        }
+
+        .report-body details.report-table[open] > summary {
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .report-body .report-table-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .report-body details.report-table table {
+            margin-bottom: 0;
+        }
+
+        /* In-text citation links to the reference list. */
+        .report-body a[href^="#ref-"] {
+            color: var(--teal);
+            border-bottom: 1px dotted var(--teal-light);
+        }
+
+        .report-body a[href^="#ref-"]:hover {
+            text-decoration: none;
+            border-bottom-style: solid;
+        }
+
+        /* Keep an anchored reference clear of the sticky nav when jumped to. */
+        .report-body a[id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .side-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1rem 1.1rem;
+        }
+
+        .side-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--teal);
+            margin-bottom: 0.7rem;
+        }
+
+        .side-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .side-links a {
+            color: var(--gray-700);
+        }
+
+        .side-links a:hover {
+            color: var(--teal);
+        }
+
+        .side-links .current {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .side-links .provider-pill {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-nav a {
+            max-width: 45%;
+        }
+
+        .report-nav .disabled {
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1.3rem 1rem 2.5rem;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .report-body {
+                padding: 1.2rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+    <p>
+        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+    </p>
+    <button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</aside>
+
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+    <style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+    <div class="dm-nav-inner">
+        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+        <ul class="dm-nav-links">
+            <li><a href="../../app/index.html">Browse</a></li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Disorders</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Mechanisms</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/modules/index.html">Modules</a></li>
+                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                        <li><a href="../../pages/genes/index.html">Genes</a></li>
+                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                        <li><a href="../../app/models/index.html">Computational models</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu active">
+                    <summary>Research</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                        <li><a href="../../pages/projects/index.html">Projects</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Data</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                        <li><a href="../../downloads/index.html">Downloads</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Docs</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../details/index.html">Documentation</a></li>
+                        <li><a href="../../contributing/index.html">How to contribute</a></li>
+                        <li><a href="../../elements/index.html">Schema</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        </ul>
+    </div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+
+    <div class="layout">
+        <main>
+            <div class="breadcrumb">
+                <a href="../../index.html">Home</a>
+                <span> / </span>
+                <a href="index.html">Deep Research</a>
+                <span> / </span>
+                <span>Metagonimiasis</span>
+            </div>
+
+            <header class="report-header">
+                <h1>Metagonimiasis</h1>
+                
+                <p class="report-subtitle">Metagonimiasis (MONDO:0004666): research report for a knowledge-base entry</p>
+                
+                
+                <div class="report-date">2026-11-30</div>
+                
+                <div class="report-meta">
+                    <span class="provider-pill provider-claude-code">Claude Code</span>
+                    
+                    
+                    <a class="meta-chip meta-chip-link" href="http://purl.obolibrary.org/obo/MONDO_0004666" target="_blank" rel="noopener noreferrer">MONDO:0004666</a>
+                    
+                    
+                    
+                    <span class="meta-chip">Model: claude-haiku-5-5, claude-opus-5-5</span>
+                    
+                    
+                    <span class="meta-chip">9 citations</span>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+                        <a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+                        <code>f452f0a9c7e3</code>
+                    </span>
+                    
+                </div>
+            </header>
+
+            <article class="report-body">
+                <h1>Metagonimiasis (<a href="http://purl.obolibrary.org/obo/MONDO_0004666" target="_blank" rel="noopener noreferrer">MONDO:0004666</a>): research report for a knowledge-base entry</h1>
+<p><strong>How the request was read:</strong> Metagonimiasis is an infectious disease, a food-borne intestinal fluke infection. It has <strong>no human causal gene</strong>, and the template lists none, so "causal gene: not recorded" is correct. The cause is the trematode <em>Metagonimus yokogawai</em>, plus a few related <em>Metagonimus</em> species. The genetics sections (4, 9 and parts of 10) are therefore marked not applicable.</p>
+<p><strong>Limits on the sources:</strong>
+- PubMed and PMC pages blocked automated access, so abstracts came mostly from Europe PMC records and search snippets.
+- Quotes marked <strong>[S]</strong> come from a model summary of truncated output and are not verified word for word. All other quotes are verbatim.
+- I did not retrieve the MONDO, ICD, MeSH or Orphanet IDs, or any HPO, GO, CL, UBERON or NCIT IDs. Ontology suggestions below are given as term labels only. Check the IDs against the ontologies before loading them.</p>
+<hr />
+<h2>1. Disease information</h2>
+<p><strong>Overview</strong>
+- Metagonimiasis is infection of the small intestine by <em>Metagonimus yokogawai</em>. CDC calls it "a minute intestinal fluke (and the smallest human fluke)" (<a href="https://www.cdc.gov/dpdx/metagonimiasis/index.html">CDC DPDx</a>, last reviewed 29 Dec 2017).
+- Humans are infected by eating "undercooked or salted fish containing metacercariae." Adults measure 1.0–2.5 × 0.4–0.75 mm and live in the small intestine (CDC DPDx).
+- It belongs to the fishborne heterophyid infections. These involve "at least 29 species worldwide" in 13 genera, with a global burden of "much more than 7 million infected people" (Chai &amp; Jung 2017, <em>Food Waterborne Parasitol</em>, <a href="https://pubmed.ncbi.nlm.nih.gov/32095640/" target="_blank" rel="noopener noreferrer">PMID 32095640</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7034020">PMC7034020</a>).</p>
+<p><strong>Identifiers</strong>
+- <a href="http://purl.obolibrary.org/obo/MONDO_0004666" target="_blank" rel="noopener noreferrer">MONDO:0004666</a> as supplied; I did not independently confirm it.
+- OMIM: none, which fits a non-genetic infection.
+- ICD-10, ICD-11, MeSH and Orphanet codes were not retrieved in this session. Check them in the source vocabularies. MeSH probably files it under heterophyidiasis / trematode infections, but that was not verified.</p>
+<p><strong>Synonyms:</strong> Metagonimus yokogawai infection; infection by <em>Metagonimus yokogawai</em>; metagonimosis. These are related to, but broader than, heterophyiasis / heterophyid infection.</p>
+<p><strong>Evidence base:</strong> Disease-level, aggregated sources: epidemiological stool surveys, experimental rodent studies and a few case reports. No EHR-derived datasets were found.</p>
+<p><strong>Taxonomy note</strong>
+- Shimazu &amp; Kino (2015) note that the original type specimens were lost and designate a neotype (<a href="https://pubmed.ncbi.nlm.nih.gov/26537043/" target="_blank" rel="noopener noreferrer">PMID 26537043</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4635838">PMC4635838</a>).
+- In Japan, cryptic species were resolved and four new species were proposed: "10 species of <em>Metagonimus</em> are still distributed in Japan… we propose <em>M. saitoi</em> n. sp., <em>M. kogai</em> n. sp., <em>M. shimazui</em> n. sp., and <em>M. kinoi</em> n. sp." (Nakao et al. 2022, <a href="https://pubmed.ncbi.nlm.nih.gov/35643322/" target="_blank" rel="noopener noreferrer">PMID 35643322</a>).</p>
+<h2>2. Etiology</h2>
+<p><strong>Causal factor (infectious):</strong> <em>Metagonimus yokogawai</em>. Human infections with <em>M. takahashii</em> and <em>M. miyatai</em> also occur, and recently <em>M. kogai</em> and <em>M. saitoi</em>: "Phylogenetic analysis revealed 1 cluster corresponding to <em>M. yokogawai</em> (n=10)…" with molecular evidence of <em>M. kogai</em> and <em>M. saitoi</em> in the faeces of riverside residents (Lee et al. 2026, <em>Parasites Hosts Dis</em>, <a href="https://pubmed.ncbi.nlm.nih.gov/41834484/" target="_blank" rel="noopener noreferrer">PMID 41834484</a>). A related ancient-DNA paper states: "Most <em>Metagonimus</em> infection is caused by <em>Metagonimus yokogawai</em> but also rarely by…" (Hong et al. 2020, <a href="https://pubmed.ncbi.nlm.nih.gov/33351947/" target="_blank" rel="noopener noreferrer">PMID 33351947</a>).</p>
+<p><strong>Risk factors (environmental and behavioural)</strong>
+- <strong>Eating raw or undercooked freshwater fish</strong>, especially sweetfish (<em>Plecoglossus altivelis</em>). In a riverside survey, "Many of the infected people admitted that they had eaten raw freshwater fish (<em>Plecoglossus altivelis</em>) caught around this area" (Korean riverside survey, from search snippet; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2612618">PMC2612618</a>). Eating salted fish is also a risk (CDC).
+- <strong>Living in riverside areas</strong> where both the snail host (<em>Semisulcospira</em>) and the fish hosts occur (CDC DPDx; Sohn 2024, <a href="https://pubmed.ncbi.nlm.nih.gov/38443767/" target="_blank" rel="noopener noreferrer">PMID 38443767</a>).
+- <strong>Age and sex:</strong> Specific age and sex ratios were not retrieved. Riverside surveys cover adult residents; for example, Boseong River had 115 subjects, 51 male and 64 female (<a href="https://pubmed.ncbi.nlm.nih.gov/25944352/" target="_blank" rel="noopener noreferrer">PMID 25944352</a> [S]).</p>
+<p><strong>Genetic risk or protective factors:</strong> None known. No GWAS, ClinVar or ClinGen entries exist.</p>
+<p><strong>Protective factors (environmental)</strong>
+- Not eating raw fish, and cooking fish thoroughly.
+- Freezing or chemical treatment may matter, but the evidence is for <em>M. romanicus</em>: "the metacercariae survived at room temperature and at 4 °C up to one month" (Gyöngy et al. 2024, <a href="https://pubmed.ncbi.nlm.nih.gov/39165546/" target="_blank" rel="noopener noreferrer">PMID 39165546</a>). Viability data are species- and condition-specific.</p>
+<p><strong>Gene–environment interactions:</strong> Not documented. The best-documented host factor is immune status: immunosuppression allows deeper invasion (<a href="https://pubmed.ncbi.nlm.nih.gov/8591009/" target="_blank" rel="noopener noreferrer">PMID 8591009</a>; see section 6).</p>
+<h2>3. Phenotypes</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>Type</th>
+<th>Suggested HPO label</th>
+<th>Frequency / characteristics</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Diarrhea (can be chronic and intermittent in heavy infection)</td>
+<td>Symptom</td>
+<td>Diarrhea; Chronic diarrhea</td>
+<td>Common in symptomatic cases; severity rises with worm burden</td>
+<td>CDC DPDx: "diarrhea and colicky abdominal pain"; heterophyid summaries: "When present in large numbers, can cause chronic intermittent diarrhea, nausea, and vague abdominal pains" (search snippet)</td>
+</tr>
+<tr>
+<td>Colicky abdominal pain</td>
+<td>Symptom</td>
+<td>Abdominal pain; Abdominal colic</td>
+<td>Common</td>
+<td>CDC DPDx</td>
+</tr>
+<tr>
+<td>Lethargy / fatigue</td>
+<td>Symptom</td>
+<td>Lethargy; Fatigue</td>
+<td>Among the most frequent complaints in Korea</td>
+<td>Korean review (<a href="https://www.tm.mahidol.ac.th/seameo/1991-22-suppl/38-163-170.pdf">Mahidol SEAMEO 1991</a>): "the most frequent complaints… were abdominal pain, diarrhea and lethargy"</td>
+</tr>
+<tr>
+<td>Anorexia, nausea</td>
+<td>Symptom</td>
+<td>Anorexia; Nausea</td>
+<td>Occasional</td>
+<td>Heterophyid clinical summaries (search snippets)</td>
+</tr>
+<tr>
+<td>Peripheral eosinophilia</td>
+<td>Lab finding</td>
+<td>Eosinophilia</td>
+<td>Possible; 48% in one case</td>
+<td>MSD Manual (<a href="https://msdmanuals.com/professional/infectious-diseases/trematodes-flukes/heterophyiasis-and-related-trematode-infections">link</a>); Nyui 2001 case: "right pleural effusion and eosinophilia (48%)" (<a href="https://pubmed.ncbi.nlm.nih.gov/11431915/" target="_blank" rel="noopener noreferrer">PMID 11431915</a> [S])</td>
+</tr>
+<tr>
+<td>Pleural effusion (eosinophilic, Charcot-Leyden crystals)</td>
+<td>Sign (rare)</td>
+<td>Pleural effusion</td>
+<td>Single case report</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/11431915/" target="_blank" rel="noopener noreferrer">PMID 11431915</a> [S]: "The pleural fluid contained many Charcot-Leyden crystals"</td>
+</tr>
+<tr>
+<td>Asymptomatic infection</td>
+<td>—</td>
+<td>—</td>
+<td>Probably the majority of light infections</td>
+<td>Flukes "are often asymptomatic unless in large numbers" (search snippet)</td>
+</tr>
+<tr>
+<td>Extraintestinal egg embolisation (heart, brain)</td>
+<td>Rare complication</td>
+<td>—</td>
+<td>Rare; reported for heterophyids generally</td>
+<td>CDC DPDx</td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li><strong>Onset:</strong> about 5–9 days after eating infected fish (MSD Manual; secondary sources).</li>
+<li><strong>Course:</strong> usually mild and self-limited. Adult flukes are expelled spontaneously in animal models.</li>
+<li><strong>Severity:</strong> depends on worm burden. Very heavy burdens occur: in Samchok, "A total of 242,119 adult flukes (average 22,010 per person" were recovered after treatment (Chai et al. 2000, <a href="https://pubmed.ncbi.nlm.nih.gov/10743357/" target="_blank" rel="noopener noreferrer">PMID 10743357</a> [S]).</li>
+<li><strong>Quality of life:</strong> No EQ-5D, SF-36 or other quality-of-life data were found.</li>
+</ul>
+<h2>4. Genetic / molecular information (host)</h2>
+<ul>
+<li>Not applicable. There are no causal genes, pathogenic variants, modifier genes, epigenetic or chromosomal abnormalities.</li>
+<li><strong>Parasite molecular markers:</strong> 28S rDNA and mitochondrial COI distinguish <em>M. yokogawai</em>, <em>M. takahashii</em> and <em>M. miyatai</em> (Lee et al. 2004, <a href="https://pubmed.ncbi.nlm.nih.gov/15381861/" target="_blank" rel="noopener noreferrer">PMID 15381861</a>). Cytochrome b has been used as a marker for <em>M. suifunensis</em> (<a href="https://pubmed.ncbi.nlm.nih.gov/33583451/" target="_blank" rel="noopener noreferrer">PMID 33583451</a>).</li>
+</ul>
+<h2>5. Environmental information</h2>
+<p><strong>Infectious agent:</strong> <em>Metagonimus yokogawai</em> (Katsurada, 1912) (Trematoda: Digenea: Heterophyidae). I did not retrieve its NCBI Taxonomy ID.</p>
+<p><strong>Life cycle (CDC DPDx)</strong>
+1. Embryonated eggs are passed in faeces.
+2. They infect <em>Semisulcospira</em> snails, the first intermediate host.
+3. Cercariae encyst as metacercariae in "a suitable fresh/brackish water fish," the second intermediate host.
+4. Mammals or birds eat the fish and become definitive hosts.</p>
+<p><strong>Fish hosts in Korea:</strong> Over 2011–2020, "A total of 19,568 fish in 87 species were examined," and <em>Metagonimus</em> metacercariae "were detected in fish from all 44 survey areas in 9 water systems" (Sohn 2024, <a href="https://pubmed.ncbi.nlm.nih.gov/38443767/" target="_blank" rel="noopener noreferrer">PMID 38443767</a>).</p>
+<p><strong>Lifestyle:</strong> Raw-fish dishes (e.g., Korean <em>hoe</em>, Japanese sashimi of sweetfish) are the dominant behavioural exposure. No data on smoking or alcohol were found.</p>
+<h2>6. Mechanism / pathophysiology</h2>
+<p><strong>Causal chain</strong> (from human epidemiology and rodent experiments)</p>
+<ol>
+<li><strong>Eating raw or undercooked fish containing metacercariae</strong> leads to excystation in the upper small intestine (CDC DPDx).</li>
+<li><strong>Juvenile flukes settle in the intervillous spaces</strong> of the duodenum, jejunum and ileum, which leads to mechanical and chemical irritation of the villous epithelium. In ICR mice, worms were found in the intervillous spaces at 6 h to 1 day post-infection, and no worm went beyond the mucosa (koreascience mouse histopathology; search snippet).</li>
+<li><strong>The epithelial injury leads to villous atrophy and crypt hyperplasia.</strong> Crypt cell proliferation also falls: "The villus/crypt (V/C) ratio was also decreased significantly in <em>M. yokogawai</em> infected mice," and "<em>M. yokogawai</em> induce more serious intestinal pathology than <em>Metagonimus</em> Miyata type" (Yu, Myong &amp; Chai 1997, <a href="https://pubmed.ncbi.nlm.nih.gov/9446904/" target="_blank" rel="noopener noreferrer">PMID 9446904</a>). Reduced crypt proliferation as the cause of atrophy is the authors' inference.</li>
+<li><strong>Brush-border damage results in altered digestive enzyme activity,</strong> which probably leads to malabsorptive or osmotic diarrhea (Hong et al. 1991, <a href="https://pubmed.ncbi.nlm.nih.gov/1911629/" target="_blank" rel="noopener noreferrer">PMID 1911629</a>, which measured brush-border membrane enzymes). The enzyme-to-diarrhea link is inferred, not demonstrated in humans.</li>
+<li><strong>The mucosal immune response leads to worm expulsion.</strong> This step branches:</li>
+<li><strong>5a. Mucosal mastocytosis.</strong> In rats: "The average worm recovery rates were 16.2% and 13.8% on the week 1 and week 2"; "The peak level of mastocytosis was observed on the week 3 PI"; "MMCs might be involved in the expulsion process of flukes from the rat intestine" (Chai et al. 1993, <a href="https://pubmed.ncbi.nlm.nih.gov/8343454/" target="_blank" rel="noopener noreferrer">PMID 8343454</a>; <a href="https://koreascience.or.kr/article/JAKO199311919411625.page?lang=en">koreascience</a>).</li>
+<li><strong>5b. Intraepithelial lymphocytes (IELs).</strong> "The number of IEL increased at the early stage of infection, but decreased thereafter" (Chai et al. 1994, rats, <a href="https://pubmed.ncbi.nlm.nih.gov/7834238/" target="_blank" rel="noopener noreferrer">PMID 7834238</a> [S]).</li>
+<li><strong>5c. Increased mucosal permeability.</strong> This was associated with expulsion and mast-cell kinetics in ddY mice (Ohnishi et al.; search snippet, PMID not retrieved).</li>
+<li><strong>5d. Goblet-cell hyperplasia.</strong> This is reported for intestinal trematodes as a group. The STAT6/IL-13 dependence was shown for <em>Gymnophalloides seoi</em>, not <em>Metagonimus</em> (<a href="https://pubmed.ncbi.nlm.nih.gov/24327788/" target="_blank" rel="noopener noreferrer">PMID 24327788</a>). Treat this as inferred for <em>Metagonimus</em>.</li>
+<li><strong>Expulsion results in spontaneous recovery of the mucosa.</strong> In mice, worms recovered were "less than 10% after 2 weeks and almost zero after 28 weeks" (<a href="https://pubmed.ncbi.nlm.nih.gov/1911629/" target="_blank" rel="noopener noreferrer">PMID 1911629</a> [S]). In rats, lesions peaked at days 5–15 and recovered after day 24 (search snippet).</li>
+<li><strong>Branch: host immunosuppression leads to deep invasion.</strong> In prednisolone-treated mice, "<em>Metagonimus yokogawai</em> was found deeply invaded into the submucosa of the small intestine," causing severe short-term mucosal destruction (Chai, Kim &amp; Lee 1995, <a href="https://pubmed.ncbi.nlm.nih.gov/8591009/" target="_blank" rel="noopener noreferrer">PMID 8591009</a>).</li>
+<li><strong>Branch: rare egg embolisation.</strong> Eggs that enter the lymphatic or vascular circulation can produce extraintestinal lesions (CDC DPDx; mechanism not demonstrated for <em>Metagonimus</em> specifically).</li>
+</ol>
+<p><strong>Immunomodulation and microbiome</strong>
+- <strong>Microbiome:</strong> "<em>Lactobacillus</em> species with known immunomodulatory role… were increased in the infected group" (Kim et al. 2018, mouse caecum, <a href="https://pubmed.ncbi.nlm.nih.gov/30149004/" target="_blank" rel="noopener noreferrer">PMID 30149004</a> [S]).
+- <strong>Anti-inflammatory effect of worm protein:</strong> "the frequencies of IFN-γ and IL-17A producing cells were significantly reduced after MYp treatment," and "MYp treatment significantly suppressed arthritis and enthesitis in the SKG mouse model" (Won et al. 2024, <a href="https://pubmed.ncbi.nlm.nih.gov/38369180/" target="_blank" rel="noopener noreferrer">PMID 38369180</a>).
+- <strong>Allergic rhinitis model:</strong> intralymphatic <em>M. yokogawai</em> protein reduced allergic rhinitis in mice (Yang et al. 2021, <a href="https://pubmed.ncbi.nlm.nih.gov/33176304/" target="_blank" rel="noopener noreferrer">PMID 33176304</a>).</p>
+<p><strong>Not available:</strong> No studies were found on molecular pathways (KEGG or Reactome), human transcriptomics, proteomics, metabolomics, single-cell or spatial profiling, or CRISPR screens. Parasite antigens are characterised, for example a 100-kDa somatic antigen (<a href="https://pubmed.ncbi.nlm.nih.gov/24850966/" target="_blank" rel="noopener noreferrer">PMID 24850966</a>).</p>
+<p><strong>Suggested GO process labels:</strong> response to other organism; mast cell activation; inflammatory response; intestinal epithelial cell proliferation (decreased); regulation of intestinal epithelial permeability; type 2 immune response.</p>
+<p><strong>Suggested CL labels:</strong> enterocyte; intestinal crypt stem / transit-amplifying cell; mucosal mast cell; intraepithelial lymphocyte; goblet cell; eosinophil.</p>
+<h2>7. Anatomical structures affected</h2>
+<p><strong>Organs</strong>
+- Primary: small intestine, mainly the jejunum and duodenum, sometimes the ileum.
+- Rare secondary sites: heart and brain (egg embolism; CDC), and the pleura (one case, <a href="https://pubmed.ncbi.nlm.nih.gov/11431915/" target="_blank" rel="noopener noreferrer">PMID 11431915</a>).
+- Body system: digestive.</p>
+<p><strong>Tissue and cell level:</strong> intestinal mucosa, specifically the villous epithelium and the crypts of Lieberkühn. The submucosa is involved only in immunosuppressed hosts (<a href="https://pubmed.ncbi.nlm.nih.gov/8591009/" target="_blank" rel="noopener noreferrer">PMID 8591009</a>).</p>
+<p><strong>Subcellular level:</strong> brush-border microvilli. Suggested GO cellular component label: brush border membrane (<a href="https://pubmed.ncbi.nlm.nih.gov/1911629/" target="_blank" rel="noopener noreferrer">PMID 1911629</a>).</p>
+<p><strong>Suggested UBERON labels:</strong> small intestine; jejunum; duodenum; ileum; intestinal villus; intestinal crypt of Lieberkühn; submucosa; pleura.</p>
+<p><strong>Lateralization:</strong> not applicable. The one pleural case was right-sided.</p>
+<h2>8. Temporal development</h2>
+<ul>
+<li><strong>Onset:</strong> acute to subacute, about 5–9 days after exposure. It occurs at any age after exposure, mostly in adults.</li>
+<li><strong>Course:</strong> usually self-limited. Rodent data show spontaneous expulsion between about 3 and 28 days (PMIDs 8343454, 1911629).</li>
+<li><strong>Chronic infection:</strong> Re-exposure in endemic areas sustains chronic infection. The lifespan of adult worms in humans was not retrieved.</li>
+<li><strong>Remission:</strong> spontaneous through immune expulsion, or after praziquantel treatment.</li>
+<li><strong>Critical period:</strong> the first 1–2 weeks of infection, when mucosal damage is greatest. In immunosuppressed hosts the risk of deep invasion is higher.</li>
+</ul>
+<h2>9. Inheritance and population</h2>
+<ul>
+<li><strong>Inheritance:</strong> not applicable (infectious). Penetrance, anticipation, founder effects and carrier frequency are also not applicable.</li>
+<li><strong>Geographic distribution:</strong> "Mostly the Far East, as well as Siberia, Manchuria, the Balkan states, Israel, and Spain" (CDC). The European records have been questioned: "Molecular evidence of the absence of <em>Metagonimus yokogawai</em>… in Europe" (<a href="https://pubmed.ncbi.nlm.nih.gov/37572128/" target="_blank" rel="noopener noreferrer">PMID 37572128</a>). The European species are <em>M. romanicus</em> and <em>M. ciureanus</em>, whose "zoonotic significance… appears to be low in Europe" (Scholz et al. 2024, <a href="https://pubmed.ncbi.nlm.nih.gov/38551578/" target="_blank" rel="noopener noreferrer">PMID 38551578</a>).</li>
+<li><strong>Korea, national level:</strong> "1.2% egg positive rate in 1981, 1.0% in 1986, and 0.3% in 1992 and 1997" (search snippet from a Korean survey review). In the 2012 (8th) national survey, the all-parasite egg-positive rate was 2.6%. I did not retrieve the Metagonimus-specific 2012 figure.</li>
+<li><strong>Korea, endemic foci:</strong></li>
+<li>Samchok: "The egg positive rate of <em>M. yokogawai</em> was 29.7%" (<a href="https://pubmed.ncbi.nlm.nih.gov/10743357/" target="_blank" rel="noopener noreferrer">PMID 10743357</a> [S]).</li>
+<li>Tamjin River: "egg positive rate of all helminths was 50.0%, and that of <em>M. yokogawai</em> was 37.5%"; worm burdens "appeared to have decreased remarkably, although the prevalence did not decrease at all" (Lee et al. 2008, <a href="https://pubmed.ncbi.nlm.nih.gov/19127339/" target="_blank" rel="noopener noreferrer">PMID 19127339</a> [S]).</li>
+<li>Boseong River: 28 of 115 residents (24.3%) were positive (Chai et al. 2015, <a href="https://pubmed.ncbi.nlm.nih.gov/25944352/" target="_blank" rel="noopener noreferrer">PMID 25944352</a>).</li>
+<li><strong>Global burden:</strong> Heterophyids as a group affect more than 7 million people (<a href="https://pubmed.ncbi.nlm.nih.gov/32095640/" target="_blank" rel="noopener noreferrer">PMID 32095640</a>). No GBD figures exist for metagonimiasis specifically.</li>
+<li><strong>Historical:</strong> Ancient DNA has been found in faeces from 16th–17th-century Joseon-period mummies (PMIDs 33351947, 34731404).</li>
+</ul>
+<h2>10. Diagnostics</h2>
+<ul>
+<li><strong>Stool microscopy (standard):</strong> "Diagnosis is based on the microscopic identification of eggs in the stool." The eggs are "indistinguishable from those of <em>Heterophyes heterophyes</em>" and resemble <em>Clonorchis</em> and <em>Opisthorchis</em> eggs (CDC DPDx). Egg dimensions were not captured from the CDC page.</li>
+<li><strong>Species confirmation:</strong> Adult worms are recovered after anthelmintic treatment and purging, or at autopsy. The ventral sucker sits "to the side of the midline" (CDC).</li>
+<li><strong>Molecular methods:</strong></li>
+<li>COI and 28S rDNA PCR and sequencing on faeces (PMIDs 15381861, 41834484).</li>
+<li>A duplex PCR for <em>M. yokogawai</em> and <em>Haplorchis taichui</em> (<a href="https://pubmed.ncbi.nlm.nih.gov/26541032/" target="_blank" rel="noopener noreferrer">PMID 26541032</a>).</li>
+<li>Commercial multiplex fecal PCR panels are being evaluated in travel clinics (<a href="https://pubmed.ncbi.nlm.nih.gov/42908692/" target="_blank" rel="noopener noreferrer">PMID 42908692</a>; title only).</li>
+<li><strong>Serology:</strong> Antigenic fractions that react with patient sera exist (<a href="https://pubmed.ncbi.nlm.nih.gov/8512898/" target="_blank" rel="noopener noreferrer">PMID 8512898</a>) and a 100-kDa antigen has been characterised (<a href="https://pubmed.ncbi.nlm.nih.gov/24850966/" target="_blank" rel="noopener noreferrer">PMID 24850966</a>). No validated commercial serological test was found.</li>
+<li><strong>Blood count:</strong> Eosinophilia is supportive but non-specific.</li>
+<li><strong>Not applicable:</strong> imaging, electrophysiology, host genetic testing (WGS, WES, panels, CMA, karyotype) and omics diagnostics. No standardised diagnostic criteria were found.</li>
+<li><strong>Differential diagnosis:</strong> heterophyiasis (<em>Heterophyes</em>, <em>Haplorchis</em>); clonorchiasis and opisthorchiasis (similar eggs but biliary disease); echinostomiasis; gymnophalloidiasis; giardiasis; other causes of infectious diarrhea.</li>
+<li><strong>Screening:</strong> Stool surveys of riverside residents in endemic areas are used, as in the Korean national and river-basin surveys.</li>
+</ul>
+<h2>11. Outcome / prognosis</h2>
+<ul>
+<li><strong>Prognosis:</strong> generally excellent. No mortality data specific to metagonimiasis were retrieved, and deaths would be expected only after rare extraintestinal egg embolism (CDC).</li>
+<li><strong>Morbidity:</strong> gastrointestinal symptoms that scale with worm burden. No data on disability or quality of life exist.</li>
+<li><strong>Complications (rare):</strong> egg embolism to the heart or brain; eosinophilic pleural effusion (<a href="https://pubmed.ncbi.nlm.nih.gov/11431915/" target="_blank" rel="noopener noreferrer">PMID 11431915</a>); severe invasion in immunosuppressed hosts (animal data, <a href="https://pubmed.ncbi.nlm.nih.gov/8591009/" target="_blank" rel="noopener noreferrer">PMID 8591009</a>).</li>
+<li><strong>Recovery:</strong> complete with treatment. Spontaneous expulsion also occurs.</li>
+<li><strong>Prognostic factors:</strong> worm burden and host immune status, which is inferred from the animal data. No prognostic biomarkers were found.</li>
+</ul>
+<h2>12. Treatment</h2>
+<ul>
+<li><strong>Praziquantel is the drug of choice.</strong> "<em>Dibothriocephalus</em> and <em>Metagonimus</em> are mainly treated with praziquantel" (Cong &amp; Elsheikha 2021, <a href="https://pubmed.ncbi.nlm.nih.gov/34211350/" target="_blank" rel="noopener noreferrer">PMID 34211350</a>). "Praziquantel has been proved to be highly effective against most of the patients infected with heterophyid flukes" (<a href="https://pubmed.ncbi.nlm.nih.gov/32095640/" target="_blank" rel="noopener noreferrer">PMID 32095640</a>).</li>
+<li><strong>Clinical trial data:</strong> a Korean trial in 156 patients reported cure rates of <strong>85.0% with a single 10 mg/kg dose</strong> and <strong>88.0% with 20 mg/kg</strong>. Egg reduction rates across the drugs tested were 80.2–100%, and two doses of 20 mg/kg cured all 10 patients treated that way. This comes from the "Anthelmintic effects of various drugs against metagonimiasis" record (<a href="https://search.bvsalud.org/gim/resource/en/wpr-66923">bvsalud wpr-66923</a>). I did not retrieve its authors, year or PMID, because the page returned 403.</li>
+<li><strong>Mechanism:</strong> praziquantel disrupts the tegument and causes muscle contraction. Its ultrastructural effects on <em>M. yokogawai</em> are described by Mehlhorn et al. 1983 (<a href="https://pubmed.ncbi.nlm.nih.gov/6338885/" target="_blank" rel="noopener noreferrer">PMID 6338885</a>).</li>
+<li><strong>Suggested NCIT label:</strong> Praziquantel.</li>
+<li><strong>Pharmacogenomics:</strong> none specific to this disease.</li>
+<li><strong>Supportive care:</strong> fluids and symptomatic treatment of diarrhea.</li>
+<li><strong>Not applicable:</strong> gene, cell, RNA, targeted or immunotherapy; surgery; rehabilitation.</li>
+<li><strong>Clinical trials:</strong> no registered NCT trials were found.</li>
+<li><strong>Adverse effects:</strong> the usual transient praziquantel effects (abdominal discomfort, dizziness). No disease-specific adverse-event data were retrieved.</li>
+</ul>
+<h2>13. Prevention</h2>
+<ul>
+<li><strong>Primary prevention:</strong></li>
+<li>Avoid raw, undercooked or lightly salted freshwater fish, especially sweetfish.</li>
+<li>Cook fish thoroughly.</li>
+<li>Run health education in riverside communities.</li>
+<li><strong>Secondary prevention:</strong> stool surveys and treatment of positive residents in endemic river basins. Korean control efforts reduced worm burdens even where prevalence persisted (<a href="https://pubmed.ncbi.nlm.nih.gov/19127339/" target="_blank" rel="noopener noreferrer">PMID 19127339</a>).</li>
+<li><strong>Public health:</strong> sanitation to stop faeces reaching rivers; surveillance of fish for metacercariae (<a href="https://pubmed.ncbi.nlm.nih.gov/38443767/" target="_blank" rel="noopener noreferrer">PMID 38443767</a>).</li>
+<li><strong>Not applicable:</strong> vaccines, genetic counselling and chemoprophylaxis. No vaccine exists.</li>
+</ul>
+<h2>14. Other species / natural disease</h2>
+<ul>
+<li><strong>Definitive hosts:</strong> fish-eating mammals such as cats and dogs, and birds (CDC). Other reported hosts:</li>
+<li>experimentally infected domestic ducks (<a href="https://pubmed.ncbi.nlm.nih.gov/19897304/" target="_blank" rel="noopener noreferrer">PMID 19897304</a>);</li>
+<li>raccoon dogs, for <em>M. hakubaensis</em> (<a href="https://pubmed.ncbi.nlm.nih.gov/33840724/" target="_blank" rel="noopener noreferrer">PMID 33840724</a>);</li>
+<li>domestic cats, for <em>M. romanicus</em> in Europe (<a href="https://pubmed.ncbi.nlm.nih.gov/41767607/" target="_blank" rel="noopener noreferrer">PMID 41767607</a>).</li>
+<li><strong>Zoonosis:</strong> yes. Fish are an obligatory intermediate host, and reservoir mammals sustain transmission.</li>
+<li><strong>Not applicable:</strong> breed predisposition (VBO), OMIA entries and orthologous genes.</li>
+</ul>
+<h2>15. Model organisms</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Findings</th>
+<th>Recapitulation and limits</th>
+<th>PMID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ICR mice (oral metacercariae)</td>
+<td>Villous atrophy, crypt hyperplasia, lower V/C ratio and PCNA changes; rapid expulsion</td>
+<td>Reproduces acute mucosal pathology. Mice are a less permissive host and clear worms quickly</td>
+<td>9446904; 1911629</td>
+</tr>
+<tr>
+<td>Prednisolone-immunosuppressed ICR mice</td>
+<td>Worms invade the submucosa; severe mucosal destruction</td>
+<td>Models the immunocompromised host</td>
+<td>8591009</td>
+</tr>
+<tr>
+<td>Sprague-Dawley rats</td>
+<td>Mast cells peak at week 3; IELs change over time; lesions worst at days 5–15</td>
+<td>Good model for expulsion mechanisms</td>
+<td>8343454; 7834238</td>
+</tr>
+<tr>
+<td>Mice (microbiome)</td>
+<td>Caecal <em>Lactobacillus</em> increases</td>
+<td>Host–microbe interaction</td>
+<td>30149004</td>
+</tr>
+<tr>
+<td>SKG mice / human PBMCs; allergic rhinitis mice</td>
+<td>Worm protein suppresses Th1/Th17 responses and arthritis</td>
+<td>Helminth-therapy research, not a disease model</td>
+<td>38369180; 33176304</td>
+</tr>
+<tr>
+<td>Hamsters, dogs</td>
+<td>Used to obtain adult worms for taxonomy</td>
+<td>—</td>
+<td>9446902</td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li><strong>Genetic models:</strong> no knockout or transgenic models specific to <em>Metagonimus</em> were found. STAT6-dependent goblet-cell expulsion has been shown only for the related fluke <em>G. seoi</em> (<a href="https://pubmed.ncbi.nlm.nih.gov/24327788/" target="_blank" rel="noopener noreferrer">PMID 24327788</a>).</li>
+<li><strong>Overall limitation:</strong> rodents clear the infection faster than humans, and no chronic heavy-burden human-like model was found.</li>
+</ul>
+<hr />
+<h3>Key sources</h3>
+<ul>
+<li><a href="https://www.cdc.gov/dpdx/metagonimiasis/index.html">CDC DPDx – Metagonimiasis</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7034020">Chai &amp; Jung 2017, PMC7034020</a> (<a href="https://pubmed.ncbi.nlm.nih.gov/32095640/" target="_blank" rel="noopener noreferrer">PMID 32095640</a>)</li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4635838">Shimazu &amp; Kino 2015, PMC4635838</a> (<a href="https://pubmed.ncbi.nlm.nih.gov/26537043/" target="_blank" rel="noopener noreferrer">PMID 26537043</a>)</li>
+<li><a href="https://koreascience.or.kr/article/JAKO199311919411625.page?lang=en">Chai et al. 1993, rat mucosal mast cells (koreascience)</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2612618">Korean riverside survey, PMC2612618</a></li>
+<li><a href="https://www.tm.mahidol.ac.th/seameo/1991-22-suppl/38-163-170.pdf">Mahidol SEAMEO 1991, intestinal trematodes in Korea</a></li>
+<li><a href="https://msdmanuals.com/professional/infectious-diseases/trematodes-flukes/heterophyiasis-and-related-trematode-infections">MSD Manual – Heterophyiasis</a></li>
+<li><a href="https://search.bvsalud.org/gim/resource/en/wpr-66923">bvsalud wpr-66923, anthelmintic trial</a></li>
+<li><a href="https://www.ebi.ac.uk/europepmc/webservices/rest/search">Europe PMC REST API</a>, used for these records: 8591009, 9446904, 8343454, 7834238, 1911629, 10743357, 19127339, 25944352, 30149004, 38369180, 33176304, 38443767, 38551578, 35643322, 41834484, 11431915, 34211350</li>
+</ul>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>36</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>36</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Quoted claims checked</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Quoted claims found in source</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Quoted claims <strong>not</strong> found in source</td>
+<td>5</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>36</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>27</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Quotes not found in the cited source</h3>
+<p>Searched the abstract, any retrieved full text, and the title. A quote drawn from a part of the paper that was not retrieved will appear here too, so check before treating one as invented:</p>
+<p>4 of these was searched against an abstract alone, with no full text retrieved - marked <em>abstract only</em> below. Where full text can be fetched, re-running with it will settle them; where the source publishes only a summary to PubMed, as GeneReviews chapters do, it will not, and the quote has to be checked by hand against the chapter itself.</p>
+<ul>
+<li><code>PMID:35643322</code> <em>(abstract only)</em>: "10 species of <em>Metagonimus</em> are still distributed in Japan… we propose <em>M. saitoi</em> n. sp., <em>M. kogai</em> n. sp., <em>M. shimazui</em> n. sp., and <em>M. kinoi</em> n. sp."</li>
+<li>closest text in source: "The present survey resolves a long-standing controversy on the microtaxonomy of Metagonimus in Japan since the first discovery of Metagonimus yokogawai in 1912, and shows that 10 species of Metagonimus are still distributed in Japan, although human metagonimiasis is almost eradicated."</li>
+<li><code>PMC:PMC2612618</code> <em>(abstract only)</em>: "Many of the infected people admitted that they had eaten raw freshwater fish (<em>Plecoglossus altivelis</em>) caught around this area"</li>
+<li>closest text in source: "The Tamjin River which flows from Jangheung-gun via Gangjin-gun to the South Sea was reported to be a highly endemic area of Metagonimus yokogawai infection in 1977 and 1985"</li>
+<li><code>PMID:30149004</code> <em>(abstract only)</em>: "<em>Lactobacillus</em> species with known immunomodulatory role… were increased in the infected group"</li>
+<li>closest text in source: "Furthermore, several Lactobacillus species with known immunomodulatory role in immune-mediated diseases were increased in the infected group."</li>
+<li><code>PMID:37572128</code> <em>(abstract only)</em>: "Molecular evidence of the absence of <em>Metagonimus yokogawai</em>… in Europe"</li>
+<li>closest text in source: "In the present study, we provided DNA-based evidence that metacercariae of Metagonimus, which are commonly found in the scales of various cyprinoids in Central Europe (Danube River in Hungary) do not belong to M"</li>
+<li><code>PMID:38551578</code>: "zoonotic significance… appears to be low in Europe"</li>
+<li>closest text in source: "ciureanus is not clear, but appears to be low in Europe"</li>
+</ul>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>Every term resolved, and every label the report gave matched.</p>
+            </article>
+
+            <nav class="report-nav" aria-label="Report navigation">
+                
+                <a href="Metachromatic_Leukodystrophy-asta.html">← Metachromatic Leukodystrophy (Asta)</a>
+                
+                
+                <a href="Metaphyseal_Chondrodysplasia_Jansen_Type-openscientist.html">Metaphyseal Chondrodysplasia, Jansen Type (OpenScientist) →</a>
+                
+            </nav>
+        </main>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <h2>This Disorder</h2>
+                <ul class="side-links">
+                    
+                    <li><a href="../disorders/Metagonimiasis.html#literature-summaries">Disorder page ↗</a></li>
+                    
+                    <li><a href="index.html">All research reports</a></li>
+                    
+                    <li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/Metagonimiasis-deep-research-claude_code.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+                    
+                </ul>
+            </div>
+
+            
+            <div class="side-card">
+                <h2>Other Reports</h2>
+                <ul class="side-links">
+                    
+                    <li>
+                        
+                        <span class="provider-pill provider-claude-code" aria-current="page">Claude Code</span>
+                        <span class="current"> (this report)</span>
+                        
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+</body>
+</html>
