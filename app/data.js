@@ -131760,6 +131760,7 @@ window.searchData = [
     ],
     "cell_types": [
       "T cell",
+      "natural killer cell",
       "monocyte",
       "macrophage",
       "endothelial cell",
@@ -131767,6 +131768,7 @@ window.searchData = [
     ],
     "cell_type_ids": [
       "CL:0000084",
+      "CL:0000623",
       "CL:0000576",
       "CL:0000235",
       "CL:0000115",
@@ -131774,6 +131776,7 @@ window.searchData = [
     ],
     "biological_processes": [
       "T cell activation",
+      "CD16 ligation on natural killer cells",
       "tumor necrosis factor production",
       "positive regulation of interleukin-6 production",
       "interleukin-1 beta production",
@@ -131843,7 +131846,8 @@ window.searchData = [
     "environmental": [
       "Therapeutic engagement of T cells by an antineoplastic immune effector product",
       "Anti-thymocyte globulin during transplant conditioning",
-      "Muromonab-CD3 for allograft rejection"
+      "Muromonab-CD3 for allograft rejection",
+      "Alemtuzumab for lymphocyte depletion"
     ],
     "biochemical": [
       "Serum interleukin-6"
@@ -131854,7 +131858,7 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "33",
+    "causal_graph_edges": "34",
     "causal_graph_longest_path": "7"
   },
   {
@@ -156552,6 +156556,127 @@ window.searchData = [
     "num_treatments": 1,
     "causal_graph_edges": "20",
     "causal_graph_longest_path": "6"
+  },
+  {
+    "name": "Eastern Equine Encephalitis",
+    "disease_id": "MONDO:0005736",
+    "category": "Infectious Disease",
+    "parents": [
+      "Arbovirus Infection",
+      "Viral Encephalitis"
+    ],
+    "creation_date": "2026-11-30T12:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Eastern equine encephalitis (EEE) is a rare but severe mosquito-borne alphaviral encephalitis of the Americas, caused by eastern equine encephalitis virus (EEEV, Togaviridae). The virus is maintained in an enzootic cycle between Culiseta melanura mosquitoes and passerine birds in freshwater hardwood swamps; humans and horses are incidental dead-end hosts infected when bridge vectors that feed on both birds and mammals carry the virus out of that cycle. EEEV enters cells through the lipoprotein receptors VLDLR and ApoER2, replicates poorly in myeloid cells and so largely escapes early type I interferon induction, and reaches the central nervous system where it infects neurons and provokes immune-cell infiltration. Clinical disease begins as a febrile prodrome and progresses over days to encephalitis with seizures, altered mental state and coma, with MRI signal change characteristically involving the basal ganglia and thalami. Diagnosis is serologic: virus-specific IgM confirmed by neutralizing antibodies, with PCR or metagenomic sequencing reserved for patients in whom serology fails. It has the highest reported case-fatality rate of any arbovirus in the Americas, and most survivors are left with lasting neurological deficits. There is no licensed human vaccine and no specific antiviral; management is supportive and control rests on vector surveillance and personal protection.",
+    "pathophysiology": [
+      "Bridge-Vector Inoculation and Peripheral Replication",
+      "Lipoprotein-Receptor-Mediated Host Cell Entry",
+      "Myeloid-Cell Restriction and Type I Interferon Evasion",
+      "Blood-Brain Barrier Disruption and Neuroinvasion",
+      "Neuronal Infection and Parenchymal Injury",
+      "CNS Immune-Cell Infiltration and Cytokine Release"
+    ],
+    "cell_types": [
+      "myeloid cell",
+      "neuron",
+      "macrophage",
+      "CD4-positive, alpha-beta T cell",
+      "CD8-positive, alpha-beta T cell",
+      "microglial cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000763",
+      "CL:0000540",
+      "CL:0000235",
+      "CL:0000624",
+      "CL:0000625",
+      "CL:0000129"
+    ],
+    "biological_processes": [
+      "viral genome replication",
+      "entry receptor-mediated virion attachment to host cell",
+      "endocytosis involved in viral entry into host cell",
+      "symbiont-mediated suppression of host type I interferon-mediated signaling pathway",
+      "neuroinflammatory response",
+      "inflammatory response"
+    ],
+    "phenotypes": [
+      "Fever",
+      "Headache",
+      "Vomiting",
+      "Infectious encephalitis",
+      "Confusion",
+      "Seizure",
+      "Coma",
+      "Nuchal rigidity",
+      "Cerebral edema",
+      "CSF pleocytosis",
+      "Hyponatremia",
+      "Increased total leukocyte count",
+      "Abnormal basal ganglia MRI signal intensity",
+      "Abnormal thalamic MRI signal intensity",
+      "Cognitive impairment",
+      "Spasticity"
+    ],
+    "phenotype_categories": [
+      "Constitutional",
+      "Neurological",
+      "Gastrointestinal",
+      "Laboratory",
+      "Neuroimaging"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Digestive",
+      "Head and Neck",
+      "Immune",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001945",
+      "HP:0002315",
+      "HP:0002013",
+      "HP:0002383",
+      "HP:0001289",
+      "HP:0001250",
+      "HP:0001259",
+      "HP:0031179",
+      "HP:0002181",
+      "HP:0012229",
+      "HP:0002902",
+      "HP:0001974",
+      "HP:0012751",
+      "HP:0012696",
+      "HP:0100543",
+      "HP:0001257"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT"
+    ],
+    "genes": [],
+    "treatments": [
+      "Supportive Care",
+      "Antiseizure Pharmacotherapy",
+      "Corticosteroid Anti-inflammatory Therapy",
+      "Intravenous Immunoglobulin",
+      "Mechanical Ventilation and Airway Protection",
+      "Investigational Alphavirus Vaccines",
+      "Vector Control and Personal Protection"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Eastern_Equine_Encephalitis.yaml",
+    "page_url": "../pages/disorders/Eastern_Equine_Encephalitis.html",
+    "num_phenotypes": 16,
+    "num_pathophysiology": 6,
+    "num_genes": 0,
+    "num_treatments": 7,
+    "causal_graph_edges": "29",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Ebola Virus Disease (EVD)",
@@ -272822,6 +272947,123 @@ window.searchData = [
     "num_treatments": 2,
     "causal_graph_edges": "14",
     "causal_graph_longest_path": "4"
+  },
+  {
+    "name": "MAPK8IP3-Related Neurodevelopmental Disorder",
+    "disease_id": "MONDO:0032755",
+    "category": "Mendelian",
+    "parents": [
+      "Neurodevelopmental Disorder"
+    ],
+    "creation_date": "2026-11-30T12:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "An autosomal dominant neurodevelopmental disorder caused by heterozygous variants in MAPK8IP3, which encodes JIP3, a neuron-enriched adaptor that links endolysosomal organelles to microtubule motors and scaffolds c-Jun N-terminal kinase (JNK) signalling. Affected individuals have mild to severe intellectual disability, global developmental delay, poor or absent speech and mildly delayed walking, often with hypotonia, strabismus, microcephaly, attention deficits and a broad-based gait; some have spastic diplegia, dystonia, ataxia, tremor, visual impairment, seizures or autism. Brain MRI often shows a thin or hypoplastic corpus callosum, and carriers of the recurrent missense variants p.Arg578Cys and p.Arg1146Cys may also have perisylvian polymicrogyria and cerebral or cerebellar atrophy. Most variants arise de novo. About two thirds are missense and one third predicted loss of function, and missense variants are associated with more severe disease. ClinGen rates the gene-disease relationship Definitive. The mechanism is not settled. Complete loss of JIP3 in mouse and human neurons impairs axonal lysosome transport, and Jip3-null mice lack the telencephalic commissures; the p.Arg578Cys variant behaves as a toxic gain of function that increases JNK signalling and disrupts late endosome transport in patient-derived cells. Diagnosis is by exome sequencing. There is no disease-specific treatment.",
+    "pathophysiology": [
+      "Heterozygous MAPK8IP3 Missense Variant",
+      "Heterozygous MAPK8IP3 Loss-of-Function Variant",
+      "Toxic Gain of JIP3 Function With Excess JNK Signalling",
+      "Neuronal Apoptosis",
+      "Disrupted JIP3-Dependent Axonal Endolysosomal Transport",
+      "Lysosome-Filled Axonal Swellings With Cytoskeletal Disruption",
+      "Impaired Axon Elongation and Commissural Axon Pathfinding",
+      "Impaired Endolysosomal Maturation and Endocytosis in the Neuronal Soma"
+    ],
+    "cell_types": [
+      "neuron",
+      "cerebral cortex neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0000540",
+      "CL:0010012"
+    ],
+    "biological_processes": [
+      "JNK cascade",
+      "apoptotic process",
+      "retrograde axonal transport",
+      "lysosome localization",
+      "endosomal transport",
+      "axon extension",
+      "corpus callosum development",
+      "endocytosis"
+    ],
+    "phenotypes": [
+      "Intellectual Disability",
+      "Global Developmental Delay",
+      "Delayed Speech and Language Development",
+      "Specific Learning Disability",
+      "Autism",
+      "Attention Deficits",
+      "Hypotonia",
+      "Spastic Diplegia",
+      "Delayed Ability to Walk",
+      "Broad-Based Gait",
+      "Dystonia",
+      "Ataxia",
+      "Tremor",
+      "Seizure",
+      "Strabismus",
+      "Visual Impairment",
+      "Microcephaly",
+      "Hypoplasia of the Corpus Callosum",
+      "Thin Corpus Callosum",
+      "Perisylvian Polymicrogyria",
+      "Cerebral Atrophy",
+      "Cerebellar Atrophy"
+    ],
+    "phenotype_categories": [
+      "Neurological",
+      "Behavioral",
+      "Ophthalmological",
+      "Imaging"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye",
+      "Head and Neck",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001249",
+      "HP:0001263",
+      "HP:0000750",
+      "HP:0001328",
+      "HP:0000717",
+      "HP:0000736",
+      "HP:0001252",
+      "HP:0001264",
+      "HP:0031936",
+      "HP:0002136",
+      "HP:0001332",
+      "HP:0001251",
+      "HP:0001337",
+      "HP:0001250",
+      "HP:0000486",
+      "HP:0000505",
+      "HP:0000252",
+      "HP:0002079",
+      "HP:0033725",
+      "HP:0012650",
+      "HP:0002059",
+      "HP:0001272"
+    ],
+    "frequencies": [
+      "FREQUENT"
+    ],
+    "genes": [
+      "MAPK8IP3"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "MAPK8IP3-Related_Neurodevelopmental_Disorder.yaml",
+    "page_url": "../pages/disorders/MAPK8IP3-Related_Neurodevelopmental_Disorder.html",
+    "num_phenotypes": 22,
+    "num_pathophysiology": 8,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "17",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "MASS Syndrome",
@@ -401561,6 +401803,131 @@ window.searchData = [
     "causal_graph_longest_path": "6"
   },
   {
+    "name": "Severe Acute Respiratory Syndrome",
+    "disease_id": "MONDO:0005091",
+    "category": "Infectious Disease",
+    "parents": [
+      "Viral Respiratory Infection"
+    ],
+    "creation_date": "2026-11-30T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Severe acute respiratory syndrome (SARS) is a severe viral respiratory infection caused by SARS coronavirus (SARS-CoV), a betacoronavirus that emerged from a wildlife reservoir in southern China in late 2002 and caused a global outbreak affecting more than 8,000 people in 2002-2003 before being contained in July 2003. SARS-CoV enters host cells using angiotensin-converting enzyme 2 (ACE2) as its receptor. The illness begins as an undifferentiated febrile prodrome with chills, myalgia and cough, in which radiographic infiltrates are disproportionately severe relative to respiratory symptoms; in the great majority of patients it then worsens during the second week, when nasopharyngeal viral load is already falling, and about a fifth progress to acute respiratory distress syndrome in the third week. Lymphopenia, thrombocytopenia and a raised lactate dehydrogenase are characteristic laboratory findings, and mortality is strongly age-dependent. No human case of SARS has been reported since 2004.",
+    "pathophysiology": [
+      "SARS-CoV Spike Engagement of ACE2",
+      "Productive SARS-CoV Replication in Respiratory Epithelium",
+      "Spike-Driven ACE2 Downregulation and Renin-Angiotensin Activation",
+      "Diffuse Alveolar Damage with Alveolar Macrophage Infiltration",
+      "Second-Week Immunopathological Lung Injury",
+      "Peripheral T-Cell Lymphopenia",
+      "Extrapulmonary Infection and Enteric Shedding"
+    ],
+    "cell_types": [
+      "bronchial epithelial cell",
+      "pulmonary alveolar type 2 cell",
+      "alveolar macrophage",
+      "T cell"
+    ],
+    "cell_type_ids": [
+      "CL:0002328",
+      "CL:0002063",
+      "CL:0000583",
+      "CL:0000084"
+    ],
+    "biological_processes": [
+      "virion attachment to host cell",
+      "symbiont entry into host cell",
+      "viral genome replication",
+      "inflammatory response",
+      "cytokine production"
+    ],
+    "phenotypes": [
+      "Fever",
+      "Chills",
+      "Myalgia",
+      "Malaise",
+      "Cough",
+      "Headache",
+      "Dyspnea",
+      "Pneumonia",
+      "Ground-glass opacification",
+      "Hypoxemia",
+      "Acute respiratory distress syndrome",
+      "Pneumomediastinum",
+      "Diarrhea",
+      "Infection-associated lymphopenia",
+      "Thrombocytopenia",
+      "Increased circulating lactate dehydrogenase concentration",
+      "Elevated circulating creatine kinase activity",
+      "Hypocalcemia",
+      "Elevated circulating hepatic transaminase concentration"
+    ],
+    "phenotype_categories": [
+      "Constitutional",
+      "Musculoskeletal",
+      "Respiratory",
+      "Neurologic",
+      "Gastrointestinal",
+      "Hematologic",
+      "Laboratory"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Constitutional",
+      "Digestive",
+      "Immune",
+      "Metabolism",
+      "Nervous System",
+      "Respiratory",
+      "Thoracic Cavity"
+    ],
+    "phenotype_ids": [
+      "HP:0001945",
+      "HP:0025143",
+      "HP:0003326",
+      "HP:0033834",
+      "HP:0012735",
+      "HP:0002315",
+      "HP:0002094",
+      "HP:0002090",
+      "HP:0025179",
+      "HP:0012418",
+      "HP:0033677",
+      "HP:0025421",
+      "HP:0002014",
+      "HP:4000034",
+      "HP:0001873",
+      "HP:0025435",
+      "HP:0003236",
+      "HP:0002901",
+      "HP:0002910"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "CLEC4M tandem repeat polymorphism",
+      "HLA class I alleles"
+    ],
+    "treatments": [
+      "Supportive and intensive care",
+      "Ventilatory support",
+      "Ribavirin with corticosteroids"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Severe_Acute_Respiratory_Syndrome.yaml",
+    "page_url": "../pages/disorders/Severe_Acute_Respiratory_Syndrome.html",
+    "num_phenotypes": 19,
+    "num_pathophysiology": 7,
+    "num_genes": 2,
+    "num_treatments": 3,
+    "causal_graph_edges": "21",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Severe Combined Immunodeficiency",
     "disease_id": "MONDO:0015974",
     "category": "Mendelian",
@@ -451382,6 +451749,7 @@ window.searchData = [
     "subtypes": [
       "HSV Encephalitis",
       "Arboviral Encephalitis",
+      "EEE",
       "Enteroviral Encephalitis",
       "VZV Encephalitis"
     ],
@@ -465070,17 +465438,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4254,
-  "total_subtypes": 5241,
-  "total_disorders_and_subtypes": 9495,
-  "total_unique_evidence_sources": 64265,
-  "total_unique_publications": 60056,
+  "total_disorder_pages": 4257,
+  "total_subtypes": 5242,
+  "total_disorders_and_subtypes": 9499,
+  "total_unique_evidence_sources": 64320,
+  "total_unique_publications": 60108,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 317,
-  "total_pathographs": 4252,
-  "total_unique_pathological_events": 28282,
+  "total_pathographs": 4255,
+  "total_unique_pathological_events": 28301,
   "total_modules": 244,
-  "total_research_reports": 4359,
+  "total_research_reports": 4362,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 162
