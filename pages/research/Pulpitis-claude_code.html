@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pulpitis · Claude Code · Deep Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+                :root {
+            /* Canonical dismech editorial palette — single source of truth.
+               Included by all page templates via Jinja2 include. */
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+            --max-width: 960px;
+            /* Legacy aliases */
+            --primary: var(--teal);
+            --primary-light: #0eb5c3;
+            --primary-dark: #006e79;
+            --secondary: #6366f1;
+            --bg: var(--gray-50);
+            --card-bg: #ffffff;
+            --card: #ffffff;
+            --text: var(--gray-800);
+            --text-muted: var(--gray-600);
+            --border: var(--gray-200);
+            --accent: var(--teal);
+            --accent-orange: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-sky: #0ea5e9;
+            --tree-border: var(--teal-light);
+            --chip-bg: #e0f2fe;
+            --chip-text: #0369a1;
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+                /* Reader-facing AI-curation / not-medical-advice disclaimer.
+           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
+           (grey, not amber) so it reads as distinct from the pre-alpha
+           ".notice-banner" it may sit alongside. Palette variables carry literal
+           fallbacks so this partial also renders correctly in templates that do
+           not include _palette.css.j2. */
+        .dismech-disclaimer {
+            /* Flex rather than an absolutely positioned button: the dismiss
+               control stays in flow, so it can never overlap the text however
+               the bar wraps on a narrow screen. */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 10px 16px;
+            background: var(--gray-100, #f3f4f6);
+            color: var(--gray-700, #374151);
+            border-bottom: 1px solid var(--gray-300, #d1d5db);
+            font-family: inherit;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* `display: flex` above outranks the UA rule for the `hidden`
+           attribute, so dismissal needs this to actually hide the bar. */
+        .dismech-disclaimer[hidden] {
+            display: none;
+        }
+
+        .dismech-disclaimer p {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: var(--max-width, 960px);
+            margin: 0 auto;
+        }
+
+        .dismech-disclaimer strong {
+            color: var(--gray-900, #111827);
+        }
+
+        .dismech-disclaimer a {
+            color: var(--primary, #00838f);
+            text-decoration: underline;
+        }
+
+        /* Hidden until the script confirms it can act on a click, so a reader
+           without JavaScript is never shown a dead control. */
+        .dismech-disclaimer-dismiss {
+            display: none;
+        }
+
+        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+            display: flex;
+            flex: 0 0 auto;
+            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
+               rightmost ~33px of every page that embeds the annotation client
+               (disorder.html.j2, module.html.j2) and swallows clicks there. The
+               offset is applied on every surface for consistency; it is only
+               whitespace on the pages without the client. Measured in headless
+               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
+            margin-right: 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dismech-disclaimer-dismiss:hover {
+            background: var(--gray-300, #d1d5db);
+        }
+
+        .dismech-disclaimer-dismiss:focus-visible {
+            outline: 2px solid var(--primary, #00838f);
+            outline-offset: 2px;
+        }
+
+        /* The button's footprint (28px wide + 28px clearance) sits only on the
+           right, so the centred text lands about half that left of true centre.
+           Mirroring the footprint fixes it, but costs the same width again — so
+           it is only applied where there is room to spare. Below this, a small
+           optical offset beats losing 56px of text width on a phone. */
+        @media (min-width: 900px) {
+            .dismech-disclaimer.is-dismissible::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 28px;
+                margin-left: 28px;
+            }
+        }
+
+        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
+           be dismissed for the session; this cannot, so the page never ends up
+           carrying no disclaimer at all. */
+        .dismech-disclaimer-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--gray-600, #4b5563);
+        }
+
+        /* `p.` is load-bearing. Both templates that use this partial also define
+           `.page-footer a` (teal, no underline) — equal specificity, but declared
+           thousands of lines later, so it would win. The extra type selector puts
+           this rule ahead of it. */
+        p.dismech-disclaimer-footer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--gray-800);
+            line-height: 1.7;
+            background:
+                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
+                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .report-subtitle {
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.75rem;
+        }
+
+        .report-date {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 999px;
+            color: var(--gray-700);
+        }
+
+        .meta-chip-prompt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.92em;
+        }
+
+        a.meta-chip-link {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        a.meta-chip-link:hover {
+            border-color: var(--teal-light);
+            text-decoration: none;
+        }
+
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        
+        .provider-pill.provider-edison {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        
+        .provider-pill.provider-asta {
+            border-color: #d9f99d;
+            background: #f7fee7;
+            color: #3f6212;
+        }
+        
+        .provider-pill.provider-openai {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        
+        .provider-pill.provider-cyberian {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        
+        .provider-pill.provider-perplexity {
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+        
+        .provider-pill.provider-claude-code {
+            border-color: #f3c2b3;
+            background: #fdf2ee;
+            color: #b8451f;
+        }
+        
+        .provider-pill.provider-antigravity {
+            border-color: #99f6e4;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        
+        .provider-pill.provider-fallback {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        .provider-pill.provider-openscientist {
+            border-color: #c4b5fd;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        
+        .provider-pill.provider-other {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+
+        .report-body {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1.6rem 1.8rem;
+            overflow-wrap: break-word;
+        }
+
+        .report-body h1,
+        .report-body h2,
+        .report-body h3,
+        .report-body h4 {
+            color: var(--gray-900);
+            line-height: 1.25;
+            margin: 1.4rem 0 0.6rem;
+        }
+
+        .report-body h1 { font-size: 1.5rem; }
+        .report-body h2 { font-size: 1.25rem; }
+        .report-body h3 { font-size: 1.08rem; }
+
+        .report-body h1:first-child,
+        .report-body h2:first-child,
+        .report-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-body p,
+        .report-body ul,
+        .report-body ol,
+        .report-body table,
+        .report-body blockquote,
+        .report-body pre {
+            margin-bottom: 1rem;
+        }
+
+        .report-body ul,
+        .report-body ol {
+            padding-left: 1.4rem;
+        }
+
+        .report-body a {
+            word-break: break-word;
+        }
+
+        .report-body table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-body th,
+        .report-body td {
+            border: 1px solid var(--gray-200);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-body thead {
+            background: var(--teal-50);
+        }
+
+        .report-body pre {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+
+        .report-body code {
+            font-size: 0.9em;
+        }
+
+        .report-body blockquote {
+            border-left: 3px solid var(--teal-light);
+            padding-left: 1rem;
+            color: var(--gray-600);
+        }
+
+        .report-body img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wide tables are collapsed by default and scroll horizontally when open. */
+        .report-body details.report-table {
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .report-body details.report-table > summary {
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--teal);
+            user-select: none;
+        }
+
+        .report-body details.report-table[open] > summary {
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .report-body .report-table-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .report-body details.report-table table {
+            margin-bottom: 0;
+        }
+
+        /* In-text citation links to the reference list. */
+        .report-body a[href^="#ref-"] {
+            color: var(--teal);
+            border-bottom: 1px dotted var(--teal-light);
+        }
+
+        .report-body a[href^="#ref-"]:hover {
+            text-decoration: none;
+            border-bottom-style: solid;
+        }
+
+        /* Keep an anchored reference clear of the sticky nav when jumped to. */
+        .report-body a[id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .side-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1rem 1.1rem;
+        }
+
+        .side-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--teal);
+            margin-bottom: 0.7rem;
+        }
+
+        .side-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .side-links a {
+            color: var(--gray-700);
+        }
+
+        .side-links a:hover {
+            color: var(--teal);
+        }
+
+        .side-links .current {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .side-links .provider-pill {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-nav a {
+            max-width: 45%;
+        }
+
+        .report-nav .disabled {
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1.3rem 1rem 2.5rem;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .report-body {
+                padding: 1.2rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+    <p>
+        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+    </p>
+    <button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</aside>
+
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+    <style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+    <div class="dm-nav-inner">
+        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+        <ul class="dm-nav-links">
+            <li><a href="../../app/index.html">Browse</a></li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Disorders</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Mechanisms</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/modules/index.html">Modules</a></li>
+                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                        <li><a href="../../pages/genes/index.html">Genes</a></li>
+                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                        <li><a href="../../app/models/index.html">Computational models</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu active">
+                    <summary>Research</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                        <li><a href="../../pages/projects/index.html">Projects</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Data</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                        <li><a href="../../downloads/index.html">Downloads</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Docs</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../details/index.html">Documentation</a></li>
+                        <li><a href="../../contributing/index.html">How to contribute</a></li>
+                        <li><a href="../../elements/index.html">Schema</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        </ul>
+    </div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+
+    <div class="layout">
+        <main>
+            <div class="breadcrumb">
+                <a href="../../index.html">Home</a>
+                <span> / </span>
+                <a href="index.html">Deep Research</a>
+                <span> / </span>
+                <span>Pulpitis</span>
+            </div>
+
+            <header class="report-header">
+                <h1>Pulpitis</h1>
+                
+                <p class="report-subtitle">Pulpitis (MONDO:0006937): disease characteristics research report</p>
+                
+                
+                <div class="report-date">2026-11-28</div>
+                
+                <div class="report-meta">
+                    <span class="provider-pill provider-claude-code">Claude Code</span>
+                    
+                    
+                    <a class="meta-chip meta-chip-link" href="http://purl.obolibrary.org/obo/MONDO_0006937" target="_blank" rel="noopener noreferrer">MONDO:0006937</a>
+                    
+                    
+                    
+                    <span class="meta-chip">Model: claude-haiku-5-5, claude-opus-5-5</span>
+                    
+                    
+                    <span class="meta-chip">56 citations</span>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+                        <a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+                        <code>f452f0a9c7e3</code>
+                    </span>
+                    
+                </div>
+            </header>
+
+            <article class="report-body">
+                <p>Let me use Write then run separately.</p>
+<p>I've collected identifiers, classification systems, microbiology, mechanisms, biomarkers and treatment evidence. Two more searches on pain management and quality of life, then I'll write the report.</p>
+<h1>Pulpitis (<a href="http://purl.obolibrary.org/obo/MONDO_0006937" target="_blank" rel="noopener noreferrer">MONDO:0006937</a>): disease characteristics research report</h1>
+<p><strong>Scope and interpretation:</strong> Pulpitis is an acquired inflammatory disease of the dental pulp. <strong>It has no causal gene.</strong> None is recorded, and no gene appears in Mondo, OMIM or ClinVar. The genetic sections below therefore cover susceptibility factors, expression changes and epigenetic findings, not Mendelian causation.</p>
+<p><strong>Method limits:</strong> Direct PubMed E-utilities queries were blocked in this session, so I gathered evidence through web search of PubMed, PMC, Cochrane, ClinicalTrials.gov, AAE and Mondo records. I give a PMID only where one appeared on a retrieved page. Everything else is cited by PMC ID, DOI or URL. Most quotations are short excerpts from search-indexed abstracts, not full-text reads. I did not do a dedicated lookup of HPO, GO, CL, UBERON, CHEBI or NCIT. Ontology terms are marked "suggested" and need to be checked against the ontology browsers.</p>
+<hr />
+<h2>1. Disease information</h2>
+<p><strong>Overview.</strong> MeSH defines pulpitis as inflammation of the dental pulp, "usually from bacterial infection tied to caries or tooth fracture." Chemical irritants, heat and hyperemic changes can also cause it (<a href="https://meshb.nlm.nih.gov/record/ui?ui=D011671">MeSH D011671</a>).</p>
+<p>Clinically it runs on a continuum:
+- <strong>Reversible pulpitis:</strong> the pulp can heal once the irritant is removed.
+- <strong>Irreversible pulpitis:</strong> without intervention the pulp will progress to necrosis (<a href="https://my.clevelandclinic.org/health/diseases/23536-pulpitis">Cleveland Clinic</a>; <a href="https://www.msdmanuals.com/home/mouth-and-dental-disorders/tooth-disorders/pulpitis">MSD Manual</a>).</p>
+<p><strong>Identifiers</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>ID</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mondo</td>
+<td><a href="http://purl.obolibrary.org/obo/MONDO_0006937" target="_blank" rel="noopener noreferrer">MONDO:0006937</a></td>
+<td><a href="https://conceptlibrary.saildatabank.com/api/v1/ontology/node/MONDO:0006937/">Mondo node via SAIL Concept Library</a></td>
+</tr>
+<tr>
+<td>Disease Ontology</td>
+<td><a href="http://purl.obolibrary.org/obo/DOID_11121" target="_blank" rel="noopener noreferrer">DOID:11121</a></td>
+<td>Mondo cross-reference</td>
+</tr>
+<tr>
+<td>MeSH</td>
+<td>D011671</td>
+<td><a href="https://meshb.nlm.nih.gov/record/ui?ui=D011671">MeSH</a></td>
+</tr>
+<tr>
+<td>UMLS / MedGen</td>
+<td>C0034103 / 8305</td>
+<td>Mondo cross-reference; <a href="https://ncbi.nlm.nih.gov/medgen/8305">MedGen</a></td>
+</tr>
+<tr>
+<td>ICD-10 / ICD-10-CM</td>
+<td>K04.0 Pulpitis, under K04 "Diseases of pulp and periapical tissues" (K04.1 is necrosis of pulp)</td>
+<td><a href="https://gesund.bund.de/en/icd-code-suche/k04-0">gesund.bund.de</a>; <a href="https://aapc.com/codes/icd-10-codes/K04.0">AAPC</a></td>
+</tr>
+<tr>
+<td>ICD-11</td>
+<td>DA09.0 (unverified; reported only by a secondary mapping site)</td>
+<td><a href="https://autoicdapi.com/reference/icd-10/K04.0">autoicdapi</a></td>
+</tr>
+<tr>
+<td>OMIM / Orphanet</td>
+<td>None; not a rare or Mendelian disease</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DrugBank condition</td>
+<td>DBCOND0010215</td>
+<td><a href="https://go.drugbank.com/conditions/DBCOND0010215">DrugBank</a></td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li>In Mondo, the term sits under a dental pulp disorder grouping, with a musculoskeletal-system ancestor (<a href="https://conceptlibrary.saildatabank.com/api/v1/ontology/node/MONDO:0006937/">SAIL</a>).</li>
+<li><strong>Synonyms:</strong> inflammation of dental pulp; dental pulp inflammation; "toothache of pulpal origin"; "hot tooth" (used for symptomatic irreversible pulpitis that is hard to anesthetize).</li>
+<li><strong>Clinical subtypes:</strong></li>
+<li>The AAE 2009 terms are reversible pulpitis, symptomatic irreversible pulpitis and asymptomatic irreversible pulpitis (<a href="https://www.aae.org/specialty/wp-content/uploads/sites/2/2017/07/aaeconsensusconferencerecommendeddiagnosticterminology.pdf">AAE consensus PDF</a>).</li>
+<li>The Wolters 2017 system grades pulpitis as initial, mild, moderate or severe (Int Endod J 50(9); <a href="https://research-information.bris.ac.uk/en/publications/minimally-invasive-endodontics-a-new-diagnostic-system-for-assess/">Bristol record</a>).</li>
+<li><strong>Data provenance:</strong> All of the above comes from aggregated, disease-level resources (ontologies and classifications). Epidemiology comes from clinic-level cohort studies, not EHR-wide registries.</li>
+</ul>
+<h2>2. Etiology</h2>
+<p><strong>Causal factors</strong>
+- <strong>Infectious:</strong> Bacteria from dental caries are the main cause. Bacterial products diffuse through dentinal tubules before the pulp is exposed (<a href="https://meshb.nlm.nih.gov/record/ui?ui=D011671">MeSH</a>; <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4852894/">Rôças et al. 2016, PMC4852894</a>).
+- <strong>Traumatic:</strong> Crown fractures that expose the pulp.
+- <strong>Iatrogenic:</strong> Cavity preparation and heat generation.
+- <strong>Chemical:</strong> Irritants, including restorative materials.
+- <strong>Thermal or hyperemic:</strong> As listed in MeSH.</p>
+<p><strong>Risk factors</strong>
+- <strong>Deep and extremely deep caries.</strong> The ESE defines deep caries as reaching the inner quarter of dentine, and extremely deep caries as penetrating the full thickness of dentine (<a href="https://munin.uit.no/handle/10037/16863">ESE position statement, Duncan et al. 2019, Int Endod J 52:923–934, doi:10.1111/iej.13080</a>).
+- <strong>Dental trauma.</strong>
+- <strong>Type 2 diabetes.</strong> In a 77-patient cross-sectional study, pulpal MMP-9 and TNF-α were "significantly higher (p&lt;0.005) in irreversible pulpits than reversible pulpits and also in Type-2 diabetics than non-diabetics" (<a href="https://doaj.org/article/9a09437f39bf455e8bfc4afa01921056">Eur Endod J 2023, DOAJ</a>). This is an association with inflammatory burden, not established causation.
+- <strong>Genetic:</strong> I found no GWAS or validated susceptibility locus for pulpitis itself.
+  - Reviews say "genetic polymorphisms in disease relevant genes have suggested that individual predisposition may contribute to susceptibility to pulpal and periapical diseases" (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7010935">Front Physiol 2020, PMC7010935</a>).
+  - The best-documented variant, IL1B rs1143643, is linked to <em>periapical lesion</em> development in people with untreated deep caries (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5682944">PMC5682944</a>). That is a downstream endpoint, not pulpitis.
+  - Another review covers SNPs in endodontic pathology (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11669393/">PMC11669393</a>).</p>
+<p><strong>Protective factors</strong>
+- Caries control: fluoride, diet, oral hygiene.
+- Early management of caries with selective removal to avoid pulp exposure (<a href="https://munin.uit.no/handle/10037/16863">ESE 2019</a>).
+- Reparative (tertiary) dentin formation.
+- No protective genetic variants were found.</p>
+<p><strong>Gene–environment interactions:</strong> Not established. One plausible model is that cytokine-gene variants change the host's inflammatory response to the same caries-bacterial challenge; this is inferred from apical periodontitis data (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5682944">PMC5682944</a>). CTD lookup was not done.</p>
+<h2>3. Phenotypes</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>Type</th>
+<th>Characteristics</th>
+<th>Suggested HPO (verify)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stimulus-evoked, short-lived tooth pain (cold or sweet)</td>
+<td>Symptom</td>
+<td>Reversible pulpitis: "brief, stimulus-evoked pain" (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12785836/">IJMS 2025, PMC12785836</a>)</td>
+<td>Toothache / dental pain</td>
+</tr>
+<tr>
+<td>Lingering thermal pain</td>
+<td>Symptom</td>
+<td>Symptomatic irreversible pulpitis; working threshold of "30 seconds or longer" after the stimulus is removed (<a href="https://www.aae.org/specialty/wp-content/uploads/sites/2/2023/12/Fall2013-EndoDiagnosis.pdf">AAE 2013</a>)</td>
+<td>Thermal hyperalgesia (approximation)</td>
+</tr>
+<tr>
+<td>Spontaneous pain</td>
+<td>Symptom</td>
+<td>Irreversible pulpitis; "prolonged, spontaneous, or radiating pain" (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12785836/">PMC12785836</a>)</td>
+<td>Toothache</td>
+</tr>
+<tr>
+<td>Referred or radiating pain (ear, jaw, other teeth)</td>
+<td>Symptom</td>
+<td>Listed as an AAE descriptor</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Usually no pain on percussion</td>
+<td>Sign (negative)</td>
+<td>Inflammation has not yet reached periapical tissues (<a href="https://www.aae.org/specialty/wp-content/uploads/sites/2/2017/07/aaeconsensusconferencerecommendeddiagnosticterminology.pdf">AAE</a>)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Deep carious lesion or pulp exposure</td>
+<td>Sign</td>
+<td>Typical precursor</td>
+<td>Dental caries (<a href="http://purl.obolibrary.org/obo/HP_0000670" target="_blank" rel="noopener noreferrer">HP:0000670</a>, verify)</td>
+</tr>
+<tr>
+<td>Resistance to local anesthesia ("hot tooth")</td>
+<td>Clinical sign</td>
+<td>IANB success in symptomatic molars is about 15–30% (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4450520">PMC4450520</a>; <a href="https://joma.amegroups.org/article/view/7696/html">JOMA review</a>)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Raised pulpal-blood MMP-9 and TNF-α</td>
+<td>Laboratory</td>
+<td>Higher in irreversible than reversible pulpitis (<a href="https://doaj.org/article/9a09437f39bf455e8bfc4afa01921056">DOAJ</a>)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li><strong>Onset:</strong> Childhood through old age, following caries or trauma.</li>
+<li><strong>Severity:</strong> Ranges from mild to severe.</li>
+<li><strong>Course:</strong> Progressive if untreated.</li>
+<li><strong>Quality of life:</strong> A UK RCT measured oral-health-related QoL and found pulpotomy "as effective as RCT in reducing post-operative pain, and improving QoL and HRQoL" (<a href="https://pubmed.ncbi.nlm.nih.gov/39325552/" target="_blank" rel="noopener noreferrer">PMID 39325552</a>; <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11629050/">PMC11629050</a>). Pulpal pain drives emergency attendance (Section 9).</li>
+</ul>
+<h2>4. Genetic and molecular information</h2>
+<ul>
+<li><strong>Causal genes, pathogenic variants, ACMG classification, allele frequencies, chromosomal abnormalities:</strong> Not applicable. The disease is acquired, with no germline causal variants, and no ClinVar, gnomAD or DECIPHER entries are relevant.</li>
+<li><strong>Susceptibility and modifier candidates (low evidence):</strong> IL1B, including rs1143643 and -511 C/T, mainly for apical periodontitis (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5682944">PMC5682944</a>; <a href="https://assets.cureus.com/uploads/review_article/pdf/316901/20241125-1708166-hf7hqt.pdf">Cureus 2024 review</a>). I found no TLR polymorphism study in pulpitis. TLR2 and TLR4 data are expression data only; TLR2 and Dectin-1 expression were correlated in irreversibly inflamed pulp (<a href="https://doi.org/10.1186/s12903-022-02621-4">BMC Oral Health 2022, doi:10.1186/s12903-022-02621-4</a>).</li>
+<li><strong>Epigenetics (in vitro):</strong></li>
+<li>DNA methylation changes the LPS response of human dental pulp cells. In these experiments the demethylating agent 5-aza-2'-deoxycytidine altered inflammatory output, and the authors call this role weakly understood (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6550546">PMC6550546</a>).</li>
+<li>Histone methylation and acetylation, DNA methylation and non-coding RNAs are the main mechanisms discussed (Hui et al., <em>Oral Dis</em> 2017, <a href="https://eld.bl.uk/catalog/100041365626_0x000001">BL record</a>).</li>
+<li>HDAC inhibitors and DNMT inhibitors promote mineralization and repair in pulp cells (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6090030">Front Genet 2018, PMC6090030</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7016267">PMC7016267</a>).</li>
+</ul>
+<h2>5. Environmental information</h2>
+<ul>
+<li><strong>Infectious agents.</strong> The microbiome of deep caries in teeth with symptomatic irreversible pulpitis (10 teeth, next-generation sequencing) contained 14 phyla and 101 genera (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4852894/">Rôças et al., PLoS ONE 2016, PMC4852894</a>):</li>
+<li>The main genera were <em>Lactobacillus</em> (42.3% of sequences), <em>Olsenella</em> (13.7%), <em>Pseudoramibacter</em> (10.7%) and <em>Streptococcus</em> (5.5%).</li>
+<li>Half the samples were Lactobacillus-dominated and half had very little Lactobacillus.</li>
+<li>The authors call the detected taxa "candidate pathogens for irreversible pulpitis and possibly the pioneers in pulp invasion."</li>
+<li>A 2015 J Endod checkerboard study by the same group found taxa "significantly associated with symptoms" (<a href="https://repositorio.ufrn.br/items/3e176222-be16-46fd-a32b-8595f0f41a54/full">UFRN repository</a>).</li>
+<li>In reversible pulpitis, symptomatic teeth had more <em>Lactobacillus</em> spp., <em>Capnocytophaga sputigena</em> and <em>Leptotrichia buccalis</em> (<a href="https://link.springer.com/article/10.1007/s00784-020-03624-7">Clin Oral Investig, doi:10.1007/s00784-020-03624-7</a>).</li>
+<li>Suggested NCBI Taxon IDs (verify): <em>Lactobacillus</em> 1578, <em>Streptococcus</em> 1301, <em>Olsenella</em> 133925.</li>
+<li><strong>Lifestyle:</strong> Diet high in fermentable sugars and poor oral hygiene, both acting through caries. Contact sports and other trauma risks act through tooth fracture. I did not retrieve dedicated CTD or NHANES data.</li>
+<li><strong>Toxins and chemicals:</strong> Restorative-material irritants are listed in MeSH. No CTD lookup was done.</li>
+</ul>
+<h2>6. Mechanism and pathophysiology</h2>
+<p><strong>Causal chain</strong> (some steps are inferred from in vitro or animal data, as noted)</p>
+<ol>
+<li>Cariogenic bacteria demineralize enamel and dentin. This <strong>leads to</strong> bacterial antigens (LPS, lipoteichoic acid) diffusing through dentinal tubules (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4852894/">PMC4852894</a>).</li>
+<li><strong>Branch:</strong> Trauma or iatrogenic exposure gives bacteria direct access to the pulp.</li>
+<li>Odontoblasts at the pulp–dentin border sense these antigens through TLR2 (Gram-positive) and TLR4 (Gram-negative). TLR2 is "upregulated in odontoblasts beneath caries lesions" (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6094490">Japanese Dental Science Review 2018, PMC6094490</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4619960">PMC4619960</a>).</li>
+<li>TLR signaling <strong>results in</strong> NF-κB and p38 MAPK activation. This <strong>leads to</strong> IL-6, chemokines and other mediators (Farges et al., cited in <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3823031/">Front Physiol 2013, PMC3823031</a>). Evidence: in vitro and ex vivo.</li>
+<li>In parallel, Aδ and C sensory fibers release substance P and CGRP within about 24 hours (<a href="https://www.frontiersin.org/journals/dental-medicine/articles/10.3389/fdmed.2025.1686734/full">Front Dent Med 2025</a>). Levels of CGRP, SP and neurokinin A are significantly higher in inflamed human pulp (<a href="https://pubmed.ncbi.nlm.nih.gov/16640639/" target="_blank" rel="noopener noreferrer">PMID 16640639</a>). This <strong>leads to</strong> vasodilation, more vascular permeability and recruitment of immune cells (neurogenic inflammation).</li>
+<li>Neutrophils, macrophages, dendritic cells and T cells are recruited (review: <a href="https://pubmed.ncbi.nlm.nih.gov/38959180/" target="_blank" rel="noopener noreferrer">PMID 38959180</a>). This <strong>results in</strong> release of proteases such as MMP-9 and of TNF-α (<a href="https://doaj.org/article/9a09437f39bf455e8bfc4afa01921056">DOAJ 2023</a>).</li>
+<li>Inflammatory mediators sensitize TRPV1 and TRPA1 on pulpal afferents, and the inflammation produces endogenous TRP agonists (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12785836/">IJMS 2025, PMC12785836</a>). Upregulation of TTX-resistant sodium channels is proposed. Together these <strong>lead to</strong> hyperalgesia, spontaneous and lingering pain, and failure of local anesthesia (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4450520">PMC4450520</a>). The anesthesia mechanism is only partly established.</li>
+<li>Edema occurs inside the rigid, low-compliance pulp chamber. The resulting circulatory compromise is the classic explanation for spreading necrosis, but I did not retrieve a primary source this session, so treat it as inferred. Ferroptosis of pulp cells is also implicated (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12521540/">Int J Oral Sci 2025, PMC12521540</a>).</li>
+<li><strong>Branch A:</strong> If the irritant is removed, inflammation resolves and odontoblast-like cells form reparative dentin (reversible pulpitis).</li>
+<li><strong>Branch B:</strong> If it persists, the condition <strong>progresses to</strong> pulp necrosis (K04.1), then infection of the root canal and apical periodontitis.</li>
+</ol>
+<p><strong>Molecular profiling</strong>
+- <strong>Single-cell RNA-seq, pulpitis:</strong> Three pulpitis and three healthy pulps gave 40,231 cells in 12 clusters. Ferroptosis-gene changes appeared in almost every cluster, and fibroblasts, which dominate healthy pulp, "significantly decreased in pulpitis" (thymosin α1 study, <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12521540/">PMC12521540</a>).
+- <strong>Single-cell RNA-seq, carious pulp:</strong> An atlas of carious versus healthy pulp found changes in immune-cell, mesenchymal stem cell and fibroblast clusters (<a href="https://pubmed.ncbi.nlm.nih.gov/37532703/" target="_blank" rel="noopener noreferrer">PMID 37532703</a>).
+- <strong>Single-cell pilot:</strong> 6,810 cells showed altered immune-cell composition in deep caries but not in enamel caries (<a href="https://www.frontiersin.org/articles/10.3389/fdmed.2021.806294/full">Front Dent Med 2022</a>).</p>
+<p><strong>Suggested ontology terms (verify)</strong>
+- <strong>GO:</strong> inflammatory response (<a href="http://purl.obolibrary.org/obo/GO_0006954" target="_blank" rel="noopener noreferrer">GO:0006954</a>), toll-like receptor signaling pathway (<a href="http://purl.obolibrary.org/obo/GO_0002224" target="_blank" rel="noopener noreferrer">GO:0002224</a>), neutrophil chemotaxis (<a href="http://purl.obolibrary.org/obo/GO_0030593" target="_blank" rel="noopener noreferrer">GO:0030593</a>), detection of temperature stimulus involved in sensory perception of pain (<a href="http://purl.obolibrary.org/obo/GO_0050965" target="_blank" rel="noopener noreferrer">GO:0050965</a>), ferroptosis (<a href="http://purl.obolibrary.org/obo/GO_0097707" target="_blank" rel="noopener noreferrer">GO:0097707</a>), odontogenesis of dentin-containing tooth (<a href="http://purl.obolibrary.org/obo/GO_0042475" target="_blank" rel="noopener noreferrer">GO:0042475</a>).
+- <strong>CL:</strong> odontoblast (<a href="http://purl.obolibrary.org/obo/CL_0000060" target="_blank" rel="noopener noreferrer">CL:0000060</a>), fibroblast (<a href="http://purl.obolibrary.org/obo/CL_0000057" target="_blank" rel="noopener noreferrer">CL:0000057</a>), neutrophil (<a href="http://purl.obolibrary.org/obo/CL_0000775" target="_blank" rel="noopener noreferrer">CL:0000775</a>), macrophage (<a href="http://purl.obolibrary.org/obo/CL_0000235" target="_blank" rel="noopener noreferrer">CL:0000235</a>), dendritic cell (<a href="http://purl.obolibrary.org/obo/CL_0000451" target="_blank" rel="noopener noreferrer">CL:0000451</a>), T cell (<a href="http://purl.obolibrary.org/obo/CL_0000084" target="_blank" rel="noopener noreferrer">CL:0000084</a>), sensory neuron (<a href="http://purl.obolibrary.org/obo/CL_0000101" target="_blank" rel="noopener noreferrer">CL:0000101</a>), mesenchymal stem cell (<a href="http://purl.obolibrary.org/obo/CL_0000134" target="_blank" rel="noopener noreferrer">CL:0000134</a>).</p>
+<h2>7. Anatomical structures</h2>
+<ul>
+<li><strong>Organ:</strong> Tooth; primarily the dental pulp, a connective tissue rich in nerves and blood vessels.</li>
+<li><strong>Secondary:</strong> Periapical tissues and alveolar bone, if the condition progresses to apical periodontitis. Body system: digestive/oral.</li>
+<li><strong>Cells:</strong> Odontoblasts, pulp fibroblasts, stem cells, immune cells and trigeminal afferents. Trigeminal ganglion TRPV1 changes have been shown in mouse models (<a href="https://pubmed.ncbi.nlm.nih.gov/21712529/" target="_blank" rel="noopener noreferrer">PMID 21712529</a>).</li>
+<li><strong>Subcellular:</strong> Plasma membrane (TLRs, TRP channels; <a href="http://purl.obolibrary.org/obo/GO_0005886" target="_blank" rel="noopener noreferrer">GO:0005886</a>); secreted mediators in the extracellular space.</li>
+<li><strong>Suggested UBERON (verify):</strong> dental pulp (<a href="http://purl.obolibrary.org/obo/UBERON_0001754" target="_blank" rel="noopener noreferrer">UBERON:0001754</a>), dentine (<a href="http://purl.obolibrary.org/obo/UBERON_0001752" target="_blank" rel="noopener noreferrer">UBERON:0001752</a>), tooth (<a href="http://purl.obolibrary.org/obo/UBERON_0001091" target="_blank" rel="noopener noreferrer">UBERON:0001091</a>), trigeminal ganglion (<a href="http://purl.obolibrary.org/obo/UBERON_0001675" target="_blank" rel="noopener noreferrer">UBERON:0001675</a>).</li>
+<li><strong>Lateralization:</strong> Usually a single tooth, unilateral. Referred pain can make the tooth hard to localize.</li>
+</ul>
+<h2>8. Temporal development</h2>
+<ul>
+<li><strong>Onset:</strong> Acute (symptomatic) or insidious (asymptomatic irreversible pulpitis). It occurs at any age once teeth have erupted.</li>
+<li><strong>Stages:</strong></li>
+<li>AAE: reversible, then irreversible (symptomatic or asymptomatic), then necrosis (<a href="https://www.aae.org/specialty/wp-content/uploads/sites/2/2017/07/aaeconsensusconferencerecommendeddiagnosticterminology.pdf">AAE</a>).</li>
+<li>Wolters: initial, mild, moderate, severe.</li>
+<li>A revised Wolters model reached 100% sensitivity and specificity for separating mild from severe pulpitis, and 83% sensitivity with 85.7% specificity for moderate pulpitis. Interrater agreement was κ = 0.593 for Wolters versus 0.888 for AAE (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12254530/">IEJ 2025, doi:10.1111/iej.14254; PMC12254530</a>).</li>
+<li><strong>Course:</strong> Progressive without treatment. Reversible pulpitis can go into remission once the irritant is removed. The window for vital pulp therapy is before necrosis.</li>
+<li><strong>Revision under way:</strong> A joint AAE/ESE committee is revising the terminology (<a href="https://www.aae.org/specialty/wp-content/uploads/sites/2/2025/07/AAE_ESE_Background_Process_ForWeb07172025.pdf">AAE/ESE 2025</a>; <a href="https://www.aae.org/specialty/wp-content/uploads/sites/2/2026/03/Stakeholder_Feedback_Summary_2026_Final.pdf">2026 stakeholder summary</a>).</li>
+</ul>
+<h2>9. Inheritance and population</h2>
+<ul>
+<li><strong>Inheritance:</strong> Not inherited; multifactorial and acquired. Penetrance, anticipation, founder effects and carrier frequency do not apply.</li>
+<li><strong>Epidemiology:</strong> I found no population prevalence or GBD-specific figure. Clinic-level data:</li>
+<li>Irreversible pulpitis was the most common diagnosis (30.4%, 299 cases) among pulpal and periapical diagnoses in a Brazilian emergency clinic (<a href="https://scielo.br/j/rgo/a/xgVPBQkNxkLwMGCMFBQtwfm/?lang=en">RGO 2018</a>).</li>
+<li>It was 77% in an Iranian referral sample of 100 patients with pain (<a href="https://link.springer.com/article/10.1186/s12903-018-0563-x">BMC Oral Health 2018</a>).</li>
+<li>"Nearly 90%" of emergency dental patients have pulpal or periapical symptoms (<a href="https://doi.org/10.1038%2Fsj.bdj.4811641">BDJ</a>).</li>
+<li><strong>Demographics:</strong> These follow the burden of untreated caries. No reliable sex ratio was retrieved.</li>
+</ul>
+<h2>10. Diagnostics</h2>
+<ul>
+<li><strong>Clinical criteria:</strong></li>
+<li>AAE 2009: diagnosis rests on history, thermal and electric sensibility testing, percussion and radiographs. Symptomatic irreversible pulpitis is defined as "a clinical diagnosis based on subjective and objective findings indicating that the vital inflamed pulp is incapable of healing" (<a href="https://www.aae.org/specialty/wp-content/uploads/sites/2/2017/07/aaeconsensusconferencerecommendeddiagnosticterminology.pdf">AAE</a>).</li>
+<li>The Wolters 2017 and ESE 2019 classifications are alternatives.</li>
+<li><strong>Histologic correlation:</strong> In 95 consecutively collected teeth, clinical "normal pulp or reversible pulpitis" matched histology in 57 of 59 (96.6%), and irreversible pulpitis matched in 27 of 32 (84.4%) (Ricucci et al., J Endod 2014;40:1932–9, <a href="https://pubmed.ncbi.nlm.nih.gov/25312886/" target="_blank" rel="noopener noreferrer">PMID 25312886</a>).</li>
+<li><strong>Imaging:</strong> Periapical or bitewing radiographs show caries depth and rule out apical periodontitis. CBCT is an adjunct.</li>
+<li><strong>Biomarkers (investigational):</strong></li>
+<li>Pulpal-blood MMP-9 "could be a useful ancillary diagnostic tool" (Mente 2016, J Endod).</li>
+<li>MMP-9 normalized to total protein predicted pulp-capping survival in an RCT (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8935528">PMC8935528</a>).</li>
+<li>MMP-2 and MMP-9 are raised in irreversible pulpitis of primary molars (<a href="https://link.springer.com/article/10.1186/s12903-024-04795-5">BMC Oral Health 2024</a>).</li>
+<li>Ongoing trials: NCT06960603, NCT06514053, NCT03807674. There are no validated cut-offs.</li>
+<li><strong>Genetic testing, karyotyping, CMA, newborn or carrier screening:</strong> Not applicable.</li>
+<li><strong>Differential diagnosis:</strong></li>
+<li>Dentin hypersensitivity (short, sharp pain with exposed dentin).</li>
+<li>Cracked tooth.</li>
+<li>Pulp necrosis and apical periodontitis (no response to sensibility tests, pain on percussion, periapical radiolucency).</li>
+<li>Periodontal abscess.</li>
+<li>Maxillary sinusitis.</li>
+<li>Trigeminal neuralgia and other non-odontogenic pain.</li>
+</ul>
+<h2>11. Outcome and prognosis</h2>
+<ul>
+<li><strong>Mortality:</strong> Pulpitis is essentially non-lethal. Mortality data are not applicable and none were found.</li>
+<li><strong>Morbidity:</strong> Severe pain, emergency visits and loss of the tooth after extraction.</li>
+<li><strong>Complications:</strong> Pulp necrosis, then apical periodontitis, abscess and, rarely, spreading odontogenic infection. These come from MeSH and the ICD hierarchy; I retrieved no cohort data on frequency.</li>
+<li><strong>Recovery:</strong> Reversible pulpitis resolves after the cause is removed. Irreversible pulpitis responds well to treatment:</li>
+<li>Pulpotomy pooled success was 86% (95% CI 76–92%; I² = 81.9%), with root development stage and biomaterial as predictors (Ather et al., Sci Rep 2022, <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9669040/">PMC9669040</a>).</li>
+<li>Calcium silicate vital pulp therapy reached 81–90% radiographic success (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8228104">PMC8228104</a>).</li>
+<li><strong>Prognostic factors:</strong> Severity grade, since severe Wolters pulpitis did worse than mild (<a href="https://gsia.tums.ac.ir/Images/UserFiles/2986/file/Appraise%20To%20Raise/Endodontics/260322/Int%20Endodontic%20J%20-%202021%20-%20Careddu%20-%20A%20prospective%20clinical%20study%20investigating%20the%20effectiveness%20of%20partial%20pulpotomy%20after.pdf">Careddu &amp; Duncan 2021</a>); diabetes; and MMP-9 levels.</li>
+</ul>
+<h2>12. Treatment</h2>
+<p><strong>Pharmacotherapy</strong>
+- <strong>NSAID premedication</strong> before the inferior alveolar nerve block:
+  - All NSAIDs versus placebo: RR 1.92 (1.55–2.38).
+  - Ibuprofen above 400 mg: RR 1.85 (1.39–2.45).
+  - Ibuprofen at or below 400 mg: RR 1.78 (0.90–3.55, not significant).
+  - Sources: meta-analyses at <a href="https://www.pubmed.gov/29709297/">pubmed.gov 29709297</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/27834417/">27834417</a> and <a href="https://www.pubmed.gov/30295006/">30295006</a>. I could not tell from snippets which estimate comes from which PMID.
+- <strong>Anesthetic strategy:</strong> Articaine, supplemental buccal infiltration or intraosseous injection, and larger volumes (<a href="https://joma.amegroups.org/article/view/7696/html">JOMA review</a>).
+- <strong>Analgesics:</strong> Ibuprofen and acetaminophen.
+- <strong>Antibiotics are not indicated.</strong> The Cochrane review included one trial of 40 patients (penicillin versus placebo) and found that antibiotics "do not appear to significantly reduce toothache"; certainty was low (<a href="https://www.cochrane.org/CD004969">Agnihotry et al. 2019, CD004969.pub5</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6542501">PMC6542501</a>).
+- <strong>Pharmacogenomics:</strong> None relevant.</p>
+<p><strong>Procedures</strong>
+- <strong>Indirect pulp capping and selective caries removal or stepwise excavation</strong> to avoid exposure. A hydraulic calcium silicate or glass ionomer is placed over deep dentine (<a href="https://munin.uit.no/handle/10037/16863">ESE 2019</a>).
+- <strong>Direct pulp capping; partial or full pulpotomy</strong> with MTA, Biodentine or calcium-enriched mixture (CEM) cement.
+- <strong>Pulpectomy and root canal treatment.</strong>
+- <strong>Extraction.</strong></p>
+<p><strong>Key trials of pulpotomy versus root canal treatment</strong>
+- NCT03956199 (<a href="https://pubmed.ncbi.nlm.nih.gov/39325552/" target="_blank" rel="noopener noreferrer">PMID 39325552</a>): equivalent pain and QoL outcomes.
+- Taha et al., J Endod 2023 (<a href="https://pubmed.ncbi.nlm.nih.gov/37080387/" target="_blank" rel="noopener noreferrer">PMID 37080387</a> as cited; not verified).
+- Systematic review <a href="https://pubmed.ncbi.nlm.nih.gov/37188923/" target="_blank" rel="noopener noreferrer">PMID 37188923</a>: "comparable clinical and patient outcomes, but insufficient evidence."
+- PROVE individual-participant meta-analysis protocol (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10722670/">PMC10722670</a>).
+- Registered trials: NCT00748280 (multicenter, Iran), NCT06002698, NCT05726357, NCT07375576, NCT07046533.</p>
+<p><strong>Experimental (preclinical)</strong>
+- Thymosin α1, which acts against ferroptosis (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12521540/">PMC12521540</a>).
+- HDAC and DNMT inhibitors for pulp repair (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6090030">PMC6090030</a>).
+- Gene, cell, RNA and immunotherapies: none in clinical use.</p>
+<p><strong>Treatment algorithm</strong> (ESE and AAE based): assess caries depth and symptoms, then choose by diagnosis:
+- <strong>Reversible or mild pulpitis:</strong> selective caries removal and indirect capping.
+- <strong>Exposure in a vital pulp:</strong> capping or partial pulpotomy, then full pulpotomy if needed.
+- <strong>Severe pulpitis or bleeding that cannot be controlled:</strong> pulpectomy and root canal treatment.</p>
+<p><strong>Suggested NCIT terms (verify):</strong> Root Canal Therapy; Pulpotomy; Tooth Extraction; Ibuprofen (C561); Local Anesthesia.</p>
+<h2>13. Prevention</h2>
+<ul>
+<li><strong>Primary:</strong> Caries prevention (fluoride, sealants, sugar reduction, oral hygiene) and mouthguards against trauma. There is no vaccine. I did not retrieve dedicated guideline sources this session.</li>
+<li><strong>Secondary:</strong> Regular dental examination, plus radiographs to catch deep caries before the pulp is exposed.</li>
+<li><strong>Tertiary:</strong> Timely vital pulp therapy to prevent necrosis and apical periodontitis.</li>
+<li><strong>Not applicable:</strong> Genetic counseling and screening.</li>
+<li><strong>Antibiotic prophylaxis:</strong> Not supported (<a href="https://www.cochrane.org/CD004969">Cochrane</a>).</li>
+</ul>
+<h2>14. Other species and natural disease</h2>
+<ul>
+<li><strong>Dogs</strong> (<em>Canis lupus familiaris</em>, NCBI Taxon 9615) and <strong>cats</strong> (<em>Felis catus</em>, 9685):</li>
+<li>Pulpitis mostly follows complicated crown fractures. In dogs and cats "most cases of pulpitis are diagnosed as irreversible" (<a href="https://www.msdvetmanual.com/digestive-system/dentistry/endodontic-disease-in-small-animals">MSD Vet Manual</a>).</li>
+<li>The maxillary fourth premolar is a frequent site.</li>
+<li>Reported tooth-fracture prevalence in dogs is 20–27% (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9872002">PMC9872002</a>).</li>
+<li>In military working dogs, prevalence of traumatic dental injury was 43.6% (<a href="https://journals.sagepub.com/doi/10.1177/0898756420946500">J Vet Dent</a>).</li>
+<li>Enamel–dentin–pulp fracture was the most common injury (49.6%) in a dog and cat series (<a href="https://pubmed.ncbi.nlm.nih.gov/26197685/" target="_blank" rel="noopener noreferrer">PMID 26197685</a>, as retrieved).</li>
+<li><strong>Other:</strong> Not zoonotic, no breed predisposition was identified, and there is no OMIA entry.</li>
+</ul>
+<h2>15. Model organisms</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Method</th>
+<th>Use</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rat (<em>Rattus norvegicus</em>, 10116)</td>
+<td>Occlusal cavity in the maxillary first molar plus <em>E. coli</em> LPS (10 mg/mL) after pulp injury; 27 rats, 54 cavities</td>
+<td>Pulpotomy and biomaterial testing</td>
+<td>Minic et al. 2021, <a href="https://pubmed.ncbi.nlm.nih.gov/34356848/" target="_blank" rel="noopener noreferrer">PMID 34356848</a></td>
+</tr>
+<tr>
+<td>Rat</td>
+<td>LPS-soaked paper tips (1 mg/mL) sealed in the pulp cavity with glass ionomer</td>
+<td>Acute pulpitis pain</td>
+<td>Xiao et al. 2022, <a href="https://pubmed.ncbi.nlm.nih.gov/35748325/" target="_blank" rel="noopener noreferrer">PMID 35748325</a></td>
+</tr>
+<tr>
+<td>Rat</td>
+<td>Systemic (intravascular) LPS</td>
+<td>Widespread pulpitis</td>
+<td>Bletsa et al. 2006, <a href="https://pubmed.ncbi.nlm.nih.gov/16527857/" target="_blank" rel="noopener noreferrer">PMID 16527857</a></td>
+</tr>
+<tr>
+<td>Mouse (<em>Mus musculus</em>, 10090)</td>
+<td>LPS applied to dentin of the maxillary first molar; TRPV1 in trigeminal ganglion</td>
+<td>Enables genetically engineered mice for pain mechanisms</td>
+<td>Chung et al. 2011, <a href="https://pubmed.ncbi.nlm.nih.gov/21712529/" target="_blank" rel="noopener noreferrer">PMID 21712529</a></td>
+</tr>
+<tr>
+<td>Mouse (C57BL/6)</td>
+<td>Pulp-cavity LPS exposure, then filling</td>
+<td>Standardized protocol</td>
+<td>Bio-protocol 2025, <a href="https://doi.org/10.21769/BioProtoc.5128" target="_blank" rel="noopener noreferrer">doi:10.21769/BioProtoc.5128</a></td>
+</tr>
+<tr>
+<td>In vitro</td>
+<td>LPS-stimulated human dental pulp cells and odontoblast-like cells</td>
+<td>Epigenetics, TLR signaling</td>
+<td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6550546">PMC6550546</a>; <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3823031/">PMC3823031</a></td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li><strong>What the models capture:</strong> Acute inflammation, cytokine and neuropeptide responses, and pain behavior.</li>
+<li><strong>What they miss:</strong> The chronic polymicrobial carious process, slow human progression and the distinctions of human clinical grading. Rodent molars are also tiny.</li>
+<li><strong>Genetic models:</strong> No knockout reproduces pulpitis itself. Genetically engineered mice are used inside the induced models (MGI not queried).</li>
+</ul>
+<hr />
+<p><strong>Main evidence gaps</strong>
+- No population prevalence or GBD-level figure for pulpitis.
+- No validated genetic susceptibility loci.
+- No validated biomarker cut-offs.
+- Several PMIDs (Taha 2023, the ibuprofen meta-analyses) need confirming on PubMed.
+- Ontology IDs need to be checked in OLS.</p>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>44</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>44</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Quoted claims checked</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Quoted claims found in source</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Quoted claims <strong>not</strong> found in source</td>
+<td>5</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>44</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>18</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Quotes not found in the cited source</h3>
+<p>Searched the abstract, any retrieved full text, and the title. A quote drawn from a part of the paper that was not retrieved will appear here too, so check before treating one as invented:</p>
+<p>Every one of these was searched against an abstract alone, with no full text retrieved - marked <em>abstract only</em> below. Where full text can be fetched, re-running with it will settle them; where the source publishes only a summary to PubMed, as GeneReviews chapters do, it will not, and the quote has to be checked by hand against the chapter itself.</p>
+<ul>
+<li><code>PMC:PMC12785836</code> <em>(abstract only)</em>: "brief, stimulus-evoked pain"</li>
+<li>Text part not found as substring: 'brief, stimulus-evoked pain' (note: only abstract available for <a href="https://pubmed.ncbi.nlm.nih.gov/41516061/" target="_blank" rel="noopener noreferrer">PMID:41516061</a>, full text may contain this excerpt)</li>
+<li><code>PMC:PMC12785836</code> <em>(abstract only)</em>: "prolonged, spontaneous, or radiating pain"</li>
+<li>closest text in source: "Pulpitis elevates endogenous TRPV1 and TRPA1 agonists, while inflammatory mediators sensitize TRP channels, amplifying pain"</li>
+<li><code>PMC:PMC6094490</code> <em>(abstract only)</em>: "upregulated in odontoblasts beneath caries lesions"</li>
+<li>closest text in source: "Odontoblasts located in the outermost layer of dental pulp form a natural barrier between mineralized tissues, dentin, and soft tissues, dental pulp, of the vital tooth, and they first recognize caries-related pathogens and sense external irritations"</li>
+<li><code>PMC:PMC4619960</code> <em>(abstract only)</em>: "upregulated in odontoblasts beneath caries lesions"</li>
+<li>closest text in source: "We report, using selected examples, different strategies potentially used by odontoblasts and specialized immune cells to combat dentin-invading bacteria in vivo."</li>
+<li><code>PMC:PMC12521540</code> <em>(abstract only)</em>: "significantly decreased in pulpitis"</li>
+<li>Text part not found as substring: 'significantly decreased in pulpitis' (note: only abstract available for <a href="https://pubmed.ncbi.nlm.nih.gov/41087337/" target="_blank" rel="noopener noreferrer">PMID:41087337</a>, full text may contain this excerpt)</li>
+</ul>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>22</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>22</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Terms whose name was checked</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Terms named correctly</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Terms named as a <strong>different</strong> term</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Terms whose name is worth a second look</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Terms the report names something else</h3>
+<p>These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:</p>
+<ul>
+<li><code>MONDO:0006937</code> (5 mentions) - the report calls it "Mondo"; MONDO calls it <strong>pulpitis</strong></li>
+<li><code>DOID:11121</code> (1 mention) - the report calls it "Disease Ontology"; DOID calls it <strong>pulpitis</strong></li>
+</ul>
+<h3>Terms whose name is worth a second look</h3>
+<p>The report's name for these is recognisably related to the term's own name without being one of them. A loose paraphrase reads the same way as a citation of the wrong sibling term - and so does a <em>related</em> synonym, which the ontology records precisely because it names something adjacent rather than the same thing - so these are listed rather than judged:</p>
+<ul>
+<li><code>GO:0006954</code> (1 mention) - the report calls it "GO:<strong> inflammatory response"; GO calls it </strong>inflammatory response**</li>
+<li><code>CL:0000060</code> (1 mention) - the report calls it "CL:<strong> odontoblast"; CL calls it </strong>odontoblast**</li>
+</ul>
+            </article>
+
+            <nav class="report-nav" aria-label="Report navigation">
+                
+                <a href="Pulmonary_hypertension-falcon.html">← Pulmonary_hypertension (Falcon)</a>
+                
+                
+                <a href="PUM1-Associated_Developmental_Disability_Ataxia_Seizure_Syndrome-claude_code.html">PUM1-Associated Developmental Disability, Ataxia, and Seizure Syndrome (Claude Code) →</a>
+                
+            </nav>
+        </main>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <h2>This Disorder</h2>
+                <ul class="side-links">
+                    
+                    <li><a href="../disorders/Pulpitis.html#literature-summaries">Disorder page ↗</a></li>
+                    
+                    <li><a href="index.html">All research reports</a></li>
+                    
+                    <li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/Pulpitis-deep-research-claude_code.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+                    
+                </ul>
+            </div>
+
+            
+            <div class="side-card">
+                <h2>Other Reports</h2>
+                <ul class="side-links">
+                    
+                    <li>
+                        
+                        <span class="provider-pill provider-claude-code" aria-current="page">Claude Code</span>
+                        <span class="current"> (this report)</span>
+                        
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+</body>
+</html>
