@@ -24,6 +24,10 @@ own procedure, `nam-mining-registry` in
 starts from the registry record instead and treats a DisMech link as optional.
 When a paper has no mechanism to link, that is the skill to use.
 
+The run itself is `just nam-mining <provider> <slug>`, previewed with
+`just nam-mining-prompt <slug>`. The recipes kept their names when the skill
+was renamed.
+
 One paper in, and one of three things out: a registry record, a spec plus a run,
 or a recorded reason for neither. The deciding step is the triage gate below, and
 it comes first because a full run costs about 16 minutes of provider time, a
