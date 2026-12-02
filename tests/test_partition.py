@@ -323,3 +323,69 @@ def test_cli_rejects_clashing_series_filenames(tmp_path, series_kb, monkeypatch)
     )
     assert result.exit_code != 0
     assert not (tmp_path / "series").exists()
+
+
+def test_series_link_files(tmp_path, series_kb):
+    crit = part.CRITERIA["dismech-series"](series_kb)
+    units, _ = part.build_units(series_kb.entries, crit)
+    assignment = part.partition(units, ["participant-1"])
+    paths = part.write_series_lists(assignment, tmp_path / "lists", links=True)
+    assert sorted(p.name for p in paths) == [
+        "participant-1.links.md",
+        "participant-1.txt",
+    ]
+    lines = (tmp_path / "lists" / "participant-1.links.md").read_text().splitlines()
+    names = (tmp_path / "lists" / "participant-1.txt").read_text().splitlines()
+    assert len(lines) == len(names) == 2
+    for name, line in zip(names, lines):
+        assert line == f"- [{part._md_link_text(name)}]({part.session_link(name)})"
+
+
+@pytest.mark.parametrize("series", ["Series A", "A + B", "Type 1/2 & more"])
+def test_session_link_round_trips_prompt(series):
+    from urllib.parse import parse_qs, urlsplit
+
+    url = urlsplit(part.session_link(series))
+    assert (url.scheme, url.netloc, url.path) == ("https", "claude.ai", "/code")
+    query = parse_qs(url.query)
+    assert query["repositories"] == ["monarch-initiative/dismech"]
+    assert query["prompt"] == [
+        f"Use the comprehensively-curate-phenotypic-series skill on the series: {series}"
+    ]
+    assert "environment" not in query
+
+
+def test_cli_links_require_series_dir(tmp_path, series_kb, monkeypatch):
+    _write_kb(tmp_path, series_kb)
+    monkeypatch.setenv("DISMECH_ROOT", str(tmp_path))
+    result = CliRunner().invoke(
+        app, ["partition-entries", "--people", "2", "--by", "dismech-series", "--links"]
+    )
+    assert result.exit_code != 0
+
+
+def test_cli_writes_link_files(tmp_path, series_kb, monkeypatch):
+    _write_kb(tmp_path, series_kb)
+    monkeypatch.setenv("DISMECH_ROOT", str(tmp_path))
+    result = CliRunner().invoke(
+        app,
+        [
+            "partition-entries",
+            "--people",
+            "2",
+            "--by",
+            "dismech-series",
+            "-o",
+            str(tmp_path / "out.tsv"),
+            "--series-dir",
+            str(tmp_path / "series"),
+            "--links",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert sorted(p.name for p in (tmp_path / "series").iterdir()) == [
+        "participant-1.links.md",
+        "participant-1.txt",
+        "participant-2.links.md",
+        "participant-2.txt",
+    ]

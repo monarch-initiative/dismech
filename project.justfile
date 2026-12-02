@@ -2113,8 +2113,9 @@ check-codelists *files:
 #   just partition-entries --people tmp/people.txt --by omim-ps -o tmp/assignments.tsv
 # `--by dismech-series` groups by dismech's own series instead (entries with
 # >=2 subtypes, and groupings that cross-cut no other grouping); add
-# `--series-dir DIR` for one series-name list per participant. See
-# docs/partition-entries.md and the curate-series skill.
+# `--series-dir DIR` for one series-name list per participant, and `--links`
+# for a prefilled Claude Code on the web session link per series. See
+# docs/partition-entries.md and the comprehensively-curate-phenotypic-series skill.
 #   just partition-entries --people 26 --by dismech-series --series-dir tmp/series
 #   just partition-entries --people 26 --seed 7    # participant-1..participant-26
 #   just partition-entries --people "team-a,team-b,team-c"
@@ -3330,7 +3331,7 @@ nam-mining-prompt slug:
 # templates/nam_mining/<slug>.yaml, because nothing here can derive them: which
 # systems a paper contains and which nodes are worth testing are the screener's
 # judgement. Committing the spec is what makes a run reproducible rather than
-# hand-assembled and lost. The `nam-mining` skill is the procedure for writing
+# hand-assembled and lost. The `nam-mining-dismech` skill is the procedure for writing
 # one, including the triage that decides whether a paper earns a run at all.
 #
 # The ninth variable is generated from the schema, so the prompt carries the link
