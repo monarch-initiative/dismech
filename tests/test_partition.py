@@ -338,7 +338,7 @@ def test_series_link_files(tmp_path, series_kb):
     names = (tmp_path / "lists" / "participant-1.txt").read_text().splitlines()
     assert len(lines) == len(names) == 2
     for name, line in zip(names, lines):
-        assert line == f"- [{name}]({part.session_link(name)})"
+        assert line == f"- [{part._md_link_text(name)}]({part.session_link(name)})"
 
 
 @pytest.mark.parametrize("series", ["Series A", "A + B", "Type 1/2 & more"])

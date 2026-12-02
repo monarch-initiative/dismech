@@ -533,6 +533,15 @@ def session_link(series: str) -> str:
     )
 
 
+def _md_link_text(text: str) -> str:
+    r"""Escape characters that would end Markdown link text early.
+
+    >>> _md_link_text("Type [1] \\ 2")
+    'Type \\[1\\] \\\\ 2'
+    """
+    return text.replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
+
+
 def write_series_lists(
     assignment: dict[str, list[Unit]], directory: Path, *, links: bool = False
 ) -> list[Path]:
@@ -553,7 +562,10 @@ def write_series_lists(
         if links:
             link_path = path.with_suffix(".links.md")
             link_path.write_text(
-                "".join(f"- [{name}]({session_link(name)})\n" for name in names),
+                "".join(
+                    f"- [{_md_link_text(name)}]({session_link(name)})\n"
+                    for name in names
+                ),
                 encoding="utf-8",
             )
             paths.append(link_path)

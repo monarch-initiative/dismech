@@ -144,8 +144,8 @@ Search in layers, broadest authority first. Each layer is a PubMed query
 (E-utilities `esearch`, or the PubMed web search); the only thing you fill in
 is the series name, its MeSH heading, and its members' disease names.
 
-1. **GeneReviews.** Search the Bookshelf collection with the `[book]` field,
-   never `[TI]`, which matches nothing:
+1. **GeneReviews.** Search the Bookshelf collection with the `[book]` field
+   (`genereviews[book]`); `GeneReviews[TI]` matches nothing:
 
    ```
    genereviews[book] AND <disease name>[ti]
