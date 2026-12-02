@@ -56879,6 +56879,89 @@ window.searchData = [
     "causal_graph_longest_path": "6"
   },
   {
+    "name": "Barmah Forest Virus Disease",
+    "disease_id": "MONDO:0000343",
+    "category": "Infectious",
+    "parents": [
+      "Alphavirus Infection",
+      "Arboviral Disease"
+    ],
+    "creation_date": "2026-11-30T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Barmah Forest virus disease is an acute arthritogenic illness caused by Barmah Forest virus (BFV), a mosquito-borne alphavirus endemic to Australia and present also in Papua New Guinea. It is the second most commonly notified mosquito-borne disease in the country, with roughly a thousand notified cases a year against about four thousand for Ross River fever. Symptomatic patients develop arthralgia of the peripheral joints with lethargy, a maculopapular rash, headache, myalgia and fever; rash is more frequent and more florid than in Ross River fever while frank arthritis is less prominent, but the two illnesses cannot be separated on clinical grounds and serological cross-reaction makes laboratory confirmation difficult. Most patients recover over weeks to months.\nVery little of the mechanism is established. BFV is the sole member of the Barmah Forest complex and is not closely related to the other pathogenic alphaviruses, so results from Ross River virus and chikungunya virus do not transfer: MXRA8, the entry receptor shared by Ross River, chikungunya, Mayaro and O'nyong-nyong viruses, has not been shown to serve BFV. What is known comes from a reverse-genetics system, which identified a nuclear localization signal in nsP3 that supports replication and appears to antagonize type I interferon, and from a mouse model in which BFV causes milder and shorter-lived disease than Ross River virus and, notably, replicates poorly in skeletal muscle without inducing myositis. There is no vaccine and no antiviral; management is symptomatic.",
+    "pathophysiology": [
+      "nsP3 Nuclear Localization and Interferon Antagonism",
+      "Barmah Forest Virus Genome Replication",
+      "Barmah Forest Virion Assembly and Budding",
+      "Systemic Infection and Viremia",
+      "Low-Level Skeletal Muscle Replication",
+      "Joint Inflammation"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "nsP3-associated antagonism of type I interferon signalling",
+      "viral RNA genome replication",
+      "virion assembly",
+      "budding of progeny virions at the plasma membrane",
+      "viral RNA genome replication in skeletal muscle",
+      "joint inflammation"
+    ],
+    "phenotypes": [
+      "Fatigue",
+      "Arthralgia",
+      "Maculopapular exanthema",
+      "Headache",
+      "Chills",
+      "Arthritis",
+      "Myalgia",
+      "Fever"
+    ],
+    "phenotype_categories": [
+      "Constitutional",
+      "Musculoskeletal",
+      "Dermatologic",
+      "Neurologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Constitutional",
+      "Immune",
+      "Integument",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0012378",
+      "HP:0002829",
+      "HP:0040186",
+      "HP:0002315",
+      "HP:0025143",
+      "HP:0001369",
+      "HP:0003326",
+      "HP:0001945"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT"
+    ],
+    "genes": [],
+    "treatments": [
+      "Symptomatic Pharmacotherapy"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Barmah_Forest_Virus_Disease.yaml",
+    "page_url": "../pages/disorders/Barmah_Forest_Virus_Disease.html",
+    "num_phenotypes": 8,
+    "num_pathophysiology": 6,
+    "num_genes": 0,
+    "num_treatments": 1,
+    "causal_graph_edges": "16",
+    "causal_graph_longest_path": "6"
+  },
+  {
     "name": "Bart-Pumphrey Syndrome",
     "disease_id": "MONDO:0007866",
     "category": "Mendelian",
@@ -69199,6 +69282,7 @@ window.searchData = [
       "CL:1001567"
     ],
     "biological_processes": [
+      "surfactant homeostasis",
       "response to hyperoxia",
       "inflammatory response",
       "vascular endothelial growth factor signaling",
@@ -69247,8 +69331,8 @@ window.searchData = [
     "num_pathophysiology": 11,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "22",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "26",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "Brown-Vialetto-Van Laere Syndrome",
@@ -100748,7 +100832,7 @@ window.searchData = [
     "num_pathophysiology": 9,
     "num_genes": 0,
     "num_treatments": 5,
-    "causal_graph_edges": "17",
+    "causal_graph_edges": "19",
     "causal_graph_longest_path": "7"
   },
   {
@@ -322637,6 +322721,130 @@ window.searchData = [
     "causal_graph_longest_path": "5"
   },
   {
+    "name": "Neuronal Ceroid Lipofuscinosis 15",
+    "disease_id": "MONDO:0030947",
+    "category": "Mendelian",
+    "parents": [
+      "Neuronal Ceroid Lipofuscinosis",
+      "Lysosomal Storage Disease",
+      "Neurodegenerative Disease"
+    ],
+    "creation_date": "2026-11-30T12:00:00Z",
+    "updated_date": null,
+    "subtypes": [
+      "Gating-shift GoF",
+      "Uncoupling variant"
+    ],
+    "description": "Neuronal ceroid lipofuscinosis 15 (CLN15) is an ultra-rare early-onset neurodegenerative disorder caused by de novo heterozygous missense variants in CLCN6, which encodes ClC-6, a voltage-gated 2Cl-/H+ exchanger of late endosomes expressed almost exclusively in neurons. The disease was first described in 2020 as childhood-onset neurodegeneration with hypotonia, respiratory insufficiency and brain imaging abnormalities, in three unrelated children carrying the same p.Tyr553Cys variant; the NCL name followed a 2024 report in which a knock-in mouse carrying a second patient variant developed typical NCL neuropathology. Two molecular routes are on record. The gating-shift variants (p.Tyr553Cys, p.Thr520Ala) move ClC-6 activation into the physiological voltage range and increase exchange current, so chloride is driven into late endosomes behind pumped protons and the vesicles swell into giant, poorly acidified LAMP1-positive vacuoles. The uncoupling variant p.Glu200Ala turns the exchanger into a pure chloride conductance. Both routes block autophagic flux, and loss of ClC-6 does not reproduce the disease, which is why the dominant variants are read as gain of function rather than haploinsufficiency.",
+    "pathophysiology": [
+      "De Novo Heterozygous CLCN6 Gating-Shift Variant",
+      "Shift of ClC-6 Activation to Physiological Voltages",
+      "Increased ClC-6 Chloride/Proton Exchange",
+      "Giant Poorly Acidified Late Endosomal Vacuoles",
+      "De Novo Heterozygous CLCN6 Uncoupling Variant",
+      "Uncoupled ClC-6 Chloride Conductance",
+      "Blocked Autophagic Flux and Lysosomal Dysfunction",
+      "TFEB and TFE3 Activation with Increased Lysosomal Biogenesis",
+      "Neuronal Lysosomal Storage",
+      "Gliosis",
+      "Neuronal Loss"
+    ],
+    "cell_types": [
+      "neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0000540"
+    ],
+    "biological_processes": [
+      "autophagosome-lysosome fusion",
+      "TORC1 signaling",
+      "lysosome biogenesis",
+      "reactive gliosis",
+      "neuron apoptotic process"
+    ],
+    "phenotypes": [
+      "Neurodegeneration",
+      "Global developmental delay",
+      "Generalized hypotonia",
+      "Respiratory insufficiency",
+      "Episodic apnea",
+      "Diaphragmatic paralysis",
+      "Abnormal brainstem MRI signal intensity",
+      "CNS hypomyelination",
+      "Brain atrophy",
+      "Seizures",
+      "Infantile spasms",
+      "Microcephaly",
+      "Autistic behavior",
+      "Movement disorder",
+      "Progressive visual loss",
+      "Cerebral visual impairment",
+      "Visual impairment",
+      "Posterior cortical cataract",
+      "Amblyopia",
+      "Retinal dysfunction",
+      "Pseudopapilledema",
+      "Nystagmus",
+      "Esotropia"
+    ],
+    "phenotype_categories": [
+      "Neurological",
+      "Respiratory",
+      "Behavioral",
+      "Ophthalmological"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye",
+      "Head and Neck",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0002180",
+      "HP:0001263",
+      "HP:0001290",
+      "HP:0002093",
+      "HP:0002104",
+      "HP:0006597",
+      "HP:0012747",
+      "HP:0003429",
+      "HP:0012444",
+      "HP:0001250",
+      "HP:0012469",
+      "HP:0000252",
+      "HP:0000729",
+      "HP:0100022",
+      "HP:0000529",
+      "HP:0100704",
+      "HP:0000505",
+      "HP:0010924",
+      "HP:0000646",
+      "HP:0030453",
+      "HP:0000538",
+      "HP:0000639",
+      "HP:0000565"
+    ],
+    "frequencies": [],
+    "genes": [
+      "CLCN6"
+    ],
+    "treatments": [
+      "Respiratory support with tracheostomy and mechanical ventilation",
+      "Strabismus surgery"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Neuronal_Ceroid_Lipofuscinosis_15.yaml",
+    "page_url": "../pages/disorders/Neuronal_Ceroid_Lipofuscinosis_15.html",
+    "num_phenotypes": 23,
+    "num_pathophysiology": 11,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "36",
+    "causal_graph_longest_path": "9"
+  },
+  {
     "name": "Neuronal Ceroid Lipofuscinosis 2",
     "disease_id": "MONDO:0008769",
     "category": "Mendelian",
@@ -467079,17 +467287,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4274,
-  "total_subtypes": 5249,
-  "total_disorders_and_subtypes": 9523,
-  "total_unique_evidence_sources": 64592,
-  "total_unique_publications": 60255,
+  "total_disorder_pages": 4276,
+  "total_subtypes": 5251,
+  "total_disorders_and_subtypes": 9527,
+  "total_unique_evidence_sources": 64622,
+  "total_unique_publications": 60284,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 317,
-  "total_pathographs": 4272,
-  "total_unique_pathological_events": 28397,
+  "total_pathographs": 4274,
+  "total_unique_pathological_events": 28413,
   "total_modules": 245,
-  "total_research_reports": 4379,
+  "total_research_reports": 4381,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 163
