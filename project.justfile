@@ -2105,6 +2105,23 @@ update-coarse-phenotype-baseline:
 check-codelists *files:
     uv run dismech check-codelists "$@"
 
+# Partition disorder entries among N participants (or any labels) in balanced groups
+# that are never split. Default criterion `omim-ps`: one group per OMIM
+# phenotypic series plus every entry tied to it (by its own omimps_mappings or
+# a grouping's); entries with no series are excluded and counted. Writes a TSV
+# (person, group_id, group_label, entry_name, weight) and a summary to stderr.
+#   just partition-entries --people tmp/people.txt --by omim-ps -o tmp/assignments.tsv
+# `--by dismech-series` groups by dismech's own series instead (entries with
+# >=2 subtypes, and groupings that cross-cut no other grouping); add
+# `--series-dir DIR` for one series-name list per participant. See
+# docs/partition-entries.md and the curate-series skill.
+#   just partition-entries --people 26 --by dismech-series --series-dir tmp/series
+#   just partition-entries --people 26 --seed 7    # participant-1..participant-26
+#   just partition-entries --people "team-a,team-b,team-c"
+[group('Curation')]
+partition-entries *args:
+    uv run dismech partition-entries "$@"
+
 # Print a `definitions:` fragment for HDR UK Phenotype Library phenotype(s) and
 # cache their HDRUK: reference records. Needs network.
 #   just hdruk-definition PH304 PH3021
@@ -3313,7 +3330,7 @@ nam-mining-prompt slug:
 # templates/nam_mining/<slug>.yaml, because nothing here can derive them: which
 # systems a paper contains and which nodes are worth testing are the screener's
 # judgement. Committing the spec is what makes a run reproducible rather than
-# hand-assembled and lost. The `nam-mining` skill is the procedure for writing
+# hand-assembled and lost. The `nam-mining-dismech` skill is the procedure for writing
 # one, including the triage that decides whether a paper earns a run at all.
 #
 # The ninth variable is generated from the schema, so the prompt carries the link
