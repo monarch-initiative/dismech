@@ -60659,6 +60659,138 @@ window.searchData = [
     "causal_graph_longest_path": "10"
   },
   {
+    "name": "Bickerstaff Brainstem Encephalitis",
+    "disease_id": "MONDO:0019208",
+    "category": "Autoimmune",
+    "parents": [
+      "Autoimmune Disease",
+      "Postinfectious Encephalitis"
+    ],
+    "creation_date": "2026-12-01T12:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "A rare post-infectious autoimmune disorder of the brainstem defined by acutely progressive, relatively symmetrical external ophthalmoplegia and ataxia together with impaired consciousness or hyperreflexia. It is the central nervous system end of the anti-GQ1b antibody syndrome spectrum, which it shares with Miller Fisher syndrome, and a substantial proportion of cases overlap with the axonal form of Guillain-Barre syndrome. Serum anti-GQ1b IgG is detectable in roughly half to three-quarters of cases, at the lower end in childhood series and the upper end in adult ones, and about one-third of clinically defined cases are seronegative; those behave differently, with more cerebrospinal fluid and magnetic resonance abnormality and slower recovery.",
+    "pathophysiology": [
+      "Ganglioside-Mimicking Bacterial Lipo-oligosaccharide Exposure",
+      "Cross-Reactive Anti-GQ1b IgG Response",
+      "Anti-GQ1b IgG Binding at GQ1b-Enriched Nerve and Muscle Spindle Terminals",
+      "Peripheral Motor Axonal Degeneration in Guillain-Barre Overlap",
+      "Blood-Brain Barrier Disruption by Serum Matrix Metalloproteinase Activity",
+      "Brainstem Inflammatory Infiltration",
+      "Ascending Reticular Activating System Dysfunction"
+    ],
+    "cell_types": [
+      "antibody-secreting B lineage cell",
+      "lower motor neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0000236",
+      "CL:0000100"
+    ],
+    "biological_processes": [
+      "immunoglobulin G production against GQ1b ganglioside",
+      "complement activation at antibody-bound neural membranes",
+      "inflammatory response in brainstem tissue"
+    ],
+    "phenotypes": [
+      "External ophthalmoplegia",
+      "Ataxia",
+      "Reduced consciousness",
+      "Coma",
+      "Hyperreflexia",
+      "Areflexia",
+      "Tetraparesis",
+      "Facial palsy",
+      "Babinski sign",
+      "Bulbar palsy",
+      "Abnormal pupillary function",
+      "Respiratory insufficiency",
+      "Diplopia",
+      "Headache",
+      "Dysarthria",
+      "Ptosis",
+      "Fever",
+      "Vomiting",
+      "Somatic sensory dysfunction",
+      "Increased CSF protein concentration",
+      "CSF pleocytosis",
+      "EEG abnormality",
+      "Abnormal brain morphology"
+    ],
+    "phenotype_categories": [
+      "Neurological",
+      "Respiratory",
+      "Ophthalmologic",
+      "Constitutional",
+      "Gastrointestinal",
+      "Laboratory",
+      "Imaging"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Eye",
+      "Head and Neck",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0000544",
+      "HP:0001251",
+      "HP:0004372",
+      "HP:0001259",
+      "HP:0001347",
+      "HP:0001284",
+      "HP:0002273",
+      "HP:0010628",
+      "HP:0003487",
+      "HP:0001283",
+      "HP:0007686",
+      "HP:0002093",
+      "HP:0000651",
+      "HP:0002315",
+      "HP:0001260",
+      "HP:0000508",
+      "HP:0001945",
+      "HP:0002013",
+      "HP:0003474",
+      "HP:0002922",
+      "HP:0012229",
+      "HP:0002353",
+      "HP:0012443"
+    ],
+    "frequencies": [
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [],
+    "treatments": [
+      "Intravenous Immunoglobulin",
+      "Plasma Exchange",
+      "Corticosteroid Therapy",
+      "Supportive and Intensive Care"
+    ],
+    "environmental": [
+      "Antecedent Campylobacter jejuni infection",
+      "Antecedent Haemophilus influenzae infection",
+      "Antecedent Mycoplasma pneumoniae infection",
+      "Antecedent respiratory or gastrointestinal infection of unidentified cause"
+    ],
+    "biochemical": [
+      "Serum anti-GQ1b IgG antibody",
+      "Serum anti-GM1 IgG antibody"
+    ],
+    "source_file": "Bickerstaff_Brainstem_Encephalitis.yaml",
+    "page_url": "../pages/disorders/Bickerstaff_Brainstem_Encephalitis.html",
+    "num_phenotypes": 23,
+    "num_pathophysiology": 7,
+    "num_genes": 0,
+    "num_treatments": 4,
+    "causal_graph_edges": "29",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Bietti Crystalline Dystrophy",
     "disease_id": "MONDO:0008865",
     "category": "Mendelian",
@@ -348437,12 +348569,14 @@ window.searchData = [
     "creation_date": "2026-11-21T00:48:03Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "Pediatric cystic nephroma is a benign, typically multicystic tumour of the kidney in young children and one of the commonest tumours of DICER1 tumour predisposition: among germline DICER1 carriers in a 2024 analysis of two registries and an NCI study, the median age at diagnosis was 2 years, with 90% diagnosed by age 5. Most of these tumours carry DICER1 variants, in many children a germline loss-of-function variant with a somatic missense variant in the RNase IIIb domain as the second hit. The name cystic nephroma has also been used for an adult kidney tumour, now placed with mixed epithelial and stromal tumour; that tumour is a different entity and is not covered here. Surgery is the main treatment and the outcome is excellent, but the childhood tumour is presumed to be the benign precursor of anaplastic sarcoma of the kidney.",
+    "description": "Pediatric cystic nephroma is a benign, typically multicystic tumour of the kidney in young children and one of the commonest tumours of DICER1 tumour predisposition: among germline DICER1 carriers in a 2024 analysis of two registries and an NCI study, the median age at diagnosis was 2 years, with 90% diagnosed by age 5. Most of these tumours carry DICER1 variants, in many children a germline loss-of-function variant with a somatic missense variant in the RNase IIIb domain as the second hit. The name cystic nephroma has also been used for an adult kidney tumour, now thought to belong with mixed epithelial and stromal tumour; that tumour is a different entity and is not covered here. Surgery is the main treatment and the outcome is excellent, but the childhood tumour is presumed to be the benign precursor of anaplastic sarcoma of the kidney.",
     "pathophysiology": [
       "Germline DICER1 Loss-of-Function Variant",
       "Somatic DICER1 Second Hit",
       "Defective microRNA Processing",
       "Benign Multicystic Kidney Tumour Formation",
+      "Acquired Oncogenic Alteration in a Transforming Subclone",
+      "Focal Anaplastic Transformation Within Cystic Nephroma",
       "Progression to Anaplastic Sarcoma of the Kidney"
     ],
     "cell_types": [],
@@ -348490,11 +348624,11 @@ window.searchData = [
     "source_file": "Pediatric_Cystic_Nephroma.yaml",
     "page_url": "../pages/disorders/Pediatric_Cystic_Nephroma.html",
     "num_phenotypes": 4,
-    "num_pathophysiology": 5,
+    "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "13",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "16",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Peeling Skin Syndrome",
@@ -467701,17 +467835,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4280,
+  "total_disorder_pages": 4281,
   "total_subtypes": 5261,
-  "total_disorders_and_subtypes": 9541,
-  "total_unique_evidence_sources": 64695,
-  "total_unique_publications": 60348,
+  "total_disorders_and_subtypes": 9542,
+  "total_unique_evidence_sources": 64714,
+  "total_unique_publications": 60367,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 317,
-  "total_pathographs": 4278,
-  "total_unique_pathological_events": 28439,
+  "total_pathographs": 4279,
+  "total_unique_pathological_events": 28448,
   "total_modules": 245,
-  "total_research_reports": 4384,
+  "total_research_reports": 4385,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 163
