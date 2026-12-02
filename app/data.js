@@ -246175,7 +246175,7 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 9,
     "num_treatments": 4,
-    "causal_graph_edges": "20",
+    "causal_graph_edges": "21",
     "causal_graph_longest_path": "3"
   },
   {
@@ -422444,6 +422444,125 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Sporadic Creutzfeldt-Jakob Disease",
+    "disease_id": "MONDO:0016079",
+    "category": "Complex",
+    "parents": [],
+    "creation_date": "2026-12-02T03:12:00Z",
+    "updated_date": null,
+    "subtypes": [
+      "MM1/MV1",
+      "VV2",
+      "MV2K",
+      "MM2C",
+      "MM2T",
+      "VV1"
+    ],
+    "description": "Sporadic Creutzfeldt-Jakob disease (sCJD) is the most common human prion disease, about 90% of cases, with an incidence of roughly 1.5 to 2.0 per million person-years that rises with age. It arises with no identified exogenous prion exposure and no pathogenic PRNP variant: wild-type cellular prion protein (PrP-C) is held to convert to the misfolded, self-templating PrP-Sc conformer in the brain, after which seeded templating propagates the misfold through gray matter. The neuropathological result is spongiform change, neuronal loss, astrogliosis and microglial activation. Clinically it is a rapidly progressive dementia with myoclonus, cerebellar and visual signs, pyramidal or extrapyramidal features and progression to akinetic mutism, with mean survival of about six months in the classic form. The common PRNP codon 129 methionine/valine polymorphism is the main established host susceptibility factor - homozygosity predisposes - and in combination with the protease-resistant PrP-Sc type (1 at 21 kDa, 2 at 19 kDa) defines six molecular subtypes with distinct ages at onset, durations, lesion profiles and biomarker yields. A genome-wide association study has since added STX6 and GAL3ST1 as replicated risk loci. Diagnosis rests on CSF RT-QuIC seeding activity, the surrogate CSF markers 14-3-3 and total tau, diffusion-weighted MRI and EEG, with neuropathology as the definitive test; no disease-modifying therapy exists.",
+    "pathophysiology": [
+      "PRNP Codon 129 Homozygous Host Background",
+      "Spontaneous Conversion of Wild-Type PrP-C",
+      "Templated Seeded Propagation of PrP-Sc",
+      "Regional PrP-Sc Accumulation and Strain-Determined Lesion Profile",
+      "Proteostatic Failure and Synaptic Dysfunction",
+      "Microglial and Astrocytic Activation",
+      "Spongiform Change, Neuronal Loss and Astrogliosis"
+    ],
+    "cell_types": [
+      "neuron",
+      "microglial cell",
+      "astrocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000540",
+      "CL:0000129",
+      "CL:0000127"
+    ],
+    "biological_processes": [
+      "protein folding",
+      "protein homooligomerization",
+      "protein refolding",
+      "ubiquitin-dependent protein catabolic process",
+      "endoplasmic reticulum unfolded protein response",
+      "microglial cell activation",
+      "astrocyte activation"
+    ],
+    "phenotypes": [
+      "Rapidly progressive dementia",
+      "Myoclonus",
+      "Cerebellar ataxia",
+      "Cerebral visual impairment",
+      "Visual hallucination",
+      "Abnormal pyramidal sign",
+      "Extrapyramidal features",
+      "Akinetic mutism",
+      "Dysarthria",
+      "Seizure",
+      "EEG with periodic complexes",
+      "Spongiform change of cerebral cortex",
+      "Gliosis",
+      "Neuronal loss in central nervous system"
+    ],
+    "phenotype_categories": [
+      "Neurologic",
+      "Ophthalmologic",
+      "Histopathology"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0000726",
+      "HP:0001336",
+      "HP:0002066",
+      "HP:0100704",
+      "HP:0002367",
+      "HP:0007256",
+      "HP:0002071",
+      "HP:0012672",
+      "HP:0001260",
+      "HP:0001250",
+      "HP:0010856",
+      "HP:0006790",
+      "HP:0002171",
+      "HP:0002529"
+    ],
+    "frequencies": [
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "PRNP codon 129 (M129V) homozygosity",
+      "STX6",
+      "GAL3ST1"
+    ],
+    "treatments": [
+      "Supportive and palliative care",
+      "Doxycycline",
+      "Quinacrine",
+      "PRNP-lowering antisense oligonucleotide",
+      "Flupirtine",
+      "PRN100 anti-PrP monoclonal antibody"
+    ],
+    "environmental": [],
+    "biochemical": [
+      "CSF prion seeding activity by RT-QuIC",
+      "CSF 14-3-3 protein",
+      "CSF total tau",
+      "CSF neurofilament light chain",
+      "Protease-resistant PrP-Sc type 1 or type 2 in brain"
+    ],
+    "source_file": "Sporadic_Creutzfeldt-Jakob_Disease.yaml",
+    "page_url": "../pages/disorders/Sporadic_Creutzfeldt-Jakob_Disease.html",
+    "num_phenotypes": 14,
+    "num_pathophysiology": 7,
+    "num_genes": 3,
+    "num_treatments": 6,
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "7"
+  },
+  {
     "name": "Sporotrichosis",
     "disease_id": "MONDO:0005968",
     "category": "Infectious Disease",
@@ -455943,6 +456062,112 @@ window.searchData = [
     "causal_graph_longest_path": "7"
   },
   {
+    "name": "Vulvovaginal Candidiasis",
+    "disease_id": "MONDO:0006014",
+    "category": "Infectious Disease",
+    "parents": [
+      "Fungal Infection",
+      "Infective Vaginitis"
+    ],
+    "creation_date": "2026-12-02T03:09:26Z",
+    "updated_date": null,
+    "subtypes": [
+      "Uncomplicated VVC",
+      "Recurrent VVC",
+      "Severe VVC",
+      "Non-albicans VVC"
+    ],
+    "description": "Vulvovaginal candidiasis is a symptomatic mucosal infection of the vulva and vagina caused by yeasts of the genus Candida, in the great majority of cases Candida albicans. The organism is a member of the normal vaginal microbiota and colonises a substantial minority of healthy women without causing symptoms, so the disease is a transition from commensalism to symptomatic infection rather than an acquired exposure. Under permissive conditions - high oestrogen states such as pregnancy and combined oral contraception, recent antibacterial therapy, uncontrolled diabetes, and systemic immunosuppression - the yeast undergoes the hypha-forming transition and secretes the cytolytic peptide toxin candidalysin, which damages the vaginal squamous epithelium and triggers alarmin, IL-1 and NLRP3 inflammasome signalling. The resulting neutrophil influx does not clear the fungus; it is the inflammation itself that produces the vulvar itching, burning, erythema, oedema and thick discharge that define the disease, which is why symptomatic infection tracks the host inflammatory response rather than the fungal burden. Most episodes are uncomplicated and respond to a short course of a topical azole or a single oral dose of fluconazole. A minority of women have recurrent disease, defined by three or more symptomatic episodes in a year, which is controlled but rarely cured by maintenance suppressive therapy; non-albicans species, chiefly Nakaseomyces glabratus (Candida glabrata), are intrinsically less azole-susceptible and are managed differently.",
+    "pathophysiology": [
+      "Commensal Vaginal Candida Colonisation",
+      "Loss of Lactobacillus-Dominated Vaginal Microbiota",
+      "High-Oestrogen Permissive Vaginal Environment",
+      "Yeast-to-Hypha Transition and Epithelial Invasion",
+      "Candidalysin-Mediated Epithelial Damage",
+      "Epithelial Alarmin and IL-1 Inflammasome Signalling",
+      "Neutrophil Recruitment to the Vaginal Lumen",
+      "Neutrophil Anergy and Failure of Fungal Killing",
+      "Immunopathological Mucosal Inflammation"
+    ],
+    "cell_types": [
+      "vaginal squamous epithelial cell",
+      "neutrophil"
+    ],
+    "cell_type_ids": [
+      "CL:1001578",
+      "CL:0000775"
+    ],
+    "biological_processes": [
+      "hyphal filamentous growth",
+      "fungal invasion of the vaginal epithelium",
+      "NLRP3 inflammasome assembly",
+      "IL-1beta production by vaginal epithelium",
+      "neutrophil chemotaxis into the vaginal mucosa",
+      "neutrophil-mediated killing of Candida",
+      "vulvovaginal mucosal inflammatory response"
+    ],
+    "phenotypes": [
+      "Vulvar pruritus",
+      "Abnormal vaginal discharge",
+      "Vulvar erythema",
+      "Vulvar oedema",
+      "Vulvar fissures and excoriation",
+      "Dyspareunia",
+      "External dysuria",
+      "Recurrent vulvovaginal candidiasis"
+    ],
+    "phenotype_categories": [
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Genitourinary",
+      "Immune",
+      "Integument",
+      "Metabolism"
+    ],
+    "phenotype_ids": [
+      "HP:0032004",
+      "HP:0034269",
+      "HP:0010783",
+      "HP:0031188",
+      "HP:0031057",
+      "HP:0030016",
+      "HP:0100518",
+      "HP:0012204"
+    ],
+    "frequencies": [],
+    "genes": [
+      "CLEC7A",
+      "TLR2",
+      "NLRP3",
+      "MBL2",
+      "SIGLEC15"
+    ],
+    "treatments": [
+      "Topical Azole Therapy",
+      "Oral Fluconazole",
+      "Maintenance Suppressive Fluconazole",
+      "Oteseconazole",
+      "Ibrexafungerp",
+      "Intravaginal Boric Acid",
+      "NDV-3A Candida Vaccine"
+    ],
+    "environmental": [
+      "Systemic antibacterial therapy",
+      "Combined oral contraceptive use"
+    ],
+    "biochemical": [],
+    "source_file": "Vulvovaginal_Candidiasis.yaml",
+    "page_url": "../pages/disorders/Vulvovaginal_Candidiasis.html",
+    "num_phenotypes": 8,
+    "num_pathophysiology": 9,
+    "num_genes": 5,
+    "num_treatments": 7,
+    "causal_graph_edges": "30",
+    "causal_graph_longest_path": "8"
+  },
+  {
     "name": "WAGR Syndrome",
     "disease_id": "MONDO:0008681",
     "category": "Genetic",
@@ -467476,17 +467701,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4278,
-  "total_subtypes": 5251,
-  "total_disorders_and_subtypes": 9529,
-  "total_unique_evidence_sources": 64642,
-  "total_unique_publications": 60301,
+  "total_disorder_pages": 4280,
+  "total_subtypes": 5261,
+  "total_disorders_and_subtypes": 9541,
+  "total_unique_evidence_sources": 64695,
+  "total_unique_publications": 60348,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 317,
-  "total_pathographs": 4276,
-  "total_unique_pathological_events": 28423,
+  "total_pathographs": 4278,
+  "total_unique_pathological_events": 28439,
   "total_modules": 245,
-  "total_research_reports": 4382,
+  "total_research_reports": 4384,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 163
