@@ -3330,7 +3330,7 @@ nam-mining-prompt slug:
 # templates/nam_mining/<slug>.yaml, because nothing here can derive them: which
 # systems a paper contains and which nodes are worth testing are the screener's
 # judgement. Committing the spec is what makes a run reproducible rather than
-# hand-assembled and lost. The `nam-mining` skill is the procedure for writing
+# hand-assembled and lost. The `nam-mining-dismech` skill is the procedure for writing
 # one, including the triage that decides whether a paper earns a run at all.
 #
 # The ninth variable is generated from the schema, so the prompt carries the link
