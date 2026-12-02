@@ -3126,6 +3126,18 @@ dr_term_validation := "--validate-terms --term-cache-dir terms_cache --term-skip
 # `-edison.md` for a report whose provider is `falcon`, and the cyberian-codex
 # recipe writes `-cyberian-codex.md` for a run whose provider is `cyberian`.
 dr_fallback := ""
+
+# Which prompt template `research-disorder` sends. Empty (the default) means the
+# full template, for every provider except Asta, which always gets its
+# bare-topic template unless this names another. Set it only when an endpoint or
+# model cannot take the full prompt: `short` for a local model with a small
+# context window (Unsloth Studio served phi-4 in 8,192 tokens, and the full
+# template is about 6,400 tokens before any source is read, so the run plans,
+# fetches, and then fails with "Local model never started producing output"),
+# `full` to force the full one, or a path to any other template file.
+#   just dr_template=short research-disorder unsloth Sarcoidosis
+#   DISMECH_RESEARCH_TEMPLATE=short just research-disorder unsloth Sarcoidosis
+dr_template := env_var_or_default("DISMECH_RESEARCH_TEMPLATE", "")
 dr_align := "uv run python scripts/align_research_provider.py"
 
 # Where the client writes a run's report, citations and _artifacts/ before they
@@ -3484,6 +3496,7 @@ discover-dbgap-immport *args="":
 #   just research-disorder cborg Crohn_Disease
 #   just research-disorder claude_code Sarcoidosis   # no extra key; reuses Claude Code creds
 #   just research-disorder unsloth Sarcoidosis       # local model; needs Unsloth Studio + UNSLOTH_API_KEY
+#   just dr_template=short research-disorder unsloth Sarcoidosis   # small context window: short prompt
 [group('Research')]
 research-disorder provider disorder *args="":
     #!/usr/bin/env bash
@@ -3507,17 +3520,9 @@ research-disorder provider disorder *args="":
     requested_provider="{{provider}}"
     staging_dir=$(mkdir -p {{dr_staging_dir}} && mktemp -d "{{dr_staging_dir}}/run.XXXXXX")
     staged_file="$staging_dir/$(basename "$output_file")"
-    # Asta takes a short query rather than instructions, so it gets a bare topic string.
-    # Unsloth Studio runs a local model, whose context window is small: it served
-    # phi-4 in 8192 tokens on an 8 GB GPU. The full template is 6,357 prompt tokens
-    # on its own, which leaves no room for the sources a run gathers, so the run
-    # plans, fetches, and only then fails -- Studio reports the overflow as "Local
-    # model never started producing output". The short form is 779 tokens.
-    case "{{provider}}" in
-        asta) template_file="{{templates_dir}}/disease_pathophysiology_research_asta.md" ;;
-        unsloth) template_file="{{templates_dir}}/disease_pathophysiology_research_short.md" ;;
-        *) template_file="{{templates_dir}}/disease_pathophysiology_research.md" ;;
-    esac
+    # The full template unless dr_template names another (Asta gets its own
+    # bare-topic template). See dr_template above and dismech.research_templates.
+    template_file=$(uv run python -m dismech.research_templates "{{provider}}" "{{dr_template}}" "{{templates_dir}}")
     echo "Researching: $disease_name [${mondo_id:-no MONDO ID}] ({{provider}}) -> $output_file"
     provider_arg=$([[ "{{provider}}" == "cborg" ]] && echo "--use-cborg" || echo "--provider {{provider}}")
     {{dr_client}} research \
