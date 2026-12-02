@@ -467479,7 +467479,7 @@ window.searchMetrics = {
   "total_disorder_pages": 4278,
   "total_subtypes": 5251,
   "total_disorders_and_subtypes": 9529,
-  "total_unique_evidence_sources": 64641,
+  "total_unique_evidence_sources": 64642,
   "total_unique_publications": 60301,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 317,

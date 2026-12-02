@@ -79,12 +79,40 @@ the curation work is in the member entries.
 
 `--series-dir DIR` writes one `<participant>.txt` per participant, listing
 the series names assigned to them (heaviest first), one per line. Each name is
-what the [`curate-series`](https://github.com/monarch-initiative/dismech/blob/main/.claude/skills/curate-series/SKILL.md)
+what the [`comprehensively-curate-phenotypic-series`](https://github.com/monarch-initiative/dismech/blob/main/.claude/skills/comprehensively-curate-phenotypic-series/SKILL.md)
 skill takes as its argument:
 
 ```bash
 just partition-entries --people 12 --by dismech-series \
     --series-dir tmp/series -o tmp/assignments.tsv
+```
+
+### Session links (`--links`)
+
+Add `--links` (with `--series-dir`) to write, next to each `<participant>.txt`,
+a `<participant>.links.md` with one Markdown list item per series. Each item
+links to a Claude Code on the web session that opens this repository with the
+first message already filled in:
+
+```
+https://claude.ai/code?repositories=monarch-initiative/dismech&prompt=<encoded prompt>
+```
+
+where the prompt, URL-encoded, is
+
+```
+Use the comprehensively-curate-phenotypic-series skill on the series: <Series name>
+```
+
+`repositories` and `prompt` are the documented pre-fill parameters
+([Claude Code on the web quickstart, "Pre-fill sessions"](https://code.claude.com/docs/en/web-quickstart.md)).
+No `environment` parameter is set, so each session uses the participant's
+default cloud environment. The prompt is filled into the input box, where the
+participant can review it before sending.
+
+```bash
+just partition-entries --people tmp/team.txt --by dismech-series \
+    --series-dir tmp/series --links -o tmp/assignments.tsv
 ```
 
 ## Weights (`--weight`)
