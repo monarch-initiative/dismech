@@ -2113,8 +2113,9 @@ check-codelists *files:
 #   just partition-entries --people tmp/people.txt --by omim-ps -o tmp/assignments.tsv
 # `--by dismech-series` groups by dismech's own series instead (entries with
 # >=2 subtypes, and groupings that cross-cut no other grouping); add
-# `--series-dir DIR` for one series-name list per participant. See
-# docs/partition-entries.md and the curate-series skill.
+# `--series-dir DIR` for one series-name list per participant, and `--links`
+# for a prefilled Claude Code on the web session link per series. See
+# docs/partition-entries.md and the comprehensively-curate-phenotypic-series skill.
 #   just partition-entries --people 26 --by dismech-series --series-dir tmp/series
 #   just partition-entries --people 26 --seed 7    # participant-1..participant-26
 #   just partition-entries --people "team-a,team-b,team-c"
