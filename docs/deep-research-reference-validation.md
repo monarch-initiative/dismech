@@ -100,6 +100,18 @@ Lookups are cached into `references_cache/`, the same directory the KB
 validators read. A reference checked at report time does not need re-fetching
 when it is later cited from a `kb/` entry.
 
+**A research run does not rewrite committed cache files.** Both paths pass
+deep-research-client's trust flag (0.2.16 and later): `--validation-trust-cache`
+on the research recipes and `--trust-cache` on `just validate-research-reference`.
+A reference already in `references_cache/` is read exactly as committed; only a
+reference not yet cached is fetched and written, as a new file to commit with the
+report. Before this, a run that cited a cached reference with no extractor stamp
+re-fetched it and rewrote its frontmatter (dismech#9963,
+deep-research-client#122), the problem `trust_cached_entries` in
+`conf/reference_validator_config.yaml` had already fixed for the KB validators.
+A tracked `references_cache/` file modified after a research run is therefore a
+bug to report, not a change to commit.
+
 ### Dataset and computation boundary
 
 Reference validation is intentionally literature-focused. It does not establish
@@ -292,8 +304,10 @@ just dr-validation-census --needs-review   # the reports flagged for a look
 ```
 
 It distinguishes reports validated at generation time (frontmatter block)
-from retro-fitted ones (body section only, whose counters are not
-machine-readable) and from the unvalidated majority. Rates come from the sums;
+from those whose validation failed before producing results (a block reading
+`status: failed`, written since deep-research-client 0.2.16, listed on their own
+by `--needs-review`), from retro-fitted ones (body section only, whose counters
+are not machine-readable) and from the unvalidated majority. Rates come from the sums;
 a key a report omits counts as zero. The same blind spots as the per-report
 block apply — it cannot see NEC, misattribution, or the snippet later pasted
 into `kb/`.
@@ -309,7 +323,13 @@ just research-comorbidity openai com_Foo__Bar
 ```
 
 The report is written to disk **before** validation runs, so a network failure
-during validation costs you the validation section, never the report.
+during validation costs you the validation results, never the report. Since
+deep-research-client 0.2.16 the failure is recorded in the report itself: its
+`reference_validation:` block reads `status: failed` with the error and
+`needs_review: true`, and the run exits 3. Re-run validation alone with
+`just validate-research-reference <report>`; do not re-run the provider.
+`just dr-validation-census` counts such reports as
+`validation failed`, apart from the validated ones.
 
 That preservation behavior is not permission for weak fallback. If a provider's
 scientific tools, data lake, or dataset access fail, retain the report but make
@@ -332,7 +352,7 @@ opt-in, so `dr_term_validation=''` does still skip it.
 The flags live in one place, the `dr_validation` variable in `project.justfile`:
 
 ```
-dr_validation := "--validate-references --validation-cache-dir references_cache"
+dr_validation := "--validate-references --validation-cache-dir references_cache --validation-trust-cache"
 ```
 
 Other options `deep-research-client` accepts, if you need them for a one-off

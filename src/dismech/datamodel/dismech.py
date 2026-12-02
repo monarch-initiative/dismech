@@ -127,7 +127,7 @@ NAMO = CurieNamespace('namo', 'https://w3id.org/monarch-initiative/namo/')
 OSDR = CurieNamespace('osdr', 'https://osdr.nasa.gov/bio/repo/data/studies/')
 PHENOPACKET_STORE = CurieNamespace('phenopacket-store', 'https://github.com/monarch-initiative/phenopacket-store/tree/main/notebooks/')
 PRIDE = CurieNamespace('pride', 'https://www.ebi.ac.uk/pride/archive/projects/')
-PROTEOMEXCHANGE = CurieNamespace('proteomexchange', 'https://www.ebi.ac.uk/pride/archive/projects/')
+PROTEOMEXCHANGE = CurieNamespace('proteomexchange', 'https://proteomecentral.proteomexchange.org/dataset/')
 SCEA = CurieNamespace('scea', 'https://www.ebi.ac.uk/gxa/sc/experiments/')
 SEPIO = CurieNamespace('sepio', 'https://w3id.org/sepio-model/')
 SKOS = CurieNamespace('skos', 'http://www.w3.org/2004/02/skos/core#')
@@ -1638,6 +1638,7 @@ class Dataset(YAMLRoot):
 
     accession: Union[str, DatasetAccession] = None
     title: Optional[str] = None
+    source_url: Optional[Union[str, URI]] = None
     description: Optional[str] = None
     organism: Optional[Union[dict, OrganismDescriptor]] = None
     data_type: Optional[Union[str, "DatasetTypeEnum"]] = None
@@ -1660,6 +1661,9 @@ class Dataset(YAMLRoot):
 
         if self.title is not None and not isinstance(self.title, str):
             self.title = str(self.title)
+
+        if self.source_url is not None and not isinstance(self.source_url, URI):
+            self.source_url = URI(self.source_url)
 
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)

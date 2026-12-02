@@ -35,7 +35,7 @@ requests, while a spec has to name node names that actually resolve. Committing
 the spec is what makes a run reproducible rather than hand-assembled and lost --
 the first one, zheng_2023_hmo_graft, had to be recovered from a committed
 report's citations file because no prompt for it existed in the repository.
-The `nam-mining` skill is the procedure for authoring one.
+The `nam-mining-dismech` skill is the procedure for authoring one.
 
 One field earns its place by what it prevents. `anchors_to_avoid` names the
 nodes a run should not land on and says why, because a provider matching an

@@ -2105,6 +2105,23 @@ update-coarse-phenotype-baseline:
 check-codelists *files:
     uv run dismech check-codelists "$@"
 
+# Partition disorder entries among N participants (or any labels) in balanced groups
+# that are never split. Default criterion `omim-ps`: one group per OMIM
+# phenotypic series plus every entry tied to it (by its own omimps_mappings or
+# a grouping's); entries with no series are excluded and counted. Writes a TSV
+# (person, group_id, group_label, entry_name, weight) and a summary to stderr.
+#   just partition-entries --people tmp/people.txt --by omim-ps -o tmp/assignments.tsv
+# `--by dismech-series` groups by dismech's own series instead (entries with
+# >=2 subtypes, and groupings that cross-cut no other grouping); add
+# `--series-dir DIR` for one series-name list per participant. See
+# docs/partition-entries.md and the curate-series skill.
+#   just partition-entries --people 26 --by dismech-series --series-dir tmp/series
+#   just partition-entries --people 26 --seed 7    # participant-1..participant-26
+#   just partition-entries --people "team-a,team-b,team-c"
+[group('Curation')]
+partition-entries *args:
+    uv run dismech partition-entries "$@"
+
 # Print a `definitions:` fragment for HDR UK Phenotype Library phenotype(s) and
 # cache their HDRUK: reference records. Needs network.
 #   just hdruk-definition PH304 PH3021
@@ -3006,10 +3023,17 @@ templates_dir := "templates"
 # at the end of the body, and a `reference_validation:` summary in the YAML
 # frontmatter. Lookups are cached into the same `references_cache/` the KB
 # validators read, so a reference checked here does not need re-fetching when it
-# is later cited from a `kb/` entry.
+# is later cited from a `kb/` entry. `--validation-trust-cache` (deep-research-client
+# >= 0.2.16) makes the run read a reference already in that directory exactly as
+# committed, never re-fetching or rewriting it; only new citations write files.
+# Without it a run re-fetched cached entries whose extractor stamp was missing and
+# rewrote their frontmatter (deep-research-client#122, dismech#9963).
 #
 # The report is written to disk BEFORE validation runs, so a network failure
-# during validation costs you the validation section, never the report.
+# during validation costs you the validation results, never the report. Since
+# 0.2.16 the report still records the attempt: its `reference_validation:` block
+# reads `status: failed`, with the error and `needs_review: true`, so a failed
+# run does not look like one that was never validated.
 #
 # THEREFORE: a non-zero exit from a research recipe does NOT mean the research
 # failed. Validation problems exit 3 with the report already saved. Do not re-run
@@ -3021,7 +3045,7 @@ templates_dir := "templates"
 # Not `dr_validation=''`: since deep-research-client 0.2.15 references are
 # validated by default, so an empty variable only drops our cache directory and
 # the run validates into ~/.deep_research_cache/references instead.
-dr_validation := "--validate-references --validation-cache-dir references_cache"
+dr_validation := "--validate-references --validation-cache-dir references_cache --validation-trust-cache"
 
 # Ontology term validation applied to a deep-research report as it is generated
 # (needs deep-research-client >= 0.2.11 and its `terms` extra, which pulls in
@@ -3306,7 +3330,7 @@ nam-mining-prompt slug:
 # templates/nam_mining/<slug>.yaml, because nothing here can derive them: which
 # systems a paper contains and which nodes are worth testing are the screener's
 # judgement. Committing the spec is what makes a run reproducible rather than
-# hand-assembled and lost. The `nam-mining` skill is the procedure for writing
+# hand-assembled and lost. The `nam-mining-dismech` skill is the procedure for writing
 # one, including the triage that decides whether a paper earns a run at all.
 #
 # The ninth variable is generated from the schema, so the prompt carries the link
@@ -3459,6 +3483,7 @@ discover-dbgap-immport *args="":
 #   just research-disorder openai Huntingtons_Disease --model gpt-4o
 #   just research-disorder cborg Crohn_Disease
 #   just research-disorder claude_code Sarcoidosis   # no extra key; reuses Claude Code creds
+#   just research-disorder unsloth Sarcoidosis       # local model; needs Unsloth Studio + UNSLOTH_API_KEY
 [group('Research')]
 research-disorder provider disorder *args="":
     #!/usr/bin/env bash
@@ -3857,7 +3882,8 @@ research-providers:
 #
 # Rewrites each report in place, replacing any previous `## Reference Validation`
 # section, so it is safe to re-run. Lookups land in `references_cache/` like every
-# other reference fetch.
+# other reference fetch; `--trust-cache` leaves the committed files there as they
+# are and only adds files for references not yet cached.
 #
 # NOTE the asymmetry with generation-time validation: this adds the markdown
 # section but NOT a `reference_validation:` frontmatter block. Upstream only
@@ -3888,6 +3914,7 @@ research-providers:
 validate-research-reference +args:
     {{dr_client}} validate-references \
         --cache-dir references_cache \
+        --trust-cache \
         --in-place \
         {{args}}
 

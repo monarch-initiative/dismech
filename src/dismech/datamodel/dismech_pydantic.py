@@ -217,7 +217,7 @@ linkml_meta = LinkMLMeta({'default_prefix': 'dismech',
                   'pride': {'prefix_prefix': 'pride',
                             'prefix_reference': 'https://www.ebi.ac.uk/pride/archive/projects/'},
                   'proteomexchange': {'prefix_prefix': 'proteomexchange',
-                                      'prefix_reference': 'https://www.ebi.ac.uk/pride/archive/projects/'},
+                                      'prefix_reference': 'https://proteomecentral.proteomexchange.org/dataset/'},
                   'scea': {'prefix_prefix': 'scea',
                            'prefix_reference': 'https://www.ebi.ac.uk/gxa/sc/experiments/'},
                   'sepio': {'prefix_prefix': 'sepio',
@@ -11279,7 +11279,13 @@ class Dataset(ConfiguredBaseModel):
                                                  'one exists, otherwise NCBIGene:.',
                                   'inlined_as_list': True,
                                   'name': 'genes',
-                                  'range': 'GeneOrProductDescriptor'}}})
+                                  'range': 'GeneOrProductDescriptor'},
+                        'source_url': {'description': 'Optional HTTPS landing page at '
+                                                      'the original hosting '
+                                                      'repository, when the accession '
+                                                      'resolver does not lead directly '
+                                                      'to a usable record.',
+                                       'name': 'source_url'}}})
 
     accession: str = Field(default=..., description="""Dataset accession identifier as a CURIE (e.g., geo:GSE67472)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Dataset'], 'implements': ['linkml:authoritative_reference']} })
     title: Optional[str] = Field(default=None, description="""Title of the publication""", json_schema_extra = { "linkml_meta": {'comments': ['The `linkml:title` annotation is INERT for '
@@ -11302,6 +11308,10 @@ class Dataset(ConfiguredBaseModel):
                       'the other two classes would then be asserting.'],
          'domain_of': ['Dataset', 'PublicationReference', 'TrackedIssue'],
          'implements': ['linkml:title']} })
+    source_url: Optional[str] = Field(default=None, description="""Optional HTTPS landing page at the original hosting repository, when the accession resolver does not lead directly to a usable record.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Dataset',
+                       'SurrogateEndpoint',
+                       'SurrogateEndpointCollection',
+                       'GeneClassificationCollection']} })
     description: Optional[str] = Field(default=None, description="""A description of the dataset. This may typically be redundant with the `title` slot, but the description is more human-readable and may be used to communicate nuances not captured by the rigid standardization of the title slot.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor',
                        'DietaryModification',
                        'GenomicRegion',
