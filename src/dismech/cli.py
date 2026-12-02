@@ -303,6 +303,11 @@ def partition_entries_command(
         resolve_path=True,
         help="Write one <participant>.txt per participant listing its series (group) names.",
     ),
+    links: bool = typer.Option(
+        False,
+        "--links",
+        help="With --series-dir, also write <participant>.links.md: one prefilled Claude Code on the web session link per series.",
+    ),
     unassigned: Path | None = typer.Option(
         None,
         "--unassigned",
@@ -345,6 +350,8 @@ def partition_entries_command(
             "duplicate names in people list", param_hint="--people"
         )
 
+    if links and series_dir is None:
+        raise typer.BadParameter("--links needs --series-dir", param_hint="--links")
     if series_dir is not None:
         try:
             part.participant_filenames(names)
@@ -375,7 +382,7 @@ def partition_entries_command(
     )
     typer.echo(report, err=True)
     if series_dir is not None:
-        part.write_series_lists(assignment, series_dir)
+        part.write_series_lists(assignment, series_dir, links=links)
     if unassigned is not None:
         unassigned.parent.mkdir(parents=True, exist_ok=True)
         unassigned.write_text(

@@ -1,9 +1,9 @@
 ---
-name: curate-series
+name: comprehensively-curate-phenotypic-series
 description: Use when asked to curate or review one dismech series by name, usually a series assigned by `just partition-entries --by dismech-series`. A series is a disorder entry with subtypes, or a grouping that is not a thematic cross-cut. Covers aligning the series with its OMIM phenotypic series, making sure every member disorder has an entry, completing each member's phenotypes, and checking subtype assignments, then opening PRs. Takes one argument, the series name.
 ---
 
-# curate-series
+# comprehensively-curate-phenotypic-series
 
 Bring one dismech **series** up to date as a unit. The only input is the
 series name, exactly as it appears in a `just partition-entries --by
@@ -27,7 +27,7 @@ after the other.
 ## When to use
 
 - "Curate the series Osteogenesis Imperfecta"
-- `/curate-series Glycogen Storage Diseases`
+- `/comprehensively-curate-phenotypic-series Glycogen Storage Diseases`
 - A participant working through the series list they were assigned
 
 Skip when:
@@ -137,6 +137,57 @@ For each member entry, and each subtype that carries its own phenotypes:
 - Wire phenotypes to the mechanism that produces them where the literature
   says so (`just list-disconnected-phenotypes kb/disorders/<Slug>.yaml`).
   Never add an edge just to clear a report.
+
+#### Finding the literature
+
+Search in layers, broadest authority first. Each layer is a PubMed query
+(E-utilities `esearch`, or the PubMed web search); the only thing you fill in
+is the series name, its MeSH heading, and its members' disease names.
+
+1. **GeneReviews.** Search the Bookshelf collection with the `[book]` field,
+   never `[TI]`, which matches nothing:
+
+   ```
+   genereviews[book] AND <disease name>[ti]
+   ```
+
+   Offline, `just check-genereviews kb/disorders/<Slug>.yaml` reports the
+   chapters the committed index already knows for an entry.
+
+2. **The series as a family**, anchored on its MeSH heading:
+
+   ```
+   "<Series MeSH heading>"[MeSH] AND ("Phenotype"[MeSH] OR "natural history"[tiab]
+     OR "clinical features"[tiab] OR "clinical manifestations"[tiab])
+   ```
+
+   Add `AND (review[pt] OR guideline[pt])` for an overview first. Add
+   `OR <stem>*[tiab]` inside the MeSH clause (for example `mucopolysaccharidos*`)
+   to catch recent papers that are not MeSH-indexed yet.
+
+3. **Per member or subtype**, pairing its MeSH heading or disease names with
+   one specific phenotype (`"<subtype heading>"[MeSH] AND "hearing loss"[tiab]`).
+   Aim for a quotable sentence that states the finding, not a paper about it.
+   For frequencies, look for natural-history cohorts and registry reports.
+
+4. **Orphanet** as a structured source: its HPO-coded phenotype rows carry a
+   frequency band and can be quoted directly (`ORPHA:<code>`, see
+   *Structured-Database Reference Sources* in CLAUDE.md).
+
+**Do not search a bare gene symbol in `[tiab]`.** Many symbols are ordinary
+abbreviations: `IDS` also means infectious diseases and infant-directed
+speech. Search the disease names, the MeSH heading, or the full gene or enzyme
+name (`"iduronate 2-sulfatase"[tiab]`) instead.
+
+**Rate limit.** Without an API key NCBI allows 3 requests a second. Pause one
+to two seconds between calls and retry after a pause on HTTP 429. If
+`NCBI_API_KEY` is set, pass it as `api_key=` (10 requests a second).
+
+**Bringing a paper in.** Cache each reference you cite with
+`just fetch-reference <ID>` (abstract by default; add `--force` for full text
+when the phenotype table is only in the body), quote from the cached file, and
+check the entry with `just count-verified-snippets kb/disorders/<Slug>.yaml`.
+A PubMed search result is a lead: the snippet comes from the cached reference.
 
 ### 5. Check subtype assignments
 
