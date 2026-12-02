@@ -35754,6 +35754,64 @@ window.searchData = [
     "causal_graph_longest_path": "9"
   },
   {
+    "name": "Ataxia With Oculomotor Apraxia Type 3",
+    "disease_id": "MONDO:0014084",
+    "category": "Mendelian",
+    "parents": [
+      "Autosomal Recessive Cerebellar Ataxia"
+    ],
+    "creation_date": "2026-12-01T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "The third-numbered locus of the ataxia with oculomotor apraxia series, proposed in 2012 on the strength of one consanguineous family. Four affected siblings had the clinical picture of AOA2 \u2014 ataxia, oculomotor apraxia, sensory axonal neuropathy, progressive distal muscular atrophy and cerebellar atrophy \u2014 without SETX variants; linkage placed the locus at 17p12-p13 and sequencing of the interval found a homozygous PIK3R5 missense variant, c.1885C>T (p.P629S).\nThe attribution has not held up, and this entry records that rather than a mechanism. PIK3R5 encodes p101, the regulatory subunit of class IB phosphoinositide 3-kinase, which is unrelated to the DNA single-strand-break repair and R-loop biology of APTX (AOA1) and SETX (AOA2), so nothing carries over from the sibling entries. No second family and no second PIK3R5 allele have been reported in fourteen years; a 52-patient Brazilian AOA cohort screened for PIK3R5 and found nothing; and the reported variant turns out to be a common allele, reaching a filtering allele frequency of 0.02622 in the population with the highest frequency and present in thirty homozygotes in gnomAD v4.1. On that basis the ClinGen Cerebellar Ataxia expert panel classified PIK3R5 for this disease as Disputed in April 2025.\nThe AOA field has reached the same place independently. A 2026 reappraisal of the series proposes dropping AOA3 from the numbered subtypes and holding PIK3R5-related ataxia as a candidate association pending replication, on three grounds: the single unreplicated family, the absence of further cases in any cohort, and the fact that PIK3R5 acts in phosphoinositide signalling rather than in the DNA damage response that unites the other four subtypes. That reappraisal is careful about what it is disputing \u2014 the original observation is not in question, only its nosological rank.\nSo the disease concept MONDO still carries has exactly one candidate gene, and the evidence for that gene is contested. No protein-function study and no animal model has reproduced the ataxia or the oculomotor phenotype, so the step between the reported variant and the cerebellar pathology is unstudied rather than merely unwritten. The pathophysiology below is deliberately two nodes and one hypothesis-scoped edge; the phenotypes are the four siblings' features and nothing more.",
+    "pathophysiology": [
+      "PIK3R5 p.P629S Homozygosity",
+      "Cerebellar and Vermian Degeneration"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [],
+    "phenotypes": [
+      "Ataxia",
+      "Oculomotor apraxia",
+      "Sensory axonal neuropathy",
+      "Distal amyotrophy",
+      "Cerebellar atrophy"
+    ],
+    "phenotype_categories": [
+      "Neurologic",
+      "Ophthalmologic",
+      "Musculoskeletal"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001251",
+      "HP:0000657",
+      "HP:0003390",
+      "HP:0003693",
+      "HP:0001272"
+    ],
+    "frequencies": [],
+    "genes": [
+      "PIK3R5"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Ataxia_With_Oculomotor_Apraxia_Type_3.yaml",
+    "page_url": "../pages/disorders/Ataxia_With_Oculomotor_Apraxia_Type_3.html",
+    "num_phenotypes": 5,
+    "num_pathophysiology": 2,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "2",
+    "causal_graph_longest_path": "1"
+  },
+  {
     "name": "Atelosteogenesis Type I",
     "disease_id": "MONDO:0007167",
     "category": "Mendelian",
@@ -133802,6 +133860,7 @@ window.searchData = [
       "Blood pressure control",
       "Kidney transplantation",
       "Plasma infusion (combined-genotype patients)",
+      "Genetic counseling",
       "Prostaglandin E2 analog (preclinical)"
     ],
     "environmental": [],
@@ -133811,9 +133870,9 @@ window.searchData = [
     "num_phenotypes": 10,
     "num_pathophysiology": 8,
     "num_genes": 3,
-    "num_treatments": 5,
-    "causal_graph_edges": "23",
-    "causal_graph_longest_path": "6"
+    "num_treatments": 6,
+    "causal_graph_edges": "29",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "DHRSX-Congenital Disorder of Glycosylation",
@@ -166390,6 +166449,92 @@ window.searchData = [
     "num_genes": 1,
     "num_treatments": 4,
     "causal_graph_edges": "50",
+    "causal_graph_longest_path": "8"
+  },
+  {
+    "name": "FGF10-Related Acinar Dysplasia",
+    "disease_id": "MONDO:0600017",
+    "category": "Mendelian",
+    "parents": [
+      "FGF10-Related Disorder",
+      "Lethal Lung Developmental Disorder"
+    ],
+    "creation_date": "2026-12-01T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "FGF10-related acinar dysplasia is a lethal congenital disorder of lung development in which the distal airways never branch far enough to build a gas-exchanging acinus. The lung is arrested at the pseudoglandular stage, resembling a lung of about 16 weeks' gestation, so at birth the acinar and alveolar architecture is absent and there are no gas-exchanging units. Affected neonates present from birth with respiratory failure that is refractory to support, because the lesion is the absence of a gas-exchange interface rather than a defect in surfactant or in vascular tone. Most die in the first days of life; the few who are supported for longer develop progressive interstitial fibrosis and pulmonary hypertension.\nAcinar dysplasia belongs to the lethal lung developmental disorders, a group told apart from one another by autopsy or biopsy histology rather than clinically, and whose histopathological appearances form a continuum. FGF10 is the mesenchymal ligand of the epithelial receptor FGFR2b that drives distal airway branching, so a reduction in FGF10 supply below the threshold the lung needs arrests branching at the point reached. Reported cases carry heterozygous FGF10 copy-number deletions or single-nucleotide variants. Heterozygous FGF10 loss of function also causes aplasia of lacrimal and salivary glands and lacrimo-auriculo-dento-digital syndrome without lethal lung disease, so the allele alone does not account for the lung phenotype; an additional hypomorphic non-coding allele acting on the same TBX4-FGF10-FGFR2 signalling axis has been proposed to explain why the lung is affected in these families. There is no disease-modifying treatment and care is supportive.\n",
+    "pathophysiology": [
+      "FGF10 Heterozygous Loss-of-Function Allele",
+      "Hypomorphic Non-Coding Variant in a Lung-Specific Enhancer Region",
+      "Reduced Mesenchymal FGF10 Signaling to Distal Lung Epithelium",
+      "Arrest of Distal Airway Branching Morphogenesis",
+      "Developmental Arrest at the Pseudoglandular Stage",
+      "Absence of Gas-Exchanging Acinar Units",
+      "Progressive Interstitial Fibrosis in Supported Survivors"
+    ],
+    "cell_types": [
+      "lung mesenchymal fibroblast",
+      "distal airway epithelial cell",
+      "pulmonary interstitial fibroblast"
+    ],
+    "cell_type_ids": [
+      "CL:0002553",
+      "CL:0002632",
+      "CL:0002241"
+    ],
+    "biological_processes": [
+      "FGF10-FGFR2b signaling",
+      "distal airway branching",
+      "alveolar development",
+      "respiratory gas exchange"
+    ],
+    "phenotypes": [
+      "Neonatal respiratory failure",
+      "Acinar dysplasia",
+      "Pulmonary hypoplasia",
+      "Pulmonary interstitial fibrosis",
+      "Pulmonary hypertension",
+      "Right ventricular failure",
+      "Neonatal death"
+    ],
+    "phenotype_categories": [
+      "Respiratory",
+      "Histopathology",
+      "Cardiovascular",
+      "Mortality"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0002878",
+      "HP:0033209",
+      "HP:0002089",
+      "HP:0002206",
+      "HP:0002092",
+      "HP:0001708"
+    ],
+    "frequencies": [
+      "OBLIGATE",
+      "FREQUENT"
+    ],
+    "genes": [
+      "FGF10"
+    ],
+    "treatments": [
+      "Supportive Intensive Care",
+      "Genetic Counseling"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "FGF10-Related_Acinar_Dysplasia.yaml",
+    "page_url": "../pages/disorders/FGF10-Related_Acinar_Dysplasia.html",
+    "num_phenotypes": 7,
+    "num_pathophysiology": 7,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "16",
     "causal_graph_longest_path": "8"
   },
   {
@@ -240825,6 +240970,74 @@ window.searchData = [
     "causal_graph_longest_path": "5"
   },
   {
+    "name": "Intellectual Developmental Disorder, Autosomal Dominant 70",
+    "disease_id": "MONDO:0859333",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-01T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "An autosomal dominant neurodevelopmental disorder caused by the recurrent de novo SETD2 missense variant c.5219G>A p.(Arg1740Gln). Affected individuals have intellectual disability, reported as mild to severe, with hypotonia, speech difficulties and a low-normal or small head circumference, and no major congenital anomalies. It shares its codon with Rabin-Pappas syndrome (p.(Arg1740Trp)) and a milder form of that disorder's phenotype and blood DNA hypermethylation episignature, which distinguishes both from the loss-of-function overgrowth disorder Luscan-Lumish syndrome. Fewer than ten patients have been reported.",
+    "pathophysiology": [
+      "SETD2 Codon-1740 Dysfunction",
+      "Dysregulated Cortical Arealization"
+    ],
+    "cell_types": [
+      "cerebral cortex neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0010012"
+    ],
+    "biological_processes": [
+      "cerebral cortex development"
+    ],
+    "phenotypes": [
+      "Intellectual disability",
+      "Low-normal to small head circumference",
+      "Hypotonia",
+      "Retrognathia",
+      "Behavioral abnormalities"
+    ],
+    "phenotype_categories": [
+      "Neurologic",
+      "Growth",
+      "Craniofacial",
+      "Behavioral"
+    ],
+    "phenotype_hpo_categories": [
+      "Head and Neck",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001249",
+      "HP:0040195",
+      "HP:0001252",
+      "HP:0000278",
+      "HP:0000708"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT"
+    ],
+    "genes": [
+      "SETD2 variants"
+    ],
+    "treatments": [
+      "Supportive and developmental care"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Intellectual_Developmental_Disorder_Autosomal_Dominant_70.yaml",
+    "page_url": "../pages/disorders/Intellectual_Developmental_Disorder,_Autosomal_Dominant_70.html",
+    "num_phenotypes": 5,
+    "num_pathophysiology": 2,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "6",
+    "causal_graph_longest_path": "2"
+  },
+  {
     "name": "Intellectual Developmental Disorder, Autosomal Dominant 72",
     "disease_id": "MONDO:0957397",
     "category": "Mendelian",
@@ -259923,6 +260136,89 @@ window.searchData = [
     "num_treatments": 0,
     "causal_graph_edges": "21",
     "causal_graph_longest_path": "7"
+  },
+  {
+    "name": "LZTFL1-Related Ciliopathy",
+    "disease_id": "MONDO:1040046",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-11-25T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "An autosomal recessive ciliopathy within the Bardet-Biedl syndrome (BBS) spectrum, designated BBS17, caused by biallelic loss-of-function variants in LZTFL1 (leucine zipper transcription factor like 1), a cytoplasmic BBSome-interacting regulator. LZTFL1 negatively regulates BBSome ciliary trafficking and hedgehog signalling; its loss dysregulates trafficking of ciliary membrane cargoes. The clinical picture is BBS - rod-cone dystrophy, obesity, cognitive impairment and renal dysfunction - with a distinctive mesoaxial (insertional) polydactyly, seen in most reported families, with Y-shaped metacarpals, and situs inversus in the founding family. Fewer than ten biallelic patients have been reported. It is distinct from the common-variant 3p21.31 severe-COVID-19 susceptibility signal near LZTFL1, which is a non-Mendelian association and is out of scope here.",
+    "pathophysiology": [
+      "LZTFL1 Loss of Function",
+      "Dysregulated BBSome Ciliary Trafficking",
+      "Hedgehog Pathway Activation",
+      "Photoreceptor Connecting Cilium Dysfunction",
+      "Hypothalamic Leptin Resistance"
+    ],
+    "cell_types": [
+      "rod photoreceptor cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000604"
+    ],
+    "biological_processes": [
+      "protein localization to cilium",
+      "intraciliary transport",
+      "smoothened signaling pathway",
+      "photoreceptor cell outer segment organization",
+      "leptin-mediated signaling pathway"
+    ],
+    "phenotypes": [
+      "Rod-cone dystrophy",
+      "Mesoaxial polydactyly",
+      "Situs inversus",
+      "Obesity",
+      "Cognitive impairment",
+      "Renal dysfunction",
+      "Severe short stature"
+    ],
+    "phenotype_categories": [
+      "Ophthalmologic",
+      "Musculoskeletal",
+      "Developmental",
+      "Metabolic",
+      "Neurologic",
+      "Renal",
+      "Growth"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Eye",
+      "Genitourinary",
+      "Growth",
+      "Limbs",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0000510",
+      "HP:0100260",
+      "HP:0001696",
+      "HP:0001513",
+      "HP:0100543",
+      "HP:0000077",
+      "HP:0003510"
+    ],
+    "frequencies": [],
+    "genes": [
+      "LZTFL1 variants"
+    ],
+    "treatments": [
+      "Supportive and multidisciplinary care"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "LZTFL1-Related_Ciliopathy.yaml",
+    "page_url": "../pages/disorders/LZTFL1-Related_Ciliopathy.html",
+    "num_phenotypes": 7,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "12",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Labyrinthitis",
@@ -293370,7 +293666,7 @@ window.searchData = [
     "causal_graph_longest_path": "3"
   },
   {
-    "name": "microphthalmia, syndromic 11",
+    "name": "Microphthalmia, Syndromic 11",
     "disease_id": "MONDO:0013734",
     "category": "Mendelian",
     "parents": [
@@ -293401,8 +293697,11 @@ window.searchData = [
     "biological_processes": [
       "forebrain development",
       "optic nerve development",
+      "camera-type eye morphogenesis",
+      "closure of optic fissure",
       "retinal ganglion cell axon guidance",
       "axon guidance",
+      "commissural neuron axon guidance",
       "roof of mouth development"
     ],
     "phenotypes": [
@@ -293435,17 +293734,18 @@ window.searchData = [
     ],
     "treatments": [
       "Orofacial cleft surgical repair",
+      "Multidisciplinary neonatal and ophthalmic supportive care",
       "Genetic counseling"
     ],
     "environmental": [],
     "biochemical": [],
     "source_file": "Microphthalmia_Syndromic_11.yaml",
-    "page_url": "../pages/disorders/microphthalmia,_syndromic_11.html",
+    "page_url": "../pages/disorders/Microphthalmia,_Syndromic_11.html",
     "num_phenotypes": 5,
     "num_pathophysiology": 6,
     "num_genes": 1,
-    "num_treatments": 2,
-    "causal_graph_edges": "16",
+    "num_treatments": 3,
+    "causal_graph_edges": "19",
     "causal_graph_longest_path": "5"
   },
   {
@@ -303402,6 +303702,143 @@ window.searchData = [
     "num_treatments": 4,
     "causal_graph_edges": "30",
     "causal_graph_longest_path": "6"
+  },
+  {
+    "name": "Multiple Mitochondrial Dysfunctions Syndrome 3",
+    "disease_id": "MONDO:0014132",
+    "category": "Mendelian",
+    "parents": [
+      "Fatal Multiple Mitochondrial Dysfunctions Syndrome",
+      "Mitochondrial iron-sulfur cluster assembly disorder"
+    ],
+    "creation_date": "2026-11-19T04:30:00Z",
+    "updated_date": null,
+    "subtypes": [
+      "Neonatal",
+      "Infantile",
+      "Childhood"
+    ],
+    "description": "Multiple mitochondrial dysfunctions syndrome 3 (MMDS3) is an autosomal recessive mitochondrial disorder caused by biallelic variants in IBA57, a late-acting factor of mitochondrial iron-sulfur cluster assembly. IBA57 binds ISCA2 through a bridging [2Fe-2S] cluster and, with ISCA1, carries out the reductive fusion of two [2Fe-2S] clusters into the [4Fe-4S] clusters that respiratory complexes I and II, mitochondrial aconitase and lipoic acid synthase require. Because the lesion is specific to that late step, [2Fe-2S] proteins such as ferrochelatase are spared, while loss of lipoic acid synthase strips the lipoyl cofactor from pyruvate dehydrogenase, 2-oxoglutarate dehydrogenase, branched-chain ketoacid dehydrogenase and the glycine cleavage H protein. A 2024 pooled analysis sorts the 46 reported MMDS3 patients into three subtypes by age at onset: neonatal, with hypotonia, respiratory distress and death within three months; infantile, the largest group, with motor regression and cavitating leukoencephalopathy that then stabilizes; and childhood, in which visual impairment is commonest. The separately numbered allelic disorder SPG74, a slowly progressive spastic paraplegia with optic atrophy, is curated elsewhere in dismech and is not one of these three subtypes.\n",
+    "pathophysiology": [
+      "Biallelic IBA57 Variants",
+      "Excessive Proteolytic Degradation of IBA57",
+      "Loss of the [2Fe-2S]-Bridged ISCA2-IBA57 Complex",
+      "Failure of Reductive [2Fe-2S] Fusion into [4Fe-4S] Clusters",
+      "Reduced NFU1 Protein Level",
+      "Deficiency of Mitochondrial [4Fe-4S] Client Enzymes",
+      "Respiratory Complex I and II Deficiency",
+      "Lipoic Acid Synthase Deficiency",
+      "Loss of Protein Lipoylation",
+      "Glycine Cleavage System Failure",
+      "2-Oxoacid Dehydrogenase Deficiency",
+      "Mitochondrial Aconitase Deficiency",
+      "Mitochondrial Structural Damage",
+      "White Matter Energy Failure"
+    ],
+    "cell_types": [
+      "skeletal muscle fiber",
+      "oligodendrocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0008002",
+      "CL:0000128"
+    ],
+    "biological_processes": [
+      "[4Fe-4S] cluster assembly",
+      "oxidative phosphorylation",
+      "protein lipoylation",
+      "glycine decarboxylation via glycine cleavage system",
+      "tricarboxylic acid cycle"
+    ],
+    "phenotypes": [
+      "Hypotonia",
+      "Respiratory failure",
+      "Arthrogryposis multiplex congenita",
+      "Microcephaly",
+      "Cavitating leukodystrophy",
+      "Developmental regression",
+      "Hyperglycinemia",
+      "Lactic acidosis",
+      "Decreased activity of mitochondrial complex I",
+      "Decreased activity of mitochondrial complex II",
+      "Cerebral atrophy",
+      "Spastic tetraplegia",
+      "Congenital brain malformation",
+      "Abnormal pyramidal sign",
+      "Dysphagia",
+      "Visual impairment",
+      "Seizure",
+      "Intrauterine growth retardation",
+      "Ventriculomegaly",
+      "Hypotonia in the neonatal subtype",
+      "Respiratory distress in the neonatal subtype"
+    ],
+    "phenotype_categories": [
+      "Neurological",
+      "Respiratory",
+      "Musculoskeletal",
+      "Laboratory",
+      "Gastrointestinal",
+      "Ophthalmological",
+      "Prenatal"
+    ],
+    "phenotype_hpo_categories": [
+      "Cellular",
+      "Digestive",
+      "Eye",
+      "Growth",
+      "Head and Neck",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0001252",
+      "HP:0002878",
+      "HP:0002804",
+      "HP:0000252",
+      "HP:0033369",
+      "HP:0033044",
+      "HP:0002154",
+      "HP:0003128",
+      "HP:0011923",
+      "HP:0008314",
+      "HP:0002059",
+      "HP:0002510",
+      "HP:0012443",
+      "HP:0007256",
+      "HP:0002015",
+      "HP:0000505",
+      "HP:0001250",
+      "HP:0001511",
+      "HP:0002119",
+      "HP:0002643"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "IBA57"
+    ],
+    "treatments": [
+      "Antiepileptic pharmacotherapy",
+      "Genetic counseling"
+    ],
+    "environmental": [
+      "Intercurrent infection or vaccination"
+    ],
+    "biochemical": [],
+    "source_file": "Multiple_Mitochondrial_Dysfunctions_Syndrome_3.yaml",
+    "page_url": "../pages/disorders/Multiple_Mitochondrial_Dysfunctions_Syndrome_3.html",
+    "num_phenotypes": 21,
+    "num_pathophysiology": 14,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "29",
+    "causal_graph_longest_path": "10"
   },
   {
     "name": "Multiple Mitochondrial Dysfunctions Syndrome 4",
@@ -376580,6 +377017,119 @@ window.searchData = [
     "causal_graph_longest_path": "9"
   },
   {
+    "name": "Rabin-Pappas Syndrome",
+    "disease_id": "MONDO:0035706",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-11-25T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "An autosomal dominant neurodevelopmental disorder caused by the recurrent de novo SETD2 missense variant c.5218C>T p.(Arg1740Trp). SETD2 is the sole methyltransferase for histone H3 lysine-36 trimethylation (H3K36me3) and also methylates alpha-tubulin at lysine 40. Affected individuals have microcephaly, profound developmental impairment with little or no speech, and congenital anomalies of several organ systems (cardiac, genitourinary, ophthalmic, hearing, skeletal), with severe failure to thrive, hypotonia and hyponatremia. The phenotype is more severe than, and distinct from, the loss-of-function overgrowth disorder Luscan-Lumish syndrome, and the variant is predicted to act by gain or alteration of function.",
+    "pathophysiology": [
+      "SETD2 Codon-1740 Dysfunction",
+      "Dysregulated Cortical Arealization"
+    ],
+    "cell_types": [
+      "cerebral cortex neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0010012"
+    ],
+    "biological_processes": [
+      "cerebral cortex development"
+    ],
+    "phenotypes": [
+      "Progressive microcephaly",
+      "Profound intellectual disability",
+      "Hypotonia",
+      "Failure to thrive",
+      "Hyponatremia",
+      "Seizures",
+      "Congenital heart malformation",
+      "Absent speech",
+      "Facial dysmorphism",
+      "Retinal involvement (Coats disease)",
+      "Hearing impairment",
+      "Cryptorchidism",
+      "Respiratory compromise (tracheomalacia)",
+      "Cerebellar hypoplasia",
+      "Motor delay",
+      "Skeletal anomalies",
+      "Hypertelorism",
+      "Micrognathia",
+      "Feeding difficulties"
+    ],
+    "phenotype_categories": [
+      "Neurologic",
+      "Growth",
+      "Metabolic",
+      "Cardiovascular",
+      "Craniofacial",
+      "Ophthalmologic",
+      "Otologic",
+      "Genitourinary",
+      "Respiratory",
+      "Musculoskeletal"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Digestive",
+      "Ear",
+      "Eye",
+      "Genitourinary",
+      "Growth",
+      "Head and Neck",
+      "Integument",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0000252",
+      "HP:0002187",
+      "HP:0001252",
+      "HP:0001508",
+      "HP:0002902",
+      "HP:0001250",
+      "HP:0001627",
+      "HP:0001344",
+      "HP:0001999",
+      "HP:0007763",
+      "HP:0000365",
+      "HP:0000028",
+      "HP:0002779",
+      "HP:0001321",
+      "HP:0001270",
+      "HP:0000924",
+      "HP:0000316",
+      "HP:0000347",
+      "HP:0011968"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OBLIGATE"
+    ],
+    "genes": [
+      "SETD2 variants"
+    ],
+    "treatments": [
+      "Supportive and developmental care",
+      "Sodium supplementation"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Rabin-Pappas_Syndrome.yaml",
+    "page_url": "../pages/disorders/Rabin-Pappas_Syndrome.html",
+    "num_phenotypes": 19,
+    "num_pathophysiology": 2,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "23",
+    "causal_graph_longest_path": "2"
+  },
+  {
     "name": "Rabson-Mendenhall Syndrome",
     "disease_id": "MONDO:0009874",
     "category": "Endocrine",
@@ -416720,6 +417270,93 @@ window.searchData = [
     "causal_graph_longest_path": "11"
   },
   {
+    "name": "Spinocerebellar Ataxia Type 14",
+    "disease_id": "MONDO:0011540",
+    "category": "Mendelian",
+    "parents": [
+      "Autosomal Dominant Cerebellar Ataxia Type I"
+    ],
+    "creation_date": "2026-11-03T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Spinocerebellar ataxia type 14 (SCA14) is an autosomal dominant, slowly progressive cerebellar ataxia caused by heterozygous missense variants, and rarely in-frame deletions, in PRKCG, which encodes protein kinase C gamma (PKCgamma), a calcium- and diacylglycerol-activated serine/threonine kinase that is highly expressed in cerebellar Purkinje cells. It was the first dominant, nonepisodic spinocerebellar ataxia shown to be caused by a conventional coding variant rather than a nucleotide repeat expansion. Most variants cluster in the regulatory C1 domain; a minority lie in the C2 and catalytic domains. The clinical picture is mainly pure ataxia with dysarthria and nystagmus, with onset from childhood to the seventh decade, often accompanied by action or axial myoclonus, dystonia, tremor or mild cognitive-affective disturbance; about a third of patients have a complex phenotype. Cerebellar atrophy is most pronounced in the upper vermis and anterior lobe, and symmetric T2 hyperintensity of the dentate nuclei has been proposed as a supportive MRI sign. Life span is not shortened. The mechanism is unsettled: several C1-domain variants raise basal kinase activity by impairing autoinhibition, but variants in other domains act differently, and mutant PKCgamma also mislocalizes, aggregates and interferes with wild-type PKC in Purkinje cells. Treatment is supportive.",
+    "pathophysiology": [
+      "PRKCG Missense Variant",
+      "Impaired PKCgamma Autoinhibition with Raised Basal Kinase Activity",
+      "Mutant PKCgamma Mislocalization and Aggregation",
+      "Dominant-Negative Disruption of Purkinje Cell Synapse Refinement",
+      "Purkinje Cell Dysfunction and Degeneration"
+    ],
+    "cell_types": [
+      "Purkinje cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000121"
+    ],
+    "biological_processes": [
+      "protein kinase C signaling",
+      "synapse pruning",
+      "long-term synaptic depression"
+    ],
+    "phenotypes": [
+      "Cerebellar ataxia",
+      "Dysarthria",
+      "Nystagmus",
+      "Myoclonus",
+      "Dystonia",
+      "Cognitive impairment",
+      "Tremor",
+      "Parkinsonism",
+      "Peripheral neuropathy",
+      "Cerebellar atrophy",
+      "Dysphagia"
+    ],
+    "phenotype_categories": [
+      "Neurologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Eye",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0002073",
+      "HP:0001260",
+      "HP:0000639",
+      "HP:0034360",
+      "HP:0001332",
+      "HP:0100543",
+      "HP:0001337",
+      "HP:0001300",
+      "HP:0009830",
+      "HP:0001272",
+      "HP:0002015"
+    ],
+    "frequencies": [],
+    "genes": [
+      "PRKCG"
+    ],
+    "treatments": [
+      "Physical Therapy",
+      "Occupational Therapy",
+      "Clonazepam or Valproic Acid for Axial Myoclonus",
+      "Speech-Language Therapy",
+      "Food Consistency Modification for Dysphagia",
+      "Avoidance of Alcohol and Sedation",
+      "Yearly Neurologic and Rehabilitation Surveillance"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Spinocerebellar_Ataxia_Type_14.yaml",
+    "page_url": "../pages/disorders/Spinocerebellar_Ataxia_Type_14.html",
+    "num_phenotypes": 11,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 7,
+    "causal_graph_edges": "23",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Spinocerebellar Ataxia Type 15/16",
     "disease_id": "MONDO:0011694",
     "category": "Mendelian",
@@ -442823,6 +443460,116 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Trichuriasis",
+    "disease_id": "MONDO:0005996",
+    "category": "Infectious Disease",
+    "parents": [
+      "Soil-transmitted helminthiasis",
+      "Neglected tropical disease"
+    ],
+    "creation_date": "2026-12-01T02:59:08Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Trichuriasis (whipworm infection) is a soil-transmitted helminthiasis caused by the nematode Trichuris trichiura. Infection follows ingestion of embryonated eggs from faecally contaminated soil, food, or water; the eggs hatch in the intestine and larvae moult within intestinal epithelial cells, with adult worms coming to lie in a partially intracellular niche in the caecum and colon, their slender anterior end embedded in the mucosa. Most infections are light and asymptomatic, but a heavy worm burden produces chronic colitis, the Trichuris dysentery syndrome (chronic bloody diarrhoea, rectal prolapse, anaemia, poor growth and finger clubbing), iron-deficiency anaemia from chronic intestinal blood loss, and growth stunting and cognitive impairment in children.",
+    "pathophysiology": [
+      "Ingestion of embryonated Trichuris trichiura eggs",
+      "Larval hatching and moulting within intestinal epithelial cells",
+      "Adult whipworm colonisation of the caecum and colon",
+      "Trichuris anterior-end embedding in colonic mucosa",
+      "Colonic mucosal mechanical and chemical injury",
+      "Chronic intestinal blood loss",
+      "Intestinal mucosal nerve plexus stimulation",
+      "Chronic colonic inflammation",
+      "Type 2 anti-parasite immune response",
+      "Caecal worm-burden complications",
+      "Systemic inflammatory growth suppression"
+    ],
+    "cell_types": [
+      "colon epithelial cell"
+    ],
+    "cell_type_ids": [
+      "CL:0011108"
+    ],
+    "biological_processes": [
+      "inflammatory response",
+      "tumor necrosis factor production",
+      "type 2 immune response"
+    ],
+    "phenotypes": [
+      "Abdominal pain",
+      "Diarrhea",
+      "Chronic diarrhea",
+      "Bloody diarrhea",
+      "Hematochezia",
+      "Nausea",
+      "Vomiting",
+      "Anemia",
+      "Colitis",
+      "Rectal prolapse",
+      "Clubbing of fingers",
+      "Growth delay",
+      "Malnutrition",
+      "Cognitive impairment",
+      "Appendicitis",
+      "Intestinal obstruction",
+      "Intussusception"
+    ],
+    "phenotype_categories": [
+      "Gastrointestinal",
+      "Hematologic",
+      "Other",
+      "Growth",
+      "Constitutional",
+      "Neurologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Constitutional",
+      "Digestive",
+      "Growth",
+      "Immune",
+      "Limbs",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0002027",
+      "HP:0002014",
+      "HP:0002028",
+      "HP:0025085",
+      "HP:0002573",
+      "HP:0002018",
+      "HP:0002013",
+      "HP:0004840",
+      "HP:0002583",
+      "HP:0002035",
+      "HP:0100759",
+      "HP:0001510",
+      "HP:0004395",
+      "HP:0100543",
+      "HP:6000143",
+      "HP:0005214",
+      "HP:0002576"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Benzimidazole anthelmintic therapy",
+      "Oxantel pamoate plus albendazole combination therapy"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Trichuriasis.yaml",
+    "page_url": "../pages/disorders/Trichuriasis.html",
+    "num_phenotypes": 17,
+    "num_pathophysiology": 11,
+    "num_genes": 0,
+    "num_treatments": 2,
+    "causal_graph_edges": "31",
+    "causal_graph_longest_path": "7"
+  },
+  {
     "name": "Triglyceride Storage Disease Type 1",
     "disease_id": "MONDO:0008601",
     "category": "Mendelian",
@@ -465961,17 +466708,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4263,
-  "total_subtypes": 5246,
-  "total_disorders_and_subtypes": 9509,
-  "total_unique_evidence_sources": 64378,
-  "total_unique_publications": 60165,
+  "total_disorder_pages": 4271,
+  "total_subtypes": 5249,
+  "total_disorders_and_subtypes": 9520,
+  "total_unique_evidence_sources": 64555,
+  "total_unique_publications": 60219,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 317,
-  "total_pathographs": 4261,
-  "total_unique_pathological_events": 28338,
-  "total_modules": 244,
-  "total_research_reports": 4366,
+  "total_pathographs": 4269,
+  "total_unique_pathological_events": 28378,
+  "total_modules": 245,
+  "total_research_reports": 4375,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 163
