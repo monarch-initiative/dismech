@@ -267014,6 +267014,113 @@ window.searchData = [
     "causal_graph_longest_path": "5"
   },
   {
+    "name": "Lipid Storage Myopathy Due to Flavin Adenine Dinucleotide Synthetase Deficiency",
+    "disease_id": "MONDO:0009703",
+    "category": "Mendelian",
+    "parents": [
+      "Lipid Storage Myopathy",
+      "Disorder of Riboflavin Metabolism",
+      "Inborn Error of Metabolism"
+    ],
+    "creation_date": "2026-11-30T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Lipid storage myopathy due to flavin adenine dinucleotide (FAD) synthetase deficiency is an autosomal recessive inborn error of flavin cofactor metabolism caused by biallelic FLAD1 variants. FLAD1 encodes FAD synthase, which converts flavin mononucleotide (FMN) into FAD. Reduced FAD synthesis lowers the mitochondrial supply of FAD to flavoenzymes, producing the biochemical picture of multiple acyl-CoA dehydrogenase deficiency (elevated acylcarnitines and organic aciduria) together with combined respiratory-chain deficiency and a lipid storage myopathy. Severity follows an allelic series. In the first reported cohort, biallelic frameshift variants in the N-terminal molybdopterin-binding domain mostly gave infantile hypotonia, feeding difficulties, respiratory failure and early death, whereas single amino acid changes in the C-terminal FAD synthase domain gave a milder, later-onset myopathy that responded to riboflavin. Later patients homozygous for an exon 2 nonsense variant have had outcomes ranging from a marked riboflavin response to a severe, poorly responsive course.",
+    "pathophysiology": [
+      "FLAD1 FAD Synthase Deficiency",
+      "Mitochondrial Flavoprotein Cofactor Insufficiency",
+      "Impaired Mitochondrial Fatty Acid Beta-Oxidation",
+      "Combined Respiratory Chain Deficiency",
+      "Skeletal Muscle Lipid Accumulation"
+    ],
+    "cell_types": [
+      "skeletal muscle fiber"
+    ],
+    "cell_type_ids": [
+      "CL:0000188"
+    ],
+    "biological_processes": [
+      "FAD biosynthetic process",
+      "fatty acid beta-oxidation",
+      "respiratory electron transport chain",
+      "lipid storage"
+    ],
+    "phenotypes": [
+      "Increased intramyocellular lipid droplets",
+      "Hypotonia",
+      "Muscle weakness",
+      "Gowers sign",
+      "Dysphagia",
+      "Feeding difficulties",
+      "Weakness of facial musculature",
+      "Bulbar palsy",
+      "Respiratory insufficiency",
+      "Scoliosis",
+      "Cardiomyopathy",
+      "Elevated circulating acylcarnitine concentration",
+      "Ethylmalonic aciduria",
+      "Decreased activity of mitochondrial respiratory chain",
+      "Lactic acidosis",
+      "Adrenal insufficiency"
+    ],
+    "phenotype_categories": [
+      "Musculoskeletal",
+      "Neurological",
+      "Gastrointestinal",
+      "Respiratory",
+      "Cardiovascular",
+      "Laboratory",
+      "Endocrine"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Cellular",
+      "Digestive",
+      "Endocrine",
+      "Genitourinary",
+      "Head and Neck",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0012240",
+      "HP:0001252",
+      "HP:0001324",
+      "HP:0003391",
+      "HP:0002015",
+      "HP:0011968",
+      "HP:0030319",
+      "HP:0001283",
+      "HP:0002093",
+      "HP:0002650",
+      "HP:0001638",
+      "HP:0045045",
+      "HP:0003219",
+      "HP:0008972",
+      "HP:0003128",
+      "HP:0000846"
+    ],
+    "frequencies": [],
+    "genes": [
+      "FLAD1"
+    ],
+    "treatments": [
+      "Riboflavin Supplementation"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Lipid_Storage_Myopathy_Due_to_Flavin_Adenine_Dinucleotide_Synthetase_Deficiency.yaml",
+    "page_url": "../pages/disorders/Lipid_Storage_Myopathy_Due_to_Flavin_Adenine_Dinucleotide_Synthetase_Deficiency.html",
+    "num_phenotypes": 16,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "20",
+    "causal_graph_longest_path": "5"
+  },
+  {
     "name": "Lipoic Acid Synthetase Deficiency",
     "disease_id": "MONDO:0013762",
     "category": "Mendelian",
@@ -290296,6 +290403,89 @@ window.searchData = [
     "num_treatments": 6,
     "causal_graph_edges": "19",
     "causal_graph_longest_path": "4"
+  },
+  {
+    "name": "Methamphetamine Dependence",
+    "disease_id": "MONDO:0005419",
+    "category": "Psychiatric",
+    "parents": [
+      "Substance Use Disorder",
+      "Mental Health Disorder"
+    ],
+    "creation_date": "2026-11-19T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Methamphetamine dependence is a chronic, relapsing disorder of compulsive methamphetamine use. Its pharmacology is the thing that separates it from the other stimulant use disorders, and the separation is mechanistic rather than one of degree: amphetamines are the only widely used drug class that releases transmitter without exocytosis. Methamphetamine is carried into the neuron by the same transporters that would clear dopamine, empties the vesicular stores into the cytosol, and then drives dopamine out through the plasma-membrane carrier running backwards. Cocaine, by contrast, only blocks that carrier. What follows downstream is the shared addiction cycle. As with cocaine, no pharmacotherapy is approved, though one combination has a positive randomised trial with a small absolute effect.",
+    "pathophysiology": [
+      "Vesicular Monoamine Store Depletion",
+      "Reverse Transport of Dopamine Through the Plasma Membrane Carrier",
+      "Elevated Synaptic Dopamine in the Nucleus Accumbens",
+      "Striatal Dopamine Transporter Downregulation",
+      "Incentive Salience and Methamphetamine Cue Reactivity",
+      "Reward Deficit and Stress-System Recruitment in Methamphetamine Abstinence",
+      "Methamphetamine Withdrawal Syndrome",
+      "Prefrontal Executive Control Deficit",
+      "Compulsive Methamphetamine Seeking and Loss of Control",
+      "Sustained Methamphetamine Exposure"
+    ],
+    "cell_types": [
+      "dopaminergic neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0000700"
+    ],
+    "biological_processes": [
+      "non-exocytic dopamine release",
+      "mesolimbic dopamine release",
+      "drug-cue conditioning and habit learning",
+      "reduced mesolimbic dopamine signalling",
+      "corticotropin-releasing factor signalling in the extended amygdala",
+      "prefrontal glutamatergic projection signalling"
+    ],
+    "phenotypes": [
+      "Addictive methamphetamine use",
+      "Psychosis",
+      "Hallucinations",
+      "Paranoia",
+      "Dysphoria",
+      "Excessive daytime somnolence",
+      "Polyphagia",
+      "Cognitive impairment"
+    ],
+    "phenotype_categories": [
+      "Behavioral",
+      "Neurologic",
+      "Metabolic"
+    ],
+    "phenotype_hpo_categories": [
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0033519",
+      "HP:0000709",
+      "HP:0000738",
+      "HP:0011999",
+      "HP:0033838",
+      "HP:0001262",
+      "HP:0002591",
+      "HP:0100543"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Extended-release naltrexone with extended-release bupropion",
+      "Contingency management with a community reinforcement approach"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Methamphetamine_Dependence.yaml",
+    "page_url": "../pages/disorders/Methamphetamine_Dependence.html",
+    "num_phenotypes": 8,
+    "num_pathophysiology": 10,
+    "num_genes": 0,
+    "num_treatments": 2,
+    "causal_graph_edges": "23",
+    "causal_graph_longest_path": "9"
   },
   {
     "name": "Methanol Poisoning",
@@ -366138,6 +366328,89 @@ window.searchData = [
     "num_treatments": 3,
     "causal_graph_edges": "24",
     "causal_graph_longest_path": "6"
+  },
+  {
+    "name": "Progressive Multifocal Leukoencephalopathy",
+    "disease_id": "MONDO:0016318",
+    "category": "Infectious Disease",
+    "parents": [
+      "Infectious encephalitis",
+      "Demyelinating disease of the central nervous system",
+      "Opportunistic infection"
+    ],
+    "creation_date": "2026-12-01T03:19:34Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Progressive multifocal leukoencephalopathy (PML) is a demyelinating disease of the central nervous system caused by lytic reactivation of JC polyomavirus (JCV) in hosts with impaired cell-mediated immunity. JCV is acquired asymptomatically in most of the population and persists for life in the kidney and lymphoid tissue; profound and prolonged loss of cellular immunity -- from HIV/AIDS, haematological malignancy, organ transplantation, or immunosuppressant drugs such as natalizumab and rituximab -- permits the virus to reactivate, acquire rearrangements of its non-coding control region (NCCR) that make it neurotropic, reach the brain, and lytically infect oligodendrocytes and astrocytes. The resulting multifocal demyelination of cerebral white matter produces subacute, progressive focal neurological deficits, and there is no effective anti-JCV antiviral: survival depends on restoring the host immune response, which itself can precipitate a destructive immune reconstitution inflammatory syndrome (PML-IRIS).",
+    "pathophysiology": [
+      "Immunosuppression-permitted JC virus reactivation",
+      "Emergence of neurotropic NCCR-rearranged JC virus",
+      "Lytic JC virus infection of glia",
+      "Multifocal demyelination of cerebral white matter",
+      "PML immune reconstitution inflammatory syndrome"
+    ],
+    "cell_types": [
+      "JCV-specific CD4-positive T cell",
+      "JCV-specific CD8-positive cytotoxic T cell",
+      "oligodendrocyte",
+      "astrocyte",
+      "CD4-positive T cell (reconstituting)"
+    ],
+    "cell_type_ids": [
+      "CL:0000624",
+      "CL:0000625",
+      "CL:0000128",
+      "CL:0000127"
+    ],
+    "biological_processes": [
+      "adaptive immune response",
+      "viral genome replication",
+      "viral release from host cell by cytolysis",
+      "oligodendrocyte apoptotic process",
+      "inflammatory response"
+    ],
+    "phenotypes": [
+      "Hemiparesis",
+      "Cognitive impairment",
+      "Visual impairment",
+      "Aphasia",
+      "Ataxia",
+      "Seizure"
+    ],
+    "phenotype_categories": [
+      "Neurological"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001269",
+      "HP:0100543",
+      "HP:0000505",
+      "HP:0002381",
+      "HP:0001251",
+      "HP:0001250"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Reversal of immunosuppression and immune restoration",
+      "Checkpoint inhibition (pembrolizumab)",
+      "Virus-specific (BK/JC) T-cell adoptive therapy",
+      "Corticosteroids for PML-IRIS",
+      "Attempted direct anti-JCV antiviral therapy (no proven benefit)"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Progressive_Multifocal_Leukoencephalopathy.yaml",
+    "page_url": "../pages/disorders/Progressive_Multifocal_Leukoencephalopathy.html",
+    "num_phenotypes": 6,
+    "num_pathophysiology": 5,
+    "num_genes": 0,
+    "num_treatments": 5,
+    "causal_graph_edges": "15",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Progressive Muscular Atrophy",
@@ -465438,17 +465711,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4257,
+  "total_disorder_pages": 4260,
   "total_subtypes": 5242,
-  "total_disorders_and_subtypes": 9499,
-  "total_unique_evidence_sources": 64320,
-  "total_unique_publications": 60108,
+  "total_disorders_and_subtypes": 9502,
+  "total_unique_evidence_sources": 64350,
+  "total_unique_publications": 60137,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 317,
-  "total_pathographs": 4255,
-  "total_unique_pathological_events": 28301,
+  "total_pathographs": 4258,
+  "total_unique_pathological_events": 28316,
   "total_modules": 244,
-  "total_research_reports": 4362,
+  "total_research_reports": 4364,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 162
