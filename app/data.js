@@ -269093,6 +269093,77 @@ window.searchData = [
     "causal_graph_longest_path": "6"
   },
   {
+    "name": "Lomentosporiosis",
+    "disease_id": "MONDO:0018668",
+    "category": "Infectious Disease",
+    "parents": [
+      "Fungal infection"
+    ],
+    "creation_date": "2026-12-01T16:10:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Lomentosporiosis is infection by Lomentospora prolificans, an environmental mould named Scedosporium prolificans until 2014 and still reported alongside Scedosporium infection in the clinical literature. It is separated from scedosporiosis here because it differs on three axes: it presents as fungaemia far more often, it is intrinsically resistant to every approved antifungal rather than to most of them and so is treated with combination therapy, and its disseminated form carries a mortality near 90%.",
+    "pathophysiology": [
+      "Inhalation of Lomentospora prolificans conidia under antifungal prophylaxis",
+      "Loss of neutrophil containment",
+      "Angioinvasion and fungaemia",
+      "Multiorgan seeding",
+      "Antifungal therapy fails against an intrinsically resistant organism",
+      "Death from disseminated lomentosporiosis"
+    ],
+    "cell_types": [
+      "neutrophil"
+    ],
+    "cell_type_ids": [
+      "CL:0000775"
+    ],
+    "biological_processes": [],
+    "phenotypes": [
+      "Pneumonia",
+      "Meningitis",
+      "Osteomyelitis",
+      "Endocarditis",
+      "Keratitis",
+      "Fungemia"
+    ],
+    "phenotype_categories": [
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Eye",
+      "Immune",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0002090",
+      "HP:0001287",
+      "HP:0002754",
+      "HP:0100584",
+      "HP:0000491",
+      "HP:0034749"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Voriconazole and terbinafine combination therapy",
+      "Adjunctive surgery and reversal of immunosuppression"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Lomentosporiosis.yaml",
+    "page_url": "../pages/disorders/Lomentosporiosis.html",
+    "num_phenotypes": 6,
+    "num_pathophysiology": 6,
+    "num_genes": 0,
+    "num_treatments": 2,
+    "causal_graph_edges": "13",
+    "causal_graph_longest_path": "5"
+  },
+  {
     "name": "Lone Star Virus Infection",
     "disease_id": null,
     "category": "Infectious Disease",
@@ -397554,6 +397625,99 @@ window.searchData = [
     "causal_graph_longest_path": "2"
   },
   {
+    "name": "Scedosporiosis",
+    "disease_id": "MONDO:0018668",
+    "category": "Infectious Disease",
+    "parents": [
+      "Fungal infection"
+    ],
+    "creation_date": "2026-12-01T15:30:00Z",
+    "updated_date": null,
+    "subtypes": [
+      "S. apiospermum",
+      "S. boydii",
+      "S. aurantiacum",
+      "Lomentosporiosis"
+    ],
+    "description": "Scedosporiosis is infection by moulds of the genus Scedosporium, environmental saprotrophs of nitrogen-rich soil, sewage and polluted water. The genus causes a spectrum rather than one syndrome: asymptomatic airway colonization, especially in cystic fibrosis; localized mycetoma or arthritis after penetrating trauma; and invasive, frequently disseminated disease in the neutropenic or transplanted host. Species differ clinically, and the closely related Lomentospora prolificans, which was named Scedosporium prolificans until 2014, differs enough in presentation, therapy and prognosis to be curated separately.",
+    "pathophysiology": [
+      "Deposition of inhaled or inoculated conidia",
+      "Innate recognition of conidial cell wall carbohydrate",
+      "Phagocyte uptake and cytokine release",
+      "Fungal subversion of phagocytic clearance",
+      "Containment as colonization or walled-off lesion",
+      "Failure of containment in the neutropenic or immunosuppressed host",
+      "Hyphal tissue and vascular invasion",
+      "Fungaemia and haematogenous dissemination",
+      "Central nervous system seeding and abscess formation",
+      "Mycetoma and localized subcutaneous or osteoarticular disease",
+      "Death from disseminated infection"
+    ],
+    "cell_types": [
+      "macrophage",
+      "microglial cell",
+      "neutrophil"
+    ],
+    "cell_type_ids": [
+      "CL:0000235",
+      "CL:0000129",
+      "CL:0000775"
+    ],
+    "biological_processes": [
+      "toll-like receptor 4 signaling pathway",
+      "phagocytosis"
+    ],
+    "phenotypes": [
+      "Pneumonia",
+      "Sinusitis",
+      "Keratitis",
+      "Osteomyelitis",
+      "Fungemia",
+      "Brain abscess",
+      "Septic arthritis"
+    ],
+    "phenotype_categories": [
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye",
+      "Head and Neck",
+      "Immune",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0002090",
+      "HP:0000246",
+      "HP:0000491",
+      "HP:0002754",
+      "HP:0034749",
+      "HP:0030049",
+      "HP:0003095"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Voriconazole",
+      "Adjunctive surgery"
+    ],
+    "environmental": [
+      "Chronic inhaled antibiotic therapy in cystic fibrosis",
+      "Mould-active antifungal prophylaxis"
+    ],
+    "biochemical": [],
+    "source_file": "Scedosporiosis.yaml",
+    "page_url": "../pages/disorders/Scedosporiosis.html",
+    "num_phenotypes": 7,
+    "num_pathophysiology": 11,
+    "num_genes": 0,
+    "num_treatments": 2,
+    "causal_graph_edges": "21",
+    "causal_graph_longest_path": "8"
+  },
+  {
     "name": "Schaaf-Yang Syndrome",
     "disease_id": "MONDO:0014243",
     "category": "Mendelian",
@@ -442199,6 +442363,92 @@ window.searchData = [
     "causal_graph_longest_path": "7"
   },
   {
+    "name": "Trichomoniasis",
+    "disease_id": "MONDO:0005993",
+    "category": "Infectious Disease",
+    "parents": [
+      "Protozoan Infection"
+    ],
+    "creation_date": "2026-12-01T03:01:57Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Trichomoniasis is a sexually transmitted infection of the urogenital tract caused by the flagellated protozoan Trichomonas vaginalis, the most common non-viral sexually transmitted infection worldwide. The parasite exists only as a trophozoite, has no cyst stage, and is passed between humans - its only host - during sexual contact. Trophozoites adhere to the squamous epithelium of the lower genital tract through surface adhesins and lipophosphoglycan, and contact-dependent cytotoxicity mediated by cysteine proteinases injures the epithelium and drives a neutrophil-rich mucosal inflammatory response. In women it causes vaginitis with a diffuse malodorous discharge, vulvar itching and dysuria, and the cervical sign colpitis macularis (\"strawberry cervix\"); in men it most often presents as urethritis or is asymptomatic. The majority of infections in both sexes are asymptomatic. In pregnancy the infection is associated with preterm delivery and low birth weight, and the accompanying mucosal inflammation and barrier disruption increase the risk of HIV acquisition. It is treated with the 5-nitroimidazoles metronidazole and tinidazole.",
+    "pathophysiology": [
+      "Urogenital colonisation by Trichomonas vaginalis",
+      "Trophozoite Cytoadherence to Urogenital Epithelium",
+      "Contact-Dependent Cytotoxicity and Epithelial Injury",
+      "Mucosal Inflammatory Response",
+      "Increased HIV Acquisition Risk"
+    ],
+    "cell_types": [
+      "vaginal squamous epithelial cell",
+      "vaginal squamous epithelial cell (host target)",
+      "neutrophil"
+    ],
+    "cell_type_ids": [
+      "CL:1001578",
+      "CL:0000775"
+    ],
+    "biological_processes": [
+      "cell adhesion",
+      "symbiont-mediated cytolysis of host cell",
+      "inflammatory response"
+    ],
+    "phenotypes": [
+      "Abnormal vaginal discharge",
+      "Vulvar pruritus",
+      "Dysuria",
+      "Cervicitis",
+      "Urethritis",
+      "Lower abdominal pain",
+      "Prostatitis",
+      "Epididymitis",
+      "Reduced sperm motility",
+      "Premature birth"
+    ],
+    "phenotype_categories": [
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Constitutional",
+      "Digestive",
+      "Genitourinary",
+      "Immune",
+      "Integument",
+      "Prenatal and Birth"
+    ],
+    "phenotype_ids": [
+      "HP:0034269",
+      "HP:0032004",
+      "HP:0100518",
+      "HP:0030160",
+      "HP:0500006",
+      "HP:0002027",
+      "HP:0000024",
+      "HP:0000031",
+      "HP:0012207",
+      "HP:0001622"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Metronidazole",
+      "Tinidazole",
+      "Secnidazole",
+      "Expedited partner treatment"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Trichomoniasis.yaml",
+    "page_url": "../pages/disorders/Trichomoniasis.html",
+    "num_phenotypes": 10,
+    "num_pathophysiology": 5,
+    "num_genes": 0,
+    "num_treatments": 4,
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "5"
+  },
+  {
     "name": "Trichorhinophalangeal Syndrome Type I",
     "disease_id": "MONDO:0008596",
     "category": "Mendelian",
@@ -465711,19 +465961,19 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4260,
-  "total_subtypes": 5242,
-  "total_disorders_and_subtypes": 9502,
-  "total_unique_evidence_sources": 64350,
-  "total_unique_publications": 60137,
+  "total_disorder_pages": 4263,
+  "total_subtypes": 5246,
+  "total_disorders_and_subtypes": 9509,
+  "total_unique_evidence_sources": 64378,
+  "total_unique_publications": 60165,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 317,
-  "total_pathographs": 4258,
-  "total_unique_pathological_events": 28316,
+  "total_pathographs": 4261,
+  "total_unique_pathological_events": 28338,
   "total_modules": 244,
-  "total_research_reports": 4364,
+  "total_research_reports": 4366,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 162
+  "total_groupings": 163
 };
 window.dispatchEvent(new Event('searchDataReady'));
