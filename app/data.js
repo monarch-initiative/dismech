@@ -220094,14 +220094,16 @@ window.searchData = [
       "Arterial Wall Inflammation"
     ],
     "cell_types": [
-      "fibroblast",
+      "hepatocyte",
       "macrophage",
-      "hepatocyte"
+      "fibroblast",
+      "monocyte"
     ],
     "cell_type_ids": [
-      "CL:0000057",
+      "CL:0000182",
       "CL:0000235",
-      "CL:0000182"
+      "CL:0000057",
+      "CL:0000576"
     ],
     "biological_processes": [
       "cholesterol efflux",
@@ -220147,7 +220149,7 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "12",
+    "causal_graph_edges": "15",
     "causal_graph_longest_path": "5"
   },
   {
@@ -239747,7 +239749,8 @@ window.searchData = [
       "negative regulation of NLRP3 inflammasome complex assembly",
       "NLRP3 inflammasome complex assembly",
       "interleukin-1 beta production",
-      "interleukin-18 production"
+      "interleukin-18 production",
+      "inflammatory response"
     ],
     "phenotypes": [
       "Crohn disease",
@@ -239780,14 +239783,17 @@ window.searchData = [
       "Anti-TNF Therapy"
     ],
     "environmental": [],
-    "biochemical": [],
+    "biochemical": [
+      "Elevated serum interleukin-1 beta",
+      "Fecal calprotectin"
+    ],
     "source_file": "Inflammatory_Bowel_Disease_30.yaml",
     "page_url": "../pages/disorders/Inflammatory_Bowel_Disease_30.html",
     "num_phenotypes": 4,
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "11",
+    "causal_graph_edges": "13",
     "causal_graph_longest_path": "6"
   },
   {
