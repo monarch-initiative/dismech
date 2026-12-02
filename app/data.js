@@ -21152,6 +21152,108 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Dietary Iron Overload Disease",
+    "disease_id": "MONDO:0011012",
+    "category": "Complex",
+    "parents": [
+      "Iron Metabolism Disorders",
+      "Environmental Diseases"
+    ],
+    "creation_date": "2026-11-27T23:36:20Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Dietary iron overload disease, also known as African iron overload, is an iron-loading disorder described particularly in sub-Saharan African populations exposed to iron-rich traditional beer. Excess dietary iron and incompletely defined host susceptibility contribute to iron accumulation in both macrophages and hepatocytes. Hepatic fibrosis and micronodular cirrhosis are major consequences. The disorder is distinct from HFE-related hemochromatosis; neither membership in OMIMPS:235200 nor a common SLC40A1 polymorphism establishes a Mendelian cause.",
+    "pathophysiology": [
+      "Systemic Iron Loading",
+      "Hepatic Iron Deposition",
+      "Portal Fibrosis"
+    ],
+    "cell_types": [
+      "hepatocyte",
+      "macrophage"
+    ],
+    "cell_type_ids": [
+      "CL:0000182",
+      "CL:0000235"
+    ],
+    "biological_processes": [],
+    "phenotypes": [
+      "Elevated Hepatic Iron Concentration",
+      "Increased Circulating Ferritin Concentration",
+      "Elevated Transferrin Saturation",
+      "Hepatic Fibrosis",
+      "Micronodular Cirrhosis",
+      "Hepatomegaly",
+      "Hepatocellular Carcinoma",
+      "Diabetes Mellitus",
+      "Osteoporosis",
+      "Vitamin C Deficiency",
+      "Congestive Heart Failure",
+      "Hepatic Steatosis",
+      "Hepatic Periportal Necrosis",
+      "Hepatitis",
+      "Hepatic Bridging Fibrosis",
+      "Esophageal Carcinoma",
+      "Peritonitis"
+    ],
+    "phenotype_categories": [],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Digestive",
+      "Endocrine",
+      "Immune",
+      "Metabolism",
+      "Musculoskeletal",
+      "Neoplasm"
+    ],
+    "phenotype_ids": [
+      "HP:0012465",
+      "HP:0003281",
+      "HP:0012463",
+      "HP:0001395",
+      "HP:0001413",
+      "HP:0002240",
+      "HP:0001402",
+      "HP:0000819",
+      "HP:0000939",
+      "HP:0100510",
+      "HP:0001635",
+      "HP:0001397",
+      "HP:0002614",
+      "HP:0012115",
+      "HP:0012852",
+      "HP:0011459",
+      "HP:0002586"
+    ],
+    "frequencies": [
+      "FREQUENT",
+      "VERY_FREQUENT",
+      "OCCASIONAL",
+      "VERY_RARE"
+    ],
+    "genes": [
+      "SLC40A1"
+    ],
+    "treatments": [
+      "Reduction of Dietary Iron Exposure",
+      "Therapeutic Phlebotomy"
+    ],
+    "environmental": [
+      "Excess Dietary Iron from Traditional Beer"
+    ],
+    "biochemical": [
+      "Non-transferrin-bound Iron"
+    ],
+    "source_file": "African_Iron_Overload.yaml",
+    "page_url": "../pages/disorders/Dietary_Iron_Overload_Disease.html",
+    "num_phenotypes": 17,
+    "num_pathophysiology": 3,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "10",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "African Tick-Bite Fever",
     "disease_id": "MONDO:0000227",
     "category": "Infectious Disease",
@@ -425529,6 +425631,118 @@ window.searchData = [
     "causal_graph_longest_path": "2"
   },
   {
+    "name": "Subacute Sclerosing Panencephalitis",
+    "disease_id": "MONDO:0009835",
+    "category": "Infectious Disease",
+    "parents": [
+      "Viral encephalitis"
+    ],
+    "creation_date": "2026-12-01T09:17:14Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Subacute sclerosing panencephalitis is a rare, relentlessly progressive and almost invariably fatal disorder of the central nervous system caused by persistent infection of neurons and glia with a brain-adapted variant of measles virus. It begins after a latent interval of years following an acute measles infection usually acquired in early childhood, and runs a stereotyped course of cognitive and behavioural decline, periodic myoclonus, seizures, movement disorders and visual loss, ending in a vegetative state and death. The persisting virus carries clustered mutations, most often in the matrix gene, that abolish assembly of infectious particles while favouring receptor-independent cell-to-cell fusion, so the virus spreads through brain tissue that expresses neither of the canonical measles receptors and no free infectious virus is produced. Diagnosis rests on elevated anti-measles antibody titres in cerebrospinal fluid together with characteristic periodic electroencephalographic complexes. No therapy is curative, and measles vaccination is the only established means of prevention.\n",
+    "pathophysiology": [
+      "Persistent Measles Virus Infection of the Central Nervous System",
+      "Matrix Protein Mutation and Loss of Infectious Particle Assembly",
+      "Hyperfusogenic Fusion Protein and Receptor-Independent Cell-Cell Fusion",
+      "Humoral-Skewed Antiviral Response Without Viral Clearance",
+      "Receptor-Independent Trans-Neuronal Spread",
+      "Chronic Neuroinflammation and Immune-Mediated Tissue Damage",
+      "Neuronal Loss, Demyelination and Gliosis",
+      "Retinal and Optic Pathway Involvement"
+    ],
+    "cell_types": [
+      "neuron",
+      "astrocyte",
+      "microglial cell",
+      "oligodendrocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000540",
+      "CL:0000127",
+      "CL:0000129",
+      "CL:0000128"
+    ],
+    "biological_processes": [
+      "measles virus genome replication in brain",
+      "assembly and budding of infectious measles virions",
+      "receptor-independent syncytium formation",
+      "antiviral immune response against persistent measles virus",
+      "cell-to-cell transfer of measles virus between brain cells",
+      "chronic neuroinflammatory response in the SSPE brain",
+      "microglial activation",
+      "astrogliosis",
+      "myelin loss in the SSPE brain",
+      "neuronal and oligodendroglial death"
+    ],
+    "phenotypes": [
+      "Mental deterioration",
+      "Atypical behavior",
+      "Myoclonus",
+      "Seizure",
+      "EEG with periodic complexes",
+      "Spasticity",
+      "Dystonia",
+      "Chorea",
+      "Ataxia",
+      "Gait disturbance",
+      "Chorioretinitis",
+      "Visual impairment",
+      "Akinetic mutism",
+      "Abnormal autonomic nervous system physiology"
+    ],
+    "phenotype_categories": [
+      "Neurologic",
+      "Behavioral",
+      "Ophthalmologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001268",
+      "HP:0000708",
+      "HP:0001336",
+      "HP:0001250",
+      "HP:0010856",
+      "HP:0001257",
+      "HP:0001332",
+      "HP:0002072",
+      "HP:0001251",
+      "HP:0001288",
+      "HP:0012424",
+      "HP:0000505",
+      "HP:0012672",
+      "HP:0012332"
+    ],
+    "frequencies": [
+      "FREQUENT",
+      "VERY_FREQUENT"
+    ],
+    "genes": [],
+    "treatments": [
+      "Measles vaccination",
+      "Inosine pranobex",
+      "Intraventricular interferon alfa",
+      "Ribavirin",
+      "Seizure and myoclonus control",
+      "Supportive and palliative care",
+      "Corticosteroids"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Subacute_Sclerosing_Panencephalitis.yaml",
+    "page_url": "../pages/disorders/Subacute_Sclerosing_Panencephalitis.html",
+    "num_phenotypes": 14,
+    "num_pathophysiology": 8,
+    "num_genes": 0,
+    "num_treatments": 7,
+    "causal_graph_edges": "26",
+    "causal_graph_longest_path": "6"
+  },
+  {
     "name": "Subcutaneous Panniculitis-like T-cell Lymphoma",
     "disease_id": "MONDO:0019475",
     "category": "Cancer",
@@ -431073,7 +431287,7 @@ window.searchData = [
     "num_pathophysiology": 3,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "15",
+    "causal_graph_edges": "19",
     "causal_graph_longest_path": "3"
   },
   {
@@ -452139,6 +452353,163 @@ window.searchData = [
     "causal_graph_longest_path": "5"
   },
   {
+    "name": "Venezuelan Hemorrhagic Fever",
+    "disease_id": "MONDO:0017876",
+    "category": "Infectious",
+    "parents": [
+      "Viral Hemorrhagic Fever"
+    ],
+    "creation_date": "2026-11-30T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Venezuelan hemorrhagic fever is a rodent-borne New World arenavirus hemorrhagic fever caused by Guanarito virus, recognized in 1989 in the agricultural plains of Portuguesa State, Venezuela, and reported since then only from Portuguesa, Barinas and adjacent areas. Humans acquire the virus from the excreta of its cane mouse reservoir, Zygodontomys brevicauda, and disease incidence follows the agricultural season. Illness begins as a nonspecific febrile syndrome with pharyngitis, headache and arthralgia, is accompanied in most patients by leukopenia and thrombocytopenia, and in severe cases progresses over about six days to mucosal and gastrointestinal bleeding, pulmonary edema and death. Guanarito virus enters human cells through the transferrin receptor 1 apical domain shared with the other clade B New World arenaviruses, and suppresses type I interferon induction through its Z and nucleocapsid proteins. No antiviral or vaccine is available and management is supportive.",
+    "pathophysiology": [
+      "Guanarito virus TfR1-mediated cell entry",
+      "Clathrin-mediated internalization and pH-dependent membrane fusion",
+      "S1P-dependent glycoprotein maturation and cell-to-cell spread",
+      "Arenaviral suppression of type I interferon induction",
+      "High viremia with multi-organ vascular and myeloid infection",
+      "Lymphoid and hematopoietic cell necrosis with marrow depletion",
+      "Vascular leak with pulmonary edema and hemorrhagic congestion",
+      "Intravascular platelet thrombus formation"
+    ],
+    "cell_types": [
+      "vascular endothelial cell",
+      "macrophage"
+    ],
+    "cell_type_ids": [
+      "CL:0000115",
+      "CL:0000235"
+    ],
+    "biological_processes": [
+      "receptor-mediated virion attachment to host cell",
+      "endocytosis involved in viral entry into host cell",
+      "clathrin-dependent endocytosis",
+      "negative regulation of type I interferon production",
+      "viral genome replication"
+    ],
+    "phenotypes": [
+      "Fever",
+      "Malaise",
+      "Dehydration",
+      "Headache",
+      "Arthralgia",
+      "Myalgia",
+      "Pharyngitis",
+      "Diarrhea",
+      "Vomiting",
+      "Abdominal pain",
+      "Conjunctivitis",
+      "Lymphadenopathy",
+      "Facial edema",
+      "Seizure",
+      "Reduced consciousness",
+      "Leukopenia",
+      "Thrombocytopenia",
+      "Abnormal bleeding",
+      "Melena",
+      "Hematemesis",
+      "Petechiae",
+      "Epistaxis",
+      "Gingival bleeding",
+      "Menorrhagia",
+      "Hematuria",
+      "Cough",
+      "Pulmonary edema"
+    ],
+    "phenotype_categories": [
+      "Systemic",
+      "Neurologic",
+      "Musculoskeletal",
+      "Ear, Nose, and Throat",
+      "Gastrointestinal",
+      "Ophthalmologic",
+      "Immunologic",
+      "Head and Neck",
+      "Hematologic",
+      "Dermatologic",
+      "Genitourinary",
+      "Respiratory"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Constitutional",
+      "Digestive",
+      "Eye",
+      "Genitourinary",
+      "Head and Neck",
+      "Immune",
+      "Integument",
+      "Metabolism",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0001945",
+      "HP:0033834",
+      "HP:0001944",
+      "HP:0002315",
+      "HP:0002829",
+      "HP:0003326",
+      "HP:0025439",
+      "HP:0002014",
+      "HP:0002013",
+      "HP:0002027",
+      "HP:0000509",
+      "HP:0002716",
+      "HP:0000282",
+      "HP:0001250",
+      "HP:0004372",
+      "HP:0001882",
+      "HP:0001873",
+      "HP:0001892",
+      "HP:0002249",
+      "HP:0002248",
+      "HP:0000967",
+      "HP:0000421",
+      "HP:0000225",
+      "HP:0000132",
+      "HP:0000790",
+      "HP:0012735",
+      "HP:0100598"
+    ],
+    "frequencies": [
+      "100% (14/14) in the index series; 92.7% (51/55) in the later series",
+      "74.5% (41/55) in the later series; the index series records prostration in 78.6% (11/14)",
+      "71.4% (10/14) in the index series; 29.1% (16/55) in the later series",
+      "30.9% (17/55) in the later series",
+      "64.3% (9/14) in the index series; 10.9% (6/55) in the later series",
+      "61.5% (8/13) in the index series; 52.7% (29/55) in the later series",
+      "57.1% (4/7) of female patients in the index series",
+      "23.1% (3/13) in the index series",
+      "42.9% (6/14) in the index series; 20% (11/55) in the later series"
+    ],
+    "genes": [],
+    "treatments": [
+      "Supportive care with intravenous fluids and analgesia",
+      "Convalescent-phase plasma",
+      "Ribavirin",
+      "Favipiravir",
+      "Transferrin receptor 1 entry blockade",
+      "SKI-1/S1P protease inhibition",
+      "Amiodarone",
+      "Reservoir-directed habitat management"
+    ],
+    "environmental": [
+      "Occupational exposure to Guanarito virus-infected cane mice"
+    ],
+    "biochemical": [],
+    "source_file": "Venezuelan_Hemorrhagic_Fever.yaml",
+    "page_url": "../pages/disorders/Venezuelan_Hemorrhagic_Fever.html",
+    "num_phenotypes": 27,
+    "num_pathophysiology": 8,
+    "num_genes": 0,
+    "num_treatments": 8,
+    "causal_graph_edges": "19",
+    "causal_graph_longest_path": "6"
+  },
+  {
     "name": "Ventricular Septal Defect",
     "disease_id": "MONDO:0002070",
     "category": "Congenital",
@@ -466708,17 +467079,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4271,
+  "total_disorder_pages": 4274,
   "total_subtypes": 5249,
-  "total_disorders_and_subtypes": 9520,
-  "total_unique_evidence_sources": 64555,
-  "total_unique_publications": 60219,
+  "total_disorders_and_subtypes": 9523,
+  "total_unique_evidence_sources": 64592,
+  "total_unique_publications": 60255,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 317,
-  "total_pathographs": 4269,
-  "total_unique_pathological_events": 28378,
+  "total_pathographs": 4272,
+  "total_unique_pathological_events": 28397,
   "total_modules": 245,
-  "total_research_reports": 4375,
+  "total_research_reports": 4379,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 163
