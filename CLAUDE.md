@@ -47,6 +47,10 @@ Claude Code skills are available in `.claude/skills/`:
   `coarse_binding_basis` on a phenotype bound to a coarse HPO term.
 - **entry-naming**: Use when choosing, reviewing, or changing an entry's `name`,
   including when creating an entry from a stub.
+- **[curate-series](.claude/skills/curate-series/SKILL.md)**: Use when
+  curating one dismech series (a subtyped entry or a series-like grouping) by
+  name, e.g. one assigned by `just partition-entries --by dismech-series`:
+  OMIM phenotypic-series alignment, missing members, phenotypes, subtypes.
 - **[browse-issues](.claude/skills/browse-issues/SKILL.md)**: Use when browsing,
   searching or cleaning up the open issues that already exist, of any kind, or
   opening one named issue as its own interactive session. Its selector
@@ -5763,3 +5767,29 @@ Preview what the next sweep would do (read-only):
 ```bash
 just auto-merge-preview        # or: just auto-merge-preview 7  (age in days)
 ```
+
+### Proposed ontology changes
+
+Record precise edits requested of MONDO or another ontology in
+`ontology_changes/<id>.yaml`, validated against the standalone
+`src/dismech/schema/ontology_change.yaml`. See
+[`ontology_changes/README.md`](ontology_changes/README.md) for edit fields,
+source snapshots, curation confidence and request/adoption lifecycle rules.
+`just validate-ontology-changes` runs in QC and on every PR; `just
+ontology-changes list` queries pending requests and `export <id>` emits a
+reviewable Markdown request without publishing it. Link affected diseases,
+groupings and analyses through `affected_records`; use existing `tracked_issues`
+for filed tickets. Keep solver probabilities in the linked analysis artifacts.
+For coordinated mapping changes, list all atomic IDs under `changes` in
+`ontology_changes/change_sets/<id>.yaml`. `MAPPING_RESTRUCTURE` permits N-to-M
+mapping deltas; `MAPPING_MOVE` requires exactly one removal and one creation
+with a shared target/qualifier and distinct subjects. Exporting any member
+shows the whole set. `before`/`after` are assertion lists, including empty lists
+for pure additions/removals, checked against the members. They describe changed
+assertions, not unchanged context or implicit concept merges. Legacy pairwise
+files remain readable and are migrated by refresh. Populate or update
+these with `just ontology-changes refresh-change-set-views`; stale views fail
+validation. Include a curated `justification` explaining source scope, the analysis
+finding, the chosen correction and remaining limitations. Refresh preserves that
+prose and derives analysis/source links, upstream requests, affected paths and
+dated per-edit statuses. Per-edit lifecycles remain independent.

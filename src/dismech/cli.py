@@ -271,6 +271,122 @@ def check_codelists_command(
         raise typer.Exit(code=1)
 
 
+@app.command("partition-entries")
+def partition_entries_command(
+    people: str = typer.Option(
+        ...,
+        "--people",
+        "-p",
+        help="A count N (labels participant-1..N), a file with one label per line, or a comma-separated list of labels.",
+    ),
+    by: str = typer.Option(
+        "omim-ps",
+        "--by",
+        help="Grouping criterion (registry: dismech.partition.CRITERIA).",
+    ),
+    weight: str = typer.Option(
+        "entries",
+        "--weight",
+        help="Unit weight function (registry: dismech.partition.WEIGHTS).",
+    ),
+    seed: int = typer.Option(0, "--seed", help="Seed for tie-breaking."),
+    out: Path | None = typer.Option(
+        None,
+        "--out",
+        "-o",
+        resolve_path=True,
+        help="Write the assignment TSV here instead of stdout.",
+    ),
+    series_dir: Path | None = typer.Option(
+        None,
+        "--series-dir",
+        resolve_path=True,
+        help="Write one <participant>.txt per participant listing its series (group) names.",
+    ),
+    unassigned: Path | None = typer.Option(
+        None,
+        "--unassigned",
+        resolve_path=True,
+        help="Write the names of entries with no group key here, one per line.",
+    ),
+    summary: Path | None = typer.Option(
+        None,
+        "--summary",
+        resolve_path=True,
+        help="Also write the summary table to this path.",
+    ),
+) -> None:
+    """Partition disorder entries among people in balanced, unsplit groups.
+
+    Entries are grouped by a criterion (omim-ps: OMIM phenotypic series;
+    dismech-series: subtyped entries and series-like groupings); a group is
+    never split. Groups are dealt heaviest first to whoever carries
+    the least weight. Entries with no group key are excluded and counted.
+    """
+    from dismech import kb_cache
+    from dismech import partition as part
+    from dismech.repo_root import repo_root
+
+    if by not in part.CRITERIA:
+        raise typer.BadParameter(
+            f"unknown criterion {by!r}; choose from {sorted(part.CRITERIA)}",
+            param_hint="--by",
+        )
+    if weight not in part.WEIGHTS:
+        raise typer.BadParameter(
+            f"unknown weight {weight!r}; choose from {sorted(part.WEIGHTS)}",
+            param_hint="--weight",
+        )
+    names = part.parse_people(people)
+    if not names:
+        raise typer.BadParameter("no names given", param_hint="--people")
+    if len(set(names)) != len(names):
+        raise typer.BadParameter(
+            "duplicate names in people list", param_hint="--people"
+        )
+
+    if series_dir is not None:
+        try:
+            part.participant_filenames(names)
+        except ValueError as err:
+            raise typer.BadParameter(str(err), param_hint="--people") from err
+
+    kb_cache.default_off()
+    kb = part.load_kb(repo_root())
+    units, unkeyed = part.build_units(kb.entries, part.CRITERIA[by](kb))
+    assignment = part.partition(units, names, part.WEIGHTS[weight], seed=seed)
+
+    if out is None:
+        part.write_assignments(assignment, typer.get_text_stream("stdout"))
+    else:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open("w", encoding="utf-8", newline="") as stream:
+            part.write_assignments(assignment, stream)
+    report = "\n".join(
+        [
+            f"criterion: {by}; weight: {weight}; seed: {seed}",
+            (
+                f"{len(units)} units, {sum(len(u.entries) for u in units)} entries "
+                f"assigned to {len(names)} people; {len(unkeyed)} of "
+                f"{len(kb.entries)} entries have no {by} key and are excluded"
+            ),
+            part.summary_table(assignment),
+        ]
+    )
+    typer.echo(report, err=True)
+    if series_dir is not None:
+        part.write_series_lists(assignment, series_dir)
+    if unassigned is not None:
+        unassigned.parent.mkdir(parents=True, exist_ok=True)
+        unassigned.write_text(
+            "".join(f"{e.name}\n" for e in sorted(unkeyed, key=lambda e: e.name)),
+            encoding="utf-8",
+        )
+    if summary is not None:
+        summary.parent.mkdir(parents=True, exist_ok=True)
+        summary.write_text(report + "\n", encoding="utf-8")
+
+
 def main() -> None:
     app()
 
