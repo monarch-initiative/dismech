@@ -29492,6 +29492,84 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Angiostrongyliasis",
+    "disease_id": "MONDO:0019143",
+    "category": "Infectious Disease",
+    "parents": [
+      "Helminth infection",
+      "Foodborne zoonosis"
+    ],
+    "creation_date": "2026-11-15T05:35:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Angiostrongyliasis is a foodborne zoonotic helminthiasis caused by Angiostrongylus cantonensis, the rat lungworm. After ingestion of infective third-stage larvae, humans act as accidental hosts in which larvae migrate to and are retained in the central nervous system, producing eosinophilic meningitis or meningoencephalitis with headache, paresthesia, blood and CSF eosinophilia, and elevated CSF protein.",
+    "pathophysiology": [
+      "Foodborne A. cantonensis third-stage larval entry",
+      "Angiostrongylus cantonensis larval CNS retention",
+      "Eosinophilic meningeal inflammation"
+    ],
+    "cell_types": [
+      "eosinophil"
+    ],
+    "cell_type_ids": [
+      "CL:0000771"
+    ],
+    "biological_processes": [],
+    "phenotypes": [
+      "Headache",
+      "Eosinophilic meningitis",
+      "Paresthesia",
+      "Blood eosinophilia",
+      "CSF eosinophilia",
+      "Increased CSF protein concentration",
+      "Fever",
+      "Nuchal rigidity",
+      "Nausea and vomiting"
+    ],
+    "phenotype_categories": [
+      "Neurologic",
+      "Hematologic",
+      "Systemic",
+      "Gastrointestinal"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Digestive",
+      "Head and Neck",
+      "Immune",
+      "Metabolism",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0002315",
+      "HP:0001287",
+      "HP:0003401",
+      "HP:0001880",
+      "HP:0012229",
+      "HP:0002922",
+      "HP:0001945",
+      "HP:0031179",
+      "HP:0002017"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Corticosteroid-centered neuroangiostrongyliasis management",
+      "Therapeutic CSF removal for severe headache",
+      "Adjunctive albendazole with corticosteroids"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Angiostrongyliasis.yaml",
+    "page_url": "../pages/disorders/Angiostrongyliasis.html",
+    "num_phenotypes": 9,
+    "num_pathophysiology": 3,
+    "num_genes": 0,
+    "num_treatments": 3,
+    "causal_graph_edges": "14",
+    "causal_graph_longest_path": "3"
+  },
+  {
     "name": "Aniridia",
     "disease_id": "MONDO:0019172",
     "category": "Mendelian",
@@ -131412,6 +131490,7 @@ window.searchData = [
       "Insulin Therapy for CFRD",
       "Ursodeoxycholic Acid",
       "Lung Transplantation",
+      "Bacteriophage Therapy",
       "Genetic Counseling",
       "Variant-Selective RNA-Targeting Small Molecules (CTC20, CTC24) for W1282X"
     ],
@@ -131440,7 +131519,7 @@ window.searchData = [
     "num_phenotypes": 26,
     "num_pathophysiology": 29,
     "num_genes": 4,
-    "num_treatments": 14,
+    "num_treatments": 15,
     "causal_graph_edges": "85",
     "causal_graph_longest_path": "12"
   },
@@ -204334,6 +204413,110 @@ window.searchData = [
     "num_treatments": 15,
     "causal_graph_edges": "45",
     "causal_graph_longest_path": "10"
+  },
+  {
+    "name": "Hendra Virus Infection",
+    "disease_id": "MONDO:0017942",
+    "category": "Infectious Disease",
+    "parents": [
+      "Viral Encephalitis",
+      "Zoonosis"
+    ],
+    "creation_date": "2026-12-01T04:15:43Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Hendra virus infection is a rare zoonotic illness caused by Hendra virus, a henipavirus of the family Paramyxoviridae whose natural reservoir is pteropodid fruit bats. Human cases follow close contact with the body fluids of infected horses, which act as the amplifying intermediate host, and present as an influenza-like illness that may progress to pneumonitis or encephalitis with high case fatality. Fewer than ten human infections have been recognised since the virus emerged in Queensland, Australia in 1994, and a substantial minority of the mechanistic evidence therefore comes from animal models and cell culture rather than from patients.",
+    "pathophysiology": [
+      "Ephrin-B2 and Ephrin-B3 Engagement by the G Attachment Glycoprotein",
+      "Fusion-Mediated Cell Entry and Syncytium Formation",
+      "Type I Interferon Signaling Antagonism",
+      "Systemic Viral Dissemination and Influenza-Like Illness",
+      "Systemic Endothelial Infection and Vasculitis",
+      "Pneumonitis and Respiratory Failure",
+      "Central Nervous System Invasion and Encephalitis"
+    ],
+    "cell_types": [
+      "blood vessel endothelial cell",
+      "brain microvascular endothelial cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000071",
+      "CL:2000044"
+    ],
+    "biological_processes": [
+      "virion attachment to host cell",
+      "fusion of virus membrane with host plasma membrane",
+      "syncytium formation by cell-cell fusion",
+      "negative regulation of type I interferon-mediated signaling pathway"
+    ],
+    "phenotypes": [
+      "Fever",
+      "Myalgia",
+      "Headache",
+      "Pneumonia",
+      "Respiratory failure",
+      "Renal insufficiency",
+      "Viral encephalitis",
+      "Seizure",
+      "Ataxia",
+      "Confusion",
+      "Ptosis",
+      "Meningitis",
+      "Thrombocytopenia",
+      "Decreased neutrophil count",
+      "Dysarthria",
+      "CSF pleocytosis"
+    ],
+    "phenotype_categories": [
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Constitutional",
+      "Eye",
+      "Genitourinary",
+      "Immune",
+      "Metabolism",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0001945",
+      "HP:0003326",
+      "HP:0002315",
+      "HP:0002090",
+      "HP:0002878",
+      "HP:0000083",
+      "HP:0033993",
+      "HP:0001250",
+      "HP:0001251",
+      "HP:0001289",
+      "HP:0000508",
+      "HP:0001287",
+      "HP:0001873",
+      "HP:0001875",
+      "HP:0001260",
+      "HP:0012229"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Supportive and Intensive Care",
+      "Ribavirin",
+      "Chloroquine",
+      "m102.4 Monoclonal Antibody",
+      "Equine Vaccination (Equivac HeV)"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Hendra_Virus_Infection.yaml",
+    "page_url": "../pages/disorders/Hendra_Virus_Infection.html",
+    "num_phenotypes": 16,
+    "num_pathophysiology": 7,
+    "num_genes": 0,
+    "num_treatments": 5,
+    "causal_graph_edges": "26",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Hennekam lymphangiectasia-lymphedema syndrome 1",
@@ -467293,17 +467476,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4276,
+  "total_disorder_pages": 4278,
   "total_subtypes": 5251,
-  "total_disorders_and_subtypes": 9527,
-  "total_unique_evidence_sources": 64622,
-  "total_unique_publications": 60284,
+  "total_disorders_and_subtypes": 9529,
+  "total_unique_evidence_sources": 64641,
+  "total_unique_publications": 60301,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 317,
-  "total_pathographs": 4274,
-  "total_unique_pathological_events": 28413,
+  "total_pathographs": 4276,
+  "total_unique_pathological_events": 28423,
   "total_modules": 245,
-  "total_research_reports": 4381,
+  "total_research_reports": 4382,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 163
