@@ -23,23 +23,26 @@ GeneReviews, ClinGen) and cite it. Cover each heading below in one or a few
 paragraphs. Say explicitly when something is unknown or does not apply to this
 disease rather than omitting the heading.
 
+The report is used to find papers for curators to read, so cite as many
+relevant sources as you can find: every patient report, cohort, functional
+study, and animal model you come across is worth listing.
+
 1. **Disease information** — definition, classification, synonyms.
 2. **Etiology** — causes: genetic, infectious, environmental, idiopathic.
-3. **Phenotypes** — major clinical features, with frequencies and HPO terms where known.
-4. **Genetics and molecular basis** — causal genes (HGNC symbols), variant types,
-   functional consequence, affected proteins and pathways (GO terms).
+3. **Phenotypes** — major clinical features, with frequencies where known.
+4. **Genetics and molecular basis** — causal genes, variant types, functional
+   consequence, affected proteins and pathways.
 5. **Environmental factors** — exposures that trigger, exacerbate, or predispose.
 6. **Mechanism and pathophysiology** — the causal chain from initiating lesion or
-   exposure to clinical features, step by step, naming cell types (CL) and
-   processes (GO). This is the most important section.
-7. **Anatomical structures affected** — organs and tissues (UBERON terms).
+   exposure to clinical features, step by step, naming the cell types and
+   biological processes involved. This is the most important section.
+7. **Anatomical structures affected** — organs and tissues.
 8. **Temporal development** — onset, course, recognized stages or phases.
 9. **Inheritance and epidemiology** — mode of inheritance, prevalence or incidence
    with the population it was measured in.
 10. **Diagnostics** — tests, biomarkers, and diagnostic criteria.
 11. **Outcome and prognosis** — natural history, survival, major complications.
-12. **Treatment** — therapies with their mechanisms and target molecules (drugs as
-    CHEBI, procedures as NCIT).
+12. **Treatment** — therapies with their mechanisms and target molecules.
 13. **Prevention** — prophylaxis, screening, risk reduction.
 14. **Other species** — natural disease in non-human animals, if reported.
 15. **Model organisms** — animal and in vitro models, and which features of the
@@ -59,6 +62,6 @@ disease rather than omitting the heading.
 ## Output Format
 
 A narrative organized under the numbered headings above. For each, give specific
-facts (numbers, percentages, gene symbols, variant nomenclature), ontology term
-suggestions (HP, GO, CL, UBERON, CHEBI, NCIT, MONDO) where they apply, and the
-PMID plus abstract quote behind each claim.
+facts (numbers, percentages, gene symbols, variant nomenclature) and the PMID plus
+abstract quote behind each claim. End with a list of every source you found, with
+its PMID or URL, including ones you did not quote.
