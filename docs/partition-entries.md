@@ -99,7 +99,11 @@ modes; polygenic, sporadic and non-Mendelian do not. Chromosomal disorders
 right for this purpose even though they are genetic.
 
 `--thematic exclude` (the default) leaves thematic series out of the
-partition; `--thematic include` keeps them. Either way the thematic series are
+partition; `--thematic include` keeps them. Excluding a thematic series does
+not drop the Mendelian series nested inside it: an entry under a thematic
+series is keyed to the top-most Mendelian series beneath it
+(`Polycystic Kidney Disease` inside the thematic `Chronic Kidney Disease`
+grouping is offered on its own), and is left out only when there is none. Either way the thematic series are
 written with their reason and entry count to `--thematic-out`, which defaults
 to `<series-dir>/_thematic-series.tsv`, and the summary reports how many there
 are, so nothing drops out silently. The option has no effect with `--by

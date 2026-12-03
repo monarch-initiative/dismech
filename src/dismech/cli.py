@@ -386,16 +386,15 @@ def partition_entries_command(
 
         sx = part.build_series_index(kb)
         omimps = sc.load_members(root)
-        kinds = {
-            node.removeprefix("grouping:"): sc.classify_series(node, sx, omimps)
-            for node in sx.series
-        }
+        kinds = {node: sc.classify_series(node, sx, omimps) for node in sx.series}
         thematic_kinds = sorted(
             (k for k in kinds.values() if k.kind == "thematic"), key=lambda k: k.name
         )
         if thematic == "exclude":
-            keep = {name for name, k in kinds.items() if k.kind == "mendelian"}
-            criterion = part.restrict_criterion(criterion, keep)
+            # A Mendelian series nested inside a thematic one is kept, keyed on
+            # its own (see build_dismech_series_criterion).
+            keep = {node for node, k in kinds.items() if k.kind == "mendelian"}
+            criterion = part.build_dismech_series_criterion(kb, keep)
         if thematic_out is None and series_dir is not None:
             thematic_out = series_dir / "_thematic-series.tsv"
     units, unkeyed = part.build_units(kb.entries, criterion)
@@ -422,7 +421,13 @@ def partition_entries_command(
         verb = "excluded" if thematic == "exclude" else "included"
         report += (
             f"\n{len(thematic_kinds)} thematic series {verb} "
-            f"({sum(k.entries for k in thematic_kinds)} entries under them)"
+            f"({sum(k.entries for k in thematic_kinds)} entries under them"
+            + (
+                "; Mendelian series nested inside them are kept"
+                if thematic == "exclude"
+                else ""
+            )
+            + ")"
             + (f"; listed in {thematic_out}" if thematic_out else "")
         )
     typer.echo(report, err=True)

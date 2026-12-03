@@ -282,10 +282,16 @@ class SeriesIndex:
                     stack.append(p)
         return seen - {node}
 
-    def roots_of(self, name: str) -> set[str]:
-        """The top-most series above (or equal to) entry ``name``."""
-        candidates = (self.ancestors(name) | {name}) & self.series
-        roots = {s for s in candidates if not (self.ancestors(s) & self.series)}
+    def roots_of(self, name: str, among: set[str] | None = None) -> set[str]:
+        """The top-most series above (or equal to) entry ``name``.
+
+        With ``among``, only those series nodes count: a series outside it is
+        skipped over, so a series in ``among`` nested inside one that is not
+        becomes the root.
+        """
+        pool = self.series if among is None else self.series & among
+        candidates = (self.ancestors(name) | {name}) & pool
+        roots = {s for s in candidates if not (self.ancestors(s) & pool)}
         if candidates and not roots:  # a nesting cycle: pick one deterministically
             roots = {min(candidates)}
         return roots
@@ -338,12 +344,17 @@ def build_series_index(kb: KB) -> SeriesIndex:
     return SeriesIndex(kb)
 
 
-def build_dismech_series_criterion(kb: KB) -> Criterion:
+def build_dismech_series_criterion(kb: KB, keep: set[str] | None = None) -> Criterion:
     """Tie each entry to the top-most dismech *series* above it (:class:`SeriesIndex`).
 
     Only the top-most series count, so a nested grouping or a subtyped
     disorder inside a series grouping stays with that grouping. Entries under
     no series get no key and are excluded.
+
+    ``keep`` limits the series to those nodes (a grouping node is
+    ``grouping:<name>``). A series outside ``keep`` is passed over rather than
+    taking its entries with it: an entry under a dropped series keys to the
+    top-most kept series beneath it, and gets no key only if there is none.
 
     >>> p = Entry("Parent", Path("Parent.yaml"), {"has_subtypes": [{"name": "A", "curated_in": "Child"}, {"name": "B"}]})
     >>> c = Entry("Child Disease", Path("Child.yaml"), {})
@@ -362,23 +373,11 @@ def build_dismech_series_criterion(kb: KB) -> Criterion:
         return GroupKey(label, label)
 
     def criterion(entry: Entry) -> Iterable[GroupKey]:
-        return sorted((key(r) for r in index.roots_of(entry.name)), key=lambda k: k.id)
+        return sorted(
+            (key(r) for r in index.roots_of(entry.name, keep)), key=lambda k: k.id
+        )
 
     return criterion
-
-
-def restrict_criterion(criterion: Criterion, keep: set[str]) -> Criterion:
-    """Narrow ``criterion`` to the keys whose id is in ``keep``.
-
-    >>> base = lambda e: [GroupKey("A"), GroupKey("B")]
-    >>> [k.id for k in restrict_criterion(base, {"B"})(None)]
-    ['B']
-    """
-
-    def restricted(entry: Entry) -> Iterable[GroupKey]:
-        return [k for k in criterion(entry) if k.id in keep]
-
-    return restricted
 
 
 CRITERIA: dict[str, CriterionFactory] = {

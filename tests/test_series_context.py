@@ -74,6 +74,11 @@ def kb() -> part.KB:
             },
         ),
         _entry("Cancer B", {}),
+        # a Mendelian subtyped disorder nested inside the thematic grouping
+        _entry(
+            "Kidney Cysts",
+            {**AR, "has_subtypes": [{"name": "A"}, {"name": "B"}]},
+        ),
         # Mendelian grouping by majority, with no phenotypic series
         _entry("Dys A", AR),
         _entry(
@@ -99,7 +104,11 @@ def kb() -> part.KB:
     groupings = {
         "Responsive Cancers": {
             "name": "Responsive Cancers",
-            "members": [{"member": "Cancer A"}, {"member": "Cancer B"}],
+            "members": [
+                {"member": "Cancer A"},
+                {"member": "Cancer B"},
+                {"member": "Kidney Cysts"},
+            ],
         },
         "Dysplasias": {
             "name": "Dysplasias",
@@ -126,7 +135,7 @@ def test_series_omimps_from_mondo(kb, index):
     [
         ("Series One", "mendelian", "phenotypic series OMIMPS:100000"),
         ("Dysplasias", "mendelian", "2 of 3 entries Mendelian"),
-        ("Responsive Cancers", "thematic", "0 of 2 entries Mendelian"),
+        ("Responsive Cancers", "thematic", "1 of 3 entries Mendelian"),
     ],
 )
 def test_classify_series(kb, index, series, kind, reason):
@@ -212,7 +221,8 @@ def test_cli_series_context(tmp_path, kb, monkeypatch):
 @pytest.mark.parametrize(
     "thematic,assigned",
     [
-        ("exclude", {"Series One", "Dysplasias"}),
+        # the Mendelian series nested in the dropped thematic grouping is kept
+        ("exclude", {"Series One", "Dysplasias", "Kidney Cysts"}),
         ("include", {"Series One", "Dysplasias", "Responsive Cancers"}),
     ],
 )
