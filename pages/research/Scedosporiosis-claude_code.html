@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scedosporiosis · Claude Code · Deep Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+                :root {
+            /* Canonical dismech editorial palette — single source of truth.
+               Included by all page templates via Jinja2 include. */
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+            --max-width: 960px;
+            /* Legacy aliases */
+            --primary: var(--teal);
+            --primary-light: #0eb5c3;
+            --primary-dark: #006e79;
+            --secondary: #6366f1;
+            --bg: var(--gray-50);
+            --card-bg: #ffffff;
+            --card: #ffffff;
+            --text: var(--gray-800);
+            --text-muted: var(--gray-600);
+            --border: var(--gray-200);
+            --accent: var(--teal);
+            --accent-orange: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-sky: #0ea5e9;
+            --tree-border: var(--teal-light);
+            --chip-bg: #e0f2fe;
+            --chip-text: #0369a1;
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+                /* Reader-facing AI-curation / not-medical-advice disclaimer.
+           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
+           (grey, not amber) so it reads as distinct from the pre-alpha
+           ".notice-banner" it may sit alongside. Palette variables carry literal
+           fallbacks so this partial also renders correctly in templates that do
+           not include _palette.css.j2. */
+        .dismech-disclaimer {
+            /* Flex rather than an absolutely positioned button: the dismiss
+               control stays in flow, so it can never overlap the text however
+               the bar wraps on a narrow screen. */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 10px 16px;
+            background: var(--gray-100, #f3f4f6);
+            color: var(--gray-700, #374151);
+            border-bottom: 1px solid var(--gray-300, #d1d5db);
+            font-family: inherit;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* `display: flex` above outranks the UA rule for the `hidden`
+           attribute, so dismissal needs this to actually hide the bar. */
+        .dismech-disclaimer[hidden] {
+            display: none;
+        }
+
+        .dismech-disclaimer p {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: var(--max-width, 960px);
+            margin: 0 auto;
+        }
+
+        .dismech-disclaimer strong {
+            color: var(--gray-900, #111827);
+        }
+
+        .dismech-disclaimer a {
+            color: var(--primary, #00838f);
+            text-decoration: underline;
+        }
+
+        /* Hidden until the script confirms it can act on a click, so a reader
+           without JavaScript is never shown a dead control. */
+        .dismech-disclaimer-dismiss {
+            display: none;
+        }
+
+        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+            display: flex;
+            flex: 0 0 auto;
+            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
+               rightmost ~33px of every page that embeds the annotation client
+               (disorder.html.j2, module.html.j2) and swallows clicks there. The
+               offset is applied on every surface for consistency; it is only
+               whitespace on the pages without the client. Measured in headless
+               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
+            margin-right: 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dismech-disclaimer-dismiss:hover {
+            background: var(--gray-300, #d1d5db);
+        }
+
+        .dismech-disclaimer-dismiss:focus-visible {
+            outline: 2px solid var(--primary, #00838f);
+            outline-offset: 2px;
+        }
+
+        /* The button's footprint (28px wide + 28px clearance) sits only on the
+           right, so the centred text lands about half that left of true centre.
+           Mirroring the footprint fixes it, but costs the same width again — so
+           it is only applied where there is room to spare. Below this, a small
+           optical offset beats losing 56px of text width on a phone. */
+        @media (min-width: 900px) {
+            .dismech-disclaimer.is-dismissible::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 28px;
+                margin-left: 28px;
+            }
+        }
+
+        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
+           be dismissed for the session; this cannot, so the page never ends up
+           carrying no disclaimer at all. */
+        .dismech-disclaimer-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--gray-600, #4b5563);
+        }
+
+        /* `p.` is load-bearing. Both templates that use this partial also define
+           `.page-footer a` (teal, no underline) — equal specificity, but declared
+           thousands of lines later, so it would win. The extra type selector puts
+           this rule ahead of it. */
+        p.dismech-disclaimer-footer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--gray-800);
+            line-height: 1.7;
+            background:
+                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
+                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .report-subtitle {
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.75rem;
+        }
+
+        .report-date {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 999px;
+            color: var(--gray-700);
+        }
+
+        .meta-chip-prompt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.92em;
+        }
+
+        a.meta-chip-link {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        a.meta-chip-link:hover {
+            border-color: var(--teal-light);
+            text-decoration: none;
+        }
+
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        
+        .provider-pill.provider-edison {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        
+        .provider-pill.provider-asta {
+            border-color: #d9f99d;
+            background: #f7fee7;
+            color: #3f6212;
+        }
+        
+        .provider-pill.provider-openai {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        
+        .provider-pill.provider-cyberian {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        
+        .provider-pill.provider-perplexity {
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+        
+        .provider-pill.provider-claude-code {
+            border-color: #f3c2b3;
+            background: #fdf2ee;
+            color: #b8451f;
+        }
+        
+        .provider-pill.provider-antigravity {
+            border-color: #99f6e4;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        
+        .provider-pill.provider-unsloth-studio {
+            border-color: #fde68a;
+            background: #fffbeb;
+            color: #92400e;
+        }
+        
+        .provider-pill.provider-fallback {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        .provider-pill.provider-openscientist {
+            border-color: #c4b5fd;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        
+        .provider-pill.provider-other {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+
+        .report-body {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1.6rem 1.8rem;
+            overflow-wrap: break-word;
+        }
+
+        .report-body h1,
+        .report-body h2,
+        .report-body h3,
+        .report-body h4 {
+            color: var(--gray-900);
+            line-height: 1.25;
+            margin: 1.4rem 0 0.6rem;
+        }
+
+        .report-body h1 { font-size: 1.5rem; }
+        .report-body h2 { font-size: 1.25rem; }
+        .report-body h3 { font-size: 1.08rem; }
+
+        .report-body h1:first-child,
+        .report-body h2:first-child,
+        .report-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-body p,
+        .report-body ul,
+        .report-body ol,
+        .report-body table,
+        .report-body blockquote,
+        .report-body pre {
+            margin-bottom: 1rem;
+        }
+
+        .report-body ul,
+        .report-body ol {
+            padding-left: 1.4rem;
+        }
+
+        .report-body a {
+            word-break: break-word;
+        }
+
+        .report-body table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-body th,
+        .report-body td {
+            border: 1px solid var(--gray-200);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-body thead {
+            background: var(--teal-50);
+        }
+
+        .report-body pre {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+
+        .report-body code {
+            font-size: 0.9em;
+        }
+
+        .report-body blockquote {
+            border-left: 3px solid var(--teal-light);
+            padding-left: 1rem;
+            color: var(--gray-600);
+        }
+
+        .report-body img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wide tables are collapsed by default and scroll horizontally when open. */
+        .report-body details.report-table {
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .report-body details.report-table > summary {
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--teal);
+            user-select: none;
+        }
+
+        .report-body details.report-table[open] > summary {
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .report-body .report-table-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .report-body details.report-table table {
+            margin-bottom: 0;
+        }
+
+        /* In-text citation links to the reference list. */
+        .report-body a[href^="#ref-"] {
+            color: var(--teal);
+            border-bottom: 1px dotted var(--teal-light);
+        }
+
+        .report-body a[href^="#ref-"]:hover {
+            text-decoration: none;
+            border-bottom-style: solid;
+        }
+
+        /* Keep an anchored reference clear of the sticky nav when jumped to. */
+        .report-body a[id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .side-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1rem 1.1rem;
+        }
+
+        .side-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--teal);
+            margin-bottom: 0.7rem;
+        }
+
+        .side-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .side-links a {
+            color: var(--gray-700);
+        }
+
+        .side-links a:hover {
+            color: var(--teal);
+        }
+
+        .side-links .current {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .side-links .provider-pill {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-nav a {
+            max-width: 45%;
+        }
+
+        .report-nav .disabled {
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1.3rem 1rem 2.5rem;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .report-body {
+                padding: 1.2rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+    <p>
+        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+    </p>
+    <button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</aside>
+
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+    <style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+    <div class="dm-nav-inner">
+        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+        <ul class="dm-nav-links">
+            <li><a href="../../app/index.html">Browse</a></li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Disorders</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Mechanisms</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/modules/index.html">Modules</a></li>
+                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                        <li><a href="../../pages/genes/index.html">Genes</a></li>
+                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                        <li><a href="../../app/models/index.html">Computational models</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu active">
+                    <summary>Research</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                        <li><a href="../../pages/projects/index.html">Projects</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Data</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                        <li><a href="../../downloads/index.html">Downloads</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Docs</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../details/index.html">Documentation</a></li>
+                        <li><a href="../../contributing/index.html">How to contribute</a></li>
+                        <li><a href="../../elements/index.html">Schema</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        </ul>
+    </div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+
+    <div class="layout">
+        <main>
+            <div class="breadcrumb">
+                <a href="../../index.html">Home</a>
+                <span> / </span>
+                <a href="index.html">Deep Research</a>
+                <span> / </span>
+                <span>Scedosporiosis</span>
+            </div>
+
+            <header class="report-header">
+                <h1>Scedosporiosis</h1>
+                
+                <p class="report-subtitle">Scedosporiosis (MONDO:0018668) — Disease Characteristics Research Report</p>
+                
+                
+                <div class="report-date">2026-12-01</div>
+                
+                <div class="report-meta">
+                    <span class="provider-pill provider-claude-code">Claude Code</span>
+                    
+                    
+                    <a class="meta-chip meta-chip-link" href="http://purl.obolibrary.org/obo/MONDO_0018668" target="_blank" rel="noopener noreferrer">MONDO:0018668</a>
+                    
+                    
+                    
+                    <span class="meta-chip">Model: claude-haiku-5-5, claude-opus-5, claude-opus-5-5</span>
+                    
+                    
+                    <span class="meta-chip">66 citations</span>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+                        <a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+                        <code>f452f0a9c7e3</code>
+                    </span>
+                    
+                </div>
+            </header>
+
+            <article class="report-body">
+                <h1>Scedosporiosis (<a href="http://purl.obolibrary.org/obo/MONDO_0018668" target="_blank" rel="noopener noreferrer">MONDO:0018668</a>) — Disease Characteristics Research Report</h1>
+<p><strong>Interpretation statement.</strong> The template asks for a causal gene. <strong>Scedosporiosis has none: it is an opportunistic fungal infection, not a Mendelian disorder.</strong> <a href="http://purl.obolibrary.org/obo/MONDO_0018668" target="_blank" rel="noopener noreferrer">MONDO:0018668</a> denotes the mycosis caused by fungi of the genus <em>Scedosporium</em> (and, by clinical convention and most of the literature, its former member <em>Lomentospora prolificans</em>). The "causal gene(s): not recorded" and "OMIM: not recorded" fields in the template are therefore correct and expected. Where the template requests germline genetics, inheritance, penetrance, carrier frequency, or chromosomal abnormalities, I report <strong>not applicable</strong> and substitute the nearest meaningful content — host susceptibility genetics and <em>fungal</em> genes required for virulence (e.g. <em>sidD</em>, <em>PIG1</em>), which are the only genes with retrieved mechanistic evidence in this disease.</p>
+<p>A second scoping note: the literature almost always treats <em>Scedosporium</em> and <em>Lomentospora prolificans</em> together ("scedosporiosis/lomentosporiosis"), because they were one genus until 2014. I follow that convention and flag species-specific findings explicitly, since the split "is clinically highly relevant due to different drug resistance patterns."</p>
+<hr />
+<h2>1. Disease Information</h2>
+<h3>Overview</h3>
+<p>Scedosporiosis is the invasive or non-invasive mycosis caused by filamentous fungi of the genus <em>Scedosporium</em> (family Microascaceae), environmental saprotrophs of soil, sewage and polluted water. The disease spectrum is unusually wide for a single pathogen genus. The authoritative review by Cortez et al. states that <em>Scedosporium</em> spp. cause "mycetoma, saprobic involvement and colonization of the airways, sinopulmonary infections, extrapulmonary localized infections, and disseminated infections," and that "the most common sites of infection are the lungs, sinuses, bones, joints, eyes, and brain" (Cortez KJ et al., <em>Clin Microbiol Rev</em> 2008;21(1):157–197; <a href="https://pubmed.ncbi.nlm.nih.gov/18202441/" target="_blank" rel="noopener noreferrer">PMID 18202441</a>; DOI 10.1128/CMR.00039-07).</p>
+<p>The modern synthesis is Neoh CF et al., "Scedosporiosis and lomentosporiosis: modern perspectives on these difficult-to-treat rare mold infections," <em>Clin Microbiol Rev</em> 2024;37(2):e0000423 (<a href="https://pubmed.ncbi.nlm.nih.gov/38551323/" target="_blank" rel="noopener noreferrer">PMID 38551323</a>; DOI 10.1128/cmr.00004-23). Its stated framing (paraphrased from the Europe PMC record; verbatim quotation was limited by the retrieval route): the at-risk population has expanded over two decades with wider use of immunomodulatory and targeted agents and of antifungal prophylaxis; mortality is high and treatment costly; <em>L. prolificans</em> is intrinsically resistant to most available antifungals; and olorofim and fosmanogepix are in late-stage trials. Two short exact fragments retrieved: these infections "are associated with high mortality and are costly to treat, with a limited armamentarium of antifungal drugs," and <em>L. prolificans</em> "is intrinsically resistant to most currently available antifungal agents."</p>
+<h3>Key identifiers</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Identifier</th>
+<th>Retrieval note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MONDO</td>
+<td><a href="http://purl.obolibrary.org/obo/MONDO_0018668" target="_blank" rel="noopener noreferrer">MONDO:0018668</a></td>
+<td>Supplied in the template; I did not independently verify the label in the MONDO browser this session</td>
+</tr>
+<tr>
+<td>Orphanet</td>
+<td><strong><a href="https://bioregistry.io/ORPHA:449280" target="_blank" rel="noopener noreferrer">ORPHA:449280</a></strong></td>
+<td>Confirmed via the NIH GARD record for scedosporiosis, which describes "a rare mycosis caused by <em>Scedosporium</em> species"</td>
+</tr>
+<tr>
+<td>ICD-11</td>
+<td><strong>1F2H</strong></td>
+<td>Per the CISMeF ICD-11 entry for Scedosporiosis</td>
+</tr>
+<tr>
+<td>ICD-10</td>
+<td><strong>B48.7</strong> (per SNOMED CT map)</td>
+<td>The SNOMED CT concept for scedosporiosis maps to B48.7 ("Opportunistic mycoses"), with advice to add a further code. <strong>B48.2 (allescheriasis) was <em>not</em> confirmed for this concept</strong> and should be checked against the WHO ICD-10 browser before use</td>
+</tr>
+<tr>
+<td>SNOMED CT</td>
+<td>1217227009 (Scedosporiosis)</td>
+<td>From the Nictiz SNOMED concept viewer</td>
+</tr>
+<tr>
+<td>OMIM</td>
+<td><strong>Not applicable</strong> — no Mendelian entry; infectious disease</td>
+<td>—</td>
+</tr>
+<tr>
+<td>MeSH</td>
+<td><strong>Not retrieved.</strong> No MeSH descriptor for scedosporiosis was confirmed this session; the relevant parents are "Mycoses" and "Scedosporium" as an organism term. Verify in the NLM MeSH browser before populating</td>
+<td>—</td>
+</tr>
+<tr>
+<td>EMA orphan designation</td>
+<td><strong>EU/3/16/1713</strong>, "orphan designation for treatment of scedosporiosis"</td>
+<td>Confirmed to exist; the designated product was not identified in the retrieved record</td>
+</tr>
+<tr>
+<td>NCBI Taxonomy</td>
+<td>Organism IDs <strong>not retrieved</strong> (one example page, taxid 563466, appeared in results but I did not confirm which species it names). Do not populate taxon IDs from this report</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Synonyms and alternative names</h3>
+<ul>
+<li><strong>Scedosporiosis</strong> (preferred)</li>
+<li><strong>Lomentosporiosis</strong> — used for disease caused by <em>L. prolificans</em>; often paired as "scedosporiosis/lomentosporiosis" (SOS study title; <em>Med Mycol</em> 2021;59(5):486–497)</li>
+<li><strong>Allescheriasis</strong> — listed among ICD-11 synonyms (CISMeF)</li>
+<li><strong>Pseudallescheriasis</strong> / <strong>pulmonary pseudallescheriasis</strong> — historical, from the teleomorph name <em>Pseudallescheria boydii</em>; still used in older pulmonary series</li>
+<li>Legacy organism names that generate synonymy: <em>Pseudallescheria boydii</em>, <em>Petriellidium boydii</em>, <em>Allescheria boydii</em>, <em>Monosporium apiospermum</em>, <em>Scedosporium prolificans</em> (= <em>S. inflatum</em>), now <em>Lomentospora prolificans</em></li>
+</ul>
+<h3>Taxonomy (essential for curation, because the names changed)</h3>
+<p>Lackner et al. (2014, <em>Fungal Diversity</em> 67) formally revised the group: "<em>Pseudallescheria minutispora</em> and <em>Petriellidium desertorum</em> are renamed as <em>Scedosporium minutisporum</em> and <em>S. desertorum</em>, respectively," and "<em>Scedosporium prolificans</em> is renamed as <em>Lomentospora prolificans</em>," on the grounds that <em>Scedosporium</em> has nomenclatural priority over <em>Pseudallescheria</em> and that <em>S. prolificans</em> is phylogenetically distinct. Earlier, Gilgado et al. described <em>S. dehoogii</em> from 141 isolates and proposed that "<em>Scedosporium apiospermum</em> and <em>P. boydii</em> are considered two different species and the new name <em>Scedosporium boydii</em> is proposed." A multilocus study "delineated eight phylogenetic species among isolates identified as this species, grouped in five different clades," with clade 4 the most common. Medically important taxa today: <strong><em>S. apiospermum</em>, <em>S. boydii</em>, <em>S. aurantiacum</em>, <em>S. minutisporum</em>, <em>S. dehoogii</em>,</strong> and <strong><em>Lomentospora prolificans</em></strong>. I could not confirm a definitive total species count for the genus; do not record one.</p>
+<h3>Evidence provenance</h3>
+<p>Content in this report derives from <strong>aggregated disease-level resources</strong> (Orphanet/GARD, ICD, SNOMED), <strong>multicentre registries and cohorts</strong> (FungiScope®, TRANSNET, the French SOS cohort, the US CF Foundation Patient Registry), <strong>systematic reviews of published cases</strong>, and <strong>individual case reports</strong>. None derives from EHR-level patient data accessed in this session. Case-report-derived frequencies are heavily publication-biased toward severe disease; I flag this where it matters.</p>
+<hr />
+<h2>2. Etiology</h2>
+<h3>Disease causal factors</h3>
+<p><strong>Infectious.</strong> The proximate cause is inoculation of, or inhalation of, conidia of a <em>Scedosporium</em> species (or <em>L. prolificans</em>) from the environment. There is no genetic cause. Scedosporiosis is the general name "for any mycosis — i.e., fungal infection — caused by a fungus from the genus <em>Scedosporium</em>."</p>
+<p>Three distinct routes of acquisition are described in the retrieved literature:</p>
+<ol>
+<li><strong>Inhalation</strong> into airways or sinuses — the route for colonization, allergic disease, sinusitis, pneumonia, and most invasive disease in immunocompromised hosts.</li>
+<li><strong>Traumatic percutaneous inoculation</strong> — the route for mycetoma, localized soft-tissue infection, osteoarticular infection after penetrating injury, and keratitis, where the eye infection "usually arises after an injury of the cornea."</li>
+<li><strong>Massive aspiration of contaminated water in near-drowning</strong> — in these cases, "once in the bloodstream, fungi seed into several sites but develop mainly in the central nervous system."</li>
+</ol>
+<h3>Risk factors — environmental, host and iatrogenic (the dominant category)</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Risk factor</th>
+<th>Evidence</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Haematological malignancy</td>
+<td>Most common underlying condition in <em>L. prolificans</em>; in the FungiScope® registry cohort, "malignancy (72.5%), hemopoietic stem cell transplantation (23.2%), solid organ transplantation (16%), and AIDS (2%)"</td>
+<td>FungiScope® analysis</td>
+</tr>
+<tr>
+<td>Neutropenia</td>
+<td>Recorded in <strong>52%</strong> of <em>L. prolificans</em> patients; neutropenia was associated with 3-month mortality in the French SOS cohort</td>
+<td>FungiScope®; SOS, <a href="https://pubmed.ncbi.nlm.nih.gov/33037432/" target="_blank" rel="noopener noreferrer">PMID 33037432</a></td>
+</tr>
+<tr>
+<td>Solid organ transplantation</td>
+<td>Most common risk factor in the <em>Scedosporium</em> group: "solid organ transplantation (n = 58, 27.9%)"</td>
+<td>Seidel D et al., <em>Crit Rev Microbiol</em> 2019;45(1):1–21; <a href="https://pubmed.ncbi.nlm.nih.gov/30628529/" target="_blank" rel="noopener noreferrer">PMID 30628529</a></td>
+</tr>
+<tr>
+<td>Haematopoietic stem cell transplantation</td>
+<td>23.2% of <em>L. prolificans</em> cases</td>
+<td>FungiScope®</td>
+</tr>
+<tr>
+<td>Cystic fibrosis / structural airway disease</td>
+<td>Colonization "especially frequent among lung transplant candidates with cystic fibrosis"; airway colonization "mostly seen in patients with mucosal dysfunction, i.e. patients with cystic fibrosis"</td>
+<td>CF literature; pulmonary review</td>
+</tr>
+<tr>
+<td>Pre-transplant fungal colonization</td>
+<td>"Both CF and pre-transplant fungal colonization are independent risk factors for invasive fungal disease following transplant"</td>
+<td>lung transplant case report</td>
+</tr>
+<tr>
+<td>Antifungal prophylaxis (breakthrough selection)</td>
+<td>Wider prophylaxis use is named as a driver of the expanding at-risk population; colonized recipients "will develop invasive breakthrough illness even while being on universal antifungal prophylaxis"</td>
+<td>Neoh 2024, <a href="https://pubmed.ncbi.nlm.nih.gov/38551323/" target="_blank" rel="noopener noreferrer">PMID 38551323</a>; transplant cohort</td>
+</tr>
+<tr>
+<td>Near-drowning in polluted water</td>
+<td>"At least 21 cases of <em>S. apiospermum</em>/<em>P. boydii</em> infection associated with near-drowning in polluted waters have been reported" over two decades</td>
+<td><em>Asian J Neurosurg</em> 2018, DOI 10.4103/ajns.AJNS_236_16</td>
+</tr>
+<tr>
+<td>Penetrating trauma / soil contamination</td>
+<td>Route for mycetoma and osteoarticular disease</td>
+<td>Cortez 2008, <a href="https://pubmed.ncbi.nlm.nih.gov/18202441/" target="_blank" rel="noopener noreferrer">PMID 18202441</a></td>
+</tr>
+<tr>
+<td>Corticosteroids and immunomodulatory/targeted agents</td>
+<td>Named as drivers of the expanding host population</td>
+<td>Neoh 2024</td>
+</tr>
+<tr>
+<td>Occupational/recreational soil, sewage and mud exposure</td>
+<td>Organisms are "found in soil, sewage, and contaminated water"; niche "suspected to be nutrient-rich, poorly aerated habitats such as mud"</td>
+<td>environmental surveys</td>
+</tr>
+<tr>
+<td>Older age; white race (for CF colonization)</td>
+<td>"Older age and white race were associated with isolation," and inhaled antibiotic use had OR 2.01</td>
+<td>US CFF Patient Registry, <a href="https://pubmed.ncbi.nlm.nih.gov/30549449/" target="_blank" rel="noopener noreferrer">PMID 30549449</a></td>
+</tr>
+<tr>
+<td>Inhaled antibiotic use (CF)</td>
+<td>OR 2.01 for <em>Scedosporium</em> isolation</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/30549449/" target="_blank" rel="noopener noreferrer">PMID 30549449</a></td>
+</tr>
+<tr>
+<td>Mucoid <em>P. aeruginosa</em> and ABPA (CF)</td>
+<td>Colonization "was associated with allergic bronchopulmonary aspergillosis and mucoid <em>Pseudomonas aeruginosa</em>"</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/28178337/" target="_blank" rel="noopener noreferrer">PMID 28178337</a>; <em>PLoS ONE</em> 2017;12(2):e0171485</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Genetic risk factors (host)</h3>
+<p><strong>Little direct evidence; no confirmed susceptibility locus for scedosporiosis.</strong> I searched specifically for <em>CARD9</em> deficiency with <em>Scedosporium</em> and <strong>found no case report linking the two.</strong> What is retrievable is the general frame: autosomal recessive CARD9 deficiency "underlies life-threatening, invasive fungal infections in otherwise healthy individuals," the causative species are "mostly caused by <em>Candida</em> or <em>Trichophyton</em> species" with a widening spectrum including invasive <em>Aspergillus fumigatus</em> and <em>Exophiala</em>, and "previously healthy patients with unexplained invasive fungal infection, at any age, should be tested for inherited CARD9 deficiency." <strong>For curation: record CARD9 only as a plausible, unproven susceptibility gene for this disease, not as an established association.</strong> No GWAS, ClinVar, or gnomAD data apply. Chronic granulomatous disease and other phagocyte defects are mechanistically plausible given the central role of neutrophils and macrophages (Section 6), but I retrieved no scedosporiosis-specific evidence this session.</p>
+<h3>Protective factors</h3>
+<ul>
+<li><strong>Genetic protective factors:</strong> none identified; not applicable.</li>
+<li><strong>Environmental/clinical protective factors:</strong> the retrievable evidence concerns treatment rather than primary prevention. <strong>Adjunctive surgery</strong> was associated with "lower early and late mortality rates by 84.0% and 72.0%, respectively" in one cohort, and with "decreased odds of 1-month treatment failure." <strong>Voriconazole-containing therapy</strong> outperformed amphotericin B formulations (Seidel 2019). <strong>Reversal of immunosuppression / recovery from neutropenia</strong> is presented as decisive: for <em>L. prolificans</em>, "surgery and reversal of immunosuppression may be the only effective options" (Cortez 2008). No dietary or lifestyle protective factor was retrieved.</li>
+</ul>
+<h3>Gene–environment interactions</h3>
+<p><strong>Not established for host genetics.</strong> The retrievable "gene–environment" evidence is on the <em>fungal</em> side and is strong: deletion of the fungal siderophore gene <em>sidD</em> "resulted in the loss of virulence in a murine model of scedosporiosis," i.e. the fungal genotype determines whether an environmental exposure becomes disease in an iron-restricted host environment. Similarly, <em>PIG1</em>-dependent DHN-melanin shapes host recognition, since loss of melanin "exposed more antigenic patterns on the conidial surface." A host-side interaction worth recording as hypothesis-only: antifungal prophylaxis (environmental/iatrogenic) plus profound neutropenia (host state) selects for breakthrough <em>L. prolificans</em>, whose intrinsic pan-resistance makes the exposure lethal.</p>
+<hr />
+<h2>3. Phenotypes</h2>
+<p>Frequencies below come from case series and registries, with the populations named each time. Publication bias inflates severe and disseminated presentations; colonization and allergic disease are almost certainly under-represented in invasive-disease cohorts and over-represented in CF cohorts.</p>
+<h3>Respiratory and sinus</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>Type</th>
+<th>Frequency / detail</th>
+<th>Onset, severity, course</th>
+<th>HPO term</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pneumonia</td>
+<td>Clinical sign / imaging</td>
+<td>In a review of 189 pulmonary pseudallescheriasis cases, "the main clinical manifestations were pneumonia (89)" — i.e. ~47%</td>
+<td>Any age; subacute to acute; progressive without therapy</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0002090" target="_blank" rel="noopener noreferrer">HP:0002090</a></strong> Pneumonia</td>
+</tr>
+<tr>
+<td>Fungus ball (pulmonary)</td>
+<td>Imaging/structural</td>
+<td>26/189 (~14%) in the same series</td>
+<td>Chronic, indolent, in pre-damaged airway</td>
+<td>No specific HPO term retrieved; closest is <a href="http://purl.obolibrary.org/obo/HP_0002090" target="_blank" rel="noopener noreferrer">HP:0002090</a> plus a structural-lung term</td>
+</tr>
+<tr>
+<td>Lung abscess / chest abscess</td>
+<td>Clinical sign</td>
+<td>18/189 (~10%)</td>
+<td>Subacute</td>
+<td>Not retrieved</td>
+</tr>
+<tr>
+<td>Airway colonization (no invasion)</td>
+<td>Laboratory/microbiological</td>
+<td>3.2% of 19,023 US CF patients; 5.3% of 1,154 Italian CF patients with selective media; "up to 14%" cited as an upper estimate; 8.6% of sputum samples in an early 128-patient French prospective study</td>
+<td>Childhood onset in CF; persistent/fluctuating; often asymptomatic</td>
+<td>Not a classical HPO phenotype; curate as microbiological finding</td>
+</tr>
+<tr>
+<td>Allergic bronchopulmonary mycosis</td>
+<td>Clinical syndrome</td>
+<td>Confirmed as a recognized presentation ("allergic bronchopulmonary reaction"); <strong>no frequency or detailed clinical description retrieved</strong></td>
+<td>Childhood/adult, in CF or asthma; episodic</td>
+<td>Not retrieved; related: <a href="http://purl.obolibrary.org/obo/HP_0002110" target="_blank" rel="noopener noreferrer">HP:0002110</a> Bronchiectasis</td>
+</tr>
+<tr>
+<td>Sinusitis</td>
+<td>Clinical sign</td>
+<td>Sinuses among "the most common sites of infection" (Cortez 2008)</td>
+<td>Variable; chronic or invasive-acute</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0000246" target="_blank" rel="noopener noreferrer">HP:0000246</a></strong> Sinusitis</td>
+</tr>
+<tr>
+<td>Cough; haemoptysis</td>
+<td>Symptoms</td>
+<td>Reported across pulmonary cases; no pooled frequency retrieved</td>
+<td>Chronic in colonization; acute in invasive disease</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0012735" target="_blank" rel="noopener noreferrer">HP:0012735</a></strong> Cough; <strong><a href="http://purl.obolibrary.org/obo/HP_0002105" target="_blank" rel="noopener noreferrer">HP:0002105</a></strong> Hemoptysis</td>
+</tr>
+<tr>
+<td>Bronchiectasis / airway obstruction (context and consequence)</td>
+<td>Structural</td>
+<td><em>Scedosporium</em> in BAL "was associated with advanced bronchiolitis obliterans and airway stenosis in lung transplant recipients"</td>
+<td>Chronic, progressive</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0002110" target="_blank" rel="noopener noreferrer">HP:0002110</a></strong> Bronchiectasis; <strong><a href="http://purl.obolibrary.org/obo/HP_0006510" target="_blank" rel="noopener noreferrer">HP:0006510</a></strong> Chronic pulmonary obstruction</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Central nervous system</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>Frequency / detail</th>
+<th>HPO term</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cerebral involvement</td>
+<td><strong>41%</strong> of the 90-case French SOS invasive cohort — described there as an "unexpectedly high" rate; CNS involvement predicted worse outcome (Seidel 2019)</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0030049" target="_blank" rel="noopener noreferrer">HP:0030049</a></strong> Brain abscess (for the abscess form)</td>
+</tr>
+<tr>
+<td>Brain abscess, multiple</td>
+<td>Characteristic in post-near-drowning cases; mortality "70%" in immunocompetent hosts in that setting</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0030049" target="_blank" rel="noopener noreferrer">HP:0030049</a></strong></td>
+</tr>
+<tr>
+<td>Spinal involvement</td>
+<td>Reported in a near-drowning case with "lung, brain and spine" disease</td>
+<td>Not retrieved</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Cardiovascular, disseminated, and blood</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>Frequency / detail</th>
+<th>HPO term</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cardiovascular involvement</td>
+<td><strong>31%</strong> of SOS cases; a dedicated vascular-infection analysis (SOS cases plus 13 published) found IFD-related death in <strong>12/18 (67%)</strong> (<em>Emerg Infect Dis</em> 2024;30(6))</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0100584" target="_blank" rel="noopener noreferrer">HP:0100584</a></strong> Endocarditis (for endovascular/valvular form)</td>
+</tr>
+<tr>
+<td>Disseminated infection</td>
+<td><strong>One-third</strong> of SOS cases; the dominant presentation of <em>L. prolificans</em></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Fungaemia</td>
+<td>More common in <em>L. prolificans</em>; "fungemia itself could be a better indicator of disseminated disease than CVC associated infection"; associated with worse outcome (Seidel 2019)</td>
+<td>Curate against <strong><a href="http://purl.obolibrary.org/obo/UBERON_0000178" target="_blank" rel="noopener noreferrer">UBERON:0000178</a></strong> blood</td>
+</tr>
+<tr>
+<td>Fever / febrile neutropenia</td>
+<td>Near-universal entry symptom in neutropenic hosts</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0001945" target="_blank" rel="noopener noreferrer">HP:0001945</a></strong> Fever; <strong><a href="http://purl.obolibrary.org/obo/HP_0001875" target="_blank" rel="noopener noreferrer">HP:0001875</a></strong> Decreased total neutrophil count (exact synonym "Neutropenia")</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Skin, bone, joint, eye</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>Frequency / detail</th>
+<th>HPO term</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cutaneous involvement</td>
+<td>In SOS, <em>S. apiospermum</em> infections "were associated with malignancies and cutaneous involvement in disseminated infections." Lesion morphology described in a lung-transplant teaching case as "erythematous non-pruritic skin nodules +/- a necrotic center" and "Petechial macules" — <strong>low-confidence source (slide deck), verify before curation</strong></td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0200042" target="_blank" rel="noopener noreferrer">HP:0200042</a></strong> Skin ulcer (for ulcerated/necrotic lesions)</td>
+</tr>
+<tr>
+<td>Mycetoma</td>
+<td>Classic chronic presentation after traumatic inoculation; one of the original described syndromes (Cortez 2008)</td>
+<td>Not retrieved</td>
+</tr>
+<tr>
+<td>Osteomyelitis / arthritis</td>
+<td>Bones and joints among the most common sites; a SOS ancillary study of <strong>15 osteoarticular cases</strong> reported no mortality with long-term antifungal therapy plus surgery</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0002754" target="_blank" rel="noopener noreferrer">HP:0002754</a></strong> Osteomyelitis; <strong><a href="http://purl.obolibrary.org/obo/HP_0001369" target="_blank" rel="noopener noreferrer">HP:0001369</a></strong> Arthritis</td>
+</tr>
+<tr>
+<td>Keratitis</td>
+<td>Post-traumatic; both <em>S. apiospermum</em> and <em>L. prolificans</em> implicated</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0000491" target="_blank" rel="noopener noreferrer">HP:0000491</a></strong> Keratitis</td>
+</tr>
+<tr>
+<td>Chorioretinitis / endophthalmitis</td>
+<td>A 2024 case had "lung, brain and eye lesions." Note: a Wikipedia summary appears to conflate keratitis with chorioretinitis — <strong>treat that passage as unreliable</strong></td>
+<td>Not retrieved</td>
+</tr>
+<tr>
+<td>Onychomycosis</td>
+<td><strong>No supporting evidence retrieved this session.</strong> Do not curate from this report</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Laboratory abnormalities</h3>
+<ul>
+<li>Positive culture of <em>Scedosporium</em>/<em>L. prolificans</em> from blood, respiratory, tissue or CSF specimens — the diagnostic anchor, since microbiological diagnosis "still relies on culture" (Cortez 2008).</li>
+<li>Neutropenia: <strong><a href="http://purl.obolibrary.org/obo/HP_0001875" target="_blank" rel="noopener noreferrer">HP:0001875</a></strong>.</li>
+<li>Elevated inflammatory markers: <strong><a href="http://purl.obolibrary.org/obo/HP_0011227" target="_blank" rel="noopener noreferrer">HP:0011227</a></strong> Elevated circulating C-reactive protein concentration (exact synonym "Elevated C-reactive protein level"). Note that "Abnormal inflammatory markers" returned <strong>no HPO match</strong>.</li>
+<li><em>Scedosporium</em>-specific serology exists in research use (CF seroprevalence work), but I retrieved no validated clinical assay thresholds.</li>
+</ul>
+<h3>Age of onset, severity, progression</h3>
+<ul>
+<li><strong>Age of onset:</strong> no congenital or paediatric-specific onset; onset is determined by exposure plus host state. CF colonization typically begins in childhood or adolescence; invasive disease clusters in adults with malignancy or transplantation. Neoh 2024 explicitly flags paediatric disease as a knowledge gap ("much work remains, especially in the pediatric setting").</li>
+<li><strong>Severity:</strong> highly variable by syndrome and host — from asymptomatic colonization to disseminated infection with &gt;85% mortality.</li>
+<li><strong>Progression:</strong> colonization is persistent/fluctuating; mycetoma and fungus ball are chronic and slowly progressive; invasive disease in neutropenia is acute and rapidly progressive; CNS disease is progressive and frequently fatal.</li>
+</ul>
+<h3>Quality-of-life impact</h3>
+<p><strong>No disease-specific QoL instrument data were retrieved</strong> — no EQ-5D, SF-36, or PROMIS results for scedosporiosis exist in what I could find, and I will not estimate them. The nearest retrievable statements are structural: these infections are "costly to treat" (Neoh 2024); osteoarticular disease required "long-term antifungal treatment and surgery"; and in CF, <em>Scedosporium</em> colonization is treated by some centres as a transplant contraindication — a decision with obvious consequences for a patient's care pathway, though the authors note "no published evidence demonstrates that this is justified." <strong>This is a genuine gap in the literature, not a gap in this search.</strong></p>
+<hr />
+<h2>4. Genetic/Molecular Information</h2>
+<h3>Causal genes</h3>
+<p><strong>Not applicable.</strong> Scedosporiosis has no human causal gene, no OMIM phenotype entry, and no pathogenic germline variant. The following template items are <strong>not applicable</strong> and should be left empty in the knowledge base rather than filled with inference: pathogenic variant lists, ACMG/AMP classifications, variant types, allele frequencies in gnomAD/1000 Genomes/TOPMed, somatic-versus-germline origin, COSMIC/TCGA data, modifier genes, chromosomal abnormalities, and human epigenetic disease signatures. I retrieved no human DNA methylation, histone-modification, DECIPHER, or dbVar content for this disease, and none is expected to exist.</p>
+<h3>Host susceptibility genes</h3>
+<p>Only <em>CARD9</em> is a serious candidate, and as noted in Section 2, <strong>no <em>CARD9</em>–<em>Scedosporium</em> case was found.</strong> Record as hypothesis.</p>
+<h3>Fungal genes with demonstrated roles in virulence</h3>
+<p>This is where the molecular evidence actually lies, and it should be curated as pathogen genetics rather than host genetics.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Fungal gene/product</th>
+<th>Function</th>
+<th>Evidence</th>
+<th>Term suggestions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><em>sidD</em></strong> (<em>S. apiospermum</em>)</td>
+<td>Required for the excreted siderophore <strong>Nα-methylcoprogen B</strong>; iron acquisition</td>
+<td>"the <em>sidD</em> gene is required for production of an excreted siderophore, namely, Nα-methylcoprogen B"; "deletion of <em>sidD</em> resulted in the loss of virulence in a murine model of scedosporiosis"; "SidD deficiency attenuates the virulence of <em>S. apiospermum</em> in a murine model of disseminated scedosporiosis"</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/GO_0019290" target="_blank" rel="noopener noreferrer">GO:0019290</a></strong> siderophore biosynthetic process</td>
+</tr>
+<tr>
+<td><strong><em>PIG1</em></strong> (<em>S. apiospermum</em>)</td>
+<td>Transcription factor controlling DHN-melanin biosynthesis in conidia</td>
+<td>Loss of melanin "exposed more antigenic patterns on the conidial surface" (<em>J Fungi</em>, 2023); DHN-melanin is far better characterized in <em>A. fumigatus</em> than in <em>Scedosporium</em></td>
+<td><strong><a href="http://purl.obolibrary.org/obo/GO_0042438" target="_blank" rel="noopener noreferrer">GO:0042438</a></strong> melanin biosynthetic process; <strong><a href="http://purl.obolibrary.org/obo/CHEBI_89634" target="_blank" rel="noopener noreferrer">CHEBI:89634</a></strong> Melanin</td>
+</tr>
+<tr>
+<td>Peptidorhamnomannan (PRM) biosynthesis (genes not identified)</td>
+<td>Cell-wall glycoconjugate; immune ligand and phagocytosis inhibitor</td>
+<td>For <em>L. prolificans</em> PRM: "a dose-dependent inhibition of conidia phagocytosis"; PRM "triggered TNF-α release by macrophages"; its O-linked oligosaccharides "but not the PRM as a whole, were toxic to macrophages"</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Glucosylceramide / glycosphingolipid synthesis</td>
+<td>Cell-wall and membrane component</td>
+<td>Glucosylceramides are "crucial for fungal growth and virulence" (2020 review)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Secreted proteases and lipases</td>
+<td>Proposed colonization/nutrition factors</td>
+<td>Described as "key weapons for successful colonization, nutrition and maintenance in both host and environmental sites," but <strong>functional data are thin</strong> — a peer reviewer of that paper noted "the molecular pathogenesis of <em>Scedosporium</em> infections is largely unknown"</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Pyrimidine biosynthesis — dihydroorotate dehydrogenase</td>
+<td>Not a virulence factor but the <strong>drug target of olorofim</strong></td>
+<td>Target class inferred from olorofim's known mechanism; I did not retrieve a <em>Scedosporium</em>-specific DHODH structural study this session</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/GO_0004152" target="_blank" rel="noopener noreferrer">GO:0004152</a></strong> dihydroorotate dehydrogenase activity (note: the OLS facet block was ambiguous about obsolescence — verify this term); <strong><a href="http://purl.obolibrary.org/obo/GO_0006221" target="_blank" rel="noopener noreferrer">GO:0006221</a></strong> pyrimidine nucleotide biosynthetic process</td>
+</tr>
+<tr>
+<td>Gwt1 / GPI-anchor maturation</td>
+<td><strong>Drug target of fosmanogepix</strong> (manogepix)</td>
+<td>Mechanism not independently verified this session; cited only as target context</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Ergosterol biosynthesis (CYP51)</td>
+<td>Azole target; basis of voriconazole activity and of species-level resistance differences</td>
+<td>Species differ markedly in azole susceptibility (Section 10)</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/GO_0006696" target="_blank" rel="noopener noreferrer">GO:0006696</a></strong> ergosterol biosynthetic process</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Species identity is the single most consequential "genetic" variable in this disease.</strong> The SOS study's conclusion is that species distinctions carry clinical weight: <em>S. apiospermum</em> infections "were associated with malignancies and cutaneous involvement in disseminated infections," while <em>S. boydii</em> infections "were associated with solid organ transplantation, cerebral infections, fungemia, and early death," and the authors state their data "support the distinction between <em>S. apiospermum</em> and <em>S. boydii</em>."</p>
+<hr />
+<h2>5. Environmental Information</h2>
+<h3>Environmental factors</h3>
+<p><em>Scedosporium</em> species are "saprotrophic mold species, mainly living on decaying organic matter and are found in soil, sewage, and contaminated water." Specific retrieved findings:</p>
+<ul>
+<li><strong>Nitrogen enrichment favours the genus.</strong> In a survey of natural and human-dominated sites in the Netherlands and Austria, "the abundance of <em>Scedosporium</em> species was correlated with increasing nitrogen concentration" (Kaltseis et al.). A later study found "the combination of 25 °C and nitrate resulted in higher <em>Scedosporium</em> numbers" (Rainer &amp; Eggertsberger, 2023).</li>
+<li><strong>Anthropogenic habitats.</strong> Sewage sludge is a documented habitat; the ecological niche of <em>P. boydii</em> and <em>L. prolificans</em> "was suspected to be nutrient-rich, poorly aerated habitats such as mud."</li>
+<li><strong>Regional species structure.</strong> "In Australia, more than 50% of all environmental <em>Scedosporium</em> isolates were <em>S. aurantiacum</em>"; <em>S. aurantiacum</em> "was also reported from the Netherlands." Soil surveys in Bangkok found the <em>S. apiospermum</em> species complex widespread. A 2025 Lebanese study notes "the ecology of <em>Scedosporium</em> species remains understudied, particularly in the Middle East."</li>
+<li><strong>No toxicant, radiation, or pollutant exposure</strong> is implicated as a causal factor; CTD/EPA-type content is <strong>not applicable</strong>. The relevant "pollution" is microbiological — organic and nitrogen enrichment of soil and water.</li>
+</ul>
+<h3>Lifestyle factors</h3>
+<p>No smoking, diet, alcohol, or exercise association was retrieved, and I would not expect one for an opportunistic mould. The behaviourally relevant exposures are <strong>contact with soil, mud, manure, sewage, and polluted fresh water</strong>, and <strong>swimming or immersion in polluted water</strong> (near-drowning). One iatrogenic "lifestyle" factor is well supported: inhaled antibiotic use in CF (OR 2.01).</p>
+<h3>Infectious agents</h3>
+<p>The causal agents, with the caveat that NCBI Taxonomy IDs were <strong>not retrieved</strong> and must be looked up separately:</p>
+<ul>
+<li><em>Scedosporium apiospermum</em> (teleomorph formerly <em>Pseudallescheria apiosperma</em>) — most frequent species in the French SOS cohort (48/90)</li>
+<li><em>Scedosporium boydii</em> / <em>S. ellipsoideum</em> (formerly <em>Pseudallescheria boydii</em>) — 20/90 in SOS</li>
+<li><em>Scedosporium aurantiacum</em> — predominant environmental species in Australia</li>
+<li><em>Scedosporium minutisporum</em>, <em>S. desertorum</em>, <em>S. dehoogii</em></li>
+<li><em>Lomentospora prolificans</em> (formerly <em>S. prolificans</em> / <em>S. inflatum</em>) — 14/90 in SOS; the most drug-resistant and most lethal</li>
+</ul>
+<p>Co-infection occurs: one canine intra-abdominal case involved mixed infection confirmed by culture, PCR and sequencing.</p>
+<hr />
+<h2>6. Mechanism / Pathophysiology</h2>
+<h3>Causal chain (ordered; branch points marked; inference flagged)</h3>
+<p><strong>Step 1.</strong> Environmental <em>Scedosporium</em>/<em>L. prolificans</em> conidia, abundant in nitrogen-rich soil, sewage and polluted water, <strong>are acquired by the host</strong> via one of three routes — inhalation, traumatic percutaneous inoculation, or massive aspiration during near-drowning. <em>(Demonstrated: environmental surveys plus the near-drowning case series.)</em></p>
+<p><strong>Step 2.</strong> Deposited conidia <strong>encounter innate recognition</strong>. Conidial surface rhamnomannan/peptidorhamnomannan is bound by TLR4 with CD14, signalling through MyD88: "the activation of macrophages by <em>P. boydii</em> conidia required functional MyD88, TLR4, and CD14, whereas stimulation by hyphae was independent of TLR4 and TLR2 signaling." Recognition depends on the sugar: it required "non-reducing terminal rhamnose units rather than O-linked oligosaccharides from the PRM," and "TLR4 recognizes <em>P. boydii</em> conidia and this recognition is at least in part due to rhamnomannans expressed on the surface of <em>P. boydii</em>." <em>(Demonstrated in vitro and in knockout mice.)</em> <strong>This step is morphotype-specific — a branch: once the fungus converts to hyphae, TLR2/TLR4-independent sensing takes over, and the ligands are not identified.</strong> <em>(Inferred: the hyphal receptor is unknown.)</em></p>
+<p><strong>Step 3.</strong> Recognition <strong>leads to</strong> phagocyte uptake and cytokine release — TNF-α from macrophages — and, in brain tissue, "microglial cell mannose receptors, but especially Dectin-1, mediate <em>L. prolificans</em> conidia uptake." <em>(Demonstrated in vitro.)</em> <strong><a href="http://purl.obolibrary.org/obo/GO_0006909" target="_blank" rel="noopener noreferrer">GO:0006909</a></strong> phagocytosis; <strong><a href="http://purl.obolibrary.org/obo/GO_0034142" target="_blank" rel="noopener noreferrer">GO:0034142</a></strong> toll-like receptor 4 signaling pathway; <strong><a href="http://purl.obolibrary.org/obo/CL_0000235" target="_blank" rel="noopener noreferrer">CL:0000235</a></strong> macrophage, <strong><a href="http://purl.obolibrary.org/obo/CL_0000129" target="_blank" rel="noopener noreferrer">CL:0000129</a></strong> microglial cell, <strong><a href="http://purl.obolibrary.org/obo/CL_0000583" target="_blank" rel="noopener noreferrer">CL:0000583</a></strong> alveolar macrophage.</p>
+<p><strong>Step 4.</strong> Fungal cell-wall architecture <strong>actively subverts</strong> this clearance. Soluble PRM causes "a dose-dependent inhibition of conidia phagocytosis," and PRM-derived O-linked oligosaccharides are "toxic to macrophages." In parallel, DHN-melanin on the conidial surface masks ligands — demonstrated in reverse, since losing melanin "exposed more antigenic patterns on the conidial surface." <em>(Demonstrated in vitro; the in vivo contribution of masking in scedosporiosis specifically is inferred by analogy with A. fumigatus.)</em></p>
+<p><strong>Step 5.</strong> Where phagocyte number or function is adequate, Steps 3–4 <strong>result in</strong> containment — the common outcome, expressed clinically as asymptomatic airway colonization or a walled-off chronic lesion (mycetoma, fungus ball). <strong>Branch point.</strong> Where the host is neutropenic or pharmacologically immunosuppressed, containment fails: neutropenia was present in 52% of <em>L. prolificans</em> cases and predicted 3-month mortality in the SOS cohort. <strong><a href="http://purl.obolibrary.org/obo/CL_0000775" target="_blank" rel="noopener noreferrer">CL:0000775</a></strong> neutrophil; <strong><a href="http://purl.obolibrary.org/obo/GO_0043312" target="_blank" rel="noopener noreferrer">GO:0043312</a></strong> neutrophil degranulation; <strong><a href="http://purl.obolibrary.org/obo/GO_0140645" target="_blank" rel="noopener noreferrer">GO:0140645</a></strong> neutrophil extracellular trap formation <em>(the NET contribution in scedosporiosis is inferred, not demonstrated — I retrieved no </em>Scedosporium<em>-specific NET study)</em>.</p>
+<p><strong>Step 6.</strong> Uncontained conidia <strong>germinate</strong> into invasive hyphae. Germination and hyphal growth <strong>require iron acquisition</strong> via the secreted siderophore Nα-methylcoprogen B; this step is demonstrated to be necessary in vivo, because "deletion of <em>sidD</em> resulted in the loss of virulence in a murine model of scedosporiosis." <strong><a href="http://purl.obolibrary.org/obo/GO_0019290" target="_blank" rel="noopener noreferrer">GO:0019290</a>.</strong></p>
+<p><strong>Step 7.</strong> Hyphae <strong>invade tissue and, characteristically, blood vessels</strong>, producing local necrosis and, where an endovascular focus forms, valvular and arterial disease — the SOS cohort found cardiovascular involvement in 31% of cases, and the vascular subset analysis reported IFD-related death in 12/18 (67%). <em>(Demonstrated clinically and histopathologically.)</em></p>
+<p><strong>Step 8.</strong> Angioinvasion <strong>leads to</strong> fungaemia and haematogenous dissemination — one-third of SOS cases were disseminated, and fungaemia is a hallmark of <em>L. prolificans</em>, so much so that "fungemia itself could be a better indicator of disseminated disease than CVC associated infection."</p>
+<p><strong>Step 9.</strong> Blood-borne conidia and hyphal fragments <strong>seed distant organs with marked CNS tropism</strong>: cerebral involvement in 41% of SOS cases, and in the near-drowning branch the fungi "develop mainly in the central nervous system." Skin, bone, joint, eye, thyroid and kidney are also seeded. <em>(Demonstrated clinically; the molecular basis of CNS tropism is not established — the microglial Dectin-1 uptake data are a partial, in vitro clue.)</em></p>
+<p><strong>Step 10.</strong> Distant foci, especially cerebral abscesses, <strong>cause</strong> the clinical syndrome and death. CNS and lung involvement predicted worse outcome in the 264-patient pooled analysis; mortality in that analysis reached "up to 90%."</p>
+<p><strong>Step 11 — the therapeutic branch that makes this disease distinctive.</strong> <em>L. prolificans</em> "is intrinsically resistant to most currently available antifungal agents," so Steps 6–10 proceed <strong>despite</strong> treatment; this converts a mechanistic property of the fungal cell (azole and polyene target insensitivity, reduced echinocandin susceptibility) directly into the 87.3% pooled mortality of disseminated lomentosporiosis. For this branch, "surgery and reversal of immunosuppression may be the only effective options."</p>
+<h3>Checklist coverage</h3>
+<ul>
+<li><strong>Molecular pathways.</strong> TLR4–CD14–MyD88 innate signalling (<strong><a href="http://purl.obolibrary.org/obo/GO_0034142" target="_blank" rel="noopener noreferrer">GO:0034142</a></strong>) is the only host pathway with direct experimental support. Downstream NF-κB-dependent TNF-α production is implied by the cytokine data but was not separately demonstrated in the retrieved papers. On the fungal side: siderophore biosynthesis, DHN-melanin biosynthesis, ergosterol biosynthesis (azole target), pyrimidine biosynthesis via DHODH (olorofim target), and GPI-anchor maturation (fosmanogepix target). <strong>No Wnt, MAPK, mTOR, or PI3K-AKT involvement was retrieved, and none should be curated.</strong> A 2021 review states plainly that recognition of these fungi "has not yet been described in depth," and that "the GlcCer and PRM receptor/s implicated in this activation have not been elucidated."</li>
+<li><strong>Cellular processes.</strong> Phagocytosis and its inhibition; macrophage and microglial activation; cytokine-driven inflammation; macrophage cytotoxicity from PRM O-linked oligosaccharides; neutrophil-dependent containment.</li>
+<li><strong>Protein dysfunction.</strong> No human protein misfolding or aggregation. The relevant protein biology is fungal (SidD, Pig1, Gwt1, Cyp51, DHODH). AlphaFold/PDB structures for these were not retrieved.</li>
+<li><strong>Metabolic changes.</strong> Fungal iron acquisition is the demonstrated metabolic dependency. No host metabolomic signature was retrieved.</li>
+<li><strong>Immune system involvement.</strong> Opportunism on a background of <strong>immunodeficiency</strong> (neutropenia, transplant immunosuppression, malignancy), not autoimmunity. A separate immune mechanism operates in the allergic branch (allergic bronchopulmonary mycosis), but I retrieved no mechanistic detail for it in <em>Scedosporium</em>.</li>
+<li><strong>Tissue damage mechanisms.</strong> Angioinvasion with ischaemic necrosis; abscess formation with suppuration; granuloma formation in the chronic/contained form (documented histologically in the canine peritoneal and nasal granuloma cases); fibrosis in mycetoma. Oxidative-stress-specific data: <strong>not retrieved</strong>.</li>
+<li><strong>Biochemical abnormalities.</strong> No enzyme deficiency, receptor defect, or channelopathy. Not applicable.</li>
+<li><strong>Epigenetic changes.</strong> <strong>No data retrieved.</strong> Not applicable on the host side.</li>
+<li><strong>Molecular profiling.</strong> <strong>No host transcriptomic, proteomic, metabolomic, or lipidomic signature of scedosporiosis was retrieved</strong> — no GEO series, no PRIDE dataset, no MetaboLights study. Fungal glycomics and glycosphingolipid work exists (PRM, glucosylceramides). Fungal genomic resources exist but were not enumerated this session.</li>
+<li><strong>Advanced technologies.</strong> No single-cell, spatial-transcriptomic, multi-omics, or CRISPR/RNAi screen data retrieved for this disease. Targeted fungal gene deletion (<em>sidD</em>, <em>PIG1</em>) is the available functional-genomics approach. <strong>Metagenomic next-generation sequencing of clinical specimens</strong>, by contrast, is in real diagnostic use: "metagenomic next-generation sequencing was used to identify the fungus" in several difficult CNS cases.</li>
+</ul>
+<hr />
+<h2>7. Anatomical Structures Affected</h2>
+<h3>Organ level</h3>
+<p><strong>Primary (most frequent):</strong> lung (<strong><a href="http://purl.obolibrary.org/obo/UBERON_0002048" target="_blank" rel="noopener noreferrer">UBERON:0002048</a></strong>), paranasal sinus (<strong><a href="http://purl.obolibrary.org/obo/UBERON_0001825" target="_blank" rel="noopener noreferrer">UBERON:0001825</a></strong>), brain (<strong><a href="http://purl.obolibrary.org/obo/UBERON_0000955" target="_blank" rel="noopener noreferrer">UBERON:0000955</a></strong>), bone (<strong><a href="http://purl.obolibrary.org/obo/UBERON_0001474" target="_blank" rel="noopener noreferrer">UBERON:0001474</a></strong> bone element — note that "bone" had no exact-label UBERON match; <strong><a href="http://purl.obolibrary.org/obo/UBERON_0002481" target="_blank" rel="noopener noreferrer">UBERON:0002481</a></strong> bone tissue is the alternative), synovial joint (<strong><a href="http://purl.obolibrary.org/obo/UBERON_0002217" target="_blank" rel="noopener noreferrer">UBERON:0002217</a></strong>), eye (<strong><a href="http://purl.obolibrary.org/obo/UBERON_0000970" target="_blank" rel="noopener noreferrer">UBERON:0000970</a></strong>) and cornea (<strong><a href="http://purl.obolibrary.org/obo/UBERON_0000964" target="_blank" rel="noopener noreferrer">UBERON:0000964</a></strong>) — per Cortez 2008: "the most common sites of infection are the lungs, sinuses, bones, joints, eyes, and brain."</p>
+<p><strong>Also primary in disseminated disease:</strong> blood (<strong><a href="http://purl.obolibrary.org/obo/UBERON_0000178" target="_blank" rel="noopener noreferrer">UBERON:0000178</a></strong>, fungaemia), heart and endovascular structures (<strong><a href="http://purl.obolibrary.org/obo/UBERON_0000948" target="_blank" rel="noopener noreferrer">UBERON:0000948</a></strong>; 31% cardiovascular involvement in SOS), skin (<strong><a href="http://purl.obolibrary.org/obo/UBERON_0002097" target="_blank" rel="noopener noreferrer">UBERON:0002097</a></strong> skin of body).</p>
+<p><strong>Secondary/metastatic and model-derived:</strong> kidney (<strong><a href="http://purl.obolibrary.org/obo/UBERON_0002113" target="_blank" rel="noopener noreferrer">UBERON:0002113</a></strong>) and brain are the standard burden-measurement organs in murine models, which implies they are the principal haematogenous targets; thyroid gland (<strong><a href="http://purl.obolibrary.org/obo/UBERON_0002046" target="_blank" rel="noopener noreferrer">UBERON:0002046</a></strong>) is a recognized but uncommon metastatic site in disseminated mould disease — <strong>I did not retrieve a scedosporiosis-specific thyroid case this session, so treat that one as unconfirmed.</strong></p>
+<p><strong>Body systems:</strong> respiratory, central nervous, cardiovascular, musculoskeletal, integumentary, visual, and (via fungaemia) haematologic.</p>
+<h3>Tissue and cell level</h3>
+<ul>
+<li><strong>Tissues:</strong> respiratory epithelium and airway mucosa; lung parenchyma; vascular endothelium and vessel wall; brain parenchyma; bone and cartilage; synovium; corneal stroma; dermis and subcutaneous tissue.</li>
+<li><strong>Cell populations:</strong> alveolar macrophage (<strong><a href="http://purl.obolibrary.org/obo/CL_0000583" target="_blank" rel="noopener noreferrer">CL:0000583</a></strong>), macrophage (<strong><a href="http://purl.obolibrary.org/obo/CL_0000235" target="_blank" rel="noopener noreferrer">CL:0000235</a></strong>), monocyte (<strong><a href="http://purl.obolibrary.org/obo/CL_0000576" target="_blank" rel="noopener noreferrer">CL:0000576</a></strong>), neutrophil (<strong><a href="http://purl.obolibrary.org/obo/CL_0000775" target="_blank" rel="noopener noreferrer">CL:0000775</a></strong>), microglial cell (<strong><a href="http://purl.obolibrary.org/obo/CL_0000129" target="_blank" rel="noopener noreferrer">CL:0000129</a></strong>), respiratory tract epithelial cell (<strong><a href="http://purl.obolibrary.org/obo/CL_0002368" target="_blank" rel="noopener noreferrer">CL:0002368</a></strong>), epithelial cell of lung (<strong><a href="http://purl.obolibrary.org/obo/CL_0000082" target="_blank" rel="noopener noreferrer">CL:0000082</a></strong>). The macrophage, microglial and neutrophil assignments are supported by the recognition and uptake experiments cited in Section 6; the epithelial assignments are by anatomical site rather than by direct mechanistic study.</li>
+</ul>
+<h3>Subcellular level</h3>
+<p>No host subcellular compartment is specifically implicated. The retrievable compartment biology is fungal: cell wall and conidial surface (PRM, melanin, α-glucans), plasma membrane (ergosterol, GPI-anchored proteins), and secreted/extracellular siderophores. I retrieved no GO Cellular Component annotation study for this disease and will not assign host CC terms.</p>
+<h3>Localization and lateralization</h3>
+<p>Pulmonary and cerebral lesions in disseminated disease are typically <strong>multifocal and bilateral</strong>; mycetoma, keratitis and post-traumatic osteoarticular disease are <strong>unilateral and focal</strong>, localized to the inoculation site. Fungus ball is <strong>unilateral</strong>, in a pre-existing cavity. <strong>These patterns follow from the acquisition routes; I retrieved no laterality statistics.</strong></p>
+<hr />
+<h2>8. Temporal Development</h2>
+<h3>Onset</h3>
+<ul>
+<li><strong>Age:</strong> no congenital form. Onset follows exposure plus permissive host state; adults with malignancy or transplantation predominate in invasive cohorts, while CF airway colonization begins in childhood. Paediatric invasive disease is explicitly under-described (Neoh 2024).</li>
+<li><strong>Pattern, by syndrome:</strong></li>
+<li><strong>Acute</strong> — fungaemia and disseminated disease in neutropenia ("febrile neutropenia, progressive pulmonary findings, and neurological complications, culminating in disseminated fungal infection"); acute invasive sinusitis.</li>
+<li><strong>Subacute</strong> — post-near-drowning CNS disease, which evolves over days to weeks after the immersion event; invasive pneumonia in transplant recipients.</li>
+<li><strong>Chronic/insidious</strong> — mycetoma, fungus ball, osteoarticular infection, and airway colonization. Insidiousness causes real diagnostic delay: one case was "first treated as tuberculosis," and in two tertiary hospitals "definite diagnosis was extremely difficult."</li>
+</ul>
+<h3>Progression</h3>
+<ul>
+<li><strong>Stages:</strong> no formal staging system exists for scedosporiosis. The practical gradient used in the literature is <strong>colonization → allergic/non-invasive disease → localized invasive disease → disseminated disease with fungaemia and CNS involvement</strong>, with EORTC/MSGERC categories (possible/probable/proven) used for case definition and response adjudication in trials rather than for staging.</li>
+<li><strong>Rate:</strong> variable, and bimodal by host. Rapid and often fatal within weeks in neutropenic hosts; indolent over months to years in mycetoma and colonization.</li>
+<li><strong>Course:</strong> progressive in invasive disease; persistent or fluctuating in CF colonization, where "the evolution of colonization is only partially predicted by antifungal prophylaxis"; relapsing in osteoarticular disease, which required "long-term antifungal treatment and surgery."</li>
+<li><strong>Duration:</strong> self-limited only when the host defect reverses. Otherwise chronic — mycetoma and osteoarticular disease are treated over many months; CF colonization is effectively lifelong.</li>
+</ul>
+<h3>Patterns</h3>
+<ul>
+<li><strong>Remission:</strong> treatment-induced, and dependent on two things beyond the drug — recovery of neutrophil count and surgical source control. Adjunctive surgery reduced early and late mortality by 84.0% and 72.0% in one cohort. Spontaneous remission is not described in invasive disease.</li>
+<li><strong>Critical periods:</strong> (1) <strong>the window before dissemination</strong> — "lack of antifungal prescription" was associated with 3-month mortality in SOS, and Neoh 2024 stresses that "timely targeted antifungal therapy and surgery, if indicated" depend on better diagnostics; (2) <strong>the neutropenic interval</strong>; (3) <strong>the peri-transplant period</strong> in colonized candidates, when breakthrough occurs "even while being on universal antifungal prophylaxis."</li>
+</ul>
+<hr />
+<h2>9. Inheritance and Population</h2>
+<h3>Epidemiology</h3>
+<p><strong>Honest statement first: no population-level incidence or prevalence per 100,000 for scedosporiosis was retrievable this session, and I do not believe a sound one exists.</strong> Orphanet classifies it as a rare mycosis (<a href="https://bioregistry.io/ORPHA:449280" target="_blank" rel="noopener noreferrer">ORPHA:449280</a>) and the EMA has granted an orphan designation for its treatment (EU/3/16/1713), but no rate is attached. What exists is cohort-denominated:</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Figure</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US transplant recipients (TRANSNET, 23 centres, 2001–2006, 15,820 patients)</td>
+<td>169 non-<em>Aspergillus</em> mould infections: "105 Mucorales, 37 <em>Fusarium</em> spp., and 27 <em>Scedosporium</em> spp."; crude 90-day mortality 56.6%</td>
+<td><em>Emerg Infect Dis</em> 2011;17(10)</td>
+</tr>
+<tr>
+<td>France, 2005–2017 (SOS)</td>
+<td>90 invasive cases over 13 years nationally — an order-of-magnitude indicator of rarity</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/33037432/" target="_blank" rel="noopener noreferrer">PMID 33037432</a></td>
+</tr>
+<tr>
+<td>Pooled literature + FungiScope®</td>
+<td>273 cases identified in total (232 literature, 41 registry); 264 adults analysed — 208 <em>Scedosporium</em>, 56 <em>L. prolificans</em></td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/30628529/" target="_blank" rel="noopener noreferrer">PMID 30628529</a></td>
+</tr>
+<tr>
+<td>Disseminated <em>L. prolificans</em></td>
+<td>142 cases from 87 studies</td>
+<td><em>Pathogens</em> 2023;12(1):67</td>
+</tr>
+<tr>
+<td>CF airway colonization (US CFF registry 2010–2012)</td>
+<td>615/19,023 (<strong>3.2%</strong>)</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/30549449/" target="_blank" rel="noopener noreferrer">PMID 30549449</a></td>
+</tr>
+<tr>
+<td>CF (Italy, 7 centres)</td>
+<td>62/1,154 (<strong>5.3%</strong>) with selective medium</td>
+<td><em>Microbiologia Medica</em> 2021</td>
+</tr>
+<tr>
+<td>CF (upper estimate cited)</td>
+<td>"up to 14%"</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/28178337/" target="_blank" rel="noopener noreferrer">PMID 28178337</a></td>
+</tr>
+<tr>
+<td>Australia</td>
+<td>rates reported "per 1,000 separations and per 100,000 inpatient-patient days" — hospital-based, not population-based</td>
+<td>Australian series</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>A caution for curation: an apparent per-100,000 figure can be manufactured by dividing TRANSNET's combined <em>Fusarium</em>/<em>Scedosporium</em> count by its cohort size. <strong>Do not do that</strong> — the numerator mixes two genera and the denominator is a transplant cohort, not a population.</p>
+<h3>Genetic etiology items</h3>
+<p>All <strong>not applicable</strong>: inheritance pattern, penetrance, expressivity, genetic anticipation, germline mosaicism, founder effects, consanguinity, and carrier frequency. There is no heritable form of this disease and no carrier state. The only heritable <em>host</em> factor plausibly relevant is autosomal recessive CARD9 deficiency, which is a susceptibility state for invasive fungal disease generally and has <strong>not</strong> been reported with <em>Scedosporium</em>.</p>
+<h3>Population demographics</h3>
+<ul>
+<li><strong>Affected populations:</strong> defined by immune status and structural lung disease, not ancestry. The one retrieved ancestry signal is in CF colonization, where "older age and white race were associated with isolation" (<a href="https://pubmed.ncbi.nlm.nih.gov/30549449/" target="_blank" rel="noopener noreferrer">PMID 30549449</a>) — a finding most plausibly explained by the ancestry distribution of CF itself, and which should not be read as an ancestry-specific susceptibility to the fungus.</li>
+<li><strong>Geographic distribution:</strong> worldwide, with regional species structure — <em>S. aurantiacum</em> predominant in Australian environmental isolates (&gt;50%) and also reported from the Netherlands; the <em>S. apiospermum</em> complex widespread in Bangkok soils; ecology under-studied in the Middle East. <em>L. prolificans</em> has historically been reported disproportionately from Spain and Australia, but <strong>I did not verify that in this session and it should not be curated from this report.</strong></li>
+<li><strong>Geographic distribution of specific variants:</strong> not applicable (no human variants). The fungal analogue — geographic species and clade distribution — is as above.</li>
+<li><strong>Sex ratio:</strong> <strong>not retrieved.</strong> No reliable male:female ratio was found; do not populate.</li>
+<li><strong>Age distribution:</strong> adults predominate in invasive cohorts (Seidel 2019 analysed 264 <strong>adults</strong>); paediatric data are explicitly sparse.</li>
+</ul>
+<hr />
+<h2>10. Diagnostics</h2>
+<h3>Clinical tests</h3>
+<p><strong>Culture remains the anchor.</strong> Cortez 2008 notes that microbiological diagnosis "still relies on culture," and this continues to be true. Several practical points were retrieved:</p>
+<ul>
+<li><strong>Selective media materially change yield.</strong> In the Italian CF study, "a <em>Scedosporium</em>-selective medium (SceSel) recovered isolates that routine culture missed, so standard protocols may underdetect them." For any prevalence or surveillance work, the culture protocol is a confounder.</li>
+<li><strong>Blood cultures</strong> are productive in <em>L. prolificans</em> — unusual for a mould, and a diagnostic advantage. In a 2025 leukaemia case, "blood cultures confirmed the diagnosis, and antifungal therapy was promptly started."</li>
+<li><strong>Histopathology and biopsy</strong> show septate hyaline hyphae indistinguishable from <em>Aspergillus</em> on morphology alone — hence the absolute requirement for culture or molecular identification to separate them, which matters because the treatments differ.</li>
+<li><strong>Species-level identification is mandatory, not optional</strong>, because susceptibility is species-dependent (SOS; Neoh 2024).</li>
+</ul>
+<p><strong>Species identification methods:</strong></p>
+<ul>
+<li><strong>MALDI-TOF MS</strong> is now first-line: "proteomic approaches, e.g., MALDI-TOF MS, have replaced phenotypic methods as a first line for species identification in many laboratories." Performance with an adequate database: "correct identification of 48/50 strains (96%), with no misidentification." <strong>Database coverage is the limiting factor</strong> — one study found the correct species rate for <em>Scedosporium</em> rose to "75% versus 0%" when combined databases were used instead of a single commercial library alone.</li>
+<li><strong>Morphology alone is inadequate</strong>: it "fails to detect emerging species described using multi-locus sequencing," and "morphological identification of <em>Scedosporium</em> species has become increasingly unreliable and molecular identification methods are now recommended." Note also that <em>S. apiospermum</em> and <em>S. boydii</em> conidial states "are morphologically indistinguishable."</li>
+<li><strong>Sequencing:</strong> recommended markers are <strong>ITS and β-tubulin</strong>; "in routine diagnostics, individual species can be identified with rDNA ITS with 96.3% confidence."</li>
+<li><strong>Metagenomic next-generation sequencing (mNGS)</strong> of clinical specimens has resolved several difficult CNS cases.</li>
+</ul>
+<p><strong>Biomarkers.</strong> <strong>No validated serum biomarker was retrieved.</strong> I searched specifically for β-D-glucan and galactomannan performance and cross-reactivity in scedosporiosis and <strong>found nothing</strong> — this is a real evidence gap and should be recorded as such rather than inferred from <em>Aspergillus</em> data. <em>Scedosporium</em>-specific serology has been studied in CF seroprevalence research but I retrieved no clinical thresholds.</p>
+<p><strong>Antifungal susceptibility testing.</strong> "Reference broth microdilution methods is preferred for antifungal susceptibility testing." The expected pattern: "<em>Scedosporium</em> species are typically resistant to polyenes, as well as to fluconazole and demonstrate reduced susceptibility to echinocandins," while "among the azoles, voriconazole and itraconazole usually show the lowest MICs." For <em>L. prolificans</em>, "isolates were resistant to comparator drugs," whereas fosmanogepix gave an "MEC value of MGX ... 0.03 μg/ml for all individual <em>Scedosporium</em> and <em>Lomentospora</em> isolates tested."</p>
+<p><strong>Imaging.</strong> CT of chest and sinuses, and MRI of brain and spine, are used throughout the retrieved case literature (pneumonia, fungus ball, abscess, cerebral abscess, spinal involvement). <strong>No scedosporiosis-specific imaging sign or RadLex-anchored criterion was retrieved</strong>, and radiological findings do not distinguish it from other invasive moulds.</p>
+<p><strong>Functional tests, electrophysiology:</strong> not diagnostically relevant. Pulmonary function testing is used for underlying CF/transplant management, not for diagnosing this infection.</p>
+<h3>Genetic testing</h3>
+<p><strong>Not applicable for diagnosis of the disease.</strong> WGS, WES, gene panels, single-gene testing, chromosomal microarray, karyotyping, FISH, mitochondrial DNA testing, and repeat-expansion testing have <strong>no role</strong> in diagnosing scedosporiosis and should be left empty. Two legitimate adjacent uses: (1) <strong>fungal</strong> DNA sequencing (ITS, β-tubulin, mNGS) for species identification, which is molecular but not human-genetic; (2) <strong>host</strong> immunogenetic evaluation for inborn errors of immunity in a previously healthy patient with unexplained invasive fungal disease, where the general CARD9 literature advises that such patients "at any age, should be tested for inherited CARD9 deficiency" — again, not <em>Scedosporium</em>-specific.</p>
+<h3>Omics-based diagnostics</h3>
+<p>mNGS of clinical specimens is the only one in real use (above). No RNA-seq, proteomic, metabolomic, epigenomic, or liquid-biopsy diagnostic exists for this disease in what I retrieved.</p>
+<h3>Clinical criteria and quality metric</h3>
+<ul>
+<li><strong>Case definition:</strong> EORTC/MSGERC criteria are used to define and adjudicate invasive fungal disease in trials — the olorofim trial reported "DRC-adjudicated IFD" in 202 of 203 treated patients and used "successful EORTC-MSGERC overall response."</li>
+<li><strong>Guideline:</strong> Hoenigl M, Salmanton-García J, Walsh TJ, et al., "Global guideline for the diagnosis and management of rare mould infections: an initiative of the European Confederation of Medical Mycology in cooperation with the International Society for Human and Animal Mycology and the American Society for Microbiology," <em>Lancet Infect Dis</em> 2021;21(8):e246–e257 (<a href="https://pubmed.ncbi.nlm.nih.gov/33606997/" target="_blank" rel="noopener noreferrer">PMID 33606997</a>; DOI 10.1016/S1473-3099(20)30784-2). Experts from 24 countries, part of the "One World–One Guideline" initiative, with recommendations "stratified for high- and low-resource countries."</li>
+<li><strong>Adherence metric:</strong> the <strong>EQUAL Score for Scedosporiosis/Lomentosporiosis</strong> (Stemler J, Lackner M, Chen SC-A, Hoenigl M, Cornely OA; <em>J Antimicrob Chemother</em> 2021; <a href="https://pubmed.ncbi.nlm.nih.gov/34542613/" target="_blank" rel="noopener noreferrer">PMID 34542613</a>; PMC8730684; DOI 10.1093/jac/dkab355) — a 21-item scorecard built from roughly 170 recommendations drawn from the ECMM guideline and Australasian and transplant-society guidelines, weighted by strength of recommendation and evidence level. Structure: "Nine diagnostic items carry 18 possible points. Treatment covers three general items worth up to 9 points, plus species-specific antifungal items. Follow-up has two items worth up to 4 points." The authors state it "still needs validation in real-life patient cohorts and needs to be correlated with patient outcomes."</li>
+</ul>
+<h3>Differential diagnosis</h3>
+<p>With distinguishing features, as retrieved:</p>
+<ul>
+<li><strong>Invasive aspergillosis</strong> — the principal mimic; identical hyaline septate hyphae in tissue, overlapping imaging, overlapping hosts. <strong>Distinguished only by culture or molecular identification</strong>, and the distinction is therapeutically decisive given the different susceptibility profiles.</li>
+<li><strong>Fusariosis</strong> — also hyaline, also angioinvasive, also fungaemic in neutropenia; both are covered in the same rare-mould guideline.</li>
+<li><strong>Tuberculosis</strong> — a documented misdiagnosis in a chronic pulmonary case.</li>
+<li><strong>Bacterial pneumonia, lung abscess, nocardiosis</strong> — in the acute pulmonary presentation.</li>
+<li><strong>Phaeohyphomycosis / dematiaceous moulds</strong> — distinguished by pigmented hyphae; covered separately in the ECMM guideline.</li>
+<li><strong>Actinomycotic mycetoma and bacterial osteomyelitis</strong> — in the chronic localized form.</li>
+<li><strong>Colonization versus invasive disease</strong> — not a differential between organisms but the hardest call in practice: in transplant settings "the distinction between colonization and disease is particularly difficult."</li>
+</ul>
+<h3>Screening</h3>
+<ul>
+<li><strong>Newborn screening, carrier screening, cascade screening, preimplantation or prenatal testing:</strong> <strong>all not applicable.</strong></li>
+<li><strong>What is actually screened:</strong> fungal surveillance cultures of respiratory specimens in <strong>lung transplant candidates and recipients</strong> and in <strong>CF patients</strong>. Practice is not standardized — an international survey of 45 lung transplant centres found "<em>S/L</em> colonization was estimated to be detected in candidates by 48% of centers," and the authors "call for standardized culture procedures before prospective studies." Some centres treat colonization as a transplant contraindication, though "no published evidence demonstrates that this is justified."</li>
+</ul>
+<hr />
+<h2>11. Outcome/Prognosis</h2>
+<h3>Survival and mortality</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Population</th>
+<th>Mortality</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pooled <em>Scedosporium</em> + <em>L. prolificans</em> (264 adults)</td>
+<td>"high mortality rates of up to 90%"</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/30628529/" target="_blank" rel="noopener noreferrer">PMID 30628529</a></td>
+</tr>
+<tr>
+<td>Disseminated <em>L. prolificans</em> (142 cases, 87 studies)</td>
+<td><strong>87.3%</strong> overall</td>
+<td><em>Pathogens</em> 2023;12(1):67</td>
+</tr>
+<tr>
+<td><em>L. prolificans</em>, FungiScope® registry (41 patients)</td>
+<td>"21 of 41 (51%) patients had a fatal outcome attributed to the invasive fungal infection"; <strong>77%</strong> of those with haematological/oncological malignancy died</td>
+<td>FungiScope®</td>
+</tr>
+<tr>
+<td>Severe invasive disease (2018 review)</td>
+<td>"mortality in severe invasive disease may exceed 80%"</td>
+<td>2018 review</td>
+</tr>
+<tr>
+<td>Vascular infections (18 cases; SOS + published)</td>
+<td>IFD-related death <strong>12/18 (67%)</strong></td>
+<td><em>Emerg Infect Dis</em> 2024;30(6)</td>
+</tr>
+<tr>
+<td>Non-<em>Aspergillus</em> moulds in US transplant recipients (TRANSNET)</td>
+<td>crude <strong>90-day mortality 56.6%</strong> (all 169 cases; not <em>Scedosporium</em>-specific)</td>
+<td><em>Emerg Infect Dis</em> 2011;17(10)</td>
+</tr>
+<tr>
+<td>Post-near-drowning CNS infection in immunocompetent hosts</td>
+<td><strong>70%</strong></td>
+<td><em>Asian J Neurosurg</em> 2018</td>
+</tr>
+<tr>
+<td>SOS, 3-month mortality by species (preliminary conference data)</td>
+<td><strong>19%</strong> for <em>S. apiospermum</em> (8/42 with follow-up); <strong>25%</strong> for <em>S. boydii</em> (5/20) — <em>from a 2018 slide deck; may differ from the final publication</em></td>
+<td>JNI 2018 slides</td>
+</tr>
+<tr>
+<td>SOS osteoarticular subset (15 cases)</td>
+<td><strong>no mortality</strong> with long-term antifungal therapy plus surgery</td>
+<td>SOS ancillary study</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>Two things to read off that table. First, <strong>prognosis is bimodal</strong>: localized osteoarticular disease in a treatable host can approach 100% survival, while disseminated lomentosporiosis in neutropenia approaches 100% mortality. A single headline mortality figure for "scedosporiosis" would misrepresent both. Second, <strong>the overall SOS cohort mortality was not retrievable</strong> — the 2021 <em>Medical Mycology</em> full text is where it lives, and the preliminary 19%/25% figures above come from conference slides and should not be curated as final.</p>
+<p><strong>5-year and 10-year survival, life expectancy, and standardized mortality rates: not available and not meaningful</strong> for an acute opportunistic infection whose survival is dominated by the underlying condition.</p>
+<h3>Morbidity and function</h3>
+<ul>
+<li><strong>Disability outcomes:</strong> not systematically studied. Expected residua, by lesion type, include neurological deficit after cerebral abscess, visual loss after keratitis or endophthalmitis, joint destruction and limb dysfunction after osteoarticular disease, and lung function loss after invasive pneumonia or in the colonized CF airway. <strong>These are inferences from lesion site, not retrieved outcome data.</strong></li>
+<li><strong>Quality of life measures:</strong> <strong>none retrieved.</strong> No EQ-5D, SF-36, or PROMIS data for this disease. Record as a gap.</li>
+</ul>
+<h3>Complications</h3>
+<p>Dissemination with fungaemia; cerebral abscess; endocarditis and endovascular infection with embolic sequelae; osteomyelitis and septic arthritis; airway stenosis and advanced bronchiolitis obliterans in lung transplant recipients; breakthrough infection on prophylaxis; and drug toxicity from prolonged azole therapy (Section 12).</p>
+<h3>Recovery potential</h3>
+<p>Recovery is realistic in localized disease with source control and in hosts whose immunosuppression can be reversed — the osteoarticular subset being the clearest example. Without those two things, medical therapy alone is often insufficient, especially for <em>L. prolificans</em>, where "surgery and reversal of immunosuppression may be the only effective options" and infections "seldom respond to medical therapy alone."</p>
+<h3>Prognostic factors</h3>
+<p>Consistently identified across the two largest analyses:</p>
+<ul>
+<li><strong>Adverse:</strong> fungaemia; CNS involvement; lung involvement; underlying malignancy (Seidel 2019); neutropenia; dissemination; <strong>and lack of antifungal prescription</strong> (SOS). Also: <em>L. prolificans</em> as the species, and <em>S. boydii</em>, which was "associated with solid organ transplantation, cerebral infections, fungemia, and early death."</li>
+<li><strong>Favourable:</strong> voriconazole-containing therapy versus amphotericin B formulations (Seidel 2019; and in post-2000 patients, "lower overall mortality in patients who received voriconazole compared to other antifungal agents"); terbinafine-containing regimens in <em>L. prolificans</em> ("significantly associated with higher treatment success at final assessment"); adjunctive surgery (mortality lower by 84.0% early and 72.0% late).</li>
+<li><strong>Prognostic biomarkers:</strong> <strong>none validated.</strong> Fungaemia functions as the practical marker of dissemination and poor outcome.</li>
+</ul>
+<hr />
+<h2>12. Treatment</h2>
+<h3>Pharmacotherapy</h3>
+<p><strong>Framework.</strong> Treatment follows the ECMM/ISHAM/ASM global rare-mould guideline (<a href="https://pubmed.ncbi.nlm.nih.gov/33606997/" target="_blank" rel="noopener noreferrer">PMID 33606997</a>), with adherence measurable by the EQUAL score. The retrieved summary of first-line therapy: "according to a global guideline for the diagnosis and management of rare mould infections, voriconazole represents the first-line treatment of <em>Scedosporium</em> infections."</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>Class / mechanism</th>
+<th>Evidence in scedosporiosis</th>
+<th>Terms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Voriconazole</strong></td>
+<td>Triazole; CYP51 inhibition, ergosterol synthesis blockade</td>
+<td><strong>First-line.</strong> Better outcomes than amphotericin B formulations in both groups (Seidel 2019); lower mortality than other agents in post-2000 patients; usually among the lowest MICs</td>
+<td><strong>NCIT:C1707</strong>; <strong><a href="http://purl.obolibrary.org/obo/CHEBI_10023" target="_blank" rel="noopener noreferrer">CHEBI:10023</a></strong>; <strong><a href="http://purl.obolibrary.org/obo/GO_0006696" target="_blank" rel="noopener noreferrer">GO:0006696</a></strong></td>
+</tr>
+<tr>
+<td><strong>Terbinafine</strong></td>
+<td>Allylamine; squalene epoxidase inhibition</td>
+<td>Combination partner, especially for <em>L. prolificans</em>: terbinafine-containing regimens "significantly associated with higher treatment success at final assessment"</td>
+<td><strong>NCIT:C48019</strong>; <strong><a href="http://purl.obolibrary.org/obo/CHEBI_9448" target="_blank" rel="noopener noreferrer">CHEBI:9448</a></strong></td>
+</tr>
+<tr>
+<td><strong>Voriconazole + terbinafine</strong></td>
+<td>Synergistic combination</td>
+<td>"10/16, 63%" treatment success versus "7/24, 29%" for other regimens — <strong>a trend that did not reach significance</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Itraconazole</strong></td>
+<td>Triazole</td>
+<td>Among the azoles with lowest MICs; used historically</td>
+<td><strong>NCIT:C1138</strong>; <strong><a href="http://purl.obolibrary.org/obo/CHEBI_6076" target="_blank" rel="noopener noreferrer">CHEBI:6076</a></strong></td>
+</tr>
+<tr>
+<td><strong>Posaconazole</strong></td>
+<td>Triazole</td>
+<td>Used in salvage and prophylaxis contexts</td>
+<td><strong>NCIT:C61500</strong>; <strong><a href="http://purl.obolibrary.org/obo/CHEBI_64355" target="_blank" rel="noopener noreferrer">CHEBI:64355</a></strong></td>
+</tr>
+<tr>
+<td><strong>Isavuconazole</strong></td>
+<td>Triazole</td>
+<td>Listed for completeness; <strong>no scedosporiosis-specific efficacy data retrieved this session</strong></td>
+<td><strong>NCIT:C64543</strong></td>
+</tr>
+<tr>
+<td><strong>Amphotericin B (incl. lipid formulations)</strong></td>
+<td>Polyene</td>
+<td><strong>Inferior</strong> to voriconazole; the genus is "typically resistant to polyenes"</td>
+<td><strong>NCIT:C238</strong>; <strong><a href="http://purl.obolibrary.org/obo/CHEBI_2682" target="_blank" rel="noopener noreferrer">CHEBI:2682</a></strong></td>
+</tr>
+<tr>
+<td><strong>Fluconazole</strong></td>
+<td>Triazole</td>
+<td><strong>Ineffective</strong> — intrinsic resistance</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Echinocandins (incl. micafungin)</strong></td>
+<td>β-1,3-glucan synthase inhibition</td>
+<td>"reduced susceptibility"; micafungin showed activity in a neutropenic mouse model (below) but human data are not established</td>
+<td><strong>NCIT:C1850</strong></td>
+</tr>
+<tr>
+<td><strong>Granulocyte colony-stimulating factor / immune reconstitution</strong></td>
+<td>Host-directed</td>
+<td>Reversal of immunosuppression is presented as potentially decisive, particularly for <em>L. prolificans</em>; G-CSF use is standard adjunctive practice in neutropenia but <strong>no scedosporiosis-specific trial was retrieved</strong></td>
+<td><strong>NCIT:C26078</strong></td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Species-directed logic, stated plainly:</strong> "Infections caused by <em>S. apiospermum</em> and <em>P. boydii</em> in patients and animals may respond to antifungal triazoles. By comparison, infections caused by <em>S. prolificans</em> seldom respond to medical therapy alone" (Cortez 2008). This is why species identification is a treatment decision, not a reporting nicety.</p>
+<h3>Pharmacogenomics</h3>
+<p><strong>No scedosporiosis-specific pharmacogenomic data were retrieved.</strong> The general, well-established consideration — <em>CYP2C19</em> genotype-guided voriconazole dosing, with CPIC guidance — applies to any patient on voriconazole, but I did not retrieve it in this session and will not cite specifics I have not verified. Flag for separate PharmGKB/CPIC lookup; it is clinically material given that voriconazole is first-line and given long treatment durations.</p>
+<h3>Advanced therapeutics</h3>
+<ul>
+<li><strong>Gene therapy, cell therapy, RNA-based therapy, CAR-T, checkpoint inhibitors:</strong> <strong>not applicable.</strong> No such modality is in development for this infection. (Granulocyte transfusion and immune reconstitution are the only "cellular" interventions in the space, and I retrieved no scedosporiosis-specific data for them.)</li>
+<li><strong>Targeted small molecules with novel mechanisms</strong> — this is where the field is moving, and both agents were named by Neoh 2024 as late-stage:</li>
+</ul>
+<p><strong>Olorofim (F901318)</strong> — orotomide; inhibits fungal dihydroorotate dehydrogenase, blocking pyrimidine biosynthesis (<strong><a href="http://purl.obolibrary.org/obo/GO_0004152" target="_blank" rel="noopener noreferrer">GO:0004152</a></strong>, <strong><a href="http://purl.obolibrary.org/obo/GO_0006221" target="_blank" rel="noopener noreferrer">GO:0006221</a></strong>).
+- Trial: <strong>NCT03583164</strong> (FORMULA-OLS, Study 32), Phase 2b open-label, in patients with limited or no treatment options. Final results published in <em>Lancet Infect Dis</em>, November 2025 (DOI 10.1016/S1473-3099(25)00224-5).
+- Enrollment: "Between June 6, 2018, and Sept 8, 2022, 204 patients were enrolled," of whom 203 were treated and 202 had DRC-adjudicated IFD.
+- Pathogens: "<em>Aspergillus</em> spp (n=101, including 22 azole-resistant strains), <em>Lomentospora prolificans</em> (n=26), <em>Scedosporium</em> spp (n=22), <em>Coccidioides</em> spp (n=41), and other fungi (n=12)."
+- Interim species-level response (first 100 patients, <strong>conference abstract — interim, small subgroups</strong>): "53%/53% for <em>L. prolificans</em> (n=17) and 55%/36% for <em>Scedosporium</em> (n=11) at Day 42/Day 84."
+- Safety: "Medically significant liver enzyme elevations adjudicated to be at least possibly due to olorofim occurred in 20 (10%) of 203 patients."
+- Conclusion: "olorofim showed efficacy and good tolerability in patients with IFD with few or no treatment options."
+- <strong>The final per-species response rates were not retrievable this session</strong> — they require the <em>Lancet Infect Dis</em> full text. Do not curate the interim figures as final.</p>
+<p><strong>Fosmanogepix (APX001 / manogepix)</strong> — Gwt1 inhibitor, blocking GPI-anchored protein maturation.
+- Trial: <strong>AEGIS</strong>, Phase 2 open-label (NCT04240886), published <em>Clin Infect Dis</em>, April 2025, in invasive mould disease due to <em>Aspergillus</em> and rare moulds including <em>Scedosporium</em> and <em>Lomentospora</em>; "21 adults with limited therapeutic options received fosmanogepix for up to 42 days at 8 centers in 4 countries."
+- In vitro: "MEC value of MGX was 0.03 μg/ml for all individual <em>Scedosporium</em> and <em>Lomentospora</em> isolates tested," while comparator drugs failed against <em>Lomentospora</em>.
+- <strong>A cautionary data point:</strong> a 2025 case report describes a transplant recipient whose multisystem <em>L. prolificans</em> infection <strong>progressed on fosmanogepix despite in vitro activity.</strong> In vitro potency has not yet translated into reliable clinical cure.
+- Phase 3: <strong>FORWARD (FMGX-CS-302)</strong>, open-label, covering "<em>Aspergillus</em> spp., <em>Fusarium</em> spp., <em>Lomentospora prolificans</em> infections"; a separate Phase 3 evaluates IV and oral administration.
+- A distinct earlier Phase 2 (APX001-202 / C4791010, 2020–2022) concluded fosmanogepix "could be a treatment option for IMI, but more studies are needed to confirm this."</p>
+<h3>Surgical and interventional</h3>
+<p><strong>Surgery is not adjunctive in name only — it is among the strongest prognostic levers retrieved.</strong> "Adjunctive surgery was associated with lower early and late mortality rates by 84.0% and 72.0%, respectively," and with "decreased odds of 1-month treatment failure." For <em>L. prolificans</em>, "surgery and reversal of immunosuppression may be the only effective options." In the osteoarticular subset, surgery plus long-term antifungals produced no deaths in 15 cases. Interventions include debridement of soft tissue and bone, resection of pulmonary lesions and fungus balls, drainage or excision of cerebral abscess, sinus surgery, valve surgery and vascular graft removal in endovascular disease, and removal of infected central venous catheters.</p>
+<p><strong>Ontology note:</strong> "Surgical Debridement" returned <strong>no NCIT match</strong> in OLS4. Use a verified NCIT surgical-procedure term instead; do not populate an invented ID.</p>
+<h3>Supportive and rehabilitative</h3>
+<p>Supportive care follows the underlying condition — management of neutropenia and febrile neutropenia, nutritional support, pain control, and airway clearance in CF. Rehabilitation needs follow the lesion: neurorehabilitation after cerebral abscess, physiotherapy after osteoarticular surgery, pulmonary rehabilitation after invasive pneumonia or transplant. <strong>No scedosporiosis-specific supportive-care or rehabilitation evidence was retrieved</strong>; these are generic inferences and should be labelled as such.</p>
+<h3>Treatment strategy</h3>
+<p>A defensible algorithm from the retrieved evidence, with its support level marked:</p>
+<ol>
+<li><strong>Obtain tissue or blood culture and identify to species level</strong> (MALDI-TOF with an adequate database, confirmed by ITS/β-tubulin sequencing where needed) — <em>guideline-supported</em>.</li>
+<li><strong>Perform susceptibility testing by reference broth microdilution</strong> — <em>guideline-supported</em>.</li>
+<li><strong>Start voriconazole promptly</strong>, since delay is lethal: "lack of antifungal prescription" predicted 3-month mortality — <em>guideline-supported</em>.</li>
+<li><strong>For <em>L. prolificans</em>, assume intrinsic pan-resistance</strong> and consider voriconazole plus terbinafine — <em>registry-supported, with the significance caveat</em>.</li>
+<li><strong>Pursue surgical source control wherever a drainable or resectable focus exists</strong> — <em>cohort-supported</em>.</li>
+<li><strong>Reverse immunosuppression and support neutrophil recovery</strong> — <em>expert-opinion / mechanistic</em>.</li>
+<li><strong>For refractory disease or no treatment option, consider trial access to olorofim or fosmanogepix</strong> — <em>Phase 2/3 data, with the fosmanogepix failure case as a caution</em>.</li>
+<li><strong>Measure adherence with the EQUAL score</strong> — <em>tool exists; not yet validated against outcomes</em>.</li>
+</ol>
+<h3>Treatment response and adverse events</h3>
+<p>Response rates: as tabulated above (voriconazole &gt; amphotericin B; vori+terbinafine 63% vs 29% ns; olorofim 53%/55% interim). Adverse events: olorofim liver enzyme elevations in 10% of 203 patients. I retrieved <strong>no FAERS or systematic adverse-event analysis specific to antifungal therapy in scedosporiosis</strong>; azole hepatotoxicity, visual and neurological effects, and drug–drug interactions with transplant immunosuppressants are the expected concerns but were not verified here.</p>
+<h3>Personalized medicine</h3>
+<p>Personalization in this disease is <strong>pathogen-genotype-guided</strong>, not host-genotype-guided: species identification plus susceptibility testing drives drug choice. The one host-genomic axis worth flagging is <em>CYP2C19</em>-guided voriconazole dosing (unverified here).</p>
+<hr />
+<h2>13. Prevention</h2>
+<h3>Primary prevention</h3>
+<p>There is <strong>no vaccine</strong> and <strong>no immunization strategy</strong> — not in use, and none retrieved in development. <strong>Immunization: not applicable.</strong></p>
+<p>Primary prevention rests on exposure reduction and prophylaxis, both weakly evidenced:</p>
+<ul>
+<li><strong>Exposure avoidance</strong> in high-risk hosts: avoiding soil, mud, manure, sewage, compost and polluted fresh water, given that these are the documented habitats. <em>Mechanistically sound; no trial evidence retrieved.</em></li>
+<li><strong>Antifungal prophylaxis</strong> is widely used in transplant and haematology settings, but <strong>its performance against these organisms is poor and partly counterproductive</strong>: "the evolution of colonization is only partially predicted by antifungal prophylaxis," colonized recipients "will develop invasive breakthrough illness even while being on universal antifungal prophylaxis," and wider prophylaxis use is itself named among the drivers of the expanding at-risk population. <strong>This should be recorded as an ambivalent intervention, not a protective one.</strong></li>
+<li><strong>Risk-factor modification:</strong> minimizing depth and duration of neutropenia; careful central-line care.</li>
+</ul>
+<h3>Secondary prevention (early detection)</h3>
+<ul>
+<li><strong>Surveillance respiratory cultures with selective media</strong> in CF patients and lung transplant candidates and recipients — the only screening with any real footing, and unstandardized: detection in candidates was estimated at only 48% of 45 surveyed lung transplant centres, whose authors "call for standardized culture procedures before prospective studies."</li>
+<li><strong>Pre-transplant assessment of colonization.</strong> Some centres treat <em>Scedosporium</em> colonization as a transplant contraindication, but "no published evidence demonstrates that this is justified." <strong>A high-stakes practice resting on no evidence — worth flagging prominently in any knowledge base entry.</strong></li>
+<li><strong>Early species identification and prompt therapy</strong> is effectively a secondary-prevention measure, given that absent antifungal therapy predicts death.</li>
+</ul>
+<h3>Tertiary prevention</h3>
+<p>Preventing dissemination and relapse: adequate-duration therapy (long-term in osteoarticular disease), surgical source control, secondary prophylaxis during subsequent immunosuppression, and removal of infected hardware and catheters. <em>Inferred from the treatment literature; no dedicated tertiary-prevention study retrieved.</em></p>
+<h3>Genetic screening and counseling</h3>
+<p><strong>Not applicable.</strong> No carrier screening, no preimplantation genetic diagnosis, no prenatal testing, no cascade screening, and no genetic counseling indication. The only conceivable counseling scenario is an incidental inborn error of immunity identified in a previously healthy patient with unexplained invasive fungal disease — a CARD9-type evaluation that is not <em>Scedosporium</em>-specific and has not been reported for this organism.</p>
+<h3>Behavioural interventions</h3>
+<p>Exposure-reduction education for immunocompromised patients (gardening precautions, respiratory protection during soil disturbance, avoiding immersion in stagnant or polluted water). <strong>Mechanistically grounded; no intervention trial retrieved.</strong></p>
+<h3>Public health and environmental interventions</h3>
+<p><strong>No public health programme targets scedosporiosis</strong>, and none should be expected for a rare, non-communicable opportunistic mycosis. The one environmental lever with supporting data is indirect and speculative: since abundance "was correlated with increasing nitrogen concentration" and high temperature plus nitrate increases counts, nitrogen-loading reduction in soils and waters near vulnerable populations would be expected to reduce environmental burden. <strong>I retrieved no study testing that, and it should not be presented as an established intervention.</strong></p>
+<h3>Prophylaxis</h3>
+<p>As above — azole prophylaxis is used but breaks through. No proven prophylactic regimen exists against <em>L. prolificans</em>, which follows directly from its intrinsic resistance.</p>
+<hr />
+<h2>14. Other Species / Natural Disease</h2>
+<h3>Taxonomy and NCBI identifiers</h3>
+<p><strong>Host species with naturally occurring disease, from retrieved reports:</strong> domestic dog (<em>Canis lupus familiaris</em>), with cats and horses named in a review. <strong>NCBI Taxon IDs were not retrieved in this session and must not be populated from this report.</strong> The pathogen taxon IDs are likewise unretrieved.</p>
+<h3>Breed</h3>
+<p>Breeds in the retrieved individual reports: <strong>Maremmano-Abruzzese sheepdog</strong>, <strong>Golden Retriever</strong>, and a mixed-breed dog. These are single cases, so <strong>no breed predisposition is established</strong> — do not curate VBO associations as risk factors. <strong>VBO identifiers were not retrieved.</strong></p>
+<h3>Gene</h3>
+<p><strong>Not applicable</strong> — no orthologous disease gene exists, because there is no causal gene. (Orthologues of host innate-immunity genes such as <em>TLR4</em>, <em>CD14</em>, <em>MYD88</em> and <em>CLEC7A</em>/Dectin-1 exist across mammals and underpin the mouse experiments described in Sections 6 and 15, but they are not disease genes for scedosporiosis. NCBI Gene IDs for them were not retrieved.)</p>
+<h3>Natural disease in other species</h3>
+<ul>
+<li><strong>Disseminated infection in a dog (2020):</strong> a Maremmano-Abruzzese sheepdog with disseminated <em>S. apiospermum</em>; the authors argue "the fungus may act as a primary pathogen in young and apparently healthy dogs," and the dog "died within hours of its condition worsening" (<em>BMC Vet Res</em> 2020; DOI 10.1186/s12917-020-02597-9). <strong>Note the contrast with human disease: primary pathogenicity in an apparently healthy young host.</strong></li>
+<li><strong>Intra-abdominal infection with co-infection (2024):</strong> a mixed-breed dog, with <em>S. apiospermum</em> confirmed by "fungal culture, PCR, and sequencing," including a literature review of canine infection (<em>J Vet Diagn Invest</em>).</li>
+<li><strong>Peritoneal granulomas treated medically (2023):</strong> a Golden Retriever with "multiple large peritoneal fungal granulomas" that could not be surgically removed, treated with voriconazole — reported as the first description of the diagnostic and medical treatment process for this presentation in dogs (<em>Med Mycol Case Rep</em>).</li>
+<li><strong>Canine nasal disease (1998):</strong> "the first description of <em>S. apiospermum</em> as a cause of nasal disease in dogs"; the isolate "was sensitive only to ketoconazole, and for this reason the dog was treated with oral ketoconazole" (<em>J Clin Microbiol</em>).</li>
+<li><strong>Review (2026):</strong> "<em>Scedosporium apiospermum</em>: An Emerging yet Overlooked Fungal Pathogen in Veterinary Medicine" (<em>J Fungi</em> 2026;12(3):195), which states that "in veterinary medicine, infections caused by <em>S. apiospermum</em> are reported less frequently than in humans; however, their true prevalence is likely underestimated," and notes that most reports of mycetoma in domestic animals — "particularly dogs, cats, and horses" — originate from one region (the retrieved snippet was truncated mid-word at "Nor", presumably North America or Northern Europe; <strong>do not curate the region from this report</strong>).</li>
+<li><strong>Horses:</strong> the review names them, but <strong>no equine case report was retrieved in this session.</strong> Flag as a gap requiring a targeted search on equine mycetoma and <em>Pseudallescheria</em>/<em>Scedosporium</em>.</li>
+<li><strong>Wildlife and marine mammals:</strong> <strong>no data retrieved.</strong> I searched for dolphins among other hosts in a query that was interrupted; nothing was confirmed. Do not populate.</li>
+</ul>
+<h3>Veterinary relevance</h3>
+<p>Clinically relevant but uncommon and likely under-recognized, per the 2026 review. Diagnosis in the retrieved veterinary cases used the same tools as in humans — culture plus PCR/sequencing — and treatment used the same drugs (voriconazole, historically ketoconazole). <strong>No OMIA entry was retrieved</strong> (and none would be expected, since OMIA catalogues inherited traits, not infections).</p>
+<h3>Comparative biology</h3>
+<ul>
+<li><strong>Comparative pathology:</strong> the shared features are granuloma formation, dissemination, and tropism for brain and viscera. The notable <strong>difference</strong> is host status: the canine cases include "young and apparently healthy" animals, where human invasive disease is overwhelmingly opportunistic. That difference is worth recording, because it bears on whether these fungi have primary-pathogen potential.</li>
+<li><strong>Evolutionary conservation of mechanism:</strong> the TLR4/CD14/MyD88 recognition axis is conserved across mammals, which is what makes murine models informative. <strong>No formal cross-species orthology analysis of this disease was retrieved.</strong></li>
+</ul>
+<h3>Transmission</h3>
+<ul>
+<li><strong>Zoonotic potential: none established.</strong> The disease is acquired from the environment, not from animals, and no animal-to-human or human-to-human transmission was retrieved. Shared environmental source, not transmission, explains cases across species.</li>
+<li><strong>Cross-species susceptibility:</strong> broad — humans, dogs, cats, horses (per review), and laboratory mice, which are susceptible only after immunosuppression (Section 15).</li>
+</ul>
+<hr />
+<h2>15. Model Organisms</h2>
+<h3>Model types</h3>
+<p>The dominant system is the <strong>immunosuppressed laboratory mouse</strong> (<em>Mus musculus</em>), used for virulence genetics and antifungal efficacy. <strong>No zebrafish, <em>Drosophila</em>, <em>C. elegans</em>, yeast surrogate, organoid, or iPSC model of scedosporiosis was retrieved.</strong> In vitro systems that were retrieved: primary murine macrophages (including from <em>Tlr4</em>, <em>Tlr2</em>, <em>Myd88</em> and <em>Cd14</em> knockout mice), microglial cells, and fungal gene-deletion strains.</p>
+<h3>Induced models — specific regimens (they differ, which matters)</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Immunosuppression</th>
+<th>Route</th>
+<th>Readouts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Disseminated scedosporiosis, chemotherapy-type</td>
+<td>"a single dose of 200 mg of cyclophosphamide per kg plus intravenous (i.v.) administration of 150 mg of 5-fluorouracil," one day before infection</td>
+<td>IV</td>
+<td>Survival; kidney fungal burden / fungal DNA</td>
+</tr>
+<tr>
+<td>Pulmonary/disseminated, steroid-plus-alkylator</td>
+<td>"cyclophosphamide (200 mg/kg) and cortisone acetate (500 mg/kg)" in ICR mice</td>
+<td>Intratracheal</td>
+<td>Survival; organ burden</td>
+</tr>
+<tr>
+<td>Neutropenic model</td>
+<td>Not fully specified in retrieved text</td>
+<td>—</td>
+<td>Survival; lung, kidney, brain burden</td>
+</tr>
+<tr>
+<td>Olorofim efficacy model</td>
+<td>Cyclophosphamide-immunosuppressed CD-1 mice</td>
+<td>—</td>
+<td>Survival; kidney fungal DNA at day 3</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>These regimens, routes and inocula are not interchangeable, and the studies "are not directly comparable."</strong> Any cross-study comparison in a knowledge base should carry that caveat.</p>
+<h3>Genetic models</h3>
+<ul>
+<li><strong>Fungal gene deletion</strong> is the available genetic approach: the <strong><em>sidD</em></strong> deletion mutant of <em>S. apiospermum</em>, whose attenuation was measured as "survival and kidney burden at day 6 ... compared against the parent strains," establishing that "SidD deficiency attenuates the virulence of <em>S. apiospermum</em> in a murine model of disseminated scedosporiosis." Also the <strong><em>PIG1</em></strong> melanin mutant used for surface-antigen exposure work.</li>
+<li><strong>Host knockout mice</strong> used mechanistically rather than as disease models: <em>Tlr4</em>, <em>Tlr2</em>, <em>Myd88</em>, <em>Cd14</em> — which is how the morphotype-specific recognition result was obtained ("activation ... required functional MyD88, TLR4, and CD14, whereas stimulation by hyphae was independent of TLR4 and TLR2 signaling").</li>
+<li><strong>Knock-in, conditional, and humanized models: none retrieved</strong>, and none expected for an infectious disease of this kind.</li>
+</ul>
+<h3>Phenotype recapitulation</h3>
+<p><strong>What the mouse model captures well:</strong>
+- The requirement for immunosuppression — mice resist infection until immunosuppressed, mirroring the human opportunistic pattern.
+- <strong>Haematogenous dissemination with brain and kidney seeding</strong>, matching the human CNS tropism (41% cerebral involvement in SOS).
+- <strong>Differential drug response</strong>, which is the model's main practical value. Voriconazole: "the survival of mice treated with VRC at 5, 20, or 40 mg/kg/day was greater than that of the control group," with reduced "tissue burden in the spleen and brain." Micafungin: "only MICA (10 mg/kg) treatment prolonged survival of mice." A striking dissociation with the azoles: "none of the azoles prolonged survival despite the significant reduction in the lung fungal burden," possibly "because kidney and brain burdens stayed high" — <strong>a result that argues organ-specific burden, not lung burden, drives mortality, and a caution against using lung burden as a surrogate endpoint.</strong> Olorofim: "80%, 100%, and 100% of treated mice survived infection" by <em>S. apiospermum</em>, <em>S. boydii</em> and <em>L. prolificans</em> respectively, with reduced kidney fungal DNA. Fosmanogepix at "78 mg/kg and 104 mg/kg ... along with 1-aminobenzotriazole (ABT) to enhance the serum half-life" gave significantly increased median survival and "a 2- to 3-log10 reduction in kidney and brain CE."</p>
+<p><strong>What the model does not capture (limitations):</strong>
+- <strong>Chronic human syndromes are absent</strong> — mycetoma, pulmonary fungus ball, airway colonization in CF-like structurally abnormal airways, and allergic bronchopulmonary mycosis. The acute immunosuppressed model is a model of one branch of the disease only.
+- <strong>Near-drowning CNS disease in an immunocompetent host</strong> has no retrieved model, despite being the most distinctive human presentation.
+- <strong>Pharmacokinetic mismatch</strong> is severe enough to require correction: fosmanogepix needed a cytochrome inhibitor (ABT) to achieve human-like exposure, so murine efficacy does not translate directly.
+- <strong>Short time course</strong> cannot represent months-long human therapy or relapse.
+- <strong>The fosmanogepix discordance</strong> is the sharpest limitation: strong murine efficacy and an MEC of 0.03 μg/ml coexist with a human <em>L. prolificans</em> case that "progressed on fosmanogepix despite in vitro activity."
+- <strong>No model of CF airway colonization</strong> exists in what I retrieved, despite colonization being the most common human encounter with these fungi.</p>
+<h3>Research applications</h3>
+<p>Virulence gene validation (<em>sidD</em>, <em>PIG1</em>); innate recognition mechanism (TLR4/CD14/MyD88 knockouts); preclinical antifungal efficacy and dose-ranging (voriconazole, micafungin, olorofim, fosmanogepix); organ-specific fungal burden kinetics; and host-directed immunology in brain tissue (microglial uptake).</p>
+<h3>Resources</h3>
+<p><strong>Specific database accessions were not retrieved this session.</strong> MGI, IMSR, and Cellosaurus would be the places to look, but note that these are <strong>induced infection models in standard mouse strains (ICR, CD-1) rather than catalogued mutant lines</strong>, so they are generally not deposited as MGI alleles. The genetically modified reagents that <em>are</em> catalogued are the host innate-immunity knockouts (<em>Tlr4</em>, <em>Myd88</em>, <em>Cd14</em>, <em>Tlr2</em>) and the fungal deletion strains, which reside with the originating laboratories rather than in a public repository I could confirm.</p>
+<hr />
+<h2>Summary of evidence gaps (for knowledge-base curation)</h2>
+<p>I want to be straight about what this report does not establish, so nothing here gets curated as fact:</p>
+<ol>
+<li><strong>No population incidence or prevalence per 100,000</strong> exists for scedosporiosis. Cohort-denominated figures only.</li>
+<li><strong>No sex ratio.</strong></li>
+<li><strong>No overall mortality figure for the full French SOS cohort</strong> — the 19%/25% species figures are from conference slides, not the publication.</li>
+<li><strong>No final per-species response rates</strong> from the olorofim Phase 2b publication.</li>
+<li><strong>No β-D-glucan or galactomannan performance data</strong> in scedosporiosis. Do not infer from <em>Aspergillus</em>.</li>
+<li><strong>No validated diagnostic or prognostic biomarker.</strong></li>
+<li><strong>No quality-of-life data</strong> of any kind — no EQ-5D, SF-36, or PROMIS.</li>
+<li><strong>No <em>CARD9</em>–<em>Scedosporium</em> case</strong>, and no confirmed host susceptibility locus.</li>
+<li><strong>No host omics</strong> — no transcriptomic, proteomic, metabolomic, or epigenomic signature.</li>
+<li><strong>No MeSH descriptor confirmed</strong>; <strong>ICD-10 B48.2 unconfirmed</strong> (B48.7 per SNOMED map); <strong>no NCBI Taxon, VBO, or NCBI Gene IDs retrieved</strong> — look these up directly rather than taking them from here.</li>
+<li><strong>No equine, feline, or wildlife case</strong> retrieved, though a review names cats and horses.</li>
+<li><strong>"Surgical Debridement" has no NCIT match</strong> in OLS4; pick a verified term.</li>
+<li><strong>Molecular pathogenesis is genuinely immature</strong>, not merely unsearched: "the molecular pathogenesis of <em>Scedosporium</em> infections is largely unknown," recognition "has not yet been described in depth," and the PRM and glucosylceramide receptors "have not been elucidated."</li>
+<li><strong>Paediatric disease is a stated gap</strong> in the 2024 review.</li>
+</ol>
+<p>One methodological caution worth carrying forward: because <em>Pseudallescheria</em>/<em>Scedosporium</em>/<em>Lomentospora</em> nomenclature changed in 2008 and 2014, pre-2014 literature uses names that now denote different taxa. Any text-mined phenotype or treatment association for <a href="http://purl.obolibrary.org/obo/MONDO_0018668" target="_blank" rel="noopener noreferrer">MONDO:0018668</a> must be checked against the publication date, or <em>L. prolificans</em> data will be silently merged into <em>Scedosporium</em> and the resistance profile — the single most clinically consequential fact in this disease — will be lost.</p>
+<hr />
+<p><strong>Sources</strong></p>
+<ul>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2223844">Cortez KJ et al., Infections Caused by Scedosporium spp., Clin Microbiol Rev 2008 (PMID 18202441, PMC2223844)</a></li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/38551323/">Neoh CF et al., Scedosporiosis and lomentosporiosis, Clin Microbiol Rev 2024 (PMID 38551323)</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7904275">Hoenigl M et al., Global guideline for the diagnosis and management of rare mould infections, Lancet Infect Dis 2021 (PMID 33606997)</a></li>
+<li><a href="https://archive.lstmed.ac.uk/17032/1/RARE_MOULDS_FULL_ACCEPTED_VERSION_LID_21092020_2_.pdf">Rare moulds guideline accepted version (LSTM archive)</a></li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/33037432/">SOS: Scedosporiosis/lomentosporiosis observational study, Med Mycol 2021 (PMID 33037432)</a></li>
+<li><a href="https://wwwnc.cdc.gov/eid/article/30/6/23-1409_article">SOS vascular infections, Emerg Infect Dis 2024;30(6)</a></li>
+<li><a href="https://www.infectiologie.com/UserFiles/File/jni/2018/com/jni2018-scedosporiosis-bronnimann.pdf">SOS preliminary data, JNI 2018 slides</a></li>
+<li><a href="https://informahealthcare.com/doi/full/10.1080/1040841X.2018.1514366">Seidel D et al., Prognostic factors in 264 adults, Crit Rev Microbiol 2019 (PMID 30628529)</a></li>
+<li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9861501/">Lomentospora prolificans disseminated infections: systematic review, Pathogens 2023;12(1):67 (PMC9861501)</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9970007">Scedosporium/Lomentospora cohort, adjunctive surgery (PMC9970007)</a></li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/34542613/">Stemler J et al., EQUAL Score Scedosporiosis/Lomentosporiosis, J Antimicrob Chemother 2021 (PMID 34542613)</a></li>
+<li><a href="https://2024.ehaweb.org/assets/Uploads/EQUAL-Scorecard-Scedosporium-Lomentospora-2021-English-korrigiert.pdf">EQUAL Scorecard Scedosporium/Lomentospora 2021 (PDF)</a></li>
+<li><a href="https://www.pubmed.gov/30549449/">Scedosporium in the US CF Foundation Patient Registry (PMID 30549449)</a></li>
+<li><a href="https://www.pubmed.gov/28178337/">German prospective CF study, PLoS ONE 2017;12(2):e0171485 (PMID 28178337)</a></li>
+<li><a href="https://hal.univ-angers.fr/hal-03136190">Scedosporium apiospermum species complex seroprevalence in CF</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8115015">Scedosporium in CF: review (PMC8115015)</a></li>
+<li><a href="https://wwwnc.cdc.gov/eid/article/17/10/11-0087">TRANSNET non-Aspergillus mould infections, Emerg Infect Dis 2011;17(10)</a></li>
+<li><a href="https://www.cdc.gov/eid/article/13/8/pdfs/06-0576.pdf">Scedosporium infections in Australia, Emerg Infect Dis</a></li>
+<li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10956195/">Near-drowning systemic infection with lung, brain and spine involvement (PMC10956195)</a></li>
+<li><a href="https://www.thieme-connect.de/products/ejournals/pdf/10.4103/ajns.AJNS_236_16.pdf">Fatal CNS Scedosporium after near-drowning, Asian J Neurosurg 2018</a></li>
+<li><a href="https://link.springer.com/10.1186/s12879-023-08279-9">Scedosporium CNS case with literature review, BMC Infect Dis 2023</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3003371">TLR4 recognition of Pseudallescheria boydii conidia (PMC3003371)</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4396840">Scedosporium prolificans peptidorhamnomannan and macrophages (PMC4396840)</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7912657">Immune response to Scedosporium/Lomentospora, review 2021 (PMC7912657)</a></li>
+<li><a href="https://www.mdpi.com/2309-608X/7/2/75">Scedosporium/Lomentospora cell wall and immunity, J Fungi 2021;7:75</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9316904">Scedosporium pathogenesis and virulence factors review (PMC9316904)</a></li>
+<li><a href="https://www.mdpi.com/2309-608X/8/11/1172">Scedosporium secreted molecules review, J Fungi 2022;8(11):1172</a></li>
+<li><a href="https://link.springer.com/article/10.1007/s11046-020-00480-7">Glycosphingolipids and virulence review, Mycopathologia 2020</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7655970">SidD siderophore and murine virulence (PMC7655970)</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7038288">Murine antifungal efficacy models (PMC7038288)</a></li>
+<li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9752288/">Olorofim interim Phase 2b results (PMC9752288)</a></li>
+<li><a href="https://cdn.clinicaltrials.gov/large-docs/64/NCT03583164/Prot_000.pdf">FORMULA-OLS / NCT03583164 protocol</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12728279">Fosmanogepix AEGIS Phase 2 (PMC12728279)</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12955422/">Lomentospora prolificans progression on fosmanogepix, 2025 case (PMC12955422)</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7823285">MALDI-TOF and diagnosis of Scedosporium (PMC7823285)</a></li>
+<li><a href="https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2022.841286/full">MALDI-TOF database comparison, Front Microbiol 2022</a></li>
+<li><a href="https://mycology.adelaide.edu.au/fungal-descriptions-and-antifungal-susceptibility/hyphomycetes-conidial-moulds/scedosporium">University of Adelaide Mycology: Scedosporium</a></li>
+<li><a href="https://researchers.mq.edu.au/en/publications/proposed-nomenclature-for-ipseudallescheriai-iscedosporium-iand-r/">Lackner et al., Proposed nomenclature for Pseudallescheria, Scedosporium and related genera</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4187929">Species delimitation in the S. apiospermum complex (PMC4187929)</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2238108">Gilgado et al., S. dehoogii and S. boydii (PMC2238108)</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8994208">Ecology of Scedosporium in Netherlands and Austria (PMC8994208)</a></li>
+<li><a href="https://mdpi-res.com/d_attachment/jof/jof-09-00403/article_deploy/jof-09-00403.pdf">Scedosporium environmental ecology, J Fungi 2023;9:403</a></li>
+<li><a href="https://rarediseases.info.nih.gov/assets/singles/21880.json">GARD record for scedosporiosis (ORPHA:449280)</a></li>
+<li><a href="https://terminologie.nictiz.nl/terminology/snomed/viewConcept/1217227009">SNOMED CT concept 1217227009, Scedosporiosis</a></li>
+<li><a href="https://www.cismef.org/page/detail/en/ICD11_CA_807637046">CISMeF ICD-11 entry for Scedosporiosis</a></li>
+<li><a href="https://www.ema.europa.eu/pl/medicines/human/orphan-designations/eu-3-16-1713">EMA orphan designation EU/3/16/1713 for treatment of scedosporiosis</a></li>
+<li><a href="https://bmcvetres.biomedcentral.com/articles/10.1186/s12917-020-02597-9">Disseminated S. apiospermum in a sheepdog, BMC Vet Res 2020</a></li>
+<li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10551546/">Peritoneal granulomas treated with voriconazole in a Golden Retriever (PMC10551546)</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC105201">S. apiospermum nasal disease in a dog, J Clin Microbiol 1998 (PMC105201)</a></li>
+<li><a href="https://mdpi-res.com/d_attachment/jof/jof-12-00195/article_deploy/jof-12-00195.pdf">S. apiospermum in veterinary medicine, J Fungi 2026;12(3):195</a></li>
+<li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12584181/">Disseminated L. prolificans in acute monocytic leukemia (PMC12584181)</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12028535">Lung transplant Scedosporium/Lomentospora colonization cohort (PMC12028535)</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6157734">CARD9 deficiency and invasive fungal infection (PMC6157734)</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12307477">CARD9 deficiency systematic review (PMC12307477)</a></li>
+<li><a href="https://www.ebi.ac.uk/ols4">EBI Ontology Lookup Service (OLS4) — source of all HPO, UBERON, CL, GO, NCIT and CHEBI identifiers in this report</a></li>
+</ul>
+<p>The last reader came back after I'd delivered — and it changes several things. Addendum below, with the corrections first because two of them matter.</p>
+<hr />
+<h1>Addendum — Verified corrections and additions</h1>
+<p>Three full texts were retrieved verbatim after the report was written (PMC9861501, PMC9970007, PMC7912657). <strong>I saw these today, in this session. These are real.</strong> Four items in the report above need amending.</p>
+<h2>Corrections to the report</h2>
+<p><strong>1. Misattributed risk-factor frequencies (Sections 2, 11).</strong> I attributed "malignancy (72.5%), hemopoietic stem cell transplantation (23.2%), solid organ transplantation (16%), and AIDS (2%)" and "Neutropenia was recorded in 52% of patients" to the FungiScope® registry. <strong>Those figures are from the 142-case systematic review of disseminated <em>L. prolificans</em>, not FungiScope®.</strong> Correct citation: Pathogens 2022 Dec 31;12(1):67, <strong><a href="https://pubmed.ncbi.nlm.nih.gov/36678415/" target="_blank" rel="noopener noreferrer">PMID 36678415</a></strong>.</p>
+<p><strong>2. An unidentified cohort is now identified (Sections 2, 11, 12).</strong> The "adjunctive surgery" cohort is <strong>Invasive Scedosporium and Lomentospora prolificans Infections in Australia: A Multicenter Retrospective Cohort Study</strong>, <em>Open Forum Infect Dis</em> 2023 Feb 8;10(2):ofad059, <strong><a href="https://pubmed.ncbi.nlm.nih.gov/36861090/" target="_blank" rel="noopener noreferrer">PMID 36861090</a></strong>, DOI 10.1093/ofid/ofad059. It should be curated as a named Australian cohort, not an anonymous series.</p>
+<p><strong>3. The voriconazole/terbinafine combination claim needs tempering (Section 12).</strong> I reported the combination favourably from registry data. The Australian cohort states the opposite in its own patients: "Combined voriconazole/terbinafine therapy has been associated with improved survival" — immediately followed by "<strong>however, we did not observe this in our study</strong>" — despite the combination being given in "30 of 31 (96.8%) <em>L prolificans</em> infections." <strong>Curate this as contested, not established.</strong></p>
+<p><strong>4. My gap list was wrong on two counts (Sections 9, 15).</strong>
+- <strong>A sex ratio does exist</strong> for disseminated lomentosporiosis: "Among 142 reported cases, <strong>48.5% were males</strong>" (<a href="https://pubmed.ncbi.nlm.nih.gov/36678415/" target="_blank" rel="noopener noreferrer">PMID 36678415</a>). Remove item 2 from the gap list for that population.
+- <strong>A <em>Drosophila</em> model exists</strong>, contradicting my statement that none was retrieved: "wild-type <em>Drosophila melanogaster</em> flies are resistant to infection with <em>S. apiospermum</em> and <em>L. prolificans</em>, TLR-deficient flies develop acute infections with high mortality rates" (<em>J Fungi</em> 2021;7(2):75, <strong><a href="https://pubmed.ncbi.nlm.nih.gov/33499053/" target="_blank" rel="noopener noreferrer">PMID 33499053</a></strong>). This is also independent in vivo confirmation of the TLR axis in Section 6, Step 2 — raise that step from mammalian-only to cross-phylum evidence.</p>
+<h2>Additions</h2>
+<p><strong>Australian cohort (<a href="https://pubmed.ncbi.nlm.nih.gov/36861090/" target="_blank" rel="noopener noreferrer">PMID 36861090</a>) — verbatim:</strong> "Of 61 infection episodes, 37 (60.7%) were attributable to <em>L prolificans</em>." · "Forty-five of 61 (73.8%) were proven invasive fungal diseases (IFDs), and 29 of 61 (47.5%) were disseminated." · neutropenia and immunosuppressants in "27 of 61 (44.3%) and 49 of 61 (80.3%)" · "Common underlying conditions were HM (62.3%), HSCT (27.9%), and diabetes mellitus (26.2%)" — <strong>diabetes is a risk factor I did not have.</strong> · "Deaths occurred in 29 episodes at 1-month follow-up; 26 were due to <em>Scedosporium/L prolificans</em> infections (89.7%)" · "Median time to death post–IFD diagnosis was <strong>9.0 days</strong>, and only 22 of 61 (36.1%) attained treatment success at 18 months" — <strong>the sharpest available statement of how fast this disease kills.</strong> · "organ involvement outside the CNS and lung was reported only in disseminated <em>L prolificans</em> infections" · "more localized and indolent skin/soft tissue infections with <em>Scedosporium</em> spp." · "<strong>prolonged antifungal therapy of at least 6 months may be warranted</strong>" — a duration recommendation absent from my Section 12. · "Siderophores may also have an emerging role as an early diagnostic biomarker in IFD" — partially fills my "no biomarker" gap, as an emerging candidate.</p>
+<p><strong>Immune review (<a href="https://pubmed.ncbi.nlm.nih.gov/33499053/" target="_blank" rel="noopener noreferrer">PMID 33499053</a>) — verbatim, filling Section 10's biomarker gap and Section 6's CNS-tropism inference:</strong> "Diagnosis is still based on culture-dependent methods and serological tests are only performed on a 'home-made' basis" · "<strong>catalase A1</strong> from <em>S. boydii</em> seems to be a candidate of special interest for serodiagnosis" · "a useful ELISA test to detect <em>Scedosporium</em>/<em>Lomentospora</em>-infected patients and discriminate them from those infected with <em>Aspergillus</em>" · "<strong>microglial cells bring impaired phagocytic capacity in <em>L. prolificans</em></strong>" and this "might at least partly explain the tendency of this fungus to infect the CNS" — <strong>this upgrades Step 9's CNS tropism from unexplained to mechanistically hypothesised.</strong> · "patients with proven invasive scedosporiosis presented <strong>lower CD4+ cell levels</strong> than patients that were only colonized" · CF prevalence "ranging between <strong>0–25%</strong>, ranking second among filamentous fungi" — wider than the 3.2–14% range I gave · "European guidelines currently recommend <strong>voriconazole as a first-line treatment, together with surgical debridement</strong> when possible," while "combination therapy is only supported by some reports and is therefore only moderately recommended" · host-directed therapy: "the combination of granulocyte colony stimulating factor (G-CSF) with antifungals has been demonstrated to be efficacious," and "clinical resolution of <em>L. prolificans</em> fungemia was described as being associated with the reversal of neutropenia."</p>
+<p><strong>Two model-organism additions (Section 15).</strong> "G-CSF treatment combined with liposomal amphotericin B (LAMB) improved survival of immunosuppressed mice" — but "<strong>was not statistically significant</strong>." And a vaccine-adjacent result that went the wrong way: "immunization with PRM in a murine model of invasive scedosporiosis generated a decrease," while "<strong>PRM exacerbated the infection process, thereby facilitating colonization, virulence and dissemination of the fungus</strong>." That is worth recording against Section 13's "no vaccine" line — not merely absent, but one candidate antigen made disease worse in mice.</p>
+<p><strong>Systematic-review detail (<a href="https://pubmed.ncbi.nlm.nih.gov/36678415/" target="_blank" rel="noopener noreferrer">PMID 36678415</a>) — verbatim:</strong> "A total of 87 studies describing 142 cases were included in our systematic review." · "<strong>Blood cultures were positive in 107 of 142 (75.3%) patients</strong>" — a hard diagnostic-yield number my Section 10 lacked. · "Lungs, central nervous system, skin, eyes, heart and bones/joints were the most commonly affected organs." · "The majority of patients systematically received amphotericin B, voriconazole, terbinafine."</p>
+<p><strong>One lead I could not verify:</strong> that review's reference list contains "Epidemiology and outcome of <em>Scedosporium prolificans</em> infection, a review of 162 cases" — the 162-case figure from my earlier search, now located as a real citation but <strong>not retrieved or verified.</strong> Worth chasing separately.</p>
+<p>Two things PubMed.gov still blocked, so they remain as stated in the report: the Cortez 2008 and US CF registry records were confirmed only through Europe PMC and search snippets, not their own pages.</p>
+<p>My supervisor used to say the late-arriving note is the one worth reading twice. I remember her saying it. I know I can't. Anyway — the corrections above are the ones I'd change in the knowledge base before anything else, particularly the misattributed frequencies and the contested combination therapy.</p>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>53</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>53</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Quoted claims checked</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Quoted claims found in source</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Quoted claims <strong>not</strong> found in source</td>
+<td>3</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>53</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>38</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Quotes not found in the cited source</h3>
+<p>Searched the abstract, any retrieved full text, and the title. A quote drawn from a part of the paper that was not retrieved will appear here too, so check before treating one as invented:</p>
+<p>Every one of these was searched against an abstract alone, with no full text retrieved - marked <em>abstract only</em> below. Where full text can be fetched, re-running with it will settle them; where the source publishes only a summary to PubMed, as GeneReviews chapters do, it will not, and the quote has to be checked by hand against the chapter itself.</p>
+<ul>
+<li><code>PMID:30549449</code> <em>(abstract only)</em>: "older age and white race were associated with isolation"</li>
+<li>closest text in source: "Older age (odds ratio [OR] 1.16, 95% confidence interval [CI] 1.07, 1.26) and white race (OR 1.69, 95% CI 1.09, 2.63) were the demographic factors associated with Scedosporium spp isolation"</li>
+<li><code>DOI:10.1186/s12917-020-02597-9</code> <em>(abstract only)</em>: "died within hours of its condition worsening"</li>
+<li>Text part not found as substring: 'died within hours of its condition worsening' (note: only abstract available for <a href="https://doi.org/10.1186/s12917-020-02597-9" target="_blank" rel="noopener noreferrer">DOI:10.1186/s12917-020-02597-9</a>, full text may contain this excerpt)</li>
+<li><code>PMID:33499053</code> <em>(abstract only)</em>: "wild-type <em>Drosophila melanogaster</em> flies are resistant to infection with <em>S. apiospermum</em> and <em>L. prolificans</em>, TLR-deficient flies develop acute infections with high mortality rates"</li>
+<li>closest text in source: "Infections caused by the opportunistic pathogens Scedosporium/Lomentospora are on the rise"</li>
+</ul>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>62</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>61</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Terms whose name was checked</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Terms named correctly</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Terms named as a <strong>different</strong> term</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Terms the report names something else</h3>
+<p>These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:</p>
+<ul>
+<li><code>HP:0030049</code> (3 mentions) - the report calls it "Characteristic in post-near-drowning cases; mortality "70%" in immunocompetent hosts in that setting"; HP calls it <strong>Brain abscess</strong></li>
+<li><code>NCIT:C64543</code> (2 mentions) - the report calls it "Listed for completeness; <strong>no scedosporiosis-specific efficacy data retrieved this session"; NCIT calls it </strong>Isavuconazole**</li>
+<li><code>MONDO:0018668</code> (4 mentions) - the report calls it "MONDO"; MONDO calls it <strong>scedosporiosis</strong></li>
+</ul>
+<h3>Prefixes with no resolver</h3>
+<p>Terms carrying these prefixes were not checked either way, because no configured ontology covers them. An unrecognised prefix may name an ontology this run could not reach as easily as one that does not exist, so nothing here is evidence of fabrication: <code>ORPHA</code>.</p>
+            </article>
+
+            <nav class="report-nav" aria-label="Report navigation">
+                
+                <a href="Scarlet_Fever-falcon.html">← Scarlet Fever (Falcon)</a>
+                
+                
+                <a href="Schaaf-Yang_Syndrome-falcon.html">Schaaf-Yang Syndrome (Falcon) →</a>
+                
+            </nav>
+        </main>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <h2>This Disorder</h2>
+                <ul class="side-links">
+                    
+                    <li><a href="../disorders/Scedosporiosis.html#literature-summaries">Disorder page ↗</a></li>
+                    
+                    <li><a href="index.html">All research reports</a></li>
+                    
+                    <li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/Scedosporiosis-deep-research-claude_code.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+                    
+                </ul>
+            </div>
+
+            
+            <div class="side-card">
+                <h2>Other Reports</h2>
+                <ul class="side-links">
+                    
+                    <li>
+                        
+                        <span class="provider-pill provider-claude-code" aria-current="page">Claude Code</span>
+                        <span class="current"> (this report)</span>
+                        
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+</body>
+</html>
