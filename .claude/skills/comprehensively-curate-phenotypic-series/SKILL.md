@@ -104,11 +104,16 @@ decided in the PR body even when the answer is "leave it".
    diseases. Look at the pointer subtypes too: an entry where many of the rows
    carry `curated_in` is behaving as a grouping.
 2. **How many OMIM series does it span?** One entry can contain two or more
-   series. Query OMIM yourself even when the prompt says "no phenotypic
-   series": that line is computed from the entry's own mappings, so a series
-   that fits a subtype, or one already mapped on a grouping in
-   `kb/groupings/`, does not show up in it. A series that fits one subtype is
-   mapped on that subtype (`has_subtypes[].mappings.omimps_mappings`).
+   series. Query OMIM yourself even when `just series-context` prints "No
+   OMIM phenotypic series". That line (`series_omimps` in
+   `src/dismech/series_context.py`) reads only the series root's top-level
+   `mappings.omimps_mappings` and Mondo's exactMatch for the root's own MONDO
+   ids. It does not read mappings on `has_subtypes` rows or on a grouping
+   that lists the entry as a member, and it cannot know a series nobody has
+   mapped yet. (`just partition-entries --by omim-ps` is a different code
+   path and does read subtype and grouping mappings.) A series that fits one
+   subtype is mapped on that subtype
+   (`has_subtypes[].mappings.omimps_mappings`).
 3. **Are sibling members treated alike?** If one member has its own entry and
    its siblings are subtype rows, ask what distinguishes it. If nothing does
    (the same kind of single-gene mechanism, its own MONDO and OMIM identity),
@@ -131,7 +136,7 @@ and a substantially independent mechanism), §3a and §3e where they apply, and
 |---|---|
 | A member already has its own entry | Make the row a pointer (`curated_in`). Do it now. |
 | An OMIM series fits a subtype, not the entry | Map it on the subtype. Do it now. |
-| A member also belongs to a neighbouring series' grouping | Add a pointer row here as well, and say in its `description` which of this entry's nodes do not apply to it. |
+| A member also belongs to a neighbouring series' grouping | Add a pointer row here as well, and say in its `description` which of this entry's nodes do not apply to it. Do not copy the neighbouring series' `omimps_mappings` onto the pointer row: the mapping stays on the grouping that holds the whole series. |
 | Sibling members are split inconsistently | Create the missing entries through `/curate`, one PR each, or list them in the PR body as follow-up. |
 | A set of promoted members needs a home | Create the grouping (`curate-grouping`) once at least two members have entries. |
 | The series entry is really a grouping | Do not convert it in this pass. Write up the case and ask a maintainer. |
