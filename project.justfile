@@ -3518,11 +3518,12 @@ research-disorder provider disorder *args="":
     while IFS= read -r line; do anchor_vars+=(--var "$line"); done < <(uv run python -m dismech.research_anchors "$yaml_file" "$mondo_id" || printf 'causal_genes=not recorded\nomim_id=not recorded\nsynonyms=not recorded\n')
     output_file="{{research_dir}}/{{disorder}}-deep-research-{{provider}}.md"
     requested_provider="{{provider}}"
-    staging_dir=$(mkdir -p {{dr_staging_dir}} && mktemp -d "{{dr_staging_dir}}/run.XXXXXX")
-    staged_file="$staging_dir/$(basename "$output_file")"
     # The full template unless dr_template names another (Asta gets its own
     # bare-topic template). See dr_template above and dismech.research_templates.
+    # Chosen before the staging directory exists, so a bad choice leaves nothing behind.
     template_file=$(uv run python -m dismech.research_templates "{{provider}}" "{{dr_template}}" "{{templates_dir}}")
+    staging_dir=$(mkdir -p {{dr_staging_dir}} && mktemp -d "{{dr_staging_dir}}/run.XXXXXX")
+    staged_file="$staging_dir/$(basename "$output_file")"
     echo "Researching: $disease_name [${mondo_id:-no MONDO ID}] ({{provider}}) -> $output_file"
     provider_arg=$([[ "{{provider}}" == "cborg" ]] && echo "--use-cborg" || echo "--provider {{provider}}")
     {{dr_client}} research \
@@ -3540,6 +3541,10 @@ research-disorder provider disorder *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
+        # Say so when the report is not a finished one (answer_status: unsuccessful,
+        # or an Unsloth run that cites none of the sources it collected), since the
+        # report is placed either way. Warning only: the exit status is unchanged.
+        uv run python -c "import sys; from pathlib import Path; from dismech.research_reports import report_unsuccessful_reason as r; reason = r(Path(sys.argv[1])); reason and print(f'WARNING: this is not a finished report ({reason}). Delete it and re-run, or use another provider.', file=sys.stderr)" "$staged_file" || true
         {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
     fi
     rmdir "$staging_dir" 2>/dev/null || true

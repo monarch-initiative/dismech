@@ -19,7 +19,10 @@ identifiers above.
 
 Write a research report on **{disease_name}** for curation into a disease
 knowledge base. Search the primary literature (PubMed, OMIM, Orphanet,
-GeneReviews, ClinGen) and cite it. Cover each heading below in one or a few
+GeneReviews, ClinGen) and cite it. Write each web search as a few plain words,
+the way a person would type it into a search engine: no field tags such as
+[Gene] or [Title/Abstract], no date ranges, no "site:" limits, and no AND/OR.
+Cover each heading below in one or a few
 paragraphs. Say explicitly when something is unknown or does not apply to this
 disease rather than omitting the heading.
 
