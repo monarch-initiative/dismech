@@ -43,6 +43,26 @@ def test_every_research_recipe_validates_terms_and_references() -> None:
     )
 
 
+def test_reference_validation_never_rewrites_the_committed_cache() -> None:
+    """Research runs read references_cache/ as committed (dismech#9963).
+
+    Without the trust flags, deep-research-client re-fetches a cached entry
+    whose extractor stamp is missing and rewrites its frontmatter, so a research
+    run modified reviewed files it only meant to read.
+    """
+    match = re.search(r'(?m)^dr_validation := "(.*)"$', JUSTFILE)
+    assert match is not None, "dr_validation variable not found"
+    assert "--validation-cache-dir references_cache" in match.group(1)
+    assert "--validation-trust-cache" in match.group(1)
+
+    recipe = re.search(
+        r"(?ms)^validate-research-reference \+args:\n(.*?)\n\n", JUSTFILE
+    )
+    assert recipe is not None, "validate-research-reference recipe not found"
+    assert "--cache-dir references_cache" in recipe.group(1)
+    assert "--trust-cache" in recipe.group(1)
+
+
 def test_term_validation_defaults_skip_hgnc() -> None:
     """Gene CURIEs are reported as unverifiable rather than as confabulations.
 
