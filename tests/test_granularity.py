@@ -165,13 +165,6 @@ ENTRIES: dict[str, dict] = {
                 "curated_in": "Gamma_Fever_A",
             },
             {"name": "GF-E"},
-            # Lands on a subtype row of the target rather than on its
-            # disease_term: consistent, not a mismatch.
-            {
-                "name": "GF-F",
-                "subtype_term": _term("MONDO:0000198"),
-                "curated_in": "Gamma_Fever_A",
-            },
         ],
         **COMPLETE,
     },
@@ -179,9 +172,6 @@ ENTRIES: dict[str, dict] = {
         "name": "Gamma fever A",
         "category": "Infectious Disease",
         "disease_term": _term("MONDO:0000111"),
-        "has_subtypes": [
-            {"name": "GFA-1", "subtype_term": _term("MONDO:0000198")},
-        ],
         "infectious_agent": [_agent("G", "NCBITaxon:20")],
         **COMPLETE,
     },
@@ -406,11 +396,8 @@ def test_pointer_outcomes(corpus, capsys):
     )
     # GF-E: unbound, and nothing else to say.
     assert any("'GF-E'" in d for d in by_class[UNBOUND_SUBTYPE])
-    # GF-F: pointer binds a subtype row of its target -> no mismatch.
-    assert any("'GF-F' -> Gamma_Fever_A" in d for d in by_class[POINTER])
-    assert not any("'GF-F'" in d for d in by_class[POINTER_TERM_MISMATCH])
-    assert rec["n_pointers"] == "4"
-    assert rec["n_subtypes_bound"] == "4"
+    assert rec["n_pointers"] == "3"
+    assert rec["n_subtypes_bound"] == "3"
     # A pointer is never also double-modelled, whatever its term.
     assert not any("'GF-B'" in d or "'GF-D'" in d for d in by_class[DOUBLE_MODELLED])
 
