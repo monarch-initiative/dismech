@@ -94651,6 +94651,105 @@ window.searchData = [
     "causal_graph_longest_path": "5"
   },
   {
+    "name": "Cercarial Dermatitis",
+    "disease_id": "MONDO:0001260",
+    "category": "Infectious Disease",
+    "parents": [
+      "Schistosomiasis",
+      "parasitic skin disorder"
+    ],
+    "creation_date": "2026-11-14T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Cercarial dermatitis, or swimmer's itch, is an acute allergic dermatitis that follows skin penetration by cercariae of avian or non-human mammalian schistosomes of the family Schistosomatidae. The parasites require aquatic gastropod intermediate hosts and bird or mammalian definitive hosts; humans are accidental hosts exposed during aquatic contact, where invading cercariae enter the skin but fail to mature and usually die there, triggering an intensely pruritic papular eruption that is amplified by previous exposure.",
+    "pathophysiology": [
+      "Schistosomatid cercarial skin penetration",
+      "Cercarial sensitization and Th2-skewed re-exposure response",
+      "Acute allergic cutaneous inflammation",
+      "Heavy-exposure generalized reaction"
+    ],
+    "cell_types": [
+      "mast cell",
+      "basophil",
+      "eosinophil"
+    ],
+    "cell_type_ids": [
+      "CL:0000097",
+      "CL:0000767",
+      "CL:0000771"
+    ],
+    "biological_processes": [
+      "type I hypersensitivity",
+      "mast cell degranulation",
+      "acute inflammatory response"
+    ],
+    "phenotypes": [
+      "Pruritus",
+      "Erythematous Papules",
+      "Maculopapular Eruption",
+      "Local erythema",
+      "Local edema",
+      "Skin vesicles",
+      "Residual hyperpigmented spots",
+      "Eosinophilia",
+      "Lymphadenopathy",
+      "Nausea",
+      "Diarrhea",
+      "Fever"
+    ],
+    "phenotype_categories": [
+      "Integumentary",
+      "Immunological",
+      "Gastrointestinal",
+      "Constitutional"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Digestive",
+      "Immune",
+      "Integument",
+      "Metabolism"
+    ],
+    "phenotype_ids": [
+      "HP:0000989",
+      "HP:0030350",
+      "HP:0040186",
+      "HP:0010783",
+      "HP:0000969",
+      "HP:0200037",
+      "HP:0000953",
+      "HP:0001880",
+      "HP:0002716",
+      "HP:0002018",
+      "HP:0002014",
+      "HP:0001945"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Symptomatic antihistamine or mild corticosteroid therapy",
+      "Personal protection against cercarial penetration"
+    ],
+    "environmental": [
+      "Recreational freshwater or marine water contact",
+      "Occupational water contact in rice cultivation",
+      "Common merganser brood relocation",
+      "Snail control"
+    ],
+    "biochemical": [
+      "Increased serum IL-4 after cercarial dermatitis"
+    ],
+    "source_file": "Cercarial_Dermatitis.yaml",
+    "page_url": "../pages/disorders/Cercarial_Dermatitis.html",
+    "num_phenotypes": 12,
+    "num_pathophysiology": 4,
+    "num_genes": 0,
+    "num_treatments": 2,
+    "causal_graph_edges": "22",
+    "causal_graph_longest_path": "5"
+  },
+  {
     "name": "Cerebellar Ataxia-Hypogonadism Syndrome",
     "disease_id": "MONDO:0008935",
     "category": "Mendelian",
@@ -429150,6 +429249,74 @@ window.searchData = [
     "causal_graph_longest_path": "6"
   },
   {
+    "name": "Subdural Empyema",
+    "disease_id": "MONDO:0006984",
+    "category": "Infectious Disease",
+    "parents": [
+      "Bacterial infectious disease",
+      "Intracranial abscess"
+    ],
+    "creation_date": "2026-09-30T10:00:51Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Subdural empyema is a bacterial intracranial infection in which organisms spread from sinusitis, otitis, mastoiditis, cranial trauma, or neurosurgery into the potential space between dura and arachnoid, forming a loculated purulent collection that can compress and inflame adjacent cortex.",
+    "pathophysiology": [
+      "Parameningeal or Postprocedural Bacterial Seeding",
+      "Subdural Purulent Collection",
+      "Subdural Mass Effect with Cerebral Edema and Ischemia",
+      "Cerebritis and Meningeal Irritation",
+      "Septic Cortical Venous Thrombosis"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [],
+    "phenotypes": [
+      "Fever",
+      "Headache",
+      "Vomiting",
+      "Reduced Consciousness",
+      "Hemiparesis",
+      "Seizure",
+      "Increased Intracranial Pressure",
+      "Nuchal Rigidity"
+    ],
+    "phenotype_categories": [],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Head and Neck",
+      "Metabolism",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001945",
+      "HP:0002315",
+      "HP:0002013",
+      "HP:0004372",
+      "HP:0001269",
+      "HP:0001250",
+      "HP:0002516",
+      "HP:0031179"
+    ],
+    "frequencies": [
+      "FREQUENT"
+    ],
+    "genes": [],
+    "treatments": [
+      "Broad-Spectrum Intravenous Antibiotics",
+      "Neurosurgical Drainage"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Subdural_Empyema.yaml",
+    "page_url": "../pages/disorders/Subdural_Empyema.html",
+    "num_phenotypes": 8,
+    "num_pathophysiology": 5,
+    "num_genes": 0,
+    "num_treatments": 2,
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Succinic Semialdehyde Dehydrogenase Deficiency",
     "disease_id": "MONDO:0010083",
     "category": "Mendelian",
@@ -470747,17 +470914,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4307,
+  "total_disorder_pages": 4309,
   "total_subtypes": 5262,
-  "total_disorders_and_subtypes": 9569,
-  "total_unique_evidence_sources": 65046,
-  "total_unique_publications": 60692,
+  "total_disorders_and_subtypes": 9571,
+  "total_unique_evidence_sources": 65068,
+  "total_unique_publications": 60714,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 317,
-  "total_pathographs": 4305,
-  "total_unique_pathological_events": 28603,
+  "total_pathographs": 4307,
+  "total_unique_pathological_events": 28612,
   "total_modules": 245,
-  "total_research_reports": 4411,
+  "total_research_reports": 4413,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 164
