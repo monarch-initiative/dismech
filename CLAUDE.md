@@ -51,6 +51,8 @@ Claude Code skills are available in `.claude/skills/`:
   curating one dismech series (a subtyped entry or a series-like grouping) by
   name, e.g. one assigned by `just partition-entries --by dismech-series`:
   OMIM phenotypic-series alignment, missing members, phenotypes, subtypes.
+  It starts from `just series-context "<Series name>"`, an offline table of the
+  series' OMIM members and the dismech entry covering each.
 - **[browse-issues](.claude/skills/browse-issues/SKILL.md)**: Use when browsing,
   searching or cleaning up the open issues that already exist, of any kind, or
   opening one named issue as its own interactive session. Its selector

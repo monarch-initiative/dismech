@@ -9900,8 +9900,8 @@ window.searchData = [
     "num_pathophysiology": 15,
     "num_genes": 1,
     "num_treatments": 13,
-    "causal_graph_edges": "58",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "71",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "Systemic AL Amyloidosis",
@@ -29699,6 +29699,95 @@ window.searchData = [
     "num_treatments": 5,
     "causal_graph_edges": "17",
     "causal_graph_longest_path": "5"
+  },
+  {
+    "name": "Anisakiasis",
+    "disease_id": "MONDO:0015200",
+    "category": "Infectious Disease",
+    "parents": [
+      "Ascaridida infectious disease",
+      "Intestinal helminthiasis"
+    ],
+    "creation_date": "2026-11-14T08:11:29Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Anisakiasis is a food-borne zoonotic helminthiasis acquired by eating raw or undercooked marine fish or squid containing third-stage larvae of Anisakidae nematodes, most often Anisakis spp. Larvae do not mature in people, who are accidental dead-end hosts, but they can penetrate the gastric or intestinal mucosa and produce abrupt epigastric or abdominal pain, nausea, vomiting, eosinophilic granulomatous lesions, ectopic disease, and rare perforation. Anisakis antigens can also trigger IgE-mediated gastro-allergic anisakiasis with urticaria, angioedema, bronchospasm, or anaphylaxis after contaminated fish ingestion.",
+    "pathophysiology": [
+      "Ingestion of Infective Anisakid Third-Stage Larvae",
+      "Larval Gastrointestinal Mucosal Invasion",
+      "Eosinophilic Granulomatous Inflammation",
+      "Anisakis IgE-Mediated Immediate Hypersensitivity"
+    ],
+    "cell_types": [
+      "eosinophil",
+      "mast cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000771",
+      "CL:0000097"
+    ],
+    "biological_processes": [
+      "eosinophil migration",
+      "type I hypersensitivity mediated by mast cells",
+      "mast cell degranulation"
+    ],
+    "phenotypes": [
+      "Abdominal Pain",
+      "Nausea",
+      "Vomiting",
+      "Diarrhea",
+      "Urticaria",
+      "Angioedema",
+      "Bronchospasm",
+      "Anaphylaxis",
+      "Intestinal Perforation",
+      "Intestinal Obstruction",
+      "Ascites"
+    ],
+    "phenotype_categories": [],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Constitutional",
+      "Digestive",
+      "Immune",
+      "Integument",
+      "Metabolism",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0002027",
+      "HP:0002018",
+      "HP:0002013",
+      "HP:0002014",
+      "HP:0001025",
+      "HP:0100665",
+      "HP:4000007",
+      "HP:0500095",
+      "HP:0031368",
+      "HP:0005214",
+      "HP:0001541"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [],
+    "treatments": [
+      "Endoscopic Larval Removal",
+      "Surgical Removal for Complicated Intestinal or Ectopic Disease",
+      "Albendazole for Selected Intestinal or Ectopic Disease",
+      "Freezing or Thorough Cooking of Seafood"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Anisakiasis.yaml",
+    "page_url": "../pages/disorders/Anisakiasis.html",
+    "num_phenotypes": 11,
+    "num_pathophysiology": 4,
+    "num_genes": 0,
+    "num_treatments": 4,
+    "causal_graph_edges": "19",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Ankylosing Spondylitis",
@@ -64349,7 +64438,7 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 7,
     "num_treatments": 4,
-    "causal_graph_edges": "33",
+    "causal_graph_edges": "47",
     "causal_graph_longest_path": "6"
   },
   {
@@ -72890,8 +72979,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "3",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "4",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "CACNA1I-Related Neurodevelopmental Disorder",
@@ -75180,6 +75269,134 @@ window.searchData = [
     "num_genes": 1,
     "num_treatments": 2,
     "causal_graph_edges": "20",
+    "causal_graph_longest_path": "5"
+  },
+  {
+    "name": "CCDC88A-Related PEHO-Like Syndrome",
+    "disease_id": "MONDO:0020495",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-02T23:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "CCDC88A-related PEHO-like syndrome is an ultra-rare autosomal recessive developmental and epileptic encephalopathy caused by biallelic loss-of-function variants in CCDC88A, which encodes girdin, an actin-binding scaffold and guanine nucleotide exchange factor for G\u03b1i proteins. Affected children are microcephalic and hypotonic from birth, develop seizures in the neonatal period that progress to infantile spasms with hypsarrhythmia and later to drug-resistant epilepsy with status epilepticus, and show profound global developmental delay, cerebral visual impairment with optic atrophy, puffiness of the face, hands and feet, and progressive microcephaly. Unlike classic ZNHIT3-related PEHO syndrome, brain imaging shows malformations of cortical development (pachygyria, polymicrogyria, subcortical band heterotopia) with corpus callosum and pontine hypoplasia. Girdin-deficient mice have neuronal migration defects, failed tangential migration of interneuron precursors into the cortex and hippocampus, severe early-onset epilepsy and early death.",
+    "pathophysiology": [
+      "CCDC88A Loss of Function",
+      "Disrupted Actin Cytoskeleton Remodeling",
+      "Defective Neuronal Migration",
+      "Malformation of Cortical Development",
+      "Reduced Cerebral Growth",
+      "Impaired Tangential Interneuron Migration",
+      "Cortical and Hippocampal Interneuron Deficiency"
+    ],
+    "cell_types": [
+      "fibroblast",
+      "neuron",
+      "GABAergic interneuron precursor",
+      "cortical interneuron"
+    ],
+    "cell_type_ids": [
+      "CL:0000057",
+      "CL:0000540",
+      "CL:0011005",
+      "CL:0008031"
+    ],
+    "biological_processes": [
+      "actin cytoskeleton organization",
+      "neuron migration",
+      "interneuron migration from the subpallium to the cortex"
+    ],
+    "phenotypes": [
+      "Neonatal-Onset Seizures",
+      "Infantile Spasms",
+      "Hypsarrhythmia",
+      "Status Epilepticus",
+      "Neonatal Hypotonia",
+      "Profound Global Developmental Delay",
+      "Progressive Microcephaly",
+      "Optic Atrophy",
+      "Cerebral Visual Impairment",
+      "Facial Edema",
+      "Edema of the Dorsum of Hands",
+      "Pedal Edema",
+      "Pachygyria",
+      "Polymicrogyria",
+      "Subcortical Band Heterotopia",
+      "Hypoplasia of the Corpus Callosum",
+      "Hypoplasia of the Pons",
+      "Cerebellar Vermis Hypoplasia",
+      "Colpocephaly",
+      "Ventriculomegaly",
+      "Cerebellar Atrophy",
+      "Kyphoscoliosis",
+      "Failure to Thrive",
+      "Recurrent Respiratory Infections"
+    ],
+    "phenotype_categories": [
+      "Neurological",
+      "Ophthalmological",
+      "Dermatological",
+      "Musculoskeletal",
+      "Growth",
+      "Immunological"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye",
+      "Growth",
+      "Head and Neck",
+      "Immune",
+      "Limbs",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0001250",
+      "HP:0012469",
+      "HP:0002521",
+      "HP:0002133",
+      "HP:0001319",
+      "HP:0012736",
+      "HP:0000253",
+      "HP:0000648",
+      "HP:0100704",
+      "HP:0000282",
+      "HP:0007514",
+      "HP:0010741",
+      "HP:0001302",
+      "HP:0002126",
+      "HP:0032409",
+      "HP:0002079",
+      "HP:0012110",
+      "HP:0001320",
+      "HP:0030048",
+      "HP:0002119",
+      "HP:0001272",
+      "HP:0002751",
+      "HP:0001508",
+      "HP:0002205"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "CCDC88A"
+    ],
+    "treatments": [
+      "Antiseizure Medication"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "CCDC88A-Related_PEHO-Like_Syndrome.yaml",
+    "page_url": "../pages/disorders/CCDC88A-Related_PEHO-Like_Syndrome.html",
+    "num_phenotypes": 24,
+    "num_pathophysiology": 7,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "27",
     "causal_graph_longest_path": "5"
   },
   {
@@ -79365,7 +79582,7 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "26",
+    "causal_graph_edges": "27",
     "causal_graph_longest_path": "6"
   },
   {
@@ -116678,6 +116895,119 @@ window.searchData = [
     "causal_graph_longest_path": "6"
   },
   {
+    "name": "Compton-North Congenital Myopathy",
+    "disease_id": "MONDO:0012929",
+    "category": "Mendelian",
+    "parents": [
+      "Congenital Myopathy"
+    ],
+    "creation_date": "2026-12-02T12:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Compton-North congenital myopathy (OMIM:612540, renamed congenital myopathy 12 by OMIM) is a lethal autosomal recessive congenital myopathy caused by bi-allelic loss-of-function variants in CNTN1, which encodes contactin-1, a GPI-anchored immunoglobulin-superfamily cell adhesion molecule of the axonal membrane. Affected pregnancies come to attention through reduced or absent fetal movements with polyhydramnios; infants are born preterm, profoundly hypotonic and areflexic, with multiple joint contractures, distal anomalies (arachnodactyly, overlapping fingers, camptodactyly) and no effective respiratory drive, and die within days to weeks of birth. Serum creatine kinase is normal and muscle shows only mild myopathic change - minor fibre-size variation, increased endomysial collagen, and focal sarcomeric disruption with Z-band disorganisation reminiscent of minicores - while the nerve biopsy and the gross anatomy of the central nervous system are normal. The disease-defining immunohistochemical finding is a secondary absence of beta-2-syntrophin and alpha-dystrobrevin from the muscle sarcolemma with the rest of the dystrophin-associated protein complex intact. How loss of an axonal adhesion molecule produces this muscle phenotype is unresolved: contactin-1 is confined to the neuromuscular junction in human and mouse skeletal muscle, which motivated the proposal that nerve-muscle adhesion at the endplate fails, but patient endplate morphology was never examined and contactin-deficient mice have morphologically normal neuromuscular junctions, normal sarcolemmal syntrophin and dystrobrevin, and no myopathy. Six affected individuals in two consanguineous families have been reported. There is no disease-modifying treatment.",
+    "pathophysiology": [
+      "Biallelic CNTN1 Loss-of-Function Variants",
+      "Absence of Contactin-1 from the Motor Endplate",
+      "Impaired Nerve-Muscle Adhesion at the Motor Endplate",
+      "Absence of Contactin-1 from the Paranodal Axoglial Junction",
+      "Impaired Peripheral Nerve Conduction",
+      "Sarcolemmal Loss of Beta-2-Syntrophin and Alpha-Dystrobrevin",
+      "Congenital Weakness and Absent Spontaneous Movement"
+    ],
+    "cell_types": [
+      "skeletal muscle fiber",
+      "motor neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0008002",
+      "CL:0000100"
+    ],
+    "biological_processes": [
+      "paranodal axoglial cell-cell adhesion"
+    ],
+    "phenotypes": [
+      "Decreased fetal movement",
+      "Fetal akinesia sequence",
+      "Polyhydramnios",
+      "Intrauterine growth retardation",
+      "Premature birth",
+      "Neonatal hypotonia",
+      "Areflexia",
+      "Poor suck",
+      "Decreased muscle mass",
+      "Multiple joint contractures",
+      "Camptodactyly",
+      "Arachnodactyly",
+      "Overlapping fingers",
+      "Single transverse palmar crease",
+      "Scaphocephaly",
+      "Hypertelorism",
+      "High palate",
+      "Respiratory failure requiring assisted ventilation",
+      "Neonatal death"
+    ],
+    "phenotype_categories": [
+      "Prenatal",
+      "Neuromuscular",
+      "Skeletal",
+      "Craniofacial",
+      "Respiratory",
+      "Mortality"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Eye",
+      "Growth",
+      "Head and Neck",
+      "Integument",
+      "Limbs",
+      "Musculoskeletal",
+      "Nervous System",
+      "Prenatal and Birth",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0001558",
+      "HP:0001989",
+      "HP:0001561",
+      "HP:0001511",
+      "HP:0001622",
+      "HP:0001319",
+      "HP:0001284",
+      "HP:0002033",
+      "HP:0003199",
+      "HP:0002828",
+      "HP:0012385",
+      "HP:0001166",
+      "HP:0010557",
+      "HP:0000954",
+      "HP:0030799",
+      "HP:0000316",
+      "HP:0000218",
+      "HP:0004887"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT"
+    ],
+    "genes": [
+      "CNTN1"
+    ],
+    "treatments": [
+      "Assisted ventilation",
+      "Genetic counselling and cascade testing"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Compton-North_Congenital_Myopathy.yaml",
+    "page_url": "../pages/disorders/Compton-North_Congenital_Myopathy.html",
+    "num_phenotypes": 19,
+    "num_pathophysiology": 7,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "20",
+    "causal_graph_longest_path": "7"
+  },
+  {
     "name": "Conduct Disorder",
     "disease_id": "MONDO:0005352",
     "category": "Psychiatric",
@@ -117219,6 +117549,7 @@ window.searchData = [
     "description": "Cone dystrophy is a genetically heterogeneous inherited retinal dystrophy defined by primary dysfunction and progressive degeneration of the cone photoreceptors that populate the fovea and macula. Patients present with declining central visual acuity, colour vision loss, photophobia and, in early-onset forms, nystagmus. When rod photoreceptors become secondarily involved the disorder is termed cone-rod dystrophy, which adds night blindness and peripheral field loss. It is among the more common inherited retinal diseases after retinitis pigmentosa, with cone-rod dystrophy prevalence around 1 in 14,000 in a nationwide cohort. Mechanistically a large fraction of cases converge on dysregulation of the cGMP/calcium phototransduction node in cone outer segments: dominant gain-of-function alleles of GUCA1A and GUCY2D cause aberrantly sustained cGMP synthesis, while recessive loss of PDE6C, the cone cGMP phosphodiesterase, removes the hydrolytic limb of the same cycle. Recessive loss of the CNGA3/CNGB3 cone channel is a separate arm: the channel reads the cGMP signal rather than degrading it, so its loss abolishes the dark current instead of raising cGMP. Other forms act through ciliary trafficking and post-translational modification defects (RPGR, TTLL5), visual-cycle dysfunction (ABCA4), or transcriptional dysregulation (CRX). Diagnosis rests on a photopic-selective electroretinogram deficit with relatively preserved scotopic responses, combined with optical coherence tomography and gene-panel sequencing. No approved cure exists; management is supportive, and AAV gene supplementation is the most advanced experimental therapy.",
     "pathophysiology": [
       "Sustained Guanylate Cyclase Activation",
+      "GCAP1 Failure to Inhibit Retinal Guanylate Cyclase at High Calcium",
       "Cone Phosphodiesterase Hydrolysis Failure",
       "Cone CNG Channel Loss of Function",
       "Cone Outer Segment cGMP Elevation",
@@ -117291,11 +117622,11 @@ window.searchData = [
     "source_file": "Cone_Dystrophy.yaml",
     "page_url": "../pages/disorders/Cone_Dystrophy.html",
     "num_phenotypes": 7,
-    "num_pathophysiology": 8,
+    "num_pathophysiology": 9,
     "num_genes": 7,
     "num_treatments": 2,
-    "causal_graph_edges": "11",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "17",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Congenital Adrenal Hyperplasia",
@@ -124257,10 +124588,21 @@ window.searchData = [
     "description": "Congenital stationary night blindness (CSNB) is a genetically heterogeneous group of non-progressive inherited retinal disorders in which the retina is structurally normal on fundus examination but cannot signal in dim light. Its importance to disease modelling is that a single clinical label covers two mechanistically opposite lesions, and the electroretinogram tells them apart. In the Riggs form the defect is inside the rod photoreceptor, in the phototransduction cascade itself: the rod cannot generate a light response, the a-wave is lost, and the b-wave falls with it. In the far commoner Schubert-Bornschein form the photoreceptor works and the defect lies at the synapse onto the depolarizing (ON) bipolar cell: the a-wave is preserved while the b-wave is selectively lost, giving the electronegative waveform. The Schubert-Bornschein group divides again by electroretinogram into a complete form, in which only the ON pathway fails, and an incomplete form, in which both ON and OFF pathways are affected and daytime acuity suffers too. Beyond night blindness, patients commonly have high myopia, nystagmus, strabismus and reduced acuity. Because the disease is stationary and recessive, the retina remains available to treat throughout life, and gene augmentation restores function in mature animals rather than only in developing ones.\n",
     "pathophysiology": [
       "Rod Phototransduction Cascade Defect (Riggs Arm)",
+      "Constitutive Rhodopsin Activity in Darkness",
+      "Altered Rod Transducin Alpha Subunit Function",
+      "Constitutive Rod PDE6 Activity",
+      "Loss of NCKX1 Calcium Extrusion from the Rod Outer Segment",
       "Loss of Rod Light-Response Generation",
+      "Loss of Rhodopsin Kinase Activity",
+      "Loss of Arrestin-1 Quenching of Photoactivated Rhodopsin",
       "Failure of Rhodopsin Shut-Off in the Rod Outer Segment",
       "Delayed Rod Dark Adaptation",
+      "Loss of mGluR6 Glutamate Receptor Activity",
+      "Loss of the TRPM1 ON-Bipolar Cation Channel",
+      "Loss of GPR179 Anchoring of RGS Complexes at the ON-Bipolar Dendritic Tip",
+      "Loss of Gbeta3 from Cone Transducin and the ON-Bipolar G Protein",
       "mGluR6 Signalplex Defect at the ON-Bipolar Dendritic Tip",
+      "Loss of CaBP4 Regulation of the Cav1.4 Channel",
       "Presynaptic Calcium Channel Defect at the Photoreceptor Ribbon Synapse",
       "Failure of Photoreceptor-to-Bipolar Signal Transmission",
       "Impaired Scotopic Vision with Normal Fundus"
@@ -124268,11 +124610,13 @@ window.searchData = [
     "cell_types": [
       "rod photoreceptor cell",
       "ON-bipolar cell",
+      "retinal cone cell",
       "photoreceptor cell"
     ],
     "cell_type_ids": [
       "CL:0000604",
       "CL:0000749",
+      "CL:0000573",
       "CL:0000210"
     ],
     "biological_processes": [
@@ -124340,11 +124684,11 @@ window.searchData = [
     "source_file": "Congenital_Stationary_Night_Blindness.yaml",
     "page_url": "../pages/disorders/Congenital_Stationary_Night_Blindness.html",
     "num_phenotypes": 7,
-    "num_pathophysiology": 8,
+    "num_pathophysiology": 19,
     "num_genes": 15,
     "num_treatments": 2,
-    "causal_graph_edges": "29",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "40",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Congenital Sucrase-Isomaltase Deficiency",
@@ -130652,6 +130996,115 @@ window.searchData = [
     "num_treatments": 4,
     "causal_graph_edges": "10",
     "causal_graph_longest_path": "5"
+  },
+  {
+    "name": "Cryptosporidiosis",
+    "disease_id": "MONDO:0015474",
+    "category": "Infectious Disease",
+    "parents": [
+      "coccidiosis",
+      "parasitic intestinal disorder"
+    ],
+    "creation_date": "2026-11-14T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Cryptosporidiosis is a fecal-orally transmitted protozoal intestinal infection caused by Cryptosporidium species, predominantly Cryptosporidium hominis and Cryptosporidium parvum. Ingested environmentally resistant oocysts excyst in the gut, invade and replicate within small-intestinal epithelial cells, injure the epithelium, inflame the lamina propria, disrupt fluid and electrolyte balance, and produce watery diarrhea with dehydration risk; persistent biliary infection is a severe complication in people with severe cellular immune impairment, including advanced HIV/AIDS and CD40L defects.",
+    "pathophysiology": [
+      "Ingestion and excystation of infectious Cryptosporidium oocysts",
+      "Intracellular infection of small-intestinal epithelial cells",
+      "Epithelial injury",
+      "Lamina propria inflammation and cytokine signaling",
+      "Barrier dysfunction and fluid-electrolyte imbalance",
+      "Excess intestinal fluid loss",
+      "Nutrient malabsorption",
+      "Biliary epithelial Cryptosporidium persistence in severe immune deficiency"
+    ],
+    "cell_types": [
+      "epithelial cell of small intestine",
+      "cholangiocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0002254",
+      "CL:1000488"
+    ],
+    "biological_processes": [],
+    "phenotypes": [
+      "Diarrhea",
+      "Prolonged diarrhea",
+      "Abdominal pain",
+      "Vomiting",
+      "Fever",
+      "Dehydration",
+      "Cough",
+      "Dyspnea",
+      "Hoarse voice",
+      "Wheezing",
+      "Malnutrition",
+      "Growth delay",
+      "Cholangitis",
+      "Post-infectious fatigue",
+      "Post-infectious joint pain"
+    ],
+    "phenotype_categories": [
+      "Gastrointestinal",
+      "Infectious",
+      "Respiratory",
+      "Growth",
+      "Hepatobiliary",
+      "Constitutional",
+      "Musculoskeletal"
+    ],
+    "phenotype_hpo_categories": [
+      "Constitutional",
+      "Digestive",
+      "Growth",
+      "Immune",
+      "Metabolism",
+      "Respiratory",
+      "Voice"
+    ],
+    "phenotype_ids": [
+      "HP:0002014",
+      "HP:0002028",
+      "HP:0002027",
+      "HP:0002013",
+      "HP:0001945",
+      "HP:0001944",
+      "HP:0012735",
+      "HP:0002094",
+      "HP:0001609",
+      "HP:0030828",
+      "HP:0004395",
+      "HP:0001510",
+      "HP:0030151",
+      "HP:0012378",
+      "HP:0002829"
+    ],
+    "frequencies": [],
+    "genes": [
+      "MBL2 low-producing polymorphisms",
+      "CD40LG deficiency"
+    ],
+    "treatments": [
+      "Nitazoxanide",
+      "Antiretroviral therapy for AIDS-related cryptosporidiosis",
+      "Fluid and electrolyte supportive care"
+    ],
+    "environmental": [
+      "Exposure to Cryptosporidium-contaminated water",
+      "HIV infection with poor immunological control",
+      "Undernutrition",
+      "Solid organ transplant immunosuppression"
+    ],
+    "biochemical": [],
+    "source_file": "Cryptosporidiosis.yaml",
+    "page_url": "../pages/disorders/Cryptosporidiosis.html",
+    "num_phenotypes": 15,
+    "num_pathophysiology": 8,
+    "num_genes": 2,
+    "num_treatments": 3,
+    "causal_graph_edges": "21",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Currarino Triad",
@@ -185542,7 +185995,7 @@ window.searchData = [
       "CL:0000573"
     ],
     "biological_processes": [
-      "phototransduction, visible light",
+      "transducin-mediated opsin signaling pathway",
       "detection of light stimulus involved in visual perception",
       "visual perception"
     ],
@@ -188755,6 +189208,127 @@ window.searchData = [
     "num_treatments": 7,
     "causal_graph_edges": "6",
     "causal_graph_longest_path": "3"
+  },
+  {
+    "name": "Gastrointestinal Defects and Immunodeficiency Syndrome 1",
+    "disease_id": "MONDO:0800030",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-02T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Gastrointestinal defects and immunodeficiency syndrome 1 (TTC7A deficiency) is an autosomal recessive disorder caused by biallelic loss-of-function variants in TTC7A, which encodes a tetratricopeptide-repeat adaptor of the phosphatidylinositol 4-kinase IIIalpha (PI4KIIIalpha) complex that makes phosphatidylinositol 4-phosphate at the plasma membrane. TTC7A is needed in intestinal epithelial cells and in lymphocytes and thymic epithelium. Its loss leads to excess Rho kinase activity, inverted apicobasal polarity and increased apoptosis of the intestinal epithelium, and defective thymopoiesis and lymphocyte migration. The clinical spectrum runs from hereditary multiple intestinal atresia (atresias from pylorus to rectum, often with intraluminal calcifications, polyhydramnios and prematurity) to very-early-onset inflammatory bowel disease with apoptotic enterocolitis, and is usually accompanied by a combined immunodeficiency with T- and B-cell lymphopenia and hypogammaglobulinemia. Nonsense or null genotypes tend to give the atresia phenotype and biallelic missense genotypes the enteropathy phenotype, which can include alopecia and autoimmunity. Mortality is about two thirds, mostly in infancy and mostly from infection. Allogeneic haematopoietic stem cell transplantation can correct the lymphopenia but does not correct the epithelial disease; care is otherwise surgical and supportive (parenteral nutrition, immunoglobulin replacement).",
+    "pathophysiology": [
+      "TTC7A Loss of Function",
+      "Reduced Plasma Membrane PI4P Synthesis",
+      "Rho Kinase Hyperactivation",
+      "Loss of Intestinal Epithelial Apicobasal Polarity",
+      "Intestinal Epithelial Cell Apoptosis",
+      "Intestinal Epithelial Barrier Disruption",
+      "Defective Thymopoiesis",
+      "Defective Lymphocyte Migration and Homeostasis",
+      "Immune Dysregulation"
+    ],
+    "cell_types": [
+      "intestinal epithelial cell",
+      "T cell",
+      "lymphocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0002563",
+      "CL:0000084",
+      "CL:0000542"
+    ],
+    "biological_processes": [
+      "phosphatidylinositol 4-phosphate biosynthesis",
+      "RhoA / Rho kinase signalling",
+      "apicobasal polarity of intestinal epithelial cells",
+      "intestinal epithelial cell apoptosis",
+      "intestinal epithelial structure maintenance",
+      "T cell differentiation in thymus",
+      "lymphocyte migration"
+    ],
+    "phenotypes": [
+      "Multiple Intestinal Atresias",
+      "Intraluminal Intestinal Calcifications",
+      "Polyhydramnios",
+      "Premature Birth",
+      "Apoptotic Enterocolitis",
+      "Chronic Diarrhea",
+      "Failure to Thrive",
+      "Thymic Hypoplasia",
+      "T-Cell Lymphopenia",
+      "B-Cell Lymphopenia",
+      "Hypogammaglobulinemia",
+      "Combined Immunodeficiency",
+      "Recurrent Infections",
+      "Autoimmunity",
+      "Alopecia",
+      "Ichthyosis",
+      "Cholestasis"
+    ],
+    "phenotype_categories": [
+      "Gastrointestinal",
+      "Prenatal",
+      "Growth",
+      "Immunological",
+      "Infectious",
+      "Integument",
+      "Hepatic"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Cellular",
+      "Digestive",
+      "Endocrine",
+      "Growth",
+      "Immune",
+      "Integument",
+      "Metabolism",
+      "Prenatal and Birth"
+    ],
+    "phenotype_ids": [
+      "HP:0011100",
+      "HP:0034547",
+      "HP:0001561",
+      "HP:0001622",
+      "HP:0004387",
+      "HP:0002028",
+      "HP:0001508",
+      "HP:0000778",
+      "HP:0005403",
+      "HP:0010976",
+      "HP:0004313",
+      "HP:0005387",
+      "HP:0002719",
+      "HP:0002960",
+      "HP:0001596",
+      "HP:0008064",
+      "HP:0001396"
+    ],
+    "frequencies": [],
+    "genes": [
+      "TTC7A"
+    ],
+    "treatments": [
+      "Allogeneic Hematopoietic Stem Cell Transplantation",
+      "Immunoglobulin Replacement Therapy",
+      "Parenteral Nutrition",
+      "Surgical Resection of Atresias",
+      "Intestinal Transplantation",
+      "Leflunomide (Experimental)"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Gastrointestinal_Defects_And_Immunodeficiency_Syndrome_1.yaml",
+    "page_url": "../pages/disorders/Gastrointestinal_Defects_and_Immunodeficiency_Syndrome_1.html",
+    "num_phenotypes": 17,
+    "num_pathophysiology": 9,
+    "num_genes": 1,
+    "num_treatments": 6,
+    "causal_graph_edges": "33",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Gastrointestinal Lymphoma",
@@ -219785,7 +220359,11 @@ window.searchData = [
       "Congestive Heart Failure",
       "Atrial Fibrillation",
       "Syncope",
-      "Myocardial Fibrosis"
+      "Myocardial Fibrosis",
+      "Left Ventricular Systolic Dysfunction",
+      "Dyspnea",
+      "Chest Pain",
+      "Palpitations"
     ],
     "phenotype_categories": [
       "Cardiovascular"
@@ -219793,7 +220371,8 @@ window.searchData = [
     "phenotype_hpo_categories": [
       "Cardiovascular",
       "Constitutional",
-      "Nervous System"
+      "Nervous System",
+      "Respiratory"
     ],
     "phenotype_ids": [
       "HP:0001639",
@@ -219805,7 +220384,11 @@ window.searchData = [
       "HP:0001635",
       "HP:0005110",
       "HP:0001279",
-      "HP:0001685"
+      "HP:0001685",
+      "HP:0025169",
+      "HP:0002094",
+      "HP:0100749",
+      "HP:0001962"
     ],
     "frequencies": [
       "OBLIGATE"
@@ -219832,12 +220415,12 @@ window.searchData = [
     ],
     "source_file": "Hypertrophic_Cardiomyopathy_1.yaml",
     "page_url": "../pages/disorders/Hypertrophic_Cardiomyopathy_1.html",
-    "num_phenotypes": 10,
+    "num_phenotypes": 14,
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 10,
-    "causal_graph_edges": "36",
-    "causal_graph_longest_path": "8"
+    "causal_graph_edges": "45",
+    "causal_graph_longest_path": "9"
   },
   {
     "name": "Hypertrophic Cardiomyopathy 10",
@@ -219983,20 +220566,36 @@ window.searchData = [
       "Hypertrophic Cardiomyopathy",
       "Left Ventricular Diastolic Dysfunction",
       "Congestive Heart Failure",
-      "Sudden Cardiac Death"
+      "Sudden Cardiac Death",
+      "Apical Hypertrophy",
+      "Left Ventricular Noncompaction",
+      "Atrial Septal Defect",
+      "Ventricular Arrhythmia",
+      "Syncope",
+      "Dyspnea",
+      "Palpitations"
     ],
     "phenotype_categories": [
       "Cardiovascular"
     ],
     "phenotype_hpo_categories": [
       "Cardiovascular",
-      "Constitutional"
+      "Constitutional",
+      "Nervous System",
+      "Respiratory"
     ],
     "phenotype_ids": [
       "HP:0001639",
       "HP:0025168",
       "HP:0001635",
-      "HP:0001645"
+      "HP:0001645",
+      "HP:0031992",
+      "HP:0011664",
+      "HP:0001631",
+      "HP:0004308",
+      "HP:0001279",
+      "HP:0002094",
+      "HP:0001962"
     ],
     "frequencies": [
       "OBLIGATE",
@@ -220009,17 +220608,18 @@ window.searchData = [
     "treatments": [
       "Implantable Cardioverter-Defibrillator",
       "Heart Failure Pharmacotherapy and Supportive Care",
-      "Negative Inotropic Therapy for Obstructive Physiology"
+      "Negative Inotropic Therapy for Obstructive Physiology",
+      "Heart Transplantation"
     ],
     "environmental": [],
     "biochemical": [],
     "source_file": "Hypertrophic_Cardiomyopathy_11.yaml",
     "page_url": "../pages/disorders/Hypertrophic_Cardiomyopathy_11.html",
-    "num_phenotypes": 4,
+    "num_phenotypes": 11,
     "num_pathophysiology": 4,
     "num_genes": 1,
-    "num_treatments": 3,
-    "causal_graph_edges": "13",
+    "num_treatments": 4,
+    "causal_graph_edges": "18",
     "causal_graph_longest_path": "5"
   },
   {
@@ -220095,7 +220695,8 @@ window.searchData = [
       "Genetic Counseling",
       "Pharmacotherapy for Symptomatic Hypertrophic Cardiomyopathy",
       "Cardiac Myosin Inhibitor Therapy",
-      "Implantable Cardioverter-Defibrillator"
+      "Implantable Cardioverter-Defibrillator",
+      "Surgical Septal Myectomy"
     ],
     "environmental": [],
     "biochemical": [],
@@ -220104,8 +220705,8 @@ window.searchData = [
     "num_phenotypes": 6,
     "num_pathophysiology": 9,
     "num_genes": 2,
-    "num_treatments": 5,
-    "causal_graph_edges": "31",
+    "num_treatments": 6,
+    "causal_graph_edges": "32",
     "causal_graph_longest_path": "7"
   },
   {
@@ -220145,7 +220746,13 @@ window.searchData = [
     "phenotypes": [
       "Hypertrophic Cardiomyopathy",
       "Ventricular Fibrillation",
-      "Sudden Cardiac Death"
+      "Sudden Cardiac Death",
+      "Ventricular Tachycardia",
+      "Left Ventricular Diastolic Dysfunction",
+      "Restrictive Cardiomyopathy",
+      "Biventricular Hypertrophy",
+      "Congestive Heart Failure",
+      "Endocardial Fibrosis"
     ],
     "phenotype_categories": [
       "Cardiovascular"
@@ -220157,7 +220764,13 @@ window.searchData = [
     "phenotype_ids": [
       "HP:0001639",
       "HP:0001663",
-      "HP:0001645"
+      "HP:0001645",
+      "HP:0004756",
+      "HP:0025168",
+      "HP:0001723",
+      "HP:0200128",
+      "HP:0001635",
+      "HP:0006685"
     ],
     "frequencies": [
       "OBLIGATE"
@@ -220167,17 +220780,19 @@ window.searchData = [
     ],
     "treatments": [
       "Implantable Cardioverter-Defibrillator",
-      "HCM Pharmacotherapy and Supportive Care"
+      "HCM Pharmacotherapy and Supportive Care",
+      "Heart Failure Medical Therapy",
+      "Heart Transplantation"
     ],
     "environmental": [],
     "biochemical": [],
     "source_file": "Hypertrophic_Cardiomyopathy_13.yaml",
     "page_url": "../pages/disorders/Hypertrophic_Cardiomyopathy_13.html",
-    "num_phenotypes": 3,
+    "num_phenotypes": 9,
     "num_pathophysiology": 5,
     "num_genes": 1,
-    "num_treatments": 2,
-    "causal_graph_edges": "13",
+    "num_treatments": 4,
+    "causal_graph_edges": "27",
     "causal_graph_longest_path": "5"
   },
   {
@@ -220301,7 +220916,8 @@ window.searchData = [
       "actin cytoskeleton organization",
       "adherens junction organization",
       "cell-matrix adhesion",
-      "cardiac muscle contraction"
+      "cardiac muscle contraction",
+      "cardiac muscle hypertrophy"
     ],
     "phenotypes": [
       "Hypertrophic cardiomyopathy",
@@ -220420,7 +221036,8 @@ window.searchData = [
     "creation_date": "2026-09-04T00:00:00Z",
     "updated_date": null,
     "subtypes": [
-      "Thr161Lys"
+      "Thr161Lys",
+      "Glu169Lys"
     ],
     "description": "Hypertrophic cardiomyopathy 17 (CMH17) is the JPH2-attributed member of the numbered familial hypertrophic cardiomyopathy series. JPH2 encodes junctophilin-2, which is not a sarcomeric protein: it is the structural bridge that holds the T-tubule membrane against the junctional sarcoplasmic reticulum, keeping the L-type calcium channel and the ryanodine receptor close enough for calcium-induced calcium release to work. The proposed mechanism is therefore failure of dyad architecture and of excitation-contraction coupling, rather than the altered actin-myosin cross-bridge kinetics of classic sarcomeric HCM.\nEvidence for the gene-disease relationship is real but not definitive, and the entry states this rather than implying otherwise. ClinGen's Hereditary Cardiovascular Disease Gene Curation Expert Panel classifies JPH2 for autosomal dominant hypertrophic cardiomyopathy as **Moderate** - above the Limited tier that most non-sarcomeric HCM candidates occupy, below the Definitive tier of the eight core sarcomeric genes. The supporting evidence is three unrelated probands from a 388-patient screen with functional characterisation, a separate Japanese association, and a Finnish founder variant with documented segregation across nine families.\nJPH2 also carries a separate and differently graded relationship with dilated cardiomyopathy - Strong for autosomal recessive inheritance, Limited for autosomal dominant - so the gene is not simply an HCM gene, and genotype interpretation depends on the allele and the inheritance pattern.",
     "pathophysiology": [
@@ -220443,6 +221060,7 @@ window.searchData = [
     ],
     "phenotypes": [
       "Left ventricular hypertrophy",
+      "Asymmetric septal hypertrophy",
       "Hypertrophic cardiomyopathy",
       "Arrhythmia",
       "Atrial fibrillation",
@@ -220481,6 +221099,7 @@ window.searchData = [
     ],
     "phenotype_ids": [
       "HP:0001712",
+      "HP:0001670",
       "HP:0001639",
       "HP:0011675",
       "HP:0005110",
@@ -220516,18 +221135,22 @@ window.searchData = [
     ],
     "treatments": [
       "Cascade Screening and Cardiac Surveillance of At-Risk Relatives",
-      "Genetic Counseling"
+      "Genetic Counseling",
+      "Beta Blocker and Disopyramide for Outflow Obstruction",
+      "Septal Myectomy",
+      "Permanent Pacemaker Implantation",
+      "Implantable Cardioverter-Defibrillator"
     ],
     "environmental": [],
     "biochemical": [],
     "source_file": "Hypertrophic_Cardiomyopathy_17.yaml",
     "page_url": "../pages/disorders/Hypertrophic_Cardiomyopathy_17.html",
-    "num_phenotypes": 25,
+    "num_phenotypes": 26,
     "num_pathophysiology": 4,
     "num_genes": 1,
-    "num_treatments": 2,
-    "causal_graph_edges": "8",
-    "causal_graph_longest_path": "4"
+    "num_treatments": 6,
+    "causal_graph_edges": "31",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Hypertrophic Cardiomyopathy 18",
@@ -220575,7 +221198,10 @@ window.searchData = [
       "Mitral regurgitation",
       "Wolff-Parkinson-White syndrome",
       "Dilated cardiomyopathy",
-      "Congestive heart failure"
+      "Congestive heart failure",
+      "Left ventricular outflow tract obstruction",
+      "Myocardial late gadolinium enhancement",
+      "Reduced left ventricular ejection fraction"
     ],
     "phenotype_categories": [
       "Cardiovascular"
@@ -220602,7 +221228,10 @@ window.searchData = [
       "HP:0001653",
       "HP:0001716",
       "HP:0001644",
-      "HP:0001635"
+      "HP:0001635",
+      "HP:0032092",
+      "HP:4000004",
+      "HP:0012664"
     ],
     "frequencies": [],
     "genes": [
@@ -220619,12 +221248,12 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Hypertrophic_Cardiomyopathy_18.yaml",
     "page_url": "../pages/disorders/Hypertrophic_Cardiomyopathy_18.html",
-    "num_phenotypes": 16,
+    "num_phenotypes": 19,
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "21",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "31",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Hypertrophic Cardiomyopathy 2",
@@ -220673,12 +221302,26 @@ window.searchData = [
       "Left Ventricular Diastolic Dysfunction",
       "Ventricular Arrhythmia",
       "Sudden Cardiac Death",
-      "Congestive Heart Failure"
+      "Congestive Heart Failure",
+      "Myofiber Disarray",
+      "Asymmetric Septal Hypertrophy",
+      "Left Ventricular Outflow Tract Obstruction",
+      "Triphasic Left Ventricular Filling Pattern",
+      "Left Ventricular Systolic Dysfunction",
+      "Non-Sustained Ventricular Tachycardia",
+      "Cardiac Arrest",
+      "Abnormal Electrocardiogram",
+      "Atrial Fibrillation",
+      "Exertional Chest Pain",
+      "Exertional Dyspnea"
     ],
-    "phenotype_categories": [],
+    "phenotype_categories": [
+      "Histologic"
+    ],
     "phenotype_hpo_categories": [
       "Cardiovascular",
-      "Constitutional"
+      "Constitutional",
+      "Respiratory"
     ],
     "phenotype_ids": [
       "HP:0001639",
@@ -220687,7 +221330,18 @@ window.searchData = [
       "HP:0025168",
       "HP:0004308",
       "HP:0001645",
-      "HP:0001635"
+      "HP:0001635",
+      "HP:0031318",
+      "HP:0001670",
+      "HP:0032092",
+      "HP:0006683",
+      "HP:0025169",
+      "HP:0004756",
+      "HP:0001695",
+      "HP:0003115",
+      "HP:0005110",
+      "HP:0100749",
+      "HP:0002094"
     ],
     "frequencies": [
       "FREQUENT"
@@ -220695,17 +221349,24 @@ window.searchData = [
     "genes": [
       "TNNT2"
     ],
-    "treatments": [],
+    "treatments": [
+      "Implantable Cardioverter-Defibrillator",
+      "Heart Transplantation or Ventricular Assist Device for Advanced Heart Failure",
+      "Mavacamten (Cardiac Myosin Inhibitor; Efficacy in Thin-Filament Disease Unestablished)",
+      "Ranolazine (Preclinical)",
+      "Mineralocorticoid Receptor Blockade (Preclinical)",
+      "N-Acetylcysteine (Preclinical)"
+    ],
     "environmental": [],
     "biochemical": [],
     "source_file": "Hypertrophic_Cardiomyopathy_2.yaml",
     "page_url": "../pages/disorders/Hypertrophic_Cardiomyopathy_2.html",
-    "num_phenotypes": 7,
+    "num_phenotypes": 18,
     "num_pathophysiology": 8,
     "num_genes": 1,
-    "num_treatments": 0,
-    "causal_graph_edges": "10",
-    "causal_graph_longest_path": "6"
+    "num_treatments": 6,
+    "causal_graph_edges": "30",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Hypertrophic Cardiomyopathy 20",
@@ -220772,7 +221433,7 @@ window.searchData = [
     "num_pathophysiology": 3,
     "num_genes": 2,
     "num_treatments": 2,
-    "causal_graph_edges": "4",
+    "causal_graph_edges": "5",
     "causal_graph_longest_path": "4"
   },
   {
@@ -220835,8 +221496,8 @@ window.searchData = [
     "num_pathophysiology": 3,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "4",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "7",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Hypertrophic Cardiomyopathy 25",
@@ -220915,8 +221576,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "12",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "19",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Hypertrophic Cardiomyopathy 26",
@@ -220963,7 +221624,9 @@ window.searchData = [
       "Left Ventricular Hypertrabeculation",
       "Congestive Heart Failure",
       "Sudden Cardiac Death",
-      "Extracardiac Musculoskeletal Abnormalities"
+      "Extracardiac Musculoskeletal Abnormalities",
+      "Atrial Fibrillation",
+      "Myocardial Late Gadolinium Enhancement"
     ],
     "phenotype_categories": [
       "Cardiovascular",
@@ -220983,7 +221646,9 @@ window.searchData = [
       "HP:0031194",
       "HP:0001635",
       "HP:0001645",
-      "HP:0033127"
+      "HP:0033127",
+      "HP:0005110",
+      "HP:4000004"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -221003,12 +221668,12 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Hypertrophic_Cardiomyopathy_26.yaml",
     "page_url": "../pages/disorders/Hypertrophic_Cardiomyopathy_26.html",
-    "num_phenotypes": 9,
+    "num_phenotypes": 11,
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "19",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "27",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "Hypertrophic Cardiomyopathy 28",
@@ -221110,8 +221775,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 3,
     "num_treatments": 7,
-    "causal_graph_edges": "33",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "37",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Hypertrophic Cardiomyopathy 3",
@@ -221221,8 +221886,8 @@ window.searchData = [
     "num_pathophysiology": 9,
     "num_genes": 2,
     "num_treatments": 3,
-    "causal_graph_edges": "23",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "38",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Hypertrophic Cardiomyopathy 30, Atrial",
@@ -221244,7 +221909,7 @@ window.searchData = [
       "Sodium and Volume Retention with Hypertension",
       "Left Atrial Myocardial Hypertrophy and Enlargement",
       "Cardiac Fibroblast Activation",
-      "Left Atrial Fibrosis",
+      "Left Atrial Matrix Deposition",
       "Atrial Arrhythmogenic Substrate"
     ],
     "cell_types": [
@@ -221289,12 +221954,12 @@ window.searchData = [
     "phenotype_ids": [
       "HP:0200127",
       "HP:0031295",
-      "HP:0001685",
+      "HP:6000691",
       "HP:0005110",
       "HP:0004749",
       "HP:0000822",
       "HP:0012664",
-      "HP:0020184",
+      "HP:6000693",
       "HP:0033534"
     ],
     "frequencies": [],
@@ -221321,8 +221986,112 @@ window.searchData = [
     "num_pathophysiology": 9,
     "num_genes": 1,
     "num_treatments": 6,
-    "causal_graph_edges": "21",
-    "causal_graph_longest_path": "8"
+    "causal_graph_edges": "31",
+    "causal_graph_longest_path": "9"
+  },
+  {
+    "name": "Hypertrophic Cardiomyopathy 31",
+    "disease_id": "MONDO:0979573",
+    "category": "Mendelian",
+    "parents": [
+      "Hypertrophic Cardiomyopathy"
+    ],
+    "creation_date": "2026-12-03T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Hypertrophic cardiomyopathy 31 (CMH31) is the TRIM63-attributed member of the numbered familial hypertrophic cardiomyopathy series and the one member of that series whose supported mode of inheritance is autosomal recessive. TRIM63 encodes muscle-specific RING finger protein 1 (MuRF1), a striated-muscle E3 ubiquitin ligase that sits at the sarcomeric Z-disc and M-band and tags contractile proteins for degradation by the ubiquitin-proteasome system. The disease is caused by homozygous or compound heterozygous TRIM63 variants (missense variants concentrated in the RING domain, and truncating variants such as the recurrent p.Gln247Ter); in every family studied, heterozygous relatives had no cardiac disease.\nClinically it is a non-classical hypertrophic cardiomyopathy: diagnosis in adolescence to mid-adulthood (mean 35 years in the founding cohort), concentric hypertrophy in about half of patients, no resting outflow tract obstruction in the founding cohort, extensive late gadolinium enhancement in about 80%, progression to left ventricular systolic dysfunction in about 20%, frequent non-sustained ventricular tachycardia and atrial fibrillation, and cerebrovascular events. It accounts for roughly 0.4% of hypertrophic cardiomyopathy probands in a Spanish/UK referral cohort and about 2% in a consanguinity-enriched Egyptian cohort.\nThe dominant claim that first linked TRIM63 to hypertrophic cardiomyopathy (heterozygous variants, 2012) is not part of this entry's scope: ClinGen classifies the autosomal dominant relationship as Disputed and the autosomal recessive relationship as Moderate. The dominant claim is recorded as a DISPUTED genetic row, not as a subtype. The pathophysiology below runs from loss of MuRF1 ligase activity through impaired turnover of sarcomeric and signalling substrates to hypertrophic remodelling; the functional evidence comes from in vitro ubiquitylation assays, transduced cardiomyocytes and mouse models, none of which is a biallelic patient-allele model, and each node is labelled accordingly.",
+    "pathophysiology": [
+      "Biallelic TRIM63 Loss-of-Function Variants",
+      "Loss of MuRF1 E3 Ubiquitin Ligase Activity",
+      "Impaired Ubiquitin-Proteasome Turnover of Sarcomeric Proteins",
+      "Activation of mTOR-S6K and Calcineurin Hypertrophic Signaling",
+      "Cardiomyocyte Hypertrophy and Ventricular Remodeling"
+    ],
+    "cell_types": [
+      "cardiomyocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000746"
+    ],
+    "biological_processes": [
+      "protein ubiquitination",
+      "protein autoubiquitination",
+      "proteasome-mediated ubiquitin-dependent protein catabolic process",
+      "TORC1 signaling",
+      "calcineurin-mediated signaling",
+      "cardiac muscle hypertrophy"
+    ],
+    "phenotypes": [
+      "Hypertrophic cardiomyopathy",
+      "Concentric hypertrophic cardiomyopathy",
+      "Asymmetric septal hypertrophy",
+      "Myocardial fibrosis",
+      "Reduced left ventricular ejection fraction",
+      "Left ventricular diastolic dysfunction",
+      "Non-sustained ventricular tachycardia",
+      "Atrial fibrillation",
+      "Stroke",
+      "Abnormal EKG",
+      "Elevated circulating creatine kinase activity",
+      "Syncope",
+      "Angina pectoris",
+      "Dyspnea",
+      "Palpitations"
+    ],
+    "phenotype_categories": [
+      "Cardiovascular",
+      "Neurological",
+      "Laboratory"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Metabolism",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0001639",
+      "HP:0005157",
+      "HP:0001670",
+      "HP:0001685",
+      "HP:0012664",
+      "HP:0025168",
+      "HP:0004756",
+      "HP:0005110",
+      "HP:0001297",
+      "HP:0003115",
+      "HP:0003236",
+      "HP:0001279",
+      "HP:0001681",
+      "HP:0002094",
+      "HP:0001962"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "TRIM63 biallelic variants",
+      "TRIM63 heterozygous variants"
+    ],
+    "treatments": [
+      "Genetic Counseling",
+      "Cascade Screening and Cardiac Surveillance of Biallelic Relatives",
+      "Implantable Cardioverter-Defibrillator",
+      "Beta-Blocker Therapy",
+      "Heart Transplantation"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Hypertrophic_Cardiomyopathy_31.yaml",
+    "page_url": "../pages/disorders/Hypertrophic_Cardiomyopathy_31.html",
+    "num_phenotypes": 15,
+    "num_pathophysiology": 5,
+    "num_genes": 2,
+    "num_treatments": 5,
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Hypertrophic Cardiomyopathy 4",
@@ -221451,8 +222220,8 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 10,
-    "causal_graph_edges": "23",
-    "causal_graph_longest_path": "8"
+    "causal_graph_edges": "36",
+    "causal_graph_longest_path": "10"
   },
   {
     "name": "Hypertrophic Cardiomyopathy 7",
@@ -221505,7 +222274,9 @@ window.searchData = [
       "Atrial Fibrillation",
       "Ventricular Arrhythmia",
       "Sudden Cardiac Death",
-      "Congestive Heart Failure"
+      "Congestive Heart Failure",
+      "Cardiac Arrest",
+      "Apical Hypertrophic Cardiomyopathy"
     ],
     "phenotype_categories": [
       "Cardiovascular"
@@ -221525,7 +222296,9 @@ window.searchData = [
       "HP:0005110",
       "HP:0004308",
       "HP:0001645",
-      "HP:0001635"
+      "HP:0001635",
+      "HP:0001695",
+      "HP:0031992"
     ],
     "frequencies": [],
     "genes": [
@@ -221544,12 +222317,12 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Hypertrophic_Cardiomyopathy_7.yaml",
     "page_url": "../pages/disorders/Hypertrophic_Cardiomyopathy_7.html",
-    "num_phenotypes": 10,
+    "num_phenotypes": 12,
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 7,
-    "causal_graph_edges": "25",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "39",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Hypertrophic Cardiomyopathy 8",
@@ -221653,8 +222426,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 3,
     "num_treatments": 7,
-    "causal_graph_edges": "19",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "28",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "Hypertrophic Cardiomyopathy 9",
@@ -221691,7 +222464,12 @@ window.searchData = [
     "phenotypes": [
       "Left Ventricular Hypertrophy",
       "Myocardial Sarcomeric Disarray",
-      "Left Ventricular Diastolic Dysfunction"
+      "Left Ventricular Diastolic Dysfunction",
+      "Asymmetric Septal Hypertrophy",
+      "Left Ventricular Outflow Tract Obstruction",
+      "Chest Pain",
+      "T-Wave Inversion",
+      "Myocardial Late Gadolinium Enhancement"
     ],
     "phenotype_categories": [
       "Clinical",
@@ -221699,28 +222477,38 @@ window.searchData = [
     ],
     "phenotype_hpo_categories": [
       "Cardiovascular",
-      "Cellular"
+      "Cellular",
+      "Constitutional"
     ],
     "phenotype_ids": [
       "HP:0001712",
       "HP:0031333",
-      "HP:0025168"
+      "HP:0025168",
+      "HP:0001670",
+      "HP:0032092",
+      "HP:0100749",
+      "HP:0010872",
+      "HP:4000004"
     ],
     "frequencies": [],
     "genes": [
       "TTN"
     ],
-    "treatments": [],
+    "treatments": [
+      "Beta-Blocker and Disopyramide for Obstructive Symptoms",
+      "Implantable Cardioverter-Defibrillator",
+      "Septal Myectomy"
+    ],
     "environmental": [],
     "biochemical": [],
     "source_file": "Hypertrophic_Cardiomyopathy_9.yaml",
     "page_url": "../pages/disorders/Hypertrophic_Cardiomyopathy_9.html",
-    "num_phenotypes": 3,
+    "num_phenotypes": 8,
     "num_pathophysiology": 4,
     "num_genes": 1,
-    "num_treatments": 0,
-    "causal_graph_edges": "5",
-    "causal_graph_longest_path": "2"
+    "num_treatments": 3,
+    "causal_graph_edges": "11",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Hypervalinemia and Hyperleucine-Isoleucinemia",
@@ -253613,8 +254401,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "5",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "6",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "KDF1-Related Ectodermal Dysplasia",
@@ -262229,6 +263017,101 @@ window.searchData = [
     "causal_graph_longest_path": "3"
   },
   {
+    "name": "La Crosse Encephalitis",
+    "disease_id": "MONDO:0019378",
+    "category": "Infectious Disease",
+    "parents": [
+      "Bunyaviridae infectious disease",
+      "mosquito-borne viral encephalitis"
+    ],
+    "creation_date": "2026-11-14T09:15:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "La Crosse encephalitis is a mosquito-borne neuroinvasive orthobunyavirus disease caused by La Crosse virus, a California-serogroup Peribunyaviridae virus that cycles between Aedes triseriatus and other mosquito vectors and small mammal amplifying hosts. Humans are incidental dead-end hosts infected by mosquito bite. Most recognized U.S. cases occur in children and are neuroinvasive, presenting as febrile illness, meningitis, or encephalitis with frequent headache, vomiting, seizures, occasional status epilepticus, lymphocytic CSF pleocytosis, hyponatremia, and sometimes cerebral edema. Death is uncommon, but epilepsy, hemiparesis, and cognitive or neurobehavioral sequelae can follow acute neuroinvasive disease.",
+    "pathophysiology": [
+      "Infected Aedes Mosquito Bite",
+      "Hematogenous Olfactory Bulb Neuroinvasion",
+      "LACV Neuronal Infection and Cell Death",
+      "Viral Meningoencephalitis",
+      "Syndrome of Inappropriate Antidiuretic Hormone Secretion"
+    ],
+    "cell_types": [
+      "neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0000540"
+    ],
+    "biological_processes": [
+      "positive regulation of blood-brain barrier permeability",
+      "transport across blood-brain barrier",
+      "neuron apoptotic process"
+    ],
+    "phenotypes": [
+      "Fever",
+      "Headache",
+      "Vomiting",
+      "Meningitis",
+      "Viral Encephalitis",
+      "Altered Mental Status",
+      "EEG Abnormality",
+      "Abnormal Diffusion-Weighted Cerebral MRI Morphology",
+      "CSF Pleocytosis",
+      "Hyponatremia",
+      "Cerebral Edema",
+      "Seizure",
+      "Status Epilepticus",
+      "Hemiparesis",
+      "Post-Encephalitic Epilepsy",
+      "Impaired Executive Functioning",
+      "Emotional Regulation Difficulties"
+    ],
+    "phenotype_categories": [],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Immune",
+      "Metabolism",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001945",
+      "HP:0002315",
+      "HP:0002013",
+      "HP:0001287",
+      "HP:0033993",
+      "HP:0001298",
+      "HP:0002353",
+      "HP:0032615",
+      "HP:0012229",
+      "HP:0002902",
+      "HP:0002181",
+      "HP:0001250",
+      "HP:0002133",
+      "HP:0001269",
+      "HP:0033051",
+      "HP:0100851"
+    ],
+    "frequencies": [
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [],
+    "treatments": [
+      "Supportive Neurocritical Care",
+      "Anticonvulsant Therapy",
+      "Investigational Intravenous Ribavirin"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "La_Crosse_Encephalitis.yaml",
+    "page_url": "../pages/disorders/La_Crosse_Encephalitis.html",
+    "num_phenotypes": 17,
+    "num_pathophysiology": 5,
+    "num_genes": 0,
+    "num_treatments": 3,
+    "causal_graph_edges": "24",
+    "causal_graph_longest_path": "5"
+  },
+  {
     "name": "Labyrinthitis",
     "disease_id": "MONDO:0002008",
     "category": "Complex",
@@ -266824,7 +267707,7 @@ window.searchData = [
     "num_pathophysiology": 21,
     "num_genes": 0,
     "num_treatments": 7,
-    "causal_graph_edges": "28",
+    "causal_graph_edges": "29",
     "causal_graph_longest_path": "8"
   },
   {
@@ -282228,6 +283111,70 @@ window.searchData = [
     "num_treatments": 3,
     "causal_graph_edges": "35",
     "causal_graph_longest_path": "5"
+  },
+  {
+    "name": "Macrothrombocytopenia, Isolated, 2, Autosomal Dominant",
+    "disease_id": "MONDO:0030827",
+    "category": "Mendelian",
+    "parents": [
+      "hereditary disease",
+      "blood platelet disease"
+    ],
+    "creation_date": "2026-12-03T00:44:36Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Isolated autosomal dominant macrothrombocytopenia 2 (MACTHC2) is an inherited platelet disorder in which heterozygous TUBA8 variants reduce the platelet count and enlarge the platelets, without the syndromic features that accompany many other inherited macrothrombocytopenias. It was delineated in a screen of blood donors with mild thrombocytopenia, where six TUBA8 alleles were found and each was shown to impair incorporation of alpha-8 tubulin into the microtubule network. TUBA8 is the most divergent human alpha-tubulin isotype. Biallelic TUBA8 variants were separately reported in a recessive brain malformation, a link since disputed after the original families' phenotype was reattributed to SNAP29; that concept is curated elsewhere, and the platelet disorder stands on its own as a heterozygous entity.",
+    "pathophysiology": [
+      "TUBA8 Variant Impairs Alpha-8 Tubulin Incorporation into Microtubules",
+      "Platelet Marginal Band Defect",
+      "Defective Platelet Biogenesis in Megakaryocytes"
+    ],
+    "cell_types": [
+      "platelet",
+      "megakaryocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000233",
+      "CL:0000556"
+    ],
+    "biological_processes": [
+      "microtubule cytoskeleton organization",
+      "platelet formation"
+    ],
+    "phenotypes": [
+      "Macrothrombocytopenia",
+      "Giant platelets",
+      "Increased mean platelet volume"
+    ],
+    "phenotype_categories": [
+      "Hematologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood"
+    ],
+    "phenotype_ids": [
+      "HP:0040185",
+      "HP:0001902",
+      "HP:0011877"
+    ],
+    "frequencies": [],
+    "genes": [
+      "TUBA8"
+    ],
+    "treatments": [
+      "Antifibrinolytic Therapy",
+      "Platelet Transfusion"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Macrothrombocytopenia_Isolated_2_Autosomal_Dominant.yaml",
+    "page_url": "../pages/disorders/Macrothrombocytopenia,_Isolated,_2,_Autosomal_Dominant.html",
+    "num_phenotypes": 3,
+    "num_pathophysiology": 3,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "13",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Macular Degeneration, Early-onset",
@@ -340576,7 +341523,9 @@ window.searchData = [
       "CL:0000604",
       "CL:0000573"
     ],
-    "biological_processes": [],
+    "biological_processes": [
+      "transducin-mediated opsin signaling pathway"
+    ],
     "phenotypes": [
       "Reduced visual acuity",
       "Constriction of peripheral visual field",
@@ -376888,7 +377837,7 @@ window.searchData = [
       "response to endoplasmic reticulum stress",
       "photoreceptor cell maintenance",
       "neuron apoptotic process",
-      "G protein-coupled opsin signaling pathway",
+      "transducin-mediated opsin signaling pathway",
       "phototransduction"
     ],
     "phenotypes": [
@@ -469798,19 +470747,19 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4299,
-  "total_subtypes": 5261,
-  "total_disorders_and_subtypes": 9560,
-  "total_unique_evidence_sources": 64936,
-  "total_unique_publications": 60587,
+  "total_disorder_pages": 4307,
+  "total_subtypes": 5262,
+  "total_disorders_and_subtypes": 9569,
+  "total_unique_evidence_sources": 65046,
+  "total_unique_publications": 60692,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 317,
-  "total_pathographs": 4297,
-  "total_unique_pathological_events": 28546,
+  "total_pathographs": 4305,
+  "total_unique_pathological_events": 28603,
   "total_modules": 245,
-  "total_research_reports": 4403,
+  "total_research_reports": 4411,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 163
+  "total_groupings": 164
 };
 window.dispatchEvent(new Event('searchDataReady'));

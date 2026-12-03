@@ -73,6 +73,42 @@ the group is labelled `A + B`.
 
 Entries under no series are excluded and counted, as with `omim-ps`.
 
+#### Mendelian and thematic series (`--thematic`)
+
+Not every dismech series is a set of single-gene disorders. A grouping such as
+`Immune Checkpoint-Responsive Cancers` groups common cancers by treatment
+response, and a subtyped entry such as `Brucellosis` stratifies an infection.
+Neither is what an OMIM phenotypic series is, and the series curation skill
+does not fit them. Each series is therefore classified
+(`dismech.series_context.classify_series`):
+
+- **Mendelian** when it has an OMIM phenotypic series: an `omimps_mappings`
+  term on the series itself, or a MONDO id naming the series (its
+  `disease_term`, or an `exactMatch` MONDO mapping) that Mondo maps
+  `exactMatch` to an `OMIMPS:` id.
+- Otherwise **Mendelian** when more than half of its disorder entries record a
+  single-gene cause: a Mendelian mode of inheritance (a term from
+  `MENDELIAN_INHERITANCE`, or, for an inheritance block with no term, a name
+  such as "Autosomal dominant" or "X-linked"), a causative gene of germline or
+  de novo origin, or a ClinGen/GenCC gene-disease validity tier.
+- Otherwise **thematic**.
+
+Somatic mosaicism, imprinting and "typically de novo" count as single-gene
+modes; polygenic, sporadic and non-Mendelian do not. Chromosomal disorders
+(47,XYY, Cri-du-Chat) record no Mendelian mode and come out thematic, which is
+right for this purpose even though they are genetic.
+
+`--thematic exclude` (the default) leaves thematic series out of the
+partition; `--thematic include` keeps them. Excluding a thematic series does
+not drop the Mendelian series nested inside it: an entry under a thematic
+series is keyed to the top-most Mendelian series beneath it
+(`Polycystic Kidney Disease` inside the thematic `Chronic Kidney Disease`
+grouping is offered on its own), and is left out only when there is none. Either way the thematic series are
+written with their reason and entry count to `--thematic-out`, which defaults
+to `<series-dir>/_thematic-series.tsv`, and the summary reports how many there
+are, so nothing drops out silently. The option has no effect with `--by
+omim-ps`, where every group is a phenotypic series.
+
 The weight counts disorder entries only: the series entry plus every disorder
 entry under it. A grouping file names its series but is not counted, since
 the curation work is in the member entries.
@@ -86,6 +122,42 @@ skill takes as its argument:
 just partition-entries --people 12 --by dismech-series \
     --series-dir tmp/series -o tmp/assignments.tsv
 ```
+
+### Series context (`just series-context`)
+
+`just series-context "<Series name>"` prints the table a curator starts
+from: every OMIM member of the series' phenotypic series, with OMIM id, title,
+causal gene(s), MONDO class and the dismech entry or subtype row that covers
+it (or `no dismech entry yet`), followed by the dismech entries and subtype
+rows matching no OMIM member. Each member gets one of three states:
+
+- **in series**: a series entry or subtype row covers it;
+- **entry elsewhere**: no series item covers it, but an entry or subtype row
+  elsewhere in `kb/disorders/` names its MONDO class (as `disease_term`,
+  `subtype_term`, or an `exactMatch`, `narrowMatch` or `broadMatch` MONDO
+  mapping, which is shown). For a grouping this is the list of entries to add
+  to `members`;
+- **no entry**: nothing in `kb/disorders/` names it.
+
+A line above the table gives the count of each. Within the series, a member is matched on MONDO ids (an entry's
+`disease_term`, a subtype row's `subtype_term`, and `exactMatch` or
+`narrowMatch` MONDO mappings on either). When no MONDO id matches, it falls
+back to the member's causal gene against a subtype row's `genes` (or, for an
+entry with no subtype rows, its causative `genetic` rows), and marks the cell
+`(gene match)`.
+
+It is offline. The OMIM side comes from `cache/omimps/series_members.tsv`,
+one row per member of every OMIM phenotypic series: membership and titles from
+Mondo's ingest of OMIM (`sqlite:obo:omim`, `mondo/sources/omim.owl`, where a
+member is `rdfs:subClassOf` its series), gene symbols from the Mondo build. No
+OMIM API key is involved. Rebuild it after a Mondo release with
+
+```bash
+just fetch-ontology-dbs omim mondo
+just build-omimps-series-members
+```
+
+and commit the result. The file header records both build versions.
 
 ### Session links (`--links`)
 
@@ -101,8 +173,12 @@ https://claude.ai/code?repositories=monarch-initiative/dismech&prompt=<encoded p
 where the prompt, URL-encoded, is
 
 ```
-Use the comprehensively-curate-phenotypic-series skill on the series: <Series name>
+Use the comprehensively-curate-phenotypic-series skill on the series: <Series name>. Start by running `just series-context "<Series name>"`, which lists every OMIM member of the series and the dismech entry covering it.
 ```
+
+The member table itself is not in the prompt: it can run to dozens of rows,
+and it should reflect the KB when the session starts, not when the links were
+written.
 
 `repositories` and `prompt` are the documented pre-fill parameters
 ([Claude Code on the web quickstart, "Pre-fill sessions"](https://code.claude.com/docs/en/web-quickstart.md)).

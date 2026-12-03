@@ -2123,6 +2123,23 @@ check-codelists *files:
 partition-entries *args:
     uv run dismech partition-entries "$@"
 
+# Print the context table for one dismech series: every OMIM member of its
+# phenotypic series (OMIM id, title, causal genes, MONDO class) with the dismech
+# entry or subtype row covering it, or "no dismech entry yet", then the dismech
+# entries matching no OMIM member. Offline; reads cache/omimps/series_members.tsv.
+# The comprehensively-curate-phenotypic-series skill runs this first.
+#   just series-context "Bardet-Biedl Syndrome"
+[group('Curation')]
+series-context name:
+    uv run dismech series-context "{{name}}"
+
+# Rebuild cache/omimps/series_members.tsv (OMIM phenotypic-series membership,
+# titles and causal genes) from Mondo's OMIM ingest and the Mondo build. Needs
+# both local builds: `just fetch-ontology-dbs omim mondo`. Commit the result.
+[group('Curation')]
+build-omimps-series-members *args:
+    uv run dismech build-omimps-series-members "$@"
+
 # Print a `definitions:` fragment for HDR UK Phenotype Library phenotype(s) and
 # cache their HDRUK: reference records. Needs network.
 #   just hdruk-definition PH304 PH3021
