@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Epidemic Keratoconjunctivitis · Claude Code · Deep Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+                :root {
+            /* Canonical dismech editorial palette — single source of truth.
+               Included by all page templates via Jinja2 include. */
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+            --max-width: 960px;
+            /* Legacy aliases */
+            --primary: var(--teal);
+            --primary-light: #0eb5c3;
+            --primary-dark: #006e79;
+            --secondary: #6366f1;
+            --bg: var(--gray-50);
+            --card-bg: #ffffff;
+            --card: #ffffff;
+            --text: var(--gray-800);
+            --text-muted: var(--gray-600);
+            --border: var(--gray-200);
+            --accent: var(--teal);
+            --accent-orange: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-sky: #0ea5e9;
+            --tree-border: var(--teal-light);
+            --chip-bg: #e0f2fe;
+            --chip-text: #0369a1;
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+                /* Reader-facing AI-curation / not-medical-advice disclaimer.
+           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
+           (grey, not amber) so it reads as distinct from the pre-alpha
+           ".notice-banner" it may sit alongside. Palette variables carry literal
+           fallbacks so this partial also renders correctly in templates that do
+           not include _palette.css.j2. */
+        .dismech-disclaimer {
+            /* Flex rather than an absolutely positioned button: the dismiss
+               control stays in flow, so it can never overlap the text however
+               the bar wraps on a narrow screen. */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 10px 16px;
+            background: var(--gray-100, #f3f4f6);
+            color: var(--gray-700, #374151);
+            border-bottom: 1px solid var(--gray-300, #d1d5db);
+            font-family: inherit;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* `display: flex` above outranks the UA rule for the `hidden`
+           attribute, so dismissal needs this to actually hide the bar. */
+        .dismech-disclaimer[hidden] {
+            display: none;
+        }
+
+        .dismech-disclaimer p {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: var(--max-width, 960px);
+            margin: 0 auto;
+        }
+
+        .dismech-disclaimer strong {
+            color: var(--gray-900, #111827);
+        }
+
+        .dismech-disclaimer a {
+            color: var(--primary, #00838f);
+            text-decoration: underline;
+        }
+
+        /* Hidden until the script confirms it can act on a click, so a reader
+           without JavaScript is never shown a dead control. */
+        .dismech-disclaimer-dismiss {
+            display: none;
+        }
+
+        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+            display: flex;
+            flex: 0 0 auto;
+            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
+               rightmost ~33px of every page that embeds the annotation client
+               (disorder.html.j2, module.html.j2) and swallows clicks there. The
+               offset is applied on every surface for consistency; it is only
+               whitespace on the pages without the client. Measured in headless
+               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
+            margin-right: 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dismech-disclaimer-dismiss:hover {
+            background: var(--gray-300, #d1d5db);
+        }
+
+        .dismech-disclaimer-dismiss:focus-visible {
+            outline: 2px solid var(--primary, #00838f);
+            outline-offset: 2px;
+        }
+
+        /* The button's footprint (28px wide + 28px clearance) sits only on the
+           right, so the centred text lands about half that left of true centre.
+           Mirroring the footprint fixes it, but costs the same width again — so
+           it is only applied where there is room to spare. Below this, a small
+           optical offset beats losing 56px of text width on a phone. */
+        @media (min-width: 900px) {
+            .dismech-disclaimer.is-dismissible::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 28px;
+                margin-left: 28px;
+            }
+        }
+
+        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
+           be dismissed for the session; this cannot, so the page never ends up
+           carrying no disclaimer at all. */
+        .dismech-disclaimer-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--gray-600, #4b5563);
+        }
+
+        /* `p.` is load-bearing. Both templates that use this partial also define
+           `.page-footer a` (teal, no underline) — equal specificity, but declared
+           thousands of lines later, so it would win. The extra type selector puts
+           this rule ahead of it. */
+        p.dismech-disclaimer-footer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--gray-800);
+            line-height: 1.7;
+            background:
+                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
+                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .report-subtitle {
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.75rem;
+        }
+
+        .report-date {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 999px;
+            color: var(--gray-700);
+        }
+
+        .meta-chip-prompt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.92em;
+        }
+
+        a.meta-chip-link {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        a.meta-chip-link:hover {
+            border-color: var(--teal-light);
+            text-decoration: none;
+        }
+
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        
+        .provider-pill.provider-edison {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        
+        .provider-pill.provider-asta {
+            border-color: #d9f99d;
+            background: #f7fee7;
+            color: #3f6212;
+        }
+        
+        .provider-pill.provider-openai {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        
+        .provider-pill.provider-cyberian {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        
+        .provider-pill.provider-perplexity {
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+        
+        .provider-pill.provider-claude-code {
+            border-color: #f3c2b3;
+            background: #fdf2ee;
+            color: #b8451f;
+        }
+        
+        .provider-pill.provider-antigravity {
+            border-color: #99f6e4;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        
+        .provider-pill.provider-unsloth-studio {
+            border-color: #fde68a;
+            background: #fffbeb;
+            color: #92400e;
+        }
+        
+        .provider-pill.provider-fallback {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        .provider-pill.provider-openscientist {
+            border-color: #c4b5fd;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        
+        .provider-pill.provider-other {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+
+        .report-body {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1.6rem 1.8rem;
+            overflow-wrap: break-word;
+        }
+
+        .report-body h1,
+        .report-body h2,
+        .report-body h3,
+        .report-body h4 {
+            color: var(--gray-900);
+            line-height: 1.25;
+            margin: 1.4rem 0 0.6rem;
+        }
+
+        .report-body h1 { font-size: 1.5rem; }
+        .report-body h2 { font-size: 1.25rem; }
+        .report-body h3 { font-size: 1.08rem; }
+
+        .report-body h1:first-child,
+        .report-body h2:first-child,
+        .report-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-body p,
+        .report-body ul,
+        .report-body ol,
+        .report-body table,
+        .report-body blockquote,
+        .report-body pre {
+            margin-bottom: 1rem;
+        }
+
+        .report-body ul,
+        .report-body ol {
+            padding-left: 1.4rem;
+        }
+
+        .report-body a {
+            word-break: break-word;
+        }
+
+        .report-body table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-body th,
+        .report-body td {
+            border: 1px solid var(--gray-200);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-body thead {
+            background: var(--teal-50);
+        }
+
+        .report-body pre {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+
+        .report-body code {
+            font-size: 0.9em;
+        }
+
+        .report-body blockquote {
+            border-left: 3px solid var(--teal-light);
+            padding-left: 1rem;
+            color: var(--gray-600);
+        }
+
+        .report-body img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wide tables are collapsed by default and scroll horizontally when open. */
+        .report-body details.report-table {
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .report-body details.report-table > summary {
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--teal);
+            user-select: none;
+        }
+
+        .report-body details.report-table[open] > summary {
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .report-body .report-table-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .report-body details.report-table table {
+            margin-bottom: 0;
+        }
+
+        /* In-text citation links to the reference list. */
+        .report-body a[href^="#ref-"] {
+            color: var(--teal);
+            border-bottom: 1px dotted var(--teal-light);
+        }
+
+        .report-body a[href^="#ref-"]:hover {
+            text-decoration: none;
+            border-bottom-style: solid;
+        }
+
+        /* Keep an anchored reference clear of the sticky nav when jumped to. */
+        .report-body a[id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .side-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1rem 1.1rem;
+        }
+
+        .side-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--teal);
+            margin-bottom: 0.7rem;
+        }
+
+        .side-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .side-links a {
+            color: var(--gray-700);
+        }
+
+        .side-links a:hover {
+            color: var(--teal);
+        }
+
+        .side-links .current {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .side-links .provider-pill {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-nav a {
+            max-width: 45%;
+        }
+
+        .report-nav .disabled {
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1.3rem 1rem 2.5rem;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .report-body {
+                padding: 1.2rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+    <p>
+        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+    </p>
+    <button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</aside>
+
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+    <style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+    <div class="dm-nav-inner">
+        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+        <ul class="dm-nav-links">
+            <li><a href="../../app/index.html">Browse</a></li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Disorders</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Mechanisms</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/modules/index.html">Modules</a></li>
+                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                        <li><a href="../../pages/genes/index.html">Genes</a></li>
+                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                        <li><a href="../../app/models/index.html">Computational models</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu active">
+                    <summary>Research</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                        <li><a href="../../pages/projects/index.html">Projects</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Data</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                        <li><a href="../../downloads/index.html">Downloads</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Docs</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../details/index.html">Documentation</a></li>
+                        <li><a href="../../contributing/index.html">How to contribute</a></li>
+                        <li><a href="../../elements/index.html">Schema</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        </ul>
+    </div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+
+    <div class="layout">
+        <main>
+            <div class="breadcrumb">
+                <a href="../../index.html">Home</a>
+                <span> / </span>
+                <a href="index.html">Deep Research</a>
+                <span> / </span>
+                <span>Epidemic Keratoconjunctivitis</span>
+            </div>
+
+            <header class="report-header">
+                <h1>Epidemic Keratoconjunctivitis</h1>
+                
+                <p class="report-subtitle">Epidemic Keratoconjunctivitis (MONDO:0001615) — Disease Characteristics Research Report</p>
+                
+                
+                <div class="report-date">2026-12-02</div>
+                
+                <div class="report-meta">
+                    <span class="provider-pill provider-claude-code">Claude Code</span>
+                    
+                    
+                    <a class="meta-chip meta-chip-link" href="http://purl.obolibrary.org/obo/MONDO_0001615" target="_blank" rel="noopener noreferrer">MONDO:0001615</a>
+                    
+                    
+                    
+                    <span class="meta-chip">Model: claude-haiku-5-5, claude-opus-5, claude-opus-5-5</span>
+                    
+                    
+                    <span class="meta-chip">66 citations</span>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+                        <a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+                        <code>f452f0a9c7e3</code>
+                    </span>
+                    
+                </div>
+            </header>
+
+            <article class="report-body">
+                <h1>Epidemic Keratoconjunctivitis (<a href="http://purl.obolibrary.org/obo/MONDO_0001615" target="_blank" rel="noopener noreferrer">MONDO:0001615</a>) — Disease Characteristics Research Report</h1>
+<p><strong>Interpretation note (stated up front):</strong> This disease has <strong>no causal human gene</strong>. The template's "Causal gene(s): not recorded" is correct — epidemic keratoconjunctivitis (EKC) is an <strong>infectious</strong> ocular surface disease caused by specific types of <strong>human adenovirus species D (HAdV-D)</strong>: principally <strong>HAdV-D8, -D37, -D53, -D54, -D56 and -D64</strong> (the last being the retyped former HAdV-D19). The pathogenic "genes" here are <strong>viral</strong> (fiber, penton base, hexon, E1A/E3), not host genes. I verified <a href="http://purl.obolibrary.org/obo/MONDO_0001615" target="_blank" rel="noopener noreferrer">MONDO:0001615</a> directly in the ontology; its definition confirms this reading: <em>"Keratoconjunctivitis resulting from infection by adenoviruses."</em> Template subsections that presuppose Mendelian genetics (inheritance pattern, penetrance, carrier frequency, consanguinity, founder effects, genetic screening, PGD) are marked <strong>Not applicable</strong> with justification rather than filled speculatively.</p>
+<p><strong>Retrieval caveats:</strong> PubMed's web interface blocked automated retrieval this session (HTTP 203 cookie wall), so abstracts came via the <strong>Europe PMC REST API</strong> and <strong>PMC full text</strong>. Europe PMC and most publisher pages are non-preapproved sources, so some abstract content is paraphrased with short verbatim fragments rather than quoted in full. Where a number comes from a secondary source (EyeWiki, Medscape, trade press, or a review's model-extracted summary of its own unread sections) I say so explicitly.</p>
+<hr />
+<h2>1. Disease Information</h2>
+<h3>Overview</h3>
+<p>EKC is the most severe ocular surface manifestation of human adenovirus (HAdV) infection: an acute, highly contagious, usually bilateral follicular keratoconjunctivitis progressing to corneal involvement, with <strong>subepithelial infiltrates (SEIs)</strong> that can persist or recur for months to years and cause lasting visual disability. The Chodosh group's review <em>"Mystery eye: Human adenovirus and the enigma of epidemic keratoconjunctivitis"</em> (Jonas RA, Ung L, Rajaiya J, Chodosh J, <em>Prog Retin Eye Res</em> 2020;76; <strong><a href="https://pubmed.ncbi.nlm.nih.gov/31891773/" target="_blank" rel="noopener noreferrer">PMID 31891773</a></strong>) frames EKC as a severe adenoviral ocular surface infection involving the cornea, and argues several accepted paradigms of EKC immunity and pathogenesis are inaccurate and need reconsideration to find new therapeutic targets (retrieved via Europe PMC; paraphrased).</p>
+<p>Corneal tropism is restricted to a handful of viral types: <em>"fewer than ten of more than 100 known adenovirus types have corneal tropism"</em> (Rajaiya J, Saha A, Zhou X, Chodosh J, <em>Viruses</em> 2021;13(12):2505; <strong><a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a></strong>).</p>
+<p>EKC is distinguished from the other two main adenoviral ocular syndromes:
+- <strong>Pharyngoconjunctival fever (PCF)</strong> — HAdV-B3, -B7, -E4 — conjunctivitis plus fever and pharyngitis, cornea usually spared.
+- <strong>Nonspecific follicular conjunctivitis</strong> — various types, mild, no corneal involvement.</p>
+<p>(Shunmugam M, Giovannetti F, Yeung SN, Iovieno A. "An Update on Viral Conjunctivitis Treatment Strategies: A Narrative Literature Review." <em>Microorganisms</em> 2025;13(8):1712; <strong><a href="https://pubmed.ncbi.nlm.nih.gov/40871219/" target="_blank" rel="noopener noreferrer">PMID 40871219</a></strong>; verbatim: <em>"epidemic keratoconjunctivitis (serotypes 8, 19, and 37) is characterized by severe conjunctival inflammation, frequent corneal involvement"</em>.)</p>
+<h3>Key identifiers (verified in MONDO via EBI OLS4)</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Identifier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MONDO</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/MONDO_0001615" target="_blank" rel="noopener noreferrer">MONDO:0001615</a></strong> — label "epidemic keratoconjunctivitis"; definition "Keratoconjunctivitis resulting from infection by adenoviruses."; subsets <code>gard_rare</code>, <code>rare</code>; not obsolete; no child terms</td>
+</tr>
+<tr>
+<td>DOID</td>
+<td><a href="http://purl.obolibrary.org/obo/DOID_13014" target="_blank" rel="noopener noreferrer">DOID:13014</a></td>
+</tr>
+<tr>
+<td>ICD-10-CM</td>
+<td>B30.0 (Keratoconjunctivitis due to adenovirus; "epidemic keratoconjunctivitis" is an inclusion term)</td>
+</tr>
+<tr>
+<td>ICD-9</td>
+<td>077.1</td>
+</tr>
+<tr>
+<td>ICD-11 Foundation</td>
+<td>972253332 (<code>http://id.who.int/icd/entity/972253332</code>)</td>
+</tr>
+<tr>
+<td>NCIT</td>
+<td>C34590</td>
+</tr>
+<tr>
+<td>SNOMED CT (SCTID)</td>
+<td>60548004</td>
+</tr>
+<tr>
+<td>UMLS</td>
+<td>C0014493</td>
+</tr>
+<tr>
+<td>MedGen</td>
+<td>4500</td>
+</tr>
+<tr>
+<td>GARD</td>
+<td>0022975</td>
+</tr>
+<tr>
+<td>KEGG DISEASE</td>
+<td>H01320</td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li><strong>ICD-11 linearization code:</strong> KEGG H01320 lists <strong>1D84.0</strong> under viral conjunctivitis. <strong>Secondary source</strong>, not confirmed against the WHO ICD-11 browser this session. MONDO gives only the ICD-11 <em>Foundation</em> entity ID above.</li>
+<li><strong>MeSH:</strong> MONDO lists <strong>no MeSH cross-reference</strong>. KEGG H01320 lists <strong>D007639</strong>, but that descriptor is "Keratoconjunctivitis" (broader), so treating it as the MeSH equivalent of EKC over-maps. <strong>Not confirmed in the MeSH browser — flag for curation.</strong></li>
+<li><strong>OMIM / Orphanet:</strong> <strong>Not applicable.</strong> No OMIM entry is expected for an infectious disease with no Mendelian basis, and none was found. MONDO places the term in <code>gard_rare</code>/<code>rare</code> subsets, but no Orphanet xref is present.</li>
+</ul>
+<h3>Synonyms</h3>
+<ul>
+<li><strong>shipyard eye</strong> — confirmed as a MONDO <code>hasExactSynonym</code> (also carried by DOID and ICD10CM:B30.0).</li>
+<li>Clinical equivalents in the retrieved literature: <em>adenoviral keratoconjunctivitis</em> (AKC), <em>adenoviral conjunctivitis</em>, <em>adenoviral infectious conjunctivitis</em> (AIC). "Pink eye" is a lay term for conjunctivitis generally, not EKC-specific.</li>
+</ul>
+<h3>Information provenance</h3>
+<p>Content here is drawn from <strong>aggregated disease-level resources</strong> (MONDO, DOID, ICD, SNOMED CT; peer-reviewed reviews; RCTs; a Cochrane review; CDC guidance) and from <strong>outbreak investigations</strong> that are patient-level at origin but de-identified and aggregated (the MMWR HAdV-D53 report). <strong>No EHR-derived individual-patient data were accessed.</strong> One administrative-claims figure is cited second-hand through a review (Shekhawat et al., &gt;340,000 individuals; §9), which is claims-derived at origin.</p>
+<hr />
+<h2>2. Etiology</h2>
+<h3>Disease causal factors</h3>
+<p><strong>Infectious, not genetic.</strong> The necessary and sufficient cause is infection of the ocular surface by a corneotropic human adenovirus, nearly always species <strong>HAdV-D</strong>. Chigbu DI &amp; Labib BA (<em>Infect Drug Resist</em> 2018;11:981–993; <strong><a href="https://pubmed.ncbi.nlm.nih.gov/30046247/" target="_blank" rel="noopener noreferrer">PMID 30046247</a></strong>) review HAdV as the most common cause of infectious conjunctivitis, covering ocular syndromes, serotypes, receptors used (<strong>CAR, CD46, sialic acid</strong>), and innate and adaptive immune response; they note there is no US FDA-approved treatment, so management is palliative.</p>
+<p><strong>Types implicated:</strong>
+- Classic EKC types: <strong>HAdV-D8, -D19 (retyped D64), -D37</strong> — "the most common pathogens causing EKC" (Ismail AM, Zhou X, Dyer DW, Seto D, Rajaiya J, Chodosh J, <em>FEBS Lett</em> 2019;593(24):3583–3608; <strong><a href="https://pubmed.ncbi.nlm.nih.gov/31769017/" target="_blank" rel="noopener noreferrer">PMID 31769017</a></strong>).
+- Recombinant/emergent: <strong>HAdV-D53, -D54, -D56, -D64</strong>. HAdV-D53 was defined by recombination — bootscan analysis of its complete genome indicated <em>"at least five recombination events between related viruses, including HAdV-D37,"</em> and its recombinant hexon is nearly identical to that of the HAdV-D strain causing Japanese EKC outbreaks (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/19492050/" target="_blank" rel="noopener noreferrer">PMID 19492050</a></strong>).</p>
+<p><strong>Viral genetic basis of pathogenicity (the "causal genes," which are viral):</strong>
+- HAdV-D genomes <em>"have evolved via recombination rather than by base substitution"</em>, with recombination concentrated in <strong>penton base, hexon, fiber</strong> and the <strong>E1</strong> and <strong>E3</strong> regions; at least 10 of 38 HAdV-D types appear to be hexon-region recombinants (<em>Sci Rep</em> srep01812; <em>Front Microbiol</em> 2018;9:2178).
+- EKC-associated HAdV-D types form a <strong>unique clade in fiber-gene phylogeny</strong> (Ismail et al. 2016, cited in <strong><a href="https://pubmed.ncbi.nlm.nih.gov/31769017/" target="_blank" rel="noopener noreferrer">PMID 31769017</a></strong>).
+- Most HAdV-D types do <strong>not</strong> cause clinically significant eye infection, so type-specific determinants beyond the fiber knob are implicated (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/31769017/" target="_blank" rel="noopener noreferrer">PMID 31769017</a></strong>; <strong><a href="https://pubmed.ncbi.nlm.nih.gov/33668417/" target="_blank" rel="noopener noreferrer">PMID 33668417</a></strong>).</p>
+<h3>Risk factors</h3>
+<p><strong>Environmental / behavioral / occupational (the dominant risk class):</strong>
+- <strong>Health-care exposure (iatrogenic/nosocomial)</strong> is the best-documented risk factor. In the Los Angeles County 2017 outbreak (O'Yong K, Killerby M, Pan C-Y, et al. <em>MMWR</em> 2018;67(48):1347–1349; <strong><a href="https://pubmed.ncbi.nlm.nih.gov/30521501/" target="_blank" rel="noopener noreferrer">PMID 30521501</a></strong>; DOI 10.15585/mmwr.mm6748a4): <em>"LAC DPH conducted an investigation, which identified 17 patients with EKC, including 15 who had visited the optometry clinic and two who were household contacts of clinic patients."</em> Identified lapses: <em>"use of eye drops from multidose vials on multiple patients"</em> and tonometer reprocessing with <em>"a 70% isopropyl alcohol wipe rather than the recommended 5–10-minute disinfecting soak with chlorine or ethyl alcohol."</em> Conclusion: <em>"virus was introduced to surfaces in the exam room by a symptomatic patient, and that subsequent lapses in infection prevention practices led to transmission."</em>
+- <strong>Household contact</strong> with a case (2 of 17 cases in that outbreak).
+- <strong>Institutional/community crowding</strong> — during Japan's 2000–2007 HAdV-D54 epidemic, <em>"343 HAdV isolates were obtained from patients with EKC in 16 nosocomial and 15 sporadic outbreaks."</em>
+- <strong>Age/sex:</strong> the LA outbreak had median age <strong>62 (range 43–78)</strong> with <strong>12 of 17 female</strong> — this reflects an optometry clinic's patient mix, not intrinsic demographic risk. No retrieved source establishes sex-specific susceptibility.
+- <strong>Historical occupational exposure</strong> is embedded in the synonym <strong>"shipyard eye"</strong> (shipyard workers: foreign-body/abrasion exposure plus crowding). No primary occupational epidemiology was retrieved.</p>
+<p><strong>Genetic risk factors (host):</strong> <strong>None validated.</strong> A targeted search for HLA association or candidate-gene/GWAS studies in EKC or adenoviral keratitis returned <strong>no such study</strong>. The only host-immunogenetic observation retrieved is <strong>functional, not inherited</strong>: infected ocular surface epithelium <strong>upregulates the inhibitory ligand HLA-E</strong>, so <em>"NK cells attracted to the mucosal surface are however incapable of mounting a strong antiviral response"</em> (<em>Mucosal Immunol</em> 2015). That is an acquired expression change during infection, not a susceptibility allele.</p>
+<h3>Protective factors</h3>
+<ul>
+<li><strong>Environmental/behavioral:</strong> rigorous hand hygiene, single-use eye drops, disposable tonometer tips, adenovirus-active disinfection, patient cohorting/exclusion. In the LA outbreak, <em>"Staff member education and revision of disinfection practices interrupted further transmission,"</em> and <em>"No further cases were reported after July 3, 2017."</em> In a 2008 Japanese hospital outbreak (HAdV-37 and -3), transmission persisted despite environmental disinfection and ended only after ward/clinic closure plus disposable single-patient eye drops (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/18289721/" target="_blank" rel="noopener noreferrer">PMID 18289721</a></strong>).</li>
+<li><strong>Compartmentalization at population scale:</strong> in the 2017 Oki Island outbreak, an SEIR model indicated <em>"the compartmentalization method provides effective reduction in the incidence of the infection, with much earlier control."</em></li>
+<li><strong>Genetic protective factors:</strong> <strong>none identified</strong>; no gnomAD-type protective-variant analysis applies.</li>
+<li><strong>Dietary/nutritional protective factors:</strong> <strong>no evidence retrieved.</strong></li>
+</ul>
+<h3>Gene–environment interactions</h3>
+<p><strong>Not applicable in the conventional host-genotype × exposure sense.</strong> The analogous interaction is <strong>virus-genotype × host tissue</strong>: whether an HAdV-D type causes EKC depends on viral genotype (fiber/penton/hexon recombination; the EKC fiber clade) interacting with corneal cell-surface glycosylation and entry machinery. Notably, GD1a-glycan binding does <strong>not</strong> by itself explain corneal tropism — a structural study <em>"found no significant difference in GD1a glycan-fiber knob interactions between EKC-causing and other, non-EKC-causing HAdV-D types."</em> Tropism determinants remain unresolved (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/33668417/" target="_blank" rel="noopener noreferrer">PMID 33668417</a></strong>).</p>
+<hr />
+<h2>3. Phenotypes</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>Type</th>
+<th>Frequency / characteristics</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Acute follicular conjunctivitis (hyperemia, tarsal follicles)</td>
+<td>Clinical sign</td>
+<td>Essentially universal; acute onset; self-limited ~1–3 weeks</td>
+<td><strong><a href="https://pubmed.ncbi.nlm.nih.gov/40871219/" target="_blank" rel="noopener noreferrer">PMID 40871219</a></strong> (<em>"symptoms can persist for up to two weeks"</em>); CDC (EKC "can last longer, up to 3 weeks")</td>
+</tr>
+<tr>
+<td>Bilateral involvement</td>
+<td>Clinical sign</td>
+<td><em>"The contralateral eye is affected in ≈70%"</em></td>
+<td><strong><a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a></strong></td>
+</tr>
+<tr>
+<td>Watery discharge, epiphora, foreign-body sensation</td>
+<td>Symptom</td>
+<td>Very common; acute</td>
+<td><strong><a href="https://pubmed.ncbi.nlm.nih.gov/33668417/" target="_blank" rel="noopener noreferrer">PMID 33668417</a></strong> (SEIs <em>"cause photophobia, foreign body sensation, and reduced vision"</em>)</td>
+</tr>
+<tr>
+<td>Conjunctival membranes / pseudomembranes</td>
+<td>Clinical sign</td>
+<td><em>"Inflammatory conjunctival membranes form in ¼–½ of infected eyes"</em>. EyeWiki (secondary): ~25% of cases have severe findings incl. membranous conjunctivitis; a Medscape-hosted summary (secondary): ~one third of severe cases</td>
+<td><strong><a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a></strong>; EyeWiki/Medscape secondary</td>
+</tr>
+<tr>
+<td>Corneal epithelial keratitis (punctate erosions)</td>
+<td>Clinical sign</td>
+<td>Early corneal phase; a 272-patient Beijing series graded mild as <em>"about one week without corneal involvement"</em>, moderate as one–two weeks with corneal epithelial lesions</td>
+<td>Beijing series via search excerpt; ~80% corneal involvement figure is <strong>unverified</strong> (model-extracted from <strong><a href="https://pubmed.ncbi.nlm.nih.gov/32256043/" target="_blank" rel="noopener noreferrer">PMID 32256043</a></strong>)</td>
+</tr>
+<tr>
+<td><strong>Subepithelial infiltrates (SEIs)</strong> — pathognomonic late phenotype</td>
+<td>Clinical sign / physical manifestation</td>
+<td><em>"SEI in 60% of cases in a recent large study"</em>, <em>"typically appearing at 14–21 days pi"</em>, <em>"in one study, 47% at 2 years pi"</em>, <em>"can become chronic and/or recurrent in ¼–½ of cases"</em>, <em>"may persist and/or recur for months to years"</em>. A different review states SEIs <em>"occur in approximately one-third of all EKC cases"</em> — note the discrepancy</td>
+<td><strong><a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a></strong>; <strong><a href="https://pubmed.ncbi.nlm.nih.gov/33668417/" target="_blank" rel="noopener noreferrer">PMID 33668417</a></strong></td>
+</tr>
+<tr>
+<td>Photophobia</td>
+<td>Symptom</td>
+<td>Accompanies SEIs</td>
+<td><strong><a href="https://pubmed.ncbi.nlm.nih.gov/33668417/" target="_blank" rel="noopener noreferrer">PMID 33668417</a></strong></td>
+</tr>
+<tr>
+<td>Reduced visual acuity / blurred vision</td>
+<td>Symptom + functional abnormality</td>
+<td>Mainly with corneal involvement; <em>"decreased visual acuity is rarely present; it is usually present only if there is corneal involvement"</em> (secondary). SEIs <em>"may lead to long-term visual disability"</em> and <em>"have been associated with long-term vision loss in past studies"</em></td>
+<td><strong><a href="https://pubmed.ncbi.nlm.nih.gov/32256043/" target="_blank" rel="noopener noreferrer">PMID 32256043</a></strong>; <strong><a href="https://pubmed.ncbi.nlm.nih.gov/31769017/" target="_blank" rel="noopener noreferrer">PMID 31769017</a></strong></td>
+</tr>
+<tr>
+<td>Tender preauricular lymphadenopathy</td>
+<td>Clinical sign</td>
+<td><em>"seen in over 50% of cases"</em> (secondary review excerpt); as a <em>discriminator</em> of viral vs bacterial: sensitivity 0.17–0.31, specificity 0.93–0.94</td>
+<td>pooled clinical-sign analyses (PMC6135020 / PMC7075432)</td>
+</tr>
+<tr>
+<td>Eyelid edema, conjunctival hemorrhage, chemosis</td>
+<td>Clinical sign</td>
+<td>Described in clinical accounts; <strong>frequencies not retrieved</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Symblepharon / conjunctival scarring</td>
+<td>Complication</td>
+<td>Reported sequela of membranous EKC (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/2078963/" target="_blank" rel="noopener noreferrer">PMID 2078963</a></strong>, title only retrieved); <strong>frequency not retrieved</strong></td>
+<td><strong><a href="https://pubmed.ncbi.nlm.nih.gov/2078963/" target="_blank" rel="noopener noreferrer">PMID 2078963</a></strong></td>
+</tr>
+<tr>
+<td>Post-infectious dry eye / tear-film instability</td>
+<td>Symptom + lab abnormality</td>
+<td><em>"post-infectious dry eye syndrome has been reported in approximately one third of patients following epidemic keratoconjunctivitis"</em>; at 18 months, persistent goblet-cell loss, squamous metaplasia, reduced tear-film stability. AKC an independent predictor of goblet cell loss: <strong>adjusted OR 4.82 (95% CI 2.61–8.91)</strong>; Nelson metaplasia score median <strong>2.0</strong> vs <strong>1.0</strong>, <strong>p&lt;0.001</strong>; trade press reports a <strong>75% reduction in goblet cell density</strong></td>
+<td>Taş MM et al., <em>BMC Ophthalmol</em> 2026, DOI 10.1186/s12886-026-04844-3 (online 2026-04-27); Review of Optometry (secondary)</td>
+</tr>
+<tr>
+<td>Fever, pharyngitis, URI symptoms</td>
+<td>Systemic symptom</td>
+<td>Characteristic of <strong>PCF</strong>, not EKC; the 2025 review notes viral conjunctivitis <em>"frequently follows an upper respiratory infection"</em> (summary-based). Pharyngitis as viral-vs-bacterial discriminator: sensitivity 0.55–0.58, specificity 0.89–0.94</td>
+<td><strong><a href="https://pubmed.ncbi.nlm.nih.gov/40871219/" target="_blank" rel="noopener noreferrer">PMID 40871219</a></strong>; pooled sign analysis</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Phenotype characteristics</h3>
+<ul>
+<li><strong>Age of onset:</strong> any age; <strong>not congenital, not age-restricted</strong> — determined by exposure. LA outbreak median 62 (43–78); pediatric cases are well described (Bekmez et al., via <strong><a href="https://pubmed.ncbi.nlm.nih.gov/40871219/" target="_blank" rel="noopener noreferrer">PMID 40871219</a></strong>).</li>
+<li><strong>Severity:</strong> variable — mild (≈1 week, no cornea) to severe (membranes, SEIs, chronic dry eye, visual disability).</li>
+<li><strong>Progression:</strong> <strong>biphasic/episodic.</strong> Acute 1–3 weeks, then a <em>late immune-mediated</em> corneal phase at 14–21 days, then <strong>chronic and/or relapsing for months to years</strong> in a quarter to half of affected eyes.</li>
+<li><strong>Incubation:</strong> mean <strong>9 days (range 5–19)</strong> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/30521501/" target="_blank" rel="noopener noreferrer">PMID 30521501</a></strong>).</li>
+</ul>
+<h3>Quality-of-life impact</h3>
+<p>No EQ-5D, SF-36 or PROMIS data for EKC were retrieved. Indirect indicators:
+- <em>"An estimated USD 430 million dollars is spent on medically unnecessary care associated with AIC of viral etiology alone"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/40871219/" target="_blank" rel="noopener noreferrer">PMID 40871219</a></strong>).
+- Work/school exclusion: CDC notes facilities have excluded healthcare workers <em>"for at least the duration of viral shedding (approximately 2 weeks), for duration of symptoms, or using a test-based return-to-work criteria."</em> A US study of untreated patients <em>"suggests that using symptoms alone to set quarantine length could result in patients being furloughed longer than the time that the patient is infectious."</em>
+- Per-phenotype, the durable QOL burden sits with <strong>SEIs</strong> and <strong>post-infectious dry eye</strong> (photophobia, foreign-body sensation, fluctuating vision); the 2026 <em>BMC Ophthalmol</em> authors recommend counseling patients about possible long-term dry eye.</p>
+<hr />
+<h2>4. Genetic/Molecular Information</h2>
+<ul>
+<li><strong>Causal human genes:</strong> <strong>None.</strong> No OMIM entry, no ClinVar/HGMD pathogenic variants, no HGNC gene associated with <a href="http://purl.obolibrary.org/obo/MONDO_0001615" target="_blank" rel="noopener noreferrer">MONDO:0001615</a>. Section <strong>Not applicable</strong> as written.</li>
+<li><strong>Pathogenic variants (human):</strong> <strong>Not applicable.</strong> No ACMG/AMP classification, allele frequency (gnomAD/1000G/TOPMed), somatic-vs-germline distinction, or LoF/GoF assignment applies.</li>
+<li><strong>Viral genetic variation (the relevant substitute):</strong></li>
+<li>Diversification mechanism: <strong>homologous recombination</strong>, not substitution — <em>"in contrast to HAdV-B, the genomes of HAdV-D have evolved via recombination rather than by base substitution"</em> (<em>Sci Rep</em> srep01812); <em>"homologous recombination was identified in at least two of five examined hypervariable regions for every virus."</em></li>
+<li>Loci: <strong>penton base, hexon, fiber</strong>, plus <strong>E1</strong> and <strong>E3</strong> (<em>Front Microbiol</em> 2018;9:2178).</li>
+<li>Type-defining example: <strong>HAdV-D53</strong>, ≥5 recombination events including with HAdV-D37; recombinant hexon near-identical to the Japanese EKC strain (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/19492050/" target="_blank" rel="noopener noreferrer">PMID 19492050</a></strong>).</li>
+<li>Receptor-binding determinant: the <strong>fiber knob</strong>, with three sialic-acid-binding sites (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/21151139/" target="_blank" rel="noopener noreferrer">PMID 21151139</a></strong>).</li>
+<li><strong>Modifier genes (host):</strong> none identified.</li>
+<li><strong>Epigenetic information (host):</strong> <strong>no EKC-specific methylation, histone-modification, ENCODE/Roadmap/DiseaseMeth data retrieved.</strong> Not reported for this disease.</li>
+<li><strong>Chromosomal abnormalities:</strong> <strong>Not applicable</strong> (no DECIPHER/dbVar/ECARUCA relevance).</li>
+</ul>
+<hr />
+<h2>5. Environmental Information</h2>
+<h3>Infectious agent (the primary etiologic entity)</h3>
+<ul>
+<li><strong>Family</strong> Adenoviridae, <strong>genus</strong> <em>Mastadenovirus</em>, <strong>species</strong> <em>Human adenovirus D</em>; non-enveloped, dsDNA, icosahedral capsid.</li>
+<li><strong>EKC types:</strong> HAdV-D8, -D37, -D53, -D54, -D56, -D64 (historically -D19 → -D64). <em>"fewer than ten of more than 100 known adenovirus types have corneal tropism"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a></strong>).</li>
+<li><strong>Contrast types:</strong> HAdV-B3, -B7, -E4 cause PCF; HAdV-B3/-E4 use <strong>desmoglein-2 (DSG-2)</strong> and <strong>CAR</strong> respectively — DSG-2 is a <strong>species B</strong> receptor and was <strong>not</strong> supported as an HAdV-D37 receptor in the retrieved literature.</li>
+<li><strong>NCBI Taxon IDs for the specific HAdV types were not retrieved this session</strong> — pull them directly from NCBI Taxonomy rather than from this report.</li>
+</ul>
+<h3>Transmission and environmental persistence</h3>
+<ul>
+<li><strong>Routes:</strong> direct contact with infected ocular secretions; contaminated hands; <strong>fomites</strong> (clinic surfaces, slit lamps, tonometers); <strong>multidose eye-drop vials</strong>. In the LA outbreak, <em>"sodium fluorescein drops from a multiuse vial were administered"</em> to the index patient. A 2008 Japanese report documented <em>"environmental contamination with adenoviruses"</em> accompanying a nosocomial outbreak (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/18289721/" target="_blank" rel="noopener noreferrer">PMID 18289721</a></strong>). Reviews note that for HAdV generally <em>"both respiratory droplets and the fecal-oral transmission route ... play an important role in the transmission dynamics."</em></li>
+<li><strong>Shedding / contagious period:</strong> <em>"viral shedding persists for 12-14 days after onset of clinical signs and symptoms"</em>; CDC: contagious <em>"from a few days before symptom onset to approximately 14 days after symptom onset, although they may be contagious for longer,"</em> and EKC <em>"can last longer, up to 3 weeks."</em></li>
+<li><strong>Environmental resistance:</strong> adenoviruses <em>"are often resistant to many disinfectants and can survive on surfaces and equipment for extended periods of time"</em> (CDC, "Preventing Epidemic Keratoconjunctivitis," page dated Apr. 15, 2024). Critically: <em>"Data suggest that 70% isopropyl alcohol is not effective against adenovirus."</em></li>
+</ul>
+<h3>Toxins, radiation, pollution, lifestyle</h3>
+<p><strong>No CTD/TOXNET/EPA-type chemical or radiation exposure is implicated in EKC etiology</strong>, and searches returned no such associations. Smoking, diet, alcohol and exercise have <strong>no retrieved association</strong> with EKC risk. The relevant "lifestyle" factors are hygiene behaviors and health-care exposure. CHEBI-relevant chemical entities in this disease are <strong>therapeutic/disinfectant</strong>, not etiologic: povidone-iodine, dexamethasone, cidofovir, cyclosporin A, tacrolimus, sodium hypochlorite, ethanol, benzalkonium chloride, N-chlorotaurine.</p>
+<hr />
+<h2>6. Mechanism / Pathophysiology</h2>
+<h3>Ordered causal chain (initiating infection → clinical manifestation)</h3>
+<ol>
+<li><strong>Inoculation of HAdV-D onto the ocular surface</strong> (contaminated finger, fomite, instrument, multidose drop vial) <strong>leads to</strong> virion contact with conjunctival and corneal epithelium. <em>Demonstrated epidemiologically</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/30521501/" target="_blank" rel="noopener noreferrer">PMID 30521501</a></strong>).</li>
+<li><strong>Fiber-knob binding to sialylated cell-surface glycoproteins bearing the GD1a glycan motif</strong> (and, for some types, CD46; CAR for non-EKC types) <strong>results in</strong> virus attachment to corneal/conjunctival epithelial cells. <em>Demonstrated in vitro</em>: Ad37's knob <em>"specifically binds a branched hexasaccharide that is present in the GD1a ganglioside and that features two terminal sialic acids"</em>; <em>"the receptor is constituted by one or more glycoproteins containing the GD1a glycan motif rather than the ganglioside itself"</em>; <em>"Soluble GD1a glycan and GD1a-binding antibodies efficiently prevented Ad37 virions from binding and infecting corneal cells"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/21151139/" target="_blank" rel="noopener noreferrer">PMID 21151139</a></strong>).</li>
+<li><strong>Branch / unresolved:</strong> GD1a binding alone does <strong>not</strong> explain corneal tropism — no significant difference in GD1a–knob interaction between EKC and non-EKC HAdV-D types (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/33668417/" target="_blank" rel="noopener noreferrer">PMID 33668417</a></strong>). Additional tropism determinants are <strong>inferred, not demonstrated</strong>.</li>
+<li><strong>Entry and intracellular trafficking</strong> — in keratocytes, <em>"viral entry into keratocytes was dependent on cell membrane lipid rafts and caveolin-1 within minutes of infection"</em> — <strong>leads to</strong> immediate receptor-proximal kinase activation. Entry route differs by virus type <em>and</em> cell type, which <em>"may stimulate pattern recognition receptors in an entry- and trafficking-dependent way"</em>, producing distinct innate responses (Pennington MR, Saha A, Painter DF, et al., <em>Microorganisms</em> 2019;7(9):351; <strong><a href="https://pubmed.ncbi.nlm.nih.gov/31540200/" target="_blank" rel="noopener noreferrer">PMID 31540200</a></strong>; paraphrased).</li>
+<li><strong>Capsid itself acts as the PAMP</strong> — <em>"viral capsid is a pathogen-associated molecular pattern in adenovirus keratitis, with viral DNA alone being insufficient to cause keratitis"</em> (Chintakuntlawar et al., <em>PLoS Pathog</em> 2010) — <strong>results in</strong> signaling that does <strong>not</strong> require viral gene expression. Corroborated in keratocytes: heat-inactivated virus <em>"did not induce CXCL8,"</em> while UV-inactivated virus still did (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a></strong>).</li>
+<li><strong>Immediate kinase cascade:</strong> <em>"Src was the first tyrosine kinase induced; phosphorylation was observed within 5 min of infection"</em>; focal adhesion kinase is <em>"activated (phosphorylated) within 15 min of infection, well before the onset of adenoviral gene expression"</em> — <strong>leads to</strong> p38 MAPK activation. In HAdV-19 infection, <em>"p38 MAPK is downstream of Src kinase"</em> (PMC2265692 / PMC2797044).</li>
+<li><strong>NF-κB activation with subunit specificity</strong> — HAdV induces p38 MAPK/NFκB-p65 interaction, nuclear translocation and IL-8 promoter binding; <em>"Transactivation of the CXCL8 promotor occurred within one hour, upon binding of NFκB p65 and p50 subunits"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a></strong>). <em>"PP2, an inhibitor of Src family kinases, completely inhibited NFκB nuclear translocation,"</em> and <em>"knockdown of NFκB p65 by short interfering RNA abrogated IL-8 but not MCP-1 expression after adenoviral infection"</em> (PMC2797044) — <strong>results in</strong> selective chemokine induction (CXCL8/IL-8 is NF-κB-p65-dependent; CCL2/MCP-1 uses a separate route).</li>
+<li><strong>Chemokine release into the stroma, dose-responsive to viral input</strong> — <em>"CXCL8, a neutrophil chemokine, increased upon adenovirus infection of corneal facsimiles in a dose-responsive fashion"</em>; <em>"Upon infection of superficial keratocytes, chemokines, e.g., CXCL8, accumulate in multifocal loci"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a></strong>) — <strong>leads to</strong> a spatially focal chemotactic gradient rather than diffuse inflammation.</li>
+<li><strong>Chemokine trapping by corneal epithelial basement membrane</strong> — <em>"Corneal epithelial basement membrane very effectively binds positively charged chemokines, thus establishing relatively stable reservoirs that may serve as initiation sites for recurrent accumulations of leukocytes"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a></strong>) — <strong>results in</strong> persistent, anatomically fixed foci. <em>This is the proposed explanation for recurrence and the authors flag it as unresolved</em>: <em>"Also unknown is why subepithelial infiltrates can recur months to years after the acute infection."</em></li>
+<li><strong>Leukocyte recruitment from the limbal vasculature</strong> — <em>"neutrophils and other monocytes migrate from corneal limbal blood vessels to form multifocal, subepithelial infiltrates"</em> — <strong>leads to</strong> the clinically visible SEI. Directly modeled in vitro: in a 3D corneal facsimile, <em>"within 1 h, neutrophils had migrated upward (against gravity) to form focal infiltrates that mimicked SEI"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a></strong>).</li>
+<li><strong>Branch — survival of infected keratocytes:</strong> <em>"Activation of the PI3K/AKT pathway was found to protect infected keratocytes from apoptotic cell death"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a></strong>), <strong>which prolongs</strong> chemokine output rather than terminating it by apoptosis.</li>
+<li><strong>Branch — blunted NK response:</strong> infected epithelium upregulates <strong>HLA-E</strong>, so <em>"NK cells attracted to the mucosal surface are however incapable of mounting a strong antiviral response"</em> (<em>Mucosal Immunol</em> 2015) — <strong>contributing to</strong> prolonged viral presence on the surface.</li>
+<li><strong>Clinical manifestation:</strong> focal stromal leukocyte infiltrates <strong>cause</strong> light scatter → photophobia, foreign-body sensation, reduced acuity; conjunctival inflammation with fibrin membrane formation <strong>causes</strong> membranes/pseudomembranes and, untreated, conjunctival scarring and symblepharon.</li>
+<li><strong>Branch — chronic sequelae:</strong> acute conjunctival inflammation <strong>leads to</strong> goblet cell loss and squamous metaplasia, which <strong>results in</strong> mucin-deficient tear film instability and post-infectious dry eye persisting ≥18 months (<em>BMC Ophthalmol</em> 2026). The authors' interpretation: <em>"the reduced tear breakup time in conjunction with decreased goblet cell density suggests that mucin deficiency is a major contributor to tear film instability"</em> (as reported in trade press).</li>
+<li><strong>Important negative / paradigm correction:</strong> active productive adenovirus infection of the human corneal stroma during EKC is <strong>not</strong> established — <em>"evidence to support infection of corneal stromal cells in the intact human cornea by adenovirus during EKC is lacking,"</em> and in long-lasting human infiltrates <em>"adenoviral particles were not apparent by electron microscopy, nor was adenoviral antigen evident by immunofluorescence."</em> The animal model agrees: <em>"Intracorneal injection of HAdV-37 does not result in productive viral replication in this mouse model. However, virus does successfully enter the corneal cells and early viral genes are expressed."</em> <strong>SEIs are therefore best understood as host-immune, chemokine-driven lesions, not sites of ongoing viral replication.</strong></li>
+</ol>
+<h3>Category checklist</h3>
+<ul>
+<li><strong>Molecular pathways:</strong> Src-family kinase → p38 MAPK → NF-κB (p65/p50) → CXCL8/IL-8 transactivation; FAK signaling; PI3K-AKT survival signaling; caveolin-1/lipid-raft-dependent entry; PRR signaling (MyD88-dependent arm shown in the mouse model, Zhou et al.); CXCL1–CXCR2 axis for neutrophil chemotaxis. <strong>No Wnt, mTOR or Hedgehog involvement retrieved.</strong> KEGG/Reactome pathway IDs were not retrieved; GO terms are in §16.</li>
+<li><strong>Cellular processes:</strong> viral entry; innate immune activation; chemokine-mediated chemotaxis; neutrophil/monocyte stromal migration; <strong>suppression of apoptosis</strong> in infected keratocytes (PI3K/AKT); conjunctival <strong>goblet-cell depletion and squamous metaplasia</strong>; fibrin exudation (membranes).</li>
+<li><strong>Protein dysfunction:</strong> <strong>not</strong> a protein-misfolding disease. The relevant protein events are (a) viral fiber-knob/penton/hexon structure determining receptor use and recombination-driven antigenic change, and (b) host signaling-protein <strong>hyperactivation</strong> (Src, FAK, p38, NF-κB) — gain of signaling, not loss of function. A crystal structure of an Ad37-related knob complex is deposited as <strong>PDB 3N0I</strong>.</li>
+<li><strong>Metabolic changes:</strong> <strong>none specific to EKC retrieved</strong> (no KEGG/HMDB/BRENDA findings). Mark as not reported.</li>
+<li><strong>Immune system involvement:</strong> central. Innate — capsid-as-PAMP, PRR signaling, NF-κB, CXCL8/CXCL1, neutrophils first. In the mouse model, <em>"polymorphonuclear neutrophils form the initial burst of infiltrating leukocytes"</em>, with <em>"the onset of clinically evident stromal inflammation ... typically appear[ing] at 24 hours after infection."</em> Macrophage contribution was tested by <strong>c-fms⁺ macrophage depletion (MaFIA mice)</strong>. Adaptive immunity and NK regulation (HLA-E) are reviewed in <strong><a href="https://pubmed.ncbi.nlm.nih.gov/31891773/" target="_blank" rel="noopener noreferrer">PMID 31891773</a></strong> and <strong><a href="https://pubmed.ncbi.nlm.nih.gov/30046247/" target="_blank" rel="noopener noreferrer">PMID 30046247</a></strong>. <strong>EKC is not autoimmune and not a primary immunodeficiency</strong> — it is immunopathology secondary to infection.</li>
+<li><strong>Tissue damage mechanisms:</strong> neutrophil-mediated inflammatory injury and light-scattering infiltration of anterior stroma; fibrinous conjunctival membranes → scarring/symblepharon; goblet-cell loss → mucin-deficient desiccating stress. <strong>Oxidative-stress, ischemia and fibrosis-specific data were not retrieved.</strong></li>
+<li><strong>Biochemical abnormalities:</strong> no enzyme deficiency, receptor mutation or ion-channel defect. The "receptor" abnormality is <strong>exploitation</strong> of normal sialylated glycoproteins/CD46 by the virus.</li>
+<li><strong>Epigenetic changes:</strong> <strong>not reported</strong> in the retrieved literature.</li>
+<li><strong>Molecular profiling:</strong> no EKC-specific GEO/ArrayExpress transcriptomic dataset, PRIDE proteomic dataset, MetaboLights/Metabolomics Workbench signature, or LIPID MAPS lipidomic signature was retrieved. The mechanistic literature is kinase/chemokine-targeted rather than omics-wide. <strong>Genuine gap.</strong></li>
+<li><strong>Advanced technologies:</strong> no single-cell, spatial-transcriptomic, multi-omics or CRISPR/RNAi screen results for EKC retrieved. The closest advanced system is the <strong>3D corneal facsimile</strong> (keratocytes in collagen with added neutrophils) used by Rajaiya et al. (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a></strong>) — tissue-engineered rather than omics. siRNA knockdown (p38 MAPK, NFκB p65) was targeted, not genome-wide.</li>
+</ul>
+<hr />
+<h2>7. Anatomical Structures Affected</h2>
+<h3>Organ level</h3>
+<ul>
+<li><strong>Primary:</strong> eye — specifically <strong>conjunctiva</strong> (palpebral and bulbar) and <strong>cornea</strong>; also <strong>eyelid</strong> (edema), <strong>corneal limbus</strong> (source vasculature for infiltrating leukocytes, <strong><a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a></strong>), and the <strong>lacrimal/tear functional unit</strong> (post-infectious dry eye).</li>
+<li><strong>Secondary:</strong> <strong>preauricular and cervical lymph nodes</strong>. In PCF (a different HAdV syndrome) the <strong>nasopharynx/upper respiratory tract</strong>.</li>
+<li><strong>Body systems:</strong> visual/ocular; immune/lymphatic. EKC is <strong>not</strong> systemic — no cardiovascular, neurologic, endocrine or digestive involvement.</li>
+</ul>
+<h3>Tissue and cell level</h3>
+<ul>
+<li><strong>Tissues:</strong> corneal <strong>epithelium</strong>, corneal <strong>stroma</strong>, <strong>conjunctival epithelium</strong> with goblet cells, conjunctival substantia propria (follicles = lymphoid aggregates), corneal <strong>epithelial basement membrane</strong> (chemokine reservoir).</li>
+<li><strong>Cell populations:</strong></li>
+<li><strong>Corneal epithelial cells</strong> — primary site of productive infection; the cells whose binding/infection is blocked by soluble GD1a glycan (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/21151139/" target="_blank" rel="noopener noreferrer">PMID 21151139</a></strong>).</li>
+<li><strong>Keratocytes</strong> — drive CXCL8-mediated SEI formation; entry is caveolin-1/lipid-raft-dependent; protected from apoptosis via PI3K/AKT (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a></strong>). <em>Caveat:</em> their infection in the intact human cornea during EKC is <strong>not demonstrated</strong> (§6, step 14).</li>
+<li><strong>Neutrophils</strong> — first and dominant infiltrating leukocyte; constitute SEIs.</li>
+<li><strong>Monocytes/macrophages</strong> — co-infiltrating; c-fms⁺ macrophages tested in MaFIA mice.</li>
+<li><strong>Conjunctival goblet cells</strong> — depleted long-term (<em>BMC Ophthalmol</em> 2026).</li>
+<li><strong>NK cells</strong> — recruited but functionally inhibited via HLA-E (<em>Mucosal Immunol</em> 2015).</li>
+<li><strong>Dendritic cells / T cells</strong> — adaptive arm reviewed in <strong><a href="https://pubmed.ncbi.nlm.nih.gov/30046247/" target="_blank" rel="noopener noreferrer">PMID 30046247</a></strong> and <strong><a href="https://pubmed.ncbi.nlm.nih.gov/31891773/" target="_blank" rel="noopener noreferrer">PMID 31891773</a></strong>; EKC-specific quantitative data not retrieved.</li>
+</ul>
+<h3>Subcellular level</h3>
+<ul>
+<li><strong>Plasma-membrane lipid rafts</strong> and <strong>caveolae/caveolin-1</strong> — entry route in keratocytes (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a></strong>).</li>
+<li><strong>Nucleus</strong> — NF-κB p65/p50 translocation and CXCL8 promoter transactivation; adenoviral genome delivery and early-gene expression.</li>
+<li><strong>Cytosol</strong> — Src/FAK/p38 signaling.</li>
+<li>No mitochondrial, ER, lysosomal or peroxisomal pathology specific to EKC was retrieved.</li>
+</ul>
+<h3>Localization and lateralization</h3>
+<ul>
+<li><strong>Sites:</strong> cornea (anterior/subepithelial stroma — SEIs are characteristically <strong>subepithelial and multifocal</strong>), corneal epithelial basement membrane, palpebral conjunctiva (follicles, membranes), limbus, preauricular lymph node.</li>
+<li><strong>Lateralization:</strong> typically begins <strong>unilateral</strong>, becomes <strong>bilateral but asymmetric</strong> — <em>"The contralateral eye is affected in ≈70%"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a></strong>), second eye generally less severe. Relevant corollary: Cochrane's outcomes included <em>"its spread to initially uninvolved fellow eyes."</em></li>
+</ul>
+<hr />
+<h2>8. Temporal Development</h2>
+<h3>Onset</h3>
+<ul>
+<li><strong>Age:</strong> any; exposure-determined. <strong>Not congenital.</strong></li>
+<li><strong>Pattern:</strong> <strong>acute.</strong> Incubation mean <strong>9 days (range 5–19)</strong> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/30521501/" target="_blank" rel="noopener noreferrer">PMID 30521501</a></strong>).</li>
+</ul>
+<h3>Progression (stages)</h3>
+<ol>
+<li><strong>Early acute (day 0–~7):</strong> unilateral redness, watering, foreign-body sensation, follicles, preauricular node; viral titers highest — <em>"higher viral titers correlated with worse signs and symptoms and longer time to viral clearance over 21 days."</em></li>
+<li><strong>Peak acute (~day 5–14):</strong> fellow-eye involvement (~70%), membranes/pseudomembranes in ¼–½ of eyes, corneal epithelial keratitis. <em>"symptoms can persist for up to two weeks"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/40871219/" target="_blank" rel="noopener noreferrer">PMID 40871219</a></strong>); CDC: up to 3 weeks for EKC.</li>
+<li><strong>Late/immune corneal phase (day 14–21 onward):</strong> <strong>SEIs appear</strong> — <em>"typically appearing at 14–21 days pi"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a></strong>); the Labib review's later-section summary gives <em>"anywhere from one to three weeks"</em> post-acute (<strong>unverified</strong>, model-extracted from <strong><a href="https://pubmed.ncbi.nlm.nih.gov/32256043/" target="_blank" rel="noopener noreferrer">PMID 32256043</a></strong>).</li>
+<li>
+<p><strong>Chronic/recurrent phase (months–years):</strong> SEIs <em>"can become chronic and/or recurrent in ¼–½ of cases"</em>; <em>"in one study, 47% at 2 years pi"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a></strong>); post-infectious dry eye measurable at <strong>18 months</strong> (<em>BMC Ophthalmol</em> 2026).</p>
+</li>
+<li>
+<p><strong>Progression rate:</strong> rapid onset and acute course, then <strong>slow and fluctuating</strong>.</p>
+</li>
+<li><strong>Course pattern:</strong> <strong>acute self-limited conjunctivitis with a superimposed episodic/relapsing-remitting keratitis</strong> in a substantial minority.</li>
+<li><strong>Duration:</strong> acute disease <strong>self-limited</strong> (1–3 weeks); corneal sequelae <strong>chronic for months to years</strong>; dry-eye sequelae at least 18 months.</li>
+</ol>
+<h3>Patterns</h3>
+<ul>
+<li><strong>Remission:</strong> spontaneous for the acute conjunctivitis. SEI remission is often <strong>treatment-induced</strong> (topical corticosteroid) but <strong>steroid-dependent</strong>: <em>"Corticosteroid treatment of SEIs can result in a 17.5% recurrence rate"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/40871219/" target="_blank" rel="noopener noreferrer">PMID 40871219</a></strong>), and a secondary source states corneal opacities <em>"almost always recur after discontinuation of topical steroids."</em> With cyclosporin A, <em>"two eyes out of sixteen showed recurrence after 3 months of treatment"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/40871219/" target="_blank" rel="noopener noreferrer">PMID 40871219</a></strong>).</li>
+<li><strong>Critical periods:</strong></li>
+<li><strong>Days 0–14: infectivity window</strong> — the period for isolation and infection control.</li>
+<li><strong>Presentation: the only window for antiseptic (povidone-iodine) intervention</strong> aimed at viral load, per the 2025 algorithm.</li>
+<li><strong>~Day 14–21: the SEI window</strong> — when anti-inflammatory therapy is targeted. Whether earlier anti-inflammatory therapy prevents goblet-cell loss is <strong>an explicit hypothesis, not established</strong> (<em>BMC Ophthalmol</em> 2026).</li>
+<li><strong>Steroid timing caveat:</strong> steroids in the acute phase prolong shedding (§12), so the window of opportunity and the window of harm overlap.</li>
+</ul>
+<hr />
+<h2>9. Inheritance and Population</h2>
+<h3>Epidemiology</h3>
+<ul>
+<li><strong>US burden:</strong> <em>"In the United States, AIC affects more than 6 million individuals annually"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/40871219/" target="_blank" rel="noopener noreferrer">PMID 40871219</a></strong>). An independent review estimates adenoviral ocular infection <em>"as high as 20 million cases per year"</em> (Garcia-Zalisnak D, Rapuano C, Sheppard JD, Davis AR, <em>Eye Contact Lens</em> 2018;44 Suppl 1:S1–S7; <strong><a href="https://pubmed.ncbi.nlm.nih.gov/29664772/" target="_blank" rel="noopener noreferrer">PMID 29664772</a></strong>). These differ ~3-fold; report as a range, not a point estimate.</li>
+<li><strong>Share of conjunctivitis:</strong> <em>"Viral conjunctivitis ... accounts for up to 80% of all conjunctivitis cases"</em> and <em>"adenoviruses, accounting for approximately 65–90% of cases in adults"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/40871219/" target="_blank" rel="noopener noreferrer">PMID 40871219</a></strong>). Labib et al.: HAdV is <em>"the most common cause of infectious conjunctivitis, accounting for up to 75% of all conjunctivitis cases"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/32256043/" target="_blank" rel="noopener noreferrer">PMID 32256043</a></strong>).</li>
+<li><strong>PCR-confirmed share:</strong> <em>"prevalence of PCR confirmed adenovirus in cases of acute conjunctivitis within the United States has ranged from 8% to 62%."</em> A Medscape-hosted summary (secondary) says ~1 in 4 patients with acute conjunctivitis have confirmed adenoviral conjunctivitis.</li>
+<li><strong>Critical caveat:</strong> these figures cover <strong>adenoviral conjunctivitis broadly</strong>, including PCF and nonspecific follicular conjunctivitis. <strong>EKC specifically is a subset</strong>, and <strong>no retrieved source gives an EKC-specific incidence or prevalence per 100,000.</strong> MONDO tags the term <code>rare</code>/<code>gard_rare</code>, which is inconsistent with millions of annual adenoviral conjunctivitis cases — either the EKC subset is what is rare, or the tag is inherited rather than epidemiologically derived. <strong>Flag for curation.</strong></li>
+<li><strong>Care-pattern burden:</strong> <em>"nearly 60% of patients filled at least one prescription for topical antibiotics"</em> in <em>"over 340,000 individuals"</em> (Shekhawat et al., via <strong><a href="https://pubmed.ncbi.nlm.nih.gov/40871219/" target="_blank" rel="noopener noreferrer">PMID 40871219</a></strong>); <em>"An estimated USD 430 million dollars is spent on medically unnecessary care."</em></li>
+<li><strong>Japan (best-documented national type surveillance):</strong> HAdV-D54 <em>"was first isolated from an EKC patient in Kobe, western Japan, in 2000 and then caused an EKC epidemic in 2000 to 2007. During this epidemic, 343 HAdV isolates were obtained from patients with EKC in 16 nosocomial and 15 sporadic outbreaks."</em> Re-typing of 776 Japanese samples (2000–2009): <em>"HAdV-37 and HAdV-54 have been the major causative types of EKC in Japan. HAdV-54 has been isolated each year since 1995, whereas HAdV-8 has become less common since 1997."</em> Osaka 2016: <em>"70.4% of HAdV-positive cases were typed as HAdV-54."</em> <em>"There was a large nationwide outbreak of HAdV-54 EKC from 2015 to 2016 in Japan."</em> No national annual incidence time series was retrieved (NIID/IDWR would be the source).</li>
+<li><strong>US outbreaks:</strong> HAdV-D53 in a Los Angeles County eye clinic, 2017 — 17 cases, 15 health-care-linked, described as the first documented US EKC outbreak attributed to HAdV-D53 (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/30521501/" target="_blank" rel="noopener noreferrer">PMID 30521501</a></strong>). Also "Adenovirus-associated epidemic keratoconjunctivitis outbreaks—four states, 2008-2010" (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/23945769/" target="_blank" rel="noopener noreferrer">PMID 23945769</a></strong>; title retrieved, contents not).</li>
+</ul>
+<h3>For genetic etiology</h3>
+<p><strong>Not applicable.</strong> EKC has no inheritance pattern, no penetrance or expressivity parameters, no genetic anticipation, no germline mosaicism, no founder effect, no role for consanguinity, and no carrier frequency. These knowledge-base slots for <a href="http://purl.obolibrary.org/obo/MONDO_0001615" target="_blank" rel="noopener noreferrer">MONDO:0001615</a> should be left <strong>empty rather than defaulted</strong>.</p>
+<h3>Population demographics</h3>
+<ul>
+<li><strong>Affected populations:</strong> no ethnic-group predisposition retrieved. Type distribution is <strong>geographically structured by viral epidemiology, not host genetics</strong>.</li>
+<li><strong>Geographic distribution:</strong> worldwide; epidemic and nosocomial clustering rather than endemic restriction. Island/closed-population outbreaks (Oki Island 2017) illustrate transmission dynamics.</li>
+<li><strong>Geographic distribution of specific variants:</strong> HAdV-D54 — Japan (Kobe 2000 onward; nationwide 2015–2016; Osaka 2016). HAdV-D53 — Los Angeles 2017, with hexon near-identity to Japanese EKC strains (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/19492050/" target="_blank" rel="noopener noreferrer">PMID 19492050</a></strong>; <strong><a href="https://pubmed.ncbi.nlm.nih.gov/30521501/" target="_blank" rel="noopener noreferrer">PMID 30521501</a></strong>).</li>
+<li><strong>Sex ratio:</strong> <strong>no population-level sex ratio retrieved.</strong> The LA outbreak's 12/17 female is clinic-attendance-driven and must not be used as a sex ratio.</li>
+<li><strong>Age distribution:</strong> all ages; LA outbreak median 62 (43–78); pediatric EKC has its own trials (Bekmez et al., via <strong><a href="https://pubmed.ncbi.nlm.nih.gov/40871219/" target="_blank" rel="noopener noreferrer">PMID 40871219</a></strong>).</li>
+</ul>
+<hr />
+<h2>10. Diagnostics</h2>
+<h3>Clinical tests</h3>
+<ul>
+<li><strong>Molecular (reference standard):</strong> <em>"The gold standard test for detecting adenoviral DNA due to its high sensitivity and specificity remains polymerase chain reaction (PCR)"</em>, with the caveat <em>"While PCR is highly accurate, it may have limited accessibility in low-resource settings"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/40871219/" target="_blank" rel="noopener noreferrer">PMID 40871219</a></strong>). Specimen: <strong>conjunctival swab</strong> — <em>"When conjunctivitis is the only presenting symptom, adenovirus infection can be diagnosed by performing polymerase chain reaction (PCR) on a sample from a conjunctival swab."</em></li>
+<li><strong>Point-of-care immunoassay (AdenoPlus, renamed QuickVue Adenoviral Conjunctivitis Test):</strong> the only FDA-approved point-of-care test for adenoviral conjunctivitis (per Johnson et al. 2021). Accuracy is <strong>inconsistent</strong>:</li>
+</ul>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Study/source</th>
+<th>Sensitivity</th>
+<th>Specificity</th>
+<th>Reference standard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Early evaluation</td>
+<td>85% (29/34)</td>
+<td>98% (89/91)</td>
+<td>PCR</td>
+</tr>
+<tr>
+<td>UK study (via NICE MIB46)</td>
+<td>39.5% (95% CI 25–56)</td>
+<td>95.5%</td>
+<td>PCR</td>
+</tr>
+<tr>
+<td>Independent US evaluation</td>
+<td>50% (5/10)</td>
+<td>92% (33/36)</td>
+<td>real-time PCR, conjunctival swab</td>
+</tr>
+<tr>
+<td>Johnson et al. 2021 (n=186 adults)</td>
+<td>93% (CI 84.4–100)</td>
+<td>82% (CI 76.0–88.1)</td>
+<td>qPCR, conjunctival swab</td>
+</tr>
+<tr>
+<td>2025 narrative review summary</td>
+<td><em>"moderate sensitivity (40–63%)"</em></td>
+<td><em>"high specificity"</em></td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>NICE suggested the low UK sensitivity may reflect <em>"inadequate sampling of tear fluid for the reference standard test."</em> <strong>For curation: specificity is consistently high (~82–98%); sensitivity is unresolved (~40–93%).</strong> Also note Johnson et al.'s statement that <em>"adenovirus was detected by qPCR in 128 of 130 eyes that tested negative on AdenoPlus"</em> — I could not reconcile that with a 93% sensitivity claim from the retrieved excerpts, so treat the Johnson figures as <strong>unverified pending full text</strong>.
+- <strong>Viral culture with immunofluorescence (CC-IFA):</strong> the virologic eradication endpoint in the Pepose PVP-I/dexamethasone trials; culture was used in the LA outbreak — <em>"All eight specimens with positive adenovirus cultures were positive for HAdV-D53."</em>
+- <strong>Genotyping/sequencing:</strong> neutralization typing and whole-genome sequencing with bootscan recombination analysis for type assignment and outbreak attribution (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/19492050/" target="_blank" rel="noopener noreferrer">PMID 19492050</a></strong>; <strong><a href="https://pubmed.ncbi.nlm.nih.gov/31769017/" target="_blank" rel="noopener noreferrer">PMID 31769017</a></strong>). This matters because HAdV-D54 <em>"has been diagnosed occasionally as HAdV-8"</em> on antigenic grounds alone.
+- <strong>Slit-lamp biomicroscopy with fluorescein:</strong> the core examination (follicles, membranes, punctate keratitis, SEIs). Infection-control hazard: fluorescein from <strong>multidose vials</strong> was implicated in nosocomial transmission (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/30521501/" target="_blank" rel="noopener noreferrer">PMID 30521501</a></strong>).
+- <strong>Impression cytology:</strong> documents <strong>goblet-cell density</strong> and <strong>Nelson squamous-metaplasia grade</strong> (2026 study: Nelson median 2.0 vs 1.0, p&lt;0.001; adjusted OR for goblet-cell loss 4.82, 95% CI 2.61–8.91).
+- <strong>Tear-film functional tests:</strong> tear break-up time (reduced long-term post-AKC), Schirmer testing, dry-eye symptom questionnaires (<em>BMC Ophthalmol</em> 2026).
+- <strong>Imaging:</strong> no RadLex-type modality is used for EKC diagnosis; anterior-segment imaging/confocal microscopy was <strong>not retrieved</strong> as standard.
+- <strong>Electrophysiology:</strong> <strong>not applicable.</strong>
+- <strong>Biopsy/histopathology:</strong> not routine. Historical human histopathology of long-lasting infiltrates showed <em>"mononuclear cell infiltrates in the superficial stroma,"</em> but <em>"adenoviral particles were not apparent by electron microscopy, nor was adenoviral antigen evident by immunofluorescence"</em> — a key negative (§6).
+- <strong>Biomarkers:</strong> no FDA/BEST-listed biomarker for EKC retrieved. Mechanism-derived research candidates: <strong>tear CXCL8/IL-8</strong>, CCL2/MCP-1, and viral load by qPCR (titer correlates with severity and time to clearance). <strong>Not validated clinically.</strong></p>
+<h3>Genetic testing</h3>
+<p><strong>Not applicable to the host.</strong> WGS, WES, gene panels, single-gene testing, CMA, karyotyping, FISH, mtDNA testing and repeat-expansion testing have <strong>no role</strong> in diagnosing EKC. The sequencing that matters is <strong>viral genome sequencing</strong> for typing and outbreak investigation. GTR/GeneReviews/ClinGen have no applicable entries.</p>
+<h3>Omics-based diagnostics</h3>
+<p>No validated transcriptomic, proteomic, metabolomic, epigenomic or liquid-biopsy diagnostic for EKC was retrieved. <strong>Gap.</strong></p>
+<h3>Clinical criteria and differential diagnosis</h3>
+<ul>
+<li><strong>Diagnosis is primarily clinical</strong>, supported by PCR when confirmation matters: adenoviral conjunctivitis <em>"is mainly a clinical diagnosis"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/29664772/" target="_blank" rel="noopener noreferrer">PMID 29664772</a></strong>). No DSM/ICD-style operational criteria set exists; ICD-10 B30.0 is a classification code, not criteria. The MMWR investigation used an explicit <strong>case definition</strong> (health-care-linked vs household contact) for epidemiologic purposes.</li>
+<li><strong>Clinical discriminators (pooled, viral vs bacterial):</strong></li>
+<li>Pharyngitis: sensitivity 0.55–0.58, specificity 0.89–0.94, positive LR 5.4–9.9.</li>
+<li>Preauricular lymphadenopathy: sensitivity 0.17–0.31, specificity 0.93–0.94, positive LR 2.5–5.6.</li>
+<li>Mucopurulent discharge favors <strong>bacterial</strong>: sensitivity 0.76 (95% CI 0.60–0.87), specificity 0.66 (95% CI 0.58–0.73), positive LR 2.1 (95% CI 1.7–2.6).</li>
+<li><strong>Critical caveat:</strong> <em>"Rietveld et al. found no evidence that clinical signs or symptoms reliably separate bacterial from viral conjunctivitis."</em></li>
+<li><strong>Differential diagnosis:</strong></li>
+</ul>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Distinguishing features (as retrieved)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Herpes simplex keratoconjunctivitis</strong></td>
+<td><em>"can present very similarly to adenoviral conjunctivitis ... red, irritated eye, follicular conjunctivitis and possibly corneal dendrites."</em> Dendritic epithelial keratitis is the key discriminator; mis-treating HSV with steroids is dangerous</td>
+</tr>
+<tr>
+<td><strong>Chlamydial (adult inclusion) conjunctivitis</strong></td>
+<td>Chronic follicular conjunctivitis; <em>"The differential diagnosis includes chlamydial or herpes simplex acute follicular conjunctivitis"</em></td>
+</tr>
+<tr>
+<td><strong>Bacterial conjunctivitis</strong></td>
+<td>Mucopurulent discharge (sens 0.76 / spec 0.66), association with otitis media</td>
+</tr>
+<tr>
+<td><strong>Other adenoviral syndromes (PCF, nonspecific follicular conjunctivitis)</strong></td>
+<td>PCF: HAdV-B3/-B7/-E4, fever and pharyngitis, cornea usually spared</td>
+</tr>
+<tr>
+<td><strong>Allergic, toxic/medicamentosa, acute hemorrhagic conjunctivitis (enterovirus 70 / coxsackie A24)</strong></td>
+<td>In the clinical differential; <strong>discriminating data not retrieved this session</strong></td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Screening</h3>
+<ul>
+<li><strong>Newborn, carrier and cascade screening: not applicable.</strong></li>
+<li>The relevant "screening" is <strong>outbreak case-finding and contact tracing</strong> in health-care settings, plus symptomatic triage before patients enter shared exam rooms.</li>
+<li><strong>Asymptomatic-individual screening is not recommended</strong> in any retrieved source.</li>
+</ul>
+<hr />
+<h2>11. Outcome/Prognosis</h2>
+<h3>Survival and mortality</h3>
+<p><strong>EKC is not a fatal disease.</strong> No deaths attributable to EKC appear in any retrieved source; in the LA County outbreak of 17 cases there were <strong>no hospitalizations</strong> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/30521501/" target="_blank" rel="noopener noreferrer">PMID 30521501</a></strong>). Survival rates, life expectancy, mortality rate and disease-specific mortality are therefore <strong>not applicable / effectively zero</strong>. (Adenovirus causes fatal disease in other syndromes and other species — that is not EKC.)</p>
+<h3>Morbidity and function</h3>
+<ul>
+<li>Morbidity is <strong>ocular and functional</strong>: photophobia, foreign-body sensation, fluctuating and sometimes reduced acuity, chronic dry eye.</li>
+<li>SEIs <em>"have the tendency to recur and may lead to long-term visual disability"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/32256043/" target="_blank" rel="noopener noreferrer">PMID 32256043</a></strong>) and <em>"have been associated with long-term vision loss in past studies"</em>. Permanent visual disability can occur, which is a stated reason prevention and accurate diagnosis matter (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/29664772/" target="_blank" rel="noopener noreferrer">PMID 29664772</a></strong>).</li>
+<li>Counter-view (secondary): <em>"decreased visual acuity is rarely present; it is usually present only if there is corneal involvement. Corneal involvement is usually mild and transient."</em> <strong>The literature is genuinely split between "usually benign" and "potentially visually disabling"; the honest summary is that most cases recover fully and a minority have durable corneal/ocular-surface morbidity.</strong></li>
+<li><strong>No GBD DALY estimate, no ICF disability coding, and no EQ-5D/SF-36/PROMIS scores for EKC were retrieved.</strong> Gap.</li>
+</ul>
+<h3>Disease course and complications</h3>
+<ul>
+<li><strong>Complications:</strong> membranous/pseudomembranous conjunctivitis (¼–½ of eyes), conjunctival scarring and <strong>symblepharon</strong> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/2078963/" target="_blank" rel="noopener noreferrer">PMID 2078963</a></strong>, title only), SEIs with chronicity/recurrence in ¼–½ of cases, corneal scarring, post-infectious <strong>dry eye</strong> (~1/3; goblet-cell loss persisting at 18 months), and <strong>iatrogenic complications</strong> (steroid-induced IOP rise, prolonged shedding under steroids, cidofovir local toxicity).</li>
+<li><strong>Recovery potential:</strong> acute conjunctivitis resolves spontaneously in essentially all cases; EyeWiki (secondary) states EKC <em>"usually resolves on its own, and there is currently no effective treatment."</em> SEIs are steroid-responsive but steroid-dependent (17.5% recurrence; near-universal recurrence on withdrawal per a secondary source). Goblet-cell loss appears <strong>not</strong> to recover by 18 months.</li>
+</ul>
+<h3>Prediction</h3>
+<ul>
+<li><strong>Prognostic factors retrieved:</strong></li>
+<li><strong>Viral load/titer:</strong> <em>"higher viral titers correlated with worse signs and symptoms and longer time to viral clearance over 21 days."</em></li>
+<li><strong>Viral type:</strong> HAdV-D54 early disease is milder but produces <strong>more</strong> multiple SEIs — <em>"Clinical features are typically moderate in the early phase of HAdV-54 keratoconjunctivitis; however, the occurrence rate of MSI was higher than that in previous epidemics of several HAdV types."</em></li>
+<li><strong>Corneal involvement / membrane formation</strong> at presentation mark the severe end of the severity grading (Beijing 272-patient series).</li>
+<li><strong>Steroid exposure:</strong> associated with prolonged shedding and SEI recurrence on withdrawal; one Japanese report observed <em>"the viral load in the healed eyes on day 15 was significantly higher than that in the unhealed eyes,"</em> suggesting corticosteroid use may have prolonged shedding.</li>
+<li><strong>Prognostic biomarkers:</strong> none validated. Quantitative conjunctival-swab qPCR viral load is the most plausible candidate on retrieved evidence.</li>
+</ul>
+<hr />
+<h2>12. Treatment</h2>
+<h3>Overall state of the evidence (read this first)</h3>
+<p>The Cochrane review — <strong>Liu et al., "Topical pharmacologic interventions versus placebo for epidemic keratoconjunctivitis," CD013520.pub2, 2022 (<a href="https://pubmed.ncbi.nlm.nih.gov/35238405/" target="_blank" rel="noopener noreferrer">PMID 35238405</a>)</strong>, 10 studies, <strong>892 participants</strong>, evidence current to April 2021 — concluded: <em>"The currently available evidence is insufficient to determine whether any of the evaluated interventions confers an advantage over steroids or artificial tears with respect to virus eradication or its spread to initially uninvolved fellow eyes."</em> It also noted <em>"Nearly all of the included studies had flawed study methods and were reported poorly."</em> The 2025 narrative review likewise reports the claim of antivirals shortening duration <em>"was not statistically proven"</em> (Level 1), and that <strong>supportive care is "the cornerstone of viral conjunctivitis management" (Level 1)</strong>.</p>
+<p><strong>There is no FDA-approved antiviral for adenoviral keratoconjunctivitis</strong> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/32256043/" target="_blank" rel="noopener noreferrer">PMID 32256043</a></strong>; <strong><a href="https://pubmed.ncbi.nlm.nih.gov/30046247/" target="_blank" rel="noopener noreferrer">PMID 30046247</a></strong>).</p>
+<h3>Pharmacotherapy</h3>
+<p><strong>Supportive / symptomatic (first line, Level 1):</strong> artificial tears/lubricants, <strong>cold compresses</strong> (NCIT:C153474), lid hygiene, education on contagion.</p>
+<p><strong>Antiseptic — povidone-iodine (PVP-I, NCIT:C766):</strong>
+- Virucidal kinetics are type-dependent: <em>"virucidal reductions for ocular HAdV types 3, 4, 5, 7, and 8 at 1–5 mins"</em>, with <strong>types 37 and 64 requiring 15–60 minutes</strong> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/32256043/" target="_blank" rel="noopener noreferrer">PMID 32256043</a></strong>) — i.e., the very types causing EKC are hardest to inactivate, a real limit on in-office irrigation.
+- Protocol as described: <em>"four to five drops of 5% PVP-I solution,"</em> patient <em>"rolls his or her closed eye(s) for 60 s"</em>; patients may have <em>"exasperation of their conjunctivitis symptoms for 12–24 hrs"</em> afterward (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/32256043/" target="_blank" rel="noopener noreferrer">PMID 32256043</a></strong>).
+- Trial data: <em>"2.5% PVP-I significantly shortened recovery time from 12 to 7 days"</em> in pediatric patients (Bekmez et al.); <em>"2% PVP-I four times daily for seven days reported a 77% recovery rate within the first week"</em> (Trinavarat et al.); <em>"0.5% PVI with artificial tears found faster recovery from disease at two weeks, with three drops administered thrice daily"</em>; Sun et al. reported <em>"a 91.76% cure rate in a 6-week treatment period"</em> (via <strong><a href="https://pubmed.ncbi.nlm.nih.gov/40871219/" target="_blank" rel="noopener noreferrer">PMID 40871219</a></strong> / <strong><a href="https://pubmed.ncbi.nlm.nih.gov/32256043/" target="_blank" rel="noopener noreferrer">PMID 32256043</a></strong>).
+- Cochrane: <em>"Low certainty evidence based on two studies (409 participants) indicated that participants treated with PVP-I alone more often experienced resolution of symptoms"</em>; <em>"povidone-iodine alone led to more disease recovery within the first seven days of treatment."</em></p>
+<p><strong>Antiseptic + corticosteroid (PVP-I/dexamethasone):</strong>
+- <strong>Phase 2, India (Pepose et al., <em>Am J Ophthalmol</em> 2018):</strong> 144 adults, AdenoPlus-positive; PVP-I/dexamethasone (n=48) vs PVP-I alone (n=50) vs vehicle (n=46). <strong>Day 6 clinical resolution 31.3% vs 10.9% vehicle (P=0.02)</strong>; <strong>adenoviral eradication by CC-IFA 79.2% vs 56.5% (P=0.02)</strong>. <strong>Differences vs PVP-I alone were not significant.</strong>
+- <strong>Phase 2, Brazil (Pepose JS, Narvekar A, Liu W, Haque R, <em>Clin Ophthalmol</em> 2019;13:535–544; <a href="https://pubmed.ncbi.nlm.nih.gov/30962674/" target="_blank" rel="noopener noreferrer">PMID 30962674</a>):</strong> randomized, double-masked, vehicle-controlled, PVP-I 0.6%/dexamethasone 0.1% in <strong>132 adults</strong>; only <strong>32/132</strong> had confirmed adenoviral conjunctivitis, so the <strong>primary endpoint could not be assessed</strong>; no serious treatment-emergent adverse events; favorable safety profile.
+- <strong>Earlier RCT (Pinto et al., <em>Curr Eye Res</em> 2015):</strong> PVP-I 0.4%/dexamethasone 0.1% QID significantly reduced duration vs artificial tears in <strong>122</strong> patients with <strong>presumed</strong> (not confirmed) viral conjunctivitis.
+- <strong>Skeptical appraisal:</strong> a <em>Jpn J Ophthalmol</em> 2020 commentary holds the impact of topical iodine/steroid therapy on acute signs and symptoms is limited and <em>"not substantially different in the responses to antibiotics/steroids."</em></p>
+<p><strong>Corticosteroids (dexamethasone 0.1% NCIT:C422; loteprednol; fluorometholone):</strong> effective for SEIs and membranous disease, but <em>"Corticosteroid treatment of SEIs can result in a 17.5% recurrence rate"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/40871219/" target="_blank" rel="noopener noreferrer">PMID 40871219</a></strong>); corneal opacities <em>"almost always recur after discontinuation of topical steroids"</em> (secondary); and steroids <strong>prolong viral replication/shedding</strong> — a review states topical corticosteroids <em>"enhances adenovirus replication and delays cell shedding from the ocular surface which delays adenovirus elimination,"</em> and an AAO EyeNet article (secondary) reports steroid use <em>"increased viral replication and titers and prolonged the mean duration of viral shedding from 10 days to 14 days,"</em> concluding <em>"routine corticosteroid use is not indicated for EKC."</em> Reserve for severe membranous conjunctivitis or marked acuity loss from late subepithelial opacities (secondary guidance).</p>
+<p><strong>Calcineurin inhibitors / immunomodulators:</strong>
+- <strong>Cyclosporin A (NCIT:C406):</strong> <em>"topical 2% CsA may inhibit development of corneal subepithelial infiltrates when used in the acute phase of infection, similar to corticosteroids"</em> (<em>Eye</em> 2017). Cochrane: <em>"Cyclosporin A was no more effective than steroids in treating corneal scars"</em>; <em>"Cyclosporin A and tacrolimus eye drops often caused eye discomfort but did not increase people's intraocular pressure as compared to steroids."</em> 2025 review: <em>"two eyes out of sixteen showed recurrence after 3 months of treatment."</em> The Labib review's later-section summary reports 0.05% cyclosporine cleared SEIs in <strong>81.75%</strong> of eyes at one month with <strong>11.12%</strong> recurrence after discontinuation (<strong>unverified</strong>, model-extracted from <strong><a href="https://pubmed.ncbi.nlm.nih.gov/32256043/" target="_blank" rel="noopener noreferrer">PMID 32256043</a></strong>).
+- <strong>Tacrolimus 0.03% ointment (NCIT:C1311):</strong> for refractory SEIs; <em>"three out of eleven patients discontinued treatment due to side effects"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/40871219/" target="_blank" rel="noopener noreferrer">PMID 40871219</a></strong>); the Labib summary gives adverse effects in <strong>17.8%</strong> (<strong>unverified</strong>).</p>
+<p><strong>Antivirals (all investigational for this indication):</strong>
+- <strong>Cidofovir (NCIT:C1600):</strong> <em>"Topical cidofovir reduced adenoviral titers and shedding duration, but resistant viral strains emerged"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/40871219/" target="_blank" rel="noopener noreferrer">PMID 40871219</a></strong>). A randomized trial of <strong>1% cidofovir</strong> found fewer severe corneal opacities but clinical use <em>"4 to 10 times daily at a 1% concentration is limited by local toxicity,"</em> and in that trial <em>"cyclosporin A did not alter the course of the infection."</em> A <strong>0.2% cidofovir ± cyclosporine</strong> pilot found no faster symptom resolution and no SEI difference at end of treatment vs saline, though cyclosporine <em>"accelerated subjective improvement of local symptoms"</em>; the authors concluded <em>"the effect of a higher concentration of topical cidofovir with and without cyclosporine requires investigation in a larger group of patients."</em> Animal toxicity: <em>"consistent clinically significant ocular toxicity at a total dose exceeding 15mg over 10 days"</em> (Gordon et al., uninfected animals, via <strong><a href="https://pubmed.ncbi.nlm.nih.gov/32256043/" target="_blank" rel="noopener noreferrer">PMID 32256043</a></strong>).
+- <strong>Trifluridine, vidarabine, ganciclovir (NCIT:C517):</strong> <em>"virustatic agents such as trifluridine, vidarabine, ganciclovir, and cidofovir have been found to be only mildly effective or entirely non-specific"</em> (2017 review). Cochrane: <em>"Two trials comparing trifluridine or ganciclovir with artificial tears showed inconsistent effects on shortening the mean duration of cardinal symptoms or signs"</em> — <strong>very low certainty.</strong>
+- <strong>Benzalkonium chloride (BAK), N-chlorotaurine:</strong> among possible future treatments (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/32256043/" target="_blank" rel="noopener noreferrer">PMID 32256043</a></strong>); per the Labib summary, BAK is typically 0.01% in ophthalmic formulations and has anti-adenoviral effect above 0.1% (<strong>unverified</strong>) — i.e., above typical preservative concentration.
+- <strong>Cold atmospheric plasma, immunoglobulin therapy, immunotherapy, sialic acid analogs:</strong> listed as prospective directions (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/32256043/" target="_blank" rel="noopener noreferrer">PMID 32256043</a></strong>).</p>
+<p><strong>Antibiotics:</strong> <strong>not indicated</strong>, yet widely prescribed — <em>"nearly 60% of patients filled at least one prescription for topical antibiotics"</em> (via <strong><a href="https://pubmed.ncbi.nlm.nih.gov/40871219/" target="_blank" rel="noopener noreferrer">PMID 40871219</a></strong>), feeding the ~USD 430 million unnecessary-care estimate.</p>
+<p><strong>Pharmacogenomics:</strong> <strong>no PharmGKB/CPIC-relevant gene–drug interaction for EKC therapy retrieved.</strong> Not applicable on current evidence.</p>
+<h3>Advanced therapeutics</h3>
+<ul>
+<li><strong>Gene therapy, cell therapy, RNA-based therapy, CAR-T, checkpoint inhibitors:</strong> <strong>none in development for EKC.</strong> (Adenovirus is widely used <em>as</em> a gene-therapy vector — a separate matter that must not be conflated with treating EKC.)</li>
+<li><strong>Receptor-targeted therapy — the most distinctive EKC-specific pipeline:</strong> multivalent <strong>sialic acid derivatives</strong> blocking fiber-knob/GD1a engagement. <strong>ME0322</strong>, a <strong>trivalent</strong> sialic acid derivative (not a dendrimer) designed <em>"with enough flexibility to interact with all three sialic acid binding sites of the fiber knob at once,"</em> was <em>"approximately four orders of magnitude more potent than sialic acid"</em> (Spjut et al.; Arnberg co-author). Follow-up triazole-linked trivalent derivatives were tested against Ad37 infection of human corneal epithelial cells (Caraballo et al., <em>Org Biomol Chem</em> 2015, DOI 10.1039/C5OB01025J). Patent US10011628 (inventors Arnberg, Caraballo, Elofsson) covers multivalent sialic acid derivatives for EKC and is listed as <strong>expired for non-payment</strong>. <em>"No drug based on such blocking for use in the treatment of epidemic keratoconjunctivitis (EKC) has been registered."</em> The originating paper (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/21151139/" target="_blank" rel="noopener noreferrer">PMID 21151139</a></strong>) explicitly proposed sialic-acid-containing topical antivirals for EKC.</li>
+</ul>
+<h3>Surgical and interventional</h3>
+<ul>
+<li><strong>Mechanical removal of conjunctival membranes/pseudomembranes</strong> at the slit lamp: <em>"If a membrane or pseudomembrane is present, it may be peeled off gently, and a topical steroid may be prescribed. If a symblepharon is forming, the membrane or the pseudomembrane should be removed"</em> (secondary clinical reference). The 2025 algorithm: pseudomembranes → in-office removal plus topical anti-inflammatory treatment.</li>
+<li><strong>In-office povidone-iodine irrigation/lavage</strong> is the other procedural intervention.</li>
+<li>No corneal transplantation or other major ocular surgery is standard for EKC in the retrieved literature.</li>
+</ul>
+<h3>Supportive and rehabilitative</h3>
+<p>Artificial tears, cold compresses, photophobia management, long-term dry-eye management after resolution. <strong>Rehabilitation (PT/OT/speech) is not applicable.</strong></p>
+<h3>Experimental treatments / trials</h3>
+<ul>
+<li><strong>No NCT identifiers were retrieved this session</strong> (ClinicalTrials.gov was not successfully queried). <strong>Flag as a retrieval gap</strong> — query ClinicalTrials.gov directly for "epidemic keratoconjunctivitis" and "adenoviral conjunctivitis."</li>
+<li>Preclinical agents in the Ad5/NZW rabbit model (§15): <strong>FST-100</strong> (dexamethasone 0.1%/PVP-I 0.4%), <strong>filociclovir</strong>, <strong>cyclopentenylcytosine (CPE-C)</strong>, <strong>cobalt chelate CTC-96</strong>, <strong>ranpirnase</strong> (dose-dependent ocular toxicity), <strong>OKG-0301</strong>.</li>
+</ul>
+<h3>Treatment outcomes and adverse events</h3>
+<ul>
+<li>Response rates: see above (31.3% day-6 resolution with PVP-I/dex vs 10.9% vehicle; 77% one-week recovery with 2% PVP-I QID; 81.75% SEI clearance with 0.05% CsA at one month [unverified]).</li>
+<li>Adverse events: PVP-I — transient symptom exacerbation 12–24 h; corticosteroids — prolonged shedding, IOP elevation, SEI rebound; CsA/tacrolimus — ocular discomfort, 3/11 tacrolimus discontinuations, no IOP rise; cidofovir — dose-dependent ocular toxicity and emergence of resistant strains. <strong>No FAERS query was performed.</strong></li>
+</ul>
+<h3>Treatment strategy / algorithm</h3>
+<p>The 2025 <em>Microorganisms</em> review proposes a multimodal algorithm. <strong>These steps come from a model-extracted summary of the paper's later sections and were not confirmed word-for-word</strong> — treat as the review's proposal, to be verified against full text before clinical or knowledge-base use:
+1. <strong>At presentation:</strong> one-time in-office PVP-I — <strong>2.5%</strong> for infants, children and pregnant people; <strong>2.5–5%</strong> otherwise — plus education on artificial tears, cold compresses, hygiene.
+2. <strong>Ongoing:</strong> <em>"patients should be prescribed topical povidone–iodine 1%, four times daily for 7 to 10 days,"</em> with a topical corticosteroid QID for a similar duration (dexamethasone 0.1%, loteprednol, or fluorometholone).
+3. <strong>Follow-up at two weeks:</strong> if SEIs are present, <strong>taper the steroid by one drop per week over four weeks</strong>.
+4. <strong>Persistent/recurrent/steroid-refractory SEIs:</strong> <em>"cyclosporine A 0.05% drops two times a day or topical tacrolimus 0.03% ointment two times a day."</em>
+5. <strong>Pseudomembranes:</strong> in-office removal plus topical anti-inflammatory therapy.</p>
+<p>(The one-time 2.5–5% dose and the 1% QID maintenance are <strong>different steps of the same algorithm</strong>, not a contradiction.) Step 2's routine steroid use sits in <strong>direct tension</strong> with the AAO position that <em>"routine corticosteroid use is not indicated for EKC"</em> and with the shedding-prolongation data — a genuine unresolved disagreement a knowledge base should record as such rather than harmonize.</p>
+<ul>
+<li><strong>Personalized medicine:</strong> no genotype-guided therapy exists. The nearest stratification is <strong>viral-type-aware</strong> management (HAdV-D37/-D64 need far longer PVP-I contact time; HAdV-D54 carries higher SEI risk).</li>
+</ul>
+<hr />
+<h2>13. Prevention</h2>
+<h3>Primary prevention</h3>
+<p>Infection control is the whole of effective primary prevention. <strong>CDC, "Preventing Epidemic Keratoconjunctivitis (EKC)" (page dated Apr. 15, 2024)</strong>, verbatim core list:
+1. <em>"</em><em>Use an EPA-registered disinfectant</em><em> that is effective at killing adenoviruses. Adenoviruses are often resistant to many disinfectants and can survive on surfaces and equipment for extended periods of time."</em>
+2. <em>"</em><em>Ensure that disinfectants are compatible</em><em> with the surfaces and equipment and approved by the manufacturer."</em>
+3. <em>"</em><em>Put on personal protective equipment</em><em>, such as disposable gloves and protective eyewear."</em></p>
+<p>Concentrations and contact times (CDC, verbatim):
+- <strong>Surfaces:</strong> <em>"A bleach-based solution (2,000–5,000 ppm chlorine or 10 to 25 tablespoons of bleach per gallon of water)"</em>; bleach-based solutions <em>"should remain on all surfaces for at least one minute."</em>
+- <strong>Tonometer tips:</strong> <em>"wipe clean and disinfect tonometer tips for 5-10 minutes. Use either 5,000 ppm chlorine or 70% ethyl alcohol"</em>, then rinse and air-dry, if the manufacturer approves.
+- <strong>Explicit negative:</strong> <em>"Data suggest that 70% isopropyl alcohol is not effective against adenovirus."</em></p>
+<p>Outbreak-derived recommendations (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/30521501/" target="_blank" rel="noopener noreferrer">PMID 30521501</a></strong>): <em>"disposable tonometer tips, disinfectants efficacious against adenoviruses for tonometers and slit lamps, and single-use eye drops when available."</em> A 1988 California outbreak report added that tonometer designs and materials vary, so a method suiting one may not suit another, and urged manufacturers to design instruments that can be cleaned and disinfected effectively (CDC MMWR 1988).</p>
+<p>Demonstrated effectiveness: clinic closure for deep cleaning + staff retraining + longer tonometer/slit-lamp disinfection ended the LA outbreak (<em>"No further cases were reported after July 3, 2017"</em>); ward/clinic closure plus <strong>disposable single-patient eye drops</strong> ended a Japanese hospital outbreak that environmental disinfection alone had not (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/18289721/" target="_blank" rel="noopener noreferrer">PMID 18289721</a></strong>); population <strong>compartmentalization</strong> reduced incidence on Oki Island per SEIR modeling.</p>
+<h3>Immunization</h3>
+<p><strong>No vaccine exists or is in use for EKC.</strong> No retrieved source describes an EKC vaccine, and the EKC types are HAdV-D, not the HAdV-4/HAdV-7 respiratory types. <strong>I did not retrieve information on the US military oral adenovirus type 4 and 7 vaccine this session</strong>, so I make no claim about it beyond noting it would not be expected to cover HAdV-D EKC types.</p>
+<h3>Secondary prevention (early detection)</h3>
+<ul>
+<li><strong>Symptomatic triage and case isolation</strong> in eye-care settings; exclusion of symptomatic staff. CDC: facilities have excluded personnel <em>"for at least the duration of viral shedding (approximately 2 weeks), for duration of symptoms, or using a test-based return-to-work criteria."</em></li>
+<li><strong>Point-of-care or PCR confirmation</strong> to avoid unnecessary antibiotics and to trigger infection control — but given POC sensitivity limits (§10), a negative POC test should <strong>not</strong> relax precautions.</li>
+<li><strong>Fellow-eye protection:</strong> Cochrane treated <em>"spread to initially uninvolved fellow eyes"</em> as an outcome; no intervention has demonstrated superiority for it.</li>
+<li><strong>No population-based screening program exists or is recommended.</strong></li>
+</ul>
+<h3>Tertiary prevention</h3>
+<ul>
+<li>Timely <strong>membrane/pseudomembrane removal</strong> to prevent conjunctival scarring and <strong>symblepharon</strong>.</li>
+<li>Judicious anti-inflammatory therapy for SEIs with a <strong>slow taper</strong> (one drop per week over four weeks, per the 2025 algorithm); recognition of steroid dependency (17.5% recurrence).</li>
+<li><strong>Long-term dry-eye surveillance and management</strong> — the 2026 authors recommend counseling about possible long-term dry eye; their suggestion that early anti-inflammatory treatment might reduce goblet-cell loss is <strong>an untested hypothesis</strong>.</li>
+<li>Monitoring for steroid complications (IOP).</li>
+</ul>
+<h3>Genetic screening and counseling</h3>
+<p><strong>Not applicable.</strong> No carrier screening, PGD, prenatal testing, genetic risk stratification or genetic counseling has any role in EKC. NSGC/ACMG/ACOG resources are irrelevant to this MONDO term.</p>
+<h3>Behavioral interventions</h3>
+<p>Hand hygiene; avoid touching/rubbing eyes; don't share towels, pillows, cosmetics or eye drops; discard contaminated contact lenses and cases; stay home and avoid close contact during the shedding window. Standard and consistent across CDC and clinical sources; <strong>no retrieved trial quantifies their individual effect sizes for EKC.</strong></p>
+<h3>Prophylaxis</h3>
+<p><strong>No pharmacologic post-exposure prophylaxis is established.</strong> Povidone-iodine has been proposed in prophylactic roles in clinical commentary; <strong>no retrieved trial supports post-exposure prophylaxis for EKC.</strong></p>
+<hr />
+<h2>14. Other Species / Natural Disease</h2>
+<h3>Taxonomy</h3>
+<ul>
+<li><strong>Human adenoviruses</strong> causing EKC: family <em>Adenoviridae</em>, genus <em>Mastadenovirus</em>, species <em>Human adenovirus D</em>. <strong>NCBI Taxon IDs were not retrieved this session</strong> — pull directly from NCBI Taxonomy.</li>
+<li><strong>Canine adenovirus 1 (CAV-1):</strong> <em>"CAV-1 belongs to the family Adenoviridae, genus Mastadenovirus"</em> (infectious canine hepatitis chapter, PMC7151783).</li>
+</ul>
+<h3>Natural disease in other species</h3>
+<p><strong>EKC as such is a human disease.</strong> The corneotropic HAdV-D types are human viruses, and no retrieved source describes natural EKC in another species. But <strong>adenoviral ocular disease does occur naturally in animals, by a different mechanism:</strong></p>
+<ul>
+<li><strong>Dog — CAV-1 "blue eye" (corneal edema), part of infectious canine hepatitis:</strong></li>
+<li>Occurs in <em>"about 20% of infected animals"</em> and in <em>"0.4% of dogs given a modified-live CAV-1 vaccine strain"</em> (Michigan State University CVM case report, 2025 — <strong>veterinary teaching/trade source, not peer-reviewed primary literature</strong>).</li>
+<li><strong>Mechanism differs from human EKC:</strong> edema appears in the first week of illness and <em>"comes from virus replicating in corneal endothelial cells"</em> (PMC7151783) — <strong>corneal endothelium</strong>, not epithelium/stroma, and with <strong>productive replication</strong>. Older work showed <em>"immune complexes alone can produce the anterior uveitis and corneal edema pattern"</em> (Cornell, 1975).</li>
+<li><strong>Vaccine epidemiology:</strong> CAV-2-based vaccines largely replaced CAV-1 vaccines, making vaccine-associated blue eye uncommon; edema rate with CAV-2 vaccines is <em>"below 1%"</em> (VIN). A 2023 study examined juvenile canine keratouveitis and whether wild-type CAV-1 could be responsible even where CAV-2 vaccination is used (Joyce et al., University of Glasgow, eprints 295760).</li>
+<li>Veterinary caution: glaucoma can mimic blue eye, so a dog with a blue eye should be assessed for glaucoma promptly (VIN).</li>
+<li><strong>Non-human primates:</strong> adenoviruses cause <strong>pneumonia and hepatitis</strong> in primate colonies (a 2009 titi monkey outbreak from a novel adenovirus in which 19 of 23 affected animals died or were euthanized, PMC3136464; a 1978 fatal adenoviral pneumonia cluster in laboratory-reared primates, PMC2018199). A 2013 review noted adenoviral conjunctivitis <em>"has been linked to primate outbreaks,"</em> but <em>"the main evidence comes from fecal surveys of asymptomatic animals"</em> (PMC3136464). A 1969 <em>Nature</em> paper titled "Viral induced simian conjunctivitis" exists in reference lists but <strong>I could not retrieve it</strong>. <strong>Record primate adenoviral conjunctivitis as poorly documented.</strong></li>
+<li>Macaque adenovirus typing from rhesus/cynomolgus fecal samples did not report conjunctivitis (CDC EID 18(7), 11-1665).</li>
+</ul>
+<h3>Breed, gene, OMIA</h3>
+<ul>
+<li><strong>Breed (VBO):</strong> no breed predisposition retrieved; <strong>not applicable</strong> as currently known.</li>
+<li><strong>Orthologous genes:</strong> <strong>not applicable</strong> — there is no host causal gene to orthologize. Conserved <em>host</em> molecules of interest (sialylated glycoproteins, CD46, SRC, PTK2/FAK, MAPK14, RELA, CXCL8, CAV1) are broadly conserved in mammals, but <strong>no EKC-specific cross-species gene annotation was retrieved</strong> and NCBI Gene IDs were not pulled this session.</li>
+<li><strong>OMIA:</strong> <strong>no OMIA entry retrieved.</strong> OMIA catalogs inherited animal traits, so canine adenoviral blue eye would not have a Mendelian OMIA entry in any case.</li>
+</ul>
+<h3>Comparative biology</h3>
+<ul>
+<li><strong>Comparative pathology:</strong> human EKC = epithelial infection + <strong>immune-mediated, largely non-replicative</strong> stromal infiltrates, chronic/recurrent. Canine CAV-1 blue eye = <strong>productive endothelial infection</strong> plus immune-complex uveitis, acute. Same virus family, different cell target, different tissue layer, different kinetics. <strong>Do not treat canine blue eye as an animal model of EKC.</strong></li>
+<li><strong>Evolutionary conservation of mechanism:</strong> the conserved elements are (a) adenoviral capsid architecture and receptor-engagement strategy, and (b) conserved innate signaling (Src/FAK → p38 → NF-κB → CXCL8-family chemokines → neutrophil recruitment) — which is why a mouse cornea responds to human HAdV-D37 capsid despite being non-permissive for replication. <strong>No HomoloGene/OrthoMCL/Alliance query was performed.</strong></li>
+</ul>
+<h3>Transmission</h3>
+<ul>
+<li><strong>Zoonotic potential of EKC: none documented.</strong> No retrieved source reports animal-to-human or human-to-animal transmission of EKC-causing HAdV-D types; human adenoviruses are generally species-restricted.</li>
+<li><strong>Cross-species susceptibility (experimental, not natural):</strong> HAdV-5 is the one human type that <em>"has the ability to extend its host range to permit replication in the eyes of New Zealand rabbits"</em> — the basis of the rabbit antiviral model (§15). Mouse corneas permit <strong>entry and early gene expression but not productive replication</strong> of HAdV-D37.</li>
+</ul>
+<hr />
+<h2>15. Model Organisms</h2>
+<h3>Mouse — intrastromal HAdV-D37 keratitis (the principal mechanistic model)</h3>
+<ul>
+<li><strong>Species/strain:</strong> <em>Mus musculus</em>, <strong>C57BL/6j</strong>.</li>
+<li><strong>Induction:</strong> <em>"Adenovirus keratitis was induced in C57Bl/6j mice by intrastromal injection of human adenovirus species D type 37 (HAdV-D37) with a heat-pulled, glass, micropipette needle under compressed air."</em> The original model paper is Chintakuntlawar et al. (2007) — <strong>cited within other papers but not retrieved directly this session; pull the original methods.</strong></li>
+<li><strong>Key property — host-response isolation:</strong> <em>"Intracorneal injection of HAdV-37 does not result in productive viral replication in this mouse model. However, virus does successfully enter the corneal cells and early viral genes are expressed."</em> It is therefore a model of <strong>adenoviral immunopathology</strong>, not of adenoviral replication.</li>
+<li><strong>Phenotype recapitulation (good for the late lesion):</strong> <em>"opacities in HAdV-D37 injected corneas were seen as early as 1 day after infection, and appeared to peak at 4 days. The opacities then regressed slowly but in approximately one-third of mice recurred as characteristic subepithelial infiltrates at about 6 weeks after infection."</em> Leukocyte kinetics match human biology: <em>"the onset of clinically evident stromal inflammation ... typically appears at 24 hours after infection, and by flow cytometry, polymorphonuclear neutrophils form the initial burst of infiltrating leukocytes."</em> <strong>Recurrent SEIs — the defining human feature — are reproduced.</strong></li>
+<li><strong>Mechanistic findings generated:</strong> capsid-as-PAMP with viral DNA insufficient (Chintakuntlawar et al., <em>PLoS Pathog</em> 2010); <strong>MyD88</strong> dependence (Zhou et al.); <strong>CXCL1/CXCR2</strong> in neutrophil chemotaxis; <strong>c-fms⁺ macrophage</strong> contribution via <strong>MaFIA</strong> conditional-depletion mice.</li>
+<li><strong>Limitations:</strong> no productive replication (antiviral efficacy cannot be meaningfully tested); intrastromal injection bypasses the epithelium and the natural route; mouse cornea lacks the human receptor glycobiology relevant to tropism; conjunctival/membranous disease and goblet-cell sequelae are not its focus.</li>
+</ul>
+<h3>Rabbit — Ad5/NZW ocular model (the principal antiviral-efficacy model)</h3>
+<ul>
+<li><strong>Species:</strong> <em>Oryctolagus cuniculus</em>, <strong>New Zealand White</strong>.</li>
+<li><strong>Induction:</strong> corneal <strong>scarification</strong> then topical inoculation — <em>"2 × 10^6 plaque-forming-units (PFU) of adenovirus type 5 (Ad5)"</em>. Rationale: Ad5 is the one human type replicating in NZW rabbit eyes.</li>
+<li><strong>Standard positive control:</strong> <strong>0.5% cidofovir.</strong></li>
+<li><strong>Agents evaluated:</strong> <strong>FST-100</strong> (dexamethasone 0.1%/PVP-I 0.4%) — Clement C, Capriotti JA, Kumar M, et al., <em>Invest Ophthalmol Vis Sci</em> 2011;52(1):339–344 (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/20702820/" target="_blank" rel="noopener noreferrer">PMID 20702820</a></strong>): corneas inoculated with Ad5, treated 7 days with FST-100, 0.5% cidofovir, tobramycin/dexamethasone, or balanced salt solution; <strong>FST-100 gave the lowest clinical scores</strong>, and <em>"FST-100 and 0.5% cidofovir were both equally effective in reducing viral titers and decreasing the duration of viral shedding."</em> Also <strong>filociclovir</strong> (<em>"non-toxic to rabbit eyes, and demonstrated antiviral activity in the Ad5/NZW rabbit ocular model"</em>), <strong>3% CPE-C</strong> (<em>"comparable antiviral activity to the positive control, 0.5% cidofovir"</em>), <strong>CTC-96</strong> cobalt chelate, <strong>OKG-0301</strong>, and <strong>ranpirnase</strong> (<em>"dose dependent ocular toxicity"</em>).</li>
+<li><strong>Limitations:</strong> uses <strong>HAdV-C5</strong>, not an EKC-causing HAdV-D type; requires epithelial scarification; measures acute replication/shedding rather than the late immune SEI phenotype defining human EKC; several studies are company-linked or early-stage, and <em>"none of these antiviral agents have thus far been approved for use."</em></li>
+</ul>
+<h3>In vitro and tissue-engineered systems</h3>
+<ul>
+<li><strong>Primary human corneal keratocyte / fibroblast cultures</strong> — substrate for the Src/FAK/p38/NF-κB/CXCL8 work (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a></strong>; PMC2797044; PMC2265692), including <strong>siRNA knockdown</strong> of p38 MAPK and NFκB p65 and pharmacologic inhibition with <strong>PP2</strong>.</li>
+<li><strong>Human corneal epithelial cell lines</strong> — GD1a/sialic acid receptor work and testing of trivalent sialic acid inhibitors against Ad37 (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/21151139/" target="_blank" rel="noopener noreferrer">PMID 21151139</a></strong>; Caraballo et al. 2015).</li>
+<li><strong>3D "corneal facsimile"</strong> — keratocytes in collagen with added neutrophils; closest in vitro recapitulation of SEI formation: <em>"within 1 h, neutrophils had migrated upward (against gravity) to form focal infiltrates that mimicked SEI"</em>; CXCL8 induction was <strong>dose-responsive</strong> to viral input (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a></strong>).</li>
+<li><strong>Virus-inactivation discrimination assays:</strong> heat-inactivated virus <em>"did not induce CXCL8,"</em> UV-inactivated virus still did — the in vitro basis for capsid-as-PAMP.</li>
+<li><strong>Structural biology:</strong> fiber-knob/glycan complex — <strong>PDB 3N0I</strong>.</li>
+<li><strong>Not available / not found:</strong> no <strong>cotton rat</strong> adenoviral keratoconjunctivitis model (cotton rats serve adenoviral <em>respiratory</em> work); <strong>no zebrafish, Drosophila, C. elegans or yeast</strong> model is applicable; <strong>no iPSC-derived corneal organoid</strong> EKC model retrieved; <strong>no germline-engineered mouse created specifically for EKC</strong> beyond immune-pathway knockouts and MaFIA depletion mice on standard backgrounds. <strong>No IMPC/KOMP/IMSR/MMRRC/EMMA entry for an EKC model was retrieved</strong> — expected, since the models are infection-induced.</li>
+</ul>
+<h3>Model resources</h3>
+<p><strong>MGI</strong> (mouse alleles for the immune genes studied: <em>Myd88</em>, <em>Cxcr2</em>, <em>Csf1r</em>), <strong>IMSR/JAX</strong> for C57BL/6J and MaFIA (<em>Csf1r</em>-driven) mice, <strong>Cellosaurus/ATCC</strong> for human corneal cell lines. <strong>Specific accession numbers were not retrieved this session</strong> — look them up rather than copying from here.</p>
+<h3>Applications</h3>
+<p>Mouse model → innate immune mechanism of SEI, PAMP identification, chemokine and leukocyte biology, recurrence. Rabbit model → antiviral/antiseptic/steroid efficacy, viral titer and shedding duration, ocular toxicity. Cell and 3D systems → receptor usage, entry route, signaling dissection, SEI morphogenesis, inhibitor screening. <strong>No single model captures both the virology and the immunopathology of human EKC — the central methodological limitation of the field.</strong></p>
+<hr />
+<h2>16. Consolidated Ontology Term Suggestions</h2>
+<p>All identifiers below were resolved against the <strong>EBI OLS4 search API in this session</strong>. Blank or "not resolved" entries mean retrieval failed (connection refused) or the exact label returned no match — <strong>not</strong> that no term exists. Do not substitute remembered IDs for the blanks.</p>
+<h3>Disease</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>ID</th>
+<th>Verified</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>epidemic keratoconjunctivitis</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/MONDO_0001615" target="_blank" rel="noopener noreferrer">MONDO:0001615</a></strong></td>
+<td>yes (label, definition, synonym, xrefs)</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Phenotypes (HPO)</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>HPO ID</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keratoconjunctivitis</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0001096" target="_blank" rel="noopener noreferrer">HP:0001096</a></strong></td>
+<td>resolved</td>
+</tr>
+<tr>
+<td>Subepithelial corneal opacities</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0008039" target="_blank" rel="noopener noreferrer">HP:0008039</a></strong></td>
+<td>resolved — <strong>best match for SEIs</strong></td>
+</tr>
+<tr>
+<td>Corneal opacity</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0007957" target="_blank" rel="noopener noreferrer">HP:0007957</a></strong></td>
+<td>resolved</td>
+</tr>
+<tr>
+<td>Corneal scarring</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0000559" target="_blank" rel="noopener noreferrer">HP:0000559</a></strong></td>
+<td>resolved</td>
+</tr>
+<tr>
+<td>Reduced visual acuity</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0007663" target="_blank" rel="noopener noreferrer">HP:0007663</a></strong></td>
+<td>resolved</td>
+</tr>
+<tr>
+<td>Keratoconjunctivitis sicca (related synonym "Dry eye syndrome")</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0001097" target="_blank" rel="noopener noreferrer">HP:0001097</a></strong></td>
+<td>resolved — for post-infectious dry eye</td>
+</tr>
+<tr>
+<td>Lymphadenopathy</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0002716" target="_blank" rel="noopener noreferrer">HP:0002716</a></strong></td>
+<td>resolved — generic; a <em>preauricular</em>-specific term returned <strong>0 hits</strong></td>
+</tr>
+<tr>
+<td>Palpebral edema (exact synonym "Eyelid edema")</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0100540" target="_blank" rel="noopener noreferrer">HP:0100540</a></strong></td>
+<td>resolved</td>
+</tr>
+<tr>
+<td>Fever</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0001945" target="_blank" rel="noopener noreferrer">HP:0001945</a></strong></td>
+<td>resolved — PCF, not EKC</td>
+</tr>
+<tr>
+<td>Pharyngitis</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0025439" target="_blank" rel="noopener noreferrer">HP:0025439</a></strong></td>
+<td>resolved — PCF, not EKC</td>
+</tr>
+<tr>
+<td>Keratitis</td>
+<td>not resolved</td>
+<td>API connection refused; term very likely exists — verify</td>
+</tr>
+<tr>
+<td>Conjunctivitis</td>
+<td>not resolved</td>
+<td>API connection refused — verify</td>
+</tr>
+<tr>
+<td>Photophobia</td>
+<td>not resolved</td>
+<td>API connection refused — verify</td>
+</tr>
+<tr>
+<td>Eye pain</td>
+<td>not resolved</td>
+<td>API connection refused — verify</td>
+</tr>
+<tr>
+<td>Abnormal lacrimation</td>
+<td>not resolved</td>
+<td>API connection refused — verify</td>
+</tr>
+<tr>
+<td>Blurred vision</td>
+<td>not resolved</td>
+<td>API connection refused — verify</td>
+</tr>
+<tr>
+<td>Conjunctival hemorrhage</td>
+<td>not found</td>
+<td>top hit was unrelated — verify directly in HPO</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Anatomy (UBERON)</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Structure</th>
+<th>UBERON ID</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>substantia propria of cornea (exact synonym "corneal stroma")</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/UBERON_0001777" target="_blank" rel="noopener noreferrer">UBERON:0001777</a></strong></td>
+<td>resolved — <strong>site of SEIs</strong></td>
+</tr>
+<tr>
+<td>palpebral conjunctiva</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/UBERON_0001812" target="_blank" rel="noopener noreferrer">UBERON:0001812</a></strong></td>
+<td>resolved</td>
+</tr>
+<tr>
+<td>eyelid</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/UBERON_0001711" target="_blank" rel="noopener noreferrer">UBERON:0001711</a></strong></td>
+<td>resolved</td>
+</tr>
+<tr>
+<td>lacrimal gland</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/UBERON_0001817" target="_blank" rel="noopener noreferrer">UBERON:0001817</a></strong></td>
+<td>resolved</td>
+</tr>
+<tr>
+<td>lymph node</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/UBERON_0000029" target="_blank" rel="noopener noreferrer">UBERON:0000029</a></strong></td>
+<td>resolved</td>
+</tr>
+<tr>
+<td>nasopharynx</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/UBERON_0001728" target="_blank" rel="noopener noreferrer">UBERON:0001728</a></strong></td>
+<td>resolved — PCF, not EKC</td>
+</tr>
+<tr>
+<td>cornea</td>
+<td>not resolved</td>
+<td>API connection refused — verify</td>
+</tr>
+<tr>
+<td>conjunctiva</td>
+<td>not resolved</td>
+<td>API connection refused — verify</td>
+</tr>
+<tr>
+<td>corneal epithelium</td>
+<td>not resolved</td>
+<td>API connection refused — verify</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Cell types (CL)</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Cell type</th>
+<th>CL ID</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>corneal epithelial cell</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/CL_0000575" target="_blank" rel="noopener noreferrer">CL:0000575</a></strong></td>
+<td>primary site of productive infection</td>
+</tr>
+<tr>
+<td>keratocyte</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/CL_0002363" target="_blank" rel="noopener noreferrer">CL:0002363</a></strong></td>
+<td>CXCL8 source driving SEI formation</td>
+</tr>
+<tr>
+<td>neutrophil</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/CL_0000775" target="_blank" rel="noopener noreferrer">CL:0000775</a></strong></td>
+<td>first and dominant SEI infiltrate</td>
+</tr>
+<tr>
+<td>macrophage</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/CL_0000235" target="_blank" rel="noopener noreferrer">CL:0000235</a></strong></td>
+<td>co-infiltrating; MaFIA depletion studies</td>
+</tr>
+<tr>
+<td>dendritic cell</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/CL_0000451" target="_blank" rel="noopener noreferrer">CL:0000451</a></strong></td>
+<td>adaptive priming (less characterized in EKC)</td>
+</tr>
+<tr>
+<td>conjunctiva goblet cell</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/CL_2000084" target="_blank" rel="noopener noreferrer">CL:2000084</a></strong></td>
+<td>long-term depletion → dry eye</td>
+</tr>
+<tr>
+<td>goblet cell (generic)</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/CL_0000160" target="_blank" rel="noopener noreferrer">CL:0000160</a></strong></td>
+<td>broader alternative</td>
+</tr>
+<tr>
+<td>natural killer cell</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/CL_0000623" target="_blank" rel="noopener noreferrer">CL:0000623</a></strong></td>
+<td>recruited but HLA-E-inhibited</td>
+</tr>
+<tr>
+<td>T cell</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/CL_0000084" target="_blank" rel="noopener noreferrer">CL:0000084</a></strong></td>
+<td>adaptive response</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Biological processes (GO)</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Process</th>
+<th>GO ID</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>neutrophil chemotaxis</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/GO_0030593" target="_blank" rel="noopener noreferrer">GO:0030593</a></strong></td>
+<td>resolved — core to SEI formation</td>
+</tr>
+<tr>
+<td>chemokine-mediated signaling pathway</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/GO_0070098" target="_blank" rel="noopener noreferrer">GO:0070098</a></strong></td>
+<td>resolved</td>
+</tr>
+<tr>
+<td>p38MAPK cascade</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/GO_0038066" target="_blank" rel="noopener noreferrer">GO:0038066</a></strong></td>
+<td>resolved</td>
+</tr>
+<tr>
+<td>cornification</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/GO_0070268" target="_blank" rel="noopener noreferrer">GO:0070268</a></strong></td>
+<td>resolved, but <strong>relevance questionable</strong> — conjunctival squamous metaplasia is not cornification proper; use with caution or omit</td>
+</tr>
+<tr>
+<td>viral entry into host cell</td>
+<td>not resolved as exact label</td>
+<td>top hits were narrower child terms (e.g. <a href="http://purl.obolibrary.org/obo/GO_0039664" target="_blank" rel="noopener noreferrer">GO:0039664</a>) — verify directly</td>
+</tr>
+<tr>
+<td>inflammatory response</td>
+<td>not resolved</td>
+<td>API connection refused — verify</td>
+</tr>
+<tr>
+<td>I-κB kinase/NF-κB signaling</td>
+<td>not resolved</td>
+<td>API connection refused — verify</td>
+</tr>
+<tr>
+<td>type I interferon / interferon-beta production</td>
+<td>not resolved</td>
+<td>API connection refused — verify</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Clinical interventions (NCIT)</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Intervention</th>
+<th>NCIT ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Povidone-Iodine</td>
+<td><strong>NCIT:C766</strong></td>
+</tr>
+<tr>
+<td>Dexamethasone</td>
+<td><strong>NCIT:C422</strong></td>
+</tr>
+<tr>
+<td>Cyclosporine</td>
+<td><strong>NCIT:C406</strong></td>
+</tr>
+<tr>
+<td>Tacrolimus</td>
+<td><strong>NCIT:C1311</strong></td>
+</tr>
+<tr>
+<td>Cidofovir</td>
+<td><strong>NCIT:C1600</strong></td>
+</tr>
+<tr>
+<td>Ganciclovir</td>
+<td><strong>NCIT:C517</strong></td>
+</tr>
+<tr>
+<td>Cold Compress</td>
+<td><strong>NCIT:C153474</strong></td>
+</tr>
+<tr>
+<td>Topical Route of Administration (exact synonym "Topical")</td>
+<td><strong>NCIT:C38304</strong></td>
+</tr>
+<tr>
+<td>Artificial tears</td>
+<td><strong>not resolved</strong> — no exact-label match (top hit NCIT:C131704 "Use Artificial Tears Question" is a questionnaire item, <strong>not</strong> the intervention). Verify directly</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>CHEBI</h3>
+<p><strong>No CHEBI identifiers were retrieved this session.</strong> Chemical entities needing CHEBI terms: povidone-iodine, dexamethasone, cyclosporin A, tacrolimus, cidofovir, ganciclovir, trifluridine, vidarabine, benzalkonium chloride, N-chlorotaurine, sodium hypochlorite, ethanol, sialic acid (N-acetylneuraminic acid). Pull these from CHEBI directly.</p>
+<hr />
+<h2>17. Curation Notes, Conflicts, and Gaps</h2>
+<p><strong>Conflicts a knowledge base should preserve rather than resolve:</strong>
+1. <strong>SEI frequency:</strong> ~one-third (one review) vs <strong>60% in a recent large study</strong> and <strong>47% at 2 years</strong> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a></strong>). Likely cohort-severity and viral-type dependent.
+2. <strong>Membrane frequency:</strong> <em>"¼–½ of infected eyes"</em> (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a></strong>) vs ~25% of cases (EyeWiki) vs one-third of <strong>severe</strong> cases (Medscape-hosted).
+3. <strong>US burden:</strong> &gt;6 million AIC/year (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/40871219/" target="_blank" rel="noopener noreferrer">PMID 40871219</a></strong>) vs up to 20 million adenoviral ocular cases/year (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/29664772/" target="_blank" rel="noopener noreferrer">PMID 29664772</a></strong>) vs 15–20 million viral conjunctivitis/year (another review). <strong>None is EKC-specific.</strong>
+4. <strong>Routine corticosteroids:</strong> central to the 2025 proposed algorithm vs <em>"routine corticosteroid use is not indicated for EKC"</em> (AAO) plus shedding-prolongation data.
+5. <strong>AdenoPlus sensitivity:</strong> 39.5% / 50% / 85% / 93% across studies; specificity consistently 82–98%.
+6. <strong>MONDO <code>rare</code> subset tag</strong> vs millions of annual adenoviral conjunctivitis cases.
+7. <strong>MeSH mapping:</strong> MONDO lists none; KEGG maps to D007639 ("Keratoconjunctivitis"), broader than EKC.</p>
+<p><strong>Explicitly unverified figures (model-extracted from a review's unread sections — do not enter as sourced facts without full-text check):</strong> corneal involvement ~80% of EKC; SEI onset 1–3 weeks post-acute; 0.05% cyclosporine 81.75% SEI clearance with 11.12% recurrence; tacrolimus adverse effects 17.8%; BAK anti-adenoviral above 0.1%; the 2025 algorithm's exact dosing steps; the Johnson et al. 2021 AdenoPlus 93%/82% reconciliation.</p>
+<p><strong>Retrieval gaps this session (absences of retrieval, not of evidence):</strong> ClinicalTrials.gov NCT identifiers; NCBI Taxonomy IDs for specific HAdV types; MeSH browser confirmation; WHO ICD-11 browser confirmation of 1D84.0; original Chintakuntlawar 2007 model methods; <strong><a href="https://pubmed.ncbi.nlm.nih.gov/2078963/" target="_blank" rel="noopener noreferrer">PMID 2078963</a></strong> (symblepharon) full content; <strong><a href="https://pubmed.ncbi.nlm.nih.gov/23945769/" target="_blank" rel="noopener noreferrer">PMID 23945769</a></strong> (four-state outbreaks) full content; Japanese NIID/IDWR national incidence series; GBD/DALY and formal QOL-instrument data for EKC; EKC-specific omics datasets (GEO/PRIDE/MetaboLights); OMIA adenovirus entries; the 1969 <em>Nature</em> simian conjunctivitis paper; CHEBI IDs; and the nine ontology lookups lost to connection refusals (listed in §16).</p>
+<hr />
+<h2>Sources</h2>
+<ul>
+<li>Jonas RA, Ung L, Rajaiya J, Chodosh J. Mystery eye: Human adenovirus and the enigma of epidemic keratoconjunctivitis. <em>Prog Retin Eye Res</em> 2020;76. <a href="https://pubmed.ncbi.nlm.nih.gov/31891773/" target="_blank" rel="noopener noreferrer">PMID 31891773</a>. <a href="https://pubmed.ncbi.nlm.nih.gov/31891773/">pubmed.ncbi.nlm.nih.gov/31891773</a></li>
+<li>Nilsson EC, Storm RJ, Bauer J, et al. The GD1a glycan is a cellular receptor for adenoviruses causing epidemic keratoconjunctivitis. <em>Nat Med</em> 2011;17(1). <a href="https://pubmed.ncbi.nlm.nih.gov/21151139/" target="_blank" rel="noopener noreferrer">PMID 21151139</a>. <a href="https://pubmed.ncbi.nlm.nih.gov/21151139/">pubmed.ncbi.nlm.nih.gov/21151139</a></li>
+<li>Rajaiya J, Saha A, Zhou X, Chodosh J. Human Adenovirus Species D Interactions with Corneal Stromal Cells. <em>Viruses</em> 2021;13(12):2505. <a href="https://pubmed.ncbi.nlm.nih.gov/34960773/" target="_blank" rel="noopener noreferrer">PMID 34960773</a>. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8709199">PMC8709199</a></li>
+<li>Rajaiya J, Saha A, Ismail AM, Zhou X, Su T, Chodosh J. Adenovirus and the Cornea: More Than Meets the Eye. <em>Viruses</em> 2021;13(2):293. <a href="https://pubmed.ncbi.nlm.nih.gov/33668417/" target="_blank" rel="noopener noreferrer">PMID 33668417</a>. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7917768">PMC7917768</a></li>
+<li>Ismail AM, Zhou X, Dyer DW, Seto D, Rajaiya J, Chodosh J. Genomic foundations of evolution and ocular pathogenesis in human adenovirus species D. <em>FEBS Lett</em> 2019;593(24):3583–3608. <a href="https://pubmed.ncbi.nlm.nih.gov/31769017/" target="_blank" rel="noopener noreferrer">PMID 31769017</a>. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7185199">PMC7185199</a></li>
+<li>Pennington MR, Saha A, Painter DF, et al. Disparate Entry of Adenoviruses Dictates Differential Innate Immune Responses on the Ocular Surface. <em>Microorganisms</em> 2019;7(9):351. <a href="https://pubmed.ncbi.nlm.nih.gov/31540200/" target="_blank" rel="noopener noreferrer">PMID 31540200</a>. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6780103">PMC6780103</a></li>
+<li>Chigbu DI, Labib BA. Pathogenesis and management of adenoviral keratoconjunctivitis. <em>Infect Drug Resist</em> 2018;11:981–993. <a href="https://pubmed.ncbi.nlm.nih.gov/30046247/" target="_blank" rel="noopener noreferrer">PMID 30046247</a>. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6054290">PMC6054290</a></li>
+<li>Labib BA, Minhas BK, Chigbu DI. Management of Adenoviral Keratoconjunctivitis: Challenges and Solutions. <em>Clin Ophthalmol</em> 2020;14:837–852. <a href="https://pubmed.ncbi.nlm.nih.gov/32256043/" target="_blank" rel="noopener noreferrer">PMID 32256043</a>. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7094151">PMC7094151</a></li>
+<li>Shunmugam M, Giovannetti F, Yeung SN, Iovieno A. An Update on Viral Conjunctivitis Treatment Strategies: A Narrative Literature Review. <em>Microorganisms</em> 2025;13(8):1712. <a href="https://pubmed.ncbi.nlm.nih.gov/40871219/" target="_blank" rel="noopener noreferrer">PMID 40871219</a>. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12388293">PMC12388293</a></li>
+<li>Garcia-Zalisnak D, Rapuano C, Sheppard JD, Davis AR. Adenovirus Ocular Infections: Prevalence, Pathology, Pitfalls, and Practical Pointers. <em>Eye Contact Lens</em> 2018;44 Suppl 1:S1–S7. <a href="https://pubmed.ncbi.nlm.nih.gov/29664772/" target="_blank" rel="noopener noreferrer">PMID 29664772</a>. <a href="https://pubmed.ncbi.nlm.nih.gov/29664772/">pubmed.ncbi.nlm.nih.gov/29664772</a></li>
+<li>Liu SH, et al. Topical pharmacologic interventions versus placebo for epidemic keratoconjunctivitis. <em>Cochrane Database Syst Rev</em> 2022;CD013520.pub2. <a href="https://pubmed.ncbi.nlm.nih.gov/35238405/" target="_blank" rel="noopener noreferrer">PMID 35238405</a>. <a href="https://cochranelibrary.com/cdsr/doi/10.1002/14651858.CD013520.pub2/information">cochranelibrary.com</a></li>
+<li>Pepose JS, Narvekar A, Liu W, Haque R. A randomized controlled trial of povidone-iodine/dexamethasone ophthalmic suspension for acute viral conjunctivitis. <em>Clin Ophthalmol</em> 2019;13:535–544. <a href="https://pubmed.ncbi.nlm.nih.gov/30962674/" target="_blank" rel="noopener noreferrer">PMID 30962674</a>. <a href="https://www.pubmed.gov/30962674/">pubmed.gov/30962674</a></li>
+<li>Clement C, Capriotti JA, Kumar M, et al. Clinical and antiviral efficacy of an ophthalmic formulation of dexamethasone povidone-iodine in a rabbit model of adenoviral keratoconjunctivitis. <em>Invest Ophthalmol Vis Sci</em> 2011;52(1):339–344. <a href="https://pubmed.ncbi.nlm.nih.gov/20702820/" target="_blank" rel="noopener noreferrer">PMID 20702820</a>. <a href="https://www.pubmed.gov/20702820/">pubmed.gov/20702820</a></li>
+<li>O'Yong K, Killerby M, Pan C-Y, et al. Outbreak of Epidemic Keratoconjunctivitis Caused by Human Adenovirus Type D53 in an Eye Care Clinic — Los Angeles County, 2017. <em>MMWR</em> 2018;67(48):1347–1349. <a href="https://pubmed.ncbi.nlm.nih.gov/30521501/" target="_blank" rel="noopener noreferrer">PMID 30521501</a>. <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6329482/">PMC6329482</a></li>
+<li>CDC. Preventing Epidemic Keratoconjunctivitis (EKC). Apr 15, 2024. <a href="https://www.cdc.gov/conjunctivitis/clinical/prevent-ekc.html">cdc.gov</a></li>
+<li>CDC. Conjunctivitis — healthcare personnel epidemiology and control. <a href="https://www.cdc.gov/infection-control/hcp/healthcare-personnel-epidemiology-control/conjunctivitis.html">cdc.gov</a></li>
+<li>CDC MMWR 1988. Epidemic keratoconjunctivitis in an ophthalmology clinic — California. <a href="https://www.cdc.gov/mmwr/preview/mmwrhtml/00001741.htm">cdc.gov</a></li>
+<li>Nosocomial outbreak of epidemic keratoconjunctivitis accompanying environmental contamination with adenoviruses. <a href="https://pubmed.ncbi.nlm.nih.gov/18289721/" target="_blank" rel="noopener noreferrer">PMID 18289721</a>. <a href="https://pubmed.ncbi.nlm.nih.gov/18289721/">pubmed.ncbi.nlm.nih.gov/18289721</a></li>
+<li>HAdV-D53 genome and recombination analysis. <a href="https://pubmed.ncbi.nlm.nih.gov/19492050/" target="_blank" rel="noopener noreferrer">PMID 19492050</a>. <a href="https://pmc.ncbi.nlm.nih.gov/articles/pmid/19492050">PMC (pmid/19492050)</a></li>
+<li>HAdV-D recombination analysis. <em>Sci Rep</em> srep01812. <a href="https://www.nature.com/articles/srep01812">nature.com/articles/srep01812</a></li>
+<li>Human adenovirus species D genome mining review. <em>Front Microbiol</em> 2018;9:2178. <a href="https://www.frontiersin.org/articles/10.3389/fmicb.2018.02178/full">frontiersin.org</a></li>
+<li>Chintakuntlawar AV, et al. Viral capsid is a pathogen-associated molecular pattern in adenovirus keratitis. <em>PLoS Pathog</em> 2010. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2956677">PMC2956677</a></li>
+<li>Specific NFκB subunit activation and kinetics of cytokine induction in adenoviral keratitis. <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2797044/">PMC2797044</a></li>
+<li>Src/p38 MAPK signaling in adenoviral keratitis. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2265692">PMC2265692</a></li>
+<li>HLA-E upregulation and NK response on infected ocular epithelium. <em>Mucosal Immunol</em> 2015. <a href="https://www.nature.com/articles/mi201547">nature.com/articles/mi201547</a></li>
+<li>Taş MM, et al. Long-term effects of adenoviral keratoconjunctivitis on conjunctival goblet cell density and tear film parameters. <em>BMC Ophthalmol</em> 2026. DOI 10.1186/s12886-026-04844-3. <a href="https://link.springer.com/article/10.1186/s12886-026-04844-3">link.springer.com</a></li>
+<li>Review of Optometry (trade press). Adenoviral keratoconjunctivitis leads to persistent ocular surface damage. <a href="https://www.reviewofoptometry.com/news/article/adenoviral-keratoconjunctivitis-leads-to-persistent-ocular-surface-damage">reviewofoptometry.com</a></li>
+<li>Predictive Accuracy and Densitometric Analysis of Point-of-Care Immunoassay for Adenoviral Conjunctivitis (Johnson et al. 2021). <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8399540/">PMC8399540</a></li>
+<li>Sensitivity and specificity of the AdenoPlus test for diagnosing adenoviral conjunctivitis. <a href="https://vivo.weill.cornell.edu/display/pubid23307204">vivo.weill.cornell.edu</a></li>
+<li>NICE MIB46. AdenoPlus point-of-care test for diagnosing adenoviral conjunctivitis — Evidence review. <a href="https://nice.org.uk/advice/mib46/chapter/Evidence-review">nice.org.uk</a></li>
+<li>Clinical signs distinguishing viral from bacterial conjunctivitis. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6135020">PMC6135020</a> ; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7075432">PMC7075432</a></li>
+<li>Spjut S, et al. A Potent Trivalent Sialic Acid Inhibitor of Adenovirus Type 37 Infection of Human Corneal Cells. <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3210828/">PMC3210828</a></li>
+<li>Caraballo R, Elofsson M, Arnberg N, et al. Trivalent sialic acid derivatives against Ad37. <em>Org Biomol Chem</em> 2015. DOI 10.1039/C5OB01025J. <a href="https://pubs.rsc.org/en/Content/ArticleLanding/2015/OB/C5OB01025J">pubs.rsc.org</a></li>
+<li>US Patent 10011628 — Multivalent sialic acid derivatives. <a href="https://patents.google.com/patent/US10011628">patents.google.com</a></li>
+<li>Ad5/NZW rabbit ocular model studies (filociclovir, CPE-C, CTC-96, OKG-0301, ranpirnase). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3053283">PMC3053283</a> ; <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1502138/">PMC1502138</a></li>
+<li>AAO EyeNet. Epidemic Keratoconjunctivitis: Prevention Strategies. <a href="https://aao.org/eyenet/article/epidemic-keratoconjunctivitis-prevention-strategie">aao.org</a></li>
+<li>AAO EyeNet. Povidone-Iodine Plus Dexamethasone for Adenoviral Conjunctivitis. <a href="https://www.aao.org/eyenet/article/povidone-iodine-plus-dexamethasone">aao.org</a></li>
+<li>EyeWiki. Epidemic Keratoconjunctivitis. <a href="https://eyewiki.aao.org/Epidemic_Keratoconjunctivitis">eyewiki.aao.org</a></li>
+<li>Symblepharon formation in epidemic keratoconjunctivitis. <a href="https://pubmed.ncbi.nlm.nih.gov/2078963/" target="_blank" rel="noopener noreferrer">PMID 2078963</a>. <a href="https://pubmed.ncbi.nlm.nih.gov/2078963/">pubmed.ncbi.nlm.nih.gov/2078963</a></li>
+<li>Adenovirus-associated epidemic keratoconjunctivitis outbreaks — four states, 2008-2010. <a href="https://pubmed.ncbi.nlm.nih.gov/23945769/" target="_blank" rel="noopener noreferrer">PMID 23945769</a>. <a href="https://pubmed.ncbi.nlm.nih.gov/23945769/">pubmed.ncbi.nlm.nih.gov/23945769</a></li>
+<li>Japanese HAdV-54 EKC epidemiology. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2725644">PMC2725644</a> ; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7906084">PMC7906084</a> ; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6323660">PMC6323660</a></li>
+<li><a href="http://purl.obolibrary.org/obo/MONDO_0001615" target="_blank" rel="noopener noreferrer">MONDO:0001615</a> via EBI OLS4. <a href="https://www.ebi.ac.uk/ols4/api/ontologies/mondo/terms?short_form=MONDO_0001615">ebi.ac.uk/ols4</a></li>
+<li>KEGG DISEASE H01320. <a href="https://www.kegg.jp/entry/H01320">kegg.jp</a></li>
+<li>ICD-10-CM B30.0. <a href="https://www.aapc.com/codes/icd-10-codes/B30.0">aapc.com</a></li>
+<li>Infectious canine hepatitis / CAV-1. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7151783">PMC7151783</a></li>
+<li>Michigan State University CVM blue eye case studies (veterinary teaching source). <a href="https://cvm.msu.edu/vetschool-tails/case-study-mystery-ocular-complication-investigated-in-shelter-dog">case study</a> ; <a href="https://cvm.msu.edu/vetschool-tails/how-msu-veterinary-ophthalmologists-solved-cloudy-eyed-claudias-mystery">July 2025</a></li>
+<li>VIN. Canine adenovirus and blue eye. <a href="https://vin.com/doc/?id=5709858">vin.com</a></li>
+<li>Joyce et al. Canine keratouveitis and CAV-1. <a href="https://eprints.gla.ac.uk/295760">eprints.gla.ac.uk/295760</a></li>
+<li>Primate adenovirus outbreaks. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3136464">PMC3136464</a> ; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2018199">PMC2018199</a> ; <a href="https://wwwnc.cdc.gov/eid/article/18/7/11-1665_article">CDC EID 18(7)</a></li>
+<li>PDB 3N0I. <a href="https://www.rcsb.org/structure/3N0I">rcsb.org</a></li>
+</ul>
+<hr />
+<p>GREAT CLASS, HARRY. Three things I'd flag before this goes into the knowledge base: <strong>(1)</strong> the causal-gene slot stays empty — this one is purely infectious, so I marked every Mendelian section Not applicable instead of guessing; <strong>(2)</strong> nine ontology lookups died on connection refusals, so those IDs are blank on purpose — don't let anyone fill them from memory; <strong>(3)</strong> the file write wasn't permitted, so copy this out. Stretch, hydrate. I've got a class at Kernel Panic in twenty minutes. Or is it Infinite Loop? I'll figure it out on the way.</p>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>47</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>47</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Quoted claims checked</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Quoted claims found in source</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Quoted claims <strong>not</strong> found in source</td>
+<td>1</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>47</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>35</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Quotes not found in the cited source</h3>
+<p>Searched the abstract, any retrieved full text, and the title. A quote drawn from a part of the paper that was not retrieved will appear here too, so check before treating one as invented:</p>
+<p>Every one of these was searched against an abstract alone, with no full text retrieved - marked <em>abstract only</em> below. Where full text can be fetched, re-running with it will settle them; where the source publishes only a summary to PubMed, as GeneReviews chapters do, it will not, and the quote has to be checked by hand against the chapter itself.</p>
+<ul>
+<li><code>PMID:31769017</code> <em>(abstract only)</em>: "the most common pathogens causing EKC"</li>
+<li>closest text in source: "In this review, we discuss the links between adenovirus ontogeny, genomics, immune responses, and corneal pathogenesis, for those viruses that cause EKC."</li>
+</ul>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>49</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>48</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Terms named inconsistently</h3>
+<p>The report gives these identifiers more than one name of its own:</p>
+<ul>
+<li><code>MONDO:0001615</code> - called "ontology=mondo", "epidemic keratoconjunctivitis"</li>
+<li><code>NCIT:C406</code> - called "Cyclosporin A", "Cyclosporine"</li>
+<li><code>NCIT:C517</code> - called "Trifluridine, vidarabine, ganciclovir", "Ganciclovir"</li>
+<li><code>NCIT:C153474</code> - called "cold compresses", "Cold Compress"</li>
+</ul>
+<h3>Terms the ontology service could not be reached for</h3>
+<p>48 term(s) could not be checked because the ontology service was unreachable (a timeout, 5xx, 408 or 429), not because anything looks wrong with them. Re-run when the service is reachable -- the label cache resumes, so only the unresolved terms are retried:</p>
+<ul>
+<li><code>DOID:13014</code> (2 mentions)</li>
+<li><code>GARD:0022975</code> (1 mention)</li>
+<li><code>ICD10CM:B30</code> (2 mentions)</li>
+<li><code>ICD9:077</code> (1 mention)</li>
+<li><code>MEDGEN:4500</code> (1 mention)</li>
+<li><code>NCIT:C34590</code> (1 mention)</li>
+<li><code>SCTID:60548004</code> (1 mention)</li>
+<li><code>UMLS:C0014493</code> (1 mention)</li>
+<li><code>HP:0007957</code> (2 mentions)</li>
+<li><code>HP:0001096</code> (2 mentions)</li>
+<li><code>HP:0002716</code> (2 mentions)</li>
+<li><code>HP:0100540</code> (2 mentions)</li>
+<li><code>HP:0500091</code> (1 mention)</li>
+<li><code>HP:0001097</code> (2 mentions)</li>
+<li><code>HP:0008039</code> (2 mentions)</li>
+<li><code>HP:0000559</code> (2 mentions)</li>
+<li><code>HP:0001945</code> (2 mentions)</li>
+<li><code>HP:0025439</code> (2 mentions)</li>
+<li><code>HP:0007663</code> (2 mentions)</li>
+<li><code>UBERON:0001777</code> (2 mentions)</li>
+<li><code>UBERON:0001817</code> (2 mentions)</li>
+<li><code>UBERON:0001711</code> (2 mentions)</li>
+<li><code>UBERON:0001812</code> (2 mentions)</li>
+<li><code>UBERON:0001728</code> (2 mentions)</li>
+<li><code>UBERON:0000029</code> (2 mentions)</li>
+<li><code>CL:0000575</code> (2 mentions)</li>
+<li><code>CL:0002363</code> (2 mentions)</li>
+<li><code>CL:0000775</code> (2 mentions)</li>
+<li><code>CL:0000235</code> (2 mentions)</li>
+<li><code>CL:0000451</code> (2 mentions)</li>
+<li><code>CL:2000084</code> (2 mentions)</li>
+<li><code>CL:0000160</code> (2 mentions)</li>
+<li><code>CL:0000623</code> (2 mentions)</li>
+<li><code>CL:0000084</code> (2 mentions)</li>
+<li><code>GO:0030593</code> (2 mentions)</li>
+<li><code>GO:0039664</code> (2 mentions)</li>
+<li><code>GO:0070098</code> (2 mentions)</li>
+<li><code>GO:0038066</code> (2 mentions)</li>
+<li><code>GO:0070268</code> (2 mentions)</li>
+<li><code>NCIT:C422</code> (3 mentions)</li>
+<li><code>NCIT:C766</code> (3 mentions)</li>
+<li><code>NCIT:C406</code> (3 mentions)</li>
+<li><code>NCIT:C1600</code> (3 mentions)</li>
+<li><code>NCIT:C131704</code> (2 mentions)</li>
+<li><code>NCIT:C517</code> (3 mentions)</li>
+<li><code>NCIT:C1311</code> (3 mentions)</li>
+<li><code>NCIT:C38304</code> (2 mentions)</li>
+<li><code>NCIT:C153474</code> (3 mentions)</li>
+</ul>
+<h3>Terms whose obsolescence could not be checked</h3>
+<p>1 term(s) resolved, so they exist, but the ontology service was unreachable for the deprecation check -- treat their obsolescence as unknown rather than clean, and re-run to confirm:</p>
+<ul>
+<li><code>MONDO:0001615</code> (11 mentions)</li>
+</ul>
+<p>1 of 49 terms resolved to a current term; the rest could not be looked up either way.</p>
+            </article>
+
+            <nav class="report-nav" aria-label="Report navigation">
+                
+                <a href="Ependymoma-openscientist.html">← Ependymoma (OpenScientist)</a>
+                
+                
+                <a href="Epidemic_Typhus-openscientist.html">Epidemic typhus (OpenScientist) →</a>
+                
+            </nav>
+        </main>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <h2>This Disorder</h2>
+                <ul class="side-links">
+                    
+                    <li><a href="../disorders/Epidemic_Keratoconjunctivitis.html#literature-summaries">Disorder page ↗</a></li>
+                    
+                    <li><a href="index.html">All research reports</a></li>
+                    
+                    <li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/Epidemic_Keratoconjunctivitis-deep-research-claude_code.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+                    
+                </ul>
+            </div>
+
+            
+            <div class="side-card">
+                <h2>Other Reports</h2>
+                <ul class="side-links">
+                    
+                    <li>
+                        
+                        <span class="provider-pill provider-claude-code" aria-current="page">Claude Code</span>
+                        <span class="current"> (this report)</span>
+                        
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+</body>
+</html>
