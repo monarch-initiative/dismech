@@ -280,10 +280,10 @@ def test_write_members_round_trip(index):
     assert again.series == index.series
 
 
-def _write(root: Path, kb: part.KB) -> None:
+def _write(root: Path, kb: part.KB, members: str = MEMBERS) -> None:
     (root / "justfile").write_text("")
     (root / "cache" / "omimps").mkdir(parents=True)
-    (root / "cache" / "omimps" / "series_members.tsv").write_text(MEMBERS)
+    (root / "cache" / "omimps" / "series_members.tsv").write_text(members)
     for sub in ("disorders", "groupings"):
         (root / "kb" / sub).mkdir(parents=True)
     for e in kb.entries:
@@ -373,3 +373,122 @@ def test_rows_without_trailing_fields_parse():
     out = io.StringIO()
     sc.write_members(list(index.series.values()), {}, out)
     assert not any(line.endswith("\t") for line in out.getvalue().splitlines())
+
+
+# --- OMIM phenotypic series as the key --------------------------------------
+
+#: A second series no dismech entry models: one member has an entry elsewhere
+#: (Type Three Disease's disease_term), the other has none.
+TWO_SERIES = (
+    MEMBERS
+    + "OMIMPS:200000\tSeries Two\t\tOMIM:200001\tseries two, type 1\tMONDO:93\t\n"
+    + "OMIMPS:200000\tSeries Two\t\tOMIM:200002\tseries two, type 2\tMONDO:22\t\n"
+)
+
+
+@pytest.fixture
+def two_series() -> sc.OmimpsIndex:
+    return sc.read_members(io.StringIO(TWO_SERIES))
+
+
+@pytest.mark.parametrize(
+    "name", ["OMIMPS:100000", "series one", "Series One (OMIMPS:100000)"]
+)
+def test_omimps_context_resolves_id_label_and_display(kb, two_series, name):
+    ctx = sc.build_omimps_context(name, kb, two_series)
+    assert ctx.key == "OMIMPS:100000"
+    assert ctx.name == "Series One (OMIMPS:100000)"
+    assert ctx.counts() == {sc.IN_SERIES: 2, sc.ELSEWHERE: 1, sc.MISSING: 1}
+    assert ctx.modelled_by == [
+        (
+            "Series One (disorder entry `Series_One.yaml`, "
+            "MONDO:1 exactMatch OMIMPS:100000)"
+        )
+    ]
+
+
+def test_omimps_context_for_an_unmodelled_series(kb, two_series):
+    ctx = sc.build_omimps_context("OMIMPS:200000", kb, two_series)
+    assert ctx.modelled_by == [] and ctx.entries == 0
+    assert ctx.counts() == {sc.IN_SERIES: 0, sc.ELSEWHERE: 1, sc.MISSING: 1}
+    text = sc.render_context(ctx)
+    assert "Modelled in dismech by: nothing yet" in text
+    assert "| OMIM:200001 | series two, type 1 |" in text
+    assert "Type Three Disease (`Type_Three_Disease.yaml`, disease_term)" in text
+
+
+def test_context_for_prefers_a_dismech_series_name(kb, two_series):
+    assert not sc.context_for("Series One", kb, two_series).is_omimps
+    assert sc.context_for("Series Two", kb, two_series).key == "OMIMPS:200000"
+    with pytest.raises(KeyError):
+        sc.context_for("OMIMPS:999999", kb, two_series)
+
+
+def test_omimps_prompt_names_the_series_and_id(kb, two_series):
+    ctx = sc.build_omimps_context("OMIMPS:200000", kb, two_series)
+    fitted = sc.fit_link(ctx)
+    assert fitted.mode == "full"
+    assert _prompt(fitted.url) == fitted.prompt
+    assert fitted.prompt.startswith(
+        "Use the comprehensively-curate-phenotypic-series skill on the OMIM "
+        "phenotypic series: Series Two (OMIMPS:200000). Its series context, the "
+        'output of `just series-context "OMIMPS:200000"`'
+    )
+
+
+def test_cli_partition_by_omimps(tmp_path, kb, monkeypatch):
+    _write(tmp_path, kb, TWO_SERIES)
+    monkeypatch.setenv("DISMECH_ROOT", str(tmp_path))
+    result = CliRunner().invoke(
+        app,
+        [
+            "partition-entries",
+            "--people",
+            "p1,p2",
+            "--by",
+            "omimps",
+            "-o",
+            str(tmp_path / "out.tsv"),
+            "--series-dir",
+            str(tmp_path / "series"),
+            "--links",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert "criterion: omimps; weight: omim-members" in result.output
+    assert "2 OMIM phenotypic series (6 OMIM members)" in result.output
+    assert "1 series have no dismech entry modelling them" in result.output
+    # the four-member series and the two-member one go to different people
+    lists = {
+        p: (tmp_path / "series" / f"{p}.txt").read_text().splitlines()
+        for p in ("p1", "p2")
+    }
+    assert sorted(lists.values()) == [
+        ["Series One (OMIMPS:100000)"],
+        ["Series Two (OMIMPS:200000)"],
+    ]
+    with (tmp_path / "series" / "_sheet.tsv").open(newline="") as stream:
+        rows = list(csv.DictReader(stream, delimiter="\t"))
+    assert list(rows[0]) == sc.SHEET_COLUMNS
+    by_id = {r["omimps"]: r for r in rows}
+    two = by_id["OMIMPS:200000"]
+    assert (two["series"], two["omim_members"], two["covered"]) == (
+        "Series Two",
+        "2",
+        "0",
+    )
+    assert (two["existing_elsewhere"], two["truly_missing"]) == ("1", "1")
+    assert _prompt(two["url"]) == two["prompt"]
+    assert by_id["OMIMPS:100000"]["covered"] == "2"
+    # the series no entry models still gets an assignment row
+    out = (tmp_path / "out.tsv").read_text()
+    assert "OMIMPS:200000\tSeries Two (OMIMPS:200000)\t\t2" in out
+
+
+def test_cli_series_context_by_omimps_id(tmp_path, kb, monkeypatch):
+    _write(tmp_path, kb, TWO_SERIES)
+    monkeypatch.setenv("DISMECH_ROOT", str(tmp_path))
+    result = CliRunner().invoke(app, ["series-context", "OMIMPS:200000"])
+    assert result.exit_code == 0, result.output
+    assert "# Series context: Series Two (OMIMPS:200000)" in result.output
+    assert "`kb/disorders/Type_Three_Disease.yaml`" in result.output

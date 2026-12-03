@@ -2117,6 +2117,9 @@ check-codelists *files:
 # for a prefilled Claude Code on the web session link per series. See
 # docs/partition-entries.md and the comprehensively-curate-phenotypic-series skill.
 #   just partition-entries --people 26 --by dismech-series --series-dir tmp/series
+# `--by omimps` makes each OMIM phenotypic series (cache/omimps/series_members.tsv)
+# one unit, weighted by its OMIM member count, whether or not dismech models it.
+#   just partition-entries --people 26 --by omimps --series-dir tmp/omimps --links
 #   just partition-entries --people 26 --seed 7    # participant-1..participant-26
 #   just partition-entries --people "team-a,team-b,team-c"
 [group('Curation')]
@@ -2127,8 +2130,10 @@ partition-entries *args:
 # phenotypic series (OMIM id, title, causal genes, MONDO class) with the dismech
 # entry or subtype row covering it, or "no dismech entry yet", then the dismech
 # entries matching no OMIM member. Offline; reads cache/omimps/series_members.tsv.
-# The comprehensively-curate-phenotypic-series skill runs this first.
+# The comprehensively-curate-phenotypic-series skill runs this first. Also takes
+# an OMIMPS id or OMIM series label, reporting which entries model that series.
 #   just series-context "Bardet-Biedl Syndrome"
+#   just series-context OMIMPS:209900
 [group('Curation')]
 series-context name:
     uv run dismech series-context "$1"

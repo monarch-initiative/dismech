@@ -70,6 +70,8 @@ class Unit:
     weight: float = 0.0
     #: The criterion keys merged into this unit (one per series).
     keys: list[GroupKey] = field(default_factory=list)
+    #: OMIM members of the unit's phenotypic series (``--by omimps`` only).
+    members: int = 0
 
 
 #: A criterion factory takes the corpus and returns ``entry -> keys``.
@@ -387,7 +389,13 @@ CRITERIA: dict[str, CriterionFactory] = {
 
 WEIGHTS: dict[str, WeightFunction] = {
     "entries": lambda unit: float(len(unit.entries)),
+    "omim-members": lambda unit: float(unit.members),
 }
+
+#: Unit sources that are not entry criteria: each unit is an OMIM phenotypic
+#: series, built in :func:`dismech.series_context.omimps_units` whether or not
+#: dismech has an entry for it. Default weight: OMIM members.
+UNIT_SOURCES = {"omimps": "omim-members"}
 
 
 def build_units(
@@ -517,16 +525,14 @@ def parse_people(spec: str) -> list[str]:
 
 
 def write_assignments(assignment: dict[str, list[Unit]], stream: IO[str]) -> int:
-    """Write one TSV row per entry; return the number of rows."""
+    """Write one TSV row per entry (one with no entry for an empty unit); return the row count."""
     writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
     writer.writerow(["person", "group_id", "group_label", "entry_name", "weight"])
     rows = 0
     for person, units in assignment.items():
         for unit in sorted(units, key=lambda u: (-u.weight, u.id)):
-            for entry in unit.entries:
-                writer.writerow(
-                    [person, unit.id, unit.label, entry.name, f"{unit.weight:g}"]
-                )
+            for name in [e.name for e in unit.entries] or [""]:
+                writer.writerow([person, unit.id, unit.label, name, f"{unit.weight:g}"])
                 rows += 1
     return rows
 

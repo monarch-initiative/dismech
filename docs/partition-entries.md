@@ -126,6 +126,35 @@ just partition-entries --people 12 --by dismech-series \
     --series-dir tmp/series -o tmp/assignments.tsv
 ```
 
+### `omimps`: one unit per OMIM phenotypic series
+
+The unit is an OMIM phenotypic series itself, taken from
+`cache/omimps/series_members.tsv`, **including series with no dismech entry at
+all**. Every series in the file is one unit, so nothing is excluded and no
+series is split. The default weight is `omim-members`, the number of OMIM
+members in the series, since that is the curation work; a unit's `entries` are
+the disorder entries modelling the series (often none).
+
+A dismech entry or grouping *models* a series when it, or one of its subtype
+rows, carries the series in `omimps_mappings`, or when its own MONDO id
+(`disease_term` or an `exactMatch` mapping) is `exactMatch` to the series in
+Mondo. The series list names each series as `<OMIM label> (OMIMPS:nnnnnn)`.
+
+```bash
+just partition-entries --people tmp/team.txt --by omimps \
+    --series-dir tmp/omimps --links -o tmp/assignments.tsv
+```
+
+With `--links` it also writes `<series-dir>/_sheet.tsv`, one row per series:
+`name` (the participant), `omimps`, `series` (the OMIM label),
+`omim_members`, `covered`, `existing_elsewhere`, `truly_missing` (the three
+member states below), `prompt` and `url`. The multi-line prompt is quoted, so
+the file imports into a spreadsheet as one row per series.
+
+A very large series (developmental and epileptic encephalopathy, retinitis
+pigmentosa, spastic paraplegia, each with around a hundred members) stays one
+unit, so it can make up most of one participant's load.
+
 ### Series context (`just series-context`)
 
 `just series-context "<Series name>"` prints the table a curator starts
@@ -142,7 +171,15 @@ rows matching no OMIM member. Each member gets one of three states:
   to `members`;
 - **no entry**: nothing in `kb/disorders/` names it.
 
-A line above the table gives the count of each. Within the series, a member is matched on MONDO ids (an entry's
+A line above the table gives the count of each.
+
+The argument can also be an OMIM phenotypic series: an `OMIMPS:` id, its OMIM
+label, or the `<label> (OMIMPS:nnnnnn)` form a `--by omimps` list uses. The
+report then names the dismech entries and groupings modelling the series (or
+says there are none), and a member is *in series* when an entry or subtype row
+at or below one of those covers it. An `OMIMPS:` id is always read as the OMIM
+series; a bare name is looked up as a dismech series first and as an OMIM label
+second. Within the series, a member is matched on MONDO ids (an entry's
 `disease_term`, a subtype row's `subtype_term`, and `exactMatch` or
 `narrowMatch` MONDO mappings on either). When no MONDO id matches, it falls
 back to the member's causal gene against a subtype row's `genes` (or, for an
@@ -182,8 +219,10 @@ https://claude.ai/code?repositories=monarch-initiative/dismech&prompt=<encoded p
 ```
 
 where the prompt, URL-encoded, names the skill and the series. With `--by
-dismech-series` it also carries the series context, so the session can start
-without running anything:
+dismech-series` or `--by omimps` it also carries the series context, so the
+session can start without running anything (with `--by omimps` the prompt says
+"on the OMIM phenotypic series: <label> (OMIMPS:nnnnnn)" and the command is
+`just series-context "OMIMPS:nnnnnn"`):
 
 ```
 Use the comprehensively-curate-phenotypic-series skill on the series: <Series name>. Its series context, the output of `just series-context "<Series name>"` when this link was made, is below; rerun that command if you need the current state.
@@ -226,6 +265,9 @@ just partition-entries --people tmp/team.txt --by dismech-series \
 ## Weights (`--weight`)
 
 `entries` (default): the number of entries in the group.
+
+`omim-members` (default for `--by omimps`): the number of OMIM members in the
+series.
 
 ## Balancing
 
