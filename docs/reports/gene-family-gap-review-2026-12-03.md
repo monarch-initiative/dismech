@@ -26,10 +26,11 @@ tiers filed under the lumped terms "mitochondrial disease" (MONDO:0044970) or
 
 ## Summary
 
-- **47 of the 61 genes are now named by an entry.** For most, the review
+- **48 of the 61 genes are now named by an entry.** For most, the review
   created an entry for the disease the gene causes; 34 new entries name one or
   more of the 61 genes. The others were added as records to existing entries
-  such as Leigh syndrome, MERRF, LHON and the obesity entries.
+  such as Leigh syndrome, MERRF, LHON, hypertrophic cardiomyopathy and the
+  obesity entries.
 - **14 further new entries cover diseases of family genes the knowledge base
   already named** but whose own disease had no entry: complex I deficiency
   nuclear types 4, 5, 7, 10, 30 and 37, linear skin defects with multiple
@@ -40,10 +41,14 @@ tiers filed under the lumped terms "mitochondrial disease" (MONDO:0044970) or
 - **11 genes have no established human disease.** The searches and what they
   returned are in [the table below](#genes-with-no-established-human-disease).
   Nothing was added for them.
-- **3 mitochondrial tRNA genes (MT-TD, MT-TG, MT-TR) have reported variants but
-  no entry they fit**: each is known from scattered single-family reports of
+- **2 mitochondrial tRNA genes (MT-TD, MT-TR) have reported variants but no
+  entry they fit**: each is known from scattered single-family reports of
   different multisystem presentations. See
   [Reported variants without a fitting entry](#reported-variants-without-a-fitting-entry).
+- **None of the 13 genes left without an entry is the causal gene of any MONDO
+  disease.** The local MONDO build has no disease whose causal-gene axiom
+  (RO:0004003) names any of them, so no MONDO term exists to build an entry
+  around.
 - **Every nuclear complex I deficiency type now has an entry.** No
   `Mitochondrial_Complex_I_Deficiency_Nuclear_Type_*` stub remains, and the
   [Mitochondrial Complex I Deficiency grouping](../../kb/groupings/Mitochondrial_Complex_I_Deficiency.yaml)
@@ -66,7 +71,7 @@ gene's own record in each entry.
 | ACOX2 | Peroxisomal lipid metabolism | Added to existing entry | [Inborn Disorder of Bile Acid Synthesis](../../kb/disorders/Inborn_Disorder_of_Bile_Acid_Synthesis.yaml) (causative) |
 | MT-TA | Mitochondrial tRNA | New entry | [Progressive External Ophthalmoplegia Due to Mitochondrial DNA Point Variants](../../kb/disorders/Progressive_External_Ophthalmoplegia_Due_To_Mitochondrial_DNA_Point_Variants.yaml) (unknown) |
 | MT-TD | Mitochondrial tRNA | Reported variants, no fitting entry | - |
-| MT-TG | Mitochondrial tRNA | Reported variants, no fitting entry | - |
+| MT-TG | Mitochondrial tRNA | Added to existing entry | [Hypertrophic Cardiomyopathy](../../kb/disorders/Hypertrophic_Cardiomyopathy.yaml) (unknown) |
 | MT-TL2 | Mitochondrial tRNA | New entry and existing entry | [MELAS Syndrome](../../kb/disorders/MELAS_Syndrome.yaml) (unknown); [Progressive External Ophthalmoplegia Due to Mitochondrial DNA Point Variants](../../kb/disorders/Progressive_External_Ophthalmoplegia_Due_To_Mitochondrial_DNA_Point_Variants.yaml) (unknown) |
 | MT-TN | Mitochondrial tRNA | New entry | [Progressive External Ophthalmoplegia Due to Mitochondrial DNA Point Variants](../../kb/disorders/Progressive_External_Ophthalmoplegia_Due_To_Mitochondrial_DNA_Point_Variants.yaml) (causative) |
 | MT-TP | Mitochondrial tRNA | Added to existing entry | [MERRF Syndrome](../../kb/disorders/MERRF_Syndrome.yaml) (unknown) |
@@ -146,22 +151,17 @@ what the search returned.
 
 ## Reported variants without a fitting entry
 
-These three mitochondrial tRNA genes have pathogenic or likely pathogenic
+These two mitochondrial tRNA genes have pathogenic or likely pathogenic
 variants in the literature, but each variant is reported in one or two families
 with a presentation that matches none of the existing mitochondrial syndrome
-entries, so no record was added.
+entries, and MONDO has no disease for either gene, so no record was added.
+ClinGen classifies both as Moderate only for the lumped term mitochondrial
+disease.
 
 - **MT-TD**: m.7526A>G with exercise intolerance, m.7543A>G with myoclonic
   seizures and developmental delay, m.7554G>A, and m.7539C>T with myopathy,
   ataxia, deafness and cataract. The authors of PMID:25447692 note that the
   last fits neither MELAS nor MERRF. Further reports: PMID:39056263.
-- **MT-TG**: m.9997T>C in a family with maternally inherited hypertrophic
-  cardiomyopathy, studied in a patient-derived cell line (PMID:10090480); two
-  multisystem cases (PMID:35432167, PMID:32337339); hearing-loss families
-  (PMID:42489722); and a diabetes association for m.10003T>C (PMID:25615420)
-  that is disputed (PMID:30425911). A record in the hypertrophic
-  cardiomyopathy entry, beside its MT-TI record, would need the original
-  clinical report, not only the cell-line study.
 - **MT-TR**: an anticodon-swap variant with encephalomyopathy (PMID:22781096);
   the other reports are association studies of myotonia, obesity, hypertension
   and cancer (PMID:30430429, PMID:31953779, PMID:33625761).
@@ -196,12 +196,12 @@ entries, so no record was added.
   same modules and are recorded as exceptions in the grouping notes. No complex
   V grouping exists; the seven nuclear types and the ATP5MC3 disorder would
   need gene-based criteria, because no complex V mechanism module exists.
-- **One gate finding needs a decision.** In the constitutional delay entry,
-  IGSF10 and CCDC141 sit on a GnRH neuron migration node that names no
-  molecular function, because neither gene has a characterised one in the
-  cited sources, so `check-gene-activity-grounding` reports them. The
-  documented remedy is to grandfather the node in
-  `tests/gene_activity_grounding_baseline.txt`.
+- **MT-TG** is recorded in the hypertrophic cardiomyopathy entry as `UNKNOWN`
+  on one multiplex family with m.9997T>C (PMID:8079988) and a cell
+  repopulation study (PMID:10090480). Its other reports (two multisystem
+  cases, PMID:35432167 and PMID:32337339; hearing-loss families,
+  PMID:42489722; and a disputed diabetes association for m.10003T>C,
+  PMID:25615420 and PMID:30425911) fit no existing entry.
 - **Upstream ontology leads.** MONDO:0033560's label reads "complex 1" and its
   parent is not MONDO:0100223. MONDO:0859215's label is broader than its
   single-gene class. MONDO:0009864 is an enzyme-defined term now used for PCK2
