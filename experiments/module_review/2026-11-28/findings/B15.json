@@ -2,7 +2,178 @@
   "batch": "B15",
   "reviewer": "session_01KbbWbDRTJ87GE4m9vft2Td",
   "reviewed_commit": "247139d3a",
-  "modules": [],
-  "cross_module_findings": [],
-  "limitations": ""
+  "modules": [
+    {
+      "module": "gout_urate_crystal_inflammation",
+      "verdict": "MINOR_ISSUES",
+      "scores": {"logic": 5, "biology": 5, "utility": 3, "coherence": 3},
+      "summary": "Models the MSU crystal-arthropathy chain: hyperuricaemia -> MSU crystal deposition -> NLRP3 inflammasome activation -> IL-1-driven neutrophilic inflammation -> chronic tophaceous gout. The causal chain is clean, correctly directed, and well evidenced (the Martinon NALP3 landmark and authoritative gout reviews). The module's weaknesses are about utility and coherence rather than correctness: it is used by exactly one disease (Gout) at exactly one node, and that node duplicates the dedicated nlrp3_inflammasome_activation module's central step.",
+      "strengths": ["Short, correctly ordered linear chain", "Landmark mechanistic evidence (PMID:16407889) sits on the node it supports"],
+      "findings": [
+        {
+          "id": "gout_urate_crystal_inflammation-01",
+          "severity": "MEDIUM",
+          "dimension": "UTILITY",
+          "category": "SINGLE_DISEASE",
+          "location": "pathophysiology (whole module)",
+          "quote": "Conforming disorder nodes substitute\n    disorder-specific drivers of hyperuricaemia",
+          "problem": "The module has exactly one conformer link in the whole KB: Gout.yaml conforms its own 'Inflammasome Activation' node to this module's central 'NLRP3 Inflammasome Activation' node. The other four nodes (Hyperuricaemia, MSU Crystal Deposition, IL-1-Driven Neutrophilic Inflammation, Recurrent and Chronic Tophaceous Gout) have zero conformers, and the reuse candidates the description and notes promise (HPRT1 deficiency / Lesch-Nyhan, PRPP synthetase superactivity, other crystal arthropathies) do not conform. As encoded this is effectively the Gout entry's own pathophysiology rather than a reused conserved mechanism, and the one node that is conformed to is a generic inflammasome step that the dedicated nlrp3_inflammasome_activation module now owns better (see B15-X01).",
+          "suggestion": "Either wire the promised conformers (the overproduction syndromes and other crystal arthropathies) so the crystal-specific nodes earn their place, or resolve the governance question in B15-X01 by having the Gout entry conform its inflammasome node to nlrp3_inflammasome_activation and reducing this module to the genuinely crystal-specific hyperuricaemia -> MSU deposition -> neutrophil chain.",
+          "confidence": "HIGH",
+          "verification": "grep over kb/disorders and kb/modules for 'gout_urate_crystal_inflammation#': only Gout.yaml:127 conforms (to the NLRP3 node); fact sheet 'never conformed to' lists the other four nodes.",
+          "related_modules": ["nlrp3_inflammasome_activation"]
+        }
+      ],
+      "evidence_spot_checks": 4,
+      "conformers_read": ["Gout#Inflammasome Activation (via grep; node name 'Inflammasome Activation')"]
+    },
+    {
+      "module": "nlrp3_inflammasome_activation",
+      "verdict": "SOUND",
+      "scores": {"logic": 5, "biology": 5, "utility": 5, "coherence": 5},
+      "summary": "An exemplary module. It models the canonical two-signal NLRP3 pathway: priming/NF-kB upregulation -> activating danger signal (K+ efflux / lysosomal rupture / mito ROS) -> inflammasome assembly and caspase-1 activation (the rate-limiting key conformance target) -> IL-1 maturation and gasdermin-D pyroptosis -> sterile tissue injury. The chain is correctly directed, the central node is sharply defined with an explicit conformance bar, and the evidence is high quality, including an honestly carried REFUTE item for the contested mitochondrial arm. Scope is carefully bounded (NLRP3-only, non-canonical route handled in prose), the gout overlap and the CAPS gain-of-function bypass are both documented, and it is well used (19 links from 11 files).",
+      "strengths": ["Central effector node states exactly what does and does not satisfy conformance", "Carries a REFUTE item (PMID:23809161) for the mitochondrial route and tracks the conflict as an OPEN KNOWLEDGE_GAP", "Transparently records its relationship to gout_urate_crystal_inflammation as an OPEN_QUESTION rather than deciding unilaterally", "Treatment pattern models both sensor-blockade (MCC950) and output-blockade (canakinumab) arms with their limitations"],
+      "findings": [],
+      "evidence_spot_checks": 7,
+      "conformers_read": ["Silicosis#Phagolysosomal Membrane Rupture and Cathepsin B Release (via fact sheet)", "Familial_Cold_Autoinflammatory_Syndrome#Constitutive NLRP3 inflammasome activation (via fact sheet)", "Contact_Dermatitis#Keratinocyte inflammasome danger signalling (via module discussion)"]
+    },
+    {
+      "module": "cytokine_storm_hyperinflammation",
+      "verdict": "MINOR_ISSUES",
+      "scores": {"logic": 5, "biology": 5, "utility": 4, "coherence": 4},
+      "summary": "Models acute systemic hyperinflammation: an uncontrolled immune trigger -> unrestrained myeloid cytokine amplification -> IL-6-driven systemic storm (central effector) -> endothelial activation and capillary leak -> shock and multiorgan dysfunction. The chain is correctly directed and the module is unusually careful about scope: it explicitly excludes the IFN-gamma arm (HLH conforms at the trigger only, anti-IFN-gamma noted), the type I IFN arm, the IL-1 arm, inflammaging, and thrombogenesis, and states its boundary with il6_hypercytokinemia. Two LOW issues: the convergent trigger binds a single T-cell type that does not fit one of the three routes it unifies, and its cross-reference for the IL-1/inflammasome arm points at the gout module rather than the now-dedicated nlrp3 module.",
+      "strengths": ["Scope and sibling boundaries stated precisely in the description", "Honest SUPPORT/REFUTE pair on tocilizumab (prevents the syndrome but fails against neurotoxicity) showing the IL-6 arm is one of parallel arms", "HLH correctly conforms at the trigger only because its amplification runs through IFN-gamma"],
+      "findings": [
+        {
+          "id": "cytokine_storm_hyperinflammation-01",
+          "severity": "LOW",
+          "dimension": "BIOLOGY",
+          "category": "WRONG_CELL_OR_SITE",
+          "location": "pathophysiology[Uncontrolled Immune Activation Trigger]",
+          "quote": "preferred_term: T Cell",
+          "problem": "The trigger node deliberately abstracts over three routes (sepsis = overwhelming PAMP load; CRS = engineered T-cell engagement; HLH = impaired lymphocyte cytotoxicity), and its own description says 'What is shared is not the stimulus but the loss of proportionality'. Yet it binds only CL:0000084 T cell. The sepsis route is a myeloid/PAMP-driven trigger, not T-cell-centric, so the single cell binding mis-specifies one of the three routes the node claims to unify. The fact sheet's conformance_content for this node is anchor_no_process (it offers conformers only a cell type to match).",
+          "suggestion": "Leave cell_types off this convergent trigger (as the module does for its process annotation) and let conformers substitute the route-specific cell type, or bind the shared amplifying myeloid compartment rather than T cell.",
+          "confidence": "MEDIUM",
+          "verification": "Read the trigger node and its description in full; cross-checked the three-route framing in the module description; CL:0000084 label 'T cell' confirmed against the file.",
+          "related_modules": ["il6_hypercytokinemia"]
+        },
+        {
+          "id": "cytokine_storm_hyperinflammation-02",
+          "severity": "LOW",
+          "dimension": "COHERENCE",
+          "category": "SIBLING_OVERLAP",
+          "location": "description",
+          "quote": "the IL-1/inflammasome arm of the same storm is modelled separately (currently within\n  `gout_urate_crystal_inflammation`)",
+          "problem": "The description points a reader seeking the IL-1/inflammasome arm of the storm at gout_urate_crystal_inflammation. That was accurate when this module was written (2026-08-18), but nlrp3_inflammasome_activation was created the next day (2026-08-19) as the dedicated, general inflammasome module and now carries 19 conformers from 11 files, whereas the gout module's inflammasome node is crystal-specific with one conformer. A curator following this cross-reference is sent to the narrow, soon-to-be-superseded module rather than the general one.",
+          "suggestion": "Update the cross-reference to name nlrp3_inflammasome_activation as the IL-1/inflammasome-arm module (optionally noting gout_urate_crystal_inflammation as the crystal-specific instance). Ties into B15-X01.",
+          "confidence": "HIGH",
+          "verification": "Read both module creation_date fields (cytokine_storm 2026-08-18, nlrp3 2026-08-19); confirmed nlrp3 is the dedicated inflammasome module and its conformer count via grep (11 files).",
+          "related_modules": ["nlrp3_inflammasome_activation", "gout_urate_crystal_inflammation"]
+        }
+      ],
+      "evidence_spot_checks": 6,
+      "conformers_read": ["Cytokine_Release_Syndrome#Effector Cell Engagement of Target Antigen (via fact sheet)", "Hemophagocytic_Lymphohistiocytosis#Impaired Lymphocyte Cytotoxicity (via fact sheet)"]
+    },
+    {
+      "module": "il6_hypercytokinemia",
+      "verdict": "MINOR_ISSUES",
+      "scores": {"logic": 5, "biology": 5, "utility": 4, "coherence": 4},
+      "summary": "Models ligand-driven IL-6 hypercytokinemia: sustained IL-6 oversupply -> gp130 complex engagement -> JAK-STAT3 activation (central effector) -> two parallel effector arms (hepatic acute-phase reprogramming; B-lineage differentiation via an IL-21 intermediate) -> systemic inflammatory syndrome. The chain is correct, the ligand-dependent-and-reversible framing is well chosen (it grounds the three drug-target points), and the boundaries with cytokine_storm_hyperinflammation and jak_stat_pathway_activation are stated carefully. The one defect is a factually incorrect claim in the notes that conforms_to is single-valued.",
+      "strengths": ["Three treatment nodes map cleanly onto cytokine/receptor/kinase and to real approved agents", "The INDIRECT_KNOWN_INTERMEDIATES edge to the B-cell arm correctly names IL-21 as the unstated intermediate", "Clear, correct mutual-exclusion boundary with jak_stat_pathway_activation (ligand-dependent vs ligand-independent)"],
+      "findings": [
+        {
+          "id": "il6_hypercytokinemia-01",
+          "severity": "MEDIUM",
+          "dimension": "COHERENCE",
+          "category": "STALE_CONFORMANCE_GUIDANCE",
+          "location": "notes",
+          "quote": "A single node conforms to one or the other, since `conforms_to` is single-valued",
+          "problem": "This statement is false at the reviewed commit. conforms_to accepts a list of references (dismech#13923); dismech.conformance.normalize_conforms_to returns a list for either spelling, and kb/ already uses the list form on a single node (e.g. SLC35A1-Congenital_Disorder_of_Glycosylation.yaml conforms one node to two targets, and Combined_Oxidative_Phosphorylation_Deficiency_48.yaml lists two different modules on one node). The notes use this false premise to tell curators that a disorder which is a genuine instance of both this module and cytokine_storm_hyperinflammation must split the claim across two nodes (the iMCD-TAFRO example). A dual-instance node could instead list both conforms_to targets.",
+          "suggestion": "Correct the notes: a node that is genuinely an instance of both modules may carry both conforms_to references as a YAML list; reserve node-splitting for the case where the two claims genuinely sit at different pathway positions.",
+          "confidence": "HIGH",
+          "verification": "Read il6 notes lines 29-42; confirmed list-form support in src/dismech/conformance.py (normalize_conforms_to) and in kb/disorders/SLC35A1-Congenital_Disorder_of_Glycosylation.yaml and Combined_Oxidative_Phosphorylation_Deficiency_48.yaml; the primer docs/primers/modules-and-conformance.md documents the list form.",
+          "related_modules": ["cytokine_storm_hyperinflammation"]
+        }
+      ],
+      "evidence_spot_checks": 5,
+      "conformers_read": ["Idiopathic_Multicentric_Castleman_Disease#IL-6 Overproduction / JAK-STAT3 / acute-phase / plasma-cell (via fact sheet)", "HHV-8-Associated_Multicentric_Castleman_Disease nodes (via fact sheet)"]
+    },
+    {
+      "module": "complement_dysregulation",
+      "verdict": "SOUND",
+      "scores": {"logic": 5, "biology": 5, "utility": 5, "coherence": 5},
+      "summary": "Models loss of negative control over the complement alternative pathway and the terminal-pathway injury it produces: loss of regulatory control -> unrestrained alternative-pathway amplification -> C5 convertase / terminal pathway assembly (the rate-limiting key conformance target, the eculizumab target) -> complement-mediated cell injury and endothelial activation -> complement-mediated tissue injury syndrome. The chain is correctly directed, the central node is well defined and drug-anchored, and the scope is handled with real care: classical/lectin-initiated disease (notably anti-AChR myasthenia gravis) is correctly admitted at the terminal node rather than the trigger, because it has no regulator lesion. Boundaries with molecular_mimicry_autoimmunity, hemolytic_anemia_erythrocyte_destruction, and thrombogenesis are stated. Well used (9 links from 6 files).",
+      "strengths": ["Correctly distinguishes the trigger lesion classes (regulator LOF, effector GOF, somatic GPI-anchor loss, acquired autoantibody) from the shared terminal consequence", "Handles the MG classical-pathway entry point precisely (terminal node, not trigger), avoiding a false regulator-lesion claim", "One terminal-complement-inhibitor pattern (eculizumab/ravulizumab) correctly anchored to the central effector with the Neisseria caveat preserved"],
+      "findings": [],
+      "evidence_spot_checks": 6,
+      "conformers_read": ["Atypical_Hemolytic_Uremic_Syndrome#Alternative Complement Pathway Dysregulation / MAC-Mediated Endothelial Activation (via fact sheet)", "Paroxysmal_Nocturnal_Hemoglobinuria#Loss of CD55 and CD59 (via fact sheet)", "Myasthenia_Gravis#Complement Activation (via fact sheet / notes)"]
+    },
+    {
+      "module": "bradykinin_mediated_angioedema",
+      "verdict": "SOUND",
+      "scores": {"logic": 5, "biology": 5, "utility": 4, "coherence": 5},
+      "summary": "Models bradykinin-mediated angioedema: contact-system activation -> bradykinin overproduction via kininogen cleavage -> excess bradykinin B2-receptor signaling (the rate-limiting key conformance target, the icatibant target) -> endothelial adherens-junction destabilization -> vascular hyperpermeability and angioedema. The chain is correct, uniquely carries its own evidence on every edge, and the module is careful about scope: it distinguishes itself from complement_dysregulation (the low C4/C1q of C1-INH deficiency is a diagnostic readout, not the swelling mechanism) and from histaminergic angioedema, admits ACE-inhibitor angioedema at the key node only, and acknowledges B1/gC1q contributions rather than over-claiming B2. Lightly but appropriately used (7 links from 2 files; a recent module with a clear reuse path to ACE-i and normal-C1-INH disease).",
+      "strengths": ["Every causal edge carries its own evidence, which most modules do not", "Correctly places ACE-inhibitor angioedema as a key-node-only conformer (impaired degradation, no contact-system overactivation)", "Explicit, correct boundary with complement_dysregulation and with histaminergic angioedema"],
+      "findings": [],
+      "evidence_spot_checks": 6,
+      "conformers_read": ["Hereditary_Angioedema#High-molecular-weight kininogen cleavage / Excess bradykinin signalling / Endothelial adherens junction destabilization (via fact sheet)", "Acquired_Angioedema#Bradykinin-Mediated Attack Signaling / B2-Receptor Signaling (via fact sheet)"]
+    },
+    {
+      "module": "phagocyte_oxidative_burst_failure",
+      "verdict": "MINOR_ISSUES",
+      "scores": {"logic": 5, "biology": 5, "utility": 5, "coherence": 5},
+      "summary": "Models failure of the phagocyte NADPH oxidase (NOX2) respiratory burst: oxidase assembly/activation failure -> failed respiratory burst and phagosomal ROS deficiency (the rate-limiting key conformance target) -> an obligate killing arm (impaired microbial killing -> recurrent infection) and a conditional immunoregulatory arm (loss of ROS-dependent immunoregulation). The chain and its branch structure are correct, node-qualified conformance is explained well, and the out-of-scope section is exemplary (INCREASED-burst entries, non-NOX2 oxidases, neutropenia, and a deferred MPO-deficiency question are all handled). The only issue is a stale retired-grade word ('Support is PARTIAL') in one evidence explanation whose field is SUPPORT.",
+      "strengths": ["Branching into an obligate killing arm and a conditional immunoregulatory arm is modelled explicitly, with the conditional arm's conformers named", "Explicitly hands the granuloma structure-formation step off to granuloma_formation rather than duplicating it", "Rigorous out-of-scope section (INCREASED burst, non-NOX2 family members, neutropenia) and a deferred, source-pending MPO-deficiency CURATION_TODO", "Reversal evidence (CGD gene therapy) supports the causal direction of the whole chain"],
+      "findings": [
+        {
+          "id": "phagocyte_oxidative_burst_failure-01",
+          "severity": "LOW",
+          "dimension": "LOGIC",
+          "category": "EVIDENCE_CLAIM_MISMATCH",
+          "location": "pathophysiology[Loss of ROS-Dependent Immunoregulation].evidence[PMID:10844935]",
+          "quote": "Support is PARTIAL because the registry counts the manifestations without establishing the ROS-signalling mechanism.",
+          "problem": "This evidence item's supports field is SUPPORT, but its explanation says 'Support is PARTIAL'. PARTIAL is a support grade dismech retired (#7439), so the prose both contradicts its own field and refers to a value the schema no longer has. The underlying reasoning is sound (a registry quantifying manifestations does not establish the ROS-signalling mechanism) but it describes a directness/strength caveat, not a retired support grade.",
+          "suggestion": "Reword the explanation to drop 'PARTIAL' (e.g. 'this is indirect for the ROS-signalling mechanism: the registry counts the manifestations without establishing it'), optionally with directness: INDIRECT. Likely already grandfathered in the check-retired-support-prose baseline, so surfaced here as a cleanup lead.",
+          "confidence": "HIGH",
+          "verification": "Read the evidence item in kb/modules/phagocyte_oxidative_burst_failure.yaml (supports: SUPPORT on the item; explanation ends with the quoted sentence); CLAUDE.md documents PARTIAL as retired (#7439).",
+          "related_modules": []
+        }
+      ],
+      "evidence_spot_checks": 6,
+      "conformers_read": ["Chronic_Granulomatous_Disease#NADPH oxidase (NOX2) complex assembly failure / Failed respiratory burst / Dysregulated inflammation (via fact sheet)", "Neutrophil_Immunodeficiency_Syndrome#Failed NOX2 Oxidase Activation (via fact sheet)", "G6PC3_Deficiency#Neutrophil functional defects (via fact sheet)"]
+    },
+    {
+      "module": "granuloma_formation",
+      "verdict": "SOUND",
+      "scores": {"logic": 5, "biology": 5, "utility": 5, "coherence": 5},
+      "summary": "Models granuloma formation (an Xogenesis module): persistent indigestible stimulus -> Th1/TNF-driven macrophage recruitment and activation -> epithelioid transformation and multinucleated giant-cell formation (the rate-limiting key conformance target) -> organized granuloma assembly -> tissue containment versus destruction and fibrosis. The chain is correctly directed, the central transformation step correctly distinguishes a granuloma from ordinary chronic inflammation, the Xogenesis anchor (MPATH:847 / OGMS) is present, and the TNF-inhibitor treatment is correctly anchored to the amplifier node with the TB-reactivation caveat. It is the batch's most-used module (58 links from 32 files) across genuinely stimulus-substituting diseases, so it is one conserved mechanism, not a heterogeneous umbrella. The unbound exposure_term carries a documented ECTO search log justifying the non-binding.",
+      "strengths": ["Most-used module in the batch (58 links from 32 files), spanning infectious and non-infectious granulomatous disease via stimulus substitution", "Xogenesis anchor stanza present and correct", "exposure_term deliberately left unbound with a recorded ECTO search explaining why each candidate term would over- or under-specify", "Receives the handoff from phagocyte_oxidative_burst_failure's conditional immunoregulatory arm without duplication"],
+      "findings": [],
+      "evidence_spot_checks": 6,
+      "conformers_read": ["Chronic_Beryllium_Disease#Th1 and TNF-Driven Macrophage Recruitment / Epithelioid Transformation / Noncaseating Granuloma Assembly (via fact sheet)", "Cardiac_Sarcoidosis#Myocardial Non-Caseating Granuloma Formation (via fact sheet)", "Hepatic_Tuberculosis#Hepatic Epithelioid Granuloma Formation (via fact sheet)"]
+    }
+  ],
+  "cross_module_findings": [
+    {
+      "id": "B15-X01",
+      "severity": "MEDIUM",
+      "category": "OVERLAP",
+      "modules": ["gout_urate_crystal_inflammation", "nlrp3_inflammasome_activation"],
+      "problem": "Both modules model NLRP3 inflammasome activation. gout_urate_crystal_inflammation's central_effector node is literally named 'NLRP3 Inflammasome Activation' and binds IL-1 beta production + macrophage, duplicating the step that nlrp3_inflammasome_activation exists to own. nlrp3_inflammasome_activation handles this transparently: its notes explain it deliberately left the gout module untouched, and it records the choice as an OPEN_QUESTION discussion (open_nlrp3_module_relationship_to_gout_module). So the overlap is acknowledged, not hidden. But the gout module predates nlrp3 (2026-06-06 vs 2026-08-19) and does not cross-reference it, and the Gout entry conforms to the gout module's crystal-specific inflammasome node rather than to nlrp3's generic assembly node, so the governance question is still live and the duplication is unresolved.",
+      "suggestion": "Resolve the recorded OPEN_QUESTION. Preferred: have the Gout entry conform its inflammasome node to nlrp3_inflammasome_activation#NLRP3 Inflammasome Assembly and Caspase-1 Activation, and reduce the gout module to its genuinely crystal-specific chain (hyperuricaemia -> MSU deposition -> IL-1-driven neutrophilic inflammation -> chronic tophaceous gout), cross-referencing nlrp3 for the inflammasome step. If both are kept, add a cross-reference to the gout module's notes so the duplication is bidirectionally documented.",
+      "confidence": "HIGH",
+      "verification": "Read both modules in full; nlrp3 discussion open_nlrp3_module_relationship_to_gout_module; grep confirmed Gout.yaml:127 conforms to the gout module's NLRP3 node and 11 files conform to nlrp3."
+    },
+    {
+      "id": "B15-X02",
+      "severity": "LOW",
+      "category": "BOUNDARY",
+      "modules": ["cytokine_storm_hyperinflammation", "il6_hypercytokinemia"],
+      "problem": "Both modules put IL-6 at their centre and both carry the IL-6-axis blockade (tocilizumab) treatment pattern, and the shared conformer Cytokine_Release_Syndrome conforms a node into each. This is a genuine overlap, but it is well managed: both modules state the boundary consistently in their notes/description. cytokine_storm models the generation of an acute storm ending in endothelial capillary leak and shock; il6_hypercytokinemia models how a sustained IL-6 signal is transduced (gp130 -> JAK-STAT3) and which chronic tissue programs (acute-phase, plasma-cell) it turns on. They agree they overlap only at the IL-6 node.",
+      "suggestion": "No merge or redraw needed; the boundary is correctly stated and complementary. Recorded only so the tally reflects that the IL-6 node and the tocilizumab pattern deliberately recur across the two modules, and so a curator choosing a conformance target reads the boundary rule (acute storm->shock vs chronic acute-phase/plasma-cell) in both files.",
+      "confidence": "HIGH",
+      "verification": "Read both files in full; compared the boundary statements in cytokine_storm_hyperinflammation description and il6_hypercytokinemia notes; checked the shared conformer in both fact sheets."
+    }
+  ],
+  "limitations": "This reviewer is a language model, not an immunology expert panel; biological judgements rest on the module text plus general knowledge except where a source was checked, and single-reviewer absence of a finding is weak evidence a module is sound. Conformers were read from the fact sheets and from grep rather than by opening most conforming disorder files, so claims about how a specific conformer is annotated (beyond the four I grepped) are second-hand. GO/CL/MONDO identifiers in the modules were not individually re-resolved against OLS where I did not doubt the node-term match; term existence is already gated mechanically and was out of scope. The gout/nlrp3 overlap (B15-X01) is the batch's one substantive structural issue and nlrp3 already tracks it as an open question; the remaining findings are a schema factual error in il6's notes and minor cleanups. Six of eight modules in this batch are unusually well curated (SOUND or MINOR_ISSUES with only LOWs); no HIGH findings and no RESTRUCTURE verdicts."
 }
