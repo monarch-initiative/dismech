@@ -54,6 +54,7 @@ entries; use that instead of querying.
 
 If the prompt does not include a list of the members of the series, run `just series-context "<Series Name>"` first: it prints every OMIM member of the series with its gene and MONDO class, and the dismech entry covering it, offline.
 A gene cell of `-` means Mondo's OMIM ingest records no causal gene for that member, not that none is known.
+The Status column separates members covered in the series, members with an entry elsewhere in `kb/disorders/` (link or list that entry; do not create a duplicate), and members with no entry anywhere.
 
 To query OMIM directly:
 

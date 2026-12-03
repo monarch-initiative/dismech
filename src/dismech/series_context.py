@@ -399,6 +399,80 @@ def dismech_items(
     return items
 
 
+#: MONDO mapping predicates that tie an entry anywhere in the KB to an OMIM
+#: member's MONDO class, for the "has an entry elsewhere" state. ``broadMatch``
+#: is included so a narrower entry is still found; the predicate is shown.
+ELSEWHERE_PREDICATES = ("skos:exactMatch", "skos:narrowMatch", "skos:broadMatch")
+
+
+def _mondo_matches(doc: dict, predicates: Sequence[str]) -> dict[str, str]:
+    """MONDO ids for ``doc`` with how each was found.
+
+    >>> _mondo_matches({"subtype_term": {"term": {"id": "MONDO:1"}},
+    ...     "mappings": {"mondo_mappings": [
+    ...         {"term": {"id": "MONDO:2"}, "mapping_predicate": "skos:broadMatch"}]}},
+    ...     ELSEWHERE_PREDICATES)
+    {'MONDO:1': 'subtype_term', 'MONDO:2': 'skos:broadMatch'}
+    """
+    found: dict[str, str] = {}
+    for slot in ("disease_term", "subtype_term"):
+        term = ((doc.get(slot) or {}).get("term") or {}).get("id")
+        if term and str(term).startswith("MONDO:"):
+            found.setdefault(str(term), slot)
+    for m in (doc.get("mappings") or {}).get("mondo_mappings") or []:
+        tid = ((m or {}).get("term") or {}).get("id")
+        pred = (m or {}).get("mapping_predicate")
+        if tid and str(tid).startswith("MONDO:") and pred in predicates:
+            found.setdefault(str(tid), str(pred))
+    return found
+
+
+@dataclass(frozen=True)
+class KbMatch:
+    """An entry or subtype row anywhere in the KB, and how it names a MONDO class."""
+
+    label: str
+    path: str
+    how: str
+
+    def describe(self) -> str:
+        return f"{self.label} (`{self.path}`, {self.how})"
+
+
+def kb_mondo_index(
+    entries: Sequence[Entry], root: Path | None = None
+) -> dict[str, list[KbMatch]]:
+    """Map each MONDO id named by any entry or subtype row onto those items.
+
+    >>> e = Entry("E", Path("E.yaml"), {"disease_term": {"term": {"id": "MONDO:1"}},
+    ...     "has_subtypes": [{"name": "T", "subtype_term": {"term": {"id": "MONDO:2"}}}]})
+    >>> {k: [m.describe() for m in v] for k, v in kb_mondo_index([e]).items()}
+    {'MONDO:1': ['E (`E.yaml`, disease_term)'], 'MONDO:2': ['E → subtype T (`E.yaml`, subtype_term)']}
+    """
+    index: dict[str, list[KbMatch]] = {}
+    for e in entries:
+        path = (
+            str(e.path.relative_to(root))
+            if root and e.path.is_absolute()
+            else str(e.path)
+        )
+        docs = [(e.name, e.data)] + [
+            (f"{e.name} → subtype {r['name']}", r)
+            for r in e.data.get("has_subtypes") or []
+            if isinstance(r, dict) and r.get("name")
+        ]
+        for label, doc in docs:
+            for mid, how in _mondo_matches(doc, ELSEWHERE_PREDICATES).items():
+                index.setdefault(mid, []).append(KbMatch(label, path, how))
+    return index
+
+
+#: The three states of an OMIM member against the KB.
+IN_SERIES = "in series"
+ELSEWHERE = "entry elsewhere"
+MISSING = "no entry"
+
+
 def _cell(text: str) -> str:
     return str(text).replace("|", "\\|")
 
@@ -433,6 +507,10 @@ def series_context(
 
     found = series_omimps(root_doc, index)
     matched: set[DismechItem] = set()
+    kb_index = kb_mondo_index(kb.entries, root)
+    series_paths = {i.path for i in items}
+    counts = {IN_SERIES: 0, ELSEWHERE: 0, MISSING: 0}
+    counts_at = len(lines)
     if not found:
         lines += [
             "",
@@ -456,27 +534,56 @@ def series_context(
         if not members:
             continue
         lines += [
-            "| OMIM | Title | Gene(s) | MONDO | dismech |",
-            "|---|---|---|---|---|",
+            "| OMIM | Title | Gene(s) | MONDO | Status | dismech |",
+            "|---|---|---|---|---|---|",
         ]
+        rows = []
         for m in members:
             hits = sorted(
                 {i for mid in m.mondo_ids for i in by_mondo.get(mid, [])},
                 key=lambda i: i.label,
             )
             where = "; ".join(i.label for i in hits)
-            if not hits and m.genes:
+            status = IN_SERIES if hits else ""
+            if not hits:
+                outside = sorted(
+                    {
+                        k
+                        for mid in m.mondo_ids
+                        for k in kb_index.get(mid, [])
+                        if k.path not in series_paths
+                    },
+                    key=lambda k: k.label,
+                )
+                if outside:
+                    status = ELSEWHERE
+                    where = "; ".join(k.describe() for k in outside)
+            if not status and m.genes:
                 hits = sorted(
                     {i for i in items if i.genes & set(m.genes)}, key=lambda i: i.label
                 )
-                where = "; ".join(f"{i.label} (gene match)" for i in hits)
+                if hits:
+                    status = IN_SERIES
+                    where = "; ".join(f"{i.label} (gene match)" for i in hits)
             matched.update(hits)
-            where = where or "no dismech entry yet"
-            lines.append(
+            status = status or MISSING
+            counts[status] += 1
+            rows.append(
                 f"| {m.omim_id} | {_cell(m.title)} | {', '.join(m.genes) or '-'} | "
-                f"{', '.join(m.mondo_ids) or '-'} | {_cell(where)} |"
+                f"{', '.join(m.mondo_ids) or '-'} | {status} | "
+                f"{_cell(where or 'no dismech entry yet')} |"
             )
+        lines += rows
 
+    if found:
+        lines.insert(
+            counts_at,
+            (
+                f"OMIM members: {counts[IN_SERIES]} covered in the series, "
+                f"{counts[ELSEWHERE]} with an entry elsewhere in kb/disorders "
+                f"(not in the series), {counts[MISSING]} with no entry anywhere."
+            ),
+        )
     series_mondo = {
         m
         for sid, _ in found

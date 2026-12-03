@@ -125,7 +125,17 @@ just partition-entries --people 12 --by dismech-series \
 from: every OMIM member of the series' phenotypic series, with OMIM id, title,
 causal gene(s), MONDO class and the dismech entry or subtype row that covers
 it (or `no dismech entry yet`), followed by the dismech entries and subtype
-rows matching no OMIM member. A member is matched on MONDO ids (an entry's
+rows matching no OMIM member. Each member gets one of three states:
+
+- **in series**: a series entry or subtype row covers it;
+- **entry elsewhere**: no series item covers it, but an entry or subtype row
+  elsewhere in `kb/disorders/` names its MONDO class (as `disease_term`,
+  `subtype_term`, or an `exactMatch`, `narrowMatch` or `broadMatch` MONDO
+  mapping, which is shown). For a grouping this is the list of entries to add
+  to `members`;
+- **no entry**: nothing in `kb/disorders/` names it.
+
+A line above the table gives the count of each. Within the series, a member is matched on MONDO ids (an entry's
 `disease_term`, a subtype row's `subtype_term`, and `exactMatch` or
 `narrowMatch` MONDO mappings on either). When no MONDO id matches, it falls
 back to the member's causal gene against a subtype row's `genes` (or, for an

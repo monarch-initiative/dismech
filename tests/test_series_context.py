@@ -21,6 +21,7 @@ MEMBERS = (
     + "OMIMPS:100000\tSeries One\tMONDO:1\tOMIM:100001\tseries one, type 1\tMONDO:11\tGENEA\n"
     + "OMIMPS:100000\tSeries One\tMONDO:1\tOMIM:100002\tseries one, type 2\tMONDO:12\tGENEB\n"
     + "OMIMPS:100000\tSeries One\tMONDO:1\tOMIM:100003\tseries one, type 3\tMONDO:13\tGENEC\n"
+    + "OMIMPS:100000\tSeries One\tMONDO:1\tOMIM:100004\tseries one, type 4\tMONDO:14\tGENED\n"
 )
 
 AR = {"inheritance": [{"inheritance_term": {"term": {"id": "HP:0000007"}}}]}
@@ -79,6 +80,21 @@ def kb() -> part.KB:
             "Dys B", {"genetic": [{"inheritance": [{"name": "X-linked inheritance"}]}]}
         ),
         _entry("Dys C", {}),
+        # outside every series, but covers type 3 through a narrowMatch mapping
+        _entry(
+            "Type Three Disease",
+            {
+                "disease_term": {"term": {"id": "MONDO:93"}},
+                "mappings": {
+                    "mondo_mappings": [
+                        {
+                            "term": {"id": "MONDO:13"},
+                            "mapping_predicate": "skos:narrowMatch",
+                        }
+                    ]
+                },
+            },
+        ),
     ]
     groupings = {
         "Responsive Cancers": {
@@ -126,9 +142,20 @@ def test_series_context_table(kb, index):
         for line in text.splitlines()
         if line.startswith("| OMIM:")
     }
-    assert rows["OMIM:100001"].endswith("| Series One → subtype T1 |")
-    assert rows["OMIM:100002"].endswith("| Series One → subtype T2 (gene match) |")
-    assert rows["OMIM:100003"].endswith("| no dismech entry yet |")
+    assert rows["OMIM:100001"].endswith("| in series | Series One → subtype T1 |")
+    assert rows["OMIM:100002"].endswith(
+        "| in series | Series One → subtype T2 (gene match) |"
+    )
+    # in the KB, but not under the series: show the file and how it matched
+    assert rows["OMIM:100003"].endswith(
+        "| entry elsewhere | Type Three Disease "
+        "(`Type_Three_Disease.yaml`, skos:narrowMatch) |"
+    )
+    assert rows["OMIM:100004"].endswith("| no entry | no dismech entry yet |")
+    assert (
+        "OMIM members: 2 covered in the series, 1 with an entry elsewhere in "
+        "kb/disorders (not in the series), 1 with no entry anywhere." in text
+    )
     assert "- Series One → subtype Extra" in text
     # the series root names the series' own MONDO class, so it is not unmatched
     assert "- Series One (" not in text
@@ -152,7 +179,7 @@ def test_write_members_round_trip(index):
     rows = sc.write_members(
         list(index.series.values()), {"omim": "o", "mondo": "m"}, out
     )
-    assert rows == 3
+    assert rows == 4
     again = sc.read_members(io.StringIO(out.getvalue()))
     assert again.series == index.series
 
