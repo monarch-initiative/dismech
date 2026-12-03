@@ -75183,6 +75183,134 @@ window.searchData = [
     "causal_graph_longest_path": "5"
   },
   {
+    "name": "CCDC88A-Related PEHO-Like Syndrome",
+    "disease_id": "MONDO:0020495",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-02T23:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "CCDC88A-related PEHO-like syndrome is an ultra-rare autosomal recessive developmental and epileptic encephalopathy caused by biallelic loss-of-function variants in CCDC88A, which encodes girdin, an actin-binding scaffold and guanine nucleotide exchange factor for G\u03b1i proteins. Affected children are microcephalic and hypotonic from birth, develop seizures in the neonatal period that progress to infantile spasms with hypsarrhythmia and later to drug-resistant epilepsy with status epilepticus, and show profound global developmental delay, cerebral visual impairment with optic atrophy, puffiness of the face, hands and feet, and progressive microcephaly. Unlike classic ZNHIT3-related PEHO syndrome, brain imaging shows malformations of cortical development (pachygyria, polymicrogyria, subcortical band heterotopia) with corpus callosum and pontine hypoplasia. Girdin-deficient mice have neuronal migration defects, failed tangential migration of interneuron precursors into the cortex and hippocampus, severe early-onset epilepsy and early death.",
+    "pathophysiology": [
+      "CCDC88A Loss of Function",
+      "Disrupted Actin Cytoskeleton Remodeling",
+      "Defective Neuronal Migration",
+      "Malformation of Cortical Development",
+      "Reduced Cerebral Growth",
+      "Impaired Tangential Interneuron Migration",
+      "Cortical and Hippocampal Interneuron Deficiency"
+    ],
+    "cell_types": [
+      "fibroblast",
+      "neuron",
+      "GABAergic interneuron precursor",
+      "cortical interneuron"
+    ],
+    "cell_type_ids": [
+      "CL:0000057",
+      "CL:0000540",
+      "CL:0011005",
+      "CL:0008031"
+    ],
+    "biological_processes": [
+      "actin cytoskeleton organization",
+      "neuron migration",
+      "interneuron migration from the subpallium to the cortex"
+    ],
+    "phenotypes": [
+      "Neonatal-Onset Seizures",
+      "Infantile Spasms",
+      "Hypsarrhythmia",
+      "Status Epilepticus",
+      "Neonatal Hypotonia",
+      "Profound Global Developmental Delay",
+      "Progressive Microcephaly",
+      "Optic Atrophy",
+      "Cerebral Visual Impairment",
+      "Facial Edema",
+      "Edema of the Dorsum of Hands",
+      "Pedal Edema",
+      "Pachygyria",
+      "Polymicrogyria",
+      "Subcortical Band Heterotopia",
+      "Hypoplasia of the Corpus Callosum",
+      "Hypoplasia of the Pons",
+      "Cerebellar Vermis Hypoplasia",
+      "Colpocephaly",
+      "Ventriculomegaly",
+      "Cerebellar Atrophy",
+      "Kyphoscoliosis",
+      "Failure to Thrive",
+      "Recurrent Respiratory Infections"
+    ],
+    "phenotype_categories": [
+      "Neurological",
+      "Ophthalmological",
+      "Dermatological",
+      "Musculoskeletal",
+      "Growth",
+      "Immunological"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye",
+      "Growth",
+      "Head and Neck",
+      "Immune",
+      "Limbs",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0001250",
+      "HP:0012469",
+      "HP:0002521",
+      "HP:0002133",
+      "HP:0001319",
+      "HP:0012736",
+      "HP:0000253",
+      "HP:0000648",
+      "HP:0100704",
+      "HP:0000282",
+      "HP:0007514",
+      "HP:0010741",
+      "HP:0001302",
+      "HP:0002126",
+      "HP:0032409",
+      "HP:0002079",
+      "HP:0012110",
+      "HP:0001320",
+      "HP:0030048",
+      "HP:0002119",
+      "HP:0001272",
+      "HP:0002751",
+      "HP:0001508",
+      "HP:0002205"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "CCDC88A"
+    ],
+    "treatments": [
+      "Antiseizure Medication"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "CCDC88A-Related_PEHO-Like_Syndrome.yaml",
+    "page_url": "../pages/disorders/CCDC88A-Related_PEHO-Like_Syndrome.html",
+    "num_phenotypes": 24,
+    "num_pathophysiology": 7,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "27",
+    "causal_graph_longest_path": "5"
+  },
+  {
     "name": "CCN2-Related Kyphomelic Dysplasia",
     "disease_id": null,
     "category": "Mendelian",
@@ -188755,6 +188883,127 @@ window.searchData = [
     "num_treatments": 7,
     "causal_graph_edges": "6",
     "causal_graph_longest_path": "3"
+  },
+  {
+    "name": "Gastrointestinal Defects and Immunodeficiency Syndrome 1",
+    "disease_id": "MONDO:0800030",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-02T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Gastrointestinal defects and immunodeficiency syndrome 1 (TTC7A deficiency) is an autosomal recessive disorder caused by biallelic loss-of-function variants in TTC7A, which encodes a tetratricopeptide-repeat adaptor of the phosphatidylinositol 4-kinase IIIalpha (PI4KIIIalpha) complex that makes phosphatidylinositol 4-phosphate at the plasma membrane. TTC7A is needed in intestinal epithelial cells and in lymphocytes and thymic epithelium. Its loss leads to excess Rho kinase activity, inverted apicobasal polarity and increased apoptosis of the intestinal epithelium, and defective thymopoiesis and lymphocyte migration. The clinical spectrum runs from hereditary multiple intestinal atresia (atresias from pylorus to rectum, often with intraluminal calcifications, polyhydramnios and prematurity) to very-early-onset inflammatory bowel disease with apoptotic enterocolitis, and is usually accompanied by a combined immunodeficiency with T- and B-cell lymphopenia and hypogammaglobulinemia. Nonsense or null genotypes tend to give the atresia phenotype and biallelic missense genotypes the enteropathy phenotype, which can include alopecia and autoimmunity. Mortality is about two thirds, mostly in infancy and mostly from infection. Allogeneic haematopoietic stem cell transplantation can correct the lymphopenia but does not correct the epithelial disease; care is otherwise surgical and supportive (parenteral nutrition, immunoglobulin replacement).",
+    "pathophysiology": [
+      "TTC7A Loss of Function",
+      "Reduced Plasma Membrane PI4P Synthesis",
+      "Rho Kinase Hyperactivation",
+      "Loss of Intestinal Epithelial Apicobasal Polarity",
+      "Intestinal Epithelial Cell Apoptosis",
+      "Intestinal Epithelial Barrier Disruption",
+      "Defective Thymopoiesis",
+      "Defective Lymphocyte Migration and Homeostasis",
+      "Immune Dysregulation"
+    ],
+    "cell_types": [
+      "intestinal epithelial cell",
+      "T cell",
+      "lymphocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0002563",
+      "CL:0000084",
+      "CL:0000542"
+    ],
+    "biological_processes": [
+      "phosphatidylinositol 4-phosphate biosynthesis",
+      "RhoA / Rho kinase signalling",
+      "apicobasal polarity of intestinal epithelial cells",
+      "intestinal epithelial cell apoptosis",
+      "intestinal epithelial structure maintenance",
+      "T cell differentiation in thymus",
+      "lymphocyte migration"
+    ],
+    "phenotypes": [
+      "Multiple Intestinal Atresias",
+      "Intraluminal Intestinal Calcifications",
+      "Polyhydramnios",
+      "Premature Birth",
+      "Apoptotic Enterocolitis",
+      "Chronic Diarrhea",
+      "Failure to Thrive",
+      "Thymic Hypoplasia",
+      "T-Cell Lymphopenia",
+      "B-Cell Lymphopenia",
+      "Hypogammaglobulinemia",
+      "Combined Immunodeficiency",
+      "Recurrent Infections",
+      "Autoimmunity",
+      "Alopecia",
+      "Ichthyosis",
+      "Cholestasis"
+    ],
+    "phenotype_categories": [
+      "Gastrointestinal",
+      "Prenatal",
+      "Growth",
+      "Immunological",
+      "Infectious",
+      "Integument",
+      "Hepatic"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Cellular",
+      "Digestive",
+      "Endocrine",
+      "Growth",
+      "Immune",
+      "Integument",
+      "Metabolism",
+      "Prenatal and Birth"
+    ],
+    "phenotype_ids": [
+      "HP:0011100",
+      "HP:0034547",
+      "HP:0001561",
+      "HP:0001622",
+      "HP:0004387",
+      "HP:0002028",
+      "HP:0001508",
+      "HP:0000778",
+      "HP:0005403",
+      "HP:0010976",
+      "HP:0004313",
+      "HP:0005387",
+      "HP:0002719",
+      "HP:0002960",
+      "HP:0001596",
+      "HP:0008064",
+      "HP:0001396"
+    ],
+    "frequencies": [],
+    "genes": [
+      "TTC7A"
+    ],
+    "treatments": [
+      "Allogeneic Hematopoietic Stem Cell Transplantation",
+      "Immunoglobulin Replacement Therapy",
+      "Parenteral Nutrition",
+      "Surgical Resection of Atresias",
+      "Intestinal Transplantation",
+      "Leflunomide (Experimental)"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Gastrointestinal_Defects_And_Immunodeficiency_Syndrome_1.yaml",
+    "page_url": "../pages/disorders/Gastrointestinal_Defects_and_Immunodeficiency_Syndrome_1.html",
+    "num_phenotypes": 17,
+    "num_pathophysiology": 9,
+    "num_genes": 1,
+    "num_treatments": 6,
+    "causal_graph_edges": "33",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Gastrointestinal Lymphoma",
@@ -469798,17 +470047,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4299,
+  "total_disorder_pages": 4301,
   "total_subtypes": 5261,
-  "total_disorders_and_subtypes": 9560,
-  "total_unique_evidence_sources": 64936,
-  "total_unique_publications": 60587,
+  "total_disorders_and_subtypes": 9562,
+  "total_unique_evidence_sources": 64954,
+  "total_unique_publications": 60605,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 317,
-  "total_pathographs": 4297,
-  "total_unique_pathological_events": 28546,
+  "total_pathographs": 4299,
+  "total_unique_pathological_events": 28559,
   "total_modules": 245,
-  "total_research_reports": 4403,
+  "total_research_reports": 4405,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 163
