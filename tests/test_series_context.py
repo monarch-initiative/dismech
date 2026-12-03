@@ -183,6 +183,89 @@ def test_series_context_unknown_name(kb, index):
         sc.series_context("Nope", kb, index)
 
 
+def _prompt(url: str) -> str:
+    from urllib.parse import parse_qs, urlsplit
+
+    return parse_qs(urlsplit(url).query)["prompt"][0]
+
+
+def test_compact_context_lists_every_member(kb, index):
+    ctx = sc.build_context("Series One", kb, index)
+    text = sc.render_compact(ctx)
+    assert (
+        "| OMIM:100001 | series one, type 1 | in series | Series One → subtype T1 |"
+        in text
+    )
+    assert "| OMIM:100003 | series one, type 3 | entry elsewhere | Type Three" in text
+    assert "| OMIM:100004 | series one, type 4 | no entry | none |" in text
+    assert "1 with an entry elsewhere" in text
+    assert "- Series One → subtype Extra" in text
+    assert "not shown" not in text
+
+
+def test_compact_context_truncation_points_at_the_command(kb, index):
+    ctx = sc.build_context("Series One", kb, index)
+    text = sc.render_compact(ctx, limit=1)
+    assert "OMIM:100001" in text
+    assert "OMIM:100002" not in text
+    # three members and the one unmatched subtype row are held back
+    assert '4 more rows not shown: run `just series-context "Series One"`' in text
+
+
+@pytest.mark.parametrize(
+    ("cap", "mode"),
+    [(100_000, "full"), (None, "compact"), (None, "truncated"), (200, "command")],
+)
+def test_fit_link_degrades_to_fit_the_cap(kb, index, cap, mode):
+    ctx = sc.build_context("Series One", kb, index)
+    full = len(sc.fit_link(ctx, 100_000).url)
+    compact = len(
+        part.session_link(ctx.name, sc.context_prompt(ctx.name, sc.render_compact(ctx)))
+    )
+    if cap is None:
+        cap = full - 1 if mode == "compact" else compact - 1
+    fitted = sc.fit_link(ctx, cap)
+    assert fitted.mode == mode
+    assert len(fitted.url) <= cap or mode == "command"
+    prompt = _prompt(fitted.url)
+    assert prompt.startswith(
+        "Use the comprehensively-curate-phenotypic-series skill on the series: Series One."
+    )
+    if mode == "full":
+        assert "| OMIM | Title | Gene(s) | MONDO | Status | dismech |" in prompt
+    if mode == "truncated":
+        assert 'more rows not shown: run `just series-context "Series One"`' in prompt
+    if mode == "command":
+        assert fitted.url == part.session_link("Series One")
+
+
+def test_cli_links_embed_the_context(tmp_path, kb, monkeypatch):
+    _write(tmp_path, kb)
+    monkeypatch.setenv("DISMECH_ROOT", str(tmp_path))
+    result = CliRunner().invoke(
+        app,
+        [
+            "partition-entries",
+            "--people",
+            "1",
+            "--by",
+            "dismech-series",
+            "-o",
+            str(tmp_path / "out.tsv"),
+            "--series-dir",
+            str(tmp_path / "series"),
+            "--links",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert "session links (cap 8000 chars): full 2" in result.output
+    rows = (tmp_path / "series" / "_links.tsv").read_text().splitlines()
+    assert rows[0] == "series\tmode\tlength"
+    assert {r.split("\t")[0] for r in rows[1:]} == {"Dysplasias", "Series One"}
+    links = (tmp_path / "series" / "participant-1.links.md").read_text()
+    assert "OMIM%3A100001" in links
+
+
 def test_write_members_round_trip(index):
     out = io.StringIO()
     rows = sc.write_members(

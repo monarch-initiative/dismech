@@ -170,15 +170,36 @@ first message already filled in:
 https://claude.ai/code?repositories=monarch-initiative/dismech&prompt=<encoded prompt>
 ```
 
-where the prompt, URL-encoded, is
+where the prompt, URL-encoded, names the skill and the series. With `--by
+dismech-series` it also carries the series context, so the session can start
+without running anything:
 
 ```
-Use the comprehensively-curate-phenotypic-series skill on the series: <Series name>. Start by running `just series-context "<Series name>"`, which lists every OMIM member of the series and the dismech entry covering it.
+Use the comprehensively-curate-phenotypic-series skill on the series: <Series name>. Its series context, the output of `just series-context "<Series name>"` when this link was made, is below; rerun that command if you need the current state.
+
+<series context>
 ```
 
-The member table itself is not in the prompt: it can run to dozens of rows,
-and it should reflect the KB when the session starts, not when the links were
-written.
+The context is fitted to `--max-link-length` (default 8,000 characters of
+URL), trying three forms in turn and keeping the first that fits
+(`dismech.series_context.fit_link`):
+
+1. **full**: the whole `just series-context` table;
+2. **compact**: OMIM id, title, and the dismech entry or `none` per member,
+   then the dismech items matching no member;
+3. **truncated**: the compact table cut to as many rows as fit, ending with
+   `N more rows not shown: run just series-context "<Series name>" for the rest`.
+
+If not even the header fits, the link carries the plain prompt that tells the
+agent to run `just series-context`. The cap is well under what browsers
+accept; it is there because some link shorteners, chat clients and proxies cut
+long URLs off. Each series' form and link length is written to
+`<series-dir>/_links.tsv`, and the summary reports how many links took each
+form and the spread of lengths. The table in a link is a snapshot from when the
+links were written; the prompt says so.
+
+With `--by omim-ps` the prompt carries no table, only the instruction to run
+`just series-context`.
 
 `repositories` and `prompt` are the documented pre-fill parameters
 ([Claude Code on the web quickstart, "Pre-fill sessions"](https://code.claude.com/docs/en/web-quickstart.md)).

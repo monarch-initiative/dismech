@@ -306,7 +306,15 @@ def partition_entries_command(
     links: bool = typer.Option(
         False,
         "--links",
-        help="With --series-dir, also write <participant>.links.md: one prefilled Claude Code on the web session link per series.",
+        help="With --series-dir, also write <participant>.links.md: one prefilled Claude Code on the web session link per series. "
+        "With --by dismech-series each prompt embeds the series context (see --max-link-length).",
+    ),
+    max_link_length: int = typer.Option(
+        8000,
+        "--max-link-length",
+        help="With --links --by dismech-series: longest link written. The full series context is "
+        "embedded when it fits, else a compact table, else a truncated one; lengths and modes go "
+        "to <series-dir>/_links.tsv.",
     ),
     thematic: str = typer.Option(
         "exclude",
@@ -430,9 +438,34 @@ def partition_entries_command(
             + ")"
             + (f"; listed in {thematic_out}" if thematic_out else "")
         )
+    link = part.session_link
+    if links and by == "dismech-series":
+        kb_index = sc.kb_mondo_index(kb.entries, root)
+        fitted = {
+            name: sc.fit_link(
+                sc.build_context(name, kb, omimps, sx, root, kb_index),
+                max_link_length,
+            )
+            for units_ in assignment.values()
+            for name in part.series_names(units_)
+        }
+
+        def link(name: str) -> str:
+            return fitted[name].url
+
+        report += "\n" + sc.link_report(list(fitted.values()), max_link_length)
+        series_dir.mkdir(parents=True, exist_ok=True)
+        (series_dir / "_links.tsv").write_text(
+            "series\tmode\tlength\n"
+            + "".join(
+                f"{f.series}\t{f.mode}\t{len(f.url)}\n"
+                for f in sorted(fitted.values(), key=lambda f: f.series)
+            ),
+            encoding="utf-8",
+        )
     typer.echo(report, err=True)
     if series_dir is not None:
-        part.write_series_lists(assignment, series_dir, links=links)
+        part.write_series_lists(assignment, series_dir, links=links, link=link)
     if thematic_out is not None and thematic_kinds:
         thematic_out.parent.mkdir(parents=True, exist_ok=True)
         thematic_out.write_text(
