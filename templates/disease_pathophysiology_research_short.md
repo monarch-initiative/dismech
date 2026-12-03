@@ -22,6 +22,8 @@ knowledge base. Search the primary literature (PubMed, OMIM, Orphanet,
 GeneReviews, ClinGen) and cite it. Write each web search as a few plain words,
 the way a person would type it into a search engine: no field tags such as
 [Gene] or [Title/Abstract], no date ranges, no "site:" limits, and no AND/OR.
+Never search for an identifier on its own, such as the MONDO ID or OMIM number:
+a bare number finds unrelated pages. Search the disease name or gene symbol instead.
 Cover each heading below in one or a few
 paragraphs. Say explicitly when something is unknown or does not apply to this
 disease rather than omitting the heading.
