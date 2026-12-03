@@ -25788,6 +25788,8 @@ window.searchData = [
       "PARP1-Mediated Parthanatos",
       "Adaptive Immune T Cell Response to Tau Pathology",
       "Muscarinic M1 Receptor Signaling Loss",
+      "Basal Forebrain Cholinergic Neuron Degeneration",
+      "Cortical and Entorhinal Neuronal Loss",
       "Complement-Mediated Microglial Synapse Elimination",
       "Neuronal Endosomal-Lysosomal Acidification Failure",
       "Selective Vulnerability of RORB+ Entorhinal Excitatory Neurons",
@@ -25813,6 +25815,7 @@ window.searchData = [
       "RORB+ glutamatergic neuron",
       "CD8+ cytotoxic T cell",
       "Cholinergic neuron",
+      "Basal forebrain cholinergic projection neuron",
       "Pyramidal neuron",
       "RORB+ excitatory neuron",
       "Oligodendrocyte precursor cell",
@@ -25878,6 +25881,8 @@ window.searchData = [
       "Interferon-gamma (type II interferon) production",
       "M1 muscarinic (Gq/PLC-coupled) receptor signaling",
       "Amyloidogenic APP processing",
+      "Cholinergic synaptic transmission",
+      "Neuronal cell death",
       "Complement-mediated synapse pruning",
       "Complement activation",
       "Microglial engulfment of synaptic material",
@@ -26002,11 +26007,11 @@ window.searchData = [
     "source_file": "Alzheimer_Disease.yaml",
     "page_url": "../pages/disorders/Alzheimer_Disease.html",
     "num_phenotypes": 15,
-    "num_pathophysiology": 29,
+    "num_pathophysiology": 31,
     "num_genes": 19,
     "num_treatments": 12,
-    "causal_graph_edges": "83",
-    "causal_graph_longest_path": "10"
+    "causal_graph_edges": "91",
+    "causal_graph_longest_path": "11"
   },
   {
     "name": "Amatoxin Poisoning",
@@ -34493,6 +34498,124 @@ window.searchData = [
     "num_treatments": 7,
     "causal_graph_edges": "19",
     "causal_graph_longest_path": "11"
+  },
+  {
+    "name": "Ascariasis",
+    "disease_id": "MONDO:0005654",
+    "category": "Infectious Disease",
+    "parents": [],
+    "creation_date": "2026-12-02T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Intestinal infection with the large roundworm Ascaris lumbricoides, the most common human helminth infection, acquired by swallowing embryonated eggs from faecally contaminated soil, food, water or hands. Larvae hatch in the gut and make a hepato-tracheal migration (portal system, liver, lungs, pharynx) before returning to mature in the small intestine. The pulmonary transit can provoke a type 2, eosinophil-rich pneumonitis (Loeffler syndrome). Most intestinal infections are asymptomatic, but heavy worm burdens, concentrated in young children, cause obstruction of the bowel by a bolus of entangled worms, invasion of the bile and pancreatic ducts (biliary colic, cholangitis, cholecystitis, pancreatitis) and impaired nutrition and growth. Single-dose albendazole, mebendazole or ivermectin is highly effective, but reinfection is rapid where sanitation is poor; complicated obstruction or ductal ascariasis may need endoscopic or surgical worm removal.",
+    "pathophysiology": [
+      "Ingestion of Embryonated Eggs and Intestinal Hatching",
+      "Hepato-Tracheal Larval Migration",
+      "Type 2 Eosinophilic Immune Response",
+      "Eosinophilic Pulmonary Inflammation",
+      "Adult Worm Establishment in the Small Intestine",
+      "Worm Bolus Intestinal Obstruction",
+      "Hepatobiliary and Pancreatic Duct Invasion",
+      "Impaired Nutrient Digestion and Growth"
+    ],
+    "cell_types": [
+      "eosinophil",
+      "CD4-positive helper T cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000771",
+      "CL:0000492"
+    ],
+    "biological_processes": [
+      "type 2 immune response",
+      "eosinophil migration",
+      "inflammatory response",
+      "lactose digestion"
+    ],
+    "phenotypes": [
+      "Eosinophilic pneumonia",
+      "Eosinophilia",
+      "Dyspnea",
+      "Wheezing",
+      "Cough",
+      "Abdominal pain",
+      "Abdominal distention",
+      "Anorexia",
+      "Intestinal obstruction",
+      "Volvulus",
+      "Intussusception",
+      "Cholangitis",
+      "Cholecystitis",
+      "Jaundice",
+      "Pancreatitis",
+      "Growth delay",
+      "Malnutrition",
+      "Lactose intolerance",
+      "Liver abscess",
+      "Appendicitis",
+      "Asthma"
+    ],
+    "phenotype_categories": [
+      "Respiratory",
+      "Hematologic",
+      "Abdominal",
+      "Constitutional",
+      "Hepatobiliary",
+      "Growth",
+      "Metabolic"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Constitutional",
+      "Digestive",
+      "Growth",
+      "Immune",
+      "Integument",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0032071",
+      "HP:0001880",
+      "HP:0002094",
+      "HP:0030828",
+      "HP:0012735",
+      "HP:0002027",
+      "HP:0003270",
+      "HP:0002039",
+      "HP:0005214",
+      "HP:0002580",
+      "HP:0002576",
+      "HP:0030151",
+      "HP:0001082",
+      "HP:0000952",
+      "HP:0001733",
+      "HP:0001510",
+      "HP:0004395",
+      "HP:0004789",
+      "HP:0100523",
+      "HP:6000143",
+      "HP:0002099"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Single-dose anthelmintic therapy",
+      "Pyrantel pamoate in pregnancy",
+      "Endoscopic worm extraction (ERCP)",
+      "Surgery for complicated intestinal obstruction"
+    ],
+    "environmental": [
+      "Poor sanitation and faecal contamination of the environment"
+    ],
+    "biochemical": [],
+    "source_file": "Ascariasis.yaml",
+    "page_url": "../pages/disorders/Ascariasis.html",
+    "num_phenotypes": 21,
+    "num_pathophysiology": 8,
+    "num_genes": 0,
+    "num_treatments": 4,
+    "causal_graph_edges": "33",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Asherman_Syndrome",
@@ -51014,6 +51137,90 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Autosomal Recessive Spinocerebellar Ataxia 18",
+    "disease_id": "MONDO:0014530",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-02T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "SCAR18 is a rare autosomal recessive cerebellar ataxia caused by biallelic loss-of-function variants in GRID2, most often homozygous or compound heterozygous intragenic deletions, and less often duplications, nonsense or missense variants. GRID2 encodes the glutamate receptor delta-2 subunit (GluD2), which is selectively expressed at Purkinje cell dendritic spines, where it binds granule-cell Cbln1 and presynaptic neurexins to organize parallel fiber-Purkinje cell synapses. Affected children have early hypotonia and global developmental delay followed by truncal and appendicular ataxia, eye movement abnormalities (tonic upgaze, nystagmus, oculomotor apraxia), delayed speech, variable intellectual disability, pyramidal signs and cerebellar atrophy that can be progressive. Retinal dystrophy has been reported in one family. Grid2-null mice reproduce the ataxia and the parallel fiber synapse defect but show milder cerebellar atrophy than affected humans.",
+    "pathophysiology": [
+      "Biallelic GRID2 Loss of Function",
+      "Impaired Parallel Fiber-Purkinje Cell Synapse Formation",
+      "Impaired Cerebellar Long-Term Depression",
+      "Persistent Climbing Fiber Multiple Innervation",
+      "Progressive Cerebellar Degeneration"
+    ],
+    "cell_types": [
+      "Purkinje cell",
+      "cerebellar granule cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000121",
+      "CL:0001031"
+    ],
+    "biological_processes": [
+      "synapse assembly",
+      "long-term synaptic depression",
+      "climbing fiber synapse pruning"
+    ],
+    "phenotypes": [
+      "Cerebellar ataxia",
+      "Tonic upgaze",
+      "Nystagmus",
+      "Oculomotor apraxia",
+      "Hypotonia",
+      "Global developmental delay",
+      "Delayed speech and language development",
+      "Intellectual disability",
+      "Hyperreflexia",
+      "Cerebellar atrophy",
+      "Retinal dystrophy"
+    ],
+    "phenotype_categories": [
+      "Neurological",
+      "Ophthalmological"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001251",
+      "HP:0033980",
+      "HP:0000639",
+      "HP:0000657",
+      "HP:0001252",
+      "HP:0001263",
+      "HP:0000750",
+      "HP:0001249",
+      "HP:0001347",
+      "HP:0001272",
+      "HP:0000556"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "GRID2"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Autosomal_Recessive_Spinocerebellar_Ataxia_18.yaml",
+    "page_url": "../pages/disorders/Autosomal_Recessive_Spinocerebellar_Ataxia_18.html",
+    "num_phenotypes": 11,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "17",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Autosomal Recessive Spinocerebellar Ataxia 20",
     "disease_id": "MONDO:0014601",
     "category": "Mendelian",
@@ -60657,6 +60864,138 @@ window.searchData = [
     "num_treatments": 9,
     "causal_graph_edges": "79",
     "causal_graph_longest_path": "10"
+  },
+  {
+    "name": "Bickerstaff Brainstem Encephalitis",
+    "disease_id": "MONDO:0019208",
+    "category": "Autoimmune",
+    "parents": [
+      "Autoimmune Disease",
+      "Postinfectious Encephalitis"
+    ],
+    "creation_date": "2026-12-01T12:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "A rare post-infectious autoimmune disorder of the brainstem defined by acutely progressive, relatively symmetrical external ophthalmoplegia and ataxia together with impaired consciousness or hyperreflexia. It is the central nervous system end of the anti-GQ1b antibody syndrome spectrum, which it shares with Miller Fisher syndrome, and a substantial proportion of cases overlap with the axonal form of Guillain-Barre syndrome. Serum anti-GQ1b IgG is detectable in roughly half to three-quarters of cases, at the lower end in childhood series and the upper end in adult ones, and about one-third of clinically defined cases are seronegative; those behave differently, with more cerebrospinal fluid and magnetic resonance abnormality and slower recovery.",
+    "pathophysiology": [
+      "Ganglioside-Mimicking Bacterial Lipo-oligosaccharide Exposure",
+      "Cross-Reactive Anti-GQ1b IgG Response",
+      "Anti-GQ1b IgG Binding at GQ1b-Enriched Nerve and Muscle Spindle Terminals",
+      "Peripheral Motor Axonal Degeneration in Guillain-Barre Overlap",
+      "Blood-Brain Barrier Disruption by Serum Matrix Metalloproteinase Activity",
+      "Brainstem Inflammatory Infiltration",
+      "Ascending Reticular Activating System Dysfunction"
+    ],
+    "cell_types": [
+      "antibody-secreting B lineage cell",
+      "lower motor neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0000236",
+      "CL:0000100"
+    ],
+    "biological_processes": [
+      "immunoglobulin G production against GQ1b ganglioside",
+      "complement activation at antibody-bound neural membranes",
+      "inflammatory response in brainstem tissue"
+    ],
+    "phenotypes": [
+      "External ophthalmoplegia",
+      "Ataxia",
+      "Reduced consciousness",
+      "Coma",
+      "Hyperreflexia",
+      "Areflexia",
+      "Tetraparesis",
+      "Facial palsy",
+      "Babinski sign",
+      "Bulbar palsy",
+      "Abnormal pupillary function",
+      "Respiratory insufficiency",
+      "Diplopia",
+      "Headache",
+      "Dysarthria",
+      "Ptosis",
+      "Fever",
+      "Vomiting",
+      "Somatic sensory dysfunction",
+      "Increased CSF protein concentration",
+      "CSF pleocytosis",
+      "EEG abnormality",
+      "Abnormal brain morphology"
+    ],
+    "phenotype_categories": [
+      "Neurological",
+      "Respiratory",
+      "Ophthalmologic",
+      "Constitutional",
+      "Gastrointestinal",
+      "Laboratory",
+      "Imaging"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Eye",
+      "Head and Neck",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0000544",
+      "HP:0001251",
+      "HP:0004372",
+      "HP:0001259",
+      "HP:0001347",
+      "HP:0001284",
+      "HP:0002273",
+      "HP:0010628",
+      "HP:0003487",
+      "HP:0001283",
+      "HP:0007686",
+      "HP:0002093",
+      "HP:0000651",
+      "HP:0002315",
+      "HP:0001260",
+      "HP:0000508",
+      "HP:0001945",
+      "HP:0002013",
+      "HP:0003474",
+      "HP:0002922",
+      "HP:0012229",
+      "HP:0002353",
+      "HP:0012443"
+    ],
+    "frequencies": [
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [],
+    "treatments": [
+      "Intravenous Immunoglobulin",
+      "Plasma Exchange",
+      "Corticosteroid Therapy",
+      "Supportive and Intensive Care"
+    ],
+    "environmental": [
+      "Antecedent Campylobacter jejuni infection",
+      "Antecedent Haemophilus influenzae infection",
+      "Antecedent Mycoplasma pneumoniae infection",
+      "Antecedent respiratory or gastrointestinal infection of unidentified cause"
+    ],
+    "biochemical": [
+      "Serum anti-GQ1b IgG antibody",
+      "Serum anti-GM1 IgG antibody"
+    ],
+    "source_file": "Bickerstaff_Brainstem_Encephalitis.yaml",
+    "page_url": "../pages/disorders/Bickerstaff_Brainstem_Encephalitis.html",
+    "num_phenotypes": 23,
+    "num_pathophysiology": 7,
+    "num_genes": 0,
+    "num_treatments": 4,
+    "causal_graph_edges": "29",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Bietti Crystalline Dystrophy",
@@ -161142,6 +161481,124 @@ window.searchData = [
     "causal_graph_longest_path": "8"
   },
   {
+    "name": "Epidemic Keratoconjunctivitis",
+    "disease_id": "MONDO:0001615",
+    "category": "Infectious Disease",
+    "parents": [
+      "Viral Conjunctivitis",
+      "Adenovirus Infection"
+    ],
+    "creation_date": "2026-12-02T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Epidemic keratoconjunctivitis is the severe ocular form of human adenovirus infection, caused by species D adenoviruses, chiefly types 8, 37, 53, 54, 56 and 64. After an incubation period of about ten days the virus replicates in conjunctival and corneal epithelium and produces an acute, highly contagious follicular keratoconjunctivitis with watery discharge, conjunctival hyperemia and preauricular lymphadenopathy. In a substantial minority of patients -- subepithelial infiltration was reported in 42.6% of patients in the early stage of infection -- the acute conjunctivitis is followed by corneal subepithelial infiltrates that are immune rather than directly cytopathic in origin and that can blur vision for months. Outbreaks are driven by direct contact with ocular secretions, by fomites, and by contaminated instruments and eye drops in ophthalmology clinics; no specific antiviral is approved and management is largely supportive.",
+    "pathophysiology": [
+      "HAdV-D Fiber Knob Binding to Sialylated GD1a Glycan on Ocular Surface Epithelium",
+      "Integrin-Dependent Virion Internalization in Corneal Epithelium",
+      "Productive HAdV-D Replication in Ocular Surface Epithelium",
+      "Capsid-Triggered Corneal Innate Response Independent of Viral Replication",
+      "Corneal Epithelial HMGB1 Alarmin Secretion",
+      "Chemokine Induction in Infected Ocular Surface Cells",
+      "Neutrophil and Monocyte Infiltration of the Corneal Stroma",
+      "Corneal Subepithelial Infiltrate Formation",
+      "Acute Follicular Conjunctival Inflammation"
+    ],
+    "cell_types": [
+      "corneal epithelial cell",
+      "conjunctival epithelial cell",
+      "keratocyte",
+      "neutrophil",
+      "macrophage"
+    ],
+    "cell_type_ids": [
+      "CL:0000575",
+      "CL:1000432",
+      "CL:0002363",
+      "CL:0000775",
+      "CL:0000235"
+    ],
+    "biological_processes": [
+      "receptor-mediated virion attachment to ocular surface epithelium",
+      "endocytic entry of adenovirus into corneal epithelium",
+      "adenoviral genome replication in ocular surface epithelium",
+      "innate inflammatory response to adenoviral capsid",
+      "alarmin-driven inflammatory signalling in corneal epithelium",
+      "chemokine signalling in infected ocular surface cells",
+      "neutrophil recruitment into the corneal stroma",
+      "leukocyte migration into the cornea",
+      "persistent stromal inflammatory response",
+      "acute conjunctival inflammatory response"
+    ],
+    "phenotypes": [
+      "Follicular conjunctivitis",
+      "Conjunctival hyperemia",
+      "Chemosis",
+      "Epiphora",
+      "Ocular pain",
+      "Photophobia",
+      "Corneal foreign body sensation",
+      "Preauricular lymphadenopathy",
+      "Punctate keratitis",
+      "Conjunctival pseudomembranes",
+      "Symblepharon",
+      "Subepithelial corneal opacities",
+      "Blurred vision"
+    ],
+    "phenotype_categories": [
+      "Ophthalmological",
+      "Lymphatic"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Constitutional",
+      "Eye",
+      "Head and Neck",
+      "Immune",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:6001385",
+      "HP:0030953",
+      "HP:0012375",
+      "HP:0009926",
+      "HP:0200026",
+      "HP:0000613",
+      "HP:0034804",
+      "HP:6001188",
+      "HP:0011859",
+      "HP:0430007",
+      "HP:0008039",
+      "HP:0000622"
+    ],
+    "frequencies": [
+      "FREQUENT",
+      "Conjunctival congestion in 60 of 68 internal-source and 37 of 52 external-source cases of a 120-patient EKC outbreak cohort.",
+      "44 of 68 internal-source and 13 of 52 external-source cases of a 120-patient EKC outbreak cohort.",
+      "OCCASIONAL",
+      "Subepithelial infiltration was reported in 42.6% of patients in the early stage of infection (Aoki et al., as cited by the review quoted below)."
+    ],
+    "genes": [],
+    "treatments": [
+      "Supportive and symptomatic care",
+      "Topical povidone-iodine with dexamethasone",
+      "Topical corticosteroid for the inflammatory phase",
+      "Topical calcineurin inhibitor for steroid-resistant infiltrates",
+      "Mechanical removal of conjunctival pseudomembranes"
+    ],
+    "environmental": [
+      "Contact with adenovirus-contaminated ophthalmic instruments, eye drops and clinic surfaces"
+    ],
+    "biochemical": [],
+    "source_file": "Epidemic_Keratoconjunctivitis.yaml",
+    "page_url": "../pages/disorders/Epidemic_Keratoconjunctivitis.html",
+    "num_phenotypes": 13,
+    "num_pathophysiology": 9,
+    "num_genes": 0,
+    "num_treatments": 5,
+    "causal_graph_edges": "31",
+    "causal_graph_longest_path": "7"
+  },
+  {
     "name": "Epidemic typhus",
     "disease_id": "MONDO:0019362",
     "category": "Infectious Disease",
@@ -166978,6 +167435,84 @@ window.searchData = [
     "causal_graph_longest_path": "3"
   },
   {
+    "name": "FGFR2-Related Acinar Dysplasia",
+    "disease_id": "MONDO:0600018",
+    "category": "Mendelian",
+    "parents": [
+      "FGFR2-related disorder",
+      "Lethal Lung Developmental Disorder"
+    ],
+    "creation_date": "2026-12-01T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "FGFR2-related acinar dysplasia is a lethal congenital disorder of lung development combined with a limb malformation, caused by biallelic partial loss of function of the fibroblast growth factor receptor FGFR2. The lung is arrested in the pseudoglandular stage, so the gas-exchanging acinus is never built and the affected newborn presents with respiratory failure that support cannot correct. The limb malformation is ectrodactyly, a cleft of the hand or foot from failure of the distal limb skeleton to form.\nThe pairing of these two organs is what distinguishes the disorder from the rest of the acinar dysplasia group, and it is the pairing the receptor's biology predicts: FGFR2, in its epithelial IIIb splice form, is the receptor for mesenchymal FGF10, and this one ligand-receptor pair drives both distal airway branching and outgrowth of the limb bud. Mice lacking either partner lose the lung and the limbs together.\nOnly one family has been reported, a consanguineous union whose affected infant was homozygous for an FGFR2 missense variant in the IgIII (D3) ligand-binding domain. The allele behaves as a partial rather than a complete loss of function and produced disease only in homozygosity, which places this disorder at the opposite end of the FGFR2 allelic spectrum from the common heterozygous activating variants that cause the craniosynostosis syndromes. There is no disease-modifying treatment and care is supportive.\n",
+    "pathophysiology": [
+      "FGFR2 Homozygous Partial Loss-of-Function Allele",
+      "Reduced Mesenchymal FGF10 Signaling to Distal Lung Epithelium",
+      "Arrest of Distal Airway Branching Morphogenesis",
+      "Developmental Arrest at the Pseudoglandular Stage",
+      "Absence of Gas-Exchanging Acinar Units",
+      "Reduced FGF10-FGFR2b Signaling in the Limb Bud",
+      "Failure of Distal Limb Outgrowth"
+    ],
+    "cell_types": [
+      "lung mesenchymal fibroblast",
+      "distal airway epithelial cell"
+    ],
+    "cell_type_ids": [
+      "CL:0002553",
+      "CL:0002632"
+    ],
+    "biological_processes": [
+      "FGF10-FGFR2b signaling",
+      "distal airway branching",
+      "alveolar development",
+      "respiratory gas exchange",
+      "embryonic limb morphogenesis"
+    ],
+    "phenotypes": [
+      "Neonatal respiratory failure",
+      "Acinar dysplasia",
+      "Ectrodactyly",
+      "Pulmonary hypoplasia"
+    ],
+    "phenotype_categories": [
+      "Respiratory",
+      "Musculoskeletal"
+    ],
+    "phenotype_hpo_categories": [
+      "Limbs",
+      "Musculoskeletal",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0002878",
+      "HP:0033209",
+      "HP:0100257",
+      "HP:0002089"
+    ],
+    "frequencies": [
+      "OBLIGATE"
+    ],
+    "genes": [
+      "FGFR2"
+    ],
+    "treatments": [
+      "Supportive Intensive Care",
+      "Genetic Counseling"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "FGFR2-Related_Acinar_Dysplasia.yaml",
+    "page_url": "../pages/disorders/FGFR2-Related_Acinar_Dysplasia.html",
+    "num_phenotypes": 4,
+    "num_pathophysiology": 7,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "15",
+    "causal_graph_longest_path": "7"
+  },
+  {
     "name": "FGFR2-Related Bent Bone Dysplasia",
     "disease_id": "MONDO:0013815",
     "category": "Mendelian",
@@ -172056,6 +172591,106 @@ window.searchData = [
     "num_genes": 1,
     "num_treatments": 3,
     "causal_graph_edges": "19",
+    "causal_graph_longest_path": "6"
+  },
+  {
+    "name": "Familial Hypocalciuric Hypercalcemia 3",
+    "disease_id": "MONDO:0010926",
+    "category": "Mendelian",
+    "parents": [
+      "Endocrine disorder"
+    ],
+    "creation_date": "2026-12-02T20:35:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Familial hypocalciuric hypercalcemia type 3 (FHH3) is an autosomal dominant disorder of extracellular calcium homeostasis caused by heterozygous AP2S1 variants, classically substitutions of Arg15. AP2-sigma-2 dysfunction impairs calcium-sensing receptor (CaSR) trafficking and signaling, raising the calcium concentration needed to elicit a normal homeostatic response. Hypercalcemia occurs with inappropriately low urinary calcium excretion and normal or elevated PTH. Compared with CASR-related FHH1, selected FHH3 cohorts have higher calcium concentrations and include symptomatic patients, reduced bone mineral density and cognitive or learning difficulties. These associated features are variable, and their mechanisms are incompletely resolved. FHH3 is a distinct gene-defined member of the FHH series, not a synonym for all FHH.",
+    "pathophysiology": [
+      "AP2S1-Mediated CaSR Trafficking Defect",
+      "Impaired Endosomal CaSR Signaling",
+      "Reduced CaSR Signal Transduction",
+      "Raised Calcium Homeostatic Set Point",
+      "Increased Renal Calcium Reabsorption"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "clathrin-dependent endocytosis"
+    ],
+    "phenotypes": [
+      "Hypercalcemia",
+      "Hypocalciuria",
+      "Hypermagnesemia",
+      "Reduced Bone Mineral Density",
+      "Cognitive Impairment",
+      "Short Stature",
+      "Lethargy",
+      "Constipation",
+      "Polydipsia",
+      "Elevated PTH",
+      "Hypophosphatemia",
+      "Osteomalacia",
+      "Poor Weight Gain in Infancy",
+      "Recurrent Pancreatitis",
+      "Musculoskeletal Pain"
+    ],
+    "phenotype_categories": [
+      "Biochemical",
+      "Renal",
+      "Skeletal",
+      "Neurological",
+      "Growth",
+      "Gastrointestinal",
+      "Endocrine",
+      "Musculoskeletal"
+    ],
+    "phenotype_hpo_categories": [
+      "Constitutional",
+      "Digestive",
+      "Endocrine",
+      "Genitourinary",
+      "Growth",
+      "Immune",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0003072",
+      "HP:0003127",
+      "HP:0002918",
+      "HP:0004349",
+      "HP:0100543",
+      "HP:0004322",
+      "HP:0001254",
+      "HP:0002019",
+      "HP:0001959",
+      "HP:0003165",
+      "HP:0002148",
+      "HP:0002749",
+      "HP:0001508",
+      "HP:0100027",
+      "HP:0012531"
+    ],
+    "frequencies": [],
+    "genes": [
+      "AP2S1",
+      "SPINK1"
+    ],
+    "treatments": [
+      "Cinacalcet for Symptomatic Hypercalcemia",
+      "Avoiding Ineffective Parathyroidectomy",
+      "Evocalcet",
+      "Low-Calcium Formula in Infancy"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Familial_Hypocalciuric_Hypercalcemia_3.yaml",
+    "page_url": "../pages/disorders/Familial_Hypocalciuric_Hypercalcemia_3.html",
+    "num_phenotypes": 15,
+    "num_pathophysiology": 5,
+    "num_genes": 2,
+    "num_treatments": 4,
+    "causal_graph_edges": "12",
     "causal_graph_longest_path": "6"
   },
   {
@@ -189061,6 +189696,80 @@ window.searchData = [
     "causal_graph_longest_path": "5"
   },
   {
+    "name": "Geotrichosis",
+    "disease_id": "MONDO:0005772",
+    "category": "Infectious Disease",
+    "parents": [
+      "Fungal infection"
+    ],
+    "creation_date": "2026-12-02T17:12:57Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Geotrichosis is a rare opportunistic mycosis caused by arthroconidial yeast-like fungi historically placed in the genus Geotrichum: Geotrichum candidum and, far more often in invasive disease, Magnusiomyces capitatus (formerly Geotrichum capitatum, Blastoschizomyces capitatus or Saprochaete capitata) and Magnusiomyces clavatus (formerly Geotrichum clavatum or Saprochaete clavata). These organisms are environmental and dairy-associated yeasts that also colonize the skin and the respiratory and intestinal tracts. Invasive disease occurs almost entirely in profoundly neutropenic patients with haematological malignancy, above all acute leukaemia, where it presents as fungaemia with haematogenous dissemination to the lungs and other organs, frequently as a breakthrough infection during echinocandin or azole prophylaxis because the organisms are intrinsically resistant to echinocandins. Bronchopulmonary infection is also reported in non-neutropenic hosts with distorted lung architecture, and oral lesions can be the first manifestation. Mortality of invasive disease is high and outcome depends largely on neutrophil recovery. Healthcare-associated outbreaks, notably of M. clavatus in French haematology wards, have been reported.",
+    "pathophysiology": [
+      "Mucocutaneous Colonization by Geotrichum and Magnusiomyces",
+      "Neutropenia-Driven Failure of Antifungal Host Defense",
+      "Intrinsic Echinocandin Resistance Permitting Breakthrough Infection",
+      "Fungemia with Hematogenous Dissemination",
+      "Bronchopulmonary Invasion"
+    ],
+    "cell_types": [
+      "neutrophil"
+    ],
+    "cell_type_ids": [
+      "CL:0000775"
+    ],
+    "biological_processes": [
+      "defense response to fungus"
+    ],
+    "phenotypes": [
+      "Fungemia",
+      "Pneumonia",
+      "Respiratory Failure",
+      "Septic Shock",
+      "Oral Ulcerated Lesions",
+      "Oral Pseudomembranous Plaques",
+      "Cutaneous Ulcer"
+    ],
+    "phenotype_categories": [
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Head and Neck",
+      "Immune",
+      "Integument",
+      "Metabolism",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0034749",
+      "HP:0002090",
+      "HP:0002878",
+      "HP:0031273",
+      "HP:0000155",
+      "HP:6001110",
+      "HP:0031917"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Amphotericin B with or without flucytosine",
+      "Azole antifungal therapy",
+      "Source control and immune recovery"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Geotrichosis.yaml",
+    "page_url": "../pages/disorders/Geotrichosis.html",
+    "num_phenotypes": 7,
+    "num_pathophysiology": 5,
+    "num_genes": 0,
+    "num_treatments": 3,
+    "causal_graph_edges": "15",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Gerstmann-Straussler-Scheinker Syndrome",
     "disease_id": "MONDO:0007656",
     "category": "Mendelian",
@@ -198538,6 +199247,106 @@ window.searchData = [
     "num_treatments": 3,
     "causal_graph_edges": "22",
     "causal_graph_longest_path": "6"
+  },
+  {
+    "name": "HIV Wasting Syndrome",
+    "disease_id": "MONDO:0005797",
+    "category": "",
+    "parents": [
+      "HIV infectious disease",
+      "AIDS-related disorder"
+    ],
+    "creation_date": "2026-12-02T17:13:53Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "HIV wasting syndrome is an AIDS-defining condition of HIV infection in which involuntary loss of more than 10% of body weight is accompanied by more than 30 days of chronic diarrhea, or of weakness and fever. The weight lost is mostly lean body mass, chiefly skeletal muscle, rather than fat. Several mechanisms contribute and differ between patients: reduced energy intake (the main determinant of negative energy balance during rapid weight loss, and sharply reduced during secondary infections), elevated pro-inflammatory cytokines (interleukin-1 beta, tumour necrosis factor alpha, interleukin-6), androgen deficiency in a large share of men, and HIV enteropathy with malabsorption and diarrhoea. Depletion of body cell mass predicts death. Its incidence fell with combination antiretroviral therapy, but wasting and HIV-associated weight loss persist in a subset of treated people. Treatment combines antiretroviral therapy with anabolic and appetite-stimulating agents, including recombinant human growth hormone, testosterone, oxandrolone, nandrolone, megestrol acetate and dronabinol.",
+    "pathophysiology": [
+      "Advanced HIV Infection",
+      "Pro-inflammatory Cytokine Elevation",
+      "Androgen Deficiency",
+      "HIV Enteropathy",
+      "Secondary Opportunistic Infection",
+      "Reduced Energy Intake",
+      "Lean Body Mass Catabolism"
+    ],
+    "cell_types": [
+      "T-helper 17 cell",
+      "enterocyte",
+      "skeletal muscle fiber"
+    ],
+    "cell_type_ids": [
+      "CL:0000899",
+      "CL:0000584",
+      "CL:0008002"
+    ],
+    "biological_processes": [
+      "interleukin-1 beta production",
+      "tumor necrosis factor production",
+      "interleukin-6 production",
+      "testosterone biosynthetic process",
+      "intestinal absorption",
+      "feeding behavior",
+      "skeletal muscle atrophy"
+    ],
+    "phenotypes": [
+      "Weight Loss",
+      "Muscle Wasting",
+      "Chronic Diarrhea",
+      "Malabsorption",
+      "Fever",
+      "Weakness",
+      "Anorexia",
+      "Decreased serum testosterone concentration",
+      "Exercise Intolerance"
+    ],
+    "phenotype_categories": [
+      "Constitutional",
+      "Musculoskeletal",
+      "Gastrointestinal",
+      "Endocrine"
+    ],
+    "phenotype_hpo_categories": [
+      "Constitutional",
+      "Digestive",
+      "Endocrine",
+      "Growth",
+      "Metabolism",
+      "Musculoskeletal"
+    ],
+    "phenotype_ids": [
+      "HP:0001824",
+      "HP:0003202",
+      "HP:0002028",
+      "HP:0002024",
+      "HP:0001945",
+      "HP:0012378",
+      "HP:0002039",
+      "HP:0040171",
+      "HP:0003546"
+    ],
+    "frequencies": [
+      "OBLIGATE"
+    ],
+    "genes": [],
+    "treatments": [
+      "Antiretroviral Therapy",
+      "Recombinant Human Growth Hormone",
+      "Testosterone Replacement",
+      "Megestrol Acetate",
+      "Dronabinol",
+      "Oxandrolone",
+      "Nandrolone Decanoate"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "HIV_Wasting_Syndrome.yaml",
+    "page_url": "../pages/disorders/HIV_Wasting_Syndrome.html",
+    "num_phenotypes": 9,
+    "num_pathophysiology": 7,
+    "num_genes": 0,
+    "num_treatments": 7,
+    "causal_graph_edges": "24",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "HNRNPU-Related Developmental and Epileptic Encephalopathy",
@@ -246175,7 +246984,7 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 9,
     "num_treatments": 4,
-    "causal_graph_edges": "20",
+    "causal_graph_edges": "21",
     "causal_graph_longest_path": "3"
   },
   {
@@ -256238,6 +257047,93 @@ window.searchData = [
     "num_treatments": 4,
     "causal_graph_edges": "14",
     "causal_graph_longest_path": "4"
+  },
+  {
+    "name": "Kerion Celsi",
+    "disease_id": "MONDO:0010146",
+    "category": "Infectious Disease",
+    "parents": [
+      "Infectious Disease"
+    ],
+    "creation_date": "2026-12-02T17:15:31Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Kerion celsi is the severe inflammatory form of tinea capitis: a deep dermatophyte infection of the scalp hair follicles (occasionally of the beard) that presents as a painful, boggy, crusted plaque or nodule with follicular pustules, purulent discharge and patchy hair loss, sometimes with regional lymphadenopathy and fever. It affects mainly prepubertal children and is caused chiefly by zoophilic dermatophytes acquired from animals (Microsporum canis, Trichophyton verrucosum, T. mentagrophytes) and by anthropophilic T. tonsurans and T. violaceum. Dermatophytes invading the hair shaft and follicle provoke a vigorous delayed-type hypersensitivity response with a neutrophil-rich perifollicular infiltrate and abscesses; this host response, rather than fungal burden, produces the lesion and can destroy follicles, leaving scarring alopecia. Kerion is often mistaken for a bacterial scalp abscess, which delays systemic antifungal therapy (griseofulvin, terbinafine or itraconazole, with corticosteroids used as a debated adjunct).",
+    "pathophysiology": [
+      "Dermatophyte Invasion of Scalp Hair Shafts and Follicles",
+      "Delayed-Type Hypersensitivity to Dermatophyte Antigens",
+      "Neutrophil-Rich Perifollicular Suppurative Inflammation",
+      "Hair Follicle Destruction",
+      "Dermatophytid (Id) Reaction",
+      "Dermatophyte Squalene Epoxidation by Squalene Epoxidase (ERG1)",
+      "Dermatophyte Lanosterol 14-alpha-Demethylation by CYP51 (ERG11)",
+      "Dermatophyte Ergosterol Production"
+    ],
+    "cell_types": [
+      "neutrophil"
+    ],
+    "cell_type_ids": [
+      "CL:0000775"
+    ],
+    "biological_processes": [
+      "type IV hypersensitivity",
+      "neutrophil migration",
+      "interleukin-17A production",
+      "sterol biosynthetic process",
+      "ergosterol biosynthetic process",
+      "ergosterol metabolic process"
+    ],
+    "phenotypes": [
+      "Skin plaque",
+      "Pustule",
+      "Abscess",
+      "Alopecia",
+      "Scarring alopecia of scalp",
+      "Lymphadenopathy",
+      "Fever",
+      "Erythema nodosum"
+    ],
+    "phenotype_categories": [
+      "Dermatologic",
+      "Lymphatic",
+      "Systemic"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Head and Neck",
+      "Immune",
+      "Integument",
+      "Metabolism",
+      "Musculoskeletal"
+    ],
+    "phenotype_ids": [
+      "HP:0200035",
+      "HP:0200039",
+      "HP:0025615",
+      "HP:0001596",
+      "HP:0004552",
+      "HP:0002716",
+      "HP:0001945",
+      "HP:0012219"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Griseofulvin",
+      "Terbinafine",
+      "Itraconazole",
+      "Adjunctive systemic corticosteroids"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Kerion_Celsi.yaml",
+    "page_url": "../pages/disorders/Kerion_Celsi.html",
+    "num_phenotypes": 8,
+    "num_pathophysiology": 8,
+    "num_genes": 0,
+    "num_treatments": 4,
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Keutel Syndrome",
@@ -348437,12 +349333,14 @@ window.searchData = [
     "creation_date": "2026-11-21T00:48:03Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "Pediatric cystic nephroma is a benign, typically multicystic tumour of the kidney in young children and one of the commonest tumours of DICER1 tumour predisposition: among germline DICER1 carriers in a 2024 analysis of two registries and an NCI study, the median age at diagnosis was 2 years, with 90% diagnosed by age 5. Most of these tumours carry DICER1 variants, in many children a germline loss-of-function variant with a somatic missense variant in the RNase IIIb domain as the second hit. The name cystic nephroma has also been used for an adult kidney tumour, now placed with mixed epithelial and stromal tumour; that tumour is a different entity and is not covered here. Surgery is the main treatment and the outcome is excellent, but the childhood tumour is presumed to be the benign precursor of anaplastic sarcoma of the kidney.",
+    "description": "Pediatric cystic nephroma is a benign, typically multicystic tumour of the kidney in young children and one of the commonest tumours of DICER1 tumour predisposition: among germline DICER1 carriers in a 2024 analysis of two registries and an NCI study, the median age at diagnosis was 2 years, with 90% diagnosed by age 5. Most of these tumours carry DICER1 variants, in many children a germline loss-of-function variant with a somatic missense variant in the RNase IIIb domain as the second hit. The name cystic nephroma has also been used for an adult kidney tumour, now thought to belong with mixed epithelial and stromal tumour; that tumour is a different entity and is not covered here. Surgery is the main treatment and the outcome is excellent, but the childhood tumour is presumed to be the benign precursor of anaplastic sarcoma of the kidney.",
     "pathophysiology": [
       "Germline DICER1 Loss-of-Function Variant",
       "Somatic DICER1 Second Hit",
       "Defective microRNA Processing",
       "Benign Multicystic Kidney Tumour Formation",
+      "Acquired Oncogenic Alteration in a Transforming Subclone",
+      "Focal Anaplastic Transformation Within Cystic Nephroma",
       "Progression to Anaplastic Sarcoma of the Kidney"
     ],
     "cell_types": [],
@@ -348490,11 +349388,11 @@ window.searchData = [
     "source_file": "Pediatric_Cystic_Nephroma.yaml",
     "page_url": "../pages/disorders/Pediatric_Cystic_Nephroma.html",
     "num_phenotypes": 4,
-    "num_pathophysiology": 5,
+    "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "13",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "16",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Peeling Skin Syndrome",
@@ -355468,6 +356366,90 @@ window.searchData = [
     "causal_graph_longest_path": "7"
   },
   {
+    "name": "Pigmented Paravenous Retinochoroidal Atrophy",
+    "disease_id": "MONDO:0008246",
+    "category": "Complex",
+    "parents": [
+      "Retinal Degeneration",
+      "Eye disorder"
+    ],
+    "creation_date": "2026-12-02T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Pigmented paravenous retinochoroidal atrophy (PPRCA) is a rare fundus disorder defined by zones of retinochoroidal atrophy and bone-spicule or clumped pigment that follow the retinal veins outward from the optic disc, usually with peripapillary atrophy. It is usually bilateral and often found incidentally in asymptomatic people; interocular asymmetry is common. The course is stationary or slowly progressive, and central vision is usually preserved unless the macula is involved. Most cases are sporadic and the cause is unknown. A minority follow intraocular inflammation or systemic infection, and a few families carry variants in retinal dystrophy genes (CRB1, HK1, CRX, RPGRIP1), so the PPRCA fundus pattern is probably a shared end state of several conditions rather than one disease with one cause. No treatment alters the course; care addresses complications.",
+    "pathophysiology": [
+      "Antecedent Intraocular Inflammation",
+      "Inherited Photoreceptor-Gene Variant",
+      "Photoreceptor Dysfunction and Outer Retinal Thinning",
+      "Paravenous Retinal Pigment Epithelium Atrophy",
+      "Secondary Choriocapillaris Atrophy"
+    ],
+    "cell_types": [
+      "retinal rod cell",
+      "retinal cone cell",
+      "retinal pigment epithelial cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000604",
+      "CL:0000573",
+      "CL:0002586"
+    ],
+    "biological_processes": [
+      "inflammatory response",
+      "photoreceptor cell maintenance"
+    ],
+    "phenotypes": [
+      "Paravenous chorioretinal atrophy",
+      "Spicular pigmentation of the retina",
+      "Peripapillary chorioretinal atrophy",
+      "Paravenous hypoautofluorescence",
+      "Choriocapillaris atrophy",
+      "Retinal thinning on OCT",
+      "Decreased light- and dark-adapted electroretinogram amplitude",
+      "Visual field defect",
+      "Nyctalopia",
+      "Blurred vision",
+      "Cystoid macular edema"
+    ],
+    "phenotype_categories": [
+      "Ophthalmologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye"
+    ],
+    "phenotype_ids": [
+      "HP:0007903",
+      "HP:0007737",
+      "HP:0007950",
+      "HP:0030602",
+      "HP:0030491",
+      "HP:0030329",
+      "HP:0000654",
+      "HP:0001123",
+      "HP:0000662",
+      "HP:0000622",
+      "HP:0011505"
+    ],
+    "frequencies": [],
+    "genes": [
+      "CRB1",
+      "HK1"
+    ],
+    "treatments": [],
+    "environmental": [
+      "Mycobacterium tuberculosis infection"
+    ],
+    "biochemical": [],
+    "source_file": "Pigmented_Paravenous_Retinochoroidal_Atrophy.yaml",
+    "page_url": "../pages/disorders/Pigmented_Paravenous_Retinochoroidal_Atrophy.html",
+    "num_phenotypes": 11,
+    "num_pathophysiology": 5,
+    "num_genes": 2,
+    "num_treatments": 0,
+    "causal_graph_edges": "16",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Pilarowski-Bjornsson syndrome",
     "disease_id": "MONDO:0060568",
     "category": "Mendelian",
@@ -359092,6 +360074,7 @@ window.searchData = [
       "Letrozole",
       "Clomiphene Citrate",
       "Lifestyle Modification",
+      "Natural Product Adjunctive Therapy",
       "ERBB Family Signaling Inhibitors",
       "Growth Factor Receptor Inhibitors (FGFR, EGFR, PDGFRA)",
       "NF-kB and Inflammasome Pathway Inhibitors",
@@ -359120,7 +360103,7 @@ window.searchData = [
     "num_phenotypes": 6,
     "num_pathophysiology": 12,
     "num_genes": 16,
-    "num_treatments": 14,
+    "num_treatments": 15,
     "causal_graph_edges": "21",
     "causal_graph_longest_path": "3"
   },
@@ -422444,6 +423427,125 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Sporadic Creutzfeldt-Jakob Disease",
+    "disease_id": "MONDO:0016079",
+    "category": "Complex",
+    "parents": [],
+    "creation_date": "2026-12-02T03:12:00Z",
+    "updated_date": null,
+    "subtypes": [
+      "MM1/MV1",
+      "VV2",
+      "MV2K",
+      "MM2C",
+      "MM2T",
+      "VV1"
+    ],
+    "description": "Sporadic Creutzfeldt-Jakob disease (sCJD) is the most common human prion disease, about 90% of cases, with an incidence of roughly 1.5 to 2.0 per million person-years that rises with age. It arises with no identified exogenous prion exposure and no pathogenic PRNP variant: wild-type cellular prion protein (PrP-C) is held to convert to the misfolded, self-templating PrP-Sc conformer in the brain, after which seeded templating propagates the misfold through gray matter. The neuropathological result is spongiform change, neuronal loss, astrogliosis and microglial activation. Clinically it is a rapidly progressive dementia with myoclonus, cerebellar and visual signs, pyramidal or extrapyramidal features and progression to akinetic mutism, with mean survival of about six months in the classic form. The common PRNP codon 129 methionine/valine polymorphism is the main established host susceptibility factor - homozygosity predisposes - and in combination with the protease-resistant PrP-Sc type (1 at 21 kDa, 2 at 19 kDa) defines six molecular subtypes with distinct ages at onset, durations, lesion profiles and biomarker yields. A genome-wide association study has since added STX6 and GAL3ST1 as replicated risk loci. Diagnosis rests on CSF RT-QuIC seeding activity, the surrogate CSF markers 14-3-3 and total tau, diffusion-weighted MRI and EEG, with neuropathology as the definitive test; no disease-modifying therapy exists.",
+    "pathophysiology": [
+      "PRNP Codon 129 Homozygous Host Background",
+      "Spontaneous Conversion of Wild-Type PrP-C",
+      "Templated Seeded Propagation of PrP-Sc",
+      "Regional PrP-Sc Accumulation and Strain-Determined Lesion Profile",
+      "Proteostatic Failure and Synaptic Dysfunction",
+      "Microglial and Astrocytic Activation",
+      "Spongiform Change, Neuronal Loss and Astrogliosis"
+    ],
+    "cell_types": [
+      "neuron",
+      "microglial cell",
+      "astrocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000540",
+      "CL:0000129",
+      "CL:0000127"
+    ],
+    "biological_processes": [
+      "protein folding",
+      "protein homooligomerization",
+      "protein refolding",
+      "ubiquitin-dependent protein catabolic process",
+      "endoplasmic reticulum unfolded protein response",
+      "microglial cell activation",
+      "astrocyte activation"
+    ],
+    "phenotypes": [
+      "Rapidly progressive dementia",
+      "Myoclonus",
+      "Cerebellar ataxia",
+      "Cerebral visual impairment",
+      "Visual hallucination",
+      "Abnormal pyramidal sign",
+      "Extrapyramidal features",
+      "Akinetic mutism",
+      "Dysarthria",
+      "Seizure",
+      "EEG with periodic complexes",
+      "Spongiform change of cerebral cortex",
+      "Gliosis",
+      "Neuronal loss in central nervous system"
+    ],
+    "phenotype_categories": [
+      "Neurologic",
+      "Ophthalmologic",
+      "Histopathology"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0000726",
+      "HP:0001336",
+      "HP:0002066",
+      "HP:0100704",
+      "HP:0002367",
+      "HP:0007256",
+      "HP:0002071",
+      "HP:0012672",
+      "HP:0001260",
+      "HP:0001250",
+      "HP:0010856",
+      "HP:0006790",
+      "HP:0002171",
+      "HP:0002529"
+    ],
+    "frequencies": [
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "PRNP codon 129 (M129V) homozygosity",
+      "STX6",
+      "GAL3ST1"
+    ],
+    "treatments": [
+      "Supportive and palliative care",
+      "Doxycycline",
+      "Quinacrine",
+      "PRNP-lowering antisense oligonucleotide",
+      "Flupirtine",
+      "PRN100 anti-PrP monoclonal antibody"
+    ],
+    "environmental": [],
+    "biochemical": [
+      "CSF prion seeding activity by RT-QuIC",
+      "CSF 14-3-3 protein",
+      "CSF total tau",
+      "CSF neurofilament light chain",
+      "Protease-resistant PrP-Sc type 1 or type 2 in brain"
+    ],
+    "source_file": "Sporadic_Creutzfeldt-Jakob_Disease.yaml",
+    "page_url": "../pages/disorders/Sporadic_Creutzfeldt-Jakob_Disease.html",
+    "num_phenotypes": 14,
+    "num_pathophysiology": 7,
+    "num_genes": 3,
+    "num_treatments": 6,
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "7"
+  },
+  {
     "name": "Sporotrichosis",
     "disease_id": "MONDO:0005968",
     "category": "Infectious Disease",
@@ -455943,6 +457045,112 @@ window.searchData = [
     "causal_graph_longest_path": "7"
   },
   {
+    "name": "Vulvovaginal Candidiasis",
+    "disease_id": "MONDO:0006014",
+    "category": "Infectious Disease",
+    "parents": [
+      "Fungal Infection",
+      "Infective Vaginitis"
+    ],
+    "creation_date": "2026-12-02T03:09:26Z",
+    "updated_date": null,
+    "subtypes": [
+      "Uncomplicated VVC",
+      "Recurrent VVC",
+      "Severe VVC",
+      "Non-albicans VVC"
+    ],
+    "description": "Vulvovaginal candidiasis is a symptomatic mucosal infection of the vulva and vagina caused by yeasts of the genus Candida, in the great majority of cases Candida albicans. The organism is a member of the normal vaginal microbiota and colonises a substantial minority of healthy women without causing symptoms, so the disease is a transition from commensalism to symptomatic infection rather than an acquired exposure. Under permissive conditions - high oestrogen states such as pregnancy and combined oral contraception, recent antibacterial therapy, uncontrolled diabetes, and systemic immunosuppression - the yeast undergoes the hypha-forming transition and secretes the cytolytic peptide toxin candidalysin, which damages the vaginal squamous epithelium and triggers alarmin, IL-1 and NLRP3 inflammasome signalling. The resulting neutrophil influx does not clear the fungus; it is the inflammation itself that produces the vulvar itching, burning, erythema, oedema and thick discharge that define the disease, which is why symptomatic infection tracks the host inflammatory response rather than the fungal burden. Most episodes are uncomplicated and respond to a short course of a topical azole or a single oral dose of fluconazole. A minority of women have recurrent disease, defined by three or more symptomatic episodes in a year, which is controlled but rarely cured by maintenance suppressive therapy; non-albicans species, chiefly Nakaseomyces glabratus (Candida glabrata), are intrinsically less azole-susceptible and are managed differently.",
+    "pathophysiology": [
+      "Commensal Vaginal Candida Colonisation",
+      "Loss of Lactobacillus-Dominated Vaginal Microbiota",
+      "High-Oestrogen Permissive Vaginal Environment",
+      "Yeast-to-Hypha Transition and Epithelial Invasion",
+      "Candidalysin-Mediated Epithelial Damage",
+      "Epithelial Alarmin and IL-1 Inflammasome Signalling",
+      "Neutrophil Recruitment to the Vaginal Lumen",
+      "Neutrophil Anergy and Failure of Fungal Killing",
+      "Immunopathological Mucosal Inflammation"
+    ],
+    "cell_types": [
+      "vaginal squamous epithelial cell",
+      "neutrophil"
+    ],
+    "cell_type_ids": [
+      "CL:1001578",
+      "CL:0000775"
+    ],
+    "biological_processes": [
+      "hyphal filamentous growth",
+      "fungal invasion of the vaginal epithelium",
+      "NLRP3 inflammasome assembly",
+      "IL-1beta production by vaginal epithelium",
+      "neutrophil chemotaxis into the vaginal mucosa",
+      "neutrophil-mediated killing of Candida",
+      "vulvovaginal mucosal inflammatory response"
+    ],
+    "phenotypes": [
+      "Vulvar pruritus",
+      "Abnormal vaginal discharge",
+      "Vulvar erythema",
+      "Vulvar oedema",
+      "Vulvar fissures and excoriation",
+      "Dyspareunia",
+      "External dysuria",
+      "Recurrent vulvovaginal candidiasis"
+    ],
+    "phenotype_categories": [
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Genitourinary",
+      "Immune",
+      "Integument",
+      "Metabolism"
+    ],
+    "phenotype_ids": [
+      "HP:0032004",
+      "HP:0034269",
+      "HP:0010783",
+      "HP:0031188",
+      "HP:0031057",
+      "HP:0030016",
+      "HP:0100518",
+      "HP:0012204"
+    ],
+    "frequencies": [],
+    "genes": [
+      "CLEC7A",
+      "TLR2",
+      "NLRP3",
+      "MBL2",
+      "SIGLEC15"
+    ],
+    "treatments": [
+      "Topical Azole Therapy",
+      "Oral Fluconazole",
+      "Maintenance Suppressive Fluconazole",
+      "Oteseconazole",
+      "Ibrexafungerp",
+      "Intravaginal Boric Acid",
+      "NDV-3A Candida Vaccine"
+    ],
+    "environmental": [
+      "Systemic antibacterial therapy",
+      "Combined oral contraceptive use"
+    ],
+    "biochemical": [],
+    "source_file": "Vulvovaginal_Candidiasis.yaml",
+    "page_url": "../pages/disorders/Vulvovaginal_Candidiasis.html",
+    "num_phenotypes": 8,
+    "num_pathophysiology": 9,
+    "num_genes": 5,
+    "num_treatments": 7,
+    "causal_graph_edges": "30",
+    "causal_graph_longest_path": "8"
+  },
+  {
     "name": "WAGR Syndrome",
     "disease_id": "MONDO:0008681",
     "category": "Genetic",
@@ -459445,6 +460653,96 @@ window.searchData = [
     "num_treatments": 4,
     "causal_graph_edges": "34",
     "causal_graph_longest_path": "6"
+  },
+  {
+    "name": "Wilson-Turner Syndrome",
+    "disease_id": "MONDO:0010665",
+    "category": "Mendelian",
+    "parents": [
+      "hereditary disease",
+      "neurodevelopmental disorder",
+      "X-linked syndromic intellectual disability"
+    ],
+    "creation_date": "2026-12-02T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Wilson-Turner syndrome (WTS, MRXS6) is an ultra-rare X-linked recessive syndromic intellectual disability. It was delineated in 1991 in an Australian kindred of 14 affected males over three generations with intellectual disability, obesity, gynecomastia, speech difficulties, emotional lability, tapering fingers and small feet, and the locus was mapped close to the X centromere. X-exome sequencing later identified hemizygous missense variants in LAS1L, which encodes a nucleolar factor of the rixosome complex required for ITS2 pre-rRNA processing and 60S ribosomal subunit synthesis: p.Ala269Gly in the original family and p.Arg415Trp in an unrelated French family. Affected males have mild to moderate intellectual disability, speech impairment (including mutism or stuttering), truncal obesity, gynecomastia and hypogonadism with small or undescended testes; the endocrine and metabolic features often become evident only in late childhood or adolescence. Only two molecularly confirmed classic families are reported, and how the missense variants alter LAS1L function is not known.",
+    "pathophysiology": [
+      "LAS1L Hemizygous Missense Variants",
+      "Impaired 60S Ribosomal Subunit Biogenesis",
+      "p53-Dependent Nucleolar Stress Response"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "ribosomal large subunit biogenesis",
+      "ITS2 pre-rRNA processing",
+      "p53 signaling"
+    ],
+    "phenotypes": [
+      "Intellectual disability",
+      "Speech impairment",
+      "Stuttering",
+      "Mutism",
+      "Emotional lability",
+      "Hypotonia",
+      "Truncal obesity",
+      "Gynecomastia",
+      "Hypogonadism",
+      "Small testes",
+      "Cryptorchidism",
+      "Tapered fingers",
+      "Small feet"
+    ],
+    "phenotype_categories": [
+      "Neurologic",
+      "Behavioral",
+      "Metabolic",
+      "Endocrine",
+      "Genitourinary",
+      "Skeletal"
+    ],
+    "phenotype_hpo_categories": [
+      "Breast",
+      "Endocrine",
+      "Genitourinary",
+      "Growth",
+      "Limbs",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001249",
+      "HP:0000750",
+      "HP:0025268",
+      "HP:0002300",
+      "HP:0000712",
+      "HP:0001252",
+      "HP:0001956",
+      "HP:0000771",
+      "HP:0000026",
+      "HP:0008734",
+      "HP:0000028",
+      "HP:0001182",
+      "HP:0001773"
+    ],
+    "frequencies": [],
+    "genes": [
+      "LAS1L"
+    ],
+    "treatments": [
+      "Longitudinal endocrine surveillance"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Wilson-Turner_Syndrome.yaml",
+    "page_url": "../pages/disorders/Wilson-Turner_Syndrome.html",
+    "num_phenotypes": 13,
+    "num_pathophysiology": 3,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "16",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Wilson Disease",
@@ -467476,17 +468774,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4278,
-  "total_subtypes": 5251,
-  "total_disorders_and_subtypes": 9529,
-  "total_unique_evidence_sources": 64641,
-  "total_unique_publications": 60301,
+  "total_disorder_pages": 4291,
+  "total_subtypes": 5261,
+  "total_disorders_and_subtypes": 9552,
+  "total_unique_evidence_sources": 64870,
+  "total_unique_publications": 60521,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 317,
-  "total_pathographs": 4276,
-  "total_unique_pathological_events": 28423,
+  "total_pathographs": 4289,
+  "total_unique_pathological_events": 28506,
   "total_modules": 245,
-  "total_research_reports": 4382,
+  "total_research_reports": 4395,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 163

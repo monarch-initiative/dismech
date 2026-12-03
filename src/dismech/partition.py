@@ -28,6 +28,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import IO, Any
+from urllib.parse import quote
 
 
 @dataclass(frozen=True)
@@ -493,26 +494,81 @@ def participant_filenames(people: Sequence[str]) -> dict[str, str]:
     return names
 
 
+def series_names(units: Sequence[Unit]) -> list[str]:
+    """Series names in a participant's units, heaviest unit first.
+
+    A unit that merges several series contributes each of their names, on
+    consecutive lines.
+    """
+    return [
+        key.label or key.id
+        for unit in sorted(units, key=lambda u: (-u.weight, u.id))
+        for key in (unit.keys or [GroupKey(unit.id, unit.label)])
+    ]
+
+
+#: Skill named in the prefilled prompt of each session link.
+SERIES_SKILL = "comprehensively-curate-phenotypic-series"
+
+#: Repository a session link opens.
+SESSION_REPOSITORY = "monarch-initiative/dismech"
+
+
+def session_link(series: str) -> str:
+    """A Claude Code on the web link that opens a session prefilled for ``series``.
+
+    The format is the documented "Pre-fill sessions" URL: ``repositories``
+    selects the repository and ``prompt`` is the URL-encoded first message.
+    No environment is named, so the session uses the user's default.
+
+    >>> session_link("Series A")
+    'https://claude.ai/code?repositories=monarch-initiative/dismech&prompt=Use%20the%20comprehensively-curate-phenotypic-series%20skill%20on%20the%20series%3A%20Series%20A'
+    >>> "%2B" in session_link("A + B")
+    True
+    """
+    prompt = f"Use the {SERIES_SKILL} skill on the series: {series}"
+    return (
+        f"https://claude.ai/code?repositories={SESSION_REPOSITORY}"
+        f"&prompt={quote(prompt, safe='')}"
+    )
+
+
+def _md_link_text(text: str) -> str:
+    r"""Escape characters that would end Markdown link text early.
+
+    >>> _md_link_text("Type [1] \\ 2")
+    'Type \\[1\\] \\\\ 2'
+    """
+    return text.replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
+
+
 def write_series_lists(
-    assignment: dict[str, list[Unit]], directory: Path
+    assignment: dict[str, list[Unit]], directory: Path, *, links: bool = False
 ) -> list[Path]:
     """Write ``<participant>.txt`` per participant: one series name per line.
 
-    Series are listed heaviest unit first. A unit that merges several series
-    contributes each of their names, on consecutive lines.
+    With ``links``, also write ``<participant>.links.md``: one Markdown list
+    item per series, linking to a Claude Code on the web session prefilled to
+    run the series skill on it (:func:`session_link`).
     """
     filenames = participant_filenames(list(assignment))
     directory.mkdir(parents=True, exist_ok=True)
     paths = []
     for person, units in assignment.items():
-        lines = [
-            key.label or key.id
-            for unit in sorted(units, key=lambda u: (-u.weight, u.id))
-            for key in (unit.keys or [GroupKey(unit.id, unit.label)])
-        ]
+        names = series_names(units)
         path = directory / filenames[person]
-        path.write_text("".join(f"{line}\n" for line in lines), encoding="utf-8")
+        path.write_text("".join(f"{name}\n" for name in names), encoding="utf-8")
         paths.append(path)
+        if links:
+            link_path = path.with_suffix(".links.md")
+            link_path.write_text(
+                "".join(
+                    f"- [{_md_link_text(name)}]({session_link(name)})\n"
+                    for name in names
+                ),
+                encoding="utf-8",
+            )
+            paths.append(link_path)
     return paths
 
 

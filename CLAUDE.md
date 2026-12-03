@@ -47,7 +47,7 @@ Claude Code skills are available in `.claude/skills/`:
   `coarse_binding_basis` on a phenotype bound to a coarse HPO term.
 - **entry-naming**: Use when choosing, reviewing, or changing an entry's `name`,
   including when creating an entry from a stub.
-- **[curate-series](.claude/skills/curate-series/SKILL.md)**: Use when
+- **[comprehensively-curate-phenotypic-series](.claude/skills/comprehensively-curate-phenotypic-series/SKILL.md)**: Use when
   curating one dismech series (a subtyped entry or a series-like grouping) by
   name, e.g. one assigned by `just partition-entries --by dismech-series`:
   OMIM phenotypic-series alignment, missing members, phenotypes, subtypes.
