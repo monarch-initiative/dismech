@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trichomoniasis · Claude Code · Deep Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+                :root {
+            /* Canonical dismech editorial palette — single source of truth.
+               Included by all page templates via Jinja2 include. */
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+            --max-width: 960px;
+            /* Legacy aliases */
+            --primary: var(--teal);
+            --primary-light: #0eb5c3;
+            --primary-dark: #006e79;
+            --secondary: #6366f1;
+            --bg: var(--gray-50);
+            --card-bg: #ffffff;
+            --card: #ffffff;
+            --text: var(--gray-800);
+            --text-muted: var(--gray-600);
+            --border: var(--gray-200);
+            --accent: var(--teal);
+            --accent-orange: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-sky: #0ea5e9;
+            --tree-border: var(--teal-light);
+            --chip-bg: #e0f2fe;
+            --chip-text: #0369a1;
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+                /* Reader-facing AI-curation / not-medical-advice disclaimer.
+           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
+           (grey, not amber) so it reads as distinct from the pre-alpha
+           ".notice-banner" it may sit alongside. Palette variables carry literal
+           fallbacks so this partial also renders correctly in templates that do
+           not include _palette.css.j2. */
+        .dismech-disclaimer {
+            /* Flex rather than an absolutely positioned button: the dismiss
+               control stays in flow, so it can never overlap the text however
+               the bar wraps on a narrow screen. */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 10px 16px;
+            background: var(--gray-100, #f3f4f6);
+            color: var(--gray-700, #374151);
+            border-bottom: 1px solid var(--gray-300, #d1d5db);
+            font-family: inherit;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* `display: flex` above outranks the UA rule for the `hidden`
+           attribute, so dismissal needs this to actually hide the bar. */
+        .dismech-disclaimer[hidden] {
+            display: none;
+        }
+
+        .dismech-disclaimer p {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: var(--max-width, 960px);
+            margin: 0 auto;
+        }
+
+        .dismech-disclaimer strong {
+            color: var(--gray-900, #111827);
+        }
+
+        .dismech-disclaimer a {
+            color: var(--primary, #00838f);
+            text-decoration: underline;
+        }
+
+        /* Hidden until the script confirms it can act on a click, so a reader
+           without JavaScript is never shown a dead control. */
+        .dismech-disclaimer-dismiss {
+            display: none;
+        }
+
+        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+            display: flex;
+            flex: 0 0 auto;
+            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
+               rightmost ~33px of every page that embeds the annotation client
+               (disorder.html.j2, module.html.j2) and swallows clicks there. The
+               offset is applied on every surface for consistency; it is only
+               whitespace on the pages without the client. Measured in headless
+               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
+            margin-right: 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dismech-disclaimer-dismiss:hover {
+            background: var(--gray-300, #d1d5db);
+        }
+
+        .dismech-disclaimer-dismiss:focus-visible {
+            outline: 2px solid var(--primary, #00838f);
+            outline-offset: 2px;
+        }
+
+        /* The button's footprint (28px wide + 28px clearance) sits only on the
+           right, so the centred text lands about half that left of true centre.
+           Mirroring the footprint fixes it, but costs the same width again — so
+           it is only applied where there is room to spare. Below this, a small
+           optical offset beats losing 56px of text width on a phone. */
+        @media (min-width: 900px) {
+            .dismech-disclaimer.is-dismissible::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 28px;
+                margin-left: 28px;
+            }
+        }
+
+        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
+           be dismissed for the session; this cannot, so the page never ends up
+           carrying no disclaimer at all. */
+        .dismech-disclaimer-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--gray-600, #4b5563);
+        }
+
+        /* `p.` is load-bearing. Both templates that use this partial also define
+           `.page-footer a` (teal, no underline) — equal specificity, but declared
+           thousands of lines later, so it would win. The extra type selector puts
+           this rule ahead of it. */
+        p.dismech-disclaimer-footer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--gray-800);
+            line-height: 1.7;
+            background:
+                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
+                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .report-subtitle {
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.75rem;
+        }
+
+        .report-date {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 999px;
+            color: var(--gray-700);
+        }
+
+        .meta-chip-prompt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.92em;
+        }
+
+        a.meta-chip-link {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        a.meta-chip-link:hover {
+            border-color: var(--teal-light);
+            text-decoration: none;
+        }
+
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        
+        .provider-pill.provider-edison {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        
+        .provider-pill.provider-asta {
+            border-color: #d9f99d;
+            background: #f7fee7;
+            color: #3f6212;
+        }
+        
+        .provider-pill.provider-openai {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        
+        .provider-pill.provider-cyberian {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        
+        .provider-pill.provider-perplexity {
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+        
+        .provider-pill.provider-claude-code {
+            border-color: #f3c2b3;
+            background: #fdf2ee;
+            color: #b8451f;
+        }
+        
+        .provider-pill.provider-antigravity {
+            border-color: #99f6e4;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        
+        .provider-pill.provider-unsloth-studio {
+            border-color: #fde68a;
+            background: #fffbeb;
+            color: #92400e;
+        }
+        
+        .provider-pill.provider-fallback {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        .provider-pill.provider-openscientist {
+            border-color: #c4b5fd;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        
+        .provider-pill.provider-other {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+
+        .report-body {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1.6rem 1.8rem;
+            overflow-wrap: break-word;
+        }
+
+        .report-body h1,
+        .report-body h2,
+        .report-body h3,
+        .report-body h4 {
+            color: var(--gray-900);
+            line-height: 1.25;
+            margin: 1.4rem 0 0.6rem;
+        }
+
+        .report-body h1 { font-size: 1.5rem; }
+        .report-body h2 { font-size: 1.25rem; }
+        .report-body h3 { font-size: 1.08rem; }
+
+        .report-body h1:first-child,
+        .report-body h2:first-child,
+        .report-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-body p,
+        .report-body ul,
+        .report-body ol,
+        .report-body table,
+        .report-body blockquote,
+        .report-body pre {
+            margin-bottom: 1rem;
+        }
+
+        .report-body ul,
+        .report-body ol {
+            padding-left: 1.4rem;
+        }
+
+        .report-body a {
+            word-break: break-word;
+        }
+
+        .report-body table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-body th,
+        .report-body td {
+            border: 1px solid var(--gray-200);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-body thead {
+            background: var(--teal-50);
+        }
+
+        .report-body pre {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+
+        .report-body code {
+            font-size: 0.9em;
+        }
+
+        .report-body blockquote {
+            border-left: 3px solid var(--teal-light);
+            padding-left: 1rem;
+            color: var(--gray-600);
+        }
+
+        .report-body img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wide tables are collapsed by default and scroll horizontally when open. */
+        .report-body details.report-table {
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .report-body details.report-table > summary {
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--teal);
+            user-select: none;
+        }
+
+        .report-body details.report-table[open] > summary {
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .report-body .report-table-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .report-body details.report-table table {
+            margin-bottom: 0;
+        }
+
+        /* In-text citation links to the reference list. */
+        .report-body a[href^="#ref-"] {
+            color: var(--teal);
+            border-bottom: 1px dotted var(--teal-light);
+        }
+
+        .report-body a[href^="#ref-"]:hover {
+            text-decoration: none;
+            border-bottom-style: solid;
+        }
+
+        /* Keep an anchored reference clear of the sticky nav when jumped to. */
+        .report-body a[id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .side-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1rem 1.1rem;
+        }
+
+        .side-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--teal);
+            margin-bottom: 0.7rem;
+        }
+
+        .side-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .side-links a {
+            color: var(--gray-700);
+        }
+
+        .side-links a:hover {
+            color: var(--teal);
+        }
+
+        .side-links .current {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .side-links .provider-pill {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-nav a {
+            max-width: 45%;
+        }
+
+        .report-nav .disabled {
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1.3rem 1rem 2.5rem;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .report-body {
+                padding: 1.2rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+    <p>
+        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+    </p>
+    <button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</aside>
+
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+    <style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+    <div class="dm-nav-inner">
+        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+        <ul class="dm-nav-links">
+            <li><a href="../../app/index.html">Browse</a></li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Disorders</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Mechanisms</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/modules/index.html">Modules</a></li>
+                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                        <li><a href="../../pages/genes/index.html">Genes</a></li>
+                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                        <li><a href="../../app/models/index.html">Computational models</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu active">
+                    <summary>Research</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                        <li><a href="../../pages/projects/index.html">Projects</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Data</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                        <li><a href="../../downloads/index.html">Downloads</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Docs</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../details/index.html">Documentation</a></li>
+                        <li><a href="../../contributing/index.html">How to contribute</a></li>
+                        <li><a href="../../elements/index.html">Schema</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        </ul>
+    </div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+
+    <div class="layout">
+        <main>
+            <div class="breadcrumb">
+                <a href="../../index.html">Home</a>
+                <span> / </span>
+                <a href="index.html">Deep Research</a>
+                <span> / </span>
+                <span>Trichomoniasis</span>
+            </div>
+
+            <header class="report-header">
+                <h1>Trichomoniasis</h1>
+                
+                <p class="report-subtitle">1. Disease Information</p>
+                
+                
+                <div class="report-date">2026-12-01</div>
+                
+                <div class="report-meta">
+                    <span class="provider-pill provider-claude-code">Claude Code</span>
+                    
+                    
+                    <a class="meta-chip meta-chip-link" href="http://purl.obolibrary.org/obo/MONDO_0005993" target="_blank" rel="noopener noreferrer">MONDO:0005993</a>
+                    
+                    
+                    
+                    <span class="meta-chip">Model: claude-haiku-5-5, claude-opus-4-8, claude-opus-5-5</span>
+                    
+                    
+                    <span class="meta-chip">40 citations</span>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+                        <a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+                        <code>f452f0a9c7e3</code>
+                    </span>
+                    
+                </div>
+            </header>
+
+            <article class="report-body">
+                <h2>1. Disease Information</h2>
+<p><strong>Overview.</strong> Trichomoniasis is the most common <strong>non-viral</strong> (curable, protozoan) sexually transmitted infection worldwide. It is caused by <em>Trichomonas vaginalis</em>, an anaerobic/microaerophilic flagellated protozoan that colonizes the lower genitourinary tract — in women most commonly the vulva, vagina, cervix and urethra, and in men the urethra. The CDC states that <strong>about 70% of infected people have no signs or symptoms</strong> ("only about 30% develop any symptoms"), making it largely a silent infection (<a href="https://www.cdc.gov/trichomoniasis/about/index.html">CDC, About Trichomoniasis</a>). When symptomatic, presentation ranges "from mild irritation to severe inflammation," and the incubation period, where known, is roughly <strong>5–28 days</strong> (<a href="https://www.cdc.gov/trichomoniasis/about/index.html">CDC</a>).</p>
+<p><strong>Key identifiers</strong> (retrieved this session):
+- <strong>Mondo:</strong> <a href="http://purl.obolibrary.org/obo/MONDO_0002154" target="_blank" rel="noopener noreferrer">MONDO:0002154</a> (confirmed via SAIL ConceptLibrary ontology node and a disease-database entry) (<a href="https://conceptlibrary.saildatabank.com/api/v1/ontology/node/MONDO:0002154/">ConceptLibrary MONDO:0002154</a>).
+- <strong>MeSH:</strong> <strong>D014245</strong> ("Trichomonas Vaginitis" is the related but distinct heading D014247). The template's "D014246" could not be verified and appears incorrect; the cross-referenced database lists <a href="http://purl.obolibrary.org/obo/MONDO_0002154" target="_blank" rel="noopener noreferrer">MONDO:0002154</a> ↔ MeSH <strong>D014245</strong> (<a href="https://drugmap.idrblab.net/data/disease/details/DIS9HBNL">drugmap.idrblab.net disease entry</a>). MeSH D014247 is defined as "inflammation of the vagina marked by a purulent discharge... caused by Trichomonas vaginalis" (<a href="https://meshb.nlm.nih.gov/record/ui?ui=D014247">MeSH D014247</a>).
+- <strong>UMLS CUI:</strong> C0040921; <strong>MedGen:</strong> 52838; <strong>SNOMED CT:</strong> 105648001 (<a href="https://drugmap.idrblab.net/data/disease/details/DIS9HBNL">drugmap entry</a>).
+- <strong>Disease Ontology:</strong> <a href="http://purl.obolibrary.org/obo/DOID_1947" target="_blank" rel="noopener noreferrer">DOID:1947</a> (<a href="https://www.informatics.jax.org/disease/DOID:1947">MGI/DO browser</a>).
+- <strong>ICD-10-CM:</strong> <strong>A59</strong> (Trichomoniasis; A59.0 urogenital, A59.9 unspecified) (<a href="https://www.informatics.jax.org/disease/DOID:1947">Disease Ontology cross-ref via search</a>).
+- <strong>ICD-11:</strong> <em>Not confirmed in this session</em> — no ICD-11 stem code was retrievable; this should be looked up directly in the WHO ICD-11 browser before populating the knowledge base.
+- <strong>OMIM:</strong> Not applicable (infectious disease, no Mendelian entry).</p>
+<p><strong>Synonyms / alternative names:</strong> "trich," Trichomonas infection, <em>Trichomonas vaginalis</em> infection; the vaginitis-specific form is "Trichomonas vaginitis"/"Trichomoniasis, Human" (<a href="https://meshb.nlm.nih.gov/record/ui?ui=D014247">MeSH D014247</a>).</p>
+<p><strong>Source type of the information below:</strong> Predominantly <strong>aggregated, disease-level</strong> sources — CDC/WHO surveillance, NHANES population surveys, systematic reviews/meta-analyses, and mechanistic in-vitro/animal studies — rather than individual EHR-derived patient records.</p>
+<p><strong>Ontology suggestion:</strong> <a href="http://purl.obolibrary.org/obo/MONDO_0002154" target="_blank" rel="noopener noreferrer">MONDO:0002154</a> (disease); causal agent NCBITaxon:5722 (<em>Trichomonas vaginalis</em>).</p>
+<hr />
+<h2>2. Etiology</h2>
+<p><strong>Primary cause (infectious).</strong> The sole etiologic agent is <em>Trichomonas vaginalis</em> (NCBITaxon:5722), transmitted almost exclusively through sexual (genital-to-genital) contact. The parasite exists only as a trophozoite (no cyst stage), which both aids and limits environmental survival.</p>
+<p><strong>Risk factors (environmental/behavioral).</strong> From population data: infection is <strong>more common in women than men</strong>, and, unusually among STIs, <strong>prevalence rises with age</strong> in women — "older women are more likely than younger women to have the infection" (<a href="https://www.cdc.gov/trichomoniasis/about/index.html">CDC</a>). U.S. NHANES 2013–2016 data (Flagg et al., <em>Sex Transm Dis</em> 2019) found overall prevalence 1.3% (ages 14–59), <strong>2.1% in females vs 0.5% in males</strong> (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6924265">PMC6924265</a>; <a href="https://www.cdc.gov/std/trichomonas/stats.htm">CDC Trichomoniasis Statistics</a>). Established behavioral/demographic risk correlates in the NHANES literature include number of sexual partners, lower socioeconomic status, and marked racial disparity (highest burden among non-Hispanic Black women) (<a href="https://pubmed.ncbi.nlm.nih.gov/29554238/">Patel et al., Clin Infect Dis 2018, PMID 29554238</a>; <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7297358/">PMC7297358</a>). Co-infection with other STIs (notably HIV and bacterial vaginosis) is a strong epidemiologic associate.</p>
+<p><strong>Genetic risk/protective factors (human host).</strong> <strong>Not established.</strong> No validated human susceptibility locus, GWAS signal, or protective allele was retrievable for trichomoniasis in this session. This is expected for an environmentally acquired STI; host genetics are not a recognized determinant.</p>
+<p><strong>Gene–environment interactions.</strong> A notable <em>pathogen</em>-side interaction: the parasite's endosymbionts markedly modulate host inflammatory response (effectively a microbe–microbe–host interaction). <em>T. vaginalis</em> harboring the dsRNA <strong>Trichomonasvirus (TVV)</strong> triggers TLR3→IRF-3→type-I-interferon signaling in host epithelium (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3492353/">Fichorova et al., PLoS ONE 2012; PMC3492353</a>), and the bacterial endosymbiont <em>Mycoplasma hominis</em> synergistically amplifies pro-inflammatory cytokine output from monocytes (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4986988/">Fichorova et al., PLoS Negl Trop Dis 2016; PMC4986988</a>). These determine symptom severity more than host genotype does.</p>
+<hr />
+<h2>3. Phenotypes</h2>
+<p>Because ~70% of infections are asymptomatic (<a href="https://www.cdc.gov/trichomoniasis/about/index.html">CDC</a>), phenotype frequencies below describe the <strong>symptomatic minority</strong>.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>Type</th>
+<th>Sex</th>
+<th>Notes / frequency</th>
+<th>Suggested HPO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vaginal discharge (thin, frothy; clear/white/yellow-green; malodorous)</td>
+<td>Sign/symptom</td>
+<td>Female</td>
+<td>Classic finding; "a thin discharge with an unusual smell" (<a href="https://www.cdc.gov/trichomoniasis/about/index.html">CDC</a>)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000133" target="_blank" rel="noopener noreferrer">HP:0000133</a> (vaginal discharge)</td>
+</tr>
+<tr>
+<td>Vulvovaginal itching/burning/soreness</td>
+<td>Symptom</td>
+<td>Female</td>
+<td>"itching, burning, redness or soreness of the genitals" (<a href="https://www.cdc.gov/trichomoniasis/about/index.html">CDC</a>)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0032409" target="_blank" rel="noopener noreferrer">HP:0032409</a> (vulvar pruritus)/ pruritus <a href="http://purl.obolibrary.org/obo/HP_0000989" target="_blank" rel="noopener noreferrer">HP:0000989</a></td>
+</tr>
+<tr>
+<td>Dysuria / urinary discomfort</td>
+<td>Symptom</td>
+<td>Both</td>
+<td>"discomfort with urination" (<a href="https://www.cdc.gov/trichomoniasis/about/index.html">CDC</a>)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0100518" target="_blank" rel="noopener noreferrer">HP:0100518</a> (dysuria)</td>
+</tr>
+<tr>
+<td>Colpitis macularis ("strawberry cervix")</td>
+<td>Clinical sign</td>
+<td>Female</td>
+<td>Punctate cervical hemorrhages; classic but insensitive sign (not surfaced in CDC lay pages this session; well-described clinically — flag for primary-source confirmation)</td>
+<td>HP: (no exact term; map to abnormal cervix morphology)</td>
+</tr>
+<tr>
+<td>Vaginal/vulvar inflammation (vaginitis)</td>
+<td>Sign</td>
+<td>Female</td>
+<td>"range from mild irritation to severe inflammation" (<a href="https://www.cdc.gov/trichomoniasis/about/index.html">CDC</a>); MeSH D014247 defines purulent vaginitis</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0030149" target="_blank" rel="noopener noreferrer">HP:0030149</a>? (map to vaginitis)</td>
+</tr>
+<tr>
+<td>Urethritis / urethral discharge</td>
+<td>Sign/symptom</td>
+<td>Male</td>
+<td>Most men asymptomatic; parasite found in male urethra</td>
+<td>HP: urethritis</td>
+</tr>
+<tr>
+<td>Dyspareunia</td>
+<td>Symptom</td>
+<td>Female</td>
+<td>Reported with symptomatic infection</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0030016" target="_blank" rel="noopener noreferrer">HP:0030016</a> (dyspareunia)</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Onset/severity/course:</strong> Acute to subacute; symptoms "within 5 to 28 days" in some, later or never in others; severity mild→severe; course can be persistent if untreated, and <strong>reinfection/persistence is common</strong> (<a href="https://www.cdc.gov/trichomoniasis/about/index.html">CDC</a>; treatment-failure data in Section 12).</p>
+<p><strong>Quality-of-life impact:</strong> Specific validated QoL instrument data (EQ-5D/SF-36) for uncomplicated trichomoniasis were <strong>not retrievable</strong> this session; the dominant QoL concerns in the literature are downstream (adverse pregnancy outcomes, HIV risk, PID) rather than the acute vaginitis itself.</p>
+<hr />
+<h2>4. Genetic/Molecular Information</h2>
+<p><strong>Human causal genes / pathogenic variants / modifier genes / chromosomal abnormalities / inheritance:</strong> <strong>Not applicable</strong> — trichomoniasis is an acquired protozoan infection, not a heritable disorder. There is no ClinVar/OMIM/gnomAD variant annotation for the disease itself.</p>
+<p><strong>Pathogen genome (the relevant molecular substrate).</strong> The <em>T. vaginalis</em> reference genome (strain G3) is <strong>~160 Mb</strong>, one of the largest known protozoan genomes, with <strong>~two-thirds repeats/transposable elements</strong> and roughly <strong>~26,000 predicted protein-coding genes</strong> (NIH release accompanying the Science paper), including an expansion of surface-protein genes (~800 reported) and evidence of ≥150 lateral gene-transfer events from bacteria (<a href="https://pubmed.ncbi.nlm.nih.gov/17218520/">Carlton et al., Science 2007, PMID 17218520</a>; <a href="https://www.nih.gov/news-events/news-releases/scientists-sequence-genome-parasite-responsible-common-sexually-transmitted-infection">NIH news release</a>). <em>(Note: the template's "60,000 genes" figure is not supported; the published/announced estimate is ~26,000.)</em></p>
+<p><strong>Key virulence-associated parasite gene/protein families</strong> (functional, not "pathogenic variant" annotations):
+- <strong>Cysteine proteinases (CPs)</strong> — mediate adherence, mucin/mucous-layer degradation, cytotoxicity, and degradation of host immunoglobulins/cytokines (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4209856/">Hernández et al., Parasite 2014; PMC4209856</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6445371">Ryan, de Miguel &amp; Johnson; PMC6445371</a>).
+- <strong>Surface lipoglycan (LG)</strong> — binds host galectin-1 and galectin-3; mediates adherence and contributes to host-cell killing (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11132421/">Mercer &amp; Johnson, Trends Parasitol; PMC11132421</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4755396">Leitsch, F1000Res 2016; PMC4755396</a>).
+- <strong>Adhesins and secreted effectors / extracellular vesicles</strong> — mediate attachment and immunomodulation (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6445371">Ryan et al.; PMC6445371</a>).</p>
+<p><strong>Endosymbiont genetic elements:</strong> dsRNA <strong>Trichomonasvirus</strong> (family <em>Totiviridae</em>) and the bacterium <em>Mycoplasma hominis</em> reside with the parasite and shape disease (Sections 2, 6) (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3492353/">Fichorova 2012, PMC3492353</a>; <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4986988/">Fichorova 2016, PMC4986988</a>).</p>
+<p><strong>Epigenetics:</strong> No disease-defining human epigenetic signature retrievable; not applicable in the Mendelian sense.</p>
+<hr />
+<h2>5. Environmental Information</h2>
+<ul>
+<li><strong>Infectious agent:</strong> <em>Trichomonas vaginalis</em> (NCBITaxon:5722), kingdom Protozoa, phylum Metamonada, class Parabasalia; trophozoite-only life cycle. Frequently co-resident with <strong>Mycoplasma hominis</strong> (bacterium) and <strong>Trichomonasvirus</strong> (dsRNA virus) endosymbionts (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4986988/">Fichorova 2016, PMC4986988</a>).</li>
+<li><strong>Transmission/lifestyle:</strong> Sexual transmission; risk scales with partner number and unprotected intercourse; strongly linked to co-prevalent STIs and bacterial vaginosis.</li>
+<li><strong>Other environmental factors (toxins/radiation/occupational):</strong> None relevant — this is a transmissible infection, not an exposure disease.</li>
+</ul>
+<p><strong>CHEBI/therapeutic chemical entities</strong> relevant downstream: metronidazole (<a href="http://purl.obolibrary.org/obo/CHEBI_6909" target="_blank" rel="noopener noreferrer">CHEBI:6909</a>), tinidazole (<a href="http://purl.obolibrary.org/obo/CHEBI_63627" target="_blank" rel="noopener noreferrer">CHEBI:63627</a>), secnidazole.</p>
+<hr />
+<h2>6. Mechanism / Pathophysiology</h2>
+<h3>Ordered causal chain (initiating event → clinical manifestation)</h3>
+<ol>
+<li><strong>Sexual transmission</strong> deposits <em>T. vaginalis</em> trophozoites onto lower-genital-tract squamous epithelium → <strong>colonization</strong>.</li>
+<li>Trophozoite <strong>adherence</strong> to epithelial cells, mediated by surface <strong>lipoglycan binding host galectin-1/-3</strong> and by adhesins → <strong>leads to</strong> intimate parasite–host contact and morphological transformation from pear-shaped to amoeboid (increases contact surface) (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11132421/">Mercer &amp; Johnson, PMC11132421</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4755396">Leitsch 2016, PMC4755396</a>).</li>
+<li>Adherent parasites <strong>secrete cysteine proteinases</strong> that degrade the protective mucin layer, extracellular matrix, host immunoglobulins and cytokines → <strong>results in</strong> epithelial barrier breakdown and immune evasion (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4209856/">Hernández et al. 2014, PMC4209856</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6445371">Ryan et al., PMC6445371</a>).</li>
+<li>Contact-dependent and lipoglycan-/protease-mediated <strong>cytotoxicity</strong> → <strong>leads to</strong> host-cell killing and tissue damage (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11132421/">Mercer &amp; Johnson, PMC11132421</a>).</li>
+<li><strong>Branch A (host innate sensing/inflammation):</strong> Parasite extracellular vesicles and, in TVV-positive strains, <strong>viral dsRNA are sensed via TLR3</strong>, activating <strong>IRF-3 → type-I interferon and NF-κB/NLRP3 pro-inflammatory cascades</strong> → <strong>results in</strong> cytokine/chemokine release (IL-8 and others) and neutrophil recruitment (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3492353/">Fichorova 2012, PMC3492353</a>; <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12157993/">EV/NLRP3-TLR3 study 2025, PMC12157993</a>). <strong>Co-resident <em>M. hominis</em> amplifies and diversifies this cytokine response</strong> (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4986988/">Fichorova 2016, PMC4986988</a>).</li>
+<li><strong>Branch B (host effector response):</strong> Recruited <strong>neutrophils kill the parasite by trogocytosis</strong> — taking "bites" of the trophozoite prior to its death — the first described mammalian-phagocyte use of trogocytosis for pathogen clearance (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5815619/">Mercer et al., PLoS Biol 2018; PMC5815619</a>).</li>
+<li>Inflammation + epithelial disruption → <strong>clinical vaginitis/urethritis</strong> (discharge, itching, dysuria, colpitis macularis) and <strong>downstream complications</strong>:</li>
+<li>Mucosal inflammation and barrier loss → <strong>increased HIV acquisition</strong> (pooled HR ≈1.5) (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6580735">Masha et al., Sex Transm Infect 2019; PMID 30341233; PMC6580735</a>).</li>
+<li>In pregnancy → <strong>preterm birth, PROM, low birthweight</strong> (meta-analytic ORs 1.27, 1.87, 2.12) (<a href="https://pubmed.ncbi.nlm.nih.gov/34036690/">Van Gerwen et al., BJOG 2021; PMID 34036690</a>).</li>
+</ol>
+<blockquote>
+<p>Steps 1–4 are well demonstrated in vitro; Step 5 (TVV/TLR3/IRF-3) is demonstrated in cell-culture models and is <strong>inferential</strong> as to clinical symptom causation; the HIV and pregnancy links (Step 7) are <strong>epidemiologic associations</strong> (consistent across meta-analyses) rather than proven mechanistic causation.</p>
+</blockquote>
+<p><strong>Molecular/cellular detail &amp; ontology suggestions:</strong>
+- Pathways: TLR3 signaling (<a href="http://purl.obolibrary.org/obo/GO_0034138" target="_blank" rel="noopener noreferrer">GO:0034138</a>), NF-κB signaling, NLRP3 inflammasome (<a href="http://purl.obolibrary.org/obo/GO_0072559" target="_blank" rel="noopener noreferrer">GO:0072559</a>-adjacent), type-I-IFN response (<a href="http://purl.obolibrary.org/obo/GO_0034340" target="_blank" rel="noopener noreferrer">GO:0034340</a>), IRF-3 activation.
+- Cellular processes: adhesion (<a href="http://purl.obolibrary.org/obo/GO_0007155" target="_blank" rel="noopener noreferrer">GO:0007155</a>), proteolysis (<a href="http://purl.obolibrary.org/obo/GO_0006508" target="_blank" rel="noopener noreferrer">GO:0006508</a>), host-cell cytolysis, inflammatory response (<a href="http://purl.obolibrary.org/obo/GO_0006954" target="_blank" rel="noopener noreferrer">GO:0006954</a>), neutrophil-mediated killing/trogocytosis.
+- Cell types (CL): vaginal/cervical squamous epithelial cell (<a href="http://purl.obolibrary.org/obo/CL_0000076" target="_blank" rel="noopener noreferrer">CL:0000076</a>), neutrophil (<a href="http://purl.obolibrary.org/obo/CL_0000775" target="_blank" rel="noopener noreferrer">CL:0000775</a>), monocyte/macrophage (<a href="http://purl.obolibrary.org/obo/CL_0000576" target="_blank" rel="noopener noreferrer">CL:0000576</a>).
+- Metabolic note: the parasite is anaerobic and uses <strong>hydrogenosomes</strong> (not mitochondria); pyruvate:ferredoxin oxidoreductase (PFOR)/ferredoxin here activate nitroimidazole drugs (Section 12).</p>
+<hr />
+<h2>7. Anatomical Structures Affected</h2>
+<ul>
+<li><strong>Primary organs/sites (female):</strong> vagina (<a href="http://purl.obolibrary.org/obo/UBERON_0000996" target="_blank" rel="noopener noreferrer">UBERON:0000996</a>), vulva (<a href="http://purl.obolibrary.org/obo/UBERON_0000997" target="_blank" rel="noopener noreferrer">UBERON:0000997</a>), uterine cervix (<a href="http://purl.obolibrary.org/obo/UBERON_0000002" target="_blank" rel="noopener noreferrer">UBERON:0000002</a>), female urethra; "most commonly found in the lower genital tract (vulva, vagina, cervix, or urethra)" (<a href="https://www.cdc.gov/trichomoniasis/about/index.html">CDC</a>).</li>
+<li><strong>Primary site (male):</strong> urethra (<a href="http://purl.obolibrary.org/obo/UBERON_0000057" target="_blank" rel="noopener noreferrer">UBERON:0000057</a>); less commonly prostate, epididymis.</li>
+<li><strong>Secondary involvement/complications:</strong> ascending genital inflammation → association with PID; obstetric membranes/placenta (adverse pregnancy outcomes).</li>
+<li><strong>Body system:</strong> genitourinary/reproductive system.</li>
+<li><strong>Tissue/cell level:</strong> stratified squamous vaginal/ectocervical <strong>epithelium</strong> is the principal target tissue; effector cells are neutrophils and monocytes/macrophages (CL terms in Section 6).</li>
+<li><strong>Subcellular:</strong> host epithelial <strong>endosome</strong> (TLR3 sensing site; endosomal acidification required) (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3492353/">Fichorova 2012, PMC3492353</a>); parasite <strong>hydrogenosome</strong> (drug activation).</li>
+<li><strong>Lateralization:</strong> Not applicable (diffuse mucosal infection).</li>
+</ul>
+<hr />
+<h2>8. Temporal Development</h2>
+<ul>
+<li><strong>Onset:</strong> Acute/subacute after sexual acquisition; incubation ~<strong>5–28 days</strong> where symptomatic, sometimes delayed indefinitely; most infections remain asymptomatic (<a href="https://www.cdc.gov/trichomoniasis/about/index.html">CDC</a>).</li>
+<li><strong>Course:</strong> Can be <strong>persistent/chronic if untreated</strong>; curable with nitroimidazoles. <strong>Reinfection and treatment failure are frequent</strong> — in a randomized trial, test-of-cure positivity was 11–19% even shortly after therapy, prompting routine retesting (<a href="https://pubmed.ncbi.nlm.nih.gov/30297322/">Kissinger et al., Lancet Infect Dis 2018, PMID 30297322</a>).</li>
+<li><strong>Critical windows:</strong> <strong>Pregnancy</strong> is a critical period because infection associates with preterm birth/PROM/low birthweight, yet treatment in pregnancy has not reduced (and in one Cochrane analysis may have increased) preterm birth — see Section 12 (<a href="https://pubmed.ncbi.nlm.nih.gov/34036690/">Van Gerwen 2021, PMID 34036690</a>).</li>
+</ul>
+<hr />
+<h2>9. Inheritance and Population</h2>
+<p><strong>Epidemiology.</strong>
+- <strong>Global (WHO):</strong> an estimated <strong>156 million new cases</strong> of <em>T. vaginalis</em> among people aged 15–49 in <strong>2020</strong> (73.7 million in females, 82.6 million in males) (<a href="https://www.who.int/news-room/fact-sheets/detail/Trichomoniasis">WHO Trichomoniasis fact sheet</a>). The earlier Rowley et al. estimate for <strong>2016</strong> was also 156.0 million (95% UI 103.4–231.2) (<a href="https://pmc.ncbi.nlm.nih.gov/articles/6653813/">Rowley et al., Bull World Health Organ 2019, 97(8):548–562</a>).
+- <strong>United States:</strong> NHANES 2013–2016 overall prevalence <strong>1.3%</strong> (ages 14–59); <strong>2.1% female vs 0.5% male</strong> (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6924265">Flagg et al., Sex Transm Dis 2019; PMC6924265</a>; <a href="https://www.cdc.gov/std/trichomonas/stats.htm">CDC statistics</a>). An estimated <strong>~2.6 million prevalent infections in the U.S. in 2018</strong> (ages 15–59) (<a href="https://pubmed.ncbi.nlm.nih.gov/33492095/">Lewis et al., Sex Transm Dis 2021, PMID 33492095</a>).
+- <strong>Sex ratio &amp; age:</strong> Female-predominant in prevalence; distinctively, prevalence <strong>increases with age</strong> in women (<a href="https://www.cdc.gov/trichomoniasis/about/index.html">CDC</a>). Marked racial/ethnic disparities in the U.S. (highest in non-Hispanic Black women) (<a href="https://pubmed.ncbi.nlm.nih.gov/29554238/">Patel et al., Clin Infect Dis 2018, PMID 29554238</a>).</p>
+<p><strong>Inheritance / penetrance / founder effects / carrier frequency, etc.:</strong> <strong>Not applicable</strong> — infectious disease, no Mendelian inheritance. (Any genetic-population fields in the knowledge base should be marked N/A for this entry.)</p>
+<hr />
+<h2>10. Diagnostics</h2>
+<p><strong>Recommended approach:</strong> Diagnosis <strong>cannot be made on symptoms alone</strong>; laboratory confirmation is required (<a href="https://www.cdc.gov/trichomoniasis/about/index.html">CDC</a>). <strong>NAATs are the most sensitive method</strong> and are now preferred over wet-mount microscopy.</p>
+<p><strong>Clinical/laboratory tests:</strong>
+- <strong>NAAT (molecular, first-line).</strong> The <strong>Aptima <em>T. vaginalis</em></strong> assay reported sensitivity/specificity of <strong>100%/99.0% (vaginal swab), 100%/99.4% (endocervical), 100%/99.6% (ThinPrep), and 95.2%/98.9% (urine)</strong>, with equivalent performance in symptomatic and asymptomatic women (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3232944">Aptima TV clinical-trial data; PMC3232944</a>). The <strong>Xpert TV</strong> assay reported combined-specimen sensitivity/specificity of <strong>99.5–100% / 99.4–99.9%</strong> (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5786720">Xpert TV study; PMC5786720</a>). <em>(Manufacturer "up to 100%" claims should be read against package inserts and the fact that composite reference standards can inflate apparent accuracy.)</em>
+- <strong>Wet-mount microscopy</strong> (motile trophozoites): rapid/cheap but low sensitivity (~50–65%); still widely used point-of-care.
+- <strong>Culture</strong> (e.g., InPouch TV): historically the reference standard, now largely superseded by NAAT.
+- <strong>Rapid antigen / point-of-care tests</strong> (e.g., OSOM) and <strong>nucleic-acid probe</strong> options exist.
+- <strong>Pap/cytology:</strong> incidental detection, poor sensitivity/specificity — not for diagnosis.</p>
+<p><strong>Genetic/omics diagnostics:</strong> Not applicable beyond the NAAT molecular detection of parasite nucleic acid.</p>
+<p><strong>Differential diagnosis:</strong> bacterial vaginosis, vulvovaginal candidiasis, gonococcal/chlamydial cervicitis/urethritis, atrophic vaginitis — distinguished by discharge character, pH, microscopy, and specific NAATs.</p>
+<p><strong>Screening:</strong> Not recommended for the general population. CDC recommends consideration of screening in high-prevalence settings and in <strong>women with HIV</strong>, plus <strong>retesting ~3 months after treatment</strong> for all sexually active women because of high reinfection (<a href="https://www.cdc.gov/std/trichomonas/treatment.htm">CDC 2021 guideline summary/treatment page</a>).</p>
+<hr />
+<h2>11. Outcome / Prognosis</h2>
+<ul>
+<li><strong>Curability/mortality:</strong> Trichomoniasis is <strong>curable</strong> and <strong>not directly fatal</strong>; prognosis for the acute infection is excellent with appropriate antimicrobials. No survival/mortality statistics apply to uncomplicated infection.</li>
+<li><strong>Morbidity / complications (the prognostic burden lies here):</strong></li>
+<li><strong>HIV acquisition:</strong> pooled <strong>HR ≈1.5 (95% CI 1.3–1.7)</strong> — infection raises HIV acquisition risk ~50% (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6580735">Masha et al., Sex Transm Infect 2019; PMID 30341233; PMC6580735</a>).</li>
+<li><strong>Adverse pregnancy outcomes:</strong> preterm delivery <strong>OR 1.27 (1.08–1.50)</strong>, PROM <strong>OR 1.87 (1.53–2.29)</strong>, low birthweight <strong>OR 2.12 (1.15–3.91)</strong> (<a href="https://pubmed.ncbi.nlm.nih.gov/34036690/">Van Gerwen et al., BJOG 2021; PMID 34036690</a>); an earlier review found preterm-birth <strong>RR 1.42 (1.15–1.75)</strong> (<a href="https://pubmed.ncbi.nlm.nih.gov/34036690/">Silver et al., Sex Transm Dis 2014</a>).</li>
+<li><strong>PID and infertility associations</strong> are reported in the literature.</li>
+<li><strong>Prostate cancer:</strong> an early positive signal (serology associated with advanced/lethal disease in the Physicians' Health Study — "more than two-fold increase in advanced-stage" risk; <a href="https://www.hsph.harvard.edu/news/press-releases/sexual-infection-and-risk-of-aggressive-prostate-cancer/">Harvard release 2009</a>; Sutcliffe HPFS data) has <strong>not been consistently replicated</strong>; a Multiethnic Cohort nested case-control found <strong>no association</strong> with advanced disease (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10648031/">PMC10648031</a>), and a pooled mortality analysis found no link to prostate-cancer death. <strong>Net evidence: unproven/likely null.</strong></li>
+<li><strong>Recovery &amp; reinfection:</strong> High cure with therapy, but <strong>reinfection/persistence is common</strong>, justifying 3-month retesting (<a href="https://pubmed.ncbi.nlm.nih.gov/30297322/">Kissinger et al., Lancet Infect Dis 2018, PMID 30297322</a>).</li>
+</ul>
+<hr />
+<h2>12. Treatment</h2>
+<p><strong>First-line pharmacotherapy — nitroimidazoles</strong> (NCIT: metronidazole = NCIT:C622; tinidazole; both are 5-nitroimidazoles). Mechanism: the prodrug is reductively activated in the parasite's <strong>hydrogenosome</strong> — electrons released from pyruvate by <strong>pyruvate:ferredoxin oxidoreductase (PFOR)</strong> are transferred by <strong>ferredoxin</strong> to the nitro group, generating cytotoxic radicals (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7677174">Leitsch et al./review; PMC1315937 and PMC7677174</a>).</p>
+<p><strong>2021 CDC-recommended regimens</strong> (<a href="https://www.cdc.gov/std/trichomonas/treatment.htm">CDC treatment page</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/35559639/">AAFP 2022 summary of 2021 CDC guidelines, PMID 35559639</a>):
+- <strong>Women:</strong> <strong>metronidazole 500 mg orally twice daily for 7 days</strong> (updated from the older single 2 g dose, for all women regardless of HIV status).
+- <strong>Men:</strong> <strong>metronidazole 2 g orally in a single dose</strong> (preferred).
+- <strong>Alternative:</strong> tinidazole 2 g single dose.
+- <strong>Allergy:</strong> both first-line and alternative are nitroimidazoles; true nitroimidazole allergy requires desensitization (no good non-nitroimidazole alternative).</p>
+<p><strong>Evidence for the 7-day female regimen:</strong> In an open-label RCT (623 women), the <strong>7-day course halved test-of-cure positivity vs single dose (11% vs 19%; RR 0.55, 95% CI 0.34–0.70; p&lt;0.0001)</strong>, independent of bacterial-vaginosis status; the authors concluded the 7-day regimen "should be the preferred treatment for trichomoniasis among women" and that <strong>rescreening recommendations should be upheld</strong> given high residual positivity (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6279510">Kissinger et al., Lancet Infect Dis 2018; PMID 30297322; PMC6279510</a>). Common side-effects: nausea (23%), headache (7%), vomiting (4%); adherence 96–99% (<a href="https://pubmed.ncbi.nlm.nih.gov/30297322/">same</a>).</p>
+<p><strong>Newer agent:</strong> <strong>secnidazole</strong> (single-dose oral nitroimidazole) is FDA-approved for trichomoniasis (noted in guideline-era literature; detailed trial data not retrieved this session — flag for confirmation).</p>
+<p><strong>Partner management:</strong> Treat sexual partners (expedited partner therapy where permitted) to prevent reinfection.</p>
+<p><strong>Pharmacogenomics / resistance.</strong> Clinical <strong>5-nitroimidazole resistance</strong> occurs (reported ~<strong>2.2–9.6% for metronidazole</strong>, <strong>0–2% for tinidazole</strong>) and is mechanistically <strong>unresolved</strong>. Candidate mechanisms: loss of PFOR/ferredoxin activation (seen in lab-induced "anaerobic" resistance but <strong>not</strong> in most clinical isolates, which retain normal PFOR/ferredoxin transcription); <strong>nitroreductase variants</strong> (nonsense SNPs in <em>ntr4Tv</em>/<em>ntr6Tv</em> associate with resistance); and impaired oxygen-scavenging via <strong>flavin reductase 1 (FR1)</strong> in clinical ("aerobic") resistance (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7677174">systematic review &amp; mechanistic studies; PMC7677174, PMC11490683, PMC10223654</a>). Management of resistant cases: higher-dose/longer tinidazole courses; investigational options.</p>
+<p><strong>Pregnancy caveat:</strong> A <strong>Cochrane review of treatment in pregnancy was stopped early</strong> because metronidazole did not reduce preterm birth and showed possible harm (<strong>RR 1.78, 95% CI 1.19–2.66</strong>) (<a href="https://pubmed.ncbi.nlm.nih.gov/21563127/">Interventions for trichomoniasis in pregnancy, PMID 21563127</a>); treatment in asymptomatic pregnancy is therefore nuanced.</p>
+<p><strong>Surgical/cell/gene/RNA/immunotherapy:</strong> Not applicable.</p>
+<hr />
+<h2>13. Prevention</h2>
+<ul>
+<li><strong>Primary prevention:</strong> condom use, partner reduction, mutual monogamy, partner treatment; no vaccine exists for human trichomoniasis. (Behavioral STI-prevention per CDC/WHO.)</li>
+<li><strong>Secondary prevention / screening:</strong> targeted screening in high-prevalence/HIV populations; <strong>routine retesting ~3 months post-treatment</strong> for sexually active women owing to high reinfection (<a href="https://www.cdc.gov/std/trichomonas/treatment.htm">CDC treatment page</a>).</li>
+<li><strong>Tertiary prevention:</strong> prompt, adequate (7-day) treatment to limit complications (HIV facilitation, obstetric outcomes); partner therapy to break transmission.</li>
+<li><strong>Immunization:</strong> No licensed human vaccine. (A veterinary vaccine exists for cattle trichomoniasis but is considered unreliable — Section 15 context.)</li>
+<li><strong>Genetic counseling / prophylactic surgery / environmental or public-health vector control:</strong> Not applicable (STI, no vector; public-health approach is STI control/partner notification).</li>
+</ul>
+<hr />
+<h2>14. Other Species / Natural Disease</h2>
+<ul>
+<li><strong>Human pathogen taxonomy:</strong> <em>Trichomonas vaginalis</em> — <strong>NCBITaxon:5722</strong> (Parabasalia). Humans are the only natural host of <em>T. vaginalis</em>; <strong>no zoonotic reservoir</strong>.</li>
+<li><strong>Related natural disease in animals (congeneric/related genera):</strong></li>
+<li><strong>Bovine trichomoniasis — <em>Tritrichomonas foetus</em></strong> — a venereal infection of cattle causing <strong>early embryonic death, infertility/subfertility, pyometra, and occasional abortion</strong> (pyometra/abortion in &lt;5% of infected animals); bulls are asymptomatic carriers; transmission by coitus or infected semen (<a href="https://agris.fao.org/search/en/records/65dfcf6f63b8185d9caf1c95">Michi et al., Theriogenology 2016 review</a>; <a href="https://www.msdvetmanual.com/reproductive-system/trichomoniasis/trichomoniasis-in-cattle">Merck/MSD Vet Manual</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6950439">bovine trichomoniasis review, PMC6950439</a>). Major <strong>economic impact</strong> via reduced calf crop, delayed conception, culling; <strong>no registered effective pharmaceutical cure in the U.S.</strong>, control by biosecurity/test-and-cull; vaccination "unreliable."</li>
+<li><em>Tritrichomonas foetus</em> also causes <strong>feline large-bowel diarrhea</strong> (distinct genotype).</li>
+<li><strong>Comparative biology / evolutionary conservation:</strong> Shared parabasalid biology (hydrogenosomes, nitroimidazole susceptibility, venereal transmission, asymptomatic male carriage) makes <em>T. foetus</em> a useful comparator; a 2024 study found that <strong>four <em>T. foetus</em> strains robustly infected mouse vagina whereas four <em>T. vaginalis</em> strains did not</strong>, proposing <em>T. foetus</em> as a surrogate model for drug development (<a href="https://escholarship.org/content/qt4q58x8j0/qt4q58x8j0.pdf">Nieskens et al. 2024, via escholarship</a>).</li>
+</ul>
+<p><strong>NCBI Taxon suggestions:</strong> <em>T. vaginalis</em> NCBITaxon:5722; <em>Tritrichomonas foetus</em> NCBITaxon:1144522 (confirm).</p>
+<hr />
+<h2>15. Model Organisms</h2>
+<ul>
+<li><strong>Mouse (vaginal) model:</strong> Intravaginal inoculation of <strong>estrogenized BALB/c mice</strong> is the classic model; <strong>estrogen priming is required</strong> and infection rates are inconsistent ("&gt;2/3 of experiments gave rates above 50%" in one survey), influenced by estrogen dose/timing, diet, age, breed, and vaginal microbiota (<a href="https://theses.gla.ac.uk/77678/">Glasgow thesis survey of the model</a>; McGrory &amp; Garber 1992 showed <em>Lactobacillus acidophilus</em> co-administration raised persistence to 69% vs 11% at day 24 — <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC257168">PMC257168</a>). <strong>Limitation:</strong> poor/variable colonization means it does not faithfully recapitulate sustained human vaginitis.</li>
+<li><strong>Male mouse model:</strong> transurethral inoculation detects parasite in male urogenital tissues up to ~72 h (Molgora et al. 2023), useful for male-tract studies.</li>
+<li><strong>Surrogate parasite model:</strong> <em>Tritrichomonas foetus</em> reliably infects mouse vagina and has been proposed as a drug-development surrogate where <em>T. vaginalis</em> colonization fails (Nieskens et al. 2024).</li>
+<li><strong>In vitro / cellular models:</strong> vaginal/cervical epithelial cell lines and THP-1 monocyte/macrophage systems are the workhorses for adherence, cytotoxicity, TLR3/NLRP3 inflammasome, and endosymbiont-modulation studies (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3492353/">Fichorova 2012/2016; PMC3492353, PMC4986988</a>; <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12157993/">EV/NLRP3 2025, PMC12157993</a>); primary human neutrophils were used to demonstrate trogocytosis-mediated killing (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5815619/">Mercer et al., PLoS Biol 2018; PMC5815619</a>).</li>
+<li><strong>Applications:</strong> drug efficacy/resistance testing, adherence/cytotoxicity mechanisms, innate-immune sensing, endosymbiont effects.</li>
+</ul>
+<hr />
+<h2>Summary of evidence-source types</h2>
+<ul>
+<li><strong>Human clinical / epidemiologic:</strong> CDC &amp; WHO surveillance; NHANES (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6924265">PMC6924265</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/33492095/">PMID 33492095</a>); RCT (<a href="https://pubmed.ncbi.nlm.nih.gov/30297322/">PMID 30297322</a>); meta-analyses for HIV (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6580735">PMID 30341233</a>) and pregnancy (<a href="https://pubmed.ncbi.nlm.nih.gov/34036690/">PMID 34036690</a>); diagnostic-accuracy studies (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3232944">PMC3232944</a>).</li>
+<li><strong>In vitro / mechanistic:</strong> cysteine-proteinase, lipoglycan, TLR3/NLRP3, trogocytosis, endosymbiont studies.</li>
+<li><strong>Animal/model:</strong> mouse vaginal/urethral models; <em>T. foetus</em> comparative/veterinary literature.</li>
+<li><strong>Computational/genomic:</strong> <em>T. vaginalis</em> genome (<a href="https://pubmed.ncbi.nlm.nih.gov/17218520/">PMID 17218520</a>).</li>
+</ul>
+<p><strong>Flagged gaps / items to verify before knowledge-base entry:</strong> ICD-11 code (not retrieved); exact PMIDs for the NHANES 2019 paper and the Aptima trial (available in PMC but the numeric PMIDs were not displayed this session); secnidazole trial data; the "strawberry cervix" sign (clinically standard but not surfaced in the lay CDC pages retrieved). Correct the template's MeSH ID to <strong>D014245</strong> and the genome gene count to <strong>~26,000</strong> (not 60,000).</p>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>29</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>29</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>29</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>23</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>All extracted references resolved successfully.</p>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>26</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>26</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Terms whose name was checked</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Terms named correctly</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Terms named as a <strong>different</strong> term</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Terms whose name is worth a second look</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Terms the report names something else</h3>
+<p>These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:</p>
+<ul>
+<li><code>MONDO:0002154</code> (8 mentions) - the report calls it "confirmed via SAIL ConceptLibrary ontology node and a disease-database entry", "disease"; MONDO calls it <strong>trichomoniasis</strong></li>
+<li><code>HP:0000133</code> (1 mention) - the report calls it "vaginal discharge"; HP calls it <strong>Gonadal dysgenesis</strong></li>
+<li><code>NCBITaxon:1144522</code> (1 mention) - the report calls it "confirm"; NCBITaxon calls it <strong>Tritrichomonas foetus</strong></li>
+</ul>
+<h3>Terms whose name is worth a second look</h3>
+<p>The report's name for these is recognisably related to the term's own name without being one of them. A loose paraphrase reads the same way as a citation of the wrong sibling term - and so does a <em>related</em> synonym, which the ontology records precisely because it names something adjacent rather than the same thing - so these are listed rather than judged:</p>
+<ul>
+<li><code>NCBITaxon:5722</code> (5 mentions) - the report calls it "Trichomonas vaginalis", "Infectious agent:<strong> *Trichomonas vaginalis"; NCBITaxon calls it </strong>Trichomonas vaginalis**</li>
+<li><code>GO:0034138</code> (1 mention) - the report calls it "Pathways: TLR3 signaling"; GO calls it <strong>toll-like receptor 3 signaling pathway</strong>, and lists "TLR3 signaling pathway" among its other names</li>
+<li><code>GO:0007155</code> (1 mention) - the report calls it "Cellular processes: adhesion"; GO calls it <strong>cell adhesion</strong></li>
+</ul>
+<h3>Terms named inconsistently</h3>
+<p>The report gives these identifiers more than one name of its own:</p>
+<ul>
+<li><code>MONDO:0002154</code> - called "confirmed via SAIL ConceptLibrary ontology node and a disease-database entry", "disease"</li>
+<li><code>NCBITaxon:5722</code> - called "Trichomonas vaginalis", "Infectious agent:*<em> </em>Trichomonas vaginalis"</li>
+</ul>
+            </article>
+
+            <nav class="report-nav" aria-label="Report navigation">
+                
+                <a href="Trichohepatoneurodevelopmental_Syndrome-openscientist.html">← Trichohepatoneurodevelopmental Syndrome (OpenScientist)</a>
+                
+                
+                <a href="Trichorhinophalangeal_Syndrome_Type_I-openscientist.html">Trichorhinophalangeal Syndrome Type I (OpenScientist) →</a>
+                
+            </nav>
+        </main>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <h2>This Disorder</h2>
+                <ul class="side-links">
+                    
+                    <li><a href="../disorders/Trichomoniasis.html#literature-summaries">Disorder page ↗</a></li>
+                    
+                    <li><a href="index.html">All research reports</a></li>
+                    
+                    <li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/Trichomoniasis-deep-research-claude_code.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+                    
+                </ul>
+            </div>
+
+            
+            <div class="side-card">
+                <h2>Other Reports</h2>
+                <ul class="side-links">
+                    
+                    <li>
+                        
+                        <span class="provider-pill provider-claude-code" aria-current="page">Claude Code</span>
+                        <span class="current"> (this report)</span>
+                        
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+</body>
+</html>
