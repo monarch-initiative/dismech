@@ -33,6 +33,7 @@ after the other.
 Skip when:
 
 - The target is a single disorder with no subtypes. Use `/curate <name>`.
+- targeted edits are requested and the user is not explicit about "comprehensive"
 - The task is to create or redesign a grouping's criteria. Use
   `curate-grouping`. This skill uses that one, but its scope is the members.
 
@@ -46,28 +47,12 @@ Skip when:
 rg -l "^name: <Series Name>$" kb/disorders kb/groupings
 ```
 
-## Workflow
+optionally the prompt may include information about members of the
+series and what dismech entries of their own.
 
-Work in a worktree on a branch of your own (see CLAUDE.md, *Use worktrees*).
-Use a fresh session per series. A large series can take several PRs (see
-step 6).
+## Preliminary mapping of items
 
-### 1. Inventory the series
-
-List what dismech already holds:
-
-- For a **disorder series**: the entry, each `has_subtypes` row (name,
-  `subtype_term`, `genes`, `curated_in`), and every entry the rows point at.
-- For a **grouping series**: expand members, including nested groupings
-  (`just check-groupings kb/groupings/<Slug>.yaml` evaluates and prints each member), and note any
-  subtyped member entries inside it.
-
-Write the inventory as a table (member, MONDO ID, gene(s), dismech location:
-own entry, subtype row, or missing). Every later step works from it.
-
-### 2. Align with OMIM
-
-Find the matching OMIM phenotypic series, if one exists:
+If the prompt does not include a list of the members of the series, you can query this:
 
 ```bash
 uv run runoak -i sqlite:obo:omim search "l~<series keyword>"     # candidate OMIMPS:nnnnnn
@@ -75,52 +60,55 @@ uv run runoak -i sqlite:obo:omim info OMIMPS:<n>
 uv run runoak -i sqlite:obo:omim descendants -p i OMIMPS:<n>     # the series' OMIM members
 ```
 
-The first `sqlite:obo:omim` call downloads the OMIM build (about 44 MB
-compressed, 244 MB unpacked), so expect a pause. In that build the OMIM
-members of a series are linked to it by `rdfs:subClassOf`, so `descendants
--p i` lists them. If it returns nothing for a series that `info` resolves,
-check the series page on omim.org before concluding the series has no
-members. An empty result is a fact about the build, not about the series.
+Check existing dismech disorder entries to see if a disorder is mapped to a OMIMPS or an OMIM entry.
+(mappings)
 
-Also check the series' MONDO term for an `skos:exactMatch` to an `OMIMPS:`
-identifier. Then compare members both ways:
+You can also check for consistency with mondo mappings using `ols:mondo`
 
-- **OMIM member with no dismech counterpart.** This goes to step 3.
-- **dismech member absent from the OMIM series.** It may be a non-OMIM
-  disease (acquired, somatic, or not yet in OMIM), a broader or narrower
-  concept, or a misplaced member. Decide which, and say why in the PR.
-- **No phenotypic series at all.** This is a valid answer. Record it, along
-  with the queries you ran, in the PR body. Do not force a mapping.
+## Decide what should be represented as a disorder vs a grouping
 
-When a series matches, record it in `mappings.omimps_mappings` on the entry or
-grouping. Use the canonical OMIM series label and choose the predicate after
-comparing scope (`skos:exactMatch` for the same family, `skos:relatedMatch`
-when equating would overstate it). Write a `mapping_justification` that names
-the OMIM members you compared against. CLAUDE.md, *Disease Groupings → OMIM
-phenotypic series*, sets the rules. `OMIMPS:n` and `OMIM:n` are different
-records.
+Typically this decision will be made for you - if the OMIM IDs are mapped to existing dismech disorders,
+then the OMIMPS should be modeled as a grouping (individual OMIM entries have distinct mechanisms).
 
-### 3. Every member disorder has an entry
+The alternative is that the OMIMPS corresponds to a disorder entry (e.g Bardet Biedl)
+
+## Procedure for when the OMIMPS is a grouping
+
+1. Create an entry in kb/groupings, if none exists
+2. Create entries for each OMIM entry as a kb/disorder, if none exist
+
+For both the grouping AND disorders, curate comprehensively
+
+for the grouping:
+
+- create inclusion/exclusion criteria where possible. Infer the rationale for grouping. Test the criteria programmatically
+- ensure there is a mapping entry to the OMIMPS
+
+For the entries:
+
+- do individual research on each entry
+- comprehensively curate phenotypes
+- try and ensure phenotypes are connected in the pathograph, record knowledge gaps where this is unknown
+- curate medical actions and biomarkers
 
 For each member that is missing:
 
 1. Check it is not curated under another name (`rg` the MONDO ID and the
    label across `kb/`) and that nobody has claimed it (`just fetch-claims`,
    then `just next-unclaimed` or a search of open `claim` issues).
-2. Decide where it belongs:
-   - **Its own entry**, curated with `/curate <name>` (the
-     `initiate-new-disorder-creation` skill). Claim it first with a `claim`
-     issue (`claim-disease`).
-   - **A `has_subtypes` row** on the series entry, when it does not earn a
-     separate entry (CLAUDE.md, *Subtype Naming Conventions*, and the
-     granularity rules for cancer and infectious disease).
-   - **A pointer subtype**: when a member has its own entry *and* belongs
-     under the series entry, add a subtype row with `curated_in: <file stem>`.
-3. For a grouping series, add new entries to `members` and run
-   `just check-groupings`. A qualifying entry that is not listed is invisible
-   to that gate, so compare the member list against the inventory by hand.
+2. Use the `/curate` skill
 
-### 4. Complete each member's phenotypes
+## Procedure for when the OMIMPS is a disorder
+
+- ensure all OMIM/MONDO subtypes are represented in `subtypes`
+- search for phenotypes associated at the disorder level AND at the individual entry level
+- when making phenotype associations, qualify with the subtype where possible
+    - the default is that phenotypes roll down
+    - if there is evidence for a specific gene then record this using a qualifier
+- curate medical actions and biomarkers in the same way
+
+
+### 4. Tips for phenotypes phenotypes
 
 For each member entry, and each subtype that carries its own phenotypes:
 
@@ -236,4 +224,4 @@ why. Then follow the review rules in CLAUDE.md (*Answer a review in one push*,
   sometimes classify by presentation rather than mechanism. Report a
   disagreement upstream (`ontology_changes/`) rather than bending the entry
   to match.
-- Do not put anyone's name in a commit, PR, issue, or file.
+
