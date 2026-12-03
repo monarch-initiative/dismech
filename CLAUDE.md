@@ -5181,6 +5181,7 @@ animal_models:
     model_scale: CELLULAR
     evidence:
     - reference: IMPC:MGI:1353510
+      reference_title: "IMPC knockout phenotyping of Arhgef1 (MGI:1353510)"
       supports: SUPPORT
       evidence_source: MODEL_ORGANISM
       snippet: "MP:0003131 | increased erythrocyte cell number | Hematology | Red blood cell count | homozygote"
