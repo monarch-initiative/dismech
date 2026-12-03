@@ -101,8 +101,9 @@ DEFAULT_SUBPROCESS_TIMEOUT_SECONDS = 7800
 # unpatched validator writing `references_cache/`) no longer applies, since the
 # patch is gone (dismech#11849), so closing the gap now means choosing the cache
 # directory and accepting the network lookups, not moving onto the wrapper.
-# Pass `-- --validate-references --validation-cache-dir references_cache` to
-# validate a single run.
+# Pass `-- --validate-references --validation-cache-dir references_cache
+# --validation-trust-cache` to validate a single run; the last flag keeps the
+# run from rewriting committed cache files (deep-research-client >= 0.2.16).
 NO_REFERENCE_VALIDATION_ARGS = ["--no-validate-references"]
 
 TERM_VALIDATION_ARGS = [
