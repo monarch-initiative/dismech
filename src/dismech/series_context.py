@@ -17,7 +17,8 @@ Two jobs:
 
 Members are matched to dismech on MONDO identifiers: an entry's
 ``disease_term``, its ``has_subtypes[].subtype_term``, and its
-``skos:exactMatch`` MONDO mappings.
+``skos:exactMatch`` or ``skos:narrowMatch`` MONDO mappings
+(:data:`COVERING_PREDICATES`).
 """
 
 from __future__ import annotations
@@ -781,6 +782,10 @@ MENDELIAN_INHERITANCE = {
     "HP:0034338": "Imprinted",
 }
 
+#: Gene-disease validity tiers that count as an established single-gene cause.
+#: Limited, disputed, refuted and no-known-relationship tiers do not.
+SUPPORTED_VALIDITY = {"DEFINITIVE", "STRONG", "MODERATE", "SUPPORTIVE"}
+
 #: ``Genetic.variant_origin`` values that make a causative gene a germline one.
 GERMLINE_ORIGINS = {"GERMLINE", "DE_NOVO", "GERMLINE_AND_SOMATIC"}
 
@@ -836,8 +841,12 @@ def entry_is_mendelian(doc: dict) -> bool:
     True
     >>> entry_is_mendelian({"genetic": [{"relationship_type": "CAUSATIVE", "variant_origin": "SOMATIC"}]})
     False
-    >>> entry_is_mendelian({"genetic": [{"gene_disease_validity": [{"classified_by": "CLINGEN"}]}]})
+    >>> entry_is_mendelian({"genetic": [{"gene_disease_validity": [
+    ...     {"classified_by": "CLINGEN", "validity_classification": "MODERATE"}]}]})
     True
+    >>> entry_is_mendelian({"genetic": [{"gene_disease_validity": [
+    ...     {"classified_by": "CLINGEN", "validity_classification": "REFUTED"}]}]})
+    False
     """
     if any(_is_mendelian_mode(b) for b in _inheritance_blocks(doc)):
         return True
@@ -849,7 +858,11 @@ def entry_is_mendelian(doc: dict) -> bool:
             and g.get("variant_origin") in GERMLINE_ORIGINS
         ):
             return True
-        if g.get("gene_disease_validity"):
+        if any(
+            isinstance(a, dict)
+            and a.get("validity_classification") in SUPPORTED_VALIDITY
+            for a in g.get("gene_disease_validity") or []
+        ):
             return True
     return False
 

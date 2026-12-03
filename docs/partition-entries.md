@@ -90,7 +90,10 @@ does not fit them. Each series is therefore classified
   single-gene cause: a Mendelian mode of inheritance (a term from
   `MENDELIAN_INHERITANCE`, or, for an inheritance block with no term, a name
   such as "Autosomal dominant" or "X-linked"), a causative gene of germline or
-  de novo origin, or a ClinGen/GenCC gene-disease validity tier.
+  de novo origin, or a ClinGen/GenCC gene-disease validity tier of
+  `SUPPORTIVE` or stronger (`LIMITED`, `DISPUTED`, `REFUTED` and
+  `NO_KNOWN_DISEASE_RELATIONSHIP` do not count). A tie (one of two entries)
+  is not a majority, so it comes out thematic.
 - Otherwise **thematic**.
 
 Somatic mosaicism, imprinting and "typically de novo" count as single-gene
@@ -158,6 +161,14 @@ just build-omimps-series-members
 ```
 
 and commit the result. The file header records both build versions.
+
+The OMIM side is only as current as Mondo's OMIM ingest, which can lag the
+Mondo release by months (the committed file records both dates). A phenotypic
+series OMIM added since then is absent, and a series whose root MONDO class is
+not `exactMatch` to its `OMIMPS:` id is not found through Mondo. Record an
+`omimps_mappings` on the series entry in that case. A member shown with gene
+`-` has no causal gene (`RO:0004003`) in Mondo's ingest, which does not mean
+no gene is known, and such a row can never take the gene-match fallback.
 
 ### Session links (`--links`)
 

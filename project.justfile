@@ -2131,7 +2131,7 @@ partition-entries *args:
 #   just series-context "Bardet-Biedl Syndrome"
 [group('Curation')]
 series-context name:
-    uv run dismech series-context "{{name}}"
+    uv run dismech series-context "$1"
 
 # Rebuild cache/omimps/series_members.tsv (OMIM phenotypic-series membership,
 # titles and causal genes) from Mondo's OMIM ingest and the Mondo build. Needs

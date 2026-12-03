@@ -258,10 +258,14 @@ def test_cli_links_embed_the_context(tmp_path, kb, monkeypatch):
         ],
     )
     assert result.exit_code == 0, result.output
-    assert "session links (cap 8000 chars): full 2" in result.output
+    assert "session links (cap 8000 chars): full 3" in result.output
     rows = (tmp_path / "series" / "_links.tsv").read_text().splitlines()
     assert rows[0] == "series\tmode\tlength"
-    assert {r.split("\t")[0] for r in rows[1:]} == {"Dysplasias", "Series One"}
+    assert {r.split("\t")[0] for r in rows[1:]} == {
+        "Dysplasias",
+        "Kidney Cysts",
+        "Series One",
+    }
     links = (tmp_path / "series" / "participant-1.links.md").read_text()
     assert "OMIM%3A100001" in links
 
