@@ -29701,6 +29701,95 @@ window.searchData = [
     "causal_graph_longest_path": "5"
   },
   {
+    "name": "Anisakiasis",
+    "disease_id": "MONDO:0015200",
+    "category": "Infectious Disease",
+    "parents": [
+      "Ascaridida infectious disease",
+      "Intestinal helminthiasis"
+    ],
+    "creation_date": "2026-11-14T08:11:29Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Anisakiasis is a food-borne zoonotic helminthiasis acquired by eating raw or undercooked marine fish or squid containing third-stage larvae of Anisakidae nematodes, most often Anisakis spp. Larvae do not mature in people, who are accidental dead-end hosts, but they can penetrate the gastric or intestinal mucosa and produce abrupt epigastric or abdominal pain, nausea, vomiting, eosinophilic granulomatous lesions, ectopic disease, and rare perforation. Anisakis antigens can also trigger IgE-mediated gastro-allergic anisakiasis with urticaria, angioedema, bronchospasm, or anaphylaxis after contaminated fish ingestion.",
+    "pathophysiology": [
+      "Ingestion of Infective Anisakid Third-Stage Larvae",
+      "Larval Gastrointestinal Mucosal Invasion",
+      "Eosinophilic Granulomatous Inflammation",
+      "Anisakis IgE-Mediated Immediate Hypersensitivity"
+    ],
+    "cell_types": [
+      "eosinophil",
+      "mast cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000771",
+      "CL:0000097"
+    ],
+    "biological_processes": [
+      "eosinophil migration",
+      "type I hypersensitivity mediated by mast cells",
+      "mast cell degranulation"
+    ],
+    "phenotypes": [
+      "Abdominal Pain",
+      "Nausea",
+      "Vomiting",
+      "Diarrhea",
+      "Urticaria",
+      "Angioedema",
+      "Bronchospasm",
+      "Anaphylaxis",
+      "Intestinal Perforation",
+      "Intestinal Obstruction",
+      "Ascites"
+    ],
+    "phenotype_categories": [],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Constitutional",
+      "Digestive",
+      "Immune",
+      "Integument",
+      "Metabolism",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0002027",
+      "HP:0002018",
+      "HP:0002013",
+      "HP:0002014",
+      "HP:0001025",
+      "HP:0100665",
+      "HP:4000007",
+      "HP:0500095",
+      "HP:0031368",
+      "HP:0005214",
+      "HP:0001541"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [],
+    "treatments": [
+      "Endoscopic Larval Removal",
+      "Surgical Removal for Complicated Intestinal or Ectopic Disease",
+      "Albendazole for Selected Intestinal or Ectopic Disease",
+      "Freezing or Thorough Cooking of Seafood"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Anisakiasis.yaml",
+    "page_url": "../pages/disorders/Anisakiasis.html",
+    "num_phenotypes": 11,
+    "num_pathophysiology": 4,
+    "num_genes": 0,
+    "num_treatments": 4,
+    "causal_graph_edges": "19",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Ankylosing Spondylitis",
     "disease_id": "MONDO:0005306",
     "category": "Autoimmune",
@@ -470047,17 +470136,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4301,
+  "total_disorder_pages": 4302,
   "total_subtypes": 5261,
-  "total_disorders_and_subtypes": 9562,
-  "total_unique_evidence_sources": 64954,
-  "total_unique_publications": 60605,
+  "total_disorders_and_subtypes": 9563,
+  "total_unique_evidence_sources": 64964,
+  "total_unique_publications": 60615,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 317,
-  "total_pathographs": 4299,
-  "total_unique_pathological_events": 28559,
+  "total_pathographs": 4300,
+  "total_unique_pathological_events": 28563,
   "total_modules": 245,
-  "total_research_reports": 4405,
+  "total_research_reports": 4406,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 163
