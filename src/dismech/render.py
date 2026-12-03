@@ -2312,6 +2312,19 @@ DEEP_RESEARCH_PROVIDERS: list[_ProviderEntry] = [
         "pill": {"border": "#99f6e4", "background": "#f0fdfa", "color": "#0f766e"},
     },
     {
+        "key": "unsloth-studio",
+        "name": "Unsloth Studio",
+        "match_keys": ("unsloth",),
+        "humanize": {},
+        "url": "https://unsloth.ai/",
+        "prefix": "",
+        "description": (
+            "Deep research run on a local, open model through the Deep Research "
+            "feature of Unsloth Studio; the report frontmatter names the model."
+        ),
+        "pill": {"border": "#fde68a", "background": "#fffbeb", "color": "#92400e"},
+    },
+    {
         "key": "fallback",
         "name": "Fallback",
         "match_keys": ("fallback",),

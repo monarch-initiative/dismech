@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gnathostomiasis · Claude Code · Deep Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+                :root {
+            /* Canonical dismech editorial palette — single source of truth.
+               Included by all page templates via Jinja2 include. */
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+            --max-width: 960px;
+            /* Legacy aliases */
+            --primary: var(--teal);
+            --primary-light: #0eb5c3;
+            --primary-dark: #006e79;
+            --secondary: #6366f1;
+            --bg: var(--gray-50);
+            --card-bg: #ffffff;
+            --card: #ffffff;
+            --text: var(--gray-800);
+            --text-muted: var(--gray-600);
+            --border: var(--gray-200);
+            --accent: var(--teal);
+            --accent-orange: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-sky: #0ea5e9;
+            --tree-border: var(--teal-light);
+            --chip-bg: #e0f2fe;
+            --chip-text: #0369a1;
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+                /* Reader-facing AI-curation / not-medical-advice disclaimer.
+           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
+           (grey, not amber) so it reads as distinct from the pre-alpha
+           ".notice-banner" it may sit alongside. Palette variables carry literal
+           fallbacks so this partial also renders correctly in templates that do
+           not include _palette.css.j2. */
+        .dismech-disclaimer {
+            /* Flex rather than an absolutely positioned button: the dismiss
+               control stays in flow, so it can never overlap the text however
+               the bar wraps on a narrow screen. */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 10px 16px;
+            background: var(--gray-100, #f3f4f6);
+            color: var(--gray-700, #374151);
+            border-bottom: 1px solid var(--gray-300, #d1d5db);
+            font-family: inherit;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* `display: flex` above outranks the UA rule for the `hidden`
+           attribute, so dismissal needs this to actually hide the bar. */
+        .dismech-disclaimer[hidden] {
+            display: none;
+        }
+
+        .dismech-disclaimer p {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: var(--max-width, 960px);
+            margin: 0 auto;
+        }
+
+        .dismech-disclaimer strong {
+            color: var(--gray-900, #111827);
+        }
+
+        .dismech-disclaimer a {
+            color: var(--primary, #00838f);
+            text-decoration: underline;
+        }
+
+        /* Hidden until the script confirms it can act on a click, so a reader
+           without JavaScript is never shown a dead control. */
+        .dismech-disclaimer-dismiss {
+            display: none;
+        }
+
+        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+            display: flex;
+            flex: 0 0 auto;
+            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
+               rightmost ~33px of every page that embeds the annotation client
+               (disorder.html.j2, module.html.j2) and swallows clicks there. The
+               offset is applied on every surface for consistency; it is only
+               whitespace on the pages without the client. Measured in headless
+               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
+            margin-right: 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dismech-disclaimer-dismiss:hover {
+            background: var(--gray-300, #d1d5db);
+        }
+
+        .dismech-disclaimer-dismiss:focus-visible {
+            outline: 2px solid var(--primary, #00838f);
+            outline-offset: 2px;
+        }
+
+        /* The button's footprint (28px wide + 28px clearance) sits only on the
+           right, so the centred text lands about half that left of true centre.
+           Mirroring the footprint fixes it, but costs the same width again — so
+           it is only applied where there is room to spare. Below this, a small
+           optical offset beats losing 56px of text width on a phone. */
+        @media (min-width: 900px) {
+            .dismech-disclaimer.is-dismissible::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 28px;
+                margin-left: 28px;
+            }
+        }
+
+        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
+           be dismissed for the session; this cannot, so the page never ends up
+           carrying no disclaimer at all. */
+        .dismech-disclaimer-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--gray-600, #4b5563);
+        }
+
+        /* `p.` is load-bearing. Both templates that use this partial also define
+           `.page-footer a` (teal, no underline) — equal specificity, but declared
+           thousands of lines later, so it would win. The extra type selector puts
+           this rule ahead of it. */
+        p.dismech-disclaimer-footer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--gray-800);
+            line-height: 1.7;
+            background:
+                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
+                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .report-subtitle {
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.75rem;
+        }
+
+        .report-date {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 999px;
+            color: var(--gray-700);
+        }
+
+        .meta-chip-prompt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.92em;
+        }
+
+        a.meta-chip-link {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        a.meta-chip-link:hover {
+            border-color: var(--teal-light);
+            text-decoration: none;
+        }
+
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        
+        .provider-pill.provider-edison {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        
+        .provider-pill.provider-asta {
+            border-color: #d9f99d;
+            background: #f7fee7;
+            color: #3f6212;
+        }
+        
+        .provider-pill.provider-openai {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        
+        .provider-pill.provider-cyberian {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        
+        .provider-pill.provider-perplexity {
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+        
+        .provider-pill.provider-claude-code {
+            border-color: #f3c2b3;
+            background: #fdf2ee;
+            color: #b8451f;
+        }
+        
+        .provider-pill.provider-antigravity {
+            border-color: #99f6e4;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        
+        .provider-pill.provider-unsloth-studio {
+            border-color: #fde68a;
+            background: #fffbeb;
+            color: #92400e;
+        }
+        
+        .provider-pill.provider-fallback {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        .provider-pill.provider-openscientist {
+            border-color: #c4b5fd;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        
+        .provider-pill.provider-other {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+
+        .report-body {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1.6rem 1.8rem;
+            overflow-wrap: break-word;
+        }
+
+        .report-body h1,
+        .report-body h2,
+        .report-body h3,
+        .report-body h4 {
+            color: var(--gray-900);
+            line-height: 1.25;
+            margin: 1.4rem 0 0.6rem;
+        }
+
+        .report-body h1 { font-size: 1.5rem; }
+        .report-body h2 { font-size: 1.25rem; }
+        .report-body h3 { font-size: 1.08rem; }
+
+        .report-body h1:first-child,
+        .report-body h2:first-child,
+        .report-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-body p,
+        .report-body ul,
+        .report-body ol,
+        .report-body table,
+        .report-body blockquote,
+        .report-body pre {
+            margin-bottom: 1rem;
+        }
+
+        .report-body ul,
+        .report-body ol {
+            padding-left: 1.4rem;
+        }
+
+        .report-body a {
+            word-break: break-word;
+        }
+
+        .report-body table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-body th,
+        .report-body td {
+            border: 1px solid var(--gray-200);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-body thead {
+            background: var(--teal-50);
+        }
+
+        .report-body pre {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+
+        .report-body code {
+            font-size: 0.9em;
+        }
+
+        .report-body blockquote {
+            border-left: 3px solid var(--teal-light);
+            padding-left: 1rem;
+            color: var(--gray-600);
+        }
+
+        .report-body img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wide tables are collapsed by default and scroll horizontally when open. */
+        .report-body details.report-table {
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .report-body details.report-table > summary {
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--teal);
+            user-select: none;
+        }
+
+        .report-body details.report-table[open] > summary {
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .report-body .report-table-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .report-body details.report-table table {
+            margin-bottom: 0;
+        }
+
+        /* In-text citation links to the reference list. */
+        .report-body a[href^="#ref-"] {
+            color: var(--teal);
+            border-bottom: 1px dotted var(--teal-light);
+        }
+
+        .report-body a[href^="#ref-"]:hover {
+            text-decoration: none;
+            border-bottom-style: solid;
+        }
+
+        /* Keep an anchored reference clear of the sticky nav when jumped to. */
+        .report-body a[id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .side-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1rem 1.1rem;
+        }
+
+        .side-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--teal);
+            margin-bottom: 0.7rem;
+        }
+
+        .side-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .side-links a {
+            color: var(--gray-700);
+        }
+
+        .side-links a:hover {
+            color: var(--teal);
+        }
+
+        .side-links .current {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .side-links .provider-pill {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-nav a {
+            max-width: 45%;
+        }
+
+        .report-nav .disabled {
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1.3rem 1rem 2.5rem;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .report-body {
+                padding: 1.2rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+    <p>
+        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+    </p>
+    <button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</aside>
+
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+    <style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+    <div class="dm-nav-inner">
+        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+        <ul class="dm-nav-links">
+            <li><a href="../../app/index.html">Browse</a></li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Disorders</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Mechanisms</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/modules/index.html">Modules</a></li>
+                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                        <li><a href="../../pages/genes/index.html">Genes</a></li>
+                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                        <li><a href="../../app/models/index.html">Computational models</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu active">
+                    <summary>Research</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                        <li><a href="../../pages/projects/index.html">Projects</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Data</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                        <li><a href="../../downloads/index.html">Downloads</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Docs</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../details/index.html">Documentation</a></li>
+                        <li><a href="../../contributing/index.html">How to contribute</a></li>
+                        <li><a href="../../elements/index.html">Schema</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        </ul>
+    </div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+
+    <div class="layout">
+        <main>
+            <div class="breadcrumb">
+                <a href="../../index.html">Home</a>
+                <span> / </span>
+                <a href="index.html">Deep Research</a>
+                <span> / </span>
+                <span>Gnathostomiasis</span>
+            </div>
+
+            <header class="report-header">
+                <h1>Gnathostomiasis</h1>
+                
+                <p class="report-subtitle">Gnathostomiasis (MONDO:0005776): Disease Characteristics Research Report</p>
+                
+                
+                <div class="report-date">2026-11-30</div>
+                
+                <div class="report-meta">
+                    <span class="provider-pill provider-claude-code">Claude Code</span>
+                    
+                    
+                    <a class="meta-chip meta-chip-link" href="http://purl.obolibrary.org/obo/MONDO_0005776" target="_blank" rel="noopener noreferrer">MONDO:0005776</a>
+                    
+                    
+                    
+                    <span class="meta-chip">Model: claude-haiku-5-5, claude-opus-5-5</span>
+                    
+                    
+                    <span class="meta-chip">37 citations</span>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+                        <a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+                        <code>f452f0a9c7e3</code>
+                    </span>
+                    
+                </div>
+            </header>
+
+            <article class="report-body">
+                <h1>Gnathostomiasis (<a href="http://purl.obolibrary.org/obo/MONDO_0005776" target="_blank" rel="noopener noreferrer">MONDO:0005776</a>): Disease Characteristics Research Report</h1>
+<p><strong>How this report was scoped and its limits:</strong>
+- <strong>Which disease.</strong> <a href="http://purl.obolibrary.org/obo/MONDO_0005776" target="_blank" rel="noopener noreferrer">MONDO:0005776</a> is gnathostomiasis, a foodborne parasitic infection caused by nematodes of the genus <em>Gnathostoma</em>. It is <strong>not a genetic disease</strong>, and <strong>no human causal gene exists</strong> ("causal gene: not recorded" is correct). The NIH GARD record maps this disease to <a href="http://purl.obolibrary.org/obo/MONDO_0005776" target="_blank" rel="noopener noreferrer">MONDO:0005776</a> (<a href="https://rarediseases.info.nih.gov/assets/singles/9286.json">GARD</a>).
+- <strong>No direct PubMed access.</strong> My PubMed E-utilities queries were blocked in this session. All evidence below comes from web search results, so I quote only short abstract or summary text that came back in those results.
+- <strong>PMIDs.</strong> I give a PMID only where one turned up in a retrieved record. Otherwise I cite a PMC ID, DOI or URL.
+- <strong>Ontology IDs.</strong> HPO, GO, CL, UBERON, CHEBI and NCIT terms are given as <strong>labels only</strong>. I did not retrieve their identifiers, so each should be looked up before it goes into the database.
+- <strong>Evidence base.</strong> Almost all clinical evidence is case reports, case series and small open-label trials. There are no large RCTs, GWAS or omics studies of human disease.</p>
+<hr />
+<h2>1. Disease Information</h2>
+<p><strong>Overview.</strong> Gnathostomiasis is "a foodborne zoonotic nematode infection" (<a href="https://researchonline.jcu.edu.au/94532/">Frey et al., PLoS NTD 2026;20(7):e0014546</a>).
+- People are infected when they eat raw or undercooked flesh containing advanced third-stage larvae (AL3).
+- Humans are accidental, dead-end hosts. The larvae do not mature into adults but wander through tissues as a larva migrans (<a href="https://www.cdc.gov/gnathostoma/about/index.html">CDC About</a>; <a href="https://www.cdc.gov/dpdx/gnathostomiasis/index.html">CDC DPDx</a>).
+- Disease ranges from intermittent migratory subcutaneous swellings (the most common form) to visceral, ocular and potentially fatal central nervous system (CNS) disease.</p>
+<p><strong>Identifiers</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>ID</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MONDO</td>
+<td><a href="http://purl.obolibrary.org/obo/MONDO_0005776" target="_blank" rel="noopener noreferrer">MONDO:0005776</a></td>
+<td><a href="https://rarediseases.info.nih.gov/assets/singles/9286.json">GARD</a></td>
+</tr>
+<tr>
+<td>Disease Ontology</td>
+<td><a href="http://purl.obolibrary.org/obo/DOID_11379" target="_blank" rel="noopener noreferrer">DOID:11379</a></td>
+<td><a href="https://disease-ontology.org/term/DOID:11379">DO</a></td>
+</tr>
+<tr>
+<td>ICD-10 / ICD-10-CM</td>
+<td>B83.1</td>
+<td><a href="https://gesund.bund.de/en/icd-code-suche/b83-1">gesund.bund.de</a>; <a href="https://www.aapc.com/codes/icd-10-codes/B83.1">AAPC</a></td>
+</tr>
+<tr>
+<td>ICD-11</td>
+<td>1F67</td>
+<td><a href="https://www.cismef.org/page/detail/en/ICD11_CA_263366843">CISMeF</a></td>
+</tr>
+<tr>
+<td>MeSH</td>
+<td>D058429</td>
+<td>DO cross-reference; GARD</td>
+</tr>
+<tr>
+<td>Orphanet</td>
+<td>none (GARD lists it as null)</td>
+<td><a href="https://rarediseases.info.nih.gov/assets/singles/9286.json">GARD</a></td>
+</tr>
+<tr>
+<td>OMIM</td>
+<td>not applicable (not a Mendelian disease)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Synonyms:</strong> gnathostomosis; "wandering swelling" (ICD-11 synonym, <a href="https://www.cismef.org/page/detail/en/ICD11_CA_263366843">CISMeF</a>); neurognathostomiasis for the CNS form (<a href="https://wwwnc.cdc.gov/eid/article/17/7/10-1433">Katchanov et al., EID 2011, PMID 21762569</a>). Regional names such as "Yangtze edema", "Shanghai rheumatism", "tuao chid" and "migratory panniculitis" are traditional but were not confirmed in retrieved sources.</p>
+<p><strong>Data source type:</strong> aggregated disease-level resources (CDC, ICD and ontology entries) plus a literature built almost entirely of individual case reports and case series. A 2026 systematic review pooled published individual cases (<a href="https://researchonline.jcu.edu.au/94532/7/94532.pdf">Frey 2026</a>).</p>
+<hr />
+<h2>2. Etiology</h2>
+<p><strong>Cause.</strong> The disease is caused by infection with <em>Gnathostoma</em> larvae (Nematoda: Spirurida: Gnathostomatidae). "Among the 12 species in the genus, at least five, <em>G. binucleatum, G. doloresi, G. hispidum, G. nipponicum</em> and <em>G. spinigerum</em>, cause human disease" (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7724840">Liu et al., Parasit Vectors 2020;13:616, PMID 33298141</a>).
+- <em>G. spinigerum</em> predominates in Asia.
+- <em>G. binucleatum</em> predominates in Latin America. CDC calls it "the only zoonotic species in the Americas" and notes that Latin American cases historically attributed to <em>G. spinigerum</em> "were most likely caused by <em>G. binucleatum</em>" (<a href="https://www.cdc.gov/dpdx/gnathostomiasis/index.html">CDC DPDx</a>).</p>
+<p><strong>Environmental and behavioural risk factors</strong>
+- <strong>Raw or undercooked freshwater fish.</strong> This was the most common exposure in the 2026 systematic review, at 70.7% of cases (<a href="https://researchonline.jcu.edu.au/94532/7/94532.pdf">Frey 2026</a>). CDC says most cases come from endemic regions "in which raw fish dishes (e.g., sushi, ceviche) are popular, particularly in Japan, Thailand, Vietnam, and Mexico" (<a href="https://www.cdc.gov/gnathostoma/about/index.html">CDC About</a>).
+- <strong>Raw or undercooked eels, frogs, birds, reptiles and other second-intermediate or paratenic hosts</strong> (<a href="https://www.cdc.gov/gnathostoma/about/index.html">CDC About</a>).
+- <strong>Ceviche.</strong> "Marinating freshwater fish in lime juice, like when making ceviche, does not kill the parasite" (<a href="https://www.cdc.gov/gnathostoma/about/index.html">CDC</a>). In Acapulco, larvae were found in commonly eaten fish, and investigators linked cases to ceviche (<a href="https://wwwnc.cdc.gov/eid/article/5/2/99-0211">EID 1999;5(2)</a>).
+- <strong>Travel to endemic areas.</strong> The disease is "being seen with increasing frequency in countries where it is not endemic and should be regarded as another emerging imported disease" (<a href="https://www.qxmd.com/r/19597010">Herman &amp; Chiodini, Clin Microbiol Rev 2009;22:484–492, PMID 19597010</a>). In British tourists returning from Botswana, "travel to Africa should now be considered a risk factor" (<a href="https://wwwnc.cdc.gov/eid/article/15/4/08-1646">Herman et al., EID 2009;15(4)</a>).
+- <strong>Contaminated water.</strong> Whether drinking water containing infected copepods can infect people "is not clear" (<a href="https://www.cdc.gov/gnathostoma/about/index.html">CDC</a>).</p>
+<p><strong>Genetic risk and protective factors:</strong> none reported. I found no GWAS, ClinVar or susceptibility-locus data.</p>
+<p><strong>Protective factors:</strong> thorough cooking and freezing of fish (see Section 13), and avoiding raw freshwater fish and other flesh in endemic areas.</p>
+<p><strong>Gene–environment interactions:</strong> none described.</p>
+<hr />
+<h2>3. Phenotypes</h2>
+<p>The 2026 systematic review found that clinical manifestations "are predominantly larva migrans syndromes, including cutaneous involvement (83.6% of cases)" (<a href="https://researchonline.jcu.edu.au/94532/7/94532.pdf">Frey 2026</a>).</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>Type</th>
+<th>Onset and course</th>
+<th>Frequency</th>
+<th>Suggested HPO label</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Intermittent migratory subcutaneous swelling (panniculitis)</td>
+<td>sign</td>
+<td>episodic and relapsing over months to years</td>
+<td>most common (cutaneous 83.6%)</td>
+<td>Subcutaneous nodule; Panniculitis; Edema</td>
+</tr>
+<tr>
+<td>Creeping eruption (cutaneous larva migrans–like track)</td>
+<td>sign</td>
+<td>episodic</td>
+<td>common</td>
+<td>Pruritus; Skin rash</td>
+</tr>
+<tr>
+<td>Peripheral blood eosinophilia</td>
+<td>laboratory</td>
+<td>early, often fluctuating</td>
+<td>common; used as a diagnostic criterion (<a href="https://researchonline.jcu.edu.au/94532/7/94532.pdf">Frey 2026</a>)</td>
+<td>Eosinophilia</td>
+</tr>
+<tr>
+<td>Early non-specific symptoms (fever, malaise, nausea, epigastric pain after ingestion)</td>
+<td>symptom</td>
+<td>acute, within days</td>
+<td>variable</td>
+<td>Fever; Abdominal pain; Nausea</td>
+</tr>
+<tr>
+<td>Radicular pain, then para- or quadriparesis (myeloradiculitis)</td>
+<td>sign/symptom</td>
+<td>acute and severe</td>
+<td>the leading neurological syndrome</td>
+<td>Radicular pain; Paraparesis; Urinary retention</td>
+</tr>
+<tr>
+<td>Myeloencephalitis or cerebral involvement</td>
+<td>sign</td>
+<td>acute, severe</td>
+<td>140/248 (55%) of neuro cases (<a href="https://wwwnc.cdc.gov/eid/article/17/7/10-1433-t1">Katchanov 2011, PMID 21762569</a>)</td>
+<td>Encephalitis; Myelitis</td>
+</tr>
+<tr>
+<td>Eosinophilic meningitis / CSF eosinophilic pleocytosis</td>
+<td>laboratory/sign</td>
+<td>acute</td>
+<td>key CNS feature; CSF eosinophils &gt;10% "highly suggestive" (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1032717">Schmutzhard et al. 1988, PMID 3351533</a>)</td>
+<td>Eosinophilic meningitis; CSF pleocytosis</td>
+</tr>
+<tr>
+<td>Subarachnoid or intracerebral hemorrhage</td>
+<td>sign</td>
+<td>acute, life-threatening</td>
+<td>reported in the main neuro syndromes (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1032717">PMID 3351533</a>)</td>
+<td>Subarachnoid hemorrhage; Intracerebral hemorrhage</td>
+</tr>
+<tr>
+<td>Ocular disease (anterior uveitis, intraocular larva, iris holes, subretinal tracks or hemorrhage)</td>
+<td>sign</td>
+<td>acute or subacute</td>
+<td>73 cases in one review, plus 10 more after 2010 (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5637603">PMC5637603</a>)</td>
+<td>Anterior uveitis; Visual impairment</td>
+</tr>
+<tr>
+<td>Visceral involvement (lung, gastrointestinal, genitourinary)</td>
+<td>sign</td>
+<td>variable</td>
+<td>less common</td>
+<td>Pleural effusion; Hematuria</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Severity:</strong> variable. Cutaneous disease causes recurrent morbidity and is rarely life-threatening. Neurological disease carries "high rates of illness and death" (<a href="https://wwwnc.cdc.gov/eid/article/17/7/10-1433">Katchanov 2011</a>).</p>
+<p><strong>Age of onset:</strong> any age; depends on exposure rather than genetics.</p>
+<p><strong>Quality of life:</strong> no EQ-5D, SF-36 or other instrument data were found. The impact is inferred from recurrent painful swellings over months to years and from permanent neurological deficits after myelitis.</p>
+<hr />
+<h2>4. Genetic / Molecular Information</h2>
+<p><strong>Human causal genes, pathogenic variants, modifier genes, epigenetics and chromosomal abnormalities: none.</strong> None of these apply to an infectious disease.</p>
+<p><strong>Parasite molecular data</strong>
+- A proteomic study of AL3 excretory–secretory (ES) products found that the most common proteases were "zinc metalloproteinase nas-14, matrix metalloproteinase-like protein, and cathepsin B-like cysteine proteinase 6", along with abundant protease inhibitors (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6550564/">Transcriptome and ES proteome of AL3, PMC6550564</a>).
+- Matrix metalloproteinases (MMPs) are described as enzymes "secreted for degrading extracellular matrix molecules of host tissues" (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3748490">PMC3748490</a>).
+- Species identification relies on molecular markers (see the <em>G. binucleatum</em> reattribution in Section 2, <a href="https://www.cdc.gov/dpdx/gnathostomiasis/index.html">CDC DPDx</a>).</p>
+<hr />
+<h2>5. Environmental Information</h2>
+<p><strong>Infectious agents and hosts in the life cycle</strong> (<a href="https://www.cdc.gov/dpdx/gnathostomiasis/index.html">CDC DPDx</a>; <a href="https://www.cdc.gov/gnathostoma/about/index.html">CDC About</a>):
+- <strong>Definitive hosts.</strong> Adult worms live in "a tumor-like mass in the stomach wall of carnivorous mammals", including dogs, cats, raccoons, opossums, big cats, pigs, wild boar and weasels. Eggs are passed in stool and hatch in fresh water.
+- <strong>First intermediate host.</strong> Freshwater copepods (<em>Cyclops</em>) eat the L1 larvae, which then moult twice into early L3.
+- <strong>Second intermediate hosts.</strong> Fish and amphibians that eat copepods.
+- <strong>Paratenic hosts.</strong> Snakes, birds and other animals that eat second intermediate hosts. Here "the AL3 do not develop further but remain infective".
+- <strong>Humans.</strong> Accidental hosts infected by eating AL3 in raw flesh.</p>
+<p><strong>Species and their NCBI Taxonomy IDs:</strong> <em>G. spinigerum</em>, <em>G. binucleatum</em>, <em>G. hispidum</em>, <em>G. doloresi</em>, <em>G. nipponicum</em> (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7724840">PMID 33298141</a>). The NCBI Taxonomy IDs were not retrieved.</p>
+<p><strong>Lifestyle factors:</strong> the dominant factor is eating raw or undercooked fish and other flesh (sushi, sashimi, ceviche, <em>som fak</em>, and similar dishes). No toxin or occupational exposures are known.</p>
+<hr />
+<h2>6. Mechanism / Pathophysiology</h2>
+<h3>Causal chain</h3>
+<ol>
+<li><strong>Ingestion</strong> of raw or undercooked flesh containing encysted AL3 <strong>leads to</strong> release of the larvae in the stomach.</li>
+<li><strong>Larvae penetrate the gastric or intestinal wall</strong> using their cephalic hooklets and secreted proteases. This <strong>results in</strong> early epigastric pain, nausea and fever in the first days. The role of proteases is <em>inferred</em> from ES proteome data (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6550564/">PMC6550564</a>) and has not been shown directly in humans.</li>
+<li><strong>Larvae migrate through the liver, peritoneum and muscle</strong>, because humans do not support development to the adult stage (<a href="https://www.cdc.gov/dpdx/gnathostomiasis/index.html">CDC DPDx</a>). This <strong>leads to</strong> prolonged wandering through tissue, potentially lasting years.</li>
+<li><strong>Mechanical tunnelling plus proteolytic breakdown of extracellular matrix</strong> (MMP-like enzymes, metalloproteinases and cathepsins) <strong>causes</strong> haemorrhagic, necrotic tracks. The proteolysis step is <em>inferred</em>.</li>
+<li><strong>Parasite antigens drive a type-2 immune response</strong> (IgE and IgG antibodies, eosinophil recruitment). This <strong>results in</strong> blood eosinophilia and tissue eosinophilic infiltrates, and the antibody response is the basis for 24-kDa immunoblot diagnosis (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2946771">PMC2946771</a>).</li>
+<li><strong>The branch point is where the larvae migrate:</strong></li>
+<li><strong>6a. Subcutaneous tissue:</strong> episodic local inflammation and oedema, seen as intermittent migratory swellings or creeping eruption (83.6% of cases).</li>
+<li><strong>6b. Along nerve roots into the spinal cord and brain:</strong> necrotic tracts surrounded by inflammation, or subarachnoid haemorrhage (<a href="https://www.merckmanuals.com/professional/neurologic-disorders/brain-infections/helminthic-brain-infections">Merck Manual</a>). Clinically this produces radicular pain, then myelitis with paraparesis, encephalitis, intracerebral or subarachnoid haemorrhage, and eosinophilic meningitis (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1032717">PMID 3351533</a>; <a href="https://wwwnc.cdc.gov/eid/article/17/7/10-1433">PMID 21762569</a>).</li>
+<li><strong>6c. The eye:</strong> anterior uveitis, iris holes and subretinal tracks, which can lead to vision loss (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5637603">PMC5637603</a>).</li>
+<li><strong>6d. Viscera (lung, gastrointestinal, genitourinary tract):</strong> organ-specific inflammation.</li>
+<li><strong>The larva can survive in the host for a long time</strong>, possibly helped by immune modulation. ES antigens alter monocyte function in vitro (abstract not retrieved), and infected mice show reversible immunodepression that "was abolished by anthelmintic (ivermectin) treatment" (<a href="https://ir.swu.ac.th/entities/publication/f22406db-70a0-4819-a7b1-cfecff92abf1">Saksirisampant et al.</a>). Both are model or in vitro findings. Clinically this shows up as relapses, recorded up to 26 months after treatment (<a href="https://www.cdc.gov/parasites/gnathostoma/health_professionals/index.html">CDC HCP</a>).</li>
+</ol>
+<h3>Checklist detail</h3>
+<ul>
+<li><strong>Immune involvement:</strong> a type-2 (Th2) response with eosinophils, IgE and IgG. Eosinophil degranulation probably adds to tissue damage, but this was <em>not directly shown</em> in retrieved sources.</li>
+<li><strong>Tissue damage:</strong> mechanical tunnelling, haemorrhage, necrosis and eosinophilic inflammation. MRI shows "haemorrhagic tracts or intracranial haemorrhage" (<a href="https://www.mja.com.au/journal/2021/215/4/cerebral-gnathostomiasis">MJA 2021</a>). Spinal cord imaging shows swelling, multisegment T2 hyperintensity and mild to moderate gadolinium enhancement (<a href="https://wwwnc.cdc.gov/eid/article/17/7/10-1433-t2">EID table</a>).</li>
+<li><strong>Host molecular pathways, metabolomics, single-cell and spatial studies:</strong> no human data found.</li>
+<li><strong>Parasite omics:</strong> the AL3 transcriptome and ES proteome are published (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6550564/">PMC6550564</a>).</li>
+</ul>
+<p><strong>Suggested GO process labels:</strong> eosinophil migration; type 2 immune response; immunoglobulin E production; inflammatory response; extracellular matrix disassembly (parasite-driven).</p>
+<p><strong>Suggested CL cell-type labels:</strong> eosinophil; mast cell; CD4-positive T-helper 2 cell; monocyte; neuron and oligodendrocyte (damaged in CNS disease).</p>
+<hr />
+<h2>7. Anatomical Structures Affected</h2>
+<ul>
+<li><strong>Primary sites:</strong> subcutaneous tissue and skin (UBERON labels: subcutaneous tissue; skin of body).</li>
+<li><strong>Secondary or severe sites:</strong></li>
+<li>Spinal cord, nerve roots, brain and meninges (nervous system)</li>
+<li>Eye: anterior segment, iris, vitreous body, retina</li>
+<li>Lung and pleura; liver; gastrointestinal tract; genitourinary tract</li>
+<li><strong>Body systems:</strong> integumentary, nervous, visual, respiratory, digestive.</li>
+<li><strong>Tissue and cell level:</strong> connective and adipose tissue (panniculitis); nervous tissue (necrotic tracts); eosinophil-rich infiltrates.</li>
+<li><strong>Subcellular level:</strong> not applicable or not studied (GO cellular component: extracellular matrix as the target of parasite proteases).</li>
+<li><strong>Lateralization:</strong></li>
+<li>Cutaneous lesions are usually single and migratory.</li>
+<li>Ocular disease is typically unilateral; case reports describe one affected eye (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5637603">PMC5637603</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3403776">PMC3403776</a>).</li>
+<li>Radiculomyelitis can be asymmetric. This comes from case literature and is not quantified.</li>
+</ul>
+<hr />
+<h2>8. Temporal Development</h2>
+<ul>
+<li><strong>Onset:</strong> acquired at any age; the exposure is dietary.</li>
+<li>Early systemic symptoms appear within days of eating infected flesh.</li>
+<li>Cutaneous swellings often appear weeks later.</li>
+<li>Exact incubation figures were not retrieved.</li>
+<li><strong>Course:</strong></li>
+<li>Cutaneous disease is episodic and relapsing. Swellings come and go over months to years.</li>
+<li>CNS disease is acute and rapidly progressive: radicular pain, then paralysis or altered consciousness.</li>
+<li><strong>Remission:</strong></li>
+<li>Spontaneous remission can happen when the larva dies.</li>
+<li>Treatment-induced remission is common, but relapses occur "up to 26 months after initial therapy" (<a href="https://www.cdc.gov/parasites/gnathostoma/health_professionals/index.html">CDC HCP</a>).</li>
+<li><strong>Critical window:</strong></li>
+<li>Prevention happens at the point of food preparation.</li>
+<li>Early treatment of cutaneous disease is intended to stop later visceral or CNS migration. That benefit is <em>inferred</em>, not proven.</li>
+</ul>
+<hr />
+<h2>9. Inheritance and Population</h2>
+<p><strong>Inheritance, penetrance, anticipation, founder effects and carrier frequency:</strong> not applicable. This is a non-genetic infectious disease.</p>
+<p><strong>Epidemiology</strong>
+- <strong>Global count.</strong> "Approximately 5000 cases of human gnathostomiasis have been reported worldwide, mainly from endemic areas in Japan and China, Thailand and other parts of Southeast Asia, Mexico, and Colombia and Peru in South America" (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7724840">PMID 33298141</a>).
+- <strong>Mexico.</strong> More than 1,500 cases were reported across Nayarit, Sinaloa, Oaxaca, Guerrero, Veracruz and Tamaulipas (<a href="https://wwwnc.cdc.gov/eid/article/6/4/00-0424">EID 2000;6(4)</a>). In Acapulco, 98 cases were identified in 1993–1997 (<a href="https://wwwnc.cdc.gov/eid/article/5/2/99-0211">EID 1999</a>).
+- <strong>Neurological cases.</strong> These are concentrated in Thailand: 241 of 248 reviewed cases (<a href="https://wwwnc.cdc.gov/eid/article/17/7/10-1433">PMID 21762569</a>).
+- <strong>Imported cases</strong> are rising in travellers (<a href="https://www.qxmd.com/r/19597010">PMID 19597010</a>). Locally acquired cases have also been reported in several non-endemic countries (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7724840">PMID 33298141</a>).
+- <strong>Prevalence and incidence:</strong> no population rates per 100,000 were found, and no GBD estimate exists.
+- <strong>Sex ratio:</strong> no robust overall figure. Ocular reviews disagree: one reports a male-to-female ratio of about 6:4, another a female preponderance (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5637603">ocular review results</a>).
+- <strong>Age distribution:</strong> mainly adults (exposure-driven). Not quantified in retrieved sources.</p>
+<hr />
+<h2>10. Diagnostics</h2>
+<p><strong>Diagnosis in practice</strong> rests on exposure history (raw fish in 70.7% of cases), eosinophilia, positive serology and, when feasible, histopathology (<a href="https://researchonline.jcu.edu.au/94532/7/94532.pdf">Frey 2026</a>). "A definitive diagnosis is still challenging because it is difficult to isolate larvae for parasitological confirmation" (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10502356">Nogrado et al. 2023, PMID 37719690</a>).</p>
+<p><strong>Definitive diagnosis:</strong> recovering and identifying a larva from skin, eye or tissue, by morphology (cephalic bulb with rows of hooklets, cuticular spines) or by molecular methods (<a href="https://www.cdc.gov/dpdx/gnathostomiasis/index.html">CDC DPDx</a>).</p>
+<p><strong>Serology</strong>
+- <strong>24-kDa band immunoblot.</strong> This is the reference test.
+  - An early study found that the 24k component reacted with all parasitologically proven patients and no healthy controls, but with one patient who had another parasitic infection (<a href="https://repository.li.mahidol.ac.th/entities/publication/b55f53f2-f62a-4a86-85ca-7d9b506b14b0/full">Mahidol repository</a>).
+  - In neurognathostomiasis (n=12), the 24-kDa band had 91.7% sensitivity and 100% specificity, and the 21-kDa band 83.3% sensitivity. Using either band gave 100% (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2946771">Intapan et al. 2010, PMC2946771</a>).
+  - Drawbacks: the test is "labour-intensive and time-consuming" and needs specialist laboratories.
+- <strong>Recombinant immunochromatographic test.</strong> 93.75% sensitivity and 97.01% specificity, with cross-reactivity against cysticercosis, fascioliasis, paragonimiasis and angiostrongyliasis sera (<a href="https://link.springer.com/10.1186/s13071-016-1294-y">Parasit Vectors 2016</a>).
+- <strong>Recombinant MMP-like protein immunoblot.</strong> 100% sensitivity and 94.7% specificity (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3748490">PMC3748490</a>).</p>
+<p><strong>Other laboratory tests:</strong> complete blood count with eosinophil count; CSF analysis (eosinophils &gt;10% are suggestive, often with xanthochromic or bloody CSF) (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1032717">PMID 3351533</a>).</p>
+<p><strong>Imaging:</strong> MRI of the brain and spine. Typical findings are haemorrhagic tracks, diffuse poorly defined T2-hyperintense lesions, nodular enhancement, and cord swelling with multisegment T2 signal (<a href="https://www.ajnr.org/content/25/3/446">Sawanyawisuth et al., AJNR 2004;25:446</a>; <a href="https://wwwnc.cdc.gov/eid/article/17/7/10-1433-t2">EID 2011 table</a>). Ophthalmological examination for ocular disease.</p>
+<p><strong>Biopsy and histopathology:</strong> eosinophilic panniculitis; a larval section is diagnostic when present.</p>
+<p><strong>Genetic testing of the host (WES, WGS, panels, CMA and similar): not applicable.</strong></p>
+<p><strong>Differential diagnosis</strong>
+- <strong>Angiostrongyliasis</strong> (<em>A. cantonensis</em>): eosinophilic meningitis without haemorrhage. Gnathostomiasis tends to cause radiculomyelitis and haemorrhage.
+- <strong>Other conditions to rule out:</strong>
+  - Sparganosis, cysticercosis, paragonimiasis, fascioliasis and toxocariasis (also sources of serologic cross-reactivity)
+  - Hookworm cutaneous larva migrans
+  - Loiasis (Calabar swellings)
+  - Strongyloidiasis
+  - Non-infectious panniculitis and angioedema</p>
+<p><strong>Screening:</strong> no screening programme exists.</p>
+<hr />
+<h2>11. Outcome / Prognosis</h2>
+<ul>
+<li><strong>Mortality</strong></li>
+<li>Cutaneous disease rarely causes death.</li>
+<li>Neurognathostomiasis has "high rates of illness and death" (<a href="https://wwwnc.cdc.gov/eid/article/17/7/10-1433">PMID 21762569</a>). The exact case-fatality rate was not retrieved; the older Thai literature commonly cites roughly 8–25%, which is <em>not verified here</em>.</li>
+<li>The 2026 systematic review reports a "potential case-fatality rate (33.9%)". That figure appears to be its denominator-specific estimate for severe or CNS disease and should be checked in the full text (<a href="https://researchonline.jcu.edu.au/94532/7/94532.pdf">Frey 2026</a>).</li>
+<li><strong>Morbidity:</strong> recurrent swellings over months to years. Permanent paraplegia, neurological sequelae or vision loss can follow CNS or ocular disease.</li>
+<li><strong>Recovery:</strong> good for cutaneous disease with treatment, though relapse is common. Variable and often incomplete for CNS disease.</li>
+<li><strong>Prognostic factors:</strong> neurological or ocular involvement and haemorrhage. No formal prognostic models or biomarkers exist.</li>
+<li><strong>Quality-of-life data:</strong> none found.</li>
+</ul>
+<hr />
+<h2>12. Treatment</h2>
+<p><strong>Drug treatment.</strong> "There are only two effective chemotherapeutics for human gnathostomiasis i.e. albendazole and ivermectin; relapse is managed by drug combination or extension of treatment duration" (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10502356">PMID 37719690</a>).</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Drug (NCIT label)</th>
+<th>Class / mechanism</th>
+<th>Regimen</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Albendazole</td>
+<td>benzimidazole; inhibits β-tubulin polymerisation</td>
+<td>400 mg once or twice daily for 21 days (<a href="https://www.cdc.gov/parasites/gnathostoma/health_professionals/index.html">CDC HCP</a>)</td>
+<td>Cure &gt;90% at 6 months, but falls with longer follow-up (<a href="https://cdc.gov/gnathostoma/hcp/clinical-care/index.html">CDC Clinical Care</a>). May provoke "outward migration of larvae"</td>
+</tr>
+<tr>
+<td>Ivermectin</td>
+<td>macrocyclic lactone; glutamate-gated chloride channel agonist</td>
+<td>200 µg/kg daily for 1–2 days</td>
+<td>Cure 76–95.2% (<a href="https://cdc.gov/gnathostoma/hcp/clinical-care/index.html">CDC</a>). May cause a temporary flare of skin symptoms</td>
+</tr>
+<tr>
+<td>Albendazole + ivermectin</td>
+<td>combination</td>
+<td>—</td>
+<td>Success 86.7%, versus albendazole alone 73.5% and ivermectin alone 56.7% (pooled case data, <a href="https://researchonline.jcu.edu.au/94532/7/94532.pdf">Frey 2026</a>)</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Key trials (all small and open-label)</strong>
+- <strong>Nontasut et al. 2000</strong> (Bangkok; ivermectin n=21, albendazole n=49): ivermectin was "an effective drug… had mild side-effects and was more convenient" (<a href="https://www.tm.mahidol.ac.th/seameo/2000_31_2/29-2490.pdf">SEAJTMPH 2000;31(2)</a>).
+- <strong>Nontasut et al. 2005</strong> (ivermectin 0.2 mg/kg for 2 days, n=15, versus albendazole, n=14): cure rates 100% versus 78.5%; "the difference was not statistically significant" (p=0.0996) (<a href="https://www.tm.mahidol.ac.th/seameo/2005_36_3/18-3539.pdf">SEAJTMPH 2005;36(3)</a>).
+- <strong>Kraivichian et al.</strong> (AJTMH 71(5):623): randomised open comparison of a single dose of ivermectin 200 µg/kg versus albendazole 400 mg/day for 21 days in cutaneous disease (<a href="https://ajtmh.org/view/journals/tpmd/71/5/article-p623.xml">AJTMH</a>). I did not retrieve its results.</p>
+<p><strong>CNS and ocular disease:</strong> CDC says "it is not possible to give recommendations for the treatment of CNS or ocular disease other than to provide supportive care" (<a href="https://cdc.gov/gnathostoma/hcp/clinical-care/index.html">CDC Clinical Care</a>). Corticosteroids are commonly used, but I retrieved no evidence for them.</p>
+<p><strong>Surgery:</strong> surgical removal of an accessible larva is curative. Examples include excision of subcutaneous larvae and surgical extraction of a live intravitreal larva (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3403776">PMC3403776</a>). NCIT labels: surgical excision; vitrectomy.</p>
+<p><strong>Supportive care:</strong> pain control; neurological rehabilitation after myelitis (physiotherapy). No specific studies were found.</p>
+<p><strong>Not applicable:</strong> pharmacogenomics, gene, cell or RNA therapies, and immunotherapy. No registered NCT trials were identified.</p>
+<p><strong>Treatment strategy:</strong>
+1. Confirm exposure, eosinophilia and serology.
+2. Start albendazole for 21 days or ivermectin for 1–2 days.
+3. Follow up for at least 1–2 years because of late relapse.
+4. Re-treat, extend treatment or combine drugs if disease relapses.</p>
+<hr />
+<h2>13. Prevention</h2>
+<ul>
+<li><strong>Primary prevention:</strong></li>
+<li>Avoid raw or undercooked freshwater fish, eels, frogs, poultry, snakes and other potential hosts in endemic areas.</li>
+<li>Do not rely on marinating in lime or citrus juice, which does not kill larvae (<a href="https://www.cdc.gov/gnathostoma/about/index.html">CDC</a>).</li>
+<li>Cook fish thoroughly or freeze it. Exact freezing parameters were not retrieved.</li>
+<li><strong>Vaccine:</strong> none.</li>
+<li><strong>Prophylaxis:</strong> none established.</li>
+<li><strong>Secondary prevention:</strong> clinicians should recognise migratory swellings with eosinophilia in returning travellers (<a href="https://www.qxmd.com/r/19597010">PMID 19597010</a>) and treat early.</li>
+<li><strong>Tertiary prevention:</strong> prolonged follow-up and re-treatment for relapse.</li>
+<li><strong>Public health:</strong> food-safety education in Thailand, Mexico and other endemic areas, and pre-travel advice. Controlling infection in dogs and cats near fish ponds is plausible but not evaluated in retrieved sources.</li>
+<li><strong>Genetic counselling or screening:</strong> not applicable.</li>
+</ul>
+<hr />
+<h2>14. Other Species / Natural Disease</h2>
+<ul>
+<li><strong>Natural definitive hosts:</strong></li>
+<li>Domestic cats and dogs, wild felids, raccoons, opossums, pigs, wild boar and weasels (<a href="https://www.cdc.gov/gnathostoma/about/index.html">CDC</a>).</li>
+<li>Infected animals carry gastric-wall tumours containing adult worms. Veterinary relevance mostly involves gastric lesions in cats and dogs (<em>G. spinigerum</em>) and in pigs and wild boar (<em>G. hispidum</em> and <em>G. doloresi</em>); the swine-host assignment is from general knowledge and was not confirmed in retrieved text.</li>
+<li><strong>Intermediate and paratenic hosts:</strong> copepods, fish, amphibians, reptiles and birds.</li>
+<li><strong>Zoonotic potential:</strong> high. Gnathostomiasis is a foodborne zoonosis, and humans are dead-end hosts.</li>
+<li><strong>Comparative pathology:</strong> in definitive hosts the larvae reach adulthood in the stomach. In humans and other paratenic hosts they migrate without maturing.</li>
+<li><strong>Not applicable:</strong> orthologous genes, VBO breeds, OMIA entries.</li>
+</ul>
+<hr />
+<h2>15. Model Organisms</h2>
+<ul>
+<li><strong>Mice (experimental AL3 infection):</strong></li>
+<li>Used to study larval migration and eosinophilia (Saksirisampant et al. 2012) and reversible immunodepression abolished by ivermectin (<a href="https://ir.swu.ac.th/entities/publication/f22406db-70a0-4819-a7b1-cfecff92abf1">SWU repository</a>).</li>
+<li>Used to test drug effects: albendazole in mice (Maleewong et al. 1992, <a href="https://repository.li.mahidol.ac.th/handle/123456789/22295">Mahidol</a>) and single-dose ivermectin 0.4 mg/kg (<a href="https://cuir.car.chula.ac.th/bitstream/123456789/7229/1/sunida.pdf">Chula thesis</a>).</li>
+<li>The full results of these studies were not retrieved.</li>
+<li><strong>Rabbits:</strong> ivermectin efficacy against AL3, given as a single 0.2 mg/kg subcutaneous dose four weeks after infection (Anantaphruti et al.).</li>
+<li><strong>In vitro:</strong></li>
+<li>Albendazole effects on AL3 ultrastructure (Arunyanart et al.)</li>
+<li>Effects of ES antigens on human monocytes</li>
+<li>Parasite transcriptome and ES proteome (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6550564/">PMC6550564</a>)</li>
+<li><strong>How well models reproduce human disease:</strong> rodents act as paratenic hosts, so they reproduce larval migration, eosinophilia and the drug response. Reproducible CNS disease models were not documented in retrieved sources.</li>
+<li><strong>Genetic (knockout or transgenic) models:</strong> not applicable. There are no MGI, IMPC or other database entries.</li>
+</ul>
+<hr />
+<h2>Key references</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Identifier</th>
+<th>Evidence type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Liu GH et al., Parasit Vectors 2020;13:616</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/33298141/" target="_blank" rel="noopener noreferrer">PMID 33298141</a></td>
+<td>review</td>
+</tr>
+<tr>
+<td>Nogrado K et al., Food Waterborne Parasitol 2023</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/37719690/" target="_blank" rel="noopener noreferrer">PMID 37719690</a></td>
+<td>review</td>
+</tr>
+<tr>
+<td>Herman JS, Chiodini PL, Clin Microbiol Rev 2009;22:484</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/19597010/" target="_blank" rel="noopener noreferrer">PMID 19597010</a></td>
+<td>review</td>
+</tr>
+<tr>
+<td>Katchanov J et al., Emerg Infect Dis 2011;17:1174</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/21762569/" target="_blank" rel="noopener noreferrer">PMID 21762569</a></td>
+<td>review of 248 human cases</td>
+</tr>
+<tr>
+<td>Schmutzhard E et al., J Neurol Neurosurg Psychiatry 1988</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/3351533/" target="_blank" rel="noopener noreferrer">PMID 3351533</a></td>
+<td>human case series</td>
+</tr>
+<tr>
+<td>Frey S et al., PLoS NTD 2026;20(7):e0014546</td>
+<td>PMID not retrieved</td>
+<td>systematic review</td>
+</tr>
+<tr>
+<td>Intapan PM et al. 2010</td>
+<td>PMC2946771</td>
+<td>diagnostic study (human sera)</td>
+</tr>
+<tr>
+<td>Sawanyawisuth K et al., AJNR 2004;25:446</td>
+<td>PMID not retrieved</td>
+<td>imaging case series</td>
+</tr>
+<tr>
+<td>Nontasut P et al., SEAJTMPH 2000; 2005</td>
+<td>PMIDs not retrieved</td>
+<td>open-label clinical trials</td>
+</tr>
+<tr>
+<td>CDC DPDx and CDC Clinical Care pages</td>
+<td>URLs above</td>
+<td>guidance</td>
+</tr>
+</tbody>
+</table></div></details>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>13</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>13</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Quoted claims checked</td>
+<td>11</td>
+</tr>
+<tr>
+<td>Quoted claims found in source</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Quoted claims <strong>not</strong> found in source</td>
+<td>4</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>13</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Quotes not found in the cited source</h3>
+<p>Searched the abstract, any retrieved full text, and the title. A quote drawn from a part of the paper that was not retrieved will appear here too, so check before treating one as invented:</p>
+<ul>
+<li><code>PMID:37719690</code>: "A definitive diagnosis is still challenging because it is difficult to isolate larvae for parasitological confirmation"</li>
+<li>closest text in source: "Even now, a definitive diagnosis of gnathostomiasis is still challenging because it is difficult to isolate larvae for parasitological confirmation"</li>
+<li><code>PMC:PMC10502356</code>: "A definitive diagnosis is still challenging because it is difficult to isolate larvae for parasitological confirmation"</li>
+<li>closest text in source: "Even now, a definitive diagnosis of gnathostomiasis is still challenging because it is difficult to isolate larvae for parasitological confirmation"</li>
+<li><code>PMID:37719690</code>: "There are only two effective chemotherapeutics for human gnathostomiasis i.e. albendazole and ivermectin; relapse is managed by drug combination or extension of treatment duration"</li>
+<li>closest text in source: "Currently, the chemotherapeutics effective against human gnathostomiasis are albendazole and/or ivermectin in combination with corticosteroids but they do not guarantee a cure rate of 100% and occasionally have recorded relapses ( Waikagul and Camacho, 2007 ; Liu et al., 2020 )"</li>
+<li><code>PMC:PMC10502356</code>: "There are only two effective chemotherapeutics for human gnathostomiasis i.e. albendazole and ivermectin; relapse is managed by drug combination or extension of treatment duration"</li>
+<li>closest text in source: "Currently, the chemotherapeutics effective against human gnathostomiasis are albendazole and/or ivermectin in combination with corticosteroids but they do not guarantee a cure rate of 100% and occasionally have recorded relapses ( Waikagul and Camacho, 2007 ; Liu et al., 2020 )"</li>
+</ul>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Terms whose name was checked</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Terms named correctly</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Terms named as a <strong>different</strong> term</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Terms the report names something else</h3>
+<p>These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:</p>
+<ul>
+<li><code>MONDO:0005776</code> (4 mentions) - the report calls it "MONDO"; MONDO calls it <strong>gnathomiasis</strong></li>
+<li><code>DOID:11379</code> (3 mentions) - the report calls it "Disease Ontology"; DOID calls it <strong>gnathomiasis</strong></li>
+</ul>
+            </article>
+
+            <nav class="report-nav" aria-label="Report navigation">
+                
+                <a href="Gnathodiaphyseal_Dysplasia-claude_code.html">← Gnathodiaphyseal Dysplasia (Claude Code)</a>
+                
+                
+                <a href="GNB5-Related_Neurodevelopmental_Disorder-openscientist.html">GNB5-Related Neurodevelopmental Disorder (OpenScientist) →</a>
+                
+            </nav>
+        </main>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <h2>This Disorder</h2>
+                <ul class="side-links">
+                    
+                    <li><a href="../disorders/Gnathostomiasis.html#literature-summaries">Disorder page ↗</a></li>
+                    
+                    <li><a href="index.html">All research reports</a></li>
+                    
+                    <li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/Gnathostomiasis-deep-research-claude_code.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+                    
+                </ul>
+            </div>
+
+            
+            <div class="side-card">
+                <h2>Other Reports</h2>
+                <ul class="side-links">
+                    
+                    <li>
+                        
+                        <span class="provider-pill provider-claude-code" aria-current="page">Claude Code</span>
+                        <span class="current"> (this report)</span>
+                        
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+</body>
+</html>
