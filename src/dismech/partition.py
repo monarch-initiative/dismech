@@ -54,6 +54,7 @@ class KB:
 
     entries: list[Entry]
     groupings: dict[str, dict] = field(default_factory=dict)
+    grouping_paths: dict[str, Path] = field(default_factory=dict)
 
     def by_name(self) -> dict[str, Entry]:
         return {e.name: e for e in self.entries}
@@ -225,19 +226,124 @@ def series_groupings(groupings: dict[str, dict]) -> set[str]:
     }
 
 
-def build_dismech_series_criterion(kb: KB) -> Criterion:
-    """Tie each entry to the top-most dismech *series* above it.
+class SeriesIndex:
+    """dismech's series structure: which entries sit under which series.
 
     A series is a dismech entry that groups others:
 
     * a disorder entry with at least two ``has_subtypes`` rows; or
     * a grouping that is not a thematic cross-cut (see :func:`series_groupings`).
 
-    An entry belongs to every series it sits under, following grouping
-    membership (including nested groupings) and subtype rows that point at
-    another entry (:func:`_subtype_children`). Only the top-most series count,
-    so a nested grouping or a subtyped disorder inside a series grouping stays
-    with that grouping. Entries under no series get no key and are excluded.
+    Parent links follow grouping membership (including nested groupings) and
+    subtype rows that point at another entry (:func:`_subtype_children`).
+    Grouping nodes are prefixed ``grouping:`` to keep the two namespaces apart.
+    """
+
+    def __init__(self, kb: KB):
+        self.kb = kb
+        self._entries = kb.by_name()
+        names = set(self._entries)
+        by_stem = {e.path.stem: e.name for e in kb.entries}
+        by_term: dict[str, set[str]] = {}
+        for e in kb.entries:
+            term = ((e.data.get("disease_term") or {}).get("term") or {}).get("id")
+            if term:
+                by_term.setdefault(term, set()).add(e.name)
+        self.parents: dict[str, set[str]] = {}
+        self.series: set[str] = set()
+        for e in kb.entries:
+            if len(e.data.get("has_subtypes") or []) >= 2:
+                self.series.add(e.name)
+            for child in _subtype_children(e, by_stem, by_term, names):
+                self.parents.setdefault(child, set()).add(e.name)
+        grouping_series = series_groupings(kb.groupings)
+        for g, data in kb.groupings.items():
+            node = f"grouping:{g}"
+            if g in grouping_series:
+                self.series.add(node)
+            for m in data.get("members") or []:
+                ref = m.get("member")
+                if not ref:
+                    continue
+                child = f"grouping:{ref}" if m.get("member_type") == "GROUPING" else ref
+                self.parents.setdefault(child, set()).add(node)
+        self._children: dict[str, set[str]] = {}
+        for child, ps in self.parents.items():
+            for p in ps:
+                self._children.setdefault(p, set()).add(child)
+
+    def ancestors(self, node: str) -> set[str]:
+        seen: set[str] = set()
+        stack = [node]
+        while stack:
+            for p in self.parents.get(stack.pop(), ()):
+                if p not in seen:
+                    seen.add(p)
+                    stack.append(p)
+        return seen - {node}
+
+    def roots_of(self, name: str) -> set[str]:
+        """The top-most series above (or equal to) entry ``name``."""
+        candidates = (self.ancestors(name) | {name}) & self.series
+        roots = {s for s in candidates if not (self.ancestors(s) & self.series)}
+        if candidates and not roots:  # a nesting cycle: pick one deterministically
+            roots = {min(candidates)}
+        return roots
+
+    def resolve(self, name: str) -> str:
+        """The series node for a series name; a disorder entry wins a name clash."""
+        if name in self.series:
+            return name
+        if f"grouping:{name}" in self.series:
+            return f"grouping:{name}"
+        folded = [
+            s
+            for s in self.series
+            if s.removeprefix("grouping:").casefold() == name.casefold()
+        ]
+        if len(folded) == 1:
+            return folded[0]
+        raise KeyError(f"{name!r} is not a dismech series")
+
+    def entries_under(self, node: str) -> list[Entry]:
+        """Every disorder entry at or below ``node``, sorted by name."""
+        seen: set[str] = set()
+        stack = [node]
+        while stack:
+            n = stack.pop()
+            if n in seen:
+                continue
+            seen.add(n)
+            stack.extend(self._children.get(n, ()))
+        return sorted(
+            (self._entries[n] for n in seen if n in self._entries), key=lambda e: e.name
+        )
+
+    def document(self, node: str) -> dict:
+        if node.startswith("grouping:"):
+            return self.kb.groupings[node.removeprefix("grouping:")]
+        return self._entries[node].data
+
+    def path(self, node: str, root: Path | None = None) -> str:
+        if node.startswith("grouping:"):
+            p = self.kb.grouping_paths.get(node.removeprefix("grouping:"))
+        else:
+            p = self._entries[node].path
+        if p is None:
+            return "?"
+        return str(p.relative_to(root)) if root and p.is_absolute() else str(p)
+
+
+def build_series_index(kb: KB) -> SeriesIndex:
+    return SeriesIndex(kb)
+
+
+def build_dismech_series_criterion(kb: KB) -> Criterion:
+    """Tie each entry to the top-most dismech *series* above it (:class:`SeriesIndex`).
+
+    Only the top-most series count, so a nested grouping or a subtyped
+    disorder inside a series grouping stays with that grouping. Entries under
+    no series get no key and are excluded.
 
     >>> p = Entry("Parent", Path("Parent.yaml"), {"has_subtypes": [{"name": "A", "curated_in": "Child"}, {"name": "B"}]})
     >>> c = Entry("Child Disease", Path("Child.yaml"), {})
@@ -249,57 +355,30 @@ def build_dismech_series_criterion(kb: KB) -> Criterion:
     >>> {e.name: [k.id for k in crit(e)] for e in (p, c, m1, m2, solo)}
     {'Parent': ['Parent'], 'Child Disease': ['Parent'], 'M1': ['G'], 'M2': ['G'], 'Solo': []}
     """
-    names = {e.name for e in kb.entries}
-    by_stem = {e.path.stem: e.name for e in kb.entries}
-    by_term: dict[str, set[str]] = {}
-    for e in kb.entries:
-        term = ((e.data.get("disease_term") or {}).get("term") or {}).get("id")
-        if term:
-            by_term.setdefault(term, set()).add(e.name)
-
-    # Parent links between nodes; grouping nodes are prefixed to keep the
-    # namespaces apart.
-    parents: dict[str, set[str]] = {}
-    series: set[str] = set()
-    for e in kb.entries:
-        if len(e.data.get("has_subtypes") or []) >= 2:
-            series.add(e.name)
-        for child in _subtype_children(e, by_stem, by_term, names):
-            parents.setdefault(child, set()).add(e.name)
-    grouping_series = series_groupings(kb.groupings)
-    for g, data in kb.groupings.items():
-        node = f"grouping:{g}"
-        if g in grouping_series:
-            series.add(node)
-        for m in data.get("members") or []:
-            ref = m.get("member")
-            if not ref:
-                continue
-            child = f"grouping:{ref}" if m.get("member_type") == "GROUPING" else ref
-            parents.setdefault(child, set()).add(node)
-
-    def ancestors(node: str) -> set[str]:
-        seen: set[str] = set()
-        stack = [node]
-        while stack:
-            for p in parents.get(stack.pop(), ()):
-                if p not in seen:
-                    seen.add(p)
-                    stack.append(p)
-        return seen - {node}
+    index = SeriesIndex(kb)
 
     def key(node: str) -> GroupKey:
         label = node.removeprefix("grouping:")
         return GroupKey(label, label)
 
     def criterion(entry: Entry) -> Iterable[GroupKey]:
-        candidates = (ancestors(entry.name) | {entry.name}) & series
-        roots = {s for s in candidates if not (ancestors(s) & series)}
-        if candidates and not roots:  # a nesting cycle: pick one deterministically
-            roots = {min(candidates)}
-        return sorted((key(r) for r in roots), key=lambda k: k.id)
+        return sorted((key(r) for r in index.roots_of(entry.name)), key=lambda k: k.id)
 
     return criterion
+
+
+def restrict_criterion(criterion: Criterion, keep: set[str]) -> Criterion:
+    """Narrow ``criterion`` to the keys whose id is in ``keep``.
+
+    >>> base = lambda e: [GroupKey("A"), GroupKey("B")]
+    >>> [k.id for k in restrict_criterion(base, {"B"})(None)]
+    ['B']
+    """
+
+    def restricted(entry: Entry) -> Iterable[GroupKey]:
+        return [k for k in criterion(entry) if k.id in keep]
+
+    return restricted
 
 
 CRITERIA: dict[str, CriterionFactory] = {
@@ -514,22 +593,36 @@ SERIES_SKILL = "comprehensively-curate-phenotypic-series"
 SESSION_REPOSITORY = "monarch-initiative/dismech"
 
 
+def session_prompt(series: str) -> str:
+    """The first message of a series session: the skill, then the context command.
+
+    >>> print(session_prompt("Series A"))
+    Use the comprehensively-curate-phenotypic-series skill on the series: Series A. Start by running `just series-context "Series A"`, which lists every OMIM member of the series and the dismech entry covering it.
+    """
+    return (
+        f"Use the {SERIES_SKILL} skill on the series: {series}. "
+        f'Start by running `just series-context "{series}"`, which lists every '
+        "OMIM member of the series and the dismech entry covering it."
+    )
+
+
 def session_link(series: str) -> str:
     """A Claude Code on the web link that opens a session prefilled for ``series``.
 
     The format is the documented "Pre-fill sessions" URL: ``repositories``
-    selects the repository and ``prompt`` is the URL-encoded first message.
-    No environment is named, so the session uses the user's default.
+    selects the repository and ``prompt`` is the URL-encoded first message
+    (:func:`session_prompt`). No environment is named, so the session uses the
+    user's default.
 
-    >>> session_link("Series A")
-    'https://claude.ai/code?repositories=monarch-initiative/dismech&prompt=Use%20the%20comprehensively-curate-phenotypic-series%20skill%20on%20the%20series%3A%20Series%20A'
+    >>> session_link("Series A").startswith(
+    ...     "https://claude.ai/code?repositories=monarch-initiative/dismech&prompt=Use%20the%20")
+    True
     >>> "%2B" in session_link("A + B")
     True
     """
-    prompt = f"Use the {SERIES_SKILL} skill on the series: {series}"
     return (
         f"https://claude.ai/code?repositories={SESSION_REPOSITORY}"
-        f"&prompt={quote(prompt, safe='')}"
+        f"&prompt={quote(session_prompt(series), safe='')}"
     )
 
 
@@ -604,14 +697,18 @@ def summary_table(assignment: dict[str, list[Unit]]) -> str:
 def load_kb(root: Path) -> KB:
     """Load every disorder entry and grouping under ``root/kb``."""
     from dismech import kb_cache
-    from dismech.groupings import load_groupings_by_name
+    from dismech.yaml_io import safe_load_path
 
     entries = [
         Entry(str(doc["name"]), path, doc)
         for path, doc in kb_cache.iter_documents(root / "kb" / "disorders")
         if isinstance(doc, dict) and doc.get("name")
     ]
-    groupings = load_groupings_by_name(
-        sorted((root / "kb" / "groupings").glob("*.yaml"))
-    )
-    return KB(entries, groupings)
+    groupings: dict[str, dict] = {}
+    paths: dict[str, Path] = {}
+    for path in sorted((root / "kb" / "groupings").glob("*.yaml")):
+        data = safe_load_path(path)
+        if isinstance(data, dict) and data.get("name"):
+            groupings[str(data["name"])] = data
+            paths[str(data["name"])] = path
+    return KB(entries, groupings, paths)

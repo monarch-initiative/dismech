@@ -308,6 +308,19 @@ def partition_entries_command(
         "--links",
         help="With --series-dir, also write <participant>.links.md: one prefilled Claude Code on the web session link per series.",
     ),
+    thematic: str = typer.Option(
+        "exclude",
+        "--thematic",
+        help="With --by dismech-series: 'exclude' (default) or 'include' thematic series "
+        "(see dismech.series_context.classify_series).",
+    ),
+    thematic_out: Path | None = typer.Option(
+        None,
+        "--thematic-out",
+        resolve_path=True,
+        help="Write the thematic series (name, reason, entries) here; defaults to "
+        "<series-dir>/_thematic-series.tsv when --series-dir is given.",
+    ),
     unassigned: Path | None = typer.Option(
         None,
         "--unassigned",
@@ -358,9 +371,34 @@ def partition_entries_command(
         except ValueError as err:
             raise typer.BadParameter(str(err), param_hint="--people") from err
 
+    if thematic not in ("exclude", "include"):
+        raise typer.BadParameter(
+            "choose 'exclude' or 'include'", param_hint="--thematic"
+        )
+
     kb_cache.default_off()
-    kb = part.load_kb(repo_root())
-    units, unkeyed = part.build_units(kb.entries, part.CRITERIA[by](kb))
+    root = repo_root()
+    kb = part.load_kb(root)
+    criterion = part.CRITERIA[by](kb)
+    thematic_kinds = []
+    if by == "dismech-series":
+        from dismech import series_context as sc
+
+        sx = part.build_series_index(kb)
+        omimps = sc.load_members(root)
+        kinds = {
+            node.removeprefix("grouping:"): sc.classify_series(node, sx, omimps)
+            for node in sx.series
+        }
+        thematic_kinds = sorted(
+            (k for k in kinds.values() if k.kind == "thematic"), key=lambda k: k.name
+        )
+        if thematic == "exclude":
+            keep = {name for name, k in kinds.items() if k.kind == "mendelian"}
+            criterion = part.restrict_criterion(criterion, keep)
+        if thematic_out is None and series_dir is not None:
+            thematic_out = series_dir / "_thematic-series.tsv"
+    units, unkeyed = part.build_units(kb.entries, criterion)
     assignment = part.partition(units, names, part.WEIGHTS[weight], seed=seed)
 
     if out is None:
@@ -380,9 +418,23 @@ def partition_entries_command(
             part.summary_table(assignment),
         ]
     )
+    if thematic_kinds:
+        verb = "excluded" if thematic == "exclude" else "included"
+        report += (
+            f"\n{len(thematic_kinds)} thematic series {verb} "
+            f"({sum(k.entries for k in thematic_kinds)} entries under them)"
+            + (f"; listed in {thematic_out}" if thematic_out else "")
+        )
     typer.echo(report, err=True)
     if series_dir is not None:
         part.write_series_lists(assignment, series_dir, links=links)
+    if thematic_out is not None and thematic_kinds:
+        thematic_out.parent.mkdir(parents=True, exist_ok=True)
+        thematic_out.write_text(
+            "series\treason\tentries\n"
+            + "".join(f"{k.name}\t{k.reason}\t{k.entries}\n" for k in thematic_kinds),
+            encoding="utf-8",
+        )
     if unassigned is not None:
         unassigned.parent.mkdir(parents=True, exist_ok=True)
         unassigned.write_text(
@@ -392,6 +444,70 @@ def partition_entries_command(
     if summary is not None:
         summary.parent.mkdir(parents=True, exist_ok=True)
         summary.write_text(report + "\n", encoding="utf-8")
+
+
+@app.command("series-context")
+def series_context_command(
+    name: str = typer.Argument(
+        ..., help="A dismech series name, as in a partition-entries series list."
+    ),
+) -> None:
+    """Print one series' OMIM phenotypic-series members and their dismech match.
+
+    Lists every OMIM member of the series' phenotypic series (OMIM id, title,
+    causal genes, MONDO class) with the dismech entry or subtype row that covers
+    it, or "no dismech entry yet"; then the dismech entries and subtype rows
+    that match no OMIM member. Reads cache/omimps/series_members.tsv; offline.
+    """
+    from dismech import kb_cache
+    from dismech import partition as part
+    from dismech import series_context as sc
+    from dismech.repo_root import repo_root
+
+    kb_cache.default_off()
+    root = repo_root()
+    kb = part.load_kb(root)
+    try:
+        text = sc.series_context(name, kb, sc.load_members(root), root=root)
+    except KeyError as err:
+        raise typer.BadParameter(str(err.args[0]), param_hint="NAME") from err
+    typer.echo(text, nl=False)
+
+
+@app.command("build-omimps-series-members")
+def build_omimps_series_members_command(
+    out: Path | None = typer.Option(
+        None,
+        "--out",
+        "-o",
+        resolve_path=True,
+        help="Output path (default: cache/omimps/series_members.tsv).",
+    ),
+) -> None:
+    """Rebuild the OMIM phenotypic-series membership table from local OAK builds.
+
+    Needs the sqlite:obo:omim and sqlite:obo:mondo builds on disk
+    (`just fetch-ontology-dbs omim mondo`); never downloads them itself.
+    """
+    from dismech import series_context as sc
+    from dismech.oak_db import local_build_path
+    from dismech.repo_root import repo_root
+
+    builds = {n: local_build_path(n) for n in ("omim", "mondo")}
+    missing = [n for n, p in builds.items() if not p.is_file()]
+    if missing:
+        typer.echo(
+            f"missing local build(s): {', '.join(missing)}; run "
+            f"`just fetch-ontology-dbs {' '.join(missing)}`",
+            err=True,
+        )
+        raise typer.Exit(code=2)
+    series, versions = sc.build_members(builds["omim"], builds["mondo"])
+    path = out or sc.members_path(repo_root())
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        rows = sc.write_members(series, versions, stream)
+    typer.echo(f"{len(series)} series, {rows} members -> {path}", err=True)
 
 
 def main() -> None:
