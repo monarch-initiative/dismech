@@ -7,7 +7,7 @@ content_type: "structured_record"
 
 # ORPHA:475  Isolated Joubert syndrome
 
-**ORPHA:475** — Isolated Joubert syndrome (Malformation syndrome, Disorder)
+**ORPHA:475** — Isolated Joubert syndrome (Clinical subtype, Subtype of disorder)
 
 ## Synonyms
 
@@ -164,6 +164,6 @@ A rare, autosomal recessive congenital cerebellar ataxia characterized by congen
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=475)
