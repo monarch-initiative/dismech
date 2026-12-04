@@ -2,9 +2,9 @@
 
 This file records how the report
 `Spinocerebellar_Ataxia_Autosomal_Recessive_With_Axonal_Neuropathy_1-deep-research-claude_code.md`
-was produced and what the report validators returned. It is a run record, not
-an assessment of the report's content. The report has not been consumed into any
-KB entry.
+was produced and what the report validators returned. The original run record is
+distinguished from the subsequent source reconciliation and bounded KB consumption
+documented below. The provider report and citation companion remain unedited.
 
 ## Files
 
@@ -109,9 +109,15 @@ These were noticed on reading the report against the cached sources. They are
 listed so a reader does not take the report at face value; the report text is
 unedited.
 
-1. Adult-onset generalized seizures are attributed to PMID:12244316. The cached
-   sources record seizures only in the single infantile p.His478Tyr patient
-   (PMID:39576382).
+1. Adult-onset generalized seizures are attributed directly to PMID:12244316 in
+   the report. That primary-paper full-text attribution has not been independently
+   checked here. Full GeneReviews PMID:20301284 explicitly records one adult-onset
+   epilepsy observation and attributes it to Takashima et al. (2002). This is
+   separate from infantile seizures in the p.His478Tyr patient (PMID:39576382).
+   The later 2024 comparison table lists seizures differently for the older cohort;
+   the discrepancy remains unresolved. The earlier statement in this provenance
+   note that cached sources record seizures only in the infantile case was incorrect.
+   Retain the GR-backed adult observation without inferring an allele-specific rate.
 2. The unresolved `DOI:10.1007/s11033-024-10085-8` is, per the cached PubMed
    record, the DOI of PMID:39576382; the report says that PMID was not
    retrieved.
@@ -125,3 +131,40 @@ unedited.
 
 `run_log.txt` is stored under that name because the repository ignores
 `*.log`; its bytes are identical to `tmp/research-shims/scan1_run.log`.
+
+## Subsequent source reconciliation and bounded consumption (2026-12-04)
+
+The genuine report was assessed against the previously curated SCAN1 clinical
+baseline. The following finite corrections use existing sources; no second
+research run was performed and neither raw provider file was edited.
+
+- **Backup repair (R1):** [PMID:38761375](https://pubmed.ncbi.nlm.nih.gov/38761375/)
+  separates extra transcriptional double-strand-break production caused by reduced
+  TDP1 activity from inhibition of TDP2-dependent backup repair by mutant TDP1 in
+  engineered human H493R SCAN1 cell models. The existing repair node now represents
+  this distinction with an exact abstract quote and `IN_VITRO` evidence. G1-phase
+  cells are not asserted to be post-mitotic neurons. This result does not establish
+  a clinical TDP2 modifier association or demonstrate the entire downstream
+  neuronal-degeneration mechanism; no new causal gene, node or edge was added.
+- **Adult epilepsy (R2):** full [GeneReviews PMID:20301284](https://www.ncbi.nlm.nih.gov/books/NBK1105/)
+  states, “One individual developed adult-onset epilepsy (grand mal)”. The existing
+  clinical YAML already represents this separately from the infantile p.His478Tyr
+  case and remains unchanged. Item 1 above is corrected; the conflict with the
+  later comparison table and the unverified direct founding-paper attribution
+  remain explicit. Neither observation supplies a gene-wide or allele-specific rate.
+- **Fly-model disposition:** [PMID:25331878](https://pmc.ncbi.nlm.nih.gov/articles/PMC4226126/)
+  studies the fly `gkt`/Tdp1 `c03958` insertion. The spontaneous reduced-lifespan and
+  climbing phenotype is reported in females. The primary Methods identifies a
+  Drosophila cDNA, LD37277, for neuronal rescue; the report's claim of rescue with
+  human TDP1 is incorrect. This check used the cached primary abstract and the
+  independently preserved indexed Methods representation, not a newly downloaded
+  publisher full text. The three existing mouse models are retained; no new fly
+  model or human treatment inference is needed for this bounded consumption.
+
+The existing clinical, diagnostic, care, biochemical and allele-specific scope is
+preserved. Do not import the obsolete wheelchair term, unverified synopsis
+denominators, complete-penetrance/mosaicism generalizations or the speculative
+requirement to suppress mutant TDP1 during a proposed replacement therapy. The
+unidentified preprint remains a lead, not independently verified evidence. Native
+validator failures and the zero-quote check above remain as originally recorded;
+source-based corrections do not retroactively turn those results into passes.
