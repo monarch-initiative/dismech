@@ -2113,14 +2113,37 @@ check-codelists *files:
 #   just partition-entries --people tmp/people.txt --by omim-ps -o tmp/assignments.tsv
 # `--by dismech-series` groups by dismech's own series instead (entries with
 # >=2 subtypes, and groupings that cross-cut no other grouping); add
-# `--series-dir DIR` for one series-name list per participant. See
-# docs/partition-entries.md and the curate-series skill.
+# `--series-dir DIR` for one series-name list per participant, and `--links`
+# for a prefilled Claude Code on the web session link per series. See
+# docs/partition-entries.md and the comprehensively-curate-phenotypic-series skill.
 #   just partition-entries --people 26 --by dismech-series --series-dir tmp/series
+# `--by omimps` makes each OMIM phenotypic series (cache/omimps/series_members.tsv)
+# one unit, weighted by its OMIM member count, whether or not dismech models it.
+#   just partition-entries --people 26 --by omimps --series-dir tmp/omimps --links
 #   just partition-entries --people 26 --seed 7    # participant-1..participant-26
 #   just partition-entries --people "team-a,team-b,team-c"
 [group('Curation')]
 partition-entries *args:
     uv run dismech partition-entries "$@"
+
+# Print the context table for one dismech series: every OMIM member of its
+# phenotypic series (OMIM id, title, causal genes, MONDO class) with the dismech
+# entry or subtype row covering it, or "no dismech entry yet", then the dismech
+# entries matching no OMIM member. Offline; reads cache/omimps/series_members.tsv.
+# The comprehensively-curate-phenotypic-series skill runs this first. Also takes
+# an OMIMPS id or OMIM series label, reporting which entries model that series.
+#   just series-context "Bardet-Biedl Syndrome"
+#   just series-context OMIMPS:209900
+[group('Curation')]
+series-context name:
+    uv run dismech series-context "$1"
+
+# Rebuild cache/omimps/series_members.tsv (OMIM phenotypic-series membership,
+# titles and causal genes) from Mondo's OMIM ingest and the Mondo build. Needs
+# both local builds: `just fetch-ontology-dbs omim mondo`. Commit the result.
+[group('Curation')]
+build-omimps-series-members *args:
+    uv run dismech build-omimps-series-members "$@"
 
 # Print a `definitions:` fragment for HDR UK Phenotype Library phenotype(s) and
 # cache their HDRUK: reference records. Needs network.
@@ -3330,7 +3353,7 @@ nam-mining-prompt slug:
 # templates/nam_mining/<slug>.yaml, because nothing here can derive them: which
 # systems a paper contains and which nodes are worth testing are the screener's
 # judgement. Committing the spec is what makes a run reproducible rather than
-# hand-assembled and lost. The `nam-mining` skill is the procedure for writing
+# hand-assembled and lost. The `nam-mining-dismech` skill is the procedure for writing
 # one, including the triage that decides whether a paper earns a run at all.
 #
 # The ninth variable is generated from the schema, so the prompt carries the link
