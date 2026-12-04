@@ -86,9 +86,9 @@ PREDICATES = frozenset(
     {"skos:exactMatch", "skos:narrowMatch", "skos:broadMatch", "skos:relatedMatch"}
 )
 
-_BACKGROUND = re.compile(r"\[background:\].*$", re.S)
+_BACKGROUND = re.compile(r"\[background:\].*$", re.DOTALL)
 _NON_SUP_TAG = re.compile(r"</?(?!sup\b)[A-Za-z][^>]*>")
-_SUP = re.compile(r"<sup>(.*?)</sup>", re.S)
+_SUP = re.compile(r"<sup>(.*?)</sup>", re.DOTALL)
 
 
 def normalize_label(source_label: str) -> str:
