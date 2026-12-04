@@ -494,3 +494,13 @@ in the [formatted report](MYOD1-Related_Myopathy-deep-research-openscientist.md#
 See that report's Recovery Validation Record, Reference Validation and Term
 Validation sections for actual outcomes and limitations. This companion has not
 received a separate duplicate validation run.
+
+
+## Collection reconciliation note (2026-12-04)
+
+The accepted recovery citation inventory above is retained unchanged. A separate cloud client collected
+the same OpenScientist job `676f2e45-e415-46e2-a476-67921719c9bd` at 2026-12-04T07:54:11.762151; the
+upstream completion was 2026-12-04T07:54:04.804648Z. The 16 provider-extracted citations are identical;
+17 distinct PMIDs occur in the raw bibliography. The matching report retains both collection/recovery
+provenance, actual validation findings and the R1-R11 scientific correction ledger. No second run or
+new citation inventory is asserted.

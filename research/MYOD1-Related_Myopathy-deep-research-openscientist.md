@@ -1283,3 +1283,150 @@ The report gives these identifiers more than one name of its own:
 ### Prefixes with no resolver
 
 Terms carrying these prefixes were not checked either way, because no configured ontology covers them. An unrecognised prefix may name an ontology this run could not reach as easily as one that does not exist, so nothing here is evidence of fabrication: `OMIM`, `MGI`.
+
+
+## Same-job collection reconciliation and additive consumption (2026-12-04)
+
+This appendix preserves the accepted API-recovery report and its scientific correction ledger above while
+recording the separately collected cloud-client metadata for the **same** OpenScientist job
+`676f2e45-e415-46e2-a476-67921719c9bd`. No second research run was launched. The provider body remains
+57,611 characters, SHA256 `baad5570c24c59978629caf20cd62db1a8a89f252abd9be423a3d2b982d354a9`, exactly once;
+all 15 provider artifacts are unchanged. Client start/end times measure submission/collection, while the
+recovery metadata records upstream creation/completion and retrieval. Their several-second differences
+are preserved, not normalized into a fictitious single clock. The template SHA below is copied from the
+original cloud client output, not inferred during recovery.
+
+The original cloud-client report/companion and both collection/recovery receipts were archived by the
+controller before reconciliation. Their metadata is reproduced below as a separately attributed record.
+It does not replace the earlier actual validation results or imply that all suggested ontology terms
+passed. In particular, the NCIT/CL/UBERON errors remain flagged and are not imported into the disease YAML.
+The client's 16 extracted citations and the report's 17 distinct bibliography PMIDs remain different
+inventories; identifier resolution is not scientific claim validation.
+
+```yaml
+provider: openscientist
+model: openscientist-autonomous
+start_time: '2026-12-04T06:33:00.815111'
+end_time: '2026-12-04T07:54:11.762151'
+duration_seconds: 4870.95
+template_file: templates/disease_pathophysiology_research.md
+template_sha: f452f0a9c7e3536175154b9683c45663f686f283
+template_variables:
+  disease_name: MYOD1-Related Myopathy
+  mondo_id: MONDO:0033548
+  category: Mendelian
+  causal_genes: MYOD1
+  omim_id: OMIM:618975
+  synonyms: MYODRIF; congenital myopathy 17; CMYO17; MYOD1 congenital myopathy; MYOD1-related
+    fetal akinesia
+provider_config:
+  timeout: 7200
+  max_retries: 3
+  parameters:
+    allowed_domains: []
+    save_artifacts: true
+    artifact_max_bytes: 5242880
+    artifact_keep_runtime: false
+    artifact_extra_extensions: []
+    artifact_include_globs: []
+    artifact_exclude_globs: []
+    max_iterations: 5
+    use_hypotheses: false
+    investigation_mode: autonomous
+    poll_interval: 30
+    timeout: 7200
+run_metadata:
+  job_id: 676f2e45-e415-46e2-a476-67921719c9bd
+reference_validation:
+  total_references: 17
+  verified: 17
+  not_found: 0
+  unverifiable: 0
+  confabulation_rate: 0.0
+  quotes_checked: 13
+  quotes_valid: 13
+  relevance_assessed: 17
+  on_topic: 9
+  validator_version: 0.8.0
+term_validation:
+  total_terms: 88
+  verified: 85
+  not_found: 0
+  obsolete: 0
+  unverifiable: 3
+  confabulation_rate: 0.0
+  labels_checked: 37
+  labels_matching: 19
+  labels_mismatched: 11
+  mislabelled_terms:
+  - term_id: HP:0002089
+    reported_labels:
+    - Pulmonary hypoplasia
+    - Absent fetal breathing movements **lead to** pulmonary hypoplasia
+    ontology_label: Pulmonary hypoplasia
+  - term_id: CL:0000680
+    reported_labels:
+    - Myosatellite cell
+    ontology_label: muscle precursor cell
+  - term_id: DOID:0081349
+    reported_labels:
+    - DOID
+    ontology_label: congenital myopathy 17
+  - term_id: UBERON:0002113
+    reported_labels:
+    - Kidney, ureteropelvic junction
+    ontology_label: kidney
+  - term_id: UBERON:0000982
+    reported_labels:
+    - Joint and periarticular tissue
+    ontology_label: skeletal joint
+  - term_id: NCIT:C15378
+    reported_labels:
+    - Mechanical and non-invasive ventilation
+    ontology_label: Boron Neutron Capture Therapy
+  - term_id: NCIT:C15310
+    reported_labels:
+    - Supportive care
+    ontology_label: Paracentesis
+  - term_id: NCIT:C15329
+    reported_labels:
+    - Physical therapy
+    - Surgical repair (cleft palate, diaphragmatic eventration)
+    ontology_label: Surgical Procedure
+  - term_id: NCIT:C15317
+    reported_labels:
+    - Occupational therapy
+    ontology_label: Second-Look Surgery
+  - term_id: NCIT:C15326
+    reported_labels:
+    - Nutritional support, gastrostomy feeding
+    ontology_label: Sperm Banking
+  - term_id: NCIT:C15313
+    reported_labels:
+    - Genetic counselling
+    ontology_label: Radiation Therapy
+  labels_variant: 7
+  unresolvable_prefixes:
+  - OMIM
+  - MGI
+  needs_review: true
+  adapter: 'ols:'
+  validator_version: 0.4.5
+```
+
+The accepted M1-M3 corrections, R1-R11 ledger, all 17 PMID dispositions and all 47 HPO annotation-row
+dispositions above remain preserved. The following bounded additions update consumption of previously
+optional/background leads; they do not erase the original audit or broaden its small-cohort evidence.
+
+| Added or consolidated content | Source and retained scope |
+|---|---|
+| Overlapping fingers, Hand clenching, Tapered finger, High forehead, Hydronephrosis | PMID:26733463; individual founding-family observations, with uncertain disease attribution for renal findings. Added alongside the five accepted childhood rows, yielding 34 distinct phenotype rows. No population frequencies or new causal edges. |
+| Adult single-Myod1-knockout diaphragm measurements | PMID:12184991; adult male BALB/c, n=8/group, isolated diaphragm function. Added numerical decrements and myosin shift to one existing model account. Normal developmental histology and target-specific failure to reproduce congenital hypoplasia remain distinct from impaired adult function. |
+| Dystrophin-deficient mdx;Myod1 double-mutant model | PMID:12895031; embryonic day 18.5 sensitized mouse comparison, diaphragm/lung findings and model-qualified evidence on the existing diaphragm-to-lung edge. No demonstrated human causal chain or single-MYOD1 congenital-model equivalence is claimed. |
+| MyoD-Chd2-H3.3 background | PMID:22569126; myoblast cell-culture mechanism, IN_VITRO and INDIRECT. This does not establish effects of patient alleles, add a CHD2 disease gene, or reinstate universal protein loss/NMD. |
+
+The local full-text generated caches for PMID:23626698, PMID:36739949 and PMID:39567611 and the accepted
+structured UniProt/ClinVar/HPO/PanelApp evidence are preserved during integration. The two primary letters
+remain metadata-only in this curation; no quotation from their unread full text is fabricated. Raw provider
+population estimates, purported founder/penetrance conclusions, therapy proposals and erroneous codes
+remain excluded as described by R1-R11.
