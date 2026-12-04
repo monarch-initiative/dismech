@@ -76,7 +76,7 @@ Marfan syndrome is a systemic disease of connective tissue characterized by a va
 | HP:0002360 | Sleep abnormality | Frequent (79-30%) |
 | HP:0002435 | Meningocele | Occasional (29-5%) |
 | HP:0002616 | Aortic root aneurysm | Very frequent (99-80%) |
-| HP:0002636 | Aneurysm of an abdominal artery | Occasional (29-5%) |
+| HP:0002636 | Dilatation of an abdominal artery | Occasional (29-5%) |
 | HP:0002647 | Aortic dissection | Frequent (79-30%) |
 | HP:0002650 | Scoliosis | Frequent (79-30%) |
 | HP:0002705 | High, narrow palate | Frequent (79-30%) |
@@ -124,6 +124,6 @@ Marfan syndrome is a systemic disease of connective tissue characterized by a va
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=558)
