@@ -13,7 +13,7 @@ KB entry.
 | `../Spinocerebellar_Ataxia_Autosomal_Recessive_With_Axonal_Neuropathy_1-deep-research-claude_code.md` (report, unedited) | `d244103b5f518a6d55b0c8140c7ebf285b4880d90333a0da5315393b22fe53e8` |
 | `../Spinocerebellar_Ataxia_Autosomal_Recessive_With_Axonal_Neuropathy_1-deep-research-claude_code.md.citations.md` (citation companion, unedited) | `763c62b50790f1ad27adcc025fe94ba29913947087a11f08e5545d8e5f25aa03` |
 | `claude-max-turns-25.sh` (byte copy of the executable wrapper used for the run) | `54a28301760c81331a4458041d78844729449f4ba802c22bccd4f3be4c03c23a` |
-| `run.log` (byte copy of the recipe's combined stdout/stderr) | `4b13f40ed418b2379f37d564ce9b6d0e7277aead121c9314e30955e4554bb0ea` |
+| `run_log.txt` (byte copy of the recipe's combined stdout/stderr) | `4b13f40ed418b2379f37d564ce9b6d0e7277aead121c9314e30955e4554bb0ea` |
 | `run_start.txt` (byte copy of the wall-clock start record) | `457d54253fefb92ca61711210e38bccbe37f66fd0e5e25ba652abc93b0d76e64` |
 | `validators.txt` (byte copy of the post-run validator output) | `d588cf4a3a1558d3a338577ef39c0ed292f18721b050961ac8bbd59e1bfb0c45` |
 | `../../references_cache/PMID_16141202.md` (written by reference validation during the run, not edited) | `240f0ee1459fe29b9fcbf663de3ea332413ddfc87229872972c9fcd33c2061b8` |
@@ -67,7 +67,7 @@ investigated.
 | Wall-clock start (`run_start.txt`) | 2026-12-04T12:06:21Z |
 | Provider start / end (report frontmatter, no zone recorded) | 2026-12-04T12:06:23.703503 / 2026-12-04T12:11:19.239403 |
 | Provider duration | 295.54 s (timeout 1800 s) |
-| Recipe end (`run.log`) | 2026-12-04T12:12:33Z |
+| Recipe end (`run_log.txt`) | 2026-12-04T12:12:33Z |
 | Recipe exit code | 0 |
 | Provider `stop_reason` | `end_turn` |
 
@@ -80,7 +80,7 @@ investigated.
 - Recorded cost field: `total_cost_usd: 1.19` (a CLI-reported figure on a
   subscription route; no API key was used).
 
-## Validation built into the run (report frontmatter and `run.log`)
+## Validation built into the run (report frontmatter and `run_log.txt`)
 
 - Reference validation: 15 references, 14 verified, **1 not found**
   (`DOI:10.1007/s11033-024-10085-8`, "Failed to fetch … from both Crossref and
@@ -90,7 +90,7 @@ investigated.
   **2 unverifiable**, **3 label mismatches**: MONDO:0011801 called "MONDO",
   DOID:0090115 called "Disease Ontology", HP:0001250 called "Seizures
   (adult-onset generalized tonic-clonic)".
-- Non-fatal warnings in `run.log`: `agentapi not found in PATH`; NCBI contact
+- Non-fatal warnings in `run_log.txt`: `agentapi not found in PATH`; NCBI contact
   email not set.
 
 ## Post-run validators (`validators.txt`)
@@ -122,3 +122,6 @@ unedited.
 5. A bioRxiv preprint is cited.
 6. The report itself notes inconsistent GeneReviews case counts. Whether the run
    read the full GeneReviews chapter text was not determined.
+
+`run_log.txt` is stored under that name because the repository ignores
+`*.log`; its bytes are identical to `tmp/research-shims/scan1_run.log`.
