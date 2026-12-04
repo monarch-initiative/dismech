@@ -56,7 +56,7 @@ These points are the curator's reading, not source statements.
 
 - The equivalence to Orphanet:364055 is the assertion that does not fit. Every
   other xref and both parents place MONDO:0009549 at Stargardt disease 1.
-  SECORD's own record excludes ABCA4, and its OMIM subtypes sit elsewhere in
+  SECORD's own record does not list ABCA4, and its OMIM subtypes sit elsewhere in
   MONDO.
 - OMIM's included entry "retinal dystrophy, early-onset severe" is a plausible
   route by which the SECORD name was attached. That entry names a severe ABCA4
