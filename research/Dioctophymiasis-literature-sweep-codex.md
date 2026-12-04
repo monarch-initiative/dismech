@@ -121,6 +121,16 @@ Local OAK lookups resolved the new exact bindings used in the review patch:
 - `NCIT:C16502` Diagnostic Imaging Testing.
 - `NCIT:C15329` Surgical Procedure.
 
+## Deep-research provider attempt
+
+On 2026-12-04, `just research-disorder claude_code Dioctophymiasis` exited 1
+without writing a report. Its error was `claude_code: SessionEnd hook [...] --
+the API key is missing, invalid, or lacks access to this endpoint`.
+`deep-research-client providers --check` listed only `claude_code`
+(unreachable, not logged in) and `biomni`. Biomni was not run, because it
+requires the `DISMECH_ENABLE_BIOMNI=1` opt-in. No other provider was configured
+in that environment, so this entry has no provider report.
+
 ## Term Validation
 
 Checked with `linkml-term-validator` 0.4.5, through the `ols:` adapter.
