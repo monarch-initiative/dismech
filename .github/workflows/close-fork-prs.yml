@@ -15,16 +15,18 @@ name: Close Fork PRs
 # been skipped). A `pull_request` trigger cannot do this job either: fork PRs
 # get a read-only token. The sweep runs from the default branch with the repo's
 # own token, only calls the GitHub API, and never checks out or runs PR code.
-# The cost is latency: a fork PR stays open until the next sweep (at most an
-# hour). Agentic workflows on fork PRs run without repository secrets in the
-# meantime, and pr-shepherd already excludes fork heads.
+# The cost is latency: a fork PR stays open until the next sweep (at most 15
+# minutes). Agentic workflows on fork PRs run without repository secrets in the
+# meantime, and pr-shepherd already excludes fork heads. A comment-triggered
+# agent (e.g. `@claude` via `issue_comment`) does run in base context, so do not
+# invoke one on a fork PR before this sweep has closed it.
 #
 # Not managed by .github/cron-profiles.yaml: this is a security gate, not an
 # agent, and must keep running under every profile (including `off`).
 
 on:
   schedule:
-    - cron: "11 * * * *"  # hourly
+    - cron: "4,19,34,49 * * * *"  # every 15 minutes
   workflow_dispatch:
     inputs:
       dry_run:
@@ -65,6 +67,9 @@ jobs:
           fi
 
           # Read the list on fd 3 so a gh call inside the loop cannot consume it.
+          # A failure on one PR (e.g. a locked conversation) is reported and the
+          # sweep moves on, so it cannot keep later fork PRs open indefinitely.
+          FAILED=0
           while read -r PR AUTHOR <&3; do
             if [ "${DRY_RUN}" = "true" ]; then
               echo "DRY RUN: would close fork PR #${PR} by @${AUTHOR}"
@@ -89,7 +94,13 @@ jobs:
 
           Sorry for the friction, and thanks for understanding.
           EOF
-            gh pr comment "${PR}" --repo "${REPO}" --body-file "${RUNNER_TEMP}/fork-pr-comment.md"
-            gh pr close "${PR}" --repo "${REPO}"
-            echo "Closed fork PR #${PR} by @${AUTHOR}"
+            # One call comments and closes, so a failed close never leaves a
+            # comment behind to be repeated on the next sweep.
+            if gh pr close "${PR}" --repo "${REPO}" --comment "$(cat "${RUNNER_TEMP}/fork-pr-comment.md")"; then
+              echo "Closed fork PR #${PR} by @${AUTHOR}"
+            else
+              echo "::warning::Could not close fork PR #${PR}"
+              FAILED=1
+            fi
           done 3< "${RUNNER_TEMP}/fork-prs.txt"
+          exit "${FAILED}"
