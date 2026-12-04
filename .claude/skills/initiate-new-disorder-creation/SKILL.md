@@ -129,6 +129,7 @@ Depending on user preference, use one or more of the following commands
 - `just research-disorder openscientist DISORDER_NAME`
 - `just research-disorder claude_code DISORDER_NAME`
 - `just research-disorder antigravity DISORDER_NAME`
+- `just research-disorder unsloth DISORDER_NAME` (local model; see below)
 
 Use the filesystem-friendly name here.
 
@@ -171,7 +172,9 @@ deep-research report and do not take evidence from it: delete it (with its
 `.citations.md` sidecar) and re-run, or use another provider.
 `just check-unsuccessful-research` fails while one is in `research/`, and
 `just preflight-dr` refuses it. An unsuccessful answer is not a missing
-credential, so `--fallback` does not hand it to another provider.
+credential, so `--fallback` does not hand it to another provider. (`unsloth`
+does not apply this check: a Studio run that fails or finishes without a report
+raises an error, and no report is written.)
 
 `antigravity` drives Google's local Antigravity CLI (`agy`) the same way
 `claude_code` drives `claude`. It needs no API key: authenticate once by
@@ -179,7 +182,50 @@ running `agy` interactively. It registers whenever `agy` is on PATH (opt out
 with `DISABLE_ANTIGRAVITY_PROVIDER=true`), runs in `agy`'s default
 `request-review` permission mode, which skips file writes and shell commands,
 and is allowed 30 minutes per run. It is not installed in CI. Requires
-`deep-research-client >= 0.2.14`.
+`deep-research-client >= 0.2.14`. Before 0.2.15, a run started from a
+directory holding agent-instruction files (this repository's root, with its
+`CLAUDE.md`) could come back as an empty report; 0.2.15 fixes that
+(deep-research-client#113), so no empty-directory workaround is needed.
+
+`unsloth` runs deep research on a **local, open model** through
+[Unsloth Studio](https://unsloth.ai)'s own Deep Research feature: the model
+Studio has loaded plans, searches the web, reads pages, and writes a report
+whose links point at the pages it collected. Requires
+`deep-research-client >= 0.2.17` and a running Studio:
+
+1. Start Unsloth Studio and load a chat model in it.
+2. Create an API key in Studio's settings.
+3. `export UNSLOTH_API_KEY=<key>` in your shell (`just` reads
+   `config.public.mk`, not `.env`), and `export UNSLOTH_BASE_URL=<url>` if
+   Studio is not at the default `http://127.0.0.1:8888`, for example when
+   Studio runs on Windows and dismech in WSL.
+4. Check it with `scripts/run_deep_research_client.sh providers --check`, which
+   says whether Studio is running, whether the key is accepted, and which model
+   is loaded.
+
+The provider registers only when `UNSLOTH_API_KEY` is set, so it is never
+available in CI, and a bare `--fallback` never chooses it (name it with
+`--fallback-provider unsloth`). Useful parameters: `--param llm=<Studio model
+ID>` refuses to run unless that model is the loaded one; `--param max_steps=N`
+(default 12) and `--param max_sources=N` (default 40) bound the searches and
+pages; `--param keep_thread=true` keeps the run's chat thread in Studio to read
+afterwards. A run is cancelled in Studio after `--timeout` (default 1800 s) so
+it stops using the GPU.
+
+Read an `unsloth` report with its model in mind. The frontmatter `model` is
+Studio's ID for the model that wrote it, and `run_metadata` records
+`interface: Unsloth Studio`, Studio's release, the `unsloth` version, the
+quantization, and how many pages were collected and cited. Its citations are
+**web pages**, not a PubMed bibliography, so a report with few or no PMIDs is
+not thereby truncated, and reference validation has fewer identifiers to check.
+Upstream has tested one model so far, `unsloth/gemma-4-E4B-it-qat-GGUF` (a
+small one), on Studio v0.1.924-beta; other local chat models are untried. The
+provider drives the routes Studio's own interface uses, which are not a
+documented public API, so a Studio update can break it until the client
+catches up. (Upstream also describes using a Studio model as the LLM behind
+the `tooluniverse` provider, through Studio's OpenAI-compatible `/v1`
+endpoint. dismech does not install the `tooluniverse` extra, so that route is
+not available here.)
 
 `falcon` requires `EDISON_API_KEY` **or** `FUTUREHOUSE_API_KEY` to be exported
 in the environment — both names refer to the same key and are accepted
@@ -251,6 +297,8 @@ Timing varies by provider. As a rule of thumb:
   `num_turns`, `total_cost_usd`, `session_id`).
 - `antigravity` is a single agentic session like `claude_code`, capped at 30
   minutes; there is no representative dismech timing yet.
+- `unsloth` depends on the local model and hardware; it is capped at 30
+  minutes by default and there is no representative dismech timing yet.
 
 On completion, this will create a file here:
 
@@ -312,6 +360,13 @@ Two places to look:
 
 **What to do with it:**
 
+- **A block reading `status: failed` has no results.** Since
+  deep-research-client 0.2.16, a validator that stopped (usually a network
+  failure) is recorded as `status: failed`, an `error`, and `needs_review: true`
+  in place of the counts. Nothing was checked. Re-run validation alone with
+  `just validate-research-reference <report>` (or
+  `just validate-research-terms <report>` for a failed `term_validation:`);
+  do not re-run the provider.
 - **Read `needs_review` first.** It is set when any identifier failed to
   resolve, *or* any quote failed to match, *or* any reference looks off topic.
   Do **not** read `confabulation_rate` as the whole-report signal — it measures
