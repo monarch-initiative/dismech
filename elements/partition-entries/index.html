@@ -729,6 +729,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#omimps-one-unit-per-omim-phenotypic-series" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        omimps: one unit per OMIM phenotypic series
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#series-context-just-series-context" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -26407,6 +26418,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#omimps-one-unit-per-omim-phenotypic-series" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        omimps: one unit per OMIM phenotypic series
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#series-context-just-series-context" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -26563,7 +26585,10 @@ does not fit them. Each series is therefore classified
   single-gene cause: a Mendelian mode of inheritance (a term from
   <code>MENDELIAN_INHERITANCE</code>, or, for an inheritance block with no term, a name
   such as "Autosomal dominant" or "X-linked"), a causative gene of germline or
-  de novo origin, or a ClinGen/GenCC gene-disease validity tier.</li>
+  de novo origin, or a ClinGen/GenCC gene-disease validity tier of
+  <code>SUPPORTIVE</code> or stronger (<code>LIMITED</code>, <code>DISPUTED</code>, <code>REFUTED</code> and
+  <code>NO_KNOWN_DISEASE_RELATIONSHIP</code> do not count). A tie (one of two entries)
+  is not a majority, so it comes out thematic.</li>
 <li>Otherwise <strong>thematic</strong>.</li>
 </ul>
 <p>Somatic mosaicism, imprinting and "typically de novo" count as single-gene
@@ -26590,6 +26615,28 @@ skill takes as its argument:</p>
 <div class="highlight"><pre><span></span><code>just<span class="w"> </span>partition-entries<span class="w"> </span>--people<span class="w"> </span><span class="m">12</span><span class="w"> </span>--by<span class="w"> </span>dismech-series<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--series-dir<span class="w"> </span>tmp/series<span class="w"> </span>-o<span class="w"> </span>tmp/assignments.tsv
 </code></pre></div>
+<h3 id="omimps-one-unit-per-omim-phenotypic-series"><code>omimps</code>: one unit per OMIM phenotypic series</h3>
+<p>The unit is an OMIM phenotypic series itself, taken from
+<code>cache/omimps/series_members.tsv</code>, <strong>including series with no dismech entry at
+all</strong>. Every series in the file is one unit, so nothing is excluded and no
+series is split. The default weight is <code>omim-members</code>, the number of OMIM
+members in the series, since that is the curation work; a unit's <code>entries</code> are
+the disorder entries modelling the series (often none).</p>
+<p>A dismech entry or grouping <em>models</em> a series when it, or one of its subtype
+rows, carries the series in <code>omimps_mappings</code>, or when its own MONDO id
+(<code>disease_term</code> or an <code>exactMatch</code> mapping) is <code>exactMatch</code> to the series in
+Mondo. The series list names each series as <code>&lt;OMIM label&gt; (OMIMPS:nnnnnn)</code>.</p>
+<div class="highlight"><pre><span></span><code>just<span class="w"> </span>partition-entries<span class="w"> </span>--people<span class="w"> </span>tmp/team.txt<span class="w"> </span>--by<span class="w"> </span>omimps<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--series-dir<span class="w"> </span>tmp/omimps<span class="w"> </span>--links<span class="w"> </span>-o<span class="w"> </span>tmp/assignments.tsv
+</code></pre></div>
+<p>With <code>--links</code> it also writes <code>&lt;series-dir&gt;/_sheet.tsv</code>, one row per series:
+<code>name</code> (the participant), <code>omimps</code>, <code>series</code> (the OMIM label),
+<code>omim_members</code>, <code>covered</code>, <code>existing_elsewhere</code>, <code>truly_missing</code> (the three
+member states below), <code>prompt</code> and <code>url</code>. The multi-line prompt is quoted, so
+the file imports into a spreadsheet as one row per series.</p>
+<p>A very large series (developmental and epileptic encephalopathy, retinitis
+pigmentosa, spastic paraplegia, each with around a hundred members) stays one
+unit, so it can make up most of one participant's load.</p>
 <h3 id="series-context-just-series-context">Series context (<code>just series-context</code>)</h3>
 <p><code>just series-context "&lt;Series name&gt;"</code> prints the table a curator starts
 from: every OMIM member of the series' phenotypic series, with OMIM id, title,
@@ -26605,7 +26652,14 @@ rows matching no OMIM member. Each member gets one of three states:</p>
   to <code>members</code>;</li>
 <li><strong>no entry</strong>: nothing in <code>kb/disorders/</code> names it.</li>
 </ul>
-<p>A line above the table gives the count of each. Within the series, a member is matched on MONDO ids (an entry's
+<p>A line above the table gives the count of each.</p>
+<p>The argument can also be an OMIM phenotypic series: an <code>OMIMPS:</code> id, its OMIM
+label, or the <code>&lt;label&gt; (OMIMPS:nnnnnn)</code> form a <code>--by omimps</code> list uses. The
+report then names the dismech entries and groupings modelling the series (or
+says there are none), and a member is <em>in series</em> when an entry or subtype row
+at or below one of those covers it. An <code>OMIMPS:</code> id is always read as the OMIM
+series; a bare name is looked up as a dismech series first and as an OMIM label
+second. Within the series, a member is matched on MONDO ids (an entry's
 <code>disease_term</code>, a subtype row's <code>subtype_term</code>, and <code>exactMatch</code> or
 <code>narrowMatch</code> MONDO mappings on either). When no MONDO id matches, it falls
 back to the member's causal gene against a subtype row's <code>genes</code> (or, for an
@@ -26620,6 +26674,13 @@ OMIM API key is involved. Rebuild it after a Mondo release with</p>
 just<span class="w"> </span>build-omimps-series-members
 </code></pre></div>
 <p>and commit the result. The file header records both build versions.</p>
+<p>The OMIM side is only as current as Mondo's OMIM ingest, which can lag the
+Mondo release by months (the committed file records both dates). A phenotypic
+series OMIM added since then is absent, and a series whose root MONDO class is
+not <code>exactMatch</code> to its <code>OMIMPS:</code> id is not found through Mondo. Record an
+<code>omimps_mappings</code> on the series entry in that case. A member shown with gene
+<code>-</code> has no causal gene (<code>RO:0004003</code>) in Mondo's ingest, which does not mean
+no gene is known, and such a row can never take the gene-match fallback.</p>
 <h3 id="session-links-links">Session links (<code>--links</code>)</h3>
 <p>Add <code>--links</code> (with <code>--series-dir</code>) to write, next to each <code>&lt;participant&gt;.txt</code>,
 a <code>&lt;participant&gt;.links.md</code> with one Markdown list item per series. Each item
@@ -26627,12 +26688,34 @@ links to a Claude Code on the web session that opens this repository with the
 first message already filled in:</p>
 <div class="highlight"><pre><span></span><code>https://claude.ai/code?repositories=monarch-initiative/dismech&amp;prompt=&lt;encoded prompt&gt;
 </code></pre></div>
-<p>where the prompt, URL-encoded, is</p>
-<div class="highlight"><pre><span></span><code>Use the comprehensively-curate-phenotypic-series skill on the series: &lt;Series name&gt;. Start by running `just series-context &quot;&lt;Series name&gt;&quot;`, which lists every OMIM member of the series and the dismech entry covering it.
+<p>where the prompt, URL-encoded, names the skill and the series. With <code>--by
+dismech-series</code> or <code>--by omimps</code> it also carries the series context, so the
+session can start without running anything (with <code>--by omimps</code> the prompt says
+"on the OMIM phenotypic series: <label> (OMIMPS:nnnnnn)" and the command is
+<code>just series-context "OMIMPS:nnnnnn"</code>):</p>
+<div class="highlight"><pre><span></span><code>Use the comprehensively-curate-phenotypic-series skill on the series: &lt;Series name&gt;. Its series context, the output of `just series-context &quot;&lt;Series name&gt;&quot;` when this link was made, is below; rerun that command if you need the current state.
+
+&lt;series context&gt;
 </code></pre></div>
-<p>The member table itself is not in the prompt: it can run to dozens of rows,
-and it should reflect the KB when the session starts, not when the links were
-written.</p>
+<p>The context is fitted to <code>--max-link-length</code> (default 8,000 characters of
+URL), trying three forms in turn and keeping the first that fits
+(<code>dismech.series_context.fit_link</code>):</p>
+<ol>
+<li><strong>full</strong>: the whole <code>just series-context</code> table;</li>
+<li><strong>compact</strong>: OMIM id, title, and the dismech entry or <code>none</code> per member,
+   then the dismech items matching no member;</li>
+<li><strong>truncated</strong>: the compact table cut to as many rows as fit, ending with
+   <code>N more rows not shown: run just series-context "&lt;Series name&gt;" for the rest</code>.</li>
+</ol>
+<p>If not even the header fits, the link carries the plain prompt that tells the
+agent to run <code>just series-context</code>. The cap is well under what browsers
+accept; it is there because some link shorteners, chat clients and proxies cut
+long URLs off. Each series' form and link length is written to
+<code>&lt;series-dir&gt;/_links.tsv</code>, and the summary reports how many links took each
+form and the spread of lengths. The table in a link is a snapshot from when the
+links were written; the prompt says so.</p>
+<p>With <code>--by omim-ps</code> the prompt carries no table, only the instruction to run
+<code>just series-context</code>.</p>
 <p><code>repositories</code> and <code>prompt</code> are the documented pre-fill parameters
 (<a href="https://code.claude.com/docs/en/web-quickstart.md">Claude Code on the web quickstart, "Pre-fill sessions"</a>).
 No <code>environment</code> parameter is set, so each session uses the participant's
@@ -26643,6 +26726,8 @@ participant can review it before sending.</p>
 </code></pre></div>
 <h2 id="weights-weight">Weights (<code>--weight</code>)</h2>
 <p><code>entries</code> (default): the number of entries in the group.</p>
+<p><code>omim-members</code> (default for <code>--by omimps</code>): the number of OMIM members in the
+series.</p>
 <h2 id="balancing">Balancing</h2>
 <p>Groups are sorted heaviest first and each is given to the participant with the
 lightest current load (greedy longest-processing-time). Ties between groups of
