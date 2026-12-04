@@ -197,7 +197,9 @@ Agentic CI has a threat model ordinary CI does not: **PR content is model
 input**. A title, body, comment, or diff can carry text crafted to redirect an
 agent that reads it (prompt injection). Three mechanisms address this:
 
-1. **No fork PRs.** `close-fork-prs` closes them at the door. Two reasons, per
+1. **No fork PRs.** `close-fork-prs` closes them in an hourly sweep (it is not
+   a `pull_request_target` workflow, which GitHub blocks by default in public
+   repositories since 2026-12-02). Two reasons, per
    its header comment: fork-authored content is the injection entry point, and
    fork-triggered workflows don't receive repo secrets, so they can't be
    AI-reviewed anyway. Contributors push branches to `origin` instead — see
