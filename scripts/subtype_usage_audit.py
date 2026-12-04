@@ -149,19 +149,39 @@ def _iter_subtypes(subtypes: list) -> list[dict]:
     return out
 
 
+def _count_refs(used: Counter, item: dict) -> None:
+    """Count one item's scalar ``subtype`` and multivalued ``subtypes`` refs.
+
+    Both spellings are the same foreign key: the schema documents ``subtypes``
+    as the form to use when an item is characteristic of more than one
+    overlapping subtype, and ``check_subtype_foreign_keys`` validates both
+    (issue #963). Reading only the scalar made every entry that stratifies
+    with the plural form report zero references, which is what this audit
+    exists to measure.
+    """
+    if item.get("subtype"):
+        used[str(item["subtype"])] += 1
+    for value in item.get("subtypes") or []:
+        if value:
+            used[str(value)] += 1
+
+
 def _collect_fk_targets(disorder: dict) -> Counter:
-    """Count ``subtype:`` foreign-key references by target name."""
+    """Count ``subtype:``/``subtypes:`` foreign-key references by target name."""
     used: Counter = Counter()
     for section in _SUBTYPE_FK_SECTIONS:
         for item in disorder.get(section) or []:
-            if isinstance(item, dict) and item.get("subtype"):
-                used[str(item["subtype"])] += 1
+            if isinstance(item, dict):
+                _count_refs(used, item)
     for phenotype in disorder.get("phenotypes") or []:
         if not isinstance(phenotype, dict):
             continue
         context = phenotype.get("context")
-        if isinstance(context, dict) and context.get("subtype"):
-            used[str(context["subtype"])] += 1
+        if isinstance(context, dict):
+            _count_refs(used, context)
+        for ctx in phenotype.get("phenotype_contexts") or []:
+            if isinstance(ctx, dict):
+                _count_refs(used, ctx)
     return used
 
 
