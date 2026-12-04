@@ -545,7 +545,7 @@ This report will be used to populate a disease knowledge base entry with:
 
 # FUT8-Congenital Disorder of Glycosylation (FUT8-CDG): Comprehensive Disease Characterization Report
 
-**MONDO:** MONDO:0020775 · **OMIM:** 618005 · **Causal gene:** **FUT8** (α-1,6-fucosyltransferase) · **Category:** Mendelian, autosomal recessive · **CDG classification:** Type II (CDG-IIj)
+**MONDO:** MONDO:0020775 · **OMIM:** 618005 · **Causal gene:** **FUT8** (α-1,6-fucosyltransferase) · **Category:** Mendelian, autosomal recessive · **CDG classification:** Type II [Curator correction, 2026-12-04: the provider wrote "CDG-IIj" here. CDG-IIj is COG4-CDG (OMIM:613489, MONDO:0013281; PMID:19494034), not FUT8-CDG, which carries no legacy roman-numeral type.]
 
 ---
 
@@ -656,7 +656,7 @@ Management is otherwise supportive: nutritional/feeding support, anti-seizure me
 
 > *"...we report an additional four unrelated affected individuals homozygous for novel pathogenic variants in FUT8."* — [PMID: 32049367](https://pubmed.ncbi.nlm.nih.gov/32049367/)
 
-Combined with the original three cases, this brings the total to approximately seven reported patients. All reported individuals are homozygous, several from consanguineous families — the pattern expected for a rare autosomal-recessive disorder. FUT8-CDG belongs to a small group of fucosylation CDGs:
+Combined with the original three cases, this brings the total to approximately seven reported patients. All reported individuals are biallelic, several homozygous from consanguineous families [Curator correction, 2026-12-04: the provider wrote "All reported individuals are homozygous"; PMID:29304374 and PMID:33312876 include compound heterozygotes] — the pattern expected for a rare autosomal-recessive disorder. FUT8-CDG belongs to a small group of fucosylation CDGs:
 
 > *"Only five types of congenital disorders of glycosylation (CDG) related to an impaired fucosylation have been described to date: FUT8-CDG, FCSK-CDG, POFUT1-CDG SLC35C1-CDG, and the only recently described GFUS-CDG."* — [PMID: 34389986](https://pubmed.ncbi.nlm.nih.gov/34389986/)
 
@@ -783,7 +783,7 @@ Several recent papers underscore how central core fucosylation is across physiol
 ## Section-by-Section Synthesis
 
 ### 1. Disease Information
-FUT8-CDG (CDG type IIj) is an autosomal-recessive multisystem congenital disorder of glycosylation caused by deficiency of core fucosylation. **Identifiers:** MONDO:0020775; OMIM:618005; causal gene FUT8 (HGNC:4019). Orphanet and ICD-11 entries fall under the broader CDG category (ICD-11 5C53.0, "Disorders of glycoprotein metabolism"; ICD-10 E77.8). Information is derived from **aggregated disease-level resources and individual case reports** (~7 patients), not from large EHR cohorts. Synonyms: "FUT8-CDG," "CDG-IIj," "congenital disorder of glycosylation type IIj," "alpha-(1,6)-fucosyltransferase deficiency."
+FUT8-CDG [Curator correction, 2026-12-04: the provider's "(CDG type IIj)" removed; CDG-IIj is COG4-CDG, OMIM:613489] is an autosomal-recessive multisystem congenital disorder of glycosylation caused by deficiency of core fucosylation. **Identifiers:** MONDO:0020775; OMIM:618005; causal gene FUT8 (HGNC:4019). Orphanet and ICD-11 entries fall under the broader CDG category (ICD-11 5C53.0, "Disorders of glycoprotein metabolism"; ICD-10 E77.8). Information is derived from **aggregated disease-level resources and individual case reports** (~7 patients), not from large EHR cohorts. Synonyms: "FUT8-CDG," "CDG-IIj," "congenital disorder of glycosylation type IIj," "alpha-(1,6)-fucosyltransferase deficiency."
 
 ### 2. Etiology
 **Causal factor:** purely genetic — biallelic loss-of-function _FUT8_ variants. No environmental, infectious, or acquired triggers are implicated. **Genetic risk factors:** consanguinity (homozygosity for private variants). **Protective/modifier factors:** not established in humans; in mice, compensatory up-regulation of bisecting GlcNAc (GnT-III/Wnt) partially offsets core-fucose loss ([PMID: 24619415](https://pubmed.ncbi.nlm.nih.gov/24619415/)), a candidate modifier pathway. **Gene–environment interactions:** none documented.
@@ -792,7 +792,7 @@ FUT8-CDG (CDG type IIj) is an autosomal-recessive multisystem congenital disorde
 See Finding 2 table. Onset is **congenital/neonatal**; severity is **severe**; course is **chronic** from birth with early mortality risk. Quality-of-life impact is profound owing to combined neurologic, respiratory, and feeding impairment.
 
 ### 4. Genetic/Molecular Information
-**Causal gene:** FUT8 (14q23.3). **Variant types:** nonsense (c.715C>T, p.Arg239\*) and missense; all reported are biallelic/homozygous with **loss-of-function** consequence. **Classification:** pathogenic (ACMG) based on segregation, functional glycan loss, and enzyme biology. **Allele frequency:** pathogenic alleles are private/ultra-rare in gnomAD. **Origin:** germline. **Modifier genes/epigenetics/chromosomal abnormalities:** none established in humans.
+**Causal gene:** FUT8 (14q23.3). **Variant types:** nonsense (c.715C>T, p.Arg239\*) and missense; all reported are biallelic (homozygous or compound heterozygous) with **loss-of-function** consequence [Curator correction, 2026-12-04: the provider wrote "biallelic/homozygous"; PMID:29304374 and PMID:33312876 include compound heterozygotes]. **Classification:** pathogenic (ACMG) based on segregation, functional glycan loss, and enzyme biology. **Allele frequency:** pathogenic alleles are private/ultra-rare in gnomAD. **Origin:** germline. **Modifier genes/epigenetics/chromosomal abnormalities:** none established in humans.
 
 ### 5. Environmental Information
 Not applicable — a monogenic inborn error with no environmental, lifestyle, or infectious contribution.
