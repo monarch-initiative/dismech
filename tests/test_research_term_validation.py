@@ -43,6 +43,26 @@ def test_every_research_recipe_validates_terms_and_references() -> None:
     )
 
 
+def test_reference_validation_never_rewrites_the_committed_cache() -> None:
+    """Research runs read references_cache/ as committed (dismech#9963).
+
+    Without the trust flags, deep-research-client re-fetches a cached entry
+    whose extractor stamp is missing and rewrites its frontmatter, so a research
+    run modified reviewed files it only meant to read.
+    """
+    match = re.search(r'(?m)^dr_validation := "(.*)"$', JUSTFILE)
+    assert match is not None, "dr_validation variable not found"
+    assert "--validation-cache-dir references_cache" in match.group(1)
+    assert "--validation-trust-cache" in match.group(1)
+
+    recipe = re.search(
+        r"(?ms)^validate-research-reference \+args:\n(.*?)\n\n", JUSTFILE
+    )
+    assert recipe is not None, "validate-research-reference recipe not found"
+    assert "--cache-dir references_cache" in recipe.group(1)
+    assert "--trust-cache" in recipe.group(1)
+
+
 def test_term_validation_defaults_skip_hgnc() -> None:
     """Gene CURIEs are reported as unverifiable rather than as confabulations.
 
@@ -133,3 +153,42 @@ def test_term_validation_can_be_switched_off(tmp_path) -> None:
     assert "--validate-terms" not in hypothesis_deep_research.build_command(
         record, validate_terms=False, **kwargs
     )
+
+
+def test_hypothesis_research_keeps_reference_validation_off_by_default(
+    tmp_path,
+) -> None:
+    """deep-research-client 0.2.15 validates references unless told not to.
+
+    The hypothesis runner never reference-validated, so after the upgrade it has
+    to say so explicitly, or every run would start resolving citations into the
+    client's own cache in the user's home directory.
+    """
+    record = hypothesis_deep_research.HypothesisRecord(
+        disease_slug="Long_COVID",
+        disease_name="Long COVID",
+        category="Complex",
+        hypothesis_group_id="canonical_persistence_immune_model",
+        hypothesis_label="Persistence",
+        status="EMERGING",
+        data={},
+    )
+    command = hypothesis_deep_research.build_command(
+        record,
+        provider="falcon",
+        output_root=tmp_path,
+        template=tmp_path / "t.md",
+        extra_args=[],
+    )
+
+    assert "--no-validate-references" in command
+    assert "--validate-references" not in command
+
+
+def test_caller_supplied_reference_flags_win() -> None:
+    args = hypothesis_deep_research.reference_validation_args
+    assert args([]) == ["--no-validate-references"]
+    assert args(["--validate-references"]) == []
+    assert args(["--no-validate-references"]) == []
+    assert args(["--validation-cache-dir", "references_cache"]) == []
+    assert args(["--validate-terms"]) == ["--no-validate-references"]
