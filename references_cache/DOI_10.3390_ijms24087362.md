@@ -1,5 +1,6 @@
 ---
 reference_id: DOI:10.3390/ijms24087362
+extractor_version: 1
 title: Evidence of Spaceflight-Induced Adverse Effects on Photoreceptors and Retinal Function in the Mouse Eye
 authors:
 - Xiaowen Mao
@@ -12,7 +13,6 @@ year: '2023'
 doi: 10.3390/ijms24087362
 content_type: abstract_only
 is_preprint: false
-full_text_attempted: true
 ---
 
 # Evidence of Spaceflight-Induced Adverse Effects on Photoreceptors and Retinal Function in the Mouse Eye
