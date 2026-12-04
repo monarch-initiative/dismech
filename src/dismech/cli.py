@@ -282,12 +282,15 @@ def partition_entries_command(
     by: str = typer.Option(
         "omim-ps",
         "--by",
-        help="Grouping criterion (registry: dismech.partition.CRITERIA).",
+        help="Grouping criterion (registry: dismech.partition.CRITERIA), or 'omimps': "
+        "one unit per OMIM phenotypic series in cache/omimps/series_members.tsv, "
+        "whether or not dismech has an entry for it.",
     ),
-    weight: str = typer.Option(
-        "entries",
+    weight: str | None = typer.Option(
+        None,
         "--weight",
-        help="Unit weight function (registry: dismech.partition.WEIGHTS).",
+        help="Unit weight function (registry: dismech.partition.WEIGHTS). "
+        "Default: omim-members with --by omimps, else entries.",
     ),
     seed: int = typer.Option(0, "--seed", help="Seed for tie-breaking."),
     out: Path | None = typer.Option(
@@ -306,7 +309,16 @@ def partition_entries_command(
     links: bool = typer.Option(
         False,
         "--links",
-        help="With --series-dir, also write <participant>.links.md: one prefilled Claude Code on the web session link per series.",
+        help="With --series-dir, also write <participant>.links.md: one prefilled Claude Code on the web session link per series. "
+        "With --by dismech-series or omimps each prompt embeds the series context (see --max-link-length); "
+        "with --by omimps also <series-dir>/_sheet.tsv, one row per series with its counts, prompt and link.",
+    ),
+    max_link_length: int = typer.Option(
+        8000,
+        "--max-link-length",
+        help="With --links --by dismech-series or omimps: longest link written. The full series context is "
+        "embedded when it fits, else a compact table, else a truncated one; lengths and modes go "
+        "to <series-dir>/_links.tsv.",
     ),
     thematic: str = typer.Option(
         "exclude",
@@ -345,11 +357,14 @@ def partition_entries_command(
     from dismech import partition as part
     from dismech.repo_root import repo_root
 
-    if by not in part.CRITERIA:
+    if by not in part.CRITERIA and by not in part.UNIT_SOURCES:
         raise typer.BadParameter(
-            f"unknown criterion {by!r}; choose from {sorted(part.CRITERIA)}",
+            f"unknown criterion {by!r}; choose from "
+            f"{sorted(part.CRITERIA) + sorted(part.UNIT_SOURCES)}",
             param_hint="--by",
         )
+    if weight is None:
+        weight = part.UNIT_SOURCES.get(by, "entries")
     if weight not in part.WEIGHTS:
         raise typer.BadParameter(
             f"unknown weight {weight!r}; choose from {sorted(part.WEIGHTS)}",
@@ -379,8 +394,25 @@ def partition_entries_command(
     kb_cache.default_off()
     root = repo_root()
     kb = part.load_kb(root)
-    criterion = part.CRITERIA[by](kb)
     thematic_kinds = []
+    contexts = {}
+    if by == "omimps":
+        from dismech import series_context as sc
+
+        sx = part.build_series_index(kb)
+        omimps = sc.load_members(root)
+        kb_index = sc.kb_mondo_index(kb.entries, root)
+        model_index = sc.omimps_model_index(kb, omimps)
+        contexts = {
+            sid: sc.build_omimps_context(
+                sid, kb, omimps, sx, root, kb_index, model_index
+            )
+            for sid in omimps.series
+        }
+        units = sc.omimps_units(contexts, omimps)
+        unkeyed = []
+    else:
+        criterion = part.CRITERIA[by](kb)
     if by == "dismech-series":
         from dismech import series_context as sc
 
@@ -397,7 +429,8 @@ def partition_entries_command(
             criterion = part.build_dismech_series_criterion(kb, keep)
         if thematic_out is None and series_dir is not None:
             thematic_out = series_dir / "_thematic-series.tsv"
-    units, unkeyed = part.build_units(kb.entries, criterion)
+    if by != "omimps":
+        units, unkeyed = part.build_units(kb.entries, criterion)
     assignment = part.partition(units, names, part.WEIGHTS[weight], seed=seed)
 
     if out is None:
@@ -406,14 +439,23 @@ def partition_entries_command(
         out.parent.mkdir(parents=True, exist_ok=True)
         with out.open("w", encoding="utf-8", newline="") as stream:
             part.write_assignments(assignment, stream)
+    if by == "omimps":
+        unmodelled = sum(1 for u in units if not u.entries)
+        counted = (
+            f"{len(units)} OMIM phenotypic series ({sum(u.members for u in units)} "
+            f"OMIM members) assigned to {len(names)} people; {unmodelled} series "
+            "have no dismech entry modelling them"
+        )
+    else:
+        counted = (
+            f"{len(units)} units, {sum(len(u.entries) for u in units)} entries "
+            f"assigned to {len(names)} people; {len(unkeyed)} of "
+            f"{len(kb.entries)} entries have no {by} key and are excluded"
+        )
     report = "\n".join(
         [
             f"criterion: {by}; weight: {weight}; seed: {seed}",
-            (
-                f"{len(units)} units, {sum(len(u.entries) for u in units)} entries "
-                f"assigned to {len(names)} people; {len(unkeyed)} of "
-                f"{len(kb.entries)} entries have no {by} key and are excluded"
-            ),
+            counted,
             part.summary_table(assignment),
         ]
     )
@@ -430,9 +472,42 @@ def partition_entries_command(
             + ")"
             + (f"; listed in {thematic_out}" if thematic_out else "")
         )
+    link = part.session_link
+    if links and by in ("dismech-series", "omimps"):
+        if by == "dismech-series":
+            kb_index = sc.kb_mondo_index(kb.entries, root)
+            contexts = {
+                name: sc.build_context(name, kb, omimps, sx, root, kb_index)
+                for units_ in assignment.values()
+                for name in part.series_names(units_)
+            }
+        else:
+            contexts = {ctx.name: ctx for ctx in contexts.values()}
+        fitted = {
+            name: sc.fit_link(ctx, max_link_length) for name, ctx in contexts.items()
+        }
+
+        def link(name: str) -> str:
+            return fitted[name].url
+
+        report += "\n" + sc.link_report(list(fitted.values()), max_link_length)
+        series_dir.mkdir(parents=True, exist_ok=True)
+        (series_dir / "_links.tsv").write_text(
+            "series\tmode\tlength\n"
+            + "".join(
+                f"{f.series}\t{f.mode}\t{len(f.url)}\n"
+                for f in sorted(fitted.values(), key=lambda f: f.series)
+            ),
+            encoding="utf-8",
+        )
+        if by == "omimps":
+            with (series_dir / "_sheet.tsv").open(
+                "w", encoding="utf-8", newline=""
+            ) as stream:
+                sc.write_sheet(assignment, contexts, fitted, stream)
     typer.echo(report, err=True)
     if series_dir is not None:
-        part.write_series_lists(assignment, series_dir, links=links)
+        part.write_series_lists(assignment, series_dir, links=links, link=link)
     if thematic_out is not None and thematic_kinds:
         thematic_out.parent.mkdir(parents=True, exist_ok=True)
         thematic_out.write_text(
@@ -454,10 +529,16 @@ def partition_entries_command(
 @app.command("series-context")
 def series_context_command(
     name: str = typer.Argument(
-        ..., help="A dismech series name, as in a partition-entries series list."
+        ...,
+        help="A dismech series name, an OMIMPS id, or an OMIM phenotypic-series "
+        "label, as in a partition-entries series list.",
     ),
 ) -> None:
     """Print one series' OMIM phenotypic-series members and their dismech match.
+
+    An OMIMPS id (or a name containing one) is reported as that OMIM
+    phenotypic series, with the dismech entries and groupings modelling it.
+    Otherwise a dismech series of that name wins, then an OMIM series label.
 
     Lists every OMIM member of the series' phenotypic series (OMIM id, title,
     causal genes, MONDO class) with the dismech entry or subtype row that covers
