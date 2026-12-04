@@ -39,9 +39,14 @@ Skip when:
 
 ## Inputs
 
-- **Series name** (required). If it matches neither a disorder `name` nor a
-  grouping `name`, stop and say so. Do not guess at a near match: two entries
-  can differ only by a subtype qualifier.
+- **Series name or OMIM phenotypic series** (required). Either a dismech
+  series (a disorder or grouping `name`), or an OMIM phenotypic series given as
+  `OMIMPS:nnnnnn` or `<OMIM label> (OMIMPS:nnnnnn)`. An OMIM series may have no
+  dismech entry or grouping yet; the series context says which entries and
+  groupings model it, and if none does, deciding between a grouping and a
+  disorder entry (below) is the first job. A dismech series name that matches
+  neither a disorder `name` nor a grouping `name`: stop and say so. Do not
+  guess at a near match: two entries can differ only by a subtype qualifier.
 
 ```bash
 rg -l "^name: <Series Name>$" kb/disorders kb/groupings
@@ -52,7 +57,7 @@ entries; use that instead of querying.
 
 ## Preliminary mapping of items
 
-If the prompt does not include a list of the members of the series, run `just series-context "<Series Name>"` first: it prints every OMIM member of the series with its gene and MONDO class, and the dismech entry covering it, offline.
+If the prompt does not include a list of the members of the series, run `just series-context "<Series Name>"` (or `just series-context OMIMPS:<n>`) first: it prints every OMIM member of the series with its gene and MONDO class, and the dismech entry covering it, offline.
 A gene cell of `-` means Mondo's OMIM ingest records no causal gene for that member, not that none is known.
 The Status column separates members covered in the series, members with an entry elsewhere in `kb/disorders/` (link or list that entry; do not create a duplicate), and members with no entry anywhere.
 
