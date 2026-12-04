@@ -15,7 +15,7 @@ content_type: "structured_record"
 
 ## Definition
 
-Congenital myasthenic syndrome (CMS) is a group of genetic disorders of impaired neuromuscular transmission at the motor endplate characterized by fatigable muscle weakness.
+A rare genetic neuromuscular disease characterized by impaired transmission at the neuromuscular junction, typically presenting in infancy or childhood, although later onset is possible. The hallmark symptom is muscle fatigability, frequently accompanied by ocular manifestations (ptosis, ophthalmoparesis), bulbar involvement (dysphagia), a generalized weakness, which can lead to potentially life-threatening respiratory insufficiency.
 
 ## Inheritance
 
@@ -146,11 +146,22 @@ Congenital myasthenic syndrome (CMS) is a group of genetic disorders of impaired
 | OMIM:616720 | Broader |
 | OMIM:617143 | Broader |
 | OMIM:617239 | Broader |
+| OMIM:618197 | Broader |
+| OMIM:618198 | Broader |
+| OMIM:618323 | Broader |
 | OMIM:619461 | Broader |
+| OMIM:620451 | Broader |
+| OMIM:621455 | Narrower |
 | UMLS:C0751882 | Exact |
+
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:98124 | OBSOLETE: Channelopathy due to a skeletal muscle acetylcholine receptor defect | Referred to | ORPHA:590 | Congenital myasthenic syndrome |
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=590)
