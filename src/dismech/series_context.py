@@ -17,7 +17,8 @@ Two jobs:
 
 Members are matched to dismech on MONDO identifiers: an entry's
 ``disease_term``, its ``has_subtypes[].subtype_term``, and its
-``skos:exactMatch`` MONDO mappings.
+``skos:exactMatch`` or ``skos:narrowMatch`` MONDO mappings
+(:data:`COVERING_PREDICATES`).
 """
 
 from __future__ import annotations
@@ -30,7 +31,17 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import IO
 
-from dismech.partition import KB, Entry, SeriesIndex, build_series_index
+from dismech.partition import (
+    KB,
+    SERIES_SKILL,
+    Entry,
+    GroupKey,
+    SeriesIndex,
+    Unit,
+    build_series_index,
+    session_link,
+    session_prompt,
+)
 
 COLUMNS = [
     "series_id",
@@ -477,76 +488,116 @@ def _cell(text: str) -> str:
     return str(text).replace("|", "\\|")
 
 
-def series_context(
-    name: str,
-    kb: KB,
-    index: OmimpsIndex,
-    series_index: SeriesIndex | None = None,
-    root: Path | None = None,
-) -> str:
-    """Markdown context for one dismech series: OMIM members and their dismech match.
+@dataclass
+class MemberRow:
+    """One OMIM member and the dismech items covering it (empty when none)."""
 
-    Raises ``KeyError`` when ``name`` is not a dismech series.
+    member: Member
+    hits: list[DismechItem]
+    gene_match: bool = False
+    elsewhere: list[KbMatch] = field(default_factory=list)
+
+    @property
+    def status(self) -> str:
+        """:data:`IN_SERIES`, :data:`ELSEWHERE` or :data:`MISSING`."""
+        if self.hits:
+            return IN_SERIES
+        return ELSEWHERE if self.elsewhere else MISSING
+
+    @property
+    def where(self) -> str:
+        if self.elsewhere and not self.hits:
+            return "; ".join(k.describe() for k in self.elsewhere)
+        suffix = " (gene match)" if self.gene_match else ""
+        return "; ".join(f"{i.label}{suffix}" for i in self.hits)
+
+
+@dataclass
+class SeriesBlock:
+    """One OMIM phenotypic series of a dismech series, with how it was found."""
+
+    id: str
+    label: str
+    how: str
+    rows: list[MemberRow]
+
+
+@dataclass
+class SeriesContext:
+    """Everything :func:`render_context` and :func:`render_compact` print."""
+
+    name: str
+    kind: str
+    path: str
+    entries: int
+    classification: SeriesKind
+    blocks: list[SeriesBlock]
+    unmatched: list[DismechItem]
+    #: The ``just series-context`` argument that reprints this context.
+    key: str = ""
+    #: For an OMIM phenotypic series context, the dismech entries and groupings
+    #: modelling the series (possibly none); ``None`` for a dismech series.
+    modelled_by: list[str] | None = None
+    #: The disorder entries counted in ``entries``.
+    entry_list: list[Entry] = field(default_factory=list)
+
+    @property
+    def command(self) -> str:
+        return f'just series-context "{self.key or self.name}"'
+
+    @property
+    def is_omimps(self) -> bool:
+        return self.modelled_by is not None
+
+    def counts(self) -> dict[str, int]:
+        """How many OMIM members are in each of the three states."""
+        out = {IN_SERIES: 0, ELSEWHERE: 0, MISSING: 0}
+        for b in self.blocks:
+            for r in b.rows:
+                out[r.status] += 1
+        return out
+
+    def counts_line(self) -> str:
+        c = self.counts()
+        return (
+            f"OMIM members: {c[IN_SERIES]} covered in the series, "
+            f"{c[ELSEWHERE]} with an entry elsewhere in kb/disorders "
+            f"(not in the series), {c[MISSING]} with no entry anywhere."
+        )
+
+
+def _match_members(
+    found: Sequence[tuple[str, str]],
+    items: Sequence[DismechItem],
+    index: OmimpsIndex,
+    kb_index: dict[str, list[KbMatch]],
+) -> tuple[list[SeriesBlock], set[DismechItem]]:
+    """One :class:`SeriesBlock` per OMIM phenotypic series in ``found``.
+
+    Each member is matched to ``items`` on MONDO id; failing that, to an entry
+    anywhere else in the KB (``kb_index``); failing that, to an item sharing
+    a causal gene. Returns the blocks and the items that matched a member.
     """
-    sx = series_index or build_series_index(kb)
-    node = sx.resolve(name)
-    entries = sx.entries_under(node)
-    root_doc = sx.document(node)
-    kind = "grouping" if node.startswith("grouping:") else "disorder entry"
-    lines = [f"# Series context: {name}", ""]
-    lines.append(
-        f"dismech series: {kind} `{sx.path(node, root)}`; disorder entries: {len(entries)}"
-    )
-    sk = classify_series(node, sx, index)
-    lines.append(f"Classification: {sk.kind} ({sk.reason})")
-    items = dismech_items(entries, root)
+    series_paths = {i.path for i in items}
     by_mondo: dict[str, list[DismechItem]] = {}
     for item in items:
         for mid in item.mondo_ids:
             by_mondo.setdefault(mid, []).append(item)
-
-    found = series_omimps(root_doc, index)
     matched: set[DismechItem] = set()
-    kb_index = kb_mondo_index(kb.entries, root)
-    series_paths = {i.path for i in items}
-    counts = {IN_SERIES: 0, ELSEWHERE: 0, MISSING: 0}
-    counts_at = len(lines)
-    if not found:
-        lines += [
-            "",
-            (
-                "No OMIM phenotypic series: the series carries no `omimps_mappings`, and "
-                "no MONDO id naming it is exactMatch to an `OMIMPS:` id in "
-                "`cache/omimps/series_members.tsv`."
-            ),
-        ]
+    blocks: list[SeriesBlock] = []
     for sid, how in found:
         series = index.series.get(sid)
         label = series.label if series else "(not in cache/omimps/series_members.tsv)"
-        members = series.members if series else []
-        lines += [
-            "",
-            f"## {sid} {label}",
-            "",
-            f"Found via {how}. {len(members)} OMIM members.",
-            "",
-        ]
-        if not members:
-            continue
-        lines += [
-            "| OMIM | Title | Gene(s) | MONDO | Status | dismech |",
-            "|---|---|---|---|---|---|",
-        ]
-        rows = []
-        for m in members:
+        rows: list[MemberRow] = []
+        for m in series.members if series else []:
             hits = sorted(
                 {i for mid in m.mondo_ids for i in by_mondo.get(mid, [])},
                 key=lambda i: i.label,
             )
-            where = "; ".join(i.label for i in hits)
-            status = IN_SERIES if hits else ""
+            gene_match = False
+            elsewhere: list[KbMatch] = []
             if not hits:
-                outside = sorted(
+                elsewhere = sorted(
                     {
                         k
                         for mid in m.mondo_ids
@@ -555,56 +606,379 @@ def series_context(
                     },
                     key=lambda k: k.label,
                 )
-                if outside:
-                    status = ELSEWHERE
-                    where = "; ".join(k.describe() for k in outside)
-            if not status and m.genes:
+            if not hits and not elsewhere and m.genes:
                 hits = sorted(
                     {i for i in items if i.genes & set(m.genes)}, key=lambda i: i.label
                 )
-                if hits:
-                    status = IN_SERIES
-                    where = "; ".join(f"{i.label} (gene match)" for i in hits)
+                gene_match = bool(hits)
             matched.update(hits)
-            status = status or MISSING
-            counts[status] += 1
-            rows.append(
-                f"| {m.omim_id} | {_cell(m.title)} | {', '.join(m.genes) or '-'} | "
-                f"{', '.join(m.mondo_ids) or '-'} | {status} | "
-                f"{_cell(where or 'no dismech entry yet')} |"
-            )
-        lines += rows
+            rows.append(MemberRow(m, hits, gene_match, elsewhere))
+        blocks.append(SeriesBlock(sid, label, how, rows))
+    return blocks, matched
 
-    if found:
-        lines.insert(
-            counts_at,
-            (
-                f"OMIM members: {counts[IN_SERIES]} covered in the series, "
-                f"{counts[ELSEWHERE]} with an entry elsewhere in kb/disorders "
-                f"(not in the series), {counts[MISSING]} with no entry anywhere."
-            ),
-        )
+
+def build_context(
+    name: str,
+    kb: KB,
+    index: OmimpsIndex,
+    series_index: SeriesIndex | None = None,
+    root: Path | None = None,
+    kb_index: dict[str, list[KbMatch]] | None = None,
+) -> SeriesContext:
+    """Match the OMIM members of a dismech series' phenotypic series to dismech.
+
+    A member no series item covers is looked up across all of ``kb`` (pass
+    ``kb_index`` from :func:`kb_mondo_index` to reuse one across calls).
+    Raises ``KeyError`` when ``name`` is not a dismech series.
+    """
+    sx = series_index or build_series_index(kb)
+    kb_index = kb_mondo_index(kb.entries, root) if kb_index is None else kb_index
+    node = sx.resolve(name)
+    entries = sx.entries_under(node)
+    items = dismech_items(entries, root)
+    found = series_omimps(sx.document(node), index)
+    blocks, matched = _match_members(found, items, index, kb_index)
+
     series_mondo = {
         m
         for sid, _ in found
         if sid in index.series
         for m in index.series[sid].mondo_ids
     }
-    unmatched = [
-        i for i in items if i not in matched and not (i.mondo_ids & series_mondo)
+    return SeriesContext(
+        name=name,
+        kind="grouping" if node.startswith("grouping:") else "disorder entry",
+        path=sx.path(node, root),
+        entries=len(entries),
+        classification=classify_series(node, sx, index),
+        blocks=blocks,
+        unmatched=[
+            i for i in items if i not in matched and not (i.mondo_ids & series_mondo)
+        ],
+    )
+
+
+# --- the context table for one OMIM phenotypic series ---------------------
+
+OMIMPS_ID = re.compile(r"OMIMPS:\d+")
+
+
+def omimps_display(series: Series) -> str:
+    """How a phenotypic series is named in lists and prompts: label, then id.
+
+    >>> omimps_display(Series("OMIMPS:209900", "Bardet-Biedl syndrome"))
+    'Bardet-Biedl syndrome (OMIMPS:209900)'
+    """
+    return f"{series.label} ({series.id})"
+
+
+def resolve_omimps(name: str, index: OmimpsIndex) -> str:
+    """The ``OMIMPS:`` id named by ``name``: an id, a display name, or a label.
+
+    An ``OMIMPS:`` id anywhere in ``name`` wins; otherwise ``name`` must equal
+    one series label, ignoring case. Raises ``KeyError`` otherwise.
+
+    >>> idx = OmimpsIndex({"OMIMPS:1": Series("OMIMPS:1", "One syndrome")})
+    >>> resolve_omimps("OMIMPS:1", idx), resolve_omimps("one SYNDROME", idx)
+    ('OMIMPS:1', 'OMIMPS:1')
+    >>> resolve_omimps("One syndrome (OMIMPS:1)", idx)
+    'OMIMPS:1'
+    >>> resolve_omimps("OMIMPS:2", idx)
+    Traceback (most recent call last):
+    ...
+    KeyError: 'OMIMPS:2 is not in cache/omimps/series_members.tsv'
+    """
+    found = OMIMPS_ID.search(name)
+    if found:
+        if found.group(0) in index.series:
+            return found.group(0)
+        raise KeyError(f"{found.group(0)} is not in cache/omimps/series_members.tsv")
+    folded = [
+        s.id for s in index.series.values() if s.label.casefold() == name.casefold()
     ]
-    heading = (
+    if len(folded) == 1:
+        return folded[0]
+    raise KeyError(f"{name!r} is not an OMIM phenotypic series label")
+
+
+def omimps_model_index(kb: KB, index: OmimpsIndex) -> dict[str, list[tuple[str, str]]]:
+    """For every phenotypic series, the dismech entries and groupings modelling it.
+
+    A node models a series when it (or one of its subtype rows) carries the
+    series in ``omimps_mappings``, or when its own MONDO id (``disease_term``
+    or an ``exactMatch`` mapping) is ``exactMatch`` to the series in Mondo.
+    Grouping nodes are prefixed ``grouping:``, as in :class:`SeriesIndex`.
+
+    >>> idx = OmimpsIndex({"OMIMPS:1": Series("OMIMPS:1", "one", ("MONDO:9",))})
+    >>> a = Entry("A", Path("A.yaml"), {"disease_term": {"term": {"id": "MONDO:9"}}})
+    >>> g = {"name": "G", "mappings": {"omimps_mappings": [{"term": {"id": "OMIMPS:1"}}]}}
+    >>> omimps_model_index(KB([a], {"G": g}), idx)
+    {'OMIMPS:1': [('A', 'MONDO:9 exactMatch OMIMPS:1'), ('grouping:G', 'omimps_mappings')]}
+    """
+    from dismech.partition import _walk_omimps
+
+    by_mondo = index.by_mondo()
+    docs = [(e.name, e.data) for e in kb.entries] + [
+        (f"grouping:{g}", d) for g, d in kb.groupings.items()
+    ]
+    found: dict[str, dict[str, str]] = {}
+    for node, doc in docs:
+        for k in _walk_omimps(doc):
+            found.setdefault(k.id, {})[node] = "omimps_mappings"
+        for mid in sorted(_mondo_ids(doc)):
+            for sid in by_mondo.get(mid, ()):
+                found.setdefault(sid, {}).setdefault(node, f"{mid} exactMatch {sid}")
+    return {sid: sorted(nodes.items()) for sid, nodes in sorted(found.items())}
+
+
+def build_omimps_context(
+    name: str,
+    kb: KB,
+    index: OmimpsIndex,
+    series_index: SeriesIndex | None = None,
+    root: Path | None = None,
+    kb_index: dict[str, list[KbMatch]] | None = None,
+    model_index: dict[str, list[tuple[str, str]]] | None = None,
+) -> SeriesContext:
+    """Match the OMIM members of one phenotypic series to dismech.
+
+    ``name`` is an ``OMIMPS:`` id or a series label (:func:`resolve_omimps`).
+    A member is *in series* when an entry or subtype row at or below a node
+    modelling the series (:func:`omimps_model_index`; pass one to reuse it) covers it, *entry elsewhere*
+    when some other entry names its MONDO class, and *no entry* otherwise.
+    Raises ``KeyError`` when ``name`` names no series.
+    """
+    sid = resolve_omimps(name, index)
+    series = index.series[sid]
+    sx = series_index or build_series_index(kb)
+    kb_index = kb_mondo_index(kb.entries, root) if kb_index is None else kb_index
+    if model_index is None:
+        model_index = omimps_model_index(kb, index)
+    models = model_index.get(sid, [])
+    entries = sorted(
+        {e for node, _ in models for e in sx.entries_under(node)},
+        key=lambda e: e.name,
+    )
+    items = dismech_items(entries, root)
+    blocks, matched = _match_members(
+        [(sid, "cache/omimps/series_members.tsv")], items, index, kb_index
+    )
+    return SeriesContext(
+        name=omimps_display(series),
+        kind="OMIM phenotypic series",
+        path=sid,
+        entries=len(entries),
+        classification=SeriesKind(
+            series.label, "mendelian", "OMIM phenotypic series", len(entries)
+        ),
+        blocks=blocks,
+        unmatched=[
+            i
+            for i in items
+            if i not in matched and not (i.mondo_ids & set(series.mondo_ids))
+        ],
+        key=sid,
+        entry_list=entries,
+        modelled_by=[
+            f"{node.removeprefix('grouping:')} "
+            f"({'grouping' if node.startswith('grouping:') else 'disorder entry'} "
+            f"`{sx.path(node, root)}`, {how})"
+            for node, how in models
+        ],
+    )
+
+
+def omimps_units(contexts: dict[str, SeriesContext], index: OmimpsIndex) -> list[Unit]:
+    """One partition unit per OMIM phenotypic series.
+
+    ``contexts`` maps each ``OMIMPS:`` id to its :func:`build_omimps_context`.
+    A unit's entries are the disorder entries modelling the series (often
+    none), and ``members`` its OMIM member count, the ``omim-members`` weight.
+    """
+    units = []
+    for sid, series in sorted(index.series.items()):
+        ctx = contexts[sid]
+        units.append(
+            Unit(
+                id=sid,
+                label=ctx.name,
+                entries=list(ctx.entry_list),
+                keys=[GroupKey(sid, ctx.name)],
+                members=len(series.members),
+            )
+        )
+    return units
+
+
+def context_for(
+    name: str,
+    kb: KB,
+    index: OmimpsIndex,
+    series_index: SeriesIndex | None = None,
+    root: Path | None = None,
+) -> SeriesContext:
+    """The context for ``name``: an ``OMIMPS:`` id, a dismech series, or an OMIM label.
+
+    An ``OMIMPS:`` id is always an OMIM phenotypic series. Otherwise a dismech
+    series of that name wins, and an OMIM series label is tried last.
+    """
+    if OMIMPS_ID.search(name):
+        return build_omimps_context(name, kb, index, series_index, root)
+    try:
+        return build_context(name, kb, index, series_index, root)
+    except KeyError:
+        try:
+            return build_omimps_context(name, kb, index, series_index, root)
+        except KeyError:
+            raise KeyError(
+                f"{name!r} is neither a dismech series nor an OMIM phenotypic series"
+            ) from None
+
+
+NO_OMIMPS = (
+    "No OMIM phenotypic series: the series carries no `omimps_mappings`, and "
+    "no MONDO id naming it is exactMatch to an `OMIMPS:` id in "
+    "`cache/omimps/series_members.tsv`."
+)
+
+
+def _unmatched_heading(ctx: SeriesContext) -> str:
+    return (
         "dismech entries and subtype rows matching no OMIM member"
-        if found
+        if ctx.blocks
         else "dismech entries and subtype rows in the series"
     )
-    lines += ["", f"## {heading}", ""]
-    if not unmatched:
+
+
+def _modelled_line(ctx: SeriesContext) -> str:
+    models = "; ".join(ctx.modelled_by or []) or (
+        "nothing yet (no entry or grouping carries this OMIMPS id in "
+        "`omimps_mappings`, or its MONDO class)"
+    )
+    return (
+        f"OMIM phenotypic series {ctx.path}. Modelled in dismech by: {models}. "
+        f"Disorder entries at or below those: {ctx.entries}."
+    )
+
+
+def render_context(ctx: SeriesContext) -> str:
+    """The full Markdown table ``just series-context`` prints."""
+    lines = [f"# Series context: {ctx.name}", ""]
+    if ctx.is_omimps:
+        lines.append(_modelled_line(ctx))
+    else:
+        lines.append(
+            f"dismech series: {ctx.kind} `{ctx.path}`; disorder entries: {ctx.entries}"
+        )
+        sk = ctx.classification
+        lines.append(f"Classification: {sk.kind} ({sk.reason})")
+    if ctx.blocks:
+        lines.append(ctx.counts_line())
+    else:
+        lines += ["", NO_OMIMPS]
+    for b in ctx.blocks:
+        lines += [
+            "",
+            f"## {b.id} {b.label}",
+            "",
+            f"Found via {b.how}. {len(b.rows)} OMIM members.",
+            "",
+        ]
+        if not b.rows:
+            continue
+        lines += [
+            "| OMIM | Title | Gene(s) | MONDO | Status | dismech |",
+            "|---|---|---|---|---|---|",
+        ]
+        for r in b.rows:
+            m = r.member
+            lines.append(
+                f"| {m.omim_id} | {_cell(m.title)} | {', '.join(m.genes) or '-'} | "
+                f"{', '.join(m.mondo_ids) or '-'} | {r.status} | "
+                f"{_cell(r.where or 'no dismech entry yet')} |"
+            )
+    lines += ["", f"## {_unmatched_heading(ctx)}", ""]
+    if not ctx.unmatched:
         lines.append("None.")
-    for i in unmatched:
+    for i in ctx.unmatched:
         mondo = ", ".join(sorted(i.mondo_ids)) or "no MONDO id"
         lines.append(f"- {i.label} (`{i.path}`; {mondo})")
     return "\n".join(lines) + "\n"
+
+
+def render_compact(ctx: SeriesContext, limit: int | None = None) -> str:
+    """A shorter table: OMIM id, title and dismech entry (or ``none``) per member.
+
+    ``limit`` keeps only the first ``limit`` rows, OMIM members first and then
+    the unmatched dismech items, and says how many were left out and which
+    command prints them all.
+    """
+    budget = [limit]
+
+    def take() -> bool:
+        if budget[0] is None:
+            return True
+        if budget[0] <= 0:
+            return False
+        budget[0] -= 1
+        return True
+
+    lines = (
+        [f"Series context for {ctx.name}.", _modelled_line(ctx)]
+        if ctx.is_omimps
+        else [
+            (
+                f"Series context for {ctx.name} ({ctx.kind} `{ctx.path}`, "
+                f"{ctx.entries} disorder entries; {ctx.classification.kind})."
+            )
+        ]
+    )
+    if ctx.blocks:
+        lines.append(ctx.counts_line())
+    else:
+        lines += ["", NO_OMIMPS]
+    hidden = 0
+    for b in ctx.blocks:
+        lines += ["", f"{b.id} {b.label}: {len(b.rows)} OMIM members.", ""]
+        if not b.rows:
+            continue
+        lines += ["| OMIM | Title | Status | dismech |", "|---|---|---|---|"]
+        for r in b.rows:
+            if not take():
+                hidden += 1
+                continue
+            lines.append(
+                f"| {r.member.omim_id} | {_cell(r.member.title)} | {r.status} | "
+                f"{_cell(r.where or 'none')} |"
+            )
+    lines += ["", f"{_unmatched_heading(ctx)}:"]
+    if not ctx.unmatched:
+        lines.append("None.")
+    for i in ctx.unmatched:
+        if take():
+            lines.append(f"- {i.label}")
+        else:
+            hidden += 1
+    if hidden:
+        lines += [
+            "",
+            (f"{hidden} more rows not shown: run `{ctx.command}` for the rest."),
+        ]
+    return "\n".join(lines) + "\n"
+
+
+def series_context(
+    name: str,
+    kb: KB,
+    index: OmimpsIndex,
+    series_index: SeriesIndex | None = None,
+    root: Path | None = None,
+) -> str:
+    """Markdown context for a dismech series or an OMIM phenotypic series (:func:`context_for`).
+
+    Raises ``KeyError`` when ``name`` is neither.
+    """
+    return render_context(context_for(name, kb, index, series_index, root))
 
 
 # --- Mendelian vs thematic series ----------------------------------------
@@ -632,6 +1006,10 @@ MENDELIAN_INHERITANCE = {
     "HP:0025352": "Typically de novo",
     "HP:0034338": "Imprinted",
 }
+
+#: Gene-disease validity tiers that count as an established single-gene cause.
+#: Limited, disputed, refuted and no-known-relationship tiers do not.
+SUPPORTED_VALIDITY = {"DEFINITIVE", "STRONG", "MODERATE", "SUPPORTIVE"}
 
 #: ``Genetic.variant_origin`` values that make a causative gene a germline one.
 GERMLINE_ORIGINS = {"GERMLINE", "DE_NOVO", "GERMLINE_AND_SOMATIC"}
@@ -688,8 +1066,12 @@ def entry_is_mendelian(doc: dict) -> bool:
     True
     >>> entry_is_mendelian({"genetic": [{"relationship_type": "CAUSATIVE", "variant_origin": "SOMATIC"}]})
     False
-    >>> entry_is_mendelian({"genetic": [{"gene_disease_validity": [{"classified_by": "CLINGEN"}]}]})
+    >>> entry_is_mendelian({"genetic": [{"gene_disease_validity": [
+    ...     {"classified_by": "CLINGEN", "validity_classification": "MODERATE"}]}]})
     True
+    >>> entry_is_mendelian({"genetic": [{"gene_disease_validity": [
+    ...     {"classified_by": "CLINGEN", "validity_classification": "REFUTED"}]}]})
+    False
     """
     if any(_is_mendelian_mode(b) for b in _inheritance_blocks(doc)):
         return True
@@ -701,7 +1083,11 @@ def entry_is_mendelian(doc: dict) -> bool:
             and g.get("variant_origin") in GERMLINE_ORIGINS
         ):
             return True
-        if g.get("gene_disease_validity"):
+        if any(
+            isinstance(a, dict)
+            and a.get("validity_classification") in SUPPORTED_VALIDITY
+            for a in g.get("gene_disease_validity") or []
+        ):
             return True
     return False
 
@@ -734,3 +1120,156 @@ def classify_series(node: str, sx: SeriesIndex, index: OmimpsIndex) -> SeriesKin
     return SeriesKind(
         name, kind, f"{n} of {len(entries)} entries Mendelian", len(entries)
     )
+
+
+# --- Session links carrying the context ---------------------------------
+
+#: Longest session link written, in characters. Browsers and mail clients
+#: handle far longer URLs, but some link shorteners, chat clients and proxies
+#: cut off around 8,000; staying under it keeps a link usable when forwarded.
+MAX_LINK_LENGTH = 8000
+
+
+def context_prompt(series: str, context: str, key: str | None = None) -> str:
+    """A session's first message with the series context embedded.
+
+    ``key`` is the ``just series-context`` argument when it differs from
+    ``series``; an ``OMIMPS:`` key names the series as an OMIM phenotypic series.
+
+    >>> print(context_prompt("S", "TABLE"))
+    Use the comprehensively-curate-phenotypic-series skill on the series: S. Its series context, the output of `just series-context "S"` when this link was made, is below; rerun that command if you need the current state.
+    <BLANKLINE>
+    TABLE
+    >>> print(context_prompt("Bardet-Biedl syndrome (OMIMPS:209900)", "T", "OMIMPS:209900"))
+    Use the comprehensively-curate-phenotypic-series skill on the OMIM phenotypic series: Bardet-Biedl syndrome (OMIMPS:209900). Its series context, the output of `just series-context "OMIMPS:209900"` when this link was made, is below; rerun that command if you need the current state.
+    <BLANKLINE>
+    T
+    """
+    key = key or series
+    what = "OMIM phenotypic series" if OMIMPS_ID.fullmatch(key) else "series"
+    return (
+        f"Use the {SERIES_SKILL} skill on the {what}: {series}. "
+        f'Its series context, the output of `just series-context "{key}"` '
+        "when this link was made, is below; rerun that command if you need the "
+        f"current state.\n\n{context}"
+    )
+
+
+@dataclass(frozen=True)
+class FittedLink:
+    """A session link, its prompt, and how much of the series context it carries.
+
+    ``mode`` is ``full`` (the whole table), ``compact`` (OMIM id, title and
+    dismech entry per member), ``truncated`` (compact, cut short with a
+    pointer to ``just series-context``) or ``command`` (no table at all; only
+    when even the header does not fit).
+    """
+
+    series: str
+    url: str
+    mode: str
+    prompt: str = ""
+
+
+def fit_link(ctx: SeriesContext, cap: int = MAX_LINK_LENGTH) -> FittedLink:
+    """The most complete session link for ``ctx`` that stays within ``cap`` characters."""
+
+    def fitted(context: str | None, mode: str) -> FittedLink:
+        prompt = (
+            session_prompt(ctx.name)
+            if context is None
+            else context_prompt(ctx.name, context, ctx.key)
+        )
+        return FittedLink(ctx.name, session_link(ctx.name, prompt), mode, prompt)
+
+    link = fitted(render_context(ctx), "full")
+    if len(link.url) <= cap:
+        return link
+    link = fitted(render_compact(ctx), "compact")
+    if len(link.url) <= cap:
+        return link
+    lo, hi, best = 0, sum(len(b.rows) for b in ctx.blocks) + len(ctx.unmatched), None
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        candidate = fitted(render_compact(ctx, mid), "truncated")
+        if len(candidate.url) <= cap:
+            best, lo = candidate, mid + 1
+        else:
+            hi = mid - 1
+    if best is not None:
+        return best
+    return fitted(None, "command")
+
+
+SHEET_COLUMNS = [
+    "name",
+    "omimps",
+    "series",
+    "omim_members",
+    "covered",
+    "existing_elsewhere",
+    "truly_missing",
+    "prompt",
+    "url",
+]
+
+
+def write_sheet(
+    assignment: dict[str, list[Unit]],
+    contexts: dict[str, SeriesContext],
+    fitted: dict[str, FittedLink],
+    stream: IO[str],
+) -> int:
+    """One TSV row per assigned OMIM phenotypic series; return the row count.
+
+    ``contexts`` and ``fitted`` are keyed by the series display name. The
+    multi-line prompt is quoted, so the file opens as one row per series in a
+    spreadsheet.
+    """
+    writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
+    writer.writerow(SHEET_COLUMNS)
+    rows = 0
+    for person, units in assignment.items():
+        for unit in sorted(units, key=lambda u: (-u.weight, u.id)):
+            ctx = contexts[unit.label]
+            c = ctx.counts()
+            series = ctx.classification.name
+            link = fitted[unit.label]
+            writer.writerow(
+                [
+                    person,
+                    ctx.key,
+                    series,
+                    sum(len(b.rows) for b in ctx.blocks),
+                    c[IN_SERIES],
+                    c[ELSEWHERE],
+                    c[MISSING],
+                    link.prompt,
+                    link.url,
+                ]
+            )
+            rows += 1
+    return rows
+
+
+def link_report(links: Sequence[FittedLink], cap: int) -> str:
+    """How many links carry each amount of context, and their length spread.
+
+    >>> print(link_report([FittedLink("A", "x" * 10, "full"),
+    ...                    FittedLink("B", "x" * 30, "compact")], 8000))
+    session links (cap 8000 chars): full 1, compact 1, truncated 0, command 0; length min 10, median 20, max 30
+    """
+    counts = {m: 0 for m in ("full", "compact", "truncated", "command")}
+    for f in links:
+        counts[f.mode] += 1
+    lengths = sorted(len(f.url) for f in links)
+    if lengths:
+        n = len(lengths)
+        median = (
+            lengths[n // 2] if n % 2 else (lengths[n // 2 - 1] + lengths[n // 2]) // 2
+        )
+        spread = f"; length min {lengths[0]}, median {median}, max {lengths[-1]}"
+    else:
+        spread = ""
+    modes = ", ".join(f"{m} {c}" for m, c in counts.items())
+    return f"session links (cap {cap} chars): {modes}{spread}"
