@@ -151,6 +151,11 @@ were left for a curator to complete first:
 were not linked, among them those of `Essential_Thrombocythemia`,
 `Primary_Myelofibrosis` and `THPO-Related_Thrombocythemia`.
 
+Two entries that reached `main` after the commit analysed here also fit and are not
+linked yet. `IKZF5-Related_Thrombocytopenia` and `GALE-Related_Syndromic_Thrombocytopenia`
+each have an `Impaired Proplatelet Formation` node that binds `GO:0030220` *platelet
+formation* as decreased in megakaryocytes.
+
 One scope question is open. The `Impaired Megakaryopoiesis` node of
 `Immune_Thrombocytopenia` describes autoantibodies and cytotoxic T cells impairing
 megakaryocyte maturation and proplatelet formation. That fits the key target, but the
