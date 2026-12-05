@@ -74,7 +74,7 @@ A rare organic aciduria, due to deficiency of 3-hydroxy-3-methylglutaryl-CoA lya
 | HP:0001944 | Dehydration | Occasional (29-5%) |
 | HP:0001945 | Fever | Occasional (29-5%) |
 | HP:0001958 | Nonketotic hypoglycemia | Very frequent (99-80%) |
-| HP:0001974 | Leukocytosis | Occasional (29-5%) |
+| HP:0001974 | Increased total leukocyte count | Occasional (29-5%) |
 | HP:0001987 | Hyperammonemia | Very frequent (99-80%) |
 | HP:0001988 | Recurrent hypoglycemia | Frequent (79-30%) |
 | HP:0002014 | Diarrhea | Occasional (29-5%) |
@@ -115,6 +115,6 @@ A rare organic aciduria, due to deficiency of 3-hydroxy-3-methylglutaryl-CoA lya
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=20)
