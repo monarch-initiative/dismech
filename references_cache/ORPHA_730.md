@@ -17,6 +17,22 @@ content_type: "structured_record"
 
 A rare, genetic, renal tubular disease characterized by progressive outgrowths of fluid-filled cysts from the renal epithelium, which can manifest with hematuria, urinary tract infections, hypertension, and abdominal or flank pain. The slowly progressive loss of kidney function may evolve to end stage kidney disease (ESKD).
 
+## Inheritance
+
+- Autosomal dominant
+
+## Natural history
+
+- Age of onset: Adolescent
+- Age of onset: Adult
+- Age of onset: Childhood
+
+## Epidemiology
+
+| Class | Region | Type | Source |
+|---|---|---|---|
+| 1-5 / 10 000 | Europe | Point prevalence | PMID:27325254,PMID:2018 |
+
 ## Genes
 
 | Symbol | Name | HGNC | Association |
@@ -82,6 +98,6 @@ A rare, genetic, renal tubular disease characterized by progressive outgrowths o
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=730)
