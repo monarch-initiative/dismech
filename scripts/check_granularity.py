@@ -469,11 +469,24 @@ class CorpusIndex:
     by_term: dict[str, list[str]] = field(default_factory=dict)
     by_name: dict[str, list[str]] = field(default_factory=dict)
     term_of: dict[str, str | None] = field(default_factory=dict)
+    # The terms of each entry's own ``has_subtypes`` rows. A pointer may land on
+    # one of those rather than on the entry's ``disease_term``: SCA49 is curated
+    # as a subtype row of the broader SAMD9L spectrum entry, and its pointer
+    # from the ataxia family is consistent with that row, not a mismatch.
+    subtype_terms_of: dict[str, set[str]] = field(default_factory=dict)
 
     def add(self, slug: str, doc: dict) -> None:
         self.slugs.add(slug)
         term_id = _term_id(doc.get("disease_term"))
         self.term_of[slug] = term_id
+        subtypes = doc.get("has_subtypes")
+        self.subtype_terms_of[slug] = {
+            t
+            for st in (subtypes if isinstance(subtypes, list) else [])
+            if isinstance(st, dict)
+            and _pointer_target(st) is None
+            and (t := _term_id(st.get("subtype_term")))
+        }
         if term_id:
             self.by_term.setdefault(term_id, []).append(slug)
         key = normalise_name(doc.get("name"))
@@ -552,7 +565,12 @@ def _assess_pointers(
         )
         st_term = _term_id(st.get("subtype_term"))
         target_term = index.term_of.get(target)
-        if st_term and target_term and st_term != target_term:
+        if (
+            st_term
+            and target_term
+            and st_term != target_term
+            and st_term not in index.subtype_terms_of.get(target, set())
+        ):
             report.findings.append(
                 Finding(
                     slug,
