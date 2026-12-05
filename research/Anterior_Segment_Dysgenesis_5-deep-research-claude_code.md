@@ -2,9 +2,9 @@
 provider: claude_code
 model: claude-haiku-5-5, claude-opus-5-5
 cached: false
-start_time: '2026-12-05T07:56:12.950361'
-end_time: '2026-12-05T07:59:09.644794'
-duration_seconds: 176.69
+start_time: '2026-12-05T08:34:04.617827'
+end_time: '2026-12-05T08:37:23.226479'
+duration_seconds: 198.61
 template_file: templates/disease_pathophysiology_research.md
 template_sha: "f452f0a9c7e3536175154b9683c45663f686f283"
 template_variables:
@@ -35,19 +35,59 @@ run_metadata:
   - claude-opus-5-5
   web_search_requests: 19
   num_turns: 24
-  total_cost_usd: 1.085835005
-  session_id: 81f61d27-a639-4c54-b8c3-90c651d409a7
+  total_cost_usd: 1.0504529849999997
+  session_id: 9622b617-3fa4-4724-923a-41a901243840
   stop_reason: end_turn
   permission_denials: 2
   denied_tools:
   - Bash
   tool_calls: 25
   retrieval_calls: 23
-  assistant_text_blocks: 3
-  unsuccessful_reason: the model marked the report incomplete; its reason is on the
-    line that begins 'Incomplete report:'
-answer_status: unsuccessful
-citation_count: 45
+  assistant_text_blocks: 2
+citation_count: 42
+reference_validation:
+  total_references: 24
+  verified: 23
+  not_found: 1
+  unverifiable: 0
+  confabulation_rate: 0.042
+  quotes_checked: 7
+  quotes_valid: 5
+  quotes_unsupported: 2
+  unsupported_quote_references:
+  - PMC:PMC55513
+  - PMC:PMC8219306
+  relevance_assessed: 23
+  on_topic: 14
+  off_topic: 1
+  off_topic_references:
+  - PMC:PMC1920761
+  unresolved_references:
+  - PMID:14711722
+  needs_review: true
+  validator_version: 0.8.0
+term_validation:
+  total_terms: 7
+  verified: 2
+  not_found: 0
+  obsolete: 0
+  unverifiable: 5
+  confabulation_rate: 0.0
+  labels_checked: 1
+  labels_matching: 0
+  labels_mismatched: 1
+  mislabelled_terms:
+  - term_id: MONDO:0011414
+    reported_labels:
+    - MONDO
+    ontology_label: Peters anomaly
+  unresolvable_prefixes:
+  - OMIM
+  - ORPHA
+  - MGI
+  needs_review: true
+  adapter: 'ols:'
+  validator_version: 0.4.5
 ---
 
 ## Question
@@ -521,347 +561,373 @@ This report will be used to populate a disease knowledge base entry with:
 
 ## Output
 
-> **Warning:** claude_code reported that it could not answer this question. What follows is its response, not a finished report.
+I'm collecting sources with web search. Direct page fetches through the proxy are being refused.
 
-Neither page could be fetched. Both requests failed with the same error, "proxy refused the connection," so I have no content from either page.
-
-- **https://git.lsit.ucsb.edu/publicdata/nih-gov/raw/branch/main/www.ncbi.nlm.nih.gov/omim/604229** (OMIM #604229 mirror): the fetch proxy refused the connection. This is a permanent failure from the fetch layer, so retrying the same URL would fail the same way. I did not retry or try variants.
-- **https://ncbi.nlm.nih.gov/medgen/91031**: the fetch proxy refused the connection. Same conclusion: a retry would fail the same way, so I did not repeat it.
-
-Because both failed, I have nothing to report on the title, alternative names, description, clinical features, molecular genetics, inheritance, animal model, clinical synopsis, or the MedGen identifiers, synonyms, and HPO features. I did not fill any of these from memory.
-
-The proxy refusal may be a policy on these hosts rather than a transient problem. If you need these pages, you could try fetching them directly with `gh` or `curl` through the configured proxy, or ask whoever manages the fetch proxy whether these hosts are allowed.
-
-Still researching: I've gathered the founding PAX6 papers, incidence figures and surgical outcomes, and am now looking up mechanism, model and trial details.
-
-**Incomplete report:** PubMed/NCBI E-utilities, OMIM, MedGen and the full-text fetch tools were unreachable from this session, so the report rests on web-search abstracts and snippets; several sections are thin or marked "not retrieved."
-
-# Anterior Segment Dysgenesis 5 (ASGD5; PAX6-related Peters anomaly spectrum): research report
-
-**How I read the request:** This report covers the disease with **MONDO:0011414 / OMIM #604229**. Its causal gene is **PAX6** (paired box 6; HGNC:8620; NCBI Gene 5080; gene MIM 607108; chromosome 11p13). It does not cover Peters anomaly caused by other genes (FOXC1, PITX2, CYP1B1, B3GLCT and others), except where they are needed for the differential diagnosis.
-
-Each claim carries a PMID or URL. Anything not retrieved in this session is marked as such.
+**Scope note:** This report covers MONDO:0011414 / OMIM #604229, anterior segment dysgenesis 5 (ASGD5), caused by heterozygous variants in **PAX6** (OMIM 607108) on chromosome 11p13. It is not about the other numbered ASGD entries, which are caused by different genes. Direct access to PubMed, OMIM and MedGen was refused by the network proxy during this run. All content below comes from web-search retrieval of abstracts, PubMed/PMC listings and secondary sources. Three consequences follow:
+- **Ontology terms (HPO, GO, CL, UBERON, NCIT) are given as labels only.** I could not retrieve and check their numeric IDs, so they need to be mapped against the ontologies before going into the knowledge base.
+- **Quotes are short abstract phrases as returned by search,** not full abstract sentences.
+- **Several template sections have little or no disease-specific literature.** They say so where that is the case.
 
 ---
 
-## 1. Disease information
+## 1. Disease Information
 
-**Overview.** ASGD5 is "caused by heterozygous mutation in the PAX6 gene on chromosome 11p13." It is autosomal dominant. Reported patients have **Peters anomaly, Axenfeld anomaly and Rieger anomaly** subtypes. Source: OMIM #604229 as summarised in search results ([OMIM mirror](https://git.lsit.ucsb.edu/publicdata/nih-gov/raw/branch/main/www.ncbi.nlm.nih.gov/omim/604229); [LOVD disease 02487](https://databases.lovd.nl/shared/diseases/02487)).
+**Overview.** OMIM #604229 says ASGD5 is caused by a heterozygous PAX6 mutation, with autosomal dominant inheritance. The phenotype is listed as "Anterior segment dysgenesis 5, multiple subtypes." OMIM notes that anterior segment dysgenesis is sometimes divided into subtypes: aniridia, Axenfeld and Rieger anomalies, iridogoniodysgenesis, Peters anomaly, and posterior embryotoxon ([OMIM 604229 mirror](https://git.lsit.ucsb.edu/publicdata/nih-gov/raw/branch/main/www.ncbi.nlm.nih.gov/omim/604229); [MGI disease page OMIM:604229](https://www.informatics.jax.org/disease/OMIM:604229)).
 
-In Peters anomaly the front of the eye develops abnormally: the cornea fails to separate fully from the iris or lens, and the cornea is cloudy ([MedlinePlus](https://medlineplus.gov/genetics/condition/peters-anomaly)).
+Peters anomaly is the defining subtype. It is a congenital central corneal opacity caused by failed separation of the cornea from the iris and/or lens during development. MedlinePlus states the condition is usually bilateral ([MedlinePlus](https://medlineplus.gov/genetics/condition/peters-anomaly)).
 
 **Identifiers**
 
-| Resource | ID | Source |
+| System | ID | Source / note |
 |---|---|---|
-| MONDO | MONDO:0011414 | given in the request |
-| OMIM (phenotype) | #604229, ASGD5 | [LOVD](https://databases.lovd.nl/shared/diseases/02487) |
-| OMIM (gene) | 607108, PAX6 | [NCBI Gene 5080](https://www.ncbi.nlm.nih.gov/gene?term=5080) |
-| Orphanet | ORPHA:708 (Peters anomaly) | [DO](https://disease-ontology.org/term/DOID:0060673), [GARD JSON](https://rarediseases.info.nih.gov/assets/singles/7377.json), [Pharos](https://pharos.nih.gov/idg/diseases/MIM:604229) |
-| ICD-10(-CM) | Q13.4 (other congenital corneal malformations) | [DO](https://disease-ontology.org/term/DOID:0060673), [PhenoDis](https://iegext02.helmholtz-munich.de/phenodis/disease/show/6181) |
-| MeSH | C537884 (supplementary concept "Peters anomaly") | [MeSH](https://meshb.nlm.nih.gov/record/ui?ui=C537884) |
-| Disease Ontology | DOID:0060673 | [DO](https://disease-ontology.org/term/DOID:0060673) |
-| MedGen | 91031 | [MedGen](https://ncbi.nlm.nih.gov/medgen/91031) |
-| ICD-11 | not retrieved | — |
+| OMIM | #604229 (phenotype); 607108 (PAX6 gene) | [OMIM mirror](https://git.lsit.ucsb.edu/publicdata/nih-gov/raw/branch/main/www.ncbi.nlm.nih.gov/omim/604229) |
+| MONDO | MONDO:0011414 | given in the request; not independently retrieved |
+| MedGen | 91031 (CUI C0344559) | Title "Irido-corneo-trabecular dysgenesis (ASGD5)", with Peters anomaly as a synonym ([MedGen](https://ncbi.nlm.nih.gov/medgen/91031)) |
+| Orphanet | ORPHA:708 (Peters anomaly); ORPHA:709 is Peters-plus syndrome, a separate entity | [PhenoDis](https://iegext02.helmholtz-munich.de/phenodis/disease/show/6181); [NIH GARD JSON](https://rarediseases.info.nih.gov/assets/singles/7377.json) |
+| ICD-10 | Q13.4 (other congenital corneal malformations) | From aggregators PhenoDis and Disease Ontology ([MGI DOID:0060673](https://informatics.jax.org/disease/DOID:0060673)); the GARD record leaves ICD-10 blank, so verify |
+| MeSH | Supplementary concept C537884 (Peters anomaly) | [MeSH](https://meshb.nlm.nih.gov/record/ui?ui=C537884) |
+| ICD-11 | Not retrieved | — |
 
-The ORPHA, ICD and MeSH mappings were checked only on aggregator sites; I could not open Orphanet itself.
+**Synonyms:** anterior segment dysgenesis 5, multiple subtypes; ASGD5; Peters anomaly; Peters' anomaly; Peters congenital glaucoma; irido-corneo-trabecular dysgenesis (the MedGen title).
 
-**Synonyms:** anterior segment dysgenesis 5, multiple subtypes; ASGD5; Peters anomaly; Peters congenital glaucoma; anterior segment mesenchymal dysgenesis (PAX6-related).
+**Data provenance:** All of this information comes from aggregated, disease-level resources (OMIM, Orphanet, MedGen) and published case series and cohorts. None of it comes from individual-patient EHR data.
 
-**Inheritance discrepancy:** OMIM gives autosomal dominant. MedGen reportedly lists autosomal recessive, which seems to come from the umbrella Peters anomaly concept. The PAX6 evidence supports **AD** (PMID 8162071).
-
-**Type of data:** All of it is aggregated disease-level data (OMIM, Orphanet, case series). No EHR-derived data were found.
+**Inheritance discrepancy to note:** MedGen lists autosomal recessive inheritance, while OMIM gives autosomal dominant. The MedGen concept merges PAX6-related ASGD5 with Peters anomaly in general, which includes recessive forms such as CYP1B1. For the PAX6-defined entity, autosomal dominant inheritance is correct (Hanson 1994, PMID 8162071).
 
 ---
 
 ## 2. Etiology
 
-**Causal factor:** Germline heterozygous PAX6 variants. Hanson et al. (1994) gave three lines of evidence (PMID [8162071](https://pubmed.ncbi.nlm.nih.gov/8162071/); Nat Genet 6:168–173):
-- "a child with Peters' anomaly is deleted for one copy of PAX6";
-- in a family with "dominantly inherited anterior segment malformations with variable expression, including typical Peters' anomaly and Rieger anomaly", affected members "are heterozygous for an R26G mutation in the PAX6 paired box";
-- "a proportion of Sey/+ Smalleye mice, heterozygous for a nonsense mutation in murine Pax‑6, have an ocular phenotype resembling Peters' anomaly."
+**Causal factors.** The cause is germline heterozygous loss of function of PAX6. This can be an intragenic variant or a deletion of one PAX6 copy. The founding paper, Hanson et al. 1994 (*Nat Genet* 6:168–173, **PMID 8162071**), described "three lines of evidence":
+- a child with Peters anomaly with "a deletion of one copy of PAX6";
+- a family with "dominantly inherited anterior segment malformations, including Peters' anomaly", whose affected members "are heterozygous for an R26G mutation in the PAX6 paired box";
+- Sey/+ mice, where "a proportion of Sey/+ Smalleye mice, heterozygous for a nonsense mutation in murine Pax-6, have an ocular phenotype resembling Peters' anomaly".
 
-**PAX6 explains only a minority of Peters anomaly:**
-- Churchill et al. found no PAX6 coding mutations in 15 individuals and concluded that "for the majority of cases PAX 6 is not the 'Peters' anomaly gene'" (PMID [9683959](https://pubmed.ncbi.nlm.nih.gov/9683959/)).
-- An exome study of 27 patients with Peters anomaly found one de novo PAX6 variant, c.155G>A p.(Cys52Tyr) ([PMC4395516](https://pmc.ncbi.nlm.nih.gov/articles/PMC4395516)).
-- A 2024 J Hum Genet anterior segment dysgenesis cohort notes that a genetic diagnosis is found in about 25% of Peters anomaly cases ([s10038-024-01237-6](https://www.nature.com/articles/s10038-024-01237-6)).
+The authors concluded that "a variety of anterior segment anomalies may be associated with PAX6 mutations" ([PubMed](https://pubmed.ncbi.nlm.nih.gov/8162071/); [Nature](https://www.nature.com/articles/ng0294-168)).
 
-**Risk factors**
-- *Genetic:* a heterozygous PAX6 variant (missense or splice-region variants in particular; see §4), and a family history of PAX6-related eye disease.
-- *Environmental:* none established for the PAX6 form. Not retrieved: teratogen associations (e.g., fetal alcohol) with Peters anomaly generally.
+**PAX6 is a minor cause of Peters anomaly overall.**
+- Churchill et al. screened 15 patients and concluded "for the majority of cases PAX 6 is not the 'Peters' anomaly gene'" (**PMID 9683959**, [PubMed](https://pubmed.ncbi.nlm.nih.gov/9683959/)).
+- A whole-exome study of 27 patients with Peters anomaly found 6 causative variants (22%). Only one was in PAX6: a de novo missense c.155G>A, p.(Cys52Tyr). The authors note that "the majority of cases of Peters anomaly lack a genetic diagnosis" ([Weh et al., PMC4395516](https://pmc.ncbi.nlm.nih.gov/articles/PMC4395516)).
+- Other genes for Peters anomaly include PITX2, PITX3, FOXC1, FOXE3, CYP1B1, B3GLCT (Peters-plus syndrome) and COL4A1 ([PMC4395516](https://pmc.ncbi.nlm.nih.gov/articles/PMC4395516); [MedlinePlus](https://medlineplus.gov/genetics/condition/peters-anomaly)).
 
-**Protective factors / gene–environment interactions:** none reported. CTD and GxE searches were not productive.
+**Genetic risk factors**
+- Heterozygous PAX6 variants are the risk factor. Missense variants are over-represented in the non-aniridia (ASGD5-type) phenotypes. Tzoulaki et al. 2005 (PAX6 Allelic Variant Database, **PMID 15918896**) report that "most non-aniridia phenotypes are associated with missense mutations", whereas aniridia mostly results from premature termination codons ([PubMed](https://pubmed.ncbi.nlm.nih.gov/15918896/); [BMC Genet PDF](https://link.springer.com/content/pdf/10.1186/1471-2156-6-27.pdf)).
+- No modifier genes have been established in humans. In mice, genetic background changes the severity of the Sey phenotype (Section 15).
+
+**Environmental risk factors:** None established for PAX6-related ASGD5. Searches found no evidence of environmental causes for this genetically defined entity.
+
+**Protective factors (genetic or environmental):** None reported.
+
+**Gene–environment interactions:** None reported. CTD and GxE resources could not be queried in this run.
 
 ---
 
 ## 3. Phenotypes
 
-Frequencies specific to PAX6 carriers are **not available**. The figures below come from Peters anomaly series of mixed genetic cause.
+Most frequency data come from Peters anomaly cohorts of **all genetic causes**. PAX6-specific frequencies are not available.
 
-| Phenotype | HPO | Onset | Severity / course | Frequency (source) |
+| Phenotype | HPO label (map ID) | Onset | Frequency / severity | Source |
 |---|---|---|---|---|
-| Peters anomaly (central corneal opacity with posterior stromal / Descemet / endothelial defect) | HP:0000659 | Congenital | Type 1 mild–moderate; type 2 dense | Defining |
-| Central corneal opacity | HP:0011493 | Congenital | Variable | Defining ([MedlinePlus](https://medlineplus.gov/genetics/condition/peters-anomaly)) |
-| Iridocorneal adhesions (type 1) | HP:0007840 (Abnormal iris morphology; a better term may exist) | Congenital | — | Common ([Medscape](https://img.medscape.com/pi/iphone/medscapeapp/html/A1200372-business.html)) |
-| Keratolenticular adhesion / cataract (type 2) | HP:0000518 (Cataract) | Congenital | Severe, often bilateral | ([EyeWiki](https://eyewiki.aao.org/Peters_Anomaly)) |
-| Glaucoma (congenital or secondary) | HP:0001087 / HP:0000501 | Infancy to childhood | Progressive | About 50% in reviews; up to 90% in some series. 93% of type 1 and 100% of type 2 eyes in one 21-eye series ([PMC8219306](https://pmc.ncbi.nlm.nih.gov/articles/PMC8219306)). By stage: stage 1 0%, stage 2 52%, stage 3 75% |
-| Axenfeld anomaly | HP:0000656 (Posterior embryotoxon) | Congenital | Mild | Reported in PAX6 families (PMID 10441571) |
-| Rieger anomaly | HP:0000586 (Shallow anterior chamber) / iris hypoplasia HP:0007676 | Congenital | Variable | Hanson family (PMID 8162071) |
-| Congenital cataract | HP:0000519 | Congenital | — | V54D families (PMID 10441571) |
-| Foveal hypoplasia | HP:0007750 | Congenital | Stable | V54D families (PMID 10441571) |
-| Reduced visual acuity / amblyopia / nystagmus | HP:0007663 / HP:0000646 / HP:0000639 | Infancy | Often severe | Mean logMAR 1.45 ([PMC8219306](https://pmc.ncbi.nlm.nih.gov/articles/PMC8219306)) |
+| Central corneal opacity / leukoma (Peters anomaly) | Peters anomaly; Corneal opacity | Congenital | Defining feature. Type I: iridocorneal adhesions, mild–moderate opacity. Type II: keratolenticular adhesion/cataract, severe opacity | [MedlinePlus](https://medlineplus.gov/genetics/condition/peters-anomaly); [Frontiers 2025](https://www.frontiersin.org/journals/medicine/articles/10.3389/fmed.2025.1520706/full) |
+| Bilateral involvement | — | Congenital | "In most cases" bilateral | [MedlinePlus](https://medlineplus.gov/genetics/condition/peters-anomaly) |
+| Glaucoma (congenital or secondary) | Glaucoma; Congenital glaucoma | Infancy, rising with age | Reported "up to 90%". By stage: 0% (stage 1), 52% (stage 2), 75% (stage 3). In one cohort, 26.7% at 0–6 months vs 53.6% after 6 months | [AAO](https://www.aao.org/pediatric-center-detail/secondary-glaucoma-glaucoma-associated-with-non-ac); [Frontiers 2025](https://www.frontiersin.org/journals/medicine/articles/10.3389/fmed.2025.1520706/full) |
+| Cataract / keratolenticular adhesion | Cataract; Anterior polar cataract | Congenital | Type II | [Hanson 1994](https://pubmed.ncbi.nlm.nih.gov/8162071/); [Azuma 1999](https://pubmed.ncbi.nlm.nih.gov/10441571/) |
+| Axenfeld anomaly / iridogoniodysgenesis | Axenfeld anomaly | Congenital | Variable within PAX6 families | Azuma 1999, PMID 10441571 |
+| Foveal hypoplasia | Foveal hypoplasia | Congenital | Seen with PAX6 missense variants (e.g., V54D) | [PMID 10441571](https://pubmed.ncbi.nlm.nih.gov/10441571/) |
+| Iris hypoplasia / partial aniridia | Iris hypoplasia; Aniridia | Congenital | Part of the PAX6 spectrum | [Williamson 2019, PMID 31700164](https://eprints.soton.ac.uk/436322/1/s41436_019_0685_9.pdf) |
+| Corneal vascularization/opacification (keratitis-like) | Corneal neovascularization | Childhood, progressive | Allelic autosomal dominant keratitis | [Mirzayans 1995](https://pmc.ncbi.nlm.nih.gov/articles/PMC1801269) |
+| Microphthalmia (rare, severe missense) | Microphthalmia | Congenital | 4% (15/372 families) of a microphthalmia/anophthalmia/coloboma (MAC) cohort carried PAX6 missense variants | [PMID 31700164](https://eprints.soton.ac.uk/436322/1/s41436_019_0685_9.pdf) |
+| Reduced visual acuity / amblyopia / nystagmus | Visual impairment; Amblyopia | Infancy | 10–54% reach acuity better than 20/200 across studies; "severe visual impairment develops in the majority" | [Fouzdar-Jain 2021 (PMC8219306)](https://pmc.ncbi.nlm.nih.gov/articles/PMC8219306) |
 
-**Quality of life:** No EQ-5D, SF-36 or other disease-specific quality-of-life data were found. The impact is mainly early-onset low vision and repeated surgery.
+**Systemic features:** Bilateral Peters anomaly is more strongly associated with systemic malformations than unilateral disease ([AAO](https://www.aao.org/pediatric-center-detail/secondary-glaucoma-glaucoma-associated-with-non-ac)). For PAX6 itself, Williamson et al. found "no strong evidence for novel PAX6-associated extraocular disease".
 
-**Systemic features:** The PAX6 form is typically ocular. Systemic associations are much more common in bilateral Peters anomaly (71.8%) than unilateral (36.8%) in mixed-cause series ([EyeWiki](https://eyewiki.aao.org/Peters_Anomaly)).
+**Quality-of-life impact:** No EQ-5D, SF-36 or disease-specific QoL data were found. The main impact is lifelong visual disability from corneal opacity, glaucoma and amblyopia.
 
 ---
 
-## 4. Genetic and molecular information
+## 4. Genetic / Molecular Information
 
-**Gene:** PAX6 (HGNC:8620; Entrez 5080; MIM 607108; 11p13). It encodes a transcription factor with a paired domain and a homeodomain; the gene has 14 exons, the first three non-coding ([GeneCards](https://www.genecards.org/card/PAX6); [PMC6947179](https://pmc.ncbi.nlm.nih.gov/articles/PMC6947179)).
+**Causal gene:** PAX6 (paired box 6), chromosome 11p13, OMIM 607108. The HGNC ID was not retrieved. PAX6 is a transcription factor with:
+- a bipartite paired DNA-binding domain whose subdomains are regulated by the alternatively spliced exon 5a ([PMID 7958875](https://pubmed.ncbi.nlm.nih.gov/7958875/));
+- a homeodomain;
+- a C-terminal proline-serine-threonine (PST)-rich transactivation domain ([Mirzayans 1995](https://pmc.ncbi.nlm.nih.gov/articles/PMC1801269)).
 
-**Variants reported with an ASGD5 phenotype**
+**Reported variants in the Peters anomaly / ASGD5 spectrum**
 
-| Variant | Type | Phenotype | Evidence |
+| Variant | Domain | Phenotype | Reference |
 |---|---|---|---|
-| Heterozygous deletion of PAX6 | Structural (CNV) | Peters anomaly | PMID 8162071 |
-| p.Arg26Gly (R26G), paired domain | Missense | Peters and Rieger anomaly, dominant family | PMID 8162071 |
-| c.155G>A p.(Cys52Tyr), paired domain | Missense, de novo | Peters anomaly | [PMC4395516](https://pmc.ncbi.nlm.nih.gov/articles/PMC4395516) |
-| Exon 5a c.20T>A, Val7Asp of the alternative region (V54D in the PAX6(5a) isoform) | Missense | Peters anomaly, congenital cataract, Axenfeld anomaly, foveal hypoplasia (4 pedigrees) | PMID [10441571](https://pubmed.ncbi.nlm.nih.gov/10441571/) |
+| p.R26G (missense) | Paired domain | Dominant family with Peters anomaly and other anterior segment malformations | Hanson 1994, PMID 8162071 |
+| Heterozygous PAX6 deletion | Whole gene | Peters anomaly | PMID 8162071 |
+| p.V54D (missense) | Paired domain; the "alternative splice region" (exon 5a) | Four pedigrees with Peters anomaly, congenital cataract, Axenfeld anomaly and/or foveal hypoplasia | Azuma 1999, PMID 10441571 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/10441571/)) |
+| c.155G>A, p.(Cys52Tyr), de novo | Paired domain | Peters anomaly | [Weh, PMC4395516](https://pmc.ncbi.nlm.nih.gov/articles/PMC4395516) |
+| c.643T>C, p.S216P | Homeodomain | Peters anomaly with variable expressivity (Chinese family A6) | *Eye* 2011;25:1581 ([doi:10.1038/eye.2011.215](https://www.nature.com/articles/eye2011215.pdf)) |
+| Novel missense at a conserved Asn, severe Peters anomaly | — | Peters anomaly | Jia 2010, *Mol Vis* 16:676 ([PMC2855731](https://pmc.ncbi.nlm.nih.gov/articles/PMC2855731)) |
+| Exon 11 splice-acceptor variant | Truncates PST domain | Autosomal dominant keratitis (allelic) | Mirzayans 1995 ([PMC1801269](https://pmc.ncbi.nlm.nih.gov/articles/PMC1801269)) |
 
-For the exon 5a variant, functional work found it "slightly increased NTS binding and decreased CTS transactivation activity to almost half" (PMID 10441571). The authors propose that exon 5a "appears to function as a molecular switch that specifies target genes."
+**Variant classes and functional consequences:**
+- Most of the >500 PAX6 mutations cause haploinsufficiency ([Genes 2019 review](https://discovery.ucl.ac.uk/10088652/1/genes-10-01050.pdf)).
+- Truncating variants in the 3′ part of the coding region are significantly absent from the database, "consistent with the idea that nonsense-mediated decay acts on PAX6 mutant alleles". Transitions at four CpG sites account for over half of all nonsense mutations (PMID 15918896).
+- Missense variants "may mimic haploinsufficiency but are more commonly associated with milder phenotypes, such as partial aniridia, foveal hypoplasia and Peters anomaly". Some recurrent missense variants act "worse-than-null" by "altering the affinity and specificity of PAX6-binding genome-wide" (Williamson 2019, PMID 31700164).
+- An earlier review of PAX6 mutations: Prosser & van Heyningen 1998, PMID 9482572.
 
-**Genotype–phenotype rule:**
-- "Mutations that introduce a premature termination codon … are predominantly associated with aniridia; in contrast, non-aniridia phenotypes are typically associated with missense mutations" (PMID [15918896](https://pubmed.ncbi.nlm.nih.gov/15918896/)).
-- Paired-domain missense variants give "atypical phenotypes ranging from mild iris hypoplasia to Peters anomaly and microphthalmia" ([Genes 2019 review, MDPI](https://mdpi.com/2073-4425/10/12/1050)).
-- In an 86-patient cohort, the missense subgroup had the mildest phenotype ([JCI Insight 2021, PMC8410060](https://pmc.ncbi.nlm.nih.gov/articles/PMC8410060)).
-- **Inferred:** missense ASGD5 variants are hypomorphic or altered-specificity alleles rather than null alleles. Whole-gene deletion (PMID 8162071) shows haploinsufficiency can also produce Peters anomaly.
+**Not retrieved in this run:**
+- ACMG classifications in ClinVar: per-variant classifications were not obtained.
+- Allele frequencies: gnomAD could not be queried. Pathogenic PAX6 variants are expected to be absent or ultra-rare (inference).
 
-**Not retrieved:**
-- ACMG classifications in ClinVar for these specific variants.
-- gnomAD frequencies for these variants and PAX6 constraint scores.
+**Germline vs somatic:** Germline. De novo occurrence is documented (p.C52Y).
 
-**Origin:** germline, either inherited or de novo. There is no somatic role.
+**Modifier genes:** None established in humans.
 
-**Modifier genes, epigenetics, chromosomal abnormalities:**
-- No modifier genes have been established.
-- No epigenetic data.
-- 11p13 deletions that include PAX6 (and WT1, giving WAGR) are relevant to the differential diagnosis and to Wilms tumour risk ([PMC6947179](https://pmc.ncbi.nlm.nih.gov/articles/PMC6947179)).
+**Epigenetics:** No disease-specific data. PAX6 is regulated by distant enhancers, and disrupting these causes aniridia ([Genes 2019](https://discovery.ucl.ac.uk/10088652/1/genes-10-01050.pdf)).
 
----
+**Chromosomal abnormalities:** 11p13 deletions that include PAX6 can cause Peters anomaly (PMID 8162071). Larger deletions that also include WT1 cause WAGR syndrome, which is a differential diagnosis (not retrieved here).
 
-## 5. Environmental information
-
-Not applicable or not reported. No toxin, lifestyle or infectious cause is known for PAX6-related ASGD5.
+**Dosage sensitivity in both directions:** Schedl et al. 1996 (*Cell* 86:71–82) showed that PAX6 YAC overexpression in mice causes severe eye abnormalities: "not only reduced, but also increased levels of transcriptional regulators can cause developmental defects" ([JCI reference listing](https://www.jci.org/references/scholar/32007/B17); [MDC](https://edoc.mdc-berlin.de/2338)). Separately, a family with compound PAX6 dosage effects is reported in PMID 7951315.
 
 ---
 
-## 6. Mechanism and pathophysiology
+## 5. Environmental Information
+
+No environmental, lifestyle or infectious causes are documented for PAX6-related ASGD5. Peters anomaly arising without a genetic cause has a broader differential, but no environmental factor was retrieved in this run.
+
+---
+
+## 6. Mechanism / Pathophysiology
 
 **Causal chain**
-1. A heterozygous PAX6 variant (deletion, or a paired-domain or exon-5a missense) **leads to** reduced or qualitatively altered PAX6 transcriptional activity in the surface ectoderm and optic cup. This is demonstrated for the V54D variant in vitro (PMID 10441571) and for the deletion in humans (PMID 8162071).
-2. Reduced Pax6 dosage in the presumptive lens ectoderm **results in** delayed lens placode formation and a lens with about 50% fewer cells. This is shown in the mouse: "The consequence of reduced gene dosage of Pax6 in heterozygous lenses is first evident as a delay in lens placode formation" ([Development 127:5439, 2000](https://cob.silverchair.com/dev/article-pdf/2840674/develop_127_24_5439.pdf)). Complete loss of Pax6 in the surface ectoderm abolishes the lens placode (Ashery-Padan et al. 2000, [Genes Dev 14:2701](https://genesdev.cshlp.org/content/14/21/2701.abstract); PMID [11069887](https://pubmed.ncbi.nlm.nih.gov/11069887/)).
-3. Abnormal lens vesicle development **leads to** incomplete separation of the lens vesicle from the overlying surface ectoderm. A persistent epithelial plug stays between lens and cornea, which is the keratolenticular adhesion of type 2 Peters anomaly. This is shown in Sey/+ mice: "a large plug of persistent epithelial cells remains attached between the lens and the cornea" ([PMC55513](https://pmc.ncbi.nlm.nih.gov/articles/PMC55513/)).
-4. The primary lens defect **leads to** secondary maldevelopment of the periocular neural-crest mesenchyme: corneal endothelium/Descemet, stroma, iris and trabecular meshwork. Chimera data: "Primary defects in the lens underlie complex anterior segment abnormalities of the Pax6 heterozygous eye," and the phenotype was rescued when the lens epithelium was wild type even with up to 80% Pax6+/− cells ([PNAS, PMC55513](https://pmc.ncbi.nlm.nih.gov/articles/PMC55513/)).
-5. The posterior corneal (endothelial / Descemet) defect **results in** stromal oedema and scarring, i.e. central corneal opacity. This is the established histological link, not shown specifically for PAX6.
-6. Branch (a): iridocorneal and angle dysgenesis **leads to** impaired aqueous outflow, raised intraocular pressure and glaucoma ([PMC8219306](https://pmc.ncbi.nlm.nih.gov/articles/PMC8219306)).
-   Branch (b): the corneal opacity and cataract in infancy **lead to** form-deprivation amblyopia and nystagmus.
-   Branch (c): PAX6 hypofunction in the retina **leads to** foveal hypoplasia in some families (PMID 10441571).
-7. Together these **result in** permanent visual impairment, and are worsened by graft failure and glaucoma (§11).
+1. A heterozygous PAX6 loss-of-function variant (nonsense/frameshift subject to NMD, or a whole-gene deletion) **leads to** about 50% PAX6 dosage (haploinsufficiency). Hypomorphic or altered-specificity missense variants instead **lead to** partially or abnormally active PAX6 (PMIDs 15918896, 31700164). *Demonstrated in human genetics; the branch by variant class is correlative.*
+2. Reduced PAX6 in surface ectoderm **results in** lens placode deficiency. In Pax6+/− ↔ wild-type mouse chimeras, heterozygous cells are "less readily taken into the lens placode and are poorly retained in the proliferating lens epithelium" ([Collinson et al. 2001 PNAS, PMC55513](https://pmc.ncbi.nlm.nih.gov/articles/PMC55513/)). *Mouse evidence.*
+3. The defective lens vesicle **leads to** incomplete separation of the lens from the surface ectoderm (a persistent lens stalk, or keratolenticular adhesion). MGI Pax6 alleles show a "persisting lens stalk connecting lens and cornea" and a very small anterior chamber ([MGI](https://www.informatics.jax.org/allele/allgenoviews/MGI:1859364)). *Mouse; equated with human type II Peters anomaly by inference.*
+4. A primary lens defect **leads to** secondary defects in the periocular neural crest-derived mesenchyme that forms the corneal endothelium, stroma and iris/angle structures. In chimeras, "defects of the iris and cornea are corrected… with up to 80% mutant cells", which shows that anterior segment problems are secondary to the lens defect (PMC55513). *Mouse.*
+5. **Branch A:** Posterior corneal stroma, Descemet membrane and endothelium fail to form centrally **→** central corneal leukoma and iridocorneal adhesions (Peters type I).
+   **Branch B:** The trabecular meshwork and Schlemm canal develop abnormally (iridogoniodysgenesis) **→** reduced aqueous outflow **→** raised intraocular pressure **→** glaucoma and optic nerve damage.
+   **Branch C:** Limbal/corneal epithelial stem cells maintained by PAX6 become deficient **→** progressive corneal vascularization (the keratitis/aniridia-related keratopathy phenotype; inferred from the allelic autosomal dominant keratitis, PMC1801269).
+   **Branch D:** Foveal hypoplasia **→** nystagmus and reduced acuity.
+6. Opacity in the visual axis during the critical period **leads to** deprivation amblyopia, and together with glaucoma **results in** permanent visual impairment ([Yang 2004, PMID 14711722](https://www.qxmd.com/r/14711722)).
 
-**Pathways and processes:**
-- Upstream regulation: Six3 activates Pax6 in the lens preplacodal ectoderm (PMID [17066077](https://pubmed.ncbi.nlm.nih.gov/17066077/)).
-- Downstream: Pax6 is required for Sox2 maintenance and lens progression (Genes Dev 14:2701).
-- Foxe3 haploinsufficiency gives a similar Peters-like mouse phenotype, with about 40% of Foxe3(dyl)/+ mice showing corneal and lens defects (PMID [11980846](https://pubmed.ncbi.nlm.nih.gov/11980846/)). Whether Foxe3 lies downstream of Pax6 was not verified in this session.
+**Detail by checklist category**
+- **Pathways:** PAX6 is the master regulator of eye development and acts at the top of the lens/corneal gene regulatory network. Its specific downstream signalling pathways were not retrieved.
+- **Protein dysfunction:** Loss of function (haploinsufficiency). Some missense variants change DNA-binding specificity (a possible neomorphic or dominant-negative-like mechanism; PMID 31700164). Gene dosage is critical in both directions (Schedl 1996).
+- **Metabolic, immune, epigenetic:** No disease-specific data. Allograft rejection drives keratoplasty failure (PMID 10201611), which is an immune complication of treatment, not of the disease.
+- **Omics:** No single-cell, spatial, CRISPR-screen or proteomic data specific to ASGD5 were retrieved.
 
-**Suggested GO terms:**
-- GO:0043010 camera-type eye development
-- GO:0002088 lens development in camera-type eye
-- GO:0043049 otic placode formation (not appropriate) → use GO:0001744? (not verified); prefer GO:0060235 lens induction in camera-type eye
-- GO:0061303 cornea development in camera-type eye
-- GO:0006357 regulation of transcription by RNA polymerase II
-- GO:0014032 neural crest cell development
+**Suggested GO process labels:** lens development in camera-type eye; lens placode formation; cornea development in camera-type eye; camera-type eye development; regulation of transcription by RNA polymerase II.
 
-**Suggested CL terms:**
-- CL:0002224 lens epithelial cell
-- CL:0000132 corneal endothelial cell
-- CL:0000575 corneal epithelial cell
-- CL:0000333 neural crest cell (periocular mesenchyme)
+**Suggested CL labels:** lens epithelial cell; corneal endothelial cell; corneal keratocyte; neural crest-derived (periocular) mesenchymal cell; limbal stem cell; trabecular meshwork cell.
 
-**Protein dysfunction:**
-- Loss of function or haploinsufficiency (deletion).
-- Altered DNA-binding or transactivation (V54D; R26G and C52Y in the paired domain, mechanism inferred).
-
-**Not applicable or not found:** metabolic, immune, epigenetic, omics, single-cell, spatial and CRISPR-screen data specific to ASGD5.
+All IDs need mapping.
 
 ---
 
-## 7. Anatomical structures
+## 7. Anatomical Structures Affected
 
-- **Organ:** eye (UBERON:0000970), anterior segment (UBERON:0001766).
-- **Body system:** visual system. Secondary effect: low vision.
-- **Tissues:**
-  - cornea (UBERON:0000964), with corneal endothelium (UBERON:0001985) and Descemet's membrane (UBERON:0004367)
-  - iris (UBERON:0001769)
-  - lens (UBERON:0000965)
-  - iridocorneal angle and trabecular meshwork (UBERON:0005969)
-  - fovea (UBERON:0001786), in some families
-- **Subcellular:** nucleus (GO:0005634) and the transcription regulator complex, where PAX6 acts.
-- **Laterality:** Type 2 tends to be bilateral ([EyeWiki](https://eyewiki.aao.org/Peters_Anomaly)). PAX6-specific laterality data were not retrieved; inherited cases would be expected to be bilateral (inferred).
+- **Primary organ:** The eye, specifically the anterior segment: cornea (central posterior stroma, Descemet membrane, endothelium), lens, iris, and iridocorneal angle/trabecular meshwork.
+- **Secondary:** Optic nerve (glaucomatous damage) and the fovea.
+- **Body system:** Visual system. Systemic involvement is not a feature of PAX6 ASGD5 (PMID 31700164). It is a feature of Peters-plus syndrome (B3GLCT).
+- **Tissue and cell level:** Surface ectoderm-derived lens epithelium and neural crest-derived corneal stroma and endothelium (cell types under Section 6).
+- **Subcellular (GO cellular component):** nucleus. PAX6 is a nuclear transcription factor.
+- **Suggested UBERON labels:** cornea; corneal endothelium; Descemet's membrane; substantia propria of cornea; lens of camera-type eye; iris; trabecular meshwork; fovea centralis; optic disc.
+- **Lateralization:** Usually bilateral, and it can be asymmetric. In Sey mice, opacity ranges from "an asymmetric single spot of corneal opacity" to the whole cornea ([MGI](https://informatics.jax.org/allele/allgenoviews/MGI:3045749)).
 
 ---
 
-## 8. Temporal development
+## 8. Temporal Development
 
-- **Onset:** congenital, with the malformation forming at the lens placode and vesicle stage of embryogenesis (mouse data above).
-- **Course:**
-  - The structural malformation itself is stable.
-  - Glaucoma and graft failure progress over time; "Peters anomaly eyes steadily decline over time" (Dolezal et al. 2019, via [Review of Optometry](https://www.reviewofoptometry.com/news/article/peters-anomaly-eyes-steadily-decline-over-time); primary paper not verified).
-  - The condition is lifelong, with no remission.
-- **Critical period:** the amblyopia window in infancy. A clear visual axis is needed early (keratoplasty or optical iridectomy; [EyeWiki](https://eyewiki.aao.org/Peters_Anomaly)).
+- **Onset:** Congenital. The opacity is present at birth.
+- **Progression:** The structural malformation itself is static. Complications are progressive: glaucoma prevalence rises with age (26.7% at 0–6 months vs 53.6% after 6 months; [Frontiers 2025](https://www.frontiersin.org/journals/medicine/articles/10.3389/fmed.2025.1520706/full)), and grafts fail over time.
+- **Stages:** A three-stage severity grading correlates with glaucoma (0%, 52%, 75%; [AAO](https://www.aao.org/pediatric-center-detail/secondary-glaucoma-glaucoma-associated-with-non-ac)).
+- **Course and duration:** Lifelong. There is no spontaneous remission, although minor peripheral opacities may clear partially. Disease-specific remission data were not retrieved.
+- **Critical period:** The visual-development window in infancy. Clearing the visual axis early and treating amblyopia are central to management ([*Eye* 2012](https://www.nature.com/articles/eye2012128)). However, grafts done before 6 months of age had poorer survival (Rao 2008, *Cornea*, cited in [PMC1920761 / search summary](https://pmc.ncbi.nlm.nih.gov/articles/PMC1920761)), which creates a trade-off over timing.
 
 ---
 
-## 9. Inheritance and population
+## 9. Inheritance and Population
 
-- **Inheritance:** autosomal dominant. There is a dominant family with variable expression (PMID 8162071) and de novo cases ([PMC4395516](https://pmc.ncbi.nlm.nih.gov/articles/PMC4395516)).
+- **Incidence:** Peters anomaly of all causes is about 1.5 per 100,000 births in the US, within a congenital corneal opacity rate of 2.2 per 100,000. Kurilec & Zaidman 2014, *Cornea*, **PMID 24977984**, estimated roughly one infant keratoplasty per 24,000 live births ([QxMD](https://www.qxmd.com/r/24977984)).
+- **Prevalence:** MedlinePlus calls the exact prevalence "unknown" and puts congenital corneal opacities at 3–6 per 100,000.
+- **PAX6-attributable fraction:** No reliable figure exists, but it is small. The data points are 1 of 27 exomes (PMC4395516) and "PAX6 normal in most" of 15 cases (PMID 9683959). In a 2024 cohort of 162 PAX6 patients, only four had Peters anomaly ([*J Hum Genet* 2024](https://www.nature.com/articles/s10038-024-01237-6)).
+- **Inheritance:** Autosomal dominant (OMIM; PMID 8162071). De novo variants occur.
 - **Penetrance and expressivity:**
-  - Expressivity is variable: Peters, Rieger and Axenfeld anomalies, cataract and foveal hypoplasia occur within the same families (PMIDs 8162071, 10441571).
-  - Penetrance is not quantified. In the mouse model it is incomplete: "a proportion" of Sey/+ mice are affected.
-- **Not reported:** anticipation, germline mosaicism, founder effects, carrier frequency.
-- **Epidemiology (all Peters anomaly, not PAX6-specific):**
-  - Peters anomaly is about **1.5 per 100,000** in New York State data (1992–1997), within vision-affecting congenital corneal opacity of 2.2 per 100,000 (Kurilec & Zaidman, Cornea 2014; [QxMD 24977984](https://www.qxmd.com/r/24977984), probably the PMID).
-  - About 1 infant keratoplasty per 24,000 live births in the same study.
-  - Congenital corneal opacities overall affect 3–6 per 100,000 ([MedlinePlus](https://medlineplus.gov/genetics/condition/peters-anomaly)).
-  - The PAX6-attributable fraction is small (§2).
-- **Not retrieved:** sex ratio and geographic distribution.
+  - Expressivity is highly variable within families: Peters anomaly, Axenfeld anomaly, cataract and foveal hypoplasia were all seen in V54D pedigrees (PMID 10441571), and S216P showed "variable expression".
+  - Penetrance in reported pedigrees appears high, but it has not been quantified.
+- **Anticipation:** None (not a repeat disorder).
+- **Germline mosaicism:** Not specifically reported for ASGD5 in the retrieved literature.
+- **Founder effects:** None reported.
+- **Consanguinity:** Not relevant to the dominant PAX6 form. It does matter for recessive Peters anomaly (CYP1B1).
+- **Carrier frequency:** Not applicable.
+- **Demographics:** Reported families span European (Hanson 1994), Japanese (Azuma 1999) and Chinese (2010, 2011) populations. No sex bias or geographic data were found.
 
 ---
 
 ## 10. Diagnostics
 
 **Clinical examination:**
-- Slit lamp exam under anaesthesia, intraocular pressure and corneal diameter.
-- Anterior segment OCT or high-frequency ultrasound biomicroscopy to show iridocorneal and keratolenticular adhesions. This is standard practice per [EyeWiki](https://eyewiki.aao.org/Peters_Anomaly); specific studies were not retrieved.
-- Fundus and foveal assessment once the media allow it.
+- slit-lamp or examination-under-anesthesia evaluation of the central posterior corneal defect and adhesions;
+- intraocular pressure measurement;
+- gonioscopy;
+- fundus and optic nerve assessment.
+
+**Imaging:** Ultrasound biomicroscopy and anterior-segment OCT are used to define iridocorneal and keratolenticular adhesions when the cornea is opaque. Imaging modalities are mentioned generally in [EyeWiki](https://eyewiki.aao.org/Peters_Anomaly); no specific comparative studies were retrieved.
+
+**Histopathology (keratoplasty specimen):** Absent or attenuated central Descemet membrane and endothelium, with posterior stromal defect. This is a classical description and was not retrieved here.
+
+**Laboratory biomarkers:** None.
 
 **Genetic testing:**
-- An anterior segment dysgenesis / congenital corneal opacity gene panel or exome that includes PAX6, FOXC1, PITX2, CYP1B1, B3GLCT and FOXE3, plus CNV analysis or chromosomal microarray for 11p13 deletions (the deletion mechanism is shown in PMID 8162071).
-- Exome-based anterior segment dysgenesis cohorts give a yield of about 25% in Peters anomaly ([J Hum Genet 2024](https://www.nature.com/articles/s10038-024-01237-6)).
-- If the deletion includes WT1, assess WAGR / Wilms tumour risk.
+- First line is a multigene anterior segment dysgenesis or congenital corneal opacity panel. It should include PAX6, FOXC1, PITX2, PITX3, FOXE3, CYP1B1, B3GLCT, COL4A1, TFAP2A, FLNA, HCCS, NDP and SLC4A11 (PMC4395516).
+- PAX6 analysis must include copy-number assessment, because whole-gene and 11p13 deletions occur. This means MLPA or chromosomal microarray. If a deletion is found, check whether WT1 is involved, because of Wilms tumour risk.
+- Diagnostic yield of exome or genome sequencing:
+  - 22% in a Peters-only cohort (PMC4395516);
+  - 36% in a mixed cataract/Peters/coloboma cohort;
+  - 54% (22/41) in a 2020 anterior segment cohort.
 
-**Not applicable:** biomarkers, laboratory tests and omics diagnostics.
+  These last two figures come from search summaries of the PMC7521990 and EJHG 2013 listings and should be verified.
+- Karyotyping, FISH, mitochondrial DNA testing and repeat-expansion testing are not indicated, except for cytogenetic confirmation of 11p13 rearrangements.
 
 **Differential diagnosis:**
-- Peters anomaly from FOXC1, PITX2 or CYP1B1 variants.
-- Peters plus syndrome (biallelic B3GLCT; short stature, cleft lip, developmental delay; [GeneReviews NBK1464](https://www.ncbi.nlm.nih.gov/books/NBK1464/)).
-- PAX6 aniridia.
-- Sclerocornea, congenital hereditary endothelial dystrophy (CHED), birth-trauma Descemet tears, congenital glaucoma, mucopolysaccharidoses, dermoid — the "STUMPED" differential ([EyeWiki](https://eyewiki.aao.org/Peters_Anomaly); [Iowa EyeRounds](https://webeye.ophth.uiowa.edu/eyeforum/cases/187-Peters-Anomaly.htm)).
+- Peters-plus syndrome (B3GLCT, autosomal recessive; short stature, cleft lip/palate, developmental delay)
+- Axenfeld–Rieger syndrome (PITX2, FOXC1)
+- Aniridia (PAX6 truncating variants)
+- CYP1B1 congenital glaucoma with Peters anomaly
+- Sclerocornea
+- Congenital hereditary endothelial dystrophy (SLC4A11)
+- Birth trauma (forceps) and congenital infection
+- Mucopolysaccharidoses
+- Corneal dermoid
 
-**Screening:** no newborn screening programme. Cascade examination and testing of relatives is reasonable given dominant inheritance (inferred).
+The congenital corneal opacity differential is often summarized as the "STUMPED" mnemonic; this is classical knowledge and was not retrieved in this run.
+
+**Screening:** No newborn screening exists. Red-reflex and neonatal eye examination detects the opacity. Cascade testing of relatives is appropriate once the familial PAX6 variant is known.
 
 ---
 
-## 11. Outcome and prognosis
+## 11. Outcome / Prognosis
 
-- **Survival:** Life expectancy is not known to be reduced for the isolated eye form (not formally studied).
-- **Vision:**
-  - Mean logMAR 1.45±0.89 in a pediatric series ([PMC8219306](https://pmc.ncbi.nlm.nih.gov/articles/PMC8219306)).
-  - In Chang et al. (Eye 2012), "approximately half of the eyes with mild disease had visual acuity of 20/100 or better, whereas more than half of eyes with severe disease … finger-counting or worse" ([eye2012128](https://www.nature.com/articles/eye2012128)).
-  - After penetrating keratoplasty, fewer than one third of eyes reach 20/400 or better ([Stanford record](https://stanfordhealthcare.org/publications/419/419516.html)).
-- **Graft survival:**
-  - About 35% long-term probability of a clear graft (144 keratoplasties in 72 eyes, median 11.1 years; [Stanford](https://stanfordhealthcare.org/publications/419/419558.html)).
-  - Success rates across series range from 22% to 83% ([Medscape](https://img.medscape.com/pi/iphone/medscapeapp/html/A1200372-business.html)).
-  - 53% in a literature review (Bhandari et al., Cornea 2011; DOI 10.1097/ICO.0b013e31820156a9).
-- **Complications:** glaucoma, graft rejection or failure, retinal detachment (31%) and phthisis (15%) in a German series (via [EyeWiki](https://eyewiki.aao.org/Peters_Anomaly) and search snippet; primary source not verified).
-- **Poor prognostic factors:** stromal vessels, total limbal opacification, preoperative glaucoma, type 2 disease and large grafts (Stanford records above; Medscape).
-- **Genetic prognosis:** PAX6 missense carriers tend to be milder ([PMC8410060](https://pmc.ncbi.nlm.nih.gov/articles/PMC8410060)).
+- **Survival:** Normal life expectancy is expected for isolated PAX6 ASGD5. No mortality data are available.
+- **Visual outcome:**
+  - 10–54% of patients reach acuity better than 20/200, and "severe visual impairment develops in the majority" ([PMC8219306](https://pmc.ncbi.nlm.nih.gov/articles/PMC8219306)).
+  - Yang 2004 (*Ophthalmology*, PMID 14711722) reported that glaucoma surgery plus medication achieved long-term IOP control in only 32% of eyes. Visual results are poor "due to uncontrolled glaucoma, amblyopia, neurologic impairment, and other anterior and posterior segment anomalies".
+- **Keratoplasty survival:**
+  - Yang 1999 (*Ophthalmology* 106:833–48, **PMID 10201611**): long-term probability of a clear first graft was 35%, and subsequent grafts rarely survived. Allograft rejection was the leading cause of failure.
+  - Rao 2008: 52% clear at 6 months and 22% at 2 years; age under 6 months predicted failure.
+  - Dolezal 2019 (*Am J Ophthalmol*; PMID not retrieved): 60% graft survival at 1 year and 34% at 10 years in 58 eyes ([Review of Optometry](https://www.reviewofoptometry.com/news/article/peters-anomaly-eyes-steadily-decline-over-time)).
+- **Prognostic factors:** Poorer outcomes are associated with severe disease (type II), larger donor grafts, CNS abnormalities, anterior synechiae and glaucoma (PMID 10201611).
+- **Prognostic biomarkers:** None. The data are too sparse to establish a PAX6 genotype–outcome relationship, although missense variants are associated with milder phenotypes overall.
+- **Quality of life:** No validated quality-of-life instrument data were found.
 
 ---
 
 ## 12. Treatment
 
-There are no PAX6-targeted approved therapies. Management is surgical and supportive.
+There is no disease-modifying therapy. Management is surgical and supportive. NCIT labels are suggested in each bullet.
 
-| Intervention | Suggested NCIT | Notes / evidence |
-|---|---|---|
-| Penetrating keratoplasty | Corneal transplantation (NCIT code not verified) | See §11. Type 1 has better clear-graft rates than type 2 (Medscape). Half of type 1 eyes needed glaucoma treatment (PMID [17601429](https://pubmed.ncbi.nlm.nih.gov/17601429/)) |
-| Optical iridectomy | Iridectomy | An alternative for a clear peripheral cornea ([EyeWiki](https://eyewiki.aao.org/Peters_Anomaly)) |
-| Lensectomy / cataract surgery | Cataract extraction | Type 2 disease |
-| Topical IOP-lowering drugs (β-blockers, carbonic anhydrase inhibitors, prostaglandin analogues) | Antiglaucoma agent | First line for glaucoma |
-| Glaucoma drainage device | Aqueous shunt implantation | "often the initial surgery of choice" after corneal surgery ([Iowa](https://webeye.ophth.uiowa.edu/eyeforum/cases/187-Peters-Anomaly.htm)) |
-| Amblyopia therapy, refractive correction, low-vision rehabilitation | Visual rehabilitation | Supportive |
-
-**Experimental:**
-- Ataluren (nonsense-readthrough drug) was tested in **nonsense-mutation PAX6 aniridia**, NCT02647359 (phase 2, primary endpoint MNREAD reading speed; results posted 2022). Efficacy results were not retrieved ([ClinicalTrials.gov](https://clinicaltrials.gov/study/NCT02647359)).
-- In Pax6 mice, topical ataluren "reversed ocular malformations" ([JCI 70462](https://www.jci.org/articles/view/70462)).
-- This is **not applicable to most ASGD5 variants**, which are missense or deletions.
-- No gene, cell or RNA therapy trials for ASGD5 were found.
-
-**Pharmacogenomics:** none.
+- **Penetrating keratoplasty** (NCIT label: "Penetrating Keratoplasty") for dense central bilateral opacity. Outcomes are in Section 11.
+- **Optical (sector) iridectomy** for small central opacities with a clear periphery. Spierer et al. 2018 (*Graefe's Arch*, [doi:10.1007/s00417-018-4000-2](https://dx.doi.org/10.1007/s00417-018-4000-2)) concluded it is "a safe procedure" with "improvement in visual acuity… particularly in bilateral cases". Glaucoma developed in 17.2% of eyes after the procedure.
+- **Pupillary dilation (mydriatics) to clear the visual axis.** This is a classical option that was not specifically retrieved.
+- **Keratoprosthesis** after repeated graft failure is reported anecdotally (Spierer 2018 follow-up).
+- **Glaucoma management:**
+  - topical IOP-lowering drugs (beta-blockers, carbonic anhydrase inhibitors, prostaglandin analogues);
+  - angle surgery, trabeculectomy or glaucoma drainage devices (NCIT labels: "Trabeculectomy", "Glaucoma Drainage Device Implantation");
+  - IOP control rate is 32% (PMID 14711722).
+- **Cataract surgery / lensectomy** for type II disease.
+- **Amblyopia therapy (occlusion), refractive correction and low-vision rehabilitation.** Amblyopia treatment is indicated in unilateral or asymmetric disease ([*Eye* 2012](https://www.nature.com/articles/eye2012128)).
+- **Pharmacogenomics:** None relevant.
+- **Experimental:** No trials specific to ASGD5 or Peters anomaly were found.
+  - The STAR trial (NCT02647359) tested ataluren nonsense-suppression therapy for nonsense-mutation PAX6 aniridia. It was a phase 2, randomized, placebo-controlled trial requiring "a nonsense mutation in 1 allele of the PAX6 gene", and it completed in 2021 ([ClinicalTrials.gov](https://clinicaltrials.gov/study/NCT02647359); [EU CTR 2022-001013-39](https://www.clinicaltrialsregister.eu/ctr-search/trial/2022-001013-39/results)). The efficacy outcomes were not retrieved in this run.
+  - Ataluren and G418 induced roughly 30–40% readthrough in patient-derived cells ([PMC7216799](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7216799/)).
+  - Whether this applies to ASGD5 is doubtful, because most ASGD5 variants are missense.
+- **Gene, cell and RNA therapy:** Preclinical only, aimed at aniridia (see the Sey strain-background study below).
 
 ---
 
 ## 13. Prevention
 
-- **Primary:** none possible beyond reproductive options. Genetic counseling covers the 50% recurrence risk for offspring of a carrier and the possibility of de novo cases. Prenatal or preimplantation testing is possible once the familial variant is known (standard practice; no ASGD5-specific guideline retrieved).
-- **Secondary:** red-reflex and eye examination at birth to detect corneal opacity early, followed by early referral.
-- **Tertiary:** lifelong intraocular pressure monitoring ("close monitoring of IOP … is crucial", [PMC8219306](https://pmc.ncbi.nlm.nih.gov/articles/PMC8219306)), graft-rejection surveillance and amblyopia management.
-- **Not applicable:** vaccines and public-health measures.
+- **Primary:** None available beyond reproductive options.
+- **Genetic counseling:** Each child of an affected parent has a 50% risk (autosomal dominant). Expressivity is variable, so an affected child may have a different subtype from the parent. Prenatal or preimplantation testing is possible once the familial variant is known.
+- **Secondary:** Neonatal red-reflex and eye examination allows early referral. Lifelong IOP surveillance is needed, because glaucoma "develops in a high percentage", making "close monitoring of IOP crucial" (PMC8219306).
+- **Tertiary:**
+  - early amblyopia treatment;
+  - glaucoma control;
+  - minimizing graft rejection with topical steroids and close follow-up (graft care was not retrieved specifically).
+- **Immunization, public health and behavioral measures:** Not applicable.
 
 ---
 
-## 14. Other species and natural disease
+## 14. Other Species / Natural Disease
 
-- **Orthologs:** mouse Pax6 (Small eye; MGI allele pages at [MGI](https://www.informatics.jax.org/allele/allgenoviews/MGI:1859364)). Orthologs are listed through the [Alliance](https://alliancegenome.org/gene/HGNC:8620). Ortholog Gene IDs were not verified in this session.
-- **Naturally occurring Peters anomaly** in domestic animals: no OMIA entry was retrieved.
-- **Conservation:** PAX6 is a highly conserved master regulator of eye development ([MedlinePlus gene](https://medlineplus.gov/genetics/gene/pax6)).
-- **Zoonotic potential:** not applicable.
+- **Natural disease:** No naturally occurring PAX6-related Peters-like disease in domestic animals was found. OMIA could not be queried.
+- **Orthologs:** PAX6 is deeply conserved. Mouse Pax6 (Small eye, *Sey*) reproduces the human dosage sensitivity (PMIDs 8162071, PMC55513). NCBI Gene IDs and Taxon IDs were not retrieved.
+- **Zoonotic or transmission aspects:** Not applicable.
 
 ---
 
-## 15. Model organisms
+## 15. Model Organisms
 
-| Model | Phenotype recapitulation | Source |
-|---|---|---|
-| Sey/+ (Small eye) mouse, Pax6 nonsense heterozygote | Some animals have a Peters-like phenotype with lens–cornea adhesion (persistent epithelial plug) and microphthalmia | PMID 8162071; [PMC55513](https://pmc.ncbi.nlm.nih.gov/articles/PMC55513/) |
-| Pax6+/− ↔ wild-type chimeras | Show that the lens is the primary defective tissue | [PMC55513](https://pmc.ncbi.nlm.nih.gov/articles/PMC55513/) |
-| Surface-ectoderm conditional Pax6 deletion (Le-Cre) | Lens placode lost; optic cup forms | PMID 11069887 |
-| Foxe3(dyl)/+ mouse | About 40% have Peters-like corneal and lens defects (non-PAX6 comparator) | PMID 11980846 |
-| Patient iPSC-derived ocular cells (PAX6 nonsense) | Readthrough studies | [PMC7216799](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7216799/) |
+| Model | Type | Recapitulation | Source |
+|---|---|---|---|
+| Sey/+ (Small eye) mouse | Spontaneous nonsense allele, heterozygous | A proportion show a Peters-like phenotype: lens–cornea adhesion and persistent lens stalk, a very small anterior chamber, variable asymmetric corneal opacity, and microphthalmia | PMID 8162071; [MGI](https://www.informatics.jax.org/allele/allgenoviews/MGI:1859364) |
+| Pax6+/− ↔ wild-type chimeras | Experimental chimera | Show the lens defect is primary and the corneal and iris defects are secondary | [PMC55513](https://pmc.ncbi.nlm.nih.gov/articles/PMC55513/) |
+| Sey on varied backgrounds (B6129F1) | Background study | The Sey allele reduces eye weight, corneal thickness and PAX6 mRNA/protein. The B6129F1 hybrid background is recommended for therapeutic development | [PMC6335240 (search summary)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6335240) |
+| PAX77 YAC transgenic | Overexpression (5–7 copies of human PAX6) | Severe eye abnormalities from excess dosage. The transgene rescues Pax6 loss-of-function mice | Schedl 1996, *Cell* 86:71; [BMC Dev Biol](https://bmcdevbiol.biomedcentral.com/track/pdf/10.1186/1471-213X-8-59) |
+| Sey^Neu mouse | Splice mutation truncating the PST domain | Model for autosomal dominant keratitis | [PMC1801269](https://pmc.ncbi.nlm.nih.gov/articles/PMC1801269) |
+| Foxe3+/− mouse (non-PAX6 comparator) | Knockout | Central corneal opacity, keratolenticular adhesion, anterior polar cataract | PMID 11980846 |
 
 **Limitations:**
-- The mouse is a heterozygous null, which recapitulates the deletion cases rather than the missense alleles.
-- Penetrance of the Peters-like phenotype in mice is incomplete.
-- No knock-in model of R26G, C52Y or V54D was found.
-
-**Resources:** MGI, IMSR, ZFIN. Zebrafish has duplicated pax6a/b; models were not reviewed here.
+- Penetrance of the Peters phenotype in Sey/+ mice is partial and depends on genetic background.
+- Mice lack the human trabecular outflow anatomy in some respects (general knowledge, not retrieved).
+- No zebrafish, iPSC or organoid model specific to ASGD5 was found in this search. Model databases: MGI, IMSR.
 
 ---
 
-### Key sources
-- [PMID 8162071](https://pubmed.ncbi.nlm.nih.gov/8162071/) (Hanson 1994)
-- [PMID 9683959](https://pubmed.ncbi.nlm.nih.gov/9683959/) (Churchill 1998)
-- [PMID 10441571](https://pubmed.ncbi.nlm.nih.gov/10441571/) (Azuma 1999)
-- [PMID 15918896](https://pubmed.ncbi.nlm.nih.gov/15918896/) (PAX6 genotype–phenotype)
-- [PMID 11069887](https://pubmed.ncbi.nlm.nih.gov/11069887/) (Ashery-Padan 2000)
-- [PMID 17066077](https://pubmed.ncbi.nlm.nih.gov/17066077/) (Six3–Pax6)
-- [PMID 11980846](https://pubmed.ncbi.nlm.nih.gov/11980846/) (Foxe3)
-- [PMID 17601429](https://pubmed.ncbi.nlm.nih.gov/17601429/) (keratoplasty in Peters type I)
-- [PMC4395516](https://pmc.ncbi.nlm.nih.gov/articles/PMC4395516) (exome study of Peters anomaly)
-- [PMC55513](https://pmc.ncbi.nlm.nih.gov/articles/PMC55513/) (chimera study)
-- [PMC8219306](https://pmc.ncbi.nlm.nih.gov/articles/PMC8219306) (pediatric visual outcomes)
-- [PMC8410060](https://pmc.ncbi.nlm.nih.gov/articles/PMC8410060) (86-patient PAX6 cohort)
-- [Development 127:5439](https://cob.silverchair.com/dev/article-pdf/2840674/develop_127_24_5439.pdf)
-- [Eye 2012](https://www.nature.com/articles/eye2012128)
-- [J Hum Genet 2024](https://www.nature.com/articles/s10038-024-01237-6)
-- [MedlinePlus](https://medlineplus.gov/genetics/condition/peters-anomaly)
-- [EyeWiki](https://eyewiki.aao.org/Peters_Anomaly)
-- [NCT02647359](https://clinicaltrials.gov/study/NCT02647359)
-- [LOVD](https://databases.lovd.nl/shared/diseases/02487)
-- [MeSH C537884](https://meshb.nlm.nih.gov/record/ui?ui=C537884)
-- [Disease Ontology](https://disease-ontology.org/term/DOID:0060673)
+### Main evidence gaps
+- PAX6-specific phenotype frequencies and penetrance for Peters anomaly
+- ClinVar/ACMG classifications and gnomAD frequencies
+- STAR trial efficacy results
+- PMIDs for Weh 2014, Collinson 2001, Mirzayans 1995, Jia 2010, Rao 2008 and Dolezal 2019 (these are cited here by PMC ID or DOI because their PMIDs were not retrieved)
+- Numeric ontology IDs for all suggested terms
+
+## Reference Validation
+
+Checked with `linkml-reference-validator` 0.8.0.
+
+| Outcome | Count |
+| --- | --- |
+| References checked | 24 |
+| Resolved | 23 |
+| Unresolved (possible confabulation) | 1 |
+| Unverifiable | 0 |
+| Quoted claims checked | 7 |
+| Quoted claims found in source | 5 |
+| Quoted claims **not** found in source | 2 |
+| References weighed for topical relevance | 23 |
+| On topic | 14 |
+| Off topic | 1 |
+
+### Unresolved references
+
+These identifiers did not resolve to a record and may be fabricated. A lookup that failed for transport reasons is indistinguishable from one that failed because the record does not exist, so spot-check before acting on them:
+
+- `PMID:14711722` (3 mentions) - Identifier did not resolve to a record
+
+### Quotes not found in the cited source
+
+Searched the abstract, any retrieved full text, and the title. A quote drawn from a part of the paper that was not retrieved will appear here too, so check before treating one as invented:
+
+Every one of these was searched against an abstract alone, with no full text retrieved - marked *abstract only* below. Where full text can be fetched, re-running with it will settle them; where the source publishes only a summary to PubMed, as GeneReviews chapters do, it will not, and the quote has to be checked by hand against the chapter itself.
+
+- `PMC:PMC55513` *(abstract only)*: "less readily taken into the lens placode and are poorly retained in the proliferating lens epithelium"
+  - closest text in source: "Two separate defects of the lens were identified by analyzing the distribution of heterozygous cells in chimeras: Pax6(+/-) cells are less readily incorporated into the lens placode than wild type, and those that are incorporated into the lens are not maintained efficiently in the proliferating lens epithelium"
+- `PMC:PMC8219306` *(abstract only)*: "close monitoring of IOP crucial"
+  - closest text in source: "Glaucoma develops in a high percentage of this patient population, and thus close monitoring of IOP in this patient population is crucial."
+
+### References that may not be about this subject
+
+These identifiers resolve, so they are not fabrications, but the records they resolve to share almost none of this report's vocabulary. That is a clue and not a verdict - a paper can be relevant in ways its title and abstract do not spell out - so read them before deciding:
+
+- `PMC:PMC1920761` (3 mentions) - Penetrating keratoplasty in children: visual and graft outcome.
+  - shared terms: corneal, congenital
+
+Weighed against this report's own most characteristic terms: `pax6`, `peter`, `anomaly`, `asgd5`, `variant`, `anterior`, `eye`, `opacity`, `glaucoma`, `phenotype`, `corneal`, `segment`, `autosomal`, `genetic`, `central`, `found`, `gene`, `cornea`, `dominant`, `congenital`.
 
 ## Term Validation
 
@@ -869,44 +935,21 @@ Checked with `linkml-term-validator` 0.4.5, through the `ols:` adapter.
 
 | Outcome | Count |
 | --- | --- |
-| Terms checked | 43 |
-| Resolved | 38 |
+| Terms checked | 7 |
+| Resolved | 2 |
 | Unresolved (possible confabulation) | 0 |
 | Obsolete | 0 |
 | Unverifiable | 5 |
-| Terms whose name was checked | 16 |
-| Terms named correctly | 4 |
-| Terms named as a **different** term | 6 |
-| Terms whose name is worth a second look | 6 |
+| Terms whose name was checked | 1 |
+| Terms named correctly | 0 |
+| Terms named as a **different** term | 1 |
 
 ### Terms the report names something else
 
 These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:
 
-- `MONDO:0011414` (3 mentions) - the report calls it "if available", "MONDO"; MONDO calls it **Peters anomaly**
-- `DOID:0060673` (5 mentions) - the report calls it "Disease Ontology"; DOID calls it **Peters anomaly**
-- `HP:0000659` (1 mention) - the report calls it "Peters anomaly (central corneal opacity with posterior stromal / Descemet / endothelial defect)"; HP calls it **Peters anomaly**
-- `HP:0011493` (1 mention) - the report calls it "Central corneal opacity"; HP calls it **Central opacification of the cornea**
-- `HP:0007840` (1 mention) - the report calls it "Abnormal iris morphology; a better term may exist"; HP calls it **Long upper eyelashes**
-- `HP:0000656` (1 mention) - the report calls it "Posterior embryotoxon"; HP calls it **Ectropion**
-
-### Terms whose name is worth a second look
-
-The report's name for these is recognisably related to the term's own name without being one of them. A loose paraphrase reads the same way as a citation of the wrong sibling term - and so does a *related* synonym, which the ontology records precisely because it names something adjacent rather than the same thing - so these are listed rather than judged:
-
-- `HP:0000519` (1 mention) - the report calls it "Congenital cataract"; HP calls it **Developmental cataract**, and lists "Cataract, congenital" among its other names
-- `HP:0007750` (1 mention) - the report calls it "Foveal hypoplasia"; HP calls it **Hypoplasia of the fovea**, and lists "Foveal hypoplasia" among its other names
-- `UBERON:0000970` (1 mention) - the report calls it "Organ:** eye"; UBERON calls it **eye**
-- `UBERON:0005969` (1 mention) - the report calls it "iridocorneal angle and trabecular meshwork"; UBERON calls it **eye trabecular meshwork**
-- `UBERON:0001786` (1 mention) - the report calls it "fovea"; UBERON calls it **fovea centralis**, and lists "fovea" among its other names
-- `GO:0005634` (1 mention) - the report calls it "Subcellular:** nucleus"; GO calls it **nucleus**, and lists "cell nucleus" among its other names
-
-### Terms named inconsistently
-
-The report gives these identifiers more than one name of its own:
-
-- `MONDO:0011414` - called "if available", "MONDO"
+- `MONDO:0011414` (2 mentions) - the report calls it "MONDO"; MONDO calls it **Peters anomaly**
 
 ### Prefixes with no resolver
 
-Terms carrying these prefixes were not checked either way, because no configured ontology covers them. An unrecognised prefix may name an ontology this run could not reach as easily as one that does not exist, so nothing here is evidence of fabrication: `OMIM`, `ORPHA`, `MIM`, `MGI`.
+Terms carrying these prefixes were not checked either way, because no configured ontology covers them. An unrecognised prefix may name an ontology this run could not reach as easily as one that does not exist, so nothing here is evidence of fabrication: `OMIM`, `ORPHA`, `MGI`.
