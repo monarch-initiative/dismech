@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C Syndrome · Claude Code · Deep Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+                :root {
+            /* Canonical dismech editorial palette — single source of truth.
+               Included by all page templates via Jinja2 include. */
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+            --max-width: 960px;
+            /* Legacy aliases */
+            --primary: var(--teal);
+            --primary-light: #0eb5c3;
+            --primary-dark: #006e79;
+            --secondary: #6366f1;
+            --bg: var(--gray-50);
+            --card-bg: #ffffff;
+            --card: #ffffff;
+            --text: var(--gray-800);
+            --text-muted: var(--gray-600);
+            --border: var(--gray-200);
+            --accent: var(--teal);
+            --accent-orange: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-sky: #0ea5e9;
+            --tree-border: var(--teal-light);
+            --chip-bg: #e0f2fe;
+            --chip-text: #0369a1;
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+                /* Reader-facing AI-curation / not-medical-advice disclaimer.
+           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
+           (grey, not amber) so it reads as distinct from the pre-alpha
+           ".notice-banner" it may sit alongside. Palette variables carry literal
+           fallbacks so this partial also renders correctly in templates that do
+           not include _palette.css.j2. */
+        .dismech-disclaimer {
+            /* Flex rather than an absolutely positioned button: the dismiss
+               control stays in flow, so it can never overlap the text however
+               the bar wraps on a narrow screen. */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 10px 16px;
+            background: var(--gray-100, #f3f4f6);
+            color: var(--gray-700, #374151);
+            border-bottom: 1px solid var(--gray-300, #d1d5db);
+            font-family: inherit;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* `display: flex` above outranks the UA rule for the `hidden`
+           attribute, so dismissal needs this to actually hide the bar. */
+        .dismech-disclaimer[hidden] {
+            display: none;
+        }
+
+        .dismech-disclaimer p {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: var(--max-width, 960px);
+            margin: 0 auto;
+        }
+
+        .dismech-disclaimer strong {
+            color: var(--gray-900, #111827);
+        }
+
+        .dismech-disclaimer a {
+            color: var(--primary, #00838f);
+            text-decoration: underline;
+        }
+
+        /* Hidden until the script confirms it can act on a click, so a reader
+           without JavaScript is never shown a dead control. */
+        .dismech-disclaimer-dismiss {
+            display: none;
+        }
+
+        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+            display: flex;
+            flex: 0 0 auto;
+            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
+               rightmost ~33px of every page that embeds the annotation client
+               (disorder.html.j2, module.html.j2) and swallows clicks there. The
+               offset is applied on every surface for consistency; it is only
+               whitespace on the pages without the client. Measured in headless
+               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
+            margin-right: 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dismech-disclaimer-dismiss:hover {
+            background: var(--gray-300, #d1d5db);
+        }
+
+        .dismech-disclaimer-dismiss:focus-visible {
+            outline: 2px solid var(--primary, #00838f);
+            outline-offset: 2px;
+        }
+
+        /* The button's footprint (28px wide + 28px clearance) sits only on the
+           right, so the centred text lands about half that left of true centre.
+           Mirroring the footprint fixes it, but costs the same width again — so
+           it is only applied where there is room to spare. Below this, a small
+           optical offset beats losing 56px of text width on a phone. */
+        @media (min-width: 900px) {
+            .dismech-disclaimer.is-dismissible::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 28px;
+                margin-left: 28px;
+            }
+        }
+
+        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
+           be dismissed for the session; this cannot, so the page never ends up
+           carrying no disclaimer at all. */
+        .dismech-disclaimer-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--gray-600, #4b5563);
+        }
+
+        /* `p.` is load-bearing. Both templates that use this partial also define
+           `.page-footer a` (teal, no underline) — equal specificity, but declared
+           thousands of lines later, so it would win. The extra type selector puts
+           this rule ahead of it. */
+        p.dismech-disclaimer-footer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--gray-800);
+            line-height: 1.7;
+            background:
+                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
+                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .report-subtitle {
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.75rem;
+        }
+
+        .report-date {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 999px;
+            color: var(--gray-700);
+        }
+
+        .meta-chip-prompt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.92em;
+        }
+
+        a.meta-chip-link {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        a.meta-chip-link:hover {
+            border-color: var(--teal-light);
+            text-decoration: none;
+        }
+
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        
+        .provider-pill.provider-edison {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        
+        .provider-pill.provider-asta {
+            border-color: #d9f99d;
+            background: #f7fee7;
+            color: #3f6212;
+        }
+        
+        .provider-pill.provider-openai {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        
+        .provider-pill.provider-cyberian {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        
+        .provider-pill.provider-perplexity {
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+        
+        .provider-pill.provider-claude-code {
+            border-color: #f3c2b3;
+            background: #fdf2ee;
+            color: #b8451f;
+        }
+        
+        .provider-pill.provider-antigravity {
+            border-color: #99f6e4;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        
+        .provider-pill.provider-unsloth-studio {
+            border-color: #fde68a;
+            background: #fffbeb;
+            color: #92400e;
+        }
+        
+        .provider-pill.provider-fallback {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        .provider-pill.provider-openscientist {
+            border-color: #c4b5fd;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        
+        .provider-pill.provider-other {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+
+        .report-body {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1.6rem 1.8rem;
+            overflow-wrap: break-word;
+        }
+
+        .report-body h1,
+        .report-body h2,
+        .report-body h3,
+        .report-body h4 {
+            color: var(--gray-900);
+            line-height: 1.25;
+            margin: 1.4rem 0 0.6rem;
+        }
+
+        .report-body h1 { font-size: 1.5rem; }
+        .report-body h2 { font-size: 1.25rem; }
+        .report-body h3 { font-size: 1.08rem; }
+
+        .report-body h1:first-child,
+        .report-body h2:first-child,
+        .report-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-body p,
+        .report-body ul,
+        .report-body ol,
+        .report-body table,
+        .report-body blockquote,
+        .report-body pre {
+            margin-bottom: 1rem;
+        }
+
+        .report-body ul,
+        .report-body ol {
+            padding-left: 1.4rem;
+        }
+
+        .report-body a {
+            word-break: break-word;
+        }
+
+        .report-body table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-body th,
+        .report-body td {
+            border: 1px solid var(--gray-200);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-body thead {
+            background: var(--teal-50);
+        }
+
+        .report-body pre {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+
+        .report-body code {
+            font-size: 0.9em;
+        }
+
+        .report-body blockquote {
+            border-left: 3px solid var(--teal-light);
+            padding-left: 1rem;
+            color: var(--gray-600);
+        }
+
+        .report-body img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wide tables are collapsed by default and scroll horizontally when open. */
+        .report-body details.report-table {
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .report-body details.report-table > summary {
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--teal);
+            user-select: none;
+        }
+
+        .report-body details.report-table[open] > summary {
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .report-body .report-table-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .report-body details.report-table table {
+            margin-bottom: 0;
+        }
+
+        /* In-text citation links to the reference list. */
+        .report-body a[href^="#ref-"] {
+            color: var(--teal);
+            border-bottom: 1px dotted var(--teal-light);
+        }
+
+        .report-body a[href^="#ref-"]:hover {
+            text-decoration: none;
+            border-bottom-style: solid;
+        }
+
+        /* Keep an anchored reference clear of the sticky nav when jumped to. */
+        .report-body a[id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .side-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1rem 1.1rem;
+        }
+
+        .side-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--teal);
+            margin-bottom: 0.7rem;
+        }
+
+        .side-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .side-links a {
+            color: var(--gray-700);
+        }
+
+        .side-links a:hover {
+            color: var(--teal);
+        }
+
+        .side-links .current {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .side-links .provider-pill {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-nav a {
+            max-width: 45%;
+        }
+
+        .report-nav .disabled {
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1.3rem 1rem 2.5rem;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .report-body {
+                padding: 1.2rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+    <p>
+        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+    </p>
+    <button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</aside>
+
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+    <style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+    <div class="dm-nav-inner">
+        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+        <ul class="dm-nav-links">
+            <li><a href="../../app/index.html">Browse</a></li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Disorders</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Mechanisms</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/modules/index.html">Modules</a></li>
+                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                        <li><a href="../../pages/genes/index.html">Genes</a></li>
+                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                        <li><a href="../../app/models/index.html">Computational models</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu active">
+                    <summary>Research</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                        <li><a href="../../pages/projects/index.html">Projects</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Data</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                        <li><a href="../../downloads/index.html">Downloads</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Docs</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../details/index.html">Documentation</a></li>
+                        <li><a href="../../contributing/index.html">How to contribute</a></li>
+                        <li><a href="../../elements/index.html">Schema</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        </ul>
+    </div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+
+    <div class="layout">
+        <main>
+            <div class="breadcrumb">
+                <a href="../../index.html">Home</a>
+                <span> / </span>
+                <a href="index.html">Deep Research</a>
+                <span> / </span>
+                <span>C Syndrome</span>
+            </div>
+
+            <header class="report-header">
+                <h1>C Syndrome</h1>
+                
+                <p class="report-subtitle">C Syndrome (Opitz Trigonocephaly C Syndrome, OTCS): Research Report</p>
+                
+                
+                <div class="report-date">2026-12-03</div>
+                
+                <div class="report-meta">
+                    <span class="provider-pill provider-claude-code">Claude Code</span>
+                    
+                    
+                    <a class="meta-chip meta-chip-link" href="http://purl.obolibrary.org/obo/MONDO_0008893" target="_blank" rel="noopener noreferrer">MONDO:0008893</a>
+                    
+                    
+                    
+                    <span class="meta-chip">Model: claude-haiku-5-5, claude-opus-5-5</span>
+                    
+                    
+                    <span class="meta-chip">13 citations</span>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+                        <a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+                        <code>f452f0a9c7e3</code>
+                    </span>
+                    
+                </div>
+            </header>
+
+            <article class="report-body">
+                <h1>C Syndrome (Opitz Trigonocephaly C Syndrome, OTCS): Research Report</h1>
+<p><strong><a href="http://purl.obolibrary.org/obo/MONDO_0008893" target="_blank" rel="noopener noreferrer">MONDO:0008893</a> · OMIM #211750 · Causal gene in scope: <em>CD96</em> (HGNC symbol CD96; NCBI Gene 10225; UniProt P40200)</strong></p>
+<p><strong>How I scoped this report.</strong> C syndrome is a congenital malformation syndrome: trigonocephaly, unusual facial features, variable psychomotor disability, loose skin, joint and limb anomalies, and anomalies of internal organs. The <em>CD96</em> gene (also called TACTILE) is the only gene linked to OTCS in OMIM and KEGG. That link rests on two patients from one 2007 study (Kaname et al., <a href="https://pubmed.ncbi.nlm.nih.gov/17847009/" target="_blank" rel="noopener noreferrer">PMID 17847009</a>). Since then, most tested OTCS patients have had normal <em>CD96</em>, and other genes have been proposed for individual patients. I follow the identifiers given (<a href="http://purl.obolibrary.org/obo/MONDO_0008893" target="_blank" rel="noopener noreferrer">MONDO:0008893</a>, <a href="https://bioregistry.io/OMIM:211750" target="_blank" rel="noopener noreferrer">OMIM:211750</a>, <em>CD96</em>) and record the heterogeneity in the text.</p>
+<p><strong>Limits of what I retrieved.</strong>
+- I read PubMed abstracts through NCBI E-utilities. I read KEGG H01008 directly.
+- The PubMed article pages and the PMC full text of Kaname et al. 2007 were blocked by browser checks. Details that need the full text are marked as not retrieved.
+- Several abstract quotes below are shortened fragments, because the fetch tool limited quote length.
+- I did not access OMIM, Orphanet, ClinVar, gnomAD, ClinGen, MGI or HPO directly. HPO, GO, CL, UBERON and NCIT IDs are suggested terms from standard ontology use. They were not checked against the ontology browsers in this session, so check them before you load them.</p>
+<hr />
+<h2>1. Disease Information</h2>
+<p><strong>Overview</strong>
+- KEGG H01008 describes C syndrome as "characterized by trigonocephaly and associated anomalies (unusual facies, psychomotor retardation, redundant skin, joint and limb abnormalities, visceral anomalies)" and attributes it to <em>CD96</em> mutations (<a href="https://www.kegg.jp/entry/H01008">KEGG H01008</a>).
+- Urreizti et al. 2017 describe OTCS as "a rare genetic disorder characterized by craniofacial anomalies, variable intellectual and psychomotor disability, and variable cardiac defects with a high mortality rate" (<a href="https://pubmed.ncbi.nlm.nih.gov/28281571/" target="_blank" rel="noopener noreferrer">PMID 28281571</a>).
+- Opitz et al. 2006 call it "a rare multiple congenital anomalies/mental retardation syndrome" that is "beginning to attract attention because of its developmental and causal complexity" (<a href="https://pubmed.ncbi.nlm.nih.gov/17162528/" target="_blank" rel="noopener noreferrer">PMID 17162528</a>).</p>
+<p><strong>Identifiers</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>ID</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OMIM</td>
+<td>#211750</td>
+<td>given; KEGG</td>
+</tr>
+<tr>
+<td>MONDO</td>
+<td><a href="http://purl.obolibrary.org/obo/MONDO_0008893" target="_blank" rel="noopener noreferrer">MONDO:0008893</a></td>
+<td>given</td>
+</tr>
+<tr>
+<td>Orphanet</td>
+<td><a href="https://bioregistry.io/ORPHA:1308" target="_blank" rel="noopener noreferrer">ORPHA:1308</a></td>
+<td>search result citing an Orphanet mirror; Orphanet page not opened</td>
+</tr>
+<tr>
+<td>ICD-11</td>
+<td>LD24.GY, under LD24 "Syndromes with skeletal anomalies as a major feature"</td>
+<td><a href="https://www.kegg.jp/entry/H01008">KEGG</a></td>
+</tr>
+<tr>
+<td>MeSH</td>
+<td>C537418 (Supplementary Concept)</td>
+<td><a href="https://www.kegg.jp/entry/H01008">KEGG</a></td>
+</tr>
+<tr>
+<td>UMLS / GTR</td>
+<td>C0796095</td>
+<td><a href="https://ncbi.nlm.nih.gov/gtr/conditions/C0796095">GTR</a></td>
+</tr>
+<tr>
+<td>KEGG Disease</td>
+<td>H01008</td>
+<td>KEGG</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Synonyms:</strong> C syndrome; OTCS; Opitz C trigonocephaly; Opitz trigonocephaly C syndrome; Opitz trigonocephaly syndrome; trigonocephaly C syndrome; C-trigonocephaly syndrome.</p>
+<p><strong>Related but separate entity.</strong> "C-like syndrome", now Bohring-Opitz syndrome (BOS, OMIM #605039), is caused by <em>ASXL1</em>. Bohring et al. 1999 asked whether it was the "Severe end of Opitz trigonocephaly (C) syndrome or new syndrome?" (<a href="https://pubmed.ncbi.nlm.nih.gov/10405439/" target="_blank" rel="noopener noreferrer">PMID 10405439</a>). Hoischen et al. 2011 then found de novo <em>ASXL1</em> nonsense mutations in 7 of 13 people with a BOS phenotype (<a href="https://www.nature.com/articles/ng.868">Nat Genet 43:729</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/21706002/" target="_blank" rel="noopener noreferrer">PMID 21706002</a>).</p>
+<p><strong>Type of evidence:</strong> almost all of it is aggregated case reports and small case series, about 60 reported cases since 1969 (<a href="https://pubmed.ncbi.nlm.nih.gov/28281571/" target="_blank" rel="noopener noreferrer">PMID 28281571</a> and the citing literature). There are no EHR or registry cohorts.</p>
+<hr />
+<h2>2. Etiology</h2>
+<p><strong>Causal factors (genetic, and heterogeneous)</strong></p>
+<p><em>CD96</em>. Kaname et al. 2007 (<a href="https://pubmed.ncbi.nlm.nih.gov/17847009/" target="_blank" rel="noopener noreferrer">PMID 17847009</a>) reported two findings:
+- In a patient with a de novo balanced t(3;18)(q13.13;q12.1), "the TACTILE gene for CD96 ... was disrupted at the 3q13.3 breakpoint". The patient was first described by Chinen et al. 2006 (<a href="https://pubmed.ncbi.nlm.nih.gov/16835930/" target="_blank" rel="noopener noreferrer">PMID 16835930</a>).
+- Of nine karyotypically normal patients with C or C-like syndrome who were screened, one had a de novo missense variant, c.839C&gt;T (p.Thr280Met), in exon 6. It was "not found among 420 unaffected Japanese individuals."</p>
+<p>Other genes proposed for patients who carried an OTCS diagnosis (genocopies or misdiagnoses):
+- <strong>MAGEL2</strong> (Schaaf-Yang syndrome gene). "a de novo nonsense mutation, p.Q638<em>, in the MAGEL2 gene" in a 19-year-old woman. "We sequenced MAGEL2 in nine additional OTCS patients and no mutations were found" (<a href="https://pubmed.ncbi.nlm.nih.gov/28281571/" target="_blank" rel="noopener noreferrer">PMID 28281571</a>).
+- </em><em>IFT140</em><em> (ciliopathy gene). Compound heterozygous variants in an infant with OTCS and ciliopathy features: "We provide the first description of an OTCS phenotype that appears to result from IFT140 mutations" (<a href="https://pubmed.ncbi.nlm.nih.gov/27874174/" target="_blank" rel="noopener noreferrer">PMID 27874174</a>).
+- </em><em>FOXP1.</em><em> "a de novo splicing mutation in FOXP1 in a patient, initially diagnosed as C syndrome", c.1428+1G&gt;A, which causes exon 16 skipping and a frameshift (<a href="https://pubmed.ncbi.nlm.nih.gov/29330474/" target="_blank" rel="noopener noreferrer">PMID 29330474</a>).
+- </em><em>Screening study.</em><em> </em>CD96<em> and </em>ASXL1<em> were screened in 11 patients: "in 10 of 11, the disease (OTCS or BOS) cannot be explained by small changes in CD96 or ASXL1". The eleventh had BOS with </em>ASXL1<em> c.2100dupT (<a href="https://pubmed.ncbi.nlm.nih.gov/26768331/" target="_blank" rel="noopener noreferrer">PMID 26768331</a>).
+- </em><em>Overall view.</em>* Opitz et al. 2006: "the CS is a heterogeneous genetic disorder, predominantly sporadic" (<a href="https://pubmed.ncbi.nlm.nih.gov/17162528/" target="_blank" rel="noopener noreferrer">PMID 17162528</a>). Urreizti 2017: "Different patterns of inheritance and genetic heterogeneity are known in this syndrome" (<a href="https://pubmed.ncbi.nlm.nih.gov/28281571/" target="_blank" rel="noopener noreferrer">PMID 28281571</a>).</p>
+<p><strong>Risk factors</strong>
+- Genetic: de novo heterozygous <em>CD96</em> disruption, and the other genes above.
+- Family history and consanguinity: Opitz 2006 notes "familial cases (at times with consanguinity)", consistent with autosomal recessive genocopies, or with autosomal dominant mutations plus germline mosaicism (<a href="https://pubmed.ncbi.nlm.nih.gov/17162528/" target="_blank" rel="noopener noreferrer">PMID 17162528</a>).
+- No environmental risk factors have been reported.</p>
+<p><strong>Protective factors and gene–environment interactions:</strong> none reported. No GWAS, CTD or GxE data exist for this condition.</p>
+<hr />
+<h2>3. Phenotypes</h2>
+<p>Frequencies for the <em>CD96</em>-specific subtype cannot be estimated (n = 2). The features below are pooled across the clinical OTCS diagnosis.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>Suggested HPO</th>
+<th>Onset</th>
+<th>Notes / source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trigonocephaly (premature fusion of the metopic suture)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000243" target="_blank" rel="noopener noreferrer">HP:0000243</a>; <a href="http://purl.obolibrary.org/obo/HP_0011330" target="_blank" rel="noopener noreferrer">HP:0011330</a></td>
+<td>Congenital</td>
+<td>Defining feature (KEGG; <a href="https://pubmed.ncbi.nlm.nih.gov/28281571/" target="_blank" rel="noopener noreferrer">PMID 28281571</a>)</td>
+</tr>
+<tr>
+<td>Facial dysmorphism (unusual facies)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001999" target="_blank" rel="noopener noreferrer">HP:0001999</a></td>
+<td>Congenital</td>
+<td>KEGG</td>
+</tr>
+<tr>
+<td>Intellectual disability / psychomotor delay, variable severity</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001249" target="_blank" rel="noopener noreferrer">HP:0001249</a>; <a href="http://purl.obolibrary.org/obo/HP_0001263" target="_blank" rel="noopener noreferrer">HP:0001263</a></td>
+<td>Infancy</td>
+<td>Variable; the CD96 translocation patient had a "mild form with mild developmental delay" (<a href="https://pubmed.ncbi.nlm.nih.gov/16835930/" target="_blank" rel="noopener noreferrer">PMID 16835930</a>)</td>
+</tr>
+<tr>
+<td>Redundant / loose skin</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001582" target="_blank" rel="noopener noreferrer">HP:0001582</a></td>
+<td>Congenital</td>
+<td>KEGG</td>
+</tr>
+<tr>
+<td>Joint abnormalities</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001367" target="_blank" rel="noopener noreferrer">HP:0001367</a></td>
+<td>Congenital</td>
+<td>KEGG</td>
+</tr>
+<tr>
+<td>Limb abnormalities</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0040064" target="_blank" rel="noopener noreferrer">HP:0040064</a></td>
+<td>Congenital</td>
+<td>KEGG; terminal transverse limb defects in one case report (<a href="https://pubmed.ncbi.nlm.nih.gov/3830973/" target="_blank" rel="noopener noreferrer">PMID 3830973</a>)</td>
+</tr>
+<tr>
+<td>Congenital heart defects, variable</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001627" target="_blank" rel="noopener noreferrer">HP:0001627</a></td>
+<td>Congenital</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/28281571/" target="_blank" rel="noopener noreferrer">PMID 28281571</a></td>
+</tr>
+<tr>
+<td>Visceral anomalies</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0002242" target="_blank" rel="noopener noreferrer">HP:0002242</a> (abnormality of the intestine), plus organ-specific terms</td>
+<td>Congenital</td>
+<td>KEGG; renal and hepatic (Caroli) associations reported (<a href="https://pubmed.ncbi.nlm.nih.gov/10719681/" target="_blank" rel="noopener noreferrer">PMID 10719681</a>)</td>
+</tr>
+<tr>
+<td>Hypotonia</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001252" target="_blank" rel="noopener noreferrer">HP:0001252</a></td>
+<td>Neonatal</td>
+<td>From the OMIM summary as quoted in search results</td>
+</tr>
+<tr>
+<td>Hearing loss</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000365" target="_blank" rel="noopener noreferrer">HP:0000365</a></td>
+<td>Childhood</td>
+<td>Single case report (<a href="https://pubmed.ncbi.nlm.nih.gov/14651551/" target="_blank" rel="noopener noreferrer">PMID 14651551</a>)</td>
+</tr>
+<tr>
+<td>Retinitis pigmentosa, kidney failure</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000510" target="_blank" rel="noopener noreferrer">HP:0000510</a>; <a href="http://purl.obolibrary.org/obo/HP_0003774" target="_blank" rel="noopener noreferrer">HP:0003774</a></td>
+<td>—</td>
+<td>Single report (<a href="https://pubmed.ncbi.nlm.nih.gov/10719681/" target="_blank" rel="noopener noreferrer">PMID 10719681</a>)</td>
+</tr>
+<tr>
+<td>Early death</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0003811" target="_blank" rel="noopener noreferrer">HP:0003811</a> (neonatal death); <a href="http://purl.obolibrary.org/obo/HP_0001522" target="_blank" rel="noopener noreferrer">HP:0001522</a></td>
+<td>Infancy</td>
+<td>"high mortality rate" (<a href="https://pubmed.ncbi.nlm.nih.gov/21689463/" target="_blank" rel="noopener noreferrer">PMID 21689463</a>, 28281571)</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Severity and course.</strong> Severity ranges widely, from a mild form to a lethal one (<a href="https://pubmed.ncbi.nlm.nih.gov/16835930/" target="_blank" rel="noopener noreferrer">PMID 16835930</a>, 17162528). The malformations are congenital and static. Developmental disability persists.</p>
+<p><strong>Quality of life.</strong> No EQ-5D, SF-36 or other validated QoL data were found.</p>
+<hr />
+<h2>4. Genetic and Molecular Information</h2>
+<p><strong>Gene: <em>CD96</em>.</strong> Chromosome 3q13.13–q13.2; UniProt P40200 (<a href="https://www.ncbi.nlm.nih.gov/gene/10225">NCBI Gene 10225</a>).
+- The protein is a type I transmembrane glycoprotein of the immunoglobulin superfamily (IgSF), also called TACTILE.
+- Its ligand is CD155 (PVR), bound through the V-like D1 domain (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5966540">review PMC5966540</a>).
+- KEGG pathway: hsa04517, IgSF CAM signaling.</p>
+<p><strong>Variants reported</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Type</th>
+<th>Origin</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>t(3;18)(q13.13;q12.1) disrupting <em>CD96</em></td>
+<td>Balanced translocation, a structural variant. Secondary sources say the break is in exon 5 and probably causes loss of expression; I could not confirm this in the full text.</td>
+<td>De novo, germline</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/16835930/" target="_blank" rel="noopener noreferrer">PMID 16835930</a>, 17847009</td>
+</tr>
+<tr>
+<td>c.839C&gt;T p.(Thr280Met), exon 6</td>
+<td>Missense</td>
+<td>De novo, germline, heterozygous</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/17847009/" target="_blank" rel="noopener noreferrer">PMID 17847009</a>; absent from 420 Japanese controls</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Classification and frequency.</strong>
+- I did not retrieve ClinVar or ClinGen classifications. I found no ClinGen gene–disease validity curation; with only two patients, any curation would likely rate the evidence as limited.
+- gnomAD allele frequency for p.Thr280Met was not retrieved.</p>
+<p><strong>Functional consequence.</strong> "Cells with mutated CD96 protein (T280M) lost adhesion and growth activities in vitro" (<a href="https://pubmed.ncbi.nlm.nih.gov/17847009/" target="_blank" rel="noopener noreferrer">PMID 17847009</a>). The authors propose loss of function, or possibly a dominant-negative effect, with heterozygous dominant action. Search summaries of OMIM's text say heterozygosity without copy-number change "is consistent with an autosomal dominant condition."</p>
+<p><strong>Modifier genes and epigenetics:</strong> none reported.</p>
+<p><strong>Chromosomal abnormalities:</strong> besides the t(3;18), the clinical OTCS diagnosis has been given to people with various chromosomal rearrangements; I did not retrieve the specific DECIPHER cases.</p>
+<hr />
+<h2>5. Environmental Information</h2>
+<p>No environmental, lifestyle or infectious factors have been implicated. Not applicable.</p>
+<hr />
+<h2>6. Mechanism / Pathophysiology</h2>
+<p><strong>Causal chain (for the <em>CD96</em> form). Most of it is inferred, as marked.</strong></p>
+<ol>
+<li>A heterogeneous de novo germline <em>CD96</em> lesion (translocation disruption or p.Thr280Met) <strong>leads to</strong> loss of functional CD96 from one allele (demonstrated genetically, <a href="https://pubmed.ncbi.nlm.nih.gov/17847009/" target="_blank" rel="noopener noreferrer">PMID 17847009</a>).</li>
+<li>Loss of CD96 function <strong>results in</strong> a defect in cell–cell adhesion and in cell growth. Shown in vitro: T280M cells "lost adhesion and growth activities" (<a href="https://pubmed.ncbi.nlm.nih.gov/17847009/" target="_blank" rel="noopener noreferrer">PMID 17847009</a>).</li>
+<li>The adhesion and growth defect in embryonic tissues that express CD96 <strong>is proposed to lead to</strong> abnormal craniofacial and other organ development. This is inferred: the abstract says "CD96 mutations may cause a form of the C syndrome by interfering with cell adhesion and growth" (<a href="https://pubmed.ncbi.nlm.nih.gov/17847009/" target="_blank" rel="noopener noreferrer">PMID 17847009</a>). The embryonic expression data are in the full text, which I could not retrieve.</li>
+<li>Abnormal development <strong>results in</strong> premature metopic suture fusion (trigonocephaly), facial dysmorphism, and limb, joint, skin, cardiac and visceral malformations, along with neurodevelopmental impairment. This step is inferred; no animal model reproduces it.</li>
+</ol>
+<p>Branch, for other genotypes given an OTCS diagnosis: MAGEL2 truncation (ubiquitin-ligase and endosomal recycling regulation), IFT140 loss (primary cilia defect, a ciliopathy), and FOXP1 haploinsufficiency (transcriptional regulation). Each converges on an overlapping phenotype (<a href="https://pubmed.ncbi.nlm.nih.gov/28281571/" target="_blank" rel="noopener noreferrer">PMID 28281571</a>, 27874174, 29330474).</p>
+<p><strong>Immune biology of CD96, and why it doesn't explain OTCS.</strong>
+- In immune cells, CD96 competes with CD226 (DNAM-1) for CD155. Chan et al. 2014: "CD96 competed with CD226 for CD155 binding and limited NK cell function by direct inhibition" (<a href="https://pubmed.ncbi.nlm.nih.gov/24658051/" target="_blank" rel="noopener noreferrer">PMID 24658051</a>).
+- No immunodeficiency has been described in OTCS. The immune role of CD96 has not been linked to the malformations.</p>
+<p><strong>Suggested GO terms:</strong> cell adhesion (<a href="http://purl.obolibrary.org/obo/GO_0007155" target="_blank" rel="noopener noreferrer">GO:0007155</a>); cell-cell adhesion (<a href="http://purl.obolibrary.org/obo/GO_0098609" target="_blank" rel="noopener noreferrer">GO:0098609</a>); regulation of cell population proliferation (<a href="http://purl.obolibrary.org/obo/GO_0042127" target="_blank" rel="noopener noreferrer">GO:0042127</a>); natural killer cell mediated cytotoxicity (<a href="http://purl.obolibrary.org/obo/GO_0042267" target="_blank" rel="noopener noreferrer">GO:0042267</a>). Cellular component: plasma membrane (<a href="http://purl.obolibrary.org/obo/GO_0005886" target="_blank" rel="noopener noreferrer">GO:0005886</a>); cell surface (<a href="http://purl.obolibrary.org/obo/GO_0009986" target="_blank" rel="noopener noreferrer">GO:0009986</a>).</p>
+<p><strong>Suggested CL terms:</strong> natural killer cell (<a href="http://purl.obolibrary.org/obo/CL_0000623" target="_blank" rel="noopener noreferrer">CL:0000623</a>) and T cell (<a href="http://purl.obolibrary.org/obo/CL_0000084" target="_blank" rel="noopener noreferrer">CL:0000084</a>), the main sites of CD96 expression; cranial neural crest cell (<a href="http://purl.obolibrary.org/obo/CL_0000008" target="_blank" rel="noopener noreferrer">CL:0000008</a>), inferred.</p>
+<p><strong>Omics, single-cell and CRISPR data:</strong> none disease-specific.</p>
+<hr />
+<h2>7. Anatomical Structures Affected</h2>
+<p><strong>Organ level.</strong> Primary sites are the skull (metopic suture, <a href="http://purl.obolibrary.org/obo/UBERON_0003685" target="_blank" rel="noopener noreferrer">UBERON:0003685</a>) and face (<a href="http://purl.obolibrary.org/obo/UBERON_0001456" target="_blank" rel="noopener noreferrer">UBERON:0001456</a>). Also involved: brain / CNS (<a href="http://purl.obolibrary.org/obo/UBERON_0000955" target="_blank" rel="noopener noreferrer">UBERON:0000955</a>), heart (<a href="http://purl.obolibrary.org/obo/UBERON_0000948" target="_blank" rel="noopener noreferrer">UBERON:0000948</a>), limbs (<a href="http://purl.obolibrary.org/obo/UBERON_0002101" target="_blank" rel="noopener noreferrer">UBERON:0002101</a>), joints (<a href="http://purl.obolibrary.org/obo/UBERON_0000982" target="_blank" rel="noopener noreferrer">UBERON:0000982</a>) and skin (<a href="http://purl.obolibrary.org/obo/UBERON_0002097" target="_blank" rel="noopener noreferrer">UBERON:0002097</a>). Kidney and liver are involved occasionally (<a href="https://pubmed.ncbi.nlm.nih.gov/10719681/" target="_blank" rel="noopener noreferrer">PMID 10719681</a>).</p>
+<p><strong>Body systems:</strong> craniofacial / skeletal, nervous, cardiovascular, integumentary, and sometimes renal and hepatobiliary.</p>
+<p><strong>Cell level:</strong> see the CL terms in Section 6.</p>
+<p><strong>Subcellular:</strong> plasma membrane / cell surface. CD96 is a type I membrane protein.</p>
+<p><strong>Lateralization:</strong> trigonocephaly is a midline defect. Other anomalies are usually bilateral or symmetric, but no systematic data exist.</p>
+<hr />
+<h2>8. Temporal Development</h2>
+<ul>
+<li><strong>Onset:</strong> congenital or prenatal (Orphanet mirror: antenatal or neonatal).</li>
+<li><strong>Course:</strong> static malformations with lifelong developmental disability. No staging system exists.</li>
+<li><strong>Critical periods:</strong> infancy carries the risk of early death and of complications around craniofacial surgery. Travan et al. 2011 describe an infant who died at five months during craniofacial surgery and state that "OTCS is associated with a high mortality rate" (<a href="https://pubmed.ncbi.nlm.nih.gov/21689463/" target="_blank" rel="noopener noreferrer">PMID 21689463</a>).</li>
+<li><strong>Remission:</strong> not applicable.</li>
+</ul>
+<hr />
+<h2>9. Inheritance and Population</h2>
+<ul>
+<li><strong>Prevalence:</strong> Orphanet (via a mirror) gives "No data available". NORD estimates 1 in 800,000 to 1 in 1,000,000 (<a href="https://rarediseases.org/rare-diseases/c-syndrome/">NORD</a>). About 60 cases have been reported.</li>
+<li><strong>Inheritance:</strong></li>
+<li>The <em>CD96</em> form fits autosomal dominant de novo inheritance (<a href="https://pubmed.ncbi.nlm.nih.gov/17847009/" target="_blank" rel="noopener noreferrer">PMID 17847009</a>).</li>
+<li>OMIM's entry number (2xxxxx) reflects an earlier autosomal recessive assignment.</li>
+<li>Opitz 2006 lists sporadic, familial and consanguineous cases, with autosomal dominant plus germline mosaicism or autosomal recessive genocopies as possibilities (<a href="https://pubmed.ncbi.nlm.nih.gov/17162528/" target="_blank" rel="noopener noreferrer">PMID 17162528</a>).</li>
+<li>The IFT140 case is autosomal recessive (<a href="https://pubmed.ncbi.nlm.nih.gov/27874174/" target="_blank" rel="noopener noreferrer">PMID 27874174</a>).</li>
+<li>Orphanet lists inheritance as "Unknown".</li>
+<li><strong>Penetrance and expressivity:</strong> expressivity varies widely. Penetrance is not determined.</li>
+<li><strong>Anticipation:</strong> none.</li>
+<li><strong>Germline mosaicism:</strong> proposed for familial cases (<a href="https://pubmed.ncbi.nlm.nih.gov/17162528/" target="_blank" rel="noopener noreferrer">PMID 17162528</a>).</li>
+<li><strong>Founder effects and carrier frequency:</strong> none known.</li>
+<li><strong>Populations:</strong> cases are reported worldwide. Both <em>CD96</em> patients were Japanese.</li>
+<li><strong>Sex ratio:</strong> no data.</li>
+</ul>
+<hr />
+<h2>10. Diagnostics</h2>
+<p><strong>Clinical diagnosis.</strong> Diagnosis is by recognizing the pattern of trigonocephaly plus the associated anomalies. There are no formal criteria.</p>
+<p><strong>Imaging:</strong>
+- skull CT with 3D reconstruction to confirm metopic synostosis;
+- brain MRI;
+- echocardiography;
+- renal and abdominal ultrasound.</p>
+<p>These are standard workups and are not disease-specific; I found no guideline.</p>
+<p><strong>Genetic testing:</strong>
+- <em>CD96</em> rarely explains OTCS (0 of 10 OTCS patients in <a href="https://pubmed.ncbi.nlm.nih.gov/26768331/" target="_blank" rel="noopener noreferrer">PMID 26768331</a>).
+- Exome or genome sequencing is the practical first-tier test. It identified <em>MAGEL2</em>, <em>FOXP1</em> and <em>IFT140</em> diagnoses in patients first labelled OTCS (<a href="https://pubmed.ncbi.nlm.nih.gov/28281571/" target="_blank" rel="noopener noreferrer">PMID 28281571</a>, 29330474, 27874174).
+- Chromosomal microarray or karyotype can detect rearrangements such as the t(3;18). A balanced translocation needs karyotype or genome sequencing, because microarray misses it.
+- GTR lists the condition (<a href="https://ncbi.nlm.nih.gov/gtr/conditions/C0796095">GTR C0796095</a>).</p>
+<p><strong>Differential diagnosis:</strong>
+- Bohring-Opitz syndrome (<em>ASXL1</em>): more severe, with a characteristic "BOS posture" (<a href="https://pubmed.ncbi.nlm.nih.gov/10405439/" target="_blank" rel="noopener noreferrer">PMID 10405439</a>, 21706002).
+- Schaaf-Yang syndrome (<em>MAGEL2</em>).
+- FOXP1 syndrome.
+- Ciliopathies (<em>IFT140</em>).
+- Varadi-Papp syndrome / OFD VI (<a href="https://pubmed.ncbi.nlm.nih.gov/8256802/" target="_blank" rel="noopener noreferrer">PMID 8256802</a>, 8986276).
+- Kabuki syndrome (<a href="https://pubmed.ncbi.nlm.nih.gov/15389716/" target="_blank" rel="noopener noreferrer">PMID 15389716</a>).
+- Isolated metopic synostosis.
+- Chromosomal deletions involving 9p and 11q (Jacobsen syndrome). These are standard differentials for trigonocephaly; I found no source for them in this session.</p>
+<p><strong>Biomarkers, omics and screening:</strong> none exist. The condition is not on newborn screening panels.</p>
+<hr />
+<h2>11. Outcome / Prognosis</h2>
+<ul>
+<li><strong>Mortality:</strong> described as high, with deaths in infancy (<a href="https://pubmed.ncbi.nlm.nih.gov/21689463/" target="_blank" rel="noopener noreferrer">PMID 21689463</a>, 28281571). Opitz et al. 2006 reviewed mortality and autopsy findings (<a href="https://pubmed.ncbi.nlm.nih.gov/17162528/" target="_blank" rel="noopener noreferrer">PMID 17162528</a>), but I could not retrieve quantitative survival figures.</li>
+<li><strong>Life expectancy:</strong> variable. Survival into adolescence or adulthood is documented, for example the 19-year-old in <a href="https://pubmed.ncbi.nlm.nih.gov/28281571/" target="_blank" rel="noopener noreferrer">PMID 28281571</a> (later reclassified as <em>MAGEL2</em>).</li>
+<li><strong>Morbidity:</strong> intellectual disability, feeding problems and seizures are reported in the general literature but were not verified here. Sudden death, including during surgery, has been reported (<a href="https://pubmed.ncbi.nlm.nih.gov/21689463/" target="_blank" rel="noopener noreferrer">PMID 21689463</a>).</li>
+<li><strong>Prognostic factors:</strong> severity of visceral and cardiac malformations, inferred. No biomarkers.</li>
+<li><strong>QoL data:</strong> none.</li>
+</ul>
+<hr />
+<h2>12. Treatment</h2>
+<p>There is no disease-modifying therapy, no pharmacogenomics, and no gene, cell or RNA therapy. I found no clinical trials.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Intervention</th>
+<th>Suggested NCIT concept</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cranial vault remodeling for metopic synostosis</td>
+<td>Craniofacial surgery / cranioplasty</td>
+<td>Anesthesia risk; one intra-operative sudden death reported (<a href="https://pubmed.ncbi.nlm.nih.gov/21689463/" target="_blank" rel="noopener noreferrer">PMID 21689463</a>)</td>
+</tr>
+<tr>
+<td>Cardiac surgery for congenital heart defects</td>
+<td>Cardiac surgical procedure</td>
+<td>As indicated</td>
+</tr>
+<tr>
+<td>Physical, occupational and speech therapy; early intervention</td>
+<td>Physical therapy (NCIT C15318, check ID); speech therapy</td>
+<td>Supportive</td>
+</tr>
+<tr>
+<td>Feeding and nutritional support; anticonvulsants if seizures</td>
+<td>Supportive care</td>
+<td>Symptomatic</td>
+</tr>
+<tr>
+<td>Genetic counseling</td>
+<td>Genetic counseling (NCIT C15502, check ID)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>Treatment response data and treatment algorithms are not available.</p>
+<hr />
+<h2>13. Prevention</h2>
+<ul>
+<li><strong>Primary prevention:</strong> not applicable, since most cases arise de novo.</li>
+<li><strong>Counseling:</strong></li>
+<li>For a de novo <em>CD96</em> variant, recurrence risk is low, but germline mosaicism is possible (<a href="https://pubmed.ncbi.nlm.nih.gov/17162528/" target="_blank" rel="noopener noreferrer">PMID 17162528</a>).</li>
+<li>For autosomal recessive genocopies such as <em>IFT140</em>, recurrence risk is 25%.</li>
+<li><strong>Prenatal options:</strong> prenatal or preimplantation testing is possible once the familial variant is known. Prenatal ultrasound may detect trigonocephaly and malformations.</li>
+<li><strong>Tertiary prevention:</strong> careful anesthetic and perioperative planning (<a href="https://pubmed.ncbi.nlm.nih.gov/21689463/" target="_blank" rel="noopener noreferrer">PMID 21689463</a>); cardiac and renal surveillance.</li>
+<li><strong>Vaccines and public-health measures:</strong> not applicable.</li>
+</ul>
+<hr />
+<h2>14. Other Species / Natural Disease</h2>
+<ul>
+<li>No naturally occurring animal equivalent is known. I did not query OMIA.</li>
+<li><strong>Orthologs:</strong> mouse <em>Cd96</em> (<a href="https://bioregistry.io/MGI:1934368" target="_blank" rel="noopener noreferrer">MGI:1934368</a>; <a href="https://www.informatics.jax.org/marker/MGI:1934368">MGI</a>). The CD96–CD155 binding interface is conserved (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5966540">PMC5966540</a>).</li>
+<li><strong>Zoonotic potential:</strong> not applicable.</li>
+</ul>
+<hr />
+<h2>15. Model Organisms</h2>
+<ul>
+<li><strong>Mouse <em>Cd96</em>-/- knockout</strong> (Chan et al. 2014, <a href="https://pubmed.ncbi.nlm.nih.gov/24658051/" target="_blank" rel="noopener noreferrer">PMID 24658051</a>):</li>
+<li>"Cd96(-/-) mice displayed hyperinflammatory responses to the bacterial product lipopolysaccharide (LPS) and resistance to carcinogenesis and experimental lung metastases."</li>
+<li>Craniofacial or developmental defects were not reported.</li>
+<li>So the model <strong>does not reproduce</strong> OTCS and is used mainly in immuno-oncology. Its main limitation is that it lacks trigonocephaly, malformations and neurodevelopmental phenotypes. This may reflect species differences, or it may suggest that heterozygous <em>CD96</em> loss alone does not explain OTCS.</li>
+<li><strong>Cell-based model:</strong> cultured cells expressing CD96 p.Thr280Met showed loss of adhesion and growth (<a href="https://pubmed.ncbi.nlm.nih.gov/17847009/" target="_blank" rel="noopener noreferrer">PMID 17847009</a>).</li>
+<li><strong>Zebrafish, iPSC or organoid models:</strong> none found.</li>
+<li><strong>Resources:</strong> MGI, IMPC (not queried).</li>
+</ul>
+<hr />
+<h2>Key evidence (PMIDs)</h2>
+<ul>
+<li><strong>17847009</strong>: Kaname 2007 <em>AJHG</em>. Identified <em>CD96</em>.</li>
+<li><strong>16835930</strong>: Chinen 2006. The t(3;18) patient.</li>
+<li><strong>17162528</strong>: Opitz 2006. Review of mortality and pathology; heterogeneity.</li>
+<li><strong>26768331</strong>: Urreizti 2016. <em>CD96</em> and <em>ASXL1</em> screening in 11 patients.</li>
+<li><strong>28281571</strong>: Urreizti 2017. <em>MAGEL2</em>.</li>
+<li><strong>29330474</strong>: Urreizti 2018. <em>FOXP1</em>.</li>
+<li><strong>27874174</strong>: Peña-Padilla 2017. <em>IFT140</em>.</li>
+<li><strong>10405439</strong>: Bohring 1999. Bohring-Opitz syndrome.</li>
+<li><strong>21706002</strong>: Hoischen 2011. <em>ASXL1</em> in Bohring-Opitz syndrome.</li>
+<li><strong>21689463</strong>: Travan 2011. Intra-operative death.</li>
+<li><strong>24658051</strong>: Chan 2014. <em>Cd96</em>-/- mouse.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://www.kegg.jp/entry/H01008">KEGG H01008</a> · <a href="https://rarediseases.org/rare-diseases/c-syndrome/">NORD</a> · <a href="https://ncbi.nlm.nih.gov/gtr/conditions/C0796095">GTR</a> · <a href="https://www.ncbi.nlm.nih.gov/gene/10225">NCBI Gene 10225</a> · <a href="https://www.informatics.jax.org/marker/MGI:1934368">MGI Cd96</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5966540">CD96 review, PMC5966540</a> · <a href="https://www.nature.com/articles/ng.868">Hoischen 2011, Nat Genet</a> · <a href="https://www.nature.com/articles/ni.2850">Chan 2014, Nat Immunol</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2227933">Kaname 2007, PMC2227933</a> (abstract only) · <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5345063/">MAGEL2 paper, PMC5345063</a> · <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3141689/">Travan 2011, PMC3141689</a> · PubMed E-utilities abstracts for the PMIDs listed above.</p>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Quoted claims checked</td>
+<td>13</td>
+</tr>
+<tr>
+<td>Quoted claims found in source</td>
+<td>13</td>
+</tr>
+<tr>
+<td>Quoted claims <strong>not</strong> found in source</td>
+<td>0</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>20</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>11</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>All extracted references resolved successfully.</p>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>36</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>33</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Terms whose name was checked</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Terms named correctly</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Terms named as a <strong>different</strong> term</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Terms whose name is worth a second look</td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Terms the report names something else</h3>
+<p>These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:</p>
+<ul>
+<li><code>MONDO:0008893</code> (3 mentions) - the report calls it "MONDO"; MONDO calls it <strong>C syndrome</strong></li>
+</ul>
+<h3>Terms whose name is worth a second look</h3>
+<p>The report's name for these is recognisably related to the term's own name without being one of them. A loose paraphrase reads the same way as a citation of the wrong sibling term - and so does a <em>related</em> synonym, which the ontology records precisely because it names something adjacent rather than the same thing - so these are listed rather than judged:</p>
+<ul>
+<li><code>HP:0001999</code> (1 mention) - the report calls it "Facial dysmorphism (unusual facies)"; HP calls it <strong>Abnormal facial shape</strong>, and lists "Facial dysmorphism" among its other names</li>
+<li><code>HP:0001367</code> (1 mention) - the report calls it "Joint abnormalities"; HP calls it <strong>Abnormal joint morphology</strong>, and lists "Abnormality of the joints" among its other names</li>
+<li><code>HP:0040064</code> (1 mention) - the report calls it "Limb abnormalities"; HP calls it <strong>Abnormality of limbs</strong>, and lists "Limb anomaly" among its other names</li>
+<li><code>HP:0001627</code> (1 mention) - the report calls it "Congenital heart defects, variable"; HP calls it <strong>Abnormal heart morphology</strong>, and lists "Congenital heart defects" among its other names</li>
+<li><code>HP:0000365</code> (1 mention) - the report calls it "Hearing loss"; HP calls it <strong>Hearing impairment</strong>, and lists "Hearing loss" among its other names</li>
+</ul>
+<h3>Prefixes with no resolver</h3>
+<p>Terms carrying these prefixes were not checked either way, because no configured ontology covers them. An unrecognised prefix may name an ontology this run could not reach as easily as one that does not exist, so nothing here is evidence of fabrication: <code>OMIM</code>, <code>ORPHA</code>, <code>MGI</code>.</p>
+            </article>
+
+            <nav class="report-nav" aria-label="Report navigation">
+                
+                <a href="Byssinosis-claude_code.html">← Byssinosis (Claude Code)</a>
+                
+                
+                <a href="C1Q_Deficiency-openscientist.html">C1Q Deficiency (OpenScientist) →</a>
+                
+            </nav>
+        </main>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <h2>This Disorder</h2>
+                <ul class="side-links">
+                    
+                    <li><a href="../disorders/C_Syndrome.html#literature-summaries">Disorder page ↗</a></li>
+                    
+                    <li><a href="index.html">All research reports</a></li>
+                    
+                    <li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/C_Syndrome-deep-research-claude_code.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+                    
+                </ul>
+            </div>
+
+            
+            <div class="side-card">
+                <h2>Other Reports</h2>
+                <ul class="side-links">
+                    
+                    <li>
+                        
+                        <span class="provider-pill provider-claude-code" aria-current="page">Claude Code</span>
+                        <span class="current"> (this report)</span>
+                        
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+</body>
+</html>
