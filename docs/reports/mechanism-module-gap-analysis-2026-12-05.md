@@ -1,7 +1,8 @@
 # Mechanisms that recur across disorder entries without a module
 
 *Analysis of `kb/` at commit `cec60c685` (2026-12-05). Counts are regenerable from the
-definitions in the appendix.*
+definitions in the appendix. The first recommended module has since been created; its
+section below says what was built and linked.*
 
 ## Summary
 
@@ -12,16 +13,18 @@ mechanisms recur among the unwired nodes often enough, and as a coherent enough 
 chain, to justify a new module.
 
 A recurrence scan over the ontology terms and names of pathophysiology nodes gave 56
-scoped candidates. The 24 with the strongest recurrence were reviewed node by node. None
-of the 24 turned out to be covered by an existing module, and none survived as first
-drafted: 17 were narrowed and 7 were split into sibling modules, usually by direction of
-effect. The result is 31 proposed modules. Sixteen are recommended for creation; they
-are listed below in suggested order, with the first four having both the cleanest chains
-and no open scope question.
+scoped candidates. Thirty were reviewed node by node: the 24 with the strongest
+recurrence, and then six more. None of the first 24 turned out to be covered by an
+existing module, and none survived as first drafted: 17 were narrowed and 7 were split
+into sibling modules, usually by direction of effect. That gave 31 proposed modules.
+Sixteen are recommended for creation; they are listed below in suggested order, with the
+first four having both the cleanest chains and no open scope question. The six reviewed
+later gave five more narrowed proposals and one candidate that an existing module
+already covers ([Six further candidates](#six-further-candidates)).
 
 | # | Proposed module | Key conformance target | Entries matching the draft scope | Reviewed sample: entries with a true instance / entries read | Estimated conformers |
 |---:|---|---|---:|---:|---:|
-| 1 | `megakaryocyte_proplatelet_formation_failure` | Impaired proplatelet formation and platelet release | 52 | 30 / 38 | ~30 |
+| 1 | `megakaryocyte_proplatelet_formation_failure` (created) | Impaired proplatelet formation and platelet release | 52 | 30 / 38 | ~30 |
 | 2 | `mtdna_maintenance_defect` | mtDNA depletion or multiple mtDNA deletions | 45 | 32 / 44 | ~30 |
 | 3 | `thymocyte_developmental_arrest_t_cell_deficiency` | Arrest of thymocyte development | 97 | 26 / 37 | ~35 |
 | 4 | `regulatory_t_cell_suppression_failure` | Loss of regulatory T cell suppressive function | 115 | 32 / 48 | ~35 |
@@ -46,7 +49,7 @@ overlap an existing module in part ([Smaller and scope-dependent
 candidates](#smaller-and-scope-dependent-candidates)). The review also found nodes that
 fit an existing module and are simply not wired to it, most of them under
 `germinal_center_reaction` and `sustaining_proliferative_signaling` ([Wiring gaps for
-existing modules](#wiring-gaps-for-existing-modules)). Thirty-two candidates have counts
+existing modules](#wiring-gaps-for-existing-modules)). Twenty-six candidates have counts
 but no node-level review yet ([Candidates not yet
 reviewed](#candidates-not-yet-reviewed)).
 
@@ -59,7 +62,7 @@ name matches the candidate's name pattern; the definitions are in the
 count of conformers: a node bound to `GO:0007596` *blood coagulation* may describe a
 bleeding disorder, a thrombosis, or a passing remark about a laboratory finding.
 
-**Reviewed sample** is the node-level result. For each of the 24 reviewed candidates, up
+**Reviewed sample** is the node-level result. For each of the 30 reviewed candidates, up
 to 62 matching nodes (at most two per entry, strongest term matches first) were read
 with their descriptions, bound terms, cell types, genes and downstream edges, next to
 the scope statements and node chains of the nearest existing modules. Each node was
@@ -115,9 +118,34 @@ production one.
 Transcriptional and thrombopoietin-signaling lesions (RUNX1, ETV6, ANKRD26, MPL) and
 cytoskeletal lesions (MYH9, TUBB1, ACTN1, the GPIb-IX-V complex) differ at the trigger
 and converge on failed proplatelet formation, so one module with two trigger classes is
-enough. The open scope question is whether accelerated platelet clearance, the third
-route named in the note above, joins as a parallel input to the reduced-platelet-output
-node or stays out.
+enough.
+
+**Created.** `kb/modules/megakaryocyte_proplatelet_formation_failure.yaml` now holds
+this module. The chain above became six nodes. The two trigger classes are kept apart as
+parallel nodes, `Defective Megakaryocyte Maturation` and `Disorganized Megakaryocyte
+Cytoskeleton`, which both lead to the key target, and bleeding from thrombocytopenia is
+its own final node. Every node cites evidence; the module carries 26 quotations across
+its nodes, edges and one treatment entry, which records the thrombopoietin receptor
+agonists. Accelerated platelet clearance, the third route named in the note above, stays
+out: the module's notes list thrombocytopenia from accelerated clearance, such as
+hypersplenism and the clearance of hyposialylated platelets, among the mechanisms that
+must not conform.
+
+Thirty-four nodes in 27 entries are linked to the module: 11 to the maturation node, 5
+to the cytoskeleton node and 19 to the key target, with one Bernard-Soulier syndrome
+node linked to two. Each was read against the module node before it was linked. Three
+further entries carry megakaryocyte nodes that are instances but bind no GO process, and
+were left for a curator to complete first:
+`SLC35A1-Congenital_Disorder_of_Glycosylation`, `Sitosterolemia` and
+`ARPC1B_Deficiency`. Nodes that assert the opposite direction or a different mechanism
+were not linked, among them those of `Essential_Thrombocythemia`,
+`Primary_Myelofibrosis` and `THPO-Related_Thrombocythemia`.
+
+One scope question is open. The `Impaired Megakaryopoiesis` node of
+`Immune_Thrombocytopenia` describes autoantibodies and cytotoxic T cells impairing
+megakaryocyte maturation and proplatelet formation. That fits the key target, but the
+trigger is acquired and the module is written for inherited lesions, so the node was
+left unlinked.
 
 ### 2. Mitochondrial DNA maintenance defect
 
@@ -534,6 +562,63 @@ Chains, key targets and example conformers for these proposals:
 - **Key conformance target:** Non-Sterol Isoprenoid (GGPP) Depletion
 - **Example conformers:** `Muscular_Dystrophy_Limb-girdle_Autosomal_Recessive_28`, `Mevalonate_Kinase_Deficiency`, `Statin_Toxicity`, `Muscular_Dystrophy_Congenital_Hearing_Loss_And_Ovarian_Insufficiency_Syndrome`, `Perrault_Syndrome`, `Porokeratosis`
 
+## Six further candidates
+
+Six of the 32 candidates left after the first pass were then reviewed the same way. Five
+gave a narrowed proposal and one is already covered by an existing module.
+
+| Proposed module | Key conformance target | Entries matching the draft scope | Reviewed sample: entries with a true instance / entries read | Estimated conformers | Standing |
+|---|---|---:|---:|---:|---|
+| `ineffective_erythropoiesis` | Intramedullary erythroblast death or maturation arrest despite erythropoietin drive | 76 | 8 / 26 | ~22 | The largest of the five, with an open scope question. In megaloblastic and sideroblastic anemia the erythroblast death is secondary to failed DNA or heme synthesis, so those entries would enter by a substituted trigger. `hepcidin_deficiency_iron_overload` already holds the iron-loading tail. |
+| `cytotoxic_lymphocyte_lytic_killing_failure` | Failure of perforin-dependent target-cell killing | 35 | 19 / 35 | ~15 | A clean chain. `cytokine_storm_hyperinflammation` takes over at the hyperinflammatory end, and `lysosome_related_organelle_biogenesis` covers the granule-trafficking lesions of Griscelli, Chediak-Higashi and Hermansky-Pudlak syndromes through one effector node. Three of the twelve example nodes conform to one of those two modules today. |
+| `osteoclast_resorption_failure` | Failure of osteoclastic bone resorption | 100 | 6 / 22 | ~14 | A clean chain, and the loss-direction sibling of `osteoporosis_bone_resorption`. Twenty-five of the 44 nodes read assert the opposite direction and belong to that module. |
+| `copii_bulky_cargo_export_failure` | Failed COPII carrier assembly or enlargement at ER exit sites | 30 | 8 / 30 | ~7 | Small, and the consequence is tissue-specific: the example entries span skeletal dysplasia, congenital dyserythropoietic anemia, chylomicron retention disease and hereditary spastic paraplegia. |
+| `pyrin_inflammasome_autoinflammation` | Pyrin inflammasome assembly and caspase-1 activation | 111 | 3 / 33 | ~6 | Borderline against the five-entry bar, and a close disease family. Thirty-four of the 44 nodes read are other mechanisms, most of them NLRP3 nodes. |
+
+The second and third rows would sit with the recommended group above. Chains, key
+targets and example conformers:
+
+**`ineffective_erythropoiesis`**
+
+- **Chain:** Erythroblast-Intrinsic Maturation Lesion → Intramedullary Erythroblast Death or Maturation Arrest Despite EPO Drive → Erythroid Hyperplasia with Low Effective Reticulocyte Output → Anemia
+- **Key conformance target:** Intramedullary Erythroblast Death or Maturation Arrest Despite EPO Drive
+- **Example conformers:** `Beta_Thalassemia`, `Alpha_Thalassemia`, `Dominant_Beta-Thalassemia`, `Congenital_Dyserythropoietic_Anemia`, `Sideroblastic_Anemia_4`, `DDX41-related_Hematologic_Malignancy_Predisposition_Syndrome`, `Developmental_And_Epileptic_Encephalopathy_50`, `Fibrosis_Neurodegeneration_And_Cerebral_Angiomatosis`
+
+**`cytotoxic_lymphocyte_lytic_killing_failure`**
+
+- **Chain:** Loss of a Cytotoxic Granule, Perforin or Lytic-Synapse Component → Failed Lytic Granule Polarisation, Docking, Priming or Degranulation at the Synapse → Failure of Perforin-Dependent Target-Cell Killing → Persistence of Infected or Antigen-Presenting Target Cells with Sustained Lymphocyte Stimulation → Uncontrolled Herpesvirus/EBV Infection, Lymphoproliferation or HLH
+- **Key conformance target:** Failure of Perforin-Dependent Target-Cell Killing
+- **Example conformers:** `Hemophagocytic_Lymphohistiocytosis`, `Griscelli_Syndrome_Type_2`, `Chediak-Higashi_Syndrome`, `Chronic_Lymphocytic_Inflammation_With_Pontine_Perivascular_Enhancement_Responsive_To_Steroids`, `Combined_Immunodeficiency_Due_To_DOCK8_Deficiency`, `DOCK2_Deficiency`, `Severe_Combined_Immunodeficiency_Due_To_CORO1A_Deficiency`, `Immunodeficiency_64`, `STIM1_Deficiency`, `X-linked_Lymphoproliferative_Disease_Due_To_SH2D1A_Deficiency` and 1 more
+
+**`osteoclast_resorption_failure`**
+
+- **Chain:** Osteoclast Lineage or Resorptive Apparatus Lesion → Failed Osteoclast Formation or Lacunar Acidification and Matrix Degradation → Failure of Osteoclastic Bone Resorption → Accumulation of Unremodeled Sclerotic Bone → Marrow Space Obliteration, Foraminal Narrowing and Brittle Fractures
+- **Key conformance target:** Failure of Osteoclastic Bone Resorption
+- **Example conformers:** `Osteopetrosis`, `Autosomal_Recessive_Osteopetrosis_1`, `Autosomal_Recessive_Osteopetrosis_3`, `Pycnodysostosis`, `Craniometaphyseal_Dysplasia`, `Gnathodiaphyseal_Dysplasia`
+
+**`copii_bulky_cargo_export_failure`**
+
+- **Chain:** Loss of COPII Coat or ER-Exit-Site Regulator Function → Failed COPII Carrier Assembly or Enlargement at ER Exit Sites → ER Retention of Bulky Cargo with Dilated ER → Tissue-Specific Secretion Failure
+- **Key conformance target:** Failed COPII Carrier Assembly or Enlargement at ER Exit Sites (cargo-sized carrier cannot form)
+- **Example conformers:** `Chylomicron_Retention_Disease`, `X-Linked_Spondyloepiphyseal_Dysplasia_Tarda`, `Cole-Carpenter_Syndrome`, `Congenital_Dyserythropoietic_Anemia`, `Hereditary_Spastic_Paraplegia_49`, `TRAPPC12-Related_Encephalopathy`, `Spondyloepiphyseal_Dysplasia_Kondo-Fu_Type`, `Combined_Factor_V_And_Factor_VIII_Deficiency`
+
+**`pyrin_inflammasome_autoinflammation`**
+
+- **Chain:** Loss of RhoA/PKN Restraint on Pyrin → Pyrin Inflammasome Assembly and Caspase-1 Activation → IL-1beta/IL-18 Maturation and Gasdermin D Pyroptosis → Neutrophil-Rich Sterile Inflammation → Recurrent Fever, Serositis and AA Amyloidosis
+- **Key conformance target:** Pyrin Inflammasome Assembly and Caspase-1 Activation: pyrin-dependent ASC/caspase-1 activation without infection, after loss of RhoA-GTPase activity or PKN phosphorylation of pyrin
+- **Example conformers:** `Familial_Mediterranean_Fever`, `PAPA_Syndrome`, `Mevalonate_Kinase_Deficiency`
+
+The sixth candidate was a ribosomopathy chain, from a ribosome biogenesis defect through
+nucleolar stress to p53-dependent loss of progenitor cells. It is not a new module. Its
+key step is already the central effector of
+`pol1_nucleolar_stress_neural_crest_apoptosis`, the node `Nucleolar Stress and
+RPL5/RPL11 Sequestration of MDM2`. Only six of the 44 nodes read assert that step, and
+25 stop at the ribosome biogenesis lesion. That module's trigger, effector and
+consequence nodes are written for RNA polymerase I and the neural crest, so a marrow
+ribosomopathy such as Diamond-Blackfan anemia could attach at the central effector
+only. Whether to widen the module's framing is a question for its curators. The unwired
+nodes are counted in the next section.
+
 ## Wiring gaps for existing modules
 
 Some of what looked like a missing module is an existing module with unwired
@@ -546,9 +631,13 @@ own description, not a list of defects.
 |---|---:|---|
 | `sustaining_proliferative_signaling#Constitutive Mitogenic Pathway Activation`, `#Oncogenic Growth-Signal Lesion`, `#ERK Signal Persistence and Adaptive Escape` | 44 | `Medullary_Thyroid_Carcinoma` (RAS Mutation-Driven Proliferation); `Ovarian_Mucinous_Carcinoma` (KRAS Oncogenic Activation); `BRAF_V600E_Mutant_Colorectal_Cancer` (Acquired MAPK Reactivation) |
 | `germinal_center_reaction#Germinal Center Reaction`, `#Affinity-Matured Class-Switched B Cell Output` | 38 | `Hyper-IgM_Syndrome_Type_2` (Failed Immunoglobulin Class-Switch Recombination); `SEC61A1_Deficiency` (Impaired Plasma Cell Differentiation and Survival); `Immunodeficiency_131` (Impaired B Cell Maturation and Plasma Cell Differentiation) |
+| `nlrp3_inflammasome_activation#NLRP3 Inflammasome Assembly and Caspase-1 Activation`, `#IL-1 Family Cytokine Maturation and Gasdermin D-Mediated Pyroptosis` | 28 | `CINCA_Syndrome` (Constitutive NLRP3 inflammasome activation); `Majeed_Syndrome` (Loss of Lipin-2 Restraint on the NLRP3 Inflammasome); `Chondrocalcinosis_2` (NLRP3 Inflammasome Activation by CPP Crystals) |
+| `osteoporosis_bone_resorption#RANKL-Driven Osteoclastogenesis`, `#Increased Osteoclastic Bone Resorption` | 19 | `Paget_Disease_of_Bone` (Focal Accelerated Bone Resorption); `Cherubism` (Enhanced Osteoclastogenesis); `Juvenile_Paget_Disease` (Accelerated Osteoclastic Bone Resorption) |
 | `helminth_larval_migration_type2_response#Type 2 Immune Response` | 10 | `Ascariasis` (Type 2 Eosinophilic Immune Response) |
 | `innate_antiviral_interferon_response` (three nodes) | 8 | `IFNAR2_Deficiency` (Absent Type I Interferon Receptor Signaling); `Hepatitis_C` (NS3/4A-mediated innate immune evasion) |
 | `germline_two_hit_tumor_predisposition#Constitutional First-Hit Tumor Suppressor Inactivation` | 7 | `Classic_Familial_Adenomatous_Polyposis` (APC promoter 1B deletion); `Neurofibromatosis-Noonan_Syndrome` (Neurofibromin RAS-GAP Loss) |
+| `cytokine_storm_hyperinflammation#Uncontrolled Immune Activation Trigger`, `#Unrestrained Myeloid Cytokine Amplification` | 7 | `Autosomal_Recessive_STAT1_Deficiency` (Hyperinflammatory Hemophagocytic Syndrome); `Immunodeficiency_65_IRF9_Deficiency` (Hyperinflammation and Haemophagocytic Lymphohistiocytosis) |
+| `pol1_nucleolar_stress_neural_crest_apoptosis#Nucleolar Stress and RPL5/RPL11 Sequestration of MDM2`, `#Reduced Pol I rRNA Transcription` | 7 | `PEHO_Syndrome` (Nucleolar Stress and p53-p21 Activation); `Wilson-Turner_Syndrome` (p53-Dependent Nucleolar Stress Response); `Hypomyelinating_Leukodystrophy_27` (Reduced rDNA Transcription and Aberrant rRNA Processing) |
 | `jak_stat_pathway_activation#Constitutive STAT Activation and Nuclear Translocation` | 6 | `Pyoderma_Gangrenosum` (JAK-STAT Pathway Overactivation) |
 | `peripheral_axonal_degeneration#Axonal Transport Impairment and Mitochondrial Dysfunction` | 6 | `Charcot-Marie-Tooth_Disease_Type_2` (Mitochondrial Fragmentation) |
 | `thrombogenesis#Coagulation Cascade Activation and Thrombin-Driven Fibrin Formation` | 6 | `Thrombophilia` (Factor V Leiden-Mediated Activated Protein C Resistance); `Protein_S_Deficiency` (Disseminated Microvascular Thrombosis) |
@@ -561,9 +650,9 @@ embedding-based list of candidate links to existing modules.
 
 ## Candidates not yet reviewed
 
-These 32 candidates have deterministic counts only. Their draft chains have not been
+These 26 candidates have deterministic counts only. Their draft chains have not been
 tested against the nodes, so the counts say that a vocabulary recurs, not that a module
-exists. On the evidence of the 24 reviewed candidates, most will need narrowing or
+exists. On the evidence of the 30 reviewed candidates, most will need narrowing or
 splitting and some will turn out to be wiring gaps.
 
 | Candidate | Matching nodes | Entries | Entries with no matching node wired | Nearest existing modules |
@@ -576,14 +665,8 @@ splitting and some will turn out to be wiring gaps.
 | Mucociliary clearance failure and the airway infection-inflammation cycle (bronchiectasis) (`mucociliary_clearance_failure`) | 64 | 41 | 38 | `ciliopathy_dysfunction`, `emphysema_protease_antiprotease_imbalance`, `inhaled_irritant_airway_injury`, `epithelial_barrier_dysfunction` |
 | Ferroptosis (iron-dependent lipid peroxidation cell death) (`ferroptosis`) | 32 | 29 | 28 | `keap1_nrf2_are_signaling`, `hepcidin_deficiency_iron_overload`, `resisting_cell_death`, `glutamate_excitotoxicity` |
 | Haematopoietic stem cell attrition (inherited and acquired bone marrow failure) (`bone_marrow_failure_hsc_attrition`) | 162 | 98 | 79 | `myelosuppression`, `stem_cell_exhaustion`, `telomere_attrition`, `genome_instability_mutation`, `dna_damage_checkpoint_arrest` |
-| Ineffective erythropoiesis (`ineffective_erythropoiesis`) | 115 | 76 | 65 | `hemolytic_anemia_erythrocyte_destruction`, `hepcidin_deficiency_iron_overload`, `heme_biosynthesis_porphyria`, `myelosuppression` |
-| Ribosomopathy: ribosomal-protein / ribosome-biogenesis defect -> nucleolar stress -> p53 activation (`ribosomopathy_nucleolar_stress_p53`) | 152 | 116 | 60 | `pol1_nucleolar_stress_neural_crest_apoptosis`, `mitochondrial_translation_deficiency`, `dna_damage_checkpoint_arrest`, `spliceosome_component_dysfunction` |
 | Endothelial dysfunction (loss of nitric oxide bioavailability) (`endothelial_dysfunction_nitric_oxide`) | 131 | 106 | 74 | `atherogenesis`, `diabetic_vascular_complications`, `pulmonary_vascular_remodeling`, `thrombogenesis`, `deep_placentation_defect` |
 | Autoreactive cytotoxic T cell-mediated destruction of a target cell population (`cytotoxic_t_cell_tissue_destruction`) | 183 | 134 | 113 | `drug_hypersensitivity_scar`, `immune_checkpoint_blockade`, `molecular_mimicry_autoimmunity`, `paraneoplastic_neuronal_autoimmunity` |
-| COPII-dependent ER export failure (large-cargo secretion block) (`copii_er_export_failure`) | 34 | 30 | 27 | `congenital_disorder_of_glycosylation`, `er_protein_storage_disease`, `enterocyte_polarity_trafficking_failure`, `membrane_contact_site_dysfunction` |
-| Osteoclast resorption failure (osteopetrosis) (`osteoclast_failure_osteopetrosis`) | 152 | 100 | 85 | `osteoporosis_bone_resorption`, `defective_skeletal_mineralization`, `growth_plate_chondrocyte_failure` |
-| IL-1-driven autoinflammation beyond NLRP3 (pyrin, NLRC4, NLRP1 inflammasomes; IL-1 receptor antagonist deficiency) (`pyrin_inflammasome_il1_autoinflammation`) | 147 | 111 | 98 | `nlrp3_inflammasome_activation`, `gout_urate_crystal_inflammation`, `cytokine_storm_hyperinflammation`, `amyloidogenesis` |
-| Cytotoxic granule exocytosis failure -> haemophagocytic lymphohistiocytosis (`cytotoxic_granule_exocytosis_failure_hlh`) | 40 | 35 | 31 | `cytokine_storm_hyperinflammation`, `lysosome_related_organelle_biogenesis`, `il6_hypercytokinemia`, `immune_checkpoint_blockade` |
 | Elastic fibre assembly failure (`elastic_fiber_assembly_failure`) | 73 | 48 | 40 | `aortopathy_tgfbeta_dysregulation`, `emphysema_protease_antiprotease_imbalance`, `extracellular_pyrophosphate_deficiency`, `photoaging` |
 | Melanin biosynthesis failure (oculocutaneous albinism chain) (`melanin_biosynthesis_failure`) | 138 | 65 | 45 | `neural_crest_melanocyte_deficiency`, `lysosome_related_organelle_biogenesis`, `photoreceptor_degeneration`, `ocular_morphogenesis_failure` |
 | Hair-bundle (stereocilia) mechanotransduction failure (`hair_bundle_mechanotransduction_failure`) | 143 | 75 | 55 | `sensorineural_hair_cell_loss`, `ciliopathy_dysfunction`, `synaptic_vesicle_cycle`, `phototransduction_cascade_dysfunction` |
@@ -695,6 +778,12 @@ entries in which none of the matching nodes carries `conforms_to`.
 | `immune_complex_and_autoantibody_injury` | 223 | 155 | 132 | 40 | 19 | split | `immune_complex_deposition_injury`, `autoantibody_target_binding_injury` |
 | `procollagen_misfolding_secretion_defect` | 303 | 191 | 144 | 31 | 18 | new module, narrowed | `procollagen_triple_helix_misfolding` |
 | `gap_junction_connexin_channel_dysfunction` | 53 | 28 | 25 | 28 | 19 | new module, narrowed | `connexin_gap_junction_coupling_failure` |
+| `ineffective_erythropoiesis` | 115 | 76 | 65 | 26 | 8 | new module, narrowed | `ineffective_erythropoiesis` |
+| `ribosomopathy_nucleolar_stress_p53` | 152 | 116 | 60 | 30 | 6 | covered |  |
+| `copii_er_export_failure` | 34 | 30 | 27 | 30 | 8 | new module, narrowed | `copii_bulky_cargo_export_failure` |
+| `osteoclast_failure_osteopetrosis` | 152 | 100 | 85 | 22 | 6 | new module, narrowed | `osteoclast_resorption_failure` |
+| `pyrin_inflammasome_il1_autoinflammation` | 147 | 111 | 98 | 33 | 3 | new module, narrowed | `pyrin_inflammasome_autoinflammation` |
+| `cytotoxic_granule_exocytosis_failure_hlh` | 40 | 35 | 31 | 35 | 19 | new module, narrowed | `cytotoxic_lymphocyte_lytic_killing_failure` |
 
 ## Appendix: candidate definitions
 
@@ -765,7 +854,10 @@ the term cache.
 ## Appendix: example conformer nodes
 
 The nodes the review cited as instances of each proposed chain, as `entry`: node name.
-These are starting points for wiring, not a complete list.
+These are starting points for wiring, not a complete list. A node that conforms to a
+module today is marked with that module; for
+`megakaryocyte_proplatelet_formation_failure` the marks are the links made when the
+module was created.
 
 **`early_b_lymphopoiesis_arrest`**
 
@@ -865,6 +957,35 @@ These are starting points for wiring, not a complete list.
 - `Congenital_Hypofibrinogenemia`: Impaired Fibrin Clot Formation
 - `Vitamin_K_Dependent_Coagulation_Factor_Deficiency`: Undercarboxylated, functionally defective coagulation factors
 - `Chlorophacinone_Poisoning`: Functional Deficiency of Coagulation Factors II, VII, IX and X
+
+**`copii_bulky_cargo_export_failure`**
+
+- `Chylomicron_Retention_Disease`: Defective COPII Coat Assembly at Endoplasmic Reticulum Exit Sites
+- `Chylomicron_Retention_Disease`: Failed Pre-Chylomicron Transport Vesicle Export from the Endoplasmic Reticulum
+- `X-Linked_Spondyloepiphyseal_Dysplasia_Tarda`: Impaired Sar1 Cycling and COPII Megacarrier Formation
+- `X-Linked_Spondyloepiphyseal_Dysplasia_Tarda`: Procollagen Retention in Dilated Rough Endoplasmic Reticulum
+- `Cole-Carpenter_Syndrome`: SEC24D/COPII-dependent procollagen ER export failure
+- `Congenital_Dyserythropoietic_Anemia`: CDA II COPII trafficking and hypoglycosylation defect
+- `Hereditary_Spastic_Paraplegia_49`: Destabilised COPII Coat and ER Exit Site Failure
+- `TRAPPC12-Related_Encephalopathy`: Reduced COPII Outer-Coat Assembly
+- `TRAPPC12-Related_Encephalopathy`: Delayed ER-to-Golgi Transport
+- `Spondyloepiphyseal_Dysplasia_Kondo-Fu_Type`: ER Retention of Collagen in Chondrocytes
+- `Combined_Factor_V_And_Factor_VIII_Deficiency`: Impaired ER-to-Golgi Export of Factor V and Factor VIII
+
+**`cytotoxic_lymphocyte_lytic_killing_failure`**
+
+- `Hemophagocytic_Lymphohistiocytosis`: Defective Cytotoxic Granule Exocytosis
+- `Hemophagocytic_Lymphohistiocytosis`: Impaired Lymphocyte Cytotoxicity (already conforms to `cytokine_storm_hyperinflammation#Uncontrolled Immune Activation Trigger`)
+- `Griscelli_Syndrome_Type_2`: Loss of Cytotoxic Granule Exocytosis (already conforms to `lysosome_related_organelle_biogenesis#Failure of Other Lysosome-Related Organelles Sharing the Machinery`)
+- `Chediak-Higashi_Syndrome`: Leukocyte Dysfunction and Impaired Cytotoxicity (already conforms to `lysosome_related_organelle_biogenesis#Failure of Other Lysosome-Related Organelles Sharing the Machinery`)
+- `Chronic_Lymphocytic_Inflammation_With_Pontine_Perivascular_Enhancement_Responsive_To_Steroids`: Impaired Cytotoxic Lymphocyte Granule-Mediated Killing
+- `Combined_Immunodeficiency_Due_To_DOCK8_Deficiency`: Defective NK Cell Lytic Immunological Synapse
+- `DOCK2_Deficiency`: Impaired NK Cell Degranulation
+- `Severe_Combined_Immunodeficiency_Due_To_CORO1A_Deficiency`: Impaired NK-Cell Lytic Synapse Function
+- `Immunodeficiency_64`: Impaired NK Cell Cytotoxic Synapse Assembly
+- `STIM1_Deficiency`: Impaired NK Cell Cytotoxic Function
+- `X-linked_Lymphoproliferative_Disease_Due_To_SH2D1A_Deficiency`: 2B4/NTB-A Inhibitory Switch on NK Cells
+- `Hermansky_Pudlak_Syndrome`: Leukocyte Granule Trafficking Failure
 
 **`distal_nephron_salt_wasting`**
 
@@ -996,6 +1117,18 @@ These are starting points for wiring, not a complete list.
 - `Idiopathic_CD4_Lymphocytopenia`: Anti-CD4 T Cell Autoantibody-Mediated Lymphocyte Destruction
 - `Autoimmune_Autonomic_Ganglionopathy`: Antibody-Mediated Ganglionic Acetylcholine Receptor Dysfunction (already conforms to `neurogenic_orthostatic_hypotension#Ganglionic Cholinergic Transmission Failure`)
 
+**`ineffective_erythropoiesis`**
+
+- `Beta_Thalassemia`: Ineffective Erythropoiesis
+- `Alpha_Thalassemia`: Ineffective Erythropoiesis
+- `Dominant_Beta-Thalassemia`: Ineffective Erythropoiesis
+- `Dominant_Beta-Thalassemia`: Failure of Erythroid Protein Quality Control
+- `Congenital_Dyserythropoietic_Anemia`: Ineffective erythropoiesis
+- `Sideroblastic_Anemia_4`: Ineffective Erythropoiesis
+- `DDX41-related_Hematologic_Malignancy_Predisposition_Syndrome`: Ineffective Erythropoiesis and Marrow Dysplasia
+- `Developmental_And_Epileptic_Encephalopathy_50`: Dyserythropoiesis
+- `Fibrosis_Neurodegeneration_And_Cerebral_Angiomatosis`: Dyserythropoiesis and Multinucleated Erythroblast Formation
+
 **`unresolved_er_stress_secretory_cell_failure`**
 
 - `Achondrogenesis_Type_II`: Chondrocyte Endoplasmic Reticulum Stress
@@ -1013,18 +1146,18 @@ These are starting points for wiring, not a complete list.
 
 **`megakaryocyte_proplatelet_formation_failure`**
 
-- `ANKRD26-Related_Thrombocytopenia`: Impaired Proplatelet Formation
-- `ETV6-Related_Thrombocytopenia`: Megakaryocyte Maturation Arrest
-- `RUNX1_Familial_Platelet_Disorder`: Impaired Megakaryocyte Maturation
-- `Platelet-type_Bleeding_Disorder_15`: Impaired Proplatelet Formation
-- `Platelet-type_Bleeding_Disorder_19`: Defective Proplatelet Formation
-- `TPM4-related_Platelet_Disorder`: Impaired Proplatelet Formation
-- `Thrombocytopenia_3`: Ectopic Proplatelet Release into the Bone Marrow Compartment
-- `Congenital_Amegakaryocytic_Thrombocytopenia_1`: Failure of Megakaryopoiesis
-- `Bernard-Soulier_Syndrome`: Uncoupling of the Membrane Skeleton from the Megakaryocyte Cytoskeleton
+- `ANKRD26-Related_Thrombocytopenia`: Impaired Proplatelet Formation (already conforms to `megakaryocyte_proplatelet_formation_failure#Impaired Proplatelet Formation and Platelet Release`)
+- `ETV6-Related_Thrombocytopenia`: Megakaryocyte Maturation Arrest (already conforms to `megakaryocyte_proplatelet_formation_failure#Defective Megakaryocyte Maturation`)
+- `RUNX1_Familial_Platelet_Disorder`: Impaired Megakaryocyte Maturation (already conforms to `megakaryocyte_proplatelet_formation_failure#Defective Megakaryocyte Maturation`)
+- `Platelet-type_Bleeding_Disorder_15`: Impaired Proplatelet Formation (already conforms to `megakaryocyte_proplatelet_formation_failure#Impaired Proplatelet Formation and Platelet Release`)
+- `Platelet-type_Bleeding_Disorder_19`: Defective Proplatelet Formation (already conforms to `megakaryocyte_proplatelet_formation_failure#Impaired Proplatelet Formation and Platelet Release`)
+- `TPM4-related_Platelet_Disorder`: Impaired Proplatelet Formation (already conforms to `megakaryocyte_proplatelet_formation_failure#Impaired Proplatelet Formation and Platelet Release`)
+- `Thrombocytopenia_3`: Ectopic Proplatelet Release into the Bone Marrow Compartment (already conforms to `megakaryocyte_proplatelet_formation_failure#Impaired Proplatelet Formation and Platelet Release`)
+- `Congenital_Amegakaryocytic_Thrombocytopenia_1`: Failure of Megakaryopoiesis (already conforms to `megakaryocyte_proplatelet_formation_failure#Defective Megakaryocyte Maturation`)
+- `Bernard-Soulier_Syndrome`: Uncoupling of the Membrane Skeleton from the Megakaryocyte Cytoskeleton (already conforms to `megakaryocyte_proplatelet_formation_failure#Disorganized Megakaryocyte Cytoskeleton`, `megakaryocyte_proplatelet_formation_failure#Impaired Proplatelet Formation and Platelet Release`)
 - `Sitosterolemia`: Megakaryocyte Demarcation Membrane System Defect
-- `Takenouchi-Kosaki_Syndrome`: Defective Megakaryopoiesis and Proplatelet Formation
-- `Thrombocytopenia-Absent_Radius_Syndrome`: Megakaryocyte Maturation Failure
+- `Takenouchi-Kosaki_Syndrome`: Defective Megakaryopoiesis and Proplatelet Formation (already conforms to `megakaryocyte_proplatelet_formation_failure#Impaired Proplatelet Formation and Platelet Release`)
+- `Thrombocytopenia-Absent_Radius_Syndrome`: Megakaryocyte Maturation Failure (already conforms to `megakaryocyte_proplatelet_formation_failure#Defective Megakaryocyte Maturation`)
 
 **`mitochondrial_fusion_fission_imbalance`**
 
@@ -1083,6 +1216,19 @@ These are starting points for wiring, not a complete list.
 - `FBXW7-Related_Neurodevelopmental_Disorder`: NOTCH Accumulation in Neural Stem Cells
 - `Familial_Partial_Lipodystrophy`: NOTCH3 gain of function and adipose senescence
 
+**`osteoclast_resorption_failure`**
+
+- `Osteopetrosis`: Defective osteoclast acidification
+- `Osteopetrosis`: Defective osteoclast differentiation (osteoclast-poor forms)
+- `Autosomal_Recessive_Osteopetrosis_1`: Vacuolar Proton Pump Deficiency in Osteoclasts
+- `Autosomal_Recessive_Osteopetrosis_1`: Progressive Skeletal Sclerosis
+- `Autosomal_Recessive_Osteopetrosis_3`: Osteoclast Resorption Lacuna Acidification Failure
+- `Autosomal_Recessive_Osteopetrosis_3`: Impaired Osteoclastic Bone Resorption
+- `Pycnodysostosis`: Cathepsin K Deficiency in Osteoclasts
+- `Craniometaphyseal_Dysplasia`: Impaired Osteoclast Differentiation and Bone Resorption
+- `Craniometaphyseal_Dysplasia`: Connexin 43 Gap Junction Dysfunction
+- `Gnathodiaphyseal_Dysplasia`: Osteoclast Differentiation Blockade and Apoptosis
+
 **`procollagen_triple_helix_misfolding`**
 
 - `Achondrogenesis_Type_II`: Type II Collagen Triple-Helix Destabilization
@@ -1097,6 +1243,15 @@ These are starting points for wiring, not a complete list.
 - `Osteogenesis_Imperfecta_Type_X`: Impaired Procollagen Quality Control and Defective Secretion
 - `Cole-Carpenter_Syndrome`: SEC24D/COPII-dependent procollagen ER export failure
 - `Stickler_Syndrome_Type_2`: Disorganized Cartilage Collagen Matrix
+
+**`pyrin_inflammasome_autoinflammation`**
+
+- `Familial_Mediterranean_Fever`: Autoinflammatory Pathway Activation
+- `Familial_Mediterranean_Fever`: Gasdermin D-Mediated Pyroptosis
+- `PAPA_Syndrome`: Enhanced PSTPIP1-Pyrin Binding
+- `PAPA_Syndrome`: Excess IL-1beta Production
+- `Mevalonate_Kinase_Deficiency`: Defective Protein Prenylation and Pyrin Inflammasome Activation
+- `Mevalonate_Kinase_Deficiency`: Systemic Autoinflammation
 
 **`germline_rasopathy_ras_mapk_hyperactivation`**
 
