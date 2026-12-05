@@ -21,6 +21,8 @@ from dismech.research_reports import (
     is_unsuccessful,
     read_frontmatter_only,
     report_is_unsuccessful,
+    report_unsuccessful_reason,
+    unsuccessful_reason,
 )
 from scripts.check_unsuccessful_research import find_unsuccessful
 from scripts.check_unsuccessful_research import main as check_main
@@ -118,6 +120,105 @@ def test_gate_passes_a_clean_tree(tmp_path: Path, capsys: pytest.CaptureFixture[
 
 def test_gate_rejects_a_missing_directory(tmp_path: Path) -> None:
     assert check_main([str(tmp_path / "absent")]) == 2
+
+
+# --- a run that gathered sources and cites none of them ---------------------
+
+#: The frontmatter of a real Unsloth Studio run (LFM2.5-24B-A2B, 2026-12-01)
+#: whose whole report was one line of the model's own tool-call syntax. Studio
+#: marked the run completed, so the client wrote no ``answer_status``.
+UNCITED_RUN = """\
+provider: unsloth
+model: unsloth/LFM2.5-24B-A2B-GGUF
+run_metadata:
+  interface: Unsloth Studio
+  sources_collected: 29
+  sources_cited: 0
+citation_count: 0
+reference_validation:
+  total_references: 0
+  verified: 0
+"""
+
+#: The counts of a committed Unsloth report that is a report
+#: (research/Histoplasmosis-deep-research-unsloth.md).
+CITING_RUN = """\
+provider: unsloth
+model: unsloth/gemma-4-E4B-it-qat-GGUF
+run_metadata:
+  sources_collected: 60
+  sources_cited: 17
+citation_count: 17
+reference_validation:
+  total_references: 5
+"""
+
+
+def _frontmatter_report(path: Path, frontmatter: str) -> Path:
+    path.write_text(
+        f"---\n{frontmatter}---\n\n## Output\n\n"
+        "<|tool_call_start|>[MCP(question='What is the PMID?')]<|tool_call_end|>\n",
+        encoding="utf-8",
+    )
+    return path
+
+
+def test_a_run_citing_none_of_its_sources_is_unsuccessful(tmp_path: Path) -> None:
+    uncited = _frontmatter_report(tmp_path / "a.md", UNCITED_RUN)
+    assert report_unsuccessful_reason(uncited) == (
+        "the run collected 29 sources and the report cites none of them"
+    )
+    assert report_is_unsuccessful(uncited)
+    assert not report_is_unsuccessful(_frontmatter_report(tmp_path / "b.md", CITING_RUN))
+
+
+@pytest.mark.parametrize(
+    "frontmatter",
+    [
+        # Providers that record no source counts are untouched.
+        {"provider": "falcon", "citation_count": 0, "reference_validation": {"total_references": 0}},
+        # A run that gathered nothing is a different failure, not this rule's to judge.
+        {
+            "run_metadata": {"sources_collected": 0, "sources_cited": 0},
+            "reference_validation": {"total_references": 0},
+        },
+        # Bare PMIDs in the text are citations even when no collected page is linked.
+        {
+            "run_metadata": {"sources_collected": 5, "sources_cited": 0},
+            "reference_validation": {"total_references": 2},
+        },
+        # No validation block: the rule needs all three counts, so it does not guess.
+        {"run_metadata": {"sources_collected": 5, "sources_cited": 0}},
+        # Malformed counts are not counts.
+        {
+            "run_metadata": {"sources_collected": "29", "sources_cited": 0},
+            "reference_validation": {"total_references": 0},
+        },
+        {
+            "run_metadata": {"sources_collected": True, "sources_cited": 0},
+            "reference_validation": {"total_references": 0},
+        },
+    ],
+)
+def test_the_uncited_rule_needs_all_three_counts(frontmatter: dict) -> None:
+    assert unsuccessful_reason(frontmatter) is None
+
+
+def test_gate_names_the_reason_for_each_file(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    research = tmp_path / "research"
+    research.mkdir()
+    uncited = _frontmatter_report(research / "Foo-deep-research-unsloth.md", UNCITED_RUN)
+    marked = _report(research / "Foo-deep-research-claude_code.md", "claude_code", "unsuccessful")
+    _frontmatter_report(research / "Bar-deep-research-unsloth.md", CITING_RUN)
+
+    assert find_unsuccessful(research) == sorted([uncited, marked])
+    assert check_main([str(research)]) == 1
+    out = capsys.readouterr().out
+    assert "Foo-deep-research-unsloth.md  (the run collected 29 sources" in out
+    assert "Foo-deep-research-claude_code.md  (answer_status: unsuccessful)" in out
+    assert "Bar-deep-research-unsloth.md" not in out
 
 
 # --- coverage ---------------------------------------------------------------
@@ -222,3 +323,18 @@ def test_preflight_refuses_an_unsuccessful_run_before_opening_mondo(
         preflight_dr.main([str(dud), "MONDO:0014572"])
     assert exc.value.code == 2
     assert "answer_status: unsuccessful" in capsys.readouterr().err
+
+
+def test_preflight_refuses_a_run_citing_none_of_its_sources(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    report = _frontmatter_report(tmp_path / "Foo-deep-research-unsloth.md", UNCITED_RUN)
+
+    def must_not_open(*args, **kwargs):
+        raise AssertionError("MONDO was opened for a report with nothing to vet")
+
+    monkeypatch.setattr(preflight_dr, "open_mondo_adapter", must_not_open)
+    with pytest.raises(SystemExit) as exc:
+        preflight_dr.main([str(report), "MONDO:0100603"])
+    assert exc.value.code == 2
+    assert "cites none of them" in capsys.readouterr().err

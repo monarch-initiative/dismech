@@ -84,6 +84,21 @@ the default for a run with no `--provider` only on a machine where nothing else
 is configured. Name it with `--fallback-provider unsloth` to use it as a
 fallback.
 
+A small local model may not fit the full research prompt. The full template is
+about 6,400 tokens before any source is read, and Studio has served models in
+8,192 tokens; such a run plans and fetches, then fails with "Local model never
+started producing output". `research-disorder` sends the full template to every
+provider (Asta gets its own bare-topic template) unless the `dr_template`
+setting names another: `short` for a template of about 800 tokens, `full`, or a
+path to a template file.
+
+```bash
+just dr_template=short research-disorder unsloth Sarcoidosis
+DISMECH_RESEARCH_TEMPLATE=short just research-disorder unsloth Sarcoidosis
+```
+
+Use it only when the endpoint or model limits prompt or context size.
+
 ## An unsuccessful answer is not a fallback
 
 From 0.2.14, `claude_code` and `antigravity` mark a run unsuccessful when the
