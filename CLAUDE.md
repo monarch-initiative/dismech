@@ -170,8 +170,8 @@ Maps ontology prefixes to OAK adapters for term validation:
   also records the precondition for migrating a further prefix)
 - HGNC (and lowercase `hgnc`), GENO, ECTO (and `ExO`, which is bundled with
   ECTO), XCO, OPL, ICD10CM, icd11f → `sqlite:obo:<name>`
-- **NCBIGene and the Alliance MOD prefixes (MGI, RGD, ZFIN, Xenbase, FB, WB,
-  SGD), admitted only on a model's or dataset's `genes`, are not routed**: no
+- **NCBIGene, the Alliance MOD prefixes (MGI, RGD, ZFIN, Xenbase, FB, WB,
+  SGD) and PomBase, admitted only on a model's or dataset's `genes`, are not routed**: no
   OAK adapter serves them reliably, so `just check-gene-namespaces` checks them
   against `cache/<prefix>/terms.csv` instead (see *Naming Genes in a Model's
   Own Species* below). A gene-product (`UniProtKB:`) accession is not an
@@ -1988,6 +1988,7 @@ animal_models:
 |---|---|---|
 | human (including a human transgene, a human cell line) | `hgnc:` | HGNC symbol |
 | mouse / rat / zebrafish / *Xenopus* / *Drosophila* / *C. elegans* / *S. cerevisiae* | `MGI:` / `RGD:` / `ZFIN:ZDB-GENE-…` / `Xenbase:XB-GENE-…` / `FB:FBgn…` / `WB:WBGene…` / `SGD:S…` | the MOD's official symbol |
+| fission yeast (*S. pombe*) | `PomBase:` with the systematic ID (`PomBase:SPCC338.17c`) | PomBase's standard name (`rad21`), lowercase; the systematic ID for a gene PomBase has not named |
 | anything else (pig, dog, macaque) | `NCBIGene:` | NCBI official symbol |
 
 A gene-product (`UniProtKB:`) accession is **not** an accepted namespace for
@@ -2005,6 +2006,13 @@ product, takes its `NCBIGene:` identifier, with the protein name in
 - **Spell prefixes as Biolink does** (also the Monarch KG's and GO's forms):
   `FB:` not `FlyBase:`, `WB:` not `WormBase:`, `Xenbase:` not `XENBASE:`, and
   `MGI:1278313`, never GO's `MGI:MGI:1278313`.
+- **PomBase is not an Alliance member.** It ranks with the MODs, but the
+  Alliance has no record of its genes: look a fission yeast gene up on PomBase
+  itself, and bind the systematic ID, never the gene name (`PomBase:rad21` is
+  malformed). Several pombe names are the same word as an unrelated gene
+  elsewhere (pombe `rad21` is the cohesin subunit; pombe `rad18` is an old name
+  for `smc6`, not the human RAD18 ortholog), so read the PomBase product line
+  before binding.
 - **MGI's official symbol can differ from the name the paper uses.** Bbs8 is
   `MGI:1923510` *Ttc8*: put the paper's name in `preferred_term` and MGI's
   symbol in `label`.
@@ -2032,7 +2040,7 @@ The gate fails on a non-human binding outside a model's or dataset's `genes`; a
 misspelled or malformed MOD ID; a MOD or `NCBIGene:` ID that is uncached or
 whose label is not the official symbol; and an `NCBIGene:` binding
 on a record whose `organism` has a MOD. The online mode resolves MOD IDs through
-the Alliance API and NCBIGene through E-utilities, and also rejects retired
+the Alliance API (`PomBase:` through PomBase's gene-name file) and NCBIGene through E-utilities, and also rejects retired
 records, human genes, and fallback-prefix records whose own taxon has a MOD —
 which is what covers animal models, whose `species` is free text. Run it after
 adding a binding and commit the `cache/<prefix>/terms.csv` rows with it.

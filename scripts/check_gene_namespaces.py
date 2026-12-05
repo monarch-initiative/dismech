@@ -16,8 +16,12 @@ The order of preference
 1. ``hgnc:`` for a human gene, including a human transgene or a human cell line.
 2. The species' **Alliance of Genome Resources** member database, where one
    exists: ``MGI:`` mouse, ``RGD:`` rat, ``ZFIN:`` zebrafish, ``Xenbase:``
-   Xenopus, ``FB:`` Drosophila, ``WB:`` C. elegans, ``SGD:`` yeast. This holds
-   whether the model acts on the gene or on its product.
+   Xenopus, ``FB:`` Drosophila, ``WB:`` C. elegans, ``SGD:`` budding yeast.
+   This holds whether the model acts on the gene or on its product.
+   ``PomBase:`` for fission yeast (*Schizosaccharomyces pombe*) ranks with
+   these. PomBase is not an Alliance member, so its identifiers resolve
+   against PomBase's own gene-name file, not the Alliance API; the Monarch KG
+   takes its *S. pombe* gene nodes from PomBase under the same prefix.
 3. Otherwise ``NCBIGene:`` (pig, dog, macaque).
 
 This matches the Monarch KG, where the MOD identifier is the gene node and NCBI
@@ -124,9 +128,10 @@ class Mod:
     taxa: frozenset[str]
 
 
-# The Alliance of Genome Resources members, in Biolink's prefix spelling. The
-# taxa are the NCBITaxon ids the Alliance (and so the Monarch KG) files each
-# MOD's genes under.
+# The model organism databases, in Biolink's prefix spelling: the Alliance of
+# Genome Resources members, plus PomBase. The taxa are the NCBITaxon ids the
+# Alliance (and so the Monarch KG) files each MOD's genes under; for PomBase,
+# the species and its reference strain 972h-.
 MODS: dict[str, Mod] = {
     mod.prefix: mod
     for mod in (
@@ -137,9 +142,13 @@ MODS: dict[str, Mod] = {
         Mod("FB", "FlyBase", re.compile(r"FBgn\d{7}"), frozenset({"7227"})),
         Mod("WB", "WormBase", re.compile(r"WBGene\d{8}"), frozenset({"6239"})),
         Mod("SGD", "Saccharomyces Genome Database", re.compile(r"S\d{9}"), frozenset({"559292", "4932"})),
+        Mod("PomBase", "PomBase", re.compile(r"SP[A-Z0-9]+\.\d+[cw]?"), frozenset({"4896", "284812"})),
     )
 }
 MOD_FOR_TAXON = {taxon: mod for mod in MODS.values() for taxon in mod.taxa}
+# MODs outside the Alliance, which its API does not serve. Each has its own
+# resolver in resolve_online.
+NON_ALLIANCE_MODS = ("PomBase",)
 # Spellings other resources use for the same databases, which a curator may copy.
 MISSPELLINGS = {
     **{prefix.casefold(): prefix for prefix in MODS},
@@ -173,6 +182,7 @@ GATING = (
 
 ESUMMARY_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"
 ALLIANCE_GENE_URL = "https://www.alliancegenome.org/api/gene/{curie}"
+POMBASE_GENE_NAMES_URL = "https://www.pombase.org/data/names_and_identifiers/gene_IDs_names.tsv"
 
 
 def _prefix(curie: str) -> str:
@@ -284,6 +294,39 @@ def fetch_mod(curie: str) -> tuple[str | None, tuple[str, str] | None]:
     if not symbol:
         return None, ("UNRESOLVED", "the Alliance record has no gene symbol")
     return symbol, None
+
+
+def fetch_pombase(curies: list[str]) -> dict[str, tuple[str | None, tuple[str, str] | None]]:
+    """Look each PomBase gene up in PomBase's own gene-name file.
+
+    PomBase is not an Alliance member, so the Alliance API has no record of its
+    genes. The file lists every current gene by systematic ID with its standard
+    name; one request serves any number of identifiers. A gene PomBase has not
+    named is displayed under its systematic ID, so that is its label here. A
+    systematic ID absent from the file is merged, deleted, or was never a gene.
+    """
+    import requests
+
+    response = requests.get(POMBASE_GENE_NAMES_URL, timeout=60)
+    response.raise_for_status()
+    names: dict[str, str] = {}
+    for line in response.text.splitlines():
+        if not line or line.startswith("#"):
+            continue
+        systematic_id, _, rest = line.partition("\t")
+        names[systematic_id] = rest.split("\t", 1)[0].strip()
+    # An interstitial or error page served with HTTP 200 parses to nothing
+    # useful; refuse it instead of reporting every identifier unresolved.
+    if len(names) < 1000 or "gene_systematic_id" not in names:
+        raise RuntimeError(f"{POMBASE_GENE_NAMES_URL} did not return the PomBase gene-name table")
+    out: dict[str, tuple[str | None, tuple[str, str] | None]] = {}
+    for curie in curies:
+        systematic_id = curie.split(":", 1)[1]
+        if systematic_id not in names:
+            out[curie] = (None, ("UNRESOLVED", "PomBase lists no current gene with this systematic ID"))
+        else:
+            out[curie] = (names[systematic_id] or systematic_id, None)
+    return out
 
 
 class Finding:
@@ -477,7 +520,12 @@ def resolve_online(paths: list[Path] | None = None) -> list[Finding]:
     for start in range(0, len(ncbigene), 200):
         for curie, (symbol, problem) in fetch_ncbigene(ncbigene[start:start + 200]).items():
             record(curie, symbol, problem)
-    for curie in sorted(c for c in wanted if _prefix(c) in MODS and c not in labels):
+    pombase = sorted(c for c in wanted if _prefix(c) == "PomBase" and c not in labels)
+    if pombase:
+        for curie, (symbol, problem) in fetch_pombase(pombase).items():
+            record(curie, symbol, problem)
+    alliance = (c for c in wanted if _prefix(c) in MODS and _prefix(c) not in NON_ALLIANCE_MODS)
+    for curie in sorted(c for c in alliance if c not in labels):
         record(curie, *fetch_mod(curie))
         time.sleep(0.2)
 
@@ -514,7 +562,7 @@ def main() -> int:
     parser.add_argument(
         "--online",
         action="store_true",
-        help="first resolve uncached identifiers (Alliance API, NCBI E-utilities) and cache them",
+        help="first resolve uncached identifiers (Alliance API, PomBase, NCBI E-utilities) and cache them",
     )
     args = parser.parse_args()
 

@@ -749,7 +749,7 @@ the table below mirrors it.
 | Anatomy | UBERON | `UBERON:` |
 | Chemicals / drugs | ChEBI | `CHEBI:` |
 | Genes | HGNC | `hgnc:` (canonical lowercase), `HGNC:` (legacy) |
-| Non-human genes, on model and dataset genes only (`animal_models[].genes`, `experimental_models[].genes`, `datasets[].genes`) | Alliance of Genome Resources MODs first; NCBI Gene for a species without one | `MGI:`, `RGD:`, `ZFIN:`, `Xenbase:`, `FB:`, `WB:`, `SGD:`; then `NCBIGene:` |
+| Non-human genes, on model and dataset genes only (`animal_models[].genes`, `experimental_models[].genes`, `datasets[].genes`) | Alliance of Genome Resources MODs and PomBase first; NCBI Gene for a species without one | `MGI:`, `RGD:`, `ZFIN:`, `Xenbase:`, `FB:`, `WB:`, `SGD:`, `PomBase:`; then `NCBIGene:` |
 | Inheritance / variant effects | Genotype Ontology | `GENO:` |
 | Physical variant classes / genomic sequence contexts | Sequence Ontology | `SO:` |
 | Treatments / clinical interventions | NCI Thesaurus | `NCIT:` |
@@ -798,6 +798,14 @@ of fake identifiers.
   prefix on a species that has a MOD. A gene-product (`UniProtKB:`) accession is not an
   accepted namespace for now; a follow-up issue tracks adding it. Orthology to the human
   gene is prose for now; a structured link is a planned follow-up.
+- **Fission yeast genes (2026-12-04)**: *Schizosaccharomyces pombe* genes take `PomBase:`
+  with the systematic ID (`PomBase:SPCC338.17c`, label `rad21`), ranked with the Alliance
+  MODs. PomBase is not an Alliance member, so the Alliance API has no record of its genes;
+  `check_gene_namespaces.py` resolves them against PomBase's own gene-name file instead.
+  The prefix and its expansion are Biolink's, and the Monarch KG files its *S. pombe* gene
+  nodes under it, so the rule above (the organism database's ID is the gene node) is
+  unchanged. Before this, a fission yeast gene could only be bound to `NCBIGene:`, which
+  put one model organism on the fallback namespace while every other one had its own.
 - **`preferred_term` vs `term.label`**: `term.label` must exactly match the canonical
   ontology label (OAK-verified); `preferred_term` may be more specific/clinical when the
   ontology term is too broad.
