@@ -1,14 +1,16 @@
 # Mechanisms that recur across disorder entries without a module
 
-*Analysis of `kb/` at commit `cec60c685` (2026-12-05). Counts are regenerable from the
-definitions in the appendix. The first recommended module has since been created; its
-section below says what was built and linked.*
+*Analysis of `kb/` at commit `cec60c685` (2026-12-05). `scripts/module_candidate_scan.py`
+regenerates the counts from the candidate definitions in
+`docs/reports/data/mechanism-module-candidates-2026-12-05.tsv`. The first recommended
+module has since been created; its section below says what was built and linked.*
 
 ## Summary
 
-Of the 31,345 pathophysiology nodes in the 4,353 disorder and comorbidity entries, 5,068
-(16.2%) declare `conforms_to` against one of the 245 mechanism modules. 1,878 entries
-have at least one conforming node; 2,475 (57%) have none. This report asks which
+Of the 31,345 pathophysiology nodes in the 4,353 disorder and comorbidity entries that
+have any (63 more entries have none), 5,068 (16.2%) declare `conforms_to` against one
+of the 245 mechanism modules. 1,878 entries have at least one conforming node; 2,475
+(57%) have none. This report asks which
 mechanisms recur among the unwired nodes often enough, and as a coherent enough causal
 chain, to justify a new module.
 
@@ -52,6 +54,12 @@ fit an existing module and are simply not wired to it, most of them under
 existing modules](#wiring-gaps-for-existing-modules)). Twenty-six candidates have counts
 but no node-level review yet ([Candidates not yet
 reviewed](#candidates-not-yet-reviewed)).
+
+The repository's phenotype factor model, which looks for missing modules from phenotype
+co-occurrence, was run as an independent check. Eleven of its 20 factors line up with a
+candidate here, and reading the factors against the nodes pointed to two mechanisms the
+scan had not scoped ([Comparison with the phenotype factor
+model](#comparison-with-the-phenotype-factor-model)).
 
 ## How to read the counts
 
@@ -684,6 +692,64 @@ splitting and some will turn out to be wiring gaps.
 | BMP signalling dysregulation (ALK1-endoglin vascular arm; ACVR1 / GDF5 skeletal arm) (`bmp_signaling_dysregulation`) | 108 | 72 | 63 | `pulmonary_vascular_remodeling`, `limb_digit_patterning_serial_homology`, `cranial_suture_premature_fusion`, `aortopathy_tgfbeta_dysregulation` |
 | Gs-alpha - cAMP - PKA signalling dysregulation (`gs_alpha_camp_pka_signaling`) | 82 | 63 | 56 | `somatotroph_camp_pka_overactivation`, `cardiac_camp_pka_calcium_handling`, `corticotroph_egfr_pomc_acth_activation`, `casr_positive_allosteric_modulation` |
 
+## Comparison with the phenotype factor model
+
+The repository already has a tool that looks for missing modules from a different
+signal. `scripts/module_denovo_factors.py`, described in the
+[anchored module-factor model](../module-factor-model.md), learns factors over the
+disease by phenotype matrix for the phenotype co-occurrence that the curated module
+signatures do not explain. The scan in this report reads pathophysiology nodes and
+never looks at phenotypes, so the two lists are independent.
+
+Run on the tree that includes the new module, the factor script reports 20 factors over
+4,299 diseases and 6,071 phenotype columns, with 209 module signatures held fixed. For
+each factor, its ten top-loading diseases were compared with the entries that match each
+candidate scope here
+(`scripts/module_candidate_scan.py --factors output/module_map/module_denovo_factors.json`).
+Eleven factors share at least five of the ten with a candidate:
+
+| Factor: top phenotypes | Candidate scope sharing the most diseases | Shared of ten | Where the candidate stands |
+|---|---|---:|---|
+| Failure to thrive, increased IgE, bronchiectasis, decreased total T cell count | `regulatory_t_cell_tolerance_failure`; `thymocyte_development_block` | 8; 7 | Reviewed: modules 4 and 3 |
+| Decreased immunoglobulin, recurrent bacterial infections, decreased total B cell count | `thymocyte_development_block`; `b_cell_differentiation_antibody_deficiency`; `regulatory_t_cell_tolerance_failure` | 6; 5; 5 | Reviewed: module 3, `early_b_lymphopoiesis_arrest` and the `germinal_center_reaction` wiring gap |
+| Talipes equinovarus, camptodactyly, downslanted palpebral fissures, ptosis | `skeletal_muscle_sarcomere_thin_filament_dysfunction` | 7 | Not yet reviewed |
+| Joint hypermobility, hyperextensible skin, atrophic scars | `procollagen_misfolding_secretion_defect` | 7 | Reviewed and narrowed to module 10 |
+| Bone pain, increased bone mineral density, generalized osteosclerosis | `osteoclast_failure_osteopetrosis` | 7 | Reviewed: `osteoclast_resorption_failure` |
+| Recurrent fever, elevated C-reactive protein, increased leukocyte count, arthritis | `canonical_nfkb_pathway_activation`; `pyrin_inflammasome_il1_autoinflammation` | 6; 6 | Reviewed: module 9 and `pyrin_inflammasome_autoinflammation` |
+| Hypogonadotropic hypogonadism, delayed puberty, primary amenorrhea | `gnrh_neuron_hpg_axis_failure` | 6 | Not yet reviewed |
+| Mesomelia, brachydactyly, clinodactyly | `wnt_beta_catenin_pathway_activation` | 5 | Reviewed and split into module 15 and a bone-formation sibling. The top diseases are the Robinow syndromes, which the review cited under neither; their nodes are among the developmental Wnt nodes with no common chain |
+| High myopia, midface retrusion, craniosynostosis | `procollagen_misfolding_secretion_defect` | 5 | Reviewed and narrowed to module 10 |
+| Fever, vasculitis, sinusitis, autoimmunity | `terminal_and_classical_complement_deficiency` | 5 | Not yet reviewed. Three of the ten diseases already conform to `necrotizing_vasculitis` |
+| Axial muscle weakness, myopathic EMG, spinal rigidity | `skeletal_muscle_sarcomere_thin_filament_dysfunction` | 5 | Not yet reviewed |
+
+The count is of diseases that have a node inside the candidate's draft scope. It shows
+that the two signals point at the same group of entries. It does not show that those
+entries are instances of the narrowed module.
+
+Of the other nine factors, seven are clusters of developmental delay, facial
+dysmorphism, growth restriction or congenital heart defects, one is a single disease
+(alkaptonuria), and one is 46,XY sex development. The factor model's own documentation
+expects many factors to be organ-system clusters and not mechanisms.
+
+Reading the factors against the nodes pointed to two mechanisms the scan had not
+scoped. Both are counted by node name only and neither has had a node-level review.
+They are the last two rows of the candidate file.
+
+- **Fetal akinesia sequence.** Eighteen nodes in 17 entries are named for fetal
+  akinesia, fetal hypokinesia, reduced fetal movement or arthrogryposis, among them
+  `Fowler_Syndrome`, `Marden-Walker_Syndrome`,
+  `Autosomal_Recessive_Multiple_Pterygium_Syndrome` and
+  `X-Linked_Infantile_Spinal_Muscular_Atrophy`. None conforms to a module, and no
+  module has a node for it. The chain is short: a neurogenic, neuromuscular-junction or
+  muscle lesion reduces fetal movement, and reduced movement produces joint
+  contractures and pterygia.
+- **Androgen synthesis or action.** Sixty-one nodes in 34 entries are named for
+  androgens, testosterone or virilization, and none conforms to a module. Read by name,
+  12 entries describe deficient fetal androgen synthesis or action with 46,XY
+  undervirilization, 3 describe androgen deficiency of another kind, 10 describe
+  androgen excess, and 9 use the words for something else, such as androgen-dependent
+  growth. The first and third groups would be sibling modules if they survive review.
+
 ## Leads rejected as modules
 
 - **Bare process labels.** Inflammatory response, apoptotic process, cell proliferation
@@ -744,7 +810,9 @@ one of them.
   different words, or that leave the step out, are not counted. Mechanisms that the KB
   describes in inconsistent vocabulary are therefore under-detected.
 - The 56 candidates came from terms that recur on unwired nodes. A mechanism that is
-  rare today because few of its diseases are curated will not appear.
+  rare today because few of its diseases are curated will not appear. The comparison
+  with the phenotype factor model found two mechanisms the scan had not scoped, and
+  there are likely to be more.
 - Proposed module names are working labels.
 
 ## Appendix: counts for the reviewed candidates
@@ -792,7 +860,9 @@ when one of its bound GO terms (biological process, molecular function or cellul
 component) or CL cell types is listed, or its `name` matches the pattern
 (case-insensitive). A node whose name matches the candidate's exclusion pattern is
 dropped first. Only terms bound somewhere in the KB are listed, with their labels from
-the term cache.
+the term cache. `docs/reports/data/mechanism-module-candidates-2026-12-05.tsv` holds the
+same definitions in the form `scripts/module_candidate_scan.py` reads, and
+`--list <id>` prints the matching nodes of one candidate.
 
 - **`maladaptive_unfolded_protein_response`**: `GO:0034976` response to endoplasmic reticulum stress; `GO:0030968` endoplasmic reticulum unfolded protein response; `GO:0036499` PERK-mediated unfolded protein response; `GO:0006986` response to unfolded protein; `GO:0036498` IRE1-mediated unfolded protein response; `GO:0036500` ATF6-mediated unfolded protein response; `GO:0070059` intrinsic apoptotic signaling pathway in response to endoplasmic reticulum stress; `GO:0140467` integrated stress response signaling; `GO:0036503` ERAD pathway; node name matches `unfolded protein response|\bUPR\b|ER stress|endoplasmic reticulum stress|integrated stress response|ER retention|\bERAD\b`.
 - **`coagulation_cascade_failure`**: `GO:0007596` blood coagulation; `GO:0072378` blood coagulation, fibrin clot formation; `GO:0007597` blood coagulation, intrinsic pathway; `GO:0007598` blood coagulation, extrinsic pathway; `GO:0042730` fibrinolysis; node name matches `coagulation|thrombin generation|fibrin (clot|polymer|stabil|cross|format)|tenase|prothrombinase|factor (V|VII|VIII|IX|X|XI|XIII)\b|vitamin K|gamma-carboxyl|fibrinogen|clot (stabil|format)`.
