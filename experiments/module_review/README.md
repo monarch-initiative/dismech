@@ -19,15 +19,17 @@ A run reviews; it does not repair. Nothing under `kb/` is edited.
 |---|---|
 | `build_facts.py` | Computes the fact sheets: graph shape, bound terms, conformers, sibling candidates. No judgement. |
 | `validate_findings.py` | Checks a findings file against the contract below. Reviewers run it before every commit. |
-| `aggregate.py` | Tallies all findings files of a run into `FINDINGS.md` and a per-module appendix. |
+| `aggregate.py` | Tallies all findings files of a run into `tally.md`, `reports/<batch>.md` and `findings.tsv`. |
 | `<run>/batches.yaml` | Which modules each batch holds. A partition of `kb/modules/`. |
 | `<run>/facts/<batch>.md` | Fact sheets for one batch. Start here. |
 | `<run>/findings/<batch>.json` | One reviewer's output. |
+| `<run>/facts/modules.json` | Derived by `build_facts.py` from the pinned commit; regenerate, do not edit. |
+| `<run>/tally.md`, `<run>/reports/`, `<run>/findings.tsv` | Derived by `aggregate.py`; regenerate, do not edit. |
 | `<run>/FINDINGS.md` | What the run found, how, and the limits of the measurement. |
 
 | Run | Commit reviewed | Batches |
 |---|---|---|
-| [`2026-11-28/`](2026-11-28/) | `247139d3a` | 26 |
+| [`2026-11-28/`](2026-11-28/) | `247139d3a` | 26 (25 reviewed; B08 not reviewed) |
 
 ## What a reviewer does
 
