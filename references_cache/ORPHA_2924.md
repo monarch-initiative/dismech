@@ -77,6 +77,7 @@ Isolated polycystic liver disease (PCLD) is a genetic disorder characterized by 
 | GARD:9457 | Exact |
 | ICD-10:Q44.6 | Exact |
 | ICD-11:DB99.10 | Exact |
+| MONDO:447 | Exact |
 | MeSH:C536330 | Exact |
 | MedDRA:10048834 | Exact |
 | OMIM:174050 | Broader |
@@ -87,6 +88,6 @@ Isolated polycystic liver disease (PCLD) is a genetic disorder characterized by 
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=2924)

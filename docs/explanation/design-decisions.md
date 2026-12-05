@@ -98,6 +98,18 @@ the condition has a distinct MONDO identity and a substantially independent mech
 otherwise prefer a subtype. See the subtype naming conventions in
 [`CLAUDE.md`](https://github.com/monarch-initiative/dismech/blob/main/CLAUDE.md).
 
+**OMIM phenotypic series have explicit mapping scope (2026-11-18).**
+`mappings.omimps_mappings` applies to Disease, Subtype, and Grouping records.
+Its separate type validates `OMIMPS:` identifiers against OMIM and prevents
+confusion with an individual `OMIM:` record sharing the same six-digit number.
+It also preserves a direct source alignment when a MONDO crosswalk has a
+different scope. A series can correspond to one syndrome Disease (BBS), a
+curated union of distinct diseases (hereditary tyrosinemias), or a susceptibility
+locus collection related to a complex Disease (celiac disease). The required
+justification explains that choice and the mapping predicate. Neither a
+series mapping nor its numbered members automatically establishes Mendelian
+inheritance, complete member curation, or a disease-grouping boundary.
+
 **Mechanism modules are conformance, not inheritance.** Modules in
 [`kb/modules/`](https://github.com/monarch-initiative/dismech/tree/main/kb/modules)
 capture conserved pathological processes (e.g. the fibrotic response) that recur across
@@ -1274,12 +1286,72 @@ repository and synced into `signed_excerpts/<REF_ID>.yaml`.
   normalization) a verified entry in `signed_excerpts/<REF_ID>.yaml`. Any local edit or
   paraphrase of a signed excerpt fails the exact-match check and falls through to normal
   `references_cache/` substring matching, failing validation.
+- **Synced with `just sync-signed-excerpts`.** The recipe runs
+  `linkml-reference-validator excerpts sync` against a local claimstore clone
+  (`../claimstore` or `$CLAIMSTORE_DIR`), so only people with claimstore read access can
+  run it; CI only validates the committed copy. The `signed_excerpts_sync` section of
+  `conf/reference_validator_config.yaml` selects a bundle if an excerpt is tagged
+  `target_repo: dismech:...` or its reference is cited anywhere under `kb/`, copies it
+  byte-for-byte, and prunes bundles no longer selected. `--check` reports drift without
+  writing.
 - **Never hand-authored in `dismech`.** `signed_excerpts/*.yaml` files are synced from
   `claimstore` and are governed by the same no-hand-editing rule as `references_cache/*.md`.
   `tests/test_signed_excerpts.py` enforces provenance metadata (`reference_id`,
   `source_md_sha256`, `source_pdf_sha256`, `source_char_count`), per-excerpt `sha256` and
   `char_count` integrity, and fair-use bounds on every committed bundle, and `signed_excerpts/`
   is excluded from the routine curation PR scope allowlist in `.github/workflows/main.yaml`.
+
+
+### 6e. Regulatory test guidelines are leads, not evidence (2026-11-16)
+
+**Decision.** An OECD Test Guideline, and any comparable regulatory consensus
+document, may not be cited in an evidence `reference:`. It is a lead, on the same
+footing as AOP-Wiki: it points at a claim, and the claim is then sourced from the
+primary literature. `OECDTG:` is deliberately absent from
+`ALLOWED_REFERENCE_PREFIXES` in `tests/test_data.py`, as `AOP:` always has been.
+
+**Why.** A Test Guideline describes what an assay measures in the **key-event**
+terms of an Adverse Outcome Pathway. TG 442D is titled for the AOP key event on
+keratinocyte activation, and its methods are defined as addressing KE2 of the skin
+sensitisation AOP. A key event is not a dismech pathograph node. The two are
+different objects at different granularity, written by different communities for
+different purposes, and nothing in this repository records the correspondence
+between any particular pair of them.
+
+So an evidence item on a `modeled_mechanisms` link citing a guideline asserts that
+correspondence silently, under a citation that does not make it. The guideline
+says the assay reads KE2; the entry says the model recapitulates a named node; the
+step between is the curator's, and a reader following the citation finds no trace
+of it. That is a provenance skip, and it falls on exactly the claim a guideline is
+least entitled to support.
+
+EnviroMech already treats this step as something that must be written down rather
+than assumed: a `KeyEventAggregation` record carries an explicit
+`aggregation_relation`, a rationale, and any level mismatch between the key event
+and the node it is mapped onto. A guideline citation in `evidence` is the same
+step taken without any of that.
+
+**What this does not say.** A guideline is still worth reading, caching and
+recording. `references_cache/OECDTG_442D.md` and the committed paragraph index stay,
+and `just fetch-reference OECDTG:442D` still works — they are how a curator reads
+the guideline, and how `data/oecd_tg/*-methods.json` extraction is audited. What
+changes is only that the cached text may not appear behind an evidence
+`reference:`.
+
+**Where guideline-only facts go.** Some facts have no primary source: a method's
+Validated Reference Method standing, a guideline's own judgement that a result is
+shown only indirectly, a construct description that differs from the originating
+paper's. Record these in the record's `notes:`, attributed to the guideline and
+marked as a lead. `notes:` is curator prose and carries no evidence claim, which is
+the correct strength for a fact whose only source is a consensus document.
+
+**Worked example.** `Contact_Dermatitis`, which carries the TG 442D methods. The
+branch adding the last two of them (#18286) first cited `OECDTG:442D` in eleven
+evidence items; under this decision all eleven were removed. Two re-sourced to
+something stronger than the guideline — the marker-gene-to-response mapping behind
+EpiSensA and Epi2SensA now cites `PMID:27965148`, which reports the P2X7-antagonist
+and Nrf2-siRNA knockdowns that established it rather than asserting it — and the
+rest moved to `notes:`.
 
 
 ## 7. Curation process & governance
@@ -2563,3 +2635,85 @@ syndrome of menopause, sibling to `MONDO:0001410`, and a class for genitourinary
 syndrome of menopause as a parent of `MONDO:0001410` and a sibling of the lower urinary
 tract classes. And whether the free-text status strings above should move to a bound
 vocabulary (§12).
+
+## 20. Computable phenotypes live on the disorder, and their codes are transcribed, not bound (2026-11-22)
+
+**Decision.** A computable phenotype (an EHR case-finding algorithm from PheKB, the HDR
+UK Phenotype Library, OHDSI or a paper) is a `definitions[]` entry on the disorder it
+identifies, with `definition_type: PHENOTYPE_ALGORITHM`. It is not a separate knowledge
+base. Its codes go in `CriteriaItem.code_lists` as `CodeList` objects, its counts and
+time windows go in `minimum_occurrences` / `minimum_interval_days`, and the way its
+criteria sets combine goes in `Definition.criteria_set_logic`. The library record it was
+transcribed from is cited as a structured-source reference (`HDRUK:`, `PHEKB:`) through
+`source_reference`. See [`docs/computable-phenotypes.md`](../computable-phenotypes.md).
+
+**Why the codes are not ontology bindings.** The codes come from ICD-9-CM, WHO ICD-10,
+SNOMED CT, Read v2/CTV3 and OPCS-4, and none of these is in the §4 ontology set. SNOMED
+CT in particular stays "never bound", for the reasons §13 gives. A code in a `CodeList`
+does not say what a dismech node or phenotype *is*. It records a code that a cited
+algorithm uses, together with the label that algorithm gives it, in the same way that a
+snippet records a sentence. So `codes` is an unbound `Term` list, and
+`just check-codelists` checks it against the cited record instead of against a
+vocabulary. That check confirms the code was copied from the source; it does not show
+that the vocabulary still contains the code. For ICD-10-CM codes, the label is also
+compared with the committed term cache.
+
+**Licensing.** HDR UK records are CC BY-SA 4.0 for non-commercial use, or they carry
+their own notice in the definition text (OpenSAFELY codelists drawn from NHS Digital
+refsets are under the Open Government Licence). The cached records keep that text.
+PheKB states no licence, so its cache transcribes only the phenotype page and PDF
+algorithm documents, not journal articles.
+
+**Still open.** Whether SNOMED CT identifiers drawn from UK refsets can be
+redistributed this way at the scale of a bulk import. The pilot entries carry 109
+SNOMED codes. Also open: a vocabulary check for the code systems that have no adapter.
+WHO ICD-10 and SNOMED builds exist outside `conf/oak_config.yaml`.
+
+## 21. Proposed ontology edits have a separate registry (2026-11-25)
+
+An upstream mapping correction can be supported before an issue is filed.
+Disease mappings and `tracked_issues` express current bindings and ticket
+pointers; neither identifies a proposed external edit with its old and new
+values. Curation history records sessions rather than a request lifecycle.
+
+Store one independently reviewable edit in `ontology_changes/<id>.yaml`,
+using a standalone LinkML schema adapted from ai-gene-review's
+`ProposedOntologyChange`. This keeps proposals out of the asserted biological
+knowledge graph and avoids adding slots to every disease. `affected_records`
+provides links to diseases, groupings and analyses; queries supply the reverse
+links without duplicating status. Origin, outbound-request status and local
+adoption are separate axes. Source snapshots identify what was verified and
+when. Curator confidence is qualitative and never derived from solver scores.
+
+Mapping changes identify both endpoints and their source representation. For
+MONDO the requested edit may replace an xref qualifier; a Boomer subclass
+hypothesis representing that mapping is not the literal ontology patch.
+The first population is the anterior segment dysgenesis ICD-11 qualifier
+correction. The registry supports validation, JSON queries and a reviewable
+Markdown export; KGCL execution and automatic ticket filing are not implemented.
+See the [registry guide](../../ontology_changes/README.md).
+
+Coordinated mapping changes are recorded in `ontology_changes/change_sets/`,
+with a `changes` list referencing all atomic edit IDs. Membership is stored once;
+reverse links are derived. Each change-set YAML materializes the complete
+`before` and `after` lists of mapping assertions, with IDs and labels, so a GitHub reader
+can understand the move in one file. The atomic proposals remain authoritative:
+a deterministic refresh command populates the view and validation rejects any
+disagreement, including labels. A curated justification explains the complete move.
+The review view also materializes analysis/source links, affected paths and the
+individual member statuses with verification dates. These are checked projections
+of the atomic records, not independently maintained status or evidence. The
+justification is preserved by refresh and reviewed against the linked sources;
+it is not inferred from solver scores. Legacy context-free sets remain valid,
+while a populated context must be complete and match the members.
+`MAPPING_RESTRUCTURE` supports N-to-M mapping deltas using removals, creations
+and predicate changes. `MAPPING_MOVE` is a constrained special case with one
+removal and one creation, preserving target and qualifier while changing subject.
+The views include withdrawn/introduced assertions rather than unchanged context;
+empty sides are valid. Duplicate assertions and remove/add cancellation are
+rejected because the set describes one transition, not a sequential edit script.
+All atomic lifecycles remain authoritative, so partial upstream application is
+visible without an aggregate status. These sets group edits for review; they do
+not promise transactional execution or imply concept merges/splits. Those require
+explicit operations that this registry does not yet model. The legacy pairwise
+shape remains readable; refresh migrates it to the general representation.
