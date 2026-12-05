@@ -535,3 +535,9 @@ tracks the applied Gorlin and PRAAS mapping moves, the acknowledged but unapplie
 TPMT qualifier request, and the unfiled anterior-segment ICD-11 proposal.
 Records include current source checks and separate request/adoption states;
 historical solver artifacts retain their original inputs and probabilities.
+
+The [three PS boundary cases](omimps-boundaries/README.md) compare Li-Fraumeni,
+infantile hypercalcemia and fetal/neonatal alloimmune thrombocytopenia across
+MONDO, OMIM, DOID, Orphanet, ICD-10-CM and ICD-11 Foundation. They distinguish
+missing disease curation from missing subtype bindings and stale crosswalks,
+and record unfiled CHEK2-mapping and FNAIT-inheritance proposals.
