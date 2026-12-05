@@ -1,7 +1,10 @@
 # Three phenotypic-series boundary cases
 
-Checked 2026-12-05 UTC. These cases distinguish missing curation from missing
-bindings, historical classifications and non-Mendelian antigen associations.
+Checked 2026-12-05 UTC (2026-12-04 in America/Los_Angeles). Registry date-only
+fields use the local date; source-artifact dates and filenames use UTC.
+
+These cases distinguish missing curation from missing bindings, historical
+classifications and non-Mendelian antigen associations.
 They produce one new disease entry, two newly grounded subtypes, four series
 mapping additions to existing entries, and two unfiled MONDO proposals. No new
 Mendelian grouping is warranted by this batch.
