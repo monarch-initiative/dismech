@@ -26,11 +26,11 @@ tiers filed under the lumped terms "mitochondrial disease" (MONDO:0044970) or
 
 ## Summary
 
-- **48 of the 61 genes are now named by an entry.** For most, the review
+- **49 of the 61 genes are now named by an entry.** For most, the review
   created an entry for the disease the gene causes; 34 new entries name one or
   more of the 61 genes. The others were added as records to existing entries
-  such as Leigh syndrome, MERRF, LHON, hypertrophic cardiomyopathy and the
-  obesity entries.
+  such as Leigh syndrome, MERRF, LHON, hypertrophic cardiomyopathy, focal
+  segmental glomerulosclerosis and the obesity entries.
 - **14 further new entries cover diseases of family genes the knowledge base
   already named** but whose own disease had no entry: complex I deficiency
   nuclear types 4, 5, 7, 10, 30 and 37, linear skin defects with multiple
@@ -41,11 +41,11 @@ tiers filed under the lumped terms "mitochondrial disease" (MONDO:0044970) or
 - **11 genes have no established human disease.** The searches and what they
   returned are in [the table below](#genes-with-no-established-human-disease).
   Nothing was added for them.
-- **2 mitochondrial tRNA genes (MT-TD, MT-TR) have reported variants but no
-  entry they fit**: each is known from scattered single-family reports of
-  different multisystem presentations. See
-  [Reported variants without a fitting entry](#reported-variants-without-a-fitting-entry).
-- **None of the 13 genes left without an entry is the causal gene of any MONDO
+- **1 mitochondrial tRNA gene (MT-TR) has reported variants but no entry it
+  fits**: it is known from scattered single-family reports of different
+  multisystem presentations and from association studies of common variants.
+  See [Reported variants without a fitting entry](#reported-variants-without-a-fitting-entry).
+- **None of the 12 genes left without an entry is the causal gene of any MONDO
   disease.** The local MONDO build has no disease whose causal-gene axiom
   (RO:0004003) names any of them, so no MONDO term exists to build an entry
   around.
@@ -70,7 +70,7 @@ gene's own record in each entry.
 | COQ3 | CoQ10 biosynthesis | No established human disease | - |
 | ACOX2 | Peroxisomal lipid metabolism | Added to existing entry | [Inborn Disorder of Bile Acid Synthesis](../../kb/disorders/Inborn_Disorder_of_Bile_Acid_Synthesis.yaml) (causative) |
 | MT-TA | Mitochondrial tRNA | New entry | [Progressive External Ophthalmoplegia Due to Mitochondrial DNA Point Variants](../../kb/disorders/Progressive_External_Ophthalmoplegia_Due_To_Mitochondrial_DNA_Point_Variants.yaml) (unknown) |
-| MT-TD | Mitochondrial tRNA | Reported variants, no fitting entry | - |
+| MT-TD | Mitochondrial tRNA | Added to existing entry | [Focal Segmental Glomerulosclerosis](../../kb/disorders/Focal_Segmental_Glomerulosclerosis.yaml) (unknown) |
 | MT-TG | Mitochondrial tRNA | Added to existing entry | [Hypertrophic Cardiomyopathy](../../kb/disorders/Hypertrophic_Cardiomyopathy.yaml) (unknown) |
 | MT-TL2 | Mitochondrial tRNA | New entry and existing entry | [MELAS Syndrome](../../kb/disorders/MELAS_Syndrome.yaml) (unknown); [Progressive External Ophthalmoplegia Due to Mitochondrial DNA Point Variants](../../kb/disorders/Progressive_External_Ophthalmoplegia_Due_To_Mitochondrial_DNA_Point_Variants.yaml) (unknown) |
 | MT-TN | Mitochondrial tRNA | New entry | [Progressive External Ophthalmoplegia Due to Mitochondrial DNA Point Variants](../../kb/disorders/Progressive_External_Ophthalmoplegia_Due_To_Mitochondrial_DNA_Point_Variants.yaml) (causative) |
@@ -151,20 +151,36 @@ what the search returned.
 
 ## Reported variants without a fitting entry
 
-These two mitochondrial tRNA genes have pathogenic or likely pathogenic
-variants in the literature, but each variant is reported in one or two families
-with a presentation that matches none of the existing mitochondrial syndrome
-entries, and MONDO has no disease for either gene, so no record was added.
-ClinGen classifies both as Moderate only for the lumped term mitochondrial
-disease.
+MT-TR has pathogenic or likely pathogenic variants in the literature, but each
+is reported in one or two families with a presentation that matches none of
+the existing entries, and MONDO has no disease for the gene, so no record was
+added. ClinGen classifies it as Moderate only for the lumped term mitochondrial
+disease. The search covered PubMed and Europe PMC with the gene's tRNA
+synonyms, one query per mitochondrial syndrome group (MELAS, LHON,
+ophthalmoplegia and Kearns-Sayre, Leigh, hearing loss, cardiomyopathy), the
+ClinGen narrative, and gnomAD v3.1 mtDNA frequencies for the reported
+variants.
 
-- **MT-TD**: m.7526A>G with exercise intolerance, m.7543A>G with myoclonic
-  seizures and developmental delay, m.7554G>A, and m.7539C>T with myopathy,
-  ataxia, deafness and cataract. The authors of PMID:25447692 note that the
-  last fits neither MELAS nor MERRF. Further reports: PMID:39056263.
-- **MT-TR**: an anticodon-swap variant with encephalomyopathy (PMID:22781096);
-  the other reports are association studies of myotonia, obesity, hypertension
-  and cancer (PMID:30430429, PMID:31953779, PMID:33625761).
+- **Single-family reports** with generic mitochondrial myopathy,
+  encephalomyopathy or multisystem disease: m.10406G>A (PMID:17588757),
+  m.10437G>A, an anticodon-swap variant (PMID:22781096), m.10438A>G
+  (PMID:15286228), m.10450A>G (PMID:19809478) and m.10412A>C (PMID:15696472).
+  The knowledge base has no entry for these presentations.
+- **Association studies** of hypertension, polycystic ovary syndrome, coronary
+  disease, deafness modification and Leigh syndrome rest on m.10410T>C,
+  m.10454T>C and m.10463T>C, which define haplogroups and are common in
+  gnomAD (PMID:33625761, PMID:16955413 disputed by PMID:24983150,
+  PMID:23953430, PMID:37368381). Non-dystrophic myotonia (PMID:30430429) has
+  no entry, and the obesity report (PMID:31953779) is a letter without an
+  abstract.
+
+MT-TD, the other mitochondrial tRNA gene with only scattered reports, is
+recorded in the focal segmental glomerulosclerosis entry as `UNKNOWN`: one boy with a de novo m.7560T>C variant
+had steroid-resistant nephrotic syndrome with biopsy-proven FSGS and abnormal
+podocyte mitochondria (PMID:39056263). Its other reports were rejected for the
+same reasons as MT-TR's: m.7543A>G is common in gnomAD and ClinGen excluded it
+as benign, and m.7561T>C and m.7521G>A association claims rest on
+haplogroup-defining variants.
 
 ## Decisions a curator should check
 
@@ -196,6 +212,26 @@ disease.
   same modules and are recorded as exceptions in the grouping notes. No complex
   V grouping exists; the seven nuclear types and the ATP5MC3 disorder would
   need gene-based criteria, because no complex V mechanism module exists.
+- **Final ClinGen-gap pass.** An audit of every family gene against ClinGen
+  (`python -m dismech.genes clingen-gaps`) found same-disease classifications
+  that entries did not record. Now recorded: FBXL4 and SUCLA2 (Definitive) and
+  MT-TL2 (Disputed) in Leigh syndrome; BRAF, KRAS and RAF1 as `DISPUTED` in
+  Costello syndrome, RAF1 in cardiofaciocutaneous syndrome and HRAS in
+  Noonan-like disorder with loose anagen hair; NRAS (Limited) in Noonan
+  syndrome with multiple lentigines; HMGCR, GLUL and ABCC8 (Moderate) in the
+  recessive limb-girdle muscular dystrophy, genetic developmental and
+  epileptic encephalopathy and pulmonary hypertension entries. JAG2 in the
+  limb-girdle entry was retyped `UNKNOWN` against its Moderate tier. The rows
+  left open are Moderate and Limited Leigh syndrome genes, which that entry
+  deliberately does not list, and HARS2 in Perrault syndrome, which stays
+  `CAUSATIVE` against a 2018 Limited tier for the reason its notes give.
+- **Typing fixes from the same pass.** Histiocytoid cardiomyopathy's NDUFB11
+  record is now `UNKNOWN` (three de novo probands, morpholino-only functional
+  data, no ClinGen record), and an evidence item describing the hemizygous male
+  phenotype of complex I nuclear type 30 was removed from it. MERRF's MT-TP
+  record lost an inheritance block that rested on a general GeneReviews
+  sentence, as its MT-TT record did, because most MT-TP variants whose
+  transmission was studied arose de novo.
 - **MT-TG** is recorded in the hypertrophic cardiomyopathy entry as `UNKNOWN`
   on one multiplex family with m.9997T>C (PMID:8079988) and a cell
   repopulation study (PMID:10090480). Its other reports (two multisystem
@@ -211,19 +247,25 @@ disease.
   none of the five COX7B patients has. GO has no SAM-dependent
   protein-arginine hydroxylase term for NDUFAF5.
 - **Leads in existing entries, not changed here.**
-  - Histiocytoid cardiomyopathy types its NDUFB11 record `CAUSATIVE` on three
-    probands, while LSDMCA3 types the same allele class `UNKNOWN` on three
-    patients. One of its evidence items describes the hemizygous male
-    phenotype now curated as complex I deficiency nuclear type 30.
+  - Histiocytoid cardiomyopathy still types MT-CYB `CAUSATIVE` on a single
+    patient, with REFUTE evidence that 27 further cases did not confirm it, and
+    curates hypertrophic cardiomyopathy and lactic acidosis from the two
+    reports now curated as complex I deficiency nuclear type 30.
   - Subunit lesion nodes bind molecular functions inconsistently. Some bind the
     whole complex's activity (NDUFV2, COX7B, ATP5F1A, ATP5F1D, ATP5PO), others
     structural molecule activity (NDUFB11, NDUFA8, ATP5MK).
   - GFM2, SUCLG1, NDUFS3 and NDUFA13 have ClinGen Moderate tiers for Leigh
     syndrome but no record in the Leigh syndrome entry, which is deliberately
     not a complete gene list.
-  - MERRF's MT-TP record carries an inheritance block whose only evidence is a
-    general GeneReviews sentence; the same block was removed from its MT-TT
-    record.
+  - Costello and cardiofaciocutaneous syndrome have further ClinGen Disputed
+    genes outside these families (MAP2K1, PTPN11, SHOC2, SOS1), and the
+    loose-anagen-hair entry's SHOC2 and PPP1CB records lack their Definitive
+    tiers.
+  - ABCC8 is now recorded in pulmonary hypertension but not in the heritable
+    PAH entry, where its mechanism belongs.
+  - Recorded `DISPUTED` rows cite the reason for the dispute with `supports:
+    SUPPORT` here, following the ZFYVE27 example in CLAUDE.md; some older
+    `DISPUTED` rows use `REFUTE`.
   - The recurrent myoglobinuria and PEO entries are candidates for the
     Somatic_Mosaic_Disorders grouping.
   - Decitabine is bound to two ChEBI identifiers in different entries
