@@ -58,8 +58,10 @@ reviewed](#candidates-not-yet-reviewed)).
 The repository's phenotype factor model, which looks for missing modules from phenotype
 co-occurrence, was run as an independent check. Eleven of its 20 factors line up with a
 candidate here, and reading the factors against the nodes pointed to two mechanisms the
-scan had not scoped ([Comparison with the phenotype factor
-model](#comparison-with-the-phenotype-factor-model)).
+scan had not scoped: reduced fetal movement leading to congenital contractures, which 18
+entries state as a step, and deficient fetal androgen action, which 12 entries state.
+Neither has a module, and both hold up when their nodes are read ([Comparison with the
+phenotype factor model](#comparison-with-the-phenotype-factor-model)).
 
 ## How to read the counts
 
@@ -712,11 +714,11 @@ Eleven factors share at least five of the ten with a candidate:
 |---|---|---:|---|
 | Failure to thrive, increased IgE, bronchiectasis, decreased total T cell count | `regulatory_t_cell_tolerance_failure`; `thymocyte_development_block` | 8; 7 | Reviewed: modules 4 and 3 |
 | Decreased immunoglobulin, recurrent bacterial infections, decreased total B cell count | `thymocyte_development_block`; `b_cell_differentiation_antibody_deficiency`; `regulatory_t_cell_tolerance_failure` | 6; 5; 5 | Reviewed: module 3, `early_b_lymphopoiesis_arrest` and the `germinal_center_reaction` wiring gap |
-| Talipes equinovarus, camptodactyly, downslanted palpebral fissures, ptosis | `skeletal_muscle_sarcomere_thin_filament_dysfunction` | 7 | Not yet reviewed |
+| Talipes equinovarus, camptodactyly, downslanted palpebral fissures, ptosis | `fetal_akinesia_sequence`; `skeletal_muscle_sarcomere_thin_filament_dysfunction` | 9; 7 | The first was scoped from this factor and is described below. The second is not yet reviewed |
 | Joint hypermobility, hyperextensible skin, atrophic scars | `procollagen_misfolding_secretion_defect` | 7 | Reviewed and narrowed to module 10 |
 | Bone pain, increased bone mineral density, generalized osteosclerosis | `osteoclast_failure_osteopetrosis` | 7 | Reviewed: `osteoclast_resorption_failure` |
 | Recurrent fever, elevated C-reactive protein, increased leukocyte count, arthritis | `canonical_nfkb_pathway_activation`; `pyrin_inflammasome_il1_autoinflammation` | 6; 6 | Reviewed: module 9 and `pyrin_inflammasome_autoinflammation` |
-| Hypogonadotropic hypogonadism, delayed puberty, primary amenorrhea | `gnrh_neuron_hpg_axis_failure` | 6 | Not yet reviewed |
+| Hypogonadotropic hypogonadism, delayed puberty, primary amenorrhea | `gnrh_neuron_hpg_axis_failure`; `androgen_synthesis_or_action` | 6; 6 | The first is not yet reviewed. The second was scoped after reading the factors and is described below |
 | Mesomelia, brachydactyly, clinodactyly | `wnt_beta_catenin_pathway_activation` | 5 | Reviewed and split into module 15 and a bone-formation sibling. The top diseases are the Robinow syndromes, which the review cited under neither; their nodes are among the developmental Wnt nodes with no common chain |
 | High myopia, midface retrusion, craniosynostosis | `procollagen_misfolding_secretion_defect` | 5 | Reviewed and narrowed to module 10 |
 | Fever, vasculitis, sinusitis, autoimmunity | `terminal_and_classical_complement_deficiency` | 5 | Not yet reviewed. Three of the ten diseases already conform to `necrotizing_vasculitis` |
@@ -732,23 +734,125 @@ dysmorphism, growth restriction or congenital heart defects, one is a single dis
 expects many factors to be organ-system clusters and not mechanisms.
 
 Reading the factors against the nodes pointed to two mechanisms the scan had not
-scoped. Both are counted by node name only and neither has had a node-level review.
-They are the last two rows of the candidate file.
+scoped. They are the last two rows of the candidate file. Both scopes are name patterns
+written after reading the factors, so their overlap with a factor in the table above is
+expected and is not independent support. The nodes behind each were then read with their
+upstream and downstream neighbours, and the node names of all modules and the groupings
+were searched. Neither was compared with the full node chains of neighbouring modules,
+as the 30 reviewed candidates were, so both stay marked as not reviewed in the candidate
+file.
 
-- **Fetal akinesia sequence.** Eighteen nodes in 17 entries are named for fetal
-  akinesia, fetal hypokinesia, reduced fetal movement or arthrogryposis, among them
-  `Fowler_Syndrome`, `Marden-Walker_Syndrome`,
-  `Autosomal_Recessive_Multiple_Pterygium_Syndrome` and
-  `X-Linked_Infantile_Spinal_Muscular_Atrophy`. None conforms to a module, and no
-  module has a node for it. The chain is short: a neurogenic, neuromuscular-junction or
-  muscle lesion reduces fetal movement, and reduced movement produces joint
-  contractures and pterygia.
-- **Androgen synthesis or action.** Sixty-one nodes in 34 entries are named for
-  androgens, testosterone or virilization, and none conforms to a module. Read by name,
-  12 entries describe deficient fetal androgen synthesis or action with 46,XY
-  undervirilization, 3 describe androgen deficiency of another kind, 10 describe
-  androgen excess, and 9 use the words for something else, such as androgen-dependent
-  growth. The first and third groups would be sibling modules if they survive review.
+### Reduced fetal movement and congenital contractures
+
+The scope (`fetal_akinesia_sequence`) matches 37 nodes in 29 entries by name, and none
+of them conforms to a module. No module has a node named for fetal movement, akinesia,
+arthrogryposis or contracture.
+
+Eighteen entries carry a node that states the step: a lesion elsewhere reduces or
+abolishes fetal movement, and the loss of movement produces the deformations. The lesion
+is in motor neurons or the spinal cord in four entries (`Congenital_Zika_Syndrome`,
+`Fowler_Syndrome`, `Wieacker_Wolff_Syndrome`,
+`X-Linked_Infantile_Spinal_Muscular_Atrophy`), at the neuromuscular junction or in motor
+innervation in three (`Autosomal_Recessive_Multiple_Pterygium_Syndrome`,
+`CHRNA1-associated_Fetal_Hypo-akinesia_Disorder_of_Prenatal_Onset`,
+`Distal_Arthrogryposis_Type_5D`), in muscle in four (`Bailey-Bloch_Congenital_Myopathy`,
+`Congenital_Myopathy_18`,
+`Contractures_Pterygia_and_Spondylocarpotarsal_Fusion_Syndrome_1A`,
+`Distal_Arthrogryposis_Type_1B`), in the brain or brainstem in two
+(`Developmental_And_Epileptic_Encephalopathy_89`,
+`Fetal_Akinesia_Respiratory_Insufficiency_Microcephaly_Polymicrogyria_And_Dysmorphic_Facies`),
+and is mixed or not stated in five (`Arthrogryposis_Multiplex_Congenita`,
+`Camptodactyly`, `DPAGT1-Congenital_Disorder_of_Glycosylation`,
+`Marden-Walker_Syndrome`, `Schaaf-Yang_Syndrome`). In 15 of the 18 the node's own
+downstream edges point at joint contractures or arthrogryposis; in the other three they
+point at the fetal akinesia sequence phenotype or at an intermediate joint-development
+node. Pterygia, micrognathia, polyhydramnios, hydrops and pulmonary hypoplasia follow in
+subsets. Some entries present the step as proposed and not observed, among them
+`Developmental_And_Epileptic_Encephalopathy_89`, `Distal_Arthrogryposis_Type_1B` and
+`Marden-Walker_Syndrome`.
+
+In ten further entries a congenital contracture node is attributed directly to the
+muscle, tendon or matrix lesion, with no movement step: increased contractility or
+impaired relaxation of developing muscle (`Distal_Arthrogryposis_Type_1A`,
+`Distal_Arthrogryposis_Type_2B1`, `Distal_Arthrogryposis_Type_2B2`,
+`Freeman-Sheldon_Syndrome`), impaired myofibril assembly
+(`Distal_Arthrogryposis_Type_2B3`), reduced contractile force
+(`Distal_Arthrogryposis_Type_1C`), tendon or perimuscular connective tissue development
+(`Distal_Arthrogryposis_Type_5`, `Gordon_Syndrome`, `Distal_Arthrogryposis_Type_12`) and
+fibrillin microfibril assembly (`Congenital_Contractural_Arachnodactyly`). Whether these
+belong is the scope question. A joint held by sustained muscle tension or a short tendon
+also fails to move through its range before birth, but these entries do not say so.
+`Arthrogryposis-Renal_Dysfunction-Cholestasis_Syndrome` names neurogenic arthrogryposis
+without the step.
+
+The chain already exists once in the KB, as a disease entry.
+`Arthrogryposis_Multiplex_Congenita` runs from five etiologic branches through
+`Etiology-specific fetal hypomobility or akinesia` and
+`Movement-dependent joint development disruption` to
+`Congenital multi-region contracture state`. Its text limits the claim in a way a module
+should keep: the movement node "represents a bounded causal branch and is not asserted
+for every person meeting the AMC definition", and "Evidence for sufficiency comes mainly
+from experimental immobilization". The `Distal_Arthrogryposes` grouping collects the
+numbered types on phenotype and clinical convention, and describes the family as not
+defined by a shared pathway.
+
+- **Chain:** Lesion of Motor Neurons, Motor Innervation, the Neuromuscular Junction, Muscle or Central Motor Drive → Reduced or Absent Fetal Movement → Movement-Dependent Failure of Joint Development with Congenital Contractures → Secondary Deformations (Pterygia, Micrognathia, Pulmonary Hypoplasia, Polyhydramnios)
+- **Key conformance target:** Reduced or Absent Fetal Movement
+- **Would conform at the key target:** the 18 entries listed above
+
+The phenotypes show how much of this the entries leave unmodelled. Fifty-eight entries
+bind `HP:0002804` *Arthrogryposis multiplex congenita* (40 entries), `HP:0001558`
+*Decreased fetal movement* (22) or `HP:0001989` *Fetal akinesia sequence* (7), and 42 of
+them have no node in this scope. Of the 27 that bind one of the two movement phenotypes,
+16 have no node for the step, among them `Lethal_Congenital_Contracture_Syndrome`,
+`Centronuclear_Myopathy`, `TPM2-Related_Myopathy` and
+`SCN4A-Related_Myopathy_Autosomal_Recessive`. Only four of the 37 nodes bind a GO
+process, so the group has almost no recurring term for a term-based scan to find.
+
+### Deficient fetal androgen action
+
+The scope (`androgen_synthesis_or_action`) matches 61 nodes in 34 entries by name, and
+none of them conforms to a module. Read by name, 12 entries describe deficient fetal
+androgen synthesis or action with 46,XY undervirilization, 3 describe androgen
+deficiency of another kind, 10 describe androgen excess, and 9 use the words for
+something else, such as androgen-dependent growth. Only the nodes of the first group
+were read.
+
+All 12 carry a node in which too little androgen production or action in fetal life
+leads to incomplete masculinization of the external genitalia. The lesion is in testis
+determination or differentiation in six entries (`45_X_46_XY_Mixed_Gonadal_Dysgenesis`,
+`46_XY_Partial_Gonadal_Dysgenesis`, `46_XY_Sex_Reversal_11`, `46_XY_Sex_Reversal_5`,
+`46_XY_complete_gonadal_dysgenesis`, `NR5A1_Related_Sex_Development_Disorder`), in fetal
+Leydig or Sertoli cell function in two (`Testicular_Dysgenesis_Syndrome`,
+`ATRX_Syndrome`), in a steroidogenic enzyme in three
+(`46_XY_DSD_Due_to_17_Beta_Hydroxysteroid_Dehydrogenase_3_Deficiency`,
+`46_XY_DSD_Due_to_5_Alpha_Reductase_2_Deficiency`,
+`Cytochrome_P450_Oxidoreductase_Deficiency`) and in the receptor in one
+(`Androgen_Insensitivity_Syndrome`). In the NR5A1 and ATRX entries the step shares a
+node with another claim. Three entries name the receptor-signaling step itself
+(`Reduced Androgen Receptor Signaling`, `Reduced AR-Dependent Transcription`,
+`Deficient Androgen Action in the Masculinization Programming Window`); the others go
+from hormone deficiency straight to undervirilization. Between them the nodes bind ten
+different GO terms, and in three entries they bind none, so there is no recurring term
+for a term-based scan to find.
+
+Two groupings already divide part of this set by the level of the lesion.
+`Androgen_Synthesis_and_Action_Disorders` holds the two enzyme deficiencies of
+testosterone and dihydrotestosterone synthesis, on a criterion of the androgen
+biosynthetic process, and `Gonadal_Dysgenesis` holds `46_XY_complete_gonadal_dysgenesis`.
+Nine of the 12 entries are in neither, among them `Androgen_Insensitivity_Syndrome`. No
+module has a node for androgen deficiency. The only module nodes named for androgens are
+in `mtor_androgen_deprivation_resistance`, which is about resistance to
+androgen-deprivation therapy.
+
+- **Chain:** Failure of Testis Differentiation, Fetal Leydig Cell Function, Androgen Synthesis or the Androgen Receptor → Deficient Fetal Testosterone or Dihydrotestosterone → Deficient Androgen Receptor Signaling in the Developing Genitalia → Incomplete Masculinization of the External Genitalia
+- **Key conformance target:** Deficient Androgen Receptor Signaling in the Developing Genitalia
+- **Would conform:** the 12 entries listed above; the receptor defect enters at the key target
+
+Two things in these entries run the other way and would stay out: the virilization at
+puberty that both enzyme-deficiency entries model, and the androgen excess of the 46,XX
+fetus in `Cytochrome_P450_Oxidoreductase_Deficiency`. The ten androgen-excess entries
+would be a sibling module if they hold up; their nodes have not been read.
 
 ## Leads rejected as modules
 
