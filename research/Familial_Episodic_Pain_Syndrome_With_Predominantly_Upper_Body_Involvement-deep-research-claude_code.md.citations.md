@@ -467,19 +467,14 @@ This report will be used to populate a disease knowledge base entry with:
 - Animal model descriptions with phenotype recapitulation details
 
 **Provider:** claude_code
-**Generated:** 2026-12-06T05:19:57.698812
+**Generated:** 2026-12-06T07:11:23.729345
 
-1. https://git.lsit.ucsb.edu/publicdata/nih-gov/raw/commit/16b4b23030b9c25e5a647a69ebd82dc9aecccaad/www.ncbi.nlm.nih.gov/medgen/C3808667/index.html
-2. https://www.eurekalert.org/news-releases/714856
-3. https://www.informatics.jax.org/disease/OMIM:615040
-4. https://edgar.biocomp.unibo.it/gene_disease_db/disease_static/PS615040_static.html
-5. https://www.ncbi.nlm.nih.gov/gene/8989
-6. https://ncbi.nlm.nih.gov/gtr/conditions/C3808667
-7. https://www.kegg.jp/entry/H01391
-8. https://www.genecards.org/card/TRPA1
+1. https://www.ncbi.nlm.nih.gov/gene/8989
+2. https://proteinatlas.org/ENSG00000104321-TRPA1/summary/gene
+3. https://genebe.net/variant/hg38/rs398123010
+4. https://web.expasy.org/variant_pages/VAR_069737.html
+5. https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4769261/
+6. https://www.pubmed.gov/20547126/
+7. https://www.ebi.ac.uk/ols4/api/ontologies/mondo/terms?obo_id=MONDO:0014021
+8. https://www.kegg.jp/entry/H01391
 9. https://www.nature.com/articles/s41467-023-38542-1
-10. https://panelapp.genomicsengland.co.uk/panels/288/gene/TRPA1/
-11. https://clinicaltrials.gov/study/NCT01726413
-12. https://ncbi.nlm.nih.gov/gene/8989/ortholog
-13. https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4769261/
-14. https://www.jci.org/articles/view/206667/pdf

@@ -2,9 +2,9 @@
 provider: claude_code
 model: claude-haiku-5-5, claude-opus-4-8, claude-opus-5-5
 cached: false
-start_time: '2026-12-06T05:14:01.383475'
-end_time: '2026-12-06T05:19:57.698812'
-duration_seconds: 356.32
+start_time: '2026-12-06T07:03:42.381375'
+end_time: '2026-12-06T07:11:23.729345'
+duration_seconds: 461.35
 template_file: templates/disease_pathophysiology_research.md
 template_sha: "f452f0a9c7e3536175154b9683c45663f686f283"
 template_variables:
@@ -33,22 +33,53 @@ run_metadata:
   - claude-haiku-5-5
   - claude-opus-4-8
   - claude-opus-5-5
-  web_search_requests: 9
-  num_turns: 23
-  total_cost_usd: 1.1534505900000003
-  session_id: 58e3a415-82e5-4de7-bbb0-4fc81fde86b9
+  web_search_requests: 7
+  num_turns: 19
+  total_cost_usd: 1.3928838099999998
+  session_id: c1f68c9f-fb5d-4f0a-92e0-b126569619d1
   stop_reason: end_turn
-  permission_denials: 6
+  permission_denials: 3
   denied_tools:
   - Bash
-  - Write
-  tool_calls: 44
-  retrieval_calls: 38
-  assistant_text_blocks: 5
-  unsuccessful_reason: the model marked the report incomplete; its reason is on the
-    line that begins 'Incomplete report:'
-answer_status: unsuccessful
-citation_count: 14
+  tool_calls: 46
+  retrieval_calls: 43
+  assistant_text_blocks: 3
+citation_count: 9
+reference_validation:
+  total_references: 20
+  verified: 18
+  not_found: 0
+  unverifiable: 2
+  confabulation_rate: 0.0
+  quotes_checked: 15
+  quotes_valid: 15
+  relevance_assessed: 18
+  on_topic: 16
+  validator_version: 0.8.0
+term_validation:
+  total_terms: 9
+  verified: 4
+  not_found: 0
+  obsolete: 0
+  unverifiable: 5
+  confabulation_rate: 0.0
+  labels_checked: 1
+  labels_matching: 0
+  labels_mismatched: 1
+  mislabelled_terms:
+  - term_id: MONDO:0014021
+    reported_labels:
+    - EBI OLS
+    ontology_label: familial episodic pain syndrome with predominantly upper body
+      involvement
+  unresolvable_prefixes:
+  - OMIM
+  - OMIMPS
+  - Orphanet
+  - ORPHA
+  needs_review: true
+  adapter: 'ols:'
+  validator_version: 0.4.5
 ---
 
 ## Question
@@ -522,306 +553,226 @@ This report will be used to populate a disease knowledge base entry with:
 
 ## Output
 
-> **Warning:** claude_code reported that it could not answer this question. What follows is its response, not a finished report.
+Bash is unavailable; I'll use web search.
 
-Let me write a small script instead.
+# Familial Episodic Pain Syndrome with Predominantly Upper Body Involvement (FEPS1; TRPA1-related): research report
 
-Europe PMC records for the main papers came back, so I have abstracts and PMIDs. Next I'm looking up clinical details, identifiers, animal models and TRPA1 antagonist trials.
+**Scope and how the sources were gathered.** This report covers MONDO:0014021 / OMIM:615040, which is caused by the gene **TRPA1** (transient receptor potential cation channel subfamily A member 1). It is not about FEPS2 (*SCN10A*), FEPS3 (*SCN11A*, MONDO:0014247) or FEPS4 (*SCN9A*). The sources were retrieved during this session from Europe PMC (abstracts and the open-access full text of the original paper), EBI OLS (MONDO), NCBI Gene and related pages, and GeneBe/UniProt variant pages. Direct PubMed, KEGG, HGNC, MGI and Orphanet pages were blocked by the network proxy, so some fields are filled from indirect sources and are marked as such.
 
-**Incomplete report:** PubMed, OMIM, Orphanet, MONDO/Monarch, KEGG and the PMC full text could not be retrieved in this run (bot-check pages or proxy refusals), so details that exist only in those sources or in the Kremeyer 2010 supplementary tables are missing, and quotes are limited to short exact phrases taken from Europe PMC records and search snippets.
-
-# Familial Episodic Pain Syndrome 1 (FEPS1; TRPA1-related). Disease characteristics report
-
-**How the disease was interpreted.** This report covers MONDO:0014021 / OMIM:615040, "Episodic pain syndrome, familial, 1". It is the upper-body episodic pain disorder caused by a heterozygous gain-of-function variant in **TRPA1**, the gene for transient receptor potential cation channel subfamily A member 1 (HGNC:497; NCBI Gene 8989; OMIM 604775). It is a separate entity from FEPS2 (OMIM 615551, *SCN10A*), FEPS3 (OMIM 615552, *SCN11A*) and FEPS4 (*SCN9A*).
-
-**Evidence base.** The core human evidence is **one Colombian family** with the TRPA1 p.Asn855Ser (N855S) variant (Kremeyer et al. 2010, PMID 20547126). Almost every clinical statement below rests on that one study. Mechanistic and model work comes from in vitro, computational and mouse studies. Where a statement comes only from a search snippet or a secondary summary, the text says so.
+**Note on ontology identifiers.** Database identifiers I did not retrieve in this session are left out. For HPO, GO, CL, UBERON, ChEBI and NCIT, the report suggests term *labels* that need to be mapped to IDs before entry.
 
 ---
 
 ## 1. Disease information
 
-**Overview.** FEPS1 is an autosomal-dominant pain disorder. Its clinical picture is "episodes of debilitating upper body pain, triggered by fasting and physical stress" (Kremeyer 2010, PMID 20547126, abstract phrase from a search snippet). The NCBI MedGen record (C3808667) describes it as an autosomal dominant disorder with **onset in infancy** of upper-body pain ([MedGen mirror](https://git.lsit.ucsb.edu/publicdata/nih-gov/raw/commit/16b4b23030b9c25e5a647a69ebd82dc9aecccaad/www.ncbi.nlm.nih.gov/medgen/C3808667/index.html)).
+**Overview.** FEPS1 is an autosomal dominant episodic pain disorder. It was described in a single Colombian family carrying a gain-of-function missense variant, p.Asn855Ser (N855S), in **TRPA1**. The original paper (Kremeyer et al., *Neuron* 2010;66:671–680, **PMID 20547126**, DOI 10.1016/j.neuron.2010.04.030) describes "an autosomal-dominant familial episodic pain syndrome characterized by episodes of debilitating upper body pain, triggered by fasting and physical stress." In the abstract, "Candidate gene sequencing identified a point mutation (N855S) in the S4 transmembrane segment of TRPA1."
 
-Secondary summaries add cold and fatigue as triggers. Between episodes, affected people do not report any change in pain sensitivity ([EurekAlert 2010](https://www.eurekalert.org/news-releases/714856); search summaries of PMC4769261).
+**Identifiers** (from MONDO via EBI OLS4, retrieved this session):
 
-**Identifiers**
+| Resource | ID |
+|---|---|
+| MONDO | MONDO:0014021 "familial episodic pain syndrome with predominantly upper body involvement" (no definition in MONDO) |
+| Parent term | MONDO:0018319 "familial episodic pain syndrome" (FEPS); xrefs OMIMPS:615040, Orphanet:391384, DOID:0111728 |
+| OMIM | 615040 (gene entry *TRPA1* 604775) |
+| Orphanet | ORPHA:391389 |
+| UMLS / MedGen | C3808667 / 814997 |
+| DOID | 0111729 |
+| GARD | 0017618 |
+| ICD-10/ICD-11, MeSH | MONDO lists no cross-reference to either. There is no disease-specific MeSH heading. |
+| KEGG Disease | H01391 "Familial episodic pain syndrome", seen in search results only; the page itself was blocked |
 
-| System | ID | Source / status |
-|---|---|---|
-| MONDO | MONDO:0014021 | Given by the requester; the Monarch/OLS pages could not be fetched |
-| OMIM (phenotype) | 615040 (phenotypic series PS615040) | [MGI disease page](https://www.informatics.jax.org/disease/OMIM:615040); [EDGAR PS615040](https://edgar.biocomp.unibo.it/gene_disease_db/disease_static/PS615040_static.html) |
-| OMIM (gene) | 604775 (TRPA1) | [NCBI Gene 8989](https://www.ncbi.nlm.nih.gov/gene/8989) |
-| Orphanet | ORPHA:391389 | Listed on the MedGen record (mirror above) |
-| UMLS / MedGen | C3808667 | [GTR](https://ncbi.nlm.nih.gov/gtr/conditions/C3808667) |
-| KEGG Disease | H01391 ("Familial episodic pain syndrome", covering TRPA1, SCN10A and SCN11A) | [KEGG](https://www.kegg.jp/entry/H01391); page not fetched, search snippet only |
-| ICD-10 / ICD-11 / MeSH | Not retrieved. No disease-specific code was found; it is probably classified under generic pain or neuropathy codes | — |
+**Synonyms.** Episodic pain syndrome, familial, 1; episodic pain syndrome, familial, type 1; FEPS1. NCBI Gene also lists "FEPS" and "FEPS1" as aliases of *TRPA1* ([NCBI Gene 8989](https://www.ncbi.nlm.nih.gov/gene/8989)).
 
-**Synonyms.** Episodic pain syndrome, familial, 1 (FEPS1); familial episodic pain syndrome type 1; familial episodic pain syndrome with predominantly upper body involvement. TRPA1 gene aliases include FEPS, FEPS1, ANKTM1 and p120 ([GeneCards](https://www.genecards.org/card/TRPA1)).
+**Source of the data.** All of it comes from published family and pedigree data on one kindred, collected through clinical interview, quantitative sensory testing and genetics (PMID 20547126), plus aggregated resources (OMIM, MONDO, Orphanet). There is no EHR-based cohort.
 
-**Data provenance.** The data are aggregated at disease level, from one published pedigree and the database records derived from it (OMIM, Orphanet, MedGen). No EHR or registry cohorts exist.
-
----
+**Related disorders.** Shen et al. 2022 (*J Pain Res*, **PMID 36051609**) describe FEPS as four subtypes, FEPS1–4 (TRPA1, SCN10A, SCN11A, SCN9A), and state that "all missense mutations in these genes are closely associated with the gain-of-function of cation channels."
 
 ## 2. Etiology
 
-**Cause.** The disorder is monogenic. A germline heterozygous **TRPA1 c.?A>G p.Asn855Ser (N855S)** substitution sits in the S4 transmembrane segment and the S4–S5 linker region. In the abstract's words: "Candidate gene sequencing identified a point mutation (N855S) in the S4 transmembrane segment of TRPA1" (PMID 20547126). The cDNA coordinate was not retrieved.
-
-Linkage and haplotype analysis placed the locus at chromosome **8q12–8q13** (PMID 20547126). Current maps place TRPA1 at **8q21.11** ([NCBI Gene 8989](https://www.ncbi.nlm.nih.gov/gene/8989)). The difference reflects older band assignments.
-
-**Genetic risk factors.**
-- N855S is the only established causal variant.
-- A 2026 preprint (Comini et al., bioRxiv PPR1298069) describes a different gain-of-function TRPA1 variant, **p.M978V**, in two people with painful sensory neuropathy. It acts through a PIP2-dependent mechanism. This is not FEPS and has not been peer-reviewed.
-- A review (Naert et al. 2020, PMID 32444956) lists other TRPA1 variants with altered chemosensation and urges re-evaluation of the existing functional data.
-- TRPA1 polymorphisms and haplotypes have been associated with crisis pain in sickle cell disease (Jhun et al. 2018, PMID 29620434; title only). That is a susceptibility association, not FEPS.
-
-**Environmental and physiological triggers** (these provoke episodes; they do not cause the disease): fasting, physical stress or fatigue, and cold (PMID 20547126; [EurekAlert](https://www.eurekalert.org/news-releases/714856)).
-
-**Protective factors.** None are known, and no protective variants are reported. Avoiding triggers is the logical approach, but it is unproven.
-
-**Gene–environment interaction.** The episodes are a clear GxE phenomenon: a mutant channel combined with a metabolic or physical stressor produces pain.
-- In mice, fasting, cold and restraint stress trigger mechanical allodynia that depends on mutant TRPA1 in Schwann cells. These responses go with raised reactive oxygen species (ROS) and 4-hydroxynonenal (4-HNE), both endogenous TRPA1 agonists, in sciatic nerve. Antioxidants reduce the responses (Marini et al. 2026, *J Clin Invest*, PMID 42821339).
-- Exogenous TRPA1 agonists also interact with the variant. The phthalate metabolite MEHP activates hTRPA1, and the activation is *reduced* in N855S (Goh et al. 2024, PMID 38006918: "the N855S mutation in hTRPA1 associated with familial episodic pain syndrome").
-
----
+- **Cause.** A germline monoallelic gain-of-function missense variant in *TRPA1*, c.2564A>G (p.Asn855Ser), in exon 22. It "was observed in all affected individuals but not in unaffected family members," and "Sequencing of 139 ethnically matched unaffected controls failed to detect the c.A2564G mutation" (PMID 20547126, full text).
+- **Genetic risk factors.** The causal variant above is the only one. Other *TRPA1* variants have been linked to related episodic pain phenotypes but are **not** classified as FEPS1:
+  - **p.Ala172Val**, found by whole-genome sequencing in a UK extreme-pain cohort: "p.Ala172Val variant identified in participants with episodic somatic pain disorder demonstrated gain-of-channel function" (Themistocleous et al., *Brain Commun* 2023, **PMID 36895957**).
+  - **p.Arg919\*** (truncating), in a father and son with CRAMPT syndrome. It "hyperactivates channels by enhancing agonist sensitivity and calcium permeability" and co-assembles with wild-type subunits (Bali et al., *Nat Commun* 2023, **PMID 37208332**).
+  - Rare *TRPA1* variants in chronic neuropathic and nociplastic pain (Marchi et al., *Pain* 2023, **PMID 37079850**; no abstract could be retrieved).
+- **Environmental and physiological triggers (episode precipitants, not causes).** The episodes are "usually triggered by fasting or fatigue (illness, cold temperature, and physical exertion being contributory factors)," and "often a combination of factors are needed" (PMID 20547126). The 2026 mouse study lists triggers "such as cold, stress, or fasting" (Marini et al., *J Clin Invest* 2026;136(22):e206667, **PMID 42821339**).
+- **Protective factors.** In patients, the prodrome "can sometimes be aborted, mainly by resting and eating" (PMID 20547126). No protective genetic variants are known.
+- **Gene–environment interaction.** This is central to the disease. The mutant channel is constitutively more active at resting potentials, but pain attacks need an environmental or physiological stressor. In mice, attacks were reproduced by fasting, cold and restraint stress. These attacks were associated with increased reactive oxygen species (ROS) and 4-hydroxynonenal (4-HNE) in sciatic nerve and were "attenuated by antioxidant treatment" (PMID 42821339). Cold strongly shifted the voltage dependence of mutant, but not wild-type, channels (see §6). There are no CTD or GxE database entries specific to FEPS1.
 
 ## 3. Phenotypes
 
-| Phenotype | Type | Onset / course | Frequency | Suggested HPO (verify) | Evidence |
-|---|---|---|---|---|---|
-| Episodic, debilitating pain of the upper body (chest, arms, upper trunk) | Symptom | Infancy or childhood onset; episodic | All affected members of the pedigree (defining feature) | Pain HP:0012531; Episodic course HP:0025303; Chest pain HP:0100749 | PMID 20547126; MedGen |
-| Episodes triggered by fasting | Symptom modifier | Episodic | Characteristic | — (free text) | PMID 20547126 |
-| Episodes triggered by physical stress, fatigue or cold | Symptom modifier | Episodic | Characteristic | — | PMID 20547126; EurekAlert |
-| Normal baseline sensory thresholds between episodes | Clinical sign (quantitative sensory testing) | Stable | Reported in tested carriers | — | PMID 20547126 |
-| Enhanced secondary punctate hyperalgesia after topical mustard oil | Laboratory/QST abnormality | Provoked | Reported in carriers vs controls | Hyperalgesia (HPO term; ID not verified) | PMID 20547126: "enhanced secondary hyperalgesia to punctate stimuli on treatment with mustard oil" (search snippet) |
-| Autonomic features during attacks (sweating, breathing difficulty, etc.) | — | — | **Not retrieved.** These may be in the Kremeyer supplementary tables, which could not be accessed. | — | — |
+All the data come from one Colombian kindred (21 affected individuals across 4 generations; PMID 20547126). Per-feature frequencies were not given in the retrieved text; they are in Supplementary Tables S1–S4, which were not retrieved.
 
-- **Inheritance:** Autosomal dominant inheritance, HP:0000006.
-- **Onset:** Infantile onset, HP:0003593 (from MedGen).
-- **Quality of life:** The episodes are described as "debilitating" (PMID 20547126). No EQ-5D, SF-36 or other validated quality-of-life data exist.
+| Phenotype | Type | Details and evidence | Suggested HPO label |
+|---|---|---|---|
+| Episodic debilitating pain in the upper body | Symptom | Onset "in infancy"; episodes typically last "∼1.5 hr"; prodrome, then intense pain, then "exhaustion and deep sleep" (PMID 20547126). Reported in all affected individuals (defining feature) | Episodic pain; Pain (upper body / chest / arm) |
+| Dyspnea / breathing difficulty during attacks | Sign | Listed among attack features (PMID 20547126) | Dyspnea |
+| Tachycardia during attacks | Sign | PMID 20547126; also in the OMIM clinical synopsis (via MedGen/MalaCards search results) | Tachycardia (episodic) |
+| Sweating | Autonomic sign | PMID 20547126 | Hyperhidrosis (episodic) |
+| Generalized pallor | Sign | PMID 20547126 | Pallor |
+| Peribuccal (perioral) cyanosis | Sign | PMID 20547126 | Perioral cyanosis |
+| Abdominal wall stiffness | Sign | PMID 20547126 | Abdominal rigidity (to be mapped) |
+| Post-attack exhaustion and deep sleep | Symptom | PMID 20547126 | Fatigue / postictal-type somnolence (to be mapped) |
+| Normal pain sensitivity between attacks; normal neurological exam | Negative finding | "Affected individuals reported no altered pain sensitivity outside the episodes"; light touch, pinprick, vibration and joint position were normal (PMID 20547126) | — |
+| Enhanced secondary punctate hyperalgesia after topical mustard oil (QST) | Laboratory/test finding | Punctate hyperalgesia area significantly increased at 10 and 60 min (p<0.05) in 9 patients vs 8 relatives. Flare area was larger but not significantly (7.2 ± 4.6 vs 3.9 ± 2.4 cm², p=0.1) (PMID 20547126) | Hyperalgesia (secondary/mechanical) |
 
----
+- **Severity.** Described as "debilitating."
+- **Course.** Episodic. The pain is fully reversible between attacks.
+- **Quality of life.** No EQ-5D or SF-36 data exist. Attacks are incapacitating and end in exhaustion.
+- **Change with age.** For FEPS in general, Shen 2022 says symptoms tend to "attenuate or diminish with age" (PMID 36051609). This was not confirmed specifically for FEPS1 in the retrieved text.
 
 ## 4. Genetic and molecular information
 
-- **Gene:** TRPA1 (HGNC:497; NCBI Gene 8989; Ensembl ENSG00000104321; OMIM 604775). It has 29 exons, at chr8:72,932,152–72,987,852 on the minus strand ([NCBI Gene](https://www.ncbi.nlm.nih.gov/gene/8989); [GeneCards](https://www.genecards.org/card/TRPA1)). The protein is a homotetrameric, Ca²⁺-permeable, non-selective cation channel with a long N-terminal ankyrin-repeat domain.
-- **Variant:** p.Asn855Ser, a missense change in germline, heterozygous state, segregating in a 4-generation Colombian pedigree.
-  - The linkage study included **13 affected and 10 unaffected** relatives (search snippet of PMID 20547126). A secondary summary cites 21 affected members.
-  - The ClinVar classification, gnomAD allele frequency and the number of control chromosomes screened were **not retrieved**.
-- **Functional consequence: gain of function.**
-  - "a 5-fold increase in inward current on activation at normal resting potentials" with a "normal pharmacological profile" (PMID 20547126; phrases from search snippets).
-  - Independent recordings in *Xenopus* oocytes showed "enhanced channel activity with a loss of channel rectification and a 3.8-fold increase in inward currents" ([Nat Commun 2023, s41467-023-38542-1](https://www.nature.com/articles/s41467-023-38542-1); PMID not verified, possibly 37208332).
-  - **Conflicting data:** a review summarizes that N855S increases chemical sensitivity but leaves voltage sensitivity unchanged (Boukalova et al. 2014, PMID 24564660).
-- **Structural basis** (computational and in vitro):
-  - Molecular dynamics suggest that residue N855 links the S4–S5 helix to S1, and that the substitution weakens this link. The abstract refers to "residue N855, which has been associated with familial episodic pain syndrome" (Zayats et al. 2013, PMID 22752543).
-  - Modeling plus patch clamp identified inter-subunit salt bridges (E854–K868) next to N855 that stabilize the open state. R852E also produced a gain-of-function phenotype (Zíma et al. 2015, PMID 25724085).
-- **Modifier genes, epigenetics, chromosomal abnormalities:** None reported. Not applicable or not retrieved.
-
----
+- **Gene.** *TRPA1*, HGNC:497, NCBI Gene 8989, MIM 604775, UniProt O75762, Ensembl ENSG00000104321. Cytoband 8q21.11 per NCBI and GeneCards; Wikipedia lists 8q13. Aliases include ANKTM1 and p120 ([NCBI Gene](https://www.ncbi.nlm.nih.gov/gene/8989), [Protein Atlas](https://proteinatlas.org/ENSG00000104321-TRPA1/summary/gene)).
+- **Linkage.** About 550 microsatellites were tested in 13 affected and 10 unaffected members. The maximum two-point LOD was 4.18 at D8S512; the maximum multipoint LOD was 5.36 at 79 cM on 8q13. The critical region was about 25 cM, spanning 8q13.2–8q22.2 (PMID 20547126).
+- **Variant.** NM c.2564A>G, p.Asn855Ser, in exon 22, in the S4 transmembrane segment.
+  - dbSNP rs398123010; hg38 chr8:72034369 T>C
+  - ClinVar Variation ID 39602, classified **Pathogenic** from a single literature-based (OMIM) submission with "no assertion criteria provided" (0 stars). GeneBe's automated ACMG call is VUS ([GeneBe](https://genebe.net/variant/hg38/rs398123010)).
+  - UniProt variant VAR_069737 ([Expasy](https://web.expasy.org/variant_pages/VAR_069737.html)).
+  - A formal ACMG/ClinGen curation has not been located.
+- **Variant class.** Missense, germline, heterozygous. Gnomad allele frequency was not retrieved; the variant was absent from the 139 controls.
+- **Functional consequence.** Gain of function: an increased inward current at negative potentials and a leftward shift in voltage dependence. The channel's response to ligands is unchanged (see §6).
+- **Modifier genes, epigenetics, chromosomal abnormalities.** None reported.
 
 ## 5. Environmental information
 
-- **Exposures:** Fasting and metabolic stress, cold, and physical exertion or fatigue act as triggers.
-- **Chemical TRPA1 agonists:** These are relevant to the mechanism; their clinical relevance is unproven.
-  - Mustard oil (allyl isothiocyanate; suggested CHEBI:73224) and cinnamaldehyde.
-  - Environmental irritants such as acrolein (Bautista 2006, PMID 16564016).
-  - MEHP (PMID 38006918).
-  - The endogenous lipid peroxidation product 4-HNE (suggested CHEBI:58968; PMID 42821339).
-- **Lifestyle, diet, infectious agents:** No data. Infectious causes are not applicable.
-
----
+- **Exposures that precipitate attacks.** Fasting, cold, physical exertion, fatigue and illness (PMID 20547126). Restraint stress precipitates attacks in mice (PMID 42821339).
+- **TRPA1 agonists as experimental triggers.** TRPA1 is the receptor for electrophilic irritants such as mustard oil (allyl isothiocyanate), garlic compounds and acrolein. TRPA1 is "the sole target through which mustard oil and garlic activate primary afferent nociceptors" (Bautista et al., *Cell* 2006, **PMID 16564016**). In FEPS1 mice, subthreshold TRPA1 agonists caused mechanical allodynia (PMID 42821339). In patients, 50% mustard oil was used experimentally in QST (PMID 20547126).
+- **Infectious agents.** Not applicable. Illness is listed only as a contributing trigger.
+- **Suggested ChEBI labels:** allyl isothiocyanate; cinnamaldehyde; 4-hydroxynonenal; acrolein; HC-030031.
 
 ## 6. Mechanism and pathophysiology
 
 **Causal chain**
 
-1. A heterozygous germline TRPA1 N855S variant changes the S4/S4–S5 linker region. This **leads to** destabilized inter-subunit interactions that favor the open state. *(Computational and in vitro evidence: PMIDs 22752543, 25724085.)*
-2. The more stable open state **results in** gain of function: about 5-fold larger inward current at resting membrane potentials when the channel is activated. *(In vitro: PMID 20547126. Effect on voltage sensitivity disputed: PMID 24564660.)*
-3. Triggers such as fasting, cold, physical stress or fatigue **lead to** oxidative stress, with ROS and 4-HNE generated in peripheral nerve. *(Demonstrated in mouse: PMID 42821339. Inferred in humans.)*
-4. Endogenous electrophilic agonists then **activate** the hyperactive mutant TRPA1. **The pathway branches here:**
-   - **4a. Neuronal branch:** Mutant TRPA1 in nociceptors (peptidergic C-fibers of dorsal root and trigeminal ganglia) **leads to** excess cation and Ca²⁺ influx, depolarization and firing. This **results in** acute nociceptive responses. *(Mouse: PMID 42821339.)*
-   - **4b. Schwann-cell branch:** Mutant TRPA1 in Schwann cells **leads to** amplified ROS and 4-HNE signaling in the nerve. This **results in** sustained mechanical allodynia under fasting, cold and restraint stress. *(Mouse: PMID 42821339. The authors propose nonneuronal TRPA1 as a therapeutic target.)*
-5. Peripheral sensitization **leads to** secondary punctate hyperalgesia, which in humans is unmasked by mustard oil. *(Human QST: PMID 20547126. The central-sensitization component is inferred.)*
-6. Clinically, this produces **episodic, trigger-dependent, upper-body pain** with normal thresholds between attacks. *(Human: PMID 20547126.)* Why the pain is confined to the upper body is **unexplained**.
+1. A heterozygous germline *TRPA1* c.2564A>G (p.N855S) variant in the S4 segment **leads to** a channel that does not change ligand binding but **results in** about a 5-fold larger inward current at negative potentials. The current was 5.4-fold larger at −100 mV and more than 4-fold larger at −70 mV, while current at +100 mV was unchanged. The half-activation voltage (V½) shifted from +58.0 to +1.7 mV (PMID 20547126; demonstrated in HEK293 cells).
+   - *Structural basis (in vitro and computational):* inter-subunit salt bridges in the S4–S5 region (E854–K868) "stabiliz[e] the conformations" of the gating machinery. N855S is proposed to stabilize the open state (Zíma et al., *Neuropharmacology* 2015, **PMID 25724085**).
+   - *Discrepant finding:* Boukalova 2014 says N855S "increases chemical sensitivity of TRPA1, but leaves the voltage sensitivity unchanged" (PMID 24564660). This conflicts with the original finding and should be noted as an unresolved point.
+2. Cooling **amplifies** the gain of function. At 12 °C the mutant V½ moved to +4.0 mV, compared with +62.7 mV for wild type (PMID 20547126). This **is thought to make** cold a trigger (inferred).
+3. Fasting, cold or stress **lead to** more ROS and 4-HNE (an endogenous TRPA1 agonist) in peripheral nerve, shown in mice (PMID 42821339). Whether this happens in human attacks is inferred.
+4. The branch point:
+   - **4a. Neuronal arm.** Mutant TRPA1 in nociceptive sensory neurons **mediates acute nociceptive responses** (mouse; PMID 42821339).
+   - **4b. Schwann cell arm.** Mutant TRPA1 in Schwann cells "drives mechanical allodynia induced by subthreshold TRPA1 agonists," and by fasting, cold and stress, through ROS/4-HNE signalling (mouse; PMID 42821339).
+5. Nociceptor activation **leads to** neurogenic inflammation, inferred from the larger mustard-oil flare in patients. It also **leads to** central sensitization, seen as larger areas of secondary punctate hyperalgesia (human QST; the authors' interpretation in PMID 20547126).
+6. These changes **result in** episodic, debilitating upper-body pain with autonomic features (tachycardia, sweating, pallor, perioral cyanosis, dyspnea). How the pain becomes autonomic and why it localizes to the upper body is **not explained** (the authors call the initial trigger "unknown").
 
-**Pathway and process context.**
-- TRPA1 is an inflammatory and irritant sensor downstream of bradykinin and GPCR signaling. TRPA1-deficient mice show "deficits in bradykinin-evoked nociceptor excitation and pain hypersensitivity" (Bautista 2006, PMID 16564016; summary).
-- The underlying defect is an **ion-channel defect (channelopathy)**. "This discovery enlarges the list of ion channels that, when mutated, produce pain" (Waxman 2010, PMID 20547120).
-- No transcriptomic, proteomic, metabolomic, single-cell or CRISPR-screen data are specific to FEPS1.
+**Checklist items**
 
-**Suggested GO terms (verify):**
-- GO:0019233 sensory perception of pain
-- GO:0050968 detection of chemical stimulus involved in sensory perception of pain
-- GO:0050955 thermoception
-- GO:0070588 calcium ion transmembrane transport
-- GO:0005262 calcium channel activity
-- GO:0006979 response to oxidative stress
+- **Protein dysfunction.** Gain-of-function ion channel defect (a channelopathy). Mutant and wild-type channels are both blocked by HC-030031 (PMID 20547126).
+- **Molecular pathways.** TRP-channel-mediated cation and Ca²⁺ influx; oxidative stress and lipid peroxidation (4-HNE) signalling; neuropeptide release in neurogenic inflammation (inferred).
+- **Immune involvement.** Limited to neurogenic inflammation. There is no evidence of autoimmunity.
+- **Tissue damage.** None documented. The condition is a functional disorder.
+- **Molecular profiling, omics, single-cell, CRISPR screens.** No FEPS1-specific datasets were found.
+- **Suggested GO biological process labels:** detection of chemical stimulus involved in sensory perception of pain; sensory perception of pain; response to cold; calcium ion transmembrane transport; cellular response to reactive oxygen species; neurogenic inflammatory response.
+- **Suggested CL labels:** nociceptor / peripheral sensory neuron (DRG neuron); Schwann cell.
 
-**Suggested CL terms (verify):**
-- CL:0000198 pain receptor cell (nociceptor)
-- CL:0002573 Schwann cell
-- CL:0000101 sensory neuron
+## 7. Anatomical structures affected
 
----
-
-## 7. Anatomical structures
-
-- **Organ/system:** Peripheral nervous system (somatosensory). Pain is felt in the upper body: thorax, upper limbs and upper trunk.
-- **Tissue/cell:** Primary afferent nociceptors in the dorsal root ganglion (suggested UBERON:0000044) and Schwann cells of peripheral nerves such as the sciatic nerve in mice (PMID 42821339).
-- **Subcellular:** Plasma membrane (GO:0005886), where TRPA1 forms an integral tetrameric ion channel complex.
-- **Localization:**
-  - Suggested UBERON terms: thoracic region / chest (UBERON:0001443) and upper limb/arm (UBERON:0001460). Verify the IDs.
-  - Lateralization: not reported; the pain is presumably bilateral.
-
----
+- **Organ level.** Peripheral nervous system (primary). The cardiovascular and respiratory systems show secondary autonomic signs during attacks.
+- **Tissue and cell level.**
+  - Dorsal root ganglion nociceptors (peptidergic C-fibres; inferred from TRPA1 biology).
+  - Schwann cells of the sciatic nerve in mice (PMID 42821339).
+  - Skin, as the site of the QST flare.
+- **Subcellular level.** Plasma membrane, as an ion channel complex (homotetramer). Suggested GO cellular component labels: plasma membrane; cation channel complex.
+- **Localization.** Upper body: chest, arms and shoulders (UBERON labels: upper body region / thoracic region / upper limb). Body-site detail beyond "upper body" comes from the supplement and was not retrieved. Laterality has not been reported; the description implies bilateral or diffuse pain.
 
 ## 8. Temporal development
 
-- **Onset:** Infancy (MedGen).
-- **Pattern:** Acute episodes triggered by fasting, stress, fatigue or cold.
-- **Course:** Lifelong and episodic, with normal sensory function between episodes (PMID 20547126).
-- **Episode duration, frequency and change with age:** Not retrieved. These are likely in the supplement to PMID 20547126.
-- **Disease stages, remission patterns, critical periods:** No data.
-
----
+- **Onset.** Infancy (PMID 20547126). Each attack starts acutely after a prodrome.
+- **Course.** Episodic and lifelong. Attacks last about 1.5 h, with full recovery between them. No disease stages are defined.
+- **Remission.** Spontaneous after each attack. Eating and rest can abort the prodrome. FEPS in general may lessen with age (PMID 36051609); this is not confirmed for FEPS1.
+- **Critical periods.** Possibly the prodrome, when rest and eating can abort an attack.
 
 ## 9. Inheritance and population
 
-- **Inheritance:** Autosomal dominant (PMID 20547126).
-- **Penetrance:** Appears high within the pedigree. A formal estimate and the LOD score were not retrieved.
-- **Expressivity, anticipation, mosaicism:** No data.
-- **Prevalence:** Unknown. Only one family has been reported, so the condition is ultra-rare.
-- **Geography:** Colombia, in a single pedigree. A founder effect within the family is implied by the shared haplotype (PMID 20547126).
-- **Sex ratio and carrier frequency:** Not retrieved. Carrier frequency in gnomAD was not retrieved.
-- **Consanguinity:** Not relevant to dominant inheritance.
-
----
+- **Inheritance.** Autosomal dominant.
+- **Penetrance.** "This mutation is highly penetrant," with "complete segregation of the mutation with the clinical syndrome" (PMID 20547126).
+- **Expressivity, anticipation, mosaicism, consanguinity.** Not reported.
+- **Epidemiology.** Ultra-rare: one published family of 21 affected individuals. The authors were not aware of other reports of the syndrome. No prevalence or incidence estimate exists; Orphanet was not reachable.
+- **Population.** Colombia (Antioquia region per the author affiliations). A founder effect is plausible but not demonstrated. Sex ratio and carrier frequency have not been reported.
 
 ## 10. Diagnostics
 
-- **Genetic testing:**
-  - Single-gene TRPA1 sequencing, or a multigene pain or channelopathy panel. TRPA1 is on the Genomics England PanelApp "Pain syndromes" panel ([PanelApp](https://panelapp.genomicsengland.co.uk/panels/288/gene/TRPA1/)).
-  - The panel should also cover SCN9A, SCN10A and SCN11A to separate FEPS1 from FEPS2–4 (Shen 2022, PMID 36051609; Bennett 2014, PMID 24813307: "can cause familial episodic pain syndromes").
-  - Exome or genome sequencing is appropriate when panels are negative.
-  - Chromosomal microarray, karyotype, repeat-expansion and mtDNA testing are not indicated.
-- **Supportive testing:** Quantitative sensory testing shows normal baseline thresholds. Mustard-oil-provoked secondary punctate hyperalgesia was a research finding (PMID 20547126) and is not a validated clinical test.
-- **No biomarkers, imaging or pathology findings.** Nerve conduction studies and skin biopsy would mainly serve to exclude small-fiber neuropathy (Themistocleous 2014, PMID 24778270; title only).
+- **Genetic testing.** Targeted *TRPA1* sequencing in a family with a known variant. Otherwise a pain-syndrome or channelopathy gene panel with *TRPA1*, *SCN9A*, *SCN10A* and *SCN11A* (Genomics England PanelApp "Pain syndromes" includes *TRPA1*), or exome or genome sequencing. Genome sequencing in the UK extreme-pain cohort found medically actionable variants in 12% of participants (PMID 36895957). Chromosomal microarray, karyotype, FISH, mitochondrial DNA and repeat-expansion testing are not relevant.
+- **Clinical tests.** No laboratory biomarker exists. The neurological exam is normal between attacks. Research QST may show enhanced secondary punctate hyperalgesia after mustard oil (PMID 20547126).
+- **Diagnostic criteria.** None are specific to FEPS1. Noguchi et al. 2024 (*Int J Mol Sci*, **PMID 38999942**) proposed clinical diagnostic criteria for FEPS based on Japanese *SCN11A/SCN10A/SCN9A* cases (64 of 212 patients carried P/LP variants). These criteria were not developed for *TRPA1*.
 - **Differential diagnosis:**
-  - FEPS2–4 (*SCN10A*, *SCN11A*, *SCN9A*).
-  - Paroxysmal extreme pain disorder and inherited erythromelalgia (*SCN9A*).
-  - Small-fiber neuropathy.
-  - Acute porphyrias (episodes triggered by fasting).
-  - Cardiac causes of chest or arm pain.
-  - Fabry disease (episodic acral pain crises).
-- **Screening:** Cascade testing of at-risk relatives is the only rational form of screening. There is no newborn or population screening.
-
----
+  - FEPS2–4, where pain is mostly in the lower limbs or distal extremities (PMID 36051609)
+  - Inherited erythromelalgia and paroxysmal extreme pain disorder (*SCN9A*)
+  - CRAMPT syndrome (*TRPA1* R919\*, PMID 37208332)
+  - Fabry disease, which also features episodic pain through an HSP–TRPA1 axis (Enders et al., *Pain* 2026, PMID 41037435)
+  - Cardiac causes of chest pain and autonomic symptoms
+  - Acute porphyrias
+  - Small-fiber neuropathy
+- **Screening.** Cascade testing of relatives is the only screening approach. There is no newborn or population screening.
 
 ## 11. Outcome and prognosis
 
-- No excess mortality has been reported, and no survival data exist.
-- Morbidity comes from recurrent debilitating pain. No disability or quality-of-life instruments have been applied.
-- Complications, recovery potential and prognostic factors have not been characterized.
-
----
+There are no mortality or survival data. Nothing suggests reduced life expectancy, but this has not been studied. Morbidity comes from recurrent incapacitating attacks and post-attack exhaustion. No QoL instruments or prognostic biomarkers have been studied.
 
 ## 12. Treatment
 
-- **No disease-specific approved therapy.**
-- **Rationale for TRPA1 antagonists:** Known TRPA1 antagonists inhibited the mutant channel in vitro, which suggests TRPA1 blockade as a treatment (PMID 20547126). No FEPS1 trial exists.
-- **TRPA1 antagonist trials in other pain conditions:**
-  - **ISC/GRC 17536** in painful diabetic peripheral neuropathy: NCT01726413, a completed phase 2 trial in 138 patients. The primary endpoint was not met overall; an exploratory subgroup with preserved small-fiber function improved (Jain et al., *Pain*, PMID 34490850; abstract summary only; [CT.gov](https://clinicaltrials.gov/study/NCT01726413)).
-  - **Meta-analysis:** pooled results for TRPA1 antagonists in diabetic neuropathy "did not differ significantly from those of the control" (Li et al. 2026, PMID 42417183).
-  - **Experimental cold-pain crossover** comparing TRPA1, TRPM8 and Nav1.7/1.8 antagonists in volunteers (Resch 2025, PMID 39693244; unverified summary).
-- **Preclinical:**
-  - Antioxidant treatment reduced allodynia in N855S mice (PMID 42821339).
-  - The natural product phialomustin-B inhibits TRPA1 (IC50 1.35 µM) and docks to "a hotspot region for a gain-of-function mutation, N855S" (Yadav 2025, PMID 40918390).
-- **Supportive care:** Trigger avoidance (regular meals, avoiding cold and fatigue) and symptomatic analgesia. These are empirical, without evidence.
-- **Pharmacogenomics, gene therapy, cell therapy, RNA therapy, surgery:** None.
-- **Suggested NCIT intervention concepts:** ion channel antagonist / TRPA1 antagonist; analgesic; antioxidant; genetic counseling. IDs were not verified.
-
----
+- **No proven therapy.** The authors proposed that "TRPA1 antagonists inhibit the mutant channel, promising a useful therapy for this disorder" (PMID 20547126). This is based on HC-030031 blocking the channel in vitro; no patient has been studied.
+- **Behavioural management.** Avoid fasting, cold and overexertion. Eat and rest at the prodrome (PMID 20547126). NCIT labels: Lifestyle modification; Dietary intervention.
+- **TRPA1 antagonists in clinical development (not tested in FEPS):**
+  - **GRC 17536** in painful diabetic neuropathy (NCT01726413). It showed efficacy only in an exploratory subgroup.
+  - **LY3526318** (Lilly). "Adverse events were transient and mild across all phase 1 studies" (Broad et al., *Pain* 2025, PMID 40258136). In the phase 2 proof-of-concept study in 3 chronic pain states there was no significant difference from placebo at week 4, and there was "a potential drug-induced hepatotoxic effect posing a risk for clinical development" (Mellado Lagarde et al., *Pain* 2024, PMID 39679712). The drug blocked the cinnamaldehyde-evoked increase in dermal blood flow in humans (Bamps et al., *Clin Pharmacol Ther* 2023, PMID 37562824).
+  - A 2026 meta-analysis found that TRPA1 antagonist effects in painful diabetic neuropathy "did not differ significantly from those of the control" (PMID 42417183).
+- **Antioxidants.** These were effective in FEPS1 mice (PMID 42821339; the agent is not named in the abstract). They are preclinical only.
+- **Gene, cell, RNA and immune therapies, and pharmacogenomics.** None exist for FEPS1.
+- **Suggested NCIT labels:** TRPA1 antagonist (investigational); Analgesic agent; Antioxidant; Genetic counseling.
 
 ## 13. Prevention
 
-- **Primary prevention:** Not applicable beyond reproductive options. Genetic counseling for a 50% recurrence risk; prenatal or preimplantation testing is possible once the familial variant is known.
-- **Secondary prevention:** Cascade testing of relatives.
-- **Tertiary prevention:** Avoiding triggers (fasting, cold, exertion or fatigue). This is a mechanistic rationale supported by mouse data (PMID 42821339); there are no human trials.
-- **Vaccines, public-health or environmental programs:** Not applicable.
+- **Primary prevention.** Not applicable beyond reproductive options.
+- **Secondary and tertiary prevention.** Avoid triggers (fasting, cold, exertion) and intervene early at the prodrome.
+- **Genetic counseling.** Each child of an affected person has a 50% risk, and penetrance is high. Prenatal or preimplantation testing is technically possible once the familial variant is known. There are no vaccines, prophylactic drugs or public-health measures.
 
----
+## 14. Other species and natural disease
 
-## 14. Other species
+- No naturally occurring TRPA1-linked episodic pain disease has been reported in animals; OMIA was not queried successfully.
+- *TRPA1* is conserved across vertebrates and invertebrates. Its electrophile-sensing function is conserved (PMID 16564016). Human and mouse channels differ in voltage and temperature tuning ("Human and mouse TRPA1 are heat and cold sensors differentially tuned by voltage," Sinica et al., *Cells* 2019, PMID 31878344), and species-specific pharmacology underlies HC-030031 binding (Gupta et al., *Sci Rep* 2016, PM
 
-- No naturally occurring FEPS-like disease has been reported in animals (OMIA not searched successfully).
-- Orthologs: mouse *Trpa1* and rat *Trpa1*. Taxon IDs and NCBI Gene IDs were not retrieved; an [NCBI ortholog list](https://ncbi.nlm.nih.gov/gene/8989/ortholog) exists.
-- TRPA1 ch
+Continuing from where the report was cut off:
 
-My report was cut off partway through Section 14 (Other species), and I can't produce the rest of it. Sections 1–13 above are complete. Section 14 is unfinished, and Section 15 (Model organisms) and the consolidated source list are missing.
+## 14. Other species and natural disease (continued)
 
-The report is also incomplete for another reason. PubMed, OMIM, Orphanet, Monarch/MONDO, KEGG and the PMC full text of the 2010 discovery paper wouldn't load. The PMIDs therefore come from PubMed search-result listings, and the abstract quotes are short phrases taken from Europe PMC records and search snippets. Details
-
-It looks like my report was cut off near the end. Here is the remainder (sections 14–15 and closing notes), kept brief:
-
-## 14. Other species (continued)
-
-- **Orthologs:** Mouse and rat *Trpa1* are well-studied functional orthologs; NCBI Taxon and Gene IDs were not retrieved in this run.
-- **Conservation:** The channel's irritant- and cold-sensing roles are evolutionarily conserved across vertebrates and invertebrates, but no natural animal equivalent of FEPS1 is documented.
-- **Zoonotic / cross-species transmission:** Not applicable (monogenic disease).
+- **Orthologs.** *TRPA1* is conserved across vertebrates and invertebrates; the mouse ortholog is *Trpa1*. Human and mouse channels are tuned differently for voltage and temperature (Sinica et al., *Cells* 2019, PMID 31878344).
+- **Natural disease.** No naturally occurring TRPA1-linked episodic pain disorder in companion animals or wildlife was retrieved (OMIA could not be queried this session).
+- **Zoonotic potential.** Not applicable — this is a Mendelian channelopathy.
 
 ## 15. Model organisms
 
-- **Knock-in disease model (closest to FEPS1):** Mice engineered to express the N855S mutant TRPA1, using CRISPR-based and Cre-loxP strategies, with cell-type-selective expression in Schwann cells or in sensory neurons (Marini et al. 2026, *J Clin Invest*, PMID 42821339: "we generated mouse models selectively expressing TRPA1mut in Schwann cells or sensory neurons"). These recapitulate trigger-dependent (fasting, cold, restraint) mechanical allodynia and dissect neuronal vs non-neuronal contributions. A matching bioRxiv preprint exists (PPR1223559).
-- **Knockout models (foundational TRPA1 biology, not FEPS-specific):** *Trpa1*−/− mice (Bautista 2006, PMID 16564016; Kwan 2006, PMID 16630838) established TRPA1 as the mustard-oil/garlic sensor and its contribution to chemical, and disputedly cold and mechanical, nociception.
-- **Heterologous expression systems:** *Xenopus* oocytes and transfected mammalian cell lines (HEK293) for patch-clamp characterization of N855S (PMIDs 20547126, 25724085).
-- **Limitations:** Mouse pain behavior cannot reproduce the human report of upper-body-localized episodic pain; the anatomical restriction remains unmodeled.
-- **Resources:** MGI (TRPA1/*Trpa1*), IMPC, and the Alliance of Genome Resources are the appropriate repositories; specific strain IDs were not retrieved.
+- **FEPS1-specific mouse models.** Marini et al. 2026 (*J Clin Invest*, PMID 42821339) built mice expressing mutant TRPA1 selectively in Schwann cells or in sensory neurons, "using CRISPR-based and Cre-loxP strategies." The abstract does not name whether N855S was knocked in, nor the specific Cre drivers or antioxidant agent; the open-access full text (PMC13767637) would confirm these. **Phenotype recapitulation:** attacks were reproduced by fasting, cold and restraint stress, with mechanical allodynia, and were linked to raised ROS and 4-HNE in sciatic nerve and "attenuated by antioxidant treatment." This is the closest model of the human disease and dissects the neuronal vs Schwann-cell contributions.
+- **General *Trpa1* knockout mice** (not FEPS models): Kwan et al. 2006 (*Neuron*, PMID 16630838) — "Knockout mice display behavioral deficits in response to mustard oil, to cold"; Bautista et al. 2006 (*Cell*, PMID 16564016) — TRPA1 is "the sole target through which mustard oil and garlic activate primary afferent nociceptors." These establish TRPA1's role in nociception but do not model the gain-of-function disease.
+- **Heterologous expression.** HEK293 cells were used for the defining electrophysiology (PMID 20547126) and for structural/patch-clamp work (PMID 25724085).
+- **Resources.** MGI (OMIM:615040) and IMPC were not reachable this session, so specific allele/strain IDs are not listed.
 
 ---
 
-## Summary of key gaps in this run
+## Key evidence summary
 
-The following could not be retrieved and should be filled from primary sources: the exact cDNA/HGVS nomenclature and ClinVar/gnomAD data for N855S; episode duration/frequency and autonomic features (Kremeyer 2010 supplementary tables); the LOD score and penetrance estimate; and the full OMIM/Orphanet/MONDO/KEGG records (OMIM, MedGen, Monarch and KEGG pages were blocked by bot-checks or proxy refusals). Full-length abstracts were limited to short exact quotes because the available source (Europe PMC) restricts verbatim length.
+| Claim | Evidence | Type |
+|---|---|---|
+| N855S in TRPA1 S4 causes AD FEPS1 | Kremeyer, *Neuron* 2010, PMID 20547126 | Human clinical + in vitro |
+| ~5-fold increased inward current at negative potentials, V½ shift | PMID 20547126 | In vitro |
+| Cold amplifies the gain of function | PMID 20547126 | In vitro |
+| Inter-subunit salt bridges stabilize open state | Zíma, *Neuropharmacology* 2015, PMID 25724085 | Computational + in vitro |
+| N855S increases chemical but not voltage sensitivity (conflicting) | Boukalova, *Physiol Res* 2014, PMID 24564660 | Review/in vitro |
+| Neuronal vs Schwann-cell TRPA1; ROS/4-HNE; antioxidant rescue | Marini, *J Clin Invest* 2026, PMID 42821339 | Mouse |
+| Four FEPS subtypes, all GoF cation channels | Shen, *J Pain Res* 2022, PMID 36051609 | Review |
+| TRPA1 p.Ala172Val in episodic somatic pain, GoF | Themistocleous, *Brain Commun* 2023, PMID 36895957 | Human |
+| R919* truncation (CRAMPT), hyperactivation | Bali, *Nat Commun* 2023, PMID 37208332 | Human + in vitro |
+| LY3526318 phase 2: no benefit vs placebo, hepatotoxicity signal | Mellado Lagarde, *Pain* 2024, PMID 39679712 | Clinical trial |
 
-**Key sources:** [PMC4769261 / Kremeyer 2010 (PMID 20547126)](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4769261/) · [MedGen C3808667](https://ncbi.nlm.nih.gov/gtr/conditions/C3808667) · [NCBI Gene 8989](https://www.ncbi.nlm.nih.gov/gene/8989) · [KEGG H01391](https://www.kegg.jp/entry/H01391) · [JCI 206667 / Marini 2026 (PMID 42821339)](https://www.jci.org/articles/view/206667/pdf) · [NCT01726413](https://clinicaltrials.gov/study/NCT01726413) · [PanelApp Pain syndromes](https://panelapp.genomicsengland.co.uk/panels/288/gene/TRPA1/).
+## Gaps / not available
 
-## Term Validation
+- No verified gnomAD allele frequency, carrier frequency, prevalence/incidence, or sex ratio for FEPS1.
+- Supplementary per-phenotype frequencies (Tables S1–S4 of PMID 20547126) were not retrieved.
+- No formal ACMG/ClinGen curation of N855S located; ClinVar 39602 is a single 0-star literature submission, and automated tools call it VUS.
+- KEGG H01391, HGNC, MGI, and Orphanet pages were blocked by the proxy; identifiers from those were taken from MONDO cross-references and NCBI Gene instead.
+- The 2026 mouse paper's construction details (knock-in status, Cre drivers, antioxidant agent, NOX involvement) are in the full text, not the abstract.
 
-Checked with `linkml-term-validator` 0.4.5, through the `ols:` adapter.
-
-| Outcome | Count |
-| --- | --- |
-| Terms checked | 24 |
-| Resolved | 21 |
-| Unresolved (possible confabulation) | 0 |
-| Obsolete | 0 |
-| Unverifiable | 3 |
-| Terms whose name was checked | 3 |
-| Terms named correctly | 0 |
-| Terms named as a **different** term | 1 |
-| Terms whose name is worth a second look | 2 |
-
-### Terms the report names something else
-
-These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:
-
-- `MONDO:0014021` (3 mentions) - the report calls it "if available", "MONDO"; MONDO calls it **familial episodic pain syndrome with predominantly upper body involvement**
-
-### Terms whose name is worth a second look
-
-The report's name for these is recognisably related to the term's own name without being one of them. A loose paraphrase reads the same way as a citation of the wrong sibling term - and so does a *related* synonym, which the ontology records precisely because it names something adjacent rather than the same thing - so these are listed rather than judged:
-
-- `GO:0005886` (1 mention) - the report calls it "Subcellular:** Plasma membrane"; GO calls it **plasma membrane**, and lists "cellular membrane" among its other names
-- `UBERON:0001443` (1 mention) - the report calls it "Suggested UBERON terms: thoracic region / chest"; UBERON calls it **chest**, and lists "ventral part of thoracic region" among its other names
-
-### Terms named inconsistently
-
-The report gives these identifiers more than one name of its own:
-
-- `MONDO:0014021` - called "if available", "MONDO"
-
-### Prefixes with no resolver
-
-Terms carrying these prefixes were not checked either way, because no configured ontology covers them. An unrecognised prefix may name an ontology this run could not reach as easily as one that does not exist, so nothing here is evidence of fabrication: `OMIM`, `ORPHA`.
+**Primary sources:** [Kremeyer 2010 PMC4769261](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4769261/) · [PMID 20547126](https://www.pubmed.gov/20547126/) · [MONDO:0014021 (EBI OLS)](https://www.ebi.ac.uk/ols4/api/ontologies/mondo/terms?obo_id=MONDO:0014021) · [NCBI Gene 8989](https://www.ncbi.nlm.nih.gov/gene/8989) · [GeneBe rs398123010](https://genebe.net/variant/hg38/rs398123010) · [UniProt VAR_069737](https://web.expasy.org/variant_pages/VAR_069737.html) · [KEGG H01391](https://www.kegg.jp/entry/H01391) · [Bali 2023 Nat Commun](https://www.nature.com/articles/s41467-023-38542-1).
 
 ## Reference Validation
 
@@ -829,15 +780,40 @@ Checked with `linkml-reference-validator` 0.8.0.
 
 | Outcome | Count |
 | --- | --- |
-| References checked | 19 |
+| References checked | 20 |
 | Resolved | 18 |
 | Unresolved (possible confabulation) | 0 |
-| Unverifiable | 1 |
-| Quoted claims checked | 8 |
-| Quoted claims found in source | 8 |
+| Unverifiable | 2 |
+| Quoted claims checked | 15 |
+| Quoted claims found in source | 15 |
 | Quoted claims **not** found in source | 0 |
 | References weighed for topical relevance | 18 |
-| On topic | 14 |
+| On topic | 16 |
 | Off topic | 0 |
 
-18 of 19 references resolved; the rest could not be looked up either way.
+18 of 20 references resolved; the rest could not be looked up either way.
+
+## Term Validation
+
+Checked with `linkml-term-validator` 0.4.5, through the `ols:` adapter.
+
+| Outcome | Count |
+| --- | --- |
+| Terms checked | 9 |
+| Resolved | 4 |
+| Unresolved (possible confabulation) | 0 |
+| Obsolete | 0 |
+| Unverifiable | 5 |
+| Terms whose name was checked | 1 |
+| Terms named correctly | 0 |
+| Terms named as a **different** term | 1 |
+
+### Terms the report names something else
+
+These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:
+
+- `MONDO:0014021` (5 mentions) - the report calls it "EBI OLS"; MONDO calls it **familial episodic pain syndrome with predominantly upper body involvement**
+
+### Prefixes with no resolver
+
+Terms carrying these prefixes were not checked either way, because no configured ontology covers them. An unrecognised prefix may name an ontology this run could not reach as easily as one that does not exist, so nothing here is evidence of fabrication: `OMIM`, `OMIMPS`, `Orphanet`, `ORPHA`.
