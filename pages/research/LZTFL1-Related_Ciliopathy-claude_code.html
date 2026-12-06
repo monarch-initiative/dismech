@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LZTFL1-Related Ciliopathy · Claude Code · Deep Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+                :root {
+            /* Canonical dismech editorial palette — single source of truth.
+               Included by all page templates via Jinja2 include. */
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+            --max-width: 960px;
+            /* Legacy aliases */
+            --primary: var(--teal);
+            --primary-light: #0eb5c3;
+            --primary-dark: #006e79;
+            --secondary: #6366f1;
+            --bg: var(--gray-50);
+            --card-bg: #ffffff;
+            --card: #ffffff;
+            --text: var(--gray-800);
+            --text-muted: var(--gray-600);
+            --border: var(--gray-200);
+            --accent: var(--teal);
+            --accent-orange: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-sky: #0ea5e9;
+            --tree-border: var(--teal-light);
+            --chip-bg: #e0f2fe;
+            --chip-text: #0369a1;
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+                /* Reader-facing AI-curation / not-medical-advice disclaimer.
+           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
+           (grey, not amber) so it reads as distinct from the pre-alpha
+           ".notice-banner" it may sit alongside. Palette variables carry literal
+           fallbacks so this partial also renders correctly in templates that do
+           not include _palette.css.j2. */
+        .dismech-disclaimer {
+            /* Flex rather than an absolutely positioned button: the dismiss
+               control stays in flow, so it can never overlap the text however
+               the bar wraps on a narrow screen. */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 10px 16px;
+            background: var(--gray-100, #f3f4f6);
+            color: var(--gray-700, #374151);
+            border-bottom: 1px solid var(--gray-300, #d1d5db);
+            font-family: inherit;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* `display: flex` above outranks the UA rule for the `hidden`
+           attribute, so dismissal needs this to actually hide the bar. */
+        .dismech-disclaimer[hidden] {
+            display: none;
+        }
+
+        .dismech-disclaimer p {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: var(--max-width, 960px);
+            margin: 0 auto;
+        }
+
+        .dismech-disclaimer strong {
+            color: var(--gray-900, #111827);
+        }
+
+        .dismech-disclaimer a {
+            color: var(--primary, #00838f);
+            text-decoration: underline;
+        }
+
+        /* Hidden until the script confirms it can act on a click, so a reader
+           without JavaScript is never shown a dead control. */
+        .dismech-disclaimer-dismiss {
+            display: none;
+        }
+
+        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+            display: flex;
+            flex: 0 0 auto;
+            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
+               rightmost ~33px of every page that embeds the annotation client
+               (disorder.html.j2, module.html.j2) and swallows clicks there. The
+               offset is applied on every surface for consistency; it is only
+               whitespace on the pages without the client. Measured in headless
+               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
+            margin-right: 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dismech-disclaimer-dismiss:hover {
+            background: var(--gray-300, #d1d5db);
+        }
+
+        .dismech-disclaimer-dismiss:focus-visible {
+            outline: 2px solid var(--primary, #00838f);
+            outline-offset: 2px;
+        }
+
+        /* The button's footprint (28px wide + 28px clearance) sits only on the
+           right, so the centred text lands about half that left of true centre.
+           Mirroring the footprint fixes it, but costs the same width again — so
+           it is only applied where there is room to spare. Below this, a small
+           optical offset beats losing 56px of text width on a phone. */
+        @media (min-width: 900px) {
+            .dismech-disclaimer.is-dismissible::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 28px;
+                margin-left: 28px;
+            }
+        }
+
+        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
+           be dismissed for the session; this cannot, so the page never ends up
+           carrying no disclaimer at all. */
+        .dismech-disclaimer-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--gray-600, #4b5563);
+        }
+
+        /* `p.` is load-bearing. Both templates that use this partial also define
+           `.page-footer a` (teal, no underline) — equal specificity, but declared
+           thousands of lines later, so it would win. The extra type selector puts
+           this rule ahead of it. */
+        p.dismech-disclaimer-footer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--gray-800);
+            line-height: 1.7;
+            background:
+                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
+                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .report-subtitle {
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.75rem;
+        }
+
+        .report-date {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 999px;
+            color: var(--gray-700);
+        }
+
+        .meta-chip-prompt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.92em;
+        }
+
+        a.meta-chip-link {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        a.meta-chip-link:hover {
+            border-color: var(--teal-light);
+            text-decoration: none;
+        }
+
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        
+        .provider-pill.provider-edison {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        
+        .provider-pill.provider-asta {
+            border-color: #d9f99d;
+            background: #f7fee7;
+            color: #3f6212;
+        }
+        
+        .provider-pill.provider-openai {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        
+        .provider-pill.provider-cyberian {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        
+        .provider-pill.provider-perplexity {
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+        
+        .provider-pill.provider-claude-code {
+            border-color: #f3c2b3;
+            background: #fdf2ee;
+            color: #b8451f;
+        }
+        
+        .provider-pill.provider-antigravity {
+            border-color: #99f6e4;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        
+        .provider-pill.provider-unsloth-studio {
+            border-color: #fde68a;
+            background: #fffbeb;
+            color: #92400e;
+        }
+        
+        .provider-pill.provider-fallback {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        .provider-pill.provider-openscientist {
+            border-color: #c4b5fd;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        
+        .provider-pill.provider-other {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+
+        .report-body {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1.6rem 1.8rem;
+            overflow-wrap: break-word;
+        }
+
+        .report-body h1,
+        .report-body h2,
+        .report-body h3,
+        .report-body h4 {
+            color: var(--gray-900);
+            line-height: 1.25;
+            margin: 1.4rem 0 0.6rem;
+        }
+
+        .report-body h1 { font-size: 1.5rem; }
+        .report-body h2 { font-size: 1.25rem; }
+        .report-body h3 { font-size: 1.08rem; }
+
+        .report-body h1:first-child,
+        .report-body h2:first-child,
+        .report-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-body p,
+        .report-body ul,
+        .report-body ol,
+        .report-body table,
+        .report-body blockquote,
+        .report-body pre {
+            margin-bottom: 1rem;
+        }
+
+        .report-body ul,
+        .report-body ol {
+            padding-left: 1.4rem;
+        }
+
+        .report-body a {
+            word-break: break-word;
+        }
+
+        .report-body table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-body th,
+        .report-body td {
+            border: 1px solid var(--gray-200);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-body thead {
+            background: var(--teal-50);
+        }
+
+        .report-body pre {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+
+        .report-body code {
+            font-size: 0.9em;
+        }
+
+        .report-body blockquote {
+            border-left: 3px solid var(--teal-light);
+            padding-left: 1rem;
+            color: var(--gray-600);
+        }
+
+        .report-body img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wide tables are collapsed by default and scroll horizontally when open. */
+        .report-body details.report-table {
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .report-body details.report-table > summary {
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--teal);
+            user-select: none;
+        }
+
+        .report-body details.report-table[open] > summary {
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .report-body .report-table-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .report-body details.report-table table {
+            margin-bottom: 0;
+        }
+
+        /* In-text citation links to the reference list. */
+        .report-body a[href^="#ref-"] {
+            color: var(--teal);
+            border-bottom: 1px dotted var(--teal-light);
+        }
+
+        .report-body a[href^="#ref-"]:hover {
+            text-decoration: none;
+            border-bottom-style: solid;
+        }
+
+        /* Keep an anchored reference clear of the sticky nav when jumped to. */
+        .report-body a[id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .side-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1rem 1.1rem;
+        }
+
+        .side-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--teal);
+            margin-bottom: 0.7rem;
+        }
+
+        .side-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .side-links a {
+            color: var(--gray-700);
+        }
+
+        .side-links a:hover {
+            color: var(--teal);
+        }
+
+        .side-links .current {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .side-links .provider-pill {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-nav a {
+            max-width: 45%;
+        }
+
+        .report-nav .disabled {
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1.3rem 1rem 2.5rem;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .report-body {
+                padding: 1.2rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+    <p>
+        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+    </p>
+    <button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</aside>
+
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+    <style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+    <div class="dm-nav-inner">
+        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+        <ul class="dm-nav-links">
+            <li><a href="../../app/index.html">Browse</a></li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Disorders</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Mechanisms</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/modules/index.html">Modules</a></li>
+                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                        <li><a href="../../pages/genes/index.html">Genes</a></li>
+                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                        <li><a href="../../app/models/index.html">Computational models</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu active">
+                    <summary>Research</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                        <li><a href="../../pages/projects/index.html">Projects</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Data</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                        <li><a href="../../downloads/index.html">Downloads</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Docs</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../details/index.html">Documentation</a></li>
+                        <li><a href="../../contributing/index.html">How to contribute</a></li>
+                        <li><a href="../../elements/index.html">Schema</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        </ul>
+    </div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+
+    <div class="layout">
+        <main>
+            <div class="breadcrumb">
+                <a href="../../index.html">Home</a>
+                <span> / </span>
+                <a href="index.html">Deep Research</a>
+                <span> / </span>
+                <span>LZTFL1-Related Ciliopathy</span>
+            </div>
+
+            <header class="report-header">
+                <h1>LZTFL1-Related Ciliopathy</h1>
+                
+                <p class="report-subtitle">LZTFL1-Related Ciliopathy (MONDO:1040046): Research Report</p>
+                
+                
+                <div class="report-date">2026-11-25</div>
+                
+                <div class="report-meta">
+                    <span class="provider-pill provider-claude-code">Claude Code</span>
+                    
+                    
+                    <a class="meta-chip meta-chip-link" href="http://purl.obolibrary.org/obo/MONDO_1040046" target="_blank" rel="noopener noreferrer">MONDO:1040046</a>
+                    
+                    
+                    
+                    <span class="meta-chip">Model: claude-haiku-5-5, claude-opus-5-5</span>
+                    
+                    
+                    <span class="meta-chip">12 citations</span>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+                        <a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+                        <code>f452f0a9c7e3</code>
+                    </span>
+                    
+                </div>
+            </header>
+
+            <article class="report-body">
+                <h1>LZTFL1-Related Ciliopathy (<a href="http://purl.obolibrary.org/obo/MONDO_1040046" target="_blank" rel="noopener noreferrer">MONDO:1040046</a>): Research Report</h1>
+<p><strong>How I scoped this:</strong> I took "LZTFL1-related ciliopathy" (<a href="http://purl.obolibrary.org/obo/MONDO_1040046" target="_blank" rel="noopener noreferrer">MONDO:1040046</a>) to be the disease caused by biallelic loss-of-function variants in <strong>LZTFL1</strong> (leucine zipper transcription factor like 1; NCBI Gene 54585). Clinically this disease is Bardet-Biedl syndrome type 17 (<strong>BBS17</strong>; OMIM 615994, per <a href="https://ncbi.nlm.nih.gov/medgen/811538">MedGen C3714980</a>). I could not retrieve the MONDO record itself, so I have not confirmed its label, definition or cross-references.</p>
+<p><strong>About the sources:</strong>
+- PubMed was rate-limiting during this session. I retrieved abstracts through the Europe PMC REST API. Quotes are short verbatim excerpts, up to 125 characters, because of a quoting limit.
+- Many sections below are marked "not available" because the published literature is very small. Only about 7–8 patients with biallelic variants have been reported.
+- I did not retrieve OMIM, Orphanet, ClinVar or gnomAD records directly. Statements based on those resources are flagged.</p>
+<hr />
+<h2>1. Disease Information</h2>
+<p><strong>Overview.</strong> LZTFL1-related ciliopathy is an autosomal recessive ciliopathy within the Bardet-Biedl syndrome (BBS) spectrum.
+- MedGen, drawing on OMIM, describes BBS17 as an autosomal recessive ciliopathy "characterized by retinitis pigmentosa, cognitive impairment, obesity, renal dysfunction, and hypogenitalism" (<a href="https://ncbi.nlm.nih.gov/medgen/811538">MedGen</a>).
+- A distinctive feature is <strong>mesoaxial (insertional) polydactyly</strong> with Y-shaped or fused metacarpals (Schaefer et al., 2014, <a href="https://pubmed.ncbi.nlm.nih.gov/23692385/" target="_blank" rel="noopener noreferrer">PMID 23692385</a>).
+- The founding family also had <strong>situs inversus</strong> (Marion et al., 2012, <a href="https://pubmed.ncbi.nlm.nih.gov/22510444/" target="_blank" rel="noopener noreferrer">PMID 22510444</a>).</p>
+<p><strong>Identifiers</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>ID</th>
+<th>Retrieved?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MONDO</td>
+<td><a href="http://purl.obolibrary.org/obo/MONDO_1040046" target="_blank" rel="noopener noreferrer">MONDO:1040046</a> (LZTFL1-related ciliopathy, given in the request). <a href="https://rarediseases.org/mondo-disease/bardet-biedl-syndrome-17/">NORD</a> also has a MONDO-linked page for "Bardet-Biedl syndrome 17"</td>
+<td>Partly (the ID itself was not checked)</td>
+</tr>
+<tr>
+<td>OMIM (phenotype)</td>
+<td>615994 (BBS17)</td>
+<td>Via MedGen</td>
+</tr>
+<tr>
+<td>MedGen</td>
+<td>C3714980</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>NCBI Gene</td>
+<td>54585 (LZTFL1)</td>
+<td>Yes (<a href="https://www.ncbi.nlm.nih.gov/gene/54585">NCBI Gene</a>)</td>
+</tr>
+<tr>
+<td>Orphanet</td>
+<td>BBS umbrella (<a href="https://bioregistry.io/ORPHA:110" target="_blank" rel="noopener noreferrer">ORPHA:110</a> is my assumption, not checked)</td>
+<td>No</td>
+</tr>
+<tr>
+<td>ICD-10</td>
+<td>Q87.89 is commonly used for BBS (not checked)</td>
+<td>No</td>
+</tr>
+<tr>
+<td>ICD-11 / MeSH</td>
+<td>MeSH "Bardet-Biedl Syndrome" (D052356, not checked)</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Synonyms:</strong> Bardet-Biedl syndrome 17; BBS17; LZTFL1-related Bardet-Biedl syndrome.</p>
+<p><strong>Source type:</strong> The knowledge comes from individual-patient case reports aggregated into disease-level resources (OMIM/MedGen, GeneReviews, Genomics England PanelApp). There are no registry or EHR-derived cohorts.</p>
+<h2>2. Etiology</h2>
+<p><strong>Causal factor.</strong> The disease is genetic. Biallelic loss-of-function (LoF) variants in LZTFL1 cause it; NCBI Gene summarizes that "nonsense mutations in this gene cause a form of Bardet-Biedl Syndrome" (<a href="https://www.ncbi.nlm.nih.gov/gene/54585">NCBI Gene</a>). Genomics England PanelApp rates LZTFL1 as a <strong>Green</strong> gene on its BBS panel, with inheritance "BIALLELIC, autosomal or pseudoautosomal". The curation cites "at least 3 variants identified in 2 unrelated cases" plus in vitro support (<a href="https://panelapp.genomicsengland.co.uk/panels/543/gene/LZTFL1">PanelApp BBS</a>). LZTFL1 also appears on the PanelApp ophthalmological and renal ciliopathy panels (<a href="https://panelapp.genomicsengland.co.uk/panels/722/gene/LZTFL1/">722</a>, <a href="https://panelapp.genomicsengland.co.uk/panels/725/gene/LZTFL1">725</a>).</p>
+<p><strong>Genetic risk factors</strong>
+- <strong>Consanguinity.</strong> The founding family was studied by SNP-array homozygosity mapping (<a href="https://pubmed.ncbi.nlm.nih.gov/22510444/" target="_blank" rel="noopener noreferrer">PMID 22510444</a>). Nine of the 10 Pakistani BBS families in Nawaz et al. 2023 were consanguineous, including the LZTFL1 family "D" (<a href="https://pubmed.ncbi.nlm.nih.gov/37239474/" target="_blank" rel="noopener noreferrer">PMID 37239474</a>).
+- <strong>Modifier genes.</strong> None are documented for LZTFL1-BBS.
+- <strong>A separate, non-BBS association to keep distinct.</strong> The 3p21.31 locus is the strongest GWAS signal for severe COVID-19. Downes et al. (Nat Genet 2021; 53:1606–1615) nominated LZTFL1 as the effector gene, with rs17713054 as the likely causal variant. Its risk A allele is gain-of-function: it strengthens an enhancer that upregulates LZTFL1 and is implicated in airway epithelial–mesenchymal transition (EMT) (<a href="https://www.nature.com/articles/s41588-021-00955-3">Nature Genetics</a>; <a href="https://www.imm.ox.ac.uk/publication/1207475">Oxford summary</a>). This is a common-variant susceptibility effect and is <strong>not</strong> part of the Mendelian ciliopathy. I did not retrieve its PMID.</p>
+<p><strong>Environmental risk factors, protective factors and gene–environment interactions:</strong> none are known. They are not applicable to this monogenic disorder beyond general BBS obesity management.</p>
+<h2>3. Phenotypes</h2>
+<p>The reported cases are:
+- Marion 2012: one consanguineous family.
+- Schaefer 2014: dizygotic twins.
+- Nawaz 2023: one Pakistani family.
+- Gana 2024: one boy, described as the seventh patient: "biallelic variants of the LZTFL1 gene have been reported only in six patients with BBS" (<a href="https://pubmed.ncbi.nlm.nih.gov/38801250/" target="_blank" rel="noopener noreferrer">PMID 38801250</a>).</p>
+<p>Frequencies cannot be estimated reliably; the qualitative ones below come from these reports.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>HPO (suggested)</th>
+<th>Type / onset / course</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rod-cone dystrophy / retinitis pigmentosa</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000510" target="_blank" rel="noopener noreferrer">HP:0000510</a> Rod-cone dystrophy; <a href="http://purl.obolibrary.org/obo/HP_0000556" target="_blank" rel="noopener noreferrer">HP:0000556</a> Retinal dystrophy</td>
+<td>Sign; childhood onset; progressive</td>
+<td>MedGen; twins (<a href="https://pubmed.ncbi.nlm.nih.gov/23692385/" target="_blank" rel="noopener noreferrer">PMID 23692385</a>); retinal degeneration in the KO mouse (<a href="https://pubmed.ncbi.nlm.nih.gov/27312011/" target="_blank" rel="noopener noreferrer">PMID 27312011</a>)</td>
+</tr>
+<tr>
+<td>Mesoaxial (insertional) polydactyly, Y-shaped metacarpals</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0005732" target="_blank" rel="noopener noreferrer">HP:0005732</a> (Mesoaxial polydactyly) / <a href="http://purl.obolibrary.org/obo/HP_0010442" target="_blank" rel="noopener noreferrer">HP:0010442</a> Polydactyly</td>
+<td>Congenital; stable. Reported in all early families ("Mesoaxial polydactyly is a major feature", <a href="https://pubmed.ncbi.nlm.nih.gov/23692385/" target="_blank" rel="noopener noreferrer">PMID 23692385</a>)</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/22510444/" target="_blank" rel="noopener noreferrer">PMID 22510444</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/23692385/" target="_blank" rel="noopener noreferrer">PMID 23692385</a></td>
+</tr>
+<tr>
+<td>Situs inversus totalis</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001696" target="_blank" rel="noopener noreferrer">HP:0001696</a></td>
+<td>Congenital (founding family)</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/22510444/" target="_blank" rel="noopener noreferrer">PMID 22510444</a></td>
+</tr>
+<tr>
+<td>Obesity</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001513" target="_blank" rel="noopener noreferrer">HP:0001513</a></td>
+<td>Childhood onset</td>
+<td>MedGen; Gana 2024 "classical BBS features"; mouse hyperphagic obesity (<a href="https://pubmed.ncbi.nlm.nih.gov/30423168/" target="_blank" rel="noopener noreferrer">PMID 30423168</a>)</td>
+</tr>
+<tr>
+<td>Intellectual disability / cognitive impairment</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001249" target="_blank" rel="noopener noreferrer">HP:0001249</a>; <a href="http://purl.obolibrary.org/obo/HP_0002342" target="_blank" rel="noopener noreferrer">HP:0002342</a> (moderate)</td>
+<td>Developmental; "more pronounced cognitive impairment" in the 2024 patient</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/23692385/" target="_blank" rel="noopener noreferrer">PMID 23692385</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/38801250/" target="_blank" rel="noopener noreferrer">PMID 38801250</a></td>
+</tr>
+<tr>
+<td>Renal dysfunction</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000083" target="_blank" rel="noopener noreferrer">HP:0000083</a> Renal insufficiency / <a href="http://purl.obolibrary.org/obo/HP_0000077" target="_blank" rel="noopener noreferrer">HP:0000077</a> Abnormality of the kidney</td>
+<td>Variable</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/23692385/" target="_blank" rel="noopener noreferrer">PMID 23692385</a>; MedGen</td>
+</tr>
+<tr>
+<td>Hypogenitalism / hypogonadism</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000135" target="_blank" rel="noopener noreferrer">HP:0000135</a>; <a href="http://purl.obolibrary.org/obo/HP_0003241" target="_blank" rel="noopener noreferrer">HP:0003241</a> External genital hypoplasia</td>
+<td>Pubertal</td>
+<td>MedGen</td>
+</tr>
+<tr>
+<td>Severe short stature</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0003510" target="_blank" rel="noopener noreferrer">HP:0003510</a></td>
+<td>Childhood; proposed LZTFL1-associated feature that may differ from other BBS types</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/38801250/" target="_blank" rel="noopener noreferrer">PMID 38801250</a> (low birth weight in KO mice, <a href="https://pubmed.ncbi.nlm.nih.gov/27312011/" target="_blank" rel="noopener noreferrer">PMID 27312011</a>)</td>
+</tr>
+<tr>
+<td>Male infertility / asthenoteratozoospermia (inferred from mouse)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0012207" target="_blank" rel="noopener noreferrer">HP:0012207</a> Reduced sperm motility</td>
+<td>Adult</td>
+<td>Mouse only (<a href="https://pubmed.ncbi.nlm.nih.gov/34023333/" target="_blank" rel="noopener noreferrer">PMID 34023333</a>)</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Quality of life:</strong> no LZTFL1-specific data exist. In BBS generally, blindness, obesity-related morbidity and cognitive impairment drive disability (<a href="https://www.ncbi.nlm.nih.gov/books/NBK1363/">GeneReviews NBK1363</a>).</p>
+<h2>4. Genetic/Molecular Information</h2>
+<p><strong>Gene.</strong> LZTFL1 sits on chromosome 3p21.31 (NCBI Gene 54585; <a href="https://bioregistry.io/HGNC:6741" target="_blank" rel="noopener noreferrer">HGNC:6741</a> is my assumption, not checked). Its protein has coiled-coil and leucine-zipper domains; the zebrafish ortholog encodes 298 aa (<a href="https://pubmed.ncbi.nlm.nih.gov/31293455/" target="_blank" rel="noopener noreferrer">PMID 31293455</a>). It is a BBSome-interacting regulator, not a core BBSome subunit (<a href="https://pubmed.ncbi.nlm.nih.gov/22072986/" target="_blank" rel="noopener noreferrer">PMID 22072986</a>).</p>
+<p><strong>Reported pathogenic variants</strong> (transcript NM_020347)</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Type</th>
+<th>Zygosity</th>
+<th>Case</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>c.402_406del, p.(Pro136Thrfs*5)</td>
+<td>Frameshift</td>
+<td>Homozygous</td>
+<td>Founding family, BBS + situs inversus + insertional polydactyly</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/22510444/" target="_blank" rel="noopener noreferrer">PMID 22510444</a>. Quote: "No LZTFL1 transcript was found in the patient's fibroblasts and no protein could be detected."</td>
+</tr>
+<tr>
+<td>c.260T&gt;C, p.(Leu87Pro) + c.778G&gt;T, p.(Glu260*)</td>
+<td>Missense + nonsense</td>
+<td>Compound heterozygous</td>
+<td>Dizygotic twins</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/23692385/" target="_blank" rel="noopener noreferrer">PMID 23692385</a>. Quote: "A major decrease of LZTFL1 transcript and protein was observed in the patient's fibroblasts."</td>
+</tr>
+<tr>
+<td>c.505A&gt;T, p.(Lys169*) (NM_020347.4)</td>
+<td>Nonsense</td>
+<td>Homozygous</td>
+<td>Pakistani family D</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/37239474/" target="_blank" rel="noopener noreferrer">PMID 37239474</a></td>
+</tr>
+<tr>
+<td>Homozygous nonsense (HGVS not given in the abstract)</td>
+<td>Nonsense</td>
+<td>Homozygous</td>
+<td>Italian boy</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/38801250/" target="_blank" rel="noopener noreferrer">PMID 38801250</a></td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li><strong>ACMG classification, ClinVar status and gnomAD allele frequencies:</strong> not retrieved. I could not confirm ClinVar classifications for these variants.</li>
+<li><strong>Origin:</strong> germline.</li>
+<li><strong>Functional consequence:</strong> loss of function. The evidence is absent or reduced transcript and protein, consistent with nonsense-mediated decay.</li>
+<li><strong>Modifier genes, epigenetics and chromosomal abnormalities:</strong> none reported. 3p21.31 deletions spanning LZTFL1 are not documented as a cause in the sources I retrieved.</li>
+</ul>
+<h2>5. Environmental Information</h2>
+<p>There are no environmental, lifestyle or infectious causes. Diet and physical activity influence the severity of obesity, as in BBS generally. Gene-specific data are not available.</p>
+<h2>6. Mechanism / Pathophysiology</h2>
+<p><strong>Causal chain</strong>
+1. Biallelic LZTFL1 LoF variants (frameshift or nonsense) <strong>lead to</strong> absent or markedly reduced LZTFL1 mRNA and protein. <em>Demonstrated in patient fibroblasts</em> (<a href="https://pubmed.ncbi.nlm.nih.gov/22510444/" target="_blank" rel="noopener noreferrer">PMID 22510444</a>, 23692385).
+2. Loss of LZTFL1 <strong>results in</strong> dysregulated BBSome ciliary trafficking.
+   - In mammalian cells, LZTFL1 restrains BBSome ciliary entry. "Reduction of LZTFL1 restores BBSome trafficking to cilia in BBS3 and BBS5 depleted cells" (Seo 2011, <a href="https://pubmed.ncbi.nlm.nih.gov/22072986/" target="_blank" rel="noopener noreferrer">PMID 22072986</a>).
+   - In mouse kidney cells, LZTFL1 loss increases ciliary BBS9 (<a href="https://pubmed.ncbi.nlm.nih.gov/27312011/" target="_blank" rel="noopener noreferrer">PMID 27312011</a>).
+   - In <em>Chlamydomonas</em>, LZTFL1 promotes BBS3/ARL6 basal-body targeting, stabilizes IFT25/27 and is needed for BBSome reassembly at the tip; there, "LZTFL1 dysfunction deprives the BBSome of ciliary presence" (<a href="https://pubmed.ncbi.nlm.nih.gov/34446551/" target="_blank" rel="noopener noreferrer">PMID 34446551</a>).
+   - The direction of the effect differs between systems. The shared conclusion is that BBSome dynamics are disrupted.
+3. Disrupted BBSome/IFT cargo trafficking <strong>leads to</strong> mislocalized ciliary membrane receptors.
+   - <strong>Branch A, Hedgehog signalling.</strong> Smoothened (SMO) ciliary trafficking is altered (<a href="https://pubmed.ncbi.nlm.nih.gov/22072986/" target="_blank" rel="noopener noreferrer">PMID 22072986</a>). Patient fibroblasts show increased SMO and upregulated PTCH1 and GLI2, meaning the SHH pathway is activated (<a href="https://pubmed.ncbi.nlm.nih.gov/22510444/" target="_blank" rel="noopener noreferrer">PMID 22510444</a>). LZTFL1 is a negative Hh regulator (zebrafish, <a href="https://pubmed.ncbi.nlm.nih.gov/31293455/" target="_blank" rel="noopener noreferrer">PMID 31293455</a>). It is <em>inferred</em> that this causes the mesoaxial polydactyly through altered limb-bud patterning.
+   - <strong>Branch B, left–right patterning.</strong> Situs inversus is inferred to stem from nodal cilia dysfunction. This is not demonstrated for LZTFL1.
+   - <strong>Branch C, photoreceptor connecting cilium.</strong> Outer segments are shortened, the distal axoneme is enlarged and rhodopsin is mislocalized. This <strong>leads to</strong> photoreceptor apoptosis on TUNEL, that is, <strong>retinal degeneration</strong> (mouse, <a href="https://pubmed.ncbi.nlm.nih.gov/27312011/" target="_blank" rel="noopener noreferrer">PMID 27312011</a>).
+   - <strong>Branch D, hypothalamic leptin signalling.</strong> Leptin-induced pStat3 is abolished in hypothalamic neurons while LepRb membrane levels are normal. This <strong>leads to</strong> leptin resistance and hyperphagia, and then <strong>obesity</strong> ("caused by the loss of Lztfl1 in the brain but not in the adipocytes", <a href="https://pubmed.ncbi.nlm.nih.gov/30423168/" target="_blank" rel="noopener noreferrer">PMID 30423168</a>).
+   - <strong>Branch E, sperm flagellum.</strong> IFT27 is reduced, which <strong>leads to</strong> astheno-teratozoospermia and reduced male fertility (mouse, <a href="https://pubmed.ncbi.nlm.nih.gov/34023333/" target="_blank" rel="noopener noreferrer">PMID 34023333</a>).
+4. Together these tissue-level defects <strong>result in</strong> the BBS clinical syndrome. Short stature (<a href="https://pubmed.ncbi.nlm.nih.gov/38801250/" target="_blank" rel="noopener noreferrer">PMID 38801250</a>) is mechanistically unexplained; low birth weight in KO mice points to a growth role.</p>
+<p><strong>Further detail</strong>
+- <strong>Pathways:</strong> BBSome-mediated ciliary trafficking; IFT-B (IFT25/IFT27); Hedgehog/SMO; leptin–JAK2–STAT3. LZTFL1-interacting proteins involved in actin dynamics have also been proposed (<a href="https://pubmed.ncbi.nlm.nih.gov/30423168/" target="_blank" rel="noopener noreferrer">PMID 30423168</a>).
+- <strong>Suggested GO terms:</strong>
+  - Biological process: cilium assembly (<a href="http://purl.obolibrary.org/obo/GO_0060271" target="_blank" rel="noopener noreferrer">GO:0060271</a>); protein localization to cilium (<a href="http://purl.obolibrary.org/obo/GO_0061512" target="_blank" rel="noopener noreferrer">GO:0061512</a>); negative regulation of smoothened signaling pathway (<a href="http://purl.obolibrary.org/obo/GO_0045879" target="_blank" rel="noopener noreferrer">GO:0045879</a>); intraciliary transport (<a href="http://purl.obolibrary.org/obo/GO_0042073" target="_blank" rel="noopener noreferrer">GO:0042073</a>); photoreceptor cell outer segment organization (<a href="http://purl.obolibrary.org/obo/GO_0035845" target="_blank" rel="noopener noreferrer">GO:0035845</a>); leptin-mediated signaling pathway (<a href="http://purl.obolibrary.org/obo/GO_0033210" target="_blank" rel="noopener noreferrer">GO:0033210</a>); spermatogenesis (<a href="http://purl.obolibrary.org/obo/GO_0007283" target="_blank" rel="noopener noreferrer">GO:0007283</a>).
+  - Cellular component: BBSome (<a href="http://purl.obolibrary.org/obo/GO_0034464" target="_blank" rel="noopener noreferrer">GO:0034464</a>); ciliary basal body (<a href="http://purl.obolibrary.org/obo/GO_0036064" target="_blank" rel="noopener noreferrer">GO:0036064</a>); cilium (<a href="http://purl.obolibrary.org/obo/GO_0005929" target="_blank" rel="noopener noreferrer">GO:0005929</a>); photoreceptor connecting cilium (<a href="http://purl.obolibrary.org/obo/GO_0032391" target="_blank" rel="noopener noreferrer">GO:0032391</a>).
+- <strong>Suggested CL terms:</strong> rod photoreceptor cell (<a href="http://purl.obolibrary.org/obo/CL_0000604" target="_blank" rel="noopener noreferrer">CL:0000604</a>); hypothalamic neuron (<a href="http://purl.obolibrary.org/obo/CL_0012001" target="_blank" rel="noopener noreferrer">CL:0012001</a>, unchecked); kidney epithelial cell (<a href="http://purl.obolibrary.org/obo/CL_0002518" target="_blank" rel="noopener noreferrer">CL:0002518</a>); spermatid (<a href="http://purl.obolibrary.org/obo/CL_0000018" target="_blank" rel="noopener noreferrer">CL:0000018</a>); fibroblast (<a href="http://purl.obolibrary.org/obo/CL_0000057" target="_blank" rel="noopener noreferrer">CL:0000057</a>).
+- <strong>Metabolism and immune involvement:</strong> hyperphagic obesity without altered energy expenditure (mouse, <a href="https://pubmed.ncbi.nlm.nih.gov/30423168/" target="_blank" rel="noopener noreferrer">PMID 30423168</a>). There is no immune involvement in the ciliopathy (immune involvement is relevant only to the separate COVID-19 locus, which acts through epithelial EMT).
+- <strong>Omics, single-cell, spatial and CRISPR screens:</strong> none are specific to LZTFL1-BBS. Downes 2021 used spatial transcriptomics, but in COVID-19 lung.</p>
+<h2>7. Anatomical Structures Affected</h2>
+<ul>
+<li><strong>Primary:</strong> retina (<a href="http://purl.obolibrary.org/obo/UBERON_0000966" target="_blank" rel="noopener noreferrer">UBERON:0000966</a>), especially the photoreceptor layer; hand and foot autopods (<a href="http://purl.obolibrary.org/obo/UBERON_0002398" target="_blank" rel="noopener noreferrer">UBERON:0002398</a> manus, <a href="http://purl.obolibrary.org/obo/UBERON_0002387" target="_blank" rel="noopener noreferrer">UBERON:0002387</a> pes) through mesoaxial polydactyly; brain and hypothalamus (<a href="http://purl.obolibrary.org/obo/UBERON_0001898" target="_blank" rel="noopener noreferrer">UBERON:0001898</a>); kidney (<a href="http://purl.obolibrary.org/obo/UBERON_0002113" target="_blank" rel="noopener noreferrer">UBERON:0002113</a>); gonads and genitalia (<a href="http://purl.obolibrary.org/obo/UBERON_0000991" target="_blank" rel="noopener noreferrer">UBERON:0000991</a>).</li>
+<li><strong>Developmental and laterality:</strong> thoracic and abdominal viscera in situs inversus.</li>
+<li><strong>Subcellular:</strong> primary cilium, basal body and connecting cilium (GO terms as in Section 6).</li>
+<li><strong>Lateralization:</strong> retinal disease and polydactyly are bilateral (the twins had "bilateral insertional polydactyly", <a href="https://pubmed.ncbi.nlm.nih.gov/23692385/" target="_blank" rel="noopener noreferrer">PMID 23692385</a>).</li>
+</ul>
+<h2>8. Temporal Development</h2>
+<ul>
+<li><strong>Onset:</strong> congenital for polydactyly and situs; childhood for obesity, short stature and visual symptoms (inferred from the general BBS pattern).</li>
+<li><strong>Course:</strong> retinal disease is progressive; cognitive impairment is static and developmental; renal course is variable.</li>
+<li><strong>Staging:</strong> no natural-history data specific to LZTFL1 exist.</li>
+<li><strong>Critical periods:</strong> early-childhood weight management and early low-vision support (general BBS guidance, <a href="https://www.ncbi.nlm.nih.gov/books/NBK1363/">GeneReviews</a>).</li>
+</ul>
+<h2>9. Inheritance and Population</h2>
+<ul>
+<li><strong>Inheritance:</strong> autosomal recessive. Penetrance appears complete in the reported cases, with variable expressivity: situs inversus occurred in only one family, and severe ID and short stature in the 2024 case. GeneReviews notes that some biallelic carriers of BBS-gene variants do not meet clinical criteria (<a href="https://www.ncbi.nlm.nih.gov/books/NBK1363/">GeneReviews</a>).</li>
+<li><strong>Prevalence:</strong> ultra-rare. About 7–8 published patients are known: French families in the Dollfus group reports (I assumed their origin from authorship and did not check it), plus Pakistani and Italian cases.</li>
+<li><strong>Founder effects, carrier frequency and sex ratio:</strong> not available. Anticipation and germline mosaicism are not reported.</li>
+</ul>
+<h2>10. Diagnostics</h2>
+<ul>
+<li><strong>Clinical diagnosis:</strong> BBS clinical criteria, with primary features (rod-cone dystrophy, polydactyly, obesity, learning disability, hypogonadism, renal anomalies), as summarized in <a href="https://www.ncbi.nlm.nih.gov/books/NBK1363/">GeneReviews</a>. Mesoaxial polydactyly with Y-shaped metacarpals on hand X-ray should prompt a look at LZTFL1 (<a href="https://pubmed.ncbi.nlm.nih.gov/23692385/" target="_blank" rel="noopener noreferrer">PMID 23692385</a>).</li>
+<li><strong>Genetic testing:</strong></li>
+<li>Multigene BBS/ciliopathy panels that include LZTFL1 (PanelApp Green), or exome or genome sequencing.</li>
+<li>All the reported cases were found by WES. The founding case used SNP homozygosity mapping plus exome sequencing (<a href="https://pubmed.ncbi.nlm.nih.gov/22510444/" target="_blank" rel="noopener noreferrer">PMID 22510444</a>, 37239474).</li>
+<li>CMA could detect deletions but none have been reported. Karyotype, FISH, mtDNA and repeat testing are not applicable.</li>
+<li><strong>Supporting tests:</strong> ERG and fundus imaging; renal ultrasound and function tests; echocardiography or abdominal imaging for situs; limb radiographs.</li>
+<li><strong>Functional or omics tests:</strong> RT-qPCR and western blot of fibroblasts showing absent LZTFL1 (research use, <a href="https://pubmed.ncbi.nlm.nih.gov/22510444/" target="_blank" rel="noopener noreferrer">PMID 22510444</a>).</li>
+<li><strong>Differential diagnosis:</strong> other BBS genes (about 20+ loci); Alström syndrome (no polydactyly; hearing loss and cardiomyopathy); McKusick-Kaufman syndrome (MKKS); Joubert and Meckel syndromes; primary ciliary dyskinesia for situs inversus (PCD involves motile-cilia respiratory disease).</li>
+<li><strong>Screening:</strong> cascade carrier testing in families; prenatal or preimplantation testing once familial variants are known.</li>
+</ul>
+<h2>11. Outcome/Prognosis</h2>
+<p>There are no survival, mortality or QoL data specific to LZTFL1. By analogy with BBS, the main morbidities are progressive vision loss, obesity and metabolic complications, and kidney disease, which is the major driver of mortality in BBS (<a href="https://www.ncbi.nlm.nih.gov/books/NBK1363/">GeneReviews</a>). The 2024 case suggests that some LZTFL1 genotypes come with severe short stature and moderate ID (<a href="https://pubmed.ncbi.nlm.nih.gov/38801250/" target="_blank" rel="noopener noreferrer">PMID 38801250</a>); this is a possible prognostic signal but has not been validated.</p>
+<h2>12. Treatment</h2>
+<p>There is no LZTFL1-specific therapy, and the evidence below is general BBS evidence that I did not retrieve in this session.
+- <strong>Pharmacotherapy:</strong> setmelanotide, an MC4R agonist (NCIT term for setmelanotide, not checked), is FDA-approved for obesity in BBS generally. It acts downstream of the leptin–melanocortin pathway. That pathway is disrupted in Lztfl1⁻/⁻ mice (<a href="https://pubmed.ncbi.nlm.nih.gov/30423168/" target="_blank" rel="noopener noreferrer">PMID 30423168</a>), which gives it a <em>mechanistic</em> rationale, but no LZTFL1 patient data exist.
+- <strong>Gene therapy, ASOs and cell therapy:</strong> none. I found no LZTFL1 trials.
+- <strong>Supportive care:</strong>
+  - Weight and diet management.
+  - Low-vision rehabilitation.
+  - Renal monitoring, and dialysis or transplant if needed.
+  - Hormone replacement for hypogonadism.
+  - Surgical excision of extra digits.
+  - Special education, plus growth evaluation for short stature.
+  - Suggested NCIT concepts: Dietary Intervention; Hormone Therapy; Kidney Transplantation; Surgical Procedure (exact NCIT codes not checked).
+- <strong>Pharmacogenomics:</strong> not applicable.</p>
+<h2>13. Prevention</h2>
+<ul>
+<li><strong>Primary prevention:</strong> genetic counselling. Recurrence risk is 25% for carrier couples. Carrier testing for relatives, and prenatal or preimplantation diagnosis, are options.</li>
+<li><strong>Secondary prevention:</strong> early molecular diagnosis in infants with polydactyly.</li>
+<li><strong>Tertiary prevention:</strong> surveillance for retinal, renal, metabolic and endocrine problems.</li>
+<li><strong>Vaccines and public health measures:</strong> not applicable.</li>
+</ul>
+<h2>14. Other Species / Natural Disease</h2>
+<ul>
+<li><strong>Naturally occurring disease:</strong> I found no LZTFL1 disease in animals; OMIA was not searched successfully.</li>
+<li><strong>Orthologs and conservation:</strong> mouse <em>Lztfl1</em>, zebrafish <em>lztfl1</em> (<a href="https://pubmed.ncbi.nlm.nih.gov/31293455/" target="_blank" rel="noopener noreferrer">PMID 31293455</a>) and <em>Chlamydomonas reinhardtii</em> LZTFL1 (<a href="https://pubmed.ncbi.nlm.nih.gov/34446551/" target="_blank" rel="noopener noreferrer">PMID 34446551</a>). The role in BBSome trafficking is conserved from algae to mammals. NCBI ortholog Gene IDs were not retrieved.</li>
+<li><strong>Zoonotic potential:</strong> none.</li>
+</ul>
+<h2>15. Model Organisms</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Findings</th>
+<th>Recapitulation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mouse <em>Lztfl1</em> KO (Jiang 2016, <a href="https://pubmed.ncbi.nlm.nih.gov/27312011/" target="_blank" rel="noopener noreferrer">PMID 27312011</a>)</td>
+<td>"Born with low birth weight", catch-up by 10 weeks, then excess weight; retinal degeneration with shortened outer segments, mislocalized rhodopsin and photoreceptor apoptosis</td>
+<td>Obesity, retinal dystrophy and growth: good</td>
+</tr>
+<tr>
+<td>Mouse global <em>Lztfl1</em>⁻/⁻ and floxed <em>Lztfl1</em>ᶠ/ᶠ (Wei 2018, <a href="https://pubmed.ncbi.nlm.nih.gov/30423168/" target="_blank" rel="noopener noreferrer">PMID 30423168</a>)</td>
+<td>Hyperphagic obesity, leptin resistance, obesity driven by brain loss, longer cilia in MEFs</td>
+<td>Obesity: good. Conditional line allows tissue dissection</td>
+</tr>
+<tr>
+<td>Mouse KO testis (Huang 2021, <a href="https://pubmed.ncbi.nlm.nih.gov/34023333/" target="_blank" rel="noopener noreferrer">PMID 34023333</a>)</td>
+<td>Reduced male fertility, astheno-teratozoospermia, reduced IFT27</td>
+<td>Hypogonadism and infertility aspect</td>
+</tr>
+<tr>
+<td>Zebrafish (<a href="https://pubmed.ncbi.nlm.nih.gov/31293455/" target="_blank" rel="noopener noreferrer">PMID 31293455</a>)</td>
+<td>Characterization only; LZTFL1 is a negative Hh regulator</td>
+<td>Limited (no mutant phenotype reported in the abstract)</td>
+</tr>
+<tr>
+<td><em>Chlamydomonas</em> (<a href="https://pubmed.ncbi.nlm.nih.gov/34446551/" target="_blank" rel="noopener noreferrer">PMID 34446551</a>)</td>
+<td>BBSome basal-body recruitment and tip reassembly defects; phototaxis defect</td>
+<td>Mechanistic only</td>
+</tr>
+<tr>
+<td>Cellular: patient fibroblasts (<a href="https://pubmed.ncbi.nlm.nih.gov/22510444/" target="_blank" rel="noopener noreferrer">PMID 22510444</a>, 23692385); RPE/IMCD3-type cell knockdown (Seo 2011, <a href="https://pubmed.ncbi.nlm.nih.gov/22072986/" target="_blank" rel="noopener noreferrer">PMID 22072986</a>; exact cell lines not stated in the abstract)</td>
+<td>Absent protein; SHH pathway activation; BBSome trafficking rescue</td>
+<td>Molecular</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Limitations of the models:</strong>
+- Mesoaxial polydactyly and situs inversus have not been reported in the mouse models.
+- Renal phenotypes are under-characterized.</p>
+<p><strong>Resources:</strong> MGI (<em>Lztfl1</em>), IMPC and ZFIN entries were not retrieved.</p>
+<hr />
+<h3>Key sources</h3>
+<ul>
+<li>Marion V et al. <em>J Med Genet</em> 2012;49:317–21. <a href="https://pubmed.ncbi.nlm.nih.gov/22510444/" target="_blank" rel="noopener noreferrer">PMID 22510444</a> (<a href="https://jmg.bmj.com/content/jmedgenet/early/2012/04/16/jmedgenet-2012-100737.full.pdf">full text</a>)</li>
+<li>Schaefer E et al. <em>Clin Genet</em> 2014;85:476–81. <a href="https://pubmed.ncbi.nlm.nih.gov/23692385/" target="_blank" rel="noopener noreferrer">PMID 23692385</a></li>
+<li>Nawaz H et al. <em>Genes (Basel)</em> 2023. <a href="https://pubmed.ncbi.nlm.nih.gov/37239474/" target="_blank" rel="noopener noreferrer">PMID 37239474</a></li>
+<li>Gana S et al. <em>Am J Med Genet A</em> 2024;194:e63723. <a href="https://pubmed.ncbi.nlm.nih.gov/38801250/" target="_blank" rel="noopener noreferrer">PMID 38801250</a></li>
+<li>Seo S et al. <em>PLoS Genet</em> 2011;7:e1002358. <a href="https://pubmed.ncbi.nlm.nih.gov/22072986/" target="_blank" rel="noopener noreferrer">PMID 22072986</a> (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3207910">PMC3207910</a>)</li>
+<li>Jiang J et al. <em>J Genet Genomics</em> 2016;43:381–91. <a href="https://pubmed.ncbi.nlm.nih.gov/27312011/" target="_blank" rel="noopener noreferrer">PMID 27312011</a> (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4925197">PMC4925197</a>)</li>
+<li>Wei Q et al. <em>J Mol Cell Biol</em> 2018. <a href="https://pubmed.ncbi.nlm.nih.gov/30423168/" target="_blank" rel="noopener noreferrer">PMID 30423168</a></li>
+<li>Wei Q et al. <em>Front Physiol</em> 2019. <a href="https://pubmed.ncbi.nlm.nih.gov/31293455/" target="_blank" rel="noopener noreferrer">PMID 31293455</a></li>
+<li>Sun WY et al. <em>PNAS</em> 2021. <a href="https://pubmed.ncbi.nlm.nih.gov/34446551/" target="_blank" rel="noopener noreferrer">PMID 34446551</a></li>
+<li>Huang Q et al. <em>Dev Biol</em> 2021. <a href="https://pubmed.ncbi.nlm.nih.gov/34023333/" target="_blank" rel="noopener noreferrer">PMID 34023333</a></li>
+<li>Downes DJ et al. <em>Nat Genet</em> 2021;53:1606–15 (<a href="https://www.nature.com/articles/s41588-021-00955-3">link</a>); this is the COVID-19 locus, not the ciliopathy</li>
+<li><a href="https://ncbi.nlm.nih.gov/medgen/811538">MedGen C3714980</a>; <a href="https://www.ncbi.nlm.nih.gov/gene/54585">NCBI Gene 54585</a>; <a href="https://panelapp.genomicsengland.co.uk/panels/543/gene/LZTFL1">PanelApp BBS</a>; <a href="https://www.ncbi.nlm.nih.gov/books/NBK1363/">GeneReviews BBS overview NBK1363</a> (<a href="https://pubmed.ncbi.nlm.nih.gov/20301537/" target="_blank" rel="noopener noreferrer">PMID 20301537</a>); <a href="https://rarediseases.org/mondo-disease/bardet-biedl-syndrome-17/">NORD BBS17</a></li>
+</ul>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>13</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>13</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Quoted claims checked</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Quoted claims found in source</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Quoted claims <strong>not</strong> found in source</td>
+<td>0</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>13</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>11</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>References that may not be about this subject</h3>
+<p>These identifiers resolve, so they are not fabrications, but the records they resolve to share almost none of this report's vocabulary. That is a clue and not a verdict - a paper can be relevant in ways its title and abstract do not spell out - so read them before deciding:</p>
+<ul>
+<li><code>PMID:20301537</code> (1 mention) - Bardet-Biedl Syndrome Overview.</li>
+<li>shared terms: syndrome, family</li>
+</ul>
+<p>Weighed against this report's own most characteristic terms: <code>lztfl1</code>, <code>bbs</code>, <code>obesity</code>, <code>gene</code>, <code>polydactyly</code>, <code>situs</code>, <code>disease</code>, <code>renal</code>, <code>inversus</code>, <code>variant</code>, <code>patient</code>, <code>ciliopathy</code>, <code>mesoaxial</code>, <code>ncbi</code>, <code>retinal</code>, <code>stature</code>, <code>syndrome</code>, <code>family</code>, <code>biallelic</code>, <code>loss</code>.</p>
+<p>All extracted references resolved successfully.
+Resolving is not the same as being relevant, though - see the references listed above as possibly off topic.</p>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>39</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>28</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>11</td>
+</tr>
+<tr>
+<td>Terms whose name was checked</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Terms named correctly</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Terms named as a <strong>different</strong> term</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Terms whose name is worth a second look</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Terms the report names something else</h3>
+<p>These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:</p>
+<ul>
+<li><code>GO:0034464</code> (1 mention) - the report calls it "Cellular component: BBSome"; GO calls it <strong>BBSome</strong></li>
+<li><code>CL:0000604</code> (1 mention) - the report calls it "Suggested CL terms:<strong> rod photoreceptor cell"; CL calls it </strong>retinal rod cell**</li>
+</ul>
+<h3>Terms whose name is worth a second look</h3>
+<p>The report's name for these is recognisably related to the term's own name without being one of them. A loose paraphrase reads the same way as a citation of the wrong sibling term - and so does a <em>related</em> synonym, which the ontology records precisely because it names something adjacent rather than the same thing - so these are listed rather than judged:</p>
+<ul>
+<li><code>GO:0060271</code> (1 mention) - the report calls it "Biological process: cilium assembly"; GO calls it <strong>cilium assembly</strong></li>
+</ul>
+<h3>Terms named inconsistently</h3>
+<p>The report gives these identifiers more than one name of its own:</p>
+<ul>
+<li><code>MONDO:1040046</code> - called "LZTFL1-related ciliopathy", "LZTFL1-related ciliopathy, given in the request"</li>
+</ul>
+<h3>Terms the ontology service could not be reached for</h3>
+<p>9 term(s) could not be checked because the ontology service was unreachable (a timeout, 5xx, 408 or 429), not because anything looks wrong with them. Re-run when the service is reachable -- the label cache resumes, so only the unresolved terms are retried:</p>
+<ul>
+<li><code>MONDO:1040046</code> (3 mentions)</li>
+<li><code>HP:0000510</code> (1 mention)</li>
+<li><code>HP:0005732</code> (1 mention)</li>
+<li><code>HP:0001696</code> (1 mention)</li>
+<li><code>HP:0001513</code> (1 mention)</li>
+<li><code>HP:0002342</code> (1 mention)</li>
+<li><code>HP:0000083</code> (1 mention)</li>
+<li><code>HP:0000135</code> (1 mention)</li>
+<li><code>UBERON:0000966</code> (1 mention)</li>
+</ul>
+<h3>Terms whose obsolescence could not be checked</h3>
+<p>7 term(s) resolved, so they exist, but the ontology service was unreachable for the deprecation check -- treat their obsolescence as unknown rather than clean, and re-run to confirm:</p>
+<ul>
+<li><code>HP:0010442</code> (1 mention)</li>
+<li><code>HP:0012207</code> (1 mention)</li>
+<li><code>GO:0032391</code> (1 mention)</li>
+<li><code>CL:0000604</code> (1 mention)</li>
+<li><code>CL:0002518</code> (1 mention)</li>
+<li><code>CL:0000018</code> (1 mention)</li>
+<li><code>CL:0000057</code> (1 mention)</li>
+</ul>
+<h3>Prefixes with no resolver</h3>
+<p>Terms carrying these prefixes were not checked either way, because no configured ontology covers them. An unrecognised prefix may name an ontology this run could not reach as easily as one that does not exist, so nothing here is evidence of fabrication: <code>ORPHA</code>.</p>
+            </article>
+
+            <nav class="report-nav" aria-label="Report navigation">
+                
+                <a href="Lysosomal_Acid_Phosphatase_Deficiency-falcon.html">← Lysosomal Acid Phosphatase Deficiency (Falcon)</a>
+                
+                
+                <a href="Mabry_Syndrome-claude_code.html">Mabry Syndrome (Claude Code) →</a>
+                
+            </nav>
+        </main>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <h2>This Disorder</h2>
+                <ul class="side-links">
+                    
+                    <li><a href="../disorders/LZTFL1-Related_Ciliopathy.html#literature-summaries">Disorder page ↗</a></li>
+                    
+                    <li><a href="index.html">All research reports</a></li>
+                    
+                    <li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/LZTFL1-Related_Ciliopathy-deep-research-claude_code.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+                    
+                </ul>
+            </div>
+
+            
+            <div class="side-card">
+                <h2>Other Reports</h2>
+                <ul class="side-links">
+                    
+                    <li>
+                        
+                        <span class="provider-pill provider-claude-code" aria-current="page">Claude Code</span>
+                        <span class="current"> (this report)</span>
+                        
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+</body>
+</html>

@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anisakiasis · Claude Code · Deep Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+                :root {
+            /* Canonical dismech editorial palette — single source of truth.
+               Included by all page templates via Jinja2 include. */
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+            --max-width: 960px;
+            /* Legacy aliases */
+            --primary: var(--teal);
+            --primary-light: #0eb5c3;
+            --primary-dark: #006e79;
+            --secondary: #6366f1;
+            --bg: var(--gray-50);
+            --card-bg: #ffffff;
+            --card: #ffffff;
+            --text: var(--gray-800);
+            --text-muted: var(--gray-600);
+            --border: var(--gray-200);
+            --accent: var(--teal);
+            --accent-orange: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-sky: #0ea5e9;
+            --tree-border: var(--teal-light);
+            --chip-bg: #e0f2fe;
+            --chip-text: #0369a1;
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+                /* Reader-facing AI-curation / not-medical-advice disclaimer.
+           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
+           (grey, not amber) so it reads as distinct from the pre-alpha
+           ".notice-banner" it may sit alongside. Palette variables carry literal
+           fallbacks so this partial also renders correctly in templates that do
+           not include _palette.css.j2. */
+        .dismech-disclaimer {
+            /* Flex rather than an absolutely positioned button: the dismiss
+               control stays in flow, so it can never overlap the text however
+               the bar wraps on a narrow screen. */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 10px 16px;
+            background: var(--gray-100, #f3f4f6);
+            color: var(--gray-700, #374151);
+            border-bottom: 1px solid var(--gray-300, #d1d5db);
+            font-family: inherit;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* `display: flex` above outranks the UA rule for the `hidden`
+           attribute, so dismissal needs this to actually hide the bar. */
+        .dismech-disclaimer[hidden] {
+            display: none;
+        }
+
+        .dismech-disclaimer p {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: var(--max-width, 960px);
+            margin: 0 auto;
+        }
+
+        .dismech-disclaimer strong {
+            color: var(--gray-900, #111827);
+        }
+
+        .dismech-disclaimer a {
+            color: var(--primary, #00838f);
+            text-decoration: underline;
+        }
+
+        /* Hidden until the script confirms it can act on a click, so a reader
+           without JavaScript is never shown a dead control. */
+        .dismech-disclaimer-dismiss {
+            display: none;
+        }
+
+        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+            display: flex;
+            flex: 0 0 auto;
+            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
+               rightmost ~33px of every page that embeds the annotation client
+               (disorder.html.j2, module.html.j2) and swallows clicks there. The
+               offset is applied on every surface for consistency; it is only
+               whitespace on the pages without the client. Measured in headless
+               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
+            margin-right: 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dismech-disclaimer-dismiss:hover {
+            background: var(--gray-300, #d1d5db);
+        }
+
+        .dismech-disclaimer-dismiss:focus-visible {
+            outline: 2px solid var(--primary, #00838f);
+            outline-offset: 2px;
+        }
+
+        /* The button's footprint (28px wide + 28px clearance) sits only on the
+           right, so the centred text lands about half that left of true centre.
+           Mirroring the footprint fixes it, but costs the same width again — so
+           it is only applied where there is room to spare. Below this, a small
+           optical offset beats losing 56px of text width on a phone. */
+        @media (min-width: 900px) {
+            .dismech-disclaimer.is-dismissible::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 28px;
+                margin-left: 28px;
+            }
+        }
+
+        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
+           be dismissed for the session; this cannot, so the page never ends up
+           carrying no disclaimer at all. */
+        .dismech-disclaimer-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--gray-600, #4b5563);
+        }
+
+        /* `p.` is load-bearing. Both templates that use this partial also define
+           `.page-footer a` (teal, no underline) — equal specificity, but declared
+           thousands of lines later, so it would win. The extra type selector puts
+           this rule ahead of it. */
+        p.dismech-disclaimer-footer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--gray-800);
+            line-height: 1.7;
+            background:
+                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
+                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .report-subtitle {
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.75rem;
+        }
+
+        .report-date {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 999px;
+            color: var(--gray-700);
+        }
+
+        .meta-chip-prompt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.92em;
+        }
+
+        a.meta-chip-link {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        a.meta-chip-link:hover {
+            border-color: var(--teal-light);
+            text-decoration: none;
+        }
+
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        
+        .provider-pill.provider-edison {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        
+        .provider-pill.provider-asta {
+            border-color: #d9f99d;
+            background: #f7fee7;
+            color: #3f6212;
+        }
+        
+        .provider-pill.provider-openai {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        
+        .provider-pill.provider-cyberian {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        
+        .provider-pill.provider-perplexity {
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+        
+        .provider-pill.provider-claude-code {
+            border-color: #f3c2b3;
+            background: #fdf2ee;
+            color: #b8451f;
+        }
+        
+        .provider-pill.provider-antigravity {
+            border-color: #99f6e4;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        
+        .provider-pill.provider-unsloth-studio {
+            border-color: #fde68a;
+            background: #fffbeb;
+            color: #92400e;
+        }
+        
+        .provider-pill.provider-fallback {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        .provider-pill.provider-openscientist {
+            border-color: #c4b5fd;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        
+        .provider-pill.provider-other {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+
+        .report-body {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1.6rem 1.8rem;
+            overflow-wrap: break-word;
+        }
+
+        .report-body h1,
+        .report-body h2,
+        .report-body h3,
+        .report-body h4 {
+            color: var(--gray-900);
+            line-height: 1.25;
+            margin: 1.4rem 0 0.6rem;
+        }
+
+        .report-body h1 { font-size: 1.5rem; }
+        .report-body h2 { font-size: 1.25rem; }
+        .report-body h3 { font-size: 1.08rem; }
+
+        .report-body h1:first-child,
+        .report-body h2:first-child,
+        .report-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-body p,
+        .report-body ul,
+        .report-body ol,
+        .report-body table,
+        .report-body blockquote,
+        .report-body pre {
+            margin-bottom: 1rem;
+        }
+
+        .report-body ul,
+        .report-body ol {
+            padding-left: 1.4rem;
+        }
+
+        .report-body a {
+            word-break: break-word;
+        }
+
+        .report-body table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-body th,
+        .report-body td {
+            border: 1px solid var(--gray-200);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-body thead {
+            background: var(--teal-50);
+        }
+
+        .report-body pre {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+
+        .report-body code {
+            font-size: 0.9em;
+        }
+
+        .report-body blockquote {
+            border-left: 3px solid var(--teal-light);
+            padding-left: 1rem;
+            color: var(--gray-600);
+        }
+
+        .report-body img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wide tables are collapsed by default and scroll horizontally when open. */
+        .report-body details.report-table {
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .report-body details.report-table > summary {
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--teal);
+            user-select: none;
+        }
+
+        .report-body details.report-table[open] > summary {
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .report-body .report-table-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .report-body details.report-table table {
+            margin-bottom: 0;
+        }
+
+        /* In-text citation links to the reference list. */
+        .report-body a[href^="#ref-"] {
+            color: var(--teal);
+            border-bottom: 1px dotted var(--teal-light);
+        }
+
+        .report-body a[href^="#ref-"]:hover {
+            text-decoration: none;
+            border-bottom-style: solid;
+        }
+
+        /* Keep an anchored reference clear of the sticky nav when jumped to. */
+        .report-body a[id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .side-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1rem 1.1rem;
+        }
+
+        .side-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--teal);
+            margin-bottom: 0.7rem;
+        }
+
+        .side-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .side-links a {
+            color: var(--gray-700);
+        }
+
+        .side-links a:hover {
+            color: var(--teal);
+        }
+
+        .side-links .current {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .side-links .provider-pill {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-nav a {
+            max-width: 45%;
+        }
+
+        .report-nav .disabled {
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1.3rem 1rem 2.5rem;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .report-body {
+                padding: 1.2rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+    <p>
+        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+    </p>
+    <button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</aside>
+
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+    <style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+    <div class="dm-nav-inner">
+        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+        <ul class="dm-nav-links">
+            <li><a href="../../app/index.html">Browse</a></li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Disorders</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Mechanisms</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/modules/index.html">Modules</a></li>
+                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                        <li><a href="../../pages/genes/index.html">Genes</a></li>
+                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                        <li><a href="../../app/models/index.html">Computational models</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu active">
+                    <summary>Research</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                        <li><a href="../../pages/projects/index.html">Projects</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Data</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                        <li><a href="../../downloads/index.html">Downloads</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Docs</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../details/index.html">Documentation</a></li>
+                        <li><a href="../../contributing/index.html">How to contribute</a></li>
+                        <li><a href="../../elements/index.html">Schema</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        </ul>
+    </div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+
+    <div class="layout">
+        <main>
+            <div class="breadcrumb">
+                <a href="../../index.html">Home</a>
+                <span> / </span>
+                <a href="index.html">Deep Research</a>
+                <span> / </span>
+                <span>Anisakiasis</span>
+            </div>
+
+            <header class="report-header">
+                <h1>Anisakiasis</h1>
+                
+                <p class="report-subtitle">Anisakiasis (MONDO:0015200): Disease Knowledge-Base Research Report</p>
+                
+                
+                <div class="report-date">2026-12-03</div>
+                
+                <div class="report-meta">
+                    <span class="provider-pill provider-claude-code">Claude Code</span>
+                    
+                    
+                    <a class="meta-chip meta-chip-link" href="http://purl.obolibrary.org/obo/MONDO_0015200" target="_blank" rel="noopener noreferrer">MONDO:0015200</a>
+                    
+                    
+                    
+                    <span class="meta-chip">Model: claude-haiku-5-5, claude-opus-5-5</span>
+                    
+                    
+                    <span class="meta-chip">37 citations</span>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+                        <a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+                        <code>f452f0a9c7e3</code>
+                    </span>
+                    
+                </div>
+            </header>
+
+            <article class="report-body">
+                <h1>Anisakiasis (<a href="http://purl.obolibrary.org/obo/MONDO_0015200" target="_blank" rel="noopener noreferrer">MONDO:0015200</a>): Disease Knowledge-Base Research Report</h1>
+<p><strong>How I read the request:</strong> Anisakiasis is a parasitic infection carried in food. <strong>It has no causal human gene.</strong> The disease is caused by third-stage (L3) larvae of nematodes in the family Anisakidae, chiefly <em>Anisakis simplex</em> sensu stricto and <em>A. pegreffii</em>. I followed <a href="http://purl.obolibrary.org/obo/MONDO_0015200" target="_blank" rel="noopener noreferrer">MONDO:0015200</a>. The template's genetic sections are marked "not applicable" where that is true. I report the host susceptibility data (HLA associations) that I could find.</p>
+<p><strong>Method and limits:</strong> I could not run direct PubMed E-utilities queries in this session; the command needed approval. All evidence comes from web searches that returned PubMed, PMC, CDC, FDA, journal and ontology pages. PMIDs are given only where a retrieved page showed them. Quoted text is copied from the retrieved abstract or page snippets. I did not read most full texts. I have not invented HPO, GO, CL, UBERON or NCIT IDs; ontology suggestions are given as term labels to be checked against each ontology.</p>
+<hr />
+<h2>1. Disease Information</h2>
+<p><strong>Overview.</strong> Anisakiasis (anisakidosis) is a zoonotic fish-borne disease. It is acquired by eating raw or undercooked marine fish or squid that carry anisakid L3 larvae. CDC states: "After ingestion by humans, the anisakid larvae penetrate the gastric and intestinal mucosa, causing the symptoms of anisakiasis" (<a href="https://www.cdc.gov/dpdx/anisakiasis/index.html">CDC DPDx</a>). There are two clinical sides to the disease:
+- <strong>Infection:</strong> gastric, intestinal or ectopic invasion by live larvae.
+- <strong>Hypersensitivity:</strong> gastro-allergic anisakiasis, urticaria and anaphylaxis.</p>
+<p>Audicana &amp; Kennedy note that "Not only may allergic symptoms arise from infection by the parasites ('gastroallergic anisakiasis'), but true anaphylactic reactions can also occur following exposure to allergens from dead worms" (<a href="https://pubmed.ncbi.nlm.nih.gov/18400801/" target="_blank" rel="noopener noreferrer">PMID 18400801</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/18400801/">PubMed</a>).</p>
+<p><strong>Identifiers</strong> (cross-references from <a href="https://rarediseases.org/mondo-disease/anisakiasis/">GARD/NORD record</a>, <a href="https://disease-ontology.org/term/DOID:7033">Disease Ontology DOID:7033</a>, <a href="https://meshb.nlm.nih.gov/record/ui?ui=D017129">MeSH D017129</a>, <a href="https://gesund.bund.de/en/icd-code-suche/b81-0">ICD-10 B81.0</a>, <a href="https://iegext02.helmholtz-munich.de/phenodis/disease/show/291">Phenodis/Orphanet</a>):</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MONDO</td>
+<td><a href="http://purl.obolibrary.org/obo/MONDO_0015200" target="_blank" rel="noopener noreferrer">MONDO:0015200</a></td>
+</tr>
+<tr>
+<td>Orphanet</td>
+<td><a href="https://bioregistry.io/ORPHA:1070" target="_blank" rel="noopener noreferrer">ORPHA:1070</a></td>
+</tr>
+<tr>
+<td>ICD-10 / ICD-10-CM</td>
+<td>B81.0 (Anisakiasis; covers <em>Anisakis</em> and <em>Pseudoterranova</em> infection)</td>
+</tr>
+<tr>
+<td>MeSH</td>
+<td>D017129</td>
+</tr>
+<tr>
+<td>DOID</td>
+<td><a href="http://purl.obolibrary.org/obo/DOID_7033" target="_blank" rel="noopener noreferrer">DOID:7033</a></td>
+</tr>
+<tr>
+<td>GARD</td>
+<td>693</td>
+</tr>
+<tr>
+<td>UMLS</td>
+<td>C0162576</td>
+</tr>
+<tr>
+<td>SNOMED CT</td>
+<td>442652006</td>
+</tr>
+<tr>
+<td>OMIM</td>
+<td>none (not a Mendelian disease)</td>
+</tr>
+<tr>
+<td>ICD-11</td>
+<td>not retrieved</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Synonyms:</strong> anisakidosis; <em>Anisakis simplex</em> infection; herring-worm disease (common usage, not retrieved from a source); gastric, intestinal and ectopic anisakiasis; gastro-allergic anisakiasis (allergic form).</p>
+<p><strong>Data source type.</strong> The evidence is mostly aggregated. It comes from case reports and series, claims databases (e.g., the Japan JMDC claims study) and national hospital-discharge registries (Spain CMBD). It does not come from individual-level EHR resources.</p>
+<hr />
+<h2>2. Etiology</h2>
+<p><strong>Causal factor (infectious):</strong>
+- Live anisakid L3 larvae, mainly <em>A. simplex</em> s.s. and <em>A. pegreffii</em>. A 2022 cetacean study notes that "A. simplex (sensu stricto) and A. pegreffii are so far found to play a zoonotic role in humans" (<a href="https://pubmed.ncbi.nlm.nih.gov/35953527/" target="_blank" rel="noopener noreferrer">PMID 35953527</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/35953527/">PubMed</a>).
+- <em>Pseudoterranova decipiens</em> s.l. causes the related pseudoterranovosis, which is also coded under B81.0 (<a href="https://www.cdc.gov/dpdx/anisakiasis/index.html">CDC DPDx</a>).
+- The allergic form can be triggered by larval allergens even when the larvae are dead, through food, air or skin contact (<a href="https://pubmed.ncbi.nlm.nih.gov/18400801/" target="_blank" rel="noopener noreferrer">PMID 18400801</a>).</p>
+<p><strong>Environmental and behavioral risk factors:</strong>
+- Eating raw, marinated, lightly salted, smoked or undercooked fish or squid (sushi, sashimi, ceviche, marinated anchovies).
+- Recent work links the rise in Western case reports to the "increasing popularity of ingesting raw fish in Western countries" (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10213583">PMC review</a>).
+- <strong>Sex and age:</strong> male sex and older age were associated with symptomatic gastric anisakiasis in a 264-patient Japanese multicenter cohort (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10353124/">BMC Gastroenterol 2023, PMC10353124</a>).
+- <strong>Occupation:</strong> fish-processing work is a candidate exposure for sensitization. However, a Croatian study of fish-processing workers framed the risk as "behavioral instead of occupational" (<a href="https://pubmed.ncbi.nlm.nih.gov/31986138/" target="_blank" rel="noopener noreferrer">PMID 31986138</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7004557">PMC7004557</a>).</p>
+<p><strong>Genetic (host) risk factors.</strong> These concern susceptibility to sensitization or allergy, not the infection itself.
+- <strong>HLA class II haplotype:</strong> "Association of hypersensitivity to the nematode <em>Anisakis simplex</em> with HLA class II DRB1<em>1502-DQB1</em>0601 haplotype" (Human Immunology 2000; DOI 10.1016/s0198-8859(99)00167-6; <a href="https://www.scilit.net/publications/c19c31b956286006e5fcb13c5fb1d2e5">record</a>). I could not access the abstract.
+- <strong>HLA-DRB1 alleles in Croatia:</strong> in the Croatian cohort, "six HLA alleles within the DRB1 gene were significantly associated with seropositivity" (<a href="https://pubmed.ncbi.nlm.nih.gov/31986138/" target="_blank" rel="noopener noreferrer">PMID 31986138</a>). The specific alleles were not retrieved.
+- No GWAS loci were found.</p>
+<p><strong>Protective factors:</strong>
+- Freezing or cooking the fish (see §13).
+- In the Japanese gastric cohort, gastric mucosal atrophy and diabetes were more common in the asymptomatic group (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10353124/">PMC10353124</a>). This is an association, not a demonstrated protective effect.
+- No protective genetic variants were found.</p>
+<p><strong>Gene–environment interaction.</strong> The HLA-DRB1 associations need exposure to the parasite or its allergens before they can show. Beyond that inference, no formal G×E studies were found.</p>
+<hr />
+<h2>3. Phenotypes</h2>
+<p>Sources: <a href="https://www.cdc.gov/anisakiasis/about/">CDC About Anisakiasis</a>, <a href="https://www.cdc.gov/dpdx/anisakiasis/index.html">CDC DPDx</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/18400801/" target="_blank" rel="noopener noreferrer">PMID 18400801</a>, a Japanese gastric endoscopy series (<a href="https://www.jstage.jst.go.jp/article/gee1973b/27/11/27_11_2306/_article/-char/en">J-STAGE</a>), <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10353124/">PMC10353124</a>, <a href="https://www.cdc.gov/anisakiasis/hcp/clinical-care">CDC Clinical Care</a>, CT series (<a href="https://link.springer.com/doi/10.1007/s00261-014-0075-3">Springer Abdom Imaging 2014</a>) and <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6579956/">Spain CID 2019, PMC6579956</a>.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>Type</th>
+<th>Onset / course</th>
+<th>Frequency and evidence</th>
+<th>Suggested HPO label</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Severe epigastric / abdominal pain</td>
+<td>Symptom</td>
+<td>Acute, "usually within hours after ingestion" (CDC DPDx)</td>
+<td>"Epigastric pain was always complained of" (29-patient Japanese gastric series)</td>
+<td>Abdominal pain; Epigastric pain</td>
+</tr>
+<tr>
+<td>Nausea, vomiting</td>
+<td>Symptom</td>
+<td>Acute</td>
+<td>Common (CDC)</td>
+<td>Nausea; Vomiting</td>
+</tr>
+<tr>
+<td>Abdominal distension, diarrhea, blood and mucus in stool, mild fever</td>
+<td>Symptom / sign</td>
+<td>Acute to subacute</td>
+<td>Listed by CDC; frequency not quantified</td>
+<td>Abdominal distention; Diarrhea; Hematochezia; Fever</td>
+</tr>
+<tr>
+<td>Tingling sensation in mouth or throat (larva moving)</td>
+<td>Symptom</td>
+<td>During or after the meal</td>
+<td>Occasional (CDC)</td>
+<td>Paresthesia (oral)</td>
+</tr>
+<tr>
+<td>Urticaria, pruritus, angioedema</td>
+<td>Sign (allergic)</td>
+<td>Acute, hours after the meal</td>
+<td>"urticaria appeared in some cases" (Japanese gastric series); central to gastro-allergic anisakiasis</td>
+<td>Urticaria; Pruritus; Angioedema</td>
+</tr>
+<tr>
+<td>Anaphylaxis</td>
+<td>Sign (allergic)</td>
+<td>Acute; severe</td>
+<td>"infrequently" (CDC)</td>
+<td>Anaphylactic shock</td>
+</tr>
+<tr>
+<td>Small bowel obstruction / ileus</td>
+<td>Sign</td>
+<td>1–7 days</td>
+<td>Most common complication of intestinal disease in a Japanese inpatient database (per <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10213583">PMC10213583</a>)</td>
+<td>Intestinal obstruction</td>
+</tr>
+<tr>
+<td>Eosinophilic granulomatous enteritis that mimics Crohn's disease</td>
+<td>Sign / pathology</td>
+<td>1–2 weeks after infection</td>
+<td>CDC DPDx</td>
+<td>Eosinophilic enteritis (verify)</td>
+</tr>
+<tr>
+<td>Intestinal perforation</td>
+<td>Sign</td>
+<td>Rare</td>
+<td>CDC DPDx</td>
+<td>Intestinal perforation</td>
+</tr>
+<tr>
+<td>Ascites, severe submucosal edema on CT</td>
+<td>Imaging</td>
+<td>Acute intestinal form</td>
+<td>Present in all 21 intestinal cases in one CT series</td>
+<td>Ascites; Bowel wall thickening (verify)</td>
+</tr>
+<tr>
+<td>Gastric mucosal edema, erythema, petechiae at the larval site</td>
+<td>Endoscopic</td>
+<td>Acute</td>
+<td>"often seen"</td>
+<td>Gastric mucosal erythema (verify)</td>
+</tr>
+<tr>
+<td>Peripheral eosinophilia</td>
+<td>Laboratory</td>
+<td>Variable</td>
+<td>"infrequent" in gastric anisakiasis (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10353124/">PMC10353124</a>)</td>
+<td>Eosinophilia</td>
+</tr>
+<tr>
+<td>Raised total IgE and <em>Anisakis</em>-specific IgE</td>
+<td>Laboratory</td>
+<td>Rises over days to weeks</td>
+<td>Ani s 1 IgE in roughly 85–100% of infected patients (<a href="https://arpi.unipi.it/bitstream/11568/866792/5/Parasite%20ImmunologyversioneTesto.pdf">Parasite Immunol, arpi.unipi.it</a>)</td>
+<td>Elevated circulating IgE level</td>
+</tr>
+<tr>
+<td>Asymptomatic carriage</td>
+<td>—</td>
+<td>—</td>
+<td>13% of larva-confirmed cases in the Japan claims study (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9514333/">PMC9514333</a>); 17 of 34,727 screening endoscopies (0.049%) (<a href="https://www.jstage.jst.go.jp/article/jhep/52/4/52_2024-16/_article">J-STAGE 2024</a>)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Eosinophilic esophagitis (rare presentation)</td>
+<td>Pathology</td>
+<td>—</td>
+<td>Case report, <a href="https://pubmed.ncbi.nlm.nih.gov/28144618/" target="_blank" rel="noopener noreferrer">PMID 28144618</a> (<a href="https://pubmed.ncbi.nlm.nih.gov/28144618/">PubMed</a>)</td>
+<td>Eosinophilic esophagitis</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Age of onset:</strong> adulthood; any age of raw-fish consumers can be affected. <strong>Severity:</strong> variable, from asymptomatic to life-threatening anaphylaxis or perforation.</p>
+<p><strong>Quality of life:</strong> no EQ-5D or SF-36 data were found. The impact is mostly short-term pain and disability. Hospitalized cases in Spain had a median stay of 5 days (PMC6579956). Patients sensitized to the allergens may be left with lasting dietary restrictions; this is inferred, not quantified.</p>
+<hr />
+<h2>4. Genetic / Molecular Information</h2>
+<ul>
+<li><strong>Causal genes, pathogenic variants, ACMG classification, allele frequencies, somatic/germline origin:</strong> not applicable. The disease is not genetic.</li>
+<li><strong>Modifier or host susceptibility loci:</strong> HLA-DRB1 (DRB1<em>1502–DQB1</em>0601 haplotype; other DRB1 alleles in Croatian workers) for sensitization or hypersensitivity (Hum Immunol 2000; <a href="https://pubmed.ncbi.nlm.nih.gov/31986138/" target="_blank" rel="noopener noreferrer">PMID 31986138</a>). These are susceptibility associations, not causal variants.</li>
+<li><strong>Epigenetic changes and chromosomal abnormalities:</strong> none reported.</li>
+<li><strong>Pathogen molecular information (relevant to the knowledge base):</strong> the main allergens of the parasite, from a <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5482935">PMC review, PMC5482935</a> and the <a href="https://www.thermofisher.com/phadia/us/en/resources/allergen-encyclopedia/p4.html">Thermo Fisher allergen encyclopedia, p4</a>:</li>
+<li><strong>Ani s 1:</strong> serine protease inhibitor; major, species-specific allergen; IgE binding in 60–85% of sensitized patients.</li>
+<li><strong>Ani s 3:</strong> tropomyosin; cross-reacts with dust mite, crustacean and insect tropomyosins; heat-stable; positivity appears to correlate with clinical severity.</li>
+<li><strong>Ani s 4:</strong> cysteine-protease inhibitor; recognized by 27–40% of sensitized patients.</li>
+<li><strong>Ani s 7:</strong> "the most important excretory Anisakis allergen"; recombinant Ani s 7 was positive in 47 of 49 (95.9%) allergic patients.</li>
+<li><strong>General:</strong> many <em>Anisakis</em> allergens are reported to resist heat and digestive enzymes.</li>
+</ul>
+<hr />
+<h2>5. Environmental Information</h2>
+<ul>
+<li><strong>Infectious agent:</strong> <em>Anisakis simplex</em> s.s. and <em>A. pegreffii</em> (family Anisakidae, order Rhabditida/Ascaridida); <em>Pseudoterranova decipiens</em> s.l. causes a related disease. I did not retrieve NCBI Taxonomy IDs; <em>A. simplex</em> is commonly cited as taxid 6269, which needs verification.</li>
+<li><strong>Life cycle</strong> (<a href="https://www.cdc.gov/dpdx/anisakiasis/index.html">CDC DPDx</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9372146">PMC9372146</a>):</li>
+<li>Cetaceans are the definitive hosts for <em>A. simplex</em> s.l.; pinnipeds are the definitive hosts for <em>Pseudoterranova</em>.</li>
+<li>Krill (Euphausiids) are among the most important first intermediate hosts. Fish and squid act as intermediate or paratenic hosts.</li>
+<li>Humans are accidental hosts in which the larvae do not mature. Larvae reportedly "die within approximately one week in the human body" (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3888701/">PMC case report</a>).</li>
+<li><strong>Lifestyle factors:</strong> culinary habits involving raw fish. Spanish hospitalizations clustered in the northwest inland regions, consistent with eating marinated anchovies (PMC6579956).</li>
+<li><strong>Toxins and pollution:</strong> none relevant.</li>
+</ul>
+<hr />
+<h2>6. Mechanism / Pathophysiology</h2>
+<p><strong>Ordered causal chain</strong></p>
+<ol>
+<li>A person eats raw or undercooked fish or squid that contains viable L3 larvae (CDC). This <strong>leads to</strong> the larvae arriving live in the stomach.</li>
+<li>The larvae penetrate the gastric or intestinal mucosa ("penetrate the gastric and intestinal mucosa", CDC DPDx). This <strong>results in</strong> mechanical injury and the local release of excretory/secretory (E/S) products, including protease inhibitors such as Ani s 1 and Ani s 4. That these products drive tissue injury is <em>inferred</em> from their known biochemistry, not directly demonstrated in humans.</li>
+<li><strong>Branch A, first-time (primary) exposure.</strong> Larval antigens prime a Th2-polarized response, producing IgE that targets Ani s 1 and Ani s 7. Th2 dominance is shown in mouse studies (<a href="https://frontiersin.org/article/10.3389/fimmu.2018.02055/full">Frontiers Immunol 2018</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5468942">PMC5468942</a>).</li>
+<li><strong>Branch B, previously sensitized host.</strong> In a re-exposed host, larval antigens cross-link mast-cell-bound IgE. This <strong>leads to</strong> acute urticaria, angioedema or anaphylaxis, called gastro-allergic anisakiasis (<a href="https://pubmed.ncbi.nlm.nih.gov/18400801/" target="_blank" rel="noopener noreferrer">PMID 18400801</a>). Allergens from dead larvae can trigger this branch too.</li>
+<li>A larva lodged in the gastric wall <strong>leads to</strong> local edema, erythema and petechiae, with acute epigastric pain within hours (Japanese endoscopy series; CDC).</li>
+<li>If the larva passes into the bowel, it <strong>leads to</strong> "a severe eosinophilic granulomatous response … 1 to 2 weeks following infection" (CDC). This <strong>results in</strong> marked submucosal edema, segmental wall thickening and ascites (CT series).</li>
+<li><strong>Downstream outcomes:</strong></li>
+<li>Branch to luminal narrowing, which leads to small-bowel obstruction.</li>
+<li>Rarely, perforation.</li>
+<li>Or ongoing inflammation that mimics Crohn's disease or a tumor.</li>
+<li>The larva dies within about a week, so most cases resolve on their own.</li>
+</ol>
+<p><strong>Supporting detail</strong>
+- <strong>Immune involvement:</strong> type 2 (Th2) immunity, IgE and mast cells, and eosinophilic infiltration. Early lesions in a rat model of <em>A. pegreffii</em> infection were mainly neutrophils with occasional eosinophils. Th1/Th2 co-existence has also been reported.
+- <strong>Cell types (suggested CL labels):</strong>
+  - eosinophil
+  - neutrophil
+  - mast cell
+  - macrophage
+  - T-helper 2 cell
+  - B cell / IgE-secreting plasma cell
+  - gastric and intestinal epithelial cells
+- <strong>Suggested GO biological process labels:</strong>
+  - type 2 immune response
+  - immunoglobulin E production / IgE-mediated immune response
+  - eosinophil chemotaxis / eosinophil activation
+  - mast cell degranulation
+  - granuloma formation
+  - inflammatory response
+  - response to nematode
+- <strong>Protein dysfunction:</strong> host proteins are not defective. Parasite protease inhibitors (Ani s 1: serine; Ani s 4: cysteine) may interfere with host proteases; this is inferred.
+- <strong>Metabolic, epigenetic, omics, single-cell and CRISPR data:</strong> no human studies found.</p>
+<hr />
+<h2>7. Anatomical Structures Affected</h2>
+<ul>
+<li><strong>Primary organs:</strong></li>
+<li>stomach (gastric anisakiasis is most common in Japan)</li>
+<li>small intestine, especially the ileum</li>
+<li>colon</li>
+<li><strong>Ectopic sites:</strong> omentum and peritoneal cavity (MeSH scope note: "intestines or omentum"); esophagus (<a href="https://pubmed.ncbi.nlm.nih.gov/28144618/" target="_blank" rel="noopener noreferrer">PMID 28144618</a>).</li>
+<li><strong>Secondary or systemic involvement:</strong> skin (urticaria) and systemic anaphylaxis; peritoneum (ascites).</li>
+<li><strong>Body systems:</strong> digestive and immune systems; skin.</li>
+<li><strong>Tissues:</strong> gastrointestinal mucosa and submucosa. Severe submucosal edema is the characteristic CT finding.</li>
+<li><strong>Cell compartments (GO CC):</strong> extracellular region and secreted E/S allergens; mast-cell secretory granules (inferred).</li>
+<li><strong>Suggested UBERON labels:</strong></li>
+<li>stomach</li>
+<li>ileum</li>
+<li>small intestine</li>
+<li>colon</li>
+<li>omentum</li>
+<li>peritoneal cavity</li>
+<li>esophagus</li>
+<li>skin of body</li>
+<li><strong>Lateralization:</strong> not applicable. Lesions are usually solitary and focal at the larval site, with segmental bowel involvement.</li>
+</ul>
+<hr />
+<h2>8. Temporal Development</h2>
+<ul>
+<li><strong>Onset:</strong></li>
+<li>Gastric and allergic forms: acute, within hours of the meal (CDC).</li>
+<li>Intestinal form: delayed, from several days up to 1–2 weeks (CDC).</li>
+<li><strong>Progression and course:</strong> acute and self-limited, because the larva dies within about a week (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3888701/">PMC3888701</a>). Persistent severe stenosis may need surgery if it has not improved after 1–2 weeks of conservative care.</li>
+<li><strong>Remission:</strong> spontaneous, or after endoscopic removal of the larva.</li>
+<li><strong>Allergic course:</strong> specific IgE can be tracked over months after gastro-allergic episodes. Daschner and colleagues followed total and specific IgE at 24 h and at 1, 4, 6 and 10 months (<a href="https://www.elsevier.es/es-revista-allergologia-et-immunopathologia-105-articulo-what-does-anisakis-simplex-parasitism-13003995">Allergol Immunopathol</a>). Repeated episodes can occur with re-exposure.</li>
+<li><strong>Critical window:</strong> early endoscopy, ideally within hours, gives the best chance of finding and removing the larva.</li>
+</ul>
+<hr />
+<h2>9. Inheritance and Population</h2>
+<ul>
+<li><strong>Inheritance, penetrance, anticipation, founder effects and carrier frequency:</strong> not applicable (infectious disease).</li>
+<li><strong>Japan:</strong></li>
+<li>Estimated 19,737 cases per year in 2018–2019 (21,511 in 2018 and 17,962 in 2019), from JMDC claims coded B81.0. Official food-poisoning statistics recorded only 478 and 336 cases, "&lt;1/40" of the estimate (Sugiyama et al., <em>Emerg Infect Dis</em> 2022; <a href="https://pubmed.ncbi.nlm.nih.gov/36148963/" target="_blank" rel="noopener noreferrer">PMID 36148963</a>; <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9514333/">PMC9514333</a>).</li>
+<li>Anisakis allergy was not a registrable disease name in Japanese claims until 2021, so allergy cases are undercounted.</li>
+<li><strong>Spain:</strong></li>
+<li>Second-highest reported incidence after Japan.</li>
+<li>2,471 hospital discharges in 1997–2015; median cost about €2,900; median stay 5 days; fatal outcome in 0.5% (Herrador et al., <em>Clin Infect Dis</em> 2019; <a href="https://pubmed.ncbi.nlm.nih.gov/30281078/" target="_blank" rel="noopener noreferrer">PMID 30281078</a>; PMC6579956).</li>
+<li><strong>Global:</strong></li>
+<li>Orphanet-derived estimated worldwide incidence of 0.32 per 100,000 (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10213583">PMC10213583</a>).</li>
+<li>Phenodis/Orphanet lists a prevalence of 3.8 per 100,000.</li>
+<li>Sensitization in the general population "seems to be considerably higher" than clinical disease.</li>
+<li><strong>Geography:</strong> highest in Japan and Spain; also reported in Italy (<em>A. pegreffii</em>; <a href="https://wwwnc.cdc.gov/eid/article/19/3/12-1017">CDC EID 2013</a>), Korea, the Netherlands and other coastal raw-fish cultures. A critical global review is Shamsi &amp; Barton 2023, <a href="https://pubmed.ncbi.nlm.nih.gov/37233816/" target="_blank" rel="noopener noreferrer">PMID 37233816</a> (<a href="https://www.pubmed.gov/37233816/">PubMed</a>).</li>
+<li><strong>Sex and age:</strong> in Japanese screening and symptomatic cohorts, patients were mostly men, with a median age of 63 in the screening series. Older age and male sex were associated with symptomatic disease.</li>
+</ul>
+<hr />
+<h2>10. Diagnostics</h2>
+<ul>
+<li><strong>History:</strong> recent eating of raw or undercooked fish or squid is the key clue (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10213583">PMC10213583</a>).</li>
+<li><strong>Endoscopy (EGD):</strong> the diagnostic and therapeutic standard for gastric disease, by direct visualization and removal of the larva.</li>
+<li><strong>Imaging (CT or ultrasound) for intestinal disease:</strong></li>
+<li>Characteristic findings: severe submucosal edema with ascites, and a long segment of symmetric wall thickening with luminal narrowing (Abdom Imaging 2014).</li>
+<li><strong>Versus Crohn's disease:</strong> anisakiasis shows greater wall edema, fat stranding, proximal dilatation, the "clamp sign" and ascites.</li>
+<li><strong>Serology and allergy tests:</strong></li>
+<li>Anti-Ani s 1 IgE: sensitivity 86%, specificity 90% for anisakidosis (Daschner; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC321343">PMC321343</a>).</li>
+<li>Skin prick test and <em>Anisakis</em>-specific IgE above 17.5 kU/L were reliable for gastro-allergic anisakiasis in a Korean study (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4021241">PMC4021241</a>).</li>
+<li>IgE, IgG and IgG4 are higher in gastro-allergic anisakiasis than in sensitized patients with chronic urticaria (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3676975">PMC3676975</a>).</li>
+<li>Recombinant Ani s 1 and Ani s 7 assays help separate true sensitization from tropomyosin cross-reactivity.</li>
+<li><strong>Pathology:</strong> eosinophilic granulomatous inflammation around larval remnants. Morphological species identification is limited, so molecular (PCR) identification is used more and more (Shamsi &amp; Barton 2023).</li>
+<li><strong>Laboratory findings:</strong> eosinophilia is inconsistent.</li>
+<li><strong>Genetic testing, karyotype and other human genomic tests:</strong> not applicable.</li>
+<li><strong>Differential diagnosis:</strong></li>
+<li>peptic ulcer</li>
+<li>food poisoning</li>
+<li>appendicitis (CDC)</li>
+<li>Crohn's disease</li>
+<li>bowel tumor</li>
+<li>other causes of small-bowel obstruction</li>
+<li>eosinophilic gastroenteritis</li>
+<li>other fish or seafood allergy</li>
+<li><strong>Screening:</strong> no population screening exists. Larvae are sometimes found incidentally at screening endoscopy (0.049%).</li>
+</ul>
+<hr />
+<h2>11. Outcome / Prognosis</h2>
+<ul>
+<li><strong>Mortality:</strong> low. Fatal outcome occurred in 0.5% of Spanish hospitalizations (<a href="https://pubmed.ncbi.nlm.nih.gov/30281078/" target="_blank" rel="noopener noreferrer">PMID 30281078</a>).</li>
+<li><strong>Course:</strong> usually full recovery, either on its own or after the larva is removed.</li>
+<li><strong>Complications:</strong></li>
+<li>bowel obstruction (the most common intestinal complication)</li>
+<li>perforation</li>
+<li>strangulation needing surgery</li>
+<li>anaphylaxis</li>
+<li>unnecessary surgery when the disease is mistaken for an acute abdomen or tumor</li>
+<li><strong>Long-term effects:</strong> persistent sensitization and reactions on re-exposure.</li>
+<li><strong>Prognostic factors:</strong> severity of the allergic phenotype; Ani s 3 (tropomyosin) positivity reportedly correlates with clinical severity.</li>
+<li><strong>QoL instruments (EQ-5D, SF-36):</strong> no data found.</li>
+</ul>
+<hr />
+<h2>12. Treatment</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Intervention</th>
+<th>Details / evidence</th>
+<th>Suggested NCIT label</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Endoscopic removal of larvae (biopsy forceps)</td>
+<td>First-line for gastric disease; "early endoscopic extraction is the preferred treatment" (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10213583">PMC review</a>; CDC)</td>
+<td>Endoscopic procedure / Foreign body removal</td>
+</tr>
+<tr>
+<td>Conservative management</td>
+<td>Fasting, nasogastric decompression and IV fluids for intestinal disease (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3888701/">PMC3888701</a>)</td>
+<td>Supportive care</td>
+</tr>
+<tr>
+<td>Surgery (resection, laparotomy)</td>
+<td>Perforation, strangulation, or stenosis that does not improve after 1–2 weeks</td>
+<td>Surgical procedure; Bowel resection</td>
+</tr>
+<tr>
+<td>Albendazole</td>
+<td>400 mg orally twice daily for 6–21 days has been reported in presumptive cases; not FDA-approved for this use (<a href="https://www.cdc.gov/anisakiasis/hcp/clinical-care">CDC Clinical Care</a>)</td>
+<td>Albendazole</td>
+</tr>
+<tr>
+<td>Antihistamines and corticosteroids</td>
+<td>Used for gastro-allergic or urticarial forms (e.g., chlorphenamine, betamethasone; Italian 2023 case)</td>
+<td>Antihistamine; Corticosteroid</td>
+</tr>
+<tr>
+<td>Epinephrine</td>
+<td>For anaphylaxis (standard care; not specifically retrieved)</td>
+<td>Epinephrine</td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li><strong>Pharmacogenomics, gene therapy, cell therapy, RNA-based therapy and immunotherapy:</strong> none.</li>
+<li><strong>Clinical trials:</strong> no registered trials (NCT numbers) were identified.</li>
+<li><strong>Response rates:</strong> no controlled trials were found; the evidence base is case reports and series.</li>
+</ul>
+<hr />
+<h2>13. Prevention</h2>
+<p><strong>Primary prevention</strong>
+- <strong>Freezing fish meant to be eaten raw (FDA Fish and Fishery Products Hazards guidance and Food Code)</strong> (<a href="https://fda.gov/media/80777/download">FDA</a>):
+  - −20 °C for 7 days in total; or
+  - freeze at −35 °C until solid, then hold at −35 °C for 15 hours; or
+  - freeze at −35 °C until solid, then hold at −20 °C for 24 hours.
+  - The FDA cautions these conditions may not suit fish thicker than six inches.
+- <strong>Freezing under EU-derived UK rules</strong> (<a href="https://www.food.gov.uk/business-guidance/freezing-fish-fishery-products-and-treatment-for-parasites">FSA</a>): −20 °C for at least 24 hours, or −35 °C for at least 15 hours throughout the product.
+- <strong>Cooking:</strong> to an internal temperature of 145 °F (about 63 °C) or more (CDC).</p>
+<p><strong>Limits and other levels of prevention</strong>
+- Freezing does not remove allergens. Dead-larva antigens can still trigger allergy (CDC DPDx; <a href="https://pubmed.ncbi.nlm.nih.gov/18400801/" target="_blank" rel="noopener noreferrer">PMID 18400801</a>), so sensitized patients may need to avoid fish more broadly.
+- <strong>Vaccines and prophylactic drugs:</strong> none.
+- <strong>Secondary prevention:</strong> early endoscopy.
+- <strong>Public health:</strong>
+  - fish inspection and candling under HACCP
+  - education of clinicians and food handlers (awareness gaps highlighted by Shamsi &amp; Barton 2023)
+  - better surveillance; official statistics undercount by more than 40-fold in Japan
+- <strong>Genetic counseling:</strong> not applicable.</p>
+<hr />
+<h2>14. Other Species / Natural Disease</h2>
+<p><strong>Natural hosts</strong>
+- <strong>Definitive hosts:</strong> cetaceans (toothed and baleen whales, dolphins) carry <em>A. simplex</em> s.l.; pinnipeds carry <em>Pseudoterranova</em> (<a href="https://www.cdc.gov/dpdx/anisakiasis/index.html">CDC DPDx</a>).
+- <strong>Species and host preference:</strong> "A. simplex (s.s.) and A. pegreffii infected mainly delphinids; A. physeteris and A. brevispiculata were present only in physeterids" (<a href="https://pubmed.ncbi.nlm.nih.gov/35953527/" target="_blank" rel="noopener noreferrer">PMID 35953527</a>).
+- <strong>Molecular systematics of the genus:</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/16800118/" target="_blank" rel="noopener noreferrer">PMID 16800118</a> (<a href="https://pubmed.ncbi.nlm.nih.gov/16800118/">PubMed</a>).
+- <strong>Intermediate and paratenic hosts:</strong> krill, then marine fish and cephalopods.</p>
+<p><strong>Other points</strong>
+- <strong>Veterinary relevance:</strong> larval infestation lowers the commercial value of fish. Whether <em>Anisakis</em> causes gastric ulcers in marine mammals was not confirmed in the retrieved sources.
+- <strong>Zoonotic transmission:</strong> fish-borne only; no transmission from person to person.
+- <strong>Breeds (VBO), orthologous genes, OMIA:</strong> not applicable.</p>
+<hr />
+<h2>15. Model Organisms</h2>
+<p><strong>Available models</strong>
+- <strong>Rat (Sprague-Dawley):</strong>
+  - Model: experimental infection with <em>A. pegreffii</em> L3 larvae.
+  - Findings: lesions infiltrated "predominantly [by] neutrophils and occasional eosinophils"; used for host transcriptional response (<a href="https://frontiersin.org/article/10.3389/fimmu.2018.02055/full">Frontiers Immunol 2018</a>).
+- <strong>Mouse (CBA/J):</strong>
+  - Model: <em>A. simplex</em> larvae implanted in the abdominal cavity.
+  - Findings: lesions resembled human ones, with many eosinophils in the capsules around the larvae (<a href="https://www.vin.com/doc/?id=3979974">VIN</a>).
+- <strong>Mouse (BALB/c), allergy model:</strong>
+  - Model: oral sensitization to <em>A. pegreffii</em> or <em>P. decipiens</em> extracts.
+  - Findings: Th2-dominant allergic responses (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5468942">PMC5468942</a>).
+  - Repeated doses of the 24 kDa E/S protein As22U induce eosinophilic lung inflammation.</p>
+<p><strong>Limitations:</strong>
+- Rodents are not natural hosts.
+- The models show variable recapitulation of the gastric-penetration phenotype.
+- Th1/Th2 profiles are mixed.
+- <strong>Genetic models (knockout, knock-in):</strong> none specific to this disease. Resources such as MGI and IMPC are not applicable.</p>
+<hr />
+<h2>Evidence Summary (key citations)</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Citation</th>
+<th>PMID / ID</th>
+<th>What it supports</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Audicana &amp; Kennedy, <em>Clin Microbiol Rev</em> 2008</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/18400801/" target="_blank" rel="noopener noreferrer">PMID 18400801</a></td>
+<td>Hypersensitivity and allergy (human clinical review)</td>
+</tr>
+<tr>
+<td>Shamsi &amp; Barton, <em>Parasitol Res</em> 2023</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/37233816/" target="_blank" rel="noopener noreferrer">PMID 37233816</a></td>
+<td>Critical global review of anisakidosis cases</td>
+</tr>
+<tr>
+<td>Sugiyama et al., <em>Emerg Infect Dis</em> 2022</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/36148963/" target="_blank" rel="noopener noreferrer">PMID 36148963</a> / PMC9514333</td>
+<td>Japan incidence (human epidemiological)</td>
+</tr>
+<tr>
+<td>Herrador et al., <em>Clin Infect Dis</em> 2019</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/30281078/" target="_blank" rel="noopener noreferrer">PMID 30281078</a></td>
+<td>Spain hospitalizations</td>
+</tr>
+<tr>
+<td>Croatian fish-processing workers, <em>PLoS NTD</em> 2020</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/31986138/" target="_blank" rel="noopener noreferrer">PMID 31986138</a></td>
+<td>HLA-DRB1 associations</td>
+</tr>
+<tr>
+<td><em>Hum Immunol</em> 2000</td>
+<td>DOI 10.1016/s0198-8859(99)00167-6</td>
+<td>DRB1<em>1502–DQB1</em>0601 haplotype</td>
+</tr>
+<tr>
+<td>Cetacean <em>Anisakis</em> species study 2022</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/35953527/" target="_blank" rel="noopener noreferrer">PMID 35953527</a></td>
+<td>Natural hosts and zoonotic species</td>
+</tr>
+<tr>
+<td>Molecular systematics of <em>Anisakis</em></td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/16800118/" target="_blank" rel="noopener noreferrer">PMID 16800118</a></td>
+<td>Taxonomy</td>
+</tr>
+<tr>
+<td>Nematode-induced eosinophilic esophagitis case</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/28144618/" target="_blank" rel="noopener noreferrer">PMID 28144618</a></td>
+<td>Rare presentation</td>
+</tr>
+<tr>
+<td>CDC DPDx, About, and Clinical Care pages</td>
+<td>—</td>
+<td>Clinical, life-cycle and treatment guidance</td>
+</tr>
+<tr>
+<td>FDA Hazards Guide; UK FSA</td>
+<td>—</td>
+<td>Freezing standards</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Gaps to fill with direct PubMed access:</strong>
+- exact abstract quotes for the CT, rodent-model and allergen papers, and their PMIDs
+- HPO, GO, CL, UBERON, CHEBI and NCIT ontology IDs
+- ICD-11 code
+- NCBI Taxonomy IDs
+- prospective incidence data outside Japan and Spain</p>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>23</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>23</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Quoted claims checked</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Quoted claims found in source</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Quoted claims <strong>not</strong> found in source</td>
+<td>7</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>23</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Quotes not found in the cited source</h3>
+<p>Searched the abstract, any retrieved full text, and the title. A quote drawn from a part of the paper that was not retrieved will appear here too, so check before treating one as invented:</p>
+<p>5 of these was searched against an abstract alone, with no full text retrieved - marked <em>abstract only</em> below. Where full text can be fetched, re-running with it will settle them; where the source publishes only a summary to PubMed, as GeneReviews chapters do, it will not, and the quote has to be checked by hand against the chapter itself.</p>
+<ul>
+<li><code>PMID:35953527</code> <em>(abstract only)</em>: "A. simplex (sensu stricto) and A. pegreffii are so far found to play a zoonotic role in humans"</li>
+<li>closest text in source: "simplex (s.s.) populations of the Norwegian Sea and the North Sea compared to those of the Iberian Atlantic, as well as in A"</li>
+<li><code>PMC:PMC10213583</code>: "increasing popularity of ingesting raw fish in Western countries"</li>
+<li>closest text in source: "Acquiring a history of ingesting raw/undercooked fish/seafood can be a clue to the diagnosis of the condition"</li>
+<li><code>PMID:31986138</code> <em>(abstract only)</em>: "behavioral instead of occupational"</li>
+<li>Text part not found as substring: 'behavioral instead of occupational' (note: only abstract available for <a href="https://pubmed.ncbi.nlm.nih.gov/31986138/" target="_blank" rel="noopener noreferrer">PMID:31986138</a>, full text may contain this excerpt)</li>
+<li><code>PMC:PMC7004557</code> <em>(abstract only)</em>: "behavioral instead of occupational"</li>
+<li>Text part not found as substring: 'behavioral instead of occupational' (note: only abstract available for <a href="https://pubmed.ncbi.nlm.nih.gov/31986138/" target="_blank" rel="noopener noreferrer">PMID:31986138</a>, full text may contain this excerpt)</li>
+<li><code>PMID:31986138</code> <em>(abstract only)</em>: "six HLA alleles within the DRB1 gene were significantly associated with seropositivity"</li>
+<li>closest text in source: "Six HLA alleles within DRB1 gene were significantly associated with seropositivity under dominant, allelic or recessive models"</li>
+<li><code>PMC:PMC3888701</code> <em>(abstract only)</em>: "die within approximately one week in the human body"</li>
+<li>Text part not found as substring: 'die within approximately one week in the human body' (note: only abstract available for <a href="https://pubmed.ncbi.nlm.nih.gov/24455340/" target="_blank" rel="noopener noreferrer">PMID:24455340</a>, full text may contain this excerpt)</li>
+<li><code>PMC:PMC10213583</code>: "early endoscopic extraction is the preferred treatment"</li>
+<li>closest text in source: "Worse of all, any misdiagnosis can hinder/misguide our progress toward better understanding various aspects of the disease and effective prevention and treatment"</li>
+</ul>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Terms whose name was checked</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Terms named correctly</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Terms named as a <strong>different</strong> term</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Terms the report names something else</h3>
+<p>These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:</p>
+<ul>
+<li><code>MONDO:0015200</code> (3 mentions) - the report calls it "MONDO"; MONDO calls it <strong>anisakiasis</strong></li>
+<li><code>DOID:7033</code> (4 mentions) - the report calls it "DOID"; DOID calls it <strong>anisakiasis</strong></li>
+</ul>
+<h3>Prefixes with no resolver</h3>
+<p>Terms carrying these prefixes were not checked either way, because no configured ontology covers them. An unrecognised prefix may name an ontology this run could not reach as easily as one that does not exist, so nothing here is evidence of fabrication: <code>ORPHA</code>.</p>
+            </article>
+
+            <nav class="report-nav" aria-label="Report navigation">
+                
+                <a href="Angiosarcoma-openscientist.html">← Angiosarcoma (OpenScientist)</a>
+                
+                
+                <a href="ANKRD26-Related_Thrombocytopenia-openscientist.html">ANKRD26-Related Thrombocytopenia (OpenScientist) →</a>
+                
+            </nav>
+        </main>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <h2>This Disorder</h2>
+                <ul class="side-links">
+                    
+                    <li><a href="../disorders/Anisakiasis.html#literature-summaries">Disorder page ↗</a></li>
+                    
+                    <li><a href="index.html">All research reports</a></li>
+                    
+                    <li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/Anisakiasis-deep-research-claude_code.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+                    
+                </ul>
+            </div>
+
+            
+            <div class="side-card">
+                <h2>Other Reports</h2>
+                <ul class="side-links">
+                    
+                    <li>
+                        
+                        <span class="provider-pill provider-claude-code" aria-current="page">Claude Code</span>
+                        <span class="current"> (this report)</span>
+                        
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+</body>
+</html>

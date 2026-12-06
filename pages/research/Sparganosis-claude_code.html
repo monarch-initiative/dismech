@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sparganosis · Claude Code · Deep Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+                :root {
+            /* Canonical dismech editorial palette — single source of truth.
+               Included by all page templates via Jinja2 include. */
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+            --max-width: 960px;
+            /* Legacy aliases */
+            --primary: var(--teal);
+            --primary-light: #0eb5c3;
+            --primary-dark: #006e79;
+            --secondary: #6366f1;
+            --bg: var(--gray-50);
+            --card-bg: #ffffff;
+            --card: #ffffff;
+            --text: var(--gray-800);
+            --text-muted: var(--gray-600);
+            --border: var(--gray-200);
+            --accent: var(--teal);
+            --accent-orange: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-sky: #0ea5e9;
+            --tree-border: var(--teal-light);
+            --chip-bg: #e0f2fe;
+            --chip-text: #0369a1;
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+                /* Reader-facing AI-curation / not-medical-advice disclaimer.
+           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
+           (grey, not amber) so it reads as distinct from the pre-alpha
+           ".notice-banner" it may sit alongside. Palette variables carry literal
+           fallbacks so this partial also renders correctly in templates that do
+           not include _palette.css.j2. */
+        .dismech-disclaimer {
+            /* Flex rather than an absolutely positioned button: the dismiss
+               control stays in flow, so it can never overlap the text however
+               the bar wraps on a narrow screen. */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 10px 16px;
+            background: var(--gray-100, #f3f4f6);
+            color: var(--gray-700, #374151);
+            border-bottom: 1px solid var(--gray-300, #d1d5db);
+            font-family: inherit;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* `display: flex` above outranks the UA rule for the `hidden`
+           attribute, so dismissal needs this to actually hide the bar. */
+        .dismech-disclaimer[hidden] {
+            display: none;
+        }
+
+        .dismech-disclaimer p {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: var(--max-width, 960px);
+            margin: 0 auto;
+        }
+
+        .dismech-disclaimer strong {
+            color: var(--gray-900, #111827);
+        }
+
+        .dismech-disclaimer a {
+            color: var(--primary, #00838f);
+            text-decoration: underline;
+        }
+
+        /* Hidden until the script confirms it can act on a click, so a reader
+           without JavaScript is never shown a dead control. */
+        .dismech-disclaimer-dismiss {
+            display: none;
+        }
+
+        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+            display: flex;
+            flex: 0 0 auto;
+            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
+               rightmost ~33px of every page that embeds the annotation client
+               (disorder.html.j2, module.html.j2) and swallows clicks there. The
+               offset is applied on every surface for consistency; it is only
+               whitespace on the pages without the client. Measured in headless
+               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
+            margin-right: 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dismech-disclaimer-dismiss:hover {
+            background: var(--gray-300, #d1d5db);
+        }
+
+        .dismech-disclaimer-dismiss:focus-visible {
+            outline: 2px solid var(--primary, #00838f);
+            outline-offset: 2px;
+        }
+
+        /* The button's footprint (28px wide + 28px clearance) sits only on the
+           right, so the centred text lands about half that left of true centre.
+           Mirroring the footprint fixes it, but costs the same width again — so
+           it is only applied where there is room to spare. Below this, a small
+           optical offset beats losing 56px of text width on a phone. */
+        @media (min-width: 900px) {
+            .dismech-disclaimer.is-dismissible::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 28px;
+                margin-left: 28px;
+            }
+        }
+
+        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
+           be dismissed for the session; this cannot, so the page never ends up
+           carrying no disclaimer at all. */
+        .dismech-disclaimer-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--gray-600, #4b5563);
+        }
+
+        /* `p.` is load-bearing. Both templates that use this partial also define
+           `.page-footer a` (teal, no underline) — equal specificity, but declared
+           thousands of lines later, so it would win. The extra type selector puts
+           this rule ahead of it. */
+        p.dismech-disclaimer-footer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--gray-800);
+            line-height: 1.7;
+            background:
+                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
+                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .report-subtitle {
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.75rem;
+        }
+
+        .report-date {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 999px;
+            color: var(--gray-700);
+        }
+
+        .meta-chip-prompt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.92em;
+        }
+
+        a.meta-chip-link {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        a.meta-chip-link:hover {
+            border-color: var(--teal-light);
+            text-decoration: none;
+        }
+
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        
+        .provider-pill.provider-edison {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        
+        .provider-pill.provider-asta {
+            border-color: #d9f99d;
+            background: #f7fee7;
+            color: #3f6212;
+        }
+        
+        .provider-pill.provider-openai {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        
+        .provider-pill.provider-cyberian {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        
+        .provider-pill.provider-perplexity {
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+        
+        .provider-pill.provider-claude-code {
+            border-color: #f3c2b3;
+            background: #fdf2ee;
+            color: #b8451f;
+        }
+        
+        .provider-pill.provider-antigravity {
+            border-color: #99f6e4;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        
+        .provider-pill.provider-unsloth-studio {
+            border-color: #fde68a;
+            background: #fffbeb;
+            color: #92400e;
+        }
+        
+        .provider-pill.provider-fallback {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        .provider-pill.provider-openscientist {
+            border-color: #c4b5fd;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        
+        .provider-pill.provider-other {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+
+        .report-body {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1.6rem 1.8rem;
+            overflow-wrap: break-word;
+        }
+
+        .report-body h1,
+        .report-body h2,
+        .report-body h3,
+        .report-body h4 {
+            color: var(--gray-900);
+            line-height: 1.25;
+            margin: 1.4rem 0 0.6rem;
+        }
+
+        .report-body h1 { font-size: 1.5rem; }
+        .report-body h2 { font-size: 1.25rem; }
+        .report-body h3 { font-size: 1.08rem; }
+
+        .report-body h1:first-child,
+        .report-body h2:first-child,
+        .report-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-body p,
+        .report-body ul,
+        .report-body ol,
+        .report-body table,
+        .report-body blockquote,
+        .report-body pre {
+            margin-bottom: 1rem;
+        }
+
+        .report-body ul,
+        .report-body ol {
+            padding-left: 1.4rem;
+        }
+
+        .report-body a {
+            word-break: break-word;
+        }
+
+        .report-body table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-body th,
+        .report-body td {
+            border: 1px solid var(--gray-200);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-body thead {
+            background: var(--teal-50);
+        }
+
+        .report-body pre {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+
+        .report-body code {
+            font-size: 0.9em;
+        }
+
+        .report-body blockquote {
+            border-left: 3px solid var(--teal-light);
+            padding-left: 1rem;
+            color: var(--gray-600);
+        }
+
+        .report-body img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wide tables are collapsed by default and scroll horizontally when open. */
+        .report-body details.report-table {
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .report-body details.report-table > summary {
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--teal);
+            user-select: none;
+        }
+
+        .report-body details.report-table[open] > summary {
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .report-body .report-table-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .report-body details.report-table table {
+            margin-bottom: 0;
+        }
+
+        /* In-text citation links to the reference list. */
+        .report-body a[href^="#ref-"] {
+            color: var(--teal);
+            border-bottom: 1px dotted var(--teal-light);
+        }
+
+        .report-body a[href^="#ref-"]:hover {
+            text-decoration: none;
+            border-bottom-style: solid;
+        }
+
+        /* Keep an anchored reference clear of the sticky nav when jumped to. */
+        .report-body a[id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .side-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1rem 1.1rem;
+        }
+
+        .side-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--teal);
+            margin-bottom: 0.7rem;
+        }
+
+        .side-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .side-links a {
+            color: var(--gray-700);
+        }
+
+        .side-links a:hover {
+            color: var(--teal);
+        }
+
+        .side-links .current {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .side-links .provider-pill {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-nav a {
+            max-width: 45%;
+        }
+
+        .report-nav .disabled {
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1.3rem 1rem 2.5rem;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .report-body {
+                padding: 1.2rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+    <p>
+        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+    </p>
+    <button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</aside>
+
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+    <style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+    <div class="dm-nav-inner">
+        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+        <ul class="dm-nav-links">
+            <li><a href="../../app/index.html">Browse</a></li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Disorders</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Mechanisms</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/modules/index.html">Modules</a></li>
+                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                        <li><a href="../../pages/genes/index.html">Genes</a></li>
+                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                        <li><a href="../../app/models/index.html">Computational models</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu active">
+                    <summary>Research</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                        <li><a href="../../pages/projects/index.html">Projects</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Data</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                        <li><a href="../../downloads/index.html">Downloads</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Docs</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../details/index.html">Documentation</a></li>
+                        <li><a href="../../contributing/index.html">How to contribute</a></li>
+                        <li><a href="../../elements/index.html">Schema</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        </ul>
+    </div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+
+    <div class="layout">
+        <main>
+            <div class="breadcrumb">
+                <a href="../../index.html">Home</a>
+                <span> / </span>
+                <a href="index.html">Deep Research</a>
+                <span> / </span>
+                <span>Sparganosis</span>
+            </div>
+
+            <header class="report-header">
+                <h1>Sparganosis</h1>
+                
+                <p class="report-subtitle">Sparganosis (MONDO:0005963): Disease Characteristics Report</p>
+                
+                
+                <div class="report-date">2026-11-29</div>
+                
+                <div class="report-meta">
+                    <span class="provider-pill provider-claude-code">Claude Code</span>
+                    
+                    
+                    <a class="meta-chip meta-chip-link" href="http://purl.obolibrary.org/obo/MONDO_0005963" target="_blank" rel="noopener noreferrer">MONDO:0005963</a>
+                    
+                    
+                    
+                    <span class="meta-chip">Model: claude-haiku-5-5, claude-opus-5-5</span>
+                    
+                    
+                    <span class="meta-chip">26 citations</span>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+                        <a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+                        <code>f452f0a9c7e3</code>
+                    </span>
+                    
+                </div>
+            </header>
+
+            <article class="report-body">
+                <h1>Sparganosis (<a href="http://purl.obolibrary.org/obo/MONDO_0005963" target="_blank" rel="noopener noreferrer">MONDO:0005963</a>): Disease Characteristics Report</h1>
+<p><strong>How I scoped this report:</strong> Sparganosis is a zoonotic parasitic infection, not a genetic disease. There is no causal human gene ("not recorded" in the template is correct) and no OMIM entry. The cause is infection with the migrating larva (plerocercoid, or "sparganum") of tapeworms of the genus <em>Spirometra</em> (Diphyllobothriidae). The proliferating form <em>Sparganum proliferum</em> is also included. The genetics sections are therefore marked not applicable, and the parasite's genome takes their place where that is useful.</p>
+<p><strong>Limits of what I could retrieve:</strong> I only had web search and a page-fetch agent. PubMed E-utilities were not available to me, and several full-text pages on PMC returned a CAPTCHA. Most quotes below come from search snippets of abstracts, not from full texts I read myself. Where I could not retrieve a PMID, I give the PMC ID or DOI instead. Claims I could not support are marked as such.</p>
+<hr />
+<h2>1. Disease Information</h2>
+<p><strong>Overview.</strong> Sparganosis is a foodborne and contact-borne zoonosis. Humans become accidental second intermediate or paratenic hosts of <em>Spirometra</em> larvae. The 2015 Lancet Infectious Diseases review describes how people get infected: mainly through "raw or undercooked snake or frog meat, untreated water, or raw flesh used as poultices". It also reports that "more than 1600 cases of sparganosis have been documented worldwide, mostly in east and southeast Asia" (Liu Q et al., <em>Lancet Infect Dis</em> 2015;15:1226–35, <a href="https://pubmed.ncbi.nlm.nih.gov/26364132/" target="_blank" rel="noopener noreferrer">PMID 26364132</a>, DOI 10.1016/S1473-3099(15)00133-4). A 2022 review gives a higher count: "over 2000 cases have been reported" (Liu W et al., <em>Animals</em> 2022;12:1578, <a href="https://pubmed.ncbi.nlm.nih.gov/35739914/" target="_blank" rel="noopener noreferrer">PMID 35739914</a>, PMC9219546).</p>
+<p><strong>Identifiers</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>ID</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MONDO</td>
+<td><a href="http://purl.obolibrary.org/obo/MONDO_0005963" target="_blank" rel="noopener noreferrer">MONDO:0005963</a></td>
+<td>as supplied</td>
+</tr>
+<tr>
+<td>ICD-10</td>
+<td>B70.1 Sparganosis, under B70 "Diphyllobothriasis and sparganosis". It includes infection due to <em>Sparganum (mansoni)(proliferum)</em></td>
+<td><a href="https://classbrowser.nhs.uk/ICD-10-5TH-Edition/vol1/block-b65-b83.htm">NHS ICD-10 browser</a>; <a href="https://www.aapc.com/codes/icd-10-codes/B70.1">AAPC</a></td>
+</tr>
+<tr>
+<td>ICD-9-CM</td>
+<td>123.5</td>
+<td><a href="https://disease-ontology.org/term/DOID:10080/owl">Disease Ontology DOID:10080</a></td>
+</tr>
+<tr>
+<td>MeSH</td>
+<td>D013031 (Sparganosis); D013032 (Sparganum, the organism)</td>
+<td><a href="https://meshb.nlm.nih.gov/record/ui?ui=D013031">MeSH D013031</a></td>
+</tr>
+<tr>
+<td>DOID</td>
+<td><a href="http://purl.obolibrary.org/obo/DOID_10080" target="_blank" rel="noopener noreferrer">DOID:10080</a></td>
+<td><a href="https://www.informatics.jax.org/disease/DOID:10080">MGI/DO</a></td>
+</tr>
+<tr>
+<td>NCIt</td>
+<td>C35030</td>
+<td>DO cross-reference</td>
+</tr>
+<tr>
+<td>UMLS</td>
+<td>C0037753</td>
+<td>DO cross-reference</td>
+</tr>
+<tr>
+<td>Orphanet</td>
+<td>not found</td>
+<td>No ORPHA number came up in my searches</td>
+</tr>
+<tr>
+<td>ICD-11</td>
+<td>not retrieved</td>
+<td>—</td>
+</tr>
+<tr>
+<td>OMIM</td>
+<td>not applicable</td>
+<td>non-genetic</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Synonyms:</strong> Spirometra infection or infectious disease; infection by sparganum; larval diphyllobothriasis (classified separately in ICD-10); spirometrosis (a term used in the newer taxonomic literature); proliferative sparganosis (the <em>S. proliferum</em> form).</p>
+<p><strong>Evidence base:</strong> Almost everything is aggregated from case reports, case series and literature-based epidemiological compilations. There are no registry-based or EHR-derived cohorts, apart from hospital retrospective series.</p>
+<hr />
+<h2>2. Etiology</h2>
+<p><strong>Causal factors (infectious).</strong>
+- <strong>The parasite.</strong> Plerocercoid larvae of <em>Spirometra</em> spp. The taxonomy has been substantially revised in the molecular era:
+  - True <em>S. erinaceieuropaei</em> is restricted to Europe (Kuchta R et al., <em>Clin Infect Dis</em> 2021;72:882–890, <a href="https://pubmed.ncbi.nlm.nih.gov/32702118/" target="_blank" rel="noopener noreferrer">PMID 32702118</a>).
+  - In Asia the human agents are <em>S. mansoni</em> and the newly described <em>S. asiana</em>. The 2023 paper describing <em>S. asiana</em> argues that these two species, "not <em>S. erinaceieuropaei</em>, cause human sparganosis or spirometrosis in Asia" (<a href="https://pubmed.ncbi.nlm.nih.gov/37659580/" target="_blank" rel="noopener noreferrer">PMID 37659580</a>).
+  - A 2026 <em>Parasitology</em> review questions whether <em>Sparganum proliferum</em> is a valid species (<a href="https://www.cambridge.org/core/services/aop-cambridge-core/content/view/S0031182026101644">Cambridge</a>).
+- <strong>Life cycle.</strong> Copepods (<em>Cyclops</em>) are the first intermediate host. Frogs, snakes, fish, birds and other animals are second intermediate or paratenic hosts. Cats and dogs are the definitive hosts (<a href="https://pubmed.ncbi.nlm.nih.gov/35739914/" target="_blank" rel="noopener noreferrer">PMID 35739914</a>).</p>
+<p><strong>Environmental risk factors (human evidence)</strong>
+- <strong>Eating raw or undercooked frog or snake meat; drinking untreated water.</strong> In Korea, "consumption of frog/snake and drinking unfiltered water were found in 63.4% and 16.9% of patients, respectively" (Kim JG et al., <em>J Korean Med Sci</em> 2018;33(44):e273, <a href="https://pubmed.ncbi.nlm.nih.gov/30369856/" target="_blank" rel="noopener noreferrer">PMID 30369856</a>).
+- <strong>Frog-flesh poultices (contact route).</strong> In southern and eastern China, "the main mode of transmission was through contact, especially the application of frog meat as a poultice". In northeastern, northern and central China, foodborne transmission predominated (41.6%, 66.7% and 62.4% respectively) (Lu G et al., <em>Epidemiol Infect</em> 2014, <a href="https://pubmed.ncbi.nlm.nih.gov/25372227/" target="_blank" rel="noopener noreferrer">PMID 25372227</a>).
+- <strong>Eating live tadpoles as folk self-medication for skin disease.</strong> In one village in Henan, 56.71% of inhabitants reported this practice. Anti-sparganum IgG was found in 9.47% of tadpole eaters versus 0.78% of non-eaters (P&lt;0.01). The authors conclude: "eating live tadpoles is a high risk behavior for sparganum infection" (Cui J et al., <em>Infect Dis Poverty</em> 2017;6:58, <a href="https://pubmed.ncbi.nlm.nih.gov/28468685/" target="_blank" rel="noopener noreferrer">PMID 28468685</a>).
+- <strong>Rural residence.</strong> 74.7% of the Chinese cases with occupational data were rural (<a href="https://pubmed.ncbi.nlm.nih.gov/25372227/" target="_blank" rel="noopener noreferrer">PMID 25372227</a>).
+- <strong>Wild frogs sold in markets.</strong> In Guangzhou, 51.9% of wild <em>Rana tigrina rugulosa</em> carried spargana and 0% of farmed frogs did. Eggs were found in the feces of 27.5% of dogs and 40.5% of cats (<a href="https://pubmed.ncbi.nlm.nih.gov/27777093/" target="_blank" rel="noopener noreferrer">PMID 27777093</a>).
+- <strong>Immunocompromise.</strong> This is reported as a risk factor for severe proliferative disease (<a href="https://pubmed.ncbi.nlm.nih.gov/35739914/" target="_blank" rel="noopener noreferrer">PMID 35739914</a>, review-level statement).</p>
+<p><strong>Genetic risk and protective factors:</strong> None reported. No GWAS, ClinVar or susceptibility loci were found.</p>
+<p><strong>Environmental protective factors:</strong>
+- Thorough cooking of frogs and snakes.
+- Filtering or boiling drinking water.
+- Avoiding poultices made from raw flesh.
+- Farmed rather than wild frogs. This is inferred from the 0% infection rate in farmed frogs (<a href="https://pubmed.ncbi.nlm.nih.gov/27777093/" target="_blank" rel="noopener noreferrer">PMID 27777093</a>).</p>
+<p><strong>Gene–environment interactions:</strong> None documented.</p>
+<hr />
+<h2>3. Phenotypes</h2>
+<p>The clinical picture depends on where the larva migrates. In mainland China (1,061 valid cases), the sites were "subcutaneous/muscles (43·1%), followed by eyes (31·0%), CNS (17·9%)" (<a href="https://pubmed.ncbi.nlm.nih.gov/25372227/" target="_blank" rel="noopener noreferrer">PMID 25372227</a>). In Korea (438 cases), the sites were subcutaneous tissue in 49.9% and CNS in 36.2% (<a href="https://pubmed.ncbi.nlm.nih.gov/30369856/" target="_blank" rel="noopener noreferrer">PMID 30369856</a>).</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>Type</th>
+<th>Frequency / notes</th>
+<th>Suggested HPO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Migratory subcutaneous nodule or mass</td>
+<td>sign</td>
+<td>Most common form: 43–50%</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001482" target="_blank" rel="noopener noreferrer">HP:0001482</a> Subcutaneous nodule; <a href="http://purl.obolibrary.org/obo/HP_0100749" target="_blank" rel="noopener noreferrer">HP:0100749</a> (not verified)</td>
+</tr>
+<tr>
+<td>Breast mass</td>
+<td>sign</td>
+<td>34.2% of female Korean cases; often painless and mistaken for a tumor (<a href="https://pubmed.ncbi.nlm.nih.gov/30369856/" target="_blank" rel="noopener noreferrer">PMID 30369856</a>)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0010313" target="_blank" rel="noopener noreferrer">HP:0010313</a> Breast mass (not verified)</td>
+</tr>
+<tr>
+<td>Ocular or orbital involvement (eyelid swelling, proptosis)</td>
+<td>sign</td>
+<td>31.0% in China</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000520" target="_blank" rel="noopener noreferrer">HP:0000520</a> Proptosis; <a href="http://purl.obolibrary.org/obo/HP_0100540" target="_blank" rel="noopener noreferrer">HP:0100540</a> Palpebral edema</td>
+</tr>
+<tr>
+<td>Seizures</td>
+<td>symptom</td>
+<td>A common presentation of cerebral disease (PMC8134205)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001250" target="_blank" rel="noopener noreferrer">HP:0001250</a> Seizure</td>
+</tr>
+<tr>
+<td>Headache</td>
+<td>symptom</td>
+<td>Common in cerebral disease</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0002315" target="_blank" rel="noopener noreferrer">HP:0002315</a> Headache</td>
+</tr>
+<tr>
+<td>Hemiparesis</td>
+<td>sign</td>
+<td>Common in cerebral disease</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001269" target="_blank" rel="noopener noreferrer">HP:0001269</a> Hemiparesis</td>
+</tr>
+<tr>
+<td>Sensory disturbance</td>
+<td>symptom</td>
+<td>Common in cerebral disease</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0003474" target="_blank" rel="noopener noreferrer">HP:0003474</a> Somatic sensory dysfunction (not verified)</td>
+</tr>
+<tr>
+<td>Fever, abdominal pain, peritonitis-like illness (visceral)</td>
+<td>symptom</td>
+<td>Case-level, e.g. after eating tadpoles (<a href="https://pubmed.ncbi.nlm.nih.gov/28468685/" target="_blank" rel="noopener noreferrer">PMID 28468685</a>)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001945" target="_blank" rel="noopener noreferrer">HP:0001945</a> Fever; <a href="http://purl.obolibrary.org/obo/HP_0002027" target="_blank" rel="noopener noreferrer">HP:0002027</a> Abdominal pain</td>
+</tr>
+<tr>
+<td>Peripheral eosinophilia</td>
+<td>lab</td>
+<td>Variable and <strong>not reliable</strong>. Several Korean breast and subcutaneous cases had no eosinophilia. In one case it was 12.95% (<a href="https://pubmed.ncbi.nlm.nih.gov/28468685/" target="_blank" rel="noopener noreferrer">PMID 28468685</a>)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0032061" target="_blank" rel="noopener noreferrer">HP:0032061</a> Eosinophilia (not verified)</td>
+</tr>
+<tr>
+<td>Elevated anti-sparganum IgG</td>
+<td>lab</td>
+<td>Present in most tested patients (see §10)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Proliferating larvae in many organs (<em>S. proliferum</em>)</td>
+<td>sign</td>
+<td>Rare; described as "always fatal" in available reports (<a href="https://pubmed.ncbi.nlm.nih.gov/34059788/" target="_blank" rel="noopener noreferrer">PMID 34059788</a> context)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li><strong>Age of onset:</strong> any age, from newborn to 80; mean 29; 86.3% are under 50 (<a href="https://pubmed.ncbi.nlm.nih.gov/25372227/" target="_blank" rel="noopener noreferrer">PMID 25372227</a>).</li>
+<li><strong>Severity:</strong> mild for subcutaneous disease; potentially severe for cerebral, ocular and proliferative disease.</li>
+<li><strong>Progression:</strong> chronic and migratory. Lesions can persist for years.</li>
+<li><strong>Quality of life:</strong> No EQ-5D, SF-36 or other validated QoL studies were found. Neurological deficits and epilepsy are the main drivers of disability (inferred).</li>
+</ul>
+<p>(HPO IDs come from my ontology knowledge and were not retrieved in this session. Verify them before loading.)</p>
+<hr />
+<h2>4. Genetic / Molecular Information</h2>
+<p><strong>Human causal genes, pathogenic variants, modifier genes, epigenetics, chromosomal abnormalities:</strong> not applicable. None are reported.</p>
+<p><strong>Parasite genomics, the relevant substitute:</strong>
+- <strong>First <em>Spirometra<em> genome.</em><em> Sequenced from a formalin-fixed brain biopsy in a UK patient. It is a 1.26 Gb draft assembly, "the largest reported for any flatworm". Analysis of β-tubulin genes predicted that the larvae are insensitive to albendazole. Many putative tapeworm drug targets are conserved (Bennett HM et al., </em>Genome Biol* 2014;15:510, <a href="https://pubmed.ncbi.nlm.nih.gov/25413302/" target="_blank" rel="noopener noreferrer">PMID 25413302</a>, DOI 10.1186/s13059-014-0510-3). The data are available in WormBase ParaSite, PRJEB1202.
+- </em></strong>S. proliferum<em> genome.</em><em> A 653.4 Mb assembly in 7,388 scaffolds, with N50 of 1.2 Mb. About 55% of the genome is repeats. The preprint proposes that "nonordinal extracellular matrix coordination allows for asexual reproduction in the host and loss of sexual maturity in S. proliferum is related to its fatal pathogenicity" (Kikuchi T et al., </em>Commun Biol<em> 2021, <a href="https://pubmed.ncbi.nlm.nih.gov/34059788/" target="_blank" rel="noopener noreferrer">PMID 34059788</a>, PMC8166898).
+- </em><em>Parasite proteins:</em><em>
+  - SeCP, a 36 kDa cysteine protease specific to the plerocercoid stage, located in the tegument and parenchyma, that degrades host proteins (PMC4457932).
+  - A 27 kDa cathepsin L-like protease involved in tissue penetration and immune modulation (review statement).
+  - A cathepsin S-like excretory–secretory protease that cleaves IgG into Fab and Fc fragments (</em>Parasitology* 1994, <a href="https://www.cambridge.org/core/journals/parasitology/article/cleavage-of-immunoglobulin-g-by-excretorysecretory-cathepsin-slike-protease-of-spirometra-mansoni-plerocercoid/3508C62DB94A92D880637FA29BD99FE9">Cambridge</a>; PMID not retrieved).</p>
+<hr />
+<h2>5. Environmental Information</h2>
+<ul>
+<li><strong>Infectious agents:</strong> <em>Spirometra mansoni</em>, <em>S. asiana</em>, <em>S. erinaceieuropaei</em> (Europe only), <em>S. decipiens</em>/<em>S. mansonoides</em> (Americas; not specifically retrieved here), and <em>Sparganum proliferum</em>. NCBI Taxon IDs were not retrieved in this session.</li>
+<li><strong>Lifestyle factors:</strong> eating raw frog, snake or tadpole; frog-flesh poultices; untreated water (see §2).</li>
+<li><strong>Toxins and occupational exposures:</strong> none, apart from rural or agricultural residence.</li>
+</ul>
+<hr />
+<h2>6. Mechanism / Pathophysiology</h2>
+<p><strong>Causal chain</strong></p>
+<ol>
+<li>A person ingests procercoid-infected copepods in untreated water, <strong>or</strong> eats plerocercoid-containing frog, snake or tadpole flesh, <strong>or</strong> applies raw frog flesh to a wound or eye. This <strong>leads to</strong> larvae entering the body (human epidemiology: PMIDs 25372227, 30369856, 28468685).</li>
+<li>Larvae penetrate the gut wall or the skin or conjunctiva. Secreted cysteine proteases that degrade host proteins <strong>enable</strong> this tissue penetration (in vitro: PMC4457932; the role in vivo is inferred).</li>
+<li>Larvae migrate through connective tissue. This <strong>results in</strong> migratory nodules, and in CNS disease in shifting brain lesions. Lesions moving on serial MRI ("tunnel sign") is human imaging evidence (PMC8134205; AJNR 2013, 34:327).</li>
+<li>Branch:</li>
+<li><strong>4a.</strong> In subcutaneous, muscle or breast tissue, larvae <strong>cause</strong> a nodule or mass.</li>
+<li><strong>4b.</strong> In the orbit or eye, they <strong>cause</strong> eyelid edema and proptosis.</li>
+<li><strong>4c.</strong> In the brain, they <strong>cause</strong> tracts of granulomatous inflammation in white matter. This <strong>leads to</strong> seizures, headache and hemiparesis.</li>
+<li><strong>4d.</strong> In <em>S. proliferum</em> infection, aberrant asexual budding of the larvae (genomically linked to dysregulated ECM-related genes; inferred from <a href="https://pubmed.ncbi.nlm.nih.gov/34059788/" target="_blank" rel="noopener noreferrer">PMID 34059788</a>) <strong>leads to</strong> dissemination into many organs and death.</li>
+<li>The host mounts an eosinophil-, neutrophil-, lymphocyte- and plasma-cell-rich inflammatory response around the worm.</li>
+<li>In mice, these cells infiltrate focally by week 2 and form an encircling layer by week 4. By month 6 there is a thin fibrin capsule, with abscesses at some sites (Korean experimental study 1989, <a href="https://koreascience.kr/article/JAKO198911919410090.page">KoreaScience</a>).</li>
+<li>This <strong>results in</strong> granulomas, abscess or necrosis, and later fibrosis or calcification. In humans, degenerated lesions show white matter degeneration and cortical atrophy (AJNR series).</li>
+<li>The parasite evades the immune response, which <strong>allows</strong> chronic persistence:</li>
+<li>IgG cleavage by a cathepsin S-like protease (in vitro).</li>
+<li>Suppression of TNF-α in LPS-stimulated mouse peritoneal macrophages by excretory–secretory products (in vitro).</li>
+<li>Suppression of T-cell proliferation and expansion of Treg cells (murine; Immunology 2012, PMC3533701).</li>
+<li>The link from these mechanisms to human chronicity is <strong>inferred</strong>.</li>
+<li>A Th2 or mixed antibody response generates parasite-specific IgG. This is the basis of serodiagnosis (§10).</li>
+</ol>
+<p><strong>Checklist items</strong>
+- <strong>Suggested GO terms:</strong>
+  - <a href="http://purl.obolibrary.org/obo/GO_0006954" target="_blank" rel="noopener noreferrer">GO:0006954</a> inflammatory response
+  - <a href="http://purl.obolibrary.org/obo/GO_0002544" target="_blank" rel="noopener noreferrer">GO:0002544</a> chronic inflammatory response
+  - <a href="http://purl.obolibrary.org/obo/GO_0072676" target="_blank" rel="noopener noreferrer">GO:0072676</a> lymphocyte migration
+  - <a href="http://purl.obolibrary.org/obo/GO_0070371" target="_blank" rel="noopener noreferrer">GO:0070371</a>/<a href="http://purl.obolibrary.org/obo/GO_0002523" target="_blank" rel="noopener noreferrer">GO:0002523</a> leukocyte migration involved in inflammatory response
+  - <a href="http://purl.obolibrary.org/obo/GO_0042092" target="_blank" rel="noopener noreferrer">GO:0042092</a> type 2 immune response
+  - <a href="http://purl.obolibrary.org/obo/GO_0006508" target="_blank" rel="noopener noreferrer">GO:0006508</a> proteolysis (parasite)
+  - <a href="http://purl.obolibrary.org/obo/GO_0020012" target="_blank" rel="noopener noreferrer">GO:0020012</a> evasion of host immune response
+- <strong>Suggested CL terms:</strong>
+  - <a href="http://purl.obolibrary.org/obo/CL_0000771" target="_blank" rel="noopener noreferrer">CL:0000771</a> eosinophil
+  - <a href="http://purl.obolibrary.org/obo/CL_0000775" target="_blank" rel="noopener noreferrer">CL:0000775</a> neutrophil
+  - <a href="http://purl.obolibrary.org/obo/CL_0000235" target="_blank" rel="noopener noreferrer">CL:0000235</a> macrophage
+  - <a href="http://purl.obolibrary.org/obo/CL_0000786" target="_blank" rel="noopener noreferrer">CL:0000786</a> plasma cell
+  - <a href="http://purl.obolibrary.org/obo/CL_0000815" target="_blank" rel="noopener noreferrer">CL:0000815</a> regulatory T cell
+  - <a href="http://purl.obolibrary.org/obo/CL_0000057" target="_blank" rel="noopener noreferrer">CL:0000057</a> fibroblast
+- <strong>Molecular pathways, metabolic changes, epigenetics, transcriptomics, proteomics, metabolomics, single-cell, spatial, CRISPR:</strong> no human data found. Parasite excretory–secretory proteomic work exists (Parasite 2026), but I did not retrieve its details.</p>
+<hr />
+<h2>7. Anatomical Structures Affected</h2>
+<ul>
+<li><strong>Primary sites:</strong></li>
+<li>Subcutaneous tissue (<a href="http://purl.obolibrary.org/obo/UBERON_0002072" target="_blank" rel="noopener noreferrer">UBERON:0002072</a> hypodermis)</li>
+<li>Skeletal muscle (<a href="http://purl.obolibrary.org/obo/UBERON_0001134" target="_blank" rel="noopener noreferrer">UBERON:0001134</a>)</li>
+<li>Breast (<a href="http://purl.obolibrary.org/obo/UBERON_0000310" target="_blank" rel="noopener noreferrer">UBERON:0000310</a>)</li>
+<li>Eye and orbit (<a href="http://purl.obolibrary.org/obo/UBERON_0000970" target="_blank" rel="noopener noreferrer">UBERON:0000970</a>, <a href="http://purl.obolibrary.org/obo/UBERON_0001697" target="_blank" rel="noopener noreferrer">UBERON:0001697</a>)</li>
+<li>Brain, especially cerebral white matter (<a href="http://purl.obolibrary.org/obo/UBERON_0000955" target="_blank" rel="noopener noreferrer">UBERON:0000955</a>, <a href="http://purl.obolibrary.org/obo/UBERON_0002437" target="_blank" rel="noopener noreferrer">UBERON:0002437</a>)</li>
+<li>Spinal cord (<a href="http://purl.obolibrary.org/obo/UBERON_0002240" target="_blank" rel="noopener noreferrer">UBERON:0002240</a>)</li>
+<li><strong>Secondary or rare sites:</strong> viscera such as the peritoneum and abdominal organs (<a href="https://pubmed.ncbi.nlm.nih.gov/28468685/" target="_blank" rel="noopener noreferrer">PMID 28468685</a>). In proliferative disease, many organs can be involved.</li>
+<li><strong>Trend:</strong> In China, CNS involvement rose from no reported cases before 1979 to 47.8% of cases after 2000 (<a href="https://pubmed.ncbi.nlm.nih.gov/25372227/" target="_blank" rel="noopener noreferrer">PMID 25372227</a>).</li>
+<li><strong>Tissues:</strong> connective tissue and neural tissue (white matter).</li>
+<li><strong>Subcellular:</strong> not applicable.</li>
+<li><strong>Laterality:</strong> usually a single unilateral lesion. Lesions can cross the midline; a tunnel sign extending into the contralateral hemisphere has been reported as unusual (BMC Infect Dis 2019, DOI 10.1186/s12879-019-4396-2). In a small orbital series, the left orbit was involved in 4 of 5 patients.</li>
+</ul>
+<hr />
+<h2>8. Temporal Development</h2>
+<ul>
+<li><strong>Onset:</strong> any age. Usually subacute or insidious, with a migratory nodule. Fever and abdominal pain can start acutely about 3 days after eating tadpoles (<a href="https://pubmed.ncbi.nlm.nih.gov/28468685/" target="_blank" rel="noopener noreferrer">PMID 28468685</a>).</li>
+<li><strong>Course:</strong> chronic, persisting months to years. Lesions are active and migrating, then degenerate or calcify. MRI shows active lesions (tunnel sign, multiloculated rim enhancement) that progress to degenerated lesions with white matter degeneration and atrophy (AJNR 34:327, PMC7965101).</li>
+<li><strong>Remission:</strong> Treatment-induced remission follows surgical extraction of a live worm or praziquantel (§12). Spontaneous death of larvae is suggested by calcified or degenerated lesions.</li>
+<li><strong>Critical period:</strong> the active migratory phase, before irreversible white matter damage. This is inferred.</li>
+</ul>
+<hr />
+<h2>9. Inheritance and Population</h2>
+<ul>
+<li><strong>Inheritance, penetrance, founder effects, carrier frequency:</strong> not applicable (infectious).</li>
+<li><strong>Incidence and prevalence:</strong> There are no population-based rates. The figures available are case counts:</li>
+<li>More than 1,600–2,000 cases worldwide (PMIDs 26364132, 35739914).</li>
+<li>More than 1,000 cases from 27 provinces in China between 1927 and 2009 (Cui J et al., <em>Emerg Infect Dis</em> 2011;17:146–7, <a href="https://pubmed.ncbi.nlm.nih.gov/21192885/" target="_blank" rel="noopener noreferrer">PMID 21192885</a>).</li>
+<li>At least 438 cases in Korea between 1924 and 2015, with incidence falling over the last 20 years (<a href="https://pubmed.ncbi.nlm.nih.gov/30369856/" target="_blank" rel="noopener noreferrer">PMID 30369856</a>).</li>
+<li>In Europe, 17 autochthonous and 8 imported cases confirmed, with <em>Spirometra</em> in wildlife in 17 countries (<a href="https://pubmed.ncbi.nlm.nih.gov/32702118/" target="_blank" rel="noopener noreferrer">PMID 32702118</a>).</li>
+<li><strong>Seroprevalence:</strong> In Jiangsu, 1.22% of 900 residents were IgG-positive (Chinese J Schistosomiasis Control 2021). In tadpole eaters in Henan, 9.47% were positive.</li>
+<li><strong>Geography:</strong> mainly East and Southeast Asia (China, Korea, Japan, Thailand, Vietnam), plus sporadic cases in Europe and the Americas.</li>
+<li><strong>Sex ratio:</strong></li>
+<li>China: 424 males to 465 females, no clear difference (<a href="https://pubmed.ncbi.nlm.nih.gov/25372227/" target="_blank" rel="noopener noreferrer">PMID 25372227</a>).</li>
+<li>Korea: 75.9% male (<a href="https://pubmed.ncbi.nlm.nih.gov/30369856/" target="_blank" rel="noopener noreferrer">PMID 30369856</a>).</li>
+<li>Breast sparganosis in Korea: all cases were female.</li>
+<li><strong>Age:</strong> mean 29 years in China; most patients under 50.</li>
+</ul>
+<hr />
+<h2>10. Diagnostics</h2>
+<ul>
+<li><strong>Serology (main laboratory test):</strong></li>
+<li>ELISA for anti-sparganum IgG using excretory–secretory antigen had 100% sensitivity (20/20). Specificity was 96.72% with ES antigen versus 72.13% with crude antigen (Cui J et al., <em>Parasitol Res</em> 2011, DOI 10.1007/s00436-010-2206-2).</li>
+<li>Recombinant SeCP-ELISA had 100% sensitivity and 98.22% specificity (166/169), compared with 87.57% specificity for ES-ELISA (Liu LN et al., <em>PLoS NTD</em> 2015, PMC4457932).</li>
+<li>Cross-reactivity with other helminthiases (cysticercosis, echinococcosis) remains a limitation, and human validation samples are small.</li>
+<li><strong>Imaging:</strong></li>
+<li>MRI is preferred over CT, except that CT shows punctate calcification better.</li>
+<li>In a 25-patient retrospective series, the tunnel sign appeared on post-contrast MRI in 10. Bead-shaped enhancement was the most common pattern (PMC8134205).</li>
+<li>Ultrasound of breast or subcutaneous lesions shows "elongated, folded, band- or tunnel-like hypoechoic tubular structures".</li>
+<li><strong>Histopathology:</strong> Excision of the worm is definitive. The sparganum shows a solid parenchymal body without a scolex. The surrounding tissue shows eosinophil-rich granulomatous inflammation, with or without necrosis.</li>
+<li><strong>Molecular identification:</strong> cox1 PCR and sequencing of tissue, including formalin-fixed biopsies (<a href="https://pubmed.ncbi.nlm.nih.gov/25413302/" target="_blank" rel="noopener noreferrer">PMID 25413302</a>). This is recommended for species-level identification (<a href="https://pubmed.ncbi.nlm.nih.gov/35739914/" target="_blank" rel="noopener noreferrer">PMID 35739914</a>).</li>
+<li><strong>Genetic testing of the human host, WES, WGS, CMA, newborn screening:</strong> not applicable.</li>
+<li><strong>Differential diagnosis:</strong></li>
+<li>Neurocysticercosis</li>
+<li>Brain tumor (glioma, metastasis)</li>
+<li>Tuberculoma</li>
+<li>Cerebral paragonimiasis</li>
+<li>Echinococcosis</li>
+<li>Gnathostomiasis (also migratory)</li>
+<li>Breast carcinoma or other soft-tissue tumors</li>
+<li>Orbital cellulitis or pseudotumor</li>
+<li><strong>Standardized diagnostic criteria:</strong> none.</li>
+</ul>
+<hr />
+<h2>11. Outcome / Prognosis</h2>
+<ul>
+<li><strong>Subcutaneous and ocular disease:</strong> usually cured by surgical extraction. No systematic outcome data were found.</li>
+<li><strong>Cerebral disease:</strong> Survival is generally good, but residual epilepsy or deficits can follow white matter damage. Of 10 inoperable patients given high-dose praziquantel, 8 had symptom relief, 1 had symptoms eliminated and 1 was unchanged. Peripheral eosinophil counts "cannot be used as an effective prognostic indicator" (PLoS NTD 2019, <a href="https://pubmed.ncbi.nlm.nih.gov/30640909/" target="_blank" rel="noopener noreferrer">PMID 30640909</a>).</li>
+<li><strong>Proliferative sparganosis (<em>S. proliferum</em>):</strong> reported as uniformly fatal. A fatality figure quoted in the 2022 Asia review (30% for internal proliferative cases) appeared alongside an inconsistent figure in the snippets, so I do not treat either as reliable.</li>
+<li><strong>Validated QoL or disability measures and population mortality statistics:</strong> none available.</li>
+</ul>
+<hr />
+<h2>12. Treatment</h2>
+<ul>
+<li><strong>Surgery (first-line where feasible):</strong></li>
+<li>Complete removal of the live worm is curative.</li>
+<li>This applies to subcutaneous, breast and ocular disease, and to accessible cerebral lesions.</li>
+<li>NCIT: Surgical Procedure C15329; Excision C15232. These codes are not verified.</li>
+<li><strong>Praziquantel (NCIT C1356, not verified; <a href="http://purl.obolibrary.org/obo/CHEBI_8345" target="_blank" rel="noopener noreferrer">CHEBI:8345</a>, not verified):</strong></li>
+<li><strong>Multicenter retrospective cohort (Hong D et al., <em>PLoS NTD</em> 2018;12:e0006918, PMC6211769; PMID not retrieved):</strong> 96 patients with cerebral disease; 42 had surgery and 54 had praziquantel at 50 mg/kg/day for 10 days, repeated monthly. "The efficacy of praziquantel treatment was similar to that of surgical lesion removal". There were "no significant clinical complications or laboratory side effects… with the exception of a relatively benign allergic reaction". The authors describe it as "small-sample, nonrandomized retrospective".</li>
+<li><strong>Follow-up study in 10 inoperable patients (<a href="https://pubmed.ncbi.nlm.nih.gov/30640909/" target="_blank" rel="noopener noreferrer">PMID 30640909</a>):</strong> praziquantel 75 mg/kg/day in 3 divided doses for 10 days, repeated every 3 months. Lesions became stable chronic lesions in 8 patients and disappeared in 2.</li>
+<li><strong>Case report:</strong> a patient with visceral infection after eating tadpoles was cured after two courses (<a href="https://pubmed.ncbi.nlm.nih.gov/28468685/" target="_blank" rel="noopener noreferrer">PMID 28468685</a>).</li>
+<li><strong>Albendazole:</strong> Genome analysis predicts the larvae are insensitive to it, through β-tubulin (<a href="https://pubmed.ncbi.nlm.nih.gov/25413302/" target="_blank" rel="noopener noreferrer">PMID 25413302</a>). Clinical outcomes are anecdotal.</li>
+<li><strong>Pharmacogenomics, gene or cell therapy, RNA therapies, immunotherapies:</strong> not applicable or none.</li>
+<li><strong>Supportive care:</strong> antiseizure medication for cerebral disease (standard practice; no specific trial data retrieved), and corticosteroids as needed (not retrieved).</li>
+<li><strong>Trials:</strong> No NCT-registered trials were found.</li>
+<li><strong>Standard regimen:</strong> none exists for inoperable cases.</li>
+</ul>
+<hr />
+<h2>13. Prevention</h2>
+<ul>
+<li><strong>Primary prevention:</strong></li>
+<li>Do not eat raw or undercooked frogs, snakes or tadpoles.</li>
+<li>Boil or filter drinking water from ponds and streams.</li>
+<li>Do not apply frog or snake flesh as poultices.</li>
+<li>Educate the public against tadpole folk remedies (PMIDs 26364132, 28468685, 35739914).</li>
+<li><strong>Veterinary and One Health measures:</strong></li>
+<li>Deworm cats and dogs, which shed eggs in 27.5–40.5% of animals in Guangzhou.</li>
+<li>Inspect frogs sold in markets and prefer farmed frogs (<a href="https://pubmed.ncbi.nlm.nih.gov/27777093/" target="_blank" rel="noopener noreferrer">PMID 27777093</a>).</li>
+<li><strong>Vaccine:</strong> none. Recombinant SeCP produced a Th2 response and antibody-dependent cell-mediated cytotoxicity (ADCC) killing of larvae in mice; this is experimental only (PMC4457932).</li>
+<li><strong>Secondary prevention:</strong> serological screening of high-risk groups, such as tadpole eaters, has been used in surveys. No formal screening program exists.</li>
+<li><strong>Genetic counseling:</strong> not applicable.</li>
+</ul>
+<hr />
+<h2>14. Other Species / Natural Disease</h2>
+<ul>
+<li><strong>Definitive hosts (adult intestinal tapeworm):</strong></li>
+<li>In Guangxi, prevalence was 33.3% in feral cats and 10.0% in feral dogs. The higher rate in cats is attributed to hunting amphibians and reptiles.</li>
+<li>Wild boar in Japan carry <em>S. asiana</em> plerocercoids (<a href="https://pubmed.ncbi.nlm.nih.gov/37659580/" target="_blank" rel="noopener noreferrer">PMID 37659580</a>).</li>
+<li><strong>Intermediate and paratenic hosts:</strong></li>
+<li>Copepods.</li>
+<li>Frogs: 16.23% of frogs and 11.93% of tadpoles infected in Henan (<a href="https://pubmed.ncbi.nlm.nih.gov/28468685/" target="_blank" rel="noopener noreferrer">PMID 28468685</a>); 51.9% of wild frogs in Guangzhou.</li>
+<li>Snakes, birds and mammals.</li>
+<li>Wildlife in 17 European countries (<a href="https://pubmed.ncbi.nlm.nih.gov/32702118/" target="_blank" rel="noopener noreferrer">PMID 32702118</a>).</li>
+<li><strong>Zoonotic potential:</strong> high. This is a classic foodborne zoonosis. There is no person-to-person transmission.</li>
+<li><strong>Breeds (VBO), orthologous genes, OMIA entries:</strong> not applicable or none found.</li>
+<li><strong>NCBI Taxonomy IDs:</strong> not retrieved in this session.</li>
+</ul>
+<hr />
+<h2>15. Model Organisms</h2>
+<ul>
+<li><strong>Mouse (experimental infection, an induced model):</strong></li>
+<li>BALB/c mice infected subcutaneously or orally with 1–3 spargana. This "murine sparganosis" serves as "a model for the study of host–parasite interaction during a chronic parasite infection" with a focus on Treg cells (Immunology 2012, PMC3533701).</li>
+<li>Kunming mice orally infected with 3 larvae, tracking blood counts and IgG.</li>
+<li>Mouse sera have been used to validate ELISAs. In mice, rSeCP-ELISA had 96.67% sensitivity (Zhang X et al., <em>Parasitol Res</em> 2015, DOI 10.1007/s00436-014-4270-5).</li>
+<li>The model reproduces eosinophilic granulomatous inflammation and encapsulation, and chronic persistence.</li>
+<li>It does not reproduce CNS migration, ocular disease, or proliferative disease in a reliable way. These limitations are inferred, as no data were retrieved.</li>
+<li><strong>Genetic models (knockout, knock-in), cell lines, organoids:</strong> none specific to sparganosis.</li>
+<li><strong>Life-cycle maintenance:</strong> cats or dogs as definitive hosts and frogs as intermediate hosts are used in laboratory studies (reviewed in <a href="https://pubmed.ncbi.nlm.nih.gov/35739914/" target="_blank" rel="noopener noreferrer">PMID 35739914</a>).</li>
+<li><strong>Databases:</strong> WormBase ParaSite has the <em>S. erinaceieuropaei</em> genome (PRJEB1202) and the <em>S. proliferum</em> genome.</li>
+</ul>
+<hr />
+<h3>Key PMIDs used</h3>
+<ul>
+<li>26364132: Lancet Infectious Diseases review, 2015</li>
+<li>35739914: Asia review, 2022</li>
+<li>25372227: mainland China 1959–2012 analysis</li>
+<li>30369856: Korea, 438 cases</li>
+<li>32702118: Europe</li>
+<li>37659580: <em>S. asiana</em> description</li>
+<li>25413302: <em>S. erinaceieuropaei</em> genome</li>
+<li>34059788: <em>S. proliferum</em> genome</li>
+<li>28468685: tadpoles</li>
+<li>21192885: Henan</li>
+<li>27777093: Guangzhou hosts</li>
+<li>30640909: high-dose praziquantel follow-up</li>
+</ul>
+<p>PMC-only items, PMID not retrieved: PMC6211769 (praziquantel vs surgery cohort), PMC4457932 (SeCP), PMC8134205 (MRI series), PMC3533701 (mouse Treg model).</p>
+<h3>Sources</h3>
+<ul>
+<li><a href="https://www.pubmed.gov/26364132/">Lancet ID review, PMID 26364132</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9219546">Asia review, PMC9219546</a></li>
+<li><a href="https://cambridge.org/core/journals/epidemiology-and-infection/article/retrospective-epidemiological-analysis-of-sparganosis-in-mainland-china-from-1959-to-2012/A3E57FD550CB95A1A07BED2F3D9E4547">China 1959–2012, Cambridge</a></li>
+<li><a href="https://www.pubmed.gov/30369856/">Korea, PMID 30369856</a></li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/32702118/">Europe, PMID 32702118</a></li>
+<li><a href="https://www.pubmed.gov/37659580/"><em>S. asiana</em>, PMID 37659580</a></li>
+<li><a href="https://www.cambridge.org/core/services/aop-cambridge-core/content/view/S0031182026101644">Parasitology review 2026</a></li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/25413302/">Genome, PMID 25413302</a></li>
+<li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8166898/"><em>S. proliferum</em> genome, PMC8166898</a></li>
+<li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5415782/">Tadpoles, PMC5415782</a></li>
+<li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3204646/">Henan EID, PMC3204646</a></li>
+<li><a href="https://www.pubmed.gov/27777093/">Guangzhou, PMID 27777093</a></li>
+<li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6211769/">Praziquantel vs surgery, PMC6211769</a></li>
+<li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6331082/">High-dose praziquantel follow-up, PMC6331082</a></li>
+<li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4457932/">SeCP serodiagnosis, PMC4457932</a></li>
+<li><a href="https://www.cambridge.org/core/journals/parasitology/article/cleavage-of-immunoglobulin-g-by-excretorysecretory-cathepsin-slike-protease-of-spirometra-mansoni-plerocercoid/3508C62DB94A92D880637FA29BD99FE9">IgG cleavage, Parasitology</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8134205">MRI series, PMC8134205</a></li>
+<li><a href="https://www.ajnr.org/content/ajnr/34/2/327.full.pdf">AJNR migration series</a></li>
+<li><a href="https://link.springer.com/10.1186/s12879-019-4396-2">Contralateral tunnel sign, BMC Infect Dis</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3533701">Mouse Treg model, PMC3533701</a></li>
+<li><a href="https://koreascience.kr/article/JAKO198911919410090.page">Mouse histopathology 1989</a></li>
+<li><a href="https://classbrowser.nhs.uk/ICD-10-5TH-Edition/vol1/block-b65-b83.htm">ICD-10 B70.1, NHS</a></li>
+<li><a href="https://meshb.nlm.nih.gov/record/ui?ui=D013031">MeSH D013031</a></li>
+<li><a href="https://disease-ontology.org/term/DOID:10080/owl">DOID:10080</a></li>
+</ul>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>27</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>27</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Quoted claims checked</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Quoted claims found in source</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Quoted claims <strong>not</strong> found in source</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Quoted claims with nothing to check against</td>
+<td>1</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>27</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Quotes not found in the cited source</h3>
+<p>Searched the abstract, any retrieved full text, and the title. A quote drawn from a part of the paper that was not retrieved will appear here too, so check before treating one as invented:</p>
+<p>3 of these was searched against an abstract alone, with no full text retrieved - marked <em>abstract only</em> below. Where full text can be fetched, re-running with it will settle them; where the source publishes only a summary to PubMed, as GeneReviews chapters do, it will not, and the quote has to be checked by hand against the chapter itself.</p>
+<ul>
+<li><code>PMID:37659580</code> <em>(abstract only)</em>: "not <em>S. erinaceieuropaei</em>, cause human sparganosis or spirometrosis in Asia"</li>
+<li>closest text in source: "erinaceieuropaei, are etiological agents that cause human sparganosis and/or spirometrosis in Asia."</li>
+<li><code>PMID:28468685</code> <em>(abstract only)</em>: "eating live tadpoles is a high risk behavior for sparganum infection"</li>
+<li>closest text in source: "Eating live tadpoles is a high risk for sparganum infection"</li>
+<li><code>PMID:25372227</code> <em>(abstract only)</em>: "subcutaneous/muscles (43·1%), followed by eyes (31·0%), CNS (17·9%)"</li>
+<li>closest text in source: "The tissue/organs involved were subcutaneous/muscle (43·1%), eyes (31·0%), central nervous system (CNS) (17·9%), urogenital system (3·9%) and visceral organs (3·2%)"</li>
+<li><code>PMID:34059788</code>: "nonordinal extracellular matrix coordination allows for asexual reproduction in the host and loss of sexual maturity in S. proliferum is related to its fatal pathogenicity"</li>
+<li>closest text in source: "Moreover, we found that nonordinal extracellular matrix coordination allows asexual reproduction in the host, and loss of sexual maturity in S"</li>
+<li><code>PMC:PMC8166898</code>: "nonordinal extracellular matrix coordination allows for asexual reproduction in the host and loss of sexual maturity in S. proliferum is related to its fatal pathogenicity"</li>
+<li>closest text in source: "Moreover, we found that nonordinal extracellular matrix coordination allows asexual reproduction in the host, and loss of sexual maturity in S"</li>
+</ul>
+<h3>Quotes that could not be checked</h3>
+<p>There was no text to compare these against, so they are neither confirmed nor contradicted:</p>
+<ul>
+<li><code>DOI:10.1016/S1473-3099(15)00133-4</code>: "more than 1600 cases of sparganosis have been documented worldwide, mostly in east and southeast Asia"</li>
+<li>Reference resolved but exposes no abstract or full text to search</li>
+</ul>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>37</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>27</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Terms whose name was checked</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Terms named correctly</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Terms named as a <strong>different</strong> term</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Terms whose name is worth a second look</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Obsolete terms</h3>
+<p>These terms are real but deprecated. Citing one is not a fabrication; it does mean the report is naming something the ontology has retired:</p>
+<ul>
+<li><code>GO:0020012</code> (GO_0020012) (1 mention) - replaced by <code>GO:0042783</code></li>
+<li><code>CHEBI:8345</code> (CHEBI_8345) (1 mention) - replaced by <code>CHEBI:29103</code></li>
+</ul>
+<h3>Terms whose name is worth a second look</h3>
+<p>The report's name for these is recognisably related to the term's own name without being one of them. A loose paraphrase reads the same way as a citation of the wrong sibling term - and so does a <em>related</em> synonym, which the ontology records precisely because it names something adjacent rather than the same thing - so these are listed rather than judged:</p>
+<ul>
+<li><code>UBERON:0001134</code> (1 mention) - the report calls it "Skeletal muscle"; UBERON calls it <strong>skeletal muscle tissue</strong>, and lists "skeletal muscle" among its other names</li>
+</ul>
+<h3>Terms the ontology service could not be reached for</h3>
+<p>8 term(s) could not be checked because the ontology service was unreachable (a timeout, 5xx, 408 or 429), not because anything looks wrong with them. Re-run when the service is reachable -- the label cache resumes, so only the unresolved terms are retried:</p>
+<ul>
+<li><code>MONDO:0005963</code> (2 mentions)</li>
+<li><code>DOID:10080</code> (8 mentions)</li>
+<li><code>HP:0000520</code> (1 mention)</li>
+<li><code>HP:0003474</code> (1 mention)</li>
+<li><code>CL:0000235</code> (1 mention)</li>
+<li><code>UBERON:0002072</code> (1 mention)</li>
+<li><code>UBERON:0000970</code> (1 mention)</li>
+<li><code>UBERON:0002437</code> (1 mention)</li>
+</ul>
+<h3>Terms whose obsolescence could not be checked</h3>
+<p>6 term(s) resolved, so they exist, but the ontology service was unreachable for the deprecation check -- treat their obsolescence as unknown rather than clean, and re-run to confirm:</p>
+<ul>
+<li><code>HP:0001945</code> (1 mention)</li>
+<li><code>HP:0002027</code> (1 mention)</li>
+<li><code>GO:0002523</code> (1 mention)</li>
+<li><code>GO:0042092</code> (1 mention)</li>
+<li><code>CL:0000786</code> (1 mention)</li>
+<li><code>UBERON:0000310</code> (1 mention)</li>
+</ul>
+<p>27 of 37 terms resolved to a current term; the rest could not be looked up either way.</p>
+            </article>
+
+            <nav class="report-nav" aria-label="Report navigation">
+                
+                <a href="SOX11-Related_Neurodevelopmental_Disorder-claude_code.html">← SOX11-Related Neurodevelopmental Disorder (Claude Code)</a>
+                
+                
+                <a href="Spasmodic_Dysphonia-cyberian.html">Spasmodic Dysphonia (Cyberian) →</a>
+                
+            </nav>
+        </main>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <h2>This Disorder</h2>
+                <ul class="side-links">
+                    
+                    <li><a href="../disorders/Sparganosis.html#literature-summaries">Disorder page ↗</a></li>
+                    
+                    <li><a href="index.html">All research reports</a></li>
+                    
+                    <li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/Sparganosis-deep-research-claude_code.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+                    
+                </ul>
+            </div>
+
+            
+            <div class="side-card">
+                <h2>Other Reports</h2>
+                <ul class="side-links">
+                    
+                    <li>
+                        
+                        <span class="provider-pill provider-claude-code" aria-current="page">Claude Code</span>
+                        <span class="current"> (this report)</span>
+                        
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+</body>
+</html>
