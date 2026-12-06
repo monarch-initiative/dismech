@@ -80,8 +80,8 @@ A rare, genetic pulmonary disorder characterized by sweat, thick mucus secretion
 | 1-5 / 10 000 | Portugal | Prevalence at birth | PMID:33072945 |
 | 1-9 / 100 000 | Romania | Point prevalence | PMID:18442953 |
 | 1-5 / 10 000 | Romania | Prevalence at birth | PMID:18442953 |
-| 1-9 / 100 000 | Russian Federation | Point prevalence | ECFSNeonatalScreeningWorkingGroup |
-| 1-9 / 100 000 | Russian Federation | Prevalence at birth | ECFSNeonatalScreeningWorkingGroup |
+| 1-9 / 100 000 | Russian Federation | Point prevalence | OTHER |
+| 1-9 / 100 000 | Russian Federation | Prevalence at birth | OTHER |
 | 1-9 / 100 000 | Slovakia | Point prevalence | PMID:28544683 |
 | 1-5 / 10 000 | Slovakia | Prevalence at birth | PMID:28544683 |
 | 1-9 / 100 000 | Slovenia | Point prevalence | PMID:18442953 |
@@ -173,8 +173,14 @@ A rare, genetic pulmonary disorder characterized by sweat, thick mucus secretion
 | OMIM:219700 | Exact |
 | UMLS:C0010674 | Exact |
 
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:98113 | OBSOLETE: Non-pore-loop channelopathy due to epithelial Cl- channel CFTR anomaly | Referred to | ORPHA:586 | Cystic fibrosis |
+
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=586)
