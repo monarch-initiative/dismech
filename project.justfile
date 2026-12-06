@@ -3086,10 +3086,12 @@ dr_validation := "--validate-references --validation-cache-dir references_cache 
 # the end of the body, and a `term_validation:` summary in the YAML frontmatter.
 #
 # Which ontologies, and how each is looked up, is set in conf/dr_ontologies.yaml
-# (needs the deep-research-client release after 0.2.14). Passing it also
+# (deep-research-client >= 0.2.17). `--ontology-config` implies
+# `--validate-terms`, so the flag is not repeated here. Passing it also
 # appends a section to the research prompt asking for terms from those
 # ontologies only, and a CURIE from any other ontology is reported as not
-# configured rather than looked up.
+# configured rather than looked up. Prefix matching is case-insensitive, so
+# the HGNC entry covers this repo's lowercase `hgnc:` too.
 # Two choices in that file worth knowing about, both settled by testing rather
 # than taste:
 #
