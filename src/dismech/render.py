@@ -3504,6 +3504,10 @@ def _curie_url(curie: str | None) -> str | None:
         # own registry's punctuation (CTRI/2021/05/033585), so link the portal
         # record directly.
         return f"https://trialsearch.who.int/Trial2.aspx?TrialID={local}"
+    if upper == "GCST":
+        # GWAS Catalog study accessions carry their own GCST prefix in the
+        # local part (GCST:GCST90476178); link the Catalog's study page.
+        return f"https://www.ebi.ac.uk/gwas/studies/{local}"
     if upper in _OBO_CURIE_PREFIXES:
         return f"http://purl.obolibrary.org/obo/{_OBO_CURIE_PREFIXES[upper]}_{local}"
     return f"https://bioregistry.io/{prefix}:{local}"
