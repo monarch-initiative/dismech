@@ -2863,7 +2863,7 @@ responsible-looking thing to do with a CURIE copied out of a deep-research
 report — converts a caught error into a silent one.
 
 The path is short, because the two lanes give different guarantees. The research
-lane skips the prefix entirely (`--term-skip-prefix HGNC`, because the uppercase
+lane skips the prefix entirely (HGNC is listed with `""` in `conf/dr_ontologies.yaml`, because the uppercase
 form misresolves through both adapters), so a gene CURIE is **unchecked where it
 is emitted**; the KB lane checks the CURIE against its label and nothing else, so
 it is **half-checked where it lands**. #10948 reports an OpenScientist run
