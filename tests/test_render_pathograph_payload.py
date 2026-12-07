@@ -862,11 +862,11 @@ def test_rendered_mediator_complex_pathograph_payload_is_hierarchical_and_subtyp
             "Otopalatodigital_Spectrum_Disorders.yaml",
             {
                 (
-                    "FLNA Gain-of-Function Missense Variants",
+                    "FLNA Gain-of-Function Variants",
                     "FLNA Gain-of-Function and Cytoskeletal Signaling Dysregulation",
                 )
             },
-            {"FLNA Gain-of-Function Missense Variants": "genetic"},
+            {"FLNA Gain-of-Function Variants": "genetic"},
             {
                 "FLNA Gain-of-Function and Cytoskeletal Signaling Dysregulation": [
                     "actin filament binding"
