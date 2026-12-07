@@ -4130,7 +4130,7 @@ fetch-reference +identifiers:
     for identifier in "${ids[@]}"; do
         echo "Fetching reference: $identifier"
         case "$identifier" in
-            CIViC_EID:*|CIVIC_EID:*|civic_eid:*|CIViC_ASSERTION:*|CIVIC_ASSERTION:*|civic_assertion:*|ICTRP:*|ictrp:*|HDRUK:*|hdruk:*|PHEKB:*|phekb:*|CGGV:*|CGDS:*|ORPHA:*|Orphanet:*|ICEES:*|NCIT:*|OECDTG:*|oecdtg:*)
+            CIViC_EID:*|CIVIC_EID:*|civic_eid:*|CIViC_ASSERTION:*|CIVIC_ASSERTION:*|civic_assertion:*|ICTRP:*|ictrp:*|GCST:*|gcst:*|HDRUK:*|hdruk:*|PHEKB:*|phekb:*|CGGV:*|CGDS:*|ORPHA:*|Orphanet:*|ICEES:*|NCIT:*|OECDTG:*|oecdtg:*)
                 if [ ${#flags[@]} -gt 0 ]; then
                     echo "Note: ${flags[*]} ignored for $identifier; structured-source records are always rebuilt." >&2
                 fi
@@ -4145,6 +4145,9 @@ fetch-reference +identifiers:
                 ;;
             ICTRP:*|ictrp:*)
                 uv run python -m dismech.structured_sources.cli rebuild ictrp --id "$identifier"
+                ;;
+            GCST:*|gcst:*)
+                uv run python -m dismech.structured_sources.cli rebuild gwas-catalog --id "$identifier"
                 ;;
             HDRUK:*|hdruk:*)
                 uv run python -m dismech.structured_sources.cli rebuild hdruk --id "$identifier"
@@ -4449,6 +4452,29 @@ ictrp-rebuild *args="":
 [group('Research')]
 ictrp-list limit="20":
     uv run python -m dismech.structured_sources.cli list ictrp --limit {{limit}}
+
+# Fetch NHGRI-EBI GWAS Catalog study record(s) into references_cache/, so a
+# study's association rows can be quoted as evidence citing GCST:<accession>.
+# Accepts GCST:GCST90476178, GCST90476178 or a bare number.
+#   just gwas-catalog-fetch GCST90476178 GCST90258638
+[group('Research')]
+gwas-catalog-fetch +identifiers:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for identifier in "$@"; do
+        uv run python -m dismech.structured_sources.cli rebuild gwas-catalog --id "$identifier"
+    done
+
+# Refresh every cached references_cache/GCST_*.md from the GWAS Catalog API.
+# Use --id to restrict to specific accessions.
+[group('Research')]
+gwas-catalog-rebuild *args="":
+    uv run python -m dismech.structured_sources.cli rebuild gwas-catalog {{args}}
+
+# List the study accessions already cached from the GWAS Catalog
+[group('Research')]
+gwas-catalog-list limit="20":
+    uv run python -m dismech.structured_sources.cli list gwas-catalog --limit {{limit}}
 
 # Fetch EPA's ToxCast/Tox21 assay-endpoint annotations into data/toxcast/.
 # These describe what each assay measures — intended gene target, target family,

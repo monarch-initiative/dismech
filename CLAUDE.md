@@ -750,6 +750,9 @@ See [`docs/dataset-curation.md`](docs/dataset-curation.md).
   Knowledge Graph (RENCI/UNC; the MONDO/HP-coded EHR sibling of COHD) so curators
   can cite `ICEES:<A>__<B>` and quote a per-cohort chi-square row in a comorbidity
   entry's `association_signals`
+- `GWASCatalogSource` — fetches one GWAS Catalog study per `GCST` accession
+  on demand so curators can cite `GCST:<accession>` and quote an association
+  row (variant, p-value, effect, reported and mapped genes)
 - See "Structured-Database Reference Sources" below
 
 ### Phenotype Profiles (`kb/phenotype_distributions/`)
@@ -5102,6 +5105,7 @@ as evidence `snippet:` values.
 | `ICEES:` | ICEES Knowledge Graph (KGX, RENCI/UNC) | One record per disease/phenotype comorbidity pair (MONDO/HP both sides), with per-cohort chi-square rows | ICEES terms |
 | `NCIT:` | NCI Thesaurus selected predicate edges (via OAK `sqlite:obo:ncit`) | One record per subject carrying a selected predicate; currently `NCIT:P302` (Accepted_Therapeutic_Use_For), 796 drug→indication assertions | NCIT terms |
 | `ICTRP:` | WHO International Clinical Trials Registry Platform search portal | One record per trial, fetched per identifier on demand (no bulk file) | WHO ICTRP terms |
+| `GCST:` | NHGRI-EBI GWAS Catalog REST API v2 | One record per study, fetched per accession on demand (no bulk file); stamped with the Catalog data release | CC0 for recent studies; EMBL-EBI terms otherwise |
 | `OECDTG:` | OECD Test Guideline PDFs, pinned by sha256 in `data/oecd_tg/MANIFEST.yaml` | One record per guideline; currently TG 442D, 51 paragraphs — the General Introduction plus each appendix's `Initial Considerations` and `Principle of the Test` | CC BY 4.0 |
 
 **`OECDTG:` is the one prefix in this table that is cache-only.** Unlike every
@@ -5157,6 +5161,30 @@ just ncit-p302-audit --format summary   # advisory treatment-coverage audit
 See `projects/NCIT_TREATMENT_INDICATIONS.md` for the completeness project. The
 coded molecular-target relation `NCIT:A7` (`Has_Target`) is a natural follow-on
 predicate for the same source but is not yet ingested.
+
+**Citing a GWAS Catalog study (`GCST:`):**
+
+`just gwas-catalog-fetch GCST004549` (or `just fetch-reference
+GCST:GCST004549`) writes `references_cache/GCST_GCST004549.md`: a study table
+and one row per association, split at p ≤ 5×10⁻⁸. Quote a row from its start:
+
+```yaml
+  - reference: GCST:GCST004549
+    supports: SUPPORT
+    evidence_source: HUMAN_CLINICAL
+    snippet: "rs760794-T | 2e-10 | OR 1.09 | 1.06–1.12 | 0.43 | ID4 | LNC-LBCS"
+```
+
+**A row places an association signal at or near a gene; it does not make the
+gene causal.** Each row has two gene columns that are different claims:
+*reported* gene(s) are the authors' candidate for the locus, *mapped* gene(s)
+are the Catalog's positional assignment and change with the gene build (the
+2023 endometriosis study's WNT4-region signal is mapped to `CDC42`). Cite a row whose reported gene
+matches the `genetic:` row where one exists; a causal-gene claim still needs
+fine-mapping, colocalization or functional evidence. One paper often deposits
+several studies (ancestries, sub-phenotypes), so cite the accession the claim
+is about. The legacy v1 API is retired (`410 Gone`); the source uses v2. See
+[`docs/gwas-catalog.md`](docs/gwas-catalog.md).
 
 **Citing an Orphanet entry:**
 

@@ -104,6 +104,7 @@ ALLOWED_REFERENCE_PREFIXES = (
     "CIVIC_EID:",
     "ICEES:",  # ICEES KG comorbidity pairs
     "ICTRP:",  # WHO ICTRP trial registrations (ChiCTR, ISRCTN, EUCTR, JPRN, ...)
+    "GCST:",  # GWAS Catalog studies (references_cache/GCST_*.md)
     "HDRUK:",  # HDR UK Phenotype Library computable phenotypes (references_cache/HDRUK_*.md)
     "PHEKB:",  # PheKB phenotype algorithm pages (references_cache/PHEKB_*.md)
     "NCIT:",  # NCI Thesaurus predicate edges (e.g. NCIT:P302 therapeutic use)
