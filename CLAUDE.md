@@ -47,10 +47,13 @@ Claude Code skills are available in `.claude/skills/`:
   `coarse_binding_basis` on a phenotype bound to a coarse HPO term.
 - **entry-naming**: Use when choosing, reviewing, or changing an entry's `name`,
   including when creating an entry from a stub.
-- **[curate-series](.claude/skills/curate-series/SKILL.md)**: Use when
+- **[comprehensively-curate-phenotypic-series](.claude/skills/comprehensively-curate-phenotypic-series/SKILL.md)**: Use when
   curating one dismech series (a subtyped entry or a series-like grouping) by
-  name, e.g. one assigned by `just partition-entries --by dismech-series`:
+  name, or one OMIM phenotypic series by `OMIMPS:` id, e.g. one assigned by
+  `just partition-entries --by omimps` or `--by dismech-series`:
   OMIM phenotypic-series alignment, missing members, phenotypes, subtypes.
+  It starts from `just series-context "<Series name or OMIMPS id>"`, an offline table of the
+  series' OMIM members and the dismech entry covering each.
 - **[browse-issues](.claude/skills/browse-issues/SKILL.md)**: Use when browsing,
   searching or cleaning up the open issues that already exist, of any kind, or
   opening one named issue as its own interactive session. Its selector
@@ -2860,7 +2863,7 @@ responsible-looking thing to do with a CURIE copied out of a deep-research
 report — converts a caught error into a silent one.
 
 The path is short, because the two lanes give different guarantees. The research
-lane skips the prefix entirely (`--term-skip-prefix HGNC`, because the uppercase
+lane skips the prefix entirely (HGNC is listed with `""` in `conf/dr_ontologies.yaml`, because the uppercase
 form misresolves through both adapters), so a gene CURIE is **unchecked where it
 is emitted**; the KB lane checks the CURIE against its label and nothing else, so
 it is **half-checked where it lands**. #10948 reports an OpenScientist run
