@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pemphigus Vulgaris · OpenScientist · Deep Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+                :root {
+            /* Canonical dismech editorial palette — single source of truth.
+               Included by all page templates via Jinja2 include. */
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+            --max-width: 960px;
+            /* Legacy aliases */
+            --primary: var(--teal);
+            --primary-light: #0eb5c3;
+            --primary-dark: #006e79;
+            --secondary: #6366f1;
+            --bg: var(--gray-50);
+            --card-bg: #ffffff;
+            --card: #ffffff;
+            --text: var(--gray-800);
+            --text-muted: var(--gray-600);
+            --border: var(--gray-200);
+            --accent: var(--teal);
+            --accent-orange: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-sky: #0ea5e9;
+            --tree-border: var(--teal-light);
+            --chip-bg: #e0f2fe;
+            --chip-text: #0369a1;
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+                /* Reader-facing AI-curation / not-medical-advice disclaimer.
+           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
+           (grey, not amber) so it reads as distinct from the pre-alpha
+           ".notice-banner" it may sit alongside. Palette variables carry literal
+           fallbacks so this partial also renders correctly in templates that do
+           not include _palette.css.j2. */
+        .dismech-disclaimer {
+            /* Flex rather than an absolutely positioned button: the dismiss
+               control stays in flow, so it can never overlap the text however
+               the bar wraps on a narrow screen. */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 10px 16px;
+            background: var(--gray-100, #f3f4f6);
+            color: var(--gray-700, #374151);
+            border-bottom: 1px solid var(--gray-300, #d1d5db);
+            font-family: inherit;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* `display: flex` above outranks the UA rule for the `hidden`
+           attribute, so dismissal needs this to actually hide the bar. */
+        .dismech-disclaimer[hidden] {
+            display: none;
+        }
+
+        .dismech-disclaimer p {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: var(--max-width, 960px);
+            margin: 0 auto;
+        }
+
+        .dismech-disclaimer strong {
+            color: var(--gray-900, #111827);
+        }
+
+        .dismech-disclaimer a {
+            color: var(--primary, #00838f);
+            text-decoration: underline;
+        }
+
+        /* Hidden until the script confirms it can act on a click, so a reader
+           without JavaScript is never shown a dead control. */
+        .dismech-disclaimer-dismiss {
+            display: none;
+        }
+
+        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+            display: flex;
+            flex: 0 0 auto;
+            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
+               rightmost ~33px of every page that embeds the annotation client
+               (disorder.html.j2, module.html.j2) and swallows clicks there. The
+               offset is applied on every surface for consistency; it is only
+               whitespace on the pages without the client. Measured in headless
+               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
+            margin-right: 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dismech-disclaimer-dismiss:hover {
+            background: var(--gray-300, #d1d5db);
+        }
+
+        .dismech-disclaimer-dismiss:focus-visible {
+            outline: 2px solid var(--primary, #00838f);
+            outline-offset: 2px;
+        }
+
+        /* The button's footprint (28px wide + 28px clearance) sits only on the
+           right, so the centred text lands about half that left of true centre.
+           Mirroring the footprint fixes it, but costs the same width again — so
+           it is only applied where there is room to spare. Below this, a small
+           optical offset beats losing 56px of text width on a phone. */
+        @media (min-width: 900px) {
+            .dismech-disclaimer.is-dismissible::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 28px;
+                margin-left: 28px;
+            }
+        }
+
+        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
+           be dismissed for the session; this cannot, so the page never ends up
+           carrying no disclaimer at all. */
+        .dismech-disclaimer-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--gray-600, #4b5563);
+        }
+
+        /* `p.` is load-bearing. Both templates that use this partial also define
+           `.page-footer a` (teal, no underline) — equal specificity, but declared
+           thousands of lines later, so it would win. The extra type selector puts
+           this rule ahead of it. */
+        p.dismech-disclaimer-footer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--gray-800);
+            line-height: 1.7;
+            background:
+                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
+                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .report-subtitle {
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.75rem;
+        }
+
+        .report-date {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 999px;
+            color: var(--gray-700);
+        }
+
+        .meta-chip-prompt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.92em;
+        }
+
+        a.meta-chip-link {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        a.meta-chip-link:hover {
+            border-color: var(--teal-light);
+            text-decoration: none;
+        }
+
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        
+        .provider-pill.provider-edison {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        
+        .provider-pill.provider-asta {
+            border-color: #d9f99d;
+            background: #f7fee7;
+            color: #3f6212;
+        }
+        
+        .provider-pill.provider-openai {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        
+        .provider-pill.provider-cyberian {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        
+        .provider-pill.provider-perplexity {
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+        
+        .provider-pill.provider-claude-code {
+            border-color: #f3c2b3;
+            background: #fdf2ee;
+            color: #b8451f;
+        }
+        
+        .provider-pill.provider-antigravity {
+            border-color: #99f6e4;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        
+        .provider-pill.provider-unsloth-studio {
+            border-color: #fde68a;
+            background: #fffbeb;
+            color: #92400e;
+        }
+        
+        .provider-pill.provider-fallback {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        .provider-pill.provider-openscientist {
+            border-color: #c4b5fd;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        
+        .provider-pill.provider-other {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+
+        .report-body {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1.6rem 1.8rem;
+            overflow-wrap: break-word;
+        }
+
+        .report-body h1,
+        .report-body h2,
+        .report-body h3,
+        .report-body h4 {
+            color: var(--gray-900);
+            line-height: 1.25;
+            margin: 1.4rem 0 0.6rem;
+        }
+
+        .report-body h1 { font-size: 1.5rem; }
+        .report-body h2 { font-size: 1.25rem; }
+        .report-body h3 { font-size: 1.08rem; }
+
+        .report-body h1:first-child,
+        .report-body h2:first-child,
+        .report-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-body p,
+        .report-body ul,
+        .report-body ol,
+        .report-body table,
+        .report-body blockquote,
+        .report-body pre {
+            margin-bottom: 1rem;
+        }
+
+        .report-body ul,
+        .report-body ol {
+            padding-left: 1.4rem;
+        }
+
+        .report-body a {
+            word-break: break-word;
+        }
+
+        .report-body table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-body th,
+        .report-body td {
+            border: 1px solid var(--gray-200);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-body thead {
+            background: var(--teal-50);
+        }
+
+        .report-body pre {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+
+        .report-body code {
+            font-size: 0.9em;
+        }
+
+        .report-body blockquote {
+            border-left: 3px solid var(--teal-light);
+            padding-left: 1rem;
+            color: var(--gray-600);
+        }
+
+        .report-body img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wide tables are collapsed by default and scroll horizontally when open. */
+        .report-body details.report-table {
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .report-body details.report-table > summary {
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--teal);
+            user-select: none;
+        }
+
+        .report-body details.report-table[open] > summary {
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .report-body .report-table-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .report-body details.report-table table {
+            margin-bottom: 0;
+        }
+
+        /* In-text citation links to the reference list. */
+        .report-body a[href^="#ref-"] {
+            color: var(--teal);
+            border-bottom: 1px dotted var(--teal-light);
+        }
+
+        .report-body a[href^="#ref-"]:hover {
+            text-decoration: none;
+            border-bottom-style: solid;
+        }
+
+        /* Keep an anchored reference clear of the sticky nav when jumped to. */
+        .report-body a[id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .side-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1rem 1.1rem;
+        }
+
+        .side-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--teal);
+            margin-bottom: 0.7rem;
+        }
+
+        .side-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .side-links a {
+            color: var(--gray-700);
+        }
+
+        .side-links a:hover {
+            color: var(--teal);
+        }
+
+        .side-links .current {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .side-links .provider-pill {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-nav a {
+            max-width: 45%;
+        }
+
+        .report-nav .disabled {
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1.3rem 1rem 2.5rem;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .report-body {
+                padding: 1.2rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+    <p>
+        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+    </p>
+    <button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</aside>
+
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+    <style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+    <div class="dm-nav-inner">
+        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+        <ul class="dm-nav-links">
+            <li><a href="../../app/index.html">Browse</a></li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Disorders</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Mechanisms</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/modules/index.html">Modules</a></li>
+                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                        <li><a href="../../pages/genes/index.html">Genes</a></li>
+                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                        <li><a href="../../app/models/index.html">Computational models</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu active">
+                    <summary>Research</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                        <li><a href="../../pages/projects/index.html">Projects</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Data</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                        <li><a href="../../downloads/index.html">Downloads</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Docs</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../details/index.html">Documentation</a></li>
+                        <li><a href="../../contributing/index.html">How to contribute</a></li>
+                        <li><a href="../../elements/index.html">Schema</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        </ul>
+    </div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+
+    <div class="layout">
+        <main>
+            <div class="breadcrumb">
+                <a href="../../index.html">Home</a>
+                <span> / </span>
+                <a href="index.html">Deep Research</a>
+                <span> / </span>
+                <span>Pemphigus Vulgaris</span>
+            </div>
+
+            <header class="report-header">
+                <h1>Pemphigus Vulgaris</h1>
+                
+                <p class="report-subtitle">Pemphigus vulgaris (MONDO:0008219, OMIM:169610): disease characteristics report</p>
+                
+                
+                <div class="report-date">2026-12-05</div>
+                
+                <div class="report-meta">
+                    <span class="provider-pill provider-openscientist">OpenScientist</span>
+                    
+                    
+                    <a class="meta-chip meta-chip-link" href="http://purl.obolibrary.org/obo/MONDO_0008219" target="_blank" rel="noopener noreferrer">MONDO:0008219</a>
+                    
+                    
+                    
+                    <span class="meta-chip">Model: openscientist-autonomous</span>
+                    
+                    
+                    <span class="meta-chip">95 citations</span>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+                        <a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+                        <code>f452f0a9c7e3</code>
+                    </span>
+                    
+                </div>
+            </header>
+
+            <article class="report-body">
+                <h1>Pemphigus vulgaris (<a href="http://purl.obolibrary.org/obo/MONDO_0008219" target="_blank" rel="noopener noreferrer">MONDO:0008219</a>, <a href="https://bioregistry.io/OMIM:169610" target="_blank" rel="noopener noreferrer">OMIM:169610</a>): disease characteristics report</h1>
+<h2>Summary</h2>
+<p>Pemphigus vulgaris has no Mendelian causal gene. Its causal molecular target is <strong>DSG3</strong> (desmoglein 3, <a href="https://bioregistry.io/HGNC:3050" target="_blank" rel="noopener noreferrer">HGNC:3050</a>, 18q12.1, UniProt P32926, NCBI Gene 1830), which is attacked by IgG autoantibodies while the gene itself is structurally normal. <strong>DSG1</strong> (<a href="https://bioregistry.io/HGNC:3048" target="_blank" rel="noopener noreferrer">HGNC:3048</a>, UniProt Q02413, NCBI Gene 1828) is co-targeted in mucocutaneous disease. There is no pathogenic DSG3 variant in ClinVar that causes PV, no ACMG/AMP classification to apply, and <a href="https://bioregistry.io/OMIM:169610" target="_blank" rel="noopener noreferrer">OMIM:169610</a> denotes a susceptibility phenotype. Heritable risk sits in HLA class II, where DRB1*04:02 or DQB1*05:03 were carried by 81% of 293 patients (<a href="https://pubmed.ncbi.nlm.nih.gov/36703961/">PMID: 36703961</a>), plus one replicated non-HLA locus, a p53/p63-responsive promoter variant in <strong>ST18</strong> at 8q11.23 with odds ratio 2.03 (<a href="https://pubmed.ncbi.nlm.nih.gov/27148741/">PMID: 27148741</a>). Any knowledge base field asking for "causal gene" should record DSG3 as the autoantigen with that qualification attached.</p>
+<p>Anti-Dsg3 IgG binds the membrane-distal EC1 adhesive interface in 86% of sera with a positive full-ectodomain ELISA (<a href="https://pubmed.ncbi.nlm.nih.gov/39416775/">PMID: 39416775</a>) and causes acantholysis through two parallel arms: steric blockade of trans-adhesion, and a p38MAPK/PLC signalling burst that phosphorylates and depletes Dsg3, retracts keratin filaments and disassembles desmosomes. Inhibition of p38MAPK or PLC completely rescued desmosome ultrastructure in vitro (<a href="https://pubmed.ncbi.nlm.nih.gov/39882246/">PMID: 39882246</a>), and apoptosis markers appear at or after the second p38MAPK activation peak, placing cell death downstream of adhesion failure (<a href="https://pubmed.ncbi.nlm.nih.gov/19270308/">PMID: 19270308</a>). The result is a suprabasal split that is mucosal-dominant while Dsg1 compensates in skin, and mucocutaneous when anti-Dsg1 or anti-desmocollin-3 removes that compensation.</p>
+<p>Clinically, PV has an incidence of 0.7 to 6.0 per million person-years across UK, Taiwanese, Korean and Thai national datasets, a consistent female excess (F:M 1.40 to 2.88), onset in the fifth to seventh decade, and an all-cause standardized mortality ratio of 2.36 with a septicemia SMR of 11.57 (<a href="https://pubmed.ncbi.nlm.nih.gov/21850023/">PMID: 21850023</a>). First-line rituximab plus short-course prednisone gave complete remission off corticosteroids in 34/38 (89%) versus 10/36 (28%) on prednisone alone at month 24 in the moderate-to-severe PV subset of Ritux 3; my recomputation from those counts gives Fisher exact p = 6.07e-08, odds ratio 22.1, absolute risk difference 0.62 (95% CI 0.44 to 0.79), number needed to treat 1.6. The residual mortality is driven by infection from immunosuppression, which makes infection prophylaxis and steroid-sparing the only prevention tier with measurable gain.</p>
+<p>{{figure:plot_1.png|caption=Quantitative synthesis of pemphigus vulgaris: reported incidence across four national datasets, HLA risk-allele carriage by ancestry, cause-specific standardized mortality ratios from the Taiwan NHI cohort, and the Ritux 3 trial effect size recomputed from published counts.}}</p>
+<hr />
+<h2>1. Disease information</h2>
+<p>Pemphigus vulgaris is a rare, potentially fatal autoimmune blistering disease of stratified squamous epithelium. IgG autoantibodies against the desmosomal cadherin desmoglein 3 cause loss of keratinocyte adhesion (acantholysis) at the suprabasal level, producing flaccid blisters and painful erosions on mucous membranes and skin. Before immunosuppressive therapy the disease was usually fatal.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Identifier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MONDO</td>
+<td><a href="http://purl.obolibrary.org/obo/MONDO_0008219" target="_blank" rel="noopener noreferrer">MONDO:0008219</a></td>
+</tr>
+<tr>
+<td>OMIM</td>
+<td>169610 (susceptibility phenotype)</td>
+</tr>
+<tr>
+<td>Orphanet</td>
+<td><a href="https://bioregistry.io/ORPHA:704" target="_blank" rel="noopener noreferrer">ORPHA:704</a></td>
+</tr>
+<tr>
+<td>ICD-10</td>
+<td>L10.0</td>
+</tr>
+<tr>
+<td>ICD-11</td>
+<td>EB40.0</td>
+</tr>
+<tr>
+<td>MeSH</td>
+<td>D010392</td>
+</tr>
+<tr>
+<td>SNOMED CT</td>
+<td>396325007</td>
+</tr>
+<tr>
+<td>UMLS</td>
+<td>C0030807</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>Synonyms and alternative names: pemphigus vulgaris, PV, mucosal-dominant pemphigus vulgaris, mucocutaneous pemphigus vulgaris, Cazenave pemphigus (historical). Related but distinct entities in the pemphigus group: pemphigus foliaceus (<a href="http://purl.obolibrary.org/obo/MONDO_0006559" target="_blank" rel="noopener noreferrer">MONDO:0006559</a>), paraneoplastic pemphigus, IgA pemphigus, pemphigus herpetiformis, pemphigus vegetans.</p>
+<p>Information source type: this report is built from aggregated disease-level resources (ontologies, guidelines, systematic reviews) and from published patient cohorts. Several quantitative statements come from national health-insurance claims databases, which are individual-patient records aggregated at population scale (Taiwan NHIRD, Korea NHI, UK THIN). No primary patient-level data were analysed in this work; all effect sizes labelled "my recomputation" were derived from counts published in the cited abstracts.</p>
+<hr />
+<h2>2. Etiology</h2>
+<h3>Causal factors</h3>
+<p>PV is an antibody-mediated autoimmune disease. The sufficient cause of the lesion is IgG binding to Dsg3 on the keratinocyte surface. Passive transfer of mucosal PV IgG into humanized Dsg3 mice induces suprabasilar acantholysis in mucosal tissue while wild-type mice are unaffected, which establishes sufficiency in vivo (<a href="https://pubmed.ncbi.nlm.nih.gov/25695683/">PMID: 25695683</a>).</p>
+<blockquote>
+<p>"Passive transfer of mPV IgG into adult hDsg3 mice, but not WT mice, induces suprabasilar acantholysis in mucosal tissues, thus confirming the pathogenicity of mPV anti-hDsg3 IgG in vivo." (<a href="https://pubmed.ncbi.nlm.nih.gov/25695683/">PMID: 25695683</a>, model organism)</p>
+</blockquote>
+<p>What causes the antibody is only partly known. Loss of tolerance requires HLA class II presentation of DSG3 peptides, and tolerance is normally enforced by Aire-dependent thymic expression of Dsg3 in about 3% of medullary thymic epithelial cells (<a href="https://pubmed.ncbi.nlm.nih.gov/21048786/">PMID: 21048786</a>).</p>
+<h3>Genetic risk factors</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Locus</th>
+<th>Allele or variant</th>
+<th>Effect</th>
+<th>Population</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HLA-DRB1</td>
+<td>*04:02</td>
+<td>Main risk allele, higher anti-Dsg3 titre, mucosal-dominant disease</td>
+<td>Ashkenazi Jewish 86%, non-Jewish Caucasian 42%</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/36703961/">PMID: 36703961</a></td>
+</tr>
+<tr>
+<td>HLA-DQB1</td>
+<td>*05:03</td>
+<td>Main risk allele, higher anti-Dsg1 titre</td>
+<td>Southeast Asian 78%</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/36703961/">PMID: 36703961</a></td>
+</tr>
+<tr>
+<td>HLA haplotype</td>
+<td>DRB1*04:02-DQA1*03:01-DQB1*03:02</td>
+<td>Risk haplotype</td>
+<td>Italian, Sardinian</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/9008308/">PMID: 9008308</a></td>
+</tr>
+<tr>
+<td>HLA haplotype</td>
+<td>DRB1*14:01-DQA1*01:04-DQB1*05:03</td>
+<td>Risk haplotype</td>
+<td>Italian, Sardinian</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/9008308/">PMID: 9008308</a></td>
+</tr>
+<tr>
+<td>ST18 (8q11.23)</td>
+<td>Promoter variant</td>
+<td>OR 2.03, p &lt; 0.0002, p53/p63-responsive</td>
+<td>Jewish and Egyptian, not German</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/27148741/">PMID: 27148741</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/22437316/">PMID: 22437316</a></td>
+</tr>
+</tbody>
+</table></div></details>
+<p>Family history matters but PV is not Mendelian. Three Spanish families with 7 affected members all carried HLA-DR4 and HLA-DR14, with healthy siblings sharing the same haplotype (<a href="https://pubmed.ncbi.nlm.nih.gov/17067528/">PMID: 17067528</a>).</p>
+<h3>Environmental risk factors</h3>
+<p>Drugs are the best-documented environmental trigger. A systematic review of 134 studies and 170 drug-induced pemphigus patients attributed 33.1% to penicillamine, 7.7% to captopril and 6.5% to bucillamine, with a mean latency of 154.27 days from drug start (<a href="https://pubmed.ncbi.nlm.nih.gov/33418246/">PMID: 33418246</a>). In 17 Japanese cases, 16 of 17 were on thiol drugs (<a href="https://pubmed.ncbi.nlm.nih.gov/24588203/">PMID: 24588203</a>). Age (fifth to seventh decade), female sex and ancestry (Ashkenazi Jewish, Indian, Southeast Asian) are the demographic risk factors. One Polish study found higher incidence in rural (4.96 per million) than urban residents (2.70, p &lt; 0.05) (<a href="https://pubmed.ncbi.nlm.nih.gov/29873080/">PMID: 29873080</a>); this is a single-region observation and is not an established environmental exposure signal.</p>
+<h3>Protective factors</h3>
+<p><i class="fa-solid fa-dna"></i> The HLA-DR3,DQ2 haplotype confers genetic resistance in the Sardinian population (<a href="https://pubmed.ncbi.nlm.nih.gov/9008308/">PMID: 9008308</a>).</p>
+<blockquote>
+<p>"A genetic resistance to PV seems to be conferred by the HLA-DR3, DQ2 haplotype in the Sardinian population." (<a href="https://pubmed.ncbi.nlm.nih.gov/9008308/">PMID: 9008308</a>, human clinical)</p>
+</blockquote>
+<p>No dietary, lifestyle or nutritional protective factor has been established. Avoidance of thiol and phenol drugs in susceptible people is the only actionable exposure-based protection, and its evidence base is case series rather than trials.</p>
+<h3>Gene-environment interactions</h3>
+<p>The clearest interaction is HLA genotype with Dsg3 peptide presentation. Healthy carriers of DRB1*04:02 and DQB1*05:03 mount Dsg3-reactive Th1 responses, while Th2 responses occur only in patients (<a href="https://pubmed.ncbi.nlm.nih.gov/12496453/">PMID: 12496453</a>). The risk allele is necessary but not sufficient, and a second Th2-polarising event is required. The nature of that event is the main open question in PV etiology. ST18 adds a second interaction layer: the risk variant raises keratinocyte sensitivity to a given autoantibody load, so the same antibody titre produces more adhesion loss in a risk-allele carrier (<a href="https://pubmed.ncbi.nlm.nih.gov/27148741/">PMID: 27148741</a>).</p>
+<hr />
+<h2>3. Phenotypes</h2>
+<p>{{figure:plot_2.png|caption=Phenotype architecture of pemphigus vulgaris: concordance with the desmoglein compensation hypothesis by lesion distribution, antibody-profile to phenotype mapping, mucosal site frequencies, and quality-of-life burden across validated instruments.}}</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>Type</th>
+<th>HPO term</th>
+<th>Frequency</th>
+<th>Onset</th>
+<th>Course</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Oral erosions and ulcers</td>
+<td>Clinical sign</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000155" target="_blank" rel="noopener noreferrer">HP:0000155</a> (oral ulcer)</td>
+<td>71.4% primary site; 74% present first</td>
+<td>Adult, fifth decade</td>
+<td>Episodic, relapsing</td>
+</tr>
+<tr>
+<td>Flaccid skin blisters</td>
+<td>Physical manifestation</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0008066" target="_blank" rel="noopener noreferrer">HP:0008066</a> (abnormal blistering of the skin)</td>
+<td>26% present first with skin</td>
+<td>Adult</td>
+<td>Relapsing</td>
+</tr>
+<tr>
+<td>Skin erosions</td>
+<td>Clinical sign</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0200041" target="_blank" rel="noopener noreferrer">HP:0200041</a> (skin erosion)</td>
+<td>Majority in mucocutaneous PV</td>
+<td>Adult</td>
+<td>Relapsing</td>
+</tr>
+<tr>
+<td>Nikolsky sign</td>
+<td>Clinical sign</td>
+<td>No exact HPO term (gap)</td>
+<td>Sensitivity 100%, specificity 78.3% in one series</td>
+<td>At presentation</td>
+<td>Activity-dependent</td>
+</tr>
+<tr>
+<td>Anal mucosal involvement</td>
+<td>Clinical sign</td>
+<td>No exact HPO term; anal canal <a href="http://purl.obolibrary.org/obo/UBERON_0000159" target="_blank" rel="noopener noreferrer">UBERON:0000159</a></td>
+<td>27.9% (47/168); 36% asymptomatic</td>
+<td>Adult</td>
+<td>With multisite disease</td>
+</tr>
+<tr>
+<td>Dysphagia and odynophagia</td>
+<td>Symptom</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0002015" target="_blank" rel="noopener noreferrer">HP:0002015</a> (dysphagia)</td>
+<td>Common with pharyngo-oesophageal disease</td>
+<td>Adult</td>
+<td>Episodic</td>
+</tr>
+<tr>
+<td>Hoarseness</td>
+<td>Symptom</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001609" target="_blank" rel="noopener noreferrer">HP:0001609</a> (hoarse voice)</td>
+<td>With laryngeal involvement</td>
+<td>Adult</td>
+<td>Episodic</td>
+</tr>
+<tr>
+<td>Weight loss</td>
+<td>Physical manifestation</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001824" target="_blank" rel="noopener noreferrer">HP:0001824</a> (weight loss)</td>
+<td>Secondary to oral pain</td>
+<td>Adult</td>
+<td>With active disease</td>
+</tr>
+<tr>
+<td>Conjunctival involvement</td>
+<td>Clinical sign</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000509" target="_blank" rel="noopener noreferrer">HP:0000509</a> (conjunctivitis)</td>
+<td>Associated with anal disease, p = 0.03</td>
+<td>Adult</td>
+<td>Episodic</td>
+</tr>
+<tr>
+<td>Epistaxis and nasal crusting</td>
+<td>Clinical sign</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000421" target="_blank" rel="noopener noreferrer">HP:0000421</a> (epistaxis)</td>
+<td>Associated with anal disease, p = 0.02</td>
+<td>Adult</td>
+<td>Episodic</td>
+</tr>
+<tr>
+<td>Autoimmune thyroid disease</td>
+<td>Laboratory and clinical</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0002925" target="_blank" rel="noopener noreferrer">HP:0002925</a> (autoimmune thyroiditis)</td>
+<td>16% (13/80) vs 5% controls</td>
+<td>Adult</td>
+<td>Chronic</td>
+</tr>
+<tr>
+<td>Anxiety</td>
+<td>Behavioural</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000739" target="_blank" rel="noopener noreferrer">HP:0000739</a> (anxiety)</td>
+<td>27.0% affected EQ-5D dimension</td>
+<td>With active disease</td>
+<td>Fluctuating</td>
+</tr>
+<tr>
+<td>Depression</td>
+<td>Behavioural</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000716" target="_blank" rel="noopener noreferrer">HP:0000716</a> (depression)</td>
+<td>Within the same EQ-5D dimension</td>
+<td>With active disease</td>
+<td>Fluctuating</td>
+</tr>
+<tr>
+<td>Anti-Dsg3 IgG in serum</td>
+<td>Laboratory abnormality</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0002960" target="_blank" rel="noopener noreferrer">HP:0002960</a> (autoimmunity) as parent</td>
+<td>~100% of PV</td>
+<td>At diagnosis</td>
+<td>Tracks activity</td>
+</tr>
+<tr>
+<td>Intercellular IgG and C3 on DIF</td>
+<td>Laboratory abnormality</td>
+<td>Reference standard finding</td>
+<td>IgG 96.7%, IgG+C3 70.0%</td>
+<td>At diagnosis</td>
+<td>Intensity tracks PDAI</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>Site frequencies: the mouth is the primary site in 71.4% of PV cases, with cheek mucosa the commonest intraoral site (30%) (<a href="https://pubmed.ncbi.nlm.nih.gov/38960026/">PMID: 38960026</a>).</p>
+<blockquote>
+<p>"The mouth was the primary site of involvement both in PV (71.4 %) and in MMP (91 %). The cheek mucosa and gingiva were the most frequently affected intraoral sites in PV (30 %) and MMP (64.2 %), respectively." (<a href="https://pubmed.ncbi.nlm.nih.gov/38960026/">PMID: 38960026</a>, human clinical)</p>
+</blockquote>
+<p>Anal involvement in 47 of 168 consecutive newly diagnosed patients (27.9%) correlated with ophthalmic (p = 0.03), nasal (p = 0.02) and genital involvement (p &lt; 0.001); constipation was the commonest symptom (73.8%), erosion the commonest sign (91.5%), and 36% were asymptomatic (<a href="https://pubmed.ncbi.nlm.nih.gov/24298388/">PMID: 24298388</a>). That asymptomatic fraction is an argument for routine anal examination at diagnosis.</p>
+<h3>Severity, progression and quality of life</h3>
+<p>Severity is variable and measurable. Using PDAI grading in 60 patients, 30.0% had mild, 43.3% moderate and 26.7% severe disease (<a href="https://pubmed.ncbi.nlm.nih.gov/42569049/">PMID: 42569049</a>). Progression is episodic with relapses.</p>
+<p>Quality of life burden is large. Mean DLQI was 13.2 +/- 7.1 in 65 autoimmune bullous disease patients, with higher scores in active (p &lt; 0.001) and severe disease (p &lt; 0.001), and family DLQI 13.6 +/- 6.4 in caregivers (<a href="https://pubmed.ncbi.nlm.nih.gov/42961591/">PMID: 42961591</a>). Mean EQ-5D-5L utility in 178 Thai pemphigus and bullous pemphigoid patients was 0.86 +/- 0.23, with pain/discomfort (34.3%), mobility (32.0%) and anxiety/depression (27.0%) the most affected dimensions (<a href="https://pubmed.ncbi.nlm.nih.gov/42329199/">PMID: 42329199</a>). Social appearance anxiety in 150 PV patients versus 150 matched controls was 55.8 +/- 10.2 against 21.3 +/- 8.8 on the SAAS; my recomputation gives t = 31.4, p = 2.1e-96, Cohen d = 3.62, one of the largest psychosocial effect sizes reported in dermatology (<a href="https://pubmed.ncbi.nlm.nih.gov/41962002/">PMID: 41962002</a>). In older adults with oral PV, higher ABSIS and longer disease duration correlated with worse oral-specific quality of life (Spearman rho up to 0.80, p &lt;= 0.021) (<a href="https://pubmed.ncbi.nlm.nih.gov/41302231/">PMID: 41302231</a>).</p>
+<hr />
+<h2>4. Genetic and molecular information</h2>
+<h3>Causal genes</h3>
+<p><i class="fa-solid fa-triangle-exclamation"></i> <strong>Not applicable in the Mendelian sense.</strong> No gene mutation causes PV. DSG3 is the autoantigen, and in patients the DSG3 locus is wild type. The entry should record:</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Gene</th>
+<th>Symbol</th>
+<th>HGNC</th>
+<th>Locus</th>
+<th>UniProt</th>
+<th>NCBI Gene</th>
+<th>Role in PV</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Desmoglein 3</td>
+<td>DSG3</td>
+<td><a href="https://bioregistry.io/HGNC:3050" target="_blank" rel="noopener noreferrer">HGNC:3050</a></td>
+<td>18q12.1</td>
+<td>P32926</td>
+<td>1830</td>
+<td>Primary autoantigen, all PV</td>
+</tr>
+<tr>
+<td>Desmoglein 1</td>
+<td>DSG1</td>
+<td><a href="https://bioregistry.io/HGNC:3048" target="_blank" rel="noopener noreferrer">HGNC:3048</a></td>
+<td>18q12.1</td>
+<td>Q02413</td>
+<td>1828</td>
+<td>Co-autoantigen, mucocutaneous PV</td>
+</tr>
+<tr>
+<td>Desmocollin 3</td>
+<td>DSC3</td>
+<td><a href="https://bioregistry.io/HGNC:3037" target="_blank" rel="noopener noreferrer">HGNC:3037</a></td>
+<td>18q12.1</td>
+<td>Q14574</td>
+<td>1825</td>
+<td>Additional autoantigen, 21.2% of sera</td>
+</tr>
+<tr>
+<td>ST18</td>
+<td>ST18</td>
+<td><a href="https://bioregistry.io/HGNC:18695" target="_blank" rel="noopener noreferrer">HGNC:18695</a></td>
+<td>8q11.23</td>
+<td>O60284</td>
+<td>9705</td>
+<td>Susceptibility gene, acts in keratinocyte</td>
+</tr>
+<tr>
+<td>HLA-DRB1</td>
+<td>HLA-DRB1</td>
+<td><a href="https://bioregistry.io/HGNC:4948" target="_blank" rel="noopener noreferrer">HGNC:4948</a></td>
+<td>6p21.32</td>
+<td>P01911</td>
+<td>3123</td>
+<td>Risk alleles *04:02, *14:01</td>
+</tr>
+<tr>
+<td>HLA-DQB1</td>
+<td>HLA-DQB1</td>
+<td><a href="https://bioregistry.io/HGNC:4944" target="_blank" rel="noopener noreferrer">HGNC:4944</a></td>
+<td>6p21.32</td>
+<td>P01920</td>
+<td>3119</td>
+<td>Risk allele *05:03</td>
+</tr>
+<tr>
+<td>FCGRT</td>
+<td>FCGRT</td>
+<td><a href="https://bioregistry.io/HGNC:3621" target="_blank" rel="noopener noreferrer">HGNC:3621</a></td>
+<td>19q13.33</td>
+<td>P55899</td>
+<td>2217</td>
+<td>FcRn, required for full IgG pathogenicity</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Pathogenic variants, ACMG classification, allele frequency, somatic versus germline</h3>
+<p><i class="fa-solid fa-circle-xmark"></i> Not applicable. There are no pathogenic or likely pathogenic DSG3 variants causing PV in ClinVar, no ACMG/AMP classification exercise to perform, no variant type to annotate (missense, frameshift, nonsense, splice-site, structural all not applicable), and no gnomAD allele frequency for a causal variant. The ST18 promoter variant and the HLA alleles are common germline polymorphisms. There is no somatic component. For contrast, biallelic DSG1 loss of function causes a separate Mendelian blistering disease (<a href="https://pubmed.ncbi.nlm.nih.gov/30660666/">PMID: 30660666</a>); that is a different MONDO entity and must not be conflated with PV.</p>
+<p>Functional consequence of the autoantibody: the net effect is loss of function of Dsg3-mediated adhesion, achieved without a coding change. The antibody acts as a functional knockout, which is why Dsg3-null mice phenocopy the lesion.</p>
+<h3>Modifier genes and modifiers</h3>
+<p>Three modifiers of expression and severity are documented:</p>
+<ol>
+<li><strong>HLA genotype</strong> sets the autoantibody profile. DRB1*04:02 carriers had anti-Dsg3 204.6 +/- 340.5 against 138.5 +/- 236.4 IU/ml in non-carriers (p = 0.03) and more mucosal-only disease; DQB1*05:03 carriers had higher anti-Dsg1 (47.3 +/- 59.8 against 27.8 +/- 43.7 IU/ml, p = 0.06) (<a href="https://pubmed.ncbi.nlm.nih.gov/36703961/">PMID: 36703961</a>).</li>
+<li><strong>ST18</strong> raises target-cell vulnerability inside the keratinocyte (<a href="https://pubmed.ncbi.nlm.nih.gov/27148741/">PMID: 27148741</a>).</li>
+<li><strong>Antibody pathogenic strength</strong> is a non-genetic modifier: anti-Dsg3 antibodies in cutaneous-only PV target the same EC1 domain but have much lower blister-inducing strength in dissociation assays (<a href="https://pubmed.ncbi.nlm.nih.gov/25914046/">PMID: 25914046</a>).</li>
+</ol>
+<h3>Epigenetics</h3>
+<p>PBMCs from 24 PV patients versus 20 controls showed global DNA hypermethylation with increased DNMT1 mRNA and repressed MBD3, together with decreased global histone H3/H4 acetylation and H3K4/H3K27 methylation, increased HDAC1, HDAC2 and SUV39H2, and decreased SUV39H1 and EZH2 (<a href="https://pubmed.ncbi.nlm.nih.gov/22512277/">PMID: 22512277</a>).</p>
+<blockquote>
+<p>"Genomic DNA methylation in PBMCs of patients with PV was increased relative to controls. DNMT1 expression levels were significantly higher in PV PBMCs than in controls." (<a href="https://pubmed.ncbi.nlm.nih.gov/22512277/">PMID: 22512277</a>, human clinical)</p>
+</blockquote>
+<p>Integrated methylome, transcriptome and proteome of PV peripheral blood found differentially methylated regions in promoter, exon, intron and downstream regions, with KEGG enrichment for platelet activation, focal adhesion and tight junction, and dysregulation of FGA, VWF and ACTG1 (<a href="https://pubmed.ncbi.nlm.nih.gov/39593117/">PMID: 39593117</a>). GO terms: <a href="http://purl.obolibrary.org/obo/GO_0006306" target="_blank" rel="noopener noreferrer">GO:0006306</a> (DNA methylation), <a href="http://purl.obolibrary.org/obo/GO_0016573" target="_blank" rel="noopener noreferrer">GO:0016573</a> (histone acetylation).</p>
+<h3>Chromosomal abnormalities</h3>
+<p><i class="fa-solid fa-circle-xmark"></i> Not applicable. No aneuploidy, translocation, inversion or copy-number change is associated with PV. Chromosomal microarray, karyotyping and FISH have no role.</p>
+<hr />
+<h2>5. Environmental information</h2>
+<p>{{figure:plot_3.png|caption=Diagnostic test performance for pemphigus vulgaris serology, drug-induced pemphigus trigger frequencies from 170 patients, and the direction of epigenetic and immune dysregulation reported in patient blood and lesions.}}</p>
+<h3>Chemical and drug exposures</h3>
+<p>Thiol drugs carrying a free sulfhydryl group are the dominant chemical trigger: penicillamine (<a href="http://purl.obolibrary.org/obo/CHEBI_7959" target="_blank" rel="noopener noreferrer">CHEBI:7959</a>), captopril (<a href="http://purl.obolibrary.org/obo/CHEBI_3380" target="_blank" rel="noopener noreferrer">CHEBI:3380</a>), bucillamine, thiopronine. In explanted human skin cultured for 4 days with penicillamine, captopril or thiopronine, PAI-1 fell progressively while plasminogen activator activity rose, producing intraepidermal splitting without any antibody (<a href="https://pubmed.ncbi.nlm.nih.gov/8428039/">PMID: 8428039</a>).</p>
+<blockquote>
+<p>"The results have shown progressively decreasing amounts of PAI-1 in penicillamine, thiopronine and captopril-cultured tissue extracts, respectively. This suggests that the acantholytic potential of thiol drugs is directly correlated to their capability of reducing PAI-1 in the epidermal cells leading to increased PA activity" (<a href="https://pubmed.ncbi.nlm.nih.gov/8428039/">PMID: 8428039</a>, in vitro)</p>
+</blockquote>
+<p>Two separable mechanisms follow. Thiol drugs act biochemically (reduction of desmoglein disulfide bonds, antigen modification, shift of the plasminogen activator / PAI-1 balance toward proteolysis), giving acantholysis that can be antibody-negative and that resolves on withdrawal. Non-thiol and phenol drugs induce genuine anti-Dsg autoantibodies that persist. The anti-Dsg1 over anti-Dsg3 predominance in drug-induced disease (72.7% against 34.9%) explains why it is usually foliaceus-like (<a href="https://pubmed.ncbi.nlm.nih.gov/33418246/">PMID: 33418246</a>).</p>
+<p>No occupational exposure, radiation source or pollutant has an established attributable risk for PV.</p>
+<h3>Lifestyle factors</h3>
+<p>No smoking, alcohol, diet or exercise association of established effect size has been demonstrated. Comorbid metabolic conditions (diabetes mellitus, hypertension, dyslipidemia) were more frequent among PV and PF patients in the Korean national cohort (<a href="https://pubmed.ncbi.nlm.nih.gov/30320467/">PMID: 30320467</a>), which is confounded by corticosteroid exposure and does not establish a lifestyle cause.</p>
+<h3>Infectious agents</h3>
+<p>Evidence is case-level only. A refractory eyelid PV lesion tested positive for HSV type 1 by PCR and sequencing and cleared after aciclovir (<a href="https://pubmed.ncbi.nlm.nih.gov/21537760/">PMID: 21537760</a>). A fulminant SJS/TEN-like PV case was complicated by CMV reactivation alongside markedly elevated anti-Dsg1 (<a href="https://pubmed.ncbi.nlm.nih.gov/42698938/">PMID: 42698938</a>). Herpesviridae (NCBI:txid10292) are best annotated as possible aggravating or relapse-triggering agents in established disease, with no cohort-level evidence that they initiate PV. COVID-19 risk in pemphigus was comparable to matched controls (HR 0.81, 95% CI 0.44 to 1.49) (<a href="https://pubmed.ncbi.nlm.nih.gov/33744354/">PMID: 33744354</a>).</p>
+<hr />
+<h2>6. Mechanism and pathophysiology</h2>
+<h3>Ordered causal chain</h3>
+<ol>
+<li><strong>Inheritance of HLA-DRB1*04:02 or HLA-DQB1*05:03 leads to</strong> presentation of the DSG3 peptides DG3(96-112) and DG3(250-266) on antigen-presenting cells, because these alleles have binding pockets that accept those peptides (positive charge at p4 for DRB1*04:02) (<a href="https://pubmed.ncbi.nlm.nih.gov/15004196/">PMID: 15004196</a>).</li>
+<li><strong>Peptide presentation results in</strong> priming of Dsg3-reactive CD4+ T helper cells (<a href="http://purl.obolibrary.org/obo/CL_0000492" target="_blank" rel="noopener noreferrer">CL:0000492</a>). In healthy risk-allele carriers this produces Th1 responses only (<a href="https://pubmed.ncbi.nlm.nih.gov/12496453/">PMID: 12496453</a>).</li>
+<li><strong>A second, Th2-polarising event (partly inferred) leads to</strong> a shift from Th1 to Th2 and Th17 autoreactivity. Flow cytometry shows decreased Treg and increased Th17 frequency in PV (p &lt; 0.001), with raised serum IL-17A and CCL20, raised RORgammat, CCR6 and CCL20, lowered FOXP3 and defective CCR4-CCL22 (<a href="https://pubmed.ncbi.nlm.nih.gov/26093920/">PMID: 26093920</a>). <em>The identity of the triggering event is inferred. The drug data in Section 5 and the epigenetic data in Section 4 are candidate contributors.</em></li>
+<li><strong>Th2/Th17 help to Dsg3-specific B cells (<a href="http://purl.obolibrary.org/obo/CL_0000236" target="_blank" rel="noopener noreferrer">CL:0000236</a>) results in</strong> class switching to IgG4-dominant anti-Dsg3 autoantibody.</li>
+<li><strong>Branch at step 4:</strong> part of this production is local. Lesional skin builds ectopic lymphoid-like structures containing IL1B-expressing macrophages derived from classical monocytes and recruited by keratinocyte IL-34 (<a href="https://pubmed.ncbi.nlm.nih.gov/40203120/">PMID: 40203120</a>), clonally expanded CD8+ tissue-resident memory T cells (<a href="https://pubmed.ncbi.nlm.nih.gov/38631594/">PMID: 38631594</a>), and clonally expanded dual-TCR CXCL13+ CD4+ T cells with reduced dual-TCR Tregs (<a href="https://pubmed.ncbi.nlm.nih.gov/40419016/">PMID: 40419016</a>). This branch gives in-situ antibody synthesis that systemic B cell depletion does not reach.</li>
+<li><strong>Circulating and locally produced anti-Dsg3 IgG binds</strong> the EC1 adhesive interface of Dsg3 on keratinocytes (<a href="http://purl.obolibrary.org/obo/CL_0000312" target="_blank" rel="noopener noreferrer">CL:0000312</a>, <a href="http://purl.obolibrary.org/obo/CL_0002187" target="_blank" rel="noopener noreferrer">CL:0002187</a>), in 86% of full-ectodomain-positive sera (<a href="https://pubmed.ncbi.nlm.nih.gov/39416775/">PMID: 39416775</a>). Binding is amplified by FcRn, whose engagement is required for the full pathogenicity of recombinant anti-Dsg3 antibodies (<a href="https://pubmed.ncbi.nlm.nih.gov/39450168/">PMID: 39450168</a>).</li>
+<li><strong>EC1 binding leads to</strong> direct steric inhibition of homophilic trans-adhesion between adjacent keratinocytes (<a href="http://purl.obolibrary.org/obo/GO_0007156" target="_blank" rel="noopener noreferrer">GO:0007156</a>). This arm requires no signalling.</li>
+<li><strong>In parallel, Dsg3 ligation leads to</strong> an early p38MAPK/PLC signalling burst, with Src, EGFR and mTOR participation. A pathogenic anti-Dsg3 monoclonal (AK23) alone increased serine phosphorylation of Dsg3 and p38MAPK activation, showing Dsg3 ligation is sufficient to start the cascade (<a href="https://pubmed.ncbi.nlm.nih.gov/17101502/">PMID: 17101502</a>).</li>
+<li><strong>p38MAPK and PLC activity results in</strong> Dsg3 serine phosphorylation, depletion of Dsg3 from the cell surface, keratin filament retraction, and desmosome disassembly with fewer and smaller desmosomes, increased plaque distance and thickness (<a href="https://pubmed.ncbi.nlm.nih.gov/39882246/">PMID: 39882246</a>). Inhibition of p38MAPK or PLC completely rescued all desmosome ultrastructure parameters; MEK1/2 inhibition was only partially protective.</li>
+<li><strong>The combination of steps 6 and 8 results in</strong> suprabasal acantholysis and a suprabasal cleft, with basal cells remaining attached to the basement membrane in the tombstone pattern. Cell death enzymes act after this point: apoptosis markers appear at or after the second p38MAPK peak, and p38MAPK inhibition blocks caspase-3 activation (<a href="https://pubmed.ncbi.nlm.nih.gov/19270308/">PMID: 19270308</a>). The combined process has been named apoptolysis (<a href="https://pubmed.ncbi.nlm.nih.gov/19555352/">PMID: 19555352</a>). TUNEL and electron microscopy work disqualifies apoptosis as an event preceding acantholysis (<a href="https://pubmed.ncbi.nlm.nih.gov/35330080/">PMID: 35330080</a>).</li>
+<li><strong>Branch A: if the serum contains anti-Dsg3 only, Dsg1 compensates in the epidermis, which results in</strong> mucosal-dominant PV. DSG3 is expressed throughout stratified squamous mucosa but only in basal and suprabasal epidermis, so skin is protected while mucosa is not.</li>
+<li><strong>Branch B: if anti-Dsg1 is also present, or anti-desmocollin-3 is present, compensation is removed, which results in</strong> mucocutaneous PV with flaccid skin blisters. All 79 PV patients in one series had anti-Dsg3, 61% had anti-Dsg1, mucosal-only PV occurred exclusively in Dsg3+/Dsg1- patients, and severe cutaneous involvement only in Dsg3+/Dsg1+ patients (<a href="https://pubmed.ncbi.nlm.nih.gov/10951143/">PMID: 10951143</a>).</li>
+<li><strong>Extensive erosion leads to</strong> barrier loss, protein and fluid loss, feeding difficulty and weight loss, and, combined with the immunosuppression needed to stop the antibody, to infection. Septicemia standardized mortality ratio is 11.57 (95% CI 2.95 to 45.34) and pneumonia 3.64 (<a href="https://pubmed.ncbi.nlm.nih.gov/21850023/">PMID: 21850023</a>). This is the terminal step of the chain.</li>
+</ol>
+<p>{{figure:plot_5.png|caption=Ordered causal chain of pemphigus vulgaris from HLA-restricted loss of tolerance to blister. Blue: demonstrated in human or passive-transfer model. Pink: step partly inferred. Green and orange: the two phenotype branches.}}</p>
+<pre><code class="language-dot">digraph pv_mechanism {
+  rankdir=LR;
+  node [shape=box, style=rounded];
+  &quot;HLA-DRB1*04:02\nDQB1*05:03&quot; -&gt; &quot;DG3 peptides\npresented to CD4+ T&quot;;
+  &quot;DG3 peptides\npresented to CD4+ T&quot; -&gt; &quot;Th1 only\nhealthy carrier&quot;;
+  &quot;DG3 peptides\npresented to CD4+ T&quot; -&gt; &quot;Th2 / Th17 shift\nTreg down&quot;;
+  &quot;Second trigger\ndrug, epigenetic&quot; -&gt; &quot;Th2 / Th17 shift\nTreg down&quot; [style=dashed];
+  &quot;Th2 / Th17 shift\nTreg down&quot; -&gt; &quot;IgG4 anti-Dsg3\nclass switch&quot;;
+  &quot;IgG4 anti-Dsg3\nclass switch&quot; -&gt; &quot;Ectopic lymphoid\nstructures in skin&quot;;
+  &quot;Ectopic lymphoid\nstructures in skin&quot; -&gt; &quot;In-situ antibody\nproduction&quot;;
+  &quot;In-situ antibody\nproduction&quot; -&gt; &quot;IgG binds Dsg3 EC1&quot;;
+  &quot;IgG4 anti-Dsg3\nclass switch&quot; -&gt; &quot;IgG binds Dsg3 EC1&quot;;
+  &quot;FcRn (FCGRT)&quot; -&gt; &quot;IgG binds Dsg3 EC1&quot;;
+  &quot;IgG binds Dsg3 EC1&quot; -&gt; &quot;Steric block of\ntrans-adhesion&quot;;
+  &quot;IgG binds Dsg3 EC1&quot; -&gt; &quot;p38MAPK / PLC burst&quot;;
+  &quot;ST18 risk variant&quot; -&gt; &quot;p38MAPK / PLC burst&quot; [style=dashed];
+  &quot;p38MAPK / PLC burst&quot; -&gt; &quot;Dsg3 phosphorylation\nand depletion&quot;;
+  &quot;Dsg3 phosphorylation\nand depletion&quot; -&gt; &quot;Desmosome disassembly\nkeratin retraction&quot;;
+  &quot;Steric block of\ntrans-adhesion&quot; -&gt; &quot;Suprabasal acantholysis&quot;;
+  &quot;Desmosome disassembly\nkeratin retraction&quot; -&gt; &quot;Suprabasal acantholysis&quot;;
+  &quot;Suprabasal acantholysis&quot; -&gt; &quot;Caspase-3 activation\napoptolysis&quot;;
+  &quot;Suprabasal acantholysis&quot; -&gt; &quot;Mucosal-dominant PV\nDsg1 compensates&quot;;
+  &quot;Suprabasal acantholysis&quot; -&gt; &quot;Mucocutaneous PV\nanti-Dsg1 / anti-DSC3&quot;;
+  &quot;Mucosal-dominant PV\nDsg1 compensates&quot; -&gt; &quot;Barrier loss, erosion&quot;;
+  &quot;Mucocutaneous PV\nanti-Dsg1 / anti-DSC3&quot; -&gt; &quot;Barrier loss, erosion&quot;;
+  &quot;Barrier loss, erosion&quot; -&gt; &quot;Sepsis, SMR 11.57&quot;;
+  &quot;Immunosuppression&quot; -&gt; &quot;Sepsis, SMR 11.57&quot;;
+}
+</code></pre>
+<h3>Category detail</h3>
+<p><strong>Molecular pathways.</strong> p38MAPK (MAPK14), phospholipase C, Src, EGFR, mTOR, and caspase-3 downstream. ST18 acts through p53/p63 transcriptional control (<a href="https://pubmed.ncbi.nlm.nih.gov/27148741/">PMID: 27148741</a>).</p>
+<p><strong>Cellular processes.</strong> Loss of cell-cell adhesion (<a href="http://purl.obolibrary.org/obo/GO_0098609" target="_blank" rel="noopener noreferrer">GO:0098609</a>, <a href="http://purl.obolibrary.org/obo/GO_0007156" target="_blank" rel="noopener noreferrer">GO:0007156</a>), desmosome disassembly (<a href="http://purl.obolibrary.org/obo/GO_0030057" target="_blank" rel="noopener noreferrer">GO:0030057</a> as the compartment), keratin cytoskeleton retraction, apoptosis (<a href="http://purl.obolibrary.org/obo/GO_0006915" target="_blank" rel="noopener noreferrer">GO:0006915</a>) downstream, inflammation with Th17 skewing, and germinal centre B cell differentiation (<a href="http://purl.obolibrary.org/obo/GO_0002467" target="_blank" rel="noopener noreferrer">GO:0002467</a>) in the ectopic lymphoid branch.</p>
+<p><strong>Protein dysfunction.</strong> No misfolding or aggregation. The defect is occupancy of the EC1 adhesive interface by IgG and subsequent phosphorylation-driven removal of Dsg3 from the membrane. The cadherin ectodomain architecture places EC1 at the trans-dimer interface (UniProt P32926), consistent with the 86% anti-EC1 dominance.</p>
+<p><strong>Metabolic changes.</strong> <i class="fa-solid fa-circle-xmark"></i> No established metabolomic or lipidomic signature for PV. Not available.</p>
+<p><strong>Immune system involvement.</strong> Autoimmunity with HLA class II restriction, IgG4-dominant autoantibody, Th17/Treg imbalance, ectopic lymphoid structures, and clonally expanded CD8+ Trm. Central tolerance normally depends on Aire-driven Dsg3 expression in mTECs (<a href="https://pubmed.ncbi.nlm.nih.gov/21048786/">PMID: 21048786</a>).</p>
+<p><strong>Tissue damage mechanisms.</strong> Adhesion failure with secondary cell death, followed by barrier loss and secondary bacterial colonisation. No fibrosis, ischemia or primary oxidative stress mechanism is established.</p>
+<p><strong>Biochemical abnormalities.</strong> In drug-induced disease, the plasminogen activator / PAI-1 imbalance is a demonstrated biochemical lesion (<a href="https://pubmed.ncbi.nlm.nih.gov/8428039/">PMID: 8428039</a>). No enzyme deficiency or ion channel defect applies to idiopathic PV.</p>
+<p><strong>Molecular profiling.</strong> Transcriptomic and single-cell data are summarized in step 4. Proteomic and methylomic integration in <a href="https://pubmed.ncbi.nlm.nih.gov/39593117/">PMID: 39593117</a>. <i class="fa-solid fa-circle-xmark"></i> Metabolomics, lipidomics, spatial transcriptomics, and CRISPR or RNAi functional genomics screens for PV: not available.</p>
+<hr />
+<h2>7. Anatomical structures affected</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Structure</th>
+<th>Ontology term</th>
+<th>Involvement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Organ</td>
+<td>Oral cavity</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0000167" target="_blank" rel="noopener noreferrer">UBERON:0000167</a></td>
+<td>Primary, 71.4%</td>
+</tr>
+<tr>
+<td>Organ</td>
+<td>Skin</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0002097" target="_blank" rel="noopener noreferrer">UBERON:0002097</a></td>
+<td>Primary in mucocutaneous PV</td>
+</tr>
+<tr>
+<td>Organ</td>
+<td>Oesophagus</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0001043" target="_blank" rel="noopener noreferrer">UBERON:0001043</a></td>
+<td>Secondary, dysphagia</td>
+</tr>
+<tr>
+<td>Organ</td>
+<td>Larynx</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0001737" target="_blank" rel="noopener noreferrer">UBERON:0001737</a></td>
+<td>Secondary, hoarseness</td>
+</tr>
+<tr>
+<td>Organ</td>
+<td>Nasal cavity</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0001707" target="_blank" rel="noopener noreferrer">UBERON:0001707</a></td>
+<td>Secondary, epistaxis</td>
+</tr>
+<tr>
+<td>Organ</td>
+<td>Conjunctiva</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0001811" target="_blank" rel="noopener noreferrer">UBERON:0001811</a></td>
+<td>Secondary</td>
+</tr>
+<tr>
+<td>Organ</td>
+<td>Vagina, vulva</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0000996" target="_blank" rel="noopener noreferrer">UBERON:0000996</a>, <a href="http://purl.obolibrary.org/obo/UBERON_0000997" target="_blank" rel="noopener noreferrer">UBERON:0000997</a></td>
+<td>Secondary</td>
+</tr>
+<tr>
+<td>Organ</td>
+<td>Anal canal</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0000159" target="_blank" rel="noopener noreferrer">UBERON:0000159</a></td>
+<td>27.9%</td>
+</tr>
+<tr>
+<td>Tissue</td>
+<td>Buccal mucosa</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0006956" target="_blank" rel="noopener noreferrer">UBERON:0006956</a></td>
+<td>Commonest intraoral site, 30%</td>
+</tr>
+<tr>
+<td>Tissue</td>
+<td>Epidermis</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0001003" target="_blank" rel="noopener noreferrer">UBERON:0001003</a></td>
+<td>Suprabasal layer splits</td>
+</tr>
+<tr>
+<td>Cell</td>
+<td>Keratinocyte</td>
+<td><a href="http://purl.obolibrary.org/obo/CL_0000312" target="_blank" rel="noopener noreferrer">CL:0000312</a></td>
+<td>Target cell</td>
+</tr>
+<tr>
+<td>Cell</td>
+<td>Basal cell of epidermis</td>
+<td><a href="http://purl.obolibrary.org/obo/CL_0002187" target="_blank" rel="noopener noreferrer">CL:0002187</a></td>
+<td>Remains attached, tombstone pattern</td>
+</tr>
+<tr>
+<td>Cell</td>
+<td>CD4+ helper T cell</td>
+<td><a href="http://purl.obolibrary.org/obo/CL_0000492" target="_blank" rel="noopener noreferrer">CL:0000492</a></td>
+<td>Autoreactive driver</td>
+</tr>
+<tr>
+<td>Cell</td>
+<td>B cell</td>
+<td><a href="http://purl.obolibrary.org/obo/CL_0000236" target="_blank" rel="noopener noreferrer">CL:0000236</a></td>
+<td>Autoantibody source</td>
+</tr>
+<tr>
+<td>Cell</td>
+<td>Th17 cell</td>
+<td><a href="http://purl.obolibrary.org/obo/CL_0000899" target="_blank" rel="noopener noreferrer">CL:0000899</a></td>
+<td>Increased</td>
+</tr>
+<tr>
+<td>Cell</td>
+<td>Regulatory T cell</td>
+<td><a href="http://purl.obolibrary.org/obo/CL_0000815" target="_blank" rel="noopener noreferrer">CL:0000815</a></td>
+<td>Decreased</td>
+</tr>
+<tr>
+<td>Cell</td>
+<td>CD8+ tissue-resident memory T cell</td>
+<td><a href="http://purl.obolibrary.org/obo/CL_0002393" target="_blank" rel="noopener noreferrer">CL:0002393</a></td>
+<td>Clonally expanded in lesions</td>
+</tr>
+<tr>
+<td>Cell</td>
+<td>Macrophage</td>
+<td><a href="http://purl.obolibrary.org/obo/CL_0000235" target="_blank" rel="noopener noreferrer">CL:0000235</a></td>
+<td>IL1B+ subset in ectopic lymphoid structures</td>
+</tr>
+<tr>
+<td>Subcellular</td>
+<td>Desmosome</td>
+<td><a href="http://purl.obolibrary.org/obo/GO_0030057" target="_blank" rel="noopener noreferrer">GO:0030057</a></td>
+<td>The lesion site</td>
+</tr>
+<tr>
+<td>Subcellular</td>
+<td>Plasma membrane</td>
+<td><a href="http://purl.obolibrary.org/obo/GO_0005886" target="_blank" rel="noopener noreferrer">GO:0005886</a></td>
+<td>Dsg3 localisation</td>
+</tr>
+<tr>
+<td>Subcellular</td>
+<td>Keratin filament</td>
+<td><a href="http://purl.obolibrary.org/obo/GO_0045095" target="_blank" rel="noopener noreferrer">GO:0045095</a></td>
+<td>Retracts and fragments</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>Body systems: integumentary and digestive (oral and oesophageal mucosa) primarily, with respiratory (laryngeal), visual (conjunctival) and reproductive (genital) mucosae secondarily. Secondary organ involvement is complication-driven: cardiovascular (hazard ratio 2.01 for cardiovascular death in autoimmune blistering disease, <a href="https://pubmed.ncbi.nlm.nih.gov/38492858/">PMID: 38492858</a>), skeletal (corticosteroid osteoporosis) and endocrine (steroid diabetes).</p>
+<p>Lateralization: bilateral and symmetric, with lesions following sites of friction and trauma.</p>
+<hr />
+<h2>8. Temporal development</h2>
+<p>{{figure:plot_4.png|caption=Disease course and demographics of pemphigus vulgaris: 10-year relapse rates by induction regimen, female predominance across four cohorts, mean age at onset, and comorbid autoimmune disease odds ratios from the Taiwan NHIRD case-control study.}}</p>
+<p><strong>Onset.</strong> Adult, typically fifth to seventh decade. Mean age at onset was 54.69 +/- 12.58 years for PV against 64.24 +/- 13.33 for pemphigus foliaceus in Poland (p &lt; 0.05) (<a href="https://pubmed.ncbi.nlm.nih.gov/29873080/">PMID: 29873080</a>), 44.19 +/- 21.45 years in Northeast China with peaks at 31 to 40 and 41 to 50 years (<a href="https://pubmed.ncbi.nlm.nih.gov/24354355/">PMID: 24354355</a>), 41.1 +/- 13.7 years in Iran (<a href="https://pubmed.ncbi.nlm.nih.gov/16603836/">PMID: 16603836</a>), and median 71 years at presentation in the UK THIN primary-care cohort (<a href="https://pubmed.ncbi.nlm.nih.gov/18614511/">PMID: 18614511</a>). Paediatric PV occurs and is routinely diagnosed late (<a href="https://pubmed.ncbi.nlm.nih.gov/40059466/">PMID: 40059466</a>).</p>
+<p><strong>Onset pattern.</strong> Subacute and insidious. 74% present first with mucosal involvement and 26% with skin (<a href="https://pubmed.ncbi.nlm.nih.gov/16603836/">PMID: 16603836</a>), which produces diagnostic delay because painful oral erosions are first attributed to aphthous ulceration or lichen planus.</p>
+<p><strong>Progression and course.</strong> Relapsing-remitting, chronic and lifelong without treatment. There is no formal staging system; severity is graded by PDAI or ABSIS. A fulminant SJS/TEN-like variant occurs rarely (<a href="https://pubmed.ncbi.nlm.nih.gov/42698938/">PMID: 42698938</a>).</p>
+<p><strong>Remission patterns.</strong> Treatment-induced. Spontaneous remission is not a documented feature. Time to disease control and durability of remission are separate outcomes with separate determinants. Median time to disease control with high-dose methylprednisolone (1.21 to 2.0 mg/kg/day) was 8.5 days, with initial dose inversely correlated with time to control (r = -0.319, p = 0.031) (<a href="https://pubmed.ncbi.nlm.nih.gov/33660847/">PMID: 33660847</a>). Durability depends on the induction regimen: 10-year relapse was 80.6% with azathioprine (n = 43) against 27% with cyclophosphamide (n = 48), p &lt; 0.001 (<a href="https://pubmed.ncbi.nlm.nih.gov/42108713/">PMID: 42108713</a>). My recomputation from those counts: Fisher exact OR 11.78, p = 2.44e-07, absolute risk difference 54.3 percentage points, NNT 1.8. In a real-life rituximab cohort of 108 analysed patients, 74.1% (95% CI 64.8 to 82.0) reached remission after one cycle at a median of 5.5 months and 48.8% (95% CI 37.4 to 60.2) relapsed at a median of 18 months (<a href="https://pubmed.ncbi.nlm.nih.gov/33567432/">PMID: 33567432</a>).</p>
+<p><strong>Critical periods.</strong> Two windows. The first is the p38MAPK activation window: giving SB202190 before IgG blocked both activation peaks and blistering, while giving it 4 hours after IgG blocked only the second peak and failed to block blistering (<a href="https://pubmed.ncbi.nlm.nih.gov/19270308/">PMID: 19270308</a>). The second is the treatment window: the 18-month median relapse after rituximab matches B cell repopulation, which is why maintenance infusions are scheduled at months 12 and 18.</p>
+<hr />
+<h2>9. Inheritance and population</h2>
+<p><strong>Incidence.</strong> 0.7 per 100,000 person-years in the UK (95% CI 0.6 to 0.8) (<a href="https://pubmed.ncbi.nlm.nih.gov/18614511/">PMID: 18614511</a>); 4.7 per million per year in Taiwan (95% CI 3.2 to 6.2) (<a href="https://pubmed.ncbi.nlm.nih.gov/21850023/">PMID: 21850023</a>); 2.059 per million person-years in Korea (<a href="https://pubmed.ncbi.nlm.nih.gov/30320467/">PMID: 30320467</a>); 6.03 per million in Thailand 2015 to 2024 with an adjusted incidence rate ratio of 1.20 per year (95% CI 1.18 to 1.22) (<a href="https://pubmed.ncbi.nlm.nih.gov/42216252/">PMID: 42216252</a>). Across 61 reviewed PV articles from 37 countries, incidence ranged 0.098 to 5 per 100,000 and prevalence 0.38 to 30 per 100,000 (<a href="https://pubmed.ncbi.nlm.nih.gov/37180132/">PMID: 37180132</a>). Orphanet prevalence class: 1 to 9 per 100,000.</p>
+<p><strong>Inheritance pattern.</strong> Multifactorial and polygenic, dominated by HLA class II. <i class="fa-solid fa-circle-xmark"></i> Penetrance, expressivity in the Mendelian sense, genetic anticipation, germline mosaicism, consanguinity and carrier frequency are all not applicable. There is no carrier state to screen for, risk-allele carriage frequency is high in the general population, and most carriers never develop PV.</p>
+<p><strong>Founder and population effects.</strong> HLA DRB1*04:02 and DQB1*0302 show linkage disequilibrium in Europe, North America and South America; DQB1*0503 is in linkage disequilibrium with DRB1*1404 and DRB1*1401 in Europe, the Middle East and Asia; DRB1*0804 was associated with PV only in Brazilian and Egyptian patients (<a href="https://pubmed.ncbi.nlm.nih.gov/37180132/">PMID: 37180132</a>). The ST18 promoter variant associated in Jewish and Egyptian but not German samples (<a href="https://pubmed.ncbi.nlm.nih.gov/22437316/">PMID: 22437316</a>), so it must be annotated as population-specific.</p>
+<p><strong>Sex ratio.</strong> Female excess in every cohort examined: F:M 2.88 in Podlaskie Province, Poland (incidence 5.34 per million in women against 1.90 in men, p &lt; 0.05) (<a href="https://pubmed.ncbi.nlm.nih.gov/29873080/">PMID: 29873080</a>), 1.58 in Slovakia rising to 2.8 in severe PV (<a href="https://pubmed.ncbi.nlm.nih.gov/26394602/">PMID: 26394602</a>), 1.40 in Northeast China (<a href="https://pubmed.ncbi.nlm.nih.gov/24354355/">PMID: 24354355</a>), 1.64 in western Turkey (<a href="https://pubmed.ncbi.nlm.nih.gov/22309241/">PMID: 22309241</a>), 1.41 in Thailand (<a href="https://pubmed.ncbi.nlm.nih.gov/42216252/">PMID: 42216252</a>), and 66% female in the UK (<a href="https://pubmed.ncbi.nlm.nih.gov/18614511/">PMID: 18614511</a>).</p>
+<p><strong>Comorbid autoimmunity.</strong> In 1,998 pemphigus patients against 7,992 controls in the Taiwan NHIRD: Sjogren syndrome OR 15.0 (95% CI 3.16 to 71.5), psoriasis OR 7.18 (5.55 to 9.29), systemic lupus erythematosus OR 4.46 (1.88 to 10.6), alopecia areata OR 2.68 (1.26 to 5.67) (<a href="https://pubmed.ncbi.nlm.nih.gov/28747284/">PMID: 28747284</a>). Primary thyroid disease in 13/80 (16%) PV patients against 4/80 (5%) controls (<a href="https://pubmed.ncbi.nlm.nih.gov/23118611/">PMID: 23118611</a>).</p>
+<hr />
+<h2>10. Diagnostics</h2>
+<h3>Diagnostic algorithm</h3>
+<ol>
+<li><strong>Lesional biopsy for histopathology</strong> showing suprabasal acantholysis with the tombstone pattern. Suprabasal splits were present in 75/93 PV cases (80.6%) in one bicentric study (<a href="https://pubmed.ncbi.nlm.nih.gov/42387665/">PMID: 42387665</a>).</li>
+<li><strong>Perilesional biopsy for direct immunofluorescence</strong>, the reference standard, showing intercellular IgG with or without C3 in a fishnet pattern. Intercellular IgG was detected in 58/60 (96.7%) and combined IgG+C3 in 42/60 (70.0%) (<a href="https://pubmed.ncbi.nlm.nih.gov/42569049/">PMID: 42569049</a>).</li>
+<li><strong>Serum anti-Dsg3 and anti-Dsg1 ELISA</strong> for antigen assignment and longitudinal monitoring (NCIT:C16553).</li>
+<li><strong>Indirect immunofluorescence</strong> on monkey oesophagus or BIOCHIP where available (NCIT:C16303).</li>
+</ol>
+<h3>Test performance</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Sensitivity</th>
+<th>Specificity</th>
+<th>Diagnostic OR</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IIF (meta-analysis, 5 PV studies)</td>
+<td>82.3%</td>
+<td>95.6%</td>
+<td>101.60</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/32335537/">PMID: 32335537</a></td>
+</tr>
+<tr>
+<td>DSG3-ELISA (same meta-analysis)</td>
+<td>81.6%</td>
+<td>93.9%</td>
+<td>67.76</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/32335537/">PMID: 32335537</a></td>
+</tr>
+<tr>
+<td>Anti-Dsg3 ELISA (my recomputation, n = 105)</td>
+<td>85.4% (75.8 to 92.2)</td>
+<td>78.3% (56.3 to 92.5)</td>
+<td>Fisher OR 21.0, p = 1.77e-08</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/41792058/">PMID: 41792058</a></td>
+</tr>
+<tr>
+<td>Anti-Dsg1 ELISA (my recomputation, n = 105)</td>
+<td>85.4%</td>
+<td>56.5% (34.5 to 76.8)</td>
+<td>Poor discriminator</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/41792058/">PMID: 41792058</a></td>
+</tr>
+<tr>
+<td>Anti-Dsg3 ELISA, oral pemphigus (22 cases, 64 controls)</td>
+<td>75%</td>
+<td>100%</td>
+<td>PPV 92.5%, accuracy 93.9%, kappa 0.758</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/33721369/">PMID: 33721369</a></td>
+</tr>
+<tr>
+<td>Chemiluminescent immunoassay</td>
+<td>AUC 0.92</td>
+<td>ELISA AUC 0.73</td>
+<td></td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/40661962/">PMID: 40661962</a></td>
+</tr>
+</tbody>
+</table></div></details>
+<p>The meta-analysis found no significant difference between IIF and DSG3-ELISA on any metric (sensitivity p = 0.9284, specificity p = 0.5318, DOR p = 0.6206) (<a href="https://pubmed.ncbi.nlm.nih.gov/32335537/">PMID: 32335537</a>). My recomputation shows anti-Dsg1 alone is a poor PV discriminator because pemphigus foliaceus and some bullous pemphigoid sera also score positive; the PV-specific signal is carried by anti-Dsg3.</p>
+<h3>Biomarkers</h3>
+<p>Anti-Dsg3 IgG titre tracks severity and treatment response; titre correlated with the Oral Disease Severity Score (p &lt; 0.05) (<a href="https://pubmed.ncbi.nlm.nih.gov/33721369/">PMID: 33721369</a>). Semi-quantitative DIF intensity correlated with PDAI (Spearman rho = 0.62, p &lt; 0.001), with mean PDAI rising from 11.8 +/- 4.3 at weak staining to 45.6 +/- 12.1 at strong staining (<a href="https://pubmed.ncbi.nlm.nih.gov/42569049/">PMID: 42569049</a>). Serum prolactin was higher in autoimmune bullous disease than controls (median 24.6 against 14.2 ng/mL, p &lt; 0.001) and correlated with PDAI (r = 0.52, p = 0.008) (<a href="https://pubmed.ncbi.nlm.nih.gov/42301678/">PMID: 42301678</a>); this is a single 32-patient case-control study and needs replication. Anti-EC1 domain profiling detects the dominant epitope in 86% of sera (<a href="https://pubmed.ncbi.nlm.nih.gov/39416775/">PMID: 39416775</a>).</p>
+<h3>Severity instruments</h3>
+<p>PDAI and ABSIS are the main validated instruments, with variability in validation and in how mucosal against cutaneous involvement is weighted (<a href="https://pubmed.ncbi.nlm.nih.gov/41044847/">PMID: 41044847</a>). For quality of life, the EADV task forces recommend DLQI plus the disease-specific ABQOL and TABQOL (<a href="https://pubmed.ncbi.nlm.nih.gov/40690334/">PMID: 40690334</a>); Japanese versions of ABQOL and TABQOL were validated in 147 patients with Cronbach alpha 0.872 and 0.903 (<a href="https://pubmed.ncbi.nlm.nih.gov/40110947/">PMID: 40110947</a>).</p>
+<h3>Genetic testing</h3>
+<p><i class="fa-solid fa-circle-xmark"></i> <strong>Not applicable for diagnosis.</strong> WGS, WES, gene panels, single-gene testing, chromosomal microarray, karyotyping, FISH, mitochondrial DNA testing and repeat expansion testing have no diagnostic role in PV. HLA typing is a research and risk-stratification tool. There is no newborn screening, carrier screening or cascade screening for PV.</p>
+<h3>Omics-based diagnostics</h3>
+<p><i class="fa-solid fa-circle-xmark"></i> No validated omics diagnostic exists. RNA sequencing, proteomics, metabolomics, epigenomics and liquid biopsy are research tools in PV.</p>
+<h3>Imaging, functional and electrophysiological tests</h3>
+<p><i class="fa-solid fa-circle-xmark"></i> Not applicable. There is no imaging, pulmonary function, cardiac, EEG, EMG or ECG finding specific to PV. Endoscopy documents oesophageal or laryngeal involvement when symptoms warrant it.</p>
+<h3>Differential diagnosis</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Distinguishing feature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pemphigus foliaceus</td>
+<td>Subcorneal split, anti-Dsg1 only, no mucosal disease</td>
+</tr>
+<tr>
+<td>Paraneoplastic pemphigus</td>
+<td>Severe intractable mucositis, polymorphic skin lesions, anti-envoplakin, rat bladder IIF positive, underlying lymphoproliferative neoplasm (<a href="https://pubmed.ncbi.nlm.nih.gov/36965110/">PMID: 36965110</a>)</td>
+</tr>
+<tr>
+<td>Mucous membrane pemphigoid</td>
+<td>Subepidermal split, linear basement membrane IgG/C3; mouth involved in 91% against 71.4% in PV (<a href="https://pubmed.ncbi.nlm.nih.gov/38960026/">PMID: 38960026</a>)</td>
+</tr>
+<tr>
+<td>Bullous pemphigoid</td>
+<td>Subepidermal split, tense blisters, elderly, anti-BP180/BP230</td>
+</tr>
+<tr>
+<td>Oral lichen planus</td>
+<td>Band-like lymphocytic infiltrate, no acantholysis, negative Dsg ELISA</td>
+</tr>
+<tr>
+<td>Erythema multiforme, SJS/TEN</td>
+<td>Full-thickness epidermal necrosis, drug timing, negative DIF</td>
+</tr>
+<tr>
+<td>Linear IgA dermatosis</td>
+<td>Linear IgA at basement membrane; the commonest paediatric autoimmune blistering disease at 42 to 83% (<a href="https://pubmed.ncbi.nlm.nih.gov/41678328/">PMID: 41678328</a>)</td>
+</tr>
+<tr>
+<td>Hailey-Hailey disease</td>
+<td>ATP2C1 mutation, intertriginous, acantholysis without autoantibody</td>
+</tr>
+<tr>
+<td>IgA pemphigus, pemphigus herpetiformis</td>
+<td>Atypical variants with distinct immunopathology (<a href="https://pubmed.ncbi.nlm.nih.gov/41072932/">PMID: 41072932</a>)</td>
+</tr>
+</tbody>
+</table></div></details>
+<hr />
+<h2>11. Outcome and prognosis</h2>
+<p><strong>Mortality.</strong> All-cause SMR 2.36 (95% CI 1.92 to 2.91) over mean 3.8 years follow-up in 853 Taiwanese patients (<a href="https://pubmed.ncbi.nlm.nih.gov/21850023/">PMID: 21850023</a>).</p>
+<blockquote>
+<p>"the SMRs for death due to pneumonia (3.64; 95% CI, 1.30-10.21), septicemia (11.57; 95% CI, 2.95-45.34), cardiovascular disease (2.69; 95% CI, 1.18-6.12), and peptic ulcer disease (8.44; 95% CI, 1.22-58.21) were significantly higher than expected" (<a href="https://pubmed.ncbi.nlm.nih.gov/21850023/">PMID: 21850023</a>, human clinical)</p>
+</blockquote>
+<p>The UK cohort found roughly threefold mortality against matched controls (<a href="https://pubmed.ncbi.nlm.nih.gov/18614511/">PMID: 18614511</a>). The cause-specific profile is the complication profile of prolonged high-dose corticosteroid therapy plus barrier loss.</p>
+<p><strong>Cardiovascular morbidity.</strong> In 3,322 Danish autoimmune blistering disease patients against 33,195 controls, hazard ratios were 1.24 (1.09 to 1.40) for atherosclerotic cardiovascular disease, 1.48 (1.24 to 1.77) for heart failure, 1.87 (1.50 to 2.34) for venous thromboembolism, and 2.01 (1.76 to 2.29) for cardiovascular death (<a href="https://pubmed.ncbi.nlm.nih.gov/38492858/">PMID: 38492858</a>).</p>
+<p><strong>Survival rates.</strong> <i class="fa-solid fa-circle-question"></i> Formal 5-year and 10-year survival figures specific to PV in the modern treatment era are not available from the sources reviewed; the SMR and hazard ratio data above are the best available substitutes.</p>
+<p><strong>Recovery potential.</strong> High with treatment. 43/46 (93%) of rituximab-group Ritux 3 patients reached complete remission without corticosteroids at some point over a median 87.3 months, against 17/44 (39%) in the prednisone-alone group (<a href="https://pubmed.ncbi.nlm.nih.gov/38265821/">PMID: 38265821</a>). Without treatment the disease was historically almost always fatal.</p>
+<p><strong>Prognostic factors.</strong> Baseline PDAI, body surface area, BMI, treatment delay and persistent post-treatment anti-Dsg titres predict relapse (<a href="https://pubmed.ncbi.nlm.nih.gov/39460496/">PMID: 39460496</a>). A post hoc Ritux 3 analysis found mean baseline PDAI 54 +/- 33 in relapsing against 28 +/- 24 in non-relapsing patients (p = 0.03); at month 3, persistent anti-DSG1 &gt;= 20 IU/mL and/or anti-DSG3 &gt;= 130 IU/mL was present in 7/11 (64%) of relapsers against 7/36 (19%) of non-relapsers (p = 0.01), giving a positive predictive value of 50% and a negative predictive value of 94% for relapse (<a href="https://pubmed.ncbi.nlm.nih.gov/32186656/">PMID: 32186656</a>). Multiple relapses were more frequent in severe than mild PV (p = 0.001) and remission survival was longer in women than men (p = 0.003) (<a href="https://pubmed.ncbi.nlm.nih.gov/26394602/">PMID: 26394602</a>).</p>
+<hr />
+<h2>12. Treatment</h2>
+<h3>First-line therapy</h3>
+<p>Rituximab (NCIT:C1702, <a href="http://purl.obolibrary.org/obo/CHEBI_64357" target="_blank" rel="noopener noreferrer">CHEBI:64357</a>) plus short-course prednisone is first line for moderate-to-severe PV in the 2020 EADV S2k guideline (<a href="https://pubmed.ncbi.nlm.nih.gov/32830877/">PMID: 32830877</a>) and in the international Delphi consensus of 54 experts from 21 countries (<a href="https://pubmed.ncbi.nlm.nih.gov/29438767/">PMID: 29438767</a>).</p>
+<blockquote>
+<p>"This international consensus includes intravenous CD20 inhibitors as a first-line therapy option for moderate-to-severe pemphigus." (<a href="https://pubmed.ncbi.nlm.nih.gov/29438767/">PMID: 29438767</a>, guideline)</p>
+</blockquote>
+<p>Ritux 3 regimen: rituximab 1000 mg on days 0 and 14, plus 500 mg at months 12 and 18, combined with prednisone 0.5 to 1.0 mg/kg/day tapered over 3 to 6 months, against prednisone 1.0 to 1.5 mg/kg/day alone tapered over 12 to 18 months (NCT00784589).</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome, moderate-to-severe PV subset</th>
+<th>Rituximab + prednisone</th>
+<th>Prednisone alone</th>
+<th>My recomputation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Complete remission off therapy at month 24</td>
+<td>34/38 (89%)</td>
+<td>10/36 (28%)</td>
+<td>Fisher p = 6.07e-08, OR 22.1, RD 0.62 (0.44 to 0.79), NNT 1.6</td>
+</tr>
+<tr>
+<td>Median cumulative prednisone</td>
+<td>5,800 mg</td>
+<td>20,520 mg</td>
+<td>3.5-fold reduction</td>
+</tr>
+<tr>
+<td>Grade 3/4 steroid-related adverse events</td>
+<td>13/38 (34%)</td>
+<td>24/36 (67%)</td>
+<td></td>
+</tr>
+</tbody>
+</table></div></details>
+<p>Source: <a href="https://pubmed.ncbi.nlm.nih.gov/31487383/">PMID: 31487383</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/28342637/">PMID: 28342637</a>.</p>
+<p>The steroid-sparing effect translates into fewer vascular events: in 961 propensity-matched pairs, rituximab-treated patients had lower myocardial infarction (RR 0.45, 95% CI 0.24 to 0.86, p = 0.01) and stroke (RR 0.42, 95% CI 0.26 to 0.69, p &lt; 0.001) than azathioprine or mycophenolate-treated patients (<a href="https://pubmed.ncbi.nlm.nih.gov/36449276/">PMID: 36449276</a>).</p>
+<h3>Pharmacotherapy summary</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Drug</th>
+<th>Class</th>
+<th>Role</th>
+<th>Ontology</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rituximab</td>
+<td>Anti-CD20 monoclonal antibody</td>
+<td>First line, moderate-to-severe PV</td>
+<td>NCIT:C1702, <a href="http://purl.obolibrary.org/obo/CHEBI_64357" target="_blank" rel="noopener noreferrer">CHEBI:64357</a></td>
+</tr>
+<tr>
+<td>Prednisone</td>
+<td>Glucocorticoid</td>
+<td>Short-course induction with rituximab</td>
+<td>NCIT:C768, <a href="http://purl.obolibrary.org/obo/CHEBI_8382" target="_blank" rel="noopener noreferrer">CHEBI:8382</a></td>
+</tr>
+<tr>
+<td>Methylprednisolone</td>
+<td>Glucocorticoid</td>
+<td>High initial dose shortens time to control</td>
+<td><a href="http://purl.obolibrary.org/obo/CHEBI_6888" target="_blank" rel="noopener noreferrer">CHEBI:6888</a></td>
+</tr>
+<tr>
+<td>Azathioprine</td>
+<td>Purine antimetabolite</td>
+<td>Steroid-sparing adjuvant, high relapse rate</td>
+<td>NCIT:C235, <a href="http://purl.obolibrary.org/obo/CHEBI_2948" target="_blank" rel="noopener noreferrer">CHEBI:2948</a></td>
+</tr>
+<tr>
+<td>Mycophenolate mofetil</td>
+<td>IMPDH inhibitor</td>
+<td>Steroid-sparing adjuvant</td>
+<td>NCIT:C1817, <a href="http://purl.obolibrary.org/obo/CHEBI_8764" target="_blank" rel="noopener noreferrer">CHEBI:8764</a></td>
+</tr>
+<tr>
+<td>Cyclophosphamide</td>
+<td>Alkylating agent</td>
+<td>Durable remission, limited by toxicity</td>
+<td><a href="http://purl.obolibrary.org/obo/CHEBI_4027" target="_blank" rel="noopener noreferrer">CHEBI:4027</a></td>
+</tr>
+<tr>
+<td>Intravenous immunoglobulin</td>
+<td>Pooled human IgG</td>
+<td>Adjunct, accelerates IgG catabolism</td>
+<td>NCIT:C583</td>
+</tr>
+<tr>
+<td>Dapsone</td>
+<td>Sulfone</td>
+<td>Adjuvant in selected cases</td>
+<td>NCIT:C28995, <a href="http://purl.obolibrary.org/obo/CHEBI_4325" target="_blank" rel="noopener noreferrer">CHEBI:4325</a></td>
+</tr>
+</tbody>
+</table></div></details>
+<p>Low-dose rituximab at 2 x 500 mg produced complete remission in 35% to 82% across 180 patients in 9 studies (<a href="https://pubmed.ncbi.nlm.nih.gov/34287098/">PMID: 34287098</a>). Comparison of lymphoma (4 x 375 mg/m2) and rheumatoid arthritis (2 x 1000 mg) protocols across 272 patients in 42 studies found the lymphoma protocol had lower response and relapse rates but higher mortality, and the RA protocol higher response, relapse and infection rates but lower mortality (<a href="https://pubmed.ncbi.nlm.nih.gov/23205339/">PMID: 23205339</a>).</p>
+<h3>Emerging and experimental therapeutics</h3>
+<p>Five classes target rituximab-refractory disease, which affects 20% to 30% of patients (<a href="https://pubmed.ncbi.nlm.nih.gov/42836361/">PMID: 42836361</a>):</p>
+<blockquote>
+<p>"The key drivers of rituximab-refractory disease include post-depletion B-cell repopulation fuelled by elevated BAFF and APRIL, persistence of long-lived plasma cells in bone marrow niches that evade anti-CD20 depletion, IgG4-dominant autoantibodies requiring high complement-dependent cytotoxicity" (<a href="https://pubmed.ncbi.nlm.nih.gov/42836361/">PMID: 42836361</a>, review)</p>
+</blockquote>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Agents</th>
+<th>Target</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Next-generation anti-CD20</td>
+<td>Ofatumumab, ocrelizumab, obinutuzumab, veltuzumab</td>
+<td>MS4A1</td>
+<td>Review-level</td>
+</tr>
+<tr>
+<td>BAFF/APRIL inhibition</td>
+<td>Telitacicept, ianalumab</td>
+<td>TNFSF13B, TNFSF13</td>
+<td>Review-level</td>
+</tr>
+<tr>
+<td>BTK inhibition</td>
+<td>Rilzabrutinib</td>
+<td>BTK</td>
+<td>Review-level</td>
+</tr>
+<tr>
+<td>FcRn blockade</td>
+<td>Efgartigimod</td>
+<td>FCGRT</td>
+<td>In vitro: blockade reduces keratinocyte fragmentation; FcRn binding required for full antibody pathogenicity (<a href="https://pubmed.ncbi.nlm.nih.gov/39450168/">PMID: 39450168</a>)</td>
+</tr>
+<tr>
+<td>Antigen-specific cell therapy</td>
+<td>Dsg3 CAAR-T</td>
+<td>Anti-Dsg3 B cell receptor</td>
+<td>In vitro and in vivo elimination of Dsg3-specific B cells (<a href="https://pubmed.ncbi.nlm.nih.gov/27365313/">PMID: 27365313</a>)</td>
+</tr>
+</tbody>
+</table></div></details>
+<blockquote>
+<p>"Dsg3 CAAR-T cells exhibit specific cytotoxicity against cells expressing anti-Dsg3 BCRs in vitro and expand, persist, and specifically eliminate Dsg3-specific B cells in vivo." (<a href="https://pubmed.ncbi.nlm.nih.gov/27365313/">PMID: 27365313</a>, in vitro and model organism)</p>
+</blockquote>
+<h3>Other treatment modalities</h3>
+<p><i class="fa-solid fa-circle-xmark"></i> <strong>Gene therapy, RNA-based therapy (ASO, siRNA, mRNA) and surgery: not applicable.</strong> PV has no gene to replace or silence, and no surgical intervention treats the disease. <strong>Pharmacogenomics: not established.</strong> No CPIC guideline or FDA pharmacogenomic biomarker applies to PV-specific therapy; TPMT and NUDT15 genotyping before azathioprine follows the general azathioprine label.</p>
+<p>Supportive care: oral pain control, soft diet and nutritional support for oral disease, wound care for erosions, and oral hygiene measures. Rehabilitation has no established role.</p>
+<h3>Treatment algorithm</h3>
+<p>Confirm diagnosis with histology plus DIF, grade severity with PDAI or ABSIS, screen for hepatitis B and tuberculosis, vaccinate with inactivated vaccines before immunosuppression, then give rituximab plus short-course prednisone for moderate-to-severe disease with maintenance infusions at months 12 and 18, monitoring anti-Dsg3 titre and PDAI. Use post-treatment anti-Dsg titres at month 3 to stratify relapse risk; the negative predictive value of 94% identifies patients who do not need early maintenance (<a href="https://pubmed.ncbi.nlm.nih.gov/32186656/">PMID: 32186656</a>).</p>
+<hr />
+<h2>13. Prevention</h2>
+<p><strong>Primary prevention.</strong> <i class="fa-solid fa-circle-question"></i> Essentially absent. No vaccine, no population screening, and no modifiable exposure with established attributable risk other than avoiding thiol and phenol drugs in people with a family history or known risk-allele carriage. PV is too rare and too sporadic for a population programme. HLA typing could in principle flag people who should avoid penicillamine and captopril, which is the only concrete primary-prevention action the current evidence supports (<a href="https://pubmed.ncbi.nlm.nih.gov/38003999/">PMID: 38003999</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/33418246/">PMID: 33418246</a>).</p>
+<p><strong>Secondary prevention.</strong> Early recognition of persistent oral erosions. Mucosal-only disease precedes skin involvement in 74% of patients (<a href="https://pubmed.ncbi.nlm.nih.gov/16603836/">PMID: 16603836</a>), and treatment delay predicts relapse (<a href="https://pubmed.ncbi.nlm.nih.gov/39460496/">PMID: 39460496</a>), so shortening the interval from first oral ulcer to diagnosis is the actionable target. Dentists and oral medicine specialists are the relevant front line.</p>
+<p><strong>Tertiary prevention.</strong> This is where the measurable gain sits, because infection from immunosuppression drives the residual mortality.</p>
+<blockquote>
+<p>"mortality persists elevated, since long-term use of high dose corticosteroids and adjuvant steroid-sparing immunosuppressants portend a high risk of serious adverse events, especially infections" (<a href="https://pubmed.ncbi.nlm.nih.gov/31293582/">PMID: 31293582</a>, review)</p>
+</blockquote>
+<p>Concrete measures: screen for hepatitis B and tuberculosis before immunosuppression; give inactivated vaccines before rituximab; provide bone protection with calcium, vitamin D and bisphosphonates during corticosteroid use; minimise cumulative steroid by early rituximab; and consider low-dose rituximab at 2 x 500 mg where remission can be achieved at lower immunosuppressive burden (<a href="https://pubmed.ncbi.nlm.nih.gov/34287098/">PMID: 34287098</a>). 77 infectious events were reported in 68 rituximab-treated pemphigus patients, most commonly viral with bacterial infections the most fatal (<a href="https://pubmed.ncbi.nlm.nih.gov/34907628/">PMID: 34907628</a>).</p>
+<p>A counterintuitive route to lower infection risk: a higher initial methylprednisolone dose (1.21 to 2.0 mg/kg/day) gave the shortest median time to disease control (8.5 days) and hospital stay (27.5 days), while cumulative methylprednisolone dose and steroid-related adverse events were similar to the moderate-dose group (<a href="https://pubmed.ncbi.nlm.nih.gov/33660847/">PMID: 33660847</a>). Shortening exposure time without raising cumulative dose reduces total risk.</p>
+<p><strong>Genetic counselling, carrier screening, prenatal testing and preimplantation genetic diagnosis.</strong> <i class="fa-solid fa-circle-xmark"></i> Not applicable. There is no Mendelian risk to counsel. A first-degree relative of a PV patient has modestly elevated risk through shared HLA haplotype, with no numeric recurrence risk established and no test that changes management.</p>
+<hr />
+<h2>14. Other species and natural disease</h2>
+<p><strong>Taxonomy.</strong> Spontaneous PV occurs in the domestic dog, <em>Canis lupus familiaris</em> (NCBI:txid9615). The human disease is in <em>Homo sapiens</em> (NCBI:txid9606). Induced models use <em>Mus musculus</em> (NCBI:txid10090).</p>
+<p><strong>Breed.</strong> <i class="fa-solid fa-circle-question"></i> No breed predisposition with a VBO identifier is established for canine PV in the sources reviewed.</p>
+<p><strong>Orthologous genes.</strong> Canine DSG3 (cDNA cloned in <a href="https://pubmed.ncbi.nlm.nih.gov/14507443/">PMID: 14507443</a>), mouse Dsg3 (NCBI Gene 13512), mouse Dsg1a (NCBI Gene 13510).</p>
+<blockquote>
+<p>"The open reading frame of canine Dsg3 consists of 993 amino acids, and shares 81.2 and 72.6% amino acid identities with human and mouse Dsg3, respectively." (<a href="https://pubmed.ncbi.nlm.nih.gov/14507443/">PMID: 14507443</a>, computational and in vitro)</p>
+</blockquote>
+<p><strong>Natural disease.</strong> In 11 dogs with suprabasal acantholysis, DIF showed keratinocyte-bound IgG in 8/9 (89%), circulating IgG by IIF in 10/11 (91%), and immunoblotting identified a 130 kDa antigen in 7/9 (78%) confirmed as the canine desmoglein-3 homologue (<a href="https://pubmed.ncbi.nlm.nih.gov/12702149/">PMID: 12702149</a>). A canine Dsg3 ELISA was positive in 11/14 (79%) canine PV sera and negative in 44 healthy dogs (<a href="https://pubmed.ncbi.nlm.nih.gov/20178469/">PMID: 20178469</a>).</p>
+<p><strong>Comparative pathology.</strong> The desmoglein compensation rule holds across species: anti-canine-Dsg1 IgG was detected exclusively in the two dogs with the mucocutaneous phenotype, and removing anti-Dsg3 IgG abolished keratinocyte dissociation (<a href="https://pubmed.ncbi.nlm.nih.gov/17350107/">PMID: 17350107</a>). Canine pemphigus foliaceus differs from the human disease: Dsg1 is a minor autoantigen in canine PF, and the staining pattern points to desmocollin-1 as a candidate major autoantigen (<a href="https://pubmed.ncbi.nlm.nih.gov/20738839/">PMID: 20738839</a>). Desmosomal acantholysis in animals also arises from genetic causes (familial acantholysis of Angus calves, hereditary suprabasal acantholytic mechanobullous dermatosis of buffaloes) and infectious proteolysis (Staphylococcus hyicus exfoliatin cleaving desmoglein-1 in piglet exudative epidermitis, dermatophyte proteases in pustular dermatophytosis) (<a href="https://pubmed.ncbi.nlm.nih.gov/20178467/">PMID: 20178467</a>). These are mechanistic analogues of acantholysis, not PV.</p>
+<p><strong>Transmission.</strong> <i class="fa-solid fa-circle-xmark"></i> Not applicable. PV is an autoimmune disease with no zoonotic potential and no cross-species transmission. Canine PV and human PV arise independently in each species.</p>
+<hr />
+<h2>15. Model organisms</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Type</th>
+<th>Construction</th>
+<th>Phenotype recapitulation</th>
+<th>Limitation</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dsg3-/- to Rag2-/- adoptive transfer</td>
+<td>Mouse, induced autoimmune</td>
+<td>Naive splenocytes from Dsg3-null donors into Rag2-null recipients</td>
+<td>Anti-Dsg3 IgG in 76%, hair loss in 46% of 90 mice; cyclophosphamide prevents disease</td>
+<td>Heterogeneous penetrance</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/20201956/">PMID: 20201956</a></td>
+</tr>
+<tr>
+<td>B6-Dsg1(tg/tg)Dsg3-/- syngeneic</td>
+<td>Mouse, transgenic rescue</td>
+<td>Keratin-5-driven Dsg1 transgene rescues B6-Dsg3-/- lethality</td>
+<td>Over 80% survival to week 6, stable anti-Dsg3 production, suprabasilar acantholysis</td>
+<td>Ectopic Dsg1 blocks AK23 pathogenicity dose-dependently</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/21602032/">PMID: 21602032</a></td>
+</tr>
+<tr>
+<td>hDSG3 humanized</td>
+<td>Mouse, knock-in on mDsg3-null</td>
+<td>Human DSG3 transgene</td>
+<td>Passive transfer of mucosal PV IgG induces suprabasilar acantholysis; wild type unaffected</td>
+<td>Required because human PV IgG does not recognise mouse Dsg3</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/25695683/">PMID: 25695683</a></td>
+</tr>
+<tr>
+<td>DSC3 active model</td>
+<td>Mouse, adoptive transfer</td>
+<td>Dsc3 and/or Dsg3 lymphocytes into Rag2-/-</td>
+<td>Anti-DSC3 alone produces a pemphigus-like phenotype; combined DSC3+DSG3 is more severe with slower prednisolone response</td>
+<td>Models atypical pemphigus</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/31275323/">PMID: 31275323</a></td>
+</tr>
+<tr>
+<td>Aire-/- thymus</td>
+<td>Mouse, knockout</td>
+<td>Aire null</td>
+<td>Dsg3-positive mTECs absent, defining the tolerance mechanism</td>
+<td>Does not itself produce PV</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/21048786/">PMID: 21048786</a></td>
+</tr>
+<tr>
+<td>Canine PV</td>
+<td>Natural disease, dog</td>
+<td>Spontaneous</td>
+<td>Same autoantigen, same mucocutaneous phenotype rule, 81.2% DSG3 identity</td>
+<td>Outbred, no experimental control over onset</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/12702149/">PMID: 12702149</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/17350107/">PMID: 17350107</a></td>
+</tr>
+<tr>
+<td>Keratinocyte dissociation assay</td>
+<td>In vitro, human</td>
+<td>DJM-1, HaCaT or primary keratinocyte monolayers plus PV IgG</td>
+<td>Measures pathogenic strength, p38MAPK activation, Dsg3 phosphorylation</td>
+<td>No immune compartment</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/17101502/">PMID: 17101502</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/39882246/">PMID: 39882246</a></td>
+</tr>
+<tr>
+<td>Human skin organ culture</td>
+<td>Ex vivo, human</td>
+<td>Explanted skin plus PV IgG or thiol drugs</td>
+<td>Reproduces intraepidermal split and PAI-1 collapse</td>
+<td>Short duration, no circulation</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/8428039/">PMID: 8428039</a></td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Shared limitation.</strong> <i class="fa-solid fa-triangle-exclamation"></i> None of these models reproduces the HLA class II restriction that drives human PV. The initiating break of tolerance in humans is therefore not modelled, which is why step 3 of the causal chain remains partly inferred.</p>
+<p><strong>Resources.</strong> MGI, Alliance of Genome Resources, IMSR for strain availability, Cellosaurus for DJM-1 and HaCaT. No zebrafish, Drosophila, C. elegans or yeast model of PV exists, and none is appropriate given the requirement for an adaptive immune system and stratified squamous epithelium.</p>
+<hr />
+<h2>Key findings with statistical evidence</h2>
+<h3><i class="fa-solid fa-circle-check"></i> Finding 1: DSG3 is the autoantigen, not a mutated gene</h3>
+<p>Every PV serum contains anti-Dsg3 IgG. Epitope-mapping ELISA across 15 panels covering the full DSG3 ectodomain in 59 PV patients, 11 bullous pemphigoid patients and 49 healthy controls found anti-EC1 reactivity in 86% of full-ectodomain-positive patients, with EC2 26%, EC3 14%, EC4 29% and EC5 23% (<a href="https://pubmed.ncbi.nlm.nih.gov/39416775/">PMID: 39416775</a>). The membrane-distal EC1 domain carries the trans-adhesive interface of the cadherin, which explains why binding is directly disruptive. The consequence for a knowledge base: a field labelled "causal gene" filled with "DSG3" alone is misleading, because it implies a germline coding lesion that does not exist.</p>
+<h3><i class="fa-solid fa-circle-check"></i> Finding 2: HLA class II carriage is 81% and shapes the antibody profile</h3>
+<p>In 293 US PV patients, 81% carried DRB1*04:02 or DQB1*05:03, with DRB1*04:02 in 86% of Ashkenazi Jewish and 42% of non-Jewish Caucasian patients and DQB1*05:03 in 78% of Southeast Asian patients (<a href="https://pubmed.ncbi.nlm.nih.gov/36703961/">PMID: 36703961</a>). The genotype maps onto phenotype: DRB1*04:02 carriers had anti-Dsg3 204.6 +/- 340.5 against 138.5 +/- 236.4 IU/ml (p = 0.03) and more mucosal-only lesions. The mechanism is peptide presentation, since Dsg3-reactive T cells recognise DG3(96-112) and DG3(250-266) restricted by these two alleles (<a href="https://pubmed.ncbi.nlm.nih.gov/15004196/">PMID: 15004196</a>).</p>
+<h3><i class="fa-solid fa-circle-check"></i> Finding 3: ST18 is the only replicated non-HLA locus and acts inside the keratinocyte</h3>
+<p>A 300K-SNP GWAS in 100 Jewish PV patients and 397 matched controls found a genome-wide significant signal at 8q11.23 spanning ST18 in addition to the MHC, replicated in Jewish and Egyptian but not German cohorts (<a href="https://pubmed.ncbi.nlm.nih.gov/22437316/">PMID: 22437316</a>). Targeted deep sequencing localised a promoter variant (p &lt; 0.0002, OR 2.03) driving increased transcription in a p53/p63-dependent manner, and ST18 overexpression augmented PV-serum-induced inflammatory secretion and loss of keratinocyte adhesion (<a href="https://pubmed.ncbi.nlm.nih.gov/27148741/">PMID: 27148741</a>). Genetic risk in PV is split between antigen presentation and target-cell vulnerability.</p>
+<h3><i class="fa-solid fa-circle-check"></i> Finding 4: Acantholysis is p38MAPK-dependent with apoptosis downstream</h3>
+<p>STED microscopy plus dispase dissociation assays showed PV-IgG reduces desmosome number and size, increases plaque distance and thickness, and causes keratin retraction, with p38MAPK or PLC inhibition completely rescuing all ultrastructure parameters while MEK1/2 inhibition was only partially protective (<a href="https://pubmed.ncbi.nlm.nih.gov/39882246/">PMID: 39882246</a>). p38MAPK activation is biphasic; SB202190 given before IgG blocked both peaks and blistering, while giving it 4 hours after IgG blocked only the second peak and failed to block blistering, with apoptotic markers appearing at or after the second peak (<a href="https://pubmed.ncbi.nlm.nih.gov/19270308/">PMID: 19270308</a>).</p>
+<h3><i class="fa-solid fa-scale-balanced"></i> Finding 5: The desmoglein compensation hypothesis holds in mucocutaneous but fails in mucosal PV</h3>
+<p>In 93 PV and 13 PF cases, concordance with the hypothesis was 56/75 (74.7%) in mucocutaneous PV but only 6/16 (37.5%) in mucosal PV (<a href="https://pubmed.ncbi.nlm.nih.gov/42387665/">PMID: 42387665</a>). My recomputation: Fisher exact OR 4.91, p = 0.0068; exact binomial 95% CI for mucosal concordance 15.2% to 64.6%. Two modifiers explain the failures: anti-Dsg3 antibodies in cutaneous-only PV have much lower pathogenic strength in dissociation assays (<a href="https://pubmed.ncbi.nlm.nih.gov/25914046/">PMID: 25914046</a>), and anti-desmocollin-3 IgG or IgA is present in 21.2% of 146 pemphigus sera against 4.0% and 5.0% of healthy donors (both p &lt; 0.001) (<a href="https://pubmed.ncbi.nlm.nih.gov/39989391/">PMID: 39989391</a>). A knowledge base should encode antibody avidity and anti-DSC3 status alongside the Dsg profile.</p>
+<h3><i class="fa-solid fa-circle-check"></i> Finding 6: Anti-Dsg3 carries the diagnostic signal; anti-Dsg1 alone does not</h3>
+<p>Meta-analysis of 5 PV studies found IIF and DSG3-ELISA statistically indistinguishable (sensitivity 82.3% against 81.6%, p = 0.9284; specificity 95.6% against 93.9%, p = 0.5318; DOR 101.60 against 67.76, p = 0.6206) (<a href="https://pubmed.ncbi.nlm.nih.gov/32335537/">PMID: 32335537</a>). From the raw counts of a 105-patient prospective cohort (82 PV, 23 non-PV), my recomputation gives anti-Dsg3 specificity 78.3% (95% CI 56.3 to 92.5) against anti-Dsg1 specificity 56.5% (95% CI 34.5 to 76.8) (<a href="https://pubmed.ncbi.nlm.nih.gov/41792058/">PMID: 41792058</a>). Anti-Dsg1 cross-scores in pemphigus foliaceus and some bullous pemphigoid sera, which is why it cannot discriminate PV on its own.</p>
+<h3><i class="fa-solid fa-microscope"></i> Finding 7: Autoantibody production is partly local</h3>
+<p>Single-cell RNA-seq of pemphigus lesions identified IL1B-expressing macrophages derived from classical monocytes as the dominant myeloid subpopulation within ectopic lymphoid-like structures, recruited by keratinocyte IL-34 (<a href="https://pubmed.ncbi.nlm.nih.gov/40203120/">PMID: 40203120</a>). CD8+ tissue-resident memory T cells are expanded in PV and carry the highest ratio of hyperexpanded TCR clones of any T cell subset (<a href="https://pubmed.ncbi.nlm.nih.gov/38631594/">PMID: 38631594</a>). Pemphigus tertiary lymphoid structures are enriched for clonally expanded dual-TCR CXCL13+ CD4+ T cells with reduced dual-TCR Tregs (<a href="https://pubmed.ncbi.nlm.nih.gov/40419016/">PMID: 40419016</a>). This gives a mechanism for rituximab-refractory disease outside the circulating B cell compartment.</p>
+<h3><i class="fa-solid fa-chart-column"></i> Finding 8: Relapse risk is set by induction depth, not by speed of initial control</h3>
+<p>In 91 pemphigus patients treated 1985 to 2022, remission occurred equally quickly in both arms, but 10-year relapse was 80.6% with azathioprine (n = 43) against 27% with cyclophosphamide (n = 48), p &lt; 0.001, with 70% of cyclophosphamide patients remaining relapse-free and off therapy for an average of 7 years (<a href="https://pubmed.ncbi.nlm.nih.gov/42108713/">PMID: 42108713</a>). My recomputation: Fisher OR 11.78, p = 2.44e-07, absolute risk difference 54.3 percentage points, NNT 1.8. The rituximab relapse median of 18 months matches B cell repopulation (<a href="https://pubmed.ncbi.nlm.nih.gov/33567432/">PMID: 33567432</a>).</p>
+<h3><i class="fa-solid fa-circle-check"></i> Finding 9: Female predominance is universal and autoimmune comorbidity clusters</h3>
+<p>F:M exceeded 1 in all four cohorts examined in detail: 2.88 in Poland, 1.58 in Slovakia, 1.40 in Northeast China, 1.64 in western Turkey. In the Taiwan NHIRD case-control study of 1,998 pemphigus patients against 7,992 controls, Sjogren syndrome OR was 15.0 (95% CI 3.16 to 71.5), psoriasis 7.18 (5.55 to 9.29), SLE 4.46 (1.88 to 10.6) and alopecia areata 2.68 (1.26 to 5.67) (<a href="https://pubmed.ncbi.nlm.nih.gov/28747284/">PMID: 28747284</a>). PV sits inside the general female-biased autoimmune susceptibility pattern.</p>
+<h3><i class="fa-solid fa-triangle-exclamation"></i> Finding 10: Infection from immunosuppression is the main preventable harm</h3>
+<p>Septicemia SMR 11.57 and pneumonia SMR 3.64 (<a href="https://pubmed.ncbi.nlm.nih.gov/21850023/">PMID: 21850023</a>); 77 infectious events in 68 rituximab-treated patients, viral most common and bacterial most fatal (<a href="https://pubmed.ncbi.nlm.nih.gov/34907628/">PMID: 34907628</a>); two deaths from infection in a 117-patient real-life rituximab cohort (<a href="https://pubmed.ncbi.nlm.nih.gov/33567432/">PMID: 33567432</a>). This sets the entire content of tertiary prevention and is the quantitative argument for first-line rituximab over prolonged high-dose steroid.</p>
+<hr />
+<h2>Mechanistic model and interpretation</h2>
+<p>The whole disease resolves into one sentence with two qualifiers: an HLA-restricted IgG response against a structurally normal adhesion protein removes keratinocyte adhesion, and the clinical picture is set by which desmogleins are hit and how hard. The first qualifier is the branch at steps 10 and 11 of the causal chain: the same antibody class produces mucosal-only disease when Dsg1 compensates in skin, and mucocutaneous disease when anti-Dsg1 or anti-DSC3 removes that compensation. The second is that pathogenicity is quantitative: antibodies with the same EC1 specificity differ by orders of magnitude in dissociation assays, which explains the 25% of cases where the compensation model fails.</p>
+<p>Two features separate PV from most autoimmune diseases and explain its unusually large treatment effect size. The autoantigen is single and the antibody is sufficient, so removing the B cell removes the disease; an NNT of 1.6 for complete remission off therapy is rarely seen in autoimmunity. The target cell is accessible and replaceable: once antibody is gone, keratinocytes re-adhere and the epithelium heals without scarring. The residual problem is the treatment, which is why septicemia carries an SMR of 11.57 while the disease itself no longer kills directly.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Causal layer</th>
+<th>Evidence type</th>
+<th>Strength</th>
+<th>What would strengthen it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Anti-Dsg3 IgG causes the lesion</td>
+<td>Passive transfer into hDSG3 mice</td>
+<td><i class="fa-solid fa-circle-check"></i> Demonstrated</td>
+<td>None needed</td>
+</tr>
+<tr>
+<td>HLA restriction determines autoreactivity</td>
+<td>T cell epitope mapping, 293-patient cohort</td>
+<td><i class="fa-solid fa-circle-check"></i> Demonstrated</td>
+<td>Prospective carrier follow-up</td>
+</tr>
+<tr>
+<td>Th2 polarisation is the second hit</td>
+<td>Cross-sectional Th17/Treg frequencies</td>
+<td><i class="fa-solid fa-circle-question"></i> Inferred</td>
+<td>Longitudinal sampling before onset</td>
+</tr>
+<tr>
+<td>p38MAPK drives desmosome disassembly</td>
+<td>Inhibitor rescue in vitro and in mice</td>
+<td><i class="fa-solid fa-circle-check"></i> Demonstrated</td>
+<td>Human trial of a p38 inhibitor</td>
+</tr>
+<tr>
+<td>Apoptosis is downstream of acantholysis</td>
+<td>Time-course, TUNEL, electron microscopy</td>
+<td><i class="fa-solid fa-circle-check"></i> Demonstrated</td>
+<td>None needed</td>
+</tr>
+<tr>
+<td>ST18 raises keratinocyte vulnerability</td>
+<td>GWAS plus overexpression in vitro</td>
+<td><i class="fa-solid fa-scale-balanced"></i> Replicated in 2 of 3 populations</td>
+<td>Replication in further ancestries</td>
+</tr>
+<tr>
+<td>Local antibody production sustains relapse</td>
+<td>Single-cell RNA-seq and TCR-seq of lesions</td>
+<td><i class="fa-solid fa-circle-question"></i> Associative</td>
+<td>Show in-situ anti-Dsg3 secretion</td>
+</tr>
+<tr>
+<td>Herpesviruses trigger relapse</td>
+<td>Case reports with PCR</td>
+<td><i class="fa-solid fa-triangle-exclamation"></i> Weak</td>
+<td>Case-control viral load study</td>
+</tr>
+<tr>
+<td>Prolactin tracks activity</td>
+<td>One 32-patient case-control study</td>
+<td><i class="fa-solid fa-triangle-exclamation"></i> Weak</td>
+<td>Independent replication</td>
+</tr>
+</tbody>
+</table></div></details>
+<hr />
+<h2>Evidence base</h2>
+<p>The report draws on 123 papers reviewed across five iterations. The quantitative backbone comes from the studies below, grouped by what each establishes.</p>
+<p><strong>Disease definition and autoantigen.</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/39416775/">PMID: 39416775</a> gives the EC1-dominant epitope distribution in 59 patients. <a href="https://pubmed.ncbi.nlm.nih.gov/40436782/">PMID: 40436782</a> confirms Dsg1 and Dsg3 as the two desmoglein autoantigens of the pemphigus group.</p>
+<p><strong>Genetics.</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/36703961/">PMID: 36703961</a> (n = 293, carriage and genotype-phenotype link), <a href="https://pubmed.ncbi.nlm.nih.gov/9008308/">PMID: 9008308</a> (risk and resistance haplotypes in Italian and Sardinian patients), <a href="https://pubmed.ncbi.nlm.nih.gov/15004196/">PMID: 15004196</a> (the restricted peptides), <a href="https://pubmed.ncbi.nlm.nih.gov/12496453/">PMID: 12496453</a> (Th1 in healthy carriers, Th2 in patients, establishing necessity without sufficiency), <a href="https://pubmed.ncbi.nlm.nih.gov/22437316/">PMID: 22437316</a> and <a href="https://pubmed.ncbi.nlm.nih.gov/27148741/">PMID: 27148741</a> (ST18 discovery and functional variant), <a href="https://pubmed.ncbi.nlm.nih.gov/37180132/">PMID: 37180132</a> (HLA allele geography across 61 PV articles from 37 countries).</p>
+<p><strong>Mechanism.</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/39882246/">PMID: 39882246</a> (p38MAPK and PLC rescue of desmosome ultrastructure), <a href="https://pubmed.ncbi.nlm.nih.gov/19270308/">PMID: 19270308</a> (biphasic p38MAPK, apoptosis downstream), <a href="https://pubmed.ncbi.nlm.nih.gov/17101502/">PMID: 17101502</a> (AK23 alone triggers signalling), <a href="https://pubmed.ncbi.nlm.nih.gov/35330080/">PMID: 35330080</a> (TUNEL and electron microscopy disqualify apoptosis as a preceding event), <a href="https://pubmed.ncbi.nlm.nih.gov/19555352/">PMID: 19555352</a> (apoptolysis as the unifying concept), <a href="https://pubmed.ncbi.nlm.nih.gov/39450168/">PMID: 39450168</a> (FcRn required for full pathogenicity). <a href="https://pubmed.ncbi.nlm.nih.gov/27305362/">PMID: 27305362</a> challenges the single-antibody model and argues for a multiple-hit account, which fits the 25% failure rate of the compensation model documented in <a href="https://pubmed.ncbi.nlm.nih.gov/42387665/">PMID: 42387665</a>.</p>
+<p><strong>Phenotype.</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/10951143/">PMID: 10951143</a> (the original 79-patient antibody-to-lesion map), <a href="https://pubmed.ncbi.nlm.nih.gov/38960026/">PMID: 38960026</a> (oral site frequencies), <a href="https://pubmed.ncbi.nlm.nih.gov/16603836/">PMID: 16603836</a> (188 Iranian patients, mucosal-first presentation), <a href="https://pubmed.ncbi.nlm.nih.gov/24298388/">PMID: 24298388</a> (anal involvement in 27.9%), <a href="https://pubmed.ncbi.nlm.nih.gov/25914046/">PMID: 25914046</a> and <a href="https://pubmed.ncbi.nlm.nih.gov/39989391/">PMID: 39989391</a> (the two modifiers of the compensation model). <a href="https://pubmed.ncbi.nlm.nih.gov/29989864/">PMID: 29989864</a> independently reports discordance between antibody profile and clinical activity in 4 of 37 patients, supporting the same conclusion.</p>
+<p><strong>Diagnostics.</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/32335537/">PMID: 32335537</a> (meta-analysis), <a href="https://pubmed.ncbi.nlm.nih.gov/41792058/">PMID: 41792058</a> (105-patient raw counts), <a href="https://pubmed.ncbi.nlm.nih.gov/33721369/">PMID: 33721369</a> (oral pemphigus, specificity 100%), <a href="https://pubmed.ncbi.nlm.nih.gov/40661962/">PMID: 40661962</a> (chemiluminescent immunoassay, AUC 0.92), <a href="https://pubmed.ncbi.nlm.nih.gov/42569049/">PMID: 42569049</a> (DIF intensity against PDAI), <a href="https://pubmed.ncbi.nlm.nih.gov/41044847/">PMID: 41044847</a> (severity instruments), <a href="https://pubmed.ncbi.nlm.nih.gov/40690334/">PMID: 40690334</a> (quality-of-life instrument recommendations).</p>
+<p><strong>Epidemiology and outcome.</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/18614511/">PMID: 18614511</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/21850023/">PMID: 21850023</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/30320467/">PMID: 30320467</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/42216252/">PMID: 42216252</a> (four national incidence datasets), <a href="https://pubmed.ncbi.nlm.nih.gov/38492858/">PMID: 38492858</a> (Danish cardiovascular cohort), <a href="https://pubmed.ncbi.nlm.nih.gov/28747284/">PMID: 28747284</a> (autoimmune comorbidity), <a href="https://pubmed.ncbi.nlm.nih.gov/29873080/">PMID: 29873080</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/24354355/">PMID: 24354355</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/22309241/">PMID: 22309241</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/26394602/">PMID: 26394602</a> (sex ratio and onset age).</p>
+<p><strong>Treatment.</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/28342637/">PMID: 28342637</a> and <a href="https://pubmed.ncbi.nlm.nih.gov/31487383/">PMID: 31487383</a> (Ritux 3 primary results), <a href="https://pubmed.ncbi.nlm.nih.gov/38265821/">PMID: 38265821</a> (87-month follow-up), <a href="https://pubmed.ncbi.nlm.nih.gov/32186656/">PMID: 32186656</a> (relapse prediction), <a href="https://pubmed.ncbi.nlm.nih.gov/36449276/">PMID: 36449276</a> (cardiovascular benefit), <a href="https://pubmed.ncbi.nlm.nih.gov/42108713/">PMID: 42108713</a> and <a href="https://pubmed.ncbi.nlm.nih.gov/33567432/">PMID: 33567432</a> (relapse by regimen), <a href="https://pubmed.ncbi.nlm.nih.gov/42836361/">PMID: 42836361</a> (refractory mechanisms and five emerging classes), <a href="https://pubmed.ncbi.nlm.nih.gov/27365313/">PMID: 27365313</a> (Dsg3 CAAR-T), <a href="https://pubmed.ncbi.nlm.nih.gov/32830877/">PMID: 32830877</a> and <a href="https://pubmed.ncbi.nlm.nih.gov/29438767/">PMID: 29438767</a> (guidelines).</p>
+<p><strong>Models.</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/20201956/">PMID: 20201956</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/21602032/">PMID: 21602032</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/25695683/">PMID: 25695683</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/31275323/">PMID: 31275323</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/21048786/">PMID: 21048786</a>, and the canine series <a href="https://pubmed.ncbi.nlm.nih.gov/12702149/">PMID: 12702149</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/14507443/">PMID: 14507443</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/17350107/">PMID: 17350107</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/20178469/">PMID: 20178469</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/20178467/">PMID: 20178467</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/20738839/">PMID: 20738839</a>.</p>
+<h3>Evidence source types</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Studies drawn on</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Human clinical, randomised</td>
+<td>1 trial with 2 follow-up reports</td>
+<td>Ritux 3 (<a href="https://pubmed.ncbi.nlm.nih.gov/28342637/">PMID: 28342637</a>)</td>
+</tr>
+<tr>
+<td>Human clinical, population registry</td>
+<td>6 national datasets</td>
+<td>Taiwan NHI SMR (<a href="https://pubmed.ncbi.nlm.nih.gov/21850023/">PMID: 21850023</a>)</td>
+</tr>
+<tr>
+<td>Human clinical, cohort or case-control</td>
+<td>about 30 studies</td>
+<td>293-patient HLA cohort (<a href="https://pubmed.ncbi.nlm.nih.gov/36703961/">PMID: 36703961</a>)</td>
+</tr>
+<tr>
+<td>Human clinical, systematic review or meta-analysis</td>
+<td>5</td>
+<td>IIF against ELISA (<a href="https://pubmed.ncbi.nlm.nih.gov/32335537/">PMID: 32335537</a>)</td>
+</tr>
+<tr>
+<td>Model organism</td>
+<td>7 mouse and 5 canine studies</td>
+<td>hDSG3 passive transfer (<a href="https://pubmed.ncbi.nlm.nih.gov/25695683/">PMID: 25695683</a>)</td>
+</tr>
+<tr>
+<td>In vitro</td>
+<td>about 8 studies</td>
+<td>p38MAPK rescue (<a href="https://pubmed.ncbi.nlm.nih.gov/39882246/">PMID: 39882246</a>)</td>
+</tr>
+<tr>
+<td>Computational</td>
+<td>2</td>
+<td>Canine DSG3 sequence identity (<a href="https://pubmed.ncbi.nlm.nih.gov/14507443/">PMID: 14507443</a>)</td>
+</tr>
+</tbody>
+</table></div></details>
+<hr />
+<h2>Limitations and knowledge gaps</h2>
+<p><i class="fa-solid fa-triangle-exclamation"></i> <strong>No primary data were analysed.</strong> Every effect size labelled "my recomputation" was derived from counts published in abstracts, not from patient-level data. Recomputation from published 2x2 counts is valid for Fisher tests and binomial confidence intervals, and it cannot adjust for covariates or correct reporting error in the source.</p>
+<p><i class="fa-solid fa-circle-question"></i> <strong>The second hit is unknown.</strong> Step 3 of the causal chain, the event that converts Th1 Dsg3 reactivity in a healthy HLA risk-allele carrier into Th2/Th17 autoimmunity, is inferred. The Th17/Treg data are cross-sectional and taken after disease onset, so they cannot distinguish cause from consequence.</p>
+<p><i class="fa-solid fa-circle-question"></i> <strong>Two HPO gaps.</strong> No exact HPO term exists for the Nikolsky sign or for suprabasal acantholysis. The phenotype table approximates them with parent terms. Both are specific, observable, PV-defining findings and justify a term request.</p>
+<p><i class="fa-solid fa-triangle-exclamation"></i> <strong>Mucosal site frequencies are partly approximate.</strong> Oral (71.4%) and anal (27.9%) involvement come from counted cohorts. Genital, nasal, ocular and oesophageal frequencies in the general PV population are not available from counted cohorts in the sources reviewed, so this report gives the association pattern from the anal study and no unsourced percentages.</p>
+<p><i class="fa-solid fa-triangle-exclamation"></i> <strong>Single-study findings flagged as weak.</strong> Prolactin as an activity biomarker rests on one 32-patient case-control study (<a href="https://pubmed.ncbi.nlm.nih.gov/42301678/">PMID: 42301678</a>). Herpesvirus triggering rests on case reports. The rural-urban incidence gradient rests on one Polish region. None should be entered into a knowledge base as established.</p>
+<p><i class="fa-solid fa-clock"></i> <strong>Modern survival figures are missing.</strong> The SMR and hazard ratio data substitute for 5-year and 10-year survival rates, which are not reported in the sources reviewed. The Taiwan SMR covers 2002 to 2009, before first-line rituximab, so it probably overstates current excess mortality.</p>
+<p><i class="fa-solid fa-dna"></i> <strong>Ancestry coverage is uneven.</strong> HLA and ST18 risk estimates come mostly from Jewish, European, Egyptian, Turkish, Iranian, Chinese and Southeast Asian cohorts. African and Latin American PV genetics are underrepresented, and the ST18 association is explicitly population-specific.</p>
+<p><i class="fa-solid fa-circle-xmark"></i> <strong>Categories with no PV data.</strong> Metabolomics, lipidomics, spatial transcriptomics, CRISPR or RNAi functional screens, imaging diagnostics, electrophysiology, and any form of genetic testing for diagnosis. These are recorded as not available or not applicable rather than left blank.</p>
+<hr />
+<h2>Proposed follow-up experiments and actions</h2>
+<p><i class="fa-solid fa-book-open"></i> <strong>Request two new HPO terms</strong>: one for the Nikolsky sign (a clinical sign with defined elicitation and a reported specificity of 78.3%) and one for suprabasal acantholysis (a histopathological finding present in 80.6% of PV biopsies). Both are reusable across the pemphigus group.</p>
+<p><i class="fa-solid fa-flask"></i> <strong>Prospective cohort of healthy DRB1*04:02 and DQB1*05:03 carriers with serial sampling.</strong> The design that would convert step 3 from inferred to demonstrated is longitudinal immune profiling of risk-allele carriers, measuring Th1/Th2/Th17 balance, anti-Dsg3 titre and PBMC methylation before and across the transition to disease. Feasibility is the obstacle: a PV incidence of about 5 per million means a very large carrier cohort, so enrichment by family history is necessary.</p>
+<p><i class="fa-solid fa-vial"></i> <strong>Demonstrate in-situ anti-Dsg3 secretion in lesional ectopic lymphoid structures.</strong> The single-cell data show the structures exist and contain the right cell types, and antibody secretion inside the lesion has not been shown directly. Laser-capture of tertiary lymphoid structures with B cell receptor sequencing, recombinant expression of the recovered clones, and testing in a keratinocyte dissociation assay would close that gap and explain rituximab-refractory disease.</p>
+<p><i class="fa-solid fa-pills"></i> <strong>Test a topical or intralesional p38MAPK inhibitor in oral PV.</strong> The inhibitor timing data show protection only when the drug is given before the first activation peak, which rules out systemic rescue of established blisters. Oral PV lesions are accessible and persistent, so a local agent applied to perilesional mucosa during remission could be tested for relapse prevention at the site. The question to settle first is whether local Dsg3 depletion precedes visible lesions.</p>
+<p><i class="fa-solid fa-dna"></i> <strong>Replicate the ST18 association in African and Latin American cohorts.</strong> The locus associated in Jewish and Egyptian but not German samples. Testing it in populations with different linkage structure would show whether the promoter variant itself is causal or tags a haplotype.</p>
+<p><i class="fa-solid fa-chart-line"></i> <strong>Recompute the standardized mortality ratio in a post-rituximab cohort.</strong> The SMR of 2.36 predates first-line rituximab. A national cohort covering 2015 onward would show whether the septicemia SMR of 11.57 has fallen, which is the most policy-relevant number in this report.</p>
+<p><i class="fa-solid fa-heart-pulse"></i> <strong>Validate prolactin and anti-EC1 domain profiling against PDAI in an independent cohort of at least 150 patients.</strong> Both are candidate activity biomarkers with one supporting study each. A treat-to-target framework needs a biomarker with a replicated correlation and a defined threshold, which neither currently has.</p>
+<p><i class="fa-solid fa-magnifying-glass"></i> <strong>Count mucosal site frequencies in a multicentre PV cohort with protocol-driven examination of all mucosal sites.</strong> The 36% asymptomatic rate for anal involvement means symptom-driven examination systematically undercounts. A protocol requiring oral, nasal, ocular, laryngeal, oesophageal, genital and anal examination at diagnosis would give the frequencies this report has to leave approximate.</p>
+<h2>Artifacts</h2>
+<ul>
+<li><a href="../../research/Pemphigus_Vulgaris-deep-research-openscientist_artifacts/final_report.html">OpenScientist final report</a></li>
+<li><a href="../../research/Pemphigus_Vulgaris-deep-research-openscientist_artifacts/final_report.pdf">OpenScientist final report</a></li>
+<li><a href="../../research/Pemphigus_Vulgaris-deep-research-openscientist_artifacts/provenance.json">OpenScientist provenance</a></li>
+<li><a href="../../research/Pemphigus_Vulgaris-deep-research-openscientist_artifacts/provenance_final_report_iter5_superseded.md">OpenScientist final report iter5 superseded</a></li>
+<li><a href="../../research/Pemphigus_Vulgaris-deep-research-openscientist_artifacts/provenance_plot_1.json">OpenScientist plot 1</a>
+<img alt="OpenScientist plot 1" src="../../research/Pemphigus_Vulgaris-deep-research-openscientist_artifacts/provenance_plot_1.png" /></li>
+<li><a href="../../research/Pemphigus_Vulgaris-deep-research-openscientist_artifacts/provenance_plot_2.json">OpenScientist plot 2</a>
+<img alt="OpenScientist plot 2" src="../../research/Pemphigus_Vulgaris-deep-research-openscientist_artifacts/provenance_plot_2.png" /></li>
+<li><a href="../../research/Pemphigus_Vulgaris-deep-research-openscientist_artifacts/provenance_plot_3.json">OpenScientist plot 3</a>
+<img alt="OpenScientist plot 3" src="../../research/Pemphigus_Vulgaris-deep-research-openscientist_artifacts/provenance_plot_3.png" /></li>
+<li><a href="../../research/Pemphigus_Vulgaris-deep-research-openscientist_artifacts/provenance_plot_4.json">OpenScientist plot 4</a>
+<img alt="OpenScientist plot 4" src="../../research/Pemphigus_Vulgaris-deep-research-openscientist_artifacts/provenance_plot_4.png" /></li>
+<li><a href="../../research/Pemphigus_Vulgaris-deep-research-openscientist_artifacts/provenance_plot_5.json">OpenScientist plot 5</a>
+<img alt="OpenScientist plot 5" src="../../research/Pemphigus_Vulgaris-deep-research-openscientist_artifacts/provenance_plot_5.png" /></li>
+</ul>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>95</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>94</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Quoted claims checked</td>
+<td>11</td>
+</tr>
+<tr>
+<td>Quoted claims found in source</td>
+<td>11</td>
+</tr>
+<tr>
+<td>Quoted claims <strong>not</strong> found in source</td>
+<td>0</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>94</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>45</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Unresolved references</h3>
+<p>These identifiers did not resolve to a record and may be fabricated. A lookup that failed for transport reasons is indistinguishable from one that failed because the record does not exist, so spot-check before acting on them:</p>
+<ul>
+<li><code>PMID:22309241</code> (5 mentions) - Identifier did not resolve to a record</li>
+</ul>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>68</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>55</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Terms whose name was checked</td>
+<td>38</td>
+</tr>
+<tr>
+<td>Terms named correctly</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Terms named as a <strong>different</strong> term</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Terms whose name is worth a second look</td>
+<td>7</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Terms the report names something else</h3>
+<p>These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:</p>
+<ul>
+<li><code>MONDO:0008219</code> (2 mentions) - the report calls it "MONDO"; MONDO calls it <strong>pemphigus vulgaris</strong></li>
+<li><code>HP:0002925</code> (1 mention) - the report calls it "autoimmune thyroiditis"; HP calls it <strong>Elevated circulating thyroid-stimulating hormone concentration</strong></li>
+<li><code>CL:0000236</code> (2 mentions) - the report calls it "Th2/Th17 help to Dsg3-specific B cells", "B cell"; CL calls it <strong>B cell</strong></li>
+<li><code>CL:0002393</code> (1 mention) - the report calls it "CD8+ tissue-resident memory T cell"; CL calls it <strong>intermediate monocyte</strong></li>
+<li><code>CHEBI:6888</code> (1 mention) - the report calls it "High initial dose shortens time to control"; CHEBI calls it <strong>6alpha-methylprednisolone</strong></li>
+<li><code>CHEBI:4027</code> (1 mention) - the report calls it "Durable remission, limited by toxicity"; CHEBI calls it <strong>cyclophosphamide</strong></li>
+<li><code>NCIT:C583</code> (1 mention) - the report calls it "Adjunct, accelerates IgG catabolism"; NCIT calls it <strong>Recombinant Interferon Gamma</strong></li>
+</ul>
+<h3>Unresolved terms</h3>
+<p>These identifiers do not exist in an ontology that resolved other terms from the same prefix, so they were most likely invented:</p>
+<ul>
+<li><code>CHEBI:64357</code> (2 mentions) - CHEBI does not contain this term</li>
+<li><code>NCIT:C1817</code> (1 mention) - NCIT does not contain this term</li>
+</ul>
+<h3>Obsolete terms</h3>
+<p>These terms are real but deprecated. Citing one is not a fabrication; it does mean the report is naming something the ontology has retired:</p>
+<ul>
+<li><code>GO:0006306</code> (obsolete DNA methylation) (1 mention)</li>
+<li><code>GO:0016573</code> (obsolete histone acetylation) (1 mention)</li>
+</ul>
+<h3>Terms whose name is worth a second look</h3>
+<p>The report's name for these is recognisably related to the term's own name without being one of them. A loose paraphrase reads the same way as a citation of the wrong sibling term - and so does a <em>related</em> synonym, which the ontology records precisely because it names something adjacent rather than the same thing - so these are listed rather than judged:</p>
+<ul>
+<li><code>GO:0006306</code> (1 mention) - the report calls it "DNA methylation"; GO calls it <strong>obsolete DNA methylation</strong></li>
+<li><code>GO:0016573</code> (1 mention) - the report calls it "histone acetylation"; GO calls it <strong>obsolete histone acetylation</strong></li>
+<li><code>CL:0000492</code> (2 mentions) - the report calls it "CD4+ helper T cell"; CL calls it <strong>CD4-positive helper T cell</strong></li>
+<li><code>UBERON:0002097</code> (1 mention) - the report calls it "Skin"; UBERON calls it <strong>skin of body</strong>, and lists "skin" among its other names</li>
+<li><code>UBERON:0001043</code> (1 mention) - the report calls it "Oesophagus"; UBERON calls it <strong>esophagus</strong>, and lists "oesophagus" among its other names</li>
+<li><code>UBERON:0001003</code> (1 mention) - the report calls it "Epidermis"; UBERON calls it <strong>skin epidermis</strong>, and lists "epidermis" among its other names</li>
+<li><code>CL:0000899</code> (1 mention) - the report calls it "Th17 cell"; CL calls it <strong>T-helper 17 cell</strong>, and lists "Th17 cell" among its other names</li>
+</ul>
+<h3>Terms named inconsistently</h3>
+<p>The report gives these identifiers more than one name of its own:</p>
+<ul>
+<li><code>CL:0000236</code> - called "Th2/Th17 help to Dsg3-specific B cells", "B cell"</li>
+</ul>
+<h3>Prefixes with no resolver</h3>
+<p>Terms carrying these prefixes were not checked either way, because no configured ontology covers them. An unrecognised prefix may name an ontology this run could not reach as easily as one that does not exist, so nothing here is evidence of fabrication: <code>OMIM</code>, <code>ORPHA</code>.</p>
+            </article>
+
+            <nav class="report-nav" aria-label="Report navigation">
+                
+                <a href="Pemphigus_Vulgaris-falcon.html">← Pemphigus Vulgaris (Falcon)</a>
+                
+                
+                <a href="Pendred_Syndrome-openscientist.html">Pendred Syndrome (OpenScientist) →</a>
+                
+            </nav>
+        </main>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <h2>This Disorder</h2>
+                <ul class="side-links">
+                    
+                    <li><a href="../disorders/Pemphigus_Vulgaris.html#literature-summaries">Disorder page ↗</a></li>
+                    
+                    <li><a href="index.html">All research reports</a></li>
+                    
+                    <li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/Pemphigus_Vulgaris-deep-research-openscientist.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+                    
+                </ul>
+            </div>
+
+            
+            <div class="side-card">
+                <h2>Other Reports</h2>
+                <ul class="side-links">
+                    
+                    <li>
+                        
+                        <a href="Pemphigus_Vulgaris-cyberian-codex.html"><span class="provider-pill provider-cyberian">Cyberian Codex</span></a>
+                        
+                    </li>
+                    
+                    <li>
+                        
+                        <a href="Pemphigus_Vulgaris-falcon.html"><span class="provider-pill provider-edison">Falcon</span></a>
+                        
+                    </li>
+                    
+                    <li>
+                        
+                        <span class="provider-pill provider-openscientist" aria-current="page">OpenScientist</span>
+                        <span class="current"> (this report)</span>
+                        
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+</body>
+</html>

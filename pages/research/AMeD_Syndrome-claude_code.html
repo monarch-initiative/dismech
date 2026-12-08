@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMeD Syndrome · Claude Code · Deep Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+                :root {
+            /* Canonical dismech editorial palette — single source of truth.
+               Included by all page templates via Jinja2 include. */
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+            --max-width: 960px;
+            /* Legacy aliases */
+            --primary: var(--teal);
+            --primary-light: #0eb5c3;
+            --primary-dark: #006e79;
+            --secondary: #6366f1;
+            --bg: var(--gray-50);
+            --card-bg: #ffffff;
+            --card: #ffffff;
+            --text: var(--gray-800);
+            --text-muted: var(--gray-600);
+            --border: var(--gray-200);
+            --accent: var(--teal);
+            --accent-orange: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-sky: #0ea5e9;
+            --tree-border: var(--teal-light);
+            --chip-bg: #e0f2fe;
+            --chip-text: #0369a1;
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+                /* Reader-facing AI-curation / not-medical-advice disclaimer.
+           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
+           (grey, not amber) so it reads as distinct from the pre-alpha
+           ".notice-banner" it may sit alongside. Palette variables carry literal
+           fallbacks so this partial also renders correctly in templates that do
+           not include _palette.css.j2. */
+        .dismech-disclaimer {
+            /* Flex rather than an absolutely positioned button: the dismiss
+               control stays in flow, so it can never overlap the text however
+               the bar wraps on a narrow screen. */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 10px 16px;
+            background: var(--gray-100, #f3f4f6);
+            color: var(--gray-700, #374151);
+            border-bottom: 1px solid var(--gray-300, #d1d5db);
+            font-family: inherit;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* `display: flex` above outranks the UA rule for the `hidden`
+           attribute, so dismissal needs this to actually hide the bar. */
+        .dismech-disclaimer[hidden] {
+            display: none;
+        }
+
+        .dismech-disclaimer p {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: var(--max-width, 960px);
+            margin: 0 auto;
+        }
+
+        .dismech-disclaimer strong {
+            color: var(--gray-900, #111827);
+        }
+
+        .dismech-disclaimer a {
+            color: var(--primary, #00838f);
+            text-decoration: underline;
+        }
+
+        /* Hidden until the script confirms it can act on a click, so a reader
+           without JavaScript is never shown a dead control. */
+        .dismech-disclaimer-dismiss {
+            display: none;
+        }
+
+        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+            display: flex;
+            flex: 0 0 auto;
+            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
+               rightmost ~33px of every page that embeds the annotation client
+               (disorder.html.j2, module.html.j2) and swallows clicks there. The
+               offset is applied on every surface for consistency; it is only
+               whitespace on the pages without the client. Measured in headless
+               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
+            margin-right: 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dismech-disclaimer-dismiss:hover {
+            background: var(--gray-300, #d1d5db);
+        }
+
+        .dismech-disclaimer-dismiss:focus-visible {
+            outline: 2px solid var(--primary, #00838f);
+            outline-offset: 2px;
+        }
+
+        /* The button's footprint (28px wide + 28px clearance) sits only on the
+           right, so the centred text lands about half that left of true centre.
+           Mirroring the footprint fixes it, but costs the same width again — so
+           it is only applied where there is room to spare. Below this, a small
+           optical offset beats losing 56px of text width on a phone. */
+        @media (min-width: 900px) {
+            .dismech-disclaimer.is-dismissible::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 28px;
+                margin-left: 28px;
+            }
+        }
+
+        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
+           be dismissed for the session; this cannot, so the page never ends up
+           carrying no disclaimer at all. */
+        .dismech-disclaimer-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--gray-600, #4b5563);
+        }
+
+        /* `p.` is load-bearing. Both templates that use this partial also define
+           `.page-footer a` (teal, no underline) — equal specificity, but declared
+           thousands of lines later, so it would win. The extra type selector puts
+           this rule ahead of it. */
+        p.dismech-disclaimer-footer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--gray-800);
+            line-height: 1.7;
+            background:
+                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
+                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .report-subtitle {
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.75rem;
+        }
+
+        .report-date {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 999px;
+            color: var(--gray-700);
+        }
+
+        .meta-chip-prompt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.92em;
+        }
+
+        a.meta-chip-link {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        a.meta-chip-link:hover {
+            border-color: var(--teal-light);
+            text-decoration: none;
+        }
+
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        
+        .provider-pill.provider-edison {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        
+        .provider-pill.provider-asta {
+            border-color: #d9f99d;
+            background: #f7fee7;
+            color: #3f6212;
+        }
+        
+        .provider-pill.provider-openai {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        
+        .provider-pill.provider-cyberian {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        
+        .provider-pill.provider-perplexity {
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+        
+        .provider-pill.provider-claude-code {
+            border-color: #f3c2b3;
+            background: #fdf2ee;
+            color: #b8451f;
+        }
+        
+        .provider-pill.provider-antigravity {
+            border-color: #99f6e4;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        
+        .provider-pill.provider-unsloth-studio {
+            border-color: #fde68a;
+            background: #fffbeb;
+            color: #92400e;
+        }
+        
+        .provider-pill.provider-fallback {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        .provider-pill.provider-openscientist {
+            border-color: #c4b5fd;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        
+        .provider-pill.provider-other {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+
+        .report-body {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1.6rem 1.8rem;
+            overflow-wrap: break-word;
+        }
+
+        .report-body h1,
+        .report-body h2,
+        .report-body h3,
+        .report-body h4 {
+            color: var(--gray-900);
+            line-height: 1.25;
+            margin: 1.4rem 0 0.6rem;
+        }
+
+        .report-body h1 { font-size: 1.5rem; }
+        .report-body h2 { font-size: 1.25rem; }
+        .report-body h3 { font-size: 1.08rem; }
+
+        .report-body h1:first-child,
+        .report-body h2:first-child,
+        .report-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-body p,
+        .report-body ul,
+        .report-body ol,
+        .report-body table,
+        .report-body blockquote,
+        .report-body pre {
+            margin-bottom: 1rem;
+        }
+
+        .report-body ul,
+        .report-body ol {
+            padding-left: 1.4rem;
+        }
+
+        .report-body a {
+            word-break: break-word;
+        }
+
+        .report-body table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-body th,
+        .report-body td {
+            border: 1px solid var(--gray-200);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-body thead {
+            background: var(--teal-50);
+        }
+
+        .report-body pre {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+
+        .report-body code {
+            font-size: 0.9em;
+        }
+
+        .report-body blockquote {
+            border-left: 3px solid var(--teal-light);
+            padding-left: 1rem;
+            color: var(--gray-600);
+        }
+
+        .report-body img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wide tables are collapsed by default and scroll horizontally when open. */
+        .report-body details.report-table {
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .report-body details.report-table > summary {
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--teal);
+            user-select: none;
+        }
+
+        .report-body details.report-table[open] > summary {
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .report-body .report-table-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .report-body details.report-table table {
+            margin-bottom: 0;
+        }
+
+        /* In-text citation links to the reference list. */
+        .report-body a[href^="#ref-"] {
+            color: var(--teal);
+            border-bottom: 1px dotted var(--teal-light);
+        }
+
+        .report-body a[href^="#ref-"]:hover {
+            text-decoration: none;
+            border-bottom-style: solid;
+        }
+
+        /* Keep an anchored reference clear of the sticky nav when jumped to. */
+        .report-body a[id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .side-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1rem 1.1rem;
+        }
+
+        .side-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--teal);
+            margin-bottom: 0.7rem;
+        }
+
+        .side-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .side-links a {
+            color: var(--gray-700);
+        }
+
+        .side-links a:hover {
+            color: var(--teal);
+        }
+
+        .side-links .current {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .side-links .provider-pill {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-nav a {
+            max-width: 45%;
+        }
+
+        .report-nav .disabled {
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1.3rem 1rem 2.5rem;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .report-body {
+                padding: 1.2rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+    <p>
+        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+    </p>
+    <button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</aside>
+
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+    <style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+    <div class="dm-nav-inner">
+        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+        <ul class="dm-nav-links">
+            <li><a href="../../app/index.html">Browse</a></li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Disorders</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Mechanisms</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/modules/index.html">Modules</a></li>
+                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                        <li><a href="../../pages/genes/index.html">Genes</a></li>
+                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                        <li><a href="../../app/models/index.html">Computational models</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu active">
+                    <summary>Research</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                        <li><a href="../../pages/projects/index.html">Projects</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Data</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                        <li><a href="../../downloads/index.html">Downloads</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Docs</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../details/index.html">Documentation</a></li>
+                        <li><a href="../../contributing/index.html">How to contribute</a></li>
+                        <li><a href="../../elements/index.html">Schema</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        </ul>
+    </div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+
+    <div class="layout">
+        <main>
+            <div class="breadcrumb">
+                <a href="../../index.html">Home</a>
+                <span> / </span>
+                <a href="index.html">Deep Research</a>
+                <span> / </span>
+                <span>AMeD Syndrome</span>
+            </div>
+
+            <header class="report-header">
+                <h1>AMeD Syndrome</h1>
+                
+                <p class="report-subtitle">Gathering primary sources (Oka 2020, Dingler 2020, Mu 2021 found); now fetching clinical case series and treatment data.</p>
+                
+                
+                <div class="report-date">2026-12-04</div>
+                
+                <div class="report-meta">
+                    <span class="provider-pill provider-claude-code">Claude Code</span>
+                    
+                    
+                    <a class="meta-chip meta-chip-link" href="http://purl.obolibrary.org/obo/MONDO_0030894" target="_blank" rel="noopener noreferrer">MONDO:0030894</a>
+                    
+                    
+                    
+                    <span class="meta-chip">Model: claude-haiku-5-5, claude-opus-5-5</span>
+                    
+                    
+                    <span class="meta-chip">26 citations</span>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+                        <a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+                        <code>f452f0a9c7e3</code>
+                    </span>
+                    
+                </div>
+            </header>
+
+            <article class="report-body">
+                <p>Gathering primary sources (Oka 2020, Dingler 2020, Mu 2021 found); now fetching clinical case series and treatment data.</p>
+<p><strong>AMeD syndrome (AMEDS; OMIM 619151; <a href="http://purl.obolibrary.org/obo/MONDO_0030894" target="_blank" rel="noopener noreferrer">MONDO:0030894</a>; <a href="https://bioregistry.io/ORPHA:611216" target="_blank" rel="noopener noreferrer">ORPHA:611216</a>) — research report</strong></p>
+<p><strong>Scope:</strong> This report covers the digenic disorder caused by <strong>biallelic loss-of-function variants in <em>ADH5</em></strong> together with at least one copy of the <strong>defective <em>ALDH2</em> rs671 allele (p.E504K, "ALDH2*2")</strong>. The literature also calls it "ADH5/ALDH2 deficiency." No other gene is implicated.</p>
+<p><strong>How the evidence was gathered:</strong> Only WebSearch and a web-fetch agent were available; direct PubMed and API queries were not approved. A source was marked unverified when it was not retrieved verbatim. Quotes are short excerpts as retrieved, not full abstracts. Some identifiers (HGNC IDs, ICD codes, some ontology IDs) could not be retrieved and are marked "(unverified)". They should be checked before entry into the knowledge base.</p>
+<hr />
+<h2>1. Disease information</h2>
+<p><strong>Overview</strong>
+- AMeD syndrome is an inherited bone marrow failure syndrome (IBMFS). It also affects growth and the nervous system.
+- The name comes from <strong>A</strong>plastic anemia, <strong>Me</strong>ntal retardation (intellectual disability) and <strong>D</strong>warfism (short stature with microcephaly).
+- It was first described by Oka et al.: "Digenic mutations in ALDH2 and ADH5 impair formaldehyde clearance and cause a multisystem disorder, AMeD syndrome." <em>Sci Adv</em> 2020;6(51):eabd7197. <strong><a href="https://pubmed.ncbi.nlm.nih.gov/33355142/" target="_blank" rel="noopener noreferrer">PMID 33355142</a></strong>. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11206199">PMC11206199</a>
+- At the same time, Dingler et al. described the same defect in children with "a previously uncharacterized inherited bone marrow failure and pre-leukemic syndrome." <em>Mol Cell</em> 2020;80(6):996–1012. <strong><a href="https://pubmed.ncbi.nlm.nih.gov/33147438/" target="_blank" rel="noopener noreferrer">PMID 33147438</a></strong>. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7758861">PMC7758861</a></p>
+<p><strong>Identifiers</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>ID</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OMIM</td>
+<td>619151</td>
+<td><a href="https://ncbi.nlm.nih.gov/medgen/1754257">MedGen</a>; <a href="https://www.informatics.jax.org/disease/OMIM:619151">MGI</a></td>
+</tr>
+<tr>
+<td>Orphanet</td>
+<td><a href="https://bioregistry.io/ORPHA:611216" target="_blank" rel="noopener noreferrer">ORPHA:611216</a></td>
+<td><a href="https://ncbi.nlm.nih.gov/medgen/1754257">MedGen</a></td>
+</tr>
+<tr>
+<td>MONDO</td>
+<td><a href="http://purl.obolibrary.org/obo/MONDO_0030894" target="_blank" rel="noopener noreferrer">MONDO:0030894</a></td>
+<td>given in the template; NORD lists a "AMeD syndrome, digenic" Mondo page (<a href="https://rarediseases.org/mondo-disease/amed-syndrome-digenic/">NORD</a>)</td>
+</tr>
+<tr>
+<td>MedGen</td>
+<td>1754257</td>
+<td><a href="https://ncbi.nlm.nih.gov/medgen/1754257">MedGen</a></td>
+</tr>
+<tr>
+<td>ICD-10/ICD-11, MeSH</td>
+<td>No specific code found; likely D61.0x for constitutional aplastic anemia (unverified)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Synonyms:</strong> AMEDS; aplastic anemia–intellectual disability–dwarfism syndrome; bone marrow failure syndrome 7, digenic; ADH5/ALDH2 deficiency.</p>
+<p>MedGen's OMIM-derived definition: "an autosomal recessive digenic multisystem disorder, with developmental delay, bone marrow failure and myelodysplastic syndrome in childhood, and short stature." It is caused by "homozygous or compound heterozygous mutation in the ADH5 gene … accompanied by a specific homozygous or heterozygous allele in the ALDH2 gene (E504K)."</p>
+<p><strong>Data source type:</strong> Aggregated case series and individual case reports. There is no EHR or registry data.</p>
+<hr />
+<h2>2. Etiology</h2>
+<h3>Causal factors</h3>
+<ul>
+<li><strong>Genetic (necessary):</strong></li>
+<li>Biallelic <em>ADH5</em> loss-of-function variants, <strong>plus</strong></li>
+<li>one or two <em>ALDH2</em> rs671 (E504K) alleles (<a href="https://pubmed.ncbi.nlm.nih.gov/33355142/" target="_blank" rel="noopener noreferrer">PMID 33355142</a>).</li>
+<li><strong>Mechanistic:</strong> Endogenous formaldehyde builds up and damages DNA.</li>
+<li>Dingler et al.: "formaldehyde is a common substrate of ALDH2 and ADH5" and "Endogenous formaldehyde clearance alone is therefore critical for hematopoiesis" (<a href="https://pubmed.ncbi.nlm.nih.gov/33147438/" target="_blank" rel="noopener noreferrer">PMID 33147438</a>).</li>
+<li>Formaldehyde arises within cells as "a by-product of enzymatic oxidative demethylation reactions" (Pontel 2015, <strong><a href="https://pubmed.ncbi.nlm.nih.gov/26412304/" target="_blank" rel="noopener noreferrer">PMID 26412304</a></strong>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4595711">PMC4595711</a>).</li>
+</ul>
+<h3>Genetic risk factors</h3>
+<ul>
+<li><strong>Gene dosage of <em>ALDH2</em>*2 sets severity.</strong></li>
+<li>In the original series, all three patients homozygous for E504K died in early childhood, at 2, 3 and 9 years (Table 1, <a href="https://pubmed.ncbi.nlm.nih.gov/33355142/" target="_blank" rel="noopener noreferrer">PMID 33355142</a>).</li>
+<li>In mice, severity tracked the number of mutant <em>Aldh2</em> alleles (<a href="https://www.amed.go.jp/en/news/release_20201221.html">AMED press release</a>).</li>
+<li><strong>Related precedent in Fanconi anemia (FA):</strong> rs671 also modifies FA. In 64 Japanese FA patients (36 GG, 25 GA, 3 AA), the variant allele was linked to faster bone marrow failure but did not change birth weight or the number of malformations. Hira et al., <em>Blood</em> 2013;122:3206–9, <strong><a href="https://pubmed.ncbi.nlm.nih.gov/24037726/" target="_blank" rel="noopener noreferrer">PMID 24037726</a></strong>.</li>
+<li><strong>Copy-number co-findings:</strong> One reported case also carried a 3q29 microduplication (Chenzhuo et al., <em>BMC Pediatr</em> 2025;25:717, <a href="https://doi.org/10.1186/s12887-025-05948-3" target="_blank" rel="noopener noreferrer">doi:10.1186/s12887-025-05948-3</a>; PMID not retrieved).</li>
+</ul>
+<h3>Environmental risk factors</h3>
+<ul>
+<li>None has been shown in patients.</li>
+<li>Exogenous aldehyde exposures are biologically plausible aggravating factors, but this is inferred, not demonstrated:</li>
+<li>alcohol, which yields acetaldehyde and is the classic ALDH2 substrate;</li>
+<li>formaldehyde exposure.</li>
+<li>Patient iPSCs were sensitive to added formaldehyde (Mu 2021, <strong><a href="https://pubmed.ncbi.nlm.nih.gov/33512438/" target="_blank" rel="noopener noreferrer">PMID 33512438</a></strong>).</li>
+</ul>
+<h3>Protective factors</h3>
+<ul>
+<li>Not having the <em>ALDH2</em>*2 allele is protective. A 55-year-old woman homozygous for <em>ADH5</em> p.S75N but <em>ALDH2</em> wild type had no disease (<a href="https://pubmed.ncbi.nlm.nih.gov/33355142/" target="_blank" rel="noopener noreferrer">PMID 33355142</a>). This control was described for a different, non-null <em>ADH5</em> allele.</li>
+<li>No environmental protective factors have been studied.</li>
+</ul>
+<h3>Gene–environment interaction</h3>
+<ul>
+<li>Disease comes from a common East Asian "pharmacogenetic" allele (rs671) combining with rare <em>ADH5</em> null alleles. Their combined effect is formaldehyde accumulation.</li>
+<li>Exogenous aldehydes act on the same pathway. The interaction is inferred and has not been tested in humans.</li>
+</ul>
+<hr />
+<h2>3. Phenotypes</h2>
+<p>Frequencies below come from Oka 2020 Table 1 (n = 7 patients with detailed data, <a href="https://pubmed.ncbi.nlm.nih.gov/33355142/" target="_blank" rel="noopener noreferrer">PMID 33355142</a>) unless noted.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>HPO (suggested)</th>
+<th>Frequency / features</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Myelodysplasia (MDS), with progression to AML in some</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0002863" target="_blank" rel="noopener noreferrer">HP:0002863</a> Myelodysplasia; <a href="http://purl.obolibrary.org/obo/HP_0004808" target="_blank" rel="noopener noreferrer">HP:0004808</a> AML</td>
+<td>7/7. "All cases developed myelodysplasia during infancy to childhood." Onset 0–12 years; one AML. Subtypes: RCMD (refractory cytopenia with multilineage dysplasia) and RAEB-1 (refractory anemia with excess blasts-1)</td>
+</tr>
+<tr>
+<td>Aplastic anemia / pancytopenia / bone marrow failure</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001915" target="_blank" rel="noopener noreferrer">HP:0001915</a> Aplastic anemia; <a href="http://purl.obolibrary.org/obo/HP_0001876" target="_blank" rel="noopener noreferrer">HP:0001876</a> Pancytopenia; <a href="http://purl.obolibrary.org/obo/HP_0005528" target="_blank" rel="noopener noreferrer">HP:0005528</a> Bone marrow hypocellularity</td>
+<td>Core feature, childhood onset, progressive</td>
+</tr>
+<tr>
+<td>Short stature (severe)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0004322" target="_blank" rel="noopener noreferrer">HP:0004322</a> Short stature</td>
+<td>7/7. −3.2 to −5.4 SD. "severe dwarfism (height and head circumference &lt; −4.0 SD)"</td>
+</tr>
+<tr>
+<td>Microcephaly</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000252" target="_blank" rel="noopener noreferrer">HP:0000252</a></td>
+<td>6/7</td>
+</tr>
+<tr>
+<td>Intellectual disability / developmental delay</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001249" target="_blank" rel="noopener noreferrer">HP:0001249</a>; <a href="http://purl.obolibrary.org/obo/HP_0001263" target="_blank" rel="noopener noreferrer">HP:0001263</a></td>
+<td>6/7. Described as "a uniform feature" (Jung &amp; Smogorzewska 2021, <strong><a href="https://pubmed.ncbi.nlm.nih.gov/33856442/" target="_blank" rel="noopener noreferrer">PMID 33856442</a></strong>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8057262">PMC8057262</a>)</td>
+</tr>
+<tr>
+<td>Skin hyperpigmentation</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000953" target="_blank" rel="noopener noreferrer">HP:0000953</a></td>
+<td>4/7. "Pigmentary deposition in approximately half" across cases (2024 review)</td>
+</tr>
+<tr>
+<td>Telecanthus</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000506" target="_blank" rel="noopener noreferrer">HP:0000506</a></td>
+<td>3/7</td>
+</tr>
+<tr>
+<td>Low birth weight</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001518" target="_blank" rel="noopener noreferrer">HP:0001518</a></td>
+<td>Reported as FA-like (<a href="https://pubmed.ncbi.nlm.nih.gov/33856442/" target="_blank" rel="noopener noreferrer">PMID 33856442</a>)</td>
+</tr>
+<tr>
+<td>Skeletal anomalies</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000924" target="_blank" rel="noopener noreferrer">HP:0000924</a></td>
+<td>About one quarter of cases (2024 review). Polydactyly is absent, and radial/thumb defects are absent (<a href="https://pubmed.ncbi.nlm.nih.gov/33856442/" target="_blank" rel="noopener noreferrer">PMID 33856442</a>)</td>
+</tr>
+<tr>
+<td>Endocrine: adrenal hypoplasia, gonadal anomaly, uterine hypoplasia, precocious puberty</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000835" target="_blank" rel="noopener noreferrer">HP:0000835</a>; <a href="http://purl.obolibrary.org/obo/HP_0000135" target="_blank" rel="noopener noreferrer">HP:0000135</a>; <a href="http://purl.obolibrary.org/obo/HP_0000013" target="_blank" rel="noopener noreferrer">HP:0000013</a>; <a href="http://purl.obolibrary.org/obo/HP_0000826" target="_blank" rel="noopener noreferrer">HP:0000826</a></td>
+<td>Single cases each</td>
+</tr>
+<tr>
+<td>Epilepsy</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001250" target="_blank" rel="noopener noreferrer">HP:0001250</a></td>
+<td>Korean case (<a href="https://doaj.org/article/4cd387db0ade4062bb4289f576ad3f11">Clin Pediatr Hematol Oncol 2024</a>)</td>
+</tr>
+<tr>
+<td>Hemophagocytic lymphohistiocytosis</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0410179" target="_blank" rel="noopener noreferrer">HP:0410179</a> (unverified)</td>
+<td>One case at age 5 (Matsumoto et al., <em>Eur J Med Genet</em> 2024, <strong><a href="https://pubmed.ncbi.nlm.nih.gov/38614309/" target="_blank" rel="noopener noreferrer">PMID 38614309</a></strong>)</td>
+</tr>
+<tr>
+<td>Clonal cytogenetic abnormalities (monosomy 7, i(1q)/1q gain)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0040053" target="_blank" rel="noopener noreferrer">HP:0040053</a> (unverified)</td>
+<td>−7 in one case (<a href="https://pubmed.ncbi.nlm.nih.gov/33355142/" target="_blank" rel="noopener noreferrer">PMID 33355142</a>). i(1q) in two cases (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/39211293/" target="_blank" rel="noopener noreferrer">PMID 39211293</a></strong>, <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11359758/">PMC11359758</a>)</td>
+</tr>
+<tr>
+<td>Negative feature: no chromosome breakage with MMC/DEB</td>
+<td>—</td>
+<td>"neither polydactyly nor chromosome fragility was observed" (<a href="https://pubmed.ncbi.nlm.nih.gov/33355142/" target="_blank" rel="noopener noreferrer">PMID 33355142</a>)</td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li><strong>Sex distribution across published cases:</strong> 13 female and 5 male (2024 review, <a href="https://pubmed.ncbi.nlm.nih.gov/38614309/" target="_blank" rel="noopener noreferrer">PMID 38614309</a>).</li>
+<li><strong>Quality of life:</strong> No QoL instruments have been studied. Impact comes from intellectual disability, transfusion dependence, transplantation and short stature. Matsumoto et al. stressed early diagnosis "for managing care and quality of life" (<a href="https://pubmed.ncbi.nlm.nih.gov/38614309/" target="_blank" rel="noopener noreferrer">PMID 38614309</a>).</li>
+</ul>
+<hr />
+<h2>4. Genetic and molecular information</h2>
+<h3>Causal genes</h3>
+<ul>
+<li><strong><em>ADH5</em></strong> (alcohol dehydrogenase 5, class III; also known as FDH, GSNOR, GSH-FDH)</li>
+<li>Location 4q23, NCBI Gene 128, 9 exons (<a href="https://www.ncbi.nlm.nih.gov/gene/128">NCBI Gene</a>); <a href="https://bioregistry.io/HGNC:253" target="_blank" rel="noopener noreferrer">HGNC:253</a> (unverified).</li>
+<li>A bifunctional enzyme: "GSNO reductase (GSNOR) … and formaldehyde dehydrogenase (FDH) that detoxifies formaldehyde in the form of glutathione hemithioacetal" (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10438454">PMC10438454</a>).</li>
+<li>Expressed in all tissues.</li>
+<li><strong><em>ALDH2</em></strong> (mitochondrial aldehyde dehydrogenase 2)</li>
+<li>Location 12q24 (unverified); <a href="https://bioregistry.io/HGNC:404" target="_blank" rel="noopener noreferrer">HGNC:404</a> (unverified); NCBI Gene 217 (unverified).</li>
+</ul>
+<h3>Pathogenic variants reported</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Gene</th>
+<th>Variant</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ADH5</td>
+<td>c.966delG (p.W322*)</td>
+<td>Frameshift/nonsense</td>
+<td>Most frequent. Homozygous in 5 Oka patients; compound heterozygous in 4</td>
+</tr>
+<tr>
+<td>ADH5</td>
+<td>c.832G&gt;C (p.A278P)</td>
+<td>Missense</td>
+<td>Recurrent in Japanese patients; also in the Korean case</td>
+</tr>
+<tr>
+<td>ADH5</td>
+<td>c.564+1G&gt;A</td>
+<td>Canonical splice</td>
+<td>One case</td>
+</tr>
+<tr>
+<td>ADH5</td>
+<td>c.932G&gt;A (p.G311D)</td>
+<td>Missense</td>
+<td>Dingler cohort (model summary; unverified)</td>
+</tr>
+<tr>
+<td>ADH5</td>
+<td>c.678delA</td>
+<td>Frameshift</td>
+<td>Korean case</td>
+</tr>
+<tr>
+<td>ADH5</td>
+<td>c.1101-3C&gt;G</td>
+<td>Splice</td>
+<td>Shown to be null; causes aberrant splicing (<em>Pediatr Blood Cancer</em> 2025;72(2), <a href="https://doi.org/10.1002/pbc.31465" target="_blank" rel="noopener noreferrer">doi:10.1002/pbc.31465</a>)</td>
+</tr>
+<tr>
+<td>ALDH2</td>
+<td>c.1510G&gt;A, p.E504K (rs671; E487K in the mature protein)</td>
+<td>Missense</td>
+<td>Heterozygous in most patients, homozygous in a severe subset</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Variant classification and mechanism</strong>
+- ACMG/ClinVar classifications were not retrieved.
+- Functionally, the <em>ADH5</em> alleles are loss of function. Formaldehyde sensitivity in patient cells "is ameliorated with expression of either the wild-type ADH5 or ALDH2 cDNA" (<a href="https://pubmed.ncbi.nlm.nih.gov/33355142/" target="_blank" rel="noopener noreferrer">PMID 33355142</a>).
+- rs671 is a well-known loss-of-function allele. Its dominant-negative behavior in the tetramer was not confirmed in the sources retrieved here.</p>
+<p><strong>Allele frequencies</strong>
+- rs671 minor-allele frequency (MAF) is 0.27 in Japanese (<a href="https://pubmed.ncbi.nlm.nih.gov/33355142/" target="_blank" rel="noopener noreferrer">PMID 33355142</a>).
+- In gnomAD East Asian samples it is about 25.5–26.7% (<a href="https://genome.ucsc.edu/training/education/ethanol.html">UCSC</a>; <a href="https://genebe.net/variant/hg38/rs671">GeneBe</a>).
+  - Global gnomAD allele frequency is about 0.70% (AC = 11,316 across about 1.6 million chromosomes).
+  - About 540–560 million carriers worldwide.
+- <em>ADH5</em> null-allele frequencies were not retrieved.</p>
+<p><strong>Other genetic features</strong>
+- <strong>Origin:</strong> Germline. Somatic clonal events (−7, i(1q)) occur on top of it.
+- <strong>Modifier genes:</strong> <em>ALDH2</em> dosage is a modifier. In mice, <em>FANCD2</em> loss strongly interacts with this pathway (see §6).
+- <strong>Epigenetics:</strong> No disease-specific data. Formaldehyde is a by-product of histone and DNA demethylation (<a href="https://pubmed.ncbi.nlm.nih.gov/26412304/" target="_blank" rel="noopener noreferrer">PMID 26412304</a>), which is a mechanistic link, not a disease epigenotype.
+- <strong>Chromosomal abnormalities:</strong> No constitutional abnormality, apart from the incidental 3q29 duplication case. Acquired i(1q)/1q gain "may be considered a form of early clonal evolution, similar to Fanconi anemia" (<a href="https://pubmed.ncbi.nlm.nih.gov/39211293/" target="_blank" rel="noopener noreferrer">PMID 39211293</a>).</p>
+<hr />
+<h2>5. Environmental information</h2>
+<ul>
+<li><strong>Environmental factors:</strong> None proven. Plausible contributors (inferred) are endogenous formaldehyde, which is the primary insult, and exogenous formaldehyde.</li>
+<li><strong>Lifestyle:</strong> Alcohol, which loads ALDH2 with acetaldehyde, is a theoretical concern for ALDH2*2 carriers. No patient data exist.</li>
+<li><strong>Infectious agents:</strong> Not causal. Infections are a cause of death (see §11).</li>
+</ul>
+<hr />
+<h2>6. Mechanism and pathophysiology</h2>
+<h3>Causal chain</h3>
+<ol>
+<li><strong>Germline biallelic <em>ADH5</em> null variants</strong> lead to loss of cytosolic glutathione-dependent formaldehyde dehydrogenase. ADH5 "oxidizes the spontaneously formed glutathione (GSH) conjugate of formaldehyde [S-hydroxymethylglutathione] to formate" (<a href="https://pubmed.ncbi.nlm.nih.gov/33147438/" target="_blank" rel="noopener noreferrer">PMID 33147438</a>).</li>
+<li><strong>Together with the <em>ALDH2</em>*2 (E504K) allele</strong>, this leads to loss of the mitochondrial backup route for oxidizing free formaldehyde. Mu et al. showed ADH5 is the primary defense and ALDH2 the backup (<a href="https://pubmed.ncbi.nlm.nih.gov/33512438/" target="_blank" rel="noopener noreferrer">PMID 33512438</a>).</li>
+<li><strong>Combined loss</strong> results in a large rise in endogenous formaldehyde.</li>
+<li>In mice, blood formaldehyde was about 44 µM in double mutants versus about 4 µM in wild type (Dingler 2020; extracted figure, unverified).</li>
+<li>Formaldehyde–DNA adducts accumulate in tissues (<a href="https://pubmed.ncbi.nlm.nih.gov/33147438/" target="_blank" rel="noopener noreferrer">PMID 33147438</a>).</li>
+<li><strong>Formaldehyde adducts and DNA–protein/interstrand crosslinks</strong> lead to replication stress.</li>
+<li>Patient iPSCs show more FANCD2 foci and γ-H2AX and a late S/G2 delay (<a href="https://pubmed.ncbi.nlm.nih.gov/33856442/" target="_blank" rel="noopener noreferrer">PMID 33856442</a>).</li>
+<li>The Fanconi/BRCA crosslink-repair pathway is normal but becomes overloaded: "high levels of reactive aldehydes … overwhelm the DNA-repair capacity in their HSCs" (<a href="https://pubmed.ncbi.nlm.nih.gov/33856442/" target="_blank" rel="noopener noreferrer">PMID 33856442</a>).</li>
+<li><strong>Saturated repair</strong> leads to two outcomes:</li>
+<li><strong>Branch A, depletion:</strong> loss of hematopoietic stem cells and progenitors. iPSC differentiation stalls after the CD34⁺ stage and "no progenitor colonies were formed," which ADH5 expression reversed (<a href="https://pubmed.ncbi.nlm.nih.gov/33856442/" target="_blank" rel="noopener noreferrer">PMID 33856442</a> on <a href="https://pubmed.ncbi.nlm.nih.gov/33512438/" target="_blank" rel="noopener noreferrer">PMID 33512438</a>). In mice, LT-HSC, MPP and CLP compartments shrink (<a href="https://pubmed.ncbi.nlm.nih.gov/33147438/" target="_blank" rel="noopener noreferrer">PMID 33147438</a>). This results in aplastic anemia and pancytopenia.</li>
+<li><strong>Branch B, mutagenesis:</strong> surviving HSPCs carry a formaldehyde-driven mutation signature "similar to aging-associated human cancer mutation signatures" (<a href="https://pubmed.ncbi.nlm.nih.gov/33147438/" target="_blank" rel="noopener noreferrer">PMID 33147438</a>; matched to SBS5/SBS40 per extracted text, unverified). This leads to clonal evolution (−7, i(1q)) and then MDS or AML.</li>
+<li><strong>Systemic formaldehyde toxicity in developing tissues</strong> results in intrauterine and postnatal growth failure, microcephaly and intellectual disability.</li>
+<li>This is inferred in humans. Mice show "significantly growth retarded, small, and lean" survivors and perinatal death (<a href="https://pubmed.ncbi.nlm.nih.gov/33147438/" target="_blank" rel="noopener noreferrer">PMID 33147438</a>).</li>
+<li>Neural mechanisms have not been directly shown.</li>
+<li><strong>Possible additional branch (speculative):</strong> <em>ADH5</em> loss also impairs S-nitrosoglutathione (GSNO) reduction. Its contribution to the disease is not demonstrated.</li>
+</ol>
+<h3>Checklist detail</h3>
+<ul>
+<li><strong>Pathways:</strong> formaldehyde detoxification and one-carbon metabolism; Fanconi anemia/ICL repair; nucleotide excision repair and transcription-coupled repair (inferred).</li>
+<li>In <em>Adh5</em>⁻/⁻<em>Fancd2</em>⁻/⁻ mice, "repair of this damage is mediated by FANCD2." These mice develop HSC depletion, karyomegaly of liver and kidney cells, and malignancy. Bone marrow transplantation rescued hematopoiesis (<a href="https://pubmed.ncbi.nlm.nih.gov/26412304/" target="_blank" rel="noopener noreferrer">PMID 26412304</a>).</li>
+<li>Tetrahydrofolate is toxic to <em>Adh5</em>- or FA-deficient HSPCs, consistent with a folate-derived source of formaldehyde (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6219486">PMC6219486</a>).</li>
+<li><strong>Suggested GO terms:</strong></li>
+<li><a href="http://purl.obolibrary.org/obo/GO_0046294" target="_blank" rel="noopener noreferrer">GO:0046294</a> formaldehyde catabolic process</li>
+<li><a href="http://purl.obolibrary.org/obo/GO_0051903" target="_blank" rel="noopener noreferrer">GO:0051903</a> S-(hydroxymethyl)glutathione dehydrogenase activity</li>
+<li><a href="http://purl.obolibrary.org/obo/GO_0006974" target="_blank" rel="noopener noreferrer">GO:0006974</a> DNA damage response</li>
+<li><a href="http://purl.obolibrary.org/obo/GO_0036297" target="_blank" rel="noopener noreferrer">GO:0036297</a> interstrand cross-link repair</li>
+<li><a href="http://purl.obolibrary.org/obo/GO_0030097" target="_blank" rel="noopener noreferrer">GO:0030097</a> hemopoiesis</li>
+<li><a href="http://purl.obolibrary.org/obo/GO_0060218" target="_blank" rel="noopener noreferrer">GO:0060218</a> hematopoietic stem cell differentiation</li>
+<li>IDs should be checked.</li>
+<li><strong>Cell types (CL):</strong> hematopoietic stem cell (<a href="http://purl.obolibrary.org/obo/CL_0000037" target="_blank" rel="noopener noreferrer">CL:0000037</a>); hematopoietic multipotent progenitor (<a href="http://purl.obolibrary.org/obo/CL_0000837" target="_blank" rel="noopener noreferrer">CL:0000837</a>); common lymphoid progenitor (<a href="http://purl.obolibrary.org/obo/CL_0000051" target="_blank" rel="noopener noreferrer">CL:0000051</a>); lymphocytes (lymphopenia in mice).</li>
+<li><strong>Chemicals (ChEBI):</strong> formaldehyde (<a href="http://purl.obolibrary.org/obo/CHEBI_16842" target="_blank" rel="noopener noreferrer">CHEBI:16842</a>); S-(hydroxymethyl)glutathione (<a href="http://purl.obolibrary.org/obo/CHEBI_5847" target="_blank" rel="noopener noreferrer">CHEBI:5847</a>, unverified); formate (<a href="http://purl.obolibrary.org/obo/CHEBI_15740" target="_blank" rel="noopener noreferrer">CHEBI:15740</a>); glutathione (<a href="http://purl.obolibrary.org/obo/CHEBI_16856" target="_blank" rel="noopener noreferrer">CHEBI:16856</a>); acetaldehyde (<a href="http://purl.obolibrary.org/obo/CHEBI_15343" target="_blank" rel="noopener noreferrer">CHEBI:15343</a>).</li>
+<li><strong>Immune involvement:</strong> Mice show lymphopenia and thymic T-cell leukemia (<a href="https://pubmed.ncbi.nlm.nih.gov/33147438/" target="_blank" rel="noopener noreferrer">PMID 33147438</a>). One patient had HLH (<a href="https://pubmed.ncbi.nlm.nih.gov/38614309/" target="_blank" rel="noopener noreferrer">PMID 38614309</a>).</li>
+<li><strong>Proteomics:</strong> Patients have markedly reduced ADH5 protein in blood cells. Targeted proteomics of 417 samples screened ADH5/ALDH2 deficiency with sensitivity 100.0% and specificity 97.5%. <em>Leukemia</em> 2024;38:1256–65, <strong><a href="https://pubmed.ncbi.nlm.nih.gov/38740980/" target="_blank" rel="noopener noreferrer">PMID 38740980</a></strong> (<a href="https://www.nature.com/articles/s41375-024-02263-1">Nature</a>).</li>
+<li><strong>Not available:</strong> transcriptomic, single-cell, spatial and CRISPR-screen data for AMeD.</li>
+</ul>
+<hr />
+<h2>7. Anatomical structures affected</h2>
+<ul>
+<li><strong>Primary:</strong> bone marrow (<a href="http://purl.obolibrary.org/obo/UBERON_0002371" target="_blank" rel="noopener noreferrer">UBERON:0002371</a>) and the hematopoietic system (<a href="http://purl.obolibrary.org/obo/UBERON_0002390" target="_blank" rel="noopener noreferrer">UBERON:0002390</a>).</li>
+<li><strong>Secondary:</strong></li>
+<li>brain and CNS (<a href="http://purl.obolibrary.org/obo/UBERON_0000955" target="_blank" rel="noopener noreferrer">UBERON:0000955</a>), causing microcephaly, intellectual disability and epilepsy;</li>
+<li>skeletal system and growth (<a href="http://purl.obolibrary.org/obo/UBERON_0001434" target="_blank" rel="noopener noreferrer">UBERON:0001434</a>);</li>
+<li>skin (<a href="http://purl.obolibrary.org/obo/UBERON_0002097" target="_blank" rel="noopener noreferrer">UBERON:0002097</a>), causing pigmentation;</li>
+<li>endocrine organs: adrenal gland (<a href="http://purl.obolibrary.org/obo/UBERON_0002369" target="_blank" rel="noopener noreferrer">UBERON:0002369</a>), gonads and uterus (single cases);</li>
+<li>lung (interstitial pneumonia death, one case).</li>
+<li>In mouse models: thymus, liver and kidney (karyomegaly in <em>Adh5/Fancd2</em> mice, <a href="https://pubmed.ncbi.nlm.nih.gov/26412304/" target="_blank" rel="noopener noreferrer">PMID 26412304</a>).</li>
+<li><strong>Cells:</strong> HSCs and progenitors (see §6).</li>
+<li><strong>Subcellular:</strong></li>
+<li>ADH5 is in the cytosol (<a href="http://purl.obolibrary.org/obo/GO_0005829" target="_blank" rel="noopener noreferrer">GO:0005829</a>) and ALDH2 in the mitochondrial matrix (<a href="http://purl.obolibrary.org/obo/GO_0005759" target="_blank" rel="noopener noreferrer">GO:0005759</a>) (<a href="https://pubmed.ncbi.nlm.nih.gov/33147438/" target="_blank" rel="noopener noreferrer">PMID 33147438</a>).</li>
+<li>Damage occurs in the nucleus/chromatin (<a href="http://purl.obolibrary.org/obo/GO_0005634" target="_blank" rel="noopener noreferrer">GO:0005634</a>).</li>
+<li><strong>Lateralization:</strong> Not applicable (systemic).</li>
+</ul>
+<hr />
+<h2>8. Temporal development</h2>
+<ul>
+<li><strong>Onset:</strong> Congenital to infancy. Low birth weight and growth failure are present early. MDS has been reported from 0 to 12 years (<a href="https://pubmed.ncbi.nlm.nih.gov/33355142/" target="_blank" rel="noopener noreferrer">PMID 33355142</a>). Diagnosis has been made as late as 12 years in milder cases (<a href="https://pubmed.ncbi.nlm.nih.gov/38614309/" target="_blank" rel="noopener noreferrer">PMID 38614309</a>).</li>
+<li><strong>Course:</strong> Chronic, lifelong and progressive:</li>
+<li>cytopenias</li>
+<li>hypocellular MDS (RCMD)</li>
+<li>RAEB, clonal −7 or i(1q)</li>
+<li>AML</li>
+<li><strong>Rate:</strong> Fastest in <em>ALDH2</em>*2 homozygotes, who died at 2–9 years.</li>
+<li><strong>Remission:</strong> No spontaneous remission. Hematologic remission is only treatment-induced, by HSCT.</li>
+<li><strong>Critical window:</strong> HSCT before leukemic transformation. "Early diagnosis may improve treatment response" (<a href="https://pubmed.ncbi.nlm.nih.gov/39211293/" target="_blank" rel="noopener noreferrer">PMID 39211293</a>).</li>
+</ul>
+<hr />
+<h2>9. Inheritance and population</h2>
+<ul>
+<li><strong>Inheritance:</strong> Digenic.</li>
+<li>Autosomal recessive at <em>ADH5</em>.</li>
+<li>At <em>ALDH2</em>, one copy of E504K is enough; two copies cause more severe disease.</li>
+<li><strong>Penetrance:</strong> Appears complete for <em>ADH5</em> null/null plus ALDH2*2 in reported cases (ascertainment-biased).</li>
+<li><em>ADH5</em> hypomorph with <em>ALDH2</em> wild type was non-penetrant in one person (<a href="https://pubmed.ncbi.nlm.nih.gov/33355142/" target="_blank" rel="noopener noreferrer">PMID 33355142</a>).</li>
+<li>Penetrance of <em>ADH5</em> biallelic null with <em>ALDH2</em> wild type is unknown. This is not reported in the sources retrieved here.</li>
+<li><strong>Expressivity:</strong> Variable. Milder cases with late diagnosis exist (<a href="https://pubmed.ncbi.nlm.nih.gov/38614309/" target="_blank" rel="noopener noreferrer">PMID 38614309</a>).</li>
+<li><strong>Anticipation and germline mosaicism:</strong> None reported.</li>
+<li><strong>Founder effect:</strong> <em>ADH5</em> c.966delG (p.W322*) and p.A278P recur in Japanese families (<a href="https://pubmed.ncbi.nlm.nih.gov/33355142/" target="_blank" rel="noopener noreferrer">PMID 33355142</a>). rs671 is an East Asian-specific common allele.</li>
+<li><strong>Consanguinity:</strong> Not specifically reported. Homozygous p.W322* occurs in apparently unrelated families, consistent with founder alleles.</li>
+<li><strong>Epidemiology:</strong></li>
+<li>Prevalence and incidence are unknown. Around 20 or more cases have been published (18 cumulative by 2024 per <a href="https://pubmed.ncbi.nlm.nih.gov/38614309/" target="_blank" rel="noopener noreferrer">PMID 38614309</a>, plus later reports).</li>
+<li>Dingler et al. found <em>ADH5/ALDH2</em> defects in 7 of 14 (50%) Japanese children with unexplained bone marrow failure in their screened cohort (<a href="https://pubmed.ncbi.nlm.nih.gov/33147438/" target="_blank" rel="noopener noreferrer">PMID 33147438</a>).</li>
+<li><strong>Populations:</strong> Japanese and Korean patients. Cases outside East Asia were not found in this search, consistent with the distribution of rs671.</li>
+<li><strong>Sex ratio:</strong> 13 female to 5 male, probably chance in a small sample (<a href="https://pubmed.ncbi.nlm.nih.gov/38614309/" target="_blank" rel="noopener noreferrer">PMID 38614309</a>).</li>
+</ul>
+<hr />
+<h2>10. Diagnostics</h2>
+<ul>
+<li><strong>Hematology:</strong> Pancytopenia with macrocytosis (in mice); bone marrow showing hypocellularity and dysplasia.</li>
+<li><strong>Cytogenetics:</strong> −7 or i(1q) (PMIDs 33355142, 39211293).</li>
+<li><strong>Chromosome breakage (MMC/DEB):</strong> <strong>Normal.</strong> This is the key distinction from FA (PMIDs 33355142, 33856442).</li>
+<li><strong>Telomere length:</strong> Normal, excluding dyskeratosis congenita.</li>
+<li><strong>Biomarker:</strong> Reduced ADH5 protein on targeted proteomics (sensitivity 100%, specificity 97.5%; <a href="https://pubmed.ncbi.nlm.nih.gov/38740980/" target="_blank" rel="noopener noreferrer">PMID 38740980</a>).</li>
+<li><strong>Functional tests (research use):</strong> Formaldehyde hypersensitivity of lymphoblastoid cells or fibroblasts, rescued by <em>ADH5</em> cDNA (<a href="https://pubmed.ncbi.nlm.nih.gov/33355142/" target="_blank" rel="noopener noreferrer">PMID 33355142</a>). Splicing assays for intronic variants (<a href="https://doi.org/10.1002/pbc.31465" target="_blank" rel="noopener noreferrer">doi:10.1002/pbc.31465</a>).</li>
+<li><strong>Genetic testing:</strong></li>
+<li>Exome or genome sequencing, or an IBMFS panel that includes <strong><em>ADH5</em></strong>, plus targeted genotyping of <strong><em>ALDH2</em> rs671</strong>.</li>
+<li>rs671 is a common variant and may be filtered out by routine pipelines, so it should be checked explicitly (inference).</li>
+<li>CMA or karyotype helps for clonal evolution and co-occurring CNVs.</li>
+<li><strong>Differential diagnosis</strong> (initial diagnoses in Oka's series were FA ×5, AA ×2, refractory anemia ×1, Bloom ×1, Dubowitz ×1):</li>
+<li>FA: positive breakage test, radial ray defects.</li>
+<li>Bloom syndrome: elevated sister chromatid exchange.</li>
+<li>Dubowitz syndrome.</li>
+<li>Dyskeratosis congenita: short telomeres.</li>
+<li>Shwachman–Diamond syndrome: SBDS.</li>
+<li>GATA2 deficiency, idiopathic aplastic anemia, pediatric MDS.</li>
+<li><strong>Screening:</strong> No newborn screening. Cascade testing of siblings is possible. Carrier testing for <em>ADH5</em> plus rs671 genotyping can be used for partners.</li>
+</ul>
+<hr />
+<h2>11. Outcome and prognosis</h2>
+<ul>
+<li><strong>Oka series (n = 7 with outcomes):</strong></li>
+<li>3 deaths: infection at 2 years, post-BMT at 3 years, interstitial pneumonia at 9 years. All were <em>ALDH2</em> E504K homozygotes.</li>
+<li>4 alive at 8–16 years, 3 of them after BMT (<a href="https://pubmed.ncbi.nlm.nih.gov/33355142/" target="_blank" rel="noopener noreferrer">PMID 33355142</a>).</li>
+<li><strong>Prognosis:</strong> "Poor prognosis when it progresses to MDS or AML" (<a href="https://pubmed.ncbi.nlm.nih.gov/39211293/" target="_blank" rel="noopener noreferrer">PMID 39211293</a>).</li>
+<li><strong>Prognostic factors:</strong></li>
+<li><em>ALDH2</em>*2 homozygosity: worse.</li>
+<li>Clonal evolution (−7, i(1q), excess blasts): worse.</li>
+<li>Timing of HSCT.</li>
+<li><strong>Mouse data:</strong> Double-knockout mice: "none lived longer than 47 weeks" (<a href="https://pubmed.ncbi.nlm.nih.gov/33147438/" target="_blank" rel="noopener noreferrer">PMID 33147438</a>).</li>
+<li><strong>Morbidity:</strong> Lifelong intellectual disability and short stature persist after HSCT (inferred; HSCT corrects only blood).</li>
+<li><strong>Not available:</strong> 5-year survival data and QoL studies.</li>
+</ul>
+<hr />
+<h2>12. Treatment</h2>
+<ul>
+<li><strong>Allogeneic HSCT</strong> (NCIT: Allogeneic Hematopoietic Stem Cell Transplantation, C131759, unverified) is the only curative option for marrow failure, MDS and AML.</li>
+<li>In the Oka series, 4 of 7 patients received BMT (<a href="https://pubmed.ncbi.nlm.nih.gov/33355142/" target="_blank" rel="noopener noreferrer">PMID 33355142</a>).</li>
+<li>Two patients with i(1q) were transplanted successfully (<a href="https://pubmed.ncbi.nlm.nih.gov/39211293/" target="_blank" rel="noopener noreferrer">PMID 39211293</a>).</li>
+<li>Cord blood transplant after <strong>myeloablative conditioning</strong> in a 6-year-old with MDS with increased blasts: "MAC might be feasible and effective in AMeDS" (<a href="https://doi.org/10.1002/pbc.31465" target="_blank" rel="noopener noreferrer">doi:10.1002/pbc.31465</a>).</li>
+<li>"Timing and preconditioning regimens for HSCT have not been established."</li>
+<li>Whether conditioning should be reduced-intensity, as in FA, is unresolved.</li>
+<li><strong>Supportive care:</strong> Red cell and platelet transfusion, infection prophylaxis and treatment, growth and endocrine follow-up, and developmental support.</li>
+<li><strong>Experimental and preclinical:</strong></li>
+<li>An ALDH2 activator (compound "C1" per the Kyoto University press release) partly improved hematopoietic differentiation of patient iPSCs: "had a small positive effect on the differentiation" (<a href="https://pubmed.ncbi.nlm.nih.gov/33856442/" target="_blank" rel="noopener noreferrer">PMID 33856442</a>; <a href="https://www.kyoto-u.ac.jp/ja/research-news/2021-01-20-2">Kyoto Univ.</a>).</li>
+<li><strong>Metformin</strong> (an aldehyde scavenger) was trialled in Fanconi anemia (NCT03398824). <strong>No AMeD-specific data or trials were found.</strong></li>
+<li>No gene or cell-engineering therapy is reported.</li>
+<li><strong>Pharmacogenomics:</strong> rs671 itself is a pharmacogenomic variant (it affects nitroglycerin and ethanol metabolism; general knowledge, not retrieved).</li>
+<li><strong>Formaldehyde-releasing drugs:</strong> Avoiding them is a theoretical consideration only.</li>
+</ul>
+<hr />
+<h2>13. Prevention</h2>
+<ul>
+<li><strong>Primary prevention:</strong> Genetic counseling.</li>
+<li>Recurrence risk is 25% for <em>ADH5</em> biallelic inheritance, adjusted by <em>ALDH2</em> genotype.</li>
+<li>Prenatal or preimplantation testing is possible once the familial variants are known.</li>
+<li><strong>Secondary prevention:</strong></li>
+<li>Early molecular diagnosis in children with unexplained cytopenia, short stature or microcephaly, especially of East Asian ancestry.</li>
+<li>Proteomic ADH5 screening (<a href="https://pubmed.ncbi.nlm.nih.gov/38740980/" target="_blank" rel="noopener noreferrer">PMID 38740980</a>).</li>
+<li>Regular marrow surveillance for clonal evolution (by analogy with FA; inferred).</li>
+<li><strong>Tertiary prevention:</strong></li>
+<li>Timely HSCT.</li>
+<li>Avoiding alcohol and aldehyde exposures (theoretical).</li>
+<li><strong>Not applicable:</strong> vaccines (other than standard post-HSCT immunization) and public-health measures.</li>
+</ul>
+<hr />
+<h2>14. Other species</h2>
+<ul>
+<li>No naturally occurring animal disease is known; nothing was found in OMIA in this search.</li>
+<li>Orthologs:</li>
+<li>mouse <em>Adh5</em> (NCBI Gene 11532; <a href="https://bioregistry.io/MGI:87929" target="_blank" rel="noopener noreferrer">MGI:87929</a>) (<a href="https://informatics.jax.org/marker/MGI:87929">MGI</a>);</li>
+<li>mouse <em>Aldh2</em>.</li>
+<li>ADH5 is "highly conserved" (PMC10438454).</li>
+<li>Not zoonotic.</li>
+</ul>
+<hr />
+<h2>15. Model organisms</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Phenotype</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Adh5</em>⁻/⁻ <em>Aldh2</em>⁻/⁻ mouse</td>
+<td>Mostly die perinatally. Survivors growth-retarded with mild macrocytic anemia, lymphopenia, reduced HSC/MPP/CLP, and thymic T-cell leukemia; none lived beyond 47 weeks. Raised blood formaldehyde and DNA adducts; aging-like mutation signature</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/33147438/" target="_blank" rel="noopener noreferrer">PMID 33147438</a></td>
+</tr>
+<tr>
+<td><em>Adh5</em>⁻/⁻ <em>Aldh2</em>^E506K/E506K^ knock-in (the human E504K equivalent)</td>
+<td>"recapitulated key clinical features of AMeDS": short life span, dwarfism, hematopoietic failure</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/33355142/" target="_blank" rel="noopener noreferrer">PMID 33355142</a></td>
+</tr>
+<tr>
+<td><em>Aldh2</em>⁻/⁻ <em>Adh5</em>⁻/⁻ on C57BL/6 (Nakamura et al.)</td>
+<td>"Partial synthetic lethality." Almost none survived past day 21; survivors about 37% of normal body weight</td>
+<td><em>Genes Environ</em> 2020;42:21 (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7268536">PMC7268536</a>; PMID not retrieved)</td>
+</tr>
+<tr>
+<td><em>Adh5</em>⁻/⁻ <em>Fancd2</em>⁻/⁻ mouse</td>
+<td>HSC depletion, bone marrow failure, liver and kidney karyomegaly, malignancy. BMT rescues hematopoiesis</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/26412304/" target="_blank" rel="noopener noreferrer">PMID 26412304</a></td>
+</tr>
+<tr>
+<td>Patient iPSCs (two lines from one patient; Cellosaurus CVCL_B5M1/B5M3), LCLs, fibroblasts, CRISPR-engineered lines</td>
+<td>Formaldehyde hypersensitivity; block in hematopoietic differentiation; rescue by <em>ADH5</em>; partial rescue by ALDH2 activator</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/33512438/" target="_blank" rel="noopener noreferrer">PMID 33512438</a>; <a href="https://www.cellosaurus.org/CVCL_B5M1">Cellosaurus</a></td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Model limitations:</strong>
+- Mice do not model intellectual disability well.
+- Perinatal lethality limits study of adults.
+- Mouse <em>Aldh2</em> knock-in dosage effects may differ from humans.</p>
+<hr />
+<h2>Gaps</h2>
+<ul>
+<li>No ClinVar/ACMG classifications, HGNC IDs, ICD codes or gnomAD <em>ADH5</em> allele frequencies were retrieved.</li>
+<li>Some figures come from model-extracted text rather than verbatim text: the Dingler human cohort details, blood formaldehyde values and SBS signatures.</li>
+<li>The Mu et al. 2021 abstract was not read directly; its findings come via the commentary (<a href="https://pubmed.ncbi.nlm.nih.gov/33856442/" target="_blank" rel="noopener noreferrer">PMID 33856442</a>) and the Kyoto University press release.</li>
+<li>There are no natural-history, QoL or survival-statistics studies.</li>
+</ul>
+<hr />
+<h2>Sources</h2>
+<ul>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11206199">Oka et al. 2020, Sci Adv (PMID 33355142)</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7758861">Dingler et al. 2020, Mol Cell (PMID 33147438)</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8057262">Jung &amp; Smogorzewska 2021, Blood commentary (PMID 33856442)</a></li>
+<li><a href="https://addgene.org/browse/pubmed/33512438">Mu et al. 2021, Blood (PMID 33512438)</a></li>
+<li><a href="https://www.kyoto-u.ac.jp/ja/research-news/2021-01-20-2">Kyoto University press release on Mu et al.</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4595711">Pontel et al. 2015, Mol Cell (PMID 26412304)</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6219486">Tetrahydrofolate toxicity follow-up (2018)</a></li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/24037726/">Hira et al. 2013, Blood (PMID 24037726)</a></li>
+<li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11359758/">Two cases of AMeD syndrome with i(1q) (PMID 39211293)</a></li>
+<li><a href="https://www.pubmed.gov/38614309/">Matsumoto et al. 2024, Eur J Med Genet (PMID 38614309)</a></li>
+<li><a href="https://doaj.org/article/4cd387db0ade4062bb4289f576ad3f11">Korean case, Clin Pediatr Hematol Oncol 2024</a></li>
+<li><a href="https://katalog.lib.cas.cz/KNAV/EdsRecord/cmedm,39616414">Cord blood transplant case, Pediatr Blood Cancer (catalog record)</a></li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/38740980/">Proteogenomic IBMFS screening, Leukemia 2024 (PMID 38740980)</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7268536">Nakamura et al. 2020, Genes Environ</a></li>
+<li><a href="https://link.springer.com/article/10.1186/s12887-025-05948-3">3q29 microduplication case, BMC Pediatr 2025</a></li>
+<li><a href="https://ncbi.nlm.nih.gov/medgen/1754257">MedGen 1754257</a></li>
+<li><a href="https://www.informatics.jax.org/disease/OMIM:619151">MGI disease page OMIM:619151</a></li>
+<li><a href="https://rarediseases.org/mondo-disease/amed-syndrome-digenic/">NORD Mondo page</a></li>
+<li><a href="https://www.ncbi.nlm.nih.gov/gene/128">NCBI Gene ADH5 (128)</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10438454">ADH5/GSNOR review (PMC10438454)</a></li>
+<li><a href="https://genome.ucsc.edu/training/education/ethanol.html">UCSC rs671 training page</a></li>
+<li><a href="https://genebe.net/variant/hg38/rs671">GeneBe rs671</a></li>
+<li><a href="https://www.amed.go.jp/en/news/release_20201221.html">AMED press release</a></li>
+<li><a href="https://informatics.jax.org/marker/MGI:87929">MGI Adh5 (MGI:87929)</a></li>
+<li><a href="https://www.cellosaurus.org/CVCL_B5M1">Cellosaurus CVCL_B5M1</a></li>
+</ul>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>19</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>19</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Quoted claims checked</td>
+<td>16</td>
+</tr>
+<tr>
+<td>Quoted claims found in source</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Quoted claims <strong>not</strong> found in source</td>
+<td>6</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>19</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>17</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Quotes not found in the cited source</h3>
+<p>Searched the abstract, any retrieved full text, and the title. A quote drawn from a part of the paper that was not retrieved will appear here too, so check before treating one as invented:</p>
+<p>4 of these was searched against an abstract alone, with no full text retrieved - marked <em>abstract only</em> below. Where full text can be fetched, re-running with it will settle them; where the source publishes only a summary to PubMed, as GeneReviews chapters do, it will not, and the quote has to be checked by hand against the chapter itself.</p>
+<ul>
+<li><code>PMID:38614309</code> <em>(abstract only)</em>: "for managing care and quality of life"</li>
+<li>closest text in source: "We propose that early diagnosis of patients who exhibit relatively mild phenotypes of skin or skeletal lesions is important for managing and improving the quality of life of patients with AMeD syndrome."</li>
+<li><code>PMC:PMC10438454</code> <em>(abstract only)</em>: "GSNO reductase (GSNOR) … and formaldehyde dehydrogenase (FDH) that detoxifies formaldehyde in the form of glutathione hemithioacetal"</li>
+<li>closest text in source: "ADH5 is a highly conserved bifunctional enzyme serving as GSNO reductase (GSNOR) that down-regulates NO signaling and formaldehyde dehydrogenase (FDH) that detoxifies formaldehyde in the form of glutathione hemithioacetal"</li>
+<li><code>PMID:39211293</code>: "may be considered a form of early clonal evolution, similar to Fanconi anemia"</li>
+<li>closest text in source: "Although the gain of 1q has been considered as a form of early clonal evolution in Fanconi anemia, it may be an equally important finding observed in AMeD syndrome"</li>
+<li><code>PMID:33856442</code> <em>(abstract only)</em>: "high levels of reactive aldehydes … overwhelm the DNA-repair capacity in their HSCs"</li>
+<li>Text part not found as substring: 'high levels of reactive aldehydes … overwhelm the DNA-repair capacity in their HSCs' (note: only abstract available for <a href="https://pubmed.ncbi.nlm.nih.gov/33856442/" target="_blank" rel="noopener noreferrer">PMID:33856442</a>, full text may contain this excerpt)</li>
+<li><code>PMID:39211293</code>: "Poor prognosis when it progresses to MDS or AML"</li>
+<li>closest text in source: "The prognosis is poor once AML is developed [ 1 ]"</li>
+<li><code>PMID:33856442</code> <em>(abstract only)</em>: "had a small positive effect on the differentiation"</li>
+<li>Text part not found as substring: 'had a small positive effect on the differentiation' (note: only abstract available for <a href="https://pubmed.ncbi.nlm.nih.gov/33856442/" target="_blank" rel="noopener noreferrer">PMID:33856442</a>, full text may contain this excerpt)</li>
+</ul>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>49</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>44</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Terms whose name was checked</td>
+<td>16</td>
+</tr>
+<tr>
+<td>Terms named correctly</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Terms named as a <strong>different</strong> term</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Terms whose name is worth a second look</td>
+<td>7</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Terms the report names something else</h3>
+<p>These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:</p>
+<ul>
+<li><code>MONDO:0030894</code> (3 mentions) - the report calls it "if available", "MONDO"; MONDO calls it <strong>AMED syndrome, digenic</strong></li>
+<li><code>HP:0410179</code> (1 mention) - the report calls it "unverified"; HP calls it <strong>Decreased circulating glucose-6-phosphate dehydrogenase activity</strong></li>
+<li><code>HP:0040053</code> (1 mention) - the report calls it "unverified"; HP calls it <strong>Long lower eyelashes</strong></li>
+<li><code>GO:0005829</code> (1 mention) - the report calls it "ADH5 is in the cytosol"; GO calls it <strong>cytosol</strong></li>
+<li><code>GO:0005634</code> (1 mention) - the report calls it "Damage occurs in the nucleus/chromatin"; GO calls it <strong>nucleus</strong></li>
+</ul>
+<h3>Terms whose name is worth a second look</h3>
+<p>The report's name for these is recognisably related to the term's own name without being one of them. A loose paraphrase reads the same way as a citation of the wrong sibling term - and so does a <em>related</em> synonym, which the ontology records precisely because it names something adjacent rather than the same thing - so these are listed rather than judged:</p>
+<ul>
+<li><code>HP:0000953</code> (1 mention) - the report calls it "Skin hyperpigmentation"; HP calls it <strong>Hyperpigmentation of the skin</strong>, and lists "Skin hyperpigmentation" among its other names</li>
+<li><code>HP:0001250</code> (1 mention) - the report calls it "Epilepsy"; HP calls it <strong>Seizure</strong>, and lists "Epilepsy" among its other names</li>
+<li><code>UBERON:0002371</code> (1 mention) - the report calls it "Primary:<strong> bone marrow"; UBERON calls it </strong>bone marrow**</li>
+<li><code>UBERON:0000955</code> (1 mention) - the report calls it "brain and CNS"; UBERON calls it <strong>brain</strong></li>
+<li><code>UBERON:0001434</code> (1 mention) - the report calls it "skeletal system and growth"; UBERON calls it <strong>skeletal system</strong></li>
+<li><code>UBERON:0002097</code> (1 mention) - the report calls it "skin"; UBERON calls it <strong>skin of body</strong>, and lists "skin" among its other names</li>
+<li><code>UBERON:0002369</code> (1 mention) - the report calls it "endocrine organs: adrenal gland"; UBERON calls it <strong>adrenal gland</strong>, and lists "interrenal gland" among its other names</li>
+</ul>
+<h3>Terms named inconsistently</h3>
+<p>The report gives these identifiers more than one name of its own:</p>
+<ul>
+<li><code>MONDO:0030894</code> - called "if available", "MONDO"</li>
+</ul>
+<h3>Prefixes with no resolver</h3>
+<p>Terms carrying these prefixes were not checked either way, because no configured ontology covers them. An unrecognised prefix may name an ontology this run could not reach as easily as one that does not exist, so nothing here is evidence of fabrication: <code>OMIM</code>, <code>ORPHA</code>, <code>MGI</code>.</p>
+            </article>
+
+            <nav class="report-nav" aria-label="Report navigation">
+                
+                <a href="Amatoxin_Poisoning-claude_code.html">← Amatoxin Poisoning (Claude Code)</a>
+                
+                
+                <a href="Ameloblastoma-falcon.html">Ameloblastoma (Falcon) →</a>
+                
+            </nav>
+        </main>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <h2>This Disorder</h2>
+                <ul class="side-links">
+                    
+                    <li><a href="../disorders/AMeD_Syndrome.html#literature-summaries">Disorder page ↗</a></li>
+                    
+                    <li><a href="index.html">All research reports</a></li>
+                    
+                    <li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/AMeD_Syndrome-deep-research-claude_code.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+                    
+                </ul>
+            </div>
+
+            
+            <div class="side-card">
+                <h2>Other Reports</h2>
+                <ul class="side-links">
+                    
+                    <li>
+                        
+                        <span class="provider-pill provider-claude-code" aria-current="page">Claude Code</span>
+                        <span class="current"> (this report)</span>
+                        
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+</body>
+</html>
