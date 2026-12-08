@@ -5765,14 +5765,17 @@ logged without failing the run, so the `SKIP` line in the run summary
 (suffixed with the notice outcome) stays the record of last resort.
 
 **A fourth hold is invisible from the PR page, and lasts one sweep.** When a merge queue is
-active, a candidate that adds a `cache/<prefix>/*.csv` term-cache row already
-added by a PR enqueued earlier in the *same* sweep is skipped, because the two
-would conflict in the queue and the second would be ejected. Only multi-field
-rows (`curie,label,retrieved_at`) count — a bare-CURIE enum row is identical
-bytes in both PRs and merges cleanly. The hold is within-run and queue-mode
+active, a candidate that changes rows in the same gap of a sorted
+`cache/<prefix>/*.csv` file as a PR enqueued earlier in the *same* sweep is
+skipped, because the two would conflict in the queue and the second would be
+ejected. "Same gap" is git's own conflict rule: inserts between the same two
+unchanged rows, or an insert right beside a row the other PR rewrites. Inserts
+one unchanged row apart merge cleanly and are let through, and so is an
+identical change in both PRs (the same bare enum row). Enum caches count
+(#20589). The hold is within-run and queue-mode
 only, clears itself on the next sweep, and is disabled by
 `--no-conflict-batching`. Unlike the ejection hold, it posts nothing on the PR:
-its only trace is a `SKIP` line in the run summary, which names the PR holding the contended row;
+its only trace is a `SKIP` line in the run summary, which names the PR holding the contended gap;
 `just auto-merge-preview` reports it too.
 
 Immediately before each action, the controller re-reads every PR guard and pins
