@@ -14,6 +14,7 @@ These tests pin the classification, because the three classes have different
 causes and must not collapse into each other.
 """
 
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -138,10 +139,20 @@ def test_stale_baseline_rows_are_reported_without_failing(
     assert exit_code == 0, (
         "a stale row is not a failure — the tree is better, not worse"
     )
-    assert "1 baseline row(s) no longer match" in out
+    # The ghost row must be reported, but it need not be the only stale row:
+    # a PR that legitimately repairs a baselined target makes its row stale
+    # too, and in a merge queue that is somebody else's PR in the same batch.
+    # Asserting an exact count of 1 made this test fail for every PR in such a
+    # batch, so assert the invariant instead — the stale row is named, and it
+    # is excluded from the grandfathered count rather than inflating it.
+    reported = re.search(r"note: (\d+) baseline row\(s\) no longer match", out)
+    assert reported, "the stale row was not reported at all"
+    stale_count = int(reported.group(1))
+    assert stale_count >= 1
     assert "Ghost" in out
-    # The reported count must exclude the stale row rather than inflate by it.
-    assert f"({real} dangling target(s) grandfathered)" in out
+    # The padded baseline holds `real + 1` rows, so the honest remaining count
+    # is that minus every row the scan found stale, ghost included.
+    assert f"({real + 1 - stale_count} dangling target(s) grandfathered)" in out
 
 
 def test_single_file_invocation_reports_no_stale_rows(tmp_path, monkeypatch, capsys):

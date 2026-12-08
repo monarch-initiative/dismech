@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Familial Benign Flecked Retina · Claude Code · Deep Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+                :root {
+            /* Canonical dismech editorial palette — single source of truth.
+               Included by all page templates via Jinja2 include. */
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+            --max-width: 960px;
+            /* Legacy aliases */
+            --primary: var(--teal);
+            --primary-light: #0eb5c3;
+            --primary-dark: #006e79;
+            --secondary: #6366f1;
+            --bg: var(--gray-50);
+            --card-bg: #ffffff;
+            --card: #ffffff;
+            --text: var(--gray-800);
+            --text-muted: var(--gray-600);
+            --border: var(--gray-200);
+            --accent: var(--teal);
+            --accent-orange: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-sky: #0ea5e9;
+            --tree-border: var(--teal-light);
+            --chip-bg: #e0f2fe;
+            --chip-text: #0369a1;
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+                /* Reader-facing AI-curation / not-medical-advice disclaimer.
+           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
+           (grey, not amber) so it reads as distinct from the pre-alpha
+           ".notice-banner" it may sit alongside. Palette variables carry literal
+           fallbacks so this partial also renders correctly in templates that do
+           not include _palette.css.j2. */
+        .dismech-disclaimer {
+            /* Flex rather than an absolutely positioned button: the dismiss
+               control stays in flow, so it can never overlap the text however
+               the bar wraps on a narrow screen. */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 10px 16px;
+            background: var(--gray-100, #f3f4f6);
+            color: var(--gray-700, #374151);
+            border-bottom: 1px solid var(--gray-300, #d1d5db);
+            font-family: inherit;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* `display: flex` above outranks the UA rule for the `hidden`
+           attribute, so dismissal needs this to actually hide the bar. */
+        .dismech-disclaimer[hidden] {
+            display: none;
+        }
+
+        .dismech-disclaimer p {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: var(--max-width, 960px);
+            margin: 0 auto;
+        }
+
+        .dismech-disclaimer strong {
+            color: var(--gray-900, #111827);
+        }
+
+        .dismech-disclaimer a {
+            color: var(--primary, #00838f);
+            text-decoration: underline;
+        }
+
+        /* Hidden until the script confirms it can act on a click, so a reader
+           without JavaScript is never shown a dead control. */
+        .dismech-disclaimer-dismiss {
+            display: none;
+        }
+
+        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+            display: flex;
+            flex: 0 0 auto;
+            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
+               rightmost ~33px of every page that embeds the annotation client
+               (disorder.html.j2, module.html.j2) and swallows clicks there. The
+               offset is applied on every surface for consistency; it is only
+               whitespace on the pages without the client. Measured in headless
+               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
+            margin-right: 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dismech-disclaimer-dismiss:hover {
+            background: var(--gray-300, #d1d5db);
+        }
+
+        .dismech-disclaimer-dismiss:focus-visible {
+            outline: 2px solid var(--primary, #00838f);
+            outline-offset: 2px;
+        }
+
+        /* The button's footprint (28px wide + 28px clearance) sits only on the
+           right, so the centred text lands about half that left of true centre.
+           Mirroring the footprint fixes it, but costs the same width again — so
+           it is only applied where there is room to spare. Below this, a small
+           optical offset beats losing 56px of text width on a phone. */
+        @media (min-width: 900px) {
+            .dismech-disclaimer.is-dismissible::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 28px;
+                margin-left: 28px;
+            }
+        }
+
+        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
+           be dismissed for the session; this cannot, so the page never ends up
+           carrying no disclaimer at all. */
+        .dismech-disclaimer-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--gray-600, #4b5563);
+        }
+
+        /* `p.` is load-bearing. Both templates that use this partial also define
+           `.page-footer a` (teal, no underline) — equal specificity, but declared
+           thousands of lines later, so it would win. The extra type selector puts
+           this rule ahead of it. */
+        p.dismech-disclaimer-footer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--gray-800);
+            line-height: 1.7;
+            background:
+                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
+                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .report-subtitle {
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.75rem;
+        }
+
+        .report-date {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 999px;
+            color: var(--gray-700);
+        }
+
+        .meta-chip-prompt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.92em;
+        }
+
+        a.meta-chip-link {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        a.meta-chip-link:hover {
+            border-color: var(--teal-light);
+            text-decoration: none;
+        }
+
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        
+        .provider-pill.provider-edison {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        
+        .provider-pill.provider-asta {
+            border-color: #d9f99d;
+            background: #f7fee7;
+            color: #3f6212;
+        }
+        
+        .provider-pill.provider-openai {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        
+        .provider-pill.provider-cyberian {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        
+        .provider-pill.provider-perplexity {
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+        
+        .provider-pill.provider-claude-code {
+            border-color: #f3c2b3;
+            background: #fdf2ee;
+            color: #b8451f;
+        }
+        
+        .provider-pill.provider-antigravity {
+            border-color: #99f6e4;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        
+        .provider-pill.provider-unsloth-studio {
+            border-color: #fde68a;
+            background: #fffbeb;
+            color: #92400e;
+        }
+        
+        .provider-pill.provider-fallback {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        .provider-pill.provider-openscientist {
+            border-color: #c4b5fd;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        
+        .provider-pill.provider-other {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+
+        .report-body {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1.6rem 1.8rem;
+            overflow-wrap: break-word;
+        }
+
+        .report-body h1,
+        .report-body h2,
+        .report-body h3,
+        .report-body h4 {
+            color: var(--gray-900);
+            line-height: 1.25;
+            margin: 1.4rem 0 0.6rem;
+        }
+
+        .report-body h1 { font-size: 1.5rem; }
+        .report-body h2 { font-size: 1.25rem; }
+        .report-body h3 { font-size: 1.08rem; }
+
+        .report-body h1:first-child,
+        .report-body h2:first-child,
+        .report-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-body p,
+        .report-body ul,
+        .report-body ol,
+        .report-body table,
+        .report-body blockquote,
+        .report-body pre {
+            margin-bottom: 1rem;
+        }
+
+        .report-body ul,
+        .report-body ol {
+            padding-left: 1.4rem;
+        }
+
+        .report-body a {
+            word-break: break-word;
+        }
+
+        .report-body table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-body th,
+        .report-body td {
+            border: 1px solid var(--gray-200);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-body thead {
+            background: var(--teal-50);
+        }
+
+        .report-body pre {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+
+        .report-body code {
+            font-size: 0.9em;
+        }
+
+        .report-body blockquote {
+            border-left: 3px solid var(--teal-light);
+            padding-left: 1rem;
+            color: var(--gray-600);
+        }
+
+        .report-body img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wide tables are collapsed by default and scroll horizontally when open. */
+        .report-body details.report-table {
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .report-body details.report-table > summary {
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--teal);
+            user-select: none;
+        }
+
+        .report-body details.report-table[open] > summary {
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .report-body .report-table-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .report-body details.report-table table {
+            margin-bottom: 0;
+        }
+
+        /* In-text citation links to the reference list. */
+        .report-body a[href^="#ref-"] {
+            color: var(--teal);
+            border-bottom: 1px dotted var(--teal-light);
+        }
+
+        .report-body a[href^="#ref-"]:hover {
+            text-decoration: none;
+            border-bottom-style: solid;
+        }
+
+        /* Keep an anchored reference clear of the sticky nav when jumped to. */
+        .report-body a[id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .side-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1rem 1.1rem;
+        }
+
+        .side-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--teal);
+            margin-bottom: 0.7rem;
+        }
+
+        .side-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .side-links a {
+            color: var(--gray-700);
+        }
+
+        .side-links a:hover {
+            color: var(--teal);
+        }
+
+        .side-links .current {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .side-links .provider-pill {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-nav a {
+            max-width: 45%;
+        }
+
+        .report-nav .disabled {
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1.3rem 1rem 2.5rem;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .report-body {
+                padding: 1.2rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+    <p>
+        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+    </p>
+    <button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</aside>
+
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+    <style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+    <div class="dm-nav-inner">
+        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+        <ul class="dm-nav-links">
+            <li><a href="../../app/index.html">Browse</a></li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Disorders</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Mechanisms</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/modules/index.html">Modules</a></li>
+                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                        <li><a href="../../pages/genes/index.html">Genes</a></li>
+                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                        <li><a href="../../app/models/index.html">Computational models</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu active">
+                    <summary>Research</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                        <li><a href="../../pages/projects/index.html">Projects</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Data</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                        <li><a href="../../downloads/index.html">Downloads</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Docs</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../details/index.html">Documentation</a></li>
+                        <li><a href="../../contributing/index.html">How to contribute</a></li>
+                        <li><a href="../../elements/index.html">Schema</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        </ul>
+    </div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+
+    <div class="layout">
+        <main>
+            <div class="breadcrumb">
+                <a href="../../index.html">Home</a>
+                <span> / </span>
+                <a href="index.html">Deep Research</a>
+                <span> / </span>
+                <span>Familial Benign Flecked Retina</span>
+            </div>
+
+            <header class="report-header">
+                <h1>Familial Benign Flecked Retina</h1>
+                
+                <p class="report-subtitle">Familial Benign Flecked Retina (FRFB; MONDO:0009235; OMIM #228980): Research Report</p>
+                
+                
+                <div class="report-date">2026-12-04</div>
+                
+                <div class="report-meta">
+                    <span class="provider-pill provider-claude-code">Claude Code</span>
+                    
+                    
+                    <a class="meta-chip meta-chip-link" href="http://purl.obolibrary.org/obo/MONDO_0009235" target="_blank" rel="noopener noreferrer">MONDO:0009235</a>
+                    
+                    
+                    
+                    <span class="meta-chip">Model: claude-haiku-5-5, claude-opus-5-5</span>
+                    
+                    
+                    <span class="meta-chip">27 citations</span>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+                        <a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+                        <code>f452f0a9c7e3</code>
+                    </span>
+                    
+                </div>
+            </header>
+
+            <article class="report-body">
+                <h1>Familial Benign Flecked Retina (FRFB; <a href="http://purl.obolibrary.org/obo/MONDO_0009235" target="_blank" rel="noopener noreferrer">MONDO:0009235</a>; OMIM #228980): Research Report</h1>
+<p><strong>How this report was built.</strong> The disease covered here is the one tied to <strong><a href="http://purl.obolibrary.org/obo/MONDO_0009235" target="_blank" rel="noopener noreferrer">MONDO:0009235</a> / OMIM #228980</strong>. It is caused by <strong>biallelic variants in <em>PLA2G5</em></strong>, which encodes group V secreted phospholipase A2 (OMIM *601192; chromosome 1p36.13). All findings come from web searches run in this session. Automated fetches of PMC, OMIM, KEGG, MedGen, Arizona HOD and KJO pages were blocked by bot checks or the proxy. As a result:
+- Abstract wording is only quoted where a search result reproduced it.
+- Where a field could not be retrieved, this report says so. It does not fill the gap from memory.
+- Database-only items (ClinVar star ratings, gnomAD frequencies, Orphanet prevalence, MGI alleles) should be checked against the live databases before they go into the knowledge base.</p>
+<hr />
+<h2>1. Disease Information</h2>
+<p><strong>Overview.</strong> FRFB is a very rare autosomal recessive (AR) retinal condition, usually found by chance on eye examination. OMIM's summary, as reproduced by NCBI MedGen, says affected people have no symptoms. Their fundus shows yellow-white, fleck-like lesions that extend to the far periphery and spare the fovea. Vision and electrophysiology are normal, and no treatment is needed (<a href="https://ncbi.nlm.nih.gov/medgen/C1856718">MedGen C1856718</a>; <a href="https://www.ncbi.nlm.nih.gov/omim/228980">OMIM 228980</a>).</p>
+<p>The gene-discovery paper is Sergouniotis et al., <em>Am J Hum Genet</em> 2011;89(6):782–791, PMID <strong>22137173</strong>, DOI 10.1016/j.ajhg.2011.11.004. Quotes from it, as reproduced in search results (<a href="https://pubmed.ncbi.nlm.nih.gov/22137173/">PubMed</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3234375">PMC3234375</a>):
+- <em>"Affected individuals are asymptomatic, but fundus examination reveals a striking pattern of diffuse, yellow-white, fleck-like lesions extending to the far periphery of the retina but sparing the foveal region."</em>
+- <em>"…imaging findings suggest that group V phospholipase A2 plays a role in the phagocytosis of photoreceptor outer-segment discs by the retinal pigment epithelium."</em></p>
+<p><strong>Identifiers</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>ID</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MONDO</td>
+<td><a href="http://purl.obolibrary.org/obo/MONDO_0009235" target="_blank" rel="noopener noreferrer">MONDO:0009235</a></td>
+<td>given in the request</td>
+</tr>
+<tr>
+<td>OMIM (phenotype)</td>
+<td>#228980 "Fleck retina, familial benign; FRFB"</td>
+<td><a href="https://www.ncbi.nlm.nih.gov/omim/228980">OMIM</a></td>
+</tr>
+<tr>
+<td>OMIM (gene)</td>
+<td>*601192 PLA2G5</td>
+<td><a href="https://omim.org/entry/601192">OMIM</a></td>
+</tr>
+<tr>
+<td>Orphanet</td>
+<td><a href="https://bioregistry.io/ORPHA:363989" target="_blank" rel="noopener noreferrer">ORPHA:363989</a></td>
+<td><a href="https://ncbi.nlm.nih.gov/medgen/C1856718">MedGen</a></td>
+</tr>
+<tr>
+<td>UMLS/MedGen</td>
+<td>C1856718</td>
+<td><a href="https://ncbi.nlm.nih.gov/medgen/C1856718">MedGen</a></td>
+</tr>
+<tr>
+<td>KEGG Disease</td>
+<td>H02440</td>
+<td><a href="https://www.kegg.jp/entry/H02440">KEGG</a></td>
+</tr>
+<tr>
+<td>LOVD disease</td>
+<td>#01788</td>
+<td><a href="https://databases.lovd.nl/shared/diseases/01788">LOVD</a></td>
+</tr>
+<tr>
+<td>ICD-10 / ICD-11</td>
+<td>Not assigned; GARD lists the ICD-10 field as empty</td>
+<td><a href="https://rarediseases.info.nih.gov/assets/singles/18651.json">GARD JSON</a></td>
+</tr>
+<tr>
+<td>MeSH</td>
+<td>No specific descriptor retrieved</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li>H35.5 (hereditary retinal dystrophy) is a plausible ICD-10 parent code. It is not an official mapping: in the retrieved sources, H35.5 appeared only on the separate Kandori fleck retina entry.</li>
+<li>No specific MeSH descriptor was retrieved. "Retinal Dystrophies" would be the nearest parent.</li>
+</ul>
+<p><strong>Synonyms:</strong> familial benign fleck retina; benign familial fleck retina (BFFR); benign fleck retina; fleck retina, familial benign; FRFB (<a href="https://disorders.eyes.arizona.edu/category/alternate-names/frfb">Arizona HOD</a>).</p>
+<p><strong>Evidence base.</strong> The knowledge comes from about 20 published individuals across case reports and small families, plus disease-level resources (OMIM, Orphanet, MedGen). There are no EHR or registry data. The Spanish cohort study described their two patients as <em>"the eighth and ninth cases with mutations in this very rare gene"</em> (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8819279/">PMC8819279</a>).</p>
+<hr />
+<h2>2. Etiology</h2>
+<ul>
+<li><strong>Causal factor.</strong> The cause is genetic: homozygous or compound heterozygous <em>PLA2G5</em> variants, with AR inheritance (<a href="https://www.ncbi.nlm.nih.gov/omim/228980">OMIM 228980</a>).</li>
+<li>In the discovery study, homozygosity mapping plus exome sequencing in a consanguineous family found c.133G&gt;T (p.Gly45Cys).</li>
+<li>Screening four further unrelated affected people found biallelic variants in three of them (<a href="https://pubmed.ncbi.nlm.nih.gov/22137173/" target="_blank" rel="noopener noreferrer">PMID 22137173</a>).</li>
+<li>So one of the five probands was unexplained, which leaves room for locus heterogeneity or missed variants.</li>
+<li><strong>Genetic risk factors.</strong> The only established ones are biallelic <em>PLA2G5</em> variants. Parental consanguinity recurs across the reported families:</li>
+<li>Aish &amp; Dajani 1980: related parents, 7 of 10 siblings affected (<a href="https://doi.org/10.1136%2Fbjo.64.9.652">BJO doi:10.1136/bjo.64.9.652</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/7426586/" target="_blank" rel="noopener noreferrer">PMID 7426586</a>).</li>
+<li>Audo 2007: parents were third cousins (<a href="https://pubmed.ncbi.nlm.nih.gov/17502520/" target="_blank" rel="noopener noreferrer">PMID 17502520</a>).</li>
+<li>Bin 2015: a consanguineous family with triplets (<a href="https://journals.lww.com/retinajournal/abstract/2015/06000/phospholipase_a2_group_v_in_benign_familial_fleck.28.aspx">Retina 2015;35:1266–72</a>).</li>
+<li>Constable 2023: consanguineous great-grandparents (<a href="https://pubmed.ncbi.nlm.nih.gov/38130850/" target="_blank" rel="noopener noreferrer">PMID 38130850</a>).</li>
+<li><strong>Environmental risk factors.</strong> None reported.</li>
+<li><strong>Protective factors.</strong> None reported, genetic or environmental.</li>
+<li><strong>Gene–environment interactions.</strong> None reported. One indirect link: <em>Pla2g5</em>-null mice fed a high-fat diet develop hyperlipidaemia (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4479330">Murakami reviews, PMC4479330</a>). Whether diet changes the retinal phenotype is untested.</li>
+</ul>
+<hr />
+<h2>3. Phenotypes</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>Suggested HPO</th>
+<th>Type</th>
+<th>Onset</th>
+<th>Severity / progression</th>
+<th>Frequency</th>
+<th>Sources</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Diffuse yellow-white retinal flecks reaching the far periphery</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0007814" target="_blank" rel="noopener noreferrer">HP:0007814</a>? (Retinal flecks)</td>
+<td>Clinical sign</td>
+<td>Childhood (case at age 6) to adulthood</td>
+<td>Mild; flecks become larger, more numerous and confluent over time</td>
+<td>100% (defining feature)</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/22137173/" target="_blank" rel="noopener noreferrer">PMID 22137173</a>; Audo 2007 <a href="https://pubmed.ncbi.nlm.nih.gov/17502520/" target="_blank" rel="noopener noreferrer">PMID 17502520</a></td>
+</tr>
+<tr>
+<td>Foveal / macular sparing</td>
+<td>— (describe as a qualifier)</td>
+<td>Sign</td>
+<td>—</td>
+<td>Fovea spared; in one homozygous p.Trp62* patient only the fovea was spared</td>
+<td>Very common</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/22137173/" target="_blank" rel="noopener noreferrer">PMID 22137173</a> (figure legends)</td>
+</tr>
+<tr>
+<td>Hyperautofluorescent flecks on FAF (suggesting lipofuscin-like material)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0030496" target="_blank" rel="noopener noreferrer">HP:0030496</a>? (abnormal fundus autofluorescence; check ID)</td>
+<td>Imaging sign</td>
+<td>—</td>
+<td>—</td>
+<td>Reported in imaged cases</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/22137173/" target="_blank" rel="noopener noreferrer">PMID 22137173</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/38130850/" target="_blank" rel="noopener noreferrer">PMID 38130850</a></td>
+</tr>
+<tr>
+<td>Normal full-field ERG, pattern ERG and EOG (typical form)</td>
+<td>Normal finding</td>
+<td>Lab / functional</td>
+<td>—</td>
+<td>—</td>
+<td>Most cases</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/22137173/" target="_blank" rel="noopener noreferrer">PMID 22137173</a>; Oman J Ophthalmol 2022 (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9905899">PMC9905899</a>)</td>
+</tr>
+<tr>
+<td>Normal visual acuity, no nyctalopia (typical form)</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>Most cases</td>
+<td>Bin 2015; PMC9905899</td>
+</tr>
+<tr>
+<td><em>Atypical:</em> nyctalopia, reduced dark-adapted ERG a-waves</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000662" target="_blank" rel="noopener noreferrer">HP:0000662</a> Nyctalopia; <a href="http://purl.obolibrary.org/obo/HP_0000654" target="_blank" rel="noopener noreferrer">HP:0000654</a>? (decreased ERG amplitude)</td>
+<td>Symptom / lab</td>
+<td>Adult (53 y)</td>
+<td>Mild</td>
+<td>Single case</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/38130850/" target="_blank" rel="noopener noreferrer">PMID 38130850</a></td>
+</tr>
+<tr>
+<td><em>Atypical:</em> symptomatic mild visual dysfunction; flecks around the fovea, initially referred as Stargardt disease</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000505" target="_blank" rel="noopener noreferrer">HP:0000505</a> (Visual impairment)</td>
+<td>Symptom</td>
+<td>—</td>
+<td>Mild</td>
+<td>2 cases</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/35119454/" target="_blank" rel="noopener noreferrer">PMID 35119454</a></td>
+</tr>
+</tbody>
+</table></div></details>
+<p>HPO IDs marked "?" must be checked against current HPO.</p>
+<ul>
+<li><strong>Quality of life.</strong> No QoL studies exist. The typical form is asymptomatic, so the expected impact is minimal.</li>
+<li><strong>Atypical presentations.</strong> The 2023 patient had a near accident while driving at night (<a href="https://pubmed.ncbi.nlm.nih.gov/38130850/" target="_blank" rel="noopener noreferrer">PMID 38130850</a>). The two Spanish patients with p.(Cys103<em>) </em>"are symptomatic and have a mild functional dysfunction of vision"* (<a href="https://pubmed.ncbi.nlm.nih.gov/35119454/" target="_blank" rel="noopener noreferrer">PMID 35119454</a>).</li>
+</ul>
+<hr />
+<h2>4. Genetic / Molecular Information</h2>
+<p><strong>Gene.</strong> <em>PLA2G5</em>, phospholipase A2 group V. Key identifiers: <a href="https://bioregistry.io/HGNC:9038" target="_blank" rel="noopener noreferrer">HGNC:9038</a> (verify); NCBI Gene <strong>5322</strong> (<a href="https://ncbi.nlm.nih.gov/gene/5322">NCBI Gene</a>); UniProt <strong>P39877</strong> (PA2G5_HUMAN); Ensembl <strong>ENSG00000127472</strong>; OMIM *601192.
+- It sits on 1p36.13, in a tightly linked cluster of secreted PLA2 genes.
+- The protein is a secreted, Ca²⁺-dependent PLA2. It hydrolyses the sn-2 acyl bond of extracellular phospholipids and prefers less-unsaturated chains such as oleoyl and linoleoyl (<a href="https://swissmodel.expasy.org/repository/uniprot/P39877">UniProt via search</a>).
+- Retinal localisation: immunostaining of an 87-year-old donor eye detected the protein in the outer and inner plexiform layers (<a href="https://omim.org/entry/601192">OMIM 601192</a>; GeneCards).</p>
+<p><strong>Reported variants</strong> (transcript NM_000929)</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Type</th>
+<th>Zygosity / patients</th>
+<th>Classification evidence</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>c.133G&gt;T, p.(Gly45Cys)</td>
+<td>Missense</td>
+<td>Homozygous in consanguineous family J (South Asian, 3 affected sibs). Compound heterozygous with c.383delA in patient M-1. Homozygous in an affected triplet (Bin 2015); the heterozygous father was unaffected</td>
+<td>UniProt VAR_067343/4; LOVD: likely pathogenic (VKGL), gnomAD ~7.0×10⁻⁵. ClinVar reportedly VUS (1 star) per GeneBe mirror (unverified)</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/22137173/" target="_blank" rel="noopener noreferrer">PMID 22137173</a>; <a href="https://databases.lovd.nl/shared/variants/0000346088">LOVD</a>; <a href="https://genebe.net/variant/hg38/1-20086175-G-T">GeneBe</a></td>
+</tr>
+<tr>
+<td>c.145G&gt;A, p.(Gly49Ser)</td>
+<td>Missense</td>
+<td>Australian woman, age 28, first reported by Isaacs et al. 1996 (BJO 80:267, <a href="https://pubmed.ncbi.nlm.nih.gov/8703867/" target="_blank" rel="noopener noreferrer">PMID 8703867</a>); genotype partner not retrieved</td>
+<td>ClinVar RCV000023078; GeneCards: P/LP</td>
+<td><a href="https://www.ncbi.nlm.nih.gov/clinvar/RCV000023078/">ClinVar</a></td>
+</tr>
+<tr>
+<td>c.185G&gt;A, p.(Trp62*)</td>
+<td>Nonsense</td>
+<td>Homozygous, patient K-2 (more extensive involvement; only the fovea spared)</td>
+<td>—</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/22137173/" target="_blank" rel="noopener noreferrer">PMID 22137173</a></td>
+</tr>
+<tr>
+<td>c.383delA, p.(Gln128Argfs*88)</td>
+<td>Frameshift</td>
+<td>In trans with p.Gly45Cys (M-1)</td>
+<td>—</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/22137173/" target="_blank" rel="noopener noreferrer">PMID 22137173</a></td>
+</tr>
+<tr>
+<td>c.309C&gt;A, p.(Cys103*) (rs571294470)</td>
+<td>Nonsense</td>
+<td>Homozygous in 2 unrelated Spanish patients (referred as Stargardt)</td>
+<td>Reported as novel</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/35119454/" target="_blank" rel="noopener noreferrer">PMID 35119454</a></td>
+</tr>
+<tr>
+<td>c.40+5del (rs1364254561)</td>
+<td>Intronic, possible splice effect</td>
+<td>Homozygous; 53-year-old woman</td>
+<td>VUS</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/38130850/" target="_blank" rel="noopener noreferrer">PMID 38130850</a></td>
+</tr>
+<tr>
+<td>c.279_280insG, p.(Gly93fs)</td>
+<td>Frameshift</td>
+<td>Homozygous in an Arab Muslim family labelled "late-onset RP"; link to disease uncertain</td>
+<td>Novel; uncertain</td>
+<td>Sci Rep 2015;5:13187 (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4549705">PMC4549705</a>)</td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li>One search summary mentioned a p.Arg53* variant. No source in this session confirmed it, so it is left out of the table.</li>
+<li><strong>Origin:</strong> all variants are germline. No somatic involvement.</li>
+<li><strong>Functional consequence:</strong> loss of function is inferred from AR inheritance and from nonsense and frameshift alleles in the homozygous state. Gly45Cys adds a cysteine to a cysteine-rich, disulfide-bonded sPLA2 fold. That this disrupts folding is inferred, not demonstrated, and no biochemical assays of the mutant proteins were retrieved.</li>
+<li><strong>Modifier genes, epigenetics, chromosomal abnormalities:</strong> none reported.</li>
+<li><strong>Possible genotype–phenotype correlation</strong> (very low n): homozygous truncating alleles (Trp62<em>, Cys103</em>) went with more central involvement or symptoms. The missense Gly45Cys went with relative macular sparing (<a href="https://pubmed.ncbi.nlm.nih.gov/22137173/" target="_blank" rel="noopener noreferrer">PMID 22137173</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/35119454/" target="_blank" rel="noopener noreferrer">PMID 35119454</a>).</li>
+</ul>
+<hr />
+<h2>5. Environmental Information</h2>
+<p>No environmental, lifestyle or infectious factors have been reported. Not applicable.</p>
+<hr />
+<h2>6. Mechanism / Pathophysiology</h2>
+<p><strong>Causal chain</strong> (mostly inferred; no functional or animal retinal studies were retrieved):</p>
+<ol>
+<li>Biallelic <em>PLA2G5</em> loss-of-function or missense variants (germline, AR) <strong>lead to</strong> absent or dysfunctional group V sPLA2 in the outer retina. <em>Inferred from genetics (<a href="https://pubmed.ncbi.nlm.nih.gov/22137173/" target="_blank" rel="noopener noreferrer">PMID 22137173</a>).</em></li>
+<li>Loss of sPLA2-V activity at the photoreceptor–RPE interface <strong>results in</strong> less efficient phagocytosis and/or digestion of shed photoreceptor outer-segment discs by the RPE. <em>Hypothesis from imaging (<a href="https://pubmed.ncbi.nlm.nih.gov/22137173/" target="_blank" rel="noopener noreferrer">PMID 22137173</a>). No retinal functional assay was found.</em></li>
+<li>Supporting analogy: <em>Pla2g5</em>-null peritoneal macrophages show markedly reduced phagocytosis of zymosan and opsonised red cells (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6432776">Samuchiwal &amp; Balestrieri 2018, PMC6432776</a>).</li>
+<li>In human macrophages, IL-4–induced sPLA2-V promotes phagocytosis via lysophosphatidylethanolamine production (reviewed ibid.).</li>
+<li>Other PLA2s (iPLA2-VIA, sPLA2-IB) regulate RPE phagocytosis of POS (Kolko group, <a href="https://informahealthcare.com/doi/ref/10.3109/02713683.2012.691598">Curr Eye Res 2012</a>).</li>
+<li>Incompletely processed outer-segment lipid and protein <strong>leads to</strong> build-up of autofluorescent, lipofuscin-like material in or under the RPE, seen as hyperautofluorescent yellow-white flecks (<a href="https://pubmed.ncbi.nlm.nih.gov/22137173/" target="_blank" rel="noopener noreferrer">PMID 22137173</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/38130850/" target="_blank" rel="noopener noreferrer">PMID 38130850</a>).</li>
+<li>Ongoing slow accumulation <strong>results in</strong> flecks that grow, multiply and coalesce over years (longitudinal imaging of one patient, <a href="https://pubmed.ncbi.nlm.nih.gov/22137173/" target="_blank" rel="noopener noreferrer">PMID 22137173</a>).</li>
+<li>Branch A (typical): photoreceptor function stays intact, so ERG/EOG and acuity are normal and the condition is asymptomatic.
+   Branch B (atypical, rare): some genotypes (possibly null alleles, or a splice VUS) <strong>lead to</strong> mild rod dysfunction (reduced DA a-wave) or central dysfunction (<a href="https://pubmed.ncbi.nlm.nih.gov/38130850/" target="_blank" rel="noopener noreferrer">PMID 38130850</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/35119454/" target="_blank" rel="noopener noreferrer">PMID 35119454</a>). It is unknown why the fovea is usually spared.</li>
+</ol>
+<p><strong>Checklist</strong>
+- <strong>Pathway:</strong> glycerophospholipid metabolism / phospholipid hydrolysis (KEGG hsa00564; Reactome "Acyl chain remodelling").
+- <strong>Protein dysfunction:</strong> loss of function.
+- <strong>Metabolic:</strong> possibly altered lysophospholipid and fatty-acid release (inferred).
+- <strong>Immune:</strong> none established.
+- <strong>Tissue damage:</strong> lipofuscin-like accumulation without degeneration in typical cases.
+- <strong>Omics, single-cell, CRISPR data:</strong> none disease-specific retrieved.</p>
+<p><strong>Suggested GO terms:</strong>
+- <a href="http://purl.obolibrary.org/obo/GO_0004623" target="_blank" rel="noopener noreferrer">GO:0004623</a> phospholipase A2 activity
+- <a href="http://purl.obolibrary.org/obo/GO_0006644" target="_blank" rel="noopener noreferrer">GO:0006644</a> phospholipid metabolic process
+- <a href="http://purl.obolibrary.org/obo/GO_0006909" target="_blank" rel="noopener noreferrer">GO:0006909</a> phagocytosis
+- <a href="http://purl.obolibrary.org/obo/GO_0060041" target="_blank" rel="noopener noreferrer">GO:0060041</a> retina development in camera-type eye — not appropriate; use <a href="http://purl.obolibrary.org/obo/GO_0001895" target="_blank" rel="noopener noreferrer">GO:0001895</a> retina homeostasis
+- <a href="http://purl.obolibrary.org/obo/GO_0045494" target="_blank" rel="noopener noreferrer">GO:0045494</a> photoreceptor cell maintenance (inferred)</p>
+<p><strong>Suggested CL terms:</strong> <a href="http://purl.obolibrary.org/obo/CL_0002586" target="_blank" rel="noopener noreferrer">CL:0002586</a> retinal pigment epithelial cell; <a href="http://purl.obolibrary.org/obo/CL_0000210" target="_blank" rel="noopener noreferrer">CL:0000210</a> photoreceptor cell; <a href="http://purl.obolibrary.org/obo/CL_0000604" target="_blank" rel="noopener noreferrer">CL:0000604</a> retinal rod cell.</p>
+<hr />
+<h2>7. Anatomical Structures Affected</h2>
+<ul>
+<li><strong>Organ.</strong> The eye only: retina, bilaterally. <a href="http://purl.obolibrary.org/obo/UBERON_0000966" target="_blank" rel="noopener noreferrer">UBERON:0000966</a> retina; <a href="http://purl.obolibrary.org/obo/UBERON_0001782" target="_blank" rel="noopener noreferrer">UBERON:0001782</a> pigmented layer of retina (RPE); <a href="http://purl.obolibrary.org/obo/UBERON_0000970" target="_blank" rel="noopener noreferrer">UBERON:0000970</a> eye. Body system: visual system.</li>
+<li><strong>No secondary organ involvement</strong> has been reported.</li>
+<li><strong>Distribution.</strong> Diffuse flecks from the parafoveal region to the far periphery, with the fovea spared (<a href="http://purl.obolibrary.org/obo/UBERON_0001786" target="_blank" rel="noopener noreferrer">UBERON:0001786</a> fovea centralis, spared). Lesions lie deep to the retinal vessels (Aish &amp; Dajani 1980).</li>
+<li><strong>Tissue and cell.</strong> RPE and the photoreceptor outer segments (inferred). The protein is localised to the outer and inner plexiform layers (<a href="http://purl.obolibrary.org/obo/UBERON_0001790" target="_blank" rel="noopener noreferrer">UBERON:0001790</a> outer plexiform layer; <a href="http://purl.obolibrary.org/obo/UBERON_0001795" target="_blank" rel="noopener noreferrer">UBERON:0001795</a> inner plexiform layer) (<a href="https://omim.org/entry/601192">OMIM 601192</a>).</li>
+<li><strong>Subcellular.</strong> <a href="http://purl.obolibrary.org/obo/GO_0005576" target="_blank" rel="noopener noreferrer">GO:0005576</a> extracellular region (secreted enzyme); phagosome/lysosome (<a href="http://purl.obolibrary.org/obo/GO_0045335" target="_blank" rel="noopener noreferrer">GO:0045335</a>, <a href="http://purl.obolibrary.org/obo/GO_0005764" target="_blank" rel="noopener noreferrer">GO:0005764</a>) is inferred as the site of failed digestion.</li>
+<li><strong>Lateralisation.</strong> Bilateral and symmetric in all reports.</li>
+</ul>
+<hr />
+<h2>8. Temporal Development</h2>
+<ul>
+<li><strong>Onset.</strong> Childhood to adult detection, insidious and asymptomatic. The youngest reported case was 6 years old (Audo 2007). Others were found incidentally in their 20s (PMC9905899) or 50s (<a href="https://pubmed.ncbi.nlm.nih.gov/38130850/" target="_blank" rel="noopener noreferrer">PMID 38130850</a>).</li>
+<li><strong>Progression.</strong> Slow. Flecks enlarge and become confluent (<a href="https://pubmed.ncbi.nlm.nih.gov/22137173/" target="_blank" rel="noopener noreferrer">PMID 22137173</a>). Function stays stable in typical cases.</li>
+<li><strong>Stages, remission, critical periods.</strong> No staging system exists. There is no remission. The condition is lifelong.</li>
+</ul>
+<hr />
+<h2>9. Inheritance and Population</h2>
+<ul>
+<li><strong>Inheritance.</strong> Autosomal recessive (<a href="https://www.ncbi.nlm.nih.gov/omim/228980">OMIM</a>). Heterozygous carriers are unaffected; for example, the carrier father in Bin 2015.</li>
+<li><strong>Penetrance and expressivity.</strong> Penetrance is apparently complete for fundus flecks in biallelic individuals. Expressivity varies: from asymptomatic with normal ERG, to mild rod or central dysfunction (<a href="https://pubmed.ncbi.nlm.nih.gov/38130850/" target="_blank" rel="noopener noreferrer">PMID 38130850</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/35119454/" target="_blank" rel="noopener noreferrer">PMID 35119454</a>).</li>
+<li><strong>Anticipation and mosaicism:</strong> none reported.</li>
+<li><strong>Founder effects:</strong> none established. p.Gly45Cys has been seen in a South Asian family (UK) and a Malaysian family of reported South Indian ethnicity. A shared South Asian origin is possible but untested.</li>
+<li><strong>Consanguinity.</strong> Frequent in reported families (see §2).</li>
+<li><strong>Prevalence and incidence.</strong> No figures available. Orphanet classes it as a rare retinal dystrophy, and roughly 9 <em>PLA2G5</em>-positive cases had been reported by 2022 (<a href="https://pubmed.ncbi.nlm.nih.gov/35119454/" target="_blank" rel="noopener noreferrer">PMID 35119454</a>).</li>
+<li><strong>Carrier frequency.</strong> Not established. p.Gly45Cys has a gnomAD frequency of about 7×10⁻⁵ (via LOVD).</li>
+<li><strong>Populations reported:</strong> Middle East (Aish &amp; Dajani), UK/South Asian, Australia, India, Malaysia, Spain, Arab family in Israel/Palestine, Korea.</li>
+<li>The Korean series of 10 patients with peripheral flecks found RDH5 in 5 and COL4A5 in 1. The search summary did not confirm any PLA2G5 case in that cohort (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11647098/">KJO 2024, PMC11647098</a>).</li>
+<li><strong>Sex ratio and age distribution:</strong> not established. The Aish family had 3 affected girls and 4 affected boys.</li>
+</ul>
+<hr />
+<h2>10. Diagnostics</h2>
+<ul>
+<li><strong>Clinical examination and imaging:</strong></li>
+<li>Dilated fundoscopy and wide-field colour photography.</li>
+<li>Fundus autofluorescence: hyperautofluorescent flecks.</li>
+<li>SD-OCT: localises the deposits to the RPE/outer retina.</li>
+<li>Fluorescein angiography: macula and retinal/choroidal vessels normal (Aish &amp; Dajani 1980).</li>
+<li><strong>Electrophysiology:</strong> ISCEV full-field ERG, including extended dark adaptation, plus pattern ERG and EOG. Results are normal in the typical form.</li>
+<li>The extended dark-adaptation protocol is the key test for telling FRFB apart from fundus albipunctatus (RDH5), which shows delayed rod recovery.</li>
+<li>The 2023 case had normal b-wave recovery but reduced DA3/DA10 a-waves (<a href="https://pubmed.ncbi.nlm.nih.gov/38130850/" target="_blank" rel="noopener noreferrer">PMID 38130850</a>).</li>
+<li><strong>Genetic testing:</strong></li>
+<li><em>PLA2G5</em> is on inherited retinal disease panels. Genomics England PanelApp rates it "low evidence (red)" on the relevant panel (<a href="https://panelapp.genomicsengland.co.uk/panels/509/gene/PLA2G5/">PanelApp</a>). It is also on PanelApp Australia's AR/X-linked RP panel.</li>
+<li>WES/WGS work: exome sequencing was how the gene was discovered (<a href="https://pubmed.ncbi.nlm.nih.gov/22137173/" target="_blank" rel="noopener noreferrer">PMID 22137173</a>).</li>
+<li>Single-gene sequencing is suitable when the phenotype is typical.</li>
+<li>CMA, karyotype, FISH, mtDNA and repeat testing are not relevant.</li>
+<li><strong>Laboratory, biomarker and omics tests:</strong> none.</li>
+<li><strong>Diagnostic criteria:</strong> none standardised. Diagnosis rests on (1) bilateral diffuse yellow-white flecks sparing the fovea, (2) normal or near-normal electrophysiology and acuity, and (3) biallelic <em>PLA2G5</em> variants.</li>
+</ul>
+<p><strong>Differential diagnosis</strong> (KJO 2024; PMC9905899)</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Gene</th>
+<th>How it differs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fundus albipunctatus</td>
+<td>RDH5 (also RLBP1)</td>
+<td>Night blindness; delayed dark adaptation</td>
+</tr>
+<tr>
+<td>Retinitis punctata albescens</td>
+<td>RLBP1</td>
+<td>Progressive rod–cone dysfunction</td>
+</tr>
+<tr>
+<td>Stargardt disease / fundus flavimaculatus</td>
+<td>ABCA4</td>
+<td>Macular involvement; vision loss; dark choroid</td>
+</tr>
+<tr>
+<td>Kandori fleck retina</td>
+<td>Unknown</td>
+<td>Larger, irregular nasal/equatorial flecks; mild night blindness</td>
+</tr>
+<tr>
+<td>Alport syndrome flecks</td>
+<td>COL4A5 / COL4A3 / COL4A4</td>
+<td>Kidney and hearing involvement</td>
+</tr>
+<tr>
+<td>Drug or crystalline retinopathies, Bietti crystalline dystrophy</td>
+<td>CYP4V2 for Bietti</td>
+<td>Crystals; progressive degeneration</td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li><strong>Screening:</strong> no newborn or population screening. Cascade testing of siblings can be considered.</li>
+</ul>
+<hr />
+<h2>11. Outcome / Prognosis</h2>
+<ul>
+<li><strong>Survival:</strong> normal. The condition has no systemic involvement or mortality.</li>
+<li><strong>Vision:</strong> good prognosis. Bin 2015 concluded the findings <em>"suggest a diagnosis of benign familial fleck retina with excellent prognosis."</em></li>
+<li><strong>Atypical cases</strong> can have mild night-vision or central-vision dysfunction (<a href="https://pubmed.ncbi.nlm.nih.gov/38130850/" target="_blank" rel="noopener noreferrer">PMID 38130850</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/35119454/" target="_blank" rel="noopener noreferrer">PMID 35119454</a>).</li>
+<li><strong>Complications:</strong> none reported in typical cases.</li>
+<li><strong>Possible prognostic factor:</strong> genotype, with homozygous truncating alleles possibly giving more extensive or central involvement. This is speculative given the very small numbers.</li>
+<li><strong>QoL studies:</strong> none.</li>
+</ul>
+<hr />
+<h2>12. Treatment</h2>
+<ul>
+<li>No treatment is needed or available (<a href="https://ncbi.nlm.nih.gov/medgen/C1856718">MedGen/OMIM</a>).</li>
+<li>No pharmacotherapy, gene therapy, cell therapy, RNA therapy or surgery exists for this condition.</li>
+<li>No registered trials were found. A ClinicalTrials.gov search could not be run directly.</li>
+<li><strong>Supportive care:</strong> reassurance, diagnostic clarification (which avoids misdiagnosing a progressive dystrophy), periodic eye examination, and genetic counselling.</li>
+<li><strong>NCIT suggestions:</strong> C15538 "Genetic Counseling"; ophthalmologic examination / observation (watchful waiting; verify codes).</li>
+</ul>
+<hr />
+<h2>13. Prevention</h2>
+<ul>
+<li><strong>Primary prevention:</strong> none applicable, apart from reproductive options.</li>
+<li><strong>Counselling:</strong> AR inheritance means a 25% recurrence risk for siblings of an affected person. Carrier testing and preimplantation or prenatal diagnosis are technically possible once both variants are known. They are rarely indicated because the condition is benign.</li>
+<li><strong>Secondary prevention:</strong> the main value of early detection is avoiding misdiagnosis and unnecessary investigation.</li>
+<li><strong>Tertiary prevention:</strong> monitor atypical, symptomatic cases.</li>
+<li>Vaccination, public-health, environmental measures and prophylaxis: not applicable.</li>
+</ul>
+<hr />
+<h2>14. Other Species / Natural Disease</h2>
+<ul>
+<li>No naturally occurring animal equivalent was found. OMIA was not searchable in this session.</li>
+<li><strong>Orthologues:</strong> mouse <em>Pla2g5</em> (Ensembl ENSMUSG00000041193; <a href="https://geneglobe.qiagen.com/cv/knowledge/gene/ENSMUSG00000041193">Qiagen GeneGlobe</a>). Other species' gene IDs were not retrieved.</li>
+<li>Not zoonotic.</li>
+</ul>
+<hr />
+<h2>15. Model Organisms</h2>
+<ul>
+<li><strong>Mouse knockout.</strong> <em>Pla2g5⁻/⁻</em> mice exist and have been used in inflammation, immunology and metabolism studies:</li>
+<li>reduced zymosan-induced vascular permeability and cysteinyl-leukotriene generation</li>
+<li>impaired macrophage phagocytosis</li>
+<li>reduced Th2 inflammation</li>
+<li>diet-induced hyperlipidaemia</li>
+<li>adipocyte roles in obesity</li>
+</ul>
+<p>Sources: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6432776">PMC6432776</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5725825">PMC5725825</a>; <a href="https://www.cell.com/article/S1550-4131(14)00210-1/fulltext">Cell Metab 2014</a>.
+- <strong>No retinal phenotyping</strong> of <em>Pla2g5⁻/⁻</em> mice (fundus flecks, FAF, ERG, RPE phagocytosis) was found. Whether the mouse reproduces the human disease is unknown. This is a clear research gap.
+- <strong>Usable systems:</strong> <em>Pla2g5⁻/⁻</em> mice (retinal imaging, POS phagocytosis assays) and iPSC-derived RPE from patients.
+- <strong>Resources:</strong> MGI, IMPC, IMSR. Allele IDs were not retrieved.</p>
+<hr />
+<h2>Key References</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Reference</th>
+<th>PMID / ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sergouniotis PI et al. <em>Am J Hum Genet</em> 2011;89:782–91 (gene discovery)</td>
+<td>22137173</td>
+</tr>
+<tr>
+<td>Sabel Aish SF, Dajani B. Benign familial fleck retina. <em>Br J Ophthalmol</em> 1980;64:652–9</td>
+<td>7426586</td>
+</tr>
+<tr>
+<td>Isaacs TW, McAllister IL, Wade MS. Benign fleck retina. <em>Br J Ophthalmol</em> 1996;80:267–8</td>
+<td>8703867</td>
+</tr>
+<tr>
+<td>Audo I et al. <em>Arch Ophthalmol</em> 2007;125:714–5</td>
+<td>17502520</td>
+</tr>
+<tr>
+<td>Bin NJ et al. <em>Retina</em> 2015;35:1266–72</td>
+<td>DOI 10.1097/IAE.0000000000000446; PMID not retrieved</td>
+</tr>
+<tr>
+<td>Beryozkin A et al. (attribution unconfirmed), Israeli/Palestinian WES, <em>Sci Rep</em> 2015;5:13187</td>
+<td>PMC4549705</td>
+</tr>
+<tr>
+<td>Del Pozo-Valero M et al. <em>IOVS</em> 2022;63(2):11</td>
+<td>35119454</td>
+</tr>
+<tr>
+<td>Mohan S et al. Benign fleck retina. <em>Oman J Ophthalmol</em> 2022;15:423–4</td>
+<td>36760932</td>
+</tr>
+<tr>
+<td>Constable PA, Loh L, Grigg J. <em>Clin Case Rep</em> 2023;11:e8362</td>
+<td>38130850</td>
+</tr>
+<tr>
+<td>Peripheral retinal flecks in Koreans. <em>Korean J Ophthalmol</em> 2024</td>
+<td>PMC11647098</td>
+</tr>
+<tr>
+<td>Samuchiwal SK, Balestrieri B. (review of Pla2g5 biology) 2018</td>
+<td>PMC6432776</td>
+</tr>
+</tbody>
+</table></div></details>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>18</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>18</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>18</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>References that may not be about this subject</h3>
+<p>These identifiers resolve, so they are not fabrications, but the records they resolve to share almost none of this report's vocabulary. That is a clue and not a verdict - a paper can be relevant in ways its title and abstract do not spell out - so read them before deciding:</p>
+<ul>
+<li><code>PMC:PMC4479330</code> (3 mentions) - A new era of secreted phospholipase A₂.</li>
+<li>shared terms: none</li>
+<li><code>PMC:PMC5725825</code> (3 mentions) - Metabolic regulation by secreted phospholipase A(2).</li>
+<li>shared terms: none</li>
+</ul>
+<p>Weighed against this report's own most characteristic terms: <code>fleck</code>, <code>retinal</code>, <code>pla2g5</code>, <code>retina</code>, <code>found</code>, <code>gene</code>, <code>disease</code>, <code>condition</code>, <code>variant</code>, <code>normal</code>, <code>patient</code>, <code>affected</code>, <code>fovea</code>, <code>bin</code>, <code>benign</code>, <code>erg</code>, <code>fundus</code>, <code>mild</code>, <code>typical</code>, <code>dysfunction</code>.</p>
+<p>All extracted references resolved successfully.
+Resolving is not the same as being relevant, though - see the references listed above as possibly off topic.</p>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>26</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Terms whose name was checked</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Terms named correctly</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Terms named as a <strong>different</strong> term</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Terms the report names something else</h3>
+<p>These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:</p>
+<ul>
+<li><code>MONDO:0009235</code> (3 mentions) - the report calls it "MONDO"; MONDO calls it <strong>familial benign flecked retina</strong></li>
+</ul>
+<h3>Prefixes with no resolver</h3>
+<p>Terms carrying these prefixes were not checked either way, because no configured ontology covers them. An unrecognised prefix may name an ontology this run could not reach as easily as one that does not exist, so nothing here is evidence of fabrication: <code>ORPHA</code>.</p>
+            </article>
+
+            <nav class="report-nav" aria-label="Report navigation">
+                
+                <a href="Familial_Adenomatous_Polyposis-falcon.html">← Familial Adenomatous Polyposis (Falcon)</a>
+                
+                
+                <a href="Familial_Chylomicronemia_Syndrome-claude_code.html">Familial Chylomicronemia Syndrome (Claude Code) →</a>
+                
+            </nav>
+        </main>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <h2>This Disorder</h2>
+                <ul class="side-links">
+                    
+                    <li><a href="../disorders/Familial_Benign_Flecked_Retina.html#literature-summaries">Disorder page ↗</a></li>
+                    
+                    <li><a href="index.html">All research reports</a></li>
+                    
+                    <li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/Familial_Benign_Flecked_Retina-deep-research-claude_code.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+                    
+                </ul>
+            </div>
+
+            
+            <div class="side-card">
+                <h2>Other Reports</h2>
+                <ul class="side-links">
+                    
+                    <li>
+                        
+                        <span class="provider-pill provider-claude-code" aria-current="page">Claude Code</span>
+                        <span class="current"> (this report)</span>
+                        
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+</body>
+</html>
