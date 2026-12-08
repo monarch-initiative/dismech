@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giant Cell Fibroblastoma · Claude Code · Deep Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+                :root {
+            /* Canonical dismech editorial palette — single source of truth.
+               Included by all page templates via Jinja2 include. */
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+            --max-width: 960px;
+            /* Legacy aliases */
+            --primary: var(--teal);
+            --primary-light: #0eb5c3;
+            --primary-dark: #006e79;
+            --secondary: #6366f1;
+            --bg: var(--gray-50);
+            --card-bg: #ffffff;
+            --card: #ffffff;
+            --text: var(--gray-800);
+            --text-muted: var(--gray-600);
+            --border: var(--gray-200);
+            --accent: var(--teal);
+            --accent-orange: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-sky: #0ea5e9;
+            --tree-border: var(--teal-light);
+            --chip-bg: #e0f2fe;
+            --chip-text: #0369a1;
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+                /* Reader-facing AI-curation / not-medical-advice disclaimer.
+           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
+           (grey, not amber) so it reads as distinct from the pre-alpha
+           ".notice-banner" it may sit alongside. Palette variables carry literal
+           fallbacks so this partial also renders correctly in templates that do
+           not include _palette.css.j2. */
+        .dismech-disclaimer {
+            /* Flex rather than an absolutely positioned button: the dismiss
+               control stays in flow, so it can never overlap the text however
+               the bar wraps on a narrow screen. */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 10px 16px;
+            background: var(--gray-100, #f3f4f6);
+            color: var(--gray-700, #374151);
+            border-bottom: 1px solid var(--gray-300, #d1d5db);
+            font-family: inherit;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* `display: flex` above outranks the UA rule for the `hidden`
+           attribute, so dismissal needs this to actually hide the bar. */
+        .dismech-disclaimer[hidden] {
+            display: none;
+        }
+
+        .dismech-disclaimer p {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: var(--max-width, 960px);
+            margin: 0 auto;
+        }
+
+        .dismech-disclaimer strong {
+            color: var(--gray-900, #111827);
+        }
+
+        .dismech-disclaimer a {
+            color: var(--primary, #00838f);
+            text-decoration: underline;
+        }
+
+        /* Hidden until the script confirms it can act on a click, so a reader
+           without JavaScript is never shown a dead control. */
+        .dismech-disclaimer-dismiss {
+            display: none;
+        }
+
+        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+            display: flex;
+            flex: 0 0 auto;
+            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
+               rightmost ~33px of every page that embeds the annotation client
+               (disorder.html.j2, module.html.j2) and swallows clicks there. The
+               offset is applied on every surface for consistency; it is only
+               whitespace on the pages without the client. Measured in headless
+               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
+            margin-right: 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dismech-disclaimer-dismiss:hover {
+            background: var(--gray-300, #d1d5db);
+        }
+
+        .dismech-disclaimer-dismiss:focus-visible {
+            outline: 2px solid var(--primary, #00838f);
+            outline-offset: 2px;
+        }
+
+        /* The button's footprint (28px wide + 28px clearance) sits only on the
+           right, so the centred text lands about half that left of true centre.
+           Mirroring the footprint fixes it, but costs the same width again — so
+           it is only applied where there is room to spare. Below this, a small
+           optical offset beats losing 56px of text width on a phone. */
+        @media (min-width: 900px) {
+            .dismech-disclaimer.is-dismissible::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 28px;
+                margin-left: 28px;
+            }
+        }
+
+        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
+           be dismissed for the session; this cannot, so the page never ends up
+           carrying no disclaimer at all. */
+        .dismech-disclaimer-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--gray-600, #4b5563);
+        }
+
+        /* `p.` is load-bearing. Both templates that use this partial also define
+           `.page-footer a` (teal, no underline) — equal specificity, but declared
+           thousands of lines later, so it would win. The extra type selector puts
+           this rule ahead of it. */
+        p.dismech-disclaimer-footer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--gray-800);
+            line-height: 1.7;
+            background:
+                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
+                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .report-subtitle {
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.75rem;
+        }
+
+        .report-date {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 999px;
+            color: var(--gray-700);
+        }
+
+        .meta-chip-prompt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.92em;
+        }
+
+        a.meta-chip-link {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        a.meta-chip-link:hover {
+            border-color: var(--teal-light);
+            text-decoration: none;
+        }
+
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        
+        .provider-pill.provider-edison {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        
+        .provider-pill.provider-asta {
+            border-color: #d9f99d;
+            background: #f7fee7;
+            color: #3f6212;
+        }
+        
+        .provider-pill.provider-openai {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        
+        .provider-pill.provider-cyberian {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        
+        .provider-pill.provider-perplexity {
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+        
+        .provider-pill.provider-claude-code {
+            border-color: #f3c2b3;
+            background: #fdf2ee;
+            color: #b8451f;
+        }
+        
+        .provider-pill.provider-antigravity {
+            border-color: #99f6e4;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        
+        .provider-pill.provider-unsloth-studio {
+            border-color: #fde68a;
+            background: #fffbeb;
+            color: #92400e;
+        }
+        
+        .provider-pill.provider-fallback {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        .provider-pill.provider-openscientist {
+            border-color: #c4b5fd;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        
+        .provider-pill.provider-other {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+
+        .report-body {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1.6rem 1.8rem;
+            overflow-wrap: break-word;
+        }
+
+        .report-body h1,
+        .report-body h2,
+        .report-body h3,
+        .report-body h4 {
+            color: var(--gray-900);
+            line-height: 1.25;
+            margin: 1.4rem 0 0.6rem;
+        }
+
+        .report-body h1 { font-size: 1.5rem; }
+        .report-body h2 { font-size: 1.25rem; }
+        .report-body h3 { font-size: 1.08rem; }
+
+        .report-body h1:first-child,
+        .report-body h2:first-child,
+        .report-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-body p,
+        .report-body ul,
+        .report-body ol,
+        .report-body table,
+        .report-body blockquote,
+        .report-body pre {
+            margin-bottom: 1rem;
+        }
+
+        .report-body ul,
+        .report-body ol {
+            padding-left: 1.4rem;
+        }
+
+        .report-body a {
+            word-break: break-word;
+        }
+
+        .report-body table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-body th,
+        .report-body td {
+            border: 1px solid var(--gray-200);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-body thead {
+            background: var(--teal-50);
+        }
+
+        .report-body pre {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+
+        .report-body code {
+            font-size: 0.9em;
+        }
+
+        .report-body blockquote {
+            border-left: 3px solid var(--teal-light);
+            padding-left: 1rem;
+            color: var(--gray-600);
+        }
+
+        .report-body img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wide tables are collapsed by default and scroll horizontally when open. */
+        .report-body details.report-table {
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .report-body details.report-table > summary {
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--teal);
+            user-select: none;
+        }
+
+        .report-body details.report-table[open] > summary {
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .report-body .report-table-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .report-body details.report-table table {
+            margin-bottom: 0;
+        }
+
+        /* In-text citation links to the reference list. */
+        .report-body a[href^="#ref-"] {
+            color: var(--teal);
+            border-bottom: 1px dotted var(--teal-light);
+        }
+
+        .report-body a[href^="#ref-"]:hover {
+            text-decoration: none;
+            border-bottom-style: solid;
+        }
+
+        /* Keep an anchored reference clear of the sticky nav when jumped to. */
+        .report-body a[id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .side-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1rem 1.1rem;
+        }
+
+        .side-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--teal);
+            margin-bottom: 0.7rem;
+        }
+
+        .side-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .side-links a {
+            color: var(--gray-700);
+        }
+
+        .side-links a:hover {
+            color: var(--teal);
+        }
+
+        .side-links .current {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .side-links .provider-pill {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-nav a {
+            max-width: 45%;
+        }
+
+        .report-nav .disabled {
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1.3rem 1rem 2.5rem;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .report-body {
+                padding: 1.2rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+    <p>
+        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+    </p>
+    <button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</aside>
+
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+    <style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+    <div class="dm-nav-inner">
+        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+        <ul class="dm-nav-links">
+            <li><a href="../../app/index.html">Browse</a></li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Disorders</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Mechanisms</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/modules/index.html">Modules</a></li>
+                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                        <li><a href="../../pages/genes/index.html">Genes</a></li>
+                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                        <li><a href="../../app/models/index.html">Computational models</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu active">
+                    <summary>Research</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                        <li><a href="../../pages/projects/index.html">Projects</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Data</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                        <li><a href="../../downloads/index.html">Downloads</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Docs</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../details/index.html">Documentation</a></li>
+                        <li><a href="../../contributing/index.html">How to contribute</a></li>
+                        <li><a href="../../elements/index.html">Schema</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        </ul>
+    </div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+
+    <div class="layout">
+        <main>
+            <div class="breadcrumb">
+                <a href="../../index.html">Home</a>
+                <span> / </span>
+                <a href="index.html">Deep Research</a>
+                <span> / </span>
+                <span>Giant Cell Fibroblastoma</span>
+            </div>
+
+            <header class="report-header">
+                <h1>Giant Cell Fibroblastoma</h1>
+                
+                <p class="report-subtitle">1. Disease Information</p>
+                
+                
+                <div class="report-date">2026-12-05</div>
+                
+                <div class="report-meta">
+                    <span class="provider-pill provider-claude-code">Claude Code</span>
+                    
+                    
+                    <span class="meta-chip">Model: claude-haiku-4-5-20251001, claude-opus-5[1m]</span>
+                    
+                    
+                    <span class="meta-chip">3 citations</span>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+                        <a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+                        <code>f452f0a9c7e3</code>
+                    </span>
+                    
+                </div>
+            </header>
+
+            <article class="report-body">
+                <h2>1. Disease Information</h2>
+<h3>Overview</h3>
+<p>Giant cell fibroblastoma is a rare, locally aggressive but <strong>non-metastasising</strong> fibroblastic/myofibroblastic neoplasm of the dermis and subcutis that arises predominantly in young children, is diffusely CD34-positive, and is driven by a somatic <code>COL1A1::PDGFB</code> gene fusion.</p>
+<p>The 2026 review by Nishio and Aoki (PMID <strong>42674819</strong>, DOI 10.21873/cgp.20607, <em>Cancer Genomics Proteomics</em>) defines it as "a locally aggressive but non-metastasizing mesenchymal neoplasm closely related to dermatofibrosarcoma protuberans (DFSP)."</p>
+<p>The NCI Thesaurus concept <strong>NCIT:C4700</strong> (retrieved from <code>api-evsrest.nci.nih.gov</code>) defines it as "A morphologic variant of dermatofibrosarcoma protuberans that is most often seen in childhood and is characterized by the presence of spindle-shaped fibroblastic cells, a storiform growth pattern, numerous multinucleated giant cells, wide vessel-like spaces, and extensive myxoid change."</p>
+<p><strong>Historical framing.</strong> The entity was first delineated by Shmookler and Enzinger; Dymock et al. (PMID <strong>3565673</strong>, <em>Am J Surg Pathol</em> 1987) describe it as "first described in 1983." Shmookler, Enzinger and Weiss (PMID <strong>2804904</strong>, <em>Cancer</em> 1989, DOI 10.1002/1097-0142(19891115)64:10&lt;2154::aid-cncr2820641030&gt;3.0.co;2-n) then analysed 28 cases and proposed, on clinical and morphologic grounds, that it is <strong>"a juvenile form of dermatofibrosarcoma protuberans."</strong> That hypothesis was confirmed molecularly by Simon et al. in 1997 (below). Jha, Moosavi and Fanburg-Smith (PMID <strong>17349565</strong>, <em>Ann Diagn Pathol</em> 2007, DOI 10.1016/j.anndiagpath.2006.12.010) concluded their 86-case AFIP series provides "even more convincing morphologic, immunophenotypic, and molecular evidence that GCF is on a spectrum with DFSP."</p>
+<h3>Key identifiers</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Identifier</th>
+<th>Source / caveat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MONDO</strong></td>
+<td><strong>None exists</strong> (use <a href="http://purl.obolibrary.org/obo/MONDO_0006209" target="_blank" rel="noopener noreferrer">MONDO:0006209</a> <code>fibroblastic neoplasm</code> as broadMatch; <a href="http://purl.obolibrary.org/obo/MONDO_0011934" target="_blank" rel="noopener noreferrer">MONDO:0011934</a> = DFSP)</td>
+<td>OLS4 MONDO query <code>numFound:0</code>; <a href="https://github.com/monarch-initiative/dismech/issues/19539">dismech#19539</a></td>
+</tr>
+<tr>
+<td><strong>NCIt</strong></td>
+<td><strong>C4700</strong> (Giant Cell Fibroblastoma) — parent C4683 (Dermatofibrosarcoma Protuberans)</td>
+<td>NCI EVS REST API</td>
+</tr>
+<tr>
+<td><strong>ICD-O-3</strong></td>
+<td><strong>8834/1</strong> (intermediate / uncertain malignant potential)</td>
+<td>NCIt C4700 property</td>
+</tr>
+<tr>
+<td><strong>ICD-11</strong></td>
+<td><strong>2E84.0</strong> per DermNet NZ; a separate search surfaced "FB51.Y &amp; XH9AV8." <strong>I could not retrieve a code directly from icd.who.int in this session — treat as unverified.</strong></td>
+<td><a href="https://dermnetnz.org/topics/giant-cell-fibroblastoma-pathology">DermNet</a></td>
+</tr>
+<tr>
+<td><strong>ICD-10</strong></td>
+<td>M72, D23 (listed by DermNet; these are descriptive proxies, not a dedicated GCF code)</td>
+<td><a href="https://dermnetnz.org/topics/giant-cell-fibroblastoma-pathology">DermNet</a></td>
+</tr>
+<tr>
+<td><strong>SNOMED CT</strong></td>
+<td><strong>128742004</strong> (Giant cell fibroblastoma); <strong>238863004</strong> (Giant cell fibroblastoma of skin); <strong>404010004</strong> (Dermatofibrosarcoma protuberans with giant cell fibroblastoma)</td>
+<td>OLS4 unrestricted search</td>
+</tr>
+<tr>
+<td><strong>UMLS CUI</strong></td>
+<td><strong>Conflicting.</strong> NCIt C4700 carries CUI <strong>C0406579</strong>; MedGen/OLS4 return <strong>C3693482</strong> for "Giant cell fibroblastoma" and <strong>C1275251</strong> for "Giant cell fibroblastoma with dermatofibrosarcoma protuberans." Both retrieved; flagged for curator resolution.</td>
+<td>NCI EVS REST; OLS4</td>
+</tr>
+<tr>
+<td><strong>MeSH</strong></td>
+<td>No dedicated descriptor. Falls under <strong>D018223 "Dermatofibrosarcoma,"</strong> whose scope note covers "pigmented, myxoid, <strong>giant cell</strong>, and fibrosarcomatous variants."</td>
+<td>OLS4</td>
+</tr>
+<tr>
+<td><strong>OMIM</strong></td>
+<td><strong>No GCF entry.</strong> The relevant entry is <strong>#607907 DERMATOFIBROSARCOMA PROTUBERANS; DFSP</strong>. (omim.org returned HTTP 403 in this session; the identifier is corroborated by multiple retrieved search results but I did not read the record directly.)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Orphanet</strong></td>
+<td><strong><a href="https://bioregistry.io/ORPHA:31112" target="_blank" rel="noopener noreferrer">ORPHA:31112</a></strong> is dermatofibrosarcoma protuberans (confirmed via EBI OLS EFO mapping <code>Orphanet:31112</code> → DFSP). <strong>No dedicated GCF ORPHA number was retrievable</strong>; orpha.net and the Orphanet API both blocked access (bot check / HTTP 401).</td>
+<td>EBI OLS</td>
+</tr>
+<tr>
+<td><strong>Wikidata</strong></td>
+<td>Q5558338 (giant-cell fibroblastoma)</td>
+<td>Search result</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Synonyms and alternative names</h3>
+<ul>
+<li><strong>Giant cell fibroblastoma (GCF)</strong> — preferred</li>
+<li><strong>Juvenile dermatofibrosarcoma protuberans</strong> / juvenile form of DFSP (Shmookler 1989, <a href="https://pubmed.ncbi.nlm.nih.gov/2804904/" target="_blank" rel="noopener noreferrer">PMID 2804904</a>; used as the title of the Dermatology Advisor clinical entry)</li>
+<li><strong>Juvenile variant of dermatofibrosarcoma protuberans</strong> (Hrudka et al., PMID <strong>36224038</strong>)</li>
+<li><strong>Pediatric counterpart of DFSP</strong> (dismech#19539)</li>
+<li>Historically misdiagnosed descriptors in the older literature include "sarcoma NOS" — Shmookler 1989 records misdiagnosis as sarcoma in a substantial minority of cases.</li>
+</ul>
+<p>Hybrid/related designations: <strong>"DFSP with giant cell fibroblastoma areas"</strong>, <strong>"hybrid GCF–DFSP"</strong> (SNOMED 404010004).</p>
+<h3>Information provenance</h3>
+<p>All content below is drawn from <strong>aggregated disease-level resources</strong> (ontologies, WHO/NCIt classifications, systematic literature reviews) and <strong>published individual case reports and institutional case series</strong>. There is <strong>no EHR-derived, registry-level dataset specific to GCF</strong> — SEER and national cancer registries code it within DFSP/dermatofibrosarcoma, so GCF-specific incidence cannot be extracted from them. The largest quantitative datasets available are:
+- Jha et al. 2007 — 86 consultation cases, AFIP archive (<a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>)
+- Santacruz et al. 2026 — 104 pediatric cases pooled from 52 published articles (PMID <strong>41457715</strong>, DOI 10.1111/pde.70116)
+- Shmookler et al. 1989 — 28 cases (<a href="https://pubmed.ncbi.nlm.nih.gov/2804904/" target="_blank" rel="noopener noreferrer">PMID 2804904</a>)
+- Terrier-Lacombe et al. 2003 — 28 pediatric DFSP/GCF/hybrid cases, French Federation of Cancer Centers Sarcoma Group (PMID <strong>12502925</strong>)</p>
+<hr />
+<h2>2. Etiology</h2>
+<h3>Disease causal factors</h3>
+<p><strong>Primary cause: a somatic, acquired, clonal gene fusion.</strong> GCF is caused by fusion of <code>COL1A1</code> (17q21.33) to <code>PDGFB</code> (22q13.1), arising either from a reciprocal/unbalanced <strong>t(17;22)</strong> translocation or from <strong>supernumerary ring chromosomes</strong> containing sequences from both loci.</p>
+<p>The landmark demonstration is Simon et al. (PMID <strong>8988177</strong>, <em>Nat Genet</em> 1997;15:95–98, DOI 10.1038/ng0197-95), whose abstract states that in DFSP "and its juvenile form, giant-cell fibroblastoma," "these rearrangements fuse the platelet-derived growth factor B-chain (PDGFB, c-sis proto-oncogene) and the collagen type I alpha 1 (COL1A1) genes," and that the fusion <strong>deletes exon 1 of PDGFB</strong>, thereby liberating the growth factor from its normal negative regulatory constraints.</p>
+<p><strong>There is no known environmental, infectious, toxic, dietary, radiation, or occupational cause of GCF.</strong> No retrieved source identifies any such exposure. Given the peak incidence in the first years of life and documented congenital cases (see §8), the initiating fusion event is likely to occur <em>in utero</em> or very early postnatally, though this is an <strong>inference</strong> from the age distribution, not a demonstrated finding.</p>
+<h3>Risk factors</h3>
+<p><strong>Genetic risk factors</strong>
+- <strong>Causal somatic driver:</strong> <code>COL1A1::PDGFB</code> fusion (see §4). Classified in ClinVar under the condition "Dermatofibrosarcoma protuberans" as a somatic fusion event (RCV000074299; the record itself was behind a reCAPTCHA in this session and could not be read directly).
+- <strong>No germline susceptibility locus, modifier gene, or GWAS signal for GCF was identified in any retrieved source.</strong> No GWAS Catalog entry; no ClinGen gene–disease validity curation for GCF.
+- <strong>Not a feature of any recognised cancer predisposition syndrome.</strong> No retrieved source links GCF to NF1, Li-Fraumeni, Gorlin, or any other syndrome.</p>
+<p><strong>Environmental risk factors</strong>
+- <strong>Age:</strong> the dominant risk factor. 62% of AFIP cases were &lt;10 years; 77% &lt;20 years (Jha 2007, <a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>).
+- <strong>Sex:</strong> male predominance. Jha 2007: <strong>60 male / 26 female (≈2.3:1)</strong>. Dymock 1987: 5 of 7 male (<a href="https://pubmed.ncbi.nlm.nih.gov/3565673/" target="_blank" rel="noopener noreferrer">PMID 3565673</a>). Nishio &amp; Aoki 2026 confirm "male predominance" (<a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID 42674819</a>).
+- <strong>No established role for trauma, prior radiation, UV exposure, smoking, diet, alcohol, or occupational exposure.</strong> Note the contrast with DFSP, where antecedent trauma/scar has been anecdotally reported; no equivalent association was retrieved for GCF.
+- <strong>Family history:</strong> no familial clustering of GCF was found in any retrieved source.</p>
+<p><strong>Protective factors</strong>
+- <strong>None identified, genetic or environmental.</strong> No protective variant, modifier allele, dietary factor, or lifestyle exposure has been reported. gnomAD is not informative because the driver is a somatic structural rearrangement, not an inherited allele.</p>
+<p><strong>Gene–environment interactions</strong>
+- <strong>None reported.</strong> CTD, PheGenI and GxE resources contain no GCF-specific interaction. The only plausible "environmental" modifier identified in the literature is <strong>iatrogenic</strong>: incomplete surgical excision strongly predicts local recurrence and, in some cases, recurrence as DFSP (see §6 and §11). That is a treatment-related, not an etiologic, interaction.</p>
+<hr />
+<h2>3. Phenotypes</h2>
+<p>GCF is a <strong>localised solid tumour</strong>, so its phenotype set is small, local, and dominated by the mass itself. There are no systemic, metabolic, neurologic, or laboratory manifestations.</p>
+<h3>Core phenotypes</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>Type</th>
+<th>Onset</th>
+<th>Severity</th>
+<th>Progression</th>
+<th>Frequency</th>
+<th>Suggested HPO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Painless subcutaneous/dermal mass</strong></td>
+<td>Clinical sign / physical manifestation</td>
+<td>Congenital to childhood; median ~6 y, 62% &lt;10 y</td>
+<td>Mild–moderate (local)</td>
+<td>Slowly progressive</td>
+<td><strong>Essentially 100%</strong> — the defining presentation</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0001482" target="_blank" rel="noopener noreferrer">HP:0001482</a></strong> (Subcutaneous nodule); <strong><a href="http://purl.obolibrary.org/obo/HP_0008069" target="_blank" rel="noopener noreferrer">HP:0008069</a></strong> (Neoplasm of the skin)</td>
+</tr>
+<tr>
+<td><strong>Slow growth over months–years</strong></td>
+<td>Clinical course</td>
+<td>Childhood</td>
+<td>Mild</td>
+<td>Progressive</td>
+<td>Near-universal</td>
+<td>— (use <a href="http://purl.obolibrary.org/obo/HP_0001482" target="_blank" rel="noopener noreferrer">HP:0001482</a> with progression qualifier)</td>
+</tr>
+<tr>
+<td><strong>Local recurrence after excision</strong></td>
+<td>Clinical outcome</td>
+<td>Post-treatment, months–years (one case at 15 years)</td>
+<td>Moderate</td>
+<td>Episodic/recurrent</td>
+<td><strong>36.5%</strong> (38/104, Santacruz 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/41457715/" target="_blank" rel="noopener noreferrer">PMID 41457715</a>); <strong>47%</strong> (Shmookler 1989, <a href="https://pubmed.ncbi.nlm.nih.gov/2804904/" target="_blank" rel="noopener noreferrer">PMID 2804904</a>); up to ~50% in review (Nishio &amp; Aoki 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID 42674819</a>)</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0010614" target="_blank" rel="noopener noreferrer">HP:0010614</a></strong> (Fibroma) as parent class; no specific term</td>
+</tr>
+<tr>
+<td><strong>Myxoid/gelatinous soft-tissue consistency</strong></td>
+<td>Physical/pathologic</td>
+<td>—</td>
+<td>Mild</td>
+<td>Stable</td>
+<td>Common</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0006769" target="_blank" rel="noopener noreferrer">HP:0006769</a></strong> (Myxoid subcutaneous tumors) — reasonable fit</td>
+</tr>
+<tr>
+<td><strong>Dermal plaque / infiltrative induration</strong></td>
+<td>Clinical sign</td>
+<td>Childhood</td>
+<td>Mild</td>
+<td>Progressive</td>
+<td>Variable; purely dermal in 3/86 (Jha 2007)</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0008069" target="_blank" rel="noopener noreferrer">HP:0008069</a></strong></td>
+</tr>
+<tr>
+<td><strong>Ulceration / bleeding of overlying skin</strong></td>
+<td>Clinical sign</td>
+<td>Usually late / large tumours</td>
+<td>Moderate–severe when present</td>
+<td>Episodic</td>
+<td><strong>Rare.</strong> Documented in a 56-year-old with spontaneous axillary bleeding (Castriconi 2015, PMID <strong>26017586</strong>) and in a 32-year-old with mild ulceration (Shi 2026, PMID <strong>42099066</strong>)</td>
+<td><strong><a href="http://purl.obolibrary.org/obo/HP_0200041" target="_blank" rel="noopener noreferrer">HP:0200041</a></strong> family / <strong><a href="http://purl.obolibrary.org/obo/HP_0011029" target="_blank" rel="noopener noreferrer">HP:0011029</a></strong> — not verified in this session; prefer free text</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Phenotype characteristics in detail</h3>
+<p><strong>Age of onset.</strong> Predominantly <strong>childhood</strong>, including <strong>congenital</strong> presentations.
+- Jha 2007 (<a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>): range <strong>6 months to 62 years</strong>; <strong>62% younger than 10 years</strong>, <strong>77% younger than 20 years</strong>.
+- Dymock 1987 (<a href="https://pubmed.ncbi.nlm.nih.gov/3565673/" target="_blank" rel="noopener noreferrer">PMID 3565673</a>): ages <strong>2–18 years</strong>, with <strong>six of seven younger than four years</strong>.
+- Terrier-Lacombe 2003 (<a href="https://pubmed.ncbi.nlm.nih.gov/12502925/" target="_blank" rel="noopener noreferrer">PMID 12502925</a>): five <em>pure</em> GCF cases aged <strong>2–8 years</strong>.
+- Nishio &amp; Aoki 2026 (<a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID 42674819</a>): "Peak incidence in first year of life."
+- <strong>Congenital case:</strong> Aliağaoğlu et al. (PMID <strong>16620223</strong>, <em>J Dermatol</em> 2006, DOI 10.1111/j.1346-8138.2006.00042.x) — a 5-month-old girl with a rapidly enlarging right scapular mass measuring <strong>12 × 10 × 8 cm</strong>, "the largest reported giant cell fibroblastoma in published literature at that time."
+- <strong>Adults do occur</strong>, and are a recognised diagnostic pitfall: Braswell et al. (PMID <strong>32163628</strong>, <em>J Cutan Pathol</em> 2020, DOI 10.1111/cup.13601); Hrudka et al. (<a href="https://pubmed.ncbi.nlm.nih.gov/36224038/" target="_blank" rel="noopener noreferrer">PMID 36224038</a>, a young man with a groin tumour); Shi et al. (<a href="https://pubmed.ncbi.nlm.nih.gov/42099066/" target="_blank" rel="noopener noreferrer">PMID 42099066</a>, a 32-year-old man); Pitchford et al. (PMID <strong>40525207</strong>, <em>JAAD Case Rep</em> 2025, a 51-year-old woman).</p>
+<p><strong>Severity.</strong> Mild to moderate. The lesion is typically <strong>1–5 cm</strong> (Dymock 1987, <a href="https://pubmed.ncbi.nlm.nih.gov/3565673/" target="_blank" rel="noopener noreferrer">PMID 3565673</a>), painless, and causes morbidity chiefly through local infiltration, cosmetic deformity, and the consequences of repeated surgery.</p>
+<p><strong>Progression.</strong> Slowly progressive and locally infiltrative. <strong>No metastatic progression has ever been documented for pure GCF</strong> — Shmookler 1989 (<a href="https://pubmed.ncbi.nlm.nih.gov/2804904/" target="_blank" rel="noopener noreferrer">PMID 2804904</a>): "metastasis was not detected"; Dymock 1987 (<a href="https://pubmed.ncbi.nlm.nih.gov/3565673/" target="_blank" rel="noopener noreferrer">PMID 3565673</a>): "none metastasized"; Nishio &amp; Aoki 2026 (<a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID 42674819</a>): no documented risk of distant metastasis or malignant potential.</p>
+<p><strong>Quality-of-life impact.</strong> <strong>No disease-specific QoL instrument data exist for GCF.</strong> No EQ-5D, SF-36, PROMIS or disease-specific PRO study was retrievable. This is a genuine evidence gap. The plausible QoL burden — repeated surgical procedures in young children, scarring at cosmetically sensitive sites, and anxiety from a 36.5% recurrence rate — is the stated rationale in Santacruz et al. 2026 (<a href="https://pubmed.ncbi.nlm.nih.gov/41457715/" target="_blank" rel="noopener noreferrer">PMID 41457715</a>) for preferring Mohs micrographic surgery, which "is an important consideration for GCF when logistically possible"; but no QoL measurement accompanies that recommendation.</p>
+<p><strong>Behavioural changes and laboratory abnormalities:</strong> <strong>not applicable.</strong> No behavioural phenotype, and no characteristic blood, urine, enzyme, or metabolic abnormality has been described. Routine laboratory work-up is normal.</p>
+<hr />
+<h2>4. Genetic / Molecular Information</h2>
+<h3>Causal gene (fusion)</h3>
+<p><strong><code>COL1A1::PDGFB</code></strong> — the defining somatic driver.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Gene</th>
+<th>HGNC</th>
+<th>Approved name</th>
+<th>Locus</th>
+<th>Entrez</th>
+<th>Ensembl</th>
+<th>OMIM</th>
+<th>UniProt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>COL1A1</strong></td>
+<td><a href="https://bioregistry.io/HGNC:2197" target="_blank" rel="noopener noreferrer">HGNC:2197</a></td>
+<td>collagen type I alpha 1 chain</td>
+<td>17q21.33</td>
+<td>1277</td>
+<td>ENSG00000108821</td>
+<td>120150</td>
+<td>P02452</td>
+</tr>
+<tr>
+<td><strong>PDGFB</strong></td>
+<td><a href="https://bioregistry.io/HGNC:8800" target="_blank" rel="noopener noreferrer">HGNC:8800</a></td>
+<td>platelet derived growth factor subunit B</td>
+<td>22q13.1</td>
+<td>5155</td>
+<td>ENSG00000100311</td>
+<td>190040</td>
+<td>P01127</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><em>(All fields retrieved from <code>rest.genenames.org/fetch/symbol/...</code>)</em></p>
+<p>NCIt C4700 explicitly records the molecular abnormality as "COL1A1-PDGFB Fusion Protein Expression," the associated gene as "COL1A1/PDGFB Fusion Gene," and the cytogenetic abnormality as <strong>t(17;22)(q22;q13)</strong>.</p>
+<h3>Chromosomal abnormalities</h3>
+<ul>
+<li><strong>t(17;22)(q22;q13)</strong> — the classical citation (NCIt C4700; Simon 1997, <a href="https://pubmed.ncbi.nlm.nih.gov/8988177/" target="_blank" rel="noopener noreferrer">PMID 8988177</a>). <strong>Note a nomenclature discrepancy:</strong> Nishio &amp; Aoki 2026 (<a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID 42674819</a>) write the hallmark as "a balanced or unbalanced <strong>t(17;22)(q21;q13)</strong>." Since HGNC places COL1A1 at <strong>17q21.33</strong>, the q21 designation is the cytogenetically accurate one; q22 persists from the older literature. Both should be indexed.</li>
+<li><strong>Supernumerary ring chromosomes</strong> derived from chromosomes 17 and 22 — an alternative, and in adults the predominant, structural form (Simon 1997, <a href="https://pubmed.ncbi.nlm.nih.gov/8988177/" target="_blank" rel="noopener noreferrer">PMID 8988177</a>).</li>
+<li><strong>Age-related structural pattern.</strong> Maire et al. (PMID <strong>12034531</strong>, <em>Cancer Genet Cytogenet</em> 2002, DOI 10.1016/s0165-4608(01)00617-3) analysed a 5-year-old's tumour with both GCF and Bednar (pigmented) components carrying a <code>der(22)t(17;22)</code>, and reported: <strong>"All the infantile cases, either DP, GCF, or mixed BT-GCF…contained translocation derivatives but not ring chromosomes. All the ring chromosomes were observed in adult cases."</strong> This is a directly relevant, GCF-specific finding — paediatric GCF carries linear translocation derivatives; adult DFSP-spectrum tumours carry rings.</li>
+<li><strong>Genomic gains of the fusion</strong> mark progression (see below).</li>
+<li><strong>Secondary cytogenetic events</strong> (reported in fibrosarcomatous DFSP, not in pure GCF): coamplification of 12q15 and 12p13 with homozygous <strong>CDKN2A/CDKN2B</strong> deletion — Lu et al. (PMID <strong>35171326</strong>, <em>Virchows Arch</em> 2022, DOI 10.1007/s00428-022-03297-5), where "these genetic alterations were restricted to the fibrosarcomatous component."</li>
+</ul>
+<h3>Pathogenic variants — structure, classification, origin</h3>
+<p><strong>Variant type/class:</strong> <strong>structural variant — balanced or unbalanced reciprocal translocation / ring chromosome producing an in-frame gene fusion.</strong> It is not a missense, nonsense, frameshift, or splice-site variant.</p>
+<p><strong>Breakpoint architecture.</strong>
+- <strong>PDGFB breakpoint is essentially invariant: intron 1</strong>, so the fusion transcript joins to <strong>PDGFB exon 2</strong> (Nishio &amp; Aoki 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID 42674819</a>: "PDGFB: consistently in intron 1"). Independent confirmation from GCF-specific cases:
+  - COL1A1 <strong>exon 29</strong> → PDGFB <strong>exon 2</strong>, in a paediatric GCF with a Bednar component (Maire 2002, <a href="https://pubmed.ncbi.nlm.nih.gov/12034531/" target="_blank" rel="noopener noreferrer">PMID 12034531</a>).
+  - COL1A1 <strong>exon 26</strong> → PDGFB <strong>exon 2</strong>, in a 2-year-old girl's postsacrococcygeal GCF — Kashima et al. (PMID <strong>16634907</strong>, <em>Br J Dermatol</em> 2006, DOI 10.1111/j.1365-2133.2006.07146.x) report "fusion of collagen type Ialpha1 exon 26 with PDGF-B chain exon 2."
+- <strong>COL1A1 breakpoint is highly variable</strong>, spanning <strong>exon 6 to exon 49</strong> (Nishio &amp; Aoki 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID 42674819</a>). This variability is the direct reason multiplex RT-PCR requires a panel of COL1A1 forward primers against a single PDGFB exon-2 reverse primer (see §10).</p>
+<p><strong>Variant classification.</strong> ACMG/AMP germline criteria <strong>do not apply</strong>. The appropriate framework is the ACMG/AMP/CAP/ASCO <strong>somatic variant tier system</strong>, under which <code>COL1A1::PDGFB</code> is a <strong>Tier I, Level A</strong> alteration — diagnostic of the DFSP/GCF spectrum and predictive of imatinib benefit. ClinVar records the event under RCV000074299 for "Dermatofibrosarcoma protuberans."</p>
+<p><strong>Allele frequency in population databases:</strong> <strong>Not applicable / zero.</strong> Being a somatic rearrangement acquired in tumour tissue, it has no gnomAD, 1000 Genomes, ExAC, TOPMed or dbSNP allele frequency.</p>
+<p><strong>Somatic vs germline:</strong> <strong>Somatic, exclusively.</strong> No germline <code>COL1A1::PDGFB</code> has been reported and the fusion is not constitutional. COSMIC/ICGC index it as a somatic fusion.</p>
+<p><strong>Functional consequence:</strong> <strong>Gain of function / deregulated overexpression (not loss of function, not dominant-negative).</strong> The mechanism is promoter/regulatory substitution: the strong, constitutively active COL1A1 promoter drives PDGFB, while loss of PDGFB exon 1 removes its normal translational and post-transcriptional repression. Simon 1997 (<a href="https://pubmed.ncbi.nlm.nih.gov/8988177/" target="_blank" rel="noopener noreferrer">PMID 8988177</a>): the fusion "deletes exon 1 of PDGFB, thereby liberating the growth factor from regulatory constraints."</p>
+<h3>Alternative and rare fusions</h3>
+<p>Approximately 4–10% of DFSP-spectrum tumours lack the canonical fusion. Das and Ahlawat (PMID <strong>41356086</strong>, <em>World J Clin Cases</em> 2025;13(33):113167, DOI 10.12998/wjcc.v13.i33.113167) tabulate the alternatives:</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Fusion</th>
+<th>Approximate frequency</th>
+<th>Clinical correlate</th>
+<th>Imatinib sensitivity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>COL1A1::PDGFB</code></td>
+<td><strong>90–96%</strong></td>
+<td>Classic DFSP and GCF</td>
+<td>Excellent</td>
+</tr>
+<tr>
+<td><code>COL1A2::PDGFB</code></td>
+<td>&lt;5%</td>
+<td>Classic morphology, superficial</td>
+<td>Excellent</td>
+</tr>
+<tr>
+<td><code>COL6A3::PDGFD</code></td>
+<td>&lt;5%</td>
+<td>Female trunk/breast predilection</td>
+<td>Strong</td>
+</tr>
+<tr>
+<td><code>EMILIN2::PDGFD</code></td>
+<td>&lt;5%</td>
+<td>Male, subcutaneous, often fibrosarcomatous</td>
+<td>Presumed similar</td>
+</tr>
+<tr>
+<td><code>EMILIN1::PDGFD</code>, <code>TNC::PDGFD</code></td>
+<td>&lt;1% each</td>
+<td>Rare; TNC fusion in FS-DFSP</td>
+<td>Under investigation</td>
+</tr>
+<tr>
+<td><code>FBN1::CSAD</code>, <code>MAP3K7CL::ERG</code>, <code>SLC2A5::BTBD7</code>, <code>LARGE1::PRKCA</code></td>
+<td>&lt;1% each</td>
+<td>FS-DFSP; recently described</td>
+<td>Unknown</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>Das &amp; Ahlawat caution that standard FISH and PCR "will miss non-COL1A1::PDGFB fusions." Note: that editorial <strong>does not specifically mention GCF</strong>. A <code>COL3A1::PDGFB</code> fusion was however reported in a paediatric DFSP cohort — Zhang et al. (PMID <strong>36776313</strong>, <em>Front Oncol</em> 2023, DOI 10.3389/fonc.2023.1017154) analysed 66 paediatric DFSP cases and detected "one novel COL3A1-PDGFB fusion."</p>
+<h3>Modifier genes</h3>
+<p><strong>None established for GCF.</strong> The best-characterised genetic <em>modifier of behaviour</em> is <strong>copy number of the fusion gene itself</strong> rather than a separate locus — see §6.</p>
+<h3>Epigenetic information</h3>
+<p><strong>No GCF-specific DNA methylation, histone modification, or chromatin study was retrievable.</strong> ENCODE, Roadmap Epigenomics, MethBase and DiseaseMeth contain no GCF dataset. This is a genuine gap. (By analogy, DNA-methylation classifiers have been applied to other sarcomas, but no retrieved source applies one to GCF.)</p>
+<hr />
+<h2>5. Environmental Information</h2>
+<ul>
+<li><strong>Environmental factors:</strong> <strong>None identified.</strong> No toxin, radiation, pollutant, or occupational exposure has been linked to GCF in any retrieved source. CTD and EPA resources contain no GCF association.</li>
+<li><strong>Lifestyle factors:</strong> <strong>Not applicable.</strong> Given that the modal patient is a child under 10, smoking, alcohol, diet and exercise are not meaningful exposure variables. No study has examined them.</li>
+<li><strong>Infectious agents:</strong> <strong>None.</strong> No bacterial, viral, fungal or parasitic agent has been implicated. There is no oncogenic virus association (contrast with, e.g., HHV-8/Kaposi sarcoma or EBV/smooth muscle tumours).</li>
+</ul>
+<p>This section is genuinely empty, and that emptiness is itself informative for the knowledge base: GCF is a purely genetically driven neoplasm with no known environmental contribution.</p>
+<hr />
+<h2>6. Mechanism / Pathophysiology</h2>
+<h3>Ordered causal chain</h3>
+<ol>
+<li><strong>A somatic structural rearrangement occurs in a dermal/subcutaneous fibroblast</strong> — either a reciprocal or unbalanced <strong>t(17;22)(q21~q22;q13)</strong> or, in older patients, formation of a <strong>supernumerary ring chromosome</strong> containing 17q and 22q material. <em>(Demonstrated: Simon 1997, <a href="https://pubmed.ncbi.nlm.nih.gov/8988177/" target="_blank" rel="noopener noreferrer">PMID 8988177</a>; Maire 2002, <a href="https://pubmed.ncbi.nlm.nih.gov/12034531/" target="_blank" rel="noopener noreferrer">PMID 12034531</a>.)</em> This <strong>leads to</strong> →</li>
+<li><strong>An in-frame <code>COL1A1::PDGFB</code> fusion gene</strong>, joining a variable COL1A1 exon (exon 6–49) to <strong>PDGFB exon 2</strong>, with <strong>deletion of PDGFB exon 1</strong>. <em>(Demonstrated: Simon 1997, <a href="https://pubmed.ncbi.nlm.nih.gov/8988177/" target="_blank" rel="noopener noreferrer">PMID 8988177</a>; Nishio &amp; Aoki 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID 42674819</a>.)</em> This <strong>results in</strong> →</li>
+<li><strong>Transcriptional capture of PDGFB by the strong, constitutively active COL1A1 promoter, combined with loss of the exon-1-encoded negative regulatory element.</strong> Simon 1997 states the fusion "deletes exon 1 of PDGFB, thereby liberating the growth factor from regulatory constraints." This <strong>leads to</strong> →</li>
+<li><strong>Ectopic, unscheduled, high-level production of a COL1A1–PDGFB chimeric precursor protein</strong>, which <strong>is proteolytically processed to</strong> →</li>
+<li><strong>Mature, fully functional PDGF-BB homodimer.</strong> Shimizu et al. (PMID <strong>10446987</strong>, <em>Cancer Res</em> 1999;59:3719–23) showed by pulse-chase that "the COLIA1/PDGFB precursor was processed to an end product that was indistinguishable from wild-type PDGF-BB." This <strong>results in</strong> →</li>
+<li><strong>Autocrine and paracrine activation of PDGF receptor β (PDGFRB) tyrosine kinase</strong> on the tumour fibroblasts themselves and on neighbouring stromal cells. Kashima et al. (<a href="https://pubmed.ncbi.nlm.nih.gov/16634907/" target="_blank" rel="noopener noreferrer">PMID 16634907</a>) demonstrated PDGFR α and β protein expression <em>in the GCF tissue itself</em>, concluding that PDGF and its receptors "contribute to development through autocrine and paracrine mechanisms." This <strong>leads to</strong> →</li>
+<li><strong>Constitutive downstream signalling through RAS–MAPK/ERK, PI3K–AKT and PLCγ cascades</strong> — the canonical PDGFRB effector arms. Nishio &amp; Aoki 2026 (<a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID 42674819</a>) state the fusion "leads to the upregulation of PDGFRB signaling through an autocrine activating loop." <em>(The specific downstream cascade assignment is </em><em>inferred</em><em> from canonical PDGFRB biology and from the reversibility of transformation by PDGFR kinase inhibition, rather than directly mapped in GCF tissue.)</em> This <strong>results in</strong> →</li>
+<li><strong>Fibroblast morphological transformation, growth-factor independence, and increased proliferation.</strong> Shimizu 1999: "expression of the fusion protein led to morphological transformation and increased growth rate of these cells" in NIH3T3; the PDGFR kinase inhibitor <strong>CGP57148B (the compound that became imatinib)</strong> "reversed the transformed phenotype and reduced the growth rate of COLIA1/PDGFB-expressing cells but had no effects on control cells." Greco et al. (PMID <strong>9771975</strong>, <em>Oncogene</em> 1998, DOI 10.1038/sj.onc.1202051) independently showed DFSP DNA "induced the formation of transformed foci" in NIH3T3 transfection assays. This <strong>leads to</strong> →</li>
+<li><strong>Clonal expansion of CD34-positive spindle and stellate fibroblasts within the dermis and subcutis</strong>, which <strong>produces</strong> →</li>
+<li>
+<p><strong>The characteristic GCF tissue architecture</strong> — a relatively hypocellular proliferation of bland spindled/stellate cells in a myxoid-to-collagenous stroma, infiltrating subcutaneous fat in a <strong>honeycomb</strong> pattern and along septa in a <strong>parallel</strong> pattern (Jha 2007, <a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>), with →</p>
+<p><strong>Branch A — the giant cell / pseudovascular phenotype (what makes this GCF rather than DFSP):</strong>
+10a. <strong>Aberrant nuclear division without cytokinesis</strong> in a subset of tumour fibroblasts. Pinto et al. (PMID <strong>1369800</strong>, <em>Mod Pathol</em> 1992) found by electron microscopy "segmentation of the nuclei with multiple centrioles, suggesting that an abnormality in the division of the tumour cells may be the mechanism for the formation of the giant cells." <strong>This leads to</strong> →
+10b. <strong>Formation of "floret-like" pseudo-multinucleated giant cells</strong> — which on EM prove to be a <strong>single, excessively convoluted, multilobed nucleus</strong>, not true multinucleation. <strong>These cells then</strong> →
+10c. <strong>Line slit-like, sinusoidal, "angiectoid" pseudovascular spaces</strong> as a continuous or discontinuous layer. Díaz-Cascajo et al. (PMID <strong>8879306</strong>, <em>Am J Dermatopathol</em> 1996, DOI 10.1097/00000372-199608000-00013) describe "a proliferation of spindle-shaped cells intermixed with pseudovascular channels called 'angiectoid spaces.'" These spaces are <strong>not endothelial-lined</strong> — they are CD31/CD34-discordant (giant cells CD34+, vascular markers negative; Jha 2007, <a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>). <em>(Why the fusion specifically produces this phenotype in children but a storiform phenotype in adults is </em><em>not mechanistically established</em><em> — it is an open question.)</em></p>
+<p><strong>Branch B — progression to DFSP (the dosage branch):</strong>
+10d. <strong>Acquisition of additional genomic copies of the <code>COL1A1-PDGFB</code> fusion</strong> (via ring chromosome amplification or extra translocation derivatives) <strong>leads to</strong> increased fusion dosage, <strong>which results in</strong> →
+10e. <strong>Transition to the hypercellular, storiform DFSP morphology.</strong> Macarenco et al. (PMID <strong>18069662</strong>, <em>Genes Chromosomes Cancer</em> 2008, DOI 10.1002/gcc.20530) studied four pure GCF and nine hybrid lesions by FISH and found <strong>"Genomic gains of COL1A1-PDGFB were found predominantly in the DFSP component"</strong> of hybrids but <strong>not</strong> in pure GCF. Nishio &amp; Aoki 2026 restate: "Genomic gains of COL1A1-PDGFB are absent in pure GCF but present in the DFSP component of hybrid lesions, suggesting that these gains are associated with the histological evolution of GCF into DFSP." Clinically witnessed by Alguacil-Garcia (PMID <strong>2069214</strong>, <em>Am J Surg Pathol</em> 1991), where a paediatric GCF "recurred 15 years later as typical dermatofibrosarcoma protuberans." <strong>This may further lead to</strong> →
+10f. <strong>Fibrosarcomatous transformation (rare, and not documented in pure GCF)</strong> — requiring additional hits including <strong>CDKN2A/2B homozygous deletion</strong> and 12q/12p coamplification (Lu 2022, <a href="https://pubmed.ncbi.nlm.nih.gov/35171326/" target="_blank" rel="noopener noreferrer">PMID 35171326</a>), and 22q loss with an EMT-like transcriptional programme. This <strong>results in</strong> acquisition of genuine metastatic potential and <strong>reduced imatinib durability</strong>.</p>
+</li>
+<li>
+<p><strong>Clinically, steps 9–10c manifest as</strong> a painless, slowly enlarging, poorly circumscribed dermal/subcutaneous mass; steps 10d–10e manifest as <strong>local recurrence, sometimes with a changed (DFSP) histology</strong>; step 10f, if reached, manifests as <strong>metastatic disease</strong>.</p>
+</li>
+</ol>
+<h3>Upstream vs downstream</h3>
+<ul>
+<li><strong>Upstream (initiating, obligate):</strong> the t(17;22)/ring rearrangement → <code>COL1A1::PDGFB</code> fusion → PDGF-BB overproduction → PDGFRB activation. <strong>This is the therapeutic target.</strong></li>
+<li><strong>Downstream (consequential, modifiable):</strong> fibroblast proliferation, ECM/myxoid stroma deposition, honeycomb fat infiltration, giant cell formation, pseudovascular space formation.</li>
+<li><strong>Progression modifiers (secondary, acquired):</strong> fusion copy-number gain → DFSP morphology; CDKN2A/2B loss + 12q/12p amplification → fibrosarcomatous transformation.</li>
+</ul>
+<h3>Molecular pathways (with pathway-resource mapping)</h3>
+<ul>
+<li><strong>PDGF signalling pathway</strong> — KEGG hsa04010 (MAPK), hsa04151 (PI3K-Akt), Reactome <strong>R-HSA-186797 "Signaling by PDGF."</strong> Directly implicated.</li>
+<li><strong>RAS–MAPK/ERK</strong> — downstream of PDGFRB; inferred.</li>
+<li><strong>PI3K–AKT–mTOR</strong> — downstream of PDGFRB; inferred.</li>
+<li><strong>PLCγ/PKC</strong> — note that <code>PRKCA</code> was among the genes characteristically expressed in DFSP by expression profiling (Linn et al., PMID <strong>14633610</strong>, <em>Am J Pathol</em> 2003, DOI 10.1016/S0002-9440(10)63593-6), and <code>LARGE1::PRKCA</code> appears as a rare alternative fusion (Das &amp; Ahlawat 2025, <a href="https://pubmed.ncbi.nlm.nih.gov/41356086/" target="_blank" rel="noopener noreferrer">PMID 41356086</a>).</li>
+<li><strong>Collagen biosynthesis / ECM organisation</strong> — Reactome R-HSA-1474290; COL1A1 is the 5′ partner, and the tumour's collagenous/myxoid stroma reflects an active fibroblastic ECM programme.</li>
+<li><strong>Wnt, Hedgehog, Notch, JAK-STAT:</strong> <strong>no evidence of involvement in GCF</strong> in any retrieved source.</li>
+</ul>
+<h3>Cellular processes</h3>
+<ul>
+<li><strong>Cell cycle dysregulation / growth-factor-independent proliferation</strong> — demonstrated (Shimizu 1999, <a href="https://pubmed.ncbi.nlm.nih.gov/10446987/" target="_blank" rel="noopener noreferrer">PMID 10446987</a>).</li>
+<li><strong>Abnormal mitosis / cytokinesis failure</strong> producing multilobed nuclei — demonstrated by EM (Pinto 1992, <a href="https://pubmed.ncbi.nlm.nih.gov/1369800/" target="_blank" rel="noopener noreferrer">PMID 1369800</a>).</li>
+<li><strong>Infiltrative migration</strong> along fat lobules (honeycomb) and fibrous septa (parallel) — Jha 2007 (<a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>).</li>
+<li><strong>Apoptosis, autophagy, senescence:</strong> no GCF-specific data.</li>
+<li><strong>Mitotic activity is characteristically low</strong> and <strong>necrosis is absent</strong> in pure GCF (Nishio &amp; Aoki 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID 42674819</a>) — distinguishing it from true sarcomas.</li>
+</ul>
+<h3>Protein dysfunction</h3>
+<p>The COL1A1–PDGFB chimeric protein is a <strong>secreted, processed growth-factor precursor</strong>, not a misfolded or aggregating protein. Its "dysfunction" is purely one of <strong>ectopic, unregulated expression and normal processing to a normal effector</strong>: Shimizu 1999 showed the end product was "indistinguishable from wild-type PDGF-BB." UniProt entries: COL1A1 <strong>P02452</strong>, PDGFB <strong>P01127</strong>. No GCF-specific structure is in the PDB; AlphaFold models exist for the wild-type partners only.</p>
+<h3>Metabolic and biochemical abnormalities</h3>
+<p><strong>None characteristic.</strong> No enzyme deficiency, no receptor loss-of-function, no ion-channel defect, no metabolic derangement. HMDB, BRENDA and KEGG contain no GCF-specific entry. Serum chemistry is normal.</p>
+<h3>Immune system involvement</h3>
+<p>Limited but real. Jha et al. (<a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>) report a histologic feature <strong>specific to GCF and absent in DFSP</strong>: "peculiar <strong>perivascular lymphocytes in an onionskin pattern</strong> in GCF, not observed in DFSP." This indicates a reproducible perivascular lymphocytic host response whose functional significance is <strong>unstudied</strong>. There is <strong>no autoimmunity, no immunodeficiency, and no established chronic inflammatory driver</strong>. The broader canine STS work (Das et al., PMID <strong>37369741</strong>) identified a transcriptomic subset with "high T-cell infiltration," but that is in dogs and not GCF-specific.</p>
+<h3>Tissue damage mechanisms</h3>
+<p>The dominant mechanism is <strong>mechanical/infiltrative displacement and entrapment</strong> of normal dermis, subcutaneous fat, and occasionally superficial skeletal muscle (5 of 86 AFIP cases involved superficial skeletal muscle; Jha 2007, <a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>). Ischaemia, oxidative stress, necrosis and fibrosis are <strong>not</strong> features — necrosis is characteristically absent (Nishio &amp; Aoki 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID 42674819</a>). Intralesional haemorrhage is reported (Jha 2007).</p>
+<h3>Molecular profiling</h3>
+<p><strong>Transcriptomics.</strong> No GCF-only transcriptome exists; the best proxy is DFSP:
+- Linn et al. (<a href="https://pubmed.ncbi.nlm.nih.gov/14633610/" target="_blank" rel="noopener noreferrer">PMID 14633610</a>, <em>Am J Pathol</em> 2003) profiled nine DFSP by cDNA microarray and array CGH: DFSP "were readily distinguished from 27 other soft tissue neoplasms by their distinctive expression patterns," with characteristic genes including <strong>"PDGF beta and its receptor, PDGFRB, APOD, MEOX1, PLA2R, and PRKCA."</strong> Array CGH showed "large areas of chromosomes 17q and 22q, bounded by COL1A1 and PDGF beta, were amplified with correspondingly elevated gene expression." <em>(This is the direct molecular correlate of Branch B above.)</em>
+- Peng, Zhang and Li (PMID <strong>37115997</strong>, <em>Dermatol Surg</em> 2023, DOI 10.1097/DSS.0000000000003771) applied bulk RNA-seq with STAR-Fusion: <strong>"28/30 CD34(+) cases were positive for COL1A1-PDGFB,"</strong> with <strong>406 upregulated and 543 downregulated genes</strong> versus normal dermis; six of the top ten upregulated genes had neural characteristics, supporting that "DFSP showed fibroblastic activity and neural features, which validated DFSP's fibroblast origin and tendency of neural differentiation."</p>
+<p><strong>Proteomics, metabolomics, lipidomics:</strong> <strong>no GCF data</strong> in PRIDE, ProteomeXchange, MetaboLights, Metabolomics Workbench, HMDB, LIPID MAPS, or METLIN that was retrievable. Genuine gaps.</p>
+<p><strong>Genomic structural features:</strong> covered above (t(17;22), rings, fusion copy gain, 22q loss in FS progression, CDKN2A/2B deletion).</p>
+<p><strong>Single-cell and spatial transcriptomics:</strong> <strong>no GCF study retrievable.</strong> Human Cell Atlas, Single Cell Portal, CELLxGENE contain no GCF dataset. Genuine gap.</p>
+<p><strong>Functional genomics screens (CRISPR/RNAi):</strong> <strong>no GCF-specific DepMap line or screen.</strong> The functional evidence base is the classical NIH3T3 transfection/transformation work (Greco 1998, <a href="https://pubmed.ncbi.nlm.nih.gov/9771975/" target="_blank" rel="noopener noreferrer">PMID 9771975</a>; Shimizu 1999, <a href="https://pubmed.ncbi.nlm.nih.gov/10446987/" target="_blank" rel="noopener noreferrer">PMID 10446987</a>).</p>
+<h3>Suggested ontology terms for mechanism</h3>
+<p><strong>GO Biological Process:</strong> <a href="http://purl.obolibrary.org/obo/GO_0048008" target="_blank" rel="noopener noreferrer">GO:0048008</a> (platelet-derived growth factor receptor signaling pathway); <a href="http://purl.obolibrary.org/obo/GO_0008284" target="_blank" rel="noopener noreferrer">GO:0008284</a> (positive regulation of cell population proliferation); <a href="http://purl.obolibrary.org/obo/GO_0007265" target="_blank" rel="noopener noreferrer">GO:0007265</a> (Ras protein signal transduction); <a href="http://purl.obolibrary.org/obo/GO_0043410" target="_blank" rel="noopener noreferrer">GO:0043410</a> (positive regulation of MAPK cascade); <a href="http://purl.obolibrary.org/obo/GO_0030335" target="_blank" rel="noopener noreferrer">GO:0030335</a> (positive regulation of cell migration); <a href="http://purl.obolibrary.org/obo/GO_0030198" target="_blank" rel="noopener noreferrer">GO:0030198</a> (extracellular matrix organization); <a href="http://purl.obolibrary.org/obo/GO_0000281" target="_blank" rel="noopener noreferrer">GO:0000281</a> (mitotic cytokinesis) — relevant to the giant-cell/cytokinesis-failure branch; <a href="http://purl.obolibrary.org/obo/GO_0006366" target="_blank" rel="noopener noreferrer">GO:0006366</a> (transcription by RNA polymerase II) — promoter capture.
+<strong>GO Molecular Function:</strong> <a href="http://purl.obolibrary.org/obo/GO_0005161" target="_blank" rel="noopener noreferrer">GO:0005161</a> (platelet-derived growth factor receptor binding); <a href="http://purl.obolibrary.org/obo/GO_0008083" target="_blank" rel="noopener noreferrer">GO:0008083</a> (growth factor activity); <a href="http://purl.obolibrary.org/obo/GO_0004714" target="_blank" rel="noopener noreferrer">GO:0004714</a> (transmembrane receptor protein tyrosine kinase activity).
+<strong>GO Cellular Component:</strong> <a href="http://purl.obolibrary.org/obo/GO_0005576" target="_blank" rel="noopener noreferrer">GO:0005576</a> (extracellular region); <a href="http://purl.obolibrary.org/obo/GO_0005788" target="_blank" rel="noopener noreferrer">GO:0005788</a> (endoplasmic reticulum lumen) — chimeric precursor processing; <a href="http://purl.obolibrary.org/obo/GO_0005795" target="_blank" rel="noopener noreferrer">GO:0005795</a> (Golgi stack); <a href="http://purl.obolibrary.org/obo/GO_0005813" target="_blank" rel="noopener noreferrer">GO:0005813</a> (centrosome) — per the "multiple centrioles" EM finding; <a href="http://purl.obolibrary.org/obo/GO_0005634" target="_blank" rel="noopener noreferrer">GO:0005634</a> (nucleus); <a href="http://purl.obolibrary.org/obo/GO_0005581" target="_blank" rel="noopener noreferrer">GO:0005581</a> (collagen trimer); <a href="http://purl.obolibrary.org/obo/GO_0031012" target="_blank" rel="noopener noreferrer">GO:0031012</a> (extracellular matrix).
+<strong>CL:</strong> <a href="http://purl.obolibrary.org/obo/CL_0000057" target="_blank" rel="noopener noreferrer">CL:0000057</a> (fibroblast); <a href="http://purl.obolibrary.org/obo/CL_0002620" target="_blank" rel="noopener noreferrer">CL:0002620</a> (skin fibroblast); <a href="http://purl.obolibrary.org/obo/CL_0000499" target="_blank" rel="noopener noreferrer">CL:0000499</a> (stromal cell).
+<strong>CHEBI:</strong> <a href="http://purl.obolibrary.org/obo/CHEBI_45783" target="_blank" rel="noopener noreferrer">CHEBI:45783</a> (imatinib); <a href="http://purl.obolibrary.org/obo/CHEBI_28748" target="_blank" rel="noopener noreferrer">CHEBI:28748</a> (doxorubicin, for FS progression).</p>
+<hr />
+<h2>7. Anatomical Structures Affected</h2>
+<h3>Organ level</h3>
+<p><strong>Primary organ: skin and subcutaneous soft tissue.</strong> NCIt C4700 lists the primary anatomic sites as <strong>"Skin, Soft Tissue, Dermis."</strong></p>
+<p>Jha et al. (<a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>), 86 cases, depth distribution:
+- <strong>Dermal and subcutaneous</strong> — the large majority
+- <strong>Purely dermal</strong> — 3 cases
+- <strong>Involving superficial skeletal muscle</strong> — 5 cases</p>
+<p><strong>Body system involved: integumentary system</strong>, with <strong>musculoskeletal (soft tissue)</strong> involvement at the deep margin in a minority.</p>
+<p><strong>Secondary organ involvement: essentially none.</strong> No metastasis has been documented for pure GCF (Shmookler 1989, <a href="https://pubmed.ncbi.nlm.nih.gov/2804904/" target="_blank" rel="noopener noreferrer">PMID 2804904</a>; Dymock 1987, <a href="https://pubmed.ncbi.nlm.nih.gov/3565673/" target="_blank" rel="noopener noreferrer">PMID 3565673</a>; Nishio &amp; Aoki 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID 42674819</a>). The exception is the rare FS-transformed DFSP end of the spectrum, where lung metastasis is documented (Lu 2022, <a href="https://pubmed.ncbi.nlm.nih.gov/35171326/" target="_blank" rel="noopener noreferrer">PMID 35171326</a> — a 53-year-old with pulmonary metastasis from FS-DFSP).</p>
+<p><strong>One exceptional co-occurrence:</strong> a scalp GCF coexisting with <strong>encephalocele</strong> — only the second such report, per a PMC case report (PMC3987552), citing Hirokawa et al. (PMID <strong>9725797</strong>) as the first. This is anecdotal and should not be treated as a disease association.</p>
+<h3>Anatomical sites and localisation</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Site</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Trunk (back, chest wall)</strong> — most common</td>
+<td>Nishio &amp; Aoki 2026 (<a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID 42674819</a>): "Primarily trunk, groin, and axillary regions"; Jha 2007 (<a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>) — back and thigh most common</td>
+</tr>
+<tr>
+<td><strong>Thigh (especially posterior)</strong></td>
+<td>Jha 2007 (<a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>)</td>
+</tr>
+<tr>
+<td><strong>Inguinal/groin region</strong></td>
+<td>Hrudka 2022 (<a href="https://pubmed.ncbi.nlm.nih.gov/36224038/" target="_blank" rel="noopener noreferrer">PMID 36224038</a>) — groin; Shi 2026 (<a href="https://pubmed.ncbi.nlm.nih.gov/42099066/" target="_blank" rel="noopener noreferrer">PMID 42099066</a>) — left upper thigh/groin</td>
+</tr>
+<tr>
+<td><strong>Axilla</strong></td>
+<td>Castriconi 2015 (<a href="https://pubmed.ncbi.nlm.nih.gov/26017586/" target="_blank" rel="noopener noreferrer">PMID 26017586</a>) — right axilla</td>
+</tr>
+<tr>
+<td><strong>Shoulder / scapular region</strong></td>
+<td>Aliağaoğlu 2006 (<a href="https://pubmed.ncbi.nlm.nih.gov/16620223/" target="_blank" rel="noopener noreferrer">PMID 16620223</a>) — right scapula, congenital</td>
+</tr>
+<tr>
+<td><strong>Posterior neck</strong></td>
+<td>Case-series literature</td>
+</tr>
+<tr>
+<td><strong>Postsacrococcygeal region</strong></td>
+<td>Kashima 2006 (<a href="https://pubmed.ncbi.nlm.nih.gov/16634907/" target="_blank" rel="noopener noreferrer">PMID 16634907</a>) — 2-year-old girl</td>
+</tr>
+<tr>
+<td><strong>Perineum / vulva</strong></td>
+<td>Pascual et al. (PMID <strong>21319518</strong>, <em>Eur J Gynaecol Oncol</em> 2010) — 5.7 cm vulvar tumour in a 38-year-old with DFSP + GCF areas</td>
+</tr>
+<tr>
+<td><strong>Breast (including subareolar, in children)</strong></td>
+<td>Case report literature on GCF of the breast in a child</td>
+</tr>
+<tr>
+<td><strong>Head and neck — rare</strong></td>
+<td>Lyu et al. (PMID <strong>35325948</strong>, <em>Chin J Otorhinolaryngol Head Neck Surg</em> 2022, DOI 10.3760/cma.j.cn115330-20210520-00284) — <strong>nasal vestibule</strong> GCF, resected microsurgically, no recurrence at 4 years</td>
+</tr>
+<tr>
+<td><strong>Scrotum</strong></td>
+<td>A 14-month-old initially misdiagnosed as embryonal rhabdomyosarcoma, reclassified as GCF on review</td>
+</tr>
+<tr>
+<td><strong>Extremities (arm)</strong></td>
+<td>3-month-old with right arm mass (case literature)</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Suggested UBERON terms:</strong> <a href="http://purl.obolibrary.org/obo/UBERON_0002097" target="_blank" rel="noopener noreferrer">UBERON:0002097</a> (skin of body); <a href="http://purl.obolibrary.org/obo/UBERON_0002067" target="_blank" rel="noopener noreferrer">UBERON:0002067</a> (dermis); <a href="http://purl.obolibrary.org/obo/UBERON_0002072" target="_blank" rel="noopener noreferrer">UBERON:0002072</a> (hypodermis — "lowermost layer of the integumentary system… contains fibroblasts, adipose cells, and macrophages derived from mesoderm", verified via OLS4); <a href="http://purl.obolibrary.org/obo/UBERON_0002190" target="_blank" rel="noopener noreferrer">UBERON:0002190</a> (subcutaneous adipose tissue); <a href="http://purl.obolibrary.org/obo/UBERON_0001443" target="_blank" rel="noopener noreferrer">UBERON:0001443</a> (chest wall region)/<a href="http://purl.obolibrary.org/obo/UBERON_0001137" target="_blank" rel="noopener noreferrer">UBERON:0001137</a> (back); <a href="http://purl.obolibrary.org/obo/UBERON_0000376" target="_blank" rel="noopener noreferrer">UBERON:0000376</a> (hindlimb stylopod/thigh); <a href="http://purl.obolibrary.org/obo/UBERON_0013642" target="_blank" rel="noopener noreferrer">UBERON:0013642</a> (inguinal region); <a href="http://purl.obolibrary.org/obo/UBERON_0009472" target="_blank" rel="noopener noreferrer">UBERON:0009472</a> (axilla); <a href="http://purl.obolibrary.org/obo/UBERON_0001555" target="_blank" rel="noopener noreferrer">UBERON:0001555</a> (perineum) / <a href="http://purl.obolibrary.org/obo/UBERON_0000997" target="_blank" rel="noopener noreferrer">UBERON:0000997</a> (vulva); <a href="http://purl.obolibrary.org/obo/UBERON_0001911" target="_blank" rel="noopener noreferrer">UBERON:0001911</a> (mammary gland); <a href="http://purl.obolibrary.org/obo/UBERON_0005725" target="_blank" rel="noopener noreferrer">UBERON:0005725</a> (nasal vestibule); <a href="http://purl.obolibrary.org/obo/UBERON_0001630" target="_blank" rel="noopener noreferrer">UBERON:0001630</a> (muscle organ) for the deep margin.</p>
+<h3>Tissue and cell level</h3>
+<ul>
+<li><strong>Tissue type: connective tissue (dermal and subcutaneous fibrous and adipose connective tissue).</strong> Entrapment of subcutaneous fat in a honeycomb pattern is a defining architectural feature (Jha 2007, <a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>).</li>
+<li><strong>Cell of origin: the fibroblast.</strong> Pinto et al. (<a href="https://pubmed.ncbi.nlm.nih.gov/1369800/" target="_blank" rel="noopener noreferrer">PMID 1369800</a>) concluded ultrastructurally that both the mononuclear cells and the giant cells are of fibroblastic origin. RNA-seq independently "validated DFSP's fibroblast origin" (Peng 2023, <a href="https://pubmed.ncbi.nlm.nih.gov/37115997/" target="_blank" rel="noopener noreferrer">PMID 37115997</a>).</li>
+<li><strong>The characteristic neoplastic populations:</strong></li>
+<li><strong>Bland spindled and stellate CD34+ fibroblasts</strong> → <strong><a href="http://purl.obolibrary.org/obo/CL_0000057" target="_blank" rel="noopener noreferrer">CL:0000057</a></strong> (fibroblast) / <strong><a href="http://purl.obolibrary.org/obo/CL_0002620" target="_blank" rel="noopener noreferrer">CL:0002620</a></strong> (skin fibroblast)</li>
+<li><strong>"Floret-like" pseudo-multinucleated giant cells</strong> lining pseudovascular spaces → <strong>no exact CL term exists</strong>; closest available is <a href="http://purl.obolibrary.org/obo/CL_0000057" target="_blank" rel="noopener noreferrer">CL:0000057</a> with a qualifier. <em>Recommend requesting a CL term or annotating as "multilobated/pseudo-multinucleated neoplastic fibroblast."</em> Note that the Cell Ontology search returned <strong>no "multinucleated giant cell" term</strong> in this session.</li>
+<li><strong>Perivascular lymphocytes in onionskin arrangement</strong> (reactive, not neoplastic) → <strong><a href="http://purl.obolibrary.org/obo/CL_0000542" target="_blank" rel="noopener noreferrer">CL:0000542</a></strong> (lymphocyte)</li>
+<li><strong>Entrapped adipocytes</strong> (honeycomb pattern) → <strong><a href="http://purl.obolibrary.org/obo/CL_0000136" target="_blank" rel="noopener noreferrer">CL:0000136</a></strong> (adipocyte)</li>
+<li><strong>Explicitly NOT endothelial:</strong> the "angiectoid"/pseudovascular spaces are <strong>not</strong> lined by endothelium. Immunohistochemistry is <strong>negative for vascular markers</strong> (per the GCF immunoprofile literature) while the lining giant cells are <strong>CD34-positive</strong> — the key pitfall separating GCF from a vascular tumour.</li>
+</ul>
+<h3>Subcellular level</h3>
+<ul>
+<li><strong>Nucleus (<a href="http://purl.obolibrary.org/obo/GO_0005634" target="_blank" rel="noopener noreferrer">GO:0005634</a>)</strong> — the multilobed, excessively convoluted single nucleus is the defining subcellular abnormality (Pinto 1992, <a href="https://pubmed.ncbi.nlm.nih.gov/1369800/" target="_blank" rel="noopener noreferrer">PMID 1369800</a>).</li>
+<li><strong>Centrosome (<a href="http://purl.obolibrary.org/obo/GO_0005813" target="_blank" rel="noopener noreferrer">GO:0005813</a>)</strong> — "multiple centrioles" were observed in the giant cells (Pinto 1992, <a href="https://pubmed.ncbi.nlm.nih.gov/1369800/" target="_blank" rel="noopener noreferrer">PMID 1369800</a>), the structural correlate of the proposed division abnormality.</li>
+<li><strong>Rough endoplasmic reticulum (<a href="http://purl.obolibrary.org/obo/GO_0005791" target="_blank" rel="noopener noreferrer">GO:0005791</a>)</strong> and <strong>Golgi (<a href="http://purl.obolibrary.org/obo/GO_0005794" target="_blank" rel="noopener noreferrer">GO:0005794</a>)</strong> — expected sites of chimeric precursor processing; an unusual case also showed crystalline inclusions within RER cisternae and free in cytoplasm (Bosman et al., <em>Tumori</em> 1995, DOI 10.1177/030089169508100414).</li>
+<li><strong>Plasma membrane (<a href="http://purl.obolibrary.org/obo/GO_0005886" target="_blank" rel="noopener noreferrer">GO:0005886</a>)</strong> — PDGFRB receptor activation.</li>
+<li><strong>Extracellular region / ECM (<a href="http://purl.obolibrary.org/obo/GO_0005576" target="_blank" rel="noopener noreferrer">GO:0005576</a>, <a href="http://purl.obolibrary.org/obo/GO_0031012" target="_blank" rel="noopener noreferrer">GO:0031012</a>)</strong> — where PDGF-BB acts.</li>
+</ul>
+<h3>Lateralization</h3>
+<p><strong>Unilateral and solitary</strong> in essentially all reported cases. No case of bilateral or symmetric GCF was retrieved. Multifocality, when it occurs, reflects <strong>local recurrence at or near the prior excision site</strong>, not independent primaries (e.g., Pitchford 2025, <a href="https://pubmed.ncbi.nlm.nih.gov/40525207/" target="_blank" rel="noopener noreferrer">PMID 40525207</a>, where a new lesion arose in the inguinal fold after thigh excision).</p>
+<hr />
+<h2>8. Temporal Development</h2>
+<h3>Onset</h3>
+<ul>
+<li><strong>Typical age:</strong> <strong>paediatric</strong>, with the great majority in the first decade. Jha 2007 (<a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>): <strong>62% &lt;10 years, 77% &lt;20 years</strong>; range 6 months–62 years. Nishio &amp; Aoki 2026 (<a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID 42674819</a>): "Peak incidence in first year of life."</li>
+<li><strong>Congenital onset occurs.</strong> Aliağaoğlu 2006 (<a href="https://pubmed.ncbi.nlm.nih.gov/16620223/" target="_blank" rel="noopener noreferrer">PMID 16620223</a>) reports a congenital case; a subareolar breast mass was documented on newborn examination in another reported case.</li>
+<li><strong>Adult onset is recognised but rare</strong>, and is the main source of diagnostic error (Braswell 2020, <a href="https://pubmed.ncbi.nlm.nih.gov/32163628/" target="_blank" rel="noopener noreferrer">PMID 32163628</a>; Shi 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/42099066/" target="_blank" rel="noopener noreferrer">PMID 42099066</a>; Pitchford 2025, <a href="https://pubmed.ncbi.nlm.nih.gov/40525207/" target="_blank" rel="noopener noreferrer">PMID 40525207</a>).</li>
+<li><strong>Onset pattern:</strong> <strong>insidious and chronic.</strong> The tumour is characteristically "a painless, slowly enlarging, subcutaneous mass" (Shmookler 1989, <a href="https://pubmed.ncbi.nlm.nih.gov/2804904/" target="_blank" rel="noopener noreferrer">PMID 2804904</a>) and "slowly growing, painless superficial mass" (Nishio &amp; Aoki 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID 42674819</a>). <strong>Exception:</strong> rapid growth is documented — Aliağaoğlu 2006 describes a "rapidly developing" congenital lesion reaching 12 × 10 × 8 cm by 5 months.</li>
+</ul>
+<p><strong>Suggested HPO onset terms:</strong> <a href="http://purl.obolibrary.org/obo/HP_0003577" target="_blank" rel="noopener noreferrer">HP:0003577</a> (Congenital onset) — minority; <a href="http://purl.obolibrary.org/obo/HP_0011463" target="_blank" rel="noopener noreferrer">HP:0011463</a> (Childhood onset) — typical; <a href="http://purl.obolibrary.org/obo/HP_0003593" target="_blank" rel="noopener noreferrer">HP:0003593</a> (Infantile onset) — a substantial subset; <a href="http://purl.obolibrary.org/obo/HP_0003581" target="_blank" rel="noopener noreferrer">HP:0003581</a> (Adult onset) — rare.</p>
+<h3>Progression</h3>
+<ul>
+<li><strong>Staging:</strong> <strong>There is no AJCC or WHO stage system for GCF.</strong> It is a single-stage, localised, intermediate-biology tumour. The WHO classification instead assigns a <strong>behaviour category</strong>: DFSP, and GCF within it, are classified as <strong>"Intermediate (rarely metastasizing)"</strong>, with the ICD-O behaviour code <strong>/1</strong> (uncertain malignant potential) for GCF specifically (NCIt C4700; WHO 5th ed. 2020). The most recent classification is now the <strong>6th edition</strong> — Hornick et al., "The 2026 World Health Organization Classification of Tumors of Soft Tissue and Bone: 6th Edition," <em>Am J Surg Pathol</em> 2026 (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/42839882/" target="_blank" rel="noopener noreferrer">PMID 42839882</a></strong>), which encompasses 196 tumour entities and 19 new entities; I retrieved its abstract but <strong>could not verify the GCF-specific text in the 6th edition</strong>, so the entity description above rests on the 5th edition and the 2026 Nishio &amp; Aoki review.</li>
+<li><strong>The meaningful "progression" axis is histologic, not anatomic:</strong></li>
+<li><strong>Pure GCF</strong> → <strong>hybrid GCF–DFSP</strong> → <strong>DFSP</strong> → (rarely, and not documented from pure GCF) <strong>fibrosarcomatous DFSP</strong>.</li>
+<li>Hybrid lesions are common: <strong>14 of 86</strong> AFIP cases showed hybrid GCF–DFSP areas comprising <strong>5–70% storiform</strong> component (Jha 2007, <a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>). Nishio &amp; Aoki 2026 put hybrid lesions at <strong>~15%</strong> of cases.</li>
+<li><strong>Recurrence can change the histology.</strong> Alguacil-Garcia (<a href="https://pubmed.ncbi.nlm.nih.gov/2069214/" target="_blank" rel="noopener noreferrer">PMID 2069214</a>) documented a paediatric GCF recurring <strong>15 years later</strong> as typical DFSP. Shi et al. (<a href="https://pubmed.ncbi.nlm.nih.gov/42099066/" target="_blank" rel="noopener noreferrer">PMID 42099066</a>) note "giant cell fibroblastoma can transition to DFSP upon recurrence."</li>
+<li>The molecular correlate is fusion copy-number gain (Macarenco 2008, <a href="https://pubmed.ncbi.nlm.nih.gov/18069662/" target="_blank" rel="noopener noreferrer">PMID 18069662</a>).</li>
+<li><strong>Progression rate:</strong> <strong>slow and variable</strong>, typically measured in months to years. Congenital/rapidly enlarging cases are the exception.</li>
+<li><strong>Course pattern:</strong> <strong>chronic, locally progressive, and — post-treatment — relapsing.</strong> Not episodic, not remitting-relapsing in the inflammatory sense.</li>
+<li><strong>Duration:</strong> untreated, the tumour is <strong>persistent and lifelong</strong>; treated with complete excision, it is potentially <strong>curable</strong>. Terrier-Lacombe 2003 (<a href="https://pubmed.ncbi.nlm.nih.gov/12502925/" target="_blank" rel="noopener noreferrer">PMID 12502925</a>) recorded <strong>no recurrences among 15 widely excised tumours</strong> during follow-up.</li>
+</ul>
+<h3>Patterns</h3>
+<ul>
+<li><strong>Spontaneous remission: never reported.</strong> There is no evidence of spontaneous regression in any retrieved source.</li>
+<li><strong>Treatment-induced remission:</strong> achieved by complete surgical excision with negative margins. Lyu 2022 (<a href="https://pubmed.ncbi.nlm.nih.gov/35325948/" target="_blank" rel="noopener noreferrer">PMID 35325948</a>) reports no recurrence or metastasis at <strong>4 years</strong> after microsurgical resection of a nasal vestibule GCF.</li>
+<li><strong>Time to recurrence:</strong> highly variable — from months (Kashima 2006, <a href="https://pubmed.ncbi.nlm.nih.gov/16634907/" target="_blank" rel="noopener noreferrer">PMID 16634907</a>, recurrent postsacrococcygeal tumour in a 2-year-old) to <strong>15 years</strong> (Alguacil-Garcia 1991, <a href="https://pubmed.ncbi.nlm.nih.gov/2069214/" target="_blank" rel="noopener noreferrer">PMID 2069214</a>). Dymock 1987 (<a href="https://pubmed.ncbi.nlm.nih.gov/3565673/" target="_blank" rel="noopener noreferrer">PMID 3565673</a>) reports follow-up of <strong>12 months to 11 years</strong>, with one of seven recurring.</li>
+<li><strong>Critical windows for intervention:</strong> the single decisive window is <strong>the first excision</strong>. Complete negative-margin resection at first operation is the strongest determinant of outcome; "Recurrence occurred only among patients receiving marginal excisions" in a 66-case paediatric DFSP cohort (Zhang 2023, <a href="https://pubmed.ncbi.nlm.nih.gov/36776313/" target="_blank" rel="noopener noreferrer">PMID 36776313</a>). This argues for histologically verified margin control <strong>at initial surgery</strong>, not after a first recurrence.</li>
+</ul>
+<hr />
+<h2>9. Inheritance and Population</h2>
+<h3>Epidemiology</h3>
+<p><strong>GCF-specific incidence and prevalence are not reliably established.</strong> No national registry, SEER subset, or GBD estimate for GCF was retrievable, because cancer registries code it under dermatofibrosarcoma/DFSP (MeSH D018223 explicitly subsumes the "giant cell" variant). What <em>is</em> available:</p>
+<ul>
+<li><strong>Case-count estimate:</strong> search results indicate fewer than ~150 cases in the published literature, with the AFIP contributing the largest single series of 86 (Jha 2007, <a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>) and the most recent pooled review assembling <strong>104 paediatric cases from 52 articles</strong> (Santacruz 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/41457715/" target="_blank" rel="noopener noreferrer">PMID 41457715</a>).</li>
+<li><strong>A figure of "0.8 case per 1 million" circulates</strong> in secondary sources attributing it to OMIM/Orphanet. <strong>I could not verify this against a primary source in this session</strong> (omim.org returned HTTP 403; orpha.net blocked). <strong>Flag as unverified.</strong></li>
+<li><strong>For the parent entity, DFSP, the registry data are solid:</strong></li>
+<li>Kreicher et al. (PMID <strong>26730971</strong>, <em>Dermatol Surg</em> 2016, DOI 10.1097/DSS.0000000000000300): SEER 2000–2010, nearly 7,000 patients, <strong>overall incidence 4.1 per million person-years</strong>; women 1.14× higher than men; <strong>Black individuals almost double the rate of white individuals</strong>; <strong>10-year survival 99.1%</strong>.</li>
+<li>Criscito et al. (PMID <strong>27262160</strong>, <em>JAMA Dermatol</em> 2016, DOI 10.1001/jamadermatol.2016.1886): 3,686 SEER cases 1972–2012; advanced age, male sex and larger tumours predicted worse survival; "Treatment modality did not influence overall survival."</li>
+<li>Note the <strong>sex-ratio inversion</strong>: DFSP overall is slightly female-predominant in SEER, whereas <strong>GCF is distinctly male-predominant</strong> — a real epidemiologic difference between the paediatric and adult poles of the spectrum.</li>
+</ul>
+<h3>Genetic etiology parameters</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>GCF status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Inheritance pattern</strong></td>
+<td><strong>Not applicable — somatic/sporadic.</strong> No Mendelian inheritance.</td>
+</tr>
+<tr>
+<td><strong>Penetrance</strong></td>
+<td><strong>Not applicable.</strong></td>
+</tr>
+<tr>
+<td><strong>Expressivity</strong></td>
+<td><strong>Not applicable</strong> in the germline sense. <em>Phenotypic</em> variability (pure GCF vs hybrid vs DFSP) tracks with fusion copy number, not with an inherited allele.</td>
+</tr>
+<tr>
+<td><strong>Genetic anticipation</strong></td>
+<td><strong>Not applicable</strong> — no repeat expansion, no multigenerational transmission.</td>
+</tr>
+<tr>
+<td><strong>Germline mosaicism</strong></td>
+<td><strong>Not applicable / not reported.</strong></td>
+</tr>
+<tr>
+<td><strong>Founder effects</strong></td>
+<td><strong>None.</strong> The driver is somatic.</td>
+</tr>
+<tr>
+<td><strong>Consanguinity</strong></td>
+<td><strong>No role.</strong></td>
+</tr>
+<tr>
+<td><strong>Carrier frequency</strong></td>
+<td><strong>Not applicable — zero.</strong> No carrier state exists.</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>Genetic counselling for GCF consists of <strong>reassurance that the tumour is not heritable and confers no recurrence risk to siblings or offspring</strong> — see §13.</p>
+<h3>Population demographics</h3>
+<ul>
+<li><strong>Sex ratio:</strong> <strong>male-predominant, ≈2.3:1</strong> — Jha 2007 (<a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>): 60 male / 26 female. Dymock 1987 (<a href="https://pubmed.ncbi.nlm.nih.gov/3565673/" target="_blank" rel="noopener noreferrer">PMID 3565673</a>): 5/7 male. Nishio &amp; Aoki 2026 (<a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID 42674819</a>) and NCIt C4700 both record male predominance ("occurring primarily in boys").</li>
+<li><strong>Age distribution:</strong> 62% &lt;10 y; 77% &lt;20 y; range 6 months–62 years (Jha 2007, <a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>). Secondary sources give a <strong>mean age ~6 years</strong>.</li>
+<li><strong>Ethnic/racial distribution:</strong> <strong>No GCF-specific ethnic predilection has been reported.</strong> For DFSP, SEER shows Black individuals at almost twice the incidence of white individuals (Kreicher 2016, <a href="https://pubmed.ncbi.nlm.nih.gov/26730971/" target="_blank" rel="noopener noreferrer">PMID 26730971</a>) — <strong>whether this extends to GCF is unknown.</strong></li>
+<li><strong>Geographic distribution:</strong> <strong>No endemic area or regional clustering.</strong> Cases are reported worldwide — Czech Republic (<a href="https://pubmed.ncbi.nlm.nih.gov/36224038/" target="_blank" rel="noopener noreferrer">PMID 36224038</a>), France (<a href="https://pubmed.ncbi.nlm.nih.gov/12034531/" target="_blank" rel="noopener noreferrer">PMID 12034531</a>), Japan (<a href="https://pubmed.ncbi.nlm.nih.gov/16634907/" target="_blank" rel="noopener noreferrer">PMID 16634907</a>), Turkey (<a href="https://pubmed.ncbi.nlm.nih.gov/16620223/" target="_blank" rel="noopener noreferrer">PMID 16620223</a>), China (<a href="https://pubmed.ncbi.nlm.nih.gov/35325948/" target="_blank" rel="noopener noreferrer">PMID 35325948</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/36776313/" target="_blank" rel="noopener noreferrer">PMID 36776313</a>), Spain (<a href="https://pubmed.ncbi.nlm.nih.gov/21319518/" target="_blank" rel="noopener noreferrer">PMID 21319518</a>), Italy (<a href="https://pubmed.ncbi.nlm.nih.gov/26017586/" target="_blank" rel="noopener noreferrer">PMID 26017586</a>), USA (<a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/41457715/" target="_blank" rel="noopener noreferrer">PMID 41457715</a>), Australia (<a href="https://pubmed.ncbi.nlm.nih.gov/3565673/" target="_blank" rel="noopener noreferrer">PMID 3565673</a>).</li>
+<li><strong>Geographic distribution of specific variants:</strong> <strong>none</strong> — the COL1A1 breakpoint varies case-by-case with no population structure.</li>
+</ul>
+<hr />
+<h2>10. Diagnostics</h2>
+<h3>Diagnostic approach in brief</h3>
+<p>Diagnosis rests on the <strong>triad of (i) characteristic histomorphology, (ii) diffuse CD34 positivity with a negative exclusionary panel, and (iii) molecular confirmation of a PDGFB rearrangement / <code>COL1A1::PDGFB</code> fusion.</strong> Imaging defines extent but is never diagnostic.</p>
+<h3>Biopsy, histopathology and immunohistochemistry (the diagnostic core)</h3>
+<p><strong>Histopathology.</strong> Nishio &amp; Aoki 2026 (<a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID 42674819</a>): the tumour is "relatively hypocellular and consists of bland spindled and stellate cells and scattered multinucleated floret-like giant cells in a myxoid to collagenous stroma," with "peculiar pseudovascular spaces lined by giant cells"; mitoses uncommon, necrosis absent.</p>
+<p>Diagnostic features, with sources:
+- <strong>Slit-like sinusoidal / "angiectoid" pseudovascular spaces</strong> lined by a continuous or discontinuous layer of multinucleated giant cells — the single most specific finding (Díaz-Cascajo 1996, <a href="https://pubmed.ncbi.nlm.nih.gov/8879306/" target="_blank" rel="noopener noreferrer">PMID 8879306</a>; Shmookler 1989, <a href="https://pubmed.ncbi.nlm.nih.gov/2804904/" target="_blank" rel="noopener noreferrer">PMID 2804904</a>: "distinctive sinusoid-like spaces").
+- <strong>"Floret-like" / wreath-like giant cells</strong> — which on EM are a <strong>single multilobed nucleus</strong>, not true multinucleation (Pinto 1992, <a href="https://pubmed.ncbi.nlm.nih.gov/1369800/" target="_blank" rel="noopener noreferrer">PMID 1369800</a>).
+- <strong>Honeycomb infiltration of subcutaneous fat</strong> and <strong>parallel infiltration along septa</strong> (Jha 2007, <a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>).
+- <strong>Perivascular lymphocytes in an onionskin pattern — present in GCF, "not observed in DFSP"</strong> (Jha 2007, <a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>). A useful positive discriminator.
+- <strong>Myxoid and/or collagenous/hyalinised stroma</strong>; variable cellularity; <strong>intralesional haemorrhage</strong> (Jha 2007).
+- <strong>Hybrid storiform (DFSP) areas</strong> in ~15% of cases, comprising 5–70% of the lesion (Jha 2007; Nishio &amp; Aoki 2026).</p>
+<p><strong>Immunohistochemistry (SNOMED/CAP-reportable panel).</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Marker</th>
+<th>Result</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CD34</strong></td>
+<td><strong>Positive, diffuse and strong</strong> — in both spindle and giant cells; "more intense in DFSP than relatively hypocellular GCF areas"</td>
+<td>Jha 2007 (<a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>); Hrudka 2022 (<a href="https://pubmed.ncbi.nlm.nih.gov/36224038/" target="_blank" rel="noopener noreferrer">PMID 36224038</a>); Shi 2026 (<a href="https://pubmed.ncbi.nlm.nih.gov/42099066/" target="_blank" rel="noopener noreferrer">PMID 42099066</a>)</td>
+</tr>
+<tr>
+<td><strong>Vimentin</strong></td>
+<td>Positive, diffuse</td>
+<td>Terrier-Lacombe 2003 (<a href="https://pubmed.ncbi.nlm.nih.gov/12502925/" target="_blank" rel="noopener noreferrer">PMID 12502925</a>): "All tumors were diffusely positive for vimentin and CD34"; Díaz-Cascajo 1996 (<a href="https://pubmed.ncbi.nlm.nih.gov/8879306/" target="_blank" rel="noopener noreferrer">PMID 8879306</a>)</td>
+</tr>
+<tr>
+<td><strong>SMA</strong></td>
+<td>Negative</td>
+<td>Jha 2007; Nishio &amp; Aoki 2026; Shi 2026</td>
+</tr>
+<tr>
+<td><strong>Desmin</strong></td>
+<td>Negative</td>
+<td>Jha 2007; Nishio &amp; Aoki 2026; Shi 2026</td>
+</tr>
+<tr>
+<td><strong>S100 / SOX10</strong></td>
+<td>Negative</td>
+<td>Jha 2007; Shi 2026</td>
+</tr>
+<tr>
+<td><strong>Keratin</strong></td>
+<td>Negative</td>
+<td>Jha 2007</td>
+</tr>
+<tr>
+<td><strong>HMB-45</strong></td>
+<td>Negative</td>
+<td>Jha 2007</td>
+</tr>
+<tr>
+<td><strong>CD68</strong></td>
+<td>Negative</td>
+<td>PMC3987552</td>
+</tr>
+<tr>
+<td><strong>EMA, MUC4, GLUT1</strong></td>
+<td>Negative</td>
+<td>Shi 2026 (<a href="https://pubmed.ncbi.nlm.nih.gov/42099066/" target="_blank" rel="noopener noreferrer">PMID 42099066</a>)</td>
+</tr>
+<tr>
+<td><strong>PDGFRα / PDGFRβ</strong></td>
+<td>Positive in tumour cells</td>
+<td>Kashima 2006 (<a href="https://pubmed.ncbi.nlm.nih.gov/16634907/" target="_blank" rel="noopener noreferrer">PMID 16634907</a>); Pascual 2010 (<a href="https://pubmed.ncbi.nlm.nih.gov/21319518/" target="_blank" rel="noopener noreferrer">PMID 21319518</a>)</td>
+</tr>
+<tr>
+<td><strong>Vascular markers (CD31)</strong></td>
+<td>Negative — pseudovascular spaces are NOT endothelial</td>
+<td>GCF immunoprofile literature</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Cytology.</strong> FNA diagnosis has been described (Davis et al., <em>Diagn Cytopathol</em> 2015, DOI 10.1002/dc.23201) but is <strong>not recommended as a primary diagnostic modality</strong> — core or incisional biopsy with IHC and molecular testing is required.</p>
+<h3>Molecular / genetic testing</h3>
+<p>GCF is diagnosed by <strong>somatic tumour testing</strong>, not germline testing. Germline WGS/WES, CMA, karyotype of blood, mtDNA testing, repeat-expansion testing and carrier screening are <strong>all inapplicable</strong>.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Modality</th>
+<th>Utility in GCF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>FISH — PDGFB break-apart (or COL1A1/PDGFB dual-fusion)</strong> on FFPE interphase nuclei</td>
+<td><strong>First-line, high utility.</strong> Used to confirm diagnosis in Shi 2026 (<a href="https://pubmed.ncbi.nlm.nih.gov/42099066/" target="_blank" rel="noopener noreferrer">PMID 42099066</a>: "fluorescence in situ hybridization (FISH) confirming PDGFB rearrangement") and Macarenco 2008 (<a href="https://pubmed.ncbi.nlm.nih.gov/18069662/" target="_blank" rel="noopener noreferrer">PMID 18069662</a>), which also used FISH to quantify fusion <strong>copy number</strong> — the progression marker. Caveat: can be falsely negative with cryptic fusions (Lu 2022, <a href="https://pubmed.ncbi.nlm.nih.gov/35171326/" target="_blank" rel="noopener noreferrer">PMID 35171326</a>: "routine FISH did not initially reveal the fusion").</td>
+</tr>
+<tr>
+<td><strong>Multiplex RT-PCR</strong> with multiple COL1A1 forward primers + a single <strong>PDGFB exon-2</strong> reverse primer</td>
+<td><strong>High sensitivity.</strong> Required design because of the exon 6–49 COL1A1 breakpoint range (Nishio &amp; Aoki 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID 42674819</a>). Reported sensitivity ~96% of FFPE DFSP samples.</td>
+</tr>
+<tr>
+<td><strong>RNA-seq / targeted RNA fusion panel (NGS)</strong></td>
+<td><strong>Increasingly the method of choice</strong>, and the only approach that detects non-canonical fusions. Peng 2023 (<a href="https://pubmed.ncbi.nlm.nih.gov/37115997/" target="_blank" rel="noopener noreferrer">PMID 37115997</a>) detected the fusion in <strong>28/30 CD34+ cases</strong> using STAR-Fusion on bulk RNA-seq. Das &amp; Ahlawat 2025 (<a href="https://pubmed.ncbi.nlm.nih.gov/41356086/" target="_blank" rel="noopener noreferrer">PMID 41356086</a>) warn that FISH and PCR "will miss non-COL1A1::PDGFB fusions," necessitating NGS in ambiguous or unusual presentations.</td>
+</tr>
+<tr>
+<td><strong>DNA NGS + COL1A1 break-apart FISH</strong></td>
+<td>Rescues cryptic fusions missed by routine FISH (Lu 2022, <a href="https://pubmed.ncbi.nlm.nih.gov/35171326/" target="_blank" rel="noopener noreferrer">PMID 35171326</a>).</td>
+</tr>
+<tr>
+<td><strong>Conventional karyotype</strong></td>
+<td>Of historical and research value — identifies translocation derivatives vs supernumerary rings, which has an age correlation (Maire 2002, <a href="https://pubmed.ncbi.nlm.nih.gov/12034531/" target="_blank" rel="noopener noreferrer">PMID 12034531</a>). Not required clinically.</td>
+</tr>
+<tr>
+<td><strong>Chromosomal microarray (CMA)</strong></td>
+<td>Can demonstrate 17q/22q copy gains bounded by COL1A1 and PDGFB (Linn 2003, <a href="https://pubmed.ncbi.nlm.nih.gov/14633610/" target="_blank" rel="noopener noreferrer">PMID 14633610</a>). Research/adjunct.</td>
+</tr>
+<tr>
+<td><strong>Gene panels</strong></td>
+<td>Any solid-tumour fusion panel including <strong>COL1A1, COL1A2, COL3A1, COL6A3, PDGFB, PDGFD, EMILIN1, EMILIN2, TNC</strong>. (GTR lists DFSP fusion testing; no GCF-exclusive panel exists.)</td>
+</tr>
+<tr>
+<td><strong>WGS / WES (germline)</strong></td>
+<td><strong>No utility.</strong> The lesion is somatic and structural.</td>
+</tr>
+<tr>
+<td><strong>Liquid biopsy</strong></td>
+<td><strong>No validated role.</strong> No ctDNA assay for <code>COL1A1::PDGFB</code> in GCF was retrievable.</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Imaging</h3>
+<p>Imaging characterises extent, depth, and relationship to structures; <strong>it is not diagnostic</strong> — tissue is required.
+- <strong>Ultrasound:</strong> superficial, well-defined soft-tissue mass; "irregular septum-like echogenic structures… particularly in the center of the mass."
+- <strong>MRI:</strong> <strong>T1 — homogeneous low signal; T2 — variable high signal; heterogeneous enhancement.</strong> The signal/enhancement heterogeneity reflects "different degrees of cellularity and histological components between the center and periphery of the mass." MRI is the preferred modality for surgical planning and deep-margin assessment.
+- <strong>CT/PET:</strong> no established role in pure GCF. (Reserved for FS-transformed disease.)
+- <strong>RadLex:</strong> no GCF-specific descriptor.</p>
+<h3>Laboratory tests, biomarkers, functional and electrophysiological testing</h3>
+<ul>
+<li><strong>Laboratory tests:</strong> <strong>none diagnostic.</strong> No LOINC-coded blood, urine or enzyme assay supports or excludes GCF. Routine bloods are normal.</li>
+<li><strong>Biomarkers:</strong> the only clinically useful biomarkers are <strong>tissue-based</strong> — <strong>CD34 protein expression</strong> (IHC) and the <strong><code>COL1A1::PDGFB</code> fusion</strong> (FISH/RT-PCR/NGS). No circulating biomarker exists; no GCF entry in the FDA Biomarker/BEST resources was retrievable.</li>
+<li><strong>Functional tests, EEG/EMG/ECG/NCS:</strong> <strong>not applicable.</strong></li>
+</ul>
+<h3>Clinical criteria and differential diagnosis</h3>
+<p><strong>There is no formal consensus diagnostic criteria document for GCF</strong> (no DSM/ICD-style criteria, no dedicated society guideline). The operative standard is the <strong>WHO Classification of Tumours</strong> histologic + molecular definition. The closest applicable clinical guideline is the DFSP guideline: <strong>Saiag et al., "Diagnosis and treatment of dermatofibrosarcoma protuberans. European interdisciplinary guideline — update 2024," <em>Eur J Cancer</em> 2025 (<a href="https://pubmed.ncbi.nlm.nih.gov/39904126/" target="_blank" rel="noopener noreferrer">PMID 39904126</a>, DOI 10.1016/j.ejca.2025.115265).</strong></p>
+<p><strong>Differential diagnosis, with discriminators:</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Alternative diagnosis</th>
+<th>How to distinguish</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DFSP (conventional)</strong></td>
+<td>Storiform, uniformly cellular; <strong>lacks</strong> floret giant cells, pseudovascular spaces, and the onionskin perivascular lymphocytes (Jha 2007, <a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>). <em>Same fusion</em> — so molecular testing does <strong>not</strong> separate them; morphology does. Hybrid lesions exist.</td>
+</tr>
+<tr>
+<td><strong>Fibrosarcomatous DFSP</strong></td>
+<td>"More cellular with increased nuclear pleomorphism and numerous mitotic figures" with <strong>reduced CD34</strong> (DermNet); fascicular/herringbone architecture (Meyer &amp; Charville, PMID <strong>42141704</strong>, <em>Int J Surg Pathol</em> 2026, DOI 10.1177/10668969261442165).</td>
+</tr>
+<tr>
+<td><strong>Vascular tumour / lymphangioma / papillary intralymphatic angioendothelioma</strong></td>
+<td>Pseudovascular spaces in GCF are <strong>CD31-negative, non-endothelial</strong>; GCF giant cells are CD34+. GCF carries the PDGFB rearrangement.</td>
+</tr>
+<tr>
+<td><strong>Neurofibroma / myxoid nerve sheath tumour</strong></td>
+<td><strong>S100 and SOX10 positive</strong>; GCF is negative (Shi 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/42099066/" target="_blank" rel="noopener noreferrer">PMID 42099066</a>).</td>
+</tr>
+<tr>
+<td><strong>Fibrous hamartoma of infancy</strong></td>
+<td>Triphasic architecture; "absence of giant/floret-like cells and a monomorphic storiform proliferation" favours FHI, though it may be CD34-positive (Begovic et al., <em>Front Pediatr</em> 2026, DOI 10.3389/fped.2026.1948547).</td>
+</tr>
+<tr>
+<td><strong>Infantile hemangioma</strong></td>
+<td>A documented clinical mimic of DFSP-spectrum tumours in infants (Wright et al., PMID <strong>38846498</strong>, <em>Eplasty</em> 2024).</td>
+</tr>
+<tr>
+<td><strong>Dermatofibroma / cellular benign fibrous histiocytoma</strong></td>
+<td>GCF has been misdiagnosed as dermatofibroma (PMID <strong>11860566</strong>). Dermatofibroma is dermal-confined, usually <strong>CD34-negative</strong>, Factor XIIIa-positive.</td>
+</tr>
+<tr>
+<td><strong>Superficial angiomyxoma</strong></td>
+<td>"Lacks the storiform architecture and diffuse infiltrative growth pattern" (Shi 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/42099066/" target="_blank" rel="noopener noreferrer">PMID 42099066</a>).</td>
+</tr>
+<tr>
+<td><strong>Myxoid solitary fibrous tumour</strong></td>
+<td>"Lacks the honeycomb infiltration pattern"; <strong>STAT6-positive</strong>, <code>NAB2::STAT6</code> fusion.</td>
+</tr>
+<tr>
+<td><strong>Low-grade fibromyxoid sarcoma</strong></td>
+<td><strong>MUC4-positive</strong>; <code>FUS</code> translocation (Doyle et al., PMID <strong>21415703</strong>).</td>
+</tr>
+<tr>
+<td><strong>Low-grade myxofibrosarcoma</strong></td>
+<td>"Greater nuclear atypia and pleomorphism" and <strong>lacks PDGFB rearrangement</strong> (Shi 2026).</td>
+</tr>
+<tr>
+<td><strong>Myxoid liposarcoma</strong></td>
+<td>Lipoblasts, plexiform capillaries, <code>DDIT3</code>/<code>FUS-DDIT3</code>; distinct from GCF.</td>
+</tr>
+<tr>
+<td><strong>Embryonal rhabdomyosarcoma</strong></td>
+<td>A documented misdiagnosis in a 14-month-old later reclassified as GCF; desmin/myogenin positive in RMS, negative in GCF.</td>
+</tr>
+<tr>
+<td><strong>Sclerosing DFSP / sclerotic fibroma</strong></td>
+<td>Kurimoto et al. (PMID <strong>39293665</strong>, <em>Am J Dermatopathol</em> 2024, DOI 10.1097/DAD.0000000000002773) describe a lesion with classic DFSP, sclerotic fibroma-like <strong>and giant cell fibroblastoma-like</strong> components — illustrating sampling error on small biopsies.</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>A critical, recurring diagnostic warning:</strong> Shmookler et al. (<a href="https://pubmed.ncbi.nlm.nih.gov/2804904/" target="_blank" rel="noopener noreferrer">PMID 2804904</a>) found the histomorphology led to <strong>misdiagnosis as sarcoma in a substantial fraction of cases</strong>, with consequent risk of overtreatment. Hrudka et al. (<a href="https://pubmed.ncbi.nlm.nih.gov/36224038/" target="_blank" rel="noopener noreferrer">PMID 36224038</a>) and Shi et al. (<a href="https://pubmed.ncbi.nlm.nih.gov/42099066/" target="_blank" rel="noopener noreferrer">PMID 42099066</a>) both emphasise that molecular confirmation "proved essential for accurate diagnosis."</p>
+<h3>Screening</h3>
+<p><strong>No screening programme exists or is indicated.</strong> There is no newborn screening, carrier screening, cascade screening, or population screening for GCF — the tumour is sporadic, somatic, non-heritable, and far too rare. ACMG, USPSTF and CDC carry no recommendation.</p>
+<hr />
+<h2>11. Outcome / Prognosis</h2>
+<h3>Survival and mortality</h3>
+<ul>
+<li><strong>Survival is essentially unaffected by pure GCF.</strong> No deaths attributable to pure GCF were reported in the principal series: Shmookler 1989 (<a href="https://pubmed.ncbi.nlm.nih.gov/2804904/" target="_blank" rel="noopener noreferrer">PMID 2804904</a>, n=28) — "metastasis was not detected"; Dymock 1987 (<a href="https://pubmed.ncbi.nlm.nih.gov/3565673/" target="_blank" rel="noopener noreferrer">PMID 3565673</a>, n=7, follow-up 12 months–11 years) — "none metastasized"; Nishio &amp; Aoki 2026 (<a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID 42674819</a>) — no documented distant metastasis or malignant potential.</li>
+<li><strong>No GCF-specific 5- or 10-year survival rate has been published</strong> — numbers are not computed because events are absent. The best available proxy is DFSP: <strong>10-year survival 99.1%</strong> (Kreicher 2016, <a href="https://pubmed.ncbi.nlm.nih.gov/26730971/" target="_blank" rel="noopener noreferrer">PMID 26730971</a>, SEER n≈7,000).</li>
+<li><strong>Life expectancy:</strong> <strong>normal</strong> with adequate treatment. Not reduced by the disease itself.</li>
+<li><strong>Disease-specific mortality:</strong> <strong>effectively zero for pure GCF.</strong> Mortality enters only via the rare FS-transformed end of the DFSP spectrum, where metastatic disease occurs (Lu 2022, <a href="https://pubmed.ncbi.nlm.nih.gov/35171326/" target="_blank" rel="noopener noreferrer">PMID 35171326</a>).</li>
+</ul>
+<h3>Morbidity and function</h3>
+<p>Morbidity is <strong>local and surgical</strong>, not systemic:
+- <strong>Local recurrence</strong> — the dominant morbidity. <strong>36.5% (38/104)</strong> across pooled paediatric cases (Santacruz 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/41457715/" target="_blank" rel="noopener noreferrer">PMID 41457715</a>); <strong>47%</strong> in the original clinicopathologic series (Shmookler 1989, <a href="https://pubmed.ncbi.nlm.nih.gov/2804904/" target="_blank" rel="noopener noreferrer">PMID 2804904</a>); "up to 47%" and "can reach up to 50%" in recent reviews (Nishio &amp; Aoki 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID 42674819</a>; Shi 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/42099066/" target="_blank" rel="noopener noreferrer">PMID 42099066</a>).
+- <strong>Repeated surgery</strong> in young children, with scarring, functional deficit at functionally critical sites (perineum, axilla, nasal vestibule, breast), and growth-related cosmetic sequelae.
+- <strong>Rare acute complications:</strong> spontaneous haemorrhage from a large lesion (Castriconi 2015, <a href="https://pubmed.ncbi.nlm.nih.gov/26017586/" target="_blank" rel="noopener noreferrer">PMID 26017586</a>); ulceration (Shi 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/42099066/" target="_blank" rel="noopener noreferrer">PMID 42099066</a>).
+- <strong>Disability outcomes:</strong> <strong>no ICF-coded or registry-based disability data exist for GCF.</strong> No long-term functional-outcome study was retrievable. Gap.
+- <strong>Quality-of-life measures:</strong> <strong>none published</strong> (EQ-5D, SF-36, PROMIS all absent for GCF). Gap.</p>
+<h3>Disease course and recovery</h3>
+<ul>
+<li><strong>Recovery potential: excellent with complete excision.</strong> Terrier-Lacombe 2003 (<a href="https://pubmed.ncbi.nlm.nih.gov/12502925/" target="_blank" rel="noopener noreferrer">PMID 12502925</a>): "Wide excision demonstrated excellent outcomes with <strong>no recurrences in 15 widely excised tumors</strong> during follow-up." Zhang 2023 (<a href="https://pubmed.ncbi.nlm.nih.gov/36776313/" target="_blank" rel="noopener noreferrer">PMID 36776313</a>): "Recurrence occurred only among patients receiving marginal excisions." Lyu 2022 (<a href="https://pubmed.ncbi.nlm.nih.gov/35325948/" target="_blank" rel="noopener noreferrer">PMID 35325948</a>): no recurrence or metastasis at 4 years after microsurgical resection.</li>
+<li><strong>Without complete excision: high recurrence.</strong> Secondary sources report up to ~80% recurrence after limited excision with positive margins.</li>
+<li><strong>Recurrence can change histology</strong> — to DFSP (Alguacil-Garcia 1991, <a href="https://pubmed.ncbi.nlm.nih.gov/2069214/" target="_blank" rel="noopener noreferrer">PMID 2069214</a>; up to 15 years later) or to a hybrid lesion (Warbrick-Smith et al., PMID <strong>20655288</strong>; Pitchford 2025, <a href="https://pubmed.ncbi.nlm.nih.gov/40525207/" target="_blank" rel="noopener noreferrer">PMID 40525207</a>).</li>
+</ul>
+<h3>Prognostic factors</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Factor</th>
+<th>Direction</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Margin status at first excision</strong></td>
+<td><strong>Strongest determinant.</strong> Negative margins → near-zero recurrence; positive/marginal → high recurrence</td>
+<td>Terrier-Lacombe 2003 (<a href="https://pubmed.ncbi.nlm.nih.gov/12502925/" target="_blank" rel="noopener noreferrer">PMID 12502925</a>); Zhang 2023 (<a href="https://pubmed.ncbi.nlm.nih.gov/36776313/" target="_blank" rel="noopener noreferrer">PMID 36776313</a>); Santacruz 2026 (<a href="https://pubmed.ncbi.nlm.nih.gov/41457715/" target="_blank" rel="noopener noreferrer">PMID 41457715</a>)</td>
+</tr>
+<tr>
+<td><strong>Surgical technique (MMS vs WLE vs excision of unspecified margins)</strong></td>
+<td>MMS favoured; in DFSP, recurrence <strong>1.7% with MMS vs 3.7% with WLE</strong> (figures quoted in Pitchford 2025, <a href="https://pubmed.ncbi.nlm.nih.gov/40525207/" target="_blank" rel="noopener noreferrer">PMID 40525207</a>). In the 104-case paediatric GCF pool only <strong>2</strong> patients received MMS, so a GCF-specific comparison is <strong>statistically unsupported</strong> — the recommendation is extrapolated from DFSP</td>
+<td>Santacruz 2026 (<a href="https://pubmed.ncbi.nlm.nih.gov/41457715/" target="_blank" rel="noopener noreferrer">PMID 41457715</a>); Pitchford 2025 (<a href="https://pubmed.ncbi.nlm.nih.gov/40525207/" target="_blank" rel="noopener noreferrer">PMID 40525207</a>)</td>
+</tr>
+<tr>
+<td><strong>Presence of a DFSP component (hybrid lesion)</strong></td>
+<td>Shifts behaviour toward the DFSP pole; grounds for DFSP-standard margins and follow-up</td>
+<td>Jha 2007 (<a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>); Macarenco 2008 (<a href="https://pubmed.ncbi.nlm.nih.gov/18069662/" target="_blank" rel="noopener noreferrer">PMID 18069662</a>)</td>
+</tr>
+<tr>
+<td><strong>Fibrosarcomatous transformation</strong></td>
+<td><strong>Markedly adverse</strong> — introduces genuine metastatic risk and shortens imatinib benefit. Not reported arising from pure GCF, but relevant to the spectrum</td>
+<td>Rutkowski 2017 (<a href="https://pubmed.ncbi.nlm.nih.gov/28365129/" target="_blank" rel="noopener noreferrer">PMID 28365129</a>); Meyer &amp; Charville 2026 (<a href="https://pubmed.ncbi.nlm.nih.gov/42141704/" target="_blank" rel="noopener noreferrer">PMID 42141704</a>); Shi 2026 (<a href="https://pubmed.ncbi.nlm.nih.gov/42099066/" target="_blank" rel="noopener noreferrer">PMID 42099066</a>)</td>
+</tr>
+<tr>
+<td><strong>Anatomic site</strong></td>
+<td>Cosmetically/functionally constrained sites (head/neck, perineum, nasal vestibule) limit achievable margins</td>
+<td>Case literature</td>
+</tr>
+<tr>
+<td><strong>Tumour size</strong></td>
+<td>Larger tumours → harder complete resection. In SEER DFSP, larger size predicted worse survival</td>
+<td>Criscito 2016 (<a href="https://pubmed.ncbi.nlm.nih.gov/27262160/" target="_blank" rel="noopener noreferrer">PMID 27262160</a>)</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Prognostic biomarkers</h3>
+<ul>
+<li><strong>Genomic copy number of <code>COL1A1-PDGFB</code></strong> is the best-supported molecular prognostic/progression marker: gains are <strong>absent in pure GCF but present in the DFSP component of hybrids</strong> (Macarenco 2008, <a href="https://pubmed.ncbi.nlm.nih.gov/18069662/" target="_blank" rel="noopener noreferrer">PMID 18069662</a>) and occur in fibrosarcomatous transformation.</li>
+<li><strong>CD34 intensity</strong> correlates with the DFSP component ("more intense in DFSP than relatively hypocellular GCF areas," Jha 2007, <a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>) and is <strong>lost</strong> in fibrosarcomatous transformation.</li>
+<li><strong>CDKN2A/2B homozygous deletion + 12q15/12p13 coamplification</strong> mark high-grade progression (Lu 2022, <a href="https://pubmed.ncbi.nlm.nih.gov/35171326/" target="_blank" rel="noopener noreferrer">PMID 35171326</a>).</li>
+<li>No validated circulating prognostic biomarker exists.</li>
+</ul>
+<hr />
+<h2>12. Treatment</h2>
+<h3>Primary treatment: surgery</h3>
+<p><strong>Complete surgical excision with histologically negative margins is the definitive and usually sole treatment.</strong> Nishio &amp; Aoki 2026 (<a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID 42674819</a>): "Wide local excision is the mainstay of treatment for GCF. When logistically feasible, Mohs micrographic surgery is an important consideration for pediatric GCF, especially in cosmetically sensitive sites."</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Modality</th>
+<th>Detail</th>
+<th>NCIT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Wide local excision (WLE)</strong></td>
+<td>Standard. Secondary sources describe practice of up to 2–3 cm margins in patients &gt;5 years and ~1 cm in those &lt;5 years; <strong>note these margin figures come from review/secondary sources and I could not verify them against a primary study or guideline in this session.</strong> 17 of 104 pooled paediatric cases received WLE (Santacruz 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/41457715/" target="_blank" rel="noopener noreferrer">PMID 41457715</a>)</td>
+<td><strong>NCIT:C15329</strong> (Surgery); wide excision</td>
+</tr>
+<tr>
+<td><strong>Mohs micrographic surgery (MMS) / "slow Mohs"</strong></td>
+<td>Preferred where feasible — maximal margin control with tissue conservation. Only <strong>2 of 104</strong> pooled paediatric cases received it (Santacruz 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/41457715/" target="_blank" rel="noopener noreferrer">PMID 41457715</a>), which is precisely the authors' point: "given the high recurrence rates of GCF following excision, and the advantages of MMS in treating DFSP, MMS is an important consideration for GCF when logistically possible." Pitchford 2025 (<a href="https://pubmed.ncbi.nlm.nih.gov/40525207/" target="_blank" rel="noopener noreferrer">PMID 40525207</a>) documents two stages of slow Mohs clearing a recurrent DFSP/GCF hybrid</td>
+<td><strong>NCIT:C15371</strong> (Mohs Surgery)</td>
+</tr>
+<tr>
+<td><strong>Excision of unspecified margins (EUM)</strong></td>
+<td>The commonest reported practice (<strong>81/104</strong>) and, by implication, a driver of the 36.5% recurrence rate (Santacruz 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/41457715/" target="_blank" rel="noopener noreferrer">PMID 41457715</a>)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Re-excision for recurrence</strong></td>
+<td>Standard; prognosis after re-excision remains favourable</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Reconstruction</strong></td>
+<td>Flap/graft as required — e.g., pectoral rotation fascio-cutaneous flap after large axillary resection (Castriconi 2015, <a href="https://pubmed.ncbi.nlm.nih.gov/26017586/" target="_blank" rel="noopener noreferrer">PMID 26017586</a>)</td>
+<td>NCIT:C15277 (Reconstructive Surgical Procedure)</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>The European interdisciplinary DFSP guideline (Saiag 2025, <a href="https://pubmed.ncbi.nlm.nih.gov/39904126/" target="_blank" rel="noopener noreferrer">PMID 39904126</a>) states that treatment "focuses on surgical resection, with <strong>micrographically controlled surgery preferred</strong> to minimize recurrence," and that "complex cases involving fibrosarcomatous transformation require interdisciplinary oncology team evaluation."</p>
+<h3>Pharmacotherapy — targeted therapy</h3>
+<p><strong>Imatinib mesylate</strong> is the only drug with a mechanistic and regulatory rationale, and it is reserved for <strong>unresectable, locally advanced, recurrent-inoperable, or (in the spectrum) metastatic disease — not for ordinary resectable paediatric GCF.</strong></p>
+<ul>
+<li><strong>Mechanism:</strong> PDGFR tyrosine kinase inhibition, directly interrupting step 6 of the causal chain. This was demonstrated <em>before</em> clinical use — Shimizu 1999 (<a href="https://pubmed.ncbi.nlm.nih.gov/10446987/" target="_blank" rel="noopener noreferrer">PMID 10446987</a>) showed "the PDGF receptor kinase inhibitor CGP57148B reversed the transformed phenotype."</li>
+<li><strong>Drug class:</strong> BCR-ABL/KIT/PDGFR tyrosine kinase inhibitor. DrugBank <strong>DB00619</strong>; ATC <strong>L01EA01</strong>; <strong><a href="http://purl.obolibrary.org/obo/CHEBI_45783" target="_blank" rel="noopener noreferrer">CHEBI:45783</a></strong>. <strong>NCIT:C62035</strong> (Imatinib Mesylate) / <strong>NCIT:C1687</strong> (Imatinib).</li>
+<li><strong>Regulatory status:</strong> Saiag 2025 (<a href="https://pubmed.ncbi.nlm.nih.gov/39904126/" target="_blank" rel="noopener noreferrer">PMID 39904126</a>): "<strong>Imatinib is approved in Europe for treating inoperable primary tumours, locally inoperable recurrent disease, and metastatic DFSP.</strong>" In the US, imatinib is approved for unresectable/recurrent/metastatic DFSP.</li>
+<li><strong>GCF is explicitly within the labelled/trialled population.</strong> EORTC-62027 (<strong>NCT00085475</strong>, retrieved from ClinicalTrials.gov API v2) was a <strong>Phase II</strong> study with the official title "Phase II Study of Glivec (Imatinib) in Locally Advanced and/or Metastatic Soft Tissue Sarcomas Expressing the t(17;22)(q22;q13) Translocation Resulting in a COL1A1/PDGF-beta Fusion Protein," with <strong>conditions listed as "Dermatofibrosarcoma protuberans and giant cell fibroblastoma"</strong>, sponsored by EORTC, <strong>n=17 actual</strong>, April 2004–April 2007, status Completed. Eligibility required "Tumor expressing COL1A1/PDGF-beta by fluorescence in situ hybridization" and age ≥18. Primary outcome: progression-free rate at 14 weeks. <strong>No results are posted in the registry record.</strong></li>
+<li><strong>Efficacy (DFSP data; no GCF-specific efficacy data exist).</strong> Rutkowski et al. (<a href="https://pubmed.ncbi.nlm.nih.gov/28365129/" target="_blank" rel="noopener noreferrer">PMID 28365129</a>, <em>Eur J Surg Oncol</em> 2017, DOI 10.1016/j.ejso.2017.03.011), n=31 with advanced DFSP: <strong>"5-year progression-free survival (PFS) rate was 58% (median 6.8 years), 5-year overall survival (OS) rate was 64%."</strong> Fibrosarcomatous transformation occurred in 52% and correlated with worse outcomes. Importantly for surgical planning, "some DFSP patients initially evaluated as unresectable/metastatic… turned resectable after imatinib therapy," with 13 undergoing successful resection. Across the literature retrieved, objective response rates range roughly <strong>36–57%</strong>.</li>
+<li><strong>Neoadjuvant use.</strong> Johnson-Jahangir et al. (PMID <strong>20870634</strong>, <em>J Natl Compr Canc Netw</em> 2010, DOI 10.6004/jnccn.2010.0065): "neoadjuvant imatinib mesylate therapy has been shown to reduce preoperative tumor size and lessen surgical morbidity," but "requires appropriate patient selection and careful weighing of the potential risks and benefits." <strong>This caution is amplified in children</strong>, where long-term TKI toxicity (growth, bone metabolism) is a real consideration — though no GCF-specific paediatric imatinib series was retrievable.</li>
+<li><strong>Adverse events (imatinib class effects, FAERS/label):</strong> oedema and periorbital oedema, nausea, diarrhoea, myalgia/muscle cramps, rash, cytopenias, hepatotoxicity, fatigue; in children additionally growth retardation and effects on bone remodelling. <em>(Class-level; no GCF-specific AE dataset exists.)</em></li>
+</ul>
+<p><strong>Pharmacogenomics.</strong> The clinically decisive "pharmacogenomic" determinant here is <strong>somatic, not germline</strong>: presence of a PDGFB/PDGFD-family fusion predicts response. Das &amp; Ahlawat 2025 (<a href="https://pubmed.ncbi.nlm.nih.gov/41356086/" target="_blank" rel="noopener noreferrer">PMID 41356086</a>) grade predicted imatinib sensitivity by fusion: COL1A1::PDGFB and COL1A2::PDGFB "Excellent," COL6A3::PDGFD "Strong," EMILIN2/EMILIN1::PDGFD "Presumed similar," TNC::PDGFD "Under investigation," and FBN1::CSAD / MAP3K7CL::ERG / SLC2A5::BTBD7 / LARGE1::PRKCA <strong>"Unknown"</strong> — a direct argument for NGS before committing an unresectable case to imatinib. <strong>No germline PharmGKB/CPIC guideline applies to imatinib in this indication</strong> (CYP3A4/ABCB1 variation affects imatinib exposure generally, but no CPIC-level recommendation was retrieved).</p>
+<h3>Other systemic therapy</h3>
+<ul>
+<li><strong>Cytotoxic chemotherapy: not indicated for GCF.</strong> Only <strong>1 of 104</strong> pooled paediatric cases received chemotherapy (Santacruz 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/41457715/" target="_blank" rel="noopener noreferrer">PMID 41457715</a>). Shi 2026 (<a href="https://pubmed.ncbi.nlm.nih.gov/42099066/" target="_blank" rel="noopener noreferrer">PMID 42099066</a>) notes anthracycline-based chemotherapy is reserved for <strong>fibrosarcomatous transformation</strong>, where "imatinib efficacy diminishes." <strong>NCIT:C15632</strong> (Chemotherapy); doxorubicin <strong>NCIT:C456</strong>, <a href="http://purl.obolibrary.org/obo/CHEBI_28748" target="_blank" rel="noopener noreferrer">CHEBI:28748</a>.</li>
+<li><strong>Radiotherapy: no established role in pure GCF.</strong> The European DFSP guideline positions radiotherapy as adjuvant for DFSP where margins cannot be cleared (Saiag 2025, <a href="https://pubmed.ncbi.nlm.nih.gov/39904126/" target="_blank" rel="noopener noreferrer">PMID 39904126</a>). <strong>In a growing child, radiotherapy carries substantial late toxicity and should be avoided unless unavoidable.</strong> <strong>NCIT:C15313</strong> (Radiation Therapy).</li>
+<li><strong>Immunotherapy (checkpoint inhibitors, mAbs): no role, no evidence.</strong> A Phase II trial of toripalimab + anlotinib + chemotherapy for <strong>refractory DFSP</strong> is recruiting (<strong>NCT07646080</strong>, Shanghai Ninth People's Hospital, n=20, 2026-04 to 2029-12, per ClinicalTrials.gov) — DFSP only, not GCF.</li>
+<li><strong>Gene therapy, cell therapy (CAR-T, stem cell transplant), RNA-based therapy (ASO/siRNA/mRNA):</strong> <strong>none exist, none in trial, none rationally indicated.</strong> The disease is curable by surgery.</li>
+</ul>
+<h3>Experimental / ongoing trials (retrieved from ClinicalTrials.gov API v2, condition = giant cell fibroblastoma)</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>NCT</th>
+<th>Title</th>
+<th>Phase / status</th>
+<th>Relevance to GCF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NCT00085475</strong></td>
+<td>Glivec in locally advanced/metastatic STS with t(17;22) COL1A1/PDGFβ (EORTC-62027)</td>
+<td>Phase II, Completed (2004–2007), n=17</td>
+<td><strong>GCF explicitly listed as a condition.</strong> No posted results</td>
+</tr>
+<tr>
+<td><strong>NCT00084630</strong></td>
+<td>Imatinib in locally recurrent or metastatic DFSP</td>
+<td>Phase II, Completed (2004–2007), n=40, NCI</td>
+<td>DFSP + FS-DFSP</td>
+</tr>
+<tr>
+<td><strong>NCT00171912</strong></td>
+<td>Imatinib in various malignancies (incl. DFSP)</td>
+<td>Phase II, Completed, n=38, Novartis</td>
+<td>DFSP</td>
+</tr>
+<tr>
+<td><strong>NCT00173355</strong></td>
+<td>Clinical outcome of <strong>pediatric DFSP</strong></td>
+<td>Observational, n=12, NTU Hospital</td>
+<td>Closest paediatric observational study</td>
+</tr>
+<tr>
+<td><strong>NCT00346164</strong></td>
+<td>Risk-based treatment for non-rhabdomyosarcoma soft tissue sarcomas (COG)</td>
+<td>Phase III, Completed (2007–2022), n=588</td>
+<td>Includes DFSP</td>
+</tr>
+<tr>
+<td><strong>NCT07646080</strong></td>
+<td>Toripalimab + anlotinib + chemotherapy, refractory DFSP</td>
+<td>Phase II, Recruiting (2026–2029), n=20</td>
+<td>DFSP only</td>
+</tr>
+<tr>
+<td><strong>NCT06610071</strong></td>
+<td>NIR fluorescence image-guided surgery for malignant soft tissue tumour (ICG)</td>
+<td>Phase I, Not yet recruiting, n=592</td>
+<td>DFSP; margin-control relevance</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>No trial is currently open specifically for giant cell fibroblastoma.</strong></p>
+<h3>Supportive and rehabilitative care</h3>
+<ul>
+<li><strong>Supportive care:</strong> wound care, analgesia post-operatively, scar management. <strong>No GCF-specific supportive-care guideline exists.</strong> A COG mucositis-prevention trial in sarcomas (NCT00334984) was <strong>withdrawn with zero enrolment</strong>.</li>
+<li><strong>Rehabilitation:</strong> physical/occupational therapy as needed after extensive resection or reconstruction at a functionally critical site. No GCF-specific rehabilitation literature.</li>
+</ul>
+<h3>Treatment algorithm (synthesised from Nishio &amp; Aoki 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID 42674819</a>; Santacruz 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/41457715/" target="_blank" rel="noopener noreferrer">PMID 41457715</a>; Saiag 2025, <a href="https://pubmed.ncbi.nlm.nih.gov/39904126/" target="_blank" rel="noopener noreferrer">PMID 39904126</a>)</h3>
+<ol>
+<li><strong>Suspicious superficial mass in a child</strong> → imaging (US ± MRI) for extent → <strong>core/incisional biopsy</strong>.</li>
+<li><strong>Histology + CD34 IHC + exclusionary panel (SMA, desmin, S100/SOX10, keratin)</strong> → if GCF morphology, <strong>confirm PDGFB rearrangement</strong> by FISH, RT-PCR, or RNA-based NGS. Use NGS if FISH/PCR negative but morphology is convincing.</li>
+<li><strong>Assess for a DFSP component</strong> (hybrid lesion) — this shifts management toward DFSP-standard margins.</li>
+<li><strong>Resectable disease → complete excision with margin control.</strong> Prefer <strong>MMS/slow Mohs</strong> where logistically feasible and especially at cosmetically or functionally sensitive sites; otherwise <strong>WLE with negative margins</strong>. Verify margins histologically. <em>Do not accept "excision of unspecified margins" — that is the practice associated with the 36.5% recurrence rate.</em></li>
+<li><strong>Positive margins → re-excise.</strong> Consider adjuvant radiotherapy only if further surgery is impossible, weighing paediatric late toxicity.</li>
+<li><strong>Unresectable / locally advanced / recurrent-inoperable → multidisciplinary sarcoma board; neoadjuvant imatinib</strong> to downsize to resectability (Rutkowski 2017, <a href="https://pubmed.ncbi.nlm.nih.gov/28365129/" target="_blank" rel="noopener noreferrer">PMID 28365129</a>, showed conversion to resectability), continuing ≥3 months before judging response.</li>
+<li><strong>Fibrosarcomatous transformation or metastasis (spectrum, not pure GCF) → sarcoma MDT; anthracycline-based chemotherapy; imatinib benefit is attenuated.</strong></li>
+<li><strong>Long-term clinical surveillance</strong> — recurrence can occur up to 15 years out (Alguacil-Garcia 1991, <a href="https://pubmed.ncbi.nlm.nih.gov/2069214/" target="_blank" rel="noopener noreferrer">PMID 2069214</a>), so follow-up must be prolonged, not 5 years.</li>
+</ol>
+<p><strong>Combination therapy:</strong> no established combination regimen for GCF. <strong>Personalised medicine:</strong> the one genuinely genotype-guided decision is <strong>fusion identity → imatinib candidacy</strong> (Das &amp; Ahlawat 2025, <a href="https://pubmed.ncbi.nlm.nih.gov/41356086/" target="_blank" rel="noopener noreferrer">PMID 41356086</a>).</p>
+<hr />
+<h2>13. Prevention</h2>
+<h3>Primary prevention</h3>
+<p><strong>Not possible.</strong> GCF arises from a sporadic somatic chromosomal rearrangement with no known environmental, infectious, dietary, or behavioural cause. There is no modifiable risk factor to target, no vaccine, no chemoprophylaxis, and no public-health or environmental intervention that would reduce incidence. CDC, WHO, USPSTF and Cochrane carry no GCF prevention recommendation.</p>
+<h3>Secondary prevention (early detection)</h3>
+<ul>
+<li><strong>No population screening programme exists or is justified</strong> — the disease is far too rare and the identifiable at-risk population is undefined.</li>
+<li>The practical secondary-prevention measure is <strong>clinical: prompt biopsy and expert pathology review of any persistent, enlarging subcutaneous or dermal mass in a child</strong>, to avoid both the delay seen in misdiagnosed cases and the overtreatment that follows misdiagnosis as sarcoma (Shmookler 1989, <a href="https://pubmed.ncbi.nlm.nih.gov/2804904/" target="_blank" rel="noopener noreferrer">PMID 2804904</a>) or as infantile haemangioma (Wright 2024, <a href="https://pubmed.ncbi.nlm.nih.gov/38846498/" target="_blank" rel="noopener noreferrer">PMID 38846498</a>).</li>
+<li><strong>Risk stratification:</strong> no validated risk model exists for GCF occurrence.</li>
+</ul>
+<h3>Tertiary prevention (preventing recurrence and complications) — the only effective level</h3>
+<p>This is where prevention genuinely operates in GCF:</p>
+<ol>
+<li><strong>Achieve a complete, histologically verified negative-margin resection at the first operation.</strong> The evidence that this prevents recurrence is direct: no recurrences in 15 widely excised tumours (Terrier-Lacombe 2003, <a href="https://pubmed.ncbi.nlm.nih.gov/12502925/" target="_blank" rel="noopener noreferrer">PMID 12502925</a>); "Recurrence occurred only among patients receiving marginal excisions" (Zhang 2023, <a href="https://pubmed.ncbi.nlm.nih.gov/36776313/" target="_blank" rel="noopener noreferrer">PMID 36776313</a>).</li>
+<li><strong>Prefer margin-controlled surgery (MMS/slow Mohs) where feasible</strong> — the explicit recommendation of the most recent review (Santacruz 2026, <a href="https://pubmed.ncbi.nlm.nih.gov/41457715/" target="_blank" rel="noopener noreferrer">PMID 41457715</a>), extrapolated from DFSP's 1.7% vs 3.7% recurrence advantage.</li>
+<li><strong>Prolonged clinical surveillance</strong>, given a documented 15-year recurrence interval (Alguacil-Garcia 1991, <a href="https://pubmed.ncbi.nlm.nih.gov/2069214/" target="_blank" rel="noopener noreferrer">PMID 2069214</a>). The practical implication for a knowledge-base entry: <strong>5-year follow-up is insufficient.</strong></li>
+<li><strong>Re-review the histology at recurrence</strong> — recurrence may present as DFSP or as a hybrid lesion, which changes the margin target and the surveillance plan (Warbrick-Smith 2010, <a href="https://pubmed.ncbi.nlm.nih.gov/20655288/" target="_blank" rel="noopener noreferrer">PMID 20655288</a>; Pitchford 2025, <a href="https://pubmed.ncbi.nlm.nih.gov/40525207/" target="_blank" rel="noopener noreferrer">PMID 40525207</a>).</li>
+</ol>
+<h3>Immunization</h3>
+<p><strong>Not applicable.</strong> No infectious agent is involved; no vaccine is relevant.</p>
+<h3>Genetic screening, prenatal testing and counselling</h3>
+<ul>
+<li><strong>Carrier screening, preimplantation genetic diagnosis, prenatal testing: all not applicable.</strong> The fusion is somatic and non-heritable.</li>
+<li><strong>Genetic counselling is nonetheless appropriate and consists of reassurance.</strong> Families of an affected child should be told explicitly that: (a) the tumour is caused by a change acquired in the tumour cells only; (b) it is not inherited and was not passed on by either parent; (c) siblings and future children are at no increased risk; (d) the child's own future children are at no increased risk. <strong>NCIT:C15681</strong> (Genetic Counseling). (This recommendation follows directly from the somatic nature of the lesion established in §4; it is a reasoned clinical implication, not a quoted guideline.)</li>
+</ul>
+<h3>Behavioural interventions and prophylaxis</h3>
+<p><strong>None applicable.</strong> No lifestyle modification reduces risk. No prophylactic medication or procedure exists or is indicated.</p>
+<hr />
+<h2>14. Other Species / Natural Disease</h2>
+<h3>Taxonomy and orthologous genes</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Species</th>
+<th>NCBI Taxon</th>
+<th>Relevance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Homo sapiens</em></td>
+<td><strong>NCBITaxon:9606</strong></td>
+<td>The only species in which <strong>giant cell fibroblastoma as a defined entity</strong> occurs</td>
+</tr>
+<tr>
+<td><em>Canis lupus familiaris</em> (dog)</td>
+<td><strong>NCBITaxon:9615</strong></td>
+<td>Naturally occurring <strong>DFSP-like soft tissue sarcoma with collagen–PDGFB fusions</strong></td>
+</tr>
+<tr>
+<td><em>Mus musculus</em> (mouse)</td>
+<td><strong>NCBITaxon:10090</strong></td>
+<td>Experimental host for NIH3T3-derived xenografts</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Orthologous genes (human → mouse):</strong> <code>COL1A1</code> (human Entrez <strong>1277</strong>) → mouse <em>Col1a1</em>; <code>PDGFB</code> (human Entrez <strong>5155</strong>) → mouse <em>Pdgfb</em>. Both are highly conserved; <em>Pdgfb</em> and <em>Pdgfrb</em> knockouts are classically embryonic-lethal with pericyte deficiency, underscoring the pathway's conserved developmental role. <em>(Orthology assignment is standard; I did not retrieve individual mouse Entrez IDs in this session.)</em></p>
+<h3>Natural disease in other species</h3>
+<p><strong>Giant cell fibroblastoma <em>per se</em> has not been described in any non-human species.</strong> No OMIA entry for GCF was retrievable. However, <strong>the driving molecular lesion has a genuine natural animal counterpart in dogs</strong>:</p>
+<ul>
+<li><strong>Das, Idate, Lana, Regan and Duval</strong>, "Integrated analysis of canine soft tissue sarcomas identifies recurrent mutations in TP53, KMT genes and PDGFB fusions," <em>Sci Rep</em> 2023 (<strong><a href="https://pubmed.ncbi.nlm.nih.gov/37369741/" target="_blank" rel="noopener noreferrer">PMID 37369741</a></strong>, DOI 10.1038/s41598-023-37266-y; preprint <a href="https://pubmed.ncbi.nlm.nih.gov/36711648/" target="_blank" rel="noopener noreferrer">PMID 36711648</a>; author correction PMID <strong>39375483</strong>, DOI 10.1038/s41598-024-74722-9). The study found "the most common driver mutations were in cell cycle/DNA repair (31%, TP53-21%) and chromatin organization/binding (41%, KMT2D-21%)" and <strong>"identified fusion transcripts of platelet derived growth factor B and collagen genes that predict sensitivity to PDGFR inhibitors."</strong> Three samples carried <strong>collagen–PDGFB driver fusions</strong>; PDGFB fusions were reported in roughly <strong>10% of canine STS</strong> and defined one of four transcriptomic clusters. A canine STS cell line with a <strong><code>COL3A1::PDGFB</code></strong> fusion was tested for <strong>imatinib</strong> sensitivity.</li>
+<li><strong>Veterinary relevance:</strong> soft tissue sarcomas constitute approximately <strong>8–12% of canine malignant tumours</strong>, making dogs a meaningful spontaneous-disease population. <strong>No breed predisposition for the PDGFB-fusion subtype was identified</strong> in the retrieved material, so no VBO term can be assigned.</li>
+<li><strong>PDGF-pathway activation is broadly relevant in canine mesenchymal tumours</strong> even without fusions: Avallone et al. found high PDGFB expression in <strong>81.6%</strong> of 50 canine liposarcomas and PDGFRβ in 70.8% (PMID <strong>27698080</strong>, <em>Vet Pathol</em> 2017, DOI 10.1177/0300985816671379), and PDGFB-mediated pathway activation in <strong>75%</strong> of 40 canine perivascular wall tumours (PMID <strong>25795373</strong>, <em>Vet Pathol</em> 2015, DOI 10.1177/0300985815575050).</li>
+</ul>
+<h3>Comparative biology</h3>
+<ul>
+<li><strong>Comparative pathology.</strong> The canine tumours are described as <strong>DFSP-like</strong> rather than as GCF — the dogs' lesions do not reproduce the floret giant cells and pseudovascular spaces that define GCF. <strong>The molecular mechanism is conserved; the distinctive GCF morphology is not reproduced in any animal.</strong> Note also the fusion-partner difference: dogs preferentially use <strong><code>COL3A1::PDGFB</code></strong>, humans <strong><code>COL1A1::PDGFB</code></strong> — though <code>COL3A1::PDGFB</code> has now also been reported in a human paediatric DFSP (Zhang 2023, <a href="https://pubmed.ncbi.nlm.nih.gov/36776313/" target="_blank" rel="noopener noreferrer">PMID 36776313</a>), making the two species' repertoires overlapping rather than distinct.</li>
+<li><strong>Evolutionary conservation of mechanism.</strong> The PDGF-B/PDGFRβ autocrine axis is conserved across mammals, which is why canine tumours "predict sensitivity to PDGFR inhibitors" (Das 2023, <a href="https://pubmed.ncbi.nlm.nih.gov/37369741/" target="_blank" rel="noopener noreferrer">PMID 37369741</a>) — directly translatable to the human imatinib strategy and a genuine comparative-oncology opportunity.</li>
+</ul>
+<h3>Transmission</h3>
+<ul>
+<li><strong>Zoonotic potential: none.</strong> GCF is a clonal neoplasm, not transmissible.</li>
+<li><strong>Cross-species susceptibility: not applicable</strong> in the infectious sense. Human tumour cells can be xenografted into immunodeficient mice, but that is experimental, not natural transmission.</li>
+</ul>
+<hr />
+<h2>15. Model Organisms</h2>
+<p><strong>There is no dedicated animal model of giant cell fibroblastoma.</strong> No MGI/IMPC/KOMP mouse specifically models GCF; no zebrafish, <em>Drosophila</em>, <em>C. elegans</em> or yeast model exists or would be appropriate. The field's functional evidence rests on <strong>cell-based transformation systems</strong> expressing the human fusion, plus the <strong>spontaneous canine model</strong>.</p>
+<h3>Model systems actually used</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Model type</th>
+<th>System</th>
+<th>What it demonstrates</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>In vitro — cellular transformation</strong></td>
+<td><strong>NIH3T3 murine fibroblasts</strong> stably transfected with a tumour-derived COL1A1 intron 7–PDGFB intron 1 chimeric gene (cosmid-based)</td>
+<td>"Expression of the fusion protein led to <strong>morphological transformation and increased growth rate</strong>"; the PDGFR kinase inhibitor <strong>CGP57148B reversed the transformed phenotype</strong>; pulse-chase showed the precursor is processed to an end product "indistinguishable from wild-type PDGF-BB"</td>
+<td>Shimizu et al., <strong><a href="https://pubmed.ncbi.nlm.nih.gov/10446987/" target="_blank" rel="noopener noreferrer">PMID 10446987</a></strong>, <em>Cancer Res</em> 1999</td>
+</tr>
+<tr>
+<td><strong>In vitro — transfection/focus-formation assay</strong></td>
+<td>NIH3T3 transfected with genomic DNA from DFSP tumours</td>
+<td>All samples "induced the formation of transformed foci" containing the fused COL1A1/PDGF sequence; fusion "deleted exon 1 of PDGF and released the growth factor from its normal regulation"</td>
+<td>Greco et al., <strong><a href="https://pubmed.ncbi.nlm.nih.gov/9771975/" target="_blank" rel="noopener noreferrer">PMID 9771975</a></strong>, <em>Oncogene</em> 1998</td>
+</tr>
+<tr>
+<td><strong>In vivo — xenograft</strong></td>
+<td>Stably transfected clones expressing the chimeric protein became <strong>growth-factor independent and tumorigenic in nude mice</strong>; conditioned supernatants stimulated fibroblast growth via PDGFB receptor activation</td>
+<td>Establishes in-vivo tumorigenicity of the fusion</td>
+<td>Retrieved from the DFSP transformation literature (as summarised in search results)</td>
+</tr>
+<tr>
+<td><strong>Spontaneous canine model</strong></td>
+<td>Naturally occurring canine STS with collagen::PDGFB fusions (~10%); a <strong><code>COL3A1::PDGFB</code></strong> canine cell line tested against imatinib</td>
+<td>The only spontaneous, immunocompetent, outbred model of the driving lesion</td>
+<td>Das et al., <strong><a href="https://pubmed.ncbi.nlm.nih.gov/37369741/" target="_blank" rel="noopener noreferrer">PMID 37369741</a></strong>, <em>Sci Rep</em> 2023</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Genetic model types available vs. needed</h3>
+<ul>
+<li><strong>Available:</strong> transgenic/transfected cell lines expressing the human fusion (above).</li>
+<li><strong>Not available and clearly needed:</strong> a <strong>conditional, fibroblast-restricted, inducible <code>Col1a1::Pdgfb</code> knock-in mouse</strong> (e.g., Cre driven by a dermal fibroblast promoter), which would allow the central unanswered question to be tested — <strong>why the same fusion produces giant-cell/pseudovascular GCF morphology in young children but storiform DFSP in adults.</strong> No such model was retrievable.</li>
+<li><strong>Knockout, humanised, and organoid/iPSC models of GCF:</strong> none exist. No GCF cell line is listed in Cellosaurus or ATCC that was retrievable; no GCF line appears in DepMap.</li>
+</ul>
+<h3>Phenotype recapitulation and limitations</h3>
+<p><strong>What the models capture:</strong>
+- The core oncogenic mechanism — fusion → PDGF-BB overproduction → PDGFR autocrine loop → transformation (Shimizu 1999, <a href="https://pubmed.ncbi.nlm.nih.gov/10446987/" target="_blank" rel="noopener noreferrer">PMID 10446987</a>; Greco 1998, <a href="https://pubmed.ncbi.nlm.nih.gov/9771975/" target="_blank" rel="noopener noreferrer">PMID 9771975</a>).
+- <strong>Pharmacological reversibility by PDGFR inhibition</strong> — the single most clinically consequential model finding, which prefigured imatinib's clinical use.
+- Growth-factor independence and in-vivo tumorigenicity.</p>
+<p><strong>What the models do NOT capture (limitations, important for the knowledge base):</strong>
+- <strong>No model reproduces the defining GCF morphology</strong> — the floret-like pseudo-multinucleated giant cells, the multilobed single nuclei with multiple centrioles (Pinto 1992, <a href="https://pubmed.ncbi.nlm.nih.gov/1369800/" target="_blank" rel="noopener noreferrer">PMID 1369800</a>), or the angiectoid pseudovascular spaces (Díaz-Cascajo 1996, <a href="https://pubmed.ncbi.nlm.nih.gov/8879306/" target="_blank" rel="noopener noreferrer">PMID 8879306</a>).
+- <strong>No model reproduces the paediatric age dependence</strong> or the GCF→DFSP histologic evolution.
+- <strong>No model tests the fusion copy-number progression mechanism</strong> (Macarenco 2008, <a href="https://pubmed.ncbi.nlm.nih.gov/18069662/" target="_blank" rel="noopener noreferrer">PMID 18069662</a>).
+- <strong>NIH3T3 is a murine immortalised line</strong>, not a human dermal fibroblast, and lacks the native dermal/subcutaneous microenvironment, the honeycomb fat architecture, and the onionskin perivascular lymphocytic response (Jha 2007, <a href="https://pubmed.ncbi.nlm.nih.gov/17349565/" target="_blank" rel="noopener noreferrer">PMID 17349565</a>).
+- The canine model reproduces the pathway but is <strong>DFSP-like, not GCF</strong>, and uses a different collagen partner.</p>
+<h3>Research applications</h3>
+<p>The existing models support: mechanistic dissection of fusion processing and PDGFR activation; TKI sensitivity screening and resistance modelling; validation of novel fusion partners' oncogenicity (an unmet need for the <code>FBN1::CSAD</code>, <code>MAP3K7CL::ERG</code>, <code>SLC2A5::BTBD7</code>, <code>LARGE1::PRKCA</code> fusions whose imatinib sensitivity Das &amp; Ahlawat 2025 list as <strong>"Unknown"</strong>); and comparative-oncology trials in dogs.</p>
+<h3>Model databases</h3>
+<p>MGI, IMPC, KOMP, IMSR, EMMA, MMRRC, RGD, ZFIN, FlyBase, WormBase, SGD, ATCC, Cellosaurus, DepMap — <strong>none contains a GCF-specific model or line.</strong> The relevant repository for the spontaneous animal disease is <strong>OMIA</strong> (which has no GCF entry) and canine comparative-oncology consortia.</p>
+<hr />
+<h2>Evidence summary — key citations</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>PMID</th>
+<th>Citation</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>8988177</strong></td>
+<td>Simon MP et al. <em>Nat Genet</em> 1997;15:95–98. DOI 10.1038/ng0197-95 — identification of <code>COL1A1::PDGFB</code> in DFSP <strong>and giant-cell fibroblastoma</strong></td>
+<td>Human molecular; landmark</td>
+</tr>
+<tr>
+<td><strong>10446987</strong></td>
+<td>Shimizu A et al. <em>Cancer Res</em> 1999;59:3719–23 — fusion protein transforms NIH3T3, processed to PDGF-BB, reversed by PDGFR inhibitor</td>
+<td>In vitro functional; landmark</td>
+</tr>
+<tr>
+<td><strong>9771975</strong></td>
+<td>Greco A et al. <em>Oncogene</em> 1998. DOI 10.1038/sj.onc.1202051 — transforming activity of the chimera</td>
+<td>In vitro functional</td>
+</tr>
+<tr>
+<td><strong>2804904</strong></td>
+<td>Shmookler BM, Enzinger FM, Weiss SW. <em>Cancer</em> 1989 — 28 cases; 47% recurrence; no metastasis; "juvenile form of DFSP"</td>
+<td>Human clinical; landmark</td>
+</tr>
+<tr>
+<td><strong>3565673</strong></td>
+<td>Dymock RB et al. <em>Am J Surg Pathol</em> 1987 — 7 cases; 5/7 male; ages 2–18 y; 1–5 cm</td>
+<td>Human clinical</td>
+</tr>
+<tr>
+<td><strong>17349565</strong></td>
+<td>Jha P, Moosavi C, Fanburg-Smith JC. <em>Ann Diagn Pathol</em> 2007. DOI 10.1016/j.anndiagpath.2006.12.010 — <strong>86 AFIP cases</strong>; 60M/26F; 62% &lt;10 y; onionskin perivascular lymphocytes; 14 hybrids</td>
+<td>Human clinical/pathology; largest series</td>
+</tr>
+<tr>
+<td><strong>41457715</strong></td>
+<td>Santacruz E et al. <em>Pediatr Dermatol</em> 2026. DOI 10.1111/pde.70116 — <strong>104 pooled paediatric cases</strong>; recurrence 38/104 (36.5%); MMS recommended</td>
+<td>Systematic review; most recent treatment evidence</td>
+</tr>
+<tr>
+<td><strong>42674819</strong></td>
+<td>Nishio J, Aoki M. <em>Cancer Genomics Proteomics</em> 2026. DOI 10.21873/cgp.20607 — current GCF definition, molecular and management review</td>
+<td>Review; most recent synthesis</td>
+</tr>
+<tr>
+<td><strong>18069662</strong></td>
+<td>Macarenco RS et al. <em>Genes Chromosomes Cancer</em> 2008. DOI 10.1002/gcc.20530 — fusion copy gains in DFSP component of hybrids, absent in pure GCF</td>
+<td>Human molecular; progression mechanism</td>
+</tr>
+<tr>
+<td><strong>12034531</strong></td>
+<td>Maire G et al. <em>Cancer Genet Cytogenet</em> 2002. DOI 10.1016/s0165-4608(01)00617-3 — COL1A1 ex29–PDGFB ex2; translocation derivatives in infants vs rings in adults</td>
+<td>Human cytogenetics</td>
+</tr>
+<tr>
+<td><strong>16634907</strong></td>
+<td>Kashima A et al. <em>Br J Dermatol</em> 2006. DOI 10.1111/j.1365-2133.2006.07146.x — GCF with COL1A1 ex26–PDGFB ex2; PDGFR expression; autocrine/paracrine</td>
+<td>Human molecular (GCF-specific)</td>
+</tr>
+<tr>
+<td><strong>12502925</strong></td>
+<td>Terrier-Lacombe MJ et al. <em>Am J Surg Pathol</em> 2003. DOI 10.1097/00000478-200301000-00004 — 28 paediatric DFSP/GCF/hybrid; no recurrence in 15 widely excised</td>
+<td>Human clinical</td>
+</tr>
+<tr>
+<td><strong>2069214</strong></td>
+<td>Alguacil-Garcia A. <em>Am J Surg Pathol</em> 1991 — GCF recurring as DFSP 15 years later</td>
+<td>Human clinical</td>
+</tr>
+<tr>
+<td><strong>1369800</strong></td>
+<td>Pinto A et al. <em>Mod Pathol</em> 1992 — EM: segmented nuclei, multiple centrioles; fibroblastic origin</td>
+<td>Ultrastructural</td>
+</tr>
+<tr>
+<td><strong>8879306</strong></td>
+<td>Díaz-Cascajo C et al. <em>Am J Dermatopathol</em> 1996. DOI 10.1097/00000372-199608000-00013 — "angiectoid spaces"; CD34/vimentin</td>
+<td>Human pathology</td>
+</tr>
+<tr>
+<td><strong>39904126</strong></td>
+<td>Saiag P et al. <em>Eur J Cancer</em> 2025. DOI 10.1016/j.ejca.2025.115265 — European interdisciplinary DFSP guideline, update 2024</td>
+<td>Clinical guideline</td>
+</tr>
+<tr>
+<td><strong>28365129</strong></td>
+<td>Rutkowski P et al. <em>Eur J Surg Oncol</em> 2017. DOI 10.1016/j.ejso.2017.03.011 — imatinib, n=31; 5-y PFS 58%, 5-y OS 64%</td>
+<td>Clinical trial/cohort</td>
+</tr>
+<tr>
+<td><strong>41356086</strong></td>
+<td>Das S, Ahlawat S. <em>World J Clin Cases</em> 2025;13(33):113167. DOI 10.12998/wjcc.v13.i33.113167 — rare DFSP fusions and imatinib sensitivity</td>
+<td>Review</td>
+</tr>
+<tr>
+<td><strong>37115997</strong></td>
+<td>Peng R, Zhang G, Li H. <em>Dermatol Surg</em> 2023. DOI 10.1097/DSS.0000000000003771 — RNA-seq; 28/30 CD34+ fusion-positive</td>
+<td>Transcriptomics</td>
+</tr>
+<tr>
+<td><strong>14633610</strong></td>
+<td>Linn SC et al. <em>Am J Pathol</em> 2003. DOI 10.1016/S0002-9440(10)63593-6 — expression profiling and array CGH of DFSP</td>
+<td>Transcriptomics/genomics</td>
+</tr>
+<tr>
+<td><strong>35171326</strong></td>
+<td>Lu Y et al. <em>Virchows Arch</em> 2022. DOI 10.1007/s00428-022-03297-5 — 12q/12p coamplification + CDKN2A/2B deletion in FS transformation; cryptic fusion</td>
+<td>Human molecular</td>
+</tr>
+<tr>
+<td><strong>36776313</strong></td>
+<td>Zhang Z et al. <em>Front Oncol</em> 2023. DOI 10.3389/fonc.2023.1017154 — 66 paediatric DFSP; novel <code>COL3A1::PDGFB</code>; recurrence only with marginal excision</td>
+<td>Human clinical/molecular</td>
+</tr>
+<tr>
+<td><strong>26730971</strong></td>
+<td>Kreicher KL et al. <em>Dermatol Surg</em> 2016. DOI 10.1097/DSS.0000000000000300 — SEER DFSP incidence 4.1/million; 10-y survival 99.1%</td>
+<td>Registry epidemiology (parent entity)</td>
+</tr>
+<tr>
+<td><strong>27262160</strong></td>
+<td>Criscito MC et al. <em>JAMA Dermatol</em> 2016. DOI 10.1001/jamadermatol.2016.1886 — SEER n=3,686; prognostic factors</td>
+<td>Registry epidemiology</td>
+</tr>
+<tr>
+<td><strong>37369741</strong></td>
+<td>Das S et al. <em>Sci Rep</em> 2023. DOI 10.1038/s41598-023-37266-y — canine STS collagen::PDGFB fusions; PDGFR-inhibitor sensitivity</td>
+<td>Comparative/veterinary</td>
+</tr>
+<tr>
+<td><strong>42839882</strong></td>
+<td>Hornick JL et al. <em>Am J Surg Pathol</em> 2026 — WHO Classification of Tumors of Soft Tissue and Bone, 6th edition</td>
+<td>Classification</td>
+</tr>
+<tr>
+<td><strong>42099066</strong>, <strong>40525207</strong>, <strong>32163628</strong>, <strong>21319518</strong>, <strong>16620223</strong>, <strong>35325948</strong>, <strong>26017586</strong>, <strong>36224038</strong>, <strong>39293665</strong>, <strong>42141704</strong>, <strong>38846498</strong>, <strong>20655288</strong>, <strong>20870634</strong>, <strong>23327727</strong>, <strong>27806849</strong></td>
+<td>Case reports and reviews cited in context above</td>
+<td>Human clinical</td>
+</tr>
+</tbody>
+</table></div></details>
+<hr />
+<h2>Flagged gaps, conflicts, and curation actions</h2>
+<p><strong>Conflicts requiring curator resolution:</strong>
+1. <strong>UMLS CUI:</strong> NCIt C4700 → <strong>C0406579</strong>; MedGen/OLS4 → <strong>C3693482</strong> (plus C1275251 for the hybrid lesion). Both retrieved; unreconciled.
+2. <strong>Cytogenetic band:</strong> t(17;22)<strong>(q22;q13)</strong> (NCIt, classical literature, EORTC trial title) vs t(17;22)<strong>(q21;q13)</strong> (Nishio &amp; Aoki 2026). HGNC places COL1A1 at 17q21.33, favouring q21.
+3. <strong>ICD-11:</strong> DermNet gives <strong>2E84.0</strong>; a search snippet gave <strong>FB51.Y &amp; XH9AV8</strong>. <strong>Unverified — I could not retrieve a code from icd.who.int.</strong></p>
+<p><strong>Could not be retrieved in this session (access blocked, not absent):</strong> OMIM entry #607907 (HTTP 403); Orphanet record and API (bot check / HTTP 401); ClinVar RCV000074299 (reCAPTCHA); OncoKB <code>COL1A1::PDGFB</code> page (client-side rendering failure); Pathology Outlines GCF topic (HTTP 429); Atlas of Genetics and Cytogenetics in Oncology (HTTP 403); full text of Santacruz 2026 (Wiley 403 — abstract obtained via Europe PMC).</p>
+<p><strong>Genuine evidence gaps (nothing exists to retrieve):</strong> GCF-specific incidence/prevalence from any registry; the "0.8 per million" figure is <strong>unverified</strong>; any quality-of-life, disability, or ICF-coded functional outcome data; proteomics, metabolomics, lipidomics, epigenomics, single-cell or spatial transcriptomics of GCF; any GCF-specific cell line, mouse model, or CRISPR screen; GCF-specific imatinib efficacy data (EORTC-62027 listed GCF as a condition but posted no results and enrolled only 17 patients across both conditions); any trial currently open for GCF; GCF-specific ethnic/racial incidence data; validated margin-width recommendations from a primary source.</p>
+<p><strong>Recommended knowledge-base actions:</strong> (1) submit a MONDO term request for giant cell fibroblastoma, cross-linked to <a href="http://purl.obolibrary.org/obo/MONDO_0011934" target="_blank" rel="noopener noreferrer">MONDO:0011934</a> (DFSP) and <a href="http://purl.obolibrary.org/obo/MONDO_0006209" target="_blank" rel="noopener noreferrer">MONDO:0006209</a> (fibroblastic neoplasm) as in <a href="https://github.com/monarch-initiative/dismech/issues/19539">dismech#19539</a>; (2) submit a Cell Ontology term request for the "pseudo-multinucleated / multilobated neoplastic fibroblast," which has no CL representation; (3) record the entry as <strong>somatic/sporadic</strong> so that inheritance, penetrance, carrier-frequency and prenatal-testing fields are suppressed rather than left blank; (4) record follow-up duration as <strong>&gt;10 years</strong>, not 5, on the strength of the 15-year recurrence case.</p>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>72</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>70</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Quoted claims checked</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Quoted claims found in source</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Quoted claims <strong>not</strong> found in source</td>
+<td>3</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>70</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>19</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Unresolved references</h3>
+<p>These identifiers did not resolve to a record and may be fabricated. A lookup that failed for transport reasons is indistinguishable from one that failed because the record does not exist, so spot-check before acting on them:</p>
+<ul>
+<li><code>DOI:10.1002/1097-0142(19891115)64:10</code> (1 mention) - Identifier did not resolve to a record</li>
+<li><code>DOI:10.3760/cma.j.cn115330-20210520-00284</code> (1 mention) - Identifier did not resolve to a record</li>
+</ul>
+<h3>Quotes not found in the cited source</h3>
+<p>Searched the abstract, any retrieved full text, and the title. A quote drawn from a part of the paper that was not retrieved will appear here too, so check before treating one as invented:</p>
+<p>Every one of these was searched against an abstract alone, with no full text retrieved - marked <em>abstract only</em> below. Where full text can be fetched, re-running with it will settle them; where the source publishes only a summary to PubMed, as GeneReviews chapters do, it will not, and the quote has to be checked by hand against the chapter itself.</p>
+<ul>
+<li><code>PMID:42674819</code> <em>(abstract only)</em>: "slowly growing, painless superficial mass"</li>
+<li>Text part not found as substring: 'slowly growing, painless superficial mass' (note: only abstract available for <a href="https://pubmed.ncbi.nlm.nih.gov/42674819/" target="_blank" rel="noopener noreferrer">PMID:42674819</a>, full text may contain this excerpt)</li>
+<li><code>PMID:42099066</code> <em>(abstract only)</em>: "Lacks the storiform architecture and diffuse infiltrative growth pattern"</li>
+<li>Text part not found as substring: 'Lacks the storiform architecture and diffuse infiltrative growth pattern' (note: only abstract available for <a href="https://pubmed.ncbi.nlm.nih.gov/42099066/" target="_blank" rel="noopener noreferrer">PMID:42099066</a>, full text may contain this excerpt)</li>
+<li><code>PMID:36776313</code> <em>(abstract only)</em>: "Recurrence occurred only among patients receiving marginal excisions"</li>
+<li>closest text in source: "Fourteen patients developed tumor recurrence, all with initial marginal excisions"</li>
+</ul>
+<h3>References that may not be about this subject</h3>
+<p>These identifiers resolve, so they are not fabrications, but the records they resolve to share almost none of this report's vocabulary. That is a clue and not a verdict - a paper can be relevant in ways its title and abstract do not spell out - so read them before deciding:</p>
+<ul>
+<li><code>PMID:38846498</code> (1 mention) - Infantile Hemangioma Mimics Dermatofibrosarcoma Protuberans.</li>
+<li>shared terms: none</li>
+<li><code>DOI:10.3389/fped.2026.1948547</code> (1 mention) - Fibrous hamartoma of infancy: a case report</li>
+<li>shared terms: lesion</li>
+<li><code>DOI:10.1177/0300985816671379</code> (1 mention) - Tyrosine Kinase Receptor Expression in Canine Liposarcoma</li>
+<li>shared terms: pdgfb</li>
+</ul>
+<p>Weighed against this report's own most characteristic terms: <code>gcf</code>, <code>dfsp</code>, <code>cell</code>, <code>fusion</code>, <code>tumour</code>, <code>giant</code>, <code>jha</code>, <code>aoki</code>, <code>nishio</code>, <code>gcf-specific</code>, <code>year</code>, <code>exist</code>, <code>recurrence</code>, <code>lesion</code>, <code>pdgfb</code>, <code>col1a1</code>, <code>paediatric</code>, <code>imatinib</code>, <code>gene</code>, <code>disease</code>.</p>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>71</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>67</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Terms whose name was checked</td>
+<td>49</td>
+</tr>
+<tr>
+<td>Terms named correctly</td>
+<td>39</td>
+</tr>
+<tr>
+<td>Terms named as a <strong>different</strong> term</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Terms whose name is worth a second look</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Terms the report names something else</h3>
+<p>These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:</p>
+<ul>
+<li><code>HP:0008069</code> (2 mentions) - the report calls it "Variable; purely dermal in 3/86 (Jha 2007)"; HP calls it <strong>Neoplasm of the skin</strong></li>
+<li><code>UBERON:0001443</code> (1 mention) - the report calls it "chest wall region"; UBERON calls it <strong>chest</strong></li>
+<li><code>UBERON:0013642</code> (1 mention) - the report calls it "inguinal region"; UBERON calls it <strong>ring of oral cilia</strong></li>
+<li><code>UBERON:0001555</code> (1 mention) - the report calls it "perineum"; UBERON calls it <strong>digestive tract</strong></li>
+<li><code>UBERON:0005725</code> (1 mention) - the report calls it "nasal vestibule"; UBERON calls it <strong>olfactory system</strong></li>
+<li><code>NCIT:C15277</code> (1 mention) - the report calls it "Reconstructive Surgical Procedure"; NCIT calls it <strong>Mastectomy</strong></li>
+</ul>
+<h3>Terms whose name is worth a second look</h3>
+<p>The report's name for these is recognisably related to the term's own name without being one of them. A loose paraphrase reads the same way as a citation of the wrong sibling term - and so does a <em>related</em> synonym, which the ontology records precisely because it names something adjacent rather than the same thing - so these are listed rather than judged:</p>
+<ul>
+<li><code>CHEBI:28748</code> (2 mentions) - the report calls it "doxorubicin, for FS progression"; CHEBI calls it <strong>doxorubicin</strong>, and lists "doxorubicine" among its other names</li>
+<li><code>UBERON:0000376</code> (1 mention) - the report calls it "hindlimb stylopod/thigh"; UBERON calls it <strong>hindlimb stylopod</strong></li>
+<li><code>NCBITaxon:9615</code> (1 mention) - the report calls it "Canis lupus familiaris<em> (dog)"; NCBITaxon calls it </em><em>Canis lupus familiaris</em>*</li>
+<li><code>NCBITaxon:10090</code> (1 mention) - the report calls it "Mus musculus<em> (mouse)"; NCBITaxon calls it </em><em>Mus musculus</em>*</li>
+</ul>
+<h3>Terms named inconsistently</h3>
+<p>The report gives these identifiers more than one name of its own:</p>
+<ul>
+<li><code>MONDO:0011934</code> - called "dermatofibrosarcoma protuberans", "DFSP"</li>
+<li><code>GO:0005813</code> - called "centrosome", "Centrosome"</li>
+<li><code>GO:0005634</code> - called "nucleus", "Nucleus"</li>
+</ul>
+<h3>Prefixes with no resolver</h3>
+<p>Terms carrying these prefixes were not checked either way, because no configured ontology covers them. An unrecognised prefix may name an ontology this run could not reach as easily as one that does not exist, so nothing here is evidence of fabrication: <code>ORPHA</code>, <code>Orphanet</code>.</p>
+            </article>
+
+            <nav class="report-nav" aria-label="Report navigation">
+                
+                <a href="Giant_Cell_Arteritis-falcon.html">← Giant Cell Arteritis (Falcon)</a>
+                
+                
+                <a href="Giant_Cell_Hepatitis_With_Autoimmune_Hemolytic_Anemia-falcon.html">Giant Cell Hepatitis With Autoimmune Hemolytic Anemia (Falcon) →</a>
+                
+            </nav>
+        </main>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <h2>This Disorder</h2>
+                <ul class="side-links">
+                    
+                    <li><a href="../disorders/Giant_Cell_Fibroblastoma.html#literature-summaries">Disorder page ↗</a></li>
+                    
+                    <li><a href="index.html">All research reports</a></li>
+                    
+                    <li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/Giant_Cell_Fibroblastoma-deep-research-claude_code.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+                    
+                </ul>
+            </div>
+
+            
+            <div class="side-card">
+                <h2>Other Reports</h2>
+                <ul class="side-links">
+                    
+                    <li>
+                        
+                        <span class="provider-pill provider-claude-code" aria-current="page">Claude Code</span>
+                        <span class="current"> (this report)</span>
+                        
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+</body>
+</html>
