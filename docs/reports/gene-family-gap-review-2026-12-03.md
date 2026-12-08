@@ -74,7 +74,7 @@ gene's own record in each entry.
 | MT-TG | Mitochondrial tRNA | Added to existing entry | [Hypertrophic Cardiomyopathy](../../kb/disorders/Hypertrophic_Cardiomyopathy.yaml) (unknown) |
 | MT-TL2 | Mitochondrial tRNA | New entry and existing entry | [MELAS Syndrome](../../kb/disorders/MELAS_Syndrome.yaml) (unknown); [Progressive External Ophthalmoplegia Due to Mitochondrial DNA Point Variants](../../kb/disorders/Progressive_External_Ophthalmoplegia_Due_To_Mitochondrial_DNA_Point_Variants.yaml) (unknown) |
 | MT-TN | Mitochondrial tRNA | New entry | [Progressive External Ophthalmoplegia Due to Mitochondrial DNA Point Variants](../../kb/disorders/Progressive_External_Ophthalmoplegia_Due_To_Mitochondrial_DNA_Point_Variants.yaml) (causative) |
-| MT-TP | Mitochondrial tRNA | Added to existing entry | [MERRF Syndrome](../../kb/disorders/MERRF_Syndrome.yaml) (unknown) |
+| MT-TP | Mitochondrial tRNA | New entry and existing entry | [MERRF Syndrome](../../kb/disorders/MERRF_Syndrome.yaml) (unknown); [Progressive External Ophthalmoplegia Due to Mitochondrial DNA Point Variants](../../kb/disorders/Progressive_External_Ophthalmoplegia_Due_To_Mitochondrial_DNA_Point_Variants.yaml) (unknown) |
 | MT-TR | Mitochondrial tRNA | Reported variants, no fitting entry | - |
 | MT-TT | Mitochondrial tRNA | New entry and existing entry | [Lethal Infantile Mitochondrial Myopathy](../../kb/disorders/Lethal_Infantile_Mitochondrial_Myopathy.yaml) (unknown); [MERRF Syndrome](../../kb/disorders/MERRF_Syndrome.yaml) (unknown) |
 | MT-TY | Mitochondrial tRNA | New entry | [Progressive External Ophthalmoplegia Due to Mitochondrial DNA Point Variants](../../kb/disorders/Progressive_External_Ophthalmoplegia_Due_To_Mitochondrial_DNA_Point_Variants.yaml) (unknown) |
@@ -185,92 +185,142 @@ haplogroup-defining variants.
 ## Decisions a curator should check
 
 - **Typing against ClinGen tiers.** Records typed `UNKNOWN` because ClinGen
-  rates the pair Moderate include ATP5MK in Leigh syndrome, NSDHL in CK
-  syndrome and LBR in Greenberg dysplasia. Elsewhere in the knowledge base,
-  outside these families, about 20 records typed `CAUSATIVE` carry a Moderate
-  tier; they were left as their curators recorded them. Whether `CAUSATIVE`
-  should require Definitive or Strong everywhere is a convention question.
+    rates the pair Moderate include ATP5MK in Leigh syndrome, NSDHL in CK
+    syndrome and LBR in Greenberg dysplasia. Elsewhere in the knowledge base,
+    outside these families, about 20 records typed `CAUSATIVE` carry a Moderate
+    tier; they were left as their curators recorded them. Whether `CAUSATIVE`
+    should require Definitive or Strong everywhere is a convention question.
 - **Lumping and splitting.** MTFMT's two MONDO diseases (MC1DN27 and COXPD15)
-  are lumped into one entry. FARS2's COXPD14 and SPG77 are split, against
-  GeneReviews' single "FARS2 deficiency" chapter. HPDL's severe infantile form
-  (MONDO:0033613) has its own entry beside the SPG83 subtype. WARS2's
-  parkinsonism-dystonia 3 and the recessive ATP5F1A disorder COXPD22 are left
-  as stubs whose notes record the open lump/split question. The
-  NDUFB11-related disorders term is recorded as a grouping decision on its
-  stub, and complex I deficiency mitochondrial type 1 (MT-ND3) is deferred to
-  the per-number question in dismech#9864.
+    are lumped into one entry. FARS2's COXPD14 and SPG77 are split, against
+    GeneReviews' single "FARS2 deficiency" chapter. HPDL's severe infantile form
+    (MONDO:0033613) has its own entry beside the SPG83 subtype. WARS2's
+    parkinsonism-dystonia 3 and the recessive ATP5F1A disorder COXPD22 are left
+    as stubs whose notes record the open lump/split question. The
+    NDUFB11-related disorders term is recorded as a grouping decision on its
+    stub, and complex I deficiency mitochondrial type 1 (MT-ND3) is deferred to
+    the per-number question in dismech#9864.
 - **Scope of new entries.** Constitutional delay of growth and puberty was
-  curated as a disease, although MONDO has scheduled the related OMIM term
-  "delayed puberty, self-limited" for obsoletion as not a disease. The
-  recurrent myoglobinuria and progressive external ophthalmoplegia entries are
-  scoped to mtDNA point variants and named descriptively because their MONDO
-  labels are broader.
+    curated as a disease, although MONDO has scheduled the related OMIM term
+    "delayed puberty, self-limited" for obsoletion as not a disease. The
+    recurrent myoglobinuria and progressive external ophthalmoplegia entries are
+    scoped to mtDNA point variants and named descriptively because their MONDO
+    labels are broader.
 - **Groupings.** The complex I and complex IV groupings now list the X-linked
-  linear skin defects forms (LSDMCA3 and LSDMCA2) because their lesions
-  conform to the groupings' mechanism modules, although MONDO files them under
-  the MLS spectrum. LHON and the mtDNA COX myoglobinuria entry conform to the
-  same modules and are recorded as exceptions in the grouping notes. No complex
-  V grouping exists; the seven nuclear types and the ATP5MC3 disorder would
-  need gene-based criteria, because no complex V mechanism module exists.
-- **Final ClinGen-gap pass.** An audit of every family gene against ClinGen
-  (`python -m dismech.genes clingen-gaps`) found same-disease classifications
-  that entries did not record. Now recorded: FBXL4 and SUCLA2 (Definitive) and
-  MT-TL2 (Disputed) in Leigh syndrome; BRAF, KRAS and RAF1 as `DISPUTED` in
-  Costello syndrome, RAF1 in cardiofaciocutaneous syndrome and HRAS in
-  Noonan-like disorder with loose anagen hair; NRAS (Limited) in Noonan
-  syndrome with multiple lentigines; HMGCR, GLUL and ABCC8 (Moderate) in the
-  recessive limb-girdle muscular dystrophy, genetic developmental and
-  epileptic encephalopathy and pulmonary hypertension entries. JAG2 in the
-  limb-girdle entry was retyped `UNKNOWN` against its Moderate tier. The rows
-  left open are Moderate and Limited Leigh syndrome genes, which that entry
-  deliberately does not list, and HARS2 in Perrault syndrome, which stays
-  `CAUSATIVE` against a 2018 Limited tier for the reason its notes give.
+    linear skin defects forms (LSDMCA3 and LSDMCA2) because their lesions
+    conform to the groupings' mechanism modules, although MONDO files them under
+    the MLS spectrum. LHON and the mtDNA COX myoglobinuria entry conform to the
+    same modules and are recorded as exceptions in the grouping notes. No complex
+    V grouping exists; the seven nuclear types and the ATP5MC3 disorder would
+    need gene-based criteria, because no complex V mechanism module exists.
+    The Somatic_Mosaic_Disorders grouping now lists two entries from this
+    review. The mtDNA COX myoglobinuria entry is in its first tier, because
+    every reported case is sporadic and confined to muscle. The mtDNA
+    point-variant PEO entry is in its second tier, as a mosaic arm beside
+    maternal inheritance.
+- **Final ClinGen-gap pass.** A second pass checked all 393 family genes in
+    the 30 families against ClinGen, in both directions.
+
+    - *Classifications entries did not record.*
+      `python -m dismech.genes clingen-gaps` found 63 ClinGen classifications of
+      a family gene for an entry's own disease that the entry's records did not
+      type. Twelve are now recorded: FBXL4 and SUCLA2 (Definitive) and MT-TL2
+      (Disputed) in Leigh syndrome; BRAF, KRAS and RAF1 as `DISPUTED` in
+      Costello syndrome, RAF1 in cardiofaciocutaneous syndrome, and HRAS in
+      Noonan-like disorder with loose anagen hair; NRAS (Limited) in Noonan
+      syndrome with multiple lentigines; and HMGCR, GLUL and ABCC8 (Moderate) in
+      the entries for recessive limb-girdle muscular dystrophy, genetic
+      developmental and epileptic encephalopathy, and pulmonary hypertension.
+      ABCC8 was also added, untiered and `UNKNOWN`, to the heritable PAH entry,
+      the specific entry for the disease ClinGen scores. JAG2 in the
+      limb-girdle entry was retyped `UNKNOWN` against its Moderate tier. The other 51 are Moderate (29) and Limited (22) classifications of
+      Leigh syndrome genes. That entry deliberately does not list every gene.
+
+    - *Records typed above their ClinGen tier.* `just list-gene-validity`
+      reports one family gene, HARS2 in Perrault syndrome, typed `CAUSATIVE`
+      against a 2018 Limited tier. The record now cites what has appeared since:
+      eight further unrelated families in four reports (PMID:31827252,
+      PMID:31449985, PMID:33228777, PMID:34406847) and a hair-cell Hars2
+      knockout mouse with progressive hearing loss (PMID:34975414). It stays
+      `CAUSATIVE`, with the Limited tier recorded beside it.
+
+    - *Classifications under a different disease term.* The same audit's other
+      60 family rows are ClinGen tiers filed under a broader or different MONDO
+      term, such as mitochondrial disease, Leigh syndrome, peroxisome biogenesis
+      disorder or Noonan syndrome. By the convention above, these are not
+      copied onto narrower entries.
+
 - **Typing fixes from the same pass.** Histiocytoid cardiomyopathy's NDUFB11
-  record is now `UNKNOWN` (three de novo probands, morpholino-only functional
-  data, no ClinGen record), and an evidence item describing the hemizygous male
-  phenotype of complex I nuclear type 30 was removed from it. MERRF's MT-TP
-  record lost an inheritance block that rested on a general GeneReviews
-  sentence, as its MT-TT record did, because most MT-TP variants whose
-  transmission was studied arose de novo.
+    record is now `UNKNOWN` (three de novo probands, morpholino-only functional
+    data, no ClinGen record), and an evidence item about the hypertrophic
+    cardiomyopathy of complex I nuclear type 30 was removed from it. The same
+    entry's MT-CYB record is `UNKNOWN` too: it rests on one patient, and a screen
+    of 27 further registry cases failed to confirm the gene. MERRF's MT-TP
+    record lost an inheritance block that rested on a general GeneReviews
+    sentence, as its MT-TT record did, because most MT-TP variants whose
+    transmission was studied arose de novo. Limb-girdle muscular dystrophy
+    R28's HMGCR record is now `UNKNOWN`, matching the recessive limb-girdle
+    entry's HMGCR record on the same Moderate tier. ClinGen files that tier
+    under the recessive limb-girdle term rather than the numbered subtype.
+- **MT-TP** is now also recorded in the PEO entry, as `UNKNOWN` with a somatic
+    origin. One sporadic patient had a de novo m.15990C>T variant confined to
+    muscle (PMID:32305257). A series of five adults with different MT-TP
+    variants (PMID:27536729) names ptosis, with or without PEO, as a salient
+    feature, and every variant segregated with COX deficiency in single
+    fibres. The series' supplementary patient table, which is not in the
+    reference cache, lists PEO in three of the five: two sporadic and confined
+    to muscle, one maternally transmitted. Those would meet the
+    several-unrelated-families standard for `CAUSATIVE`. The record stays
+    `UNKNOWN` because the per-patient phenotypes cannot be quoted, and whether
+    to accept the supplement is left to a curator. ClinGen's lumped curation of
+    MT-TP lists CPEO among the gene's reported features. The MT-TP patient in
+    PMID:23696415 had retinopathy and deafness, not PEO, so that report is not
+    cited.
 - **MT-TG** is recorded in the hypertrophic cardiomyopathy entry as `UNKNOWN`
-  on one multiplex family with m.9997T>C (PMID:8079988) and a cell
-  repopulation study (PMID:10090480). Its other reports (two multisystem
-  cases, PMID:35432167 and PMID:32337339; hearing-loss families,
-  PMID:42489722; and a disputed diabetes association for m.10003T>C,
-  PMID:25615420 and PMID:30425911) fit no existing entry.
+    on one multiplex family with m.9997T>C (PMID:8079988) and a cell
+    repopulation study (PMID:10090480). Its other reports (two multisystem
+    cases, PMID:35432167 and PMID:32337339; hearing-loss families,
+    PMID:42489722; and a disputed diabetes association for m.10003T>C,
+    PMID:25615420 and PMID:30425911) fit no existing entry.
 - **Upstream ontology leads.** MONDO:0033560's label reads "complex 1" and its
-  parent is not MONDO:0100223. MONDO:0859215's label is broader than its
-  single-gene class. MONDO:0009864 is an enzyme-defined term now used for PCK2
-  neuropathy. MONDO:0033853 lacks a definition and a sterol-biosynthesis
-  parent. MONDO:0018999 "LCAT deficiency" does not exclude the acquired
-  autoimmune form. MONDO's definition of LSDMCA2 names microphthalmia, which
-  none of the five COX7B patients has. GO has no SAM-dependent
-  protein-arginine hydroxylase term for NDUFAF5.
+    parent is not MONDO:0100223. MONDO:0859215's label is broader than its
+    single-gene class. MONDO:0009864 is an enzyme-defined term now used for PCK2
+    neuropathy. MONDO:0033853 lacks a definition and a sterol-biosynthesis
+    parent. MONDO:0018999 "LCAT deficiency" does not exclude the acquired
+    autoimmune form. MONDO's definition of LSDMCA2 names microphthalmia, which
+    none of the five COX7B patients has. GO has no SAM-dependent
+    protein-arginine hydroxylase term for NDUFAF5.
 - **Leads in existing entries, not changed here.**
-  - Histiocytoid cardiomyopathy still types MT-CYB `CAUSATIVE` on a single
-    patient, with REFUTE evidence that 27 further cases did not confirm it, and
-    curates hypertrophic cardiomyopathy and lactic acidosis from the two
-    reports now curated as complex I deficiency nuclear type 30.
-  - Subunit lesion nodes bind molecular functions inconsistently. Some bind the
-    whole complex's activity (NDUFV2, COX7B, ATP5F1A, ATP5F1D, ATP5PO), others
-    structural molecule activity (NDUFB11, NDUFA8, ATP5MK).
-  - GFM2, SUCLG1, NDUFS3 and NDUFA13 have ClinGen Moderate tiers for Leigh
-    syndrome but no record in the Leigh syndrome entry, which is deliberately
-    not a complete gene list.
-  - Costello and cardiofaciocutaneous syndrome have further ClinGen Disputed
-    genes outside these families (MAP2K1, PTPN11, SHOC2, SOS1), and the
-    loose-anagen-hair entry's SHOC2 and PPP1CB records lack their Definitive
-    tiers.
-  - ABCC8 is now recorded in pulmonary hypertension but not in the heritable
-    PAH entry, where its mechanism belongs.
-  - Recorded `DISPUTED` rows cite the reason for the dispute with `supports:
-    SUPPORT` here, following the ZFYVE27 example in CLAUDE.md; some older
-    `DISPUTED` rows use `REFUTE`.
-  - The recurrent myoglobinuria and PEO entries are candidates for the
-    Somatic_Mosaic_Disorders grouping.
-  - Decitabine is bound to two ChEBI identifiers in different entries
-    (CHEBI:749378 and CHEBI:50131).
+    - Histiocytoid cardiomyopathy curates hypertrophic cardiomyopathy and lactic
+        acidosis from the two reports now curated as complex I deficiency nuclear
+        type 30. Its own descriptions call both features part of the allelic
+        disorder rather than histiocytoid findings, and a Europe PMC search of
+        the histiocytoid literature for either feature found only NDUFB11
+        complex I reports.
+    - Subunit lesion nodes bind molecular functions inconsistently. Some bind the
+        whole complex's activity (NDUFV2, COX7B, ATP5F1A, ATP5F1D, ATP5PO), others
+        structural molecule activity (NDUFB11, NDUFA8, ATP5MK).
+    - GFM2, SUCLG1, NDUFS3 and NDUFA13 have ClinGen Moderate tiers for Leigh
+        syndrome but no record in the Leigh syndrome entry, which is deliberately
+        not a complete gene list.
+    - Costello and cardiofaciocutaneous syndrome have further ClinGen Disputed
+        genes outside these families (MAP2K1, PTPN11, SHOC2, SOS1), and the
+        loose-anagen-hair entry's SHOC2 and PPP1CB records lack their Definitive
+        tiers.
+    - Recorded `DISPUTED` rows cite the reason for the dispute with `supports:
+        SUPPORT` here, following the ZFYVE27 example in CLAUDE.md; some older
+        `DISPUTED` rows use `REFUTE`.
+    - The tier recorded for SUCLA2 in the Leigh syndrome entry is ClinGen's
+        2019 Leigh-specific Definitive record. ClinGen re-curated SUCLA2 in
+        2024 under the lumped mitochondrial disease term, also Definitive, and
+        still lists both. If it retires the 2019 record, the recorded tier will
+        need repointing.
+    - The pulmonary hypertension entry's `name` is its file stem,
+        `Pulmonary_hypertension`, not a display name, and the gene summaries
+        refer to it by that string. Renaming it would mean updating those
+        summaries.
+    - Decitabine is bound to two ChEBI identifiers in different entries
+        (CHEBI:749378 and CHEBI:50131).
 - **Pinned source drift.** The ClinGen gene-validity CSV in `data/clingen/`
-  differs from the checksum pinned in its manifest, and two Orphanet records
-  fetched in this review were built from the 2026-06-23 Orphadata release
-  while the manifest pins 2025-12-09. Neither pin was changed.
+    differs from the checksum pinned in its manifest, and two Orphanet records
+    fetched in this review were built from the 2026-06-23 Orphadata release
+    while the manifest pins 2025-12-09. Neither pin was changed.
