@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microphthalmia, Syndromic 13 · Claude Code · Deep Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+                :root {
+            /* Canonical dismech editorial palette — single source of truth.
+               Included by all page templates via Jinja2 include. */
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+            --max-width: 960px;
+            /* Legacy aliases */
+            --primary: var(--teal);
+            --primary-light: #0eb5c3;
+            --primary-dark: #006e79;
+            --secondary: #6366f1;
+            --bg: var(--gray-50);
+            --card-bg: #ffffff;
+            --card: #ffffff;
+            --text: var(--gray-800);
+            --text-muted: var(--gray-600);
+            --border: var(--gray-200);
+            --accent: var(--teal);
+            --accent-orange: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-sky: #0ea5e9;
+            --tree-border: var(--teal-light);
+            --chip-bg: #e0f2fe;
+            --chip-text: #0369a1;
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+                /* Reader-facing AI-curation / not-medical-advice disclaimer.
+           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
+           (grey, not amber) so it reads as distinct from the pre-alpha
+           ".notice-banner" it may sit alongside. Palette variables carry literal
+           fallbacks so this partial also renders correctly in templates that do
+           not include _palette.css.j2. */
+        .dismech-disclaimer {
+            /* Flex rather than an absolutely positioned button: the dismiss
+               control stays in flow, so it can never overlap the text however
+               the bar wraps on a narrow screen. */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 10px 16px;
+            background: var(--gray-100, #f3f4f6);
+            color: var(--gray-700, #374151);
+            border-bottom: 1px solid var(--gray-300, #d1d5db);
+            font-family: inherit;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* `display: flex` above outranks the UA rule for the `hidden`
+           attribute, so dismissal needs this to actually hide the bar. */
+        .dismech-disclaimer[hidden] {
+            display: none;
+        }
+
+        .dismech-disclaimer p {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: var(--max-width, 960px);
+            margin: 0 auto;
+        }
+
+        .dismech-disclaimer strong {
+            color: var(--gray-900, #111827);
+        }
+
+        .dismech-disclaimer a {
+            color: var(--primary, #00838f);
+            text-decoration: underline;
+        }
+
+        /* Hidden until the script confirms it can act on a click, so a reader
+           without JavaScript is never shown a dead control. */
+        .dismech-disclaimer-dismiss {
+            display: none;
+        }
+
+        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+            display: flex;
+            flex: 0 0 auto;
+            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
+               rightmost ~33px of every page that embeds the annotation client
+               (disorder.html.j2, module.html.j2) and swallows clicks there. The
+               offset is applied on every surface for consistency; it is only
+               whitespace on the pages without the client. Measured in headless
+               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
+            margin-right: 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dismech-disclaimer-dismiss:hover {
+            background: var(--gray-300, #d1d5db);
+        }
+
+        .dismech-disclaimer-dismiss:focus-visible {
+            outline: 2px solid var(--primary, #00838f);
+            outline-offset: 2px;
+        }
+
+        /* The button's footprint (28px wide + 28px clearance) sits only on the
+           right, so the centred text lands about half that left of true centre.
+           Mirroring the footprint fixes it, but costs the same width again — so
+           it is only applied where there is room to spare. Below this, a small
+           optical offset beats losing 56px of text width on a phone. */
+        @media (min-width: 900px) {
+            .dismech-disclaimer.is-dismissible::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 28px;
+                margin-left: 28px;
+            }
+        }
+
+        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
+           be dismissed for the session; this cannot, so the page never ends up
+           carrying no disclaimer at all. */
+        .dismech-disclaimer-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--gray-600, #4b5563);
+        }
+
+        /* `p.` is load-bearing. Both templates that use this partial also define
+           `.page-footer a` (teal, no underline) — equal specificity, but declared
+           thousands of lines later, so it would win. The extra type selector puts
+           this rule ahead of it. */
+        p.dismech-disclaimer-footer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--gray-800);
+            line-height: 1.7;
+            background:
+                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
+                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .report-subtitle {
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.75rem;
+        }
+
+        .report-date {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 999px;
+            color: var(--gray-700);
+        }
+
+        .meta-chip-prompt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.92em;
+        }
+
+        a.meta-chip-link {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        a.meta-chip-link:hover {
+            border-color: var(--teal-light);
+            text-decoration: none;
+        }
+
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        
+        .provider-pill.provider-edison {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        
+        .provider-pill.provider-asta {
+            border-color: #d9f99d;
+            background: #f7fee7;
+            color: #3f6212;
+        }
+        
+        .provider-pill.provider-openai {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        
+        .provider-pill.provider-cyberian {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        
+        .provider-pill.provider-perplexity {
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+        
+        .provider-pill.provider-claude-code {
+            border-color: #f3c2b3;
+            background: #fdf2ee;
+            color: #b8451f;
+        }
+        
+        .provider-pill.provider-antigravity {
+            border-color: #99f6e4;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        
+        .provider-pill.provider-unsloth-studio {
+            border-color: #fde68a;
+            background: #fffbeb;
+            color: #92400e;
+        }
+        
+        .provider-pill.provider-fallback {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        .provider-pill.provider-openscientist {
+            border-color: #c4b5fd;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        
+        .provider-pill.provider-other {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+
+        .report-body {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1.6rem 1.8rem;
+            overflow-wrap: break-word;
+        }
+
+        .report-body h1,
+        .report-body h2,
+        .report-body h3,
+        .report-body h4 {
+            color: var(--gray-900);
+            line-height: 1.25;
+            margin: 1.4rem 0 0.6rem;
+        }
+
+        .report-body h1 { font-size: 1.5rem; }
+        .report-body h2 { font-size: 1.25rem; }
+        .report-body h3 { font-size: 1.08rem; }
+
+        .report-body h1:first-child,
+        .report-body h2:first-child,
+        .report-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-body p,
+        .report-body ul,
+        .report-body ol,
+        .report-body table,
+        .report-body blockquote,
+        .report-body pre {
+            margin-bottom: 1rem;
+        }
+
+        .report-body ul,
+        .report-body ol {
+            padding-left: 1.4rem;
+        }
+
+        .report-body a {
+            word-break: break-word;
+        }
+
+        .report-body table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-body th,
+        .report-body td {
+            border: 1px solid var(--gray-200);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-body thead {
+            background: var(--teal-50);
+        }
+
+        .report-body pre {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+
+        .report-body code {
+            font-size: 0.9em;
+        }
+
+        .report-body blockquote {
+            border-left: 3px solid var(--teal-light);
+            padding-left: 1rem;
+            color: var(--gray-600);
+        }
+
+        .report-body img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wide tables are collapsed by default and scroll horizontally when open. */
+        .report-body details.report-table {
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .report-body details.report-table > summary {
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--teal);
+            user-select: none;
+        }
+
+        .report-body details.report-table[open] > summary {
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .report-body .report-table-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .report-body details.report-table table {
+            margin-bottom: 0;
+        }
+
+        /* In-text citation links to the reference list. */
+        .report-body a[href^="#ref-"] {
+            color: var(--teal);
+            border-bottom: 1px dotted var(--teal-light);
+        }
+
+        .report-body a[href^="#ref-"]:hover {
+            text-decoration: none;
+            border-bottom-style: solid;
+        }
+
+        /* Keep an anchored reference clear of the sticky nav when jumped to. */
+        .report-body a[id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .side-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1rem 1.1rem;
+        }
+
+        .side-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--teal);
+            margin-bottom: 0.7rem;
+        }
+
+        .side-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .side-links a {
+            color: var(--gray-700);
+        }
+
+        .side-links a:hover {
+            color: var(--teal);
+        }
+
+        .side-links .current {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .side-links .provider-pill {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-nav a {
+            max-width: 45%;
+        }
+
+        .report-nav .disabled {
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1.3rem 1rem 2.5rem;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .report-body {
+                padding: 1.2rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+    <p>
+        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+    </p>
+    <button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</aside>
+
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+    <style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+    <div class="dm-nav-inner">
+        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+        <ul class="dm-nav-links">
+            <li><a href="../../app/index.html">Browse</a></li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Disorders</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Mechanisms</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/modules/index.html">Modules</a></li>
+                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                        <li><a href="../../pages/genes/index.html">Genes</a></li>
+                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                        <li><a href="../../app/models/index.html">Computational models</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu active">
+                    <summary>Research</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                        <li><a href="../../pages/projects/index.html">Projects</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Data</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                        <li><a href="../../downloads/index.html">Downloads</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Docs</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../details/index.html">Documentation</a></li>
+                        <li><a href="../../contributing/index.html">How to contribute</a></li>
+                        <li><a href="../../elements/index.html">Schema</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        </ul>
+    </div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+
+    <div class="layout">
+        <main>
+            <div class="breadcrumb">
+                <a href="../../index.html">Home</a>
+                <span> / </span>
+                <a href="index.html">Deep Research</a>
+                <span> / </span>
+                <span>Microphthalmia, Syndromic 13</span>
+            </div>
+
+            <header class="report-header">
+                <h1>Microphthalmia, Syndromic 13</h1>
+                
+                <p class="report-subtitle">Microphthalmia, Syndromic 13 (MCOPS13): Research Report</p>
+                
+                
+                <div class="report-date">2026-12-05</div>
+                
+                <div class="report-meta">
+                    <span class="provider-pill provider-claude-code">Claude Code</span>
+                    
+                    
+                    <a class="meta-chip meta-chip-link" href="http://purl.obolibrary.org/obo/MONDO_0010485" target="_blank" rel="noopener noreferrer">MONDO:0010485</a>
+                    
+                    
+                    
+                    <span class="meta-chip">Model: claude-haiku-5-5, claude-opus-5-5</span>
+                    
+                    
+                    <span class="meta-chip">25 citations</span>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+                        <a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+                        <code>f452f0a9c7e3</code>
+                    </span>
+                    
+                </div>
+            </header>
+
+            <article class="report-body">
+                <h1>Microphthalmia, Syndromic 13 (MCOPS13): Research Report</h1>
+<h2>1. Disease Information</h2>
+<p><strong>Overview.</strong> MCOPS13 is a very rare X-linked syndromic form of microphthalmia. Its causal gene is <strong>HMGB3</strong> (high-mobility group box 3) at Xq28. It is described as "syndromic microphthalmia characterized by colobomatous microphthalmia, microcephaly, short stature, and psychomotor retardation" (Disease Ontology/MGI: <a href="https://informatics.jax.org/disease/OMIM:300915" target="_blank" rel="noopener noreferrer">https://informatics.jax.org/disease/OMIM:300915</a>; <a href="https://disease-ontology.org/term/DOID:0111811/owl" target="_blank" rel="noopener noreferrer">https://disease-ontology.org/term/DOID:0111811/owl</a>). The gene–disease link rests on <strong>one family</strong>. Scott et al. (2014) used whole-genome and X-exome sequencing to find a frameshift variant in HMGB3 (<a href="https://pubmed.ncbi.nlm.nih.gov/24993872/" target="_blank" rel="noopener noreferrer">PMID 24993872</a>; <a href="https://www.pubmed.gov/24993872/" target="_blank" rel="noopener noreferrer">https://www.pubmed.gov/24993872/</a>).</p>
+<p><strong>Identifiers</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>ID</th>
+<th>Source / status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OMIM (phenotype)</td>
+<td>300915</td>
+<td>MGI, KEGG, LOVD (<a href="https://databases.lovd.nl/shared/diseases/02205" target="_blank" rel="noopener noreferrer">https://databases.lovd.nl/shared/diseases/02205</a>)</td>
+</tr>
+<tr>
+<td>OMIM (gene HMGB3)</td>
+<td>300193</td>
+<td>Review table (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5386421/table/tbl2" target="_blank" rel="noopener noreferrer">https://pmc.ncbi.nlm.nih.gov/articles/PMC5386421/table/tbl2</a>)</td>
+</tr>
+<tr>
+<td>MONDO</td>
+<td><a href="http://purl.obolibrary.org/obo/MONDO_0010485" target="_blank" rel="noopener noreferrer">MONDO:0010485</a></td>
+<td>Given in the request; <strong>not independently verified here</strong></td>
+</tr>
+<tr>
+<td>Orphanet</td>
+<td><a href="https://bioregistry.io/ORPHA:431140" target="_blank" rel="noopener noreferrer">ORPHA:431140</a></td>
+<td>Reported in search summary of MedGen/NORD; Orphanet page not directly retrieved</td>
+</tr>
+<tr>
+<td>Disease Ontology</td>
+<td><a href="http://purl.obolibrary.org/obo/DOID_0111811" target="_blank" rel="noopener noreferrer">DOID:0111811</a></td>
+<td><a href="https://zfin.org/DOID:0111811" target="_blank" rel="noopener noreferrer">https://zfin.org/DOID:0111811</a></td>
+</tr>
+<tr>
+<td>MedGen</td>
+<td>UID 813072 (C4255043 in DisGeNET)</td>
+<td><a href="https://https.ncbi.nlm.nih.gov/medgen/813072" target="_blank" rel="noopener noreferrer">https://https.ncbi.nlm.nih.gov/medgen/813072</a>; <a href="https://www.disgenet.org/browser/0/1/1/C4255043/" target="_blank" rel="noopener noreferrer">https://www.disgenet.org/browser/0/1/1/C4255043/</a></td>
+</tr>
+<tr>
+<td>GTR condition</td>
+<td>C3806742 (X-linked colobomatous microphthalmia–microcephaly–ID–short stature syndrome)</td>
+<td><a href="https://ncbi.nlm.nih.gov/gtr/conditions/C3806742" target="_blank" rel="noopener noreferrer">https://ncbi.nlm.nih.gov/gtr/conditions/C3806742</a></td>
+</tr>
+<tr>
+<td>KEGG Disease</td>
+<td>H02170 (syndromic microphthalmia group)</td>
+<td><a href="https://www.kegg.jp/entry/H02170" target="_blank" rel="noopener noreferrer">https://www.kegg.jp/entry/H02170</a></td>
+</tr>
+<tr>
+<td>NCBI Gene (HMGB3)</td>
+<td>3149</td>
+<td><a href="https://www.ncbi.nlm.nih.gov/gene/3149" target="_blank" rel="noopener noreferrer">https://www.ncbi.nlm.nih.gov/gene/3149</a></td>
+</tr>
+<tr>
+<td>ICD-10 / ICD-11 / MeSH</td>
+<td>No specific code retrieved. The nearest general category is congenital microphthalmos (ICD-10 Q11.2), from general knowledge and <strong>not verified</strong></td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Synonyms:</strong> MCOPS13; microphthalmia, syndromic type 13; colobomatous microphthalmia with microcephaly, short stature, and psychomotor retardation; X-linked colobomatous microphthalmia–microcephaly–intellectual disability–short stature syndrome; "Maine microphthalmos" (MedGen; NORD <a href="https://rarediseases.org/mondo-disease/x-linked-colobomatous-microphthalmia-microcephaly-intellectual-disability-short-stature-syndrome/" target="_blank" rel="noopener noreferrer">https://rarediseases.org/mondo-disease/x-linked-colobomatous-microphthalmia-microcephaly-intellectual-disability-short-stature-syndrome/</a>).</p>
+<p><strong>Data source type:</strong> All knowledge comes from one family pedigree report plus aggregated database entries (OMIM, Orphanet, MedGen, PanelApp). No EHR or cohort data exist.</p>
+<h2>2. Etiology</h2>
+<ul>
+<li><strong>Causal factor:</strong> A germline, hemizygous loss-of-function/altered-function frameshift in HMGB3, c.477_478insTA (p.Lys161Ilefs*54). It was found in the proband and his carrier mother "but not in the unrelated patients" (13 unrelated males with similar phenotypes were screened) (<a href="https://pubmed.ncbi.nlm.nih.gov/24993872/" target="_blank" rel="noopener noreferrer">PMID 24993872</a>).</li>
+<li><strong>Genetic risk factors:</strong> Only this one variant is known. The authors also "were unable to identify HMGB3 mutations in other patients with microphthalmia phenotypes, and thus the condition reported here is rare" (JAMA full-text listing: <a href="https://jamanetwork.com/journals/jamaophthalmology/fullarticle/1884254" target="_blank" rel="noopener noreferrer">https://jamanetwork.com/journals/jamaophthalmology/fullarticle/1884254</a>).</li>
+<li><strong>Risk factors in general:</strong> Male sex (X-linked) and a carrier mother.</li>
+<li><strong>Environmental risk factors, protective factors, gene–environment interactions:</strong> None reported. Not applicable or no data.</li>
+<li><strong>Possibly relevant HMGB3 literature, not on MCOPS13 itself:</strong> A 2023 study reported hemizygous HMGB3 variants among X-linked genes associated with <strong>early-onset high myopia</strong>. That is a different ocular phenotype, and the HMGB3–myopia link is not established (BMC Med Genomics 2023, <a href="https://link.springer.com/article/10.1186/s12920-023-01665-x" target="_blank" rel="noopener noreferrer">https://link.springer.com/article/10.1186/s12920-023-01665-x</a>).</li>
+</ul>
+<h2>3. Phenotypes</h2>
+<p>The features come from the single family (<a href="https://pubmed.ncbi.nlm.nih.gov/24993872/" target="_blank" rel="noopener noreferrer">PMID 24993872</a>) and the Orphanet/NORD summaries. Per-patient frequencies are <strong>not available</strong>. The core features were present in the affected males reported.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>HPO term (suggested)</th>
+<th>Onset</th>
+<th>Notes / source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Microphthalmia</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000568" target="_blank" rel="noopener noreferrer">HP:0000568</a> Microphthalmia</td>
+<td>Congenital</td>
+<td>Core (<a href="https://pubmed.ncbi.nlm.nih.gov/24993872/" target="_blank" rel="noopener noreferrer">PMID 24993872</a>)</td>
+</tr>
+<tr>
+<td>Coloboma (uveal/chorioretinal)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000589" target="_blank" rel="noopener noreferrer">HP:0000589</a> Coloboma</td>
+<td>Congenital</td>
+<td>Core: "colobomatous microphthalmia" (DO/MGI)</td>
+</tr>
+<tr>
+<td>Microcephaly</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000252" target="_blank" rel="noopener noreferrer">HP:0000252</a> Microcephaly</td>
+<td>Congenital/infancy</td>
+<td>Core (<a href="https://pubmed.ncbi.nlm.nih.gov/24993872/" target="_blank" rel="noopener noreferrer">PMID 24993872</a>)</td>
+</tr>
+<tr>
+<td>Intellectual disability / psychomotor retardation</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001249" target="_blank" rel="noopener noreferrer">HP:0001249</a> Intellectual disability; <a href="http://purl.obolibrary.org/obo/HP_0001263" target="_blank" rel="noopener noreferrer">HP:0001263</a> Global developmental delay</td>
+<td>Infancy/childhood</td>
+<td>Core (<a href="https://pubmed.ncbi.nlm.nih.gov/24993872/" target="_blank" rel="noopener noreferrer">PMID 24993872</a>)</td>
+</tr>
+<tr>
+<td>Short stature</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0004322" target="_blank" rel="noopener noreferrer">HP:0004322</a> Short stature</td>
+<td>Childhood</td>
+<td>Core (<a href="https://pubmed.ncbi.nlm.nih.gov/24993872/" target="_blank" rel="noopener noreferrer">PMID 24993872</a>)</td>
+</tr>
+<tr>
+<td>Pendular nystagmus</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0012043" target="_blank" rel="noopener noreferrer">HP:0012043</a> Pendular nystagmus</td>
+<td>Infancy</td>
+<td>NORD/Orphanet summary</td>
+</tr>
+<tr>
+<td>Esotropia</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000565" target="_blank" rel="noopener noreferrer">HP:0000565</a> Esotropia</td>
+<td>Childhood</td>
+<td>NORD/Orphanet</td>
+</tr>
+<tr>
+<td>Ptosis</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000508" target="_blank" rel="noopener noreferrer">HP:0000508</a> Ptosis</td>
+<td>Congenital</td>
+<td>NORD/Orphanet</td>
+</tr>
+<tr>
+<td>Kyphoscoliosis</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0002751" target="_blank" rel="noopener noreferrer">HP:0002751</a> Kyphoscoliosis</td>
+<td>Childhood</td>
+<td>NORD/Orphanet</td>
+</tr>
+<tr>
+<td>Anteverted pinnae with minimal convolutions</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0040080" target="_blank" rel="noopener noreferrer">HP:0040080</a> Anteverted ears; <a href="http://purl.obolibrary.org/obo/HP_0008551" target="_blank" rel="noopener noreferrer">HP:0008551</a> Microtia / simple ear (approximate)</td>
+<td>Congenital</td>
+<td>NORD/Orphanet</td>
+</tr>
+<tr>
+<td>Diastema of incisors</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000699" target="_blank" rel="noopener noreferrer">HP:0000699</a> Diastema</td>
+<td>Childhood</td>
+<td>NORD/Orphanet</td>
+</tr>
+<tr>
+<td>Congenital pes varus</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001772" target="_blank" rel="noopener noreferrer">HP:0001772</a> (talipes/pes varus; verify exact term)</td>
+<td>Congenital</td>
+<td>NORD/Orphanet</td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li><strong>Severity and progression:</strong> The structural eye, brain-size and facial anomalies are developmental and congenital. They are likely static. Progression data are <strong>not available</strong>.</li>
+<li><strong>Quality of life:</strong> No QoL instrument data exist. The likely impacts (inferred) are visual impairment from microphthalmia, coloboma and nystagmus, and lifelong intellectual disability.</li>
+</ul>
+<h2>4. Genetic/Molecular Information</h2>
+<ul>
+<li><strong>Gene:</strong> HMGB3, Xq28. NCBI Gene 3149. OMIM *300193. UniProt O15347. HGNC ID not retrieved in this session.</li>
+<li>The protein has about 200 amino acids and belongs to the HMG1/2 family. It is "highly expressed in the embryo and barely detectable in adult tissues" (GeneCards/NCBI summaries: <a href="https://www.genecards.org/card/HMGB3" target="_blank" rel="noopener noreferrer">https://www.genecards.org/card/HMGB3</a>).</li>
+<li>It is a DNA-binding architectural protein with two HMG boxes. "HMG-box A demonstrates a remarkable ability to recognize pre-bent DNA regions, while HMG-box B is able to bend linear DNA more effectively" (Structure and Functions of HMGB3 Protein, 2024 review, PMC11276821: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11276821/" target="_blank" rel="noopener noreferrer">https://pmc.ncbi.nlm.nih.gov/articles/PMC11276821/</a>).</li>
+<li><strong>Pathogenic variant:</strong> NM_005342-based c.477_478insTA, p.Lys161Ilefs*54. This is a 2-bp insertion causing a frameshift with delayed termination, so it extends or replaces the C-terminus rather than truncating early.</li>
+<li>It was confirmed by three orthogonal methods and segregated as X-linked.</li>
+<li>The authors' quote: the mutation "alters an evolutionarily conserved region of the HMGB3 protein from a negatively charged polyglutamic acid tract to a positively charged arginine-rich motif that is likely to interfere with normal protein function" (<a href="https://pubmed.ncbi.nlm.nih.gov/24993872/" target="_blank" rel="noopener noreferrer">PMID 24993872</a>).</li>
+<li><strong>ACMG classification / ClinVar:</strong> ClinVar was not retrieved.</li>
+<li><strong>Population frequency:</strong> gnomAD was not retrieved. The variant was absent from the screened controls described.</li>
+<li><strong>Origin:</strong> Germline, maternally inherited.</li>
+<li><strong>Functional consequence:</strong> Not tested experimentally. The authors proposed altered function through loss of the acidic C-terminal tail and gain of a basic tail. Whether this is loss of function, dominant-negative or neomorphic is <strong>unknown</strong>.</li>
+<li><strong>Gene curation:</strong> Genomics England PanelApp lists HMGB3 under "Structural eye disease" as <strong>Amber</strong> (moderate evidence), upgraded from Red, with the evidence noted as "one family with colobomatous microphthalmia." Inheritance is given as X-linked, with heterozygous females possibly affected, usually more mildly (<a href="https://panelapp.genomicsengland.co.uk/panels/509/gene/HMGB3" target="_blank" rel="noopener noreferrer">https://panelapp.genomicsengland.co.uk/panels/509/gene/HMGB3</a>).</li>
+<li><strong>Modifier genes, epigenetics, chromosomal abnormalities:</strong> None reported.</li>
+</ul>
+<h2>5. Environmental Information</h2>
+<p>There are no known environmental, lifestyle or infectious contributors. Not applicable.</p>
+<h2>6. Mechanism / Pathophysiology</h2>
+<p><strong>Causal chain.</strong> Steps 3–6 are inferred mainly from animal and in vitro data and have not been shown in humans.</p>
+<ol>
+<li>A germline HMGB3 frameshift (c.477_478insTA) <strong>leads to</strong> a protein whose conserved acidic polyglutamate C-terminal tail is replaced by an arginine-rich basic tail (<a href="https://pubmed.ncbi.nlm.nih.gov/24993872/" target="_blank" rel="noopener noreferrer">PMID 24993872</a>; predicted from sequence).</li>
+<li>The altered tail <strong>is predicted to result in</strong> abnormal DNA/nucleosome binding or regulation by the HMG boxes. In HMGB proteins the acidic tail normally modulates the DNA binding of the HMG boxes (<em>inferred; no functional assay</em>).</li>
+<li>Loss of normal HMGB3 activity in embryonic progenitors <strong>leads to</strong> reduced transcriptional support of proliferation genes. In Xenopus, Xhmgb3 "is recruited around the promoter region of c-myc to enhance c-myc transcription" (Terada et al., Dev Biol 2006;291:398-412, <a href="https://doi.org/10.1016/j.ydbio.2005.12.029" target="_blank" rel="noopener noreferrer">doi:10.1016/j.ydbio.2005.12.029</a>; PMID not confirmed in this session).</li>
+<li>Reduced proliferation of retinal and neural progenitors <strong>results in</strong> smaller eye and brain size. In Xenopus, "morpholino-oligo-mediated knock down of Xhmgb3 reduces eye and brain sizes," and overexpression enlarges them (Terada 2006).</li>
+<li><strong>Branch A (eye):</strong> Hmgb3 acts downstream of the eye-field transcription factor Rax/Rx1. Rax/Rx "is essential for cell proliferation in the developing eye and brain" (Terada 2006). A Ubc9–hmgb3 sumoylation complex represses cell-cycle exit of retinal progenitors through p27Xic1 (<a href="https://pubmed.ncbi.nlm.nih.gov/20801111/" target="_blank" rel="noopener noreferrer">PMID 20801111</a>). This <strong>leads to</strong> microphthalmia. Failure of optic fissure closure (coloboma) is <em>inferred</em> to follow from abnormal growth of the optic cup.</li>
+<li><strong>Branch B (brain):</strong> Reduced neural progenitor proliferation <strong>leads to</strong> microcephaly and then intellectual disability (<em>inferred from the Xenopus brain phenotype</em>).</li>
+<li><strong>Branch C (growth/skeleton):</strong> Short stature and kyphoscoliosis have no mechanistic data (<em>unknown</em>).</li>
+<li>Possible stem/progenitor balance and Wnt effects: in mouse haematopoiesis, Hmgb3 loss biases stem cells toward self-renewal, with "constitutive activation of the canonical Wnt signaling pathway" (<a href="https://pubmed.ncbi.nlm.nih.gov/16945912/" target="_blank" rel="noopener noreferrer">PMID 16945912</a>). Its relevance to eye development is <strong>speculative</strong>.</li>
+</ol>
+<p><strong>Ontology suggestions</strong>
+- <strong>GO biological processes:</strong> camera-type eye development (<a href="http://purl.obolibrary.org/obo/GO_0043010" target="_blank" rel="noopener noreferrer">GO:0043010</a>); regulation of neural precursor cell proliferation (<a href="http://purl.obolibrary.org/obo/GO_2000177" target="_blank" rel="noopener noreferrer">GO:2000177</a>); DNA binding, bending (<a href="http://purl.obolibrary.org/obo/GO_0008301" target="_blank" rel="noopener noreferrer">GO:0008301</a>); chromatin organization (<a href="http://purl.obolibrary.org/obo/GO_0006325" target="_blank" rel="noopener noreferrer">GO:0006325</a>); regulation of transcription by RNA polymerase II (<a href="http://purl.obolibrary.org/obo/GO_0006357" target="_blank" rel="noopener noreferrer">GO:0006357</a>); canonical Wnt signaling pathway regulation (<a href="http://purl.obolibrary.org/obo/GO_0060828" target="_blank" rel="noopener noreferrer">GO:0060828</a>).
+- <strong>CL cell types:</strong> retinal progenitor cell (<a href="http://purl.obolibrary.org/obo/CL_0002672" target="_blank" rel="noopener noreferrer">CL:0002672</a>); neural progenitor cell (<a href="http://purl.obolibrary.org/obo/CL_0011020" target="_blank" rel="noopener noreferrer">CL:0011020</a>); hematopoietic stem cell (<a href="http://purl.obolibrary.org/obo/CL_0000037" target="_blank" rel="noopener noreferrer">CL:0000037</a>, mouse model).
+- <strong>GO cellular component:</strong> nucleus (<a href="http://purl.obolibrary.org/obo/GO_0005634" target="_blank" rel="noopener noreferrer">GO:0005634</a>); chromatin (<a href="http://purl.obolibrary.org/obo/GO_0000785" target="_blank" rel="noopener noreferrer">GO:0000785</a>).</p>
+<p><strong>Omics, single-cell and CRISPR screens:</strong> No disease-specific data. A functional screen identified Hmgb3 as an effector of HSC activity (<a href="https://pubmed.ncbi.nlm.nih.gov/19379700/" target="_blank" rel="noopener noreferrer">PMID 19379700</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/19379700/" target="_blank" rel="noopener noreferrer">https://pubmed.ncbi.nlm.nih.gov/19379700/</a>).</p>
+<h2>7. Anatomical Structures Affected</h2>
+<ul>
+<li><strong>Primary:</strong> eye (<a href="http://purl.obolibrary.org/obo/UBERON_0000970" target="_blank" rel="noopener noreferrer">UBERON:0000970</a>), including the optic cup/choroid fissure region (coloboma) and the uvea/retina (<a href="http://purl.obolibrary.org/obo/UBERON_0000966" target="_blank" rel="noopener noreferrer">UBERON:0000966</a>). Brain (<a href="http://purl.obolibrary.org/obo/UBERON_0000955" target="_blank" rel="noopener noreferrer">UBERON:0000955</a>) is reduced in size.</li>
+<li><strong>Secondary:</strong> skeletal system (vertebral column, <a href="http://purl.obolibrary.org/obo/UBERON_0001130" target="_blank" rel="noopener noreferrer">UBERON:0001130</a>, for kyphoscoliosis); external ear (<a href="http://purl.obolibrary.org/obo/UBERON_0001691" target="_blank" rel="noopener noreferrer">UBERON:0001691</a>); teeth/incisors (<a href="http://purl.obolibrary.org/obo/UBERON_0001098" target="_blank" rel="noopener noreferrer">UBERON:0001098</a>); foot (<a href="http://purl.obolibrary.org/obo/UBERON_0002387" target="_blank" rel="noopener noreferrer">UBERON:0002387</a>).</li>
+<li><strong>Body systems:</strong> visual, nervous, skeletal and growth.</li>
+<li><strong>Subcellular:</strong> nucleus and chromatin.</li>
+<li><strong>Lateralization:</strong> Not reported for this family. Microphthalmia and coloboma can be bilateral or asymmetric in general.</li>
+</ul>
+<h2>8. Temporal Development</h2>
+<ul>
+<li><strong>Onset:</strong> Congenital. The structural defects arise during embryogenesis, during optic vesicle and cup formation and optic fissure closure (<em>inferred critical period</em>, roughly weeks 4–8 of human gestation).</li>
+<li><strong>Course:</strong> Static developmental anomalies, with lifelong neurodevelopmental disability. There is no remission. Natural-history data are <strong>not available</strong>.</li>
+</ul>
+<h2>9. Inheritance and Population</h2>
+<ul>
+<li><strong>Inheritance:</strong> X-linked recessive (MedGen, Orphanet). PanelApp notes that heterozygous females may be affected, usually more mildly.</li>
+<li><strong>Penetrance and expressivity:</strong> Unknown. There is one family, and the carrier mother was described only as a "carrier" in the abstract.</li>
+<li><strong>Anticipation, mosaicism, founder effects, consanguinity:</strong> None reported. The "Maine" synonym suggests the family came from Maine, USA, but this is inferred from the name only.</li>
+<li><strong>Prevalence:</strong> Unknown, under 1/1,000,000. There is a single reported family. Background figures for the wider category: microphthalmia about 1/7,000 births and combined anophthalmia/microphthalmia/coloboma 3–30/100,000 (Orphanet-derived summary; general, not specific to MCOPS13).</li>
+<li><strong>Sex ratio:</strong> Affected individuals reported are male.</li>
+</ul>
+<h2>10. Diagnostics</h2>
+<ul>
+<li><strong>Clinical work-up:</strong> Ophthalmic examination, ocular ultrasound for axial length, brain MRI, and growth and developmental assessment. These are standard for MAC (microphthalmia–anophthalmia–coloboma) evaluation; there are no disease-specific criteria.</li>
+<li><strong>Genetic testing:</strong></li>
+<li>HMGB3 is included in structural eye disease panels, such as Genomics England PanelApp panel 509 (Amber).</li>
+<li>Exome or genome sequencing is appropriate. The original diagnosis used WGS plus X-exome sequencing (<a href="https://pubmed.ncbi.nlm.nih.gov/24993872/" target="_blank" rel="noopener noreferrer">PMID 24993872</a>).</li>
+<li>Carrier testing of mothers can be done by Sanger sequencing.</li>
+<li>CMA is useful to exclude Xq28 copy-number variants in the differential.</li>
+<li><strong>Biomarkers, omics diagnostics:</strong> None.</li>
+<li><strong>Differential diagnosis:</strong> Other X-linked syndromic microphthalmias, including BCOR (Lenz/OFCD), HCCS (MLS), NAA10 (MCOPS1), and HMGB3 as a fourth X-linked gene (<a href="https://orca.cardiff.ac.uk/id/eprint/122999/3/444.full.pdf" target="_blank" rel="noopener noreferrer">https://orca.cardiff.ac.uk/id/eprint/122999/3/444.full.pdf</a>). Also consider PQBP1 (Renpenning), SOX2, OTX2 and PAX6 MAC.</li>
+<li><strong>Screening:</strong> No newborn screening. Prenatal or cascade carrier testing is possible once a familial variant is known.</li>
+</ul>
+<h2>11. Outcome/Prognosis</h2>
+<p>No survival or mortality data exist. The expected morbidity (inferred) is permanent visual impairment plus intellectual disability and short stature. No prognostic biomarkers are known.</p>
+<h2>12. Treatment</h2>
+<p>There is no disease-specific or disease-modifying therapy, and no clinical trials (none identified). Management is supportive and follows general MAC care (no MCOPS13-specific guideline retrieved):
+- low-vision services (NCIT: Visual Rehabilitation);
+- ocular prosthesis/conformers for severe microphthalmia, and strabismus or ptosis surgery (NCIT: Ophthalmologic Surgical Procedure);
+- early intervention, special education, PT/OT/speech therapy (NCIT: Physical Therapy C16775 / Occupational Therapy, to verify);
+- orthopaedic management of kyphoscoliosis and pes varus;
+- dental care for diastema.</p>
+<p>There are no pharmacogenomic considerations and no gene, cell or RNA therapies.</p>
+<h2>13. Prevention</h2>
+<p>Primary prevention is not applicable. Options are genetic counseling and carrier testing of female relatives in the known family. Carrier mothers have a 50% risk of passing the variant to each child, so sons have a 50% chance of being affected. Prenatal diagnosis or PGT is possible for the familial variant (standard X-linked counseling principles; not MCOPS13-specific literature).</p>
+<h2>14. Other Species / Natural Disease</h2>
+<ul>
+<li>No naturally occurring HMGB3-associated microphthalmia was identified in animals. OMIA was not retrieved.</li>
+<li><strong>Orthologs:</strong> mouse <em>Hmgb3</em> (<a href="https://bioregistry.io/MGI:1098219" target="_blank" rel="noopener noreferrer">MGI:1098219</a>; <a href="https://www.informatics.jax.org/marker/MGI:1098219" target="_blank" rel="noopener noreferrer">https://www.informatics.jax.org/marker/MGI:1098219</a>); Xenopus laevis <em>hmgb3</em> (Terada 2006); zebrafish <em>hmgb3a</em> (ZFIN pub ZDB-PUB-120724-26).</li>
+<li><strong>Conservation:</strong> The C-terminal acidic region disrupted in the human family is "evolutionarily conserved" (<a href="https://pubmed.ncbi.nlm.nih.gov/24993872/" target="_blank" rel="noopener noreferrer">PMID 24993872</a>).</li>
+</ul>
+<h2>15. Model Organisms</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Allele / method</th>
+<th>Phenotype</th>
+<th>Recapitulation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mouse (<em>Mus musculus</em>, NCBITaxon:10090)</td>
+<td><em>Hmgb3^tm1Dmb</em> knockout (coding exons replaced by PGK-neo; <a href="https://bioregistry.io/MGI:3574779" target="_blank" rel="noopener noreferrer">MGI:3574779</a>)</td>
+<td>"Viable and hematologically normal except for a mild erythrocythemia." Normal HSC numbers but fewer CLPs/CMPs. Wnt activation in HSCs. Faster recovery after 5-FU (<a href="https://pubmed.ncbi.nlm.nih.gov/16945912/" target="_blank" rel="noopener noreferrer">PMID 16945912</a>; Nemeth et al. Blood 2005, <a href="https://scilit.com/publications/03595535dd9f7d173e228e1e308fe755" target="_blank" rel="noopener noreferrer">https://scilit.com/publications/03595535dd9f7d173e228e1e308fe755</a>)</td>
+<td><strong>Poor.</strong> No eye or brain phenotype was reported, which suggests possible redundancy with other Hmgb genes or species differences. A null may not model the human frameshift, which could act by a different mechanism.</td>
+</tr>
+<tr>
+<td><em>Xenopus laevis</em> (NCBITaxon:8355)</td>
+<td>Morpholino knockdown and mRNA overexpression</td>
+<td>Knockdown reduces eye and brain size; overexpression enlarges them; acts downstream of Rax; enhances c-myc (Terada 2006)</td>
+<td><strong>Good</strong> for microphthalmia and microcephaly</td>
+</tr>
+<tr>
+<td><em>Xenopus laevis</em></td>
+<td>Ubc9–hmgb3 interaction</td>
+<td>Sumoylation controls retinal progenitor proliferation through p27Xic1 (<a href="https://pubmed.ncbi.nlm.nih.gov/20801111/" target="_blank" rel="noopener noreferrer">PMID 20801111</a>)</td>
+<td>Mechanistic, retina</td>
+</tr>
+<tr>
+<td>Zebrafish / Xenopus</td>
+<td>hmgb3 in early embryos</td>
+<td>Acts as a repressor in mesoderm formation and dorsoventral patterning (Cao et al.; ZFIN ZDB-PUB-120724-26)</td>
+<td>Not eye-specific</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>Resources: MGI, ZFIN, Xenbase. No human iPSC or organoid models of MCOPS13 were identified.</p>
+<hr />
+<h2>Evidence gaps</h2>
+<ul>
+<li>There is a single family, with no replication, no functional testing of the human variant, and no per-feature frequencies.</li>
+<li>Not retrieved in this session: ClinVar classification, gnomAD frequency, HGNC ID, the Terada 2006 PMID, the Orphanet page itself, ICD and MeSH codes, and the 1990s-era original clinical description implied by the "Maine microphthalmos" name.</li>
+<li>Clinicians should treat HMGB3 as a provisional or moderate-evidence gene (PanelApp Amber).</li>
+</ul>
+<h2>Key sources</h2>
+<ul>
+<li>Scott AF et al. JAMA Ophthalmol 2014;132(10):1215-20. <a href="https://pubmed.ncbi.nlm.nih.gov/24993872/" target="_blank" rel="noopener noreferrer">PMID 24993872</a>. <a href="https://www.pubmed.gov/24993872/" target="_blank" rel="noopener noreferrer">https://www.pubmed.gov/24993872/</a> ; <a href="https://jamanetwork.com/journals/jamaophthalmology/fullarticle/1884254" target="_blank" rel="noopener noreferrer">https://jamanetwork.com/journals/jamaophthalmology/fullarticle/1884254</a></li>
+<li>Nemeth MJ, Kirby MR, Bodine DM. PNAS 2006;103:13783-8. <a href="https://pubmed.ncbi.nlm.nih.gov/16945912/" target="_blank" rel="noopener noreferrer">PMID 16945912</a>. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1564268" target="_blank" rel="noopener noreferrer">https://pmc.ncbi.nlm.nih.gov/articles/PMC1564268</a></li>
+<li>Nemeth MJ et al. Blood 2005 (Hmgb3 deficiency and progenitors). <a href="https://scilit.com/publications/03595535dd9f7d173e228e1e308fe755" target="_blank" rel="noopener noreferrer">https://scilit.com/publications/03595535dd9f7d173e228e1e308fe755</a></li>
+<li>Terada K et al. Dev Biol 2006;291:398-412. <a href="https://doi.org/10.1016/j.ydbio.2005.12.029" target="_blank" rel="noopener noreferrer">doi:10.1016/j.ydbio.2005.12.029</a>. <a href="https://ouci.dntb.gov.ua/works/4LKwdGw7" target="_blank" rel="noopener noreferrer">https://ouci.dntb.gov.ua/works/4LKwdGw7</a></li>
+<li>Sumoylation/Ubc9–hmgb3 in Xenopus retina. <a href="https://pubmed.ncbi.nlm.nih.gov/20801111/" target="_blank" rel="noopener noreferrer">PMID 20801111</a>. <a href="https://pubmed.ncbi.nlm.nih.gov/20801111" target="_blank" rel="noopener noreferrer">https://pubmed.ncbi.nlm.nih.gov/20801111</a></li>
+<li>Functional screen for HSC effectors. <a href="https://pubmed.ncbi.nlm.nih.gov/19379700/" target="_blank" rel="noopener noreferrer">PMID 19379700</a>. <a href="https://pubmed.ncbi.nlm.nih.gov/19379700/" target="_blank" rel="noopener noreferrer">https://pubmed.ncbi.nlm.nih.gov/19379700/</a></li>
+<li>Structure and Functions of HMGB3 Protein (2024 review). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11276821/" target="_blank" rel="noopener noreferrer">https://pmc.ncbi.nlm.nih.gov/articles/PMC11276821/</a></li>
+<li>Genomics England PanelApp, HMGB3. <a href="https://panelapp.genomicsengland.co.uk/panels/509/gene/HMGB3" target="_blank" rel="noopener noreferrer">https://panelapp.genomicsengland.co.uk/panels/509/gene/HMGB3</a></li>
+<li>MGI disease <a href="https://bioregistry.io/OMIM:300915" target="_blank" rel="noopener noreferrer">OMIM:300915</a>. <a href="https://informatics.jax.org/disease/OMIM:300915" target="_blank" rel="noopener noreferrer">https://informatics.jax.org/disease/OMIM:300915</a> ; MGI allele <a href="https://bioregistry.io/MGI:3574779" target="_blank" rel="noopener noreferrer">MGI:3574779</a>. <a href="https://www.informatics.jax.org/allele/MGI:3574779" target="_blank" rel="noopener noreferrer">https://www.informatics.jax.org/allele/MGI:3574779</a></li>
+<li>MedGen 813072. <a href="https://https.ncbi.nlm.nih.gov/medgen/813072" target="_blank" rel="noopener noreferrer">https://https.ncbi.nlm.nih.gov/medgen/813072</a> ; GTR C3806742. <a href="https://ncbi.nlm.nih.gov/gtr/conditions/C3806742" target="_blank" rel="noopener noreferrer">https://ncbi.nlm.nih.gov/gtr/conditions/C3806742</a></li>
+<li>NORD/GARD. <a href="https://rarediseases.org/mondo-disease/x-linked-colobomatous-microphthalmia-microcephaly-intellectual-disability-short-stature-syndrome/" target="_blank" rel="noopener noreferrer">https://rarediseases.org/mondo-disease/x-linked-colobomatous-microphthalmia-microcephaly-intellectual-disability-short-stature-syndrome/</a></li>
+<li>KEGG H02170. <a href="https://www.kegg.jp/entry/H02170" target="_blank" rel="noopener noreferrer">https://www.kegg.jp/entry/H02170</a> ; LOVD disease 02205. <a href="https://databases.lovd.nl/shared/diseases/02205" target="_blank" rel="noopener noreferrer">https://databases.lovd.nl/shared/diseases/02205</a></li>
+<li>Review table of microphthalmia genes. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5386421/table/tbl2" target="_blank" rel="noopener noreferrer">https://pmc.ncbi.nlm.nih.gov/articles/PMC5386421/table/tbl2</a></li>
+<li>NAA10 X-linked syndromic microphthalmia paper (X-linked gene list). <a href="https://orca.cardiff.ac.uk/id/eprint/122999/3/444.full.pdf" target="_blank" rel="noopener noreferrer">https://orca.cardiff.ac.uk/id/eprint/122999/3/444.full.pdf</a></li>
+<li>X-linked early-onset high myopia, BMC Med Genomics 2023. <a href="https://link.springer.com/article/10.1186/s12920-023-01665-x" target="_blank" rel="noopener noreferrer">https://link.springer.com/article/10.1186/s12920-023-01665-x</a></li>
+</ul>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Quoted claims checked</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Quoted claims found in source</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Quoted claims <strong>not</strong> found in source</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Quoted claims with nothing to check against</td>
+<td>2</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>6</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Quotes that could not be checked</h3>
+<p>There was no text to compare these against, so they are neither confirmed nor contradicted:</p>
+<ul>
+<li><code>PMC:PMC11276821</code>: "HMG-box A demonstrates a remarkable ability to recognize pre-bent DNA regions, while HMG-box B is able to bend linear DNA more effectively"</li>
+<li>The PMC ID service was unreachable, so the quote was not checked</li>
+<li><code>DOI:10.1016/j.ydbio.2005.12.029</code>: "is recruited around the promoter region of c-myc to enhance c-myc transcription"</li>
+<li>Reference resolved but exposes no abstract or full text to search</li>
+</ul>
+<p>6 of 9 references resolved; the rest could not be looked up either way.</p>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>40</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>36</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Terms whose name was checked</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Terms named correctly</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Terms named as a <strong>different</strong> term</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Terms whose name is worth a second look</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Terms the report names something else</h3>
+<p>These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:</p>
+<ul>
+<li><code>DOID:0111811</code> (5 mentions) - the report calls it "Disease Ontology"; DOID calls it <strong>syndromic microphthalmia 13</strong></li>
+<li><code>MONDO:0010485</code> (1 mention) - the report calls it "MONDO"; MONDO calls it <strong>X-linked colobomatous microphthalmia-microcephaly-intellectual disability-short stature syndrome</strong></li>
+<li><code>HP:0001772</code> (1 mention) - the report calls it "talipes/pes varus; verify exact term"; HP calls it <strong>Talipes equinovalgus</strong></li>
+</ul>
+<h3>Terms whose name is worth a second look</h3>
+<p>The report's name for these is recognisably related to the term's own name without being one of them. A loose paraphrase reads the same way as a citation of the wrong sibling term - and so does a <em>related</em> synonym, which the ontology records precisely because it names something adjacent rather than the same thing - so these are listed rather than judged:</p>
+<ul>
+<li><code>GO:0043010</code> (1 mention) - the report calls it "GO biological processes:<strong> camera-type eye development"; GO calls it </strong>camera-type eye development**</li>
+<li><code>CL:0002672</code> (1 mention) - the report calls it "CL cell types:<strong> retinal progenitor cell"; CL calls it </strong>retinal progenitor cell**</li>
+<li><code>GO:0005634</code> (1 mention) - the report calls it "GO cellular component:<strong> nucleus"; GO calls it </strong>nucleus**, and lists "cell nucleus" among its other names</li>
+<li><code>UBERON:0000970</code> (1 mention) - the report calls it "Primary:<strong> eye"; UBERON calls it </strong>eye**</li>
+</ul>
+<h3>Prefixes with no resolver</h3>
+<p>Terms carrying these prefixes were not checked either way, because no configured ontology covers them. An unrecognised prefix may name an ontology this run could not reach as easily as one that does not exist, so nothing here is evidence of fabrication: <code>OMIM</code>, <code>ORPHA</code>, <code>MGI</code>.</p>
+            </article>
+
+            <nav class="report-nav" aria-label="Report navigation">
+                
+                <a href="Microphthalmia_Syndromic_11-claude_code.html">← Microphthalmia, Syndromic 11 (Claude Code)</a>
+                
+                
+                <a href="Microphthalmia-Brain_Atrophy_Syndrome-claude_code.html">Microphthalmia-Brain Atrophy Syndrome (Claude Code) →</a>
+                
+            </nav>
+        </main>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <h2>This Disorder</h2>
+                <ul class="side-links">
+                    
+                    <li><a href="../disorders/Microphthalmia,_Syndromic_13.html#literature-summaries">Disorder page ↗</a></li>
+                    
+                    <li><a href="index.html">All research reports</a></li>
+                    
+                    <li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/Microphthalmia_Syndromic_13-deep-research-claude_code.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+                    
+                </ul>
+            </div>
+
+            
+            <div class="side-card">
+                <h2>Other Reports</h2>
+                <ul class="side-links">
+                    
+                    <li>
+                        
+                        <span class="provider-pill provider-claude-code" aria-current="page">Claude Code</span>
+                        <span class="current"> (this report)</span>
+                        
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+</body>
+</html>
