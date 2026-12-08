@@ -1964,6 +1964,19 @@ def test_describe_collision_names_the_holder_and_the_rows():
     assert f"{OMIMPS}:OMIMPS:3" in reason
 
 
+def test_describe_collision_names_every_holder():
+    gap = ("OMIMPS:1,a,t", "OMIMPS:9,b,t")
+    claimed = [
+        (c, holder)
+        for holder, row in ((87, "OMIMPS:2,x,t"), (88, "OMIMPS:4,y,t"))
+        for c in _claim(_insert(OMIMPS, gap[0], [row], gap[1])).changes
+    ]
+    second = _claim(_insert(OMIMPS, gap[0], ["OMIMPS:3,z,t"], gap[1]))
+    assert "claimed by #87, #88 this run" in auto_merge.describe_collision(
+        99, second, claimed
+    )
+
+
 def test_queue_mode_holds_the_second_writer_of_a_contended_row(
     monkeypatch, tmp_path
 ):

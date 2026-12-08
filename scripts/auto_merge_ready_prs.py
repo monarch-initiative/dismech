@@ -855,6 +855,12 @@ def notify_ejection_hold(
 # unchanged row apart merge cleanly (checked with `git merge` on a sorted CSV,
 # #20589). So "the same CURIE" is too narrow a test: of 29 reproduced queue
 # conflicts, 24 were two *different* rows inserted into the same gap.
+#
+# Placement assumes a file sorted by its leading columns, which `just
+# check-cache-order` enforces for `terms.csv` and the enum caches. The other
+# CSVs this matches (closure, bookshelf, clingen) are generated and mostly
+# sorted too; where one is not, a misplaced run costs at most a one-sweep hold
+# or a conflict the CURIE-only check would also have missed.
 CACHE_CSV_PATH = re.compile(r"^cache/[^/]+/[^/]+\.csv$")
 
 # GitHub omits `patch` for files it considers too large, so a claim can be
@@ -1036,14 +1042,15 @@ def describe_collision(
     )
     if not hits:
         return ""
-    holder = hits[0][1]
+    holders = sorted({holder for _, holder in hits})
+    named = ", ".join(f"#{h}" for h in holders)
     labels = sorted({label for label, _ in hits})
     sample = ", ".join(labels[:MAX_COLLISION_SAMPLE])
     if len(labels) > MAX_COLLISION_SAMPLE:
         sample += f", and {len(labels) - MAX_COLLISION_SAMPLE} more"
     return (
         f"changes {len(labels)} term-cache row run(s) in the same gap as rows "
-        f"already claimed by #{holder} this run ({sample}); holding until the "
+        f"already claimed by {named} this run ({sample}); holding until the "
         f"next sweep so the two do not conflict in the queue"
     )
 
