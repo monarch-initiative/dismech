@@ -410,7 +410,7 @@ just check-granularity --scope all              # cross-entry classes over every
 | `MISSING_AGENT`, `UNBOUND_AGENT`, `MISSING_TRANSMISSION` | R25 — every microbial entry names a NCBITaxon-bound agent and a transmission route | yes |
 | `ROOT_AS_ENTRY` | R2 — anchored to *infectious disease* or one of its four kingdom-level children | yes |
 | `DOUBLE_MODELLED`, `DANGLING_POINTER` | R20 — a subtype that is also another entry carries `curated_in`, and the pointer resolves | yes |
-| `DUPLICATE_ANCHOR` | R18/R28 — two entries on one `disease_term` with no `skos:broadMatch` (or legacy `skos:narrowMatch`) | yes |
+| `DUPLICATE_ANCHOR` | R18/R28 — an entry shares its `disease_term` without recording how, by the `check-shared-disease-terms` rule below: `skos:exactMatch` for the one entry that is the class, `skos:broadMatch` (or legacy `skos:narrowMatch`) for the others | yes |
 | `PATHOTYPE_COLLAPSE` | R15 — two agents bound to the same taxon | yes |
 | `TAXON_LUMP` → `LUMP_RECORDED` | R7–R9 — three or more agents, no subtypes, and no `Deliberately lumped.` paragraph in `review_notes` | no |
 | `UNBOUND_SUBTYPE`, `UNBOUND_AGENT_STRATUM` | R12 — may have no honest term to bind | no |
@@ -478,8 +478,10 @@ a mechanical fix: some need a `skos:broadMatch` row, some need a parent entry
 created, and some are two entries that should be one. The issue thread sorts
 the current groups into those cases.
 
-`just check-granularity` reports a weaker form of this as `DUPLICATE_ANCHOR`.
-That class is report-only and limited to infectious entries unless run with
+`just check-granularity` reports the same findings as `DUPLICATE_ANCHOR`: it
+calls this check's rule rather than restating it, so the entry that holds the
+`skos:exactMatch` is not reported there either (#16620). That class has no
+baseline, is report-only, and covers infectious entries unless run with
 `--scope all`.
 
 ## Adding a new computed metric

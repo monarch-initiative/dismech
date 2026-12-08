@@ -1081,10 +1081,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#two-configuration-choices-and-why" class="md-nav__link">
+  <a href="#the-ontology-config-and-two-choices-in-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Two configuration choices, and why
+        The ontology config, and two choices in it
       
     </span>
   </a>
@@ -2434,6 +2434,34 @@
     
   
     WHO ICTRP Trial Registrations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gwas-catalog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GWAS Catalog Studies
   
 
     
@@ -26361,10 +26389,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#two-configuration-choices-and-why" class="md-nav__link">
+  <a href="#the-ontology-config-and-two-choices-in-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Two configuration choices, and why
+        The ontology config, and two choices in it
       
     </span>
   </a>
@@ -26537,6 +26565,10 @@ rather than inventing errors.</p>
 <td>Prefixes with no resolver</td>
 <td>Not checked either way. Not evidence of anything.</td>
 </tr>
+<tr>
+<td>Terms from ontologies not configured (<code>NOT_CONFIGURED</code>)</td>
+<td>The CURIE's prefix is not in <code>conf/dr_ontologies.yaml</code>, so the report reached outside the ontologies it was asked to use. Not looked up, and not evidence of fabrication. Disease databases (OMIM, ORPHA, MedGen) land here by design.</td>
+</tr>
 </tbody>
 </table>
 <p>Some of the middle two categories are noise on a well-behaved report — a report
@@ -26588,19 +26620,33 @@ catch, arriving through a report rather than through a search.</p>
 report whose every CURIE resolves but whose labels name different terms still
 shows <code>0.0</code>. That is why <code>labels_mismatched</code> and <code>needs_review</code> are stated
 outright. Do not read the rate alone as an all-clear.</p>
-<h2 id="two-configuration-choices-and-why">Two configuration choices, and why</h2>
-<p>Both were settled by running the validator, not by preference.</p>
-<p><strong>No <code>--term-oak-config conf/oak_config.yaml</code>.</strong> Our config routes the prefixes
-reports actually cite — MONDO, HP, GO, CL, UBERON, CHEBI, NCIT — to OLS, which
-is exactly what the upstream default <code>ols:</code> adapter already does. But it also
-maps HGNC, GENO, ECTO, XCO, OPL and the ICD prefixes to <code>sqlite:obo:</code>, and
-passing it made a validation run download a 380 MB <code>hgnc.db</code> mid-report. Pass it
-yourself for a run where ECTO or GENO terms matter and you will take the local
-builds:</p>
-<div class="highlight"><pre><span></span><code>just<span class="w"> </span><span class="nv">dr_term_validation</span><span class="o">=</span><span class="s1">&#39;--validate-terms --term-cache-dir terms_cache --term-oak-config conf/oak_config.yaml&#39;</span><span class="w"> </span><span class="se">\</span>
+<h2 id="the-ontology-config-and-two-choices-in-it">The ontology config, and two choices in it</h2>
+<p>Which ontologies a report is asked to cite, and how each is looked up, is set in
+<code>conf/dr_ontologies.yaml</code> and passed as <code>--ontology-config</code>
+(deep-research-client 0.2.17 or later). That flag does three things:</p>
+<ul>
+<li>it appends a section to the research prompt asking for <code>PREFIX:ID (term
+  label)</code> CURIEs from those ontologies only;</li>
+<li>it turns term validation on (it implies <code>--validate-terms</code>);</li>
+<li>it limits validation to those ontologies, reporting a CURIE from any other
+  ontology as <code>NOT_CONFIGURED</code> without a lookup.</li>
+</ul>
+<p>The file lists MONDO, HP, GO, CL, UBERON, CHEBI, NCIT and NCBITaxon with an empty
+value, meaning the default <code>ols:</code> adapter, and HGNC with <code>""</code>, meaning named in
+the prompt but never checked. Prefix matching is case-insensitive, so the HGNC
+entry also covers the lowercase <code>hgnc:</code> this repository uses.</p>
+<p>Both choices were settled by running the validator, not by preference.</p>
+<p><strong>Not <code>conf/oak_config.yaml</code>.</strong> That config routes the prefixes reports
+actually cite — MONDO, HP, GO, CL, UBERON, CHEBI, NCIT — to OLS, which is
+exactly what the default <code>ols:</code> adapter already does. But it also maps HGNC,
+GENO, ECTO, XCO, OPL and the ICD prefixes to <code>sqlite:obo:</code>, and using it made a
+validation run download a 380 MB <code>hgnc.db</code> mid-report. For a run where ECTO or
+GENO terms matter and you will take the local builds, pass a config that lists
+them with an explicit adapter:</p>
+<div class="highlight"><pre><span></span><code>just<span class="w"> </span><span class="nv">dr_term_validation</span><span class="o">=</span><span class="s1">&#39;--ontology-config my_ontologies.yaml --term-cache-dir terms_cache&#39;</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>research-disorder<span class="w"> </span>falcon<span class="w"> </span>Silicosis
 </code></pre></div>
-<p><strong><code>--term-skip-prefix HGNC</code></strong>, because gene CURIEs cannot be checked reliably
+<p><strong>HGNC is listed with <code>""</code></strong>, because gene CURIEs cannot be checked reliably
 either way, and both failure modes are false alarms on a real gene:</p>
 <table>
 <thead>
@@ -26620,8 +26666,7 @@ either way, and both failure modes are false alarms on a real gene:</p>
 </tr>
 </tbody>
 </table>
-<p>Skipping reports the prefix as unverifiable instead, which is honest. Matching
-is case-insensitive, so it covers <code>hgnc:</code> too. Gene identifiers in a report
+<p>Not checking it reports the prefix as unverifiable instead, which is honest. Gene identifiers in a report
 still need checking — do it the way you already do, against HGNC itself, when
 you bind one into a <code>kb/</code> entry.</p>
 <h2 id="what-it-does-not-do">What it does not do</h2>
@@ -26672,7 +26717,7 @@ per-report version of the same check is
 <h2 id="turning-it-off-and-the-flags">Turning it off, and the flags</h2>
 <p>The flags live in one place, the <code>dr_term_validation</code> variable in
 <code>project.justfile</code>:</p>
-<div class="highlight"><pre><span></span><code>dr_term_validation := &quot;--validate-terms --term-cache-dir terms_cache --term-skip-prefix HGNC&quot;
+<div class="highlight"><pre><span></span><code>dr_term_validation := &quot;--ontology-config conf/dr_ontologies.yaml --term-cache-dir terms_cache&quot;
 </code></pre></div>
 <p>To skip it — quick iteration, or no network:</p>
 <div class="highlight"><pre><span></span><code>just<span class="w"> </span><span class="nv">dr_term_validation</span><span class="o">=</span><span class="s1">&#39;&#39;</span><span class="w"> </span>research-disorder<span class="w"> </span>falcon<span class="w"> </span>Marfan_Syndrome
@@ -26682,7 +26727,9 @@ during it costs you the validation results, never the report. Since
 deep-research-client 0.2.16 the report records the failure: its
 <code>term_validation:</code> block reads <code>status: failed</code> with the error and
 <code>needs_review: true</code>, and the run exits 3. Recover with
-<code>just validate-research-terms &lt;the report that was written&gt;</code>.</p>
+<code>just validate-research-terms &lt;the report that was written&gt;</code>. The recipe
+prints that command, with the path the report was placed at, whenever the
+report has no <code>term_validation:</code> block or one that reads <code>status: failed</code>.</p>
 <p>Other options <code>deep-research-client</code> accepts (pass them through the recipe's
 trailing <code>*args</code>, or override <code>dr_term_validation</code>):</p>
 <table>
@@ -26699,7 +26746,7 @@ trailing <code>*args</code>, or override <code>dr_term_validation</code>):</p>
 </tr>
 <tr>
 <td><code>--term-oak-config PATH</code></td>
-<td>Per-prefix adapter map, for ontologies the default adapter does not serve.</td>
+<td>Per-prefix adapter map. Ignored when <code>--ontology-config</code> is given, which already says how each ontology is looked up.</td>
 </tr>
 <tr>
 <td><code>--term-offline</code></td>
@@ -26710,8 +26757,12 @@ trailing <code>*args</code>, or override <code>dr_term_validation</code>):</p>
 <td>Stop after N terms. The report records <code>truncated: true</code>.</td>
 </tr>
 <tr>
+<td><code>--ontology-config PATH</code></td>
+<td>Ontologies to ask for and check, with an adapter each (<code>conf/dr_ontologies.yaml</code> by default). Implies <code>--validate-terms</code>.</td>
+</tr>
+<tr>
 <td><code>--term-skip-prefix PREFIX</code></td>
-<td>Report a prefix as unverifiable instead of resolving it. Repeatable.</td>
+<td>Report a prefix as unverifiable instead of resolving it. Repeatable. With the ontology config, prefer listing the prefix with <code>""</code>.</td>
 </tr>
 <tr>
 <td><code>--no-term-labels</code></td>
@@ -26757,7 +26808,7 @@ pointing research runs at <code>cache/</code> would add committed-cache churn fo
 nobody curated, arriving through a path no reviewer is looking at.</p>
 <p>Because the format is identical, a curator who wants the pre-warm can opt in for
 a run:</p>
-<div class="highlight"><pre><span></span><code>just<span class="w"> </span><span class="nv">dr_term_validation</span><span class="o">=</span><span class="s1">&#39;--validate-terms --term-cache-dir cache --term-skip-prefix HGNC&#39;</span><span class="w"> </span><span class="se">\</span>
+<div class="highlight"><pre><span></span><code>just<span class="w"> </span><span class="nv">dr_term_validation</span><span class="o">=</span><span class="s1">&#39;--ontology-config conf/dr_ontologies.yaml --term-cache-dir cache&#39;</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>research-disorder<span class="w"> </span>falcon<span class="w"> </span>Marfan_Syndrome
 </code></pre></div>
 <p>Review the resulting <code>cache/</code> diff before committing it, and run
