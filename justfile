@@ -324,17 +324,17 @@ _test-examples: _ensure_examples_output
 
 # Generate merged model
 #
-# The merged schema is copied into elements/ and committed, so two wall-clock
-# stamps LinkML writes unconditionally (it honours neither --no-metadata nor
-# SOURCE_DATE_EPOCH) would otherwise make a fresh render differ from the
-# committed copy. Both are pinned to the same constant the MkDocs build uses:
+# The merged schema is copied into elements/, which the generate-pages
+# workflow commits, so two wall-clock stamps LinkML writes unconditionally (it
+# honours neither --no-metadata nor SOURCE_DATE_EPOCH) would otherwise make
+# every regeneration differ from the committed copy. Both are pinned to the
+# same constant the MkDocs build uses:
 #
 #   generation_date  — when gen-yaml ran. Differs on every run.
 #   source_file_date — the **mtime of the source schema file**. This one is
 #     nastier: it is stable on a working copy, so it looks fine locally, but a
 #     fresh `git clone` sets mtimes to checkout time — so it differs on every
-#     CI run, and between CI and any developer machine. It is what kept
-#     deploy-docs red after the first four fixes landed (#8025).
+#     CI run, and between CI and any developer machine (#8025).
 #
 # `source_file_size` is content-derived and needs no pinning. Both stamps
 # record provenance git already records more accurately.
