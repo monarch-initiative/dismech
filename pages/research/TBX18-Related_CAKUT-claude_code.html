@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TBX18-Related CAKUT · Claude Code · Deep Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+                :root {
+            /* Canonical dismech editorial palette — single source of truth.
+               Included by all page templates via Jinja2 include. */
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+            --max-width: 960px;
+            /* Legacy aliases */
+            --primary: var(--teal);
+            --primary-light: #0eb5c3;
+            --primary-dark: #006e79;
+            --secondary: #6366f1;
+            --bg: var(--gray-50);
+            --card-bg: #ffffff;
+            --card: #ffffff;
+            --text: var(--gray-800);
+            --text-muted: var(--gray-600);
+            --border: var(--gray-200);
+            --accent: var(--teal);
+            --accent-orange: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-sky: #0ea5e9;
+            --tree-border: var(--teal-light);
+            --chip-bg: #e0f2fe;
+            --chip-text: #0369a1;
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+                /* Reader-facing AI-curation / not-medical-advice disclaimer.
+           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
+           (grey, not amber) so it reads as distinct from the pre-alpha
+           ".notice-banner" it may sit alongside. Palette variables carry literal
+           fallbacks so this partial also renders correctly in templates that do
+           not include _palette.css.j2. */
+        .dismech-disclaimer {
+            /* Flex rather than an absolutely positioned button: the dismiss
+               control stays in flow, so it can never overlap the text however
+               the bar wraps on a narrow screen. */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 10px 16px;
+            background: var(--gray-100, #f3f4f6);
+            color: var(--gray-700, #374151);
+            border-bottom: 1px solid var(--gray-300, #d1d5db);
+            font-family: inherit;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* `display: flex` above outranks the UA rule for the `hidden`
+           attribute, so dismissal needs this to actually hide the bar. */
+        .dismech-disclaimer[hidden] {
+            display: none;
+        }
+
+        .dismech-disclaimer p {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: var(--max-width, 960px);
+            margin: 0 auto;
+        }
+
+        .dismech-disclaimer strong {
+            color: var(--gray-900, #111827);
+        }
+
+        .dismech-disclaimer a {
+            color: var(--primary, #00838f);
+            text-decoration: underline;
+        }
+
+        /* Hidden until the script confirms it can act on a click, so a reader
+           without JavaScript is never shown a dead control. */
+        .dismech-disclaimer-dismiss {
+            display: none;
+        }
+
+        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+            display: flex;
+            flex: 0 0 auto;
+            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
+               rightmost ~33px of every page that embeds the annotation client
+               (disorder.html.j2, module.html.j2) and swallows clicks there. The
+               offset is applied on every surface for consistency; it is only
+               whitespace on the pages without the client. Measured in headless
+               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
+            margin-right: 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dismech-disclaimer-dismiss:hover {
+            background: var(--gray-300, #d1d5db);
+        }
+
+        .dismech-disclaimer-dismiss:focus-visible {
+            outline: 2px solid var(--primary, #00838f);
+            outline-offset: 2px;
+        }
+
+        /* The button's footprint (28px wide + 28px clearance) sits only on the
+           right, so the centred text lands about half that left of true centre.
+           Mirroring the footprint fixes it, but costs the same width again — so
+           it is only applied where there is room to spare. Below this, a small
+           optical offset beats losing 56px of text width on a phone. */
+        @media (min-width: 900px) {
+            .dismech-disclaimer.is-dismissible::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 28px;
+                margin-left: 28px;
+            }
+        }
+
+        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
+           be dismissed for the session; this cannot, so the page never ends up
+           carrying no disclaimer at all. */
+        .dismech-disclaimer-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--gray-600, #4b5563);
+        }
+
+        /* `p.` is load-bearing. Both templates that use this partial also define
+           `.page-footer a` (teal, no underline) — equal specificity, but declared
+           thousands of lines later, so it would win. The extra type selector puts
+           this rule ahead of it. */
+        p.dismech-disclaimer-footer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--gray-800);
+            line-height: 1.7;
+            background:
+                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
+                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .report-subtitle {
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.75rem;
+        }
+
+        .report-date {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 999px;
+            color: var(--gray-700);
+        }
+
+        .meta-chip-prompt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.92em;
+        }
+
+        a.meta-chip-link {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        a.meta-chip-link:hover {
+            border-color: var(--teal-light);
+            text-decoration: none;
+        }
+
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        
+        .provider-pill.provider-edison {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        
+        .provider-pill.provider-asta {
+            border-color: #d9f99d;
+            background: #f7fee7;
+            color: #3f6212;
+        }
+        
+        .provider-pill.provider-openai {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        
+        .provider-pill.provider-cyberian {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        
+        .provider-pill.provider-perplexity {
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+        
+        .provider-pill.provider-claude-code {
+            border-color: #f3c2b3;
+            background: #fdf2ee;
+            color: #b8451f;
+        }
+        
+        .provider-pill.provider-antigravity {
+            border-color: #99f6e4;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        
+        .provider-pill.provider-unsloth-studio {
+            border-color: #fde68a;
+            background: #fffbeb;
+            color: #92400e;
+        }
+        
+        .provider-pill.provider-fallback {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        .provider-pill.provider-openscientist {
+            border-color: #c4b5fd;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        
+        .provider-pill.provider-other {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+
+        .report-body {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1.6rem 1.8rem;
+            overflow-wrap: break-word;
+        }
+
+        .report-body h1,
+        .report-body h2,
+        .report-body h3,
+        .report-body h4 {
+            color: var(--gray-900);
+            line-height: 1.25;
+            margin: 1.4rem 0 0.6rem;
+        }
+
+        .report-body h1 { font-size: 1.5rem; }
+        .report-body h2 { font-size: 1.25rem; }
+        .report-body h3 { font-size: 1.08rem; }
+
+        .report-body h1:first-child,
+        .report-body h2:first-child,
+        .report-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-body p,
+        .report-body ul,
+        .report-body ol,
+        .report-body table,
+        .report-body blockquote,
+        .report-body pre {
+            margin-bottom: 1rem;
+        }
+
+        .report-body ul,
+        .report-body ol {
+            padding-left: 1.4rem;
+        }
+
+        .report-body a {
+            word-break: break-word;
+        }
+
+        .report-body table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-body th,
+        .report-body td {
+            border: 1px solid var(--gray-200);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-body thead {
+            background: var(--teal-50);
+        }
+
+        .report-body pre {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+
+        .report-body code {
+            font-size: 0.9em;
+        }
+
+        .report-body blockquote {
+            border-left: 3px solid var(--teal-light);
+            padding-left: 1rem;
+            color: var(--gray-600);
+        }
+
+        .report-body img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wide tables are collapsed by default and scroll horizontally when open. */
+        .report-body details.report-table {
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .report-body details.report-table > summary {
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--teal);
+            user-select: none;
+        }
+
+        .report-body details.report-table[open] > summary {
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .report-body .report-table-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .report-body details.report-table table {
+            margin-bottom: 0;
+        }
+
+        /* In-text citation links to the reference list. */
+        .report-body a[href^="#ref-"] {
+            color: var(--teal);
+            border-bottom: 1px dotted var(--teal-light);
+        }
+
+        .report-body a[href^="#ref-"]:hover {
+            text-decoration: none;
+            border-bottom-style: solid;
+        }
+
+        /* Keep an anchored reference clear of the sticky nav when jumped to. */
+        .report-body a[id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .side-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1rem 1.1rem;
+        }
+
+        .side-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--teal);
+            margin-bottom: 0.7rem;
+        }
+
+        .side-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .side-links a {
+            color: var(--gray-700);
+        }
+
+        .side-links a:hover {
+            color: var(--teal);
+        }
+
+        .side-links .current {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .side-links .provider-pill {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-nav a {
+            max-width: 45%;
+        }
+
+        .report-nav .disabled {
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1.3rem 1rem 2.5rem;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .report-body {
+                padding: 1.2rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+    <p>
+        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+    </p>
+    <button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</aside>
+
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+    <style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+    <div class="dm-nav-inner">
+        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+        <ul class="dm-nav-links">
+            <li><a href="../../app/index.html">Browse</a></li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Disorders</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Mechanisms</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/modules/index.html">Modules</a></li>
+                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                        <li><a href="../../pages/genes/index.html">Genes</a></li>
+                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                        <li><a href="../../app/models/index.html">Computational models</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu active">
+                    <summary>Research</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                        <li><a href="../../pages/projects/index.html">Projects</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Data</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                        <li><a href="../../downloads/index.html">Downloads</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Docs</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../details/index.html">Documentation</a></li>
+                        <li><a href="../../contributing/index.html">How to contribute</a></li>
+                        <li><a href="../../elements/index.html">Schema</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        </ul>
+    </div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+
+    <div class="layout">
+        <main>
+            <div class="breadcrumb">
+                <a href="../../index.html">Home</a>
+                <span> / </span>
+                <a href="index.html">Deep Research</a>
+                <span> / </span>
+                <span>TBX18-Related CAKUT</span>
+            </div>
+
+            <header class="report-header">
+                <h1>TBX18-Related CAKUT</h1>
+                
+                <p class="report-subtitle">TBX18-Related CAKUT (CAKUT2; MONDO:0027676; OMIM 143400): Disease Characteristics Report</p>
+                
+                
+                <div class="report-date">2026-12-05</div>
+                
+                <div class="report-meta">
+                    <span class="provider-pill provider-claude-code">Claude Code</span>
+                    
+                    
+                    <a class="meta-chip meta-chip-link" href="http://purl.obolibrary.org/obo/MONDO_0027676" target="_blank" rel="noopener noreferrer">MONDO:0027676</a>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip">15 citations</span>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+                        <a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+                        <code>f452f0a9c7e3</code>
+                    </span>
+                    
+                </div>
+            </header>
+
+            <article class="report-body">
+                <h1>TBX18-Related CAKUT (CAKUT2; <a href="http://purl.obolibrary.org/obo/MONDO_0027676" target="_blank" rel="noopener noreferrer">MONDO:0027676</a>; OMIM 143400): Disease Characteristics Report</h1>
+<p><strong>Scope and interpretation.</strong> This report covers the autosomal-dominant congenital anomaly of the kidney and urinary tract caused by heterozygous variants in <strong>TBX18</strong> (<a href="https://bioregistry.io/HGNC:11595" target="_blank" rel="noopener noreferrer">HGNC:11595</a>, 6q14.3), following the MONDO and OMIM identifiers given.</p>
+<p><strong>Limits of retrieval.</strong>
+- OMIM, Orphanet and LOVD pages blocked automated access, so OMIM content is cited only through mirrors (MedGen, UniProt, MONDO, ClinVar) and search snippets.
+- Abstract quotes are short verbatim fragments.
+- Airik 2006 was read as abstract only; the full text was blocked.
+- The human evidence base is essentially one primary paper (Vivante 2015, four families). Where a section relies on generic CAKUT or UPJO literature, or on inference, I say so.</p>
+<hr />
+<h2>1. Disease Information</h2>
+<p><strong>Overview.</strong> TBX18-related CAKUT is a Mendelian developmental disorder of the upper urinary tract caused by heterozygous variants in <strong>TBX18</strong>, a T-box transcriptional repressor. The predominant phenotype is obstructive uropathy: ureteropelvic junction obstruction (UPJO), hydronephrosis and hydroureter. Renal hypodysplasia, vesicoureteral reflux and end-stage kidney disease occur less often (<a href="https://pubmed.ncbi.nlm.nih.gov/26235987/" target="_blank" rel="noopener noreferrer">PMID 26235987</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4862256">PMC4862256</a>).</p>
+<ul>
+<li>The discovery paper states: "dominant-negative TBX18 mutations cause human CAKUT by interference with TBX18 transcriptional repression" (<a href="https://pubmed.ncbi.nlm.nih.gov/26235987/" target="_blank" rel="noopener noreferrer">PMID 26235987</a>).</li>
+<li>A 2017 review describes TBX18 mutations as causing CAKUT, "predominantly hydroureter" (<a href="https://pubmed.ncbi.nlm.nih.gov/28057266/" target="_blank" rel="noopener noreferrer">PMID 28057266</a>).</li>
+</ul>
+<p><strong>Identifiers</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Identifier</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MONDO</td>
+<td><a href="http://purl.obolibrary.org/obo/MONDO_0027676" target="_blank" rel="noopener noreferrer">MONDO:0027676</a>, "congenital anomalies of kidney and urinary tract 2"; parent <a href="http://purl.obolibrary.org/obo/MONDO_0019719" target="_blank" rel="noopener noreferrer">MONDO:0019719</a></td>
+<td><a href="https://www.ebi.ac.uk/ols4/api/ontologies/mondo/terms?obo_id=MONDO:0027676">OLS4</a></td>
+</tr>
+<tr>
+<td>OMIM (phenotype)</td>
+<td>143400</td>
+<td>MONDO xref; <a href="https://www.ncbi.nlm.nih.gov/medgen/1804316">MedGen</a></td>
+</tr>
+<tr>
+<td>OMIM (gene)</td>
+<td>604613</td>
+<td><a href="https://rest.genenames.org/fetch/symbol/TBX18">HGNC</a></td>
+</tr>
+<tr>
+<td>MedGen / UMLS</td>
+<td>1804316 / C5574705</td>
+<td>MedGen</td>
+</tr>
+<tr>
+<td>Disease Ontology</td>
+<td><a href="http://purl.obolibrary.org/obo/DOID_0080207" target="_blank" rel="noopener noreferrer">DOID:0080207</a></td>
+<td><a href="https://www.informatics.jax.org/disease/OMIM:143400">MGI disease page</a></td>
+</tr>
+<tr>
+<td>GARD</td>
+<td>25500</td>
+<td>MONDO xref; MedGen link</td>
+</tr>
+<tr>
+<td>UniProt disease</td>
+<td>DI-04535 (protein O95935)</td>
+<td>UniProt</td>
+</tr>
+<tr>
+<td>Orphanet</td>
+<td>No disease-specific code in the MONDO record. ClinVar trait records list Orphanet 2190 for this condition; I could not verify what that code denotes.</td>
+<td>MONDO; ClinVar</td>
+</tr>
+<tr>
+<td>ICD-10 / ICD-11 / MeSH</td>
+<td>No disease-specific code retrieved</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>MONDO definition:</strong> "Any congenital anomaly of kidney and urinary tract in which the cause of the disease is a mutation in the TBX18 gene."</p>
+<p><strong>Synonyms.</strong>
+- MONDO: CAKUT2; congenital anomalies of kidney and urinary tract type 2; TBX18 congenital anomaly of kidney and urinary tract; congenital anomaly of kidney and urinary tract caused by mutation in TBX18.
+- MedGen: pelviureteric junction obstruction; PUJO; UPJO; ureteropelvic junction obstruction.
+- Disease Ontology also lists "Multicystic Dysplastic Kidney", a legacy label for OMIM 143400.</p>
+<p><strong>Evidence type.</strong> Disease-level knowledge comes from aggregated family and cohort genetics (four families with individual-level phenotype tables in <a href="https://pubmed.ncbi.nlm.nih.gov/26235987/" target="_blank" rel="noopener noreferrer">PMID 26235987</a>) and curated databases, not from EHR-derived data.</p>
+<hr />
+<h2>2. Etiology</h2>
+<p><strong>Causal factor.</strong> Germline heterozygous TBX18 variants: one truncating and two missense variants in the discovery study (<a href="https://pubmed.ncbi.nlm.nih.gov/26235987/" target="_blank" rel="noopener noreferrer">PMID 26235987</a>). No environmental or infectious cause is known.</p>
+<p><strong>Genetic risk factors</strong>
+- Causal variants are listed in Section 4.
+- Interacting genes from mouse and biochemical work are plausible but unproven human modifiers:
+  - SIX1: "Six1 and Tbx18 genetically interact to synergistically regulate SMC development and ureter function" (<a href="https://pubmed.ncbi.nlm.nih.gov/20110314/" target="_blank" rel="noopener noreferrer">PMID 20110314</a>).
+  - SOX9: "Sox9 genetically interacts with the T-box transcription factor 18 gene (Tbx18) during ureter development" (<a href="https://pubmed.ncbi.nlm.nih.gov/20881014/" target="_blank" rel="noopener noreferrer">PMID 20881014</a>).
+  - ZMYM2: "we confirmed the binding of TBX18 to ZMYM2, a component of the CoREST transcriptional corepressor complex" (<a href="https://pubmed.ncbi.nlm.nih.gov/34935912/" target="_blank" rel="noopener noreferrer">PMID 34935912</a>).
+- No GWAS susceptibility loci specific to this disorder were retrieved.</p>
+<p><strong>Environmental risk factors, protective factors, gene–environment interactions.</strong> Nothing specific to TBX18-related CAKUT was retrieved. Family history is the only established risk factor.</p>
+<hr />
+<h2>3. Phenotypes</h2>
+<p>Frequencies are from the 12 individuals in four families in Table 1 of <a href="https://pubmed.ncbi.nlm.nih.gov/26235987/" target="_blank" rel="noopener noreferrer">PMID 26235987</a>. Carrier status was not stated for two of these, so the numbers are small and approximate.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>HPO term</th>
+<th>Type</th>
+<th>Onset</th>
+<th>Frequency and notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ureteropelvic junction obstruction</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000074" target="_blank" rel="noopener noreferrer">HP:0000074</a></td>
+<td>Sign (imaging)</td>
+<td>Prenatal to adult</td>
+<td>4 of 7 in the index family; 3 bilateral, 2 unilateral overall when counting laterality entries as tabulated</td>
+</tr>
+<tr>
+<td>Hydronephrosis</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000126" target="_blank" rel="noopener noreferrer">HP:0000126</a></td>
+<td>Sign</td>
+<td>Prenatal to age 49</td>
+<td>Predominant feature; often bilateral</td>
+</tr>
+<tr>
+<td>Fetal pyelectasis / prenatal hydronephrosis</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0010945" target="_blank" rel="noopener noreferrer">HP:0010945</a></td>
+<td>Prenatal sign</td>
+<td>Prenatal</td>
+<td>2 individuals (IV1 in A3880; II1 in A2900)</td>
+</tr>
+<tr>
+<td>Hydroureter / congenital megaureter</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000072" target="_blank" rel="noopener noreferrer">HP:0000072</a> / <a href="http://purl.obolibrary.org/obo/HP_0008676" target="_blank" rel="noopener noreferrer">HP:0008676</a></td>
+<td>Sign</td>
+<td>Congenital</td>
+<td>1 of 12 (megaureter with ureterocele)</td>
+</tr>
+<tr>
+<td>Ureterovesical junction obstruction</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0030735" target="_blank" rel="noopener noreferrer">HP:0030735</a></td>
+<td>Sign</td>
+<td>Infancy</td>
+<td>1 of 12 (bilateral; proband IV3)</td>
+</tr>
+<tr>
+<td>Ureterocele</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000070" target="_blank" rel="noopener noreferrer">HP:0000070</a></td>
+<td>Sign</td>
+<td>Congenital</td>
+<td>1 of 12</td>
+</tr>
+<tr>
+<td>Duplicated collecting system</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000081" target="_blank" rel="noopener noreferrer">HP:0000081</a></td>
+<td>Sign</td>
+<td>Incidental</td>
+<td>1 of 12 (asymptomatic adult)</td>
+</tr>
+<tr>
+<td>Renal hypoplasia / small kidneys</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000089" target="_blank" rel="noopener noreferrer">HP:0000089</a></td>
+<td>Sign</td>
+<td>Congenital</td>
+<td>About 3 of 12</td>
+</tr>
+<tr>
+<td>Renal dysplasia; hyperechogenic kidneys</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000110" target="_blank" rel="noopener noreferrer">HP:0000110</a>; <a href="http://purl.obolibrary.org/obo/HP_0004719" target="_blank" rel="noopener noreferrer">HP:0004719</a></td>
+<td>Sign</td>
+<td>Prenatal</td>
+<td>1 of 12 (p.Lys163Glu case)</td>
+</tr>
+<tr>
+<td>Vesicoureteral reflux</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000076" target="_blank" rel="noopener noreferrer">HP:0000076</a></td>
+<td>Sign</td>
+<td>Childhood</td>
+<td>1 of 12 (grade III, left)</td>
+</tr>
+<tr>
+<td>Flank pain / back pain</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0030157" target="_blank" rel="noopener noreferrer">HP:0030157</a> / <a href="http://purl.obolibrary.org/obo/HP_0003418" target="_blank" rel="noopener noreferrer">HP:0003418</a></td>
+<td>Symptom</td>
+<td>Age 8–43</td>
+<td>4 of 7 in the index family</td>
+</tr>
+<tr>
+<td>Hematuria</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000790" target="_blank" rel="noopener noreferrer">HP:0000790</a></td>
+<td>Sign</td>
+<td>Adult (49)</td>
+<td>1 of 12</td>
+</tr>
+<tr>
+<td>Urinary tract infection</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000010" target="_blank" rel="noopener noreferrer">HP:0000010</a> (if recurrent)</td>
+<td>Symptom</td>
+<td>Age 1</td>
+<td>1 of 12</td>
+</tr>
+<tr>
+<td>Stage 5 chronic kidney disease</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0003774" target="_blank" rel="noopener noreferrer">HP:0003774</a></td>
+<td>Outcome</td>
+<td>By age 13 in one</td>
+<td>2 of 12</td>
+</tr>
+<tr>
+<td>Elevated creatinine</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0003259" target="_blank" rel="noopener noreferrer">HP:0003259</a></td>
+<td>Laboratory</td>
+<td>—</td>
+<td>Uncommon; creatinine was normal in all 7 index-family members (0.36–1.06 mg/dl)</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Other phenotype notes</strong>
+- Renal size asymmetry was reported in two members of family A2900; no HPO term was found for it.
+- MedGen's HPO list for CAKUT2 matches this set: backache, flank pain, hydronephrosis, congenital hypoplasia of kidney, congenital dilatation of ureter, pelviureteric junction obstruction, hydroureter, renal insufficiency, hyperechogenic kidneys, renal dysplasia (<a href="https://www.ncbi.nlm.nih.gov/medgen/1804316">MedGen 1804316</a>).
+- Severity is variable, from asymptomatic imaging findings to ESKD.
+- The course is congenital and structural; symptoms are often episodic (pain, infection).
+- No extra-renal features were reported. The authors state that none of the individuals had bone or heart malformations (PMC4862256).
+- No disease-specific quality-of-life data exist.</p>
+<hr />
+<h2>4. Genetic / Molecular Information</h2>
+<p><strong>Gene.</strong> TBX18, T-box transcription factor 18.
+- Identifiers: <a href="https://bioregistry.io/HGNC:11595" target="_blank" rel="noopener noreferrer">HGNC:11595</a>; NCBI Gene 9096; Ensembl ENSG00000112837; UniProt O95935 (607 aa); OMIM 604613.
+- Location: 6q14.3; MANE Select NM_001080508.3 (<a href="https://rest.genenames.org/fetch/symbol/TBX18">HGNC</a>).
+- T-box DNA-binding domain: residues 143–330 (UniProt).</p>
+<p><strong>Variants reported</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Variant (NM_001080508)</th>
+<th>Type</th>
+<th>Source</th>
+<th>Classification and population data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>c.1010del, p.Gly337Valfs*19</td>
+<td>Frameshift, exon 7</td>
+<td>Family A3880, 7 affected (<a href="https://pubmed.ncbi.nlm.nih.gov/26235987/" target="_blank" rel="noopener noreferrer">PMID 26235987</a>)</td>
+<td>ClinVar VCV000208527, Pathogenic/Likely pathogenic, no assertion criteria. Absent from about 112,000 ExAC chromosomes.</td>
+</tr>
+<tr>
+<td>c.487A&gt;G, p.Lys163Glu</td>
+<td>Missense, T-box</td>
+<td>Family ICH_006</td>
+<td>ClinVar VCV000208529, Pathogenic, no assertion criteria. Absent from controls.</td>
+</tr>
+<tr>
+<td>c.1570C&gt;T, p.His524Tyr</td>
+<td>Missense</td>
+<td>Two Albanian families (A2900, A2385)</td>
+<td>Seen twice heterozygously in about 120,000 controls. Not among ClinVar P/LP records.</td>
+</tr>
+<tr>
+<td>c.692_693insT, p.Glu233fs</td>
+<td>Frameshift</td>
+<td>ClinVar VCV001177415</td>
+<td>Pathogenic, single submitter with criteria (2021)</td>
+</tr>
+<tr>
+<td>c.1045C&gt;T, p.Arg349Ter</td>
+<td>Nonsense</td>
+<td>ClinVar VCV002441800</td>
+<td>Pathogenic, single submitter with criteria (2022)</td>
+</tr>
+<tr>
+<td>c.1654G&gt;T, p.Gly552Ter</td>
+<td>Nonsense</td>
+<td>ClinVar VCV003899978</td>
+<td>Likely pathogenic, no assertion criteria (2024)</td>
+</tr>
+<tr>
+<td>c.1802A&gt;G, p.Gln601Arg</td>
+<td>Missense</td>
+<td>ClinVar VCV001344613</td>
+<td>Likely pathogenic, no assertion criteria (2018)</td>
+</tr>
+<tr>
+<td>c.490G&gt;A p.Ala164Thr; c.1576C&gt;T p.Pro526Ser</td>
+<td>Missense</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/26235987/" target="_blank" rel="noopener noreferrer">PMID 26235987</a></td>
+<td>Not considered disease-causing by the authors; no functional defect</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Variant-level notes</strong>
+- ClinVar holds 295 TBX18 records, 19 of them pathogenic or likely pathogenic. Most of those 19 are large multi-gene 6q copy-number variants rather than single-gene variants.
+- All disease variants are germline; there is no somatic role in this disorder.
+- No ClinGen gene–disease validity or dosage curation is published. GenCC lists Strong (2), Moderate (1) and Limited (1) assertions (<a href="https://search.clinicalgenome.org/kb/genes/HGNC:11595">ClinGen</a>).
+- Genomics England PanelApp rates TBX18 Green on the CAKUT panel, monoallelic (<a href="https://panelapp.genomicsengland.co.uk/panels/234/gene/TBX18">PanelApp</a>).
+- gnomAD constraint: pLI 0.73, LOEUF 0.55 (21 observed vs 55 expected loss-of-function variants), missense Z −0.61. This is moderate loss-of-function intolerance and no missense constraint.</p>
+<p><strong>Functional consequence.</strong> The authors propose a dominant-negative mechanism (in vitro evidence, <a href="https://pubmed.ncbi.nlm.nih.gov/26235987/" target="_blank" rel="noopener noreferrer">PMID 26235987</a>):
+- Mutant proteins localise to the nucleus and dimerise with wild-type protein.
+- They "had prolonged protein half life" (wild type 2.5 h; over 30 h, 15 h and 4 h for the three mutants).
+- They "exhibited reduced transcriptional repression activity compared to wild-type TBX18".
+- "The p.Lys163Glu substitution altered an amino acid residue critical for TBX18-DNA interaction".
+- All three still bound SIX1 and the Groucho corepressor TLE3.</p>
+<p><strong>Haploinsufficiency is unresolved.</strong> The discovery paper argues haploinsufficiency plays only a minor role, because only 7% of 41 Tbx18+/− mice had a mild proximal hydroureter. However, ClinVar submitters have since classified simple truncating variants as pathogenic, which implicitly assumes loss of function. No functional data were found for those newer variants.</p>
+<p><strong>Chromosomal abnormalities</strong>
+- ClinVar contains several pathogenic 6q14 deletions that include TBX18, for example VCV002498333 (6q14.1–14.3, about 20 genes) and VCV001340905 (6q14.1–15, about 22 genes). Their recorded conditions are non-specific.
+- A cohort of 45 proximal 6q deletions linked TBX18 to heart rather than kidney defects: "Congenital heart defects could be linked to deletions of MAP3K7 (6q15) or TBX18 (6q14.3)" (<a href="https://pubmed.ncbi.nlm.nih.gov/29904178/" target="_blank" rel="noopener noreferrer">PMID 29904178</a>).
+- A web search surfaced a 100-kb TBX18 duplication in a CAKUT copy-number study (<a href="https://doi.org/10.1038/s41588-018-0281-y">doi:10.1038/s41588-018-0281-y</a>); I did not verify this against the paper.</p>
+<p><strong>Regulatory and epigenetic information.</strong> In mouse, a distant downstream enhancer (ECR1) drives urogenital Tbx18 expression. A translocation 78 kb downstream reproduces the null urinary phenotype: "12Gso down-regulates Tbx18 expression in a manner that is both spatially- and temporally-specific" (<a href="https://pubmed.ncbi.nlm.nih.gov/24854998/" target="_blank" rel="noopener noreferrer">PMID 24854998</a>). No human regulatory variants or disease-specific epigenetic data were retrieved.</p>
+<p><strong>Modifier genes.</strong> None proven in humans; candidates are SIX1, SOX9 and ZMYM2 (Section 2).</p>
+<hr />
+<h2>5. Environmental Information</h2>
+<p>Not applicable as a primary cause. No toxin, lifestyle or infectious trigger specific to this disorder was retrieved. Urinary tract infection is a complication, not a cause.</p>
+<hr />
+<h2>6. Mechanism / Pathophysiology</h2>
+<p><strong>Causal chain</strong></p>
+<ol>
+<li><strong>A heterozygous TBX18 variant produces a stable, repression-defective protein.</strong> The mutant protein retains dimerisation and nuclear localisation. <em>Demonstrated in vitro in HEK293 cells</em> (<a href="https://pubmed.ncbi.nlm.nih.gov/26235987/" target="_blank" rel="noopener noreferrer">PMID 26235987</a>).</li>
+<li><strong>This leads to reduced net TBX18 repressor activity in ureteric mesenchymal progenitors.</strong> The mutant is thought to sequester wild-type protein in inactive dimers. <em>Dominant-negative action is inferred from reporter assays; it has not been shown in vivo.</em> TBX18 normally represses via Groucho/TLE corepressors: Tbx18 and Tbx15 "repress transcription in a Groucho-dependent manner" (<a href="https://pubmed.ncbi.nlm.nih.gov/17584735/" target="_blank" rel="noopener noreferrer">PMID 17584735</a>).</li>
+<li><strong>Loss of repression results in failure to silence metanephric and stromal gene programmes</strong> in the mesenchyme around the distal ureteric bud. <em>Mouse:</em> "Tbx18 is required and sufficient to repress metanephric mesenchymal gene programs"; "We identify Wt1 as a functional target of TBX18" (<a href="https://pubmed.ncbi.nlm.nih.gov/36960826/" target="_blank" rel="noopener noreferrer">PMID 36960826</a>).</li>
+<li><strong>Mis-specified progenitors then leave the ureteric lineage.</strong> <em>Mouse:</em> "the mesenchymal lineage adopts a stromal rather than a ureteric smooth muscle fate"; "These cells either contribute to the renal stroma or undergo apoptosis" (<a href="https://pubmed.ncbi.nlm.nih.gov/23685333/" target="_blank" rel="noopener noreferrer">PMID 23685333</a>). Cells are "largely dislocalized to the surface of the kidneys" (<a href="https://pubmed.ncbi.nlm.nih.gov/16511601/" target="_blank" rel="noopener noreferrer">PMID 16511601</a>).</li>
+<li><strong>This leads to a failure to form the mesenchymal domain that receives epithelial signals.</strong> TBX18 acts by "generating a mesenchymal domain around the distal ureteric bud where SHH and BMP4 signaling can occur" (<a href="https://pubmed.ncbi.nlm.nih.gov/36960826/" target="_blank" rel="noopener noreferrer">PMID 36960826</a>). A commentary summarises this as maintaining Shh responsiveness in progenitors (<a href="https://pubmed.ncbi.nlm.nih.gov/16511599/" target="_blank" rel="noopener noreferrer">PMID 16511599</a>).</li>
+<li><strong>The remaining mesenchyme fails to become smooth muscle.</strong> It "failed to differentiate into smooth muscles, but instead became fibrous and ligamentous tissue" (<a href="https://pubmed.ncbi.nlm.nih.gov/16511601/" target="_blank" rel="noopener noreferrer">PMID 16511601</a>, mouse).</li>
+<li><strong>Absent or deficient smooth muscle results in functional obstruction</strong> through failed peristalsis, without a physical blockage. "Absence of ureteral smooth muscles resulted in a short hydroureter and hydronephrosis at birth" (<a href="https://pubmed.ncbi.nlm.nih.gov/16511601/" target="_blank" rel="noopener noreferrer">PMID 16511601</a>). <em>In humans the smooth-muscle defect is inferred, not shown histologically in TBX18 carriers.</em></li>
+<li><strong>Urine stasis leads to hydronephrosis, pain, infection and haematuria.</strong> <em>Clinical observation</em> (<a href="https://pubmed.ncbi.nlm.nih.gov/26235987/" target="_blank" rel="noopener noreferrer">PMID 26235987</a>).</li>
+<li><strong>Branch A: chronic obstruction is proposed to cause secondary renal hypodysplasia.</strong> The authors suggest the hypodysplasia may develop as a "sequence". <em>Inferred.</em></li>
+<li><strong>Branch B: a direct renal role of TBX18 may contribute.</strong> <em>Mouse:</em> Tbx18-null kidneys show "large reduction in vasculature density and dilation of glomerular capillary loops", and explant work "excluded the possibility that the defects observed in the mutant were caused by ureter obstruction" (<a href="https://pubmed.ncbi.nlm.nih.gov/24727670/" target="_blank" rel="noopener noreferrer">PMID 24727670</a>). <em>Not shown in humans.</em></li>
+<li><strong>Severe bilateral disease leads to chronic kidney disease and ESKD</strong> in a minority (2 of 12 individuals; <a href="https://pubmed.ncbi.nlm.nih.gov/26235987/" target="_blank" rel="noopener noreferrer">PMID 26235987</a>).</li>
+</ol>
+<p><strong>Upstream regulators of Tbx18 (mouse)</strong>
+- BMP4/SMAD: "Expression of Msx2, Pparg, Gata6, Id genes, Tbx18, and Snai1 requires direct BMP4 signaling input" (<a href="https://pubmed.ncbi.nlm.nih.gov/42017529/" target="_blank" rel="noopener noreferrer">PMID 42017529</a>).
+- Smad4: loss "significantly reduced the expression of genes, including Sox9, Tbx18 and Myocardin" (<a href="https://pubmed.ncbi.nlm.nih.gov/25127126/" target="_blank" rel="noopener noreferrer">PMID 25127126</a>).
+- ZEB2: "Zeb2 cKO mice had significantly decreased TBX18 expression" (<a href="https://pubmed.ncbi.nlm.nih.gov/41576029/" target="_blank" rel="noopener noreferrer">PMID 41576029</a>).
+- Hnf1b/Pax2 compound mutants show reduced Bmp4 and Tbx18 transcripts (<a href="https://pubmed.ncbi.nlm.nih.gov/22511595/" target="_blank" rel="noopener noreferrer">PMID 22511595</a>).</p>
+<p><strong>Protein interactions</strong>
+- UniProt: homodimer; heterodimer with TBX15; interacts with GATA4, NKX2-5, SIX1 and TLE3.
+- Proteomics: "CBFB, CHD7 and IKZF2 enhanced the transcriptional repression of TBX18" (<a href="https://pubmed.ncbi.nlm.nih.gov/30071041/" target="_blank" rel="noopener noreferrer">PMID 30071041</a>); ZMYM2/CoREST binding (<a href="https://pubmed.ncbi.nlm.nih.gov/34935912/" target="_blank" rel="noopener noreferrer">PMID 34935912</a>).
+- "Two missense mutations in SIX1 from BOR patients reduced or abolished SIX1-TBX18 complex formation" (<a href="https://pubmed.ncbi.nlm.nih.gov/20110314/" target="_blank" rel="noopener noreferrer">PMID 20110314</a>).</p>
+<p><strong>Tissue damage and human tissue data</strong>
+- Generic UPJO histology shows "an increased collagen-to-smooth muscle ratio which has been a consistent finding" (Costigan &amp; Rosenblum 2023, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12327334/">PMC12327334</a>).
+- In a mouse obstruction model, "Tbx18-positive cells may act as profibrotic progenitor cells" (<a href="https://pubmed.ncbi.nlm.nih.gov/34118250/" target="_blank" rel="noopener noreferrer">PMID 34118250</a>).
+- In non-genotyped human UPJO tissue, SHH, TBX18 and TSHZ3 expression was "statistically higher in patients with UPJ obstruction" (<a href="https://pubmed.ncbi.nlm.nih.gov/27381532/" target="_blank" rel="noopener noreferrer">PMID 27381532</a>). This is a secondary or reactive observation, not evidence about the Mendelian disorder.</p>
+<p><strong>Molecular profiling and advanced technologies</strong>
+- Transcriptome and target analyses in Tbx18-mutant mouse ureters underpin <a href="https://pubmed.ncbi.nlm.nih.gov/36960826/" target="_blank" rel="noopener noreferrer">PMID 36960826</a>.
+- Human and mouse pluripotent-stem-cell ureteral organoids exist: "Some of the pathological features associated with the loss of Tbx18/TBX18 in mice and humans" "can be modeled using induced SPs lacking functional TBX18" (<a href="https://pubmed.ncbi.nlm.nih.gov/40541956/" target="_blank" rel="noopener noreferrer">PMID 40541956</a>).
+- No proteomic, metabolomic, lipidomic or spatial data specific to patients were retrieved.
+- Metabolic and immune mechanisms are not primary features.</p>
+<p><strong>Suggested ontology terms</strong>
+- GO biological process: ureter development (<a href="http://purl.obolibrary.org/obo/GO_0072189" target="_blank" rel="noopener noreferrer">GO:0072189</a>); ureter smooth muscle cell differentiation (<a href="http://purl.obolibrary.org/obo/GO_0072193" target="_blank" rel="noopener noreferrer">GO:0072193</a>); smooth muscle tissue development (<a href="http://purl.obolibrary.org/obo/GO_0048745" target="_blank" rel="noopener noreferrer">GO:0048745</a>); negative regulation of transcription by RNA polymerase II (<a href="http://purl.obolibrary.org/obo/GO_0000122" target="_blank" rel="noopener noreferrer">GO:0000122</a>); mesenchymal cell differentiation (<a href="http://purl.obolibrary.org/obo/GO_0048762" target="_blank" rel="noopener noreferrer">GO:0048762</a>); ureter smooth muscle contraction (<a href="http://purl.obolibrary.org/obo/GO_0014849" target="_blank" rel="noopener noreferrer">GO:0014849</a>); metanephros development (<a href="http://purl.obolibrary.org/obo/GO_0001656" target="_blank" rel="noopener noreferrer">GO:0001656</a>).
+- GO molecular function: DNA-binding transcription repressor activity, RNA polymerase II-specific (<a href="http://purl.obolibrary.org/obo/GO_0001227" target="_blank" rel="noopener noreferrer">GO:0001227</a>).
+- GO cellular component: nucleus (<a href="http://purl.obolibrary.org/obo/GO_0005634" target="_blank" rel="noopener noreferrer">GO:0005634</a>).
+- CL: ureter smooth muscle cell (<a href="http://purl.obolibrary.org/obo/CL_1000979" target="_blank" rel="noopener noreferrer">CL:1000979</a>); mesenchymal cell (<a href="http://purl.obolibrary.org/obo/CL_0008019" target="_blank" rel="noopener noreferrer">CL:0008019</a>); smooth muscle cell (<a href="http://purl.obolibrary.org/obo/CL_0000192" target="_blank" rel="noopener noreferrer">CL:0000192</a>); kidney interstitial fibroblast (<a href="http://purl.obolibrary.org/obo/CL_1000692" target="_blank" rel="noopener noreferrer">CL:1000692</a>); fibroblast (<a href="http://purl.obolibrary.org/obo/CL_0000057" target="_blank" rel="noopener noreferrer">CL:0000057</a>); pericyte (<a href="http://purl.obolibrary.org/obo/CL_0000669" target="_blank" rel="noopener noreferrer">CL:0000669</a>); mesangial cell (<a href="http://purl.obolibrary.org/obo/CL_0000650" target="_blank" rel="noopener noreferrer">CL:0000650</a>); urothelial cell (<a href="http://purl.obolibrary.org/obo/CL_0000731" target="_blank" rel="noopener noreferrer">CL:0000731</a>).</p>
+<hr />
+<h2>7. Anatomical Structures Affected</h2>
+<ul>
+<li><strong>Primary:</strong> ureter (<a href="http://purl.obolibrary.org/obo/UBERON_0000056" target="_blank" rel="noopener noreferrer">UBERON:0000056</a>); ureteropelvic junction (<a href="http://purl.obolibrary.org/obo/UBERON_0009972" target="_blank" rel="noopener noreferrer">UBERON:0009972</a>); renal pelvis (<a href="http://purl.obolibrary.org/obo/UBERON_0001224" target="_blank" rel="noopener noreferrer">UBERON:0001224</a>); ureter smooth muscle (<a href="http://purl.obolibrary.org/obo/UBERON_0009919" target="_blank" rel="noopener noreferrer">UBERON:0009919</a>); ureterovesical junction (<a href="http://purl.obolibrary.org/obo/UBERON_0009973" target="_blank" rel="noopener noreferrer">UBERON:0009973</a>).</li>
+<li><strong>Secondary:</strong> kidney (<a href="http://purl.obolibrary.org/obo/UBERON_0002113" target="_blank" rel="noopener noreferrer">UBERON:0002113</a>), through hydronephrosis and hypodysplasia.</li>
+<li><strong>Unaffected in mouse:</strong> urinary bladder (<a href="http://purl.obolibrary.org/obo/UBERON_0001255" target="_blank" rel="noopener noreferrer">UBERON:0001255</a>). "Loss of Tbx18 does not affect differentiation of the adrenal gland, the gonad, the bladder and the kidney" (<a href="https://pubmed.ncbi.nlm.nih.gov/23685333/" target="_blank" rel="noopener noreferrer">PMID 23685333</a>).</li>
+<li><strong>Embryonic origin:</strong> ureteric mesenchyme (no UBERON term found), a population distinct from metanephric mesenchyme (<a href="http://purl.obolibrary.org/obo/UBERON_0003220" target="_blank" rel="noopener noreferrer">UBERON:0003220</a>).</li>
+<li><strong>Tissue and cell:</strong> mesenchyme-derived smooth muscle and adventitial fibroblasts; the urothelium (<a href="http://purl.obolibrary.org/obo/UBERON_0001254" target="_blank" rel="noopener noreferrer">UBERON:0001254</a>) is not the primary site.</li>
+<li><strong>Subcellular:</strong> nucleus (<a href="http://purl.obolibrary.org/obo/GO_0005634" target="_blank" rel="noopener noreferrer">GO:0005634</a>).</li>
+<li><strong>Laterality:</strong> unilateral or bilateral; bilateral involvement is frequent (at least 6 of 12 in <a href="https://pubmed.ncbi.nlm.nih.gov/26235987/" target="_blank" rel="noopener noreferrer">PMID 26235987</a>).</li>
+<li><strong>Body system:</strong> urinary only. No cardiac or skeletal involvement was reported in carriers, despite roles for TBX18 in heart and vertebral development (UniProt).</li>
+</ul>
+<hr />
+<h2>8. Temporal Development</h2>
+<ul>
+<li><strong>Onset:</strong> congenital malformation. Presentation ranged from prenatal ultrasound to age 49, and some carriers were asymptomatic at ages 6–28 (<a href="https://pubmed.ncbi.nlm.nih.gov/26235987/" target="_blank" rel="noopener noreferrer">PMID 26235987</a>).</li>
+<li><strong>Onset pattern:</strong> insidious, or acute with pain or infection.</li>
+<li><strong>Progression:</strong> variable. Most index-family members kept normal creatinine into their fifth to seventh decades, though several needed surgery; two unrelated individuals reached ESKD in childhood.</li>
+<li><strong>Duration:</strong> lifelong structural anomaly. Generic UPJO data indicate hydronephrosis can resolve spontaneously: "even children with severe hydronephrosis initially can demonstrate resolution over time" (PMC12327334).</li>
+<li><strong>Critical period:</strong> in mouse, Tbx18 acts in undifferentiated ureteric mesenchyme before smooth muscle differentiation, during ureter specification (<a href="https://pubmed.ncbi.nlm.nih.gov/16511601/" target="_blank" rel="noopener noreferrer">PMID 16511601</a>; 36960826). The human equivalent is the first trimester (inferred).</li>
+</ul>
+<hr />
+<h2>9. Inheritance and Population</h2>
+<p><strong>Epidemiology</strong>
+- The disorder is very rare; no prevalence figure exists.
+- Yield in CAKUT cohorts: 4 families among 1,295 screened (about 0.3%) in <a href="https://pubmed.ncbi.nlm.nih.gov/26235987/" target="_blank" rel="noopener noreferrer">PMID 26235987</a>; 2 of 379 children with primary VUR had TBX18 as the monogenic cause (<a href="https://pubmed.ncbi.nlm.nih.gov/34059960/" target="_blank" rel="noopener noreferrer">PMID 34059960</a>).
+- Context: "The prevalence of CAKUT is estimated at 1.6 per 1000 live births" (PMC12327334).
+- Monogenic causes are found in roughly 11–14% of CAKUT families by exome sequencing: "In 83 of 731 (11.4%) families" (<a href="https://pubmed.ncbi.nlm.nih.gov/34906515/" target="_blank" rel="noopener noreferrer">PMID 34906515</a>); "In 29 families (13%)" (<a href="https://pubmed.ncbi.nlm.nih.gov/30143558/" target="_blank" rel="noopener noreferrer">PMID 30143558</a>).</p>
+<p><strong>Inheritance</strong>
+- Autosomal dominant. The index pedigree spanned four generations with seven affected carriers; seven unaffected relatives with normal imaging did not carry the variant.
+- Penetrance: appeared complete in the index family, and PanelApp lists "Complete". This rests on one family. The p.His524Tyr variant occurring twice in controls suggests reduced penetrance or uncertain pathogenicity for that allele.
+- Expressivity: markedly variable, both within and between families.
+- De novo status: not stated for any reported variant.
+- No data on anticipation, germline mosaicism, founder effects, consanguinity or carrier frequency. The recurrence of p.His524Tyr in two Albanian families could reflect a shared ancestral allele, but this was not tested.
+- Reported ancestries: Hispanic (USA), Albanian, British, and Chinese (the VUR cohort).
+- Sex ratio and age distribution: not reported for this disorder.</p>
+<hr />
+<h2>10. Diagnostics</h2>
+<p><strong>Imaging (generic UPJO practice)</strong>
+- "Regarding radiological assessment, ultrasonography is the first line" (PMC12327334).
+- Diuretic renography (MAG3) assesses drainage and split function: "It is typically deferred until 2-3 months of life" (PMC12327334).
+- Voiding cystourethrography is used for suspected VUR; this is standard practice and was not retrieved from a specific source.</p>
+<p><strong>Laboratory</strong>
+- Serum creatinine and eGFR, urinalysis and urine culture.
+- No disease-specific biomarker. Investigational urinary markers for UPJO exist; MMP-7 with TIMP-2 "was found to be predictive of reduced renal function in children with UPJO" (PMC12327334).</p>
+<p><strong>Histology</strong>
+- No biopsy data in TBX18 carriers.
+- TBX18 immunostaining localises to renal pelvic and ureteral smooth muscle cells in normal human tissue (PMC4862256).</p>
+<p><strong>Genetic testing</strong>
+- Exome sequencing or a CAKUT gene panel that includes TBX18 is the practical approach; single-gene testing is rarely indicated.
+- Copy-number analysis adds yield in CAKUT generally: diagnosis rose "from 13% on WES to 18% on WES + CNV analysis combined" (<a href="https://pubmed.ncbi.nlm.nih.gov/36185583/" target="_blank" rel="noopener noreferrer">PMID 36185583</a>). In fetal CAKUT, "5.3% (24/457) of fetuses had pathogenic CNVs" (<a href="https://pubmed.ncbi.nlm.nih.gov/39363241/" target="_blank" rel="noopener noreferrer">PMID 39363241</a>).
+- Microarray detects 6q14 deletions or duplications involving TBX18.
+- Karyotype, FISH, mitochondrial and repeat-expansion testing are not applicable.
+- Omics-based diagnostics are not established.</p>
+<p><strong>Variant interpretation caution.</strong> Evidence for a dominant-negative mechanism came from functional assays, and two rare missense variants (p.Ala164Thr, p.Pro526Ser) were functionally normal and judged benign. Novel missense variants should therefore not be assumed pathogenic without segregation or functional support.</p>
+<p><strong>Differential diagnosis.</strong> Other monogenic CAKUT (HNF1B, PAX2, SIX1/EYA1 branchio-oto-renal syndrome, ZMYM2, GATA3, ROBO2, TNXB and others); sporadic non-genetic UPJO, including crossing-vessel obstruction; primary megaureter; primary VUR. The absence of extra-renal features favours TBX18 over syndromic genes.</p>
+<p><strong>Screening.</strong> Cascade testing of relatives, plus renal ultrasound of carriers, is reasonable because carriers can be asymptomatic. This is an inference from the family data, not a guideline.</p>
+<hr />
+<h2>11. Outcome / Prognosis</h2>
+<ul>
+<li><strong>Survival:</strong> no mortality data; life expectancy is presumably normal without ESKD.</li>
+<li><strong>Renal function:</strong> preserved in most. In the index family creatinine was 0.36–1.06 mg/dl at ages 6–68. ESKD occurred in 2 of 12, one by age 13 requiring transplantation (<a href="https://pubmed.ncbi.nlm.nih.gov/26235987/" target="_blank" rel="noopener noreferrer">PMID 26235987</a>).</li>
+<li><strong>Complications:</strong> recurrent pain, urinary tract infection, haematuria, loss of a renal unit (3 nephrectomies among 7 index-family members), chronic kidney disease.</li>
+<li><strong>Prognostic factors:</strong> bilateral hypodysplasia appears to predict ESKD (inferred from the two ESKD cases). No genotype–phenotype correlation or prognostic biomarker is established.</li>
+<li><strong>Generic UPJO outlook:</strong> "The long-term outcome is generally considered favorable for children with UPJO", though "based on relatively few long-term studies" (PMC12327334).</li>
+<li><strong>Quality of life:</strong> no instrument-based data.</li>
+</ul>
+<hr />
+<h2>12. Treatment</h2>
+<p>There is no gene-specific therapy. Management follows general UPJO and CAKUT practice; the treatments below were those recorded in TBX18 families (<a href="https://pubmed.ncbi.nlm.nih.gov/26235987/" target="_blank" rel="noopener noreferrer">PMID 26235987</a>) or in generic reviews.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Treatment</th>
+<th>Evidence</th>
+<th>NCIT term</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Observation with serial ultrasound and renography</td>
+<td>"management of congenital UPJ obstruction has become progressively observational" (<a href="https://pubmed.ncbi.nlm.nih.gov/32537441/" target="_blank" rel="noopener noreferrer">PMID 32537441</a>); about 80% of unilateral UPJO managed conservatively in a meta-analysis (PMC12327334). Used in 4 of 12 TBX18 individuals.</td>
+<td>Renal Ultrasound (NCIT:C159885)</td>
+</tr>
+<tr>
+<td>Pyeloplasty (open, laparoscopic, robotic)</td>
+<td>Standard for obstructive UPJO; "left kidney surgery" in one family member. A <a href="https://link.springer.com/10.1007/s11701-023-01559-1">2023 systematic review</a> calls robotic repair a new gold standard with equal success; this comes from a search summary.</td>
+<td>No NCIT term found</td>
+</tr>
+<tr>
+<td>Ureteral stent</td>
+<td>2 index-family members</td>
+<td>No NCIT term found</td>
+</tr>
+<tr>
+<td>Ureteral reimplantation</td>
+<td>2 individuals</td>
+<td>No NCIT term found</td>
+</tr>
+<tr>
+<td>Nephrectomy of a non-functioning unit</td>
+<td>3 index-family members</td>
+<td>NCIT:C15284</td>
+</tr>
+<tr>
+<td>Antibiotic prophylaxis for UTI or VUR</td>
+<td>Generic practice</td>
+<td>NCIT:C51993</td>
+</tr>
+<tr>
+<td>Dialysis / kidney transplantation</td>
+<td>1 transplanted, 2 with ESKD</td>
+<td>NCIT:C15221 / NCIT:C15265</td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li><strong>Infant surgery:</strong> "Surgical intervention for the young infant, under 6 months, has become relatively infrequent", reserved for cases "such as the solitary kidney or in child with infection" (<a href="https://pubmed.ncbi.nlm.nih.gov/32537441/" target="_blank" rel="noopener noreferrer">PMID 32537441</a>).</li>
+<li><strong>Follow-up:</strong> for "those who undergo pyeloplasty, it is clear that long-term follow-up is warranted" (PMC12327334).</li>
+<li><strong>Pharmacogenomics, gene, cell, RNA, targeted and immune therapies:</strong> none exist.</li>
+<li><strong>Clinical trials:</strong> I did not search ClinicalTrials.gov, so I cannot state whether any exist.</li>
+<li><strong>Experimental platform:</strong> stem-cell-derived ureteral organoids are a research tool, not a therapy (<a href="https://pubmed.ncbi.nlm.nih.gov/40541956/" target="_blank" rel="noopener noreferrer">PMID 40541956</a>).</li>
+<li><strong>Genotype-guided care:</strong> limited to surveillance and family testing.</li>
+</ul>
+<hr />
+<h2>13. Prevention</h2>
+<ul>
+<li><strong>Primary prevention:</strong> none beyond reproductive options. Prenatal or preimplantation testing is technically possible once a familial variant is known; no guideline specific to this disorder was retrieved.</li>
+<li><strong>Secondary prevention:</strong> prenatal and postnatal ultrasound in at-risk pregnancies and relatives; cascade genetic testing.</li>
+<li><strong>Tertiary prevention:</strong> surveillance of renal function, blood pressure and drainage; prompt treatment of infection; timely relief of obstruction; long-term follow-up after surgery.</li>
+<li><strong>Genetic counselling (NCIT:C15240):</strong> 50% transmission risk, with emphasis on variable expressivity and the limited evidence on penetrance.</li>
+<li><strong>Immunisation, behavioural, public health and environmental measures:</strong> not applicable.</li>
+</ul>
+<hr />
+<h2>14. Other Species / Natural Disease</h2>
+<p><strong>Orthologs (NCBI Gene)</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Species</th>
+<th>Gene ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mouse <em>Tbx18</em></td>
+<td>76365 (<a href="https://bioregistry.io/MGI:1923615" target="_blank" rel="noopener noreferrer">MGI:1923615</a>)</td>
+</tr>
+<tr>
+<td>Rat <em>Tbx18</em></td>
+<td>315870 (<a href="https://bioregistry.io/RGD:1309856" target="_blank" rel="noopener noreferrer">RGD:1309856</a>)</td>
+</tr>
+<tr>
+<td>Zebrafish <em>tbx18</em></td>
+<td>572713</td>
+</tr>
+<tr>
+<td>Dog <em>TBX18</em></td>
+<td>481903</td>
+</tr>
+<tr>
+<td>Chicken <em>TBX18</em></td>
+<td>395104</td>
+</tr>
+<tr>
+<td>Cattle <em>TBX18</em></td>
+<td>517044</td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li><strong>Natural disease:</strong> no naturally occurring TBX18-associated urinary tract disease in companion or farm animals was retrieved. OMIA was not searched directly.</li>
+<li><strong>Conservation:</strong> TBX18 belongs to "a vertebrate-specific subgroup within the Tbx1-subfamily" (<a href="https://pubmed.ncbi.nlm.nih.gov/28057266/" target="_blank" rel="noopener noreferrer">PMID 28057266</a>).</li>
+<li><strong>Non-mammalian expression:</strong> zebrafish and chick studies report somite, heart and proepicardial expression, with no pronephric phenotype (<a href="https://pubmed.ncbi.nlm.nih.gov/12175500/" target="_blank" rel="noopener noreferrer">PMID 12175500</a>; 15257458).</li>
+<li><strong>Zoonotic transmission:</strong> not applicable.</li>
+</ul>
+<hr />
+<h2>15. Model Organisms</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Type</th>
+<th>Phenotype and recapitulation</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Tbx18</em>−/− mouse</td>
+<td>Germline knockout</td>
+<td>Hydroureter and hydronephrosis at birth; no ureteral smooth muscle. In newborns (n = 23), 74% had UPJO and 26% bilateral hydroureter.</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/16511601/" target="_blank" rel="noopener noreferrer">PMID 16511601</a>; PMC4862256</td>
+</tr>
+<tr>
+<td><em>Tbx18</em>+/− mouse</td>
+<td>Heterozygous</td>
+<td>Mostly normal; 7% of 41 had a mild proximal hydroureter</td>
+<td>PMC4862256</td>
+</tr>
+<tr>
+<td><em>Tbx18</em> Cre and lineage-tracing lines</td>
+<td>Knock-in</td>
+<td>Tbx18+ cells are multipotent precursors of ureter smooth muscle, renal stroma, adrenal and gonad</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/23685333/" target="_blank" rel="noopener noreferrer">PMID 23685333</a>; 41241216</td>
+</tr>
+<tr>
+<td>12Gso translocation mouse</td>
+<td>Regulatory mutant</td>
+<td>"urinary and vertebral defects very similar to those associated with Tbx18-null mutations"</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/24854998/" target="_blank" rel="noopener noreferrer">PMID 24854998</a></td>
+</tr>
+<tr>
+<td><em>Six1</em>;<em>Tbx18</em> and <em>Sox9</em>;<em>Tbx18</em> compound mutants</td>
+<td>Genetic interaction</td>
+<td>Synergistic smooth-muscle and ureter defects</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/20110314/" target="_blank" rel="noopener noreferrer">PMID 20110314</a>; 20881014</td>
+</tr>
+<tr>
+<td><em>Tbx18</em>-mutant prostate</td>
+<td>Tissue-specific study</td>
+<td>Periductal stroma assumes "a hypertrophic, myofibroblastic state"</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/27120339/" target="_blank" rel="noopener noreferrer">PMID 27120339</a></td>
+</tr>
+<tr>
+<td>Tbx18-Cre conditional knockouts (Smad4, Gata2, Zeb2)</td>
+<td>Pathway models</td>
+<td>Hydroureter with absent or delayed smooth muscle</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/25127126/" target="_blank" rel="noopener noreferrer">PMID 25127126</a>; 30916783; 41576029</td>
+</tr>
+<tr>
+<td>Stem-cell ureteral organoids, mouse and human, with or without TBX18</td>
+<td>In vitro</td>
+<td>Multilayered ureter "exhibiting peristaltic constriction"; TBX18-deficient progenitors model disease features</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/40541956/" target="_blank" rel="noopener noreferrer">PMID 40541956</a></td>
+</tr>
+<tr>
+<td>Unilateral ureteral obstruction in Tbx18 reporter mice</td>
+<td>Induced</td>
+<td>Tbx18+ cells form myofibroblasts in fibrosis</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/34118250/" target="_blank" rel="noopener noreferrer">PMID 34118250</a></td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Limitations</strong>
+- Null mice die perinatally with additional skeletal defects not seen in patients. This is established background that I did not re-verify in this session; the 12Gso abstract mentions vertebral defects.
+- The mouse phenotype is recessive: "Tbx18 insufficiency manifests as recessive phenotypes in the upper urinary system" (<a href="https://pubmed.ncbi.nlm.nih.gov/24854998/" target="_blank" rel="noopener noreferrer">PMID 24854998</a>). Human disease is dominant.
+- No knock-in mouse carrying a human patient allele was found, so the dominant-negative mechanism lacks in vivo confirmation.
+- MGI lists no curated mouse models linked to OMIM 143400 (<a href="https://www.informatics.jax.org/disease/OMIM:143400">MGI</a>).</p>
+<p><strong>Resources:</strong> MGI (<a href="https://bioregistry.io/MGI:1923615" target="_blank" rel="noopener noreferrer">MGI:1923615</a>), RGD, ZFIN, GUDMAP, IMSR.</p>
+<hr />
+<h2>Key Evidence Gaps</h2>
+<ol>
+<li>Human evidence rests on four families from one 2015 paper plus a handful of database submissions and one cohort count. No independent replication with functional data was found.</li>
+<li>Dominant-negative versus haploinsufficiency remains unresolved, which affects how truncating variants and 6q14 deletions should be interpreted.</li>
+<li>p.His524Tyr was seen in population controls and is not listed as pathogenic in ClinVar, so its status deserves caution.</li>
+<li>The discovery paper has internal inconsistencies: "three" versus "five" additional families, and 1,295 "individuals" versus "families".</li>
+<li>OMIM and Orphanet content and ICD/MeSH codes could not be verified directly.</li>
+<li>No disease-specific natural history, penetrance, quality-of-life or treatment-outcome data exist.</li>
+</ol>
+<h2>Principal Sources</h2>
+<ul>
+<li>Vivante A, Kleppa MJ, et al. Am J Hum Genet 2015;97:291–301. <a href="https://pubmed.ncbi.nlm.nih.gov/26235987/" target="_blank" rel="noopener noreferrer">PMID 26235987</a>. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4862256">PMC4862256</a></li>
+<li>Airik R, et al. J Clin Invest 2006. <a href="https://pubmed.ncbi.nlm.nih.gov/16511601/" target="_blank" rel="noopener noreferrer">PMID 16511601</a>. <a href="https://www.jci.org/articles/view/26027">JCI</a>. Commentary: <a href="https://pubmed.ncbi.nlm.nih.gov/16511599/" target="_blank" rel="noopener noreferrer">PMID 16511599</a>.</li>
+<li>Bohnenpoll T, et al. Dev Biol 2013. <a href="https://pubmed.ncbi.nlm.nih.gov/23685333/" target="_blank" rel="noopener noreferrer">PMID 23685333</a>.</li>
+<li>Weiss AC, et al. Development 2023. <a href="https://pubmed.ncbi.nlm.nih.gov/36960826/" target="_blank" rel="noopener noreferrer">PMID 36960826</a>.</li>
+<li>Nie X, et al. Development 2010. <a href="https://pubmed.ncbi.nlm.nih.gov/20110314/" target="_blank" rel="noopener noreferrer">PMID 20110314</a>.</li>
+<li>Airik R, et al. Hum Mol Genet 2010. <a href="https://pubmed.ncbi.nlm.nih.gov/20881014/" target="_blank" rel="noopener noreferrer">PMID 20881014</a>.</li>
+<li>Farin HF, et al. J Biol Chem 2007. <a href="https://pubmed.ncbi.nlm.nih.gov/17584735/" target="_blank" rel="noopener noreferrer">PMID 17584735</a>.</li>
+<li>Xu J, et al. Dev Biol 2014. <a href="https://pubmed.ncbi.nlm.nih.gov/24727670/" target="_blank" rel="noopener noreferrer">PMID 24727670</a>.</li>
+<li>Bolt CC, et al. Dev Biol 2014. <a href="https://pubmed.ncbi.nlm.nih.gov/24854998/" target="_blank" rel="noopener noreferrer">PMID 24854998</a>. PLoS One 2016. <a href="https://pubmed.ncbi.nlm.nih.gov/27120339/" target="_blank" rel="noopener noreferrer">PMID 27120339</a>.</li>
+<li>Rivera-Reyes R, et al. PLoS One 2018. <a href="https://pubmed.ncbi.nlm.nih.gov/30071041/" target="_blank" rel="noopener noreferrer">PMID 30071041</a>.</li>
+<li>Lüdtke TH, et al. Biochem J 2022. <a href="https://pubmed.ncbi.nlm.nih.gov/34935912/" target="_blank" rel="noopener noreferrer">PMID 34935912</a>.</li>
+<li>Kispert A. Curr Top Dev Biol 2017. <a href="https://pubmed.ncbi.nlm.nih.gov/28057266/" target="_blank" rel="noopener noreferrer">PMID 28057266</a>.</li>
+<li>Ibi Y, et al. Nat Commun 2025. <a href="https://pubmed.ncbi.nlm.nih.gov/40541956/" target="_blank" rel="noopener noreferrer">PMID 40541956</a>.</li>
+<li>Deuper L, et al. Biochem J 2026. <a href="https://pubmed.ncbi.nlm.nih.gov/42017529/" target="_blank" rel="noopener noreferrer">PMID 42017529</a>.</li>
+<li>Kumar S, et al. PLoS Genet 2026. <a href="https://pubmed.ncbi.nlm.nih.gov/41576029/" target="_blank" rel="noopener noreferrer">PMID 41576029</a>.</li>
+<li>Yan J, et al. PLoS One 2014. <a href="https://pubmed.ncbi.nlm.nih.gov/25127126/" target="_blank" rel="noopener noreferrer">PMID 25127126</a>.</li>
+<li>Liu JL, et al. World J Pediatr 2021. <a href="https://pubmed.ncbi.nlm.nih.gov/34059960/" target="_blank" rel="noopener noreferrer">PMID 34059960</a>.</li>
+<li>Engwerda A, et al. Eur J Hum Genet 2018. <a href="https://pubmed.ncbi.nlm.nih.gov/29904178/" target="_blank" rel="noopener noreferrer">PMID 29904178</a>.</li>
+<li>Yilmaz O, et al. Saudi Med J 2016. <a href="https://pubmed.ncbi.nlm.nih.gov/27381532/" target="_blank" rel="noopener noreferrer">PMID 27381532</a>.</li>
+<li>Yuan X, et al. Exp Cell Res 2021. <a href="https://pubmed.ncbi.nlm.nih.gov/34118250/" target="_blank" rel="noopener noreferrer">PMID 34118250</a>.</li>
+<li>Costigan CS, Rosenblum ND. Front Urol 2023. <a href="https://pubmed.ncbi.nlm.nih.gov/40778044/" target="_blank" rel="noopener noreferrer">PMID 40778044</a>. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12327334/">PMC12327334</a></li>
+<li>Passoni NM, Peters CA. Front Pediatr 2020. <a href="https://pubmed.ncbi.nlm.nih.gov/32537441/" target="_blank" rel="noopener noreferrer">PMID 32537441</a>.</li>
+<li>Seltzsam S, et al. Genet Med 2022. <a href="https://pubmed.ncbi.nlm.nih.gov/34906515/" target="_blank" rel="noopener noreferrer">PMID 34906515</a>.</li>
+<li>van der Ven AT, et al. J Am Soc Nephrol 2018. <a href="https://pubmed.ncbi.nlm.nih.gov/30143558/" target="_blank" rel="noopener noreferrer">PMID 30143558</a>.</li>
+<li>Wu CW, et al. Eur Urol Open Sci 2022. <a href="https://pubmed.ncbi.nlm.nih.gov/36185583/" target="_blank" rel="noopener noreferrer">PMID 36185583</a>.</li>
+<li>Li K, et al. Prenat Diagn 2024. <a href="https://pubmed.ncbi.nlm.nih.gov/39363241/" target="_blank" rel="noopener noreferrer">PMID 39363241</a>.</li>
+<li>Databases, accessed December 2026: <a href="https://www.ncbi.nlm.nih.gov/medgen/1804316">MedGen 1804316</a>; <a href="https://www.ebi.ac.uk/ols4/api/ontologies/mondo/terms?obo_id=MONDO:0027676">MONDO via OLS4</a>; <a href="https://search.clinicalgenome.org/kb/genes/HGNC:11595">ClinGen</a>; <a href="https://rest.genenames.org/fetch/symbol/TBX18">HGNC</a>; <a href="https://panelapp.genomicsengland.co.uk/panels/234/gene/TBX18">PanelApp</a>; <a href="https://www.informatics.jax.org/disease/OMIM:143400">MGI</a>; ClinVar; gnomAD; UniProt O95935. <a href="https://omim.org/entry/143400">OMIM 143400</a> and <a href="https://omim.org/entry/604613">OMIM 604613</a> were seen only as search snippets.</li>
+</ul>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>36</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>36</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Quoted claims checked</td>
+<td>40</td>
+</tr>
+<tr>
+<td>Quoted claims found in source</td>
+<td>32</td>
+</tr>
+<tr>
+<td>Quoted claims <strong>not</strong> found in source</td>
+<td>8</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>36</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>28</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Quotes not found in the cited source</h3>
+<p>Searched the abstract, any retrieved full text, and the title. A quote drawn from a part of the paper that was not retrieved will appear here too, so check before treating one as invented:</p>
+<p>Every one of these was searched against an abstract alone, with no full text retrieved - marked <em>abstract only</em> below. Where full text can be fetched, re-running with it will settle them; where the source publishes only a summary to PubMed, as GeneReviews chapters do, it will not, and the quote has to be checked by hand against the chapter itself.</p>
+<ul>
+<li><code>PMC:PMC12327334</code> <em>(abstract only)</em>: "an increased collagen-to-smooth muscle ratio which has been a consistent finding"</li>
+<li>Text part not found as substring: 'an increased collagen-to-smooth muscle ratio which has been a consistent finding' (note: only abstract available for <a href="https://pubmed.ncbi.nlm.nih.gov/40778044/" target="_blank" rel="noopener noreferrer">PMID:40778044</a>, full text may contain this excerpt)</li>
+<li><code>PMC:PMC12327334</code> <em>(abstract only)</em>: "even children with severe hydronephrosis initially can demonstrate resolution over time"</li>
+<li>closest text in source: "Management of these infants presents a clinical conundrum, as distinguishing mild benign cases from those who may develop severe renal impairment is challenging"</li>
+<li><code>PMC:PMC12327334</code> <em>(abstract only)</em>: "The prevalence of CAKUT is estimated at 1.6 per 1000 live births"</li>
+<li>closest text in source: "Ureteropelvic junction obstruction, usually detected as urinary tract dilatation in utero, is one of the most common forms of CAKUT"</li>
+<li><code>PMC:PMC12327334</code> <em>(abstract only)</em>: "Regarding radiological assessment, ultrasonography is the first line"</li>
+<li>Text part not found as substring: 'Regarding radiological assessment, ultrasonography is the first line' (note: only abstract available for <a href="https://pubmed.ncbi.nlm.nih.gov/40778044/" target="_blank" rel="noopener noreferrer">PMID:40778044</a>, full text may contain this excerpt)</li>
+<li><code>PMC:PMC12327334</code> <em>(abstract only)</em>: "It is typically deferred until 2-3 months of life"</li>
+<li>Text part not found as substring: 'It is typically deferred until 2-3 months of life' (note: only abstract available for <a href="https://pubmed.ncbi.nlm.nih.gov/40778044/" target="_blank" rel="noopener noreferrer">PMID:40778044</a>, full text may contain this excerpt)</li>
+<li><code>PMC:PMC12327334</code> <em>(abstract only)</em>: "was found to be predictive of reduced renal function in children with UPJO"</li>
+<li>closest text in source: "Management of these infants presents a clinical conundrum, as distinguishing mild benign cases from those who may develop severe renal impairment is challenging"</li>
+<li><code>PMC:PMC12327334</code> <em>(abstract only)</em>: "based on relatively few long-term studies"</li>
+<li>Text part not found as substring: 'based on relatively few long-term studies' (note: only abstract available for <a href="https://pubmed.ncbi.nlm.nih.gov/40778044/" target="_blank" rel="noopener noreferrer">PMID:40778044</a>, full text may contain this excerpt)</li>
+<li><code>PMC:PMC12327334</code> <em>(abstract only)</em>: "those who undergo pyeloplasty, it is clear that long-term follow-up is warranted"</li>
+<li>Text part not found as substring: 'those who undergo pyeloplasty, it is clear that long-term follow-up is warranted' (note: only abstract available for <a href="https://pubmed.ncbi.nlm.nih.gov/40778044/" target="_blank" rel="noopener noreferrer">PMID:40778044</a>, full text may contain this excerpt)</li>
+</ul>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>57</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>53</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Terms whose name was checked</td>
+<td>23</td>
+</tr>
+<tr>
+<td>Terms named correctly</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Terms named as a <strong>different</strong> term</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Terms whose name is worth a second look</td>
+<td>10</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Terms the report names something else</h3>
+<p>These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:</p>
+<ul>
+<li><code>DOID:0080207</code> (1 mention) - the report calls it "Disease Ontology"; DOID calls it <strong>congenital anomalies of the kidney and urinary tract 2</strong></li>
+<li><code>NCIT:C15284</code> (1 mention) - the report calls it "3 index-family members"; NCIT calls it <strong>Nephrectomy</strong></li>
+<li><code>NCIT:C51993</code> (1 mention) - the report calls it "Generic practice"; NCIT calls it <strong>Antibiotic Prophylaxis</strong></li>
+</ul>
+<h3>Terms whose name is worth a second look</h3>
+<p>The report's name for these is recognisably related to the term's own name without being one of them. A loose paraphrase reads the same way as a citation of the wrong sibling term - and so does a <em>related</em> synonym, which the ontology records precisely because it names something adjacent rather than the same thing - so these are listed rather than judged:</p>
+<ul>
+<li><code>HP:0010945</code> (1 mention) - the report calls it "Fetal pyelectasis / prenatal hydronephrosis"; HP calls it <strong>Fetal pyelectasis</strong>, and lists "Mild fetal hydronephrosis" among its other names</li>
+<li><code>HP:0000089</code> (1 mention) - the report calls it "Renal hypoplasia / small kidneys"; HP calls it <strong>Renal hypoplasia</strong></li>
+<li><code>HP:0000010</code> (1 mention) - the report calls it "if recurrent"; HP calls it <strong>Recurrent urinary tract infections</strong>, and lists "Recurrent UTIs" among its other names</li>
+<li><code>GO:0072189</code> (1 mention) - the report calls it "GO biological process: ureter development"; GO calls it <strong>ureter development</strong></li>
+<li><code>GO:0005634</code> (2 mentions) - the report calls it "GO cellular component: nucleus", "Subcellular:<strong> nucleus"; GO calls it </strong>nucleus**, and lists "cell nucleus" among its other names</li>
+<li><code>CL:1000979</code> (1 mention) - the report calls it "CL: ureter smooth muscle cell"; CL calls it <strong>ureter smooth muscle cell</strong></li>
+<li><code>UBERON:0000056</code> (1 mention) - the report calls it "Primary:<strong> ureter"; UBERON calls it </strong>ureter**</li>
+<li><code>UBERON:0002113</code> (1 mention) - the report calls it "Secondary:<strong> kidney"; UBERON calls it </strong>kidney**, and lists "reniculate kidney" among its other names</li>
+<li><code>UBERON:0001255</code> (1 mention) - the report calls it "Unaffected in mouse:<strong> urinary bladder"; UBERON calls it </strong>urinary bladder**</li>
+<li><code>NCIT:C15240</code> (1 mention) - the report calls it "Genetic counselling"; NCIT calls it <strong>Genetic Counseling</strong></li>
+</ul>
+<h3>Terms named inconsistently</h3>
+<p>The report gives these identifiers more than one name of its own:</p>
+<ul>
+<li><code>GO:0005634</code> - called "GO cellular component: nucleus", "Subcellular:** nucleus"</li>
+</ul>
+<h3>Prefixes with no resolver</h3>
+<p>Terms carrying these prefixes were not checked either way, because no configured ontology covers them. An unrecognised prefix may name an ontology this run could not reach as easily as one that does not exist, so nothing here is evidence of fabrication: <code>OMIM</code>, <code>MGI</code>, <code>RGD</code>.</p>
+            </article>
+
+            <nav class="report-nav" aria-label="Report navigation">
+                
+                <a href="Intellectual_Developmental_Disorder_With_Autism_And_Speech_Delay-openscientist.html">← TBR1-Related Neurodevelopmental Disorder (OpenScientist)</a>
+                
+                
+                <a href="TCF20-Associated_Neurodevelopmental_Disorder-openscientist.html">TCF20-Associated Neurodevelopmental Disorder (OpenScientist) →</a>
+                
+            </nav>
+        </main>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <h2>This Disorder</h2>
+                <ul class="side-links">
+                    
+                    <li><a href="../disorders/TBX18-Related_CAKUT.html#literature-summaries">Disorder page ↗</a></li>
+                    
+                    <li><a href="index.html">All research reports</a></li>
+                    
+                    <li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/TBX18-Related_CAKUT-deep-research-claude_code.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+                    
+                </ul>
+            </div>
+
+            
+            <div class="side-card">
+                <h2>Other Reports</h2>
+                <ul class="side-links">
+                    
+                    <li>
+                        
+                        <span class="provider-pill provider-claude-code" aria-current="page">Claude Code</span>
+                        <span class="current"> (this report)</span>
+                        
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+</body>
+</html>
