@@ -25,6 +25,56 @@ disease_term:
     label: rubella
 parents:
 - Viral exanthem
+has_subtypes:
+- name: CRS
+  display_name: Congenital rubella syndrome
+  classification: acquisition_route
+  curated_in: Congenital_Rubella_Syndrome
+  description: >-
+    Rubella acquired in utero by transplacental transmission during maternal
+    infection, rather than postnatally by the respiratory route. It is a fetal
+    malformation syndrome and not a phase of the acquired illness: the lesions are
+    organogenetic, two of them present years after birth, and the clinical,
+    diagnostic and management pathways share almost nothing with postnatal rubella.
+    Curated in full in `Congenital_Rubella_Syndrome.yaml`, which carries its own
+    pathophysiology chain through placental chorionic villus infection, fetal
+    cytopathic apoptosis during organogenesis, disseminated reticuloendothelial
+    infection and postnatal viral persistence with delayed autoimmune endocrinopathy.
+    This row is a pointer, not a disease record. The congenital phenotypes and the
+    transplacental node still present on this entry duplicate that one; see the
+    gap_rubella_congenital_arm_is_modelled_twice discussion.
+    No `subtype_term` is bound here, although `Congenital_Rubella_Syndrome.yaml`
+    binds `MONDO:0017361 congenital rubella syndrome` as its own `disease_term`: the
+    `DiseaseOrSubtypeTerm` enum closure is not materialized in `cache/enums/`, and
+    the ontology service needed to materialize it was unreachable from the
+    environment this pass ran in, so the binding could not be validated.
+    `linkml-term-validator validate-data ... --offline` reports "Cannot validate
+    'MONDO:0017361' against dynamic enum 'DiseaseOrSubtypeTerm' offline: enum
+    closure not materialized in cache". Adding the binding needs one online
+    term-validation run with the resulting enum-cache row committed alongside it.
+  evidence:
+  - reference: PMID:35367004
+    reference_title: "Rubella."
+    supports: SUPPORT
+    evidence_source: HUMAN_CLINICAL
+    snippet: >-
+      congenital rubella syndrome include cataracts, sensorineural hearing
+      impairment, congenital heart disease, jaundice, purpura, hepatosplenomegaly,
+      and microcephaly
+    explanation: >-
+      Names congenital rubella syndrome as a distinct entity with its own
+      manifestations, in the same seminar that describes postnatal rubella as a mild
+      self-limited illness.
+  - reference: PMID:37327049
+    reference_title: "The dangers of rubella virus."
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: >-
+      the fetus is most vulnerable to the rubella virus during the first trimester of
+      pregnancy, due to the lack of immune defense in the developing fetus
+    explanation: >-
+      Establishes the gestational timing that defines this subtype and separates it
+      from postnatal infection.
 infectious_agent:
 - name: Rubella virus
   infectious_agent_term:
@@ -416,12 +466,15 @@ pathophysiology:
   - target: Congenital heart disease - patent ductus arteriosus (congenital rubella syndrome)
     causal_link_type: DIRECT
     description: >-
-      Disrupted organogenesis in the developing outflow tract leaves the ductus
+      Disrupted organogenesis in the developing great arteries leaves the ductus
       patent, and the node's description already names the cardiac defects among what
       it produces. The edge is drawn in parallel with the branch pulmonary artery
-      stenosis edge rather than in series with it: the cited catheterisation series
-      found both lesions in one cohort at different rates, 62% and 78%, so neither
-      produces the other.
+      stenosis edge rather than in series with it, because nothing cited here supports
+      a step from one lesion to the other: the catheterisation series reports both in
+      the same cohort, at 62% and 78%, as two findings of one fetal insult. Differing
+      rates alone would not establish that neither lesion causes the other, so the
+      parallel placement rests on the absence of any sourced series step rather than
+      on the numbers.
     evidence:
     - reference: PMID:19697432
       reference_title: "An update on cardiovascular malformations in congenital rubella syndrome."
@@ -441,7 +494,7 @@ pathophysiology:
       branch arteries. By catheterisation this is the most common cardiovascular
       malformation of the syndrome, more common than the patent ductus it sits
       beside, and the two edges are drawn in parallel for the reason given on that
-      edge.
+      edge: no cited source derives either lesion from the other.
     evidence:
     - reference: PMID:19697432
       reference_title: "An update on cardiovascular malformations in congenital rubella syndrome."
@@ -1105,74 +1158,91 @@ classifications:
       snippet: "Rubella is an acute illness caused by rubella virus"
       explanation: Rubella is an infectious disease caused by rubella virus.
 discussions:
-- discussion_id: gap_rubella_congenital_arm_has_no_subtype_scoping
+- discussion_id: gap_rubella_congenital_arm_is_modelled_twice
   prompt: >-
-    Should congenital rubella syndrome be a has_subtypes entry on this record, so
-    that the nine congenital phenotypes can be scoped to it by foreign key rather
-    than by a free-text category value and a parenthetical in each name?
+    Congenital rubella syndrome is curated in full in its own entry and is also
+    modelled here, as nine phenotypes and a transplacental pathophysiology node.
+    Should the duplicated congenital content be removed from this entry, now that a
+    pointer subtype records where the disease is curated?
   kind: KNOWLEDGE_GAP
   status: OPEN
   attaches_to:
+  - has_subtypes#CRS
   - phenotypes#
   - pathophysiology#Transplacental transmission and congenital rubella syndrome
   rationale: >-
-    This record covers two clinical entities. Six phenotypes are features of acute
-    postnatal rubella, a mild self-limited illness; nine are features of congenital
-    rubella syndrome, a fetal malformation syndrome, two of them presenting years
-    after birth. The only thing separating the two sets is category: Congenital plus
-    a parenthetical appended to each name, neither of which any query can use:
-    has_subtypes is absent from this entry, so no phenotype carries a subtype foreign
-    key, and the parenthetical is part of the name string that bare pathograph
-    targets and entity references key on. The wiring pass that produced these edges
-    had to carry the distinction in each edge description for the same reason.
-    Deciding this is a lump/split question rather than a formatting one, because
-    congenital rubella syndrome has its own MONDO term and the granularity ladder's
-    test, whether every node is true of every case the entry covers, is failed by the
-    pathophysiology section as it stands: the transplacental node is true only of the
-    congenital cases and the arthropathy node only of the postnatal ones.
+    This is the DOUBLE_MODELLED situation of the infectious-disease granularity
+    ladder, design decisions section 3e. `Congenital_Rubella_Syndrome.yaml` is bound
+    to MONDO:0017361 and carries its own pathophysiology chain through placental
+    chorionic villus endothelial infection, fetal cytopathic apoptosis during
+    organogenesis, disseminated reticuloendothelial infection and postnatal viral
+    persistence with delayed autoimmune endocrinopathy, plus every congenital
+    phenotype this entry holds and several it does not, including pigmentary
+    retinopathy, intrauterine growth restriction, neonatal jaundice and delayed
+    thyroid disease. So the congenital content here is not the only record of the
+    disease and is the thinner of the two. The ladder's remedy for the pointer half
+    of the problem is applied in the same change as this discussion: a has_subtypes
+    row named CRS carrying curated_in, which is what makes the second entry
+    discoverable from this one. What that does not settle is whether the nine
+    congenital phenotype rows and the transplacental node should now be deleted from
+    this entry. Deleting them is the ladder's default reading, since a pointer
+    subtype is not a disease record and the node is true only of the congenital
+    cases, which is the test the ladder applies. Against that, the rows are wired
+    into this entry's pathograph and carry verified evidence, and an entry for an
+    infection that can be transmitted in utero arguably should say so in its own
+    mechanism section even when the fetal disease is curated elsewhere. The two
+    entries would also need reconciling rather than one being truncated: they cite
+    overlapping sources and the fuller entry's phenotype names differ.
   proposed_experiments:
-  - experiment_id: rubella_crs_subtype_scoping
-    name: Scope the congenital rubella syndrome phenotypes to a declared subtype
+  - experiment_id: rubella_crs_double_modelling_resolution
+    name: Decide whether the congenital content stays on the acquired-rubella entry
     experiment_design: METHOD_DEVELOPMENT
     description: >-
-      Add a has_subtypes entry for congenital rubella syndrome bound to its own MONDO
-      term, move the nine congenital phenotypes onto it with a subtype foreign key,
-      and drop the parenthetical from each name once the scoping no longer depends on
-      it. Then decide whether the transplacental and arthropathy pathophysiology
-      nodes should likewise be subtype-scoped, or whether the congenital arm has
-      outgrown this entry and belongs in one of its own.
+      Compare the two entries row by row, confirm that every congenital phenotype and
+      every mechanism step modelled here is present and at least as well sourced in
+      `Congenital_Rubella_Syndrome.yaml`, then either delete the duplicated rows from
+      this entry or record why the transplacental node should remain. Run `just
+      check-granularity --scope all` before and after, since DOUBLE_MODELLED and
+      DUPLICATE_ANCHOR are deterministic classes that gate under --strict.
     would_support:
-    - phenotypes#Cataract (congenital rubella syndrome)
-    - phenotypes#Sensorineural hearing loss (congenital rubella syndrome)
+    - has_subtypes#CRS
     supporting_outcome:
     - >-
-      Every congenital phenotype resolves to a declared subtype, so a query for the
-      features of congenital rubella syndrome returns them without string-matching a
-      parenthetical.
+      Each congenital manifestation is recorded once, in the entry bound to the MONDO
+      term for it, and this entry reaches that record through the pointer subtype
+      rather than restating it.
 - discussion_id: gap_rubella_delayed_crs_manifestations_carry_no_latency
   prompt: >-
-    How should a phenotype that appears years after the injury that caused it record
-    that latency, when the record it sits on carries only a category and a frequency?
+    How should a congenital rubella manifestation that appears years after the fetal
+    injury record that latency, when the phenotype record carries only a category and
+    a frequency?
   kind: KNOWLEDGE_GAP
   status: OPEN
   attaches_to:
   - phenotypes#Diabetes mellitus (delayed congenital rubella syndrome)
   - phenotypes#Glaucoma (delayed congenital rubella syndrome)
+  - has_subtypes#CRS
   rationale: >-
-    Two of the nine congenital phenotypes are explicitly not present at birth: the
-    cited source states that the delayed manifestations are not present in early
-    life, and the glaucoma row records that it is distinct from the congenital
-    cataract present at birth. Nothing on either phenotype record says so in a
-    readable slot. Both carry category: Congenital, identical to the seven that
-    present in the newborn, and the only trace of the delay is the word in the name
-    and a sentence of description. The distinction matters mechanically as well as
-    clinically: it is why the glaucoma edge is drawn in parallel with the cataract
-    edge rather than downstream of it, and why both delayed edges are indirect where
-    the newborn ocular and cardiac edges are direct. An onset descriptor with an
-    onset_category exists on phenotype descriptors and would carry it, but whether
-    the right claim is about age of onset or about latency from an injury that
-    preceded birth is undecided, and the two are not the same for a manifestation of
-    fetal infection.
+    Two of the congenital phenotypes on this entry are explicitly not present at
+    birth: the cited source states that the delayed manifestations are not present in
+    early life, and the glaucoma row records that it is distinct from the congenital
+    cataract present at birth. Nothing on either record says so in a readable slot.
+    Both carry category Congenital, identical to the rows that present in the
+    newborn, and the only trace of the delay is the word in the name and a sentence
+    of description. The distinction is mechanical as well as clinical: it is why the
+    glaucoma edge is drawn in parallel with the cataract edge rather than downstream
+    of it, and why both delayed edges are indirect where the newborn ocular and
+    cardiac edges are direct. An onset descriptor with an onset_category exists on
+    phenotype descriptors and would carry it, but whether the right claim is about
+    age of onset or about latency from an injury that preceded birth is undecided,
+    and for a manifestation of fetal infection those are not the same. The question
+    applies at least as much to `Congenital_Rubella_Syndrome.yaml`, which names its
+    own rows Delayed-Onset Diabetes Mellitus, Delayed-Onset Thyroid Disease and
+    Congenital or Delayed-Onset Glaucoma and so carries the latency in a name rather
+    than a slot in three places instead of two; that entry also models the mechanism,
+    postnatal rubella viral persistence with delayed autoimmune endocrinopathy, which
+    this one does not. Whichever convention is chosen should be applied there, and
+    this discussion is raised here because this is where the wiring pass met it.
   proposed_experiments:
   - experiment_id: rubella_delayed_manifestation_latency
     name: Record the latency of the delayed congenital rubella manifestations
@@ -1182,7 +1252,7 @@ discussions:
       delayed endocrine and ocular manifestations, then decide whether an onset
       descriptor on the phenotype carries the claim or whether the latency belongs on
       the causal edge, which is where the fetal injury and the presentation are both
-      named.
+      named. Apply the result to `Congenital_Rubella_Syndrome.yaml` as well as here.
     would_support:
     - phenotypes#Diabetes mellitus (delayed congenital rubella syndrome)
     supporting_outcome:
