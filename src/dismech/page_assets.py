@@ -113,9 +113,10 @@ def compact_html_whitespace(text: str) -> str:
     """Remove redundant template indentation and blank lines outside raw blocks.
 
     Preserves text inside ``<pre>``, ``<textarea>``, ``<script>``, and
-    ``<style>`` blocks, and never strips blank lines inside text nodes (such as
-    ``white-space: pre-line`` tooltips or review notes): only whitespace
-    between HTML tags and leading indentation on tag-opening lines is removed.
+    ``<style>`` blocks. Outside those blocks, removes leading indentation on
+    lines starting with ``<`` and collapses blank lines immediately after ``>``
+    or directly before ``<`` while preserving internal paragraph breaks inside
+    text nodes (such as ``white-space: pre-line`` tooltips or review notes).
     """
     parts = _PRESERVE_WS_TAG_RE.split(text)
     out: list[str] = []

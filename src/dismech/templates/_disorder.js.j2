@@ -84,6 +84,7 @@ window.toggleYaml = function() {
 };
 
 /* Lazy-loaded Deep Research report panel */
+var _lazyReportSeq = 0;
 window.toggleLiteratureReport = function(toggleEl) {
     var body = toggleEl.nextElementSibling;
     if (!body) return;
@@ -116,6 +117,24 @@ window.toggleLiteratureReport = function(toggleEl) {
             if (!article) {
                 throw new Error('Report body not found');
             }
+            // Scope in-report anchor IDs (e.g. #ref-1) so opening multiple
+            // reports on one disorder page never creates duplicate IDs.
+            var prefix = 'dr-' + (++_lazyReportSeq) + '-';
+            var idMap = Object.create(null);
+            article.querySelectorAll('[id]').forEach(function(el) {
+                var oldId = el.getAttribute('id');
+                if (oldId) {
+                    var newId = prefix + oldId;
+                    idMap[oldId] = newId;
+                    el.setAttribute('id', newId);
+                }
+            });
+            article.querySelectorAll('a[href^="#"]').forEach(function(a) {
+                var target = a.getAttribute('href').slice(1);
+                if (idMap[target]) {
+                    a.setAttribute('href', '#' + idMap[target]);
+                }
+            });
             contentEl.innerHTML = article.innerHTML;
             body.dataset.loaded = 'true';
             body.dataset.loading = 'false';
