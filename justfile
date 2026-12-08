@@ -207,9 +207,9 @@ lint:
 # randomisation: two runs of this recipe on the same input emit e.g.
 #   "[Any] or [FrequencyQuantity] or [FrequencyEnum]"
 #   "[FrequencyEnum] or [FrequencyQuantity] or [Any]"
-# and ~129 of the generated files churn. elements/ is committed and CI requires
-# a fresh render to match it byte for byte, so without a fixed seed that check
-# can never pass. See the note on gen-schema-docs in project.justfile.
+# and ~129 of the generated files churn. elements/ is committed (by the
+# generate-pages workflow), so without a fixed seed every regeneration produces
+# a spurious diff. See the note on gen-schema-docs in project.justfile.
 [group('model development')]
 gen-doc: _gen-yaml
   PYTHONHASHSEED=0 uv run gen-doc --subfolder-type-separation {{gen_doc_args}} -d {{docdir}} {{source_schema_path}}
