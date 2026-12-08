@@ -113,7 +113,19 @@ jobs:
           EOF
           )"
 
-          git push --force-with-lease origin "$BRANCH_NAME"
+          # The previous run's PR may already be in the merge queue, and GitHub
+          # refuses any update to a queued branch (GH006). The queued PR still
+          # merges and the next run regenerates whatever this one would have
+          # added, so skip with a warning instead of failing (#18314).
+          if ! push_output="$(git push --force-with-lease origin "$BRANCH_NAME" 2>&1)"; then
+            echo "$push_output"
+            if grep -q "queued for merging" <<<"$push_output"; then
+              echo "::warning::$BRANCH_NAME is in the merge queue; skipping this run's update. The next run will pick up anything it missed."
+              exit 0
+            fi
+            exit 1
+          fi
+          echo "$push_output"
 
           enable_auto_merge() {
             local pr_number="$1"
