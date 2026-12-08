@@ -4002,8 +4002,13 @@ preflight-dr report mondo *args="":
 
 # One TSV row per disorder summarizing deep-research provider coverage.
 # Summary lines are prefixed with "#" so the table stays easy to grep/awk.
+# Reports filed under a key that is no disorder slug have no row, so the
+# summary lists them as `# unmatched` lines, each classified: another kb
+# entry, a respelled slug, a topic pass on an entry, a paper review, a stub,
+# or UNKNOWN (#16581). Listing them changes no coverage figure.
 # Examples:
 #   just research-status
+#   just research-status | grep -P '^# unmatched\t'
 #   just research-status --provider openscientist
 #   just research-status --missing-provider openscientist
 [group('Research')]
