@@ -85,12 +85,80 @@ def strip_run_suffix(provider: str) -> str:
 UNSUCCESSFUL_ANSWER_STATUS = "unsuccessful"
 
 
-def is_unsuccessful(frontmatter: Mapping) -> bool:
-    """Say whether a report's frontmatter marks it as not a finished report.
+def _count(value: object) -> int | None:
+    """Return ``value`` as a count, or None when it is not a non-negative integer."""
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        return None
+    return value
 
-    Only an explicit ``answer_status: unsuccessful`` counts. A report with no
-    ``answer_status`` predates the field, or comes from a provider that never
-    sets it, and is treated as a report.
+
+def unsuccessful_reason(frontmatter: Mapping) -> str | None:
+    """Say why a report's frontmatter shows it is not a finished report, if it does.
+
+    Two things count:
+
+    - **The provider said so**: ``answer_status: unsuccessful``.
+    - **The run gathered sources and the report uses none of them.** Some
+      providers (Unsloth Studio) record in ``run_metadata`` how many web
+      sources the run collected and how many the report links to. When it
+      collected some, links to none, and the reference validator found no PMID
+      or DOI in the text either, the file is not a report. The case behind this
+      rule: a local model gathered 29 sources and then wrote, as its whole
+      report, a request for one more tool call in its own tool-call syntax,
+      which Studio saved as a completed report.
+
+    A report with neither signal is treated as a report, so a provider that
+    writes neither field is unaffected. The verdict is derived from the
+    frontmatter and never written back into it: the frontmatter is the
+    provider's record of what happened.
+
+    Examples:
+        >>> unsuccessful_reason({"answer_status": "unsuccessful"})
+        'answer_status: unsuccessful'
+        >>> unsuccessful_reason({"answer_status": "successful"}) is None
+        True
+        >>> unsuccessful_reason({}) is None
+        True
+        >>> no_citations = {
+        ...     "run_metadata": {"sources_collected": 29, "sources_cited": 0},
+        ...     "reference_validation": {"total_references": 0},
+        ... }
+        >>> unsuccessful_reason(no_citations)
+        'the run collected 29 sources and the report cites none of them'
+        >>> cites_some = {
+        ...     "run_metadata": {"sources_collected": 60, "sources_cited": 17},
+        ...     "reference_validation": {"total_references": 1},
+        ... }
+        >>> unsuccessful_reason(cites_some) is None
+        True
+        >>> bare_pmids = {
+        ...     "run_metadata": {"sources_collected": 5, "sources_cited": 0},
+        ...     "reference_validation": {"total_references": 3},
+        ... }
+        >>> unsuccessful_reason(bare_pmids) is None
+        True
+    """
+    status = frontmatter.get("answer_status")
+    if isinstance(status, str) and status.strip().lower() == UNSUCCESSFUL_ANSWER_STATUS:
+        return f"answer_status: {UNSUCCESSFUL_ANSWER_STATUS}"
+
+    run_metadata = frontmatter.get("run_metadata")
+    validation = frontmatter.get("reference_validation")
+    if not isinstance(run_metadata, Mapping) or not isinstance(validation, Mapping):
+        return None
+    collected = _count(run_metadata.get("sources_collected"))
+    cited = _count(run_metadata.get("sources_cited"))
+    references = _count(validation.get("total_references"))
+    if collected and cited == 0 and references == 0:
+        noun = "source" if collected == 1 else "sources"
+        return f"the run collected {collected} {noun} and the report cites none of them"
+    return None
+
+
+def is_unsuccessful(frontmatter: Mapping) -> bool:
+    """Say whether a report's frontmatter shows it is not a finished report.
+
+    See :func:`unsuccessful_reason` for what counts.
 
     Examples:
         >>> is_unsuccessful({"answer_status": "unsuccessful"})
@@ -100,8 +168,7 @@ def is_unsuccessful(frontmatter: Mapping) -> bool:
         >>> is_unsuccessful({})
         False
     """
-    status = frontmatter.get("answer_status")
-    return isinstance(status, str) and status.strip().lower() == UNSUCCESSFUL_ANSWER_STATUS
+    return unsuccessful_reason(frontmatter) is not None
 
 
 def read_frontmatter_only(path: Path) -> dict:
@@ -134,9 +201,14 @@ def read_frontmatter_only(path: Path) -> dict:
     return parsed if isinstance(parsed, dict) else {}
 
 
+def report_unsuccessful_reason(path: Path) -> str | None:
+    """Say why the report at ``path`` is not a finished report, or None when it is one."""
+    return unsuccessful_reason(read_frontmatter_only(path))
+
+
 def report_is_unsuccessful(path: Path) -> bool:
-    """Say whether the report at ``path`` is marked ``answer_status: unsuccessful``."""
-    return is_unsuccessful(read_frontmatter_only(path))
+    """Say whether the report at ``path`` is not a finished report (see :func:`unsuccessful_reason`)."""
+    return report_unsuccessful_reason(path) is not None
 
 
 class AlignmentError(RuntimeError):

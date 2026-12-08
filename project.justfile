@@ -3156,6 +3156,18 @@ dr_term_validation := "--ontology-config conf/dr_ontologies.yaml --term-cache-di
 # `-edison.md` for a report whose provider is `falcon`, and the cyberian-codex
 # recipe writes `-cyberian-codex.md` for a run whose provider is `cyberian`.
 dr_fallback := ""
+
+# Which prompt template `research-disorder` sends. Empty (the default) means the
+# full template, for every provider except Asta, which always gets its
+# bare-topic template unless this names another. Set it only when an endpoint or
+# model cannot take the full prompt: `short` for a local model with a small
+# context window (Unsloth Studio served phi-4 in 8,192 tokens, and the full
+# template is about 6,400 tokens before any source is read, so the run plans,
+# fetches, and then fails with "Local model never started producing output"),
+# `full` to force the full one, or a path to any other template file.
+#   just dr_template=short research-disorder unsloth Sarcoidosis
+#   DISMECH_RESEARCH_TEMPLATE=short just research-disorder unsloth Sarcoidosis
+dr_template := env_var_or_default("DISMECH_RESEARCH_TEMPLATE", "")
 dr_align := "uv run python scripts/align_research_provider.py"
 
 # Where the client writes a run's report, citations and _artifacts/ before they
@@ -3514,6 +3526,7 @@ discover-dbgap-immport *args="":
 #   just research-disorder cborg Crohn_Disease
 #   just research-disorder claude_code Sarcoidosis   # no extra key; reuses Claude Code creds
 #   just research-disorder unsloth Sarcoidosis       # local model; needs Unsloth Studio + UNSLOTH_API_KEY
+#   just dr_template=short research-disorder unsloth Sarcoidosis   # small context window: short prompt
 [group('Research')]
 research-disorder provider disorder *args="":
     #!/usr/bin/env bash
@@ -3535,9 +3548,12 @@ research-disorder provider disorder *args="":
     while IFS= read -r line; do anchor_vars+=(--var "$line"); done < <(uv run python -m dismech.research_anchors "$yaml_file" "$mondo_id" || printf 'causal_genes=not recorded\nomim_id=not recorded\nsynonyms=not recorded\n')
     output_file="{{research_dir}}/{{disorder}}-deep-research-{{provider}}.md"
     requested_provider="{{provider}}"
+    # The full template unless dr_template names another (Asta gets its own
+    # bare-topic template). See dr_template above and dismech.research_templates.
+    # Chosen before the staging directory exists, so a bad choice leaves nothing behind.
+    template_file=$(uv run python -m dismech.research_templates "{{provider}}" "{{dr_template}}" "{{templates_dir}}")
     staging_dir=$(mkdir -p {{dr_staging_dir}} && mktemp -d "{{dr_staging_dir}}/run.XXXXXX")
     staged_file="$staging_dir/$(basename "$output_file")"
-    template_file=$([[ "{{provider}}" == "asta" ]] && echo "{{templates_dir}}/disease_pathophysiology_research_asta.md" || echo "{{templates_dir}}/disease_pathophysiology_research.md")
     echo "Researching: $disease_name [${mondo_id:-no MONDO ID}] ({{provider}}) -> $output_file"
     provider_arg=$([[ "{{provider}}" == "cborg" ]] && echo "--use-cborg" || echo "--provider {{provider}}")
     {{dr_client}} research \
@@ -3555,6 +3571,10 @@ research-disorder provider disorder *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
+        # Say so when the report is not a finished one (answer_status: unsuccessful,
+        # or an Unsloth run that cites none of the sources it collected), since the
+        # report is placed either way. Warning only: the exit status is unchanged.
+        uv run python -c "import sys; from pathlib import Path; from dismech.research_reports import report_unsuccessful_reason as r; reason = r(Path(sys.argv[1])); reason and print(f'WARNING: this is not a finished report ({reason}). Delete it and re-run, or use another provider.', file=sys.stderr)" "$staged_file" || true
         {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
     fi
     rmdir "$staging_dir" 2>/dev/null || true
