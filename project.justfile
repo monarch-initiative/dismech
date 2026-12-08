@@ -2795,17 +2795,15 @@ gen-nih-topics-page:
 #
 # SOURCE_DATE_EPOCH pins the build clock (reproducible-builds.org). Without it
 # MkDocs stamps every page's `update_date` with *today*, which lands in
-# elements/sitemap.xml as ~2,950 <lastmod> lines. elements/ is committed and
-# `deploy-docs` fails the build unless a fresh render matches it byte for byte,
-# so a date-stamped sitemap makes that check fail on every push made on a
-# different day from the last regeneration — which is exactly what happened
-# (red on main from 2026-08-03 onward, 3013 insertions / 3013 deletions).
+# elements/sitemap.xml as ~2,950 <lastmod> lines, so every regeneration on a
+# new day rewrites the whole sitemap (3013 insertions / 3013 deletions) in the
+# generate-pages PR that commits elements/, even when nothing else changed.
 #
 # The value is an arbitrary fixed constant, not a real modification time. That
 # loses nothing: MkDocs stamps every page with the *build* date, so `lastmod`
 # never carried per-page modification info to begin with — it was uniformly
 # wrong, and is now uniformly stable. Do not change it to something that varies
-# (git commit time, `date`), or the check starts failing again.
+# (git commit time, `date`), or that churn comes back.
 [group('Pages')]
 gen-schema-docs:
     just gen-doc
