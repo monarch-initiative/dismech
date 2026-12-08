@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hot Water Epilepsy · Claude Code · Deep Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+                :root {
+            /* Canonical dismech editorial palette — single source of truth.
+               Included by all page templates via Jinja2 include. */
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+            --max-width: 960px;
+            /* Legacy aliases */
+            --primary: var(--teal);
+            --primary-light: #0eb5c3;
+            --primary-dark: #006e79;
+            --secondary: #6366f1;
+            --bg: var(--gray-50);
+            --card-bg: #ffffff;
+            --card: #ffffff;
+            --text: var(--gray-800);
+            --text-muted: var(--gray-600);
+            --border: var(--gray-200);
+            --accent: var(--teal);
+            --accent-orange: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-sky: #0ea5e9;
+            --tree-border: var(--teal-light);
+            --chip-bg: #e0f2fe;
+            --chip-text: #0369a1;
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+                /* Reader-facing AI-curation / not-medical-advice disclaimer.
+           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
+           (grey, not amber) so it reads as distinct from the pre-alpha
+           ".notice-banner" it may sit alongside. Palette variables carry literal
+           fallbacks so this partial also renders correctly in templates that do
+           not include _palette.css.j2. */
+        .dismech-disclaimer {
+            /* Flex rather than an absolutely positioned button: the dismiss
+               control stays in flow, so it can never overlap the text however
+               the bar wraps on a narrow screen. */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 10px 16px;
+            background: var(--gray-100, #f3f4f6);
+            color: var(--gray-700, #374151);
+            border-bottom: 1px solid var(--gray-300, #d1d5db);
+            font-family: inherit;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* `display: flex` above outranks the UA rule for the `hidden`
+           attribute, so dismissal needs this to actually hide the bar. */
+        .dismech-disclaimer[hidden] {
+            display: none;
+        }
+
+        .dismech-disclaimer p {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: var(--max-width, 960px);
+            margin: 0 auto;
+        }
+
+        .dismech-disclaimer strong {
+            color: var(--gray-900, #111827);
+        }
+
+        .dismech-disclaimer a {
+            color: var(--primary, #00838f);
+            text-decoration: underline;
+        }
+
+        /* Hidden until the script confirms it can act on a click, so a reader
+           without JavaScript is never shown a dead control. */
+        .dismech-disclaimer-dismiss {
+            display: none;
+        }
+
+        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+            display: flex;
+            flex: 0 0 auto;
+            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
+               rightmost ~33px of every page that embeds the annotation client
+               (disorder.html.j2, module.html.j2) and swallows clicks there. The
+               offset is applied on every surface for consistency; it is only
+               whitespace on the pages without the client. Measured in headless
+               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
+            margin-right: 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dismech-disclaimer-dismiss:hover {
+            background: var(--gray-300, #d1d5db);
+        }
+
+        .dismech-disclaimer-dismiss:focus-visible {
+            outline: 2px solid var(--primary, #00838f);
+            outline-offset: 2px;
+        }
+
+        /* The button's footprint (28px wide + 28px clearance) sits only on the
+           right, so the centred text lands about half that left of true centre.
+           Mirroring the footprint fixes it, but costs the same width again — so
+           it is only applied where there is room to spare. Below this, a small
+           optical offset beats losing 56px of text width on a phone. */
+        @media (min-width: 900px) {
+            .dismech-disclaimer.is-dismissible::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 28px;
+                margin-left: 28px;
+            }
+        }
+
+        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
+           be dismissed for the session; this cannot, so the page never ends up
+           carrying no disclaimer at all. */
+        .dismech-disclaimer-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--gray-600, #4b5563);
+        }
+
+        /* `p.` is load-bearing. Both templates that use this partial also define
+           `.page-footer a` (teal, no underline) — equal specificity, but declared
+           thousands of lines later, so it would win. The extra type selector puts
+           this rule ahead of it. */
+        p.dismech-disclaimer-footer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--gray-800);
+            line-height: 1.7;
+            background:
+                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
+                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .report-subtitle {
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.75rem;
+        }
+
+        .report-date {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 999px;
+            color: var(--gray-700);
+        }
+
+        .meta-chip-prompt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.92em;
+        }
+
+        a.meta-chip-link {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        a.meta-chip-link:hover {
+            border-color: var(--teal-light);
+            text-decoration: none;
+        }
+
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        
+        .provider-pill.provider-edison {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        
+        .provider-pill.provider-asta {
+            border-color: #d9f99d;
+            background: #f7fee7;
+            color: #3f6212;
+        }
+        
+        .provider-pill.provider-openai {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        
+        .provider-pill.provider-cyberian {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        
+        .provider-pill.provider-perplexity {
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+        
+        .provider-pill.provider-claude-code {
+            border-color: #f3c2b3;
+            background: #fdf2ee;
+            color: #b8451f;
+        }
+        
+        .provider-pill.provider-antigravity {
+            border-color: #99f6e4;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        
+        .provider-pill.provider-unsloth-studio {
+            border-color: #fde68a;
+            background: #fffbeb;
+            color: #92400e;
+        }
+        
+        .provider-pill.provider-fallback {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        .provider-pill.provider-openscientist {
+            border-color: #c4b5fd;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        
+        .provider-pill.provider-other {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+
+        .report-body {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1.6rem 1.8rem;
+            overflow-wrap: break-word;
+        }
+
+        .report-body h1,
+        .report-body h2,
+        .report-body h3,
+        .report-body h4 {
+            color: var(--gray-900);
+            line-height: 1.25;
+            margin: 1.4rem 0 0.6rem;
+        }
+
+        .report-body h1 { font-size: 1.5rem; }
+        .report-body h2 { font-size: 1.25rem; }
+        .report-body h3 { font-size: 1.08rem; }
+
+        .report-body h1:first-child,
+        .report-body h2:first-child,
+        .report-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-body p,
+        .report-body ul,
+        .report-body ol,
+        .report-body table,
+        .report-body blockquote,
+        .report-body pre {
+            margin-bottom: 1rem;
+        }
+
+        .report-body ul,
+        .report-body ol {
+            padding-left: 1.4rem;
+        }
+
+        .report-body a {
+            word-break: break-word;
+        }
+
+        .report-body table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-body th,
+        .report-body td {
+            border: 1px solid var(--gray-200);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-body thead {
+            background: var(--teal-50);
+        }
+
+        .report-body pre {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+
+        .report-body code {
+            font-size: 0.9em;
+        }
+
+        .report-body blockquote {
+            border-left: 3px solid var(--teal-light);
+            padding-left: 1rem;
+            color: var(--gray-600);
+        }
+
+        .report-body img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wide tables are collapsed by default and scroll horizontally when open. */
+        .report-body details.report-table {
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .report-body details.report-table > summary {
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--teal);
+            user-select: none;
+        }
+
+        .report-body details.report-table[open] > summary {
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .report-body .report-table-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .report-body details.report-table table {
+            margin-bottom: 0;
+        }
+
+        /* In-text citation links to the reference list. */
+        .report-body a[href^="#ref-"] {
+            color: var(--teal);
+            border-bottom: 1px dotted var(--teal-light);
+        }
+
+        .report-body a[href^="#ref-"]:hover {
+            text-decoration: none;
+            border-bottom-style: solid;
+        }
+
+        /* Keep an anchored reference clear of the sticky nav when jumped to. */
+        .report-body a[id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .side-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1rem 1.1rem;
+        }
+
+        .side-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--teal);
+            margin-bottom: 0.7rem;
+        }
+
+        .side-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .side-links a {
+            color: var(--gray-700);
+        }
+
+        .side-links a:hover {
+            color: var(--teal);
+        }
+
+        .side-links .current {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .side-links .provider-pill {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-nav a {
+            max-width: 45%;
+        }
+
+        .report-nav .disabled {
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1.3rem 1rem 2.5rem;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .report-body {
+                padding: 1.2rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+    <p>
+        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+    </p>
+    <button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</aside>
+
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+    <style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+    <div class="dm-nav-inner">
+        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+        <ul class="dm-nav-links">
+            <li><a href="../../app/index.html">Browse</a></li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Disorders</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Mechanisms</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/modules/index.html">Modules</a></li>
+                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                        <li><a href="../../pages/genes/index.html">Genes</a></li>
+                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                        <li><a href="../../app/models/index.html">Computational models</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu active">
+                    <summary>Research</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                        <li><a href="../../pages/projects/index.html">Projects</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Data</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                        <li><a href="../../downloads/index.html">Downloads</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Docs</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../details/index.html">Documentation</a></li>
+                        <li><a href="../../contributing/index.html">How to contribute</a></li>
+                        <li><a href="../../elements/index.html">Schema</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        </ul>
+    </div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+
+    <div class="layout">
+        <main>
+            <div class="breadcrumb">
+                <a href="../../index.html">Home</a>
+                <span> / </span>
+                <a href="index.html">Deep Research</a>
+                <span> / </span>
+                <span>Hot Water Epilepsy</span>
+            </div>
+
+            <header class="report-header">
+                <h1>Hot Water Epilepsy</h1>
+                
+                <p class="report-subtitle">Hot-water epilepsy review: extraction report</p>
+                
+                
+                <div class="report-date">2026-12-04</div>
+                
+                <div class="report-meta">
+                    <span class="provider-pill provider-claude-code">Claude Code</span>
+                    
+                    
+                    <a class="meta-chip meta-chip-link" href="http://purl.obolibrary.org/obo/MONDO_0013229" target="_blank" rel="noopener noreferrer">MONDO:0013229</a>
+                    
+                    
+                    
+                    <span class="meta-chip">Model: claude-haiku-5-5, claude-opus-5-5</span>
+                    
+                    
+                    <span class="meta-chip">23 citations</span>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+                        <a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+                        <code>f452f0a9c7e3</code>
+                    </span>
+                    
+                </div>
+            </header>
+
+            <article class="report-body">
+                <p>Pulling the abstracts of the key papers (with their PMIDs) from Europe PMC.</p>
+<p>Two background readers are pulling the main review and the key abstracts. Meanwhile I'm checking disease identifiers.</p>
+<p>Identifiers are confirmed: <a href="http://purl.obolibrary.org/obo/MONDO_0013229" target="_blank" rel="noopener noreferrer">MONDO:0013229</a> is the umbrella "hot water reflex epilepsy" entry, and GARD lists SLC1A1 as its causal gene. I'm waiting for the two background readers before writing.</p>
+<p>Waiting for the two background readers (the review article and the key abstracts) to finish.</p>
+<h1>Hot-water epilepsy review: extraction report</h1>
+<p><strong>Source:</strong> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3724060/" target="_blank" rel="noopener noreferrer">https://pmc.ncbi.nlm.nih.gov/articles/PMC3724060/</a> (HTTP 200)
+<strong>Article:</strong> "Hot-water epilepsy: From bench to bedside," Satishchandra P, Sinha S. Ann Indian Acad Neurol 2013 Apr-Jun;16(2):137-143. <a href="https://doi.org/10.4103/0972-2327.112442" target="_blank" rel="noopener noreferrer">doi:10.4103/0972-2327.112442</a>. PMCID PMC3724060. <a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>. Authors are from NIMHANS, Bangalore.</p>
+<p><strong>Reading note:</strong> The fetch returned the full review body verbatim up to about 40,000 of 64,000 characters. The rest is the reference list, which was summarized by a model. The reference titles below come from that summary and are not verbatim. Figures in the body are cited by the review's own reference numbers, shown in brackets.</p>
+<h2>Definition</h2>
+<ul>
+<li>The review gives no formal definition. It describes seizures precipitated by "the stimulus of bathing with hot water pouring over the head" (Introduction). Also called "water-immersion epilepsy or bathing epilepsy" [9-12].</li>
+<li>First described in 1945 from New Zealand [13]. Mani's group described it in the late 1960s and 1970s [2,3].</li>
+</ul>
+<h2>Prevalence and incidence</h2>
+<ul>
+<li>Bangalore urban-rural house-to-house survey (102,557 people, South India): HWE is "6.9% of all epilepsies," a prevalence of 60 per 100,000. Marked "unpublished data," no reference given.</li>
+<li>Yelandur, rural area near Mysore: prevalence of 255/100,000 for HWE [20].</li>
+<li>Hospital cohort: 279 cases at NIMHANS, 1980-1983 [6,7].</li>
+<li>Most patients come from Karnataka districts: Mandya 30.5%, Ramanagara 30.0%, Mysore 15.2% (70-patient series [22]).</li>
+</ul>
+<h2>Sex ratio</h2>
+<ul>
+<li>"Males are affected more frequently than female subjects (2-2.5:1)." No reference given at that sentence.</li>
+<li>Meghana series [22]: HWE alone M:F 37:8; HWE with spontaneous seizures M:F 18:7.</li>
+</ul>
+<h2>Age</h2>
+<ul>
+<li>"Children are more frequently affected," though adults are also reported [2,3,6-8].</li>
+<li>Meghana [22]: age at HWE onset 18.7 ± 10.2 years (HWE alone) and 16.8 ± 10.3 years (HWE with spontaneous seizures).</li>
+<li>In the spontaneous-seizure subgroup, 56% (14/25) had HWE onset at or before age 12 [22].</li>
+</ul>
+<h2>Seizure types and frequencies</h2>
+<ul>
+<li>Most common type is complex partial seizure, with or without secondary generalization. Described as a "dazed look, sense of fear, irrelevant speech" with complex automatisms.</li>
+<li>"About 1/3rd of all reported cases have primary generalized tonic-clonic seizures" [5-7,15,17,22].</li>
+<li>Meghana [22], HWE alone: CPS 58.5%, CPS with secondary generalization 41.5%.</li>
+<li>Seizures last "30 s to 3 min" and occur at the start or end of the bath.</li>
+<li>Typical sequence: the patient sits, flexes the body and covers the ears, with an aura of fear, then the seizure. Postictal headache and sleep are present. No neurologic deficits [22].</li>
+<li>Frequency: "Generally, the frequency of these seizures depends on the frequency of head bathing."</li>
+<li>5-10% have seizures during a body bath without head pouring, later in the natural history.</li>
+<li>Meghana [22]: 8 of the HWE-alone patients had 2-3 seizures/week.</li>
+</ul>
+<h2>Water temperature</h2>
+<ul>
+<li>Bathing water is "between 40°C and 50°C (ambient room temperature, 25-30°C)." Water is poured with a mug or tumbler from a bucket. Head washing is typically done once every 2-15 days.</li>
+<li>Rat model used 45°C water [26].</li>
+<li>Lukewarm water also provoked attacks in some patients: "10 used had seizures while pouring even luke warm water" (Meghana [22]).</li>
+</ul>
+<h2>Spontaneous (non-reflex) seizures</h2>
+<ul>
+<li>"Spontaneous non-reflex epilepsy has been reported to occur few years later in 16-38% of patients" [3,6-8,22].</li>
+<li>Meghana [22]: 25/70 had spontaneous seizures. Interval from HWE to spontaneous seizures averaged 33.9 ± 0.6 months.</li>
+</ul>
+<h2>Family history</h2>
+<ul>
+<li>"A history of epilepsy among the family members has been reported in 7-22.6% of cases" (clinical section).</li>
+<li>Genetics section: "positive family histories seen in about 10-23% HWE patients from Southern India" [3,6,7,22,37,38].</li>
+<li>Meghana [22]: family history of spontaneous epilepsy 33.3% (HWE alone) and 36.4% (HWE with spontaneous seizures). Family history of HWE 26.8% and 13.6%, respectively.</li>
+<li>Previous febrile convulsions: 11-27% of Indian HWE patients [3,4,7,22], and 22% vs 18.2% in Meghana's subgroups. The review notes this association "has not been noted from other parts of the world."</li>
+</ul>
+<h2>Self-induction</h2>
+<ul>
+<li>About 10% "who express intense desire and continue to pour hot water over the head until they lose consciousness" could be considered "self-induced HWE" (cited as unpublished observation).</li>
+<li>Meghana [22]: "23 out of 70 patients (32.8%)" showed self-induction. They feel "an aura of pleasure" and continue pouring water. 18 could abort attacks by controlling the euphoria.</li>
+</ul>
+<h2>EEG</h2>
+<ul>
+<li><strong>Interictal:</strong> "usually normal, but 15-20% might show diffuse abnormalities" [3-8]. Lateralized or localized anterior temporal spikes in a few isolated cases [15,21,22].</li>
+<li><strong>Ictal:</strong> seven reports of ictal EEG during water provocation [15,16,11,12,24]. Findings include left temporal rhythmic delta activity [15], bilateral spikes with left-hemisphere predominance [16], and in one split-screen recording, "delta waves starting from the right hemisphere with rapid secondary generalization" [24].</li>
+<li>Meghana [22]: 15/70 abnormal. Abnormalities were mostly fronto-temporal, on one or both sides.</li>
+</ul>
+<h2>Structural imaging</h2>
+<ul>
+<li>CT and MRI "negated the presence of any focal structural lesions in the majority."</li>
+<li>Autopsy pathology in three patients is reported by Shankar &amp; Satishchandra [25]. The review does not state the findings.</li>
+</ul>
+<h2>Functional imaging (SPECT)</h2>
+<ul>
+<li>Study of 10 patients with recurrent pure HWE, using 99mTc-ECD. Five had ictal SPECT during in-lab provocation (50%).</li>
+<li>Subtracted ictal-minus-interictal scans showed "ictal hypermetabolic uptake in the medial temporal structures and hypothalamus on the left in three and on the right in two patients," with spread to the opposite hemisphere [35,36].</li>
+<li>Separately, a five-patient study (3 ictal, 2 interictal) showed medial temporal changes [35,36].</li>
+<li>Lateralization: left-sided in three, right-sided in two of the five ictal scans. The review concludes these preliminary data show "functional involvement of these structures in triggering HWE."</li>
+</ul>
+<h2>Genetics</h2>
+<ul>
+<li>Seven families studied at NIMHANS. Several are autosomal dominant with incomplete penetrance (families 150, 12, 14, 52, 227, 257, 261).</li>
+<li><strong>Locus 1, 10q21.3-q22.3</strong> [39]: family 150, highest two-point LOD 3.17 (θ=0, 60% penetrance) at D10S412. Markers D10S201 and D10S581 bound the interval. Three of five additional families supported linkage to the same region. Critical interval about 15 Mb.</li>
+<li><strong>Locus 2, 4q24-q28</strong> [40]: family 227, LOD 3.50 at D4S402. Markers D4S1572 and D4S2277 bound the interval. Critical interval about 24 Mb.</li>
+<li><strong>Locus 3, 9p24.3-p23</strong> (no reference number in the text): family 300, LOD 3.42 at D9S286.</li>
+<li>Candidate genes sequenced without a causative coding mutation: KCNMA1, VDAC2, SLC29A3, SLC25A16 (10q), and SLC39A8, TRPC3 (4q). Other candidates listed but not tested: NEUROG3, CAMK2G, MYOZ1, TACR2, SPOCK2 (10q); NEUROG2, ANK2, CAMK2D, UGT8 (4q).</li>
+<li>Founder effect or genetic heterogeneity with gene-environment interaction is proposed as an explanation for high prevalence in South India.</li>
+<li>The review states the HWE loci differ from febrile-convulsion loci [41], suggesting "HWE and FC are independent clinical entities."</li>
+<li>Minor inconsistency: the 10q locus is written "10q21.3-q22.3" in the text but "10q21.2-q22.3" in the Figure 2 caption.</li>
+</ul>
+<h2>Animal model</h2>
+<ul>
+<li>Klauenberg &amp; Sparber [26] showed repeated exposure of adult rats' heads to hot water (45°C) induced seizures, which they called "hyperthermic kindling."</li>
+<li>The Ullal rat model [27,28,30] was developed by the same group to mimic HWE in stimulus, ictal events and EEG. "Hyperthermic kindling" was confirmed by Timm staining (the review writes "Timm staining (OK)").</li>
+<li>Ullal et al. [30] tested antiepileptic drugs and a calcium channel blocker on hyperthermic seizures.</li>
+<li>The review does not report mossy fibre sprouting by name, and it reports no neurotransmitter findings. Timm staining is a marker used for mossy fibre sprouting, but the review does not say so.</li>
+</ul>
+<h2>Pathophysiology</h2>
+<ul>
+<li>Stensman &amp; Ursing [15] proposed complex tactile and temperature-dependent stimuli. Hot-water towels, sauna and hot air did not provoke seizures in the lab, so the trigger is thought to need scalp-water contact, water temperature and a specific cortical area.</li>
+<li>Hyperthermia in patients: a "rapid spurt" of 2-3°F within about 2 min (thermistor in the ear canal). Return to baseline took 10-12 min, versus 0.5-0.6°F in healthy volunteers, who recovered immediately [28-30].</li>
+<li>Working hypothesis: "an aberrant thermoregulatory system" that is "genetically determined," with possible environmental influence.</li>
+<li>Kindling: the rat findings are treated as evidence for "hyperthermic kindling" in humans. The review says kindling in humans "is still controversial," and cites indirect evidence from the spontaneous-seizure progression [32].</li>
+<li>Autonomic [33,34]: impaired sympatho-vagal balance (more sympathetic, less parasympathetic activity). The authors cite this as support for hypothalamic dysfunction. Carbamazepine had no significant effect on autonomic measures.</li>
+<li>Structural lesion hypothesis [5] is not supported by MRI. The review says it is unclear whether seizures depend on local neuronal excitability, lower-centre (hypothalamic) involvement, or both [16].</li>
+</ul>
+<h2>Treatment</h2>
+<ul>
+<li><strong>Avoidance:</strong> all patients are advised to avoid hot-water head baths [22].</li>
+<li><strong>Lukewarm water:</strong> used for head baths or sponging, as an alternative to hot water [2-8,22].</li>
+<li><strong>Intermittent clobazam (CLB):</strong> 5-10 mg orally, taken 1.5-2 h (or 60-90 min) before a head bath, not on every day [32,34]. Continuous AEDs are not needed for pure HWE. "Conventional AEDs are to be used only if the patients develop non-reflex seizures apart from HWE" [34].</li>
+<li><strong>Conventional AEDs (phenytoin, carbamazepine):</strong> follow-up of 208 patients for a mean of 14 ± 12.9 months (range 6-60): 60% "could be easily controlled," 18.3% had a 50% reduction in frequency [7,22].</li>
+<li><strong>Intermittent CLB cohort:</strong> 304 patients: pure HWE 198 (65.1%), HWE plus 62 (20.4%), defaulters 44 (14.5%). "Three fourths of patients on intermittent CLB (group a) showed excellent response" [6,7].</li>
+<li><strong>Meghana series [22]:</strong></li>
+<li>HWE alone (n=45), follow-up 3-8 months: only 6/45 stopped hot baths and were seizure free. Of the 39 on intermittent CLB, 33 (84.6%) were seizure free. Six had uncontrolled seizures and were given carbamazepine 600 mg/day, and all became seizure free.</li>
+<li>HWE with spontaneous seizures: 21 patients (drug-naive or on intermittent CLB) were given carbamazepine 800 mg/day plus lukewarm water. All were seizure free at 3-8 months.</li>
+<li>Four patients already on continuous AEDs (phenobarbitone 60 mg/day, phenytoin 200 mg/day) are mentioned at baseline. Their response is not reported separately.</li>
+<li>Conclusion: intermittent CLB prophylaxis "has been established as the specific mode of treatment for this type of epilepsy" (Conclusions).</li>
+</ul>
+<h2>Prognosis</h2>
+<ul>
+<li>The review has no dedicated prognosis section. Relevant points: spontaneous non-reflex seizures develop in 16-38% [3,6-8,22], and 10% have self-induction. Conventional AEDs control 60% in the 208-patient series [7,22].</li>
+</ul>
+<h2>Differential diagnosis</h2>
+<ul>
+<li><strong>Febrile seizures:</strong> HWE and high fever with febrile convulsions "suggest apparently similar mechanisms" (hyperthermic). The loci differ [41]. A febrile-convulsion history is common in Indian HWE patients (11-27%).</li>
+<li><strong>Bathing epilepsy / water-immersion epilepsy:</strong> used as synonyms for HWE [9-12]. Shower and tub-bath cases have been reported from many countries, but are less common than the Indian pouring-water form.</li>
+<li><strong>Syncope:</strong> not discussed in the fetched text.</li>
+</ul>
+<h2>ILAE classification</h2>
+<ul>
+<li>"The classification proposed by the International League Against Epilepsy task force in 2001 includes HWE under the reflex epilepsies" [21].</li>
+<li>Reference 21 is Engel (2001, Epilepsia, "A proposed diagnostic scheme for people with epileptic seizures and with epilepsy," per the reference summary). The review gives no further classification statements.</li>
+</ul>
+<h2>Reference titles (from the model-summarized reference list, not verbatim)</h2>
+<ul>
+<li>[15] Stensman &amp; Ursing, 1971, Neurology: "Epilepsy precipitated by hot water immersion."</li>
+<li>[22] Meghana et al., 2012, Epilepsy Research: "Hot water epilepsy clinical profile and treatment - A prospective study."</li>
+<li>[26] Klauenberg &amp; Sparber, 1984, Epilepsia: "A kindling-like effect induced by repeated exposure to heated water in rats."</li>
+<li>[28] Ullal et al., 1996, Seizure: "Hyperthermic seizures: An animal model for hot-water epilepsy."</li>
+<li>[35] Satishchandra et al., 2001, Epilepsia: "Inter-ictal and ictal 99 m TC ECD SPECT scan in hot-water epilepsy."</li>
+<li>[39] Ratnapriya et al., 2009, Hum Genet: 10q21.3-q22.3 locus.</li>
+<li>[40] Ratnapriya et al., 2009, Hum Genet: 4q24-q28 locus.</li>
+<li>[41] Audenaert et al., 2006, Hum Mutat: "Genes and loci involved in febrile seizures and related epilepsy syndromes."</li>
+</ul>
+<p>Sources read: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3724060/" target="_blank" rel="noopener noreferrer">https://pmc.ncbi.nlm.nih.gov/articles/PMC3724060/</a> (only this URL was fetched).</p>
+<p>The review article is in. I'm waiting on the abstracts reader, which is still running.</p>
+<p>All 15 Europe PMC URLs returned HTTP 200 with JSON. Record 15 is the exception: its abstract was not in the readable part of the response, so I could not verify it or give verbatim quotes for it.</p>
+<p><strong>1. <a href="https://pubmed.ncbi.nlm.nih.gov/28324217/" target="_blank" rel="noopener noreferrer">PMID 28324217</a></strong>
+- Citation: Karan KR, Satishchandra P, Sinha S, Anand A. Rare SLC1A1 variants in hot water epilepsy. Hum Genet. 2017;136(6):693-703. <a href="https://doi.org/10.1007/s00439-017-1778-7" target="_blank" rel="noopener noreferrer">doi:10.1007/s00439-017-1778-7</a>
+- Summary: Linkage mapping and whole-exome sequencing in a three-generation family found a missense SLC1A1 variant. Screening 98 unrelated families found three rare variants (p.Asp174Asn, p.Val251Ile, p.Ile304Met). All three affected glutamate uptake, glutamate kinetics and anion conductance in cultured cells.
+- Quotes: "we found three rare variants, p.Asp174Asn, p.Val251Ile and p.Ile304Met in the gene"; "All three non-synonymous variants affected glutamate uptake"; "probands of 98 apparently unrelated HWE families"</p>
+<p><strong>2. <a href="https://pubmed.ncbi.nlm.nih.gov/19266219/" target="_blank" rel="noopener noreferrer">PMID 19266219</a></strong>
+- Citation: Ratnapriya R, Satishchandra P, Kumar SD, Gadre G, Reddy R, Anand A. A locus for autosomal dominant reflex epilepsy precipitated by hot water maps to chromosome 10q21.3-q22.3. Hum Genet. 2009;125(5-6):541-549. <a href="https://doi.org/10.1007/s00439-009-0648-3" target="_blank" rel="noopener noreferrer">doi:10.1007/s00439-009-0648-3</a>
+- Summary: Linkage in a 10-member family gave Z(max) = 3.17 at theta 0 for D10S412. Five more families were analysed. The critical interval is about 15 Mb, bounded by D10S581 and D10S201. Candidate genes KCNMA1, VDAC2, SLC25A16 and SLC29A3 showed no pathogenic mutation.
+- Quotes: "providing a two-point LOD score of 4.86 at theta = 0 and 60% penetrance for D10S412"; "three out of five families showing concordance for the disease haplotype"; "revealed no potentially pathogenic mutation"</p>
+<p><strong>3. <a href="https://pubmed.ncbi.nlm.nih.gov/19597845/" target="_blank" rel="noopener noreferrer">PMID 19597845</a></strong>
+- Citation: Ratnapriya R, Satishchandra P, Dilip S, Gadre G, Anand A. Familial autosomal dominant reflex epilepsy triggered by hot water maps to 4q24-q28. Hum Genet. 2009;126(5):677-683. <a href="https://doi.org/10.1007/s00439-009-0718-6" target="_blank" rel="noopener noreferrer">doi:10.1007/s00439-009-0718-6</a>
+- Summary: Genome-wide linkage in a four-generation family gave a maximum two-point LOD of 3.50 (theta 0) at D4S402. The critical interval spans 22.5 cM, about 24 Mb. Candidates are NEUROG2, ANK2, UGT8 and CAMK2D.
+- Quotes: "with the highest two-point LOD score of 3.50 at recombination value (theta) of 0 for the marker D4S402"; "The critical genetic interval spans 22.5 cM and corresponds to about 24 megabases of DNA"; "we performed a genome-wide linkage analysis in a four-generation family"</p>
+<p><strong>4. <a href="https://pubmed.ncbi.nlm.nih.gov/24929679/" target="_blank" rel="noopener noreferrer">PMID 24929679</a></strong>
+- Citation: Satishchandra P, Dilipkumar S, Subbakrishna DK, Sinha S. Intermittent clobazam prophylaxis in hot water epilepsy is safe and effective: a prospective study. Epilepsy Res. 2014;108(7):1238-1242. <a href="https://doi.org/10.1016/j.eplepsyres.2014.04.016" target="_blank" rel="noopener noreferrer">doi:10.1016/j.eplepsyres.2014.04.016</a>
+- Summary: 260 patients (M:F 194:66). In the 198 "HWE alone" patients, followed for a mean of 17.6 ± 10.6 months, 147 (74.2%) became completely seizure-free on clobazam and 12 (6.1%) had a &gt;75% reduction. 39 (19.7%) needed additional AEDs. The abstract does not report adverse events, despite the title's "safe".
+- Quotes: "One hundred and forty seven patients (74.2%) had excellent response with complete seizure freedom"; "Intermittent clobazam prophylaxis prior to head water bath might be a preferred mode of treatment of pure HWE"; "Additional AEDs are required if they have associated non-reflex unprovoked seizure"</p>
+<p><strong>5. <a href="https://pubmed.ncbi.nlm.nih.gov/35180572/" target="_blank" rel="noopener noreferrer">PMID 35180572</a></strong>
+- Citation: Balgetir F, Gönen M, Müngen E, Berilgen A, Müngen B. Long-term clinical course and prognosis of hot water epilepsy: 15-Year follow-up. Epilepsy Behav. 2022;129:108607. <a href="https://doi.org/10.1016/j.yebeh.2022.108607" target="_blank" rel="noopener noreferrer">doi:10.1016/j.yebeh.2022.108607</a>
+- Summary: 50 patients (31 M, 19 F) followed for a mean of 17.63 ± 10.46 years. 38 (76%) had a good prognosis, including 18 (36%) in complete remission. Of 12 with poor prognosis (24%), only 1 (2%) was controlled with AEDs. Seizure frequency (p = 0.019) and spontaneous seizures outside bathing (p = 0.000) were linked to poor prognosis.
+- Quotes: "Hot water epilepsy, as previously known, is not a self-limiting benign disease."; "Approximately ¾ of the cases have a good prognosis, but the rest are in the case of chronic epilepsy."; "The low response rate to antiepileptics' treatment suggests that the pathogenesis of the HWE may differ"</p>
+<p><strong>6. <a href="https://pubmed.ncbi.nlm.nih.gov/33417183/" target="_blank" rel="noopener noreferrer">PMID 33417183</a></strong>
+- Citation: Bharathi NK, Shivappa SK, Gowda VK, Shivalingaiah S, Benakappa A. Clinical, Demographic, and Electroencephalographic Profile of Hot-Water Epilepsy in Children. Indian J Pediatr. 2021;88(9):885-891. <a href="https://doi.org/10.1007/s12098-020-03570-y" target="_blank" rel="noopener noreferrer">doi:10.1007/s12098-020-03570-y</a>
+- Summary: 68 children, male:female 2.4:1. Most common onset was age 1-5 years. Focal seizures with impaired awareness were 48.5%. EEG was abnormal in 13.2% and neuroimaging in 4.4% (incidental). Nonreflex seizures occurred in 35.3%. Clobazam before bathing controlled seizures in 85.7%.
+- Quotes: "Clobazam before taking bath helped to achieve seizure control in 85.7% of the children."; "Nonreflex seizures occurred in 35.3% of the children with HWE"; "EEG and neuroimaging are normal in the majority of cases."</p>
+<p><strong>7. <a href="https://pubmed.ncbi.nlm.nih.gov/22727658/" target="_blank" rel="noopener noreferrer">PMID 22727658</a></strong>
+- Citation: Meghana A, Sinha S, Sathyaprabha TN, Subbakrishna DK, Satishchandra P. Hot water epilepsy clinical profile and treatment--a prospective study. Epilepsy Res. 2012;102(3):160-166. <a href="https://doi.org/10.1016/j.eplepsyres.2012.05.011" target="_blank" rel="noopener noreferrer">doi:10.1016/j.eplepsyres.2012.05.011</a>
+- Summary: 70 patients (M:F 55:15). 45 had "HWE alone" and 25 had spontaneous seizures. Onset age was similar (18.7 ± 10.2 vs 16.8 ± 10.3 years, p = 0.34). Seizure duration was longer in the spontaneous-seizure group (119.5 vs 69.9 months, p = 0.028). Interictal EEG showed epileptiform activity in 15 (21.4%). Of 39 on intermittent clobazam, 33 were seizure-free.
+- Quotes: "About 3/4th subjects with HWE alone were seizure free with intermittent clobazam"; "There was increased duration of seizures among those with additional spontaneous seizure."; "inter-ictal EEG (n=70) showed epileptiform activities in 15 patients (21.4%)" — the abstract reads "Inter-ictal EEG (n=70) showed epileptiform activities in 15 patients (21.4%)."</p>
+<p><strong>8. <a href="https://pubmed.ncbi.nlm.nih.gov/1291880/" target="_blank" rel="noopener noreferrer">PMID 1291880</a></strong>
+- Citation: Gururaj G, Satishchandra P. Correlates of hot water epilepsy in rural south India: a descriptive study. Neuroepidemiology. 1992;11(4-6):173-179. <a href="https://doi.org/10.1159/000110929" target="_blank" rel="noopener noreferrer">doi:10.1159/000110929</a>
+- Summary: 78 cases from two rural satellite clinics. Male:female 3.6:1, most common at ages 26-35. 89% had more than 1-4 attacks/month. A past history of febrile convulsions was present in 27% and a family history in 18%. Reflex-to-nonreflex conversion occurred in 30.8%.
+- Quotes: "The conversion of reflex to nonreflex epilepsy occurred in 30.8% of cases."; "HWE was common in the age group of 26-35 years with a male to female ratio of 3.6:1."; "Geographical clustering was observed in one of the centres."</p>
+<p><strong>9. <a href="https://pubmed.ncbi.nlm.nih.gov/17085837/" target="_blank" rel="noopener noreferrer">PMID 17085837</a></strong>
+- Citation: Ullal GR, Satishchandra P, Kalladka D, Rajashekar K, Archana K, Mahadevan A, Shankar SK. Kindling &amp; mossy fibre sprouting in the rat hippocampus following hot water induced hyperthermic seizures. Indian J Med Res. 2006;124(3):331-342. No DOI in record.
+- Summary: 36 male Wistar rats received hot-water sprays at 48-hour intervals. After 8-12 episodes, the rectal temperature threshold fell from 41.5 to 40.0 °C, seizure latency from 185 to 118 s, and hippocampal discharge duration rose from 15 to 140 s. Behavioural severity rose from grade 1 to 5. Timm's staining showed neuronal sprouting.
+- Quotes: "Following 8-12 episodes of hot water stimulations there was progressive epileptic activity"; "Hyperthermic seizures induced by hot water in the rat model kindle as demonstrated by Timm's staining."; "provided a useful animal model for human hot water epilepsy"</p>
+<p><strong>10. <a href="https://pubmed.ncbi.nlm.nih.gov/8902925/" target="_blank" rel="noopener noreferrer">PMID 8902925</a></strong>
+- Citation: Ullal GR, Satishchandra P, Shankar SK. Hyperthermic seizures: an animal model for hot-water epilepsy. Seizure. 1996;5(3):221-228. <a href="https://doi.org/10.1016/s1059-1311(96" target="_blank" rel="noopener noreferrer">doi:10.1016/s1059-1311(96</a>)80040-9
+- Summary: Wistar rats exposed to a 50-55 °C hot-water jet on the head for 8-10 minutes had seizures with hippocampal discharges of 34 s to 3 min. Seizure onset depended on rectal temperature of 41.5 °C and hippocampal temperature of 37 °C. The authors saw no clear evidence of kindling. Post-ictal cooling prevented later spontaneous seizures.
+- Quotes: "Freely ambulant wistar adult rats of both sexes when exposed to a hot water jet on the head"; "Seizure initiation was noted to be critically dependent on the rectal temperature of 41.5 degrees C"; "There appeared to be no clear evidence for kindling phenomenon."</p>
+<p><strong>11. <a href="https://pubmed.ncbi.nlm.nih.gov/11580768/" target="_blank" rel="noopener noreferrer">PMID 11580768</a></strong>
+- Citation: Bebek N, Gürses C, Gokyigit A, Baykan B, Ozkara C, Dervent A. Hot water epilepsy: clinical and electrophysiologic findings based on 21 cases. Epilepsia. 2001;42(9):1180-1184. <a href="https://doi.org/10.1046/j.1528-1157.2001.31000.x" target="_blank" rel="noopener noreferrer">doi:10.1046/j.1528-1157.2001.31000.x</a>
+- Summary: 21 patients, male:female 3:1. Onset ranged from 19 months to 27 years (mean 12). Spontaneous seizures were present in 62%. Six reported self-induction and nine reported pleasure during seizures. Interictal EEG was abnormal in eight. All 12 neuroimaging studies were normal.
+- Quotes: "HWE has a male preponderance, can be self-induced, is often done for pleasure"; "Spontaneous seizures were present in 62% of the cases."; "Hot water epilepsy should be classified separately among the epileptic syndromes."</p>
+<p><strong>12. <a href="https://pubmed.ncbi.nlm.nih.gov/3338422/" target="_blank" rel="noopener noreferrer">PMID 3338422</a></strong>
+- Citation: Satishchandra P, Shivaramakrishana A, Kaliaperumal VG, Schoenberg BS. Hot-water epilepsy: a variant of reflex epilepsy in southern India. Epilepsia. 1988;29(1):52-56. <a href="https://doi.org/10.1111/j.1528-1157.1988.tb05098.x" target="_blank" rel="noopener noreferrer">doi:10.1111/j.1528-1157.1988.tb05098.x</a>
+- Summary: 279 cases seen in Bangalore in 1980-1983. Male:female 2.6:1. Complex partial seizures were the main presentation (67.0%). HWE was 4.4% of complex partial and generalized tonic-clonic seizures. 25.4% developed nonreflex epilepsy within 1-3 years.
+- Quotes: "We report 279 cases of HWE that were seen between 1980 to 1983 in Bangalore, South India."; "Complex partial seizures constituted the main clinical presentation (67.0%)"; "25.4% of our patients developed nonreflex epilepsy within 1-3 years"</p>
+<p><strong>13. <a href="https://pubmed.ncbi.nlm.nih.gov/32846313/" target="_blank" rel="noopener noreferrer">PMID 32846313</a></strong>
+- Citation: Kenchaiah R, Satishchandra P, Bhargava Goutham K, Dawn BR, Sain J, Kulanthaivelu K, Mundlamuri RC, Asranna A, Sinha S. Cortical-Subcortical morphometric signature of hot water epilepsy patients. Epilepsy Res. 2020;167:106436. <a href="https://doi.org/10.1016/j.eplepsyres.2020.106436" target="_blank" rel="noopener noreferrer">doi:10.1016/j.eplepsyres.2020.106436</a>
+- Summary: MRI of 99 HWE patients and 50 age-matched controls, analysed with FreeSurfer surface-based morphometry. Results showed global bihemispheric cortical thinning, reduced left cortical volume, and reduced thalamic and left caudate volumes. Bilateral amygdala, nucleus ambiguus, right caudate and putamen volumes were increased. The authors suggest HWE may be a variant of mesial TLE.
+- Quotes: "Ninety-nine people with HWE and 50 age-matched healthy controls underwent high resolution volumetric MRI brain."; "SBM revealed a global reduction in bihemispheric cortical thickness and left hemispheric cortical volume."; "That bilateral amygdala swelling occurs in HWE is a novel observation"</p>
+<p><strong>14. <a href="https://pubmed.ncbi.nlm.nih.gov/22898675/" target="_blank" rel="noopener noreferrer">PMID 22898675</a></strong>
+- Citation: Meghana A, Sathyaprabha TN, Sinha S, Satishchandra P. Cardiac autonomic dysfunction in drug naïve hot water epilepsy. Seizure. 2012;21(9):706-710. <a href="https://doi.org/10.1016/j.seizure.2012.07.014" target="_blank" rel="noopener noreferrer">doi:10.1016/j.seizure.2012.07.014</a>
+- Summary: 45 drug-naive HWE patients (M:F 37:8, mean age 24.6 ± 10.1) were compared with 45 matched controls using 5-minute resting ECG heart rate variability. Patients had higher LF nu and LF/HF, indicating sympathetic predominance. RMSSD and HF nu were lower, indicating reduced parasympathetic activity.
+- Quotes: "showed significant increase in LF nu"; "This study has demonstrated an impaired sympatho-vagal balance characterized by increased sympathetic activity"; "The present study supports the notion that the hypothalamus is involved in both"</p>
+<p><strong>15. <a href="https://pubmed.ncbi.nlm.nih.gov/34078716/" target="_blank" rel="noopener noreferrer">PMID 34078716</a></strong>
+- Citation: Accogli A, Wiegand G, Scala M, Cerminara C, Iacomino M, Riva A, Carlini B, Camerota L, Belcastro V, Prontera P, Fernández-Jaén A, Bebek N, Scudieri P, Baldassari S, Salpietro V, Novelli G, De Luca C, von Stülpnagel C, Kluger F, Kluger GJ, Wohlrab GC, Ramantani G, Lewis-Smith D, Thomas RH, Lai M, Verrotti A, Striano S, Depienne C, Minetti C, Benfenati F, Brancati F, Zara F, Striano P. Clinical and Genetic Features in Patients With Reflex Bathing Epilepsy. Neurology. <a href="https://doi.org/10.1212/wnl.0000000000012298" target="_blank" rel="noopener noreferrer">doi:10.1212/wnl.0000000000012298</a>. PMCID PMC8424500.
+- Verified from the readable JSON: <a href="https://pubmed.ncbi.nlm.nih.gov/34078716/" target="_blank" rel="noopener noreferrer">PMID 34078716</a>, the title, the full author string, the DOI and the PMCID.
+- Not verified: the journal, volume, pages and year (Neurology, 2021, 97(6):e577-e586) come only from the model-written summary of the truncated part, not from the verbatim JSON.
+- Abstract: the response was truncated at about 40% of its length, and the abstract was in the unread portion. The model-written summary of that portion says SYN1 was screened in 12 individuals from 10 families with bathing-triggered seizures, that 8 distinct pathogenic or likely pathogenic variants and 2 variants of unknown significance were found (9 novel), and that none of 12 HWE individuals had SYN1 variants. These figures are not verified, and I have no verbatim quotes for this record.
+- The summary's statement that the PMID was "not present" is wrong, since the readable JSON gives "pmid":"34078716".</p>
+<p>Final URLs read (all HTTP 200, application/json):
+1. <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:28324217%20AND%20SRC:MED&amp;resultType=core&amp;format=json" target="_blank" rel="noopener noreferrer">https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:28324217%20AND%20SRC:MED&amp;resultType=core&amp;format=json</a>
+2. <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19266219%20AND%20SRC:MED&amp;resultType=core&amp;format=json" target="_blank" rel="noopener noreferrer">https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19266219%20AND%20SRC:MED&amp;resultType=core&amp;format=json</a>
+3. <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19597845%20AND%20SRC:MED&amp;resultType=core&amp;format=json" target="_blank" rel="noopener noreferrer">https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19597845%20AND%20SRC:MED&amp;resultType=core&amp;format=json</a>
+4. <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:24929679%20AND%20SRC:MED&amp;resultType=core&amp;format=json" target="_blank" rel="noopener noreferrer">https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:24929679%20AND%20SRC:MED&amp;resultType=core&amp;format=json</a>
+5. <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:35180572%20AND%20SRC:MED&amp;resultType=core&amp;format=json" target="_blank" rel="noopener noreferrer">https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:35180572%20AND%20SRC:MED&amp;resultType=core&amp;format=json</a>
+6. <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:33417183%20AND%20SRC:MED&amp;resultType=core&amp;format=json" target="_blank" rel="noopener noreferrer">https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:33417183%20AND%20SRC:MED&amp;resultType=core&amp;format=json</a>
+7. <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:22727658%20AND%20SRC:MED&amp;resultType=core&amp;format=json" target="_blank" rel="noopener noreferrer">https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:22727658%20AND%20SRC:MED&amp;resultType=core&amp;format=json</a>
+8. <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1291880%20AND%20SRC:MED&amp;resultType=core&amp;format=json" target="_blank" rel="noopener noreferrer">https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1291880%20AND%20SRC:MED&amp;resultType=core&amp;format=json</a>
+9. <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:17085837%20AND%20SRC:MED&amp;resultType=core&amp;format=json" target="_blank" rel="noopener noreferrer">https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:17085837%20AND%20SRC:MED&amp;resultType=core&amp;format=json</a>
+10. <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8902925%20AND%20SRC:MED&amp;resultType=core&amp;format=json" target="_blank" rel="noopener noreferrer">https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8902925%20AND%20SRC:MED&amp;resultType=core&amp;format=json</a>
+11. <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11580768%20AND%20SRC:MED&amp;resultType=core&amp;format=json" target="_blank" rel="noopener noreferrer">https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11580768%20AND%20SRC:MED&amp;resultType=core&amp;format=json</a>
+12. <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3338422%20AND%20SRC:MED&amp;resultType=core&amp;format=json" target="_blank" rel="noopener noreferrer">https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3338422%20AND%20SRC:MED&amp;resultType=core&amp;format=json</a>
+13. <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:32846313%20AND%20SRC:MED&amp;resultType=core&amp;format=json" target="_blank" rel="noopener noreferrer">https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:32846313%20AND%20SRC:MED&amp;resultType=core&amp;format=json</a>
+14. <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:22898675%20AND%20SRC:MED&amp;resultType=core&amp;format=json" target="_blank" rel="noopener noreferrer">https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:22898675%20AND%20SRC:MED&amp;resultType=core&amp;format=json</a>
+15. <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:34078716%20AND%20SRC:MED&amp;resultType=core&amp;format=json" target="_blank" rel="noopener noreferrer">https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:34078716%20AND%20SRC:MED&amp;resultType=core&amp;format=json</a></p>
+<h1>Hot Water Epilepsy (<a href="http://purl.obolibrary.org/obo/MONDO_0013229" target="_blank" rel="noopener noreferrer">MONDO:0013229</a>): research report</h1>
+<p><strong>Scope and interpretation.</strong> <a href="http://purl.obolibrary.org/obo/MONDO_0013229" target="_blank" rel="noopener noreferrer">MONDO:0013229</a> is the umbrella entry "hot water reflex epilepsy". The NIH GARD record (<a href="https://bioregistry.io/GARD:0017028" target="_blank" rel="noopener noreferrer">GARD:0017028</a>) cross-references it to <a href="https://bioregistry.io/ORPHA:166412" target="_blank" rel="noopener noreferrer">ORPHA:166412</a> and to the OMIM phenotypic series PS613339. That series groups two linkage loci: HWE1 (OMIM 613339, 10q21.3–q22.3) and HWE2 (OMIM 613340, 4q24–q28). The template gives no causal gene. GARD lists <strong>SLC1A1</strong> as the causal gene for this MONDO entry, with autosomal dominant inheritance (<a href="https://rarediseases.info.nih.gov/assets/singles/17028.json">GARD 17028</a>). The primary evidence is Karan et al. 2017 (<a href="https://pubmed.ncbi.nlm.nih.gov/28324217/" target="_blank" rel="noopener noreferrer">PMID 28324217</a>). This report therefore treats SLC1A1 as the gene most directly implicated. It also notes that the genetics is heterogeneous and largely unresolved.</p>
+<p><strong>Evidence limits.</strong>
+- Most clinical data come from one centre: NIMHANS in Bangalore, South India.
+- Abstract quotes were taken from Europe PMC records retrieved in this session.
+- Ontology term <em>labels</em> are suggestions. Their numeric IDs were not retrieved in this session and need to be checked before curation.
+- Identifiers I did not retrieve (HGNC ID, NCBI Gene ID, the OMIM gene number for SLC1A1, ICD-11 code) are marked "not retrieved".</p>
+<hr />
+<h2>1. Disease information</h2>
+<p><strong>Overview.</strong> Hot water epilepsy (HWE) is a reflex epilepsy. Seizures are triggered by bathing with hot water, usually by pouring hot water (about 40–50 °C) over the head.
+- GARD/MONDO definition: "characterized by the onset of generalized or focal seizures following immersion of the head in hot water" (<a href="https://rarediseases.info.nih.gov/assets/singles/17028.json">GARD</a>).
+- The largest series comes from South India, where head-bathing is a cultural practice: "We report 279 cases of HWE that were seen between 1980 to 1983 in Bangalore, South India" (<a href="https://pubmed.ncbi.nlm.nih.gov/3338422/" target="_blank" rel="noopener noreferrer">PMID 3338422</a>; Satishchandra et al., <em>Epilepsia</em> 1988).
+- HWE was first described in 1945 from New Zealand. Mani et al. characterised it in India (PMIDs 5709924, 4463542). These points are from the review by Satishchandra &amp; Sinha 2013 (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3724060/">PMC3724060</a>).
+- Classification: "The classification proposed by the International League Against Epilepsy task force in 2001 includes HWE under the reflex epilepsies" (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>).</p>
+<p><strong>Identifiers</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>ID</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MONDO</td>
+<td><a href="http://purl.obolibrary.org/obo/MONDO_0013229" target="_blank" rel="noopener noreferrer">MONDO:0013229</a> (hot water reflex epilepsy)</td>
+<td>GARD</td>
+</tr>
+<tr>
+<td>OMIM</td>
+<td>Phenotypic series PS613339; HWE1 613339; HWE2 613340</td>
+<td>GARD; <a href="https://www.informatics.jax.org/disease/OMIM:613339">MGI</a></td>
+</tr>
+<tr>
+<td>Orphanet</td>
+<td><a href="https://bioregistry.io/ORPHA:166412" target="_blank" rel="noopener noreferrer">ORPHA:166412</a></td>
+<td>GARD</td>
+</tr>
+<tr>
+<td>GARD</td>
+<td>0017028</td>
+<td>GARD</td>
+</tr>
+<tr>
+<td>DOID</td>
+<td><a href="http://purl.obolibrary.org/obo/DOID_0081104" target="_blank" rel="noopener noreferrer">DOID:0081104</a> (per GARD); <a href="http://purl.obolibrary.org/obo/DOID_0081106" target="_blank" rel="noopener noreferrer">DOID:0081106</a> = "hot water epilepsy 1" (per MGI)</td>
+<td>GARD / MGI</td>
+</tr>
+<tr>
+<td>UMLS / MedGen</td>
+<td>C4706506 / MedGen 1631373</td>
+<td>GARD</td>
+</tr>
+<tr>
+<td>SNOMED CT</td>
+<td>230454005; 763534009</td>
+<td>GARD</td>
+</tr>
+<tr>
+<td>ICD-10</td>
+<td>G40.8 (per PhenoDis mirror; GARD lists none)</td>
+<td><a href="https://iegext02.helmholtz-munich.de/phenodis/disease/show/1156">PhenoDis</a></td>
+</tr>
+<tr>
+<td>ICD-11, MeSH</td>
+<td>Not retrieved / no specific MeSH heading found</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Synonyms.</strong> Epilepsy, hot water; hot water epilepsy; hot water reflex epilepsy; hot-water epilepsy. "Water-immersion epilepsy" and "bathing epilepsy" are older or overlapping terms (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>). Bathing epilepsy is now regarded as a distinct, SYN1-related entity (Section 10).</p>
+<p><strong>Data provenance.</strong> Disease-level, aggregated resources (GARD, Orphanet, OMIM) plus published case series and cohorts. No EHR-derived data were found.</p>
+<hr />
+<h2>2. Etiology</h2>
+<p><strong>Causal factors.</strong> HWE is multifactorial. A genetic predisposition (autosomal dominant with incomplete penetrance in some families) acts together with an obligatory environmental trigger: hot water on the scalp.
+- The working hypothesis in the review is "an aberrant thermoregulatory system" that is "genetically determined," possibly with environmental influence (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>).</p>
+<p><strong>Genetic risk factors</strong>
+- <strong>SLC1A1 rare variants.</strong> Linkage mapping plus exome sequencing in a three-generation family found a missense SLC1A1 variant. Screening "probands of 98 apparently unrelated HWE families" then found "three rare variants, p.Asp174Asn, p.Val251Ile and p.Ile304Met in the gene" (<a href="https://pubmed.ncbi.nlm.nih.gov/28324217/" target="_blank" rel="noopener noreferrer">PMID 28324217</a>; Karan et al., <em>Hum Genet</em> 2017).
+- <strong>HWE1 locus, 10q21.3–q22.3.</strong> The family-wide result was "a two-point LOD score of 4.86 at theta = 0 and 60% penetrance for D10S412". Sequencing of candidate genes (KCNMA1, VDAC2, SLC25A16, SLC29A3) "revealed no potentially pathogenic mutation" (<a href="https://pubmed.ncbi.nlm.nih.gov/19266219/" target="_blank" rel="noopener noreferrer">PMID 19266219</a>; Ratnapriya et al. 2009).
+- <strong>HWE2 locus, 4q24–q28.</strong> The top result was "the highest two-point LOD score of 3.50 at recombination value (theta) of 0 for the marker D4S402". The interval is about 24 Mb, with positional candidates NEUROG2, ANK2, UGT8 and CAMK2D (<a href="https://pubmed.ncbi.nlm.nih.gov/19597845/" target="_blank" rel="noopener noreferrer">PMID 19597845</a>).
+- <strong>Third locus, 9p24.3–p23.</strong> LOD 3.42 at D9S286 in one family, reported in the review (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>). No separate primary PMID was retrieved.
+- <strong>ZGRF1 c.1805C&gt;T (p.Thr602Ile).</strong> Reported to co-segregate in the 4q-linked family. This is a bioRxiv preprint only (<a href="https://www.biorxiv.org/content/10.1101/728188.full.pdf">bioRxiv 728188</a>) and its peer-reviewed status was not confirmed.
+- <strong>Family history.</strong> 7–22.6% of cases (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>); 18% in a rural survey (<a href="https://pubmed.ncbi.nlm.nih.gov/1291880/" target="_blank" rel="noopener noreferrer">PMID 1291880</a>).
+- <strong>Personal history of febrile convulsions.</strong> 11–27% of Indian patients (PMIDs 1291880, 23956550).</p>
+<p><strong>Environmental and demographic risk factors</strong>
+- Bathing by pouring hot water (40–50 °C) over the head, a regional custom in South India (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>).
+- Male sex: M:F ratios of 2.6:1 (<a href="https://pubmed.ncbi.nlm.nih.gov/3338422/" target="_blank" rel="noopener noreferrer">PMID 3338422</a>), 3.6:1 (<a href="https://pubmed.ncbi.nlm.nih.gov/1291880/" target="_blank" rel="noopener noreferrer">PMID 1291880</a>) and 3:1 in Turkey (<a href="https://pubmed.ncbi.nlm.nih.gov/11580768/" target="_blank" rel="noopener noreferrer">PMID 11580768</a>).
+- Childhood and young-adult age.</p>
+<p><strong>Protective factors.</strong> No genetic protective factors have been reported. Environmentally, lukewarm water and avoiding hot water on the head prevent attacks in most patients, though "10 used had seizures while pouring even luke warm water" (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>, citing <a href="https://pubmed.ncbi.nlm.nih.gov/22727658/" target="_blank" rel="noopener noreferrer">PMID 22727658</a>).</p>
+<p><strong>Gene–environment interaction.</strong> HWE requires an external thermal/tactile trigger acting on a genetically susceptible brain. The authors propose a founder effect or genetic heterogeneity with gene–environment interaction to explain the high prevalence in South India (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>). There are no formal GxE studies, and nothing relevant was found in CTD.</p>
+<hr />
+<h2>3. Phenotypes</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>Suggested HPO label</th>
+<th>Frequency / characteristics</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reflex seizures triggered by hot water on the head</td>
+<td>Reflex seizure (bathing-triggered)</td>
+<td>100% (defining). Each seizure lasts 30 s–3 min, at the start or end of the bath</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a></td>
+</tr>
+<tr>
+<td>Focal impaired-awareness (complex partial) seizures</td>
+<td>Focal impaired awareness seizure</td>
+<td>67.0% (<a href="https://pubmed.ncbi.nlm.nih.gov/3338422/" target="_blank" rel="noopener noreferrer">PMID 3338422</a>); 48.5% in children (<a href="https://pubmed.ncbi.nlm.nih.gov/33417183/" target="_blank" rel="noopener noreferrer">PMID 33417183</a>); 58.5% CPS in "HWE alone" (<a href="https://pubmed.ncbi.nlm.nih.gov/22727658/" target="_blank" rel="noopener noreferrer">PMID 22727658</a>, via review)</td>
+<td></td>
+</tr>
+<tr>
+<td>Secondary generalisation / bilateral tonic-clonic seizures</td>
+<td>Focal to bilateral tonic-clonic seizure; Generalized tonic-clonic seizure</td>
+<td>About one-third have primary GTCS (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>); 41.5% CPS with secondary generalisation (<a href="https://pubmed.ncbi.nlm.nih.gov/22727658/" target="_blank" rel="noopener noreferrer">PMID 22727658</a>)</td>
+<td></td>
+</tr>
+<tr>
+<td>Aura of fear; dazed look; automatisms</td>
+<td>Ictal fear; Automatism</td>
+<td>Common; "dazed look, sense of fear, irrelevant speech"</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a></td>
+</tr>
+<tr>
+<td>Pleasurable aura / self-induction</td>
+<td>Self-induced seizures (behavioural)</td>
+<td>32.8% (23/70) in <a href="https://pubmed.ncbi.nlm.nih.gov/22727658/" target="_blank" rel="noopener noreferrer">PMID 22727658</a>; 6/21 self-induced and 9/21 reported pleasure in <a href="https://pubmed.ncbi.nlm.nih.gov/11580768/" target="_blank" rel="noopener noreferrer">PMID 11580768</a></td>
+<td></td>
+</tr>
+<tr>
+<td>Later spontaneous (non-reflex) seizures</td>
+<td>Seizure (unprovoked)</td>
+<td>25.4% within 1–3 years (<a href="https://pubmed.ncbi.nlm.nih.gov/3338422/" target="_blank" rel="noopener noreferrer">PMID 3338422</a>); 30.8% (<a href="https://pubmed.ncbi.nlm.nih.gov/1291880/" target="_blank" rel="noopener noreferrer">PMID 1291880</a>); 35.3% in children (<a href="https://pubmed.ncbi.nlm.nih.gov/33417183/" target="_blank" rel="noopener noreferrer">PMID 33417183</a>); 62% in a Turkish series (<a href="https://pubmed.ncbi.nlm.nih.gov/11580768/" target="_blank" rel="noopener noreferrer">PMID 11580768</a>); 16–38% overall (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>)</td>
+<td></td>
+</tr>
+<tr>
+<td>Postictal headache and sleep</td>
+<td>Postictal headache; Postictal sleep</td>
+<td>Common; no neurological deficits</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a></td>
+</tr>
+<tr>
+<td>Interictal EEG abnormality</td>
+<td>EEG abnormality; Interictal epileptiform activity</td>
+<td>Epileptiform activity in 21.4% (<a href="https://pubmed.ncbi.nlm.nih.gov/22727658/" target="_blank" rel="noopener noreferrer">PMID 22727658</a>); abnormal in 13.2% of children (<a href="https://pubmed.ncbi.nlm.nih.gov/33417183/" target="_blank" rel="noopener noreferrer">PMID 33417183</a>); 15–20% diffuse (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>)</td>
+<td></td>
+</tr>
+<tr>
+<td>Autonomic dysfunction (sympathetic predominance)</td>
+<td>Autonomic dysregulation</td>
+<td>"impaired sympatho-vagal balance characterized by increased sympathetic activity" in 45 drug-naive patients</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/22898675/" target="_blank" rel="noopener noreferrer">PMID 22898675</a></td>
+</tr>
+<tr>
+<td>Exaggerated ear temperature rise when bathing</td>
+<td>Hyperthermia (episodic)</td>
+<td>Rise of 2–3 °F within about 2 min, with slow recovery (10–12 min)</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a></td>
+</tr>
+<tr>
+<td>History of febrile seizures</td>
+<td>Febrile seizures</td>
+<td>11–27%</td>
+<td>PMIDs 1291880, 23956550</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Onset, severity and course</strong>
+- Onset is most often in childhood. One paediatric series found onset most often at 1–5 years (<a href="https://pubmed.ncbi.nlm.nih.gov/33417183/" target="_blank" rel="noopener noreferrer">PMID 33417183</a>). In the Meghana series, the mean onset age was 18.7 ± 10.2 years (<a href="https://pubmed.ncbi.nlm.nih.gov/22727658/" target="_blank" rel="noopener noreferrer">PMID 22727658</a>). The full range in a Turkish series was 19 months to 27 years (<a href="https://pubmed.ncbi.nlm.nih.gov/11580768/" target="_blank" rel="noopener noreferrer">PMID 11580768</a>).
+- Seizures are episodic, and their frequency "depends on the frequency of head bathing" (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>).
+- Severity ranges from mild (pure HWE) to chronic epilepsy (Section 11).</p>
+<p><strong>Quality of life.</strong> No EQ-5D, SF-36 or HWE-specific quality-of-life studies were found. The likely impact comes from bathing restrictions, self-induction behaviour and the development of non-reflex epilepsy. This is inferred, not measured.</p>
+<hr />
+<h2>4. Genetic / molecular information</h2>
+<p><strong>SLC1A1</strong> (solute carrier family 1 member 1; neuronal glutamate transporter EAAT3/EAAC1). HGNC ID, NCBI Gene ID and OMIM gene number were not retrieved in this session.
+- Variants: p.Asp174Asn, p.Val251Ile and p.Ile304Met (germline missense; heterozygous, autosomal dominant segregation). In addition, the index family carries a missense variant whose nomenclature was not retrieved (<a href="https://pubmed.ncbi.nlm.nih.gov/28324217/" target="_blank" rel="noopener noreferrer">PMID 28324217</a>).
+- Functional effect (in vitro): "All three non-synonymous variants affected glutamate uptake"; they "exhibited altered glutamate kinetics and anion conductance properties of SLC1A1" (<a href="https://pubmed.ncbi.nlm.nih.gov/28324217/" target="_blank" rel="noopener noreferrer">PMID 28324217</a>). SLC1A1 is described as "a neuronal glutamate transporter which limits excitotoxicity" (abstract text as surfaced in search, <a href="https://dx.doi.org/10.1007/s00439-017-1778-7">doi:10.1007/s00439-017-1778-7</a>). The direction of the effect (loss vs gain of function) is variant-specific and is not summarised in the retrieved abstract.
+- ClinVar/ACMG classifications and gnomAD allele frequencies were not retrieved. The paper describes the variants as "rare".
+- Somatic vs germline: germline.</p>
+<p><strong>Other loci and genes</strong>
+- HWE1 and HWE2: no gene identified in OMIM.
+- Candidate genes sequenced with no causal coding variant found: KCNMA1, VDAC2, SLC25A16, SLC29A3, SLC39A8 and TRPC3 (PMIDs 19266219, 23956550).
+- SYN1 variants have been discussed in HWE ("Hot water epilepsy and SYN1 variants," <a href="https://pubmed.ncbi.nlm.nih.gov/30390306/" target="_blank" rel="noopener noreferrer">PMID 30390306</a>; letter, no abstract). However, SYN1 is mainly the cause of X-linked <em>bathing</em> epilepsy (PMIDs 26096837, 34078716). In the Accogli cohort, SYN1 screening of HWE individuals reportedly found no variants, but this result could not be verified verbatim in this session.</p>
+<p><strong>Modifier genes, epigenetics, chromosomal abnormalities.</strong> None reported for HWE.
+- Isolated case reports describe HWE occurring alongside syndromes: White-Sutton syndrome (POGZ) with SHOX variants (<a href="https://pubmed.ncbi.nlm.nih.gov/33837909/" target="_blank" rel="noopener noreferrer">PMID 33837909</a>), McCune-Albright syndrome (<a href="https://pubmed.ncbi.nlm.nih.gov/18706835/" target="_blank" rel="noopener noreferrer">PMID 18706835</a>), macrocephaly-capillary malformation syndrome (<a href="https://pubmed.ncbi.nlm.nih.gov/26625665/" target="_blank" rel="noopener noreferrer">PMID 26625665</a>) and pachygyria (<a href="https://pubmed.ncbi.nlm.nih.gov/21932090/" target="_blank" rel="noopener noreferrer">PMID 21932090</a>). These are coincident or symptomatic associations, not established causes.</p>
+<hr />
+<h2>5. Environmental information</h2>
+<ul>
+<li><strong>Trigger.</strong> Hot water (40–50 °C) poured over the head from a bucket by mug, with head washing every 2–15 days in South India (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>). Hot towels, sauna and hot air did not provoke seizures in the laboratory. The trigger therefore appears to need scalp–water contact plus temperature (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>, citing Stensman &amp; Ursing 1971).</li>
+<li><strong>Lower temperatures.</strong> HWE "occurring at temperature below the core temperature" has been reported (<a href="https://pubmed.ncbi.nlm.nih.gov/16376042/" target="_blank" rel="noopener noreferrer">PMID 16376042</a>).</li>
+<li><strong>Lifestyle.</strong> Cultural bathing practice; self-induction for pleasure (<a href="https://pubmed.ncbi.nlm.nih.gov/16877047/" target="_blank" rel="noopener noreferrer">PMID 16877047</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/11580768/" target="_blank" rel="noopener noreferrer">PMID 11580768</a>).</li>
+<li><strong>Infectious agents.</strong> Not applicable.</li>
+<li><strong>Toxins.</strong> None known.</li>
+</ul>
+<hr />
+<h2>6. Mechanism / pathophysiology</h2>
+<p><strong>Causal chain</strong>
+1. A germline susceptibility exists: heterozygous SLC1A1 missense variants in some families (<a href="https://pubmed.ncbi.nlm.nih.gov/28324217/" target="_blank" rel="noopener noreferrer">PMID 28324217</a>), or unidentified genes at 10q/4q/9p (PMIDs 19266219, 19597845). This <strong>leads to</strong> altered neuronal glutamate transport. This step is demonstrated in vitro for the SLC1A1 variants.
+2. Altered glutamate clearance (changed uptake, kinetics and anion conductance) <strong>is proposed to result in</strong> greater synaptic glutamate and neuronal hyperexcitability. This is <em>inferred</em>; it has not been shown in vivo.
+3. Separately (a branch), an "aberrant thermoregulatory system" <strong>results in</strong> an exaggerated, slowly recovering rise in head temperature during a hot-water bath: 2–3 °F within about 2 min, versus 0.5–0.6 °F in controls (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>). This is demonstrated in humans by ear-canal thermistor. Autonomic data (sympathetic predominance, <a href="https://pubmed.ncbi.nlm.nih.gov/22898675/" target="_blank" rel="noopener noreferrer">PMID 22898675</a>) are taken to <em>suggest</em> hypothalamic involvement. This is inferred.
+4. Thermal and tactile stimulation of the scalp in a susceptible brain <strong>triggers</strong> focal seizures that start in mesial temporal and hypothalamic structures. Ictal SPECT showed "ictal hypermetabolic uptake in the medial temporal structures and hypothalamus" (left in 3, right in 2 patients; <a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>, citing Satishchandra et al. 2001). MRI morphometry supports limbic involvement: "That bilateral amygdala swelling occurs in HWE is a novel observation" (<a href="https://pubmed.ncbi.nlm.nih.gov/32846313/" target="_blank" rel="noopener noreferrer">PMID 32846313</a>).
+5. Repeated stimulation <strong>leads to</strong> "hyperthermic kindling". In rats, "Following 8–12 episodes of hot water stimulations there was progressive epileptic activity," with mossy-fibre sprouting on Timm staining (<a href="https://pubmed.ncbi.nlm.nih.gov/17085837/" target="_blank" rel="noopener noreferrer">PMID 17085837</a>). In humans this is <em>inferred</em>, and the review itself calls human kindling "still controversial" (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>).
+6. Kindled limbic networks <strong>result in</strong> spontaneous non-reflex seizures in 16–38% of patients and in chronic epilepsy in about 24% (PMIDs 23956550, 35180572).</p>
+<p><strong>Other mechanism categories</strong>
+- <strong>Molecular pathways:</strong> glutamatergic synaptic transmission; glutamate reuptake.
+- <strong>Protein dysfunction:</strong> altered transporter kinetics and anion conductance (SLC1A1).
+- <strong>Immune, metabolic, transcriptomic, proteomic and single-cell data:</strong> none reported.
+- <strong>Suggested GO terms (labels):</strong> L-glutamate import across plasma membrane; chemical synaptic transmission; regulation of neuronal synaptic plasticity; temperature homeostasis; axonogenesis/sprouting (mossy fibre).
+- <strong>Suggested CL terms:</strong> glutamatergic neuron; dentate granule cell (mossy fibres); hippocampal pyramidal neuron; hypothalamic neuron.</p>
+<hr />
+<h2>7. Anatomical structures affected</h2>
+<ul>
+<li><strong>System:</strong> nervous system. Structure is normal in most patients: CT/MRI "negated the presence of any focal structural lesions in the majority" (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>). All 12 scans were normal in <a href="https://pubmed.ncbi.nlm.nih.gov/11580768/" target="_blank" rel="noopener noreferrer">PMID 11580768</a>.</li>
+<li><strong>Sites (suggested UBERON labels):</strong></li>
+<li>Medial temporal lobe, hippocampus, amygdala and hypothalamus (SPECT; <a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>).</li>
+<li>Thalamus and caudate: volumes reduced. Amygdala, putamen and right caudate: volumes increased (<a href="https://pubmed.ncbi.nlm.nih.gov/32846313/" target="_blank" rel="noopener noreferrer">PMID 32846313</a>).</li>
+<li>Cerebral cortex: global bihemispheric thinning (<a href="https://pubmed.ncbi.nlm.nih.gov/32846313/" target="_blank" rel="noopener noreferrer">PMID 32846313</a>).</li>
+<li>Scalp/head skin as the receptive trigger site.</li>
+<li><strong>Secondary involvement:</strong> cardiac autonomic regulation (HRV changes; <a href="https://pubmed.ncbi.nlm.nih.gov/22898675/" target="_blank" rel="noopener noreferrer">PMID 22898675</a>).</li>
+<li><strong>Lateralisation:</strong> variable. Ictal onset was left in 3 and right in 2 SPECT cases. Volume loss in the morphometry study was predominantly left-hemispheric (<a href="https://pubmed.ncbi.nlm.nih.gov/32846313/" target="_blank" rel="noopener noreferrer">PMID 32846313</a>).</li>
+<li><strong>Subcellular (suggested GO CC labels):</strong> neuronal plasma membrane and presynaptic/postsynaptic membrane, where EAAT3 acts.</li>
+</ul>
+<hr />
+<h2>8. Temporal development</h2>
+<ul>
+<li><strong>Onset:</strong> infancy to young adulthood. It is mostly paediatric (1–5 years in one paediatric cohort, <a href="https://pubmed.ncbi.nlm.nih.gov/33417183/" target="_blank" rel="noopener noreferrer">PMID 33417183</a>). In the rural survey the commonest affected age group was 26–35 years (<a href="https://pubmed.ncbi.nlm.nih.gov/1291880/" target="_blank" rel="noopener noreferrer">PMID 1291880</a>). Onset is acute and episodic, tied to bathing.</li>
+<li><strong>Course:</strong> Some patients stay in a reflex-only phase. Others progress to non-reflex seizures within 1–3 years (25.4%, <a href="https://pubmed.ncbi.nlm.nih.gov/3338422/" target="_blank" rel="noopener noreferrer">PMID 3338422</a>), at a mean interval of 33.9 months (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>).</li>
+<li><strong>Remission:</strong> Over 15 years, "18 (36%) in complete remission" (<a href="https://pubmed.ncbi.nlm.nih.gov/35180572/" target="_blank" rel="noopener noreferrer">PMID 35180572</a>).</li>
+<li><strong>Long-term outlook:</strong> "Hot water epilepsy, as previously known, is not a self-limiting benign disease" (<a href="https://pubmed.ncbi.nlm.nih.gov/35180572/" target="_blank" rel="noopener noreferrer">PMID 35180572</a>). Older literature called it "benign" (<a href="https://pubmed.ncbi.nlm.nih.gov/10695897/" target="_blank" rel="noopener noreferrer">PMID 10695897</a>).</li>
+<li><strong>Critical period:</strong> early intervention (avoiding the trigger and using prophylaxis) before kindling and non-reflex seizures develop. This is inferred.</li>
+</ul>
+<hr />
+<h2>9. Inheritance and population</h2>
+<ul>
+<li><strong>Prevalence:</strong></li>
+<li>Bangalore house-to-house survey (102,557 people): HWE was "6.9% of all epilepsies," with a prevalence of 60/100,000. This figure is unpublished and cited in the review (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>).</li>
+<li>Yelandur (rural Karnataka): 255/100,000 (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>).</li>
+<li>Hospital data: HWE was 4.4% of patients with complex partial and generalised tonic-clonic seizures (<a href="https://pubmed.ncbi.nlm.nih.gov/3338422/" target="_blank" rel="noopener noreferrer">PMID 3338422</a>).</li>
+<li>Orphanet/PhenoDis: no prevalence data.</li>
+<li><strong>Incidence:</strong> not available.</li>
+<li><strong>Inheritance:</strong> mostly sporadic. Some families show autosomal dominant inheritance with incomplete penetrance (60% modelled; <a href="https://pubmed.ncbi.nlm.nih.gov/19266219/" target="_blank" rel="noopener noreferrer">PMID 19266219</a>). GARD lists autosomal dominant.</li>
+<li><strong>Not reported:</strong> anticipation, mosaicism, carrier frequency.</li>
+<li><strong>Founder effect:</strong> proposed for South India, not proven (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>).</li>
+<li><strong>Twins:</strong> a monozygotic co-twin case has been reported (<a href="https://pubmed.ncbi.nlm.nih.gov/118095/" target="_blank" rel="noopener noreferrer">PMID 118095</a>).</li>
+<li><strong>Geography:</strong> clustered in South India (Karnataka districts Mandya 30.5%, Ramanagara 30.0%, Mysore 15.2%; <a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>). "Geographical clustering was observed in one of the centres" (<a href="https://pubmed.ncbi.nlm.nih.gov/1291880/" target="_blank" rel="noopener noreferrer">PMID 1291880</a>). Cases are also reported from Turkey (PMIDs 11580768, 16698323, 35180572), Japan, Europe and the Americas (PMIDs 15578219, 18367432, 10695897).</li>
+<li><strong>Sex ratio:</strong> male-predominant, 2–3.6:1.</li>
+</ul>
+<hr />
+<h2>10. Diagnostics</h2>
+<ul>
+<li><strong>Clinical diagnosis:</strong> a history of seizures triggered by hot-water bathing. Video documentation or in-laboratory provocation can be used (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>).</li>
+<li><strong>EEG:</strong> interictal EEG is mostly normal; "EEG and neuroimaging are normal in the majority of cases" (<a href="https://pubmed.ncbi.nlm.nih.gov/33417183/" target="_blank" rel="noopener noreferrer">PMID 33417183</a>). When abnormal, findings are fronto-temporal or anterior temporal. Reported ictal EEG patterns include temporal rhythmic delta and bilateral spikes (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/1344769/" target="_blank" rel="noopener noreferrer">PMID 1344769</a>).</li>
+<li><strong>Imaging:</strong> MRI is mostly normal and serves to exclude symptomatic lesions such as cortical malformations or cysts (PMIDs 15351089, 16546449, 8411782). Ictal SPECT is a research tool (<a href="https://pubmed.ncbi.nlm.nih.gov/25506178/" target="_blank" rel="noopener noreferrer">PMID 25506178</a>). Simultaneous EEG-fMRI has been used in research (<a href="https://pubmed.ncbi.nlm.nih.gov/24691294/" target="_blank" rel="noopener noreferrer">PMID 24691294</a>).</li>
+<li><strong>Laboratory tests and biomarkers:</strong> none.</li>
+<li><strong>Genetic testing:</strong> no guideline exists, and there is no dedicated clinical panel. Options:</li>
+<li>Epilepsy exome or genome sequencing in familial cases, looking for SLC1A1 variants.</li>
+<li>SYN1 testing when the phenotype fits bathing epilepsy: males, shower or immersion triggers, possible neurodevelopmental features.</li>
+<li>CMA, karyotype, mtDNA and repeat-expansion testing are not indicated unless there are syndromic features.</li>
+<li><strong>Differential diagnosis:</strong></li>
+<li>SYN1-related X-linked bathing/reflex epilepsy, which "should be classified separately" according to some authors (PMIDs 26096837, 34078716).</li>
+<li>Febrile seizures and Dravet syndrome (hyperthermia-sensitive).</li>
+<li>Syncope (e.g., bath-related vasovagal events).</li>
+<li>Psychogenic "pseudo hot water epilepsy" (<a href="https://pubmed.ncbi.nlm.nih.gov/23825849/" target="_blank" rel="noopener noreferrer">PMID 23825849</a>).</li>
+<li>Symptomatic epilepsy due to structural lesions.</li>
+<li><strong>Screening:</strong> none.</li>
+</ul>
+<hr />
+<h2>11. Outcome / prognosis</h2>
+<ul>
+<li><strong>Mortality:</strong> no deaths or survival data reported.</li>
+<li><strong>Prognosis (15-year follow-up, n=50):</strong> "Approximately ¾ of the cases have a good prognosis, but the rest are in the case of chronic epilepsy." Poor prognosis was linked to seizure frequency (p=0.019) and spontaneous seizures (p&lt;0.001). Only 1 of the 12 poor-prognosis patients was controlled with AEDs (<a href="https://pubmed.ncbi.nlm.nih.gov/35180572/" target="_blank" rel="noopener noreferrer">PMID 35180572</a>).</li>
+<li><strong>Prognostic factors:</strong> additional spontaneous seizures and longer seizure duration (119.5 vs 69.9 months; <a href="https://pubmed.ncbi.nlm.nih.gov/22727658/" target="_blank" rel="noopener noreferrer">PMID 22727658</a>); high seizure frequency (<a href="https://pubmed.ncbi.nlm.nih.gov/35180572/" target="_blank" rel="noopener noreferrer">PMID 35180572</a>).</li>
+<li><strong>Complications:</strong> conversion to non-reflex epilepsy; injury during seizures. The review does not quantify injury.</li>
+<li><strong>Quality of life:</strong> no QoL measures published.</li>
+</ul>
+<hr />
+<h2>12. Treatment</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Intervention (suggested NCIT label)</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trigger avoidance / lukewarm water (behavioural modification)</td>
+<td>Standard advice for all patients (<a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>)</td>
+</tr>
+<tr>
+<td><strong>Intermittent clobazam prophylaxis</strong> (5–10 mg orally, 1–2 h before a head bath; benzodiazepine GABA-A positive modulator)</td>
+<td>In 198 pure HWE patients: "147 patients (74.2%) had excellent response with complete seizure freedom"; 6.1% had &gt;75% reduction; 19.7% needed additional AEDs. "Intermittent clobazam prophylaxis prior to head water bath might be a preferred mode of treatment of pure HWE" (<a href="https://pubmed.ncbi.nlm.nih.gov/24929679/" target="_blank" rel="noopener noreferrer">PMID 24929679</a>). Children: "Clobazam before taking bath helped to achieve seizure control in 85.7%" (<a href="https://pubmed.ncbi.nlm.nih.gov/33417183/" target="_blank" rel="noopener noreferrer">PMID 33417183</a>). 33/39 (84.6%) seizure-free in <a href="https://pubmed.ncbi.nlm.nih.gov/22727658/" target="_blank" rel="noopener noreferrer">PMID 22727658</a>. Earlier report: <a href="https://pubmed.ncbi.nlm.nih.gov/12693453/" target="_blank" rel="noopener noreferrer">PMID 12693453</a>. Daily clobazam case: <a href="https://pubmed.ncbi.nlm.nih.gov/26959518/" target="_blank" rel="noopener noreferrer">PMID 26959518</a></td>
+</tr>
+<tr>
+<td>Continuous AEDs (carbamazepine, phenytoin)</td>
+<td>For HWE with non-reflex seizures: "Additional AEDs are required if they have associated non-reflex unprovoked seizure" (<a href="https://pubmed.ncbi.nlm.nih.gov/24929679/" target="_blank" rel="noopener noreferrer">PMID 24929679</a>). With conventional AEDs, 60% were controlled and 18.3% had ≥50% reduction (n=208; <a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>)</td>
+</tr>
+<tr>
+<td>Behavioural psychotherapy</td>
+<td>For pseudo-HWE (<a href="https://pubmed.ncbi.nlm.nih.gov/23825849/" target="_blank" rel="noopener noreferrer">PMID 23825849</a>)</td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li><strong>Adverse events:</strong> the clobazam study abstract does not report them.</li>
+<li><strong>Pharmacogenomics, gene/cell/RNA therapy, surgery, clinical trials (NCT):</strong> none found.</li>
+<li><strong>Treatment algorithm</strong> (synthesised from PMIDs 23956550 and 24929679):</li>
+<li>Avoid the trigger and use lukewarm water.</li>
+<li>If attacks persist, add intermittent clobazam before bathing.</li>
+<li>If non-reflex seizures develop, add continuous AEDs.</li>
+</ul>
+<hr />
+<h2>13. Prevention</h2>
+<ul>
+<li><strong>Primary:</strong> none established.</li>
+<li><strong>Secondary / tertiary:</strong></li>
+<li>Avoid hot water on the head and use lukewarm water.</li>
+<li>Intermittent clobazam prophylaxis.</li>
+<li>Counsel against self-induction (<a href="https://pubmed.ncbi.nlm.nih.gov/16877047/" target="_blank" rel="noopener noreferrer">PMID 16877047</a>).</li>
+<li>Early control may limit kindling and progression to non-reflex seizures. This is inferred.</li>
+<li><strong>Public health:</strong> health education about bathing practices in endemic South Indian districts. Suggested by geographic clustering (<a href="https://pubmed.ncbi.nlm.nih.gov/1291880/" target="_blank" rel="noopener noreferrer">PMID 1291880</a>), but no intervention studies exist.</li>
+<li><strong>Genetic counselling:</strong> for familial cases, empirical autosomal dominant risk with reduced penetrance. No prenatal or preimplantation testing is indicated.</li>
+<li><strong>Vaccination:</strong> not applicable.</li>
+</ul>
+<hr />
+<h2>14. Other species / natural disease</h2>
+<ul>
+<li>No naturally occurring hot-water-triggered epilepsy in animals was found, including in OMIA.</li>
+<li>No breed associations were found.</li>
+<li>Orthologue IDs for SLC1A1 (e.g., mouse <em>Slc1a1</em>) were not retrieved in this session.</li>
+<li><strong>Zoonotic potential:</strong> not applicable.</li>
+</ul>
+<hr />
+<h2>15. Model organisms</h2>
+<ul>
+<li><strong>Rat hyperthermic seizure model (induced).</strong></li>
+<li>Wistar rats exposed to a hot-water jet on the head had seizures with hippocampal discharges. "Seizure initiation was noted to be critically dependent on the rectal temperature of 41.5 degrees C"; at that stage, "There appeared to be no clear evidence for kindling phenomenon" (<a href="https://pubmed.ncbi.nlm.nih.gov/8902925/" target="_blank" rel="noopener noreferrer">PMID 8902925</a>; Ullal et al., <em>Seizure</em> 1996).</li>
+<li>With repeated sprays at 48-h intervals, the threshold fell from 41.5 to 40.0 °C, latency fell from 185 to 118 s, and afterdischarges rose from 15 to 140 s. "Hyperthermic seizures induced by hot water in the rat model kindle as demonstrated by Timm's staining" (<a href="https://pubmed.ncbi.nlm.nih.gov/17085837/" target="_blank" rel="noopener noreferrer">PMID 17085837</a>).</li>
+<li>AED and calcium channel blocker testing in the model: <a href="https://pubmed.ncbi.nlm.nih.gov/9055098/" target="_blank" rel="noopener noreferrer">PMID 9055098</a>.</li>
+<li>Earlier work by Klauenberg &amp; Sparber (1984) described a kindling-like effect of heated water in rats (cited in <a href="https://pubmed.ncbi.nlm.nih.gov/23956550/" target="_blank" rel="noopener noreferrer">PMID 23956550</a>).</li>
+<li><strong>Recapitulation:</strong> good for the trigger, temperature dependence and limbic seizures. Limitations: no genetic basis; the model uses adult rats, whereas most human onset is in childhood; and progression in humans is not proven.</li>
+<li><strong>Genetic models:</strong> no SLC1A1 knock-in mouse modelled on the HWE variants was found. MGI lists no models for <a href="https://bioregistry.io/OMIM:613339" target="_blank" rel="noopener noreferrer">OMIM:613339</a> (<a href="https://www.informatics.jax.org/disease/OMIM:613339">MGI</a>).</li>
+<li><strong>In vitro:</strong> cell-based glutamate uptake and electrophysiology assays of the SLC1A1 variants (<a href="https://pubmed.ncbi.nlm.nih.gov/28324217/" target="_blank" rel="noopener noreferrer">PMID 28324217</a>).</li>
+<li><strong>Computational:</strong> fold-prediction modelling of "Bdm1", a probable α/β hydrolase "associated with hot water epilepsy" (<a href="https://pubmed.ncbi.nlm.nih.gov/12638006/" target="_blank" rel="noopener noreferrer">PMID 12638006</a>). Its relevance is unclear.</li>
+</ul>
+<hr />
+<h2>Key references (PMIDs)</h2>
+<p><strong>Genetics</strong>
+- 28324217 — Karan et al. 2017, <em>Hum Genet</em>: SLC1A1 variants
+- 19266219 — Ratnapriya et al. 2009: 10q locus
+- 19597845 — Ratnapriya et al. 2009: 4q locus
+- 30390306 — Peron et al. 2018: HWE and SYN1 variants
+- 34078716 — Accogli et al. 2021: bathing epilepsy and SYN1
+- 26096837 — Nguyen et al. 2015: X-linked focal epilepsy with reflex bathing seizures</p>
+<p><strong>Clinical cohorts and epidemiology</strong>
+- 3338422 — Satishchandra et al. 1988: 279 Bangalore cases
+- 1291880 — Gururaj &amp; Satishchandra 1992: rural South India
+- 11580768 — Bebek et al. 2001: 21 Turkish cases
+- 22727658 — Meghana et al. 2012: prospective clinical profile and treatment
+- 33417183 — Bharathi et al. 2021: children
+- 35180572 — Balgetir et al. 2022: 15-year follow-up
+- 23956550 — Satishchandra &amp; Sinha 2013: review</p>
+<p><strong>Treatment</strong>
+- 24929679 — Satishchandra et al. 2014: intermittent clobazam
+- 12693453 — Dhanaraj &amp; Jayavelu 2003: prophylactic clobazam</p>
+<p><strong>Mechanism and imaging</strong>
+- 22898675 — Meghana et al. 2012: cardiac autonomic dysfunction
+- 32846313 — Kenchaiah et al. 2020: MRI morphometry
+- 25506178 — Patel et al. 2014: SPECT</p>
+<p><strong>Models</strong>
+- 8902925 — Ullal et al. 1996: rat model
+- 17085837 — Ullal et al. 2006: kindling and mossy fibre sprouting
+- 9055098 — Ullal et al. 1996: AEDs and calcium channel blocker in the model</p>
+<p><strong>Sources:</strong>
+- <a href="https://rarediseases.info.nih.gov/assets/singles/17028.json">GARD 17028</a>
+- <a href="https://www.informatics.jax.org/disease/OMIM:613339">MGI OMIM:613339</a>
+- <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3724060/">PMC3724060</a>
+- <a href="https://dx.doi.org/10.1007/s00439-017-1778-7">Karan 2017, doi:10.1007/s00439-017-1778-7</a>
+- <a href="https://iegext02.helmholtz-munich.de/phenodis/disease/show/1156">PhenoDis</a>
+- <a href="https://www.biorxiv.org/content/10.1101/728188.full.pdf">bioRxiv 728188</a>
+- <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE:%22hot%20water%20epilepsy%22">Europe PMC REST</a>
+- <a href="https://pubmed.ncbi.nlm.nih.gov/">PubMed</a></p>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>50</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>50</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Quoted claims checked</td>
+<td>22</td>
+</tr>
+<tr>
+<td>Quoted claims found in source</td>
+<td>19</td>
+</tr>
+<tr>
+<td>Quoted claims <strong>not</strong> found in source</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Quoted claims with nothing to check against</td>
+<td>1</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>50</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>36</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Quotes not found in the cited source</h3>
+<p>Searched the abstract, any retrieved full text, and the title. A quote drawn from a part of the paper that was not retrieved will appear here too, so check before treating one as invented:</p>
+<p>Every one of these was searched against an abstract alone, with no full text retrieved - marked <em>abstract only</em> below. Where full text can be fetched, re-running with it will settle them; where the source publishes only a summary to PubMed, as GeneReviews chapters do, it will not, and the quote has to be checked by hand against the chapter itself.</p>
+<ul>
+<li><code>PMID:22727658</code> <em>(abstract only)</em>: "10 used had seizures while pouring even luke warm water"</li>
+<li>closest text in source: "The duration of seizures were more in HWE with spontaneous seizure group: 119.5±66.9 months compared to HWE alone: 69.9±13.8 months (p=0.028)"</li>
+<li><code>PMID:35180572</code> <em>(abstract only)</em>: "18 (36%) in complete remission"</li>
+<li>closest text in source: "18 (36%) of them achieved complete remission, who did not require preventive measures"</li>
+<li><code>PMID:12638006</code> <em>(abstract only)</em>: "associated with hot water epilepsy"</li>
+<li>closest text in source: "Hot water epilepsy (HWE) is a benign and rare form of reflex epilepsy that occurs most commonly in humans"</li>
+</ul>
+<h3>Quotes that could not be checked</h3>
+<p>There was no text to compare these against, so they are neither confirmed nor contradicted:</p>
+<ul>
+<li><code>DOI:10.1007/s00439-017-1778-7</code>: "a neuronal glutamate transporter which limits excitotoxicity"</li>
+<li>Reference resolved but exposes no abstract or full text to search</li>
+</ul>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>21</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>18</td>
+</tr>
+<tr>
+<td>Terms whose name was checked</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Terms named correctly</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Terms named as a <strong>different</strong> term</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Prefixes with no resolver</h3>
+<p>Terms carrying these prefixes were not checked either way, because no configured ontology covers them. An unrecognised prefix may name an ontology this run could not reach as easily as one that does not exist, so nothing here is evidence of fabrication: <code>EXT_ID</code>, <code>GARD</code>, <code>ORPHA</code>, <code>OMIM</code>.</p>
+<p>3 of 21 terms resolved to a current term; the rest could not be looked up either way.</p>
+            </article>
+
+            <nav class="report-nav" aria-label="Report navigation">
+                
+                <a href="Hospital-Acquired_Acute_Kidney_Injury-falcon.html">← Hospital-Acquired Acute Kidney Injury (Falcon)</a>
+                
+                
+                <a href="Houge-Janssens_Syndrome-cyberian-codex.html">Houge-Janssens Syndrome (Cyberian Codex) →</a>
+                
+            </nav>
+        </main>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <h2>This Disorder</h2>
+                <ul class="side-links">
+                    
+                    <li><a href="../disorders/Hot_Water_Epilepsy.html#literature-summaries">Disorder page ↗</a></li>
+                    
+                    <li><a href="index.html">All research reports</a></li>
+                    
+                    <li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/Hot_Water_Epilepsy-deep-research-claude_code.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+                    
+                </ul>
+            </div>
+
+            
+            <div class="side-card">
+                <h2>Other Reports</h2>
+                <ul class="side-links">
+                    
+                    <li>
+                        
+                        <span class="provider-pill provider-claude-code" aria-current="page">Claude Code</span>
+                        <span class="current"> (this report)</span>
+                        
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+</body>
+</html>
