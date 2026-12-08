@@ -2795,17 +2795,15 @@ gen-nih-topics-page:
 #
 # SOURCE_DATE_EPOCH pins the build clock (reproducible-builds.org). Without it
 # MkDocs stamps every page's `update_date` with *today*, which lands in
-# elements/sitemap.xml as ~2,950 <lastmod> lines. elements/ is committed and
-# `deploy-docs` fails the build unless a fresh render matches it byte for byte,
-# so a date-stamped sitemap makes that check fail on every push made on a
-# different day from the last regeneration — which is exactly what happened
-# (red on main from 2026-08-03 onward, 3013 insertions / 3013 deletions).
+# elements/sitemap.xml as ~2,950 <lastmod> lines, so every regeneration on a
+# new day rewrites the whole sitemap (3013 insertions / 3013 deletions) in the
+# generate-pages PR that commits elements/, even when nothing else changed.
 #
 # The value is an arbitrary fixed constant, not a real modification time. That
 # loses nothing: MkDocs stamps every page with the *build* date, so `lastmod`
 # never carried per-page modification info to begin with — it was uniformly
 # wrong, and is now uniformly stable. Do not change it to something that varies
-# (git commit time, `date`), or the check starts failing again.
+# (git commit time, `date`), or that churn comes back.
 [group('Pages')]
 gen-schema-docs:
     just gen-doc
@@ -3062,6 +3060,11 @@ templates_dir := "templates"
 # failed. Validation problems exit 3 with the report already saved. Do not re-run
 # the provider (a falcon run is ~20 minutes and costs real money) -- recover with
 #   just validate-research-reference <the report that was written>
+# The recipe prints that command for you. Once the report is placed in
+# research/, it warns for each validation the run asked for that the report does
+# not record as done -- no block in the frontmatter, or one reading
+# `status: failed` -- and names the report where it now is (#18772). The
+# client's own failure section names the staging path, which is gone by then.
 #
 # To skip it (quick iteration, or no network):
 #   just dr_validation='--no-validate-references' research-disorder falcon Marfan_Syndrome
@@ -3112,6 +3115,8 @@ dr_validation := "--validate-references --validation-cache-dir references_cache 
 # is deliberately not gated: a bad CURIE in a provider artifact is information,
 # not a reason to discard a 20-minute run. Recover a lost section with
 #   just validate-research-terms <the report that was written>
+# which the recipe prints, with the placed report's path, when the section is
+# missing or failed.
 #
 # To skip it (quick iteration, or no network):
 #   just dr_term_validation='' research-disorder falcon Marfan_Syndrome
@@ -3155,6 +3160,12 @@ dr_term_validation := "--ontology-config conf/dr_ontologies.yaml --term-cache-di
 # Those disagree routinely and innocently: `research-disorder edison Foo` writes
 # `-edison.md` for a report whose provider is `falcon`, and the cyberian-codex
 # recipe writes `-cyberian-codex.md` for a run whose provider is `cyberian`.
+#
+# Each recipe also hands the alignment step, after `--`, the validation flags its
+# client run was given (`dr_validation`, `dr_term_validation` and the trailing
+# args). Alignment is the step that knows where the report finally lands, so it
+# is the one that warns when a validation those flags asked for is missing or
+# failed in the placed report. The warning never changes the exit code.
 dr_fallback := ""
 dr_align := "uv run python scripts/align_research_provider.py"
 
@@ -3214,7 +3225,8 @@ research-datasets provider disorder *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -3269,7 +3281,8 @@ alternative-models-research provider slug *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -3334,7 +3347,8 @@ claim-confirmation provider slug *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -3405,7 +3419,8 @@ nam-mining provider slug *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -3555,7 +3570,8 @@ research-disorder provider disorder *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -3636,7 +3652,8 @@ research-module provider module *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -3715,7 +3732,8 @@ research-comorbidity provider comorbidity *args="":
 	    {{args}} || dr_status=$?
 	if [ -f "$staged_file" ]; then
 	    {{dr_stamp}} "$staged_file"
-	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+	        -- {{dr_validation}} {{dr_term_validation}} {{args}}
 	fi
 	rmdir "$staging_dir" 2>/dev/null || true
 	exit ${dr_status:-0}
@@ -3761,7 +3779,8 @@ research-surrogacy provider disease surrogate clinical_outcome *args="":
 	    {{args}} || dr_status=$?
 	if [ -f "$staged_file" ]; then
 	    {{dr_stamp}} "$staged_file"
-	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+	        -- {{dr_validation}} {{dr_term_validation}} {{args}}
 	fi
 	rmdir "$staging_dir" 2>/dev/null || true
 	exit ${dr_status:-0}
@@ -3807,7 +3826,8 @@ research-drug-mechanism provider disease drug asserted_mechanism *args="":
 	    {{args}} || dr_status=$?
 	if [ -f "$staged_file" ]; then
 	    {{dr_stamp}} "$staged_file"
-	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+	        -- {{dr_validation}} {{dr_term_validation}} {{args}}
 	fi
 	rmdir "$staging_dir" 2>/dev/null || true
 	exit ${dr_status:-0}
@@ -3850,7 +3870,8 @@ research-model-validity provider disease model *args="":
 	    {{args}} || dr_status=$?
 	if [ -f "$staged_file" ]; then
 	    {{dr_stamp}} "$staged_file"
-	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+	        -- {{dr_validation}} {{dr_term_validation}} {{args}}
 	fi
 	rmdir "$staging_dir" 2>/dev/null || true
 	exit ${dr_status:-0}
@@ -3896,7 +3917,8 @@ research-disorder-cyberian-codex disorder *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -4002,8 +4024,13 @@ preflight-dr report mondo *args="":
 
 # One TSV row per disorder summarizing deep-research provider coverage.
 # Summary lines are prefixed with "#" so the table stays easy to grep/awk.
+# Reports filed under a key that is no disorder slug have no row, so the
+# summary lists them as `# unmatched` lines, each classified: another kb
+# entry, a respelled slug, a topic pass on an entry, a paper review, a stub,
+# or UNKNOWN (#16581). Listing them changes no coverage figure.
 # Examples:
 #   just research-status
+#   just research-status | grep -P '^# unmatched\t'
 #   just research-status --provider openscientist
 #   just research-status --missing-provider openscientist
 [group('Research')]
@@ -4137,7 +4164,7 @@ fetch-reference +identifiers:
     for identifier in "${ids[@]}"; do
         echo "Fetching reference: $identifier"
         case "$identifier" in
-            CIViC_EID:*|CIVIC_EID:*|civic_eid:*|CIViC_ASSERTION:*|CIVIC_ASSERTION:*|civic_assertion:*|ICTRP:*|ictrp:*|HDRUK:*|hdruk:*|PHEKB:*|phekb:*|CGGV:*|CGDS:*|ORPHA:*|Orphanet:*|ICEES:*|NCIT:*|OECDTG:*|oecdtg:*)
+            CIViC_EID:*|CIVIC_EID:*|civic_eid:*|CIViC_ASSERTION:*|CIVIC_ASSERTION:*|civic_assertion:*|ICTRP:*|ictrp:*|GCST:*|gcst:*|HDRUK:*|hdruk:*|PHEKB:*|phekb:*|CGGV:*|CGDS:*|ORPHA:*|Orphanet:*|ICEES:*|NCIT:*|OECDTG:*|oecdtg:*)
                 if [ ${#flags[@]} -gt 0 ]; then
                     echo "Note: ${flags[*]} ignored for $identifier; structured-source records are always rebuilt." >&2
                 fi
@@ -4152,6 +4179,9 @@ fetch-reference +identifiers:
                 ;;
             ICTRP:*|ictrp:*)
                 uv run python -m dismech.structured_sources.cli rebuild ictrp --id "$identifier"
+                ;;
+            GCST:*|gcst:*)
+                uv run python -m dismech.structured_sources.cli rebuild gwas-catalog --id "$identifier"
                 ;;
             HDRUK:*|hdruk:*)
                 uv run python -m dismech.structured_sources.cli rebuild hdruk --id "$identifier"
@@ -4456,6 +4486,29 @@ ictrp-rebuild *args="":
 [group('Research')]
 ictrp-list limit="20":
     uv run python -m dismech.structured_sources.cli list ictrp --limit {{limit}}
+
+# Fetch NHGRI-EBI GWAS Catalog study record(s) into references_cache/, so a
+# study's association rows can be quoted as evidence citing GCST:<accession>.
+# Accepts GCST:GCST90476178, GCST90476178 or a bare number.
+#   just gwas-catalog-fetch GCST90476178 GCST90258638
+[group('Research')]
+gwas-catalog-fetch +identifiers:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for identifier in "$@"; do
+        uv run python -m dismech.structured_sources.cli rebuild gwas-catalog --id "$identifier"
+    done
+
+# Refresh every cached references_cache/GCST_*.md from the GWAS Catalog API.
+# Use --id to restrict to specific accessions.
+[group('Research')]
+gwas-catalog-rebuild *args="":
+    uv run python -m dismech.structured_sources.cli rebuild gwas-catalog {{args}}
+
+# List the study accessions already cached from the GWAS Catalog
+[group('Research')]
+gwas-catalog-list limit="20":
+    uv run python -m dismech.structured_sources.cli list gwas-catalog --limit {{limit}}
 
 # Fetch EPA's ToxCast/Tox21 assay-endpoint annotations into data/toxcast/.
 # These describe what each assay measures — intended gene target, target family,
