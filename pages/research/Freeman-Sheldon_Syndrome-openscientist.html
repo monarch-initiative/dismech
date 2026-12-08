@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Freeman-Sheldon Syndrome · OpenScientist · Deep Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+                :root {
+            /* Canonical dismech editorial palette — single source of truth.
+               Included by all page templates via Jinja2 include. */
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+            --max-width: 960px;
+            /* Legacy aliases */
+            --primary: var(--teal);
+            --primary-light: #0eb5c3;
+            --primary-dark: #006e79;
+            --secondary: #6366f1;
+            --bg: var(--gray-50);
+            --card-bg: #ffffff;
+            --card: #ffffff;
+            --text: var(--gray-800);
+            --text-muted: var(--gray-600);
+            --border: var(--gray-200);
+            --accent: var(--teal);
+            --accent-orange: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-sky: #0ea5e9;
+            --tree-border: var(--teal-light);
+            --chip-bg: #e0f2fe;
+            --chip-text: #0369a1;
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+                /* Reader-facing AI-curation / not-medical-advice disclaimer.
+           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
+           (grey, not amber) so it reads as distinct from the pre-alpha
+           ".notice-banner" it may sit alongside. Palette variables carry literal
+           fallbacks so this partial also renders correctly in templates that do
+           not include _palette.css.j2. */
+        .dismech-disclaimer {
+            /* Flex rather than an absolutely positioned button: the dismiss
+               control stays in flow, so it can never overlap the text however
+               the bar wraps on a narrow screen. */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 10px 16px;
+            background: var(--gray-100, #f3f4f6);
+            color: var(--gray-700, #374151);
+            border-bottom: 1px solid var(--gray-300, #d1d5db);
+            font-family: inherit;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* `display: flex` above outranks the UA rule for the `hidden`
+           attribute, so dismissal needs this to actually hide the bar. */
+        .dismech-disclaimer[hidden] {
+            display: none;
+        }
+
+        .dismech-disclaimer p {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: var(--max-width, 960px);
+            margin: 0 auto;
+        }
+
+        .dismech-disclaimer strong {
+            color: var(--gray-900, #111827);
+        }
+
+        .dismech-disclaimer a {
+            color: var(--primary, #00838f);
+            text-decoration: underline;
+        }
+
+        /* Hidden until the script confirms it can act on a click, so a reader
+           without JavaScript is never shown a dead control. */
+        .dismech-disclaimer-dismiss {
+            display: none;
+        }
+
+        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+            display: flex;
+            flex: 0 0 auto;
+            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
+               rightmost ~33px of every page that embeds the annotation client
+               (disorder.html.j2, module.html.j2) and swallows clicks there. The
+               offset is applied on every surface for consistency; it is only
+               whitespace on the pages without the client. Measured in headless
+               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
+            margin-right: 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dismech-disclaimer-dismiss:hover {
+            background: var(--gray-300, #d1d5db);
+        }
+
+        .dismech-disclaimer-dismiss:focus-visible {
+            outline: 2px solid var(--primary, #00838f);
+            outline-offset: 2px;
+        }
+
+        /* The button's footprint (28px wide + 28px clearance) sits only on the
+           right, so the centred text lands about half that left of true centre.
+           Mirroring the footprint fixes it, but costs the same width again — so
+           it is only applied where there is room to spare. Below this, a small
+           optical offset beats losing 56px of text width on a phone. */
+        @media (min-width: 900px) {
+            .dismech-disclaimer.is-dismissible::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 28px;
+                margin-left: 28px;
+            }
+        }
+
+        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
+           be dismissed for the session; this cannot, so the page never ends up
+           carrying no disclaimer at all. */
+        .dismech-disclaimer-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--gray-600, #4b5563);
+        }
+
+        /* `p.` is load-bearing. Both templates that use this partial also define
+           `.page-footer a` (teal, no underline) — equal specificity, but declared
+           thousands of lines later, so it would win. The extra type selector puts
+           this rule ahead of it. */
+        p.dismech-disclaimer-footer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--gray-800);
+            line-height: 1.7;
+            background:
+                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
+                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .report-subtitle {
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.75rem;
+        }
+
+        .report-date {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 999px;
+            color: var(--gray-700);
+        }
+
+        .meta-chip-prompt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.92em;
+        }
+
+        a.meta-chip-link {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        a.meta-chip-link:hover {
+            border-color: var(--teal-light);
+            text-decoration: none;
+        }
+
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        
+        .provider-pill.provider-edison {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        
+        .provider-pill.provider-asta {
+            border-color: #d9f99d;
+            background: #f7fee7;
+            color: #3f6212;
+        }
+        
+        .provider-pill.provider-openai {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        
+        .provider-pill.provider-cyberian {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        
+        .provider-pill.provider-perplexity {
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+        
+        .provider-pill.provider-claude-code {
+            border-color: #f3c2b3;
+            background: #fdf2ee;
+            color: #b8451f;
+        }
+        
+        .provider-pill.provider-antigravity {
+            border-color: #99f6e4;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        
+        .provider-pill.provider-unsloth-studio {
+            border-color: #fde68a;
+            background: #fffbeb;
+            color: #92400e;
+        }
+        
+        .provider-pill.provider-fallback {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        .provider-pill.provider-openscientist {
+            border-color: #c4b5fd;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        
+        .provider-pill.provider-other {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+
+        .report-body {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1.6rem 1.8rem;
+            overflow-wrap: break-word;
+        }
+
+        .report-body h1,
+        .report-body h2,
+        .report-body h3,
+        .report-body h4 {
+            color: var(--gray-900);
+            line-height: 1.25;
+            margin: 1.4rem 0 0.6rem;
+        }
+
+        .report-body h1 { font-size: 1.5rem; }
+        .report-body h2 { font-size: 1.25rem; }
+        .report-body h3 { font-size: 1.08rem; }
+
+        .report-body h1:first-child,
+        .report-body h2:first-child,
+        .report-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-body p,
+        .report-body ul,
+        .report-body ol,
+        .report-body table,
+        .report-body blockquote,
+        .report-body pre {
+            margin-bottom: 1rem;
+        }
+
+        .report-body ul,
+        .report-body ol {
+            padding-left: 1.4rem;
+        }
+
+        .report-body a {
+            word-break: break-word;
+        }
+
+        .report-body table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-body th,
+        .report-body td {
+            border: 1px solid var(--gray-200);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-body thead {
+            background: var(--teal-50);
+        }
+
+        .report-body pre {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+
+        .report-body code {
+            font-size: 0.9em;
+        }
+
+        .report-body blockquote {
+            border-left: 3px solid var(--teal-light);
+            padding-left: 1rem;
+            color: var(--gray-600);
+        }
+
+        .report-body img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wide tables are collapsed by default and scroll horizontally when open. */
+        .report-body details.report-table {
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .report-body details.report-table > summary {
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--teal);
+            user-select: none;
+        }
+
+        .report-body details.report-table[open] > summary {
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .report-body .report-table-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .report-body details.report-table table {
+            margin-bottom: 0;
+        }
+
+        /* In-text citation links to the reference list. */
+        .report-body a[href^="#ref-"] {
+            color: var(--teal);
+            border-bottom: 1px dotted var(--teal-light);
+        }
+
+        .report-body a[href^="#ref-"]:hover {
+            text-decoration: none;
+            border-bottom-style: solid;
+        }
+
+        /* Keep an anchored reference clear of the sticky nav when jumped to. */
+        .report-body a[id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .side-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1rem 1.1rem;
+        }
+
+        .side-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--teal);
+            margin-bottom: 0.7rem;
+        }
+
+        .side-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .side-links a {
+            color: var(--gray-700);
+        }
+
+        .side-links a:hover {
+            color: var(--teal);
+        }
+
+        .side-links .current {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .side-links .provider-pill {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-nav a {
+            max-width: 45%;
+        }
+
+        .report-nav .disabled {
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1.3rem 1rem 2.5rem;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .report-body {
+                padding: 1.2rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+    <p>
+        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+    </p>
+    <button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</aside>
+
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+    <style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+    <div class="dm-nav-inner">
+        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+        <ul class="dm-nav-links">
+            <li><a href="../../app/index.html">Browse</a></li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Disorders</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Mechanisms</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/modules/index.html">Modules</a></li>
+                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                        <li><a href="../../pages/genes/index.html">Genes</a></li>
+                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                        <li><a href="../../app/models/index.html">Computational models</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu active">
+                    <summary>Research</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                        <li><a href="../../pages/projects/index.html">Projects</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Data</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                        <li><a href="../../downloads/index.html">Downloads</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Docs</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../details/index.html">Documentation</a></li>
+                        <li><a href="../../contributing/index.html">How to contribute</a></li>
+                        <li><a href="../../elements/index.html">Schema</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        </ul>
+    </div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+
+    <div class="layout">
+        <main>
+            <div class="breadcrumb">
+                <a href="../../index.html">Home</a>
+                <span> / </span>
+                <a href="index.html">Deep Research</a>
+                <span> / </span>
+                <span>Freeman-Sheldon Syndrome</span>
+            </div>
+
+            <header class="report-header">
+                <h1>Freeman-Sheldon Syndrome</h1>
+                
+                <p class="report-subtitle">Freeman-Sheldon syndrome (MONDO:0008675, OMIM:193700): disease characteristics report</p>
+                
+                
+                <div class="report-date">2026-12-05</div>
+                
+                <div class="report-meta">
+                    <span class="provider-pill provider-openscientist">OpenScientist</span>
+                    
+                    
+                    <a class="meta-chip meta-chip-link" href="http://purl.obolibrary.org/obo/MONDO_0008675" target="_blank" rel="noopener noreferrer">MONDO:0008675</a>
+                    
+                    
+                    
+                    <span class="meta-chip">Model: openscientist-autonomous</span>
+                    
+                    
+                    <span class="meta-chip">47 citations</span>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+                        <a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+                        <code>f452f0a9c7e3</code>
+                    </span>
+                    
+                </div>
+            </header>
+
+            <article class="report-body">
+                <h1>Freeman-Sheldon syndrome (<a href="http://purl.obolibrary.org/obo/MONDO_0008675" target="_blank" rel="noopener noreferrer">MONDO:0008675</a>, <a href="https://bioregistry.io/OMIM:193700" target="_blank" rel="noopener noreferrer">OMIM:193700</a>): disease characteristics report</h1>
+<h2>Summary</h2>
+<p>Freeman-Sheldon syndrome (FSS, distal arthrogryposis type 2A) is caused by heterozygous missense variants in <strong>MYH3</strong> (<a href="https://bioregistry.io/HGNC:7573" target="_blank" rel="noopener noreferrer">HGNC:7573</a>, NCBI Gene 4621, UniProt P11055, 17p13.1), the gene encoding <strong>embryonic myosin heavy chain</strong>. Three recurrent alleles, p.Thr178Ile, p.Arg672Cys and p.Arg672His, account for 39 of 43 mutation-positive kindreds (91%) in the only large genotype-phenotype cohort, and MYH3 variants were found in 43/46 (93%) of strictly defined FSS kindreds (<a href="https://pubmed.ncbi.nlm.nih.gov/25256237/">PMID: 25256237</a>). The disease is a congenital, non-progressive myopathic contracture syndrome defined clinically by microstomia with a whistling-face appearance, an H- or V-shaped chin defect, prominent nasolabial folds, and two or more contractures of the hands and feet.</p>
+<p>The mechanism is dominant-negative at the level of cross-bridge kinetics, and three independent lines of evidence exclude haploinsufficiency. gnomAD v4 records 130 observed heterozygous loss-of-function alleles in MYH3 against 238.0 expected (o/e 0.546, pLI 1.06e-18), so one working copy is compatible with health, while missense variation is constrained (Z = 4.57). Biallelic MYH3 null alleles produce a different, lethal recessive phenotype, CPSFS1B with pterygia and skeletal fusions (<a href="https://pubmed.ncbi.nlm.nih.gov/35484034/">PMID: 35484034</a>). Recombinant human embryonic myosin carrying each of the three FSS alleles still binds and cycles, but slows the apparent ATP hydrolysis step 5-9 fold and reduces ATPase Vmax 2-35 fold (<a href="https://pubmed.ncbi.nlm.nih.gov/26945064/">PMID: 26945064</a>). Mapping the recurrent residues onto the UniProt P11055 feature table resolves why two different substitutions converge on one phenotype: Thr178 sits immediately N-terminal to the Walker A P-loop (GESGAGKT, residues 179-186) that coordinates the ATP phosphates, while Arg672 lies inside the annotated actin-binding region 656-678. The two hotspots damage opposite halves of the same cross-bridge cycle, and both produce a fetal sarcomere that fails to relax.</p>
+<p>The temporal behaviour of the disease follows from expression biology. MYH3 is transcriptionally silenced after birth: GTEx v8 median TPM in adult skeletal muscle is 6.2 for MYH3 against 1,068.0 for MYH2, 1,506.5 for MYH1 and 3,692.8 for MYH7, a 172 to 594-fold gap. The window of active pathogenesis therefore closes at birth, which explains a static muscle lesion, an orthopaedic rather than degenerative course, normal cognition in 32/32 strictly defined cases, and an entirely empty drug pipeline (zero interventional drug trials registered; all four FSS-specific ClinicalTrials.gov registrations terminated or withdrawn). What does progress after birth is the skeletal consequence: severe scoliosis in 85% of a strict-criteria cohort of 32, leading to thoracic restriction and restrictive lung disease, which is the mechanism in the one autopsied death. Two widely repeated claims were tested and downgraded: malignant hyperthermia susceptibility has never been genetically confirmed in FSS and has no mechanistic route from a sarcomeric motor gene, and muscle biopsy is not a diagnostic test, since the histology is non-specific fibrous replacement with normal nerves and spindles.</p>
+<hr />
+<h2>1. Disease information</h2>
+<p><strong>Overview.</strong> FSS is a very rare multiple congenital contracture syndrome. The MONDO definition reads: "A very rare, multiple congenital contractures syndrome characterized by a microstomia with a whistling appearance of the mouth, distinctive facies, club foot and joint contractures. FSS is the most severe form of distal arthrogryposis." The three cardinal abnormalities recognised since the earliest anaesthesia literature are microstomia with pouting lips, camptodactyly with ulnar deviation of the fingers, and talipes equinovarus (<a href="https://pubmed.ncbi.nlm.nih.gov/10451140/">PMID: 10451140</a>).</p>
+<p><strong>Identifiers</strong>, retrieved programmatically from MONDO via EBI OLS4 and cross-checked against Orphadata rd-cross-referencing:</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Identifier</th>
+<th>Relation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MONDO</td>
+<td><a href="http://purl.obolibrary.org/obo/MONDO_0008675" target="_blank" rel="noopener noreferrer">MONDO:0008675</a></td>
+<td>exact</td>
+</tr>
+<tr>
+<td>OMIM (phenotype)</td>
+<td>193700</td>
+<td>exact</td>
+</tr>
+<tr>
+<td>OMIM (gene)</td>
+<td>160720 (MYH3)</td>
+<td>gene</td>
+</tr>
+<tr>
+<td>Orphanet</td>
+<td><a href="https://bioregistry.io/ORPHA:2053" target="_blank" rel="noopener noreferrer">ORPHA:2053</a></td>
+<td>exact</td>
+</tr>
+<tr>
+<td>MeSH</td>
+<td>C535483</td>
+<td>exact</td>
+</tr>
+<tr>
+<td>UMLS</td>
+<td>C0265224</td>
+<td>exact</td>
+</tr>
+<tr>
+<td>MedGen</td>
+<td>120516</td>
+<td>exact</td>
+</tr>
+<tr>
+<td>SNOMED CT</td>
+<td>52616002</td>
+<td>exact</td>
+</tr>
+<tr>
+<td>NCIT</td>
+<td>C98931</td>
+<td>exact</td>
+</tr>
+<tr>
+<td>DOID</td>
+<td><a href="http://purl.obolibrary.org/obo/DOID_0111604" target="_blank" rel="noopener noreferrer">DOID:0111604</a>, <a href="http://purl.obolibrary.org/obo/DOID_0111605" target="_blank" rel="noopener noreferrer">DOID:0111605</a></td>
+<td>two entries</td>
+</tr>
+<tr>
+<td>GARD</td>
+<td>6466</td>
+<td>exact</td>
+</tr>
+<tr>
+<td>NORD</td>
+<td>1161</td>
+<td>exact</td>
+</tr>
+<tr>
+<td>ICD-10</td>
+<td>Q87.0</td>
+<td>ORPHAcode narrower than target</td>
+</tr>
+<tr>
+<td>ICD-11</td>
+<td>LD26.4Y (Foundation 1314169421)</td>
+<td>ORPHAcode narrower than target</td>
+</tr>
+<tr>
+<td>HGNC (gene)</td>
+<td><a href="https://bioregistry.io/HGNC:7573" target="_blank" rel="noopener noreferrer">HGNC:7573</a> (MYH3)</td>
+<td>causal gene</td>
+</tr>
+<tr>
+<td>Ensembl</td>
+<td>ENSG00000109063</td>
+<td></td>
+</tr>
+<tr>
+<td>UniProt</td>
+<td>P11055 (MYH3_HUMAN)</td>
+<td></td>
+</tr>
+</tbody>
+</table></div></details>
+<p><i class="fa-solid fa-triangle-exclamation"></i> Both ICD mappings are "narrower than" relations. Q87.0 is a general category for congenital malformation syndromes affecting facial appearance, and LD26.4Y is a residual "other specified" code. FSS has no dedicated ICD rubric in either revision, so administrative coding cannot identify cases, and any EHR-derived cohort will be contaminated by the whole Q87.0 group.</p>
+<p><strong>Synonyms</strong> (18 registered in MONDO): arthrogryposis distal type 2A; DA2A; FSS; craniocarpotarsal dysplasia; craniocarpotarsal dystrophy; cranio-carpo-tarsal syndrome; whistling face syndrome; whistling-face syndrome; whistling face-windmill vane hand syndrome; windmill-vane-hand syndrome; Freeman Sheldon syndrome. The craniofacial surgical literature renamed the condition <strong>Freeman-Burian syndrome (FBS)</strong> in 2019 (<a href="https://pubmed.ncbi.nlm.nih.gov/30630514/">PMID: 30630514</a>), which is not a separate MONDO term. Papers published under that name carry much of the surgical and physiotherapy evidence and must be searched separately.</p>
+<p><strong>Information source.</strong> All disease-level information in this report comes from aggregated resources (OMIM, Orphanet, HPO, ClinVar, gnomAD, GTEx, UniProt) and published case series. No EHR or registry dataset exists for FSS.</p>
+<hr />
+<h2>2. Etiology</h2>
+<p><strong>Causal factors.</strong> FSS is a monogenic Mendelian disorder. The cause is a heterozygous missense variant in the <strong>MYH3</strong> motor domain, arising de novo in roughly half of cases or inherited in an autosomal dominant pattern (<a href="https://pubmed.ncbi.nlm.nih.gov/19309503/">PMID: 19309503</a>). No infectious, toxic or metabolic cause contributes.</p>
+<p><strong>Genetic risk factors.</strong> The causal variants are the risk factors. Three recurrent alleles dominate: p.Thr178Ile, p.Arg672Cys and p.Arg672His, explaining 91% of mutation-positive FSS kindreds (<a href="https://pubmed.ncbi.nlm.nih.gov/25256237/">PMID: 25256237</a>). A molecularly confirmed case from sub-Saharan Africa carried the de novo c.2015G&gt;A (p.Arg672His) allele (<a href="https://pubmed.ncbi.nlm.nih.gov/28584669/">PMID: 28584669</a>), showing the hotspot recurs across ancestries. No susceptibility loci, GWAS signals or polygenic contribution are reported, and none would be expected for a dominant de novo missense disorder.</p>
+<p><strong>Modifier genes.</strong> <i class="fa-solid fa-circle-question"></i> None identified. Severity varies significantly by genotype within MYH3 itself (P = 0.0055, <a href="https://pubmed.ncbi.nlm.nih.gov/25256237/">PMID: 25256237</a>), with p.T178I carriers the most severely affected, so most documented variance in expression is allelic. Reduced penetrance and variable expressivity are documented in distal arthrogryposis type 2 pedigrees (<a href="https://pubmed.ncbi.nlm.nih.gov/23850728/">PMID: 23850728</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/25679999/">PMID: 25679999</a>) without an identified modifier locus.</p>
+<p><strong>Environmental risk factors.</strong> <i class="fa-solid fa-circle-xmark"></i> Not applicable. No toxin, teratogen, occupational exposure, maternal age effect or lifestyle factor is associated with FSS.</p>
+<p><strong>Protective factors.</strong> <i class="fa-solid fa-circle-xmark"></i> None known, genetic or environmental.</p>
+<p><strong>Gene-environment interactions.</strong> <i class="fa-solid fa-circle-xmark"></i> None documented. The one interaction of practical consequence is pharmacological and iatrogenic: succinylcholine and volatile halogenated anaesthetic agents administered to already contractured, fibrotic muscle have produced masseter rigidity and rhabdomyolysis described as "MH-like", discussed in section 11.</p>
+<hr />
+<h2>3. Phenotypes</h2>
+<p>All 80 HPO annotations for <a href="https://bioregistry.io/OMIM:193700" target="_blank" rel="noopener noreferrer">OMIM:193700</a> were extracted from the ontology.jax.org API and restricted to terms carrying cohort denominators with N ≥ 10. Wilson 95% confidence intervals were computed for each. Most frequency data trace to the Stevenson natural history cohort (<a href="https://pubmed.ncbi.nlm.nih.gov/16510655/">PMID: 16510655</a>).</p>
+<p>{{figure:plot_1.png|caption=Phenotype frequency profile of Freeman-Sheldon syndrome from HPO cohort-annotated terms, with Wilson 95% confidence intervals. Contractures of the fingers and motor delay are universal in the annotated cohorts, scoliosis reaches 85%, and malignant hyperthermia is annotated at 15.8% but is not genetically confirmed (see section 11).}}</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>HPO term</th>
+<th>n/N</th>
+<th>Frequency</th>
+<th>Wilson 95% CI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flexion contracture of finger</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0012785" target="_blank" rel="noopener noreferrer">HP:0012785</a></td>
+<td>28/28</td>
+<td>100%</td>
+<td>88-100</td>
+</tr>
+<tr>
+<td>Motor delay</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001270" target="_blank" rel="noopener noreferrer">HP:0001270</a></td>
+<td>28/28</td>
+<td>100%</td>
+<td>88-100</td>
+</tr>
+<tr>
+<td>Dental crowding</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000678" target="_blank" rel="noopener noreferrer">HP:0000678</a></td>
+<td>14/14</td>
+<td>100%</td>
+<td>78-100</td>
+</tr>
+<tr>
+<td>Neck joint contracture</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0005997" target="_blank" rel="noopener noreferrer">HP:0005997</a></td>
+<td>24/27</td>
+<td>88.9%</td>
+<td>72-96</td>
+</tr>
+<tr>
+<td>Wrist flexion contracture</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001239" target="_blank" rel="noopener noreferrer">HP:0001239</a></td>
+<td>23/27</td>
+<td>85.2%</td>
+<td>68-94</td>
+</tr>
+<tr>
+<td>Scoliosis</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0002650" target="_blank" rel="noopener noreferrer">HP:0002650</a></td>
+<td>22/26</td>
+<td>84.6%</td>
+<td>66-94</td>
+</tr>
+<tr>
+<td>Hip contracture</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0003273" target="_blank" rel="noopener noreferrer">HP:0003273</a></td>
+<td>15/26</td>
+<td>57.7%</td>
+<td>39-74</td>
+</tr>
+<tr>
+<td>Decreased fetal movement</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001558" target="_blank" rel="noopener noreferrer">HP:0001558</a></td>
+<td>9/17</td>
+<td>52.9%</td>
+<td>31-74</td>
+</tr>
+<tr>
+<td>Strabismus</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000486" target="_blank" rel="noopener noreferrer">HP:0000486</a></td>
+<td>12/27</td>
+<td>44.4%</td>
+<td>28-63</td>
+</tr>
+<tr>
+<td>Elbow flexion contracture</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0002987" target="_blank" rel="noopener noreferrer">HP:0002987</a></td>
+<td>11/25</td>
+<td>44.0%</td>
+<td>27-63</td>
+</tr>
+<tr>
+<td>Cryptorchidism</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000028" target="_blank" rel="noopener noreferrer">HP:0000028</a></td>
+<td>5/12</td>
+<td>41.7%</td>
+<td></td>
+</tr>
+<tr>
+<td>Recurrent respiratory infections</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0002205" target="_blank" rel="noopener noreferrer">HP:0002205</a></td>
+<td>9/27</td>
+<td>33.3%</td>
+<td>19-52</td>
+</tr>
+<tr>
+<td>Hearing impairment</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000365" target="_blank" rel="noopener noreferrer">HP:0000365</a></td>
+<td>8/27</td>
+<td>29.6%</td>
+<td></td>
+</tr>
+<tr>
+<td>Polyhydramnios</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001561" target="_blank" rel="noopener noreferrer">HP:0001561</a></td>
+<td>5/17</td>
+<td>29.4%</td>
+<td></td>
+</tr>
+<tr>
+<td>Recurrent fractures</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0002757" target="_blank" rel="noopener noreferrer">HP:0002757</a></td>
+<td>6/23</td>
+<td>26.1%</td>
+<td></td>
+</tr>
+<tr>
+<td>Knee flexion contracture</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0006380" target="_blank" rel="noopener noreferrer">HP:0006380</a></td>
+<td>7/27</td>
+<td>25.9%</td>
+<td></td>
+</tr>
+<tr>
+<td>Hernia</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0100790" target="_blank" rel="noopener noreferrer">HP:0100790</a></td>
+<td>6/26</td>
+<td>23.1%</td>
+<td></td>
+</tr>
+<tr>
+<td>Arthralgia</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0002829" target="_blank" rel="noopener noreferrer">HP:0002829</a></td>
+<td>2/11</td>
+<td>18.2%</td>
+<td></td>
+</tr>
+<tr>
+<td>Malignant hyperthermia</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0002047" target="_blank" rel="noopener noreferrer">HP:0002047</a></td>
+<td>3/19</td>
+<td>15.8%</td>
+<td>5.5-37.6</td>
+</tr>
+<tr>
+<td>Oligohydramnios</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001562" target="_blank" rel="noopener noreferrer">HP:0001562</a></td>
+<td>2/17</td>
+<td>11.8%</td>
+<td></td>
+</tr>
+<tr>
+<td>Joint dislocation</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001373" target="_blank" rel="noopener noreferrer">HP:0001373</a></td>
+<td>3/26</td>
+<td>11.5%</td>
+<td></td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Craniofacial features without denominators.</strong> These are the obligate diagnostic signs and are annotated qualitatively: whistling appearance <a href="http://purl.obolibrary.org/obo/HP_0000346" target="_blank" rel="noopener noreferrer">HP:0000346</a>, narrow mouth/microstomia <a href="http://purl.obolibrary.org/obo/HP_0000160" target="_blank" rel="noopener noreferrer">HP:0000160</a>, pursed lips <a href="http://purl.obolibrary.org/obo/HP_0000205" target="_blank" rel="noopener noreferrer">HP:0000205</a>, H-shaped chin crease <a href="http://purl.obolibrary.org/obo/HP_0011824" target="_blank" rel="noopener noreferrer">HP:0011824</a>, mask-like facies <a href="http://purl.obolibrary.org/obo/HP_0000298" target="_blank" rel="noopener noreferrer">HP:0000298</a>, blepharophimosis <a href="http://purl.obolibrary.org/obo/HP_0000581" target="_blank" rel="noopener noreferrer">HP:0000581</a>, deep-set eyes <a href="http://purl.obolibrary.org/obo/HP_0000490" target="_blank" rel="noopener noreferrer">HP:0000490</a>, long philtrum <a href="http://purl.obolibrary.org/obo/HP_0000343" target="_blank" rel="noopener noreferrer">HP:0000343</a>, micrognathia <a href="http://purl.obolibrary.org/obo/HP_0000347" target="_blank" rel="noopener noreferrer">HP:0000347</a>, high palate <a href="http://purl.obolibrary.org/obo/HP_0000218" target="_blank" rel="noopener noreferrer">HP:0000218</a>.</p>
+<p><strong>Phenotype characteristics.</strong> Onset is congenital in every case; contractures "are most severe at birth and non-progressive" (<a href="https://pubmed.ncbi.nlm.nih.gov/19309503/">PMID: 19309503</a>). Severity is variable and tracks genotype. The primary muscle lesion is stable. Secondary skeletal deformity progresses, because a fixed contracture deforms a growing spine. Duration is lifelong.</p>
+<p><strong>Motor delay is mechanical, not cognitive.</strong> Motor delay is annotated at 28/28 and children walked at a mean age of 19 months, yet "All individuals were cognitively normal" (0/32 cognitive impairment, Wilson CI 0.0-10.7, <a href="https://pubmed.ncbi.nlm.nih.gov/16510655/">PMID: 16510655</a>) and "Neuro-cognitive function is not impaired" (<a href="https://pubmed.ncbi.nlm.nih.gov/30630514/">PMID: 30630514</a>). This is the single most useful discriminator from the syndromes that mimic FSS.</p>
+<p><strong>Quality of life.</strong> <i class="fa-solid fa-triangle-exclamation"></i> No EQ-5D, SF-36 or PROMIS data exist. The only registered quality-of-life study, NCT01307475 <em>Study of Quality of Life in Freeman-Sheldon Syndrome and Related Conditions</em>, was TERMINATED. A systematic review protocol for psychosocial problems in non-intellectually impairing craniofacial conditions was registered as part of FBS guideline development (PROSPERO CRD42018093021, <a href="https://pubmed.ncbi.nlm.nih.gov/31133050/">PMID: 31133050</a>), which states that research quality in this area is "fraught with methodological problems, inconsistencies, and considerable knowledge gaps". Functional impact is inferable from the hard outcomes: approximately 80% require ambulation-assist devices and a mean of approximately 10 surgeries are performed per child.</p>
+<hr />
+<h2>4. Genetic and molecular information</h2>
+<p><strong>Causal gene.</strong> MYH3, <a href="https://bioregistry.io/HGNC:7573" target="_blank" rel="noopener noreferrer">HGNC:7573</a>, NCBI Gene 4621, Ensembl ENSG00000109063, UniProt P11055, OMIM gene 160720, locus 17p13.1, chr17:10,628,526-10,657,309 (minus strand, GRCh38). The protein is myosin-3, 1,940 residues, 223.9 kDa.</p>
+<p><strong>Variant classification in ClinVar.</strong> The full classification spectrum was retrieved by E-utilities esearch (record counts, not unique alleles).</p>
+<p>{{figure:plot_6.png|caption=MYH3 variant classification in ClinVar. Variants of uncertain significance outnumber pathogenic plus likely pathogenic records 5.9 to 1, and only 8.3% of classified records are actionable as disease-causing.}}</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Classification</th>
+<th>Records</th>
+<th>Share of classified</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pathogenic</td>
+<td>80</td>
+<td>4.0%</td>
+</tr>
+<tr>
+<td>Likely pathogenic</td>
+<td>85</td>
+<td>4.3%</td>
+</tr>
+<tr>
+<td>Uncertain significance</td>
+<td>980</td>
+<td>49.3%</td>
+</tr>
+<tr>
+<td>Likely benign</td>
+<td>672</td>
+<td>33.8%</td>
+</tr>
+<tr>
+<td>Benign</td>
+<td>171</td>
+<td>8.6%</td>
+</tr>
+<tr>
+<td><strong>Classified subtotal</strong></td>
+<td><strong>1,988</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>Total MYH3 records</td>
+<td>2,031</td>
+<td></td>
+</tr>
+</tbody>
+</table></div></details>
+<p>Of these, 214 records are annotated to Freeman-Sheldon syndrome. VUS outnumber pathogenic plus likely pathogenic by <strong>5.9 to 1</strong>, and only 165/1,988 (8.3%) are actionable as disease-causing.</p>
+<p><i class="fa-solid fa-lightbulb"></i> <strong>Interpretation rule for a knowledge base.</strong> A novel missense variant in MYH3 is, by base rates alone, about six times more likely to be a VUS than to be classified pathogenic, because MYH3 is a large gene sequenced on broad arthrogryposis panels and most of its observed missense variation is incidental. FSS stays molecularly tractable because it rarely requires novel interpretation: the hotspot alleles are already classified, absent from population databases, and recur independently across unrelated families, satisfying PS1/PM5 (same or different substitution at a known pathogenic residue), PM2 (absence from controls) and PS2 (de novo with confirmed parentage) at once. A hotspot allele at Thr178 or Arg672 in a child meeting strict clinical criteria is diagnostic. A novel MYH3 missense variant elsewhere should be treated as a VUS pending segregation or functional data. A heterozygous truncating MYH3 variant should not be called causal for FSS at all, since those are the alleles that produce recessive CPSFS1B when biallelic and are carried without a dominant phenotype.</p>
+<p><strong>Variant type.</strong> Dominant FSS alleles are exclusively missense, located in the myosin motor domain (residues 86-779). The recessive arm uses frameshift, nonsense and splice-site alleles.</p>
+<p><strong>Allele frequency.</strong> The recurrent FSS alleles are absent from gnomAD. Carrier frequency is not an applicable concept for a dominant de novo missense disorder.</p>
+<p><strong>Population constraint.</strong> gnomAD v4 for ENSG00000109063:</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Observed</th>
+<th>Expected</th>
+<th>o/e (90% CI)</th>
+<th>Z</th>
+<th>pLI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Loss of function</td>
+<td>130</td>
+<td>238.0</td>
+<td>0.546 (0.474-0.632)</td>
+<td>5.94</td>
+<td>1.06e-18</td>
+</tr>
+<tr>
+<td>Missense</td>
+<td>1,853</td>
+<td>2,374.9</td>
+<td>0.780 (0.751-0.811)</td>
+<td>4.57</td>
+<td></td>
+</tr>
+<tr>
+<td>Synonymous</td>
+<td></td>
+<td></td>
+<td></td>
+<td>0.86</td>
+<td></td>
+</tr>
+</tbody>
+</table></div></details>
+<p>The synonymous Z of 0.86 confirms no systematic coverage artefact. A missense Z of 4.57 against a near-zero pLI is the constraint signature of a gene whose dominant disease alleles are missense.</p>
+<p><strong>Somatic versus germline.</strong> All FSS variants are germline, either de novo in the proband or inherited. No somatic or mosaic FSS is described in the proband. Germline mosaicism in a transmitting parent is documented within the distal arthrogryposis group (<a href="https://pubmed.ncbi.nlm.nih.gov/25679999/">PMID: 25679999</a>). COSMIC has no FSS relevance.</p>
+<p><strong>Functional consequence.</strong> Dominant-negative or gain-of-function at the level of cross-bridge kinetics. Mutant heavy chains co-assemble into thick filaments with wild-type chains and act as a drag on relaxation. Three convergent arguments exclude loss of function: 130 heterozygous LoF carriers exist in gnomAD without an FSS phenotype; biallelic MYH3 nulls cause a different lethal disease; and the mutant motor still binds and cycles in vitro, since "These mutations therefore seriously disrupt myosin function" (<a href="https://pubmed.ncbi.nlm.nih.gov/26945064/">PMID: 26945064</a>) without abolishing it.</p>
+<p><strong>The MYH3 allelic series.</strong> The same locus supports two mechanisms and a severity gradient.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Disorder</th>
+<th>Inheritance</th>
+<th>Variant class</th>
+<th>Representative allele</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DA1</td>
+<td>AD</td>
+<td>missense</td>
+<td>p.Phe437Ile</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/21531865/">PMID: 21531865</a></td>
+</tr>
+<tr>
+<td>DA2B (Sheldon-Hall)</td>
+<td>AD</td>
+<td>missense</td>
+<td>p.Ala234Thr</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/29314551/">PMID: 29314551</a></td>
+</tr>
+<tr>
+<td>DA2A (Freeman-Sheldon)</td>
+<td>AD</td>
+<td>missense</td>
+<td>p.Thr178Ile, p.Arg672Cys/His</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/25256237/">PMID: 25256237</a></td>
+</tr>
+<tr>
+<td>CPSFS1A</td>
+<td>AD</td>
+<td>in-frame indel</td>
+<td>p.E1015_D1016delinsVNLF</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/32767732/">PMID: 32767732</a></td>
+</tr>
+<tr>
+<td>CPSFS1B (lethal)</td>
+<td>AR</td>
+<td>biallelic LoF</td>
+<td>homozygous frameshift/nonsense</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/35484034/">PMID: 35484034</a></td>
+</tr>
+<tr>
+<td>Recessive DA without CPSFS features</td>
+<td>AR</td>
+<td>biallelic missense</td>
+<td>p.Glu1149Lys, p.Leu1587Pro</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/38856159/">PMID: 38856159</a></td>
+</tr>
+</tbody>
+</table></div></details>
+<p>Transgenic Drosophila carrying the orthologous DA1 (F437I) and DA2B (A234T) substitutions reproduced the human severity ordering: "DA2B flies showed dramatically stronger phenotypic defects compared to DA1 flies, mirroring the human condition" (<a href="https://pubmed.ncbi.nlm.nih.gov/32799913/">PMID: 32799913</a>). On the recessive arm, minigene assays showed that a missense plus extended splice site combination "resulted in aberrant splicing, likely resulting in near complete loss of full-length MYH3 transcript" (<a href="https://pubmed.ncbi.nlm.nih.gov/35484034/">PMID: 35484034</a>). A hypomorphic promoter-region allele c.-9+1G&gt;A appears in trans in recessive cases mimicking Escobar variant multiple pterygium syndrome, with the diagnostic caveat that it "might remain undetected by routine exome sequenc[ing]" (<a href="https://pubmed.ncbi.nlm.nih.gov/32902138/">PMID: 32902138</a>).</p>
+<p><strong>Genetic heterogeneity of the clinical phenotype.</strong> A Chinese family meeting classical strict FSS criteria had no MYH3 mutation and instead segregated TNNI2 c.493A&gt;T (p.Ile165Phe), "located in the C-terminal region, which is critical for proper protein function" (<a href="https://pubmed.ncbi.nlm.nih.gov/23850728/">PMID: 23850728</a>). The 93% MYH3 yield in strict DA2A contrasts with roughly 50% explained by MYH3, TNNI2 or TNNT3 in Sheldon-Hall syndrome (<a href="https://pubmed.ncbi.nlm.nih.gov/19309503/">PMID: 19309503</a>), confirming that strict FSS is close to a single-gene disorder while the broader distal arthrogryposis label is not.</p>
+<p><strong>Epigenetics.</strong> <i class="fa-solid fa-circle-xmark"></i> No DNA methylation, histone modification or chromatin study of FSS exists. The one relevant transcriptional fact is developmental: MYH3 is silenced at birth as part of the normal developmental myosin isoform switch, which has not been studied epigenetically in FSS patients.</p>
+<p><strong>Chromosomal abnormalities.</strong> <i class="fa-solid fa-circle-xmark"></i> Not applicable. FSS is not caused by aneuploidy, translocation, inversion or copy number change. Chromosomal microarray and karyotyping have no diagnostic role.</p>
+<hr />
+<h2>5. Environmental information</h2>
+<p><i class="fa-solid fa-circle-xmark"></i> <strong>Environmental factors: not applicable.</strong> No toxin, radiation, pollutant or occupational exposure is implicated. CTD records no environmental chemical association with FSS.</p>
+<p><i class="fa-solid fa-circle-xmark"></i> <strong>Lifestyle factors: not applicable.</strong> No smoking, diet, exercise or alcohol association. Maternal lifestyle during pregnancy has no documented effect on the FSS phenotype.</p>
+<p><i class="fa-solid fa-circle-xmark"></i> <strong>Infectious agents: not applicable.</strong> FSS is a germline Mendelian disorder with no infectious trigger and no transmission.</p>
+<p>The one modifiable external variable is iatrogenic: the choice of anaesthetic agent and airway technique, covered in sections 11 and 12.</p>
+<hr />
+<h2>6. Mechanism and pathophysiology</h2>
+<h3>Ordered causal chain</h3>
+<ol>
+<li>A heterozygous missense variant arises in <strong>MYH3</strong>, de novo in approximately half of cases, or is inherited from an affected or minimally expressing parent. <em>(Demonstrated: <a href="https://pubmed.ncbi.nlm.nih.gov/19309503/">PMID: 19309503</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/25256237/">PMID: 25256237</a>)</em></li>
+<li>The variant <strong>leads to</strong> a single amino acid substitution in the myosin motor domain (residues 86-779), at the nucleotide pocket (Thr178) or the actin interface (Arg672). <em>(Demonstrated by sequence mapping against UniProt P11055)</em></li>
+<li>The mutant heavy chain <strong>is</strong> translated and assembles into fetal sarcomeres alongside wild-type chains, since the protein is made and the gene is not LoF-intolerant. <em>(Inferred from gnomAD constraint and from <a href="https://pubmed.ncbi.nlm.nih.gov/32767732/">PMID: 32767732</a>, where western blot and pathological staining of an affected fetus showed no significant abnormality)</em></li>
+<li>Incorporation <strong>results in</strong> altered cross-bridge kinetics. <strong>The mechanism branches here:</strong></li>
+<li><strong>4a. P-loop branch (T178I).</strong> Thr178 abuts the Walker A motif GESGAGKT at 179-186, so the substitution <strong>leads to</strong> disturbed coordination of the ATP beta- and gamma-phosphates and <strong>results in</strong> slowed ATP hydrolysis, measured at 5-9 fold, with ATPase Vmax reduced 2-35 fold. <em>(Demonstrated in vitro: <a href="https://pubmed.ncbi.nlm.nih.gov/26945064/">PMID: 26945064</a>)</em></li>
+<li><strong>4b. Actin-interface branch (R672C/H).</strong> Arg672 lies inside the actin-binding region 656-678, so the substitution <strong>leads to</strong> enhanced actin affinity in the post-hydrolysis state and <strong>results in</strong> delayed cross-bridge detachment. <em>(Demonstrated in patient muscle: <a href="https://pubmed.ncbi.nlm.nih.gov/25740846/">PMID: 25740846</a>; mechanism corroborated in Drosophila: <a href="https://pubmed.ncbi.nlm.nih.gov/32799913/">PMID: 32799913</a>)</em></li>
+<li>Both branches <strong>converge on</strong> a prolonged attached state: "a small subpopulation of myosin cross-bridges with greatly reduced detachment kinetics, resulting in a slower and less complete deactivation of thin filaments at the end of contractions" (<a href="https://pubmed.ncbi.nlm.nih.gov/25740846/">PMID: 25740846</a>). <em>(Convergence inferred; each branch separately demonstrated)</em></li>
+<li>Failure to deactivate <strong>results in</strong> sustained residual tension and shortening of fetal muscle during the morphogenetic window, which <strong>leads to</strong> reduced fetal movement (decreased fetal movement <a href="http://purl.obolibrary.org/obo/HP_0001558" target="_blank" rel="noopener noreferrer">HP:0001558</a> in 9/17). <em>(Inferred in humans from the clinical observation of reduced movement)</em></li>
+<li>Reduced fetal movement and sustained shortening <strong>lead to</strong> failure of normal joint cavitation and fixed congenital contractures of the distal limbs, face and neck. <em>(Demonstrated clinically; mechanism supported by <a href="https://pubmed.ncbi.nlm.nih.gov/26180627/">PMID: 26180627</a>, where mutations in MYH3 or MYH8 cause contractures and orofacial dysmorphism, "supporting the importance of muscle contractile activity and body movements in joint development and in shaping the form of the face during fetal development")</em></li>
+<li>In parallel, the affected muscle <strong>undergoes</strong> fibrous replacement: "White fibrous tissue within histologically normal muscle fibres and complete replacement of muscle by fibrous tissue, which behaves like tendinous tissue" (<a href="https://pubmed.ncbi.nlm.nih.gov/30630514/">PMID: 30630514</a>), with nerves and spindles normal (<a href="https://pubmed.ncbi.nlm.nih.gov/4115001/">PMID: 4115001</a>). <em>(Demonstrated histologically)</em></li>
+<li>The anatomical distribution <strong>is determined by</strong> which muscles express embryonic myosin longest, since developmental myosins "persist throughout adult stages in specialized muscles, such as the extraocular and jaw-closing muscles, and in the intrafusal fibers of the muscle spindles" (<a href="https://pubmed.ncbi.nlm.nih.gov/26180627/">PMID: 26180627</a>). <em>(Inferred: the correspondence between persistent-expression muscles and worst-affected muscles is strong but has not been tested directly)</em></li>
+<li>At birth, MYH3 <strong>is silenced</strong> (6.2 TPM against 1,068.0-3,692.8 for adult isoforms), which <strong>results in</strong> a static primary lesion and closes the therapeutic window for any agent acting on the mutant motor. <em>(Demonstrated: GTEx v8; clinically confirmed, "the contractures are most severe at birth and non-progressive", <a href="https://pubmed.ncbi.nlm.nih.gov/19309503/">PMID: 19309503</a>)</em></li>
+<li><strong>Secondary branch, axial.</strong> Fixed contracture of axial muscle in a growing child <strong>leads to</strong> severe scoliosis in 85%, which <strong>leads to</strong> thoracic restriction, which <strong>results in</strong> restrictive lung disease, pulmonary and thoracic hypoplasia, and recurrent respiratory infection (33%). This is the mortality branch: autopsy in a 2-month-old who died 13 days after canthoplasty "demonstrated the hypoplasia of the lungs and thorax, atelectasis and bronchitis" (<a href="https://pubmed.ncbi.nlm.nih.gov/12134659/">PMID: 12134659</a>). <em>(Demonstrated)</em></li>
+<li><strong>Secondary branch, craniofacial.</strong> Microstomia, micrognathia, high-arched palate and short webbed neck <strong>lead to</strong> a difficult airway and feeding failure, which <strong>result in</strong> nasogastric feeding in 45% and gastrostomy in 17%, and contribute to anaesthetic or surgical complications in 50%. <em>(Demonstrated: <a href="https://pubmed.ncbi.nlm.nih.gov/16510655/">PMID: 16510655</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/12134659/">PMID: 12134659</a>)</em></li>
+</ol>
+<pre><code class="language-dot">digraph fss {
+  rankdir=LR;
+  &quot;MYH3 missense\nde novo ~50%&quot; -&gt; &quot;Substitution in\nmotor domain\n86-779&quot;;
+  &quot;Substitution in\nmotor domain\n86-779&quot; -&gt; &quot;Assembly into\nfetal sarcomere&quot;;
+  &quot;Assembly into\nfetal sarcomere&quot; -&gt; &quot;T178I\nP-loop 179-186&quot;;
+  &quot;Assembly into\nfetal sarcomere&quot; -&gt; &quot;R672C/H\nactin site 656-678&quot;;
+  &quot;T178I\nP-loop 179-186&quot; -&gt; &quot;ATP hydrolysis\nslowed 5-9x&quot;;
+  &quot;R672C/H\nactin site 656-678&quot; -&gt; &quot;Detachment\ndelayed&quot;;
+  &quot;ATP hydrolysis\nslowed 5-9x&quot; -&gt; &quot;Prolonged attached\nstate, failure\nto relax&quot;;
+  &quot;Detachment\ndelayed&quot; -&gt; &quot;Prolonged attached\nstate, failure\nto relax&quot;;
+  &quot;Prolonged attached\nstate, failure\nto relax&quot; -&gt; &quot;Reduced fetal\nmovement 53%&quot; [style=dashed];
+  &quot;Reduced fetal\nmovement 53%&quot; -&gt; &quot;Failed joint\ncavitation&quot; [style=dashed];
+  &quot;Failed joint\ncavitation&quot; -&gt; &quot;Fixed congenital\ncontractures&quot;;
+  &quot;Prolonged attached\nstate, failure\nto relax&quot; -&gt; &quot;Fibrous replacement\nof muscle&quot;;
+  &quot;Fibrous replacement\nof muscle&quot; -&gt; &quot;Fixed congenital\ncontractures&quot;;
+  &quot;Fixed congenital\ncontractures&quot; -&gt; &quot;Scoliosis 85%&quot;;
+  &quot;Scoliosis 85%&quot; -&gt; &quot;Thoracic restriction&quot;;
+  &quot;Thoracic restriction&quot; -&gt; &quot;Restrictive lung\ndisease, death&quot;;
+  &quot;Fixed congenital\ncontractures&quot; -&gt; &quot;Microstomia,\nmicrognathia&quot;;
+  &quot;Microstomia,\nmicrognathia&quot; -&gt; &quot;Difficult airway,\nfeeding failure&quot;;
+  &quot;MYH3 silenced\nat birth 172-594x&quot; -&gt; &quot;Static primary\nlesion, no\ndrug target&quot;;
+}
+</code></pre>
+<p>{{figure:plot_2.png|caption=The recurrent FSS variants mapped onto the MYH3 domain architecture. Thr178 sits immediately N-terminal to the Walker A P-loop (GESGAGKT, residues 179-186) that coordinates ATP phosphates, and Arg672 lies inside the annotated actin-binding region 656-678. The two hotspots act on opposite halves of the same cross-bridge cycle.}}</p>
+<h3>Detail by category</h3>
+<p><strong>Protein dysfunction.</strong> UniProt P11055 feature table: myosin N-terminal SH3-like domain 33-82; motor domain 86-779; IQ domain 782-811 (light chain binding); coiled-coil rod 840-1933; nucleotide binding site 179-186; actin-binding regions 656-678 and 758-772. Sequence verification confirmed the wild-type identity of every residue in the allelic series: position 178 = T, 234 = A, 437 = F, 672 = R, 1149 = E, 1587 = L (6/6 match). Residues 174-190 read SILITGESGAGKTVNTK, placing the canonical Walker A motif at 179-186 with Thr178 immediately adjacent. Residues 656-678 read LNKLMSNLRTTHPHFVRCIIPNE, placing Arg672 inside the actin-binding region. <i class="fa-solid fa-triangle-exclamation"></i> These structural assignments are predictions from domain annotation; no solved structure of a mutant human MYH3 motor domain exists.</p>
+<p><strong>Molecular pathways and cellular processes.</strong> The affected pathway is the actomyosin cross-bridge cycle itself. No Wnt, MAPK, mTOR or PI3K-AKT involvement is reported. Relevant GO biological processes: muscle filament sliding <a href="http://purl.obolibrary.org/obo/GO_0030049" target="_blank" rel="noopener noreferrer">GO:0030049</a>, skeletal muscle contraction <a href="http://purl.obolibrary.org/obo/GO_0003009" target="_blank" rel="noopener noreferrer">GO:0003009</a>, sarcomere organization <a href="http://purl.obolibrary.org/obo/GO_0045214" target="_blank" rel="noopener noreferrer">GO:0045214</a>, face morphogenesis <a href="http://purl.obolibrary.org/obo/GO_0060325" target="_blank" rel="noopener noreferrer">GO:0060325</a>, embryonic limb morphogenesis <a href="http://purl.obolibrary.org/obo/GO_0030326" target="_blank" rel="noopener noreferrer">GO:0030326</a>. The last two are already annotated to MYH3 in UniProt and name exactly the two affected body regions. GO molecular functions: ATP hydrolysis activity <a href="http://purl.obolibrary.org/obo/GO_0016887" target="_blank" rel="noopener noreferrer">GO:0016887</a>, actin filament binding <a href="http://purl.obolibrary.org/obo/GO_0051015" target="_blank" rel="noopener noreferrer">GO:0051015</a>, ATP binding <a href="http://purl.obolibrary.org/obo/GO_0005524" target="_blank" rel="noopener noreferrer">GO:0005524</a>, calmodulin binding.</p>
+<p><strong>Metabolic changes.</strong> <i class="fa-solid fa-circle-xmark"></i> None reported. No alteration of energy, lipid or amino acid metabolism is documented. CHEBI entities relevant to the mechanism are the substrate and products of the motor, ATP (<a href="http://purl.obolibrary.org/obo/CHEBI_15422" target="_blank" rel="noopener noreferrer">CHEBI:15422</a>), ADP (<a href="http://purl.obolibrary.org/obo/CHEBI_16761" target="_blank" rel="noopener noreferrer">CHEBI:16761</a>) and phosphate (<a href="http://purl.obolibrary.org/obo/CHEBI_18367" target="_blank" rel="noopener noreferrer">CHEBI:18367</a>), and the triggering anaesthetic agents conventionally avoided, succinylcholine (<a href="http://purl.obolibrary.org/obo/CHEBI_9391" target="_blank" rel="noopener noreferrer">CHEBI:9391</a>) and halogenated volatile agents.</p>
+<p><strong>Immune system involvement.</strong> <i class="fa-solid fa-circle-xmark"></i> None. FSS has no autoimmune, immunodeficiency or chronic inflammatory component. Recurrent respiratory infection in 33% is mechanical, following thoracic restriction and impaired airway clearance.</p>
+<p><strong>Tissue damage mechanism.</strong> Fibrosis. The most constant pathological feature in arthrogryposis specimens was "a disorganization of the muscle fibres and fascicles by severe fibrosis" with nerves and spindles normal in all specimens (<a href="https://pubmed.ncbi.nlm.nih.gov/4115001/">PMID: 4115001</a>). No oxidative stress, ischaemic or necrotic mechanism is documented.</p>
+<p><strong>Molecular profiling.</strong> <i class="fa-solid fa-triangle-exclamation"></i> No FSS-specific transcriptomic, proteomic, metabolomic, lipidomic, single-cell or spatial dataset exists in GEO, ArrayExpress, PRIDE, MetaboLights or the Human Cell Atlas. The transcriptomic evidence used here is reference-tissue data from GTEx. No CRISPR or RNAi functional screen has been run on the FSS alleles.</p>
+<p>{{figure:plot_3.png|caption=GTEx adult expression of MYH3 across 54 tissues. The median across all tissues is 3.15 TPM with a maximum of 17.2 TPM in testis, so no adult tissue shows meaningful embryonic myosin expression.}}</p>
+<p>{{figure:plot_4.png|caption=Postnatal silencing of MYH3 in GTEx adult skeletal muscle. MYH3 at 6.2 TPM sits 172-fold below MYH2, 242-fold below MYH1 and 594-fold below MYH7, which explains the congenital non-progressive course and the absence of a postnatal drug target.}}</p>
+<hr />
+<h2>7. Anatomical structures affected</h2>
+<p>All UBERON and CL identifiers were resolved through EBI OLS4 and verified by canonical IRI lookup, since free-text search returned wrong-granularity terms for several anatomical concepts.</p>
+<p><strong>Primary structures.</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Structure</th>
+<th>UBERON</th>
+<th>Clinical correlate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Skeletal muscle tissue</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0001134" target="_blank" rel="noopener noreferrer">UBERON:0001134</a></td>
+<td>the primary affected tissue</td>
+</tr>
+<tr>
+<td>Face</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0001456" target="_blank" rel="noopener noreferrer">UBERON:0001456</a></td>
+<td>mask-like facies, nasolabial folds</td>
+</tr>
+<tr>
+<td>Mouth</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0000165" target="_blank" rel="noopener noreferrer">UBERON:0000165</a></td>
+<td>microstomia</td>
+</tr>
+<tr>
+<td>Orbicularis oris muscle</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0010933" target="_blank" rel="noopener noreferrer">UBERON:0010933</a></td>
+<td>whistling-face appearance, pursed lips</td>
+</tr>
+<tr>
+<td>Masseter muscle</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0001597" target="_blank" rel="noopener noreferrer">UBERON:0001597</a></td>
+<td>jaw-closing, retains developmental myosin</td>
+</tr>
+<tr>
+<td>Extraocular muscle (verified exemplars: superior oblique <a href="http://purl.obolibrary.org/obo/UBERON_0006321" target="_blank" rel="noopener noreferrer">UBERON:0006321</a>, medial rectus <a href="http://purl.obolibrary.org/obo/UBERON_0001602" target="_blank" rel="noopener noreferrer">UBERON:0001602</a>)</td>
+<td></td>
+<td>strabismus 42%</td>
+</tr>
+<tr>
+<td>Eyelid</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0001711" target="_blank" rel="noopener noreferrer">UBERON:0001711</a></td>
+<td>blepharophimosis</td>
+</tr>
+<tr>
+<td>Tongue</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0001723" target="_blank" rel="noopener noreferrer">UBERON:0001723</a></td>
+<td>feeding and speech difficulty</td>
+</tr>
+<tr>
+<td>Soft palate</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0001733" target="_blank" rel="noopener noreferrer">UBERON:0001733</a></td>
+<td>high-arched palate</td>
+</tr>
+<tr>
+<td>Mandible</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0001684" target="_blank" rel="noopener noreferrer">UBERON:0001684</a></td>
+<td>micrognathia, H- or V-shaped chin defect</td>
+</tr>
+<tr>
+<td>Forehead</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0008200" target="_blank" rel="noopener noreferrer">UBERON:0008200</a></td>
+<td></td>
+</tr>
+<tr>
+<td>Neck</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0000974" target="_blank" rel="noopener noreferrer">UBERON:0000974</a></td>
+<td>short webbed neck, contracture 88.9%</td>
+</tr>
+<tr>
+<td>Limb</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0002101" target="_blank" rel="noopener noreferrer">UBERON:0002101</a></td>
+<td></td>
+</tr>
+<tr>
+<td>Manus (hand)</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0002398" target="_blank" rel="noopener noreferrer">UBERON:0002398</a></td>
+<td>windmill-vane hand</td>
+</tr>
+<tr>
+<td>Pes (foot)</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0002387" target="_blank" rel="noopener noreferrer">UBERON:0002387</a></td>
+<td>talipes equinovarus</td>
+</tr>
+<tr>
+<td>Manual digit</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0002389" target="_blank" rel="noopener noreferrer">UBERON:0002389</a></td>
+<td>camptodactyly, ulnar deviation</td>
+</tr>
+<tr>
+<td>Tendon</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0000043" target="_blank" rel="noopener noreferrer">UBERON:0000043</a></td>
+<td>fibrous tissue behaving as tendon</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><i class="fa-solid fa-triangle-exclamation"></i> <a href="http://purl.obolibrary.org/obo/UBERON_0001602" target="_blank" rel="noopener noreferrer">UBERON:0001602</a> is medial rectus, not a generic extraocular muscle term. The two extraocular terms above are verified exemplars; a generic parent term was not confidently resolved.</p>
+<p><strong>Secondary structures.</strong> Vertebral column <a href="http://purl.obolibrary.org/obo/UBERON_0001130" target="_blank" rel="noopener noreferrer">UBERON:0001130</a> (severe scoliosis 85%, <a href="https://pubmed.ncbi.nlm.nih.gov/16510655/">PMID: 16510655</a>); thoracic cavity <a href="http://purl.obolibrary.org/obo/UBERON_0002224" target="_blank" rel="noopener noreferrer">UBERON:0002224</a> and lung <a href="http://purl.obolibrary.org/obo/UBERON_0002048" target="_blank" rel="noopener noreferrer">UBERON:0002048</a> (restrictive lung disease, pulmonary and thoracic hypoplasia at autopsy, <a href="https://pubmed.ncbi.nlm.nih.gov/12134659/">PMID: 12134659</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/35141063/">PMID: 35141063</a>).</p>
+<p><strong>Body systems.</strong> Musculoskeletal (primary), respiratory (secondary, mortality-generating), digestive (feeding failure), special sense organs (strabismus 42%, hearing impairment 30%), reproductive (cryptorchidism 41.7%). <i class="fa-solid fa-circle-xmark"></i> Cardiovascular, endocrine and nervous systems are not primarily affected; cognition is normal.</p>
+<p><strong>Cell types.</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Cell type</th>
+<th>CL</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Skeletal muscle fiber</td>
+<td><a href="http://purl.obolibrary.org/obo/CL_0008002" target="_blank" rel="noopener noreferrer">CL:0008002</a></td>
+<td>the affected effector cell</td>
+</tr>
+<tr>
+<td>Fast muscle cell</td>
+<td><a href="http://purl.obolibrary.org/obo/CL_0000190" target="_blank" rel="noopener noreferrer">CL:0000190</a></td>
+<td>the distal arthrogryposis genes "encode proteins of the contractile apparatus of fast twitch skeletal muscle fibers" (<a href="https://pubmed.ncbi.nlm.nih.gov/19309503/">PMID: 19309503</a>)</td>
+</tr>
+<tr>
+<td>Myoblast</td>
+<td><a href="http://purl.obolibrary.org/obo/CL_0000056" target="_blank" rel="noopener noreferrer">CL:0000056</a></td>
+<td>developmental stage expressing MYH3</td>
+</tr>
+<tr>
+<td>Myotube</td>
+<td><a href="http://purl.obolibrary.org/obo/CL_0002372" target="_blank" rel="noopener noreferrer">CL:0002372</a></td>
+<td>developmental stage expressing MYH3</td>
+</tr>
+<tr>
+<td>Skeletal muscle satellite cell</td>
+<td><a href="http://purl.obolibrary.org/obo/CL_0000594" target="_blank" rel="noopener noreferrer">CL:0000594</a></td>
+<td>MYH3 is re-expressed during regeneration</td>
+</tr>
+<tr>
+<td>Fibroblast</td>
+<td><a href="http://purl.obolibrary.org/obo/CL_0000057" target="_blank" rel="noopener noreferrer">CL:0000057</a></td>
+<td>the fibrous replacement seen histologically (<a href="https://pubmed.ncbi.nlm.nih.gov/30630514/">PMID: 30630514</a>)</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Subcellular compartments</strong> (from UniProt P11055 GO-CC): myosin filament <a href="http://purl.obolibrary.org/obo/GO_0032982" target="_blank" rel="noopener noreferrer">GO:0032982</a>, muscle myosin complex <a href="http://purl.obolibrary.org/obo/GO_0005859" target="_blank" rel="noopener noreferrer">GO:0005859</a>, myosin II complex <a href="http://purl.obolibrary.org/obo/GO_0016460" target="_blank" rel="noopener noreferrer">GO:0016460</a>, sarcomere <a href="http://purl.obolibrary.org/obo/GO_0030017" target="_blank" rel="noopener noreferrer">GO:0030017</a>, cytosol <a href="http://purl.obolibrary.org/obo/GO_0005829" target="_blank" rel="noopener noreferrer">GO:0005829</a>.</p>
+<p><strong>Lateralization.</strong> Bilateral and broadly symmetric. Talipes equinovarus, camptodactyly with ulnar deviation and microstomia are described bilaterally across the case series, and no report retrieved describes unilateral or asymmetric FSS. Scoliosis is the one asymmetric feature, being by definition a lateral curvature, and it is secondary.</p>
+<p><i class="fa-solid fa-lightbulb"></i> The distribution is explained by expression biology. MYH3 is expressed throughout fetal skeletal muscle, so the restriction needs explaining. Two factors concentrate it: the orofacial and extraocular muscles retain developmental myosin into postnatal life and therefore experience the mutant motor longest, and the distal limb muscles are small and act across joints with little mechanical redundancy, so a modest relaxation deficit during the fetal movement window translates directly into a fixed contracture.</p>
+<hr />
+<h2>8. Temporal development</h2>
+<p><strong>Onset.</strong> Congenital in every case. Prenatal onset is detectable from 18-20 weeks on anatomical ultrasound, and decreased fetal movement is reported in 9/17 (52.9%) with polyhydramnios in 29.4%. The onset pattern is chronic and intrauterine, with no acute phase.</p>
+<p><strong>Progression.</strong> The primary muscle lesion is static. "Typically, the contractures are most severe at birth and non-progressive" (<a href="https://pubmed.ncbi.nlm.nih.gov/19309503/">PMID: 19309503</a>), a statement independently explained by the GTEx finding that MYH3 is silenced postnatally. What progresses is the skeletal consequence: scoliosis develops and worsens with growth in 85%, carrying thoracic restriction behind it. Contractures can recur after surgical release, which is biomechanics and growth, not continuing myosin dysfunction. There is no staging system for FSS.</p>
+<p><strong>Course and duration.</strong> Chronic and lifelong. Not episodic, not relapsing-remitting, not degenerative.</p>
+<p><strong>Remission.</strong> <i class="fa-solid fa-circle-xmark"></i> No spontaneous remission. Treatment-induced improvement in function is achievable surgically and with physiotherapy, but the underlying anatomy does not revert.</p>
+<p><strong>Critical periods.</strong> <i class="fa-solid fa-clock"></i> The window of active pathogenesis is fetal myogenesis, the first and second trimesters, during which the mutant embryonic myosin is expressed and joint cavitation and facial form are established. This window is closed at birth and is not currently accessible to intervention. The postnatal critical periods are therapeutic: early craniofacial reconstruction and intensive physiotherapy in infancy and childhood, and spinal surveillance through the growth spurt.</p>
+<hr />
+<h2>9. Inheritance and population</h2>
+<p><strong>Prevalence.</strong> Orphadata rd-epidemiology for <a href="https://bioregistry.io/ORPHA:2053" target="_blank" rel="noopener noreferrer">ORPHA:2053</a> (retrieved programmatically): PrevalenceClass "&lt;1 / 1 000 000", PrevalenceType "Point prevalence", PrevalenceGeographic "Worldwide", PrevalenceQualification "Class only", ValidationStatus "Validated". A second validated record gives PrevalenceType "Cases/families" with a mean value of 100.0, sourced to <a href="https://pubmed.ncbi.nlm.nih.gov/19309503/">PMID: 19309503</a> and <a href="https://pubmed.ncbi.nlm.nih.gov/23277889/" target="_blank" rel="noopener noreferrer">PMID:23277889</a>. Typology "Malformation syndrome". The anaesthesia literature agrees independently: FSS "is a congenital myopathy with a reported prevalence of less than 1 per 1 million" (<a href="https://pubmed.ncbi.nlm.nih.gov/32008616/">PMID: 32008616</a>).</p>
+<p>{{figure:plot_5.png|caption=Orphanet prevalence class for Freeman-Sheldon syndrome and the quantified natural history of the Stevenson strict-criteria cohort (N = 32), with Wilson 95% confidence intervals. Scoliosis at 85% and ambulation-assist dependence at 80% dominate the prognosis, and cognitive impairment is 0/32.}}</p>
+<p><strong>Incidence.</strong> <i class="fa-solid fa-circle-xmark"></i> Not available. FSS "is an exceedingly rare congenital disorder with an unspecified prevalence" (<a href="https://pubmed.ncbi.nlm.nih.gov/35141063/">PMID: 35141063</a>). Orphanet assigns a prevalence band rather than a point estimate, and the supporting evidence is a count of published cases, so no incidence rate per 100,000 per year can be stated.</p>
+<p><strong>Inheritance pattern.</strong> Autosomal dominant. "SHS is inherited in an autosomal dominant pattern but about half the cases are sporadic" (<a href="https://pubmed.ncbi.nlm.nih.gov/19309503/">PMID: 19309503</a>), i.e. de novo in the proband. The earliest systematic report describes the same pattern: FSS is "a rare genetic disease inherited as an autosomal dominant trait in some families but showing sporadic appearance in the majority of the reported cases" (<a href="https://pubmed.ncbi.nlm.nih.gov/856233/">PMID: 856233</a>). That report also describes two affected children of normal consanguineous parents, suggesting a recessive form, which the modern MYH3 literature has since resolved into the CPSFS1B and recessive-DA arms of the allelic series.</p>
+<p><strong>Penetrance and expressivity.</strong> Reduced penetrance and variable expressivity. The distal arthrogryposes "are of variable expressivity and reduced penetrance" (<a href="https://pubmed.ncbi.nlm.nih.gov/23850728/">PMID: 23850728</a>). Two large Han Chinese DA2 families showed "incomplete penetrance and variable expressivity" (<a href="https://pubmed.ncbi.nlm.nih.gov/25679999/">PMID: 25679999</a>). The mildest documented expression is an adult family member with "isolated facial features consistent with FSS" and no limb contractures (<a href="https://pubmed.ncbi.nlm.nih.gov/23850728/">PMID: 23850728</a>).</p>
+<p><i class="fa-solid fa-triangle-exclamation"></i> <strong>Counselling trap.</strong> A parent can carry and transmit the allele while appearing unaffected on casual examination, so an apparently de novo case may be inherited from a minimally expressing parent. Parental examination with molecular testing, not pedigree inspection, settles this.</p>
+<p><strong>Germline mosaicism.</strong> Documented within the distal arthrogryposis group, where one MYBPC1 mutation was "introduced by germline mosacism" (<a href="https://pubmed.ncbi.nlm.nih.gov/25679999/">PMID: 25679999</a>). A recurrence risk of exactly zero therefore cannot be quoted to parents of a sporadic case; a small empiric risk should be stated and prenatal testing offered when the proband's variant is known.</p>
+<p><strong>Genetic anticipation.</strong> <i class="fa-solid fa-circle-xmark"></i> Not applicable. FSS is not a repeat expansion disorder.</p>
+<p><strong>Founder effects, consanguinity, carrier frequency.</strong> <i class="fa-solid fa-circle-xmark"></i> No founder effect is reported for the dominant FSS alleles. Consanguinity is relevant only to the recessive MYH3 arm (CPSFS1B, recessive DA). Carrier frequency is not an applicable concept for a dominant de novo missense disorder, and the recurrent FSS alleles are absent from gnomAD.</p>
+<p><strong>Population demographics.</strong> No ethnic or geographic concentration is documented. Molecularly confirmed cases span sub-Saharan Africa (<a href="https://pubmed.ncbi.nlm.nih.gov/28584669/">PMID: 28584669</a>), China (<a href="https://pubmed.ncbi.nlm.nih.gov/23850728/">PMID: 23850728</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/32767732/">PMID: 32767732</a>), Europe and North America. <i class="fa-solid fa-circle-xmark"></i> No sex ratio and no age distribution can be stated, because the evidence base is case counts rather than population data. Survival to reproductive age in women is documented by two independent reports of pregnancy to caesarean delivery (<a href="https://pubmed.ncbi.nlm.nih.gov/35141063/">PMID: 35141063</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/27016877/">PMID: 27016877</a>).</p>
+<hr />
+<h2>10. Diagnostics</h2>
+<p><strong>Clinical criteria.</strong> Diagnosis is clinical with molecular confirmation. The required features are "microstomia, whistling-face appearance (pursed lips), H or V-shaped chin defect, and prominent nasolabial folds" (<a href="https://pubmed.ncbi.nlm.nih.gov/30630514/">PMID: 30630514</a>) together with two or more contractures of the hands and feet (<a href="https://pubmed.ncbi.nlm.nih.gov/26494722/">PMID: 26494722</a>).</p>
+<p><i class="fa-solid fa-triangle-exclamation"></i> <strong>Criteria are applied poorly in practice.</strong> Of 73 individuals referred with a diagnosis of FSS, "Only 32 referred cases (approximately 40%) met diagnostic criteria for FSS" (<a href="https://pubmed.ncbi.nlm.nih.gov/16510655/">PMID: 16510655</a>); the exact figure is 32/73 = 43.8% (Wilson 95% CI 33.0-55.2). Any FSS literature not using strict criteria or molecular confirmation is diluted by Sheldon-Hall syndrome and other distal arthrogryposes, which biases reported frequencies toward the milder end.</p>
+<p><strong>Genetic testing.</strong> Targeted MYH3 sequencing or exome sequencing. Diagnostic yield reaches 93% in clinically defined DA2A kindreds (<a href="https://pubmed.ncbi.nlm.nih.gov/25256237/">PMID: 25256237</a>). Gene panels must be large: one recessive-DA study excluded 169 other arthrogryposis genes before accepting MYH3 (<a href="https://pubmed.ncbi.nlm.nih.gov/38856159/">PMID: 38856159</a>).</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Utility in FSS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Single gene MYH3 sequencing</td>
+<td>High when clinical criteria are strictly met; hotspot alleles are diagnostic</td>
+</tr>
+<tr>
+<td>Arthrogryposis gene panel</td>
+<td>High; required to separate FSS from TNNI2, TNNT3, TPM2, NALCN, ECEL1, RYR1, STAC3 causes</td>
+</tr>
+<tr>
+<td>Whole exome sequencing</td>
+<td>High; used in most recent cases including prenatal</td>
+</tr>
+<tr>
+<td>Whole genome sequencing</td>
+<td>Useful for the promoter-region hypomorphic allele c.-9+1G&gt;A, which "might remain undetected by routine exome sequenc[ing]" (<a href="https://pubmed.ncbi.nlm.nih.gov/32902138/">PMID: 32902138</a>)</td>
+</tr>
+<tr>
+<td>Chromosomal microarray</td>
+<td><i class="fa-solid fa-circle-xmark"></i> No role</td>
+</tr>
+<tr>
+<td>Karyotyping</td>
+<td><i class="fa-solid fa-circle-xmark"></i> No role</td>
+</tr>
+<tr>
+<td>FISH</td>
+<td><i class="fa-solid fa-circle-xmark"></i> No role</td>
+</tr>
+<tr>
+<td>Mitochondrial DNA testing</td>
+<td><i class="fa-solid fa-circle-xmark"></i> No role</td>
+</tr>
+<tr>
+<td>Repeat expansion testing</td>
+<td><i class="fa-solid fa-circle-xmark"></i> No role</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Prenatal diagnosis.</strong> Feasible and documented in three independent reports. "Prenatal diagnosis by ultrasonography is feasible at 18-24 weeks of gestation" (<a href="https://pubmed.ncbi.nlm.nih.gov/19309503/">PMID: 19309503</a>). A 19-week anatomical ultrasound showing deformities in more than two body areas prompted amniocentesis at 20 weeks, and "Complete fetal exome sequencing was a key factor in identifying the MYH3 gene mutation and confirmed that the deformities seen on ultrasound were associated with type 2A distal arthrogryposis" (<a href="https://pubmed.ncbi.nlm.nih.gov/38421226/">PMID: 38421226</a>). Two novel MYH3 missense variants, c.1024T&gt;G (p.Phe342Val) and c.3872A&gt;C (p.Gln1291Pro), were characterised prenatally with distinct phenotypes (<a href="https://pubmed.ncbi.nlm.nih.gov/37705160/">PMID: 37705160</a>). Abnormal fetal spinal segmentation and bone density on ultrasound directed WES to MYH3 in a further case (<a href="https://pubmed.ncbi.nlm.nih.gov/40600006/">PMID: 40600006</a>).</p>
+<p><strong>Imaging.</strong> Prenatal ultrasound and fetal MRI detect scoliosis, vertebral fusion, joint developmental abnormalities and clubfoot (<a href="https://pubmed.ncbi.nlm.nih.gov/40797438/">PMID: 40797438</a>). Postnatally, spine radiography is used for scoliosis surveillance and surgical planning.</p>
+<p><strong>Biopsy and pathology.</strong> <i class="fa-solid fa-circle-xmark"></i> <strong>Muscle biopsy is not a diagnostic test for FSS.</strong> The histology is non-specific: fibrous replacement of muscle with normal nerves and spindles (<a href="https://pubmed.ncbi.nlm.nih.gov/30630514/">PMID: 30630514</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/4115001/">PMID: 4115001</a>). It shows that the lesion is myogenic and not neurogenic, but cannot distinguish the arthrogryposis subtypes. In one prenatally diagnosed MYH3 case, western blot and pathological staining of skeletal muscle "did not indicate a significant change in the norm" (<a href="https://pubmed.ncbi.nlm.nih.gov/32767732/">PMID: 32767732</a>). Sequencing, not pathology, makes the diagnosis.</p>
+<p><strong>Laboratory tests and biomarkers.</strong> <i class="fa-solid fa-circle-xmark"></i> None. No biochemical biomarker, enzyme assay or metabolic screen exists for FSS. Creatine kinase is not reported as diagnostically useful. No FDA-listed biomarker. No omics-based diagnostic (RNA-seq, proteomics, metabolomics, epigenomics, liquid biopsy) is available or in development.</p>
+<p><strong>Electrophysiology.</strong> EMG and nerve conduction studies have no established diagnostic role. They are consistent with a myopathic rather than neurogenic process, which the biopsy also shows.</p>
+<p><strong>Differential diagnosis.</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Gene</th>
+<th>Distinguishing feature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sheldon-Hall syndrome (DA2B)</td>
+<td>MYH3, TNNI2, TNNT3</td>
+<td>Triangular facies with prominent nasolabial folds, no microstomia or H-shaped chin; milder</td>
+</tr>
+<tr>
+<td>Distal arthrogryposis type 1</td>
+<td>MYH3 (F437I) and others</td>
+<td>Clubfoot and mild hand contractures without facial involvement</td>
+</tr>
+<tr>
+<td>CLIFAHDD</td>
+<td>NALCN</td>
+<td>Hypotonia and developmental delay; five individuals had been "putatively diagnosed with 'DA2A with severe neurological abnormalities'" (<a href="https://pubmed.ncbi.nlm.nih.gov/25683120/">PMID: 25683120</a>)</td>
+</tr>
+<tr>
+<td>Escobar variant multiple pterygium syndrome</td>
+<td>CHRNG, recessive MYH3</td>
+<td>Pterygia; recessive MYH3 can mimic it (<a href="https://pubmed.ncbi.nlm.nih.gov/32902138/">PMID: 32902138</a>)</td>
+</tr>
+<tr>
+<td>CPSFS1A / 1B</td>
+<td>MYH3 (in-frame indel / biallelic LoF)</td>
+<td>Vertebral, carpal and tarsal fusions and pterygia, absent from FSS</td>
+</tr>
+<tr>
+<td>Native American myopathy (CMYP13)</td>
+<td>STAC3</td>
+<td>Cleft palate, ptosis, genuine malignant hyperthermia susceptibility (<a href="https://pubmed.ncbi.nlm.nih.gov/38824262/">PMID: 38824262</a>)</td>
+</tr>
+<tr>
+<td>Distal arthrogryposis type 5D</td>
+<td>ECEL1</td>
+<td>Knee extension contractures, overriding fingers (<a href="https://pubmed.ncbi.nlm.nih.gov/39681016/">PMID: 39681016</a>)</td>
+</tr>
+<tr>
+<td>RYR1-related FADS/AMC</td>
+<td>RYR1</td>
+<td>Fetal akinesia deformation sequence, cores on biopsy (<a href="https://pubmed.ncbi.nlm.nih.gov/30652412/">PMID: 30652412</a>)</td>
+</tr>
+<tr>
+<td>Arthrogryposis multiplex congenita</td>
+<td>heterogeneous</td>
+<td>Proximal as well as distal joints</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><i class="fa-solid fa-lightbulb"></i> <strong>Clean clinical discriminator.</strong> FSS has normal cognition and normal tone. An infant with the contracture-plus-face pattern together with hypotonia and global developmental delay should be tested for NALCN rather than MYH3.</p>
+<p><strong>Screening.</strong> <i class="fa-solid fa-circle-xmark"></i> Newborn screening is not applicable: the phenotype is visible at birth and there is no presymptomatic treatment. Carrier screening is not applicable to a dominant de novo missense disorder. Cascade testing is appropriate within a family once the proband's variant is known.</p>
+<hr />
+<h2>11. Outcome and prognosis</h2>
+<p>The quantitative natural history rests on a single strict-criteria cohort of 32, with Wilson 95% confidence intervals computed here.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>n/N</th>
+<th>Frequency</th>
+<th>Wilson 95% CI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Severe scoliosis</td>
+<td>27/32</td>
+<td>85%</td>
+<td>68.2-93.1</td>
+</tr>
+<tr>
+<td>Ambulation-assist device required</td>
+<td>26/32</td>
+<td>~80%</td>
+<td>64.7-91.1</td>
+</tr>
+<tr>
+<td>Anaesthetic and/or surgical complications</td>
+<td>16/32</td>
+<td>50%</td>
+<td>33.6-66.4</td>
+</tr>
+<tr>
+<td>Nasogastric supplementary feeding in infancy</td>
+<td>14/32</td>
+<td>45%</td>
+<td>28.2-60.7</td>
+</tr>
+<tr>
+<td>Strabismus</td>
+<td>13/32</td>
+<td>42%</td>
+<td>25.5-57.7</td>
+</tr>
+<tr>
+<td>Hearing loss</td>
+<td>10/32</td>
+<td>30%</td>
+<td>18.0-48.6</td>
+</tr>
+<tr>
+<td>Gastrostomy tube</td>
+<td>5/32</td>
+<td>17%</td>
+<td>6.9-31.8</td>
+</tr>
+<tr>
+<td><i class="fa-solid fa-circle-check"></i> Cognitive impairment</td>
+<td>0/32</td>
+<td>0%</td>
+<td>0.0-10.7</td>
+</tr>
+<tr>
+<td>Referral accuracy (met strict criteria)</td>
+<td>32/73</td>
+<td>43.8%</td>
+<td>33.0-55.2</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>Source: <a href="https://pubmed.ncbi.nlm.nih.gov/16510655/">PMID: 16510655</a>, which states: "Children walked by an average age of 19 months, but approximately 80% required ambulation-assist devices. An average of approximately 10 surgeries was performed on each child, and anesthetic and/or surgical complications were reported in 50% of individuals. All individuals were cognitively normal."</p>
+<p><strong>Survival and mortality.</strong> <i class="fa-solid fa-triangle-exclamation"></i> No survival rate, life expectancy figure or cohort mortality statistic exists for FSS. Survival to adulthood and to reproduction is documented (<a href="https://pubmed.ncbi.nlm.nih.gov/26494722/">PMID: 26494722</a> describes a 29-year-old; <a href="https://pubmed.ncbi.nlm.nih.gov/35141063/">PMID: 35141063</a> and <a href="https://pubmed.ncbi.nlm.nih.gov/27016877/">PMID: 27016877</a> describe caesarean deliveries; <a href="https://pubmed.ncbi.nlm.nih.gov/26174733/">PMID: 26174733</a> treated a woman at ages 24 and 28). The one documented death with autopsy is a 2-month-old boy who died 13 days after lateral canthoplasty: "Thirteen days after the operation he was found cyanotic and resuscitation was attempted but failed. Autopsy demonstrated the hypoplasia of the lungs and thorax, atelectasis and bronchitis" (<a href="https://pubmed.ncbi.nlm.nih.gov/12134659/">PMID: 12134659</a>).</p>
+<p><strong>Mortality mechanism.</strong> Respiratory. The chain runs from congenital contracture of axial muscle to severe scoliosis in 85%, to thoracic restriction, to restrictive lung disease and pulmonary hypoplasia. This is the only part of the anatomy where damage progresses after birth, and it is what generates mortality. Restrictive lung disease secondary to scoliosis is a recognised complication (<a href="https://pubmed.ncbi.nlm.nih.gov/35141063/">PMID: 35141063</a>).</p>
+<p><strong>Morbidity.</strong> A mean of approximately 10 surgeries per child, ambulation-assist dependence in 80%, feeding support in 45%, and sensory impairment (strabismus 42%, hearing loss 30%).</p>
+<p><strong>Quality of life.</strong> <i class="fa-solid fa-circle-xmark"></i> Unmeasured. No EQ-5D, SF-36 or PROMIS data.</p>
+<p><strong>Prognostic factors.</strong> Genotype is the one validated predictor: "Phenotypic severity varied significantly by genotype (P = 0.0055)" and "Individuals with p.T178I were the most severely affected with both facial contractures and congenital scoliosis" (<a href="https://pubmed.ncbi.nlm.nih.gov/25256237/">PMID: 25256237</a>). No prognostic biomarker exists.</p>
+<h3><i class="fa-solid fa-circle-xmark"></i> Malignant hyperthermia: a claim that does not hold</h3>
+<p>HPO annotates malignant hyperthermia <a href="http://purl.obolibrary.org/obo/HP_0002047" target="_blank" rel="noopener noreferrer">HP:0002047</a> at 3/19 (15.8%), and nearly every FSS anaesthesia paper repeats the warning. The claim was tested and does not survive.</p>
+<p>Across nine FSS anaesthesia reports retrieved (<a href="https://pubmed.ncbi.nlm.nih.gov/37438578/">PMID: 37438578</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/35141063/">PMID: 35141063</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/32008616/">PMID: 32008616</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/27111982/">PMID: 27111982</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/27016877/">PMID: 27016877</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/18361019/">PMID: 18361019</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/17122295/">PMID: 17122295</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/16037204/">PMID: 16037204</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/12134659/">PMID: 12134659</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/10451140/">PMID: 10451140</a>), no confirmed MH event occurred, including in cases using volatile agents. Richa and Yazbeck state the position directly: "Although an association with malignant hyperthermia has been suggested, this has not been confirmed" (<a href="https://pubmed.ncbi.nlm.nih.gov/18361019/">PMID: 18361019</a>). Hamilton and Sathyamoorthy separate the categories: challenges include "establishing IV access, intubating the trachea, risk of MH and MH-like symptoms, and postoperative pulmonary complications" (<a href="https://pubmed.ncbi.nlm.nih.gov/27111982/">PMID: 27111982</a>).</p>
+<p>The genetic counter-evidence is clean. A targeted search for arthrogryposis with genetically confirmed MH susceptibility returns only excitation-contraction coupling genes: STAC3 (<a href="https://pubmed.ncbi.nlm.nih.gov/38824262/">PMID: 38824262</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/37626540/">PMID: 37626540</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/36030003/">PMID: 36030003</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/38378040/">PMID: 38378040</a>), RYR1 (<a href="https://pubmed.ncbi.nlm.nih.gov/30652412/">PMID: 30652412</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/29169929/">PMID: 29169929</a>) and TPM2 (<a href="https://pubmed.ncbi.nlm.nih.gov/32092148/">PMID: 32092148</a>), never MYH3. "STAC3 disorder, or Native American myopathy, is characterised by congenital myopathy, hypotonia, musculoskeletal and palatal anomalies, and susceptibility to malignant hyperthermia" (<a href="https://pubmed.ncbi.nlm.nih.gov/38824262/">PMID: 38824262</a>). MYH3 encodes a sarcomeric motor acting downstream of calcium release, with no annotated function in sarcoplasmic reticulum calcium handling, so there is no mechanistic route from an embryonic myosin mutation to uncontrolled calcium efflux. Reported "MH-like" episodes, masseter rigidity and rhabdomyolysis, are better explained by succinylcholine acting on already contractured, fibrotic muscle.</p>
+<p><strong>Practical consequence.</strong> Practice is unchanged: non-triggering total intravenous anaesthesia remains the prudent default given a myopathic phenotype and a 50% complication rate. The knowledge base should record MH susceptibility as <strong>unconfirmed</strong> and should not annotate FSS with an MH pharmacogenomic risk allele. The documented and quantified perioperative hazard is the airway: "Direct laryngoscopy and the insertion of a laryngeal mask airway were impossible due to microstomia with the limited opening as anticipated" (<a href="https://pubmed.ncbi.nlm.nih.gov/12134659/">PMID: 12134659</a>), and one case required fibreoptic nasal intubation after failed Miller blade, GlideScope and laryngeal mask attempts (<a href="https://pubmed.ncbi.nlm.nih.gov/27111982/">PMID: 27111982</a>).</p>
+<hr />
+<h2>12. Treatment</h2>
+<p><i class="fa-solid fa-circle-xmark"></i> <strong>No disease-modifying therapy exists.</strong> A ClinicalTrials.gov API v2 query for "MYH3" returned zero studies. Four FSS-specific registrations exist, all observational and none completed:</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>NCT</th>
+<th>Title</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NCT01307475</td>
+<td>Study of Quality of Life in Freeman-Sheldon Syndrome and Related Conditions</td>
+<td>TERMINATED</td>
+</tr>
+<tr>
+<td>NCT01144741</td>
+<td>Survey Study and Records Review of Treatment Outcomes in Freeman-Sheldon Syndrome</td>
+<td>TERMINATED</td>
+</tr>
+<tr>
+<td>NCT01306994</td>
+<td>Study of Resting and Exercising Body Functioning in Freeman-Sheldon Syndrome and Related Conditions</td>
+<td>WITHDRAWN</td>
+</tr>
+<tr>
+<td>NCT05419245</td>
+<td>(same survey protocol)</td>
+<td>UNKNOWN</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>Interventional trials relevant to the broader arthrogryposis population are devices and rehabilitation, not drugs: NCT06192134 (continuous passive motion device), NCT04789746 (physical fitness intervention), NCT01959581 and NCT02218593 (WREX movement-enhancing exoskeleton), NCT04798378 (NuroSleeve powered brace).</p>
+<p><i class="fa-solid fa-lightbulb"></i> <strong>Why the pipeline is empty.</strong> The mechanism explains it. MYH3 is silenced after birth (6.2 TPM against 1,068.0-3,692.8 for adult isoforms), so a postnatal drug aimed at the mutant motor has essentially no target. The postnatal disease is a fixed structural consequence, fibrous replacement of muscle and deformed joints, rather than ongoing myosin dysfunction. The window that is in principle actionable, fetal myogenesis, is not currently accessible.</p>
+<p><strong>Pharmacotherapy.</strong> <i class="fa-solid fa-circle-xmark"></i> None disease-modifying. Supportive only: analgesia and treatment of respiratory infection. Dexmedetomidine was used as an adjuvant for postoperative pain in an 8-year-old undergoing atrial septal defect closure, "contributing to adequate analgesia and early extubation without causing respiratory depression" (<a href="https://pubmed.ncbi.nlm.nih.gov/37438578/">PMID: 37438578</a>).</p>
+<p><strong>Pharmacogenomics.</strong> <i class="fa-solid fa-circle-xmark"></i> No PharmGKB or CPIC entry. No validated MH pharmacogenomic annotation (see section 11). Agents avoided by convention rather than by confirmed genotype: succinylcholine, volatile halogenated agents, and dopamine antagonists (<a href="https://pubmed.ncbi.nlm.nih.gov/37438578/">PMID: 37438578</a>).</p>
+<p><strong>Gene therapy, cell therapy, RNA-based therapy, targeted therapy, immunotherapy.</strong> <i class="fa-solid fa-circle-xmark"></i> None exists or is in development for FSS, for the expression-window reason above.</p>
+<p><strong>Surgical and interventional.</strong> The main active treatment.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Intervention</th>
+<th>Evidence</th>
+<th>NCIT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Craniofacial reconstructive surgery</td>
+<td>"Optimal care seems best achieved through a combination of early craniofacial reconstructive surgery and intensive physiotherapy for most other problems" (<a href="https://pubmed.ncbi.nlm.nih.gov/30630514/">PMID: 30630514</a>)</td>
+<td>Reconstructive Surgical Procedure NCIT:C15359</td>
+</tr>
+<tr>
+<td>Muscle-sparing lip reconstruction</td>
+<td>"Using a muscle-sparing technique to reconstruct the upper and lower lips, better oral continence was achieved alongside markedly improved speech and an aesthetically pleasing result" (<a href="https://pubmed.ncbi.nlm.nih.gov/24225909/">PMID: 24225909</a>)</td>
+<td>Plastic Surgery NCIT:C15359</td>
+</tr>
+<tr>
+<td>Contracture release, clubfoot correction</td>
+<td>Mean ~10 surgeries per child (<a href="https://pubmed.ncbi.nlm.nih.gov/16510655/">PMID: 16510655</a>)</td>
+<td>Orthopedic Surgery NCIT:C15727</td>
+</tr>
+<tr>
+<td>Spinal deformity correction with preoperative halo traction</td>
+<td>In CPSFS1B: halo-gravity traction 1 week plus halo-pelvic traction 7 weeks, then posterior Smith-Peterson osteotomy, correcting scoliosis from 100° to 54° and thoracic kyphosis from -35° to 11°, with satisfactory correction and regained activities of daily living at 2 years (<a href="https://pubmed.ncbi.nlm.nih.gov/40848153/">PMID: 40848153</a>)</td>
+<td>Orthopedic Surgery NCIT:C15727</td>
+</tr>
+<tr>
+<td>Non-operative passive manipulation</td>
+<td>Performed without anaesthesia at ages 24 and 28: "To avoid possible FSS-associated complications of malignant hyperthermia and difficult intubation, and to reduce or eliminate need for surgery, we proceeded with passive manipulation without anaesthesia or sedation" (<a href="https://pubmed.ncbi.nlm.nih.gov/26174733/">PMID: 26174733</a>)</td>
+<td>Physical Therapy NCIT:C15415</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><i class="fa-solid fa-triangle-exclamation"></i> Technique matters: "Operative procedures and techniques that do not account for the unique problems of the muscle and fibrous tissue replacement have poor clinical and functional outcomes" (<a href="https://pubmed.ncbi.nlm.nih.gov/30630514/">PMID: 30630514</a>).</p>
+<p><strong>Supportive and rehabilitative.</strong> Intensive physiotherapy for limb contractures (NCIT:C15415), occupational therapy (NCIT:C15316), speech therapy, and nutritional support (nasogastric feeding 45%, gastrostomy 17%). "Despite complexities and complications, early craniofacial surgery and aggressive physiotherapy for limb contractures can achieve excellent outcomes for patients" (<a href="https://pubmed.ncbi.nlm.nih.gov/26494722/">PMID: 26494722</a>).</p>
+<p><strong>Anaesthetic management.</strong> The intervention with the clearest evidence base and the highest stakes, given a 50% complication rate.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Case</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Laryngeal mask plus propofol/nitrous oxide, non-triggering, ilioinguinal block</td>
+<td>2-year-old, inguinal hernia repair (<a href="https://pubmed.ncbi.nlm.nih.gov/10451140/">PMID: 10451140</a>)</td>
+<td>Uneventful, no MH signs, same-day discharge</td>
+</tr>
+<tr>
+<td>Folded laryngeal mask airway</td>
+<td>(<a href="https://pubmed.ncbi.nlm.nih.gov/16037204/">PMID: 16037204</a>)</td>
+<td>Reported as successful</td>
+</tr>
+<tr>
+<td>Combined spinal-epidural</td>
+<td>child with difficult airway (<a href="https://pubmed.ncbi.nlm.nih.gov/17122295/">PMID: 17122295</a>); parturient for caesarean (<a href="https://pubmed.ncbi.nlm.nih.gov/27016877/">PMID: 27016877</a>)</td>
+<td>Avoided airway instrumentation; difficult IV access and failure to identify the subarachnoid space reported</td>
+</tr>
+<tr>
+<td>Fibreoptic nasotracheal intubation</td>
+<td>2-month-old after failed laryngoscopy and LMA (<a href="https://pubmed.ncbi.nlm.nih.gov/12134659/">PMID: 12134659</a>)</td>
+<td>Successful intubation; died 13 days postoperatively of respiratory causes</td>
+</tr>
+<tr>
+<td>Non-triggering TIVA for open-heart surgery</td>
+<td>8-year-old, ASD closure (<a href="https://pubmed.ncbi.nlm.nih.gov/37438578/">PMID: 37438578</a>)</td>
+<td>Uncomplicated intubation despite microstomia; early extubation</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Treatment algorithm.</strong> Diagnose clinically against strict criteria and confirm by MYH3 sequencing or panel. Plan every anaesthetic in advance with a difficult-airway strategy including fibreoptic capability, non-triggering TIVA, and a plan for difficult venous access. Begin physiotherapy in infancy. Undertake craniofacial reconstruction early using muscle-sparing technique. Release limb contractures as function demands, accepting that recurrence with growth is expected. Monitor the spine through growth and intervene surgically for severe curves, considering preoperative traction for rigid deformity. Support feeding, and screen for strabismus and hearing loss. <i class="fa-solid fa-circle-xmark"></i> No combination therapy and no genotype-guided treatment exist, because there is no therapy to guide.</p>
+<hr />
+<h2>13. Prevention</h2>
+<p><strong>Primary prevention.</strong> <i class="fa-solid fa-circle-xmark"></i> Not possible for de novo cases, which are roughly half of all FSS. For a known carrier parent, reproductive options prevent transmission: preimplantation genetic testing or prenatal diagnosis with the family variant.</p>
+<p><strong>Secondary prevention.</strong> Prenatal detection is the operative level. Ultrasound at 18-24 weeks with fetal exome sequencing identifies affected fetuses (<a href="https://pubmed.ncbi.nlm.nih.gov/19309503/">PMID: 19309503</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/38421226/">PMID: 38421226</a>). "Prenatal ultrasound and fetal magnetic resonance imaging can reliably detect characteristic manifestations including scoliosis, joint developmental abnormalities, and clubfoot. Thus, regular prenatal surveillance plays a critical role in early disease identification" (<a href="https://pubmed.ncbi.nlm.nih.gov/40797438/">PMID: 40797438</a>). This enables informed reproductive decisions and planned delivery with neonatal airway and respiratory support available.</p>
+<p><strong>Tertiary prevention.</strong> The level with the most to offer, since the secondary complications are the ones that kill and disable.</p>
+<ul>
+<li>Spinal surveillance through growth, to intervene before a curve becomes rigid and restricts the thorax.</li>
+<li>A planned anaesthetic strategy for every procedure, given a 50% complication rate and a mean of 10 surgeries per child.</li>
+<li>Respiratory care, including immunisation against influenza and pneumococcus and prompt treatment of lower respiratory infection, given 33% recurrent respiratory infection on a restrictive chest.</li>
+<li>Nutritional support to avoid growth failure from feeding difficulty.</li>
+<li>Screening and correction of strabismus (42%) and hearing loss (30%), both of which compound the functional burden in a child with normal cognition.</li>
+</ul>
+<p><strong>Immunization.</strong> Routine childhood schedule, with particular value from respiratory vaccines given restrictive lung disease. <i class="fa-solid fa-circle-xmark"></i> No disease-specific vaccine applies.</p>
+<p><strong>Genetic counselling.</strong> Recurrence risk is 50% for an affected parent and low but not zero for apparently unaffected parents of a sporadic case, because germline mosaicism is documented in this disease group (<a href="https://pubmed.ncbi.nlm.nih.gov/25679999/">PMID: 25679999</a>) and because a minimally expressing parent may carry the allele (<a href="https://pubmed.ncbi.nlm.nih.gov/23850728/">PMID: 23850728</a>). Parental molecular testing rather than examination settles the distinction. Prenatal molecular diagnosis is offered when the proband's variant is known. One reported CPSFS1A family used this pathway with selective termination after a genetically affected fetus was identified (<a href="https://pubmed.ncbi.nlm.nih.gov/32767732/">PMID: 32767732</a>).</p>
+<p><strong>Behavioural and public health interventions, environmental interventions, prophylaxis.</strong> <i class="fa-solid fa-circle-xmark"></i> Not applicable. There is no modifiable environmental risk and no prophylactic medication.</p>
+<hr />
+<h2>14. Other species and natural disease</h2>
+<p><strong>Orthologs.</strong> An Alliance of Genome Resources query for <a href="https://bioregistry.io/HGNC:7573" target="_blank" rel="noopener noreferrer">HGNC:7573</a> returned 13 orthologs across 7 species, ranked by concordant prediction methods.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Species</th>
+<th>NCBI Taxon</th>
+<th>Gene</th>
+<th>Database ID</th>
+<th>Methods</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Homo sapiens</em></td>
+<td>9606</td>
+<td>MYH3</td>
+<td><a href="https://bioregistry.io/HGNC:7573" target="_blank" rel="noopener noreferrer">HGNC:7573</a></td>
+<td>reference</td>
+</tr>
+<tr>
+<td><em>Mus musculus</em></td>
+<td>10090</td>
+<td>Myh3</td>
+<td><a href="https://bioregistry.io/MGI:1339709" target="_blank" rel="noopener noreferrer">MGI:1339709</a></td>
+<td>10/10, best score</td>
+</tr>
+<tr>
+<td><em>Rattus norvegicus</em></td>
+<td>10116</td>
+<td>Myh3</td>
+<td><a href="https://bioregistry.io/RGD:3138" target="_blank" rel="noopener noreferrer">RGD:3138</a></td>
+<td>10/10, best score</td>
+</tr>
+<tr>
+<td><em>Drosophila melanogaster</em></td>
+<td>7227</td>
+<td>Mhc</td>
+<td>FB:FBgn0264695</td>
+<td>9, best score</td>
+</tr>
+<tr>
+<td><em>Caenorhabditis elegans</em></td>
+<td>6239</td>
+<td>unc-54 (also myo-1, myo-2, myo-3, myo-5)</td>
+<td>WB:WBGene00006789</td>
+<td>8, best score</td>
+</tr>
+<tr>
+<td><em>Danio rerio</em></td>
+<td>7955</td>
+<td>myhz1.2</td>
+<td>ZFIN:ZDB-GENE-070705-73</td>
+<td>4</td>
+</tr>
+<tr>
+<td><em>Xenopus tropicalis</em></td>
+<td>8364</td>
+<td>LOC100495065</td>
+<td></td>
+<td>7</td>
+</tr>
+<tr>
+<td><em>Xenopus laevis</em></td>
+<td>8355</td>
+<td>myh3.S, myh3.L</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><em>Saccharomyces cerevisiae</em></td>
+<td>4932</td>
+<td>MYO1</td>
+<td>SGD:S000001065</td>
+<td>7</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>The gene is conserved from yeast to human, which is expected for the myosin II motor.</p>
+<p><strong>Natural disease in other species.</strong> <i class="fa-solid fa-circle-xmark"></i> <strong>None.</strong> OMIA has no Freeman-Sheldon or MYH3 entry. No naturally occurring MYH3 disease is documented in companion animals, livestock or wildlife.</p>
+<p><strong>Breed.</strong> <i class="fa-solid fa-circle-xmark"></i> Not applicable. No VBO identifier applies, because no breed-associated MYH3 disease exists.</p>
+<p><strong>Veterinary relevance.</strong> <i class="fa-solid fa-circle-xmark"></i> None.</p>
+<p><strong>Comparative pathology.</strong> The only comparative pathology available is experimental, from transgenic Drosophila carrying orthologous DA substitutions, covered in section 15.</p>
+<p><strong>Transmission.</strong> <i class="fa-solid fa-circle-xmark"></i> Not applicable. FSS is a germline Mendelian condition with no zoonotic potential and no cross-species susceptibility.</p>
+<hr />
+<h2>15. Model organisms</h2>
+<p><i class="fa-solid fa-triangle-exclamation"></i> <strong>Model availability is the largest reagent gap in FSS research.</strong></p>
+<p><strong>The only genetic disease models are invertebrate.</strong> Transgenic <em>Drosophila melanogaster</em> express the orthologous DA1 (F437I) and DA2B (A234T) substitutions in Mhc: "We produced the first models of myosin-based DA1 (F437I) and DA2B (A234T) using transgenic Drosophila melanogaster and performed an integrative analysis of the effects of the mutations" (<a href="https://pubmed.ncbi.nlm.nih.gov/32799913/">PMID: 32799913</a>). The flies reproduced the human severity ordering, with "DA2B flies showed dramatically stronger phenotypic defects compared to DA1 flies, mirroring the human condition", and homozygotes worse than heterozygotes. Measured defects: myofibril assembly and stability problems, reduced power output, increased stiffness and force, reduced myosin ATPase activity, reduced in vitro actin motility, and evidence for an enhanced actin-affinity mechanism. The paper states the gap that motivated it: "As models of DA1 and DA2B do not exist, their disease mechanisms are poorly understood."</p>
+<p><strong>Why Drosophila works.</strong> The fly has a single muscle myosin heavy chain gene, so a knock-in allele is not diluted by paralogues. This gives a clean readout of cross-bridge kinetics in vivo.</p>
+<p><strong>Model limitations.</strong> <i class="fa-solid fa-circle-xmark"></i> Drosophila cannot model craniofacial morphogenesis, joint cavitation, scoliosis or fibrous muscle replacement, which are the clinically dominant features of FSS. It also models DA1 and DA2B, not FSS itself (DA2A); no fly carrying the orthologous T178I or R672C/H has been reported.</p>
+<p><strong>No mammalian model of FSS exists.</strong> PubMed searches for a Myh3 mouse model of arthrogryposis returned no results. <i class="fa-solid fa-circle-question"></i> No Myh3 knock-in mouse carrying R672C or T178I with a characterised contracture phenotype is published, and the IMPC/KOMP resources hold no FSS-relevant conditional allele.</p>
+<p><strong>Human-derived and in vitro systems</strong> carry the mechanistic evidence instead:</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>Finding</th>
+<th>PMID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recombinant human embryonic myosin motor domain (in vitro)</td>
+<td>ATP hydrolysis slowed 5-9 fold, ATPase Vmax reduced 2-35 fold for R672H, R672C, T178I</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/26945064/">26945064</a></td>
+</tr>
+<tr>
+<td>Permeabilized single muscle cells and isolated myofibrils from two adult R672C carriers (human ex vivo)</td>
+<td>Reduced specific force, prolonged time to relaxation, elevated residual force, longer slower initial relaxation phase</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/25740846/">25740846</a></td>
+</tr>
+<tr>
+<td>Fetal skeletal muscle from a prenatally diagnosed CPSFS1A case (human ex vivo)</td>
+<td>Western blot and pathological staining showed no significant abnormality, a notable negative</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/32767732/">32767732</a></td>
+</tr>
+</tbody>
+</table></div></details>
+<p><i class="fa-solid fa-circle-xmark"></i> No iPSC-derived myotube model, no organoid model and no FSS patient cell line in Cellosaurus is reported.</p>
+<p><strong>Model databases.</strong> MGI (Myh3 <a href="https://bioregistry.io/MGI:1339709" target="_blank" rel="noopener noreferrer">MGI:1339709</a>), RGD (<a href="https://bioregistry.io/RGD:3138" target="_blank" rel="noopener noreferrer">RGD:3138</a>), ZFIN, FlyBase (Mhc FBgn0264695), WormBase, SGD, IMSR, EMMA, MMRRC, Alliance of Genome Resources.</p>
+<hr />
+<h2>Mechanistic model and interpretation</h2>
+<p>Three facts, taken together, account for almost everything clinically observable in FSS.</p>
+<p><strong>Fact 1: the mutation damages one motor, not the gene dose.</strong> The gene tolerates heterozygous loss (130 LoF alleles in gnomAD, pLI 1.06e-18), biallelic loss causes a different disease, and the mutant motor still cycles. What the mutation does is make a fraction of the cross-bridges in a fetal sarcomere slow to let go.</p>
+<p><strong>Fact 2: two hotspots, two halves of one cycle.</strong> This resolved an apparent inconsistency. All three common alleles slow the ATPase, yet they do it by acting on different half-reactions. Thr178 sits one residue before the Walker A P-loop that coordinates the ATP phosphates, so T178I disturbs nucleotide binding and the hydrolysis step directly, which fits its position as the most severe genotype (facial contractures plus congenital scoliosis). Arg672 lies in the actin-binding surface, so R672C/H raises actin affinity in the post-hydrolysis state and delays detachment, which fits the elevated residual force measured in patient muscle. One clinical endpoint, two routes.</p>
+<p><strong>Fact 3: the gene switches off at birth.</strong> This single fact does four jobs. It explains why the muscle lesion is static and the course orthopaedic. It explains why there is no drug pipeline, because no postnatal target exists. It explains the orofacial and ocular predominance, because the worst-affected muscles (orbicularis oris, masseter, extraocular) are precisely those documented to retain developmental myosin postnatally. And it locates the only window in which a molecular therapy could act, fetal myogenesis, which is not currently accessible.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Explained by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contractures present and maximal at birth, non-progressive</td>
+<td>Fetal expression window closes at birth (GTEx 172-594 fold silencing)</td>
+</tr>
+<tr>
+<td>Orofacial and extraocular predominance</td>
+<td>Persistent developmental myosin in exactly those muscles (<a href="https://pubmed.ncbi.nlm.nih.gov/26180627/">PMID: 26180627</a>)</td>
+</tr>
+<tr>
+<td>Distal limb predominance</td>
+<td>Small muscles with little mechanical redundancy across joints</td>
+</tr>
+<tr>
+<td>Normal cognition 32/32</td>
+<td>MYH3 is a skeletal muscle gene with no neural function</td>
+</tr>
+<tr>
+<td>Scoliosis 85% and progressive</td>
+<td>Fixed axial contracture deforms a growing spine (secondary, mechanical)</td>
+</tr>
+<tr>
+<td>Mortality from restrictive lung disease</td>
+<td>Scoliosis leads to thoracic restriction (<a href="https://pubmed.ncbi.nlm.nih.gov/12134659/">PMID: 12134659</a>)</td>
+</tr>
+<tr>
+<td>50% anaesthetic and surgical complications</td>
+<td>Microstomia and micrognathia create a predictably difficult airway</td>
+</tr>
+<tr>
+<td>Zero drug trials</td>
+<td>No postnatal target after silencing</td>
+</tr>
+<tr>
+<td>Recessive MYH3 gives skeletal fusions, FSS does not</td>
+<td>Quantitative protein deficit disturbs vertebral, carpal and tarsal segmentation (<a href="https://pubmed.ncbi.nlm.nih.gov/35484034/">PMID: 35484034</a>)</td>
+</tr>
+<tr>
+<td>MH susceptibility never confirmed</td>
+<td>MYH3 acts downstream of calcium release, unlike STAC3, RYR1, TPM2</td>
+</tr>
+</tbody>
+</table></div></details>
+<hr />
+<h2>Evidence base</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>PMID</th>
+<th>Role in this report</th>
+<th>Evidence type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/25256237/">25256237</a></td>
+<td>Mutational spectrum: 43/46 (93%) kindreds MYH3-positive, three alleles explain 39/43 (91%); severity by genotype P = 0.0055, T178I most severe</td>
+<td>Human clinical, N = 46 kindreds</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/26945064/">26945064</a></td>
+<td>Kinetics of all three common FSS alleles: hydrolysis slowed 5-9 fold, Vmax 2-35 fold</td>
+<td>In vitro, recombinant human protein</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/25740846/">25740846</a></td>
+<td>R672C patient muscle: reduced force, prolonged relaxation, elevated residual force, explained by cross-bridges with greatly reduced detachment kinetics</td>
+<td>Human ex vivo, 2 carriers</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/32799913/">32799913</a></td>
+<td>First genetic animal model of the MYH3 series; DA2B worse than DA1, mirroring humans; enhanced actin affinity mechanism</td>
+<td>Model organism, Drosophila</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/35484034/">35484034</a></td>
+<td>Biallelic LoF gives lethal CPSFS1B; minigene assay shows near-complete loss of full-length transcript. Establishes that FSS is not haploinsufficiency</td>
+<td>Human clinical plus functional, 3 fetuses</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/26180627/">26180627</a></td>
+<td>Developmental myosins disappear shortly after birth but persist in extraocular, jaw-closing and spindle fibres; links contractile activity to joint and face morphogenesis</td>
+<td>Review, developmental biology</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/16510655/">16510655</a></td>
+<td>The only strict-criteria natural history cohort (N = 32 of 73 referred): scoliosis 85%, ambulation aids 80%, complications 50%, cognition normal in all</td>
+<td>Human clinical, N = 32</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/30630514/">30630514</a></td>
+<td>Diagnostic criteria, fibrous replacement histology, standard of care, normal cognition; introduces the Freeman-Burian name</td>
+<td>Review, craniofacial</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/19309503/">19309503</a></td>
+<td>Inheritance (AD, ~half sporadic), non-progressive course, prenatal ultrasound window 18-24 weeks, fast-twitch gene family</td>
+<td>Review</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/23850728/">23850728</a></td>
+<td>Genetic heterogeneity: strict-criteria FSS family with TNNI2 p.I165F and no MYH3 variant; adult with isolated facial contractures; variable expressivity and reduced penetrance</td>
+<td>Human clinical, 1 family</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/12134659/">12134659</a></td>
+<td>Failed laryngoscopy and LMA due to microstomia; death at 13 days post-canthoplasty with autopsy showing pulmonary and thoracic hypoplasia</td>
+<td>Human clinical, case</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/18361019/">18361019</a></td>
+<td>States directly that the MH association has not been confirmed</td>
+<td>Human clinical, case</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/27111982/">27111982</a></td>
+<td>Enumerates perioperative hazards and separates MH from MH-like symptoms</td>
+<td>Human clinical, case</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/38824262/">38824262</a></td>
+<td>Genetically confirmed MH with arthrogryposis maps to STAC3, an excitation-contraction coupling gene, not MYH3</td>
+<td>Human clinical, case series</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/25683120/">25683120</a></td>
+<td>Five individuals putatively diagnosed with "DA2A with severe neurological abnormalities" had NALCN variants; establishes the differential</td>
+<td>Human clinical</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/32902138/">32902138</a></td>
+<td>Recessive MYH3 mimics Escobar variant MPS; hypomorphic promoter allele may be missed by routine exome</td>
+<td>Human clinical, 4 patients</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/32767732/">32767732</a></td>
+<td>CPSFS1A five-generation family; negative western blot and pathology in affected fetal muscle</td>
+<td>Human clinical plus functional</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/38856159/">38856159</a></td>
+<td>First biallelic MYH3 distal arthrogryposis without CPSFS features; 169 arthrogryposis genes excluded</td>
+<td>Human clinical, 2 sibs</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/38421226/">38421226</a></td>
+<td>Prenatal pathway: 19-week ultrasound, amniocentesis at 20 weeks, fetal exome identified MYH3</td>
+<td>Human clinical, case</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/4115001/">4115001</a></td>
+<td>Severe fibrosis disorganizing muscle fibres and fascicles as the most constant feature, with normal nerves and spindles</td>
+<td>Human pathology</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/26174733/">26174733</a></td>
+<td>Non-operative passive manipulation at 24 and 28 years, chosen explicitly to avoid anaesthesia</td>
+<td>Human clinical, case</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/24225909/">24225909</a></td>
+<td>Muscle-sparing lip reconstruction improved oral continence and speech</td>
+<td>Human clinical, case</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/40848153/">40848153</a></td>
+<td>Halo traction then Smith-Peterson osteotomy corrected scoliosis 100° to 54° in CPSFS1B</td>
+<td>Human clinical, case</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/25679999/">25679999</a></td>
+<td>Incomplete penetrance and variable expressivity in two large DA2 families; germline mosaicism documented</td>
+<td>Human clinical, 2 families</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/28584669/">28584669</a></td>
+<td>De novo c.2015G&gt;A (p.Arg672His), first molecularly confirmed case from sub-Saharan Africa</td>
+<td>Human clinical, case</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/32008616/">32008616</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/35141063/">35141063</a></td>
+<td>Independent confirmation that prevalence is below 1 per million and otherwise unspecified</td>
+<td>Human clinical, reviews</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/856233/">856233</a></td>
+<td>Early report of dominant inheritance with mostly sporadic occurrence, and a possible recessive form</td>
+<td>Human clinical, historical</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>Databases queried programmatically: EBI OLS4 (MONDO, UBERON, CL, GO), Orphadata rd-epidemiology and rd-cross-referencing, NCBI E-utilities (ClinVar), gnomAD v4 GraphQL, GTEx portal v2, UniProt REST (P11055), MyGene.info, ontology.jax.org (HPO), Alliance of Genome Resources, ClinicalTrials.gov API v2, Human Protein Atlas.</p>
+<hr />
+<h2>Hypotheses: supported and refuted</h2>
+<p><i class="fa-solid fa-circle-check"></i> <strong>Supported: FSS acts by a dominant-negative mechanism, not haploinsufficiency.</strong> gnomAD shows 130 observed heterozygous LoF alleles (o/e 0.546, pLI 1.06e-18) against missense constraint Z = 4.57. Biallelic nulls cause recessive CPSFS1B. The mutant motor still cycles in vitro. Three independent lines, one conclusion.</p>
+<p><i class="fa-solid fa-circle-check"></i> <strong>Supported: the two hotspots act on different halves of the cross-bridge cycle.</strong> Thr178 abuts the Walker A P-loop at 179-186; Arg672 lies inside actin-binding region 656-678. Kinetics match: all alleles slow hydrolysis, while R672C specifically shows impaired detachment and elevated residual force in patient muscle. <i class="fa-solid fa-triangle-exclamation"></i> The structural assignment is from domain annotation, not a solved mutant structure.</p>
+<p><i class="fa-solid fa-circle-check"></i> <strong>Supported: postnatal MYH3 silencing explains the static course and the absent drug pipeline.</strong> GTEx shows 6.2 TPM against 1,068.0-3,692.8 for adult isoforms (172-594 fold). Clinically, contractures are maximal at birth and non-progressive. ClinicalTrials.gov returns zero drug trials.</p>
+<p><i class="fa-solid fa-circle-check"></i> <strong>Supported: the anatomical distribution tracks persistent developmental myosin expression.</strong> The worst-affected muscles (orbicularis oris, masseter, extraocular) are those documented to retain developmental myosin postnatally. <i class="fa-solid fa-triangle-exclamation"></i> This correspondence is strong but has not been tested directly in a model.</p>
+<p><i class="fa-solid fa-circle-xmark"></i> <strong>Refuted: malignant hyperthermia susceptibility is an established feature of FSS.</strong> No confirmed MH event across nine anaesthesia reports including volatile-agent exposures. Genetically confirmed MH with arthrogryposis maps to STAC3, RYR1 and TPM2, never MYH3, which acts downstream of calcium release. The anaesthesia literature itself says the association "has not been confirmed". Record as unconfirmed; practice unchanged.</p>
+<p><i class="fa-solid fa-circle-xmark"></i> <strong>Refuted: FSS is a progressive myopathy.</strong> The muscle lesion is static after birth. What progresses is scoliosis, a mechanical consequence of a fixed contracture acting on a growing spine.</p>
+<p><i class="fa-solid fa-circle-xmark"></i> <strong>Refuted: muscle biopsy is diagnostically useful in FSS.</strong> The histology is non-specific fibrous replacement with normal nerves and spindles, and in one MYH3 case the muscle appeared normal by western blot and staining. Sequencing makes the diagnosis.</p>
+<p><i class="fa-solid fa-scale-balanced"></i> <strong>Downgraded: FSS is a pure single-gene disorder.</strong> The 93% MYH3 yield leaves a real remainder. One family meeting strict criteria carried TNNI2 p.I165F with no MYH3 variant.</p>
+<hr />
+<h2>Limitations and knowledge gaps</h2>
+<p><i class="fa-solid fa-triangle-exclamation"></i> <strong>No FSS-specific omics dataset exists.</strong> No patient transcriptome, proteome, metabolome, single-cell or spatial dataset is deposited in GEO, ArrayExpress, PRIDE, MetaboLights or the Human Cell Atlas. All expression evidence in this report is reference-tissue data from GTEx and the Human Protein Atlas, which describes normal adult biology rather than disease.</p>
+<p><i class="fa-solid fa-triangle-exclamation"></i> <strong>No experimental structure of human MYH3 exists.</strong> The P-loop and actin-interface assignments are predictions from the UniProt feature table and sequence verification. They are consistent with every published kinetic measurement but are not structurally demonstrated for the mutant protein.</p>
+<p><i class="fa-solid fa-triangle-exclamation"></i> <strong>No vertebrate model of FSS exists.</strong> Causal chain steps 5 to 7 (convergence on a prolonged attached state, reduced fetal movement, failed joint cavitation) and step 9 (distribution by persistent expression) are inferred rather than demonstrated in a vertebrate. The Drosophila models carry DA1 and DA2B alleles, not the FSS hotspots.</p>
+<p><i class="fa-solid fa-triangle-exclamation"></i> <strong>Prognosis rests on one cohort of 32, published in 2006.</strong> All frequency estimates have wide Wilson intervals (scoliosis 85%, CI 68.2-93.1). There is no survival analysis, no life expectancy figure and no cohort mortality statistic. The 43.8% referral accuracy in that same cohort means the wider literature is diluted by misdiagnosed cases.</p>
+<p><i class="fa-solid fa-triangle-exclamation"></i> <strong>Quality of life is entirely unmeasured.</strong> The only registered QoL study was terminated. No EQ-5D, SF-36 or PROMIS data exist for FSS.</p>
+<p><i class="fa-solid fa-triangle-exclamation"></i> <strong>Epidemiology is class-level, not measured.</strong> Orphanet assigns a prevalence band (&lt;1/1,000,000) supported by a count of roughly 100 published cases. No incidence rate, sex ratio, age distribution or geographic concentration can be stated, and the absence of a dedicated ICD code blocks any administrative-data approach.</p>
+<p><i class="fa-solid fa-triangle-exclamation"></i> <strong>The MH frequency annotation is likely to be an artefact.</strong> HPO carries malignant hyperthermia at 3/19 (15.8%) with a wide CI of 5.5-37.6, derived from reports that describe MH-like episodes rather than confirmed MH. The knowledge base should carry the uncertainty with the number.</p>
+<hr />
+<h2>Proposed follow-up experiments and actions</h2>
+<p><i class="fa-solid fa-flask"></i> <strong>Build a conditional Myh3 knock-in mouse carrying R672C or T178I.</strong> This is the single missing reagent. It would test whether reduced fetal movement and failed joint cavitation (the inferred steps 5-7) occur as predicted, whether the contracture phenotype is reversible within a fetal window, and whether the orofacial and distal limb distribution follows persistent expression. An inducible system would let the mutant allele be switched off at defined gestational ages to map the critical period directly.</p>
+<p><i class="fa-solid fa-dna"></i> <strong>Solve or model the mutant motor domain structure.</strong> Cryo-EM of the R672C actomyosin complex in the post-hydrolysis state would test the enhanced-actin-affinity prediction directly, and a structure of T178I with bound nucleotide would test the P-loop prediction. AlphaFold3 complex prediction with ATP and actin is a cheaper first pass.</p>
+<p><i class="fa-solid fa-chart-column"></i> <strong>Run a prospective natural history study with molecular confirmation.</strong> The 2006 cohort predates routine MYH3 sequencing, so 43.8% of referrals were misdiagnosed. A genotype-confirmed cohort would give frequencies free of that dilution, allow genotype-stratified prognosis (T178I versus R672C versus R672H), and supply the survival data that does not currently exist.</p>
+<p><i class="fa-solid fa-heart-pulse"></i> <strong>Measure quality of life with a validated instrument.</strong> PROMIS or EQ-5D in a genotype-confirmed cohort, stratified by ambulation status and number of surgeries. The craniofacial literature has a registered systematic review protocol for psychosocial outcomes (PROSPERO CRD42018093021) that this would feed.</p>
+<p><i class="fa-solid fa-dna"></i> <strong>Curate the MYH3 hotspot alleles formally through ClinGen.</strong> With 980 VUS against 165 pathogenic and likely pathogenic records, an expert panel specification of ACMG criteria for MYH3 would reduce the VUS burden for the rest of the gene and codify the rule that heterozygous truncating variants are not causal for FSS.</p>
+<p><i class="fa-solid fa-vial"></i> <strong>Generate patient iPSC-derived myotubes carrying the FSS hotspots.</strong> Fetal myotubes express MYH3, so an iPSC model would recreate the only cell state in which the disease is active, allowing direct measurement of relaxation kinetics in a human cellular context and giving a platform on which a small-molecule screen could at least be attempted.</p>
+<p><i class="fa-solid fa-magnifying-glass"></i> <strong>Resolve the non-MYH3 fraction of strict FSS.</strong> Roughly 7% of strictly defined DA2A kindreds have no MYH3 variant. Genome sequencing of this group, including non-coding and promoter regions given the precedent of the hypomorphic c.-9+1G&gt;A allele, would determine whether these are missed MYH3 variants or genuinely different genes beyond TNNI2.</p>
+<h2>Artifacts</h2>
+<ul>
+<li><a href="../../research/Freeman-Sheldon_Syndrome-deep-research-openscientist_artifacts/final_report.html">OpenScientist final report</a></li>
+<li><a href="../../research/Freeman-Sheldon_Syndrome-deep-research-openscientist_artifacts/final_report.pdf">OpenScientist final report</a></li>
+<li><a href="../../research/Freeman-Sheldon_Syndrome-deep-research-openscientist_artifacts/provenance.json">OpenScientist provenance</a></li>
+<li><a href="../../research/Freeman-Sheldon_Syndrome-deep-research-openscientist_artifacts/provenance_plot_1.json">OpenScientist plot 1</a>
+<img alt="OpenScientist plot 1" src="../../research/Freeman-Sheldon_Syndrome-deep-research-openscientist_artifacts/provenance_plot_1.png" /></li>
+<li><a href="../../research/Freeman-Sheldon_Syndrome-deep-research-openscientist_artifacts/provenance_plot_2.json">OpenScientist plot 2</a>
+<img alt="OpenScientist plot 2" src="../../research/Freeman-Sheldon_Syndrome-deep-research-openscientist_artifacts/provenance_plot_2.png" /></li>
+<li><a href="../../research/Freeman-Sheldon_Syndrome-deep-research-openscientist_artifacts/provenance_plot_3.json">OpenScientist plot 3</a>
+<img alt="OpenScientist plot 3" src="../../research/Freeman-Sheldon_Syndrome-deep-research-openscientist_artifacts/provenance_plot_3.png" /></li>
+<li><a href="../../research/Freeman-Sheldon_Syndrome-deep-research-openscientist_artifacts/provenance_plot_4.json">OpenScientist plot 4</a>
+<img alt="OpenScientist plot 4" src="../../research/Freeman-Sheldon_Syndrome-deep-research-openscientist_artifacts/provenance_plot_4.png" /></li>
+<li><a href="../../research/Freeman-Sheldon_Syndrome-deep-research-openscientist_artifacts/provenance_plot_5.json">OpenScientist plot 5</a>
+<img alt="OpenScientist plot 5" src="../../research/Freeman-Sheldon_Syndrome-deep-research-openscientist_artifacts/provenance_plot_5.png" /></li>
+<li><a href="../../research/Freeman-Sheldon_Syndrome-deep-research-openscientist_artifacts/provenance_plot_6.json">OpenScientist plot 6</a>
+<img alt="OpenScientist plot 6" src="../../research/Freeman-Sheldon_Syndrome-deep-research-openscientist_artifacts/provenance_plot_6.png" /></li>
+</ul>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>48</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>48</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Quoted claims checked</td>
+<td>43</td>
+</tr>
+<tr>
+<td>Quoted claims found in source</td>
+<td>41</td>
+</tr>
+<tr>
+<td>Quoted claims <strong>not</strong> found in source</td>
+<td>2</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>48</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>13</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Quotes not found in the cited source</h3>
+<p>Searched the abstract, any retrieved full text, and the title. A quote drawn from a part of the paper that was not retrieved will appear here too, so check before treating one as invented:</p>
+<p>Every one of these was searched against an abstract alone, with no full text retrieved - marked <em>abstract only</em> below. Where full text can be fetched, re-running with it will settle them; where the source publishes only a summary to PubMed, as GeneReviews chapters do, it will not, and the quote has to be checked by hand against the chapter itself.</p>
+<ul>
+<li><code>PMID:32902138</code> <em>(abstract only)</em>: "might remain undetected by routine exome sequenc[ing]"</li>
+<li>closest text in source: "Our findings underline the importance of analyzing MYH3 in the differential diagnosis of EVMPS, particularly as the hypomorphic MYH3 variant might remain undetected by routine exome sequencing."</li>
+<li><code>PMID:32902138</code> <em>(abstract only)</em>: "might remain undetected by routine exome sequenc[ing]"</li>
+<li>closest text in source: "Our findings underline the importance of analyzing MYH3 in the differential diagnosis of EVMPS, particularly as the hypomorphic MYH3 variant might remain undetected by routine exome sequencing."</li>
+</ul>
+<h3>References that may not be about this subject</h3>
+<p>These identifiers resolve, so they are not fabrications, but the records they resolve to share almost none of this report's vocabulary. That is a clue and not a verdict - a paper can be relevant in ways its title and abstract do not spell out - so read them before deciding:</p>
+<ul>
+<li><code>PMID:31133050</code> (3 mentions) - Epidemiology, prevention, diagnosis, treatment, and outcomes for psychosocial problems in patients and families affected by non-intellectually impairing craniofacial malformation conditions: a systematic review protocol of qualitative data.</li>
+<li>shared terms: normal</li>
+<li><code>PMID:27016877</code> (9 mentions) - Anesthetic considerations in a parturient with Freeman-Sheldon syndrome.</li>
+<li>shared terms: none</li>
+</ul>
+<p>Weighed against this report's own most characteristic terms: <code>fss</code>, <code>myh3</code>, <code>class</code>, <code>fa-solid</code>, <code>muscle</code>, <code>fa-circle-xmark</code>, <code>contracture</code>, <code>disease</code>, <code>allele</code>, <code>scoliosis</code>, <code>gene</code>, <code>motor</code>, <code>normal</code>, <code>confirmed</code>, <code>fetal</code>, <code>myosin</code>, <code>arthrogryposis</code>, <code>documented</code>, <code>joint</code>, <code>exist</code>.</p>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>88</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>82</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Terms whose name was checked</td>
+<td>44</td>
+</tr>
+<tr>
+<td>Terms named correctly</td>
+<td>41</td>
+</tr>
+<tr>
+<td>Terms named as a <strong>different</strong> term</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Terms whose name is worth a second look</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Terms the report names something else</h3>
+<p>These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:</p>
+<ul>
+<li><code>MONDO:0008675</code> (2 mentions) - the report calls it "MONDO"; MONDO calls it <strong>Freeman-Sheldon syndrome</strong></li>
+</ul>
+<h3>Terms whose name is worth a second look</h3>
+<p>The report's name for these is recognisably related to the term's own name without being one of them. A loose paraphrase reads the same way as a citation of the wrong sibling term - and so does a <em>related</em> synonym, which the ontology records precisely because it names something adjacent rather than the same thing - so these are listed rather than judged:</p>
+<ul>
+<li><code>UBERON:0002398</code> (1 mention) - the report calls it "Manus (hand)"; UBERON calls it <strong>manus</strong></li>
+<li><code>UBERON:0002387</code> (1 mention) - the report calls it "Pes (foot)"; UBERON calls it <strong>pes</strong>, and lists "foot" among its other names</li>
+</ul>
+<h3>Terms named inconsistently</h3>
+<p>The report gives these identifiers more than one name of its own:</p>
+<ul>
+<li><code>ORPHA:2053</code> - called "Orphanet", "retrieved programmatically"</li>
+</ul>
+<h3>Prefixes with no resolver</h3>
+<p>Terms carrying these prefixes were not checked either way, because no configured ontology covers them. An unrecognised prefix may name an ontology this run could not reach as easily as one that does not exist, so nothing here is evidence of fabrication: <code>OMIM</code>, <code>ORPHA</code>, <code>MGI</code>, <code>RGD</code>, <code>SGD</code>.</p>
+            </article>
+
+            <nav class="report-nav" aria-label="Report navigation">
+                
+                <a href="Free_Sialic_Acid_Storage_Disease-falcon.html">← Free Sialic Acid Storage Disease (Falcon)</a>
+                
+                
+                <a href="Frias_Syndrome-falcon.html">Frias syndrome (Falcon) →</a>
+                
+            </nav>
+        </main>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <h2>This Disorder</h2>
+                <ul class="side-links">
+                    
+                    <li><a href="../disorders/Freeman-Sheldon_Syndrome.html#literature-summaries">Disorder page ↗</a></li>
+                    
+                    <li><a href="index.html">All research reports</a></li>
+                    
+                    <li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/Freeman-Sheldon_Syndrome-deep-research-openscientist.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+                    
+                </ul>
+            </div>
+
+            
+            <div class="side-card">
+                <h2>Other Reports</h2>
+                <ul class="side-links">
+                    
+                    <li>
+                        
+                        <span class="provider-pill provider-openscientist" aria-current="page">OpenScientist</span>
+                        <span class="current"> (this report)</span>
+                        
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+</body>
+</html>
