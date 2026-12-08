@@ -36,7 +36,6 @@ from __future__ import annotations
 import csv
 import gzip
 import re
-from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -342,9 +341,11 @@ class IMPCSource(StructuredSource):
             "",
             "## Phenotyping coverage",
             "",
-            "Procedures successfully run, top-level MP systems with at least one "
-            "successfully processed parameter (tested) and with at least one "
-            "significant call (significant), per colony, zygosity and life stage.",
+            (
+                "Procedures successfully run, top-level MP systems with at least one "
+                "successfully processed parameter (tested) and with at least one "
+                "significant call (significant), per colony, zygosity and life stage."
+            ),
             "",
         ]
         if g.coverage:

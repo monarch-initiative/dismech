@@ -415,21 +415,21 @@ def block(df: pd.DataFrame) -> dict:
     mech = sig[(sig.node_cl_matched.fillna("") != "") | (sig.node_go_matched.fillna("") != "")]
     sys_total = tested[["systems_hit", "systems_tested_no_call", "systems_untested"]].sum()
     return {
-        "pairs": int(len(df)),
+        "pairs": len(df),
         "diseases": int(df.disease.nunique()),
         "genes": int(df.gene.nunique()),
         "mouse_ortholog": int((df.mouse_genes.fillna("") != "").sum()),
-        "impc_phenotyped": int(len(tested)),
-        "impc_significant_call": int(len(sig)),
+        "impc_phenotyped": len(tested),
+        "impc_significant_call": len(sig),
         "impc_lethal_call": int(sig.lethal.sum()),
         "human_systems_hit": int(sys_total.systems_hit),
         "human_systems_tested_no_call": int(sys_total.systems_tested_no_call),
         "human_systems_untested": int(sys_total.systems_untested),
-        "pairs_with_system_recall": int(len(rec)),
+        "pairs_with_system_recall": len(rec),
         "mean_system_recall": _mean(rec.system_recall),
         "mean_background_recall": _mean(rec.background_recall),
         "pairs_above_background": int((rec.system_recall > rec.background_recall).sum()),
-        "pairs_with_phenotype_recall": int(len(prec)),
+        "pairs_with_phenotype_recall": len(prec),
         "mean_phenotype_recall": _mean(prec.phenotype_recall),
         "mean_background_phenotype_recall": _mean(prec.background_phenotype_recall),
         "pairs_phenotype_above_background": int(
@@ -437,7 +437,7 @@ def block(df: pd.DataFrame) -> dict:
         ),
         "het_tested": int(tested.het_tested.sum()),
         "mean_het_system_recall": _mean(tested.het_system_recall),
-        "pairs_with_mechanism_contact": int(len(mech)),
+        "pairs_with_mechanism_contact": len(mech),
         "pairs_with_cl_contact": int((sig.node_cl_matched.fillna("") != "").sum()),
         "pairs_with_go_contact": int((sig.node_go_matched.fillna("") != "").sum()),
     }
