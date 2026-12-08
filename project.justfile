@@ -3062,6 +3062,11 @@ templates_dir := "templates"
 # failed. Validation problems exit 3 with the report already saved. Do not re-run
 # the provider (a falcon run is ~20 minutes and costs real money) -- recover with
 #   just validate-research-reference <the report that was written>
+# The recipe prints that command for you. Once the report is placed in
+# research/, it warns for each validation the run asked for that the report does
+# not record as done -- no block in the frontmatter, or one reading
+# `status: failed` -- and names the report where it now is (#18772). The
+# client's own failure section names the staging path, which is gone by then.
 #
 # To skip it (quick iteration, or no network):
 #   just dr_validation='--no-validate-references' research-disorder falcon Marfan_Syndrome
@@ -3112,6 +3117,8 @@ dr_validation := "--validate-references --validation-cache-dir references_cache 
 # is deliberately not gated: a bad CURIE in a provider artifact is information,
 # not a reason to discard a 20-minute run. Recover a lost section with
 #   just validate-research-terms <the report that was written>
+# which the recipe prints, with the placed report's path, when the section is
+# missing or failed.
 #
 # To skip it (quick iteration, or no network):
 #   just dr_term_validation='' research-disorder falcon Marfan_Syndrome
@@ -3155,6 +3162,12 @@ dr_term_validation := "--ontology-config conf/dr_ontologies.yaml --term-cache-di
 # Those disagree routinely and innocently: `research-disorder edison Foo` writes
 # `-edison.md` for a report whose provider is `falcon`, and the cyberian-codex
 # recipe writes `-cyberian-codex.md` for a run whose provider is `cyberian`.
+#
+# Each recipe also hands the alignment step, after `--`, the validation flags its
+# client run was given (`dr_validation`, `dr_term_validation` and the trailing
+# args). Alignment is the step that knows where the report finally lands, so it
+# is the one that warns when a validation those flags asked for is missing or
+# failed in the placed report. The warning never changes the exit code.
 dr_fallback := ""
 dr_align := "uv run python scripts/align_research_provider.py"
 
@@ -3214,7 +3227,8 @@ research-datasets provider disorder *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -3269,7 +3283,8 @@ alternative-models-research provider slug *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -3334,7 +3349,8 @@ claim-confirmation provider slug *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -3405,7 +3421,8 @@ nam-mining provider slug *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -3555,7 +3572,8 @@ research-disorder provider disorder *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -3636,7 +3654,8 @@ research-module provider module *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -3715,7 +3734,8 @@ research-comorbidity provider comorbidity *args="":
 	    {{args}} || dr_status=$?
 	if [ -f "$staged_file" ]; then
 	    {{dr_stamp}} "$staged_file"
-	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+	        -- {{dr_validation}} {{dr_term_validation}} {{args}}
 	fi
 	rmdir "$staging_dir" 2>/dev/null || true
 	exit ${dr_status:-0}
@@ -3761,7 +3781,8 @@ research-surrogacy provider disease surrogate clinical_outcome *args="":
 	    {{args}} || dr_status=$?
 	if [ -f "$staged_file" ]; then
 	    {{dr_stamp}} "$staged_file"
-	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+	        -- {{dr_validation}} {{dr_term_validation}} {{args}}
 	fi
 	rmdir "$staging_dir" 2>/dev/null || true
 	exit ${dr_status:-0}
@@ -3807,7 +3828,8 @@ research-drug-mechanism provider disease drug asserted_mechanism *args="":
 	    {{args}} || dr_status=$?
 	if [ -f "$staged_file" ]; then
 	    {{dr_stamp}} "$staged_file"
-	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+	        -- {{dr_validation}} {{dr_term_validation}} {{args}}
 	fi
 	rmdir "$staging_dir" 2>/dev/null || true
 	exit ${dr_status:-0}
@@ -3850,7 +3872,8 @@ research-model-validity provider disease model *args="":
 	    {{args}} || dr_status=$?
 	if [ -f "$staged_file" ]; then
 	    {{dr_stamp}} "$staged_file"
-	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+	        -- {{dr_validation}} {{dr_term_validation}} {{args}}
 	fi
 	rmdir "$staging_dir" 2>/dev/null || true
 	exit ${dr_status:-0}
@@ -3896,7 +3919,8 @@ research-disorder-cyberian-codex disorder *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
