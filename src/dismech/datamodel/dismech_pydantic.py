@@ -3386,10 +3386,16 @@ class PathographNodeClassEnum(str, Enum):
     """
     pathogenic_sequence_variant = "PATHOGENIC_SEQUENCE_VARIANT"
     """
-    the coding lesion itself, where the entry draws it as a node
+    the sequence lesion itself, in a protein-coding or noncoding-RNA gene, where the entry draws it as a node. Use it when the node is the allele: its name says variant, mutation or allele, and a separate node carries the consequence. A node named for the consequence (`X loss of function`, `X deficiency`) is classified by that consequence, as an ACTIVITY class or `protein abundance loss`, even when its text also names the variants; a node that asserts allele and consequence as two claims is a debundle target
     """
     dosage = "DOSAGE"
+    """
+    the claim is how many copies: deletion, duplication, aneuploidy, haploinsufficiency or triplosensitivity stated as a dose. Whole-chromosome and segmental gains and losses belong here. Not `structural variant`, where the rearrangement makes something new
+    """
     structural_variant = "STRUCTURAL_VARIANT"
+    """
+    a rearrangement whose consequence is a new product or a new juxtaposition rather than a dose: fusion, translocation, inversion, enhancer hijacking by rearrangement. A deletion or duplication read as a change in copy number is `dosage`
+    """
     cis_regulatory_variant = "CIS_REGULATORY_VARIANT"
     """
     a lesion in noncoding regulatory DNA: enhancer, promoter, or the 3D contacts between them. The gene is intact and the coding sequence is untouched; what changed is where and how much it is transcribed. Not `pathogenic sequence variant`, which reads as coding, and not `epigenetic`, which is a mark rather than a lesion.
@@ -3401,6 +3407,9 @@ class PathographNodeClassEnum(str, Enum):
     the insult from outside
     """
     infectious_agent = "INFECTIOUS_AGENT"
+    """
+    the organism as an exposure: its presence, acquisition, colonization, inoculum or burden. What the organism does to establish itself is `pathogen virulence mechanism`; where in the host it has reached is TISSUE `pathogen spread and tissue invasion`
+    """
     chemical_SOLIDUS_drug_SOLIDUS_toxin = "CHEMICAL_DRUG_TOXIN"
     physical_exposure = "PHYSICAL_EXPOSURE"
     hormonal_SOLIDUS_physiological_exposure = "HORMONAL_PHYSIOLOGICAL_EXPOSURE"
@@ -3412,11 +3421,18 @@ class PathographNodeClassEnum(str, Enum):
     """
     the resident community as an exposure, not a single pathogen
     """
+    pathogen_virulence_mechanism = "PATHOGEN_VIRULENCE_MECHANISM"
+    """
+    what the organism itself does to establish and maintain infection: adhesion and host-cell entry, intracellular survival, toxin delivery, antigenic variation, evasion of host immunity. A property or action of the pathogen, not a host response. Not `infectious agent`, which is its presence, and not TISSUE `pathogen spread and tissue invasion`, which is where it has reached
+    """
     MOLECULAR_ACTIVITY_EFFECT = "MOLECULAR_ACTIVITY_EFFECT"
     """
     what the gene product can no longer do; GO molecular_function territory. Not the allele (GENOMIC or `genetic:`), not the resulting pool (SUBSTANCE).
     """
     catalytic_activity = "CATALYTIC_ACTIVITY"
+    """
+    an enzyme's own catalytic step lost, reduced or constitutively active. A constitutively active kinase is here when the node asserts the enzyme's state, and `signalling increased` when it asserts the pathway's output. More enzyme protein without a change in what each molecule does is `protein abundance excess`
+    """
     channel_conductance = "CHANNEL_CONDUCTANCE"
     transport_activity = "TRANSPORT_ACTIVITY"
     receptor_SOLIDUS_adaptor_activity = "RECEPTOR_ADAPTOR_ACTIVITY"
@@ -3424,11 +3440,18 @@ class PathographNodeClassEnum(str, Enum):
     """
     a structural protein failing to assemble, not an enzyme failing to catalyse
     """
+    binding_and_complex_assembly = "BINDING_AND_COMPLEX_ASSEMBLY"
+    """
+    a gene product failing to bind its partner, ligand, cofactor or nucleic-acid target, or failing to join its complex, where the lost function is the interaction itself. Includes a transcription factor's DNA binding and a binding protein held away from its targets by sequestration. A whole complex being absent is SUBSTANCE `protein abundance loss`
+    """
     MOLECULAR_SUBSTANCE_EFFECT = "MOLECULAR_SUBSTANCE_EFFECT"
     """
     which molecules are now present in the wrong amount or the wrong form; one causal step below activity.
     """
     metabolite_accumulation = "METABOLITE_ACCUMULATION"
+    """
+    a named small molecule or storage substrate present above normal, whatever the compartment: plasma, one tissue, one cell type, or inside an organelle. Lysosomal substrate storage is here. The organelle then failing at its job is CELLULAR `organelle dysfunction`, and material visibly laid down in tissue is TISSUE `material deposition`
+    """
     metabolite_depletion = "METABOLITE_DEPLETION"
     protein_misfolding_SOLIDUS_aggregation = "PROTEIN_MISFOLDING_AGGREGATION"
     protein_abundance_loss = "PROTEIN_ABUNDANCE_LOSS"
@@ -3449,9 +3472,23 @@ class PathographNodeClassEnum(str, Enum):
     """
     signalling_reduced_SOLIDUS_failed = "SIGNALLING_REDUCED_FAILED"
     signalling_increased = "SIGNALLING_INCREASED"
+    """
+    a signal-transduction pathway delivering more output than normal. The pathway, not its endpoint: a transcription programme named as the output of an upstream pathway stays here, and `transcript-level` is for a lesion in the transcript or its processing. A cell type switching into an effector state is `cell activation`; a hormone axis read at whole-body level is `endocrine / homeostatic derangement`
+    """
     metabolic_flux_block = "METABOLIC_FLUX_BLOCK"
+    metabolic_flux_increased_SOLIDUS_rerouted = "METABOLIC_FLUX_INCREASED_REROUTED"
+    """
+    more flux through a pathway than normal, or flux diverted into a different route: aerobic glycolysis, shunt pathways, metabolic reprogramming
+    """
+    proteolytic_cascade_activity = "PROTEOLYTIC_CASCADE_ACTIVITY"
+    """
+    an extracellular enzyme cascade running too much or too little: coagulation, complement, contact and kinin, fibrinolysis. Neither signal transduction nor metabolic flux. The bleeding, thrombosis or oedema it causes is TISSUE `circulatory disturbance`
+    """
     CELLULAR_EFFECT = "CELLULAR_EFFECT"
     cell_death = "CELL_DEATH"
+    """
+    a named death programme, or the loss of a named cell type by death: apoptosis, necrosis, pyroptosis, ferroptosis, photoreceptor or hair-cell loss. The cell is the unit. Progressive loss of tissue or organ substance is TISSUE `degeneration / atrophy`; acute damage with no named death process is TISSUE `injury`
+    """
     differentiation_SOLIDUS_identity = "DIFFERENTIATION_IDENTITY"
     metaplasia = "METAPLASIA"
     """
@@ -3462,12 +3499,18 @@ class PathographNodeClassEnum(str, Enum):
     erythrocyte destruction as its own leaf; MeSH gives Hemolysis (D006461) top-level pathologic-process billing
     """
     proliferation_SOLIDUS_expansion = "PROLIFERATION_EXPANSION"
+    """
+    a cell population dividing or expanding more than it should. The opposite direction is `proliferation reduced / pool depletion`
+    """
     senescence = "SENESCENCE"
     cell_activation = "CELL_ACTIVATION"
     """
     a cell type switching into an effector state
     """
     organelle_dysfunction = "ORGANELLE_DYSFUNCTION"
+    """
+    an organelle failing at its own job: mitochondrial respiration, lysosomal degradation, ER folding capacity, ciliary function, autophagic flux. Not the stored substrate (`metabolite accumulation`), not a cell-wide stress state (`cellular stress`), and not one subunit failing to join its complex (ACTIVITY `binding and complex assembly`)
+    """
     morphogenesis_migration_and_positioning = "MORPHOGENESIS_MIGRATION_AND_POSITIONING"
     protein_trafficking_and_localization = "PROTEIN_TRAFFICKING_AND_LOCALIZATION"
     """
@@ -3477,16 +3520,33 @@ class PathographNodeClassEnum(str, Enum):
     """
     a single cell type's physiological output running wrongly -- excitability, repolarization, transmitter release, contractility, secretion, transduction -- with no structural lesion at the cell. The cell-level counterpart of TISSUE/functional disturbance (an organ working wrongly); split out of it after the sixth draw showed that leaf carrying two scales
     """
+    cellular_stress = "CELLULAR_STRESS"
+    """
+    the cell in a named stress state: oxidative or redox, osmotic, replicative, nucleolar, metabolic. The stress itself, as distinct from a failing organelle (`organelle dysfunction`) and from the death it may lead to (`cell death`)
+    """
+    proliferation_reduced_SOLIDUS_pool_depletion = "PROLIFERATION_REDUCED_POOL_DEPLETION"
+    """
+    a cell population dividing less than it should, arrested, or running out: reduced proliferation, cell-cycle arrest, stem or progenitor pool depletion. Loss by death is `cell death`
+    """
     TISSUE_SOLIDUS_ORGAN_EFFECT = "TISSUE_ORGAN_EFFECT"
     inflammation = "INFLAMMATION"
     fibrosis_SOLIDUS_remodelling = "FIBROSIS_REMODELLING"
     pathological_structure_formed = "PATHOLOGICAL_STRUCTURE_FORMED"
     degeneration_SOLIDUS_atrophy = "DEGENERATION_ATROPHY"
+    """
+    progressive loss of the substance of a tissue or organ that had formed normally: neurodegeneration, muscle atrophy, demyelination. A tissue that never formed fully is `developmental malformation`; a named cell type dying is CELLULAR `cell death`
+    """
     developmental_malformation = "DEVELOPMENTAL_MALFORMATION"
+    """
+    a tissue or organ that formed wrongly, incompletely, late or not at all: structural malformation, hypoplasia, aplasia, hypomyelination, delayed maturation. The test is that the normal structure was never there. A node that only restates a developmental clinical picture (`impaired neurodevelopment`) is OUTCOME `clinical endpoint`
+    """
     barrier_failure = "BARRIER_FAILURE"
+    """
+    a barrier letting through what it should hold back: skin, gut, blood-brain, glomerular, endothelial. A permeability claim. Cells or layers physically separating is `adhesion and cohesion failure`
+    """
     injury = "INJURY"
     """
-    generic tissue damage where the entry names no more specific process
+    acute tissue damage where the entry names no more specific process. Named necrosis or loss of a cell type is CELLULAR `cell death`; slow loss of substance is `degeneration / atrophy`
     """
     circulatory_disturbance = "CIRCULATORY_DISTURBANCE"
     """
@@ -3523,9 +3583,12 @@ class PathographNodeClassEnum(str, Enum):
     neoplastic_invasion_and_metastasis = "NEOPLASTIC_INVASION_AND_METASTASIS"
     pathogen_spread_and_tissue_invasion = "PATHOGEN_SPREAD_AND_TISSUE_INVASION"
     """
-    the host-side counterpart of the ENVIRONMENTAL agent node
+    where in the host the infection has reached: local tissue invasion, extension to neighbouring structures, haematogenous or lymphatic dissemination, organ seeding. Runs from tissue to whole-body scale. The organism's own adhesion, entry, intracellular survival and evasion machinery is ENVIRONMENTAL `pathogen virulence mechanism`; the host response is `inflammation`
     """
     immune_evasion_and_immunosuppressive_microenvironment = "IMMUNE_EVASION_AND_IMMUNOSUPPRESSIVE_MICROENVIRONMENT"
+    """
+    a host tissue state in which immune attack is blunted: tumour immune escape, checkpoint-ligand expression, regulatory or exhausted infiltrates, immune-privileged niches. A pathogen's own evasion factors (capsule, antigenic variation, interferon antagonism) are ENVIRONMENTAL `pathogen virulence mechanism`
+    """
     impaired_repair = "IMPAIRED_REPAIR"
     neural_circuit_and_network_dysfunction = "NEURAL_CIRCUIT_AND_NETWORK_DYSFUNCTION"
     """
@@ -3539,10 +3602,20 @@ class PathographNodeClassEnum(str, Enum):
     """
     one structure pressing on its neighbour. Not obstruction (no lumen is narrowed) and not invasion (nothing crosses a boundary); the damage is transmitted force, so the lesion and the injured tissue are different tissues.
     """
+    adhesion_and_cohesion_failure = "ADHESION_AND_COHESION_FAILURE"
+    """
+    cells or tissue layers coming apart: desmosomal or junctional adhesion loss, acantholysis, blistering, layer detachment. A mechanical claim. Not `barrier failure`, which is about what passes through
+    """
     SYSTEMIC_EFFECT = "SYSTEMIC_EFFECT"
     metabolic_crisis = "METABOLIC_CRISIS"
     organ_failure = "ORGAN_FAILURE"
+    """
+    an organ no longer sustaining its function for the body: renal, hepatic, cardiac, respiratory, marrow failure. An organ working wrongly but still working is TISSUE `functional disturbance`
+    """
     endocrine_SOLIDUS_homeostatic_derangement = "ENDOCRINE_HOMEOSTATIC_DERANGEMENT"
+    """
+    a hormone axis or a whole-body regulated variable out of range: glucose, calcium, sodium, fluid balance, thyroid or adrenal axis. A named metabolite level in one compartment is SUBSTANCE `metabolite accumulation` or `metabolite depletion`; receptor-level pathway output is PATHWAY
+    """
     systemic_inflammatory_state = "SYSTEMIC_INFLAMMATORY_STATE"
     haematological_deficit = "HAEMATOLOGICAL_DEFICIT"
     """
@@ -3569,6 +3642,9 @@ class PathographNodeClassEnum(str, Enum):
     what happens to the patient
     """
     clinical_endpoint = "CLINICAL_ENDPOINT"
+    """
+    a node that restates the clinical picture: the syndrome, a symptom complex or a named impairment, with phenotypes and no further mechanism beneath it. If the node names a process and something other than phenotypes depends on it, it is doing mechanistic work and takes its tier class (`functional disturbance`, `organ failure`, `developmental malformation`)
+    """
     progression_and_transformation = "PROGRESSION_AND_TRANSFORMATION"
     """
     a transition to a DIFFERENT disease state. Not a cascade step: it asserts where the disease goes next, and is the shape that keeps OUTCOME from being nearly empty.
@@ -3593,6 +3669,18 @@ class PathographNodeClassEnum(str, Enum):
     penetrance_and_expressivity_modifier = "PENETRANCE_AND_EXPRESSIVITY_MODIFIER"
     """
     what decides whether a disposition is expressed at all, and how severely. Not the disposition and not the effect: a second locus, a background, or a residual activity level standing between them.
+    """
+    INTERVENTION_POINT = "INTERVENTION_POINT"
+    """
+    where a therapy acts, or fails to. Not a cascade tier. Use it as a node_class only when the node asserts no host pathology of its own: normal pathogen or host biology that is in the graph because a drug hits it, a property that gates the choice of therapy, or acquired resistance. A drug target that is itself a pathological effect takes its tier class
+    """
+    drug_target = "DRUG_TARGET"
+    """
+    the process, structure or dependency a therapy acts on, including a requirement that decides which therapies can work
+    """
+    resistance_SOLIDUS_escape = "RESISTANCE_ESCAPE"
+    """
+    a therapy no longer working, or never able to: acquired or intrinsic resistance, refractoriness, escape from a targeted pathway
     """
 
 
@@ -15068,7 +15156,16 @@ class EvidenceItem(ConfiguredBaseModel):
     reference: Optional[str] = Field(default=None, description="""The authoritative reference (publication) for this evidence item""", json_schema_extra = { "linkml_meta": {'domain_of': ['EvidenceItem', 'PublicationReference', 'MappingConsistency'],
          'examples': [{'value': 'PMID:35533128'}],
          'implements': ['linkml:authoritative_reference']} })
-    reference_title: Optional[str] = Field(default=None, description="""The title of the referenced publication""", json_schema_extra = { "linkml_meta": {'comments': ['`dcterms:title` is what makes this slot machine-checked: '
+    reference_title: str = Field(default=..., description="""The title of the referenced publication""", json_schema_extra = { "linkml_meta": {'comments': ['Required. Copy the title from the `title:` frontmatter of the '
+                      "reference's references_cache/ file, never from memory: `uv run "
+                      'python scripts/backfill_reference_titles.py <file>` does it '
+                      'verbatim. If the cache has no title, re-fetch with `just '
+                      'fetch-reference <ID> --force`; typing a title by hand is how '
+                      'invented citations get in. The slot was `recommended` until '
+                      'every evidence item in kb/ carried one and '
+                      'scripts/find_missing_reference_titles.py had gated new gaps in '
+                      'CI.',
+                      '`dcterms:title` is what makes this slot machine-checked: '
                       'linkml-reference-validator compares a declared title against '
                       'the fetched publication and errors on a mismatch, and its '
                       'TitleURIs matches only "dcterms:title" / "dc/terms/title". '
@@ -15088,8 +15185,7 @@ class EvidenceItem(ConfiguredBaseModel):
                       'check starts failing in bulk; a single failure is far more '
                       'likely to be a genuinely wrong citation, which is the point.'],
          'domain_of': ['EvidenceItem'],
-         'implements': ['dcterms:title'],
-         'recommended': True} })
+         'implements': ['dcterms:title']} })
     supports: Optional[EvidenceItemSupportEnum] = Field(default=None, description="""Which way the cited evidence cuts relative to the claim. Direction only -- use `directness` for how directly the quote bears on it.""", json_schema_extra = { "linkml_meta": {'comments': ['Maps to EvidenceLine.directionOfEvidenceProvided in the draft '
                       'SEPIO LinkML model. The NO_EVIDENCE value has no SEPIO '
                       'counterpart; see EvidenceItemSupportEnum.'],
@@ -16920,7 +17016,8 @@ class SurrogateEndpoint(ConfiguredBaseModel):
     mapped_diseases: Optional[list[str]] = Field(default=None, description="""Names of dismech disease entries mapped or candidate-mapped to this FDA row""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint']} })
     mapped_disease_files: Optional[list[str]] = Field(default=None, description="""Relative paths of dismech disease YAML files mapped or candidate-mapped to this FDA row""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint']} })
     mapping_notes: Optional[str] = Field(default=None, description="""Notes on code-to-concept mapping decisions for this signal""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint', 'AssociationSignal']} })
-    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint',
+    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['Dataset',
+                       'SurrogateEndpoint',
                        'SurrogateEndpointCollection',
                        'GeneClassificationCollection']} })
     source_workbook_url: Optional[str] = Field(default=None, description="""URL of the source workbook or downloadable data file""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint', 'SurrogateEndpointCollection']} })
@@ -17183,7 +17280,8 @@ class SurrogateEndpointCollection(ConfiguredBaseModel):
                        'DifferentiatingMechanism',
                        'ModuleCollection',
                        'ModuleCollectionMember']} })
-    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint',
+    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['Dataset',
+                       'SurrogateEndpoint',
                        'SurrogateEndpointCollection',
                        'GeneClassificationCollection']} })
     source_workbook_url: Optional[str] = Field(default=None, description="""URL of the source workbook or downloadable data file""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint', 'SurrogateEndpointCollection']} })
@@ -17469,7 +17567,8 @@ class GeneClassificationCollection(ConfiguredBaseModel):
                        'DifferentiatingMechanism',
                        'ModuleCollection',
                        'ModuleCollectionMember']} })
-    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint',
+    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['Dataset',
+                       'SurrogateEndpoint',
                        'SurrogateEndpointCollection',
                        'GeneClassificationCollection']} })
     source_content_current_as_of: Optional[date] = Field(default=None, description="""Date shown by the source as the content-current-as-of date""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint',
@@ -17652,10 +17751,12 @@ class PublicationReference(ConfiguredBaseModel):
                                       'required': True},
                         'title': {'description': 'Title of the referenced publication. '
                                                  'Recommended so that linkml-data-qc '
-                                                 'scores its absence, matching the '
-                                                 '`recommended: true` already carried '
-                                                 'by the EvidenceItem '
-                                                 '`reference_title` twin. Set here via '
+                                                 'scores its absence. Its EvidenceItem '
+                                                 'twin, `reference_title`, is '
+                                                 'required; this slot stays '
+                                                 'recommended because '
+                                                 'scripts/find_missing_reference_titles.py '
+                                                 'only reports its gaps. Set here via '
                                                  'slot_usage rather than on the shared '
                                                  '`title` slot, which is also used by '
                                                  'Dataset and TrackedIssue.',
@@ -17665,7 +17766,7 @@ class PublicationReference(ConfiguredBaseModel):
     reference: str = Field(default=..., description="""The authoritative reference (publication) for this evidence item""", json_schema_extra = { "linkml_meta": {'domain_of': ['EvidenceItem', 'PublicationReference', 'MappingConsistency'],
          'examples': [{'value': 'PMID:35533128'}],
          'implements': ['linkml:authoritative_reference']} })
-    title: Optional[str] = Field(default=None, description="""Title of the referenced publication. Recommended so that linkml-data-qc scores its absence, matching the `recommended: true` already carried by the EvidenceItem `reference_title` twin. Set here via slot_usage rather than on the shared `title` slot, which is also used by Dataset and TrackedIssue.""", json_schema_extra = { "linkml_meta": {'comments': ['The `linkml:title` annotation is INERT for '
+    title: Optional[str] = Field(default=None, description="""Title of the referenced publication. Recommended so that linkml-data-qc scores its absence. Its EvidenceItem twin, `reference_title`, is required; this slot stays recommended because scripts/find_missing_reference_titles.py only reports its gaps. Set here via slot_usage rather than on the shared `title` slot, which is also used by Dataset and TrackedIssue.""", json_schema_extra = { "linkml_meta": {'comments': ['The `linkml:title` annotation is INERT for '
                       "linkml-reference-validator detection — lrv's TitleURIs matches "
                       'only "dcterms:title" / "dc/terms/title". Where this slot IS '
                       "title-checked (on PublicationReference) that happens via lrv's "
@@ -31600,7 +31701,8 @@ class FDASurrogateEndpointCollection(SurrogateEndpointCollection):
                        'DifferentiatingMechanism',
                        'ModuleCollection',
                        'ModuleCollectionMember']} })
-    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint',
+    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['Dataset',
+                       'SurrogateEndpoint',
                        'SurrogateEndpointCollection',
                        'GeneClassificationCollection']} })
     source_workbook_url: Optional[str] = Field(default=None, description="""URL of the source workbook or downloadable data file""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint', 'SurrogateEndpointCollection']} })

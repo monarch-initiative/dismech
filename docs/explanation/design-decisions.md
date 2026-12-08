@@ -2108,8 +2108,13 @@ changes or invalidates curated values), and (1) was settled:
   `src/dismech/schema/pathograph_node_class.yaml`; a test fails while the two disagree.
   Values are the classes under the nine cascade tiers and DISPOSITION, each carrying
   the class it sits under as `is_a`. ALSO CLASSES are excluded because a compensating
-  or targeted node is also a cellular or tissue effect, which a single-valued slot
-  cannot say; DEBUNDLE TARGETS and STILL UNPLACED are worklists.
+  node is also a cellular or tissue effect, which a single-valued slot cannot say;
+  DEBUNDLE TARGETS and STILL UNPLACED are worklists. Tree v1.1 (2026-12-08) moved
+  INTERVENTION POINT out of ALSO CLASSES and made it a value, restricted by its gloss
+  to nodes that assert no host pathology of their own (a pathogen process a drug acts
+  on, a requirement that gates therapy, resistance). Those nodes had no tier to take,
+  which left every antimicrobial drug-target module unclassifiable; a drug target that
+  is itself a pathological effect still takes its tier class.
 - **It does not supersede `biological_scale`.** The two answer different questions
   (what kind of claim, and at what scale its substrate sits), and scale cannot be
   migrated into class mechanically: MOLECULAR alone covers four tiers. A report-only

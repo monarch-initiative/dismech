@@ -1255,8 +1255,8 @@ counts rather than trusting a number written here.
 
 A curated vocabulary of *kinds of pathophysiology node*, ordered as a causal
 cascade (genomic, environmental, molecular activity, molecular substance,
-pathway, cellular, tissue/organ, systemic, outcome) plus cross-cutting classes
-(disposition, compensation, intervention point). It lives in
+pathway, cellular, tissue/organ, systemic, outcome) plus classes that are not
+cascade steps (disposition, intervention point, compensation). It lives in
 `kb/node_classes/pathograph_node_classes.txt` as an indented plain-text tree.
 Each line's kind is decided by its first non-space character: `#` comment,
 `[Disease_Entry] Node name` a worked example (a real pathophysiology node),
@@ -1274,8 +1274,11 @@ classes. Edit the tree by PR like any other `kb/` content.
 tree v1.0 (2026-11-04) the classes under the nine cascade tiers and DISPOSITION
 are the permissible values of an optional `Pathophysiology.node_class`
 (`PathographNodeClassEnum`, generated into
-`src/dismech/schema/pathograph_node_class.yaml`). ALSO CLASSES, DEBUNDLE
-TARGETS and STILL UNPLACED are not values. A change to a class or a gloss is
+`src/dismech/schema/pathograph_node_class.yaml`); v1.1 (2026-12-08) added
+INTERVENTION POINT, for a node that asserts no host pathology of its own (a
+pathogen process a drug hits, a requirement that gates therapy, resistance).
+ALSO CLASSES (now only COMPENSATION), DEBUNDLE TARGETS and STILL UNPLACED are
+not values. A change to a class or a gloss is
 therefore a schema change: run `just gen-node-class-enum` and bump the tree's
 `# VERSION` line by the rules in its header, in the same PR
 (`just node-classes --check-enum`, an ungated CI step, compares the tree with
@@ -1286,6 +1289,11 @@ Assigning `node_class`:
 - **The most specific class whose gloss fits the node's own claim**, judged
   against the worked examples under it. A tier is fine when no leaf fits;
   leave the slot absent when nothing does.
+- **A node named for a consequence is classified by the consequence.** `X Loss
+  of Function` or `X Deficiency` takes an activity class or `protein abundance
+  loss` even when its text names the variants; `pathogenic sequence variant` is
+  for a node that is the allele. This was the boundary two blind annotators
+  hesitated over most on tree v1.0.
 - **One value.** A node that needs two classes is making two claims; split it.
 - **Classify the claim, not the gene.** A lesion node is often bound to the
   wild-type molecular function of its gene; whether it is a GENOMIC class (the

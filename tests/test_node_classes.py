@@ -398,8 +398,15 @@ def test_schema_uses_the_generated_enum_for_node_class():
 
 
 def test_committed_tree_definitions_sit_on_cascade_tiers_not_judgement_classes():
-    """DISPOSITION, OUTCOME, DEBUNDLE TARGETS and STILL UNPLACED are curatorial
+    """DISPOSITION, INTERVENTION POINT, OUTCOME, DEBUNDLE TARGETS and STILL UNPLACED are curatorial
     judgements; a definition there would claim a term can decide them."""
     for trail, node in iter_classes(parse_file(TREE)):
-        if trail[0] in {"DISPOSITION", "OUTCOME", "DEBUNDLE TARGETS", "STILL UNPLACED", "ALSO CLASSES"}:
+        if trail[0] in {
+            "DISPOSITION",
+            "INTERVENTION POINT",
+            "OUTCOME",
+            "DEBUNDLE TARGETS",
+            "STILL UNPLACED",
+            "ALSO CLASSES",
+        }:
             assert not node.definition, f"{' > '.join(trail)} carries a definition"

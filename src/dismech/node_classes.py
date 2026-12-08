@@ -352,7 +352,8 @@ def to_linkml_enum(roots: list[ClassNode], version: str) -> dict[str, Any]:
         "version": version,
         "description": (
             "The kinds of causal claim a pathophysiology node can make: the "
-            "classes under the nine cascade tiers and DISPOSITION in "
+            "classes under the nine cascade tiers, DISPOSITION and INTERVENTION "
+            "POINT in "
             "kb/node_classes/pathograph_node_classes.txt, whose worked examples "
             "and build notes are the guidance for assigning one. Generated from "
             "that file; design decision 14 records why the vocabulary is curated "
