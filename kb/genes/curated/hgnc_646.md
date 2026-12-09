@@ -18,9 +18,9 @@ g = gene("hgnc:646")
 
 **<span class="result" data-code="g.symbol()">ARAF<span class="method"></span></span>**
 (<span class="result" data-code="g.name()">A-Raf proto-oncogene, serine/threonine kinase<span class="method"></span></span>)
-is the least represented of the three RAF kinases in the KB: one disorder entry
-names it
-(<span class="result" data-code="g.disorder_count()">1<span class="method"></span></span>).
+is the least represented of the three RAF kinases in the KB: two disorder entries
+name it
+(<span class="result" data-code="g.disorder_count()">2<span class="method"></span></span>).
 
 ## Normal function
 
@@ -39,10 +39,24 @@ activating ARAF mutations are a rare alternative to BRAF V600E there. The
 entry places ARAF beside BRAF on the node
 <span class="result" data-code="g.node('Langerhans Cell Histiocytosis', 'Somatic MAPK Lesion in a Myeloid Precursor')">Somatic MAPK Lesion in a Myeloid Precursor<span class="method"></span></span>.
 
-## Where the layers disagree
+## Named only on a mechanism node
+
+Rosai-Dorfman Disease has
+<span class="result" data-code="g.relationship('Rosai-Dorfman Disease')">no genetic record<span class="method"></span></span>
+for ARAF and names it on the node
+<span class="result" data-code="g.node('Rosai-Dorfman Disease', 'MAPK/ERK Pathway Activation')">MAPK/ERK Pathway Activation<span class="method"></span></span>,
+which lists ARAF as increased beside MAP2K1, KRAS and NRAS and binds MAPK
+cascade and ERK1 and ERK2 cascade as increased. The entry carries ARAF there as
+a rarer driver: the sequencing study the node cites reports an earlier finding
+of an ARAF mutation in 1 of 8 cases, and found none in its own cohort.
+
+## Where the layers agree and disagree
 
 ClinGen classifies ARAF for
 <span class="result" data-code="g.clingen_diseases()">0<span class="method"></span></span>
-diseases, and the KB's ARAF node and the ai-gene-review core functions share
-<span class="result" data-code="len(g.shared_processes())">0<span class="method"></span></span>
-GO process terms by exact identifier.
+diseases. The KB's ARAF nodes and the ai-gene-review core functions share
+<span class="result" data-code="len(g.shared_processes())">1<span class="method"></span></span>
+GO process term by exact identifier,
+<span class="result" data-compare="names" data-code="g.shared_processes()">MAPK cascade<span class="method"></span></span>,
+which the Rosai-Dorfman Disease node binds; the Langerhans Cell Histiocytosis
+node binds no GO process.
