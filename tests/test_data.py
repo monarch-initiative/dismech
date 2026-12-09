@@ -103,6 +103,7 @@ ALLOWED_REFERENCE_PREFIXES = (
     "CIVIC_ASSERTION:",
     "CIVIC_EID:",
     "ICEES:",  # ICEES KG comorbidity pairs
+    "IMPC:",  # IMPC knockout phenotyping, one record per mouse gene (IMPC:MGI:<n>)
     "ICTRP:",  # WHO ICTRP trial registrations (ChiCTR, ISRCTN, EUCTR, JPRN, ...)
     "GCST:",  # GWAS Catalog studies (references_cache/GCST_*.md)
     "HDRUK:",  # HDR UK Phenotype Library computable phenotypes (references_cache/HDRUK_*.md)
