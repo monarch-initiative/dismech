@@ -197,7 +197,9 @@ Agentic CI has a threat model ordinary CI does not: **PR content is model
 input**. A title, body, comment, or diff can carry text crafted to redirect an
 agent that reads it (prompt injection). Three mechanisms address this:
 
-1. **No fork PRs.** `close-fork-prs` closes them at the door. Two reasons, per
+1. **No fork PRs.** `close-fork-prs` closes them in a sweep every 15 minutes (it
+   is not a `pull_request_target` workflow, which GitHub blocks by default in public
+   repositories since 2026-12-02). Two reasons, per
    its header comment: fork-authored content is the injection entry point, and
    fork-triggered workflows don't receive repo secrets, so they can't be
    AI-reviewed anyway. Contributors push branches to `origin` instead — see
@@ -239,6 +241,31 @@ generating tool.
 
 ---
 
+## Requesting a review with `/review`
+
+An `OWNER`, `MEMBER` or `COLLABORATOR` can comment exactly `/review` on a PR to
+run `claude-code-review.yml` on demand. Since #18311 the request gets a status
+comment, edited in place as the run moves on:
+
+| Status | Meaning |
+|---|---|
+| 🕐 Review queued | The request was accepted; the run is waiting for a runner |
+| ⏳ Review running | The review job has started |
+| ✅ / ❌ / ⚪ / ⚠️ | Verdict published / no verdict / cancelled or superseded / diff too large |
+| 🚫 Review not started | The commenter is not allowed to request a review |
+
+The status comment is posted by a small `acknowledge` job, so it still waits for
+a free runner. When CI is busy it appears sooner than the review starts, but not
+instantly. The review job can occasionally reach a runner first, in which case
+the comment opens at "running".
+
+Two limits are worth knowing. A newer `/review` on the same PR cancels the older
+one, and the older status comment is marked superseded. Other comments do not
+cancel a review: they run in a concurrency group of their own. And a `/review`
+run executes `main`'s copy of the workflow and records its check on `main`'s
+commit, so it cannot turn a failing `claude-review` check on the PR's own commit
+green. Re-run the failed job from the PR's Checks tab for that.
+
 ## Recovering failed review Actions
 
 `pr-shepherd` runs `scripts/retry_failed_reviews.py` in an independent
@@ -253,9 +280,13 @@ It also checks the review checks attached to open PRs' current head commits.
 If a failed run is absent from the Actions census, that second lookup recovers
 it after verifying the workflow, PR association, and head commit. Recovered
 runs pass the same retry guards and budget; the summary lists them separately
-and reports how many distinct runs the Actions census returned. Errors reading
-current checks are reported and make the job fail rather than silently claiming
-a complete sweep. A specific-PR request limits this cross-check to that PR.
+and reports how many distinct runs the Actions census returned. A failed read of
+one PR's checks is retried once, then reported under **Warnings** with the
+`gh` error text; it does not fail the job, and that PR can still be retried,
+because the reads just before each rerun are what rule out a duplicate review.
+When at least three PRs, and more than half of those inspected, cannot be read,
+the cross-check is treated as an API outage and the job fails. A specific-PR
+request limits this cross-check to that PR, so its one failed read fails the job.
 It never creates a replacement dispatch, changes a branch, or alters a review.
 Cancelled and intentionally skipped runs, missing reviews with no existing run,
 and successful workflows that forgot to post a verdict are separate recovery
@@ -283,8 +314,14 @@ automatically repair credentials or detect an account-wide quota reset.
 
 Review run names include the PR number. Older manual runs without that metadata
 are resolved from the existing guard/environment log output. Unresolvable
-failed runs are reported and deferred; an unresolvable active run defers the
-sweep to avoid duplicating a review already underway. Every retry/defer/skip
+failed runs are reported and deferred. An unresolvable active run is listed by
+run id, event, branch and age, and what it holds back depends on what it could
+be: a manual or comment-triggered run could be reviewing any PR, so it defers the
+whole sweep, under **Warnings** and as a run annotation; a `pull_request` run
+holds back only PRs on its own branch; and a run with no activity for 24 hours
+is treated as abandoned and holds back nothing, since runs that never leave the
+queue have been seen sitting there for weeks (#18787). The same 24-hour rule
+applies to an active run that does belong to the PR being retried. Every retry/defer/skip
 appears in the Actions summary, without PR comment spam. API errors do not
 authorize retries. Discovery subdivides time ranges above the Actions API's
 1000-result limit rather than silently dropping older failures.
@@ -442,14 +479,17 @@ head SHA. It is a comment rather than a `CHANGES_REQUESTED` review because a
 review would outlive the push that clears the hold.
 
 A hold with no trace on the PR page is the **cache-row hold**. When a
-merge queue is active, a candidate that adds a row to a `cache/<prefix>/*.csv`
-term cache already added by a PR enqueued *earlier in the same sweep* is skipped
-for that sweep, because the two would conflict in the queue and the second
-would be ejected. Only multi-field rows (`curie,label,retrieved_at`) count; a
-bare-CURIE enum-cache row is identical in both PRs and merges cleanly. The hold
+merge queue is active, a candidate that changes rows in the same gap of a
+sorted `cache/<prefix>/*.csv` file as a PR enqueued *earlier in the same sweep*
+is skipped for that sweep, because the two would conflict in the queue and the
+second would be ejected. A gap is the space between two unchanged rows; two
+inserts there conflict even when their CURIEs differ, as does an insert right
+beside a row the other PR rewrites. Inserts one unchanged row apart merge
+cleanly and are let through, as is an identical change in both PRs. Enum caches
+are included (#20589). The hold
 is within-run and lasts exactly one sweep; it does not apply in direct-merge
 mode, and `--no-conflict-batching` disables it. Its only trace is a `SKIP` line
-naming the PR that holds the row. A failed changed-files lookup fails open.
+naming the PR that holds the gap. A failed changed-files lookup fails open.
 
 Draft state is metadata, not a hold. An otherwise eligible draft is marked
 ready immediately before a complete re-read of the merge guards. If the attempt

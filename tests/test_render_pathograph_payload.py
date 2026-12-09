@@ -260,12 +260,13 @@ def test_rendered_pdac_pathograph_payload_includes_histopathology_metadata(
 
     render_disorder(disorder_path, output_path=output_path)
     html = output_path.read_text()
+    pathograph_js = (output_path.parent.parent / "assets" / "pathograph.js").read_text()
     graph_data = _extract_graph_data(html)
     node_meta = {node["id"]: node.get("meta", {}) for node in graph_data["nodes"]}
     node_types = {node["id"]: node["node_type"] for node in graph_data["nodes"]}
     edges = {(edge["source"], edge["target"]) for edge in graph_data["edges"]}
 
-    assert "Histopath:" in html
+    assert "Histopath:" in pathograph_js
     assert "Computational models" in html
     assert (
         "PDAC CAF-Mediated Invasion PhysiCell Model",
@@ -366,7 +367,8 @@ def test_rendered_mediator_complex_pathograph_payload_is_hierarchical_and_subtyp
         "MED13L",
         "MED12",
     ]
-    assert "Subtypes:" in html
+    pathograph_js = (output_path.parent.parent / "assets" / "pathograph.js").read_text()
+    assert "Subtypes:" in pathograph_js
 
 
 @pytest.mark.parametrize(
@@ -685,12 +687,12 @@ def test_rendered_mediator_complex_pathograph_payload_is_hierarchical_and_subtyp
             {
                 (
                     "FLNA Loss-of-Function Variants",
-                    "FLNA Deficiency and Enteric Neuron Development Failure",
+                    "FLNA Long-Isoform Loss-of-Function and Cytoskeletal Disorganization",
                 )
             },
             {"FLNA Loss-of-Function Variants": "genetic"},
             {
-                "FLNA Deficiency and Enteric Neuron Development Failure": [
+                "FLNA Long-Isoform Loss-of-Function and Cytoskeletal Disorganization": [
                     "actin filament binding"
                 ]
             },
@@ -830,10 +832,15 @@ def test_rendered_mediator_complex_pathograph_payload_is_hierarchical_and_subtyp
         ),
         (
             "Penttinen_Premature_Aging_Syndrome.yaml",
-            {("PDGFRB Gain-of-Function Mutations", "Constitutive PDGFRB Activation")},
+            {
+                (
+                    "PDGFRB Gain-of-Function Mutations",
+                    "Constitutive PDGFRB Receptor Tyrosine Kinase Activation",
+                )
+            },
             {"PDGFRB Gain-of-Function Mutations": "genetic"},
             {
-                "Constitutive PDGFRB Activation": [
+                "Constitutive PDGFRB Receptor Tyrosine Kinase Activation": [
                     "platelet-derived growth factor beta-receptor activity"
                 ]
             },
@@ -857,11 +864,11 @@ def test_rendered_mediator_complex_pathograph_payload_is_hierarchical_and_subtyp
             "Otopalatodigital_Spectrum_Disorders.yaml",
             {
                 (
-                    "FLNA Gain-of-Function Missense Variants",
+                    "FLNA Gain-of-Function Variants",
                     "FLNA Gain-of-Function and Cytoskeletal Signaling Dysregulation",
                 )
             },
-            {"FLNA Gain-of-Function Missense Variants": "genetic"},
+            {"FLNA Gain-of-Function Variants": "genetic"},
             {
                 "FLNA Gain-of-Function and Cytoskeletal Signaling Dysregulation": [
                     "actin filament binding"
@@ -948,4 +955,5 @@ def test_rendered_pathograph_payload_includes_expected_rare_disease_gene_edges(
     for node_name, molecular_functions in expected_functions.items():
         assert node_meta[node_name]["molecular_functions"] == molecular_functions
 
-    assert "Functions:" in html
+    pathograph_js = (output_path.parent.parent / "assets" / "pathograph.js").read_text()
+    assert "Functions:" in pathograph_js
