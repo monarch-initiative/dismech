@@ -2795,17 +2795,15 @@ gen-nih-topics-page:
 #
 # SOURCE_DATE_EPOCH pins the build clock (reproducible-builds.org). Without it
 # MkDocs stamps every page's `update_date` with *today*, which lands in
-# elements/sitemap.xml as ~2,950 <lastmod> lines. elements/ is committed and
-# `deploy-docs` fails the build unless a fresh render matches it byte for byte,
-# so a date-stamped sitemap makes that check fail on every push made on a
-# different day from the last regeneration — which is exactly what happened
-# (red on main from 2026-08-03 onward, 3013 insertions / 3013 deletions).
+# elements/sitemap.xml as ~2,950 <lastmod> lines, so every regeneration on a
+# new day rewrites the whole sitemap (3013 insertions / 3013 deletions) in the
+# generate-pages PR that commits elements/, even when nothing else changed.
 #
 # The value is an arbitrary fixed constant, not a real modification time. That
 # loses nothing: MkDocs stamps every page with the *build* date, so `lastmod`
 # never carried per-page modification info to begin with — it was uniformly
 # wrong, and is now uniformly stable. Do not change it to something that varies
-# (git commit time, `date`), or the check starts failing again.
+# (git commit time, `date`), or that churn comes back.
 [group('Pages')]
 gen-schema-docs:
     just gen-doc
@@ -4166,7 +4164,7 @@ fetch-reference +identifiers:
     for identifier in "${ids[@]}"; do
         echo "Fetching reference: $identifier"
         case "$identifier" in
-            CIViC_EID:*|CIVIC_EID:*|civic_eid:*|CIViC_ASSERTION:*|CIVIC_ASSERTION:*|civic_assertion:*|ICTRP:*|ictrp:*|GCST:*|gcst:*|HDRUK:*|hdruk:*|PHEKB:*|phekb:*|CGGV:*|CGDS:*|ORPHA:*|Orphanet:*|ICEES:*|NCIT:*|OECDTG:*|oecdtg:*)
+            CIViC_EID:*|CIVIC_EID:*|civic_eid:*|CIViC_ASSERTION:*|CIVIC_ASSERTION:*|civic_assertion:*|ICTRP:*|ictrp:*|GCST:*|gcst:*|HDRUK:*|hdruk:*|PHEKB:*|phekb:*|CGGV:*|CGDS:*|ORPHA:*|Orphanet:*|ICEES:*|NCIT:*|OECDTG:*|oecdtg:*|IMPC:*)
                 if [ ${#flags[@]} -gt 0 ]; then
                     echo "Note: ${flags[*]} ignored for $identifier; structured-source records are always rebuilt." >&2
                 fi
@@ -4237,6 +4235,17 @@ fetch-reference +identifiers:
             # is pinned by sha256 in that manifest and is not needed here.
             OECDTG:*|oecdtg:*)
                 uv run python -m dismech.structured_sources.cli rebuild oecd-tg --id "$identifier"
+                ;;
+            IMPC:*)
+                # One record per mouse gene (IMPC:MGI:<n>), built from the
+                # three release reports pinned in data/impc/MANIFEST.yaml.
+                for impc_file in genotype-phenotype-assertions-ALL.csv.gz procedureCompletenessAndPhenotypeHits.csv.gz viability.csv.gz; do
+                    if [ ! -f "data/impc/$impc_file" ]; then
+                        uv run python -m dismech.structured_sources.cli refresh impc
+                        break
+                    fi
+                done
+                uv run python -m dismech.structured_sources.cli rebuild impc --id "$identifier"
                 ;;
             NCIT:*)
                 # `rebuild ncit` opens sqlite:obo:ncit, and OAK downloads that
@@ -4450,6 +4459,25 @@ icees-rebuild *args="":
 [group('Research')]
 icees-list limit="20":
     uv run python -m dismech.structured_sources.cli list icees --limit {{limit}}
+
+# Refresh the IMPC release reports (pinned by data/impc/MANIFEST.yaml).
+# --repin records new checksums after the manifest URLs move to a new release.
+[group('Research')]
+impc-refresh *ARGS:
+    uv run python -m dismech.structured_sources.cli refresh impc {{ARGS}}
+
+# Rebuild references_cache/IMPC_MGI_*.md. Pass --id IMPC:MGI:<n> (repeatable);
+# with no --id this writes a record for every IMPC gene, which is not what the
+# committed cache holds, so rebuild the cited genes only:
+#   just impc-rebuild --id IMPC:MGI:1353510
+[group('Research')]
+impc-rebuild *args="":
+    uv run python -m dismech.structured_sources.cli rebuild impc {{args}}
+
+# List the first N IMPC gene identifiers in the pinned release
+[group('Research')]
+impc-list limit="20":
+    uv run python -m dismech.structured_sources.cli list impc --limit {{limit}}
 
 # Refresh STRchive loci JSON (pinned by data/strchive/MANIFEST.yaml)
 [group('Research')]
