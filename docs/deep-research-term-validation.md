@@ -219,7 +219,9 @@ during it costs you the validation results, never the report. Since
 deep-research-client 0.2.16 the report records the failure: its
 `term_validation:` block reads `status: failed` with the error and
 `needs_review: true`, and the run exits 3. Recover with
-`just validate-research-terms <the report that was written>`.
+`just validate-research-terms <the report that was written>`. The recipe
+prints that command, with the path the report was placed at, whenever the
+report has no `term_validation:` block or one that reads `status: failed`.
 
 Other options `deep-research-client` accepts (pass them through the recipe's
 trailing `*args`, or override `dr_term_validation`):

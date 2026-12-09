@@ -497,7 +497,9 @@ def test_rendered_page_carries_the_group_by_control(
     render.render_disorder(tmp_path / "Large.yaml", out)
     page = out.read_text()
     assert 'id="pathograph-groupbar"' in page
-    assert "var PathographGrouping" in page
+    assert "pathograph.js" in page
+    pathograph_js = (tmp_path / "assets" / "pathograph.js").read_text()
+    assert "var PathographGrouping" in pathograph_js
     match = re.search(r"var graphData = JSON\.parse\((\".*?\")\);\n", page)
     assert match
     data = json.loads(json.loads(match.group(1)))
