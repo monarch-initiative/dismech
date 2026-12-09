@@ -47,6 +47,13 @@ Claude Code skills are available in `.claude/skills/`:
   `coarse_binding_basis` on a phenotype bound to a coarse HPO term.
 - **entry-naming**: Use when choosing, reviewing, or changing an entry's `name`,
   including when creating an entry from a stub.
+- **[comprehensively-curate-phenotypic-series](.claude/skills/comprehensively-curate-phenotypic-series/SKILL.md)**: Use when
+  curating one dismech series (a subtyped entry or a series-like grouping) by
+  name, or one OMIM phenotypic series by `OMIMPS:` id, e.g. one assigned by
+  `just partition-entries --by omimps` or `--by dismech-series`:
+  OMIM phenotypic-series alignment, missing members, phenotypes, subtypes.
+  It starts from `just series-context "<Series name or OMIMPS id>"`, an offline table of the
+  series' OMIM members and the dismech entry covering each.
 - **[browse-issues](.claude/skills/browse-issues/SKILL.md)**: Use when browsing,
   searching or cleaning up the open issues that already exist, of any kind, or
   opening one named issue as its own interactive session. Its selector
@@ -743,6 +750,9 @@ See [`docs/dataset-curation.md`](docs/dataset-curation.md).
   Knowledge Graph (RENCI/UNC; the MONDO/HP-coded EHR sibling of COHD) so curators
   can cite `ICEES:<A>__<B>` and quote a per-cohort chi-square row in a comorbidity
   entry's `association_signals`
+- `GWASCatalogSource` — fetches one GWAS Catalog study per `GCST` accession
+  on demand so curators can cite `GCST:<accession>` and quote an association
+  row (variant, p-value, effect, reported and mapped genes)
 - See "Structured-Database Reference Sources" below
 
 ### Phenotype Profiles (`kb/phenotype_distributions/`)
@@ -2856,7 +2866,7 @@ responsible-looking thing to do with a CURIE copied out of a deep-research
 report — converts a caught error into a silent one.
 
 The path is short, because the two lanes give different guarantees. The research
-lane skips the prefix entirely (`--term-skip-prefix HGNC`, because the uppercase
+lane skips the prefix entirely (HGNC is listed with `""` in `conf/dr_ontologies.yaml`, because the uppercase
 form misresolves through both adapters), so a gene CURIE is **unchecked where it
 is emitted**; the KB lane checks the CURIE against its label and nothing else, so
 it is **half-checked where it lands**. #10948 reports an OpenScientist run
@@ -5095,6 +5105,8 @@ as evidence `snippet:` values.
 | `ICEES:` | ICEES Knowledge Graph (KGX, RENCI/UNC) | One record per disease/phenotype comorbidity pair (MONDO/HP both sides), with per-cohort chi-square rows | ICEES terms |
 | `NCIT:` | NCI Thesaurus selected predicate edges (via OAK `sqlite:obo:ncit`) | One record per subject carrying a selected predicate; currently `NCIT:P302` (Accepted_Therapeutic_Use_For), 796 drug→indication assertions | NCIT terms |
 | `ICTRP:` | WHO International Clinical Trials Registry Platform search portal | One record per trial, fetched per identifier on demand (no bulk file) | WHO ICTRP terms |
+| `IMPC:` | IMPC per-release reports (significant calls, phenotyping coverage, viability), pinned by `data/impc/MANIFEST.yaml` | One record per mouse gene (`IMPC:MGI:<n>`), built on demand for cited genes | CC BY 4.0 |
+| `GCST:` | NHGRI-EBI GWAS Catalog REST API v2 | One record per study, fetched per accession on demand (no bulk file); stamped with the Catalog data release | CC0 for recent studies; EMBL-EBI terms otherwise |
 | `OECDTG:` | OECD Test Guideline PDFs, pinned by sha256 in `data/oecd_tg/MANIFEST.yaml` | One record per guideline; currently TG 442D, 51 paragraphs — the General Introduction plus each appendix's `Initial Considerations` and `Principle of the Test` | CC BY 4.0 |
 
 **`OECDTG:` is the one prefix in this table that is cache-only.** Unlike every
@@ -5150,6 +5162,74 @@ just ncit-p302-audit --format summary   # advisory treatment-coverage audit
 See `projects/NCIT_TREATMENT_INDICATIONS.md` for the completeness project. The
 coded molecular-target relation `NCIT:A7` (`Has_Target`) is a natural follow-on
 predicate for the same source but is not yet ingested.
+
+**Citing an IMPC knockout record (`IMPC:MGI:<n>`):**
+
+An IMPC record holds what the International Mouse Phenotyping Consortium found
+for one mouse gene's knockout lines in the pinned data release, in three
+tables: viability, **phenotyping coverage** (the procedures each colony went
+through, the top-level MP systems tested, and which of them gave a significant
+call), and every
+significant call (`| MP term | MP name | Procedure | Parameter | Zygosity | Sex
+| p-value | Effect size | Centre | Allele | Resource |`). Build it with
+`just fetch-reference IMPC:MGI:<n>` (or `just impc-rebuild --id ...`); only
+cited genes are committed.
+
+```yaml
+animal_models:
+- name: Arhgef1 tm1a(EUCOMM)Wtsi knockout mouse (IMPC)
+  species: Mouse
+  genes:
+  - preferred_term: Arhgef1
+    term: {id: MGI:1353510, label: Arhgef1}
+  modeled_mechanisms:
+  - target: <pathophysiology node>
+    relationship: PARTIALLY_RECAPITULATES
+    model_scale: CELLULAR
+    evidence:
+    - reference: IMPC:MGI:1353510
+      reference_title: "IMPC knockout phenotyping of Arhgef1 (MGI:1353510)"
+      supports: SUPPORT
+      evidence_source: MODEL_ORGANISM
+      snippet: "MP:0003131 | increased erythrocyte cell number | Hematology | Red blood cell count | homozygote"
+```
+
+Rules specific to this source:
+
+- **It is model-organism evidence about a null allele**, so it belongs on an
+  `animal_models` record (`evidence_source: MODEL_ORGANISM`), never as the only
+  support for a human phenotype, and its `limitations` should say what the
+  allele and zygosity are relative to the patients' variants.
+- **A significant call is a finding; an absent one is not, unless the system
+  was tested.** Quote a `## Phenotyping coverage` row to show a system was
+  tested without a call before writing `FAILS_TO_RECAPITULATE`.
+- **Set `model_scale` from what the procedure measured** (blood counts are
+  `CELLULAR`, organ weights and histology `TISSUE`, behaviour and survival
+  `ORGANISM`), not from the node it is cited for.
+
+**Citing a GWAS Catalog study (`GCST:`):**
+
+`just gwas-catalog-fetch GCST004549` (or `just fetch-reference
+GCST:GCST004549`) writes `references_cache/GCST_GCST004549.md`: a study table
+and one row per association, split at p ≤ 5×10⁻⁸. Quote a row from its start:
+
+```yaml
+  - reference: GCST:GCST004549
+    supports: SUPPORT
+    evidence_source: HUMAN_CLINICAL
+    snippet: "rs760794-T | 2e-10 | OR 1.09 | 1.06–1.12 | 0.43 | ID4 | LNC-LBCS"
+```
+
+**A row places an association signal at or near a gene; it does not make the
+gene causal.** Each row has two gene columns that are different claims:
+*reported* gene(s) are the authors' candidate for the locus, *mapped* gene(s)
+are the Catalog's positional assignment and change with the gene build (the
+2023 endometriosis study's WNT4-region signal is mapped to `CDC42`). Cite a row whose reported gene
+matches the `genetic:` row where one exists; a causal-gene claim still needs
+fine-mapping, colocalization or functional evidence. One paper often deposits
+several studies (ancestries, sub-phenotypes), so cite the accession the claim
+is about. The legacy v1 API is retired (`410 Gone`); the source uses v2. See
+[`docs/gwas-catalog.md`](docs/gwas-catalog.md).
 
 **Citing an Orphanet entry:**
 
@@ -5730,14 +5810,17 @@ logged without failing the run, so the `SKIP` line in the run summary
 (suffixed with the notice outcome) stays the record of last resort.
 
 **A fourth hold is invisible from the PR page, and lasts one sweep.** When a merge queue is
-active, a candidate that adds a `cache/<prefix>/*.csv` term-cache row already
-added by a PR enqueued earlier in the *same* sweep is skipped, because the two
-would conflict in the queue and the second would be ejected. Only multi-field
-rows (`curie,label,retrieved_at`) count — a bare-CURIE enum row is identical
-bytes in both PRs and merges cleanly. The hold is within-run and queue-mode
+active, a candidate that changes rows in the same gap of a sorted
+`cache/<prefix>/*.csv` file as a PR enqueued earlier in the *same* sweep is
+skipped, because the two would conflict in the queue and the second would be
+ejected. "Same gap" is git's own conflict rule: inserts between the same two
+unchanged rows, or an insert right beside a row the other PR rewrites. Inserts
+one unchanged row apart merge cleanly and are let through, and so is an
+identical change in both PRs (the same bare enum row). Enum caches count
+(#20589). The hold is within-run and queue-mode
 only, clears itself on the next sweep, and is disabled by
 `--no-conflict-batching`. Unlike the ejection hold, it posts nothing on the PR:
-its only trace is a `SKIP` line in the run summary, which names the PR holding the contended row;
+its only trace is a `SKIP` line in the run summary, which names the PR holding the contended gap;
 `just auto-merge-preview` reports it too.
 
 Immediately before each action, the controller re-reads every PR guard and pins
@@ -5776,11 +5859,14 @@ ontology-changes list` queries pending requests and `export <id>` emits a
 reviewable Markdown request without publishing it. Link affected diseases,
 groupings and analyses through `affected_records`; use existing `tracked_issues`
 for filed tickets. Keep solver probabilities in the linked analysis artifacts.
-For a mapping moved to a different subject, link the removal and creation IDs
-in `ontology_changes/change_sets/<id>.yaml` (`MAPPING_MOVE`). The validator checks
-both members and their shared target/qualifier; exporting either member shows
-the complete move. The change-set YAML also contains complete `before`/`after`
-mapping assertions with labels, checked against the members. Populate or update
+For coordinated mapping changes, list all atomic IDs under `changes` in
+`ontology_changes/change_sets/<id>.yaml`. `MAPPING_RESTRUCTURE` permits N-to-M
+mapping deltas; `MAPPING_MOVE` requires exactly one removal and one creation
+with a shared target/qualifier and distinct subjects. Exporting any member
+shows the whole set. `before`/`after` are assertion lists, including empty lists
+for pure additions/removals, checked against the members. They describe changed
+assertions, not unchanged context or implicit concept merges. Legacy pairwise
+files remain readable and are migrated by refresh. Populate or update
 these with `just ontology-changes refresh-change-set-views`; stale views fail
 validation. Include a curated `justification` explaining source scope, the analysis
 finding, the chosen correction and remaining limitations. Refresh preserves that
