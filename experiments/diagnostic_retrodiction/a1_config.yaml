@@ -49,3 +49,50 @@ weights:
 root_cause_node: >-
   The node(s) with no incoming causal edge in the time-sliced entry's pathograph; with
   several, the distance is to the nearest one.
+
+# ---- Added 2026-12-09 to implement the rules above. None of these is a weight; each fixes a choice the
+# ---- rules above leave open, so the code makes none. Fixed before any A1 run; never tuned.
+
+# Edges that count as causal for distance and for the root-cause rule: dismech.qc_plugins CAUSAL_PREDICATES
+# plus GENE_WIRING_PREDICATES (a gene contributing to a mechanism). Readout edges (a biomarker or test-result
+# phenotype reporting on a mechanism) are observational, not causal, so a node reached only by a readout is
+# off every causal path.
+causal_predicates: [causes, leads_to, triggers, exacerbates, contributes_to]
+
+# A root cause has no incoming causal edge and at least one outgoing one; a node with no causal edge at all
+# is not a root but off every causal path. longest_path_plus_1 is read as the largest finite root distance in
+# the entry plus 1 (1 when no node is reachable), and unreachable nodes are ordered after reachable ones.
+root_requires_outgoing_edge: true
+unreachable_ranked_after_reachable: true
+
+# Comparison pathographs: every kb/disorders entry at PINNED_COMMIT except the case's own entry.
+# Differentials are the time-sliced entry's differential_diagnoses resolved to entries by MONDO id, then by
+# name (coverage_audit/audit.py's rule). A node is contained in a pathograph when any of the node's bound terms,
+# or a term within neighbourhood_radius of one, is bound to a node there. A node with no bound term is
+# contained when a node of the same normalised name is there.
+term_neighbourhood: {source: local OAK semsql builds (~/.data/oaklib/<prefix>.db), predicate: rdfs:subClassOf}
+untermed_node_match: normalised_name
+
+# Census specimen categories to the candidate schema's specimen. Census has one BLOOD category and names no
+# finer blood specimen, so BLOOD takes the analyte type's default_specimen (every default is blood-derived).
+census_specimen_map: {DRIED_BLOOD_SPOT: dried_blood_spot, BLOOD: default, URINE: urine, CSF: csf}
+census_specimen_precedence: [DRIED_BLOOD_SPOT, BLOOD, URINE, CSF]   # when a node states several
+
+# Accessibility fields (secondary measure, access_table.yaml): a fixed format per analyte_type and a fixed
+# collection route per specimen.
+assay_format_by_analyte_type:
+  AUTOANTIBODY: ELISA_MANUAL                   # the general autoantibody format; cell-based assays are the exception
+  ENZYME_ACTIVITY: FUNCTIONAL_OR_ENZYME_ASSAY
+  METABOLITE: LC_MS_MS                         # the general method for a named small molecule
+  PROTEIN_LEVEL: AUTOMATED_IMMUNOASSAY
+  CELL_SURFACE_MARKER: FLOW_CYTOMETRY
+  SOMATIC_VARIANT: MOLECULAR
+  CELLULAR_DNA_MEASURE: MOLECULAR
+collection_route_by_specimen:
+  serum: VENIPUNCTURE
+  plasma: VENIPUNCTURE
+  whole_blood: VENIPUNCTURE
+  leukocytes: VENIPUNCTURE
+  dried_blood_spot: FINGERSTICK_OR_DBS
+  urine: URINE_OR_SALIVA
+  csf: LUMBAR_PUNCTURE

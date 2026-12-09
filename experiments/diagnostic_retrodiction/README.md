@@ -66,8 +66,10 @@ mixes two CLI configurations and is archived, not analysed
 2. **Review:** go through `prereg_draft/REVIEW.md` and the defaults in
    `DEVIATIONS.md`, including the access table and the adopted-test values.
    Confirm or change each item.
-3. **A1:** implement A1's scoring in `run_all.py` from `a1_config.yaml`. Only
-   the candidate rule is wired now.
+3. **A1: implemented** (`run_all.py`, `a1_rank`; tests in
+   `tests/test_a1.py`). Decide the open points in DEVIATIONS.md row 32 before
+   the dev arms: the missing HP and NCIT ontology builds, readout edges, and
+   the node-type table's gaps seen in the offline sanity check.
 4. **Matching criterion:** define it for the negatives' cutoffs, or confirm
    the unmatched seeded draw.
 5. **Dev packets and curation:**
@@ -944,7 +946,9 @@ run as easily as the test that was adopted.
   names.
 - [ ] Review the judgment calls in `prereg_draft/REVIEW.md` and the defaults
   in `DEVIATIONS.md`.
-- [ ] Implement A1's scoring from `a1_config.yaml`.
+- [x] Implement A1's scoring from `a1_config.yaml`.
+- [ ] Decide A1's open points (DEVIATIONS.md row 32), then freeze
+  `a1_config.yaml`.
 - [ ] Freeze `audit_transcript.py`, `a1_config.yaml`, the prompts, the
   schemas, `match.py`, `analysis.py` and `access_table.yaml` after the dev
   run, before the test run.
@@ -1136,7 +1140,7 @@ run as easily as the test that was adopted.
 | `prereg_draft/REVIEW.md` | every open judgment call, one line each |
 | `audit_transcript.py` | the curation transcript audit |
 | `tests/` | unit tests for the audit, the matcher, the analysis, the A4 gate, accessibility and provenance (synthetic data) |
-| `a1_config.yaml` | A1's node-type → analyte_type table and weights |
+| `a1_config.yaml` | A1's node-type → analyte_type table, weights, and the implementation choices the rules leave open (causal edges, roots, specimen and accessibility maps) |
 | `schemas/candidate.yaml`, `schemas/adjudication.yaml` | arm output and adjudication schemas |
 | `prompts/` | curation, arm system prompt, A2, A3, A4, probe and adjudication prompts (and `screenerC2.md`) |
 | `match.py` | automatic T2/T4 matching, alarms and `access_score` |

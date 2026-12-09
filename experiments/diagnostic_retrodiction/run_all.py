@@ -879,19 +879,265 @@ def needs_request(path: Path) -> bool:
 
 
 # ------------------------------------------------------------------ stage: arms
-def a1_candidates(entry: dict, case: Case) -> dict:
-    """A1 (graph only, no LLM): placeholder ranking until the A1 implementation is frozen with a1_config.yaml.
-    Candidates are the entry's measurable nodes, scored per a1_config.yaml."""
+A1_CONFIG = HERE / "a1_config.yaml"
+OAK_DIR = Path.home() / ".data" / "oaklib"
+
+
+def a1_config() -> dict:
+    return yaml.safe_load(A1_CONFIG.read_text(encoding="utf-8"))
+
+
+def _a1_audit():
     sys.path.insert(0, str(HERE / "coverage_audit"))
-    import audit as cov  # noqa: E402
-    cfg = yaml.safe_load((HERE / "a1_config.yaml").read_text())
-    nodes = cov.measurable_nodes(entry) if hasattr(cov, "measurable_nodes") else []
+    sys.path.insert(0, str(HERE))
+    import audit  # noqa: E402
+    return audit
+
+
+class TermNeighbourhood:
+    """A term plus the terms within `radius` rdfs:subClassOf steps (parents and children), read from the local
+    OAK semsql build for its prefix. A prefix with no local build contributes the term alone and is listed in
+    `missing`, which A1 reports."""
+
+    def __init__(self, radius: int = 1, oak_dir: Path = OAK_DIR) -> None:
+        self.radius, self.oak_dir = radius, oak_dir
+        self.dbs: dict = {}
+        self.cache: dict[str, frozenset] = {}
+        self.missing: set[str] = set()
+
+    def _db(self, prefix: str):
+        import sqlite3
+        key = prefix.lower()
+        if key not in self.dbs:
+            p = self.oak_dir / f"{key}.db"
+            self.dbs[key] = sqlite3.connect(f"file:{p}?mode=ro", uri=True) if p.exists() else None
+        return self.dbs[key]
+
+    def of(self, curie: str) -> frozenset:
+        if curie not in self.cache:
+            out, frontier = {curie}, {curie}
+            db = self._db(curie.split(":", 1)[0])
+            if db is None:
+                self.missing.add(curie.split(":", 1)[0])
+            else:
+                for _ in range(self.radius):
+                    nxt = set()
+                    for t in frontier:
+                        nxt |= {r[0] for r in db.execute(
+                            "select object from edge where subject=? and predicate='rdfs:subClassOf'", (t,))}
+                        nxt |= {r[0] for r in db.execute(
+                            "select subject from edge where object=? and predicate='rdfs:subClassOf'", (t,))}
+                    frontier = {t for t in nxt if not t.startswith("_:")} - out
+                    out |= frontier
+            self.cache[curie] = frozenset(out)
+        return self.cache[curie]
+
+
+@dataclass
+class A1Pathographs:
+    """The comparison pathographs: per entry stem, its bound term ids and normalised node names, with
+    inverted indexes, and the MONDO-id and name lookups used to resolve differentials."""
+    stems: list[str]
+    by_id: dict[str, set[str]]
+    by_name_norm: dict[str, set[str]]
+    by_mondo: dict[str, str]
+    by_entry_name: dict[str, str]
+
+    @classmethod
+    def from_docs(cls, docs: dict[str, dict]) -> "A1Pathographs":
+        audit = _a1_audit()
+        by_id: dict[str, set[str]] = defaultdict(set)
+        by_name: dict[str, set[str]] = defaultdict(set)
+        by_mondo: dict[str, str] = {}
+        by_entry: dict[str, str] = {}
+        for stem in sorted(docs):
+            d = docs[stem]
+            mid = ((d.get("disease_term") or {}).get("term") or {}).get("id")
+            if mid:
+                by_mondo.setdefault(mid, stem)
+            by_entry.setdefault(str(d.get("name", "")).casefold(), stem)
+            for n in audit.node_table(d):
+                by_name[audit.norm(n["name"])].add(stem)
+                for i in n["ids"]:
+                    by_id[i].add(stem)
+        return cls(sorted(docs), dict(by_id), dict(by_name), by_mondo, by_entry)
+
+
+_A1_PATHOGRAPHS: A1Pathographs | None = None
+
+
+def a1_pathographs() -> A1Pathographs:
+    """Every kb/disorders entry at PINNED_COMMIT (extracted once by coverage_audit.extract_kb)."""
+    global _A1_PATHOGRAPHS
+    if _A1_PATHOGRAPHS is None:
+        audit = _a1_audit()
+        kb_dir = audit.extract_kb((HERE / "PINNED_COMMIT").read_text().strip())
+        docs = {}
+        for f in sorted(kb_dir.glob("*.yaml")):
+            try:
+                d = yaml.load(f.read_text(encoding="utf-8"), Loader=audit.LOADER)
+            except yaml.YAMLError:
+                continue
+            if isinstance(d, dict) and d.get("name"):
+                docs[f.stem] = d
+        _A1_PATHOGRAPHS = A1Pathographs.from_docs(docs)
+    return _A1_PATHOGRAPHS
+
+
+def _a1_rule_matches(when: dict, facts: dict) -> bool:
+    for key, val in when.items():
+        vals = val if isinstance(val, list) else [val]
+        if key == "census_implicit_class":
+            ok = facts["implicit_class"] in vals
+        elif key == "section":
+            ok = facts["section"] in vals
+        elif key == "variant_origin":
+            ok = facts["variant_origin"] in vals
+        elif key == "name_regex":
+            ok = any(re.search(v, facts["name"]) for v in vals)
+        elif key == "term_prefix":
+            ok = bool(facts["prefixes"] & set(vals))
+        else:
+            raise ValueError(f"a1_config.yaml: unknown rule key {key!r}")
+        if not ok:
+            return False
+    return True
+
+
+def a1_distances(entry: dict, cfg: dict) -> tuple[dict[str, int], dict[str, str], int, list[str]]:
+    """Causal distance of each node from the nearest root cause (a1_config.yaml root_cause_node and the keys
+    under it). Returns (distance by reachable node, nearest root by node, the distance given to unreachable
+    nodes, the roots)."""
+    _a1_audit()  # puts the repository's src/ on sys.path
+    from dismech.graph import build_causal_graph
+    g = build_causal_graph(entry)
+    preds = set(cfg["causal_predicates"])
+    edges = sorted({(e.source, e.target) for e in g.edges if e.predicate in preds and e.source in g.nodes
+                    and e.target in g.nodes and e.source != e.target})
+    indeg, out = defaultdict(int), defaultdict(list)
+    for a, b in edges:
+        indeg[b] += 1
+        out[a].append(b)
+    need_out = cfg.get("root_requires_outgoing_edge", True)
+    roots = sorted(n for n in g.nodes if indeg[n] == 0 and (out[n] or not need_out))
+    dist: dict[str, int] = {r: 0 for r in roots}
+    origin: dict[str, str] = {r: r for r in roots}
+    frontier = list(roots)
+    while frontier:
+        nxt = []
+        for a in frontier:
+            for b in sorted(out[a]):
+                if b not in dist:
+                    dist[b], origin[b] = dist[a] + 1, origin[a]
+                    nxt.append(b)
+        frontier = sorted(nxt)
+    unreachable = (max(dist.values()) + 1) if dist else 1
+    return dist, origin, unreachable, roots
+
+
+def a1_rank(entry: dict, own_stem: str, pg: A1Pathographs, cfg: dict | None = None,
+            nb: TermNeighbourhood | None = None) -> tuple[list[dict], dict]:
+    """A1, the graph-only arm, exactly as a1_config.yaml states: candidates are measurable nodes that the
+    node-type table maps to an analyte type; score = specificity (mean of differential and all-pathograph
+    specificity, or all-pathograph alone with no resolved differential) x 1/(1+d)^exponent; top k, ties by
+    node name. Returns (schema-valid candidates, metadata)."""
+    audit = _a1_audit()
+    import census
+    cfg = cfg or a1_config()
+    w = cfg["weights"]
+    nb = nb or TermNeighbourhood(w["neighbourhood_radius"])
+    context = " ".join([str(entry.get("name", "")), *(str(c) for c in entry.get("categories") or [])])
+    raw = {}
+    for section in ("pathophysiology", "phenotypes", "biochemical", "genetic"):
+        for it in entry.get(section) or []:
+            if isinstance(it, dict) and it.get("name"):
+                raw[(section, it["name"])] = it
+
+    diffs = [x for x in entry.get("differential_diagnoses") or [] if isinstance(x, dict)]
+    resolved, unresolved = [], []
+    for x in diffs:
+        mid = ((x.get("disease_term") or {}).get("term") or {}).get("id")
+        t = (pg.by_mondo.get(mid) if mid else None) or pg.by_entry_name.get(str(x.get("name", "")).casefold())
+        if t and t != own_stem:
+            resolved.append(t)
+        else:
+            unresolved.append(str(x.get("name", "?")))
+    resolved = list(dict.fromkeys(resolved))
+    n_all = len(pg.stems) - (own_stem in pg.stems)
+
+    def containing(node: dict) -> set[str]:
+        if node["ids"]:
+            hood = set().union(*(nb.of(i) for i in sorted(node["ids"])))
+            stems = set().union(*(pg.by_id.get(t, set()) for t in hood)) if hood else set()
+        else:
+            stems = set(pg.by_name_norm.get(audit.norm(node["name"]), set()))
+        return stems - {own_stem}
+
+    dist, origin, d_unreach, roots = a1_distances(entry, cfg)
+    scored, n_meas = [], 0
+    for node in audit.node_table(entry):
+        if not audit.is_measurable(node, context):
+            continue
+        n_meas += 1
+        section = audit.SECTION_OF.get(node["type"], "")
+        it = raw.get((section, node["name"])) or {}
+        text = audit.NOT_A_SPECIMEN_RE.sub(" ", node["identity"])
+        c = census.classify(text, text, [], context, {})
+        facts = {"implicit_class": c["implicit_class"], "section": section, "name": node["name"],
+                 "variant_origin": it.get("variant_origin") or (it.get("genetic_context") or {}).get("variant_origin"),
+                 "prefixes": {i.split(":", 1)[0] for i in node["ids"]}}
+        atype = next((r["analyte_type"] for r in cfg["node_type_to_analyte_type"]
+                      if _a1_rule_matches(r["when"], facts)), None)
+        if atype is None:
+            continue
+        specimen = cfg["default_specimen"][atype]
+        if c["specimen_basis"] == "STATED":
+            hits = set(c["specimen_hits"].split(","))
+            cat = next((k for k in cfg["census_specimen_precedence"] if k in hits), None)
+            mapped = cfg["census_specimen_map"].get(cat) if cat else None
+            if mapped and mapped != "default":
+                specimen = mapped
+        inside = containing(node)
+        spec_all = 1 - len(inside) / n_all if n_all else 1.0
+        if resolved:
+            spec_diff = 1 - len(inside & set(resolved)) / len(resolved)
+            base = w["w_differential_specificity"] * spec_diff + w["w_all_specificity"] * spec_all
+        else:
+            spec_diff, base = None, w["no_differential_all_weight"] * spec_all
+        reach = node["name"] in dist
+        d = dist[node["name"]] if reach else d_unreach
+        score = base * (1 / (1 + d) ** w["distance_decay_exponent"])
+        scored.append({"node": node, "atype": atype, "specimen": specimen, "score": score, "d": d,
+                       "reachable": reach, "spec_all": spec_all, "spec_diff": spec_diff,
+                       "root": origin.get(node["name"])})
+    after = cfg.get("unreachable_ranked_after_reachable", True)
+    scored.sort(key=lambda r: ((not r["reachable"]) if after else False, -r["score"], r["node"]["name"]))
     cands = []
-    for rank, n in enumerate(nodes[: cfg["weights"]["k"]], 1):
-        cands.append({"analyte": n, "analyte_type": "OTHER", "specimen": "other", "assay_format": "OTHER",
-                      "collection_route": "OTHER", "target": n, "mechanism": "", "rationale": "A1 graph score",
-                      "confidence": 0.0, "rank": rank})
-    return {"candidates": cands}
+    for rank, r in enumerate(scored[: w["k"]], 1):
+        n = r["node"]
+        cands.append({
+            "analyte": n["name"], "analyte_type": r["atype"], "specimen": r["specimen"],
+            "assay_format": cfg["assay_format_by_analyte_type"].get(r["atype"], "OTHER"),
+            "collection_route": cfg["collection_route_by_specimen"].get(r["specimen"], "OTHER"),
+            "target": n["identity"],
+            "mechanism": (f"causal distance {r['d']} from root cause {r['root']}" if r["reachable"]
+                          else f"off every causal path (distance {r['d']})"),
+            "rationale": (f"A1 graph score {r['score']:.4f}: specificity vs differentials "
+                          f"{'n/a' if r['spec_diff'] is None else round(r['spec_diff'], 4)} ({len(resolved)} resolved), "
+                          f"vs all pathographs {r['spec_all']:.4f} ({n_all}); decay 1/(1+{r['d']})"),
+            "confidence": round(max(0.0, min(1.0, r["score"])), 6), "rank": rank})
+    meta = {"a1_config_version": cfg.get("version"), "pinned_commit": (HERE / "PINNED_COMMIT").read_text().strip(),
+            "own_entry": own_stem, "comparison_pathographs": n_all, "measurable_nodes": n_meas,
+            "candidates_before_cut": len(scored), "roots": roots, "unreachable_distance": d_unreach,
+            "resolved_differentials": resolved, "unresolved_differentials": unresolved,
+            "neighbourhood_missing_prefixes": sorted(nb.missing)}
+    return cands, meta
+
+
+def a1_candidates(entry: dict, case: Case) -> tuple[dict, dict]:
+    """A1 for one time-sliced entry: ({"candidates": [...]}, metadata)."""
+    cands, meta = a1_rank(entry, Path(case.kb_file).stem, a1_pathographs())
+    return {"candidates": cands}, meta
 
 
 def a4_key(display: str, year: str) -> str:
@@ -925,7 +1171,12 @@ def stage_arms(plan: Plan, workers: int, arms: set[str], stage: str = "arms") ->
                 p = base / unit / f"r{rep}" / "A1.json"
                 if not p.exists():
                     p.parent.mkdir(parents=True, exist_ok=True)
-                    p.write_text(json.dumps(a1_candidates(entry, c0)))
+                    out, meta = a1_candidates(entry, c0)
+                    p.write_text(json.dumps(out))
+                    (p.parent / "A1_meta.yaml").write_text(yaml.safe_dump(meta, sort_keys=False))
+                    if meta["neighbourhood_missing_prefixes"]:
+                        log_deviation(plan.split, f"A1 {unit} r{rep}: no local OAK build for "
+                                                  f"{meta['neighbourhood_missing_prefixes']}; those terms matched alone")
             for run in runs:
                 if "A2" in arms:
                     want(base / unit / f"r{rep}" / f"A2_run{run}.json", f"{unit}|r{rep}|A2|{run}", render("A2", c0, etext, lit))
