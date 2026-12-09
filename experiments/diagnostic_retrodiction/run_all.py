@@ -53,6 +53,7 @@ Usage:
     python run_all.py --split dev --dry-run
     python run_all.py --split dev --stages a4_gate --workers 4
     python run_all.py --split dev --stages a4_gate --rescore      # re-score existing outputs, no calls
+    python run_all.py --split dev --stages packets,curation --cases C044 --dry-run   # one case only
     python run_all.py --split dev --stages packets,curation --workers 4 --max-calls 200
     python run_all.py --split test --confirm-heldout I-HAVE-PREREGISTERED --max-calls 20000
 """
@@ -154,7 +155,9 @@ class Plan:
     probe_units: dict[str, list[Case]] = field(default_factory=dict)
 
 
-def load_plan(split: str) -> Plan:
+def load_plan(split: str, only: set[str] | None = None) -> Plan:
+    """The split's cases (and, for test, its negatives). `only` limits the plan to those case or negative IDs,
+    so every stage that walks the plan (packets, curation, arms, scoring) runs for them alone."""
     ids = set((HERE / f"{split}_set.txt").read_text().split())
     dating = {r["case_id"]: r for r in read_tsv(HERE / "dating.tsv")}
     lit = {r["case_id"]: r for r in read_tsv(HERE / "literature_check.tsv")}
@@ -173,6 +176,11 @@ def load_plan(split: str) -> Plan:
         cases.append(Case(n["slot"], n["disease"], n["kb_file"], n["cutoff_date"], rub["arm_display_name"]["name"],
                           split, True, rub, _strip_abstract(neg_lit.get(n["slot"], {}).get("lit_query", "")),
                           _int(n["lit_count"])))
+    if only is not None:
+        unknown = sorted(only - {c.cid for c in cases})
+        if unknown:
+            sys.exit(f"--cases: {unknown} not in the {split} split")
+        cases = [c for c in cases if c.cid in only]
     p = Plan(split, cases)
     for c in cases:
         p.units.setdefault(c.unit, []).append(c)
@@ -1623,15 +1631,31 @@ def main() -> None:
     ap.add_argument("--max-calls", type=int, default=0, help="stop if the estimated LLM call count exceeds this")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--confirm-heldout", default="")
+    ap.add_argument("--cases", default="",
+                    help="comma-separated case IDs: limit packets, curation, arms and scoring to these cases "
+                         "(not a4_gate, analysis or findings, which describe the whole split)")
     ap.add_argument("--rescore", action="store_true",
                     help="a4_gate only: make no model calls; re-score the existing A4/probe outputs and rewrite the report")
     a = ap.parse_args()
-    plan = load_plan(a.split)
+    only = {c.strip() for c in a.cases.split(",") if c.strip()} or None
+    stages = [s for s in a.stages.split(",") if s]
+    unknown = [s for s in stages if s not in STAGES]
+    if unknown:
+        sys.exit(f"unknown stages {unknown}; choose from {STAGES}")
+    whole_split = [s for s in stages if s in CASES_NOT_ALLOWED]
+    if only and whole_split:
+        sys.exit(f"--cases cannot be used with {whole_split}: they describe the whole split")
+    plan = load_plan(a.split, only)
     cfg = run_config()
     api = bool(os.environ.get("ANTHROPIC_API_KEY"))
     after, before = count_calls(plan, True, cfg), count_calls(plan, False, cfg)
+    planned = planned_calls(stages, after, a.rescore)
     if a.dry_run:
-        report = {"split": a.split, "stage_order": [s for s in a.stages.split(",") if s],
+        report = {"split": a.split, "stage_order": stages,
+                  "cases_filter": sorted(only) if only else None,
+                  "cases_in_plan": [c.cid for c in plan.cases],
+                  "units_in_plan": sorted(plan.units),
+                  "planned_llm_calls_for_stages": planned,
                   "a4_gate_calls": after["A4"] + after["probe"],
                   "a4_gate_report_exists": gate_report_path(a.split).exists(),
                   "cases": sum(not c.negative for c in plan.cases),
@@ -1645,16 +1669,6 @@ def main() -> None:
         return
     if a.split == "test" and a.confirm_heldout != HELDOUT_PHRASE:
         sys.exit(f"held-out split: pass --confirm-heldout {HELDOUT_PHRASE} (only after preregistration)")
-    stages = [s for s in a.stages.split(",") if s]
-    unknown = [s for s in stages if s not in STAGES]
-    if unknown:
-        sys.exit(f"unknown stages {unknown}; choose from {STAGES}")
-    planned = after["llm_calls_excluding_curation"] if "arms" in stages else 0
-    planned += after["A4"] + after["probe"] if "a4_gate" in stages else 0
-    planned -= after["A4"] + after["probe"] if "a4_gate" in stages and "arms" in stages else 0
-    planned += after["curation_sessions_with_all_retries"] if "curation" in stages else 0
-    if a.rescore:
-        planned = 0
     if a.max_calls and planned > a.max_calls:
         sys.exit(f"estimated {planned} LLM calls exceed --max-calls {a.max_calls}; stopping")
     print(f"estimated LLM calls for stages {stages}: {planned}")
@@ -1684,6 +1698,21 @@ def main() -> None:
         missing = provenance.missing_records(a.split)
         if missing:
             sys.exit(f"{len(missing)} model outputs have no provenance record, first {missing[0]}")
+
+
+CASES_NOT_ALLOWED = ("a4_gate", "analysis", "findings")
+
+
+def planned_calls(stages: list[str], after: dict, rescore: bool = False) -> int:
+    """Model calls the chosen stages would make, from count_calls (after dedupe). packets and scoring make none
+    here (adjudication calls are counted under arms' scoring when run)."""
+    if rescore:
+        return 0
+    n = after["llm_calls_excluding_curation"] if "arms" in stages else 0
+    n += after["A4"] + after["probe"] if "a4_gate" in stages else 0
+    n -= after["A4"] + after["probe"] if "a4_gate" in stages and "arms" in stages else 0
+    n += after["curation_sessions_with_all_retries"] if "curation" in stages else 0
+    return n
 
 
 def require_gate(split: str, stage: str) -> None:

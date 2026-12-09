@@ -1178,7 +1178,7 @@ run as easily as the test that was adopted.
 | `runs/` | run outputs under the commit rules above; `runs/dev/README.md` describes the archived dev gate |
 | `cli_context_check.py` | offline capture of what one arm `claude -p` call sends (size, tools, messages, effort); no model call |
 | `analysis.py` | endpoint analysis (PROVISIONAL until human adjudication) |
-| `run_all.py` | resumable orchestrator with `--dry-run`; the `a4_gate` stage runs first |
+| `run_all.py` | resumable orchestrator with `--dry-run`; the `a4_gate` stage runs first; `--cases` limits packets, curation, arms and scoring to listed case IDs (refused with `a4_gate`, `analysis` and `findings`, which describe the whole split) |
 | `find_decoys.py` | runs the fixed decoy query and maps hits to kb files |
 | `decoy_query.txt` | the decoy query, run date and hit count |
 | `decoy_candidates.tsv` | all 48 hits with MeSH, MONDO and kb matches |
