@@ -43059,6 +43059,112 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Autosomal Dominant Congenital Nystagmus 2",
+    "disease_id": "MONDO:0008106",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-05T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "An autosomal dominant form of idiopathic congenital motor nystagmus mapped by linkage to chromosome 6p12 in a single large pedigree of 21 affected people. Nystagmus begins at birth or in the first six months of life, with pendular or jerk waveforms, mildly to moderately reduced visual acuity and frequent strabismus, and its severity varies widely within the family. No gene has been identified at the locus, and other dominant congenital nystagmus families do not map to it, so no molecular, cellular or tissue mechanism can be attributed to this form.",
+    "pathophysiology": [
+      "Infantile Instability of Ocular Motor Control at an Unidentified Molecular Target"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [],
+    "phenotypes": [
+      "Congenital nystagmus",
+      "Pendular nystagmus",
+      "Reduced visual acuity",
+      "Strabismus"
+    ],
+    "phenotype_categories": [
+      "Ophthalmologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye"
+    ],
+    "phenotype_ids": [
+      "HP:0006934",
+      "HP:0012043",
+      "HP:0007663",
+      "HP:0000486"
+    ],
+    "frequencies": [
+      "OBLIGATE",
+      "FREQUENT"
+    ],
+    "genes": [
+      "NYS2 locus (6p12) -- causal gene not identified"
+    ],
+    "treatments": [
+      "Memantine or gabapentin",
+      "Extraocular muscle surgery"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Autosomal_Dominant_Congenital_Nystagmus_2.yaml",
+    "page_url": "../pages/disorders/Autosomal_Dominant_Congenital_Nystagmus_2.html",
+    "num_phenotypes": 4,
+    "num_pathophysiology": 1,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "5",
+    "causal_graph_longest_path": "2"
+  },
+  {
+    "name": "Autosomal Dominant Congenital Nystagmus 7",
+    "disease_id": "MONDO:0013903",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-05T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "An autosomal dominant form of congenital motor nystagmus caused by large heterozygous deletions in a region of chromosome 1q32.1 that contains no protein-coding gene. The locus was mapped in two Chinese families, in which overlapping deletions of about 0.8 and 0.9 Mb were then found, and a 0.73 Mb deletion in the same interval segregates in a third, five-generation family. Affected people have horizontal pendular nystagmus from infancy with clear corneas, normal irises and lenses, normal fundi and foveal reflexes, and normal colour vision. The deletions are predicted to remove the boundary between two topologically associating domains that hold NR5A2 and PTPRC, and in the third family NR5A2 expression was lower and PROX1 expression higher in patients than in controls. Which gene's dysregulation causes the nystagmus, and in which tissue, is not known.",
+    "pathophysiology": [
+      "Heterozygous Noncoding Deletion at 1q32.1",
+      "Reduced NR5A2 Expression",
+      "Infantile Instability of Horizontal Ocular Motor Control"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "NR5A2 gene expression"
+    ],
+    "phenotypes": [
+      "Horizontal pendular nystagmus",
+      "Congenital nystagmus"
+    ],
+    "phenotype_categories": [
+      "Ophthalmologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye"
+    ],
+    "phenotype_ids": [
+      "HP:0007811",
+      "HP:0006934"
+    ],
+    "frequencies": [
+      "OBLIGATE"
+    ],
+    "genes": [],
+    "treatments": [
+      "Memantine or gabapentin"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Autosomal_Dominant_Congenital_Nystagmus_7.yaml",
+    "page_url": "../pages/disorders/Autosomal_Dominant_Congenital_Nystagmus_7.html",
+    "num_phenotypes": 2,
+    "num_pathophysiology": 3,
+    "num_genes": 0,
+    "num_treatments": 1,
+    "causal_graph_edges": "8",
+    "causal_graph_longest_path": "3"
+  },
+  {
     "name": "Autosomal Dominant Cutis Laxa 1",
     "disease_id": "MONDO:0007411",
     "category": "Mendelian",
@@ -64540,15 +64646,29 @@ window.searchData = [
       "Chromophobe Renal Cell Carcinoma",
       "Clear Cell Renal Cell Carcinoma",
       "Papillary Renal Cell Carcinoma",
+      "Perifollicular Fibroma",
+      "Sebaceous Hyperplasia",
+      "Cutaneous Melanoma",
+      "Colon Cancer",
+      "Colonic Polyposis",
+      "Medullary Thyroid Carcinoma",
+      "Thyroid Nodule",
+      "Thyroid Cyst",
+      "Parathyroid Adenoma",
+      "Salivary Gland Oncocytoma",
       "Multiple Subcutaneous Lipomas"
     ],
     "phenotype_categories": [
       "Dermatologic",
       "Respiratory",
       "Renal",
-      "Oral"
+      "Oral",
+      "Neoplasm",
+      "Endocrine"
     ],
     "phenotype_hpo_categories": [
+      "Digestive",
+      "Endocrine",
       "Genitourinary",
       "Head and Neck",
       "Integument",
@@ -64558,7 +64678,7 @@ window.searchData = [
     ],
     "phenotype_ids": [
       "HP:0030436",
-      "HP:0032445",
+      "HP:0005948",
       "HP:0002108",
       "HP:0009726",
       "HP:0011798",
@@ -64572,11 +64692,22 @@ window.searchData = [
       "HP:0005584",
       "HP:0006770",
       "HP:0006766",
+      "HP:0032225",
+      "HP:0032227",
+      "HP:0012056",
+      "HP:0003003",
+      "HP:0030255",
+      "HP:0002865",
+      "HP:0025388",
+      "HP:6000853",
+      "HP:0002897",
+      "HP:0031523",
       "HP:0001012"
     ],
     "frequencies": [
       "VERY_FREQUENT",
-      "OCCASIONAL"
+      "OCCASIONAL",
+      "VERY_RARE"
     ],
     "genes": [
       "FLCN",
@@ -64591,7 +64722,7 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Birt-Hogg-Dube_Syndrome.yaml",
     "page_url": "../pages/disorders/Birt-Hogg-Dube_Syndrome.html",
-    "num_phenotypes": 16,
+    "num_phenotypes": 26,
     "num_pathophysiology": 7,
     "num_genes": 2,
     "num_treatments": 3,
@@ -171416,76 +171547,163 @@ window.searchData = [
     "updated_date": null,
     "subtypes": [
       "EA1",
-      "EA2"
+      "EA2",
+      "EA3",
+      "EA4",
+      "EA5",
+      "EA6",
+      "EA7",
+      "EA8",
+      "EA9"
     ],
-    "description": "Episodic ataxia (EA) is a group of hereditary cerebellar channelopathies characterized by paroxysmal attacks of cerebellar dysfunction (ataxia, dysarthria, vertigo, nystagmus) with variable interictal findings. At least eight genetic subtypes have been described; this entry focuses on EA1 and EA2 as the two prototypical and best-characterised channelopathy forms. EA1 is caused by pathogenic variants in KCNA1 (encoding the Kv1.1 voltage-gated potassium channel), and EA2 is caused by pathogenic variants in CACNA1A (encoding the Cav2.1 P/Q-type voltage-gated calcium channel; allelic with SCA6 and familial hemiplegic migraine type 1). Attacks in both forms are often triggered by physical exertion or emotional stress. EA1 attacks are brief (seconds to minutes) and associated with interictal myokymia. EA2 attacks are longer (hours) and associated with interictal nystagmus; they are typically responsive to acetazolamide and 4-aminopyridine.\n",
+    "description": "Episodic ataxia (EA) is a group of hereditary, mostly autosomal dominant neurological disorders characterized by recurrent attacks of cerebellar dysfunction (ataxia, dysarthria, vertigo, nystagmus), often triggered by physical exertion or emotional stress, with variable interictal findings and, in some forms, progressive baseline ataxia. OMIM recognizes nine types (EA1 to EA9). EA1 (KCNA1, Kv1.1 potassium channel) and EA2 (CACNA1A, Cav2.1 P/Q-type calcium channel) are the prototypical and best-characterized channelopathy forms. EA1 attacks are brief (seconds to minutes) with continuous interictal myokymia; EA2 attacks last hours with interictal nystagmus and respond to acetazolamide and 4-aminopyridine. EA6 is caused by SLC1A3 variants affecting the glial glutamate transporter EAAT1, which is also an anion channel, and EA9 by gain-of-function SCN2A variants that produce neonatal seizures followed by childhood-onset episodic ataxia. EA5 was attributed to CACNB4 in a single family. EA3, EA4, EA7 and EA8 were each defined clinically in single families by linkage, without an established gene.\n",
     "pathophysiology": [
       "Kv1.1 Loss-of-Function (EA1)",
-      "Cerebellar Basket Cell Hyperexcitability (EA1)",
+      "Altered Basket Cell Inhibition of Purkinje Cells (EA1)",
       "Peripheral Motor Nerve Hyperexcitability (EA1)",
       "Cav2.1 P/Q Channel Loss-of-Function (EA2)",
-      "Purkinje Cell Pacemaking Imprecision (EA2)"
+      "Purkinje Cell Pacemaking Imprecision (EA2)",
+      "EAAT1 Glutamate Transport and Anion Channel Dysfunction (EA6)",
+      "Bergmann Glia Apoptosis (EA6)",
+      "Nav1.2 Gain-of-Function (EA9)"
     ],
     "cell_types": [
       "cerebellar basket cell",
+      "cerebellar Purkinje cell",
       "motor neuron",
-      "cerebellar Purkinje cell"
+      "Bergmann glia"
     ],
     "cell_type_ids": [
       "CL:0000118",
+      "CL:0000121",
       "CL:0000100",
-      "CL:0000121"
+      "CL:0000644"
     ],
     "biological_processes": [
       "potassium ion transmembrane transport",
+      "GABAergic synaptic transmission onto Purkinje cells",
       "action potential",
       "calcium ion transmembrane transport",
-      "synaptic transmission"
+      "synaptic transmission",
+      "glutamate uptake",
+      "Bergmann glia apoptosis",
+      "sodium ion transmembrane transport"
     ],
     "phenotypes": [
       "Episodic Ataxia",
       "Myokymia",
+      "Neuromyotonia",
       "Interictal Nystagmus",
+      "Gaze-Evoked Nystagmus",
+      "Impaired Smooth Pursuit",
       "Dysarthria",
       "Vertigo",
-      "Migraine"
+      "Tinnitus",
+      "Diplopia",
+      "Blurred Vision",
+      "Nausea",
+      "Headache",
+      "Migraine",
+      "Hyperhidrosis",
+      "Muscle Stiffness During Attacks",
+      "Muscle Weakness During Attacks",
+      "Seizure",
+      "Absence Seizures",
+      "Neonatal Seizures",
+      "Episodic Hemiplegia",
+      "Progressive Cerebellar Ataxia",
+      "Cerebellar Vermis Atrophy",
+      "Cerebellar Atrophy",
+      "Dystonia",
+      "Intellectual Disability",
+      "Motor Delay",
+      "Choreoathetosis",
+      "Back Pain",
+      "Myoclonus",
+      "Photophobia"
     ],
     "phenotype_categories": [
-      "Neurologic"
+      "Neurologic",
+      "Otologic",
+      "Ophthalmologic",
+      "Gastrointestinal",
+      "Autonomic",
+      "Musculoskeletal",
+      "Neuromuscular",
+      "Neurodevelopmental"
     ],
     "phenotype_hpo_categories": [
+      "Constitutional",
+      "Digestive",
       "Ear",
       "Eye",
+      "Integument",
+      "Musculoskeletal",
       "Nervous System"
     ],
     "phenotype_ids": [
       "HP:0002131",
       "HP:0002411",
+      "HP:0034351",
       "HP:0000639",
+      "HP:0000640",
+      "HP:0007772",
       "HP:0001260",
       "HP:0002321",
-      "HP:0002076"
+      "HP:0000360",
+      "HP:0000651",
+      "HP:0000622",
+      "HP:0002018",
+      "HP:0002315",
+      "HP:0002076",
+      "HP:0000975",
+      "HP:0003552",
+      "HP:0001324",
+      "HP:0001250",
+      "HP:0002121",
+      "HP:0032807",
+      "HP:0012194",
+      "HP:0002073",
+      "HP:0006855",
+      "HP:0001272",
+      "HP:0001332",
+      "HP:0001249",
+      "HP:0001270",
+      "HP:0001266",
+      "HP:0003418",
+      "HP:0001336",
+      "HP:0000613"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OBLIGATE",
+      "OCCASIONAL"
+    ],
     "genes": [
       "KCNA1 Pathogenic Variants (EA1)",
-      "CACNA1A Pathogenic Variants (EA2)"
+      "CACNA1A Pathogenic Variants (EA2)",
+      "CACNB4 C104F (EA5)",
+      "SLC1A3 Pathogenic Variants (EA6)",
+      "SCN2A Gain-of-Function Variants (EA9)",
+      "UBR4 (EA8 candidate)"
     ],
     "treatments": [
       "Acetazolamide",
       "4-Aminopyridine",
-      "Carbamazepine"
+      "Carbamazepine",
+      "Flunarizine"
     ],
     "environmental": [],
     "biochemical": [],
     "source_file": "Episodic_Ataxia.yaml",
     "page_url": "../pages/disorders/Episodic_Ataxia.html",
-    "num_phenotypes": 6,
-    "num_pathophysiology": 5,
-    "num_genes": 2,
-    "num_treatments": 3,
-    "causal_graph_edges": "8",
-    "causal_graph_longest_path": "2"
+    "num_phenotypes": 31,
+    "num_pathophysiology": 8,
+    "num_genes": 6,
+    "num_treatments": 4,
+    "causal_graph_edges": "27",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Epithelioid Hemangioendothelioma",
@@ -178291,6 +178509,94 @@ window.searchData = [
     "causal_graph_longest_path": "6"
   },
   {
+    "name": "FRMD7-Related Infantile Nystagmus",
+    "disease_id": "MONDO:0010693",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-05T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "An X-linked form of idiopathic infantile nystagmus caused by germline variants in FRMD7, a FERM-domain protein. Affected individuals develop horizontal, conjugate, gaze-dependent nystagmus in the first six months of life, or infantile periodic alternating nystagmus, in eyes that are structurally and electrophysiologically normal. Visual acuity is usually only mildly reduced, binocular and colour vision are preserved, and the nystagmus is often quieter in primary gaze. Males are fully penetrant, while about half or fewer of heterozygous females are affected. In the retina FRMD7 is expressed in starburst amacrine cells, and mice lacking it lose the asymmetric inhibitory wiring that makes retinal ganglion cells direction-selective along the horizontal axis, and with it the horizontal optokinetic reflex, which is also absent in patients. FRMD7 is also expressed in the developing hindbrain and vestibular pathways and promotes neurite outgrowth through Rac1 signalling and an interaction with CASK. Which of these defects produces the oscillation itself is not settled: Frmd7 mutant mice lack the horizontal optokinetic reflex but do not have spontaneous nystagmus.",
+    "pathophysiology": [
+      "FRMD7 Loss of Function",
+      "Loss of Starburst Amacrine Cell Inhibitory Asymmetry",
+      "Loss of Horizontal Retinal Direction Selectivity",
+      "Absent Horizontal Optokinetic Reflex",
+      "Impaired Neurite Outgrowth in Developing Ocular Motor Circuits",
+      "Developmental Instability of Horizontal Ocular Motor Control"
+    ],
+    "cell_types": [
+      "starburst amacrine cell",
+      "horizontal direction-selective retinal ganglion cell",
+      "developing neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0004232",
+      "CL:0000740",
+      "CL:0000540"
+    ],
+    "biological_processes": [
+      "positive regulation of Rac protein signal transduction",
+      "synapse organization",
+      "horizontal optokinetic behavior",
+      "neuron projection development"
+    ],
+    "phenotypes": [
+      "Congenital horizontal nystagmus",
+      "Horizontal pendular nystagmus",
+      "Horizontal jerk nystagmus",
+      "Periodic alternating nystagmus",
+      "Mildly reduced visual acuity",
+      "Compensatory head posture",
+      "Nystagmus-induced head nodding",
+      "Strabismus",
+      "Optic nerve dysplasia"
+    ],
+    "phenotype_categories": [
+      "Ophthalmologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye"
+    ],
+    "phenotype_ids": [
+      "HP:0007859",
+      "HP:0007811",
+      "HP:0007286",
+      "HP:0032037",
+      "HP:0031705",
+      "HP:0001361",
+      "HP:0000486",
+      "HP:0001093"
+    ],
+    "frequencies": [
+      "OBLIGATE",
+      "FREQUENT",
+      "VERY_FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "FRMD7"
+    ],
+    "treatments": [
+      "Memantine",
+      "Gabapentin",
+      "Extraocular muscle surgery",
+      "Refractive correction and prisms",
+      "Ophthalmologic surveillance",
+      "Genetic counseling"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "FRMD7-Related_Infantile_Nystagmus.yaml",
+    "page_url": "../pages/disorders/FRMD7-Related_Infantile_Nystagmus.html",
+    "num_phenotypes": 9,
+    "num_pathophysiology": 6,
+    "num_genes": 1,
+    "num_treatments": 6,
+    "causal_graph_edges": "28",
+    "causal_graph_longest_path": "8"
+  },
+  {
     "name": "FUT8-Congenital Disorder of Glycosylation",
     "disease_id": "MONDO:0020775",
     "category": "Mendelian",
@@ -181061,7 +181367,8 @@ window.searchData = [
       "NDP-FEVR",
       "KIF11-FEVR",
       "ZNF408-FEVR",
-      "CTNNB1-FEVR"
+      "CTNNB1-FEVR",
+      "EVR3"
     ],
     "description": "Familial exudative vitreoretinopathy (FEVR) is a rare inherited vitreoretinopathy characterized by incomplete or arrested vascularization of the peripheral retina. The shared core mechanism is impaired Norrin/beta-catenin (Wnt) signaling in retinal vascular endothelial cells, which is required for developmental angiogenesis of the peripheral retina and establishment of the blood-retina barrier. The resulting peripheral avascular zone causes retinal ischemia, which drives compensatory neovascularization, exudation, hemorrhage, vitreoretinal traction, and tractional or exudative retinal detachment. FEVR is genetically heterogeneous: most cases are autosomal dominant (FZD4, LRP5, TSPAN12), but autosomal recessive (LRP5, TSPAN12) and X-linked recessive (NDP) forms occur, and KIF11 variants produce a FEVR-like retinal phenotype within a broader microcephaly-lymphedema-chorioretinal dysplasia spectrum. Expressivity is highly variable, ranging from an asymptomatic avascular periphery detectable only by fluorescein angiography to bilateral blindness, even within the same family. NDP variants additionally cause Norrie disease (a severe allelic disorder), and recessive LRP5 disease can be accompanied by reduced bone mineral density.",
     "pathophysiology": [
@@ -189795,6 +190102,143 @@ window.searchData = [
     "num_treatments": 5,
     "causal_graph_edges": "28",
     "causal_graph_longest_path": "3"
+  },
+  {
+    "name": "Focal Facial Dermal Dysplasia Type I",
+    "disease_id": "MONDO:0007627",
+    "category": "Mendelian",
+    "parents": [
+      "focal facial dermal dysplasia"
+    ],
+    "creation_date": "2026-12-07T12:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Focal facial dermal dysplasia type I (FFDD1), or Brauer syndrome, is a rare congenital disorder of facial skin development in which affected individuals are born with round or oval, atrophic, scar-like depressions on both temples that resemble forceps marks, with an otherwise normal face. It is inherited as an autosomal dominant trait with incomplete penetrance and variable expressivity. No causative gene is known, which separates it from the TWIST2-related type III (Setleis syndrome) and the CYP26C1-related preauricular type IV; it is separated from type II by the absence of the additional eyebrow, eyelash and other facial features that type II carries.",
+    "pathophysiology": [
+      "Focal Temporal Dermal Developmental Defect"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "skin development"
+    ],
+    "phenotypes": [
+      "Bitemporal Scar-Like Lesions"
+    ],
+    "phenotype_categories": [
+      "Dermatologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Head and Neck"
+    ],
+    "phenotype_ids": [
+      "HP:0011336"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Genetic Counseling"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Focal_Facial_Dermal_Dysplasia_Type_I.yaml",
+    "page_url": "../pages/disorders/Focal_Facial_Dermal_Dysplasia_Type_I.html",
+    "num_phenotypes": 1,
+    "num_pathophysiology": 1,
+    "num_genes": 0,
+    "num_treatments": 1,
+    "causal_graph_edges": "1",
+    "causal_graph_longest_path": "1"
+  },
+  {
+    "name": "Focal Facial Dermal Dysplasia Type III",
+    "disease_id": "MONDO:0009203",
+    "category": "Mendelian",
+    "parents": [
+      "focal facial dermal dysplasia",
+      "ectodermal dysplasia syndrome"
+    ],
+    "creation_date": "2026-12-07T12:00:00Z",
+    "updated_date": null,
+    "subtypes": [
+      "TWIST2",
+      "1p36.22 Gain"
+    ],
+    "description": "Focal facial dermal dysplasia type III (FFDD3), or Setleis syndrome, is a rare congenital disorder of facial skin development. Affected individuals are born with bitemporal scar-like depressions that resemble forceps marks, together with a distinctive face: absent lower eyelashes and multiple rows of upper eyelashes, absent Meibomian glands, sparse lateral eyebrows, a low frontal hairline, periorbital puffiness, a flat nasal bridge with a bulbous nasal tip, full lips and a clefted or prominent chin, giving an aged, leonine appearance. Intelligence is usually normal. Most cases are caused by biallelic loss-of-function variants in TWIST2, which encodes a basic helix-loop-helix transcription factor of the facial dermal mesenchyme; the lesions are a mesodermal dysplasia with hypoplastic dermis and absent subcutaneous fat. A minority of TWIST2-negative patients carry a duplication or triplication of chromosome 1p36.22, often with developmental delay.",
+    "pathophysiology": [
+      "Biallelic TWIST2 Loss of Function",
+      "Dysregulated TWIST2 Target Gene Expression in Dermal Fibroblasts",
+      "1p36.22 Copy-Number Gain",
+      "Facial Dermal Mesenchymal Dysplasia"
+    ],
+    "cell_types": [
+      "dermal fibroblast"
+    ],
+    "cell_type_ids": [
+      "CL:0002551"
+    ],
+    "biological_processes": [
+      "regulation of transcription by RNA polymerase II",
+      "skin development"
+    ],
+    "phenotypes": [
+      "Bitemporal Scar-Like Lesions",
+      "Distichiasis",
+      "Absent Lower Eyelashes",
+      "Sparse Lateral Eyebrows",
+      "Low Frontal Hairline",
+      "Periorbital Puffiness",
+      "Flat Nasal Bridge",
+      "Bulbous Nasal Tip",
+      "Full Lips",
+      "Chin Clefting",
+      "Aged Leonine Appearance",
+      "Developmental Delay"
+    ],
+    "phenotype_categories": [
+      "Dermatologic",
+      "Ocular",
+      "Craniofacial",
+      "Neurodevelopmental"
+    ],
+    "phenotype_hpo_categories": [
+      "Head and Neck",
+      "Integument",
+      "Metabolism",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0011336",
+      "HP:0009743",
+      "HP:0007646",
+      "HP:0005338",
+      "HP:0000294",
+      "HP:0100539",
+      "HP:0005280",
+      "HP:0000414",
+      "HP:0012471",
+      "HP:0011323",
+      "HP:0008509",
+      "HP:0001263"
+    ],
+    "frequencies": [],
+    "genes": [
+      "TWIST2"
+    ],
+    "treatments": [
+      "Genetic Counseling",
+      "Cosmetic Surgical Repair of Temporal Lesions"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Focal_Facial_Dermal_Dysplasia_Type_III.yaml",
+    "page_url": "../pages/disorders/Focal_Facial_Dermal_Dysplasia_Type_III.html",
+    "num_phenotypes": 12,
+    "num_pathophysiology": 4,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "10",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Focal Facial Dermal Dysplasia Type IV",
@@ -215149,7 +215593,7 @@ window.searchData = [
       "intracellular cholesterol transport",
       "auditory receptor cell stereocilium organization",
       "detection of mechanical stimulus involved in sensory perception of sound",
-      "TOR signaling",
+      "TORC1 signaling",
       "Notch signaling pathway"
     ],
     "phenotypes": [
@@ -264509,7 +264953,7 @@ window.searchData = [
     "num_pathophysiology": 11,
     "num_genes": 2,
     "num_treatments": 8,
-    "causal_graph_edges": "25",
+    "causal_graph_edges": "34",
     "causal_graph_longest_path": "6"
   },
   {
@@ -271884,6 +272328,7 @@ window.searchData = [
     "phenotypes": [
       "Keratoconus",
       "Irregular Astigmatism",
+      "Decreased Corneal Thickness",
       "Reduced Visual Acuity",
       "Corneal Scarring",
       "Corneal Stromal Oedema",
@@ -271901,6 +272346,7 @@ window.searchData = [
     "phenotype_ids": [
       "HP:0000563",
       "HP:0031792",
+      "HP:0100689",
       "HP:0007663",
       "HP:0000559",
       "HP:0012040",
@@ -271912,6 +272358,7 @@ window.searchData = [
     "genes": [
       "Polygenic susceptibility architecture",
       "COL5A1",
+      "CAST",
       "HGF",
       "VSX1",
       "LOX",
@@ -271936,11 +272383,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Keratoconus.yaml",
     "page_url": "../pages/disorders/Keratoconus.html",
-    "num_phenotypes": 7,
+    "num_phenotypes": 8,
     "num_pathophysiology": 14,
-    "num_genes": 11,
+    "num_genes": 12,
     "num_treatments": 3,
-    "causal_graph_edges": "40",
+    "causal_graph_edges": "41",
     "causal_graph_longest_path": "10"
   },
   {
@@ -280357,8 +280804,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 5,
     "num_treatments": 6,
-    "causal_graph_edges": "20",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "34",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "Leber Optic Atrophy and Dystonia",
@@ -315067,8 +315514,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 0,
-    "causal_graph_edges": "15",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "31",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Mitochondrial Complex I Deficiency Nuclear Type 21",
@@ -324970,7 +325417,7 @@ window.searchData = [
     "num_pathophysiology": 13,
     "num_genes": 18,
     "num_treatments": 7,
-    "causal_graph_edges": "41",
+    "causal_graph_edges": "62",
     "causal_graph_longest_path": "5"
   },
   {
@@ -347134,6 +347581,81 @@ window.searchData = [
     "num_treatments": 1,
     "causal_graph_edges": "4",
     "causal_graph_longest_path": "3"
+  },
+  {
+    "name": "Nonsyndromic Postaxial Polydactyly",
+    "disease_id": "MONDO:0020927",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-08T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [
+      "PAPA1",
+      "PAPA2",
+      "PAPA3",
+      "PAPA4",
+      "PAPA5",
+      "PAPA6",
+      "PAPA7",
+      "PAPA8",
+      "PAPA9",
+      "PAPA10"
+    ],
+    "description": "Nonsyndromic (isolated) postaxial polydactyly is a congenital limb malformation in which one or more extra digits form on the ulnar side of the hand and/or the fibular side of the foot, without other developmental anomalies. Type A denotes a fully formed extra digit articulating with the fifth or an extra metacarpal or metatarsal; type B denotes a rudimentary, pedunculated postminimus. The condition is genetically heterogeneous: OMIM phenotypic series PS174200 lists ten type A loci (PAPA1-PAPA10). Dominant forms include GLI3 (PAPA1, which also gives type B in the same families) and the unresolved loci PAPA2-PAPA4; recessive forms include ZNF141 (PAPA6), IQCE (PAPA7), GLI1 (PAPA8), FAM92A/CIBAR1 (PAPA9) and KIAA0825 (PAPA10), with PAPA5 mapped to 13q13-q21 without a gene. Where the gene is known, most converge on Hedgehog-GLI signalling, through the GLI transcription factors themselves or through the primary cilium that transduces the signal, and polydactyly results from a disturbed anterior-posterior patterning programme in the developing limb bud.",
+    "pathophysiology": [
+      "GLI3 Heterozygous Pathogenic Variants",
+      "GLI1 Transcriptional Activator Inactivation",
+      "EvC Ciliary Complex Hedgehog Transduction Deficit",
+      "FAM92A-Chibby1 Ciliogenesis Defect",
+      "Limb Bud Anterior-Posterior Patterning Disturbance"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "smoothened signaling pathway",
+      "cilium assembly",
+      "anterior/posterior pattern specification",
+      "embryonic digit morphogenesis"
+    ],
+    "phenotypes": [
+      "Postaxial Polydactyly Type A",
+      "Rudimentary Postaxial Polydactyly",
+      "Postaxial Foot Polydactyly",
+      "Postaxial Hand Polydactyly",
+      "Partial Cutaneous Syndactyly",
+      "Fifth Finger Camptodactyly"
+    ],
+    "phenotype_categories": [
+      "Musculoskeletal"
+    ],
+    "phenotype_hpo_categories": [
+      "Limbs",
+      "Musculoskeletal"
+    ],
+    "phenotype_ids": [
+      "HP:0005696",
+      "HP:0005676",
+      "HP:0001830",
+      "HP:0001162",
+      "HP:0012725",
+      "HP:0012385"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Surgical Excision of the Supernumerary Digit",
+      "Suture Ligation of Type B Digit"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Nonsyndromic_Postaxial_Polydactyly.yaml",
+    "page_url": "../pages/disorders/Nonsyndromic_Postaxial_Polydactyly.html",
+    "num_phenotypes": 6,
+    "num_pathophysiology": 5,
+    "num_genes": 0,
+    "num_treatments": 2,
+    "causal_graph_edges": "10",
+    "causal_graph_longest_path": "2"
   },
   {
     "name": "Nontuberculous Mycobacterial Lung Disease",
@@ -371202,7 +371724,7 @@ window.searchData = [
     "num_pathophysiology": 14,
     "num_genes": 4,
     "num_treatments": 9,
-    "causal_graph_edges": "54",
+    "causal_graph_edges": "56",
     "causal_graph_longest_path": "10"
   },
   {
@@ -389180,8 +389702,8 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 0,
-    "causal_graph_edges": "12",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "28",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "Primary Ciliary Dyskinesia 37",
@@ -389811,7 +390333,14 @@ window.searchData = [
       "Cerebellar ataxia",
       "Progressive peripheral neuropathy",
       "Renal tubular dysfunction",
-      "Optic atrophy"
+      "Optic atrophy",
+      "Hypertrophic cardiomyopathy",
+      "Global developmental delay",
+      "Intellectual disability",
+      "Developmental regression",
+      "Bilateral tonic-clonic seizures",
+      "Lower limb muscle weakness",
+      "Gait disturbance"
     ],
     "phenotype_categories": [
       "Phenotypic abnormality"
@@ -389821,6 +390350,7 @@ window.searchData = [
       "Ear",
       "Eye",
       "Genitourinary",
+      "Limbs",
       "Metabolism",
       "Musculoskeletal",
       "Nervous System"
@@ -389837,7 +390367,14 @@ window.searchData = [
       "HP:0001251",
       "HP:0007133",
       "HP:0000124",
-      "HP:0000648"
+      "HP:0000648",
+      "HP:0001639",
+      "HP:0001263",
+      "HP:0001249",
+      "HP:0002376",
+      "HP:0002069",
+      "HP:0007340",
+      "HP:0001288"
     ],
     "frequencies": [],
     "genes": [
@@ -389862,11 +390399,11 @@ window.searchData = [
     ],
     "source_file": "Primary_Coenzyme_Q10_Deficiency.yaml",
     "page_url": "../pages/disorders/Primary_Coenzyme_Q10_Deficiency.html",
-    "num_phenotypes": 12,
+    "num_phenotypes": 19,
     "num_pathophysiology": 6,
     "num_genes": 10,
     "num_treatments": 2,
-    "causal_graph_edges": "28",
+    "causal_graph_edges": "30",
     "causal_graph_longest_path": "5"
   },
   {
@@ -390501,7 +391038,7 @@ window.searchData = [
       "Hydroxyproline-Pathway Metabolite Accumulation",
       "Cytosolic Glyoxylate-to-Oxalate Overproduction",
       "Urinary Calcium Oxalate Supersaturation",
-      "Calcium Oxalate Nephrolithiasis"
+      "Recurrent Calcium Oxalate Stone Formation"
     ],
     "cell_types": [
       "hepatocyte"
@@ -492849,6 +493386,53 @@ window.searchData = [
     "causal_graph_longest_path": "7"
   },
   {
+    "name": "X-Linked Congenital Nystagmus 5",
+    "disease_id": "MONDO:0010369",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-05T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "An X-linked dominant form of idiopathic congenital nystagmus mapped by linkage to chromosome Xp11.4-p11.3 in one family, with a second family showing suggestive linkage to the same region. The causal gene has not been identified. It is distinct from the Xq26 locus (FRMD7, NYS1) and the Xp22 locus (GPR143, NYS6). CASK, whose protein recruits FRMD7 to the membrane and whose C-terminal variants cause syndromic nystagmus, lies in the interval and has been proposed as a candidate, but no CASK variant has been reported in an NYS5 family.",
+    "pathophysiology": [
+      "Infantile Instability of Ocular Motor Control at an Unidentified Molecular Target"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [],
+    "phenotypes": [
+      "Congenital nystagmus"
+    ],
+    "phenotype_categories": [
+      "Ophthalmologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye"
+    ],
+    "phenotype_ids": [
+      "HP:0006934"
+    ],
+    "frequencies": [
+      "OBLIGATE"
+    ],
+    "genes": [
+      "NYS5 locus (Xp11.4-p11.3) -- causal gene not identified"
+    ],
+    "treatments": [
+      "Memantine or gabapentin"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "X-Linked_Congenital_Nystagmus_5.yaml",
+    "page_url": "../pages/disorders/X-Linked_Congenital_Nystagmus_5.html",
+    "num_phenotypes": 1,
+    "num_pathophysiology": 1,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "2",
+    "causal_graph_longest_path": "1"
+  },
+  {
     "name": "X-Linked Hypophosphatemia",
     "disease_id": "MONDO:0010619",
     "category": "Mendelian",
@@ -499439,19 +500023,19 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4516,
-  "total_subtypes": 5576,
-  "total_disorders_and_subtypes": 10092,
-  "total_unique_evidence_sources": 68693,
-  "total_unique_publications": 64042,
+  "total_disorder_pages": 4523,
+  "total_subtypes": 5596,
+  "total_disorders_and_subtypes": 10119,
+  "total_unique_evidence_sources": 68813,
+  "total_unique_publications": 64142,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 323,
-  "total_pathographs": 4511,
-  "total_unique_pathological_events": 29670,
+  "total_pathographs": 4518,
+  "total_unique_pathological_events": 29694,
   "total_modules": 247,
-  "total_research_reports": 4621,
+  "total_research_reports": 4624,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 210
+  "total_groupings": 211
 };
 window.dispatchEvent(new Event('searchDataReady'));
