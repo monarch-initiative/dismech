@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSTYK-Related CAKUT · Claude Code · Deep Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+                :root {
+            /* Canonical dismech editorial palette — single source of truth.
+               Included by all page templates via Jinja2 include. */
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+            --max-width: 960px;
+            /* Legacy aliases */
+            --primary: var(--teal);
+            --primary-light: #0eb5c3;
+            --primary-dark: #006e79;
+            --secondary: #6366f1;
+            --bg: var(--gray-50);
+            --card-bg: #ffffff;
+            --card: #ffffff;
+            --text: var(--gray-800);
+            --text-muted: var(--gray-600);
+            --border: var(--gray-200);
+            --accent: var(--teal);
+            --accent-orange: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-sky: #0ea5e9;
+            --tree-border: var(--teal-light);
+            --chip-bg: #e0f2fe;
+            --chip-text: #0369a1;
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+                /* Reader-facing AI-curation / not-medical-advice disclaimer.
+           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
+           (grey, not amber) so it reads as distinct from the pre-alpha
+           ".notice-banner" it may sit alongside. Palette variables carry literal
+           fallbacks so this partial also renders correctly in templates that do
+           not include _palette.css.j2. */
+        .dismech-disclaimer {
+            /* Flex rather than an absolutely positioned button: the dismiss
+               control stays in flow, so it can never overlap the text however
+               the bar wraps on a narrow screen. */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 10px 16px;
+            background: var(--gray-100, #f3f4f6);
+            color: var(--gray-700, #374151);
+            border-bottom: 1px solid var(--gray-300, #d1d5db);
+            font-family: inherit;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* `display: flex` above outranks the UA rule for the `hidden`
+           attribute, so dismissal needs this to actually hide the bar. */
+        .dismech-disclaimer[hidden] {
+            display: none;
+        }
+
+        .dismech-disclaimer p {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: var(--max-width, 960px);
+            margin: 0 auto;
+        }
+
+        .dismech-disclaimer strong {
+            color: var(--gray-900, #111827);
+        }
+
+        .dismech-disclaimer a {
+            color: var(--primary, #00838f);
+            text-decoration: underline;
+        }
+
+        /* Hidden until the script confirms it can act on a click, so a reader
+           without JavaScript is never shown a dead control. */
+        .dismech-disclaimer-dismiss {
+            display: none;
+        }
+
+        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+            display: flex;
+            flex: 0 0 auto;
+            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
+               rightmost ~33px of every page that embeds the annotation client
+               (disorder.html.j2, module.html.j2) and swallows clicks there. The
+               offset is applied on every surface for consistency; it is only
+               whitespace on the pages without the client. Measured in headless
+               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
+            margin-right: 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dismech-disclaimer-dismiss:hover {
+            background: var(--gray-300, #d1d5db);
+        }
+
+        .dismech-disclaimer-dismiss:focus-visible {
+            outline: 2px solid var(--primary, #00838f);
+            outline-offset: 2px;
+        }
+
+        /* The button's footprint (28px wide + 28px clearance) sits only on the
+           right, so the centred text lands about half that left of true centre.
+           Mirroring the footprint fixes it, but costs the same width again — so
+           it is only applied where there is room to spare. Below this, a small
+           optical offset beats losing 56px of text width on a phone. */
+        @media (min-width: 900px) {
+            .dismech-disclaimer.is-dismissible::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 28px;
+                margin-left: 28px;
+            }
+        }
+
+        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
+           be dismissed for the session; this cannot, so the page never ends up
+           carrying no disclaimer at all. */
+        .dismech-disclaimer-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--gray-600, #4b5563);
+        }
+
+        /* `p.` is load-bearing. Both templates that use this partial also define
+           `.page-footer a` (teal, no underline) — equal specificity, but declared
+           thousands of lines later, so it would win. The extra type selector puts
+           this rule ahead of it. */
+        p.dismech-disclaimer-footer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--gray-800);
+            line-height: 1.7;
+            background:
+                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
+                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .report-subtitle {
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.75rem;
+        }
+
+        .report-date {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 999px;
+            color: var(--gray-700);
+        }
+
+        .meta-chip-prompt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.92em;
+        }
+
+        a.meta-chip-link {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        a.meta-chip-link:hover {
+            border-color: var(--teal-light);
+            text-decoration: none;
+        }
+
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        
+        .provider-pill.provider-edison {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        
+        .provider-pill.provider-asta {
+            border-color: #d9f99d;
+            background: #f7fee7;
+            color: #3f6212;
+        }
+        
+        .provider-pill.provider-openai {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        
+        .provider-pill.provider-cyberian {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        
+        .provider-pill.provider-perplexity {
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+        
+        .provider-pill.provider-claude-code {
+            border-color: #f3c2b3;
+            background: #fdf2ee;
+            color: #b8451f;
+        }
+        
+        .provider-pill.provider-antigravity {
+            border-color: #99f6e4;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        
+        .provider-pill.provider-unsloth-studio {
+            border-color: #fde68a;
+            background: #fffbeb;
+            color: #92400e;
+        }
+        
+        .provider-pill.provider-fallback {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        .provider-pill.provider-openscientist {
+            border-color: #c4b5fd;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        
+        .provider-pill.provider-other {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+
+        .report-body {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1.6rem 1.8rem;
+            overflow-wrap: break-word;
+        }
+
+        .report-body h1,
+        .report-body h2,
+        .report-body h3,
+        .report-body h4 {
+            color: var(--gray-900);
+            line-height: 1.25;
+            margin: 1.4rem 0 0.6rem;
+        }
+
+        .report-body h1 { font-size: 1.5rem; }
+        .report-body h2 { font-size: 1.25rem; }
+        .report-body h3 { font-size: 1.08rem; }
+
+        .report-body h1:first-child,
+        .report-body h2:first-child,
+        .report-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-body p,
+        .report-body ul,
+        .report-body ol,
+        .report-body table,
+        .report-body blockquote,
+        .report-body pre {
+            margin-bottom: 1rem;
+        }
+
+        .report-body ul,
+        .report-body ol {
+            padding-left: 1.4rem;
+        }
+
+        .report-body a {
+            word-break: break-word;
+        }
+
+        .report-body table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-body th,
+        .report-body td {
+            border: 1px solid var(--gray-200);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-body thead {
+            background: var(--teal-50);
+        }
+
+        .report-body pre {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+
+        .report-body code {
+            font-size: 0.9em;
+        }
+
+        .report-body blockquote {
+            border-left: 3px solid var(--teal-light);
+            padding-left: 1rem;
+            color: var(--gray-600);
+        }
+
+        .report-body img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wide tables are collapsed by default and scroll horizontally when open. */
+        .report-body details.report-table {
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .report-body details.report-table > summary {
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--teal);
+            user-select: none;
+        }
+
+        .report-body details.report-table[open] > summary {
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .report-body .report-table-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .report-body details.report-table table {
+            margin-bottom: 0;
+        }
+
+        /* In-text citation links to the reference list. */
+        .report-body a[href^="#ref-"] {
+            color: var(--teal);
+            border-bottom: 1px dotted var(--teal-light);
+        }
+
+        .report-body a[href^="#ref-"]:hover {
+            text-decoration: none;
+            border-bottom-style: solid;
+        }
+
+        /* Keep an anchored reference clear of the sticky nav when jumped to. */
+        .report-body a[id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .side-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1rem 1.1rem;
+        }
+
+        .side-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--teal);
+            margin-bottom: 0.7rem;
+        }
+
+        .side-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .side-links a {
+            color: var(--gray-700);
+        }
+
+        .side-links a:hover {
+            color: var(--teal);
+        }
+
+        .side-links .current {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .side-links .provider-pill {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-nav a {
+            max-width: 45%;
+        }
+
+        .report-nav .disabled {
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1.3rem 1rem 2.5rem;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .report-body {
+                padding: 1.2rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+    <p>
+        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+    </p>
+    <button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</aside>
+
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+    <style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+    <div class="dm-nav-inner">
+        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+        <ul class="dm-nav-links">
+            <li><a href="../../app/index.html">Browse</a></li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Disorders</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Mechanisms</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/modules/index.html">Modules</a></li>
+                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                        <li><a href="../../pages/genes/index.html">Genes</a></li>
+                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                        <li><a href="../../app/models/index.html">Computational models</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu active">
+                    <summary>Research</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                        <li><a href="../../pages/projects/index.html">Projects</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Data</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                        <li><a href="../../downloads/index.html">Downloads</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Docs</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../details/index.html">Documentation</a></li>
+                        <li><a href="../../contributing/index.html">How to contribute</a></li>
+                        <li><a href="../../elements/index.html">Schema</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        </ul>
+    </div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+
+    <div class="layout">
+        <main>
+            <div class="breadcrumb">
+                <a href="../../index.html">Home</a>
+                <span> / </span>
+                <a href="index.html">Deep Research</a>
+                <span> / </span>
+                <span>DSTYK-Related CAKUT</span>
+            </div>
+
+            <header class="report-header">
+                <h1>DSTYK-Related CAKUT</h1>
+                
+                <p class="report-subtitle">DSTYK-Related CAKUT (CAKUT1; MONDO:0012561; OMIM:610805): Disease Characteristics Report</p>
+                
+                
+                <div class="report-date">2026-12-05</div>
+                
+                <div class="report-meta">
+                    <span class="provider-pill provider-claude-code">Claude Code</span>
+                    
+                    
+                    <a class="meta-chip meta-chip-link" href="http://purl.obolibrary.org/obo/MONDO_0012561" target="_blank" rel="noopener noreferrer">MONDO:0012561</a>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip">19 citations</span>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+                        <a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+                        <code>f452f0a9c7e3</code>
+                    </span>
+                    
+                </div>
+            </header>
+
+            <article class="report-body">
+                <h1>DSTYK-Related CAKUT (CAKUT1; <a href="http://purl.obolibrary.org/obo/MONDO_0012561" target="_blank" rel="noopener noreferrer">MONDO:0012561</a>; <a href="https://bioregistry.io/OMIM:610805" target="_blank" rel="noopener noreferrer">OMIM:610805</a>): Disease Characteristics Report</h1>
+<p><strong>Scope and reliability.</strong> This report covers the disorder attributed to heterozygous variants in <strong>DSTYK</strong> (<a href="https://bioregistry.io/HGNC:29043" target="_blank" rel="noopener noreferrer">HGNC:29043</a>, 1q32.1), not the other CAKUT loci (CAKUT2/TBX18, CAKUT3/NRIP1).</p>
+<ul>
+<li><strong>Read in full text:</strong> Sanna-Cherchi 2013 (author manuscript) and Liu 2017. Quotes from these are exact.</li>
+<li><strong>Abstract only:</strong> Martino 2023 (full text was inaccessible), so its mouse and burden details are limited. Quotes are short fragments as returned by Europe PMC or search.</li>
+<li><strong>Not retrieved:</strong> OMIM, ClinVar, gnomAD and NCBI Gene pages were blocked. OMIM content is given as relayed by MedGen and UniProt.</li>
+<li><strong>Ontology IDs:</strong> only the five HPO IDs returned by the Monarch API were retrieved. Other ontology suggestions are given as labels without IDs and need lookup.</li>
+</ul>
+<h2>1. Disease Information</h2>
+<ul>
+<li><strong>Overview.</strong> CAKUT1 is a proposed autosomal dominant, non-syndromic form of congenital anomalies of the kidney and urinary tract, attributed to heterozygous DSTYK variants. MONDO defines it as "Any congenital anomaly of kidney and urinary tract in which the cause of the disease is a mutation in the DSTYK gene" (<a href="https://www.ebi.ac.uk/ols4/api/search?q=MONDO:0012561&amp;ontology=mondo">OLS/MONDO</a>).</li>
+<li><strong>Contested validity.</strong> The gene–disease link is disputed; the most recent evidence frames DSTYK loss of function as a low-penetrance risk factor, not a fully penetrant Mendelian cause (<a href="https://pubmed.ncbi.nlm.nih.gov/37746849/" target="_blank" rel="noopener noreferrer">PMID:37746849</a>).</li>
+<li><strong>Identifiers</strong> (<a href="https://api-v3.monarchinitiative.org/v3/api/entity/MONDO:0012561">Monarch API</a>, <a href="https://www.ncbi.nlm.nih.gov/medgen/?term=610805">MedGen</a>):</li>
+</ul>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Identifier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MONDO</td>
+<td><a href="http://purl.obolibrary.org/obo/MONDO_0012561" target="_blank" rel="noopener noreferrer">MONDO:0012561</a> (parent <a href="http://purl.obolibrary.org/obo/MONDO_0019719" target="_blank" rel="noopener noreferrer">MONDO:0019719</a>, congenital anomaly of kidney and urinary tract)</td>
+</tr>
+<tr>
+<td>OMIM phenotype / gene</td>
+<td>610805 / 612666</td>
+</tr>
+<tr>
+<td>MedGen / UMLS</td>
+<td>322763 / C1835826</td>
+</tr>
+<tr>
+<td>MeSH</td>
+<td>C563661</td>
+</tr>
+<tr>
+<td>DOID</td>
+<td><a href="http://purl.obolibrary.org/obo/DOID_0080206" target="_blank" rel="noopener noreferrer">DOID:0080206</a></td>
+</tr>
+<tr>
+<td>GARD</td>
+<td>0024873</td>
+</tr>
+<tr>
+<td>Orphanet</td>
+<td>None returned for this MONDO term</td>
+</tr>
+<tr>
+<td>ICD-10/ICD-11</td>
+<td>Not retrieved; no gene-specific code was found</td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li><strong>Synonyms.</strong> CAKUT1; RHDNS1; renal hypodysplasia, nonsyndromic, 1; "Congenital anomalies of kidney and urinary tract 1, susceptibility to"; DSTYK congenital anomaly of kidney and urinary tract.</li>
+<li><strong>Data provenance.</strong> Knowledge comes from one Sardinian pedigree, small research case series and case-control burden analyses. It is aggregated research-level data, not EHR-derived.</li>
+</ul>
+<h2>2. Etiology</h2>
+<p><strong>Causal factor.</strong> Heterozygous germline DSTYK variants, proposed to act by haploinsufficiency. The discovery paper states: "The identification of a heterozygous nonsense mutation suggests haploinsufficiency as a potential genetic mechanism" (<a href="https://pubmed.ncbi.nlm.nih.gov/23862974/" target="_blank" rel="noopener noreferrer">PMID:23862974</a>, full text).</p>
+<p><strong>Supporting evidence.</strong>
+- Abstract of <a href="https://pubmed.ncbi.nlm.nih.gov/23862974/" target="_blank" rel="noopener noreferrer">PMID:23862974</a>: "Additional, independent DSTYK mutations, including nonsense and splice-site mutations, were detected in 7 of 311 unrelated patients."
+- Full text of the same paper: rare damaging variants were in excess versus the Exome Variant Server ("7 of 311 affected persons [2.3%]; odds ratio, 7.1; P = 0.0003 by Fisher's exact test").
+- Martino 2023 (<a href="https://pubmed.ncbi.nlm.nih.gov/37746849/" target="_blank" rel="noopener noreferrer">PMID:37746849</a>) reports a significant excess of DSTYK loss-of-function variants in CAKUT and epilepsy cases versus controls, concluding the data "support causality for DSTYK LOF variants".
+- A PanelApp Australia summary quotes OR 9.13, P=0.0065 for CAKUT and OR 6.2, P=0.0135 for epilepsy. This is secondhand from a <a href="https://panelapp-aus.org/panels/63/gene/DSTYK/">search snippet</a>; I could not open the page.</p>
+<p><strong>Conflicting evidence.</strong>
+- Heidet 2017 (<a href="https://pubmed.ncbi.nlm.nih.gov/28566479/" target="_blank" rel="noopener noreferrer">PMID:28566479</a>), 204 CAKUT patients: "the frequency of SOX17 and DSTYK variants recently reported as pathogenic in CAKUT did not indicate causality."
+- A Genomics England PanelApp reviewer (2021) rated the gene Red: c.654+1G&gt;A has 74 heterozygotes in gnomAD, c.655-3C&gt;T has 112 heterozygotes and 1 homozygote, and p.(Arg29Gln) has 228 heterozygotes. Her comment: "This is out of keeping for a rare, monogenic disorder" (<a href="https://panelapp.genomicsengland.co.uk/panels/234/gene/DSTYK/">PanelApp</a>).
+- ClinGen has no CAKUT validity curation for DSTYK. Its only curation is Moderate for autosomal recessive complex hereditary spastic paraplegia, dated 2023-09-29 (<a href="https://search.clinicalgenome.org/kb/genes/HGNC:29043">ClinGen</a>).</p>
+<p><strong>Risk and modifying factors.</strong>
+- Genetic background modifies penetrance in mice: about 20–25% in C57BL/6J and FVB/NJ knockouts versus about 40% in C3H/HeJ (<a href="https://pubmed.ncbi.nlm.nih.gov/37746849/" target="_blank" rel="noopener noreferrer">PMID:37746849</a>). No specific modifier gene has been identified.
+- Family history: renal abnormalities occur in close relatives of up to 10% of CAKUT patients (OMIM text via MedGen).
+- No DSTYK-specific environmental risk factors, protective factors or gene–environment interactions were found.</p>
+<h2>3. Phenotypes</h2>
+<p>Sources: <a href="https://pubmed.ncbi.nlm.nih.gov/23862974/" target="_blank" rel="noopener noreferrer">PMID:23862974</a> full text; HPO annotations via Monarch. The ID–label pairing came back as parallel arrays and should be confirmed against HPO.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>HPO</th>
+<th>Evidence and frequency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ureteropelvic junction obstruction, with hydronephrosis</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000122" target="_blank" rel="noopener noreferrer">HP:0000122</a></td>
+<td>Predominant. 5 of 7 cohort carriers had "congenital obstructive uropathy". Three index-family members with this lesion reached kidney failure. Unilateral or bilateral.</td>
+</tr>
+<tr>
+<td>Renal hypoplasia / hypodysplasia</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000089" target="_blank" rel="noopener noreferrer">HP:0000089</a></td>
+<td>Index family; left renal hypoplasia at birth in a p.R29Q carrier.</td>
+</tr>
+<tr>
+<td>Vesicoureteral reflux</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000074" target="_blank" rel="noopener noreferrer">HP:0000074</a></td>
+<td>One of the index-family classification criteria.</td>
+</tr>
+<tr>
+<td>Unilateral renal agenesis (solitary kidney)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000076" target="_blank" rel="noopener noreferrer">HP:0000076</a></td>
+<td>Index family criterion. Two Chinese Han patients with unilateral renal agenesis shared a DSTYK variant (<a href="https://pubmed.ncbi.nlm.nih.gov/28618409/" target="_blank" rel="noopener noreferrer">PMID:28618409</a>).</td>
+</tr>
+<tr>
+<td>Stage 5 chronic kidney disease</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0003774" target="_blank" rel="noopener noreferrer">HP:0003774</a></td>
+<td>3 of 7 affected in the index family, at ages 8, 10 and 23.</td>
+</tr>
+<tr>
+<td>Seizures (label only)</td>
+<td>—</td>
+<td>"Epilepsy developed in these three persons during their third decade of life." Absence epilepsy in the p.Leu91Met family (<a href="https://pubmed.ncbi.nlm.nih.gov/34608560/" target="_blank" rel="noopener noreferrer">PMID:34608560</a>).</td>
+</tr>
+<tr>
+<td>Ataxia (label only)</td>
+<td>—</td>
+<td>p.W8X carrier had UPJ obstruction "and early-onset ataxia".</td>
+</tr>
+<tr>
+<td>Lower urinary tract dysfunction, lower-limb spasticity (labels only)</td>
+<td>—</td>
+<td>Single family with p.Leu91Met: dysfunctional voiding, bladder neck hypertrophy, trabeculated bladder, later spasticity (<a href="https://pubmed.ncbi.nlm.nih.gov/34608560/" target="_blank" rel="noopener noreferrer">PMID:34608560</a>).</td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li><strong>Onset.</strong> Congenital, though often diagnosed later: "The mean age at diagnosis was 12 years (range, 1 to 37)."</li>
+<li><strong>Severity and course.</strong> Variable, from asymptomatic carriers to childhood kidney failure. Affected relatives other than the three with kidney failure "did not have evidence of renal dysfunction at the last follow-up visit."</li>
+<li><strong>Quality of life.</strong> No DSTYK-specific data were found.</li>
+</ul>
+<h2>4. Genetic/Molecular Information</h2>
+<p><strong>Gene.</strong> DSTYK, dual serine/threonine and tyrosine protein kinase (previously RIPK5, RIP5); <a href="https://bioregistry.io/HGNC:29043" target="_blank" rel="noopener noreferrer">HGNC:29043</a>; Entrez 25778; UniProt Q6XUX3; MANE transcript NM_015375.3. The protein is 929 amino acids with a kinase domain at residues 652–906 (<a href="https://rest.uniprot.org/uniprotkb/Q6XUX3.txt">UniProt</a>). ClinGen lists pLI 1 and LOEUF 0.45 (gnomAD v4).</p>
+<p><strong>Reported variants</strong> (all heterozygous germline; <a href="https://pubmed.ncbi.nlm.nih.gov/23862974/" target="_blank" rel="noopener noreferrer">PMID:23862974</a> unless noted):</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Type</th>
+<th>Carriers</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>c.654+1G&gt;A</td>
+<td>Canonical splice donor</td>
+<td>Sardinian index family</td>
+<td>Cryptic donor use gives a 27-bp deletion and "an in-frame deletion of nine amino acids (VTMHHALLQ)". Absent in 48 Sardinian and 384 European controls; 74 gnomAD heterozygotes per PanelApp review.</td>
+</tr>
+<tr>
+<td>p.W8X (p.Trp8*)</td>
+<td>Nonsense</td>
+<td>2-year-old boy, UPJ obstruction, ataxia</td>
+<td></td>
+</tr>
+<tr>
+<td>c.655-3C&gt;T</td>
+<td>Splice region</td>
+<td>Two siblings with UPJ obstruction</td>
+<td>112 heterozygotes and 1 homozygote in gnomAD per PanelApp review.</td>
+</tr>
+<tr>
+<td>p.R29Q (rs200780796)</td>
+<td>Missense</td>
+<td>Girl with left renal hypoplasia; 5-year-old boy with left UPJ obstruction</td>
+<td>UniProt: uncertain significance.</td>
+</tr>
+<tr>
+<td>p.D200G; p.S843L (rs778586547)</td>
+<td>Missense</td>
+<td>Cohort patients</td>
+<td>Predicted damaging by PolyPhen-2.</td>
+</tr>
+<tr>
+<td>c.271C&gt;A, p.Leu91Met</td>
+<td>Missense</td>
+<td>Father and twin sons</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/34608560/" target="_blank" rel="noopener noreferrer">PMID:34608560</a>; in silico support only.</td>
+</tr>
+<tr>
+<td>Truncations at residues 8, 269, 385</td>
+<td>Loss of function</td>
+<td>—</td>
+<td>UniProt, citing <a href="https://pubmed.ncbi.nlm.nih.gov/37746849/" target="_blank" rel="noopener noreferrer">PMID:37746849</a>; uncertain significance.</td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li><strong>ACMG classification.</strong> ClinVar could not be retrieved, so no classifications are stated.</li>
+<li><strong>Functional consequence.</strong> Presumed loss of function. No functional assay of patient missense alleles was found.</li>
+<li><strong>Allelic disorder.</strong> A homozygous 4-kb deletion/20-bp insertion removing the last two exons causes SPG23 (OMIM 270750) (<a href="https://pubmed.ncbi.nlm.nih.gov/28157540/" target="_blank" rel="noopener noreferrer">PMID:28157540</a>). One homozygous proband had a horseshoe kidney, but the authors note "the lack of urinary tract abnormalities in heterozygotes and some homozygotes."</li>
+<li><strong>Modifier genes, epigenetics, chromosomal abnormalities.</strong> None reported. Copy-number analysis in the index family "excluded major genomic imbalances."</li>
+<li><strong>Somatic.</strong> A somatic DSTYK mutation in a solitary fibrous tumor (<a href="https://pubmed.ncbi.nlm.nih.gov/31201369/" target="_blank" rel="noopener noreferrer">PMID:31201369</a>) is unrelated to CAKUT.</li>
+</ul>
+<h2>5. Environmental Information</h2>
+<p>No environmental, lifestyle or infectious factors specific to DSTYK-related CAKUT were found. This section is not applicable beyond general CAKUT risk factors, which I did not retrieve.</p>
+<h2>6. Mechanism / Pathophysiology</h2>
+<p><strong>Causal chain:</strong></p>
+<ol>
+<li>A heterozygous DSTYK loss-of-function variant (nonsense, splice-altering, or putatively damaging missense) <strong>leads to</strong> reduced functional DSTYK. Aberrant splicing is demonstrated for c.654+1G&gt;A; haploinsufficiency is inferred.</li>
+<li>Reduced DSTYK <strong>results in</strong> blunted ERK phosphorylation downstream of FGF receptors. This is demonstrated in vitro only: "siRNA silencing of DSTYK significantly prevented ERK phosphorylation"; the effect "was not mediated by a direct physical interaction of DSTYK with FGFR2" (<a href="https://pubmed.ncbi.nlm.nih.gov/23862974/" target="_blank" rel="noopener noreferrer">PMID:23862974</a>).</li>
+<li>Attenuated FGF–ERK signalling in the ureteric bud and metanephric mesenchyme, where "DSTYK colocalizes with both FGFR1 and FGFR2", <strong>is proposed to disturb</strong> reciprocal bud–mesenchyme induction. This step is inferred from colocalisation and zebrafish morphants, not shown in patient tissue.</li>
+<li>The developmental disturbance <strong>leads to</strong> two branches:</li>
+<li><strong>(a) Ureter and pelvis:</strong> UPJ obstruction or vesicoureteral reflux, causing hydronephrosis. DSTYK is present "in all layers of transitional ureteric epithelium and in the ureteric smooth-muscle cells". Knockout mice develop obstructive uropathy at 20–40% penetrance (<a href="https://pubmed.ncbi.nlm.nih.gov/37746849/" target="_blank" rel="noopener noreferrer">PMID:37746849</a>).</li>
+<li><strong>(b) Parenchyma:</strong> renal hypodysplasia or agenesis.</li>
+<li>Obstruction and reduced nephron mass <strong>result in</strong> progressive chronic kidney disease and kidney failure in a subset. This is observed clinically; the tissue-level mechanism was not studied.</li>
+<li><strong>Extra-renal branch (inferred):</strong> DSTYK's central nervous system role may explain epilepsy, ataxia and spasticity in some carriers, supported by the loss-of-function burden in epilepsy (<a href="https://pubmed.ncbi.nlm.nih.gov/37746849/" target="_blank" rel="noopener noreferrer">PMID:37746849</a>).</li>
+</ol>
+<p><strong>Supporting detail:</strong></p>
+<ul>
+<li><strong>Expression.</strong> "DSTYK is highly expressed in the maturing epithelia of all major organs, localizing to cell membranes." In human fetal kidney at week 6, RIP5/DSTYK was in 89.6% of metanephric mesenchyme cells (<a href="https://pubmed.ncbi.nlm.nih.gov/31047684/" target="_blank" rel="noopener noreferrer">PMID:31047684</a>). RIP5-positive cells were decreased in CAKUT fetal kidneys (<a href="https://pubmed.ncbi.nlm.nih.gov/36555181/" target="_blank" rel="noopener noreferrer">PMID:36555181</a>).</li>
+<li><strong>Cell death.</strong> RIP5 overexpression induces caspase-dependent and caspase-independent death (<a href="https://pubmed.ncbi.nlm.nih.gov/15178406/" target="_blank" rel="noopener noreferrer">PMID:15178406</a>). DSTYK-depleted skin cells show increased death after UV irradiation (<a href="https://pubmed.ncbi.nlm.nih.gov/28157540/" target="_blank" rel="noopener noreferrer">PMID:28157540</a>).</li>
+<li><strong>Lysosome/mTORC1.</strong> DSTYK is "located in late endosomal/lysosomal compartments". Its loss inhibits lysosome biogenesis through mTORC1-dependent repression of TFEB nuclear translocation in zebrafish notochord (<a href="https://pubmed.ncbi.nlm.nih.gov/31980602/" target="_blank" rel="noopener noreferrer">PMID:31980602</a>). Relevance to kidney is untested.</li>
+<li><strong>Cytoskeleton.</strong> Knockout mice show "swelling and diffuse distribution of F-actin cytoskeleton in proximal convoluted tubules"; profilin 1 and 2 are binding partners (Liu et al., Int J Clin Exp Pathol 2017;10(5):6157-6169; no PMID retrieved).</li>
+<li><strong>Innate immunity.</strong> DSTYK phosphorylates STING at late endosomes (<a href="https://pubmed.ncbi.nlm.nih.gov/39979465/" target="_blank" rel="noopener noreferrer">PMID:39979465</a>). There is no evidence of immune involvement in CAKUT1.</li>
+<li><strong>Omics.</strong> No transcriptomic, proteomic, metabolomic, single-cell or spatial datasets specific to this disease were retrieved.</li>
+</ul>
+<p><strong>Suggested ontology labels (IDs not retrieved):</strong>
+- GO: fibroblast growth factor receptor signaling pathway; positive regulation of ERK1 and ERK2 cascade; ureteric bud development; metanephros development.
+- CL: ureteric bud cell; metanephric mesenchyme cell; kidney collecting duct principal and intercalated cells; urothelial cell; ureter smooth muscle cell.</p>
+<h2>7. Anatomical Structures Affected</h2>
+<ul>
+<li><strong>Primary organs:</strong> kidney; renal pelvis and ureteropelvic junction; ureter. Bladder and bladder neck are involved in one family (<a href="https://pubmed.ncbi.nlm.nih.gov/34608560/" target="_blank" rel="noopener noreferrer">PMID:34608560</a>).</li>
+<li><strong>Secondary:</strong> central nervous system (epilepsy, ataxia, spasticity) in a minority.</li>
+<li><strong>Tissue and cell level:</strong> ureteric bud epithelium, metanephric mesenchyme, tubular epithelia, urothelium and ureteric smooth muscle.</li>
+<li><strong>Subcellular:</strong> apical and basolateral plasma membrane, apical cell–cell junctions and cytoplasm (<a href="https://pubmed.ncbi.nlm.nih.gov/23862974/" target="_blank" rel="noopener noreferrer">PMID:23862974</a>); late endosome/lysosome (<a href="https://pubmed.ncbi.nlm.nih.gov/31980602/" target="_blank" rel="noopener noreferrer">PMID:31980602</a>).</li>
+<li><strong>Laterality:</strong> unilateral (left hypoplasia, left hydronephrosis) or bilateral (bilateral hydronephrosis).</li>
+<li><strong>UBERON labels (IDs not retrieved):</strong> kidney, ureter, renal pelvis, ureteric bud, metanephric mesenchyme, urinary bladder.</li>
+</ul>
+<h2>8. Temporal Development</h2>
+<ul>
+<li><strong>Onset.</strong> Congenital, during nephrogenesis. Detection ranges from birth to adulthood (1–37 years in the index family).</li>
+<li><strong>Course.</strong> Lifelong structural defect; stable in many, progressive to kidney failure in some (ages 8, 10 and 23). Epilepsy arose in the third decade.</li>
+<li><strong>Remission.</strong> No spontaneous remission is described.</li>
+<li><strong>Critical period.</strong> Embryonic kidney induction, plus the postnatal window for relieving obstruction. The latter is a general CAKUT principle, not DSTYK-specific evidence.</li>
+</ul>
+<h2>9. Inheritance and Population</h2>
+<ul>
+<li><strong>Inheritance.</strong> Autosomal dominant with incomplete penetrance; OMIM frames it as susceptibility.</li>
+<li><strong>Penetrance.</strong> The index family showed "low penetrance (43.8%)" on re-analysis (<a href="https://pubmed.ncbi.nlm.nih.gov/37746849/" target="_blank" rel="noopener noreferrer">PMID:37746849</a>). The variant was present in "two apparently unaffected members (who were 44 and 20 years old at the last follow-up visit)" (<a href="https://pubmed.ncbi.nlm.nih.gov/23862974/" target="_blank" rel="noopener noreferrer">PMID:23862974</a>).</li>
+<li><strong>Expressivity.</strong> Variable, both within and between families.</li>
+<li><strong>Anticipation, germline mosaicism, consanguinity.</strong> Not reported.</li>
+<li><strong>Founder effect.</strong> Not established; the index variant arose in a Sardinian family but also appears in gnomAD.</li>
+<li><strong>Epidemiology.</strong></li>
+<li>Disease-specific prevalence is unknown.</li>
+<li>CAKUT overall occurs in about 1 in 500 live births (OMIM text via MedGen).</li>
+<li>The original estimate of 2.3% of CAKUT cases was not reproduced in the French cohort (<a href="https://pubmed.ncbi.nlm.nih.gov/28566479/" target="_blank" rel="noopener noreferrer">PMID:28566479</a>).</li>
+<li><strong>Populations.</strong> Reported carriers come from cohorts recruited in Italy, Macedonia, Poland, Croatia and New York (author affiliations; per-patient ethnicity was not retrieved). One further report is in Chinese Han patients (<a href="https://pubmed.ncbi.nlm.nih.gov/28618409/" target="_blank" rel="noopener noreferrer">PMID:28618409</a>).</li>
+<li><strong>Sex ratio.</strong> Both sexes are affected; no ratio is available.</li>
+</ul>
+<h2>10. Diagnostics</h2>
+<ul>
+<li><strong>Imaging.</strong> Renal ultrasound was used to classify the index family, and an intravenous pyelogram is shown for the p.W8X carrier. Cystoscopy was used in the p.Leu91Met family.</li>
+<li><strong>Laboratory.</strong> Renal function testing; no disease-specific biomarker exists.</li>
+<li><strong>Genetic testing.</strong></li>
+<li>DSTYK is on the Genomics England CAKUT panel (Green, monoallelic).</li>
+<li>The Australian panel reportedly rates it Amber with a "disputed" tag (search snippet only).</li>
+<li>Exome or panel sequencing is the practical route. Single DSTYK variants, particularly missense variants and c.654+1G&gt;A, need cautious interpretation given their population frequencies.</li>
+<li>The discovery study excluded HNF1B, PAX2 and EYA1 mutations and structural variants in carriers.</li>
+<li>Karyotype, FISH, mitochondrial and repeat-expansion testing are not applicable.</li>
+<li><strong>Differential diagnosis.</strong> Other monogenic CAKUT (HNF1B, PAX2, EYA1, TBX18, NRIP1, PBX1, GREB1L), copy-number disorders, and SPG23 for biallelic DSTYK variants.</li>
+<li><strong>Screening.</strong> Renal ultrasound of variant-carrying relatives is reasonable. No formal guideline was found.</li>
+</ul>
+<h2>11. Outcome/Prognosis</h2>
+<ul>
+<li><strong>Kidney failure.</strong> 3 of 7 affected index-family members developed it, all with UPJ obstruction. The remainder had preserved function.</li>
+<li><strong>Survival, mortality, quality of life.</strong> No DSTYK-specific data.</li>
+<li><strong>General CAKUT context.</strong> CAKUT accounts "for 40 to 50% of pediatric cases and 7% of adult cases of end-stage renal disease (ESRD) worldwide" (<a href="https://pubmed.ncbi.nlm.nih.gov/23862974/" target="_blank" rel="noopener noreferrer">PMID:23862974</a>, introduction).</li>
+<li><strong>Prognostic factors (inferred).</strong> Obstructive lesions, bilateral disease and reduced renal mass. No molecular prognostic biomarker exists.</li>
+</ul>
+<h2>12. Treatment</h2>
+<p>No DSTYK-specific therapy, clinical trial or pharmacogenomic data were found. Management follows general CAKUT practice; I did not retrieve guideline sources, so these are generic.</p>
+<ul>
+<li><strong>Surgical:</strong> correction of obstruction (pyeloplasty) or reflux (NCIT labels: Pyeloplasty; Ureteral Reimplantation).</li>
+<li><strong>Supportive:</strong> chronic kidney disease care, blood pressure control, infection management.</li>
+<li><strong>Kidney replacement:</strong> dialysis and transplantation (NCIT labels: Dialysis; Kidney Transplantation).</li>
+<li><strong>Neurological:</strong> antiseizure treatment where epilepsy occurs.</li>
+<li><strong>Research only:</strong> DSTYK inhibition is being explored in oncology (<a href="https://pubmed.ncbi.nlm.nih.gov/36169652/" target="_blank" rel="noopener noreferrer">PMID:36169652</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/39536877/" target="_blank" rel="noopener noreferrer">PMID:39536877</a>); this is not relevant to treating CAKUT1.</li>
+</ul>
+<h2>13. Prevention</h2>
+<ul>
+<li><strong>Primary prevention.</strong> None known.</li>
+<li><strong>Secondary prevention.</strong> Ultrasound surveillance of carriers and prenatal ultrasound in at-risk pregnancies (inferred from general practice).</li>
+<li><strong>Genetic counselling.</strong> Should stress about 44% penetrance in the best-studied family, variable expressivity, and the unsettled gene–disease validity. Predictive, prenatal or preimplantation testing has limited utility for this reason.</li>
+<li><strong>Tertiary prevention.</strong> Timely relief of obstruction and kidney-protective care.</li>
+<li><strong>Immunization, public health measures.</strong> Not applicable.</li>
+</ul>
+<h2>14. Other Species / Natural Disease</h2>
+<ul>
+<li><strong>Orthologs.</strong></li>
+<li>Mouse <em>Dstyk</em>: <a href="https://bioregistry.io/MGI:1925064" target="_blank" rel="noopener noreferrer">MGI:1925064</a>, NCBI Gene 213452.</li>
+<li>Zebrafish <em>dstyk</em>: ZDB-GENE-040826-2, taken secondhand from an MGI link.</li>
+<li>NCBI Taxon IDs were not retrieved.</li>
+<li><strong>Natural disease.</strong> No naturally occurring veterinary disease or breed association was found; OMIA was not searched. Zoonotic transmission is not applicable.</li>
+<li><strong>Conservation.</strong> Dusty is a single-copy gene widely expressed in vertebrates (<a href="https://pubmed.ncbi.nlm.nih.gov/17123648/" target="_blank" rel="noopener noreferrer">PMID:17123648</a>).</li>
+</ul>
+<h2>15. Model Organisms</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Design</th>
+<th>Findings</th>
+<th>Recapitulation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mouse knockout, three inbred strains (<a href="https://pubmed.ncbi.nlm.nih.gov/37746849/" target="_blank" rel="noopener noreferrer">PMID:37746849</a>)</td>
+<td><em>Dstyk</em>-/-</td>
+<td>"∼20% to 25% penetrance of obstructive uropathy, at least, in C57BL/6J and FVB/NJ"; about 40% in C3H/HeJ, mild to moderate</td>
+<td>Good for incomplete penetrance and obstructive phenotype. Human disease is heterozygous; heterozygote mouse data were not retrieved.</td>
+</tr>
+<tr>
+<td>Mouse knockout, exons 4–13 deleted (Liu 2017; <a href="https://pubmed.ncbi.nlm.nih.gov/25400726/" target="_blank" rel="noopener noreferrer">PMID:25400726</a>)</td>
+<td>Kinase-domain ablation</td>
+<td>"The appearance of the urogenital system and the gross kidney anatomy of Dstyk-/- mice were normal"; proximal tubule F-actin disorganisation; impaired spatial learning</td>
+<td>Does not reproduce CAKUT; consistent with low penetrance or small sample.</td>
+</tr>
+<tr>
+<td>Zebrafish morpholino (<a href="https://pubmed.ncbi.nlm.nih.gov/23862974/" target="_blank" rel="noopener noreferrer">PMID:23862974</a>)</td>
+<td>Exon 9 splice-blocking, also in p53 mutants</td>
+<td>Growth retardation, "cloacal malformations that correspond to lower genitourinary defects in mammals", pericardial effusion "attributable to both heart and kidney failure"</td>
+<td>Resembles global FGF loss; morpholino caveats apply.</td>
+</tr>
+<tr>
+<td>Zebrafish germline mutants (<a href="https://pubmed.ncbi.nlm.nih.gov/31980602/" target="_blank" rel="noopener noreferrer">PMID:31980602</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/31995030/" target="_blank" rel="noopener noreferrer">PMID:31995030</a>)</td>
+<td>ENU and CRISPR alleles</td>
+<td>Notochord vacuole defects and scoliosis; adult-viable</td>
+<td>No kidney phenotype reported in the text retrieved; contrasts with morphants.</td>
+</tr>
+<tr>
+<td>HEK293T siRNA (<a href="https://pubmed.ncbi.nlm.nih.gov/23862974/" target="_blank" rel="noopener noreferrer">PMID:23862974</a>)</td>
+<td>Knockdown</td>
+<td>Blocks FGF-stimulated ERK phosphorylation</td>
+<td>Pathway model only.</td>
+</tr>
+</tbody>
+</table></div></details>
+<ul>
+<li><strong>Resources.</strong> MGI lists 20 <em>Dstyk</em> alleles and links the gene to CAKUT1 and SPG23 (<a href="https://www.informatics.jax.org/marker/MGI:1925064">MGI</a>). IMPC and ZFIN pages could not be read.</li>
+<li><strong>Not found.</strong> No iPSC or organoid model of this disease was found.</li>
+</ul>
+<h2>Key References</h2>
+<ul>
+<li>Sanna-Cherchi S, et al. Mutations in DSTYK and dominant urinary tract malformations. N Engl J Med 2013;369(7):621-9. <a href="https://pubmed.ncbi.nlm.nih.gov/23862974/" target="_blank" rel="noopener noreferrer">PMID:23862974</a>; PMCID PMC3846391; <a href="https://doi.org/10.1056/NEJMoa1214479" target="_blank" rel="noopener noreferrer">doi:10.1056/NEJMoa1214479</a>. <a href="https://escholarship.org/uc/item/2hg4p0g8">Author manuscript</a></li>
+<li>Martino J, et al. Genet Med 2023;25(12):100983. <a href="https://pubmed.ncbi.nlm.nih.gov/37746849/" target="_blank" rel="noopener noreferrer">PMID:37746849</a>; <a href="https://doi.org/10.1016/j.gim.2023.100983" target="_blank" rel="noopener noreferrer">doi:10.1016/j.gim.2023.100983</a></li>
+<li>Heidet L, et al. J Am Soc Nephrol 2017;28(10):2901-14. <a href="https://pubmed.ncbi.nlm.nih.gov/28566479/" target="_blank" rel="noopener noreferrer">PMID:28566479</a></li>
+<li>Vidic C, et al. Mol Cell Pediatr 2021;8(1):13. <a href="https://pubmed.ncbi.nlm.nih.gov/34608560/" target="_blank" rel="noopener noreferrer">PMID:34608560</a>; <a href="https://doi.org/10.1186/s40348-021-00122-y" target="_blank" rel="noopener noreferrer">doi:10.1186/s40348-021-00122-y</a></li>
+<li>Lee JYW, et al. Am J Hum Genet 2017;100(2):364-70. <a href="https://pubmed.ncbi.nlm.nih.gov/28157540/" target="_blank" rel="noopener noreferrer">PMID:28157540</a></li>
+<li>Wu H, et al. Am J Nephrol 2017;46(1):55-63. <a href="https://pubmed.ncbi.nlm.nih.gov/28618409/" target="_blank" rel="noopener noreferrer">PMID:28618409</a></li>
+<li>Liu JW, et al. Int J Clin Exp Pathol 2017;10(5):6157-69. <a href="https://e-century.us/files/ijcep/10/5/ijcep0052103.pdf">PDF</a></li>
+<li>Li K, et al. Int J Clin Exp Pathol 2014;7(10):6486-92. <a href="https://pubmed.ncbi.nlm.nih.gov/25400726/" target="_blank" rel="noopener noreferrer">PMID:25400726</a></li>
+<li>Sun X, et al. Nat Commun 2020;11:479. <a href="https://pubmed.ncbi.nlm.nih.gov/31980602/" target="_blank" rel="noopener noreferrer">PMID:31980602</a></li>
+<li>Bagwell J, et al. eLife 2020;9:e51221. <a href="https://pubmed.ncbi.nlm.nih.gov/31995030/" target="_blank" rel="noopener noreferrer">PMID:31995030</a></li>
+<li>Racetin A, et al. Acta Histochem 2019;121(5):531-8. <a href="https://pubmed.ncbi.nlm.nih.gov/31047684/" target="_blank" rel="noopener noreferrer">PMID:31047684</a></li>
+<li>Kelam N, et al. Int J Mol Sci 2022;23(24):15537. <a href="https://pubmed.ncbi.nlm.nih.gov/36555181/" target="_blank" rel="noopener noreferrer">PMID:36555181</a></li>
+<li>Zha J, et al. Biochem Biophys Res Commun 2004;319(2):298-303. <a href="https://pubmed.ncbi.nlm.nih.gov/15178406/" target="_blank" rel="noopener noreferrer">PMID:15178406</a></li>
+<li>Peng J, et al. Biochim Biophys Acta 2006;1759(11-12):562-72. <a href="https://pubmed.ncbi.nlm.nih.gov/17123648/" target="_blank" rel="noopener noreferrer">PMID:17123648</a></li>
+</ul>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>21</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>21</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Quoted claims checked</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Quoted claims found in source</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Quoted claims <strong>not</strong> found in source</td>
+<td>0</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>21</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>References that may not be about this subject</h3>
+<p>These identifiers resolve, so they are not fabrications, but the records they resolve to share almost none of this report's vocabulary. That is a clue and not a verdict - a paper can be relevant in ways its title and abstract do not spell out - so read them before deciding:</p>
+<ul>
+<li><code>PMID:15178406</code> (2 mentions) - RIP5 is a RIP-homologous inducer of cell death.</li>
+<li>shared terms: family</li>
+<li><code>PMID:17123648</code> (2 mentions) - Dusty protein kinases: primary structure, gene evolution, tissue specific expression and unique features of the catalytic domain.</li>
+<li>shared terms: gene</li>
+</ul>
+<p>Weighed against this report's own most characteristic terms: <code>dstyk</code>, <code>cakut</code>, <code>kidney</code>, <code>disease</code>, <code>found</code>, <code>variant</code>, <code>renal</code>, <code>family</code>, <code>obstruction</code>, <code>carrier</code>, <code>gene</code>, <code>epilepsy</code>, <code>heterozygous</code>, <code>patient</code>, <code>urinary</code>, <code>mutation</code>, <code>affected</code>, <code>index</code>, <code>penetrance</code>, <code>failure</code>.</p>
+<p>All extracted references resolved successfully.
+Resolving is not the same as being relevant, though - see the references listed above as possibly off topic.</p>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Terms whose name was checked</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Terms named correctly</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Terms named as a <strong>different</strong> term</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Terms whose name is worth a second look</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Terms the report names something else</h3>
+<p>These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:</p>
+<ul>
+<li><code>DOID:0080206</code> (1 mention) - the report calls it "DOID"; DOID calls it <strong>congenital anomalies of the kidney and urinary tract 1</strong></li>
+<li><code>HP:0000122</code> (1 mention) - the report calls it "Ureteropelvic junction obstruction, with hydronephrosis"; HP calls it <strong>Unilateral renal agenesis</strong></li>
+<li><code>HP:0000074</code> (1 mention) - the report calls it "Vesicoureteral reflux"; HP calls it <strong>Ureteropelvic junction obstruction</strong></li>
+<li><code>HP:0000076</code> (1 mention) - the report calls it "Unilateral renal agenesis (solitary kidney)"; HP calls it <strong>Vesicoureteral reflux</strong></li>
+</ul>
+<h3>Terms whose name is worth a second look</h3>
+<p>The report's name for these is recognisably related to the term's own name without being one of them. A loose paraphrase reads the same way as a citation of the wrong sibling term - and so does a <em>related</em> synonym, which the ontology records precisely because it names something adjacent rather than the same thing - so these are listed rather than judged:</p>
+<ul>
+<li><code>HP:0000089</code> (1 mention) - the report calls it "Renal hypoplasia / hypodysplasia"; HP calls it <strong>Renal hypoplasia</strong></li>
+</ul>
+<h3>Prefixes with no resolver</h3>
+<p>Terms carrying these prefixes were not checked either way, because no configured ontology covers them. An unrecognised prefix may name an ontology this run could not reach as easily as one that does not exist, so nothing here is evidence of fabrication: <code>EXT_ID</code>, <code>OMIM</code>, <code>MGI</code>.</p>
+            </article>
+
+            <nav class="report-nav" aria-label="Report navigation">
+                
+                <a href="DSP_Cardiomyopathy-falcon.html">← DSP Cardiomyopathy (Falcon)</a>
+                
+                
+                <a href="DTYMK-Related_Neurodegeneration-claude_code.html">DTYMK-Related Neurodegeneration (Claude Code) →</a>
+                
+            </nav>
+        </main>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <h2>This Disorder</h2>
+                <ul class="side-links">
+                    
+                    <li><a href="../disorders/DSTYK-Related_CAKUT.html#literature-summaries">Disorder page ↗</a></li>
+                    
+                    <li><a href="index.html">All research reports</a></li>
+                    
+                    <li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/DSTYK-Related_CAKUT-deep-research-claude_code.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+                    
+                </ul>
+            </div>
+
+            
+            <div class="side-card">
+                <h2>Other Reports</h2>
+                <ul class="side-links">
+                    
+                    <li>
+                        
+                        <span class="provider-pill provider-claude-code" aria-current="page">Claude Code</span>
+                        <span class="current"> (this report)</span>
+                        
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+</body>
+</html>

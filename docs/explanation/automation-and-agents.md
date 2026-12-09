@@ -479,14 +479,17 @@ head SHA. It is a comment rather than a `CHANGES_REQUESTED` review because a
 review would outlive the push that clears the hold.
 
 A hold with no trace on the PR page is the **cache-row hold**. When a
-merge queue is active, a candidate that adds a row to a `cache/<prefix>/*.csv`
-term cache already added by a PR enqueued *earlier in the same sweep* is skipped
-for that sweep, because the two would conflict in the queue and the second
-would be ejected. Only multi-field rows (`curie,label,retrieved_at`) count; a
-bare-CURIE enum-cache row is identical in both PRs and merges cleanly. The hold
+merge queue is active, a candidate that changes rows in the same gap of a
+sorted `cache/<prefix>/*.csv` file as a PR enqueued *earlier in the same sweep*
+is skipped for that sweep, because the two would conflict in the queue and the
+second would be ejected. A gap is the space between two unchanged rows; two
+inserts there conflict even when their CURIEs differ, as does an insert right
+beside a row the other PR rewrites. Inserts one unchanged row apart merge
+cleanly and are let through, as is an identical change in both PRs. Enum caches
+are included (#20589). The hold
 is within-run and lasts exactly one sweep; it does not apply in direct-merge
 mode, and `--no-conflict-batching` disables it. Its only trace is a `SKIP` line
-naming the PR that holds the row. A failed changed-files lookup fails open.
+naming the PR that holds the gap. A failed changed-files lookup fails open.
 
 Draft state is metadata, not a hold. An otherwise eligible draft is marked
 ready immediately before a complete re-read of the merge guards. If the attempt
