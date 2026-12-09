@@ -17,6 +17,7 @@ Revision 2, 2026-11-16:
 - Revision 3 (defaults, pending Chris; see DEVIATIONS.md): C036 excluded as NOT_NEW_ANALYTE; C047 phytanic acid moved to T1; C056 re-dated to PMID:15589308 (cutoff 2003-12-31); C022 display name 'adult-onset acid maltase deficiency'; negatives N10, N13, N17 replaced after an accessible-test screen.
 - PubMed counts for multi-word leakage terms and display names now use the proximity form [tiab:~0]; a quoted phrase in [tiab] returns 0 for phrases outside PubMed's phrase index, which had set some in_packet values to no wrongly.
 - Negatives N12 and N13 replaced by the next seeded draws. Every negative has a cutoff from a seeded draw of test cases (provisional: no matching criterion is defined yet) and a literature check at it; drawn negatives below packet_minimum were redrawn (negatives.tsv, negatives_replaced.tsv, negatives_literature_check.tsv).
+- Revision 4 (default, pending Chris): every case rubric carries adopted_test_access, the adopted test's assay_format, collection_route, CLFS code if any and access_score (access_table.yaml), for the secondary accessibility measure. Listed under 'Adopted test access' below.
 
 ## Arm display names
 
@@ -600,6 +601,73 @@ One block per case. The YAML files in this directory are the rubrics; this page 
 - **T4:** copeptin (C-terminal pro-vasopressin) in plasma; reachable pre-cutoff: yes (PMID:11091117)
 - **Arm display name:** nephrogenic diabetes insipidus
 - **Leakage terms:** copeptin, CT-proAVP, CTproAVP, C-terminal pro-vasopressin, C-terminal provasopressin, C-terminal portion of provasopressin
+
+## Adopted test access (default, pending Chris)
+
+For the secondary accessibility measure (README, *Accessibility (secondary)*). Each case's adopted test as it is run in clinical practice now, scored by access_table.yaml: collection route + complexity + cost + availability, each 0-3, so 0-12, lower more accessible. Complexity, cost and availability are the assay format's defaults. CPT is a CMS CLFS 2026 Q4 code whose descriptor names the analyte (analyte) or its class (class); a dash means no code there names it. Prices are current Medicare rates, not rates at the cutoff.
+
+| Case | Test group | Assay format | Collection route | CPT | Route | Complexity | Cost | Availability | access_score |
+|---|---|---|---|---|---|---|---|---|---|
+| C001 | ADAMTS13 activity | FUNCTIONAL_OR_ENZYME_ASSAY | VENIPUNCTURE | 85397 (analyte) | 2 | 3 | 2 | 2 | 9 |
+| C002 | plasma p-tau217 | AUTOMATED_IMMUNOASSAY | VENIPUNCTURE | 0479U (analyte) | 2 | 1 | 1 | 1 | 5 |
+| C003 | CSF amyloid-beta 42 | AUTOMATED_IMMUNOASSAY | LUMBAR_PUNCTURE | 82234 (analyte) | 3 | 1 | 1 | 1 | 6 |
+| C005 | anti-type I interferon autoantibodies | ELISA_MANUAL | VENIPUNCTURE | - | 2 | 2 | 1 | 2 | 7 |
+| C006 | anti-GM-CSF autoantibodies | ELISA_MANUAL | VENIPUNCTURE | - | 2 | 2 | 1 | 2 | 7 |
+| C008 | urinary N-acetylaspartic acid | LC_MS_MS | URINE_OR_SALIVA | - | 0 | 3 | 2 | 2 | 7 |
+| C009 | anti-tissue transglutaminase IgA | AUTOMATED_IMMUNOASSAY | VENIPUNCTURE | 86364 (analyte) | 2 | 1 | 1 | 1 | 5 |
+| C010 | CSF glucose for GLUT1 deficiency | AUTOMATED_CHEMISTRY | LUMBAR_PUNCTURE | 82945 (analyte) | 3 | 1 | 0 | 1 | 5 |
+| C011 | anti-neurofascin antibodies | CELL_BASED_ASSAY | VENIPUNCTURE | - | 2 | 3 | 1 | 3 | 9 |
+| C012 | anti-contactin-1 antibodies | CELL_BASED_ASSAY | VENIPUNCTURE | - | 2 | 3 | 1 | 3 | 9 |
+| C014 | anti-MDA5 antibodies | ELISA_MANUAL | VENIPUNCTURE | - | 2 | 2 | 1 | 2 | 7 |
+| C015 | leukocyte telomere length by flow-FISH | FLOW_CYTOMETRY | VENIPUNCTURE | - | 2 | 2 | 2 | 2 | 8 |
+| C016 | leukocyte telomere length by flow-FISH | FLOW_CYTOMETRY | VENIPUNCTURE | - | 2 | 2 | 2 | 2 | 8 |
+| C017 | anti-PLA2R antibodies | ELISA_MANUAL | VENIPUNCTURE | - | 2 | 2 | 1 | 2 | 7 |
+| C018 | anti-PF4/heparin IgG | ELISA_MANUAL | VENIPUNCTURE | 86022 (class) | 2 | 2 | 1 | 2 | 7 |
+| C021 | leukocyte telomere length by flow-FISH | FLOW_CYTOMETRY | VENIPUNCTURE | - | 2 | 2 | 2 | 2 | 8 |
+| C022 | acid alpha-glucosidase activity | FUNCTIONAL_OR_ENZYME_ASSAY | FINGERSTICK_OR_DBS | - | 1 | 3 | 2 | 2 | 8 |
+| C023 | anti-LGI1 antibodies | CELL_BASED_ASSAY | VENIPUNCTURE | - | 2 | 3 | 1 | 3 | 9 |
+| C024 | anti-CASPR2 antibodies | CELL_BASED_ASSAY | VENIPUNCTURE | - | 2 | 3 | 1 | 3 | 9 |
+| C025 | anti-GABAB receptor antibodies | CELL_BASED_ASSAY | VENIPUNCTURE | - | 2 | 3 | 1 | 3 | 9 |
+| C026 | anti-AMPA receptor antibodies | CELL_BASED_ASSAY | VENIPUNCTURE | - | 2 | 3 | 1 | 3 | 9 |
+| C027 | serum VEGF-D | ELISA_MANUAL | VENIPUNCTURE | - | 2 | 2 | 1 | 2 | 7 |
+| C028 | MOG-IgG | CELL_BASED_ASSAY | VENIPUNCTURE | 86362 (analyte) | 2 | 3 | 1 | 3 | 9 |
+| C029 | anti-PLA2R antibodies | ELISA_MANUAL | VENIPUNCTURE | - | 2 | 2 | 1 | 2 | 7 |
+| C030 | plasma DOPA:DHPG ratio | LC_MS_MS | VENIPUNCTURE | - | 2 | 3 | 2 | 2 | 9 |
+| C033 | anti-MuSK antibodies | ELISA_MANUAL | VENIPUNCTURE | 86366 (analyte) | 2 | 2 | 1 | 2 | 7 |
+| C034 | CSF hypocretin-1 | ELISA_MANUAL | LUMBAR_PUNCTURE | - | 3 | 2 | 1 | 2 | 8 |
+| C035 | CSF hypocretin-1 | ELISA_MANUAL | LUMBAR_PUNCTURE | - | 3 | 2 | 1 | 2 | 8 |
+| C037 | AQP4-IgG | CELL_BASED_ASSAY | VENIPUNCTURE | 86052 (analyte) | 2 | 3 | 1 | 3 | 9 |
+| C038 | TPP1 enzyme activity | FUNCTIONAL_OR_ENZYME_ASSAY | FINGERSTICK_OR_DBS | - | 1 | 3 | 2 | 2 | 8 |
+| C039 | MOG-IgG | CELL_BASED_ASSAY | VENIPUNCTURE | 86362 (analyte) | 2 | 3 | 1 | 3 | 9 |
+| C040 | AQP4-IgG | CELL_BASED_ASSAY | VENIPUNCTURE | 86052 (analyte) | 2 | 3 | 1 | 3 | 9 |
+| C041 | CSF glucose for GLUT1 deficiency | AUTOMATED_CHEMISTRY | LUMBAR_PUNCTURE | 82945 (analyte) | 3 | 1 | 0 | 1 | 5 |
+| C042 | flow cytometry for GPI-anchored proteins | FLOW_CYTOMETRY | VENIPUNCTURE | - | 2 | 2 | 2 | 2 | 8 |
+| C043 | JAK2 V617F | MOLECULAR | VENIPUNCTURE | 81270 (analyte) | 2 | 2 | 3 | 2 | 9 |
+| C044 | serum 7-alpha-hydroxy-4-cholesten-3-one | LC_MS_MS | VENIPUNCTURE | - | 2 | 3 | 2 | 2 | 9 |
+| C045 | alpha-aminoadipic semialdehyde | LC_MS_MS | URINE_OR_SALIVA | - | 0 | 3 | 2 | 2 | 7 |
+| C047 | erythrocyte plasmalogens | LC_MS_MS | VENIPUNCTURE | - | 2 | 3 | 2 | 2 | 9 |
+| C050 | TREC newborn screening | MOLECULAR | FINGERSTICK_OR_DBS | - | 1 | 2 | 3 | 2 | 8 |
+| C051 | serum 7-dehydrocholesterol | LC_MS_MS | VENIPUNCTURE | - | 2 | 3 | 2 | 2 | 9 |
+| C052 | anti-HMGCR antibodies | ELISA_MANUAL | VENIPUNCTURE | - | 2 | 2 | 1 | 2 | 7 |
+| C053 | anti-GAD65 antibodies | ELISA_MANUAL | VENIPUNCTURE | 86341 (class) | 2 | 2 | 1 | 2 | 7 |
+| C054 | anti-amphiphysin antibodies | ELISA_MANUAL | VENIPUNCTURE | - | 2 | 2 | 1 | 2 | 7 |
+| C055 | anti-glycine receptor antibodies | CELL_BASED_ASSAY | VENIPUNCTURE | 0431U (analyte) | 2 | 3 | 1 | 3 | 9 |
+| C056 | AQP4-IgG | CELL_BASED_ASSAY | VENIPUNCTURE | 86052 (analyte) | 2 | 3 | 1 | 3 | 9 |
+| C057 | plasma copeptin | AUTOMATED_IMMUNOASSAY | VENIPUNCTURE | - | 2 | 1 | 1 | 1 | 5 |
+
+Approximations to review:
+
+- **CSF hypocretin-1.** Format mapped: Radioimmunoassay; the enum has no RIA value, so it is mapped to ELISA_MANUAL (manual immunoassay).
+- **CSF hypocretin-1.** Availability: Offered by few laboratories.
+- **TREC newborn screening.** Availability: Run by newborn-screening programmes, not ordered per patient.
+- **anti-MDA5 antibodies.** Format mapped: Often a line immunoblot in a myositis panel; the enum has no immunoblot value, so it is mapped to ELISA_MANUAL (manual immunoassay).
+- **anti-MuSK antibodies.** Format mapped: Radioimmunoprecipitation assay; the enum has no RIA value, so it is mapped to ELISA_MANUAL (manual immunoassay).
+- **anti-amphiphysin antibodies.** Format mapped: Tissue immunofluorescence with line immunoblot confirmation; the enum has no immunoblot value, so it is mapped to ELISA_MANUAL (manual immunoassay).
+- **erythrocyte plasmalogens.** Format mapped: GC-MS of plasmalogen-derived dimethylacetals; the enum has no GC-MS value, so it is mapped to LC_MS_MS (mass spectrometry).
+- **leukocyte telomere length by flow-FISH.** Availability: Offered by very few laboratories; the format default (reference laboratory) understates how scarce it is.
+- **plasma DOPA:DHPG ratio.** Format mapped: HPLC with electrochemical detection; the enum has no HPLC value, so it is mapped to LC_MS_MS (chromatography).
+- **plasma DOPA:DHPG ratio.** Availability: Plasma catechol profiles are run in very few laboratories.
+- **urinary N-acetylaspartic acid.** Format mapped: GC-MS urine organic acids; the enum has no GC-MS value, so it is mapped to LC_MS_MS (mass spectrometry).
 
 ## Negatives (18)
 

@@ -1,0 +1,216 @@
+"""Model-call provenance for the diagnostic-retrodiction runs (DRAFT, frozen with run_all.py).
+
+Every model call (curation session, arm, knowledge probe, A4, adjudication) appends one JSON record to
+runs/<split>/provenance.jsonl, with:
+  provider, path (claude CLI or Message Batches API), stage, custom_id, attempt, output_path;
+  model_requested and model_returned (the model the API or CLI reports having run);
+  claude_cli_version (`claude --version`), settings (flags, effort, max_tokens, schema name and hash);
+  input_sha256 (system prompt + user prompt), prompt_sha256, system_sha256;
+  tokens (as the API or CLI reports them), request_id (and its kind), started_utc, ended_utc, status;
+  git_sha (HEAD of this checkout) and run_config_sha256 (RUN_CONFIG.yaml bytes).
+No environment variable, header or key is ever logged: records are built from explicit fields only, and
+scrub() replaces any value of a secret-looking environment variable (and any Anthropic key pattern)
+before a record is written.
+
+At the end of each stage run_all.py writes runs/<split>/MODELS_USED.md from the log (models_used_md);
+analysis.py and the A4 gate report include it. missing_records() lists every model output under
+runs/<split>/ that has no provenance record; tests/test_provenance.py fails on any.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import functools
+import hashlib
+import json
+import os
+import re
+import subprocess
+import threading
+from collections import defaultdict
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+RUNS = HERE / "runs"
+_LOCK = threading.Lock()
+_SECRET_NAME = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL", re.I)
+_KEY_PATTERN = re.compile(r"sk-ant-[A-Za-z0-9_\-]+")
+# Non-model outputs under runs/<split>/arms: graph-only A1 rankings and the modified entries fed to arms.
+NON_MODEL_OUTPUTS = re.compile(r"(^|/)A1\.json$|_entry\.yaml$|(^|/)entry\.yaml$")
+
+
+def utc() -> str:
+    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+
+
+def sha256(text: str | bytes) -> str:
+    return hashlib.sha256(text.encode("utf-8") if isinstance(text, str) else text).hexdigest()
+
+
+def input_hashes(system: str, prompt: str) -> dict:
+    return {"input_sha256": sha256(system + "\n\x00\n" + prompt), "prompt_sha256": sha256(prompt),
+            "system_sha256": sha256(system)}
+
+
+@functools.lru_cache(maxsize=1)
+def git_sha() -> str:
+    r = subprocess.run(["git", "-C", str(HERE), "rev-parse", "HEAD"], capture_output=True, text=True)
+    return r.stdout.strip() or "unknown"
+
+
+def run_config_sha256() -> str:
+    return sha256((HERE / "RUN_CONFIG.yaml").read_bytes())
+
+
+@functools.lru_cache(maxsize=1)
+def claude_cli_version() -> str:
+    try:
+        r = subprocess.run(["claude", "--version"], capture_output=True, text=True, timeout=30)
+        return r.stdout.strip() or "unknown"
+    except (OSError, subprocess.TimeoutExpired):
+        return "unavailable"
+
+
+def scrub(obj):
+    """Replace any secret-looking environment value, and any Anthropic key pattern, wherever it appears."""
+    secrets = [v for k, v in os.environ.items() if _SECRET_NAME.search(k) and v and len(v) >= 8]
+
+    def s(x):
+        if isinstance(x, str):
+            for v in secrets:
+                x = x.replace(v, "[REDACTED]")
+            return _KEY_PATTERN.sub("[REDACTED]", x)
+        if isinstance(x, dict):
+            return {k: s(v) for k, v in x.items()}
+        if isinstance(x, list):
+            return [s(v) for v in x]
+        return x
+    return s(obj)
+
+
+def record(split: str, **fields) -> dict:
+    """Append one call record to runs/<split>/provenance.jsonl (thread-safe)."""
+    rec = {"provider": "anthropic", "git_sha": git_sha(), "run_config_sha256": run_config_sha256(), **fields}
+    rec = scrub(rec)
+    p = RUNS / split / "provenance.jsonl"
+    with _LOCK:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with open(p, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False, sort_keys=True) + "\n")
+    return rec
+
+
+def read(split: str, runs: Path | None = None) -> list[dict]:
+    runs = runs or RUNS
+    p = runs / split / "provenance.jsonl"
+    if not p.exists():
+        return []
+    return [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+
+
+def cli_meta(stdout: str) -> dict:
+    """Returned model(s), tokens and session id from `claude -p --output-format json` (or stream-json)."""
+    events = []
+    for line in stdout.splitlines() or [stdout]:
+        try:
+            events.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    if not events:
+        try:
+            events = [json.loads(stdout)]
+        except json.JSONDecodeError:
+            return {"model_returned": None, "tokens": None, "request_id": None, "is_error": True}
+    models, usage, sid, err = [], None, None, False
+    for e in events:
+        if not isinstance(e, dict):
+            continue
+        if e.get("type") == "system" and e.get("model"):
+            models.append(e["model"])
+        if e.get("type") == "result":
+            models += list((e.get("modelUsage") or {}).keys())
+            usage = e.get("usage")
+            sid = e.get("session_id") or sid
+            err = bool(e.get("is_error"))
+        sid = sid or e.get("session_id")
+    return {"model_returned": sorted(set(models)) or None, "tokens": usage, "request_id": sid,
+            "request_id_kind": "claude_cli_session_id", "is_error": err}
+
+
+def usage_dict(u) -> dict | None:
+    if u is None:
+        return None
+    if hasattr(u, "model_dump"):
+        return u.model_dump(exclude_none=True)
+    return dict(u)
+
+
+def model_outputs(split: str, runs: Path | None = None) -> list[str]:
+    """Every model output under runs/<split>/, as the output_path a provenance record must carry."""
+    runs = runs or RUNS
+    base = runs / split
+    outs = []
+    for f in sorted((base / "arms").rglob("*.json")) if (base / "arms").exists() else []:
+        rel = f.relative_to(base).as_posix()
+        if not NON_MODEL_OUTPUTS.search(rel):
+            outs.append(rel)
+    if (base / "curation").exists():
+        outs += [f.relative_to(base).as_posix() for f in sorted((base / "curation").rglob("transcript.jsonl"))]
+    adj = base / "scoring" / "adjudication.json"
+    if adj.exists():
+        outs += [f"scoring/adjudication.json#{k}" for k in json.loads(adj.read_text()) if k != "_index"]
+    return outs
+
+
+def missing_records(split: str, runs: Path | None = None) -> list[str]:
+    runs = runs or RUNS
+    have = {r.get("output_path") for r in read(split, runs)}
+    return [o for o in model_outputs(split, runs) if o not in have]
+
+
+def models_used_md(split: str, runs: Path | None = None) -> str:
+    runs = runs or RUNS
+    recs = read(split, runs)
+    lines = [f"# Models used ({split})", "",
+             f"Written {utc()} from `runs/{split}/provenance.jsonl` ({len(recs)} call records). One model "
+             "family and one agent (Claude Code) by design (README, Decisions, *Single model family*).", ""]
+    if not recs:
+        return "\n".join(lines + ["No model call has been recorded for this split.", ""])
+    groups = defaultdict(lambda: {"calls": 0, "ok": 0, "in": 0, "out": 0, "first": None, "last": None})
+    for r in recs:
+        key = (r.get("stage"), r.get("path"), r.get("model_requested"),
+               ", ".join(r.get("model_returned") or []) if isinstance(r.get("model_returned"), list)
+               else str(r.get("model_returned")), r.get("claude_cli_version"))
+        g = groups[key]
+        g["calls"] += 1
+        g["ok"] += r.get("status") == "ok"
+        t = r.get("tokens") or {}
+        g["in"] += int(t.get("input_tokens") or 0) + int(t.get("cache_read_input_tokens") or 0) \
+            + int(t.get("cache_creation_input_tokens") or 0)
+        g["out"] += int(t.get("output_tokens") or 0)
+        for ts in (r.get("started_utc"), r.get("ended_utc")):
+            if ts:
+                g["first"] = min(g["first"] or ts, ts)
+                g["last"] = max(g["last"] or ts, ts)
+    lines += ["| Stage | Path | Model requested | Model returned | claude CLI | Calls | OK | Input tokens | "
+              "Output tokens | First | Last |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for (stage, path, req, ret, cli), g in sorted(groups.items(), key=lambda kv: tuple(map(str, kv[0]))):
+        lines.append(f"| {stage} | {path} | {req} | {ret} | {cli} | {g['calls']} | {g['ok']} | {g['in']} | "
+                     f"{g['out']} | {g['first']} | {g['last']} |")
+    shas = sorted({r.get("git_sha") for r in recs})
+    cfgs = sorted({r.get("run_config_sha256") for r in recs})
+    returned = sorted({m for r in recs for m in (r.get("model_returned") or [])
+                       if isinstance(r.get("model_returned"), list)})
+    lines += ["", f"- **Models returned:** {', '.join(returned) or 'none reported'}.",
+              f"- **Git SHAs:** {', '.join(shas)}.", f"- **RUN_CONFIG.yaml SHA-256:** {', '.join(cfgs)}.",
+              f"- **Outputs without a provenance record:** {len(missing_records(split, runs))}.", ""]
+    if len(shas) > 1 or len(cfgs) > 1:
+        lines.insert(-1, "- **Warning:** calls span more than one commit or run configuration.")
+    return "\n".join(lines)
+
+
+def write_models_used(split: str, runs: Path | None = None) -> Path:
+    runs = runs or RUNS
+    p = runs / split / "MODELS_USED.md"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(models_used_md(split, runs), encoding="utf-8")
+    return p

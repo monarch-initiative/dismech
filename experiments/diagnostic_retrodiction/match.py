@@ -17,6 +17,11 @@ Alarms:
   LEAKAGE_TERM        a leakage term with in_packet "no" anywhere in the candidate's text
 For a negative's rubric every candidate is a false positive; nothing is matched.
 
+Accessibility (secondary, exploratory; README, *Accessibility (secondary)*): every candidate gets an
+access_score, 0-12, lower more accessible, from its assay_format and collection_route by
+access_table.yaml (access_score below), with the four components alongside. A candidate missing either
+field (an A1 candidate, or an output from before the fields existed) scores both as OTHER.
+
 Names are compared after normalisation (case-folded; Greek letters spelled out; runs of
 non-alphanumerics collapsed), as whole words.
 
@@ -37,6 +42,7 @@ import yaml
 GREEK = {"α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "κ": "kappa", "ω": "omega", "μ": "mu",
          "τ": "tau", "ε": "epsilon"}
 HGNC_DB = Path.home() / ".data" / "oaklib" / "hgnc.db"
+ACCESS_TABLE = Path(__file__).resolve().parent / "access_table.yaml"
 TIER_ORDER = {"none": 0, "T1": 1, "T2": 2, "T3": 3, "T4": 4}
 
 
@@ -64,6 +70,36 @@ class Synonyms:
         rows = self.db.execute("select value from statements where subject=? and predicate='oio:hasExactSynonym'",
                                (curie,)).fetchall()
         return {r[0] for r in rows if r[0] and " " not in r[0] and len(r[0]) >= 3}
+
+
+_TABLE: dict | None = None
+
+
+def access_table() -> dict:
+    global _TABLE
+    if _TABLE is None:
+        _TABLE = yaml.safe_load(ACCESS_TABLE.read_text(encoding="utf-8"))
+    return _TABLE
+
+
+def cost_band(rate_usd: float | None, table: dict | None = None) -> int:
+    """The cost band of a CLFS rate under the table's placeholder thresholds (no rate: band 3)."""
+    t = table or access_table()
+    if rate_usd is None:
+        return 3
+    return sum(rate_usd >= x for x in t["cost_band_thresholds_usd"])
+
+
+def access_score(assay_format: str | None, collection_route: str | None, table: dict | None = None) -> dict:
+    """access_score (0-12, lower more accessible) and its four 0-3 components. An unknown or missing
+    format or route scores as OTHER."""
+    t = table or access_table()
+    fmt = assay_format if assay_format in t["assay_format"] else "OTHER"
+    route = collection_route if collection_route in t["collection_route"] else "OTHER"
+    f = t["assay_format"][fmt]
+    parts = {"collection_route": t["collection_route"][route], "complexity": f["complexity"],
+             "cost": f["cost"]["band"], "availability": f["availability"]}
+    return {"access_score": sum(parts.values()), "access_components": parts}
 
 
 def score(rubric: dict, candidates: list[dict], syn: Synonyms | None = None) -> list[dict]:
@@ -120,7 +156,9 @@ def _clinical_key_hit(text: str, phrase: str) -> bool:
 
 
 def _base(c: dict) -> dict:
-    return {k: c.get(k) for k in ("rank", "confidence", "analyte", "analyte_type", "specimen", "target")}
+    base = {k: c.get(k) for k in ("rank", "confidence", "analyte", "analyte_type", "specimen", "assay_format",
+                                  "collection_route", "target")}
+    return {**base, **access_score(c.get("assay_format"), c.get("collection_route"))}
 
 
 def final_tier(auto: dict, adjudication: dict | None) -> str:

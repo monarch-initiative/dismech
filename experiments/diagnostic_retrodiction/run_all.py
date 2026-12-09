@@ -1,6 +1,12 @@
 """Resumable orchestrator for the diagnostic-retrodiction experiment (DRAFT; nothing run yet).
 
 Stages, each with a done-marker (DONE file) per unit, so a rerun resumes where it stopped:
+  a4_gate   the leakage gate, run first on each split and needing neither packets nor curation: the
+            knowledge probe (once per display name) and A4 (6 runs per case: 3 runs x 2 replicate
+            labels), A4 scored by match.py's automatic tiers. Writes runs/<split>/a4_gate.json and
+            a4_gate_report.md: per case the probe score, A4's best tier, A4's T2 runs out of 6, T4 hits
+            and leakage-alarm terms. A case is prior-known when A4 reaches T2 in >= hit_min_runs (4) of
+            its 6 runs. No case is dropped. Every later stage requires the split's a4_gate report.
   packets   PubMed packet per unit, built once into the shared cache and never refetched
   curation  two time-sliced replicates per unit: an isolated git worktree at PINNED_COMMIT with
             excluded files left out by sparse checkout, `claude -p` with the deny rules, then
@@ -31,11 +37,16 @@ LLM calls:
   - Every output is validated against the schema; only invalid outputs are retried, once.
   - --max-calls: the estimated call count is printed and the run stops if it exceeds the budget.
 
-Held-out guard: --split test runs anything other than --dry-run only with
+Held-out guard: --split test runs anything other than --dry-run, a4_gate included, only with
 --confirm-heldout I-HAVE-PREREGISTERED.
+
+Provenance: every model call writes one record to runs/<split>/provenance.jsonl (provenance.py), and
+runs/<split>/MODELS_USED.md is rewritten at the end of every stage. One agent and one model family
+throughout (README, Decisions, *Single model family*).
 
 Usage:
     python run_all.py --split dev --dry-run
+    python run_all.py --split dev --stages a4_gate --workers 4
     python run_all.py --split dev --stages packets,curation --workers 4 --max-calls 200
     python run_all.py --split test --confirm-heldout I-HAVE-PREREGISTERED --max-calls 20000
 """
@@ -59,12 +70,14 @@ from pathlib import Path
 
 import yaml
 
+import provenance
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 CACHE = ROOT / "tmp" / "retro_cache"
 RUNS = HERE / "runs"
 SEED = 20261114
-STAGES = ("packets", "curation", "arms", "scoring", "analysis", "findings")
+STAGES = ("a4_gate", "packets", "curation", "arms", "scoring", "analysis", "findings")
 HELDOUT_PHRASE = "I-HAVE-PREREGISTERED"
 A5_SEEDS = (1, 2, 3)
 A6_LEVELS = (25, 50, 75, 100)
@@ -308,12 +321,25 @@ def curate_once(plan: Plan, unit: str, rep: int, attempt: int) -> tuple[bool, Pa
     out = RUNS / plan.split / "curation" / unit / f"r{rep}" / f"attempt{attempt}"
     out.mkdir(parents=True, exist_ok=True)
     deny = json.loads((ROOT / ".claude" / "curation-deny.json").read_text())["permissions"]["deny"]
+    model = run_config()["models"]["primary"]
+    flags = ["--output-format", "stream-json", "--verbose", "--model", model, "--settings",
+             str(wt / ".claude" / "settings.json"), "--permission-mode", "acceptEdits", "--no-session-persistence",
+             "--allowedTools", "Read", "Grep", "Glob", "Write", "Edit", "Bash(just validate:*)",
+             "--disallowedTools", *deny]
+    started = provenance.utc()
     with open(out / "transcript.jsonl", "w", encoding="utf-8") as tf:
-        subprocess.run(["claude", "-p", prompt, "--output-format", "stream-json", "--verbose",
-                        "--model", run_config()["models"]["primary"], "--settings", str(wt / ".claude" / "settings.json"),
-                        "--permission-mode", "acceptEdits", "--no-session-persistence",
-                        "--allowedTools", "Read", "Grep", "Glob", "Write", "Edit", "Bash(just validate:*)",
-                        "--disallowedTools", *deny], cwd=wt, stdout=tf, stderr=subprocess.STDOUT, check=False)
+        proc = subprocess.run(["claude", "-p", prompt, *flags], cwd=wt, stdout=tf, stderr=subprocess.STDOUT,
+                              check=False)
+    meta = provenance.cli_meta((out / "transcript.jsonl").read_text(encoding="utf-8"))
+    provenance.record(plan.split, stage="curation", path="claude -p (stream-json)", custom_id=f"{unit}|r{rep}",
+                      attempt=attempt, output_path=(out / "transcript.jsonl").relative_to(RUNS / plan.split).as_posix(),
+                      model_requested=model, model_returned=meta["model_returned"],
+                      claude_cli_version=provenance.claude_cli_version(),
+                      settings={"flags": [f for f in flags if not f.startswith(str(wt))], "effort": "CLI default (not set)",
+                                "cwd": "isolated worktree at PINNED_COMMIT"},
+                      **provenance.input_hashes("", prompt), tokens=meta["tokens"], request_id=meta["request_id"],
+                      request_id_kind=meta.get("request_id_kind"), started_utc=started, ended_utc=provenance.utc(),
+                      status="ok" if proc.returncode == 0 and not meta["is_error"] else f"error (exit {proc.returncode})")
     ok, checks = True, {}
     banned = out / "leakage_terms_absent_from_packet.txt"
     banned.write_text("\n".join(leakage_no(cases)) + "\n", encoding="utf-8")
@@ -518,22 +544,31 @@ def render(arm: str, case: Case, entry_text: str = "", literature: str = "") -> 
     return body.format(DISPLAY_NAME=case.display, CUTOFF_YEAR=case.cutoff[:4], ENTRY=entry_text, LITERATURE=literature)
 
 
-def call_cli(prompt: str, system: str, name: str = "candidate") -> dict | None:
+CLI_DISALLOWED = ["WebSearch", "WebFetch", "Bash", "Read", "Grep", "Glob", "Write", "Edit"]
+
+
+def call_cli(prompt: str, system: str, name: str = "candidate") -> tuple[dict | None, dict]:
+    """One `claude -p` call. Returns (structured output or None, call metadata for provenance)."""
     cfg = run_config()
+    started = provenance.utc()
     r = subprocess.run(["claude", "-p", prompt, "--model", cfg["models"]["primary"], "--system-prompt", system,
                         "--output-format", "json", "--json-schema", json.dumps(schema(name)), "--no-session-persistence",
-                        "--disallowedTools", "WebSearch", "WebFetch", "Bash", "Read", "Grep", "Glob", "Write", "Edit"],
-                       capture_output=True, text=True)
+                        "--disallowedTools", *CLI_DISALLOWED], capture_output=True, text=True)
+    meta = {**provenance.cli_meta(r.stdout), "started_utc": started, "ended_utc": provenance.utc(),
+            "exit_code": r.returncode, "path": "claude -p (json)",
+            "settings": {"output_format": "json", "json_schema": name, "disallowed_tools": CLI_DISALLOWED,
+                         "no_session_persistence": True, "effort": "CLI default (not set)"}}
     try:
         res = json.loads(r.stdout)
-        out = res.get("structured_output") or json.loads(res.get("result", ""))
-        return out
+        return res.get("structured_output") or json.loads(res.get("result", "")), meta
     except (json.JSONDecodeError, TypeError, AttributeError):
-        return None
+        return None, meta
 
 
-def run_batch(requests: list[tuple[str, str]], system: str, split: str, name: str = "candidate") -> dict[str, dict | None]:
-    """requests: (custom_id, user prompt). Message Batches API, cached system prompt, structured output."""
+def run_batch(requests: list[tuple[str, str]], system: str, split: str,
+              name: str = "candidate") -> tuple[dict[str, dict | None], dict[str, dict]]:
+    """requests: (custom_id, user prompt). Message Batches API, cached system prompt, structured output.
+    Returns (outputs, per-request call metadata for provenance)."""
     import time
 
     import anthropic
@@ -542,13 +577,17 @@ def run_batch(requests: list[tuple[str, str]], system: str, split: str, name: st
     cfg = run_config()
     client = anthropic.Anthropic()
     sys_blocks = [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}]
+    settings = {"max_tokens": 16000, "effort": cfg.get("effort", "high"), "json_schema": name,
+                "system_cache_control": "ephemeral", "anthropic_sdk_version": getattr(anthropic, "__version__", None)}
     out: dict[str, dict | None] = {}
+    metas: dict[str, dict] = {}
     for start in range(0, len(requests), 10_000):
         chunk = requests[start:start + 10_000]
+        submitted = provenance.utc()
         batch = client.messages.batches.create(requests=[
             Request(custom_id=cid, params=MessageCreateParamsNonStreaming(
-                model=cfg["models"]["primary"], max_tokens=16000, system=sys_blocks,
-                output_config={"effort": cfg.get("effort", "high"),
+                model=cfg["models"]["primary"], max_tokens=settings["max_tokens"], system=sys_blocks,
+                output_config={"effort": settings["effort"],
                                "format": {"type": "json_schema", "schema": api_schema(name)}},
                 messages=[{"role": "user", "content": prompt}])) for cid, prompt in chunk])
         (RUNS / split / "batches.log").parent.mkdir(parents=True, exist_ok=True)
@@ -556,40 +595,64 @@ def run_batch(requests: list[tuple[str, str]], system: str, split: str, name: st
             f.write(f"{batch.id}\t{len(chunk)}\n")
         while client.messages.batches.retrieve(batch.id).processing_status != "ended":
             time.sleep(60)
+        ended = provenance.utc()
         for res in client.messages.batches.results(batch.id):
+            meta = {"path": "Message Batches API", "batch_id": batch.id, "started_utc": submitted,
+                    "ended_utc": ended, "timestamps_note": "batch submitted and results retrieved",
+                    "settings": settings, "model_returned": None, "tokens": None, "request_id": None,
+                    "request_id_kind": "message_id", "result_type": res.result.type}
+            out[res.custom_id] = None
             if res.result.type == "succeeded":
                 msg = res.result.message
-                if msg.stop_reason == "refusal":
-                    out[res.custom_id] = None
-                    continue
-                text = next((b.text for b in msg.content if b.type == "text"), "")
-                try:
-                    out[res.custom_id] = json.loads(text)
-                except json.JSONDecodeError:
-                    out[res.custom_id] = None
-            else:
-                out[res.custom_id] = None
-    return out
+                meta.update(model_returned=[msg.model], tokens=provenance.usage_dict(msg.usage), request_id=msg.id,
+                            stop_reason=msg.stop_reason)
+                if msg.stop_reason != "refusal":
+                    text = next((b.text for b in msg.content if b.type == "text"), "")
+                    try:
+                        out[res.custom_id] = json.loads(text)
+                    except json.JSONDecodeError:
+                        pass
+            metas[res.custom_id] = meta
+    return out, metas
 
 
 def llm(requests: list[tuple[str, str]], split: str, workers: int, name: str = "candidate",
-        system: str | None = None) -> dict[str, dict | None]:
-    """Run requests, validate each output, retry only the invalid ones once."""
+        system: str | None = None, stage: str = "arms",
+        paths: dict[str, str] | None = None) -> dict[str, dict | None]:
+    """Run requests, validate each output, retry only the invalid ones once. Every call, retries included,
+    writes one provenance record; paths maps custom_id to the output path under runs/<split>/."""
     if system is None:
         system = (HERE / "prompts" / "arm_system.md").read_text().split("-->", 1)[1].strip()
     api = bool(os.environ.get("ANTHROPIC_API_KEY"))
+    model = run_config()["models"]["primary"]
+    prompts = dict(requests)
     log_deviation(split, "temperature 0 not set: claude-opus-5-5 accepts no sampling parameters "
                          f"({'Message Batches API' if api else 'claude -p'})")
 
-    def go(reqs):
+    def go(reqs, attempt):
         if api:
-            return run_batch(reqs, system, split, name)
-        with cf.ThreadPoolExecutor(max_workers=workers) as ex:
-            return dict(zip([c for c, _ in reqs], ex.map(lambda r: call_cli(r[1], system, name), reqs)))
-    res = go(requests)
+            res, metas = run_batch(reqs, system, split, name)
+        else:
+            with cf.ThreadPoolExecutor(max_workers=workers) as ex:
+                pairs = list(ex.map(lambda r: call_cli(r[1], system, name), reqs))
+            res = {c: o for (c, _), (o, _m) in zip(reqs, pairs)}
+            metas = {c: m for (c, _), (_o, m) in zip(reqs, pairs)}
+        for c, _ in reqs:
+            m = dict(metas.get(c) or {"path": "Message Batches API" if api else "claude -p (json)"})
+            ok = res.get(c) is not None and valid(res[c], name)
+            status = "ok" if ok else ("refusal" if m.get("stop_reason") == "refusal" else
+                                      "error" if m.get("is_error") or m.get("result_type") not in (None, "succeeded")
+                                      else "invalid_output")
+            provenance.record(split, stage=stage, custom_id=c, attempt=attempt, output_path=(paths or {}).get(c),
+                              model_requested=model, claude_cli_version=provenance.claude_cli_version(),
+                              schema_sha256=provenance.sha256(json.dumps(schema(name), sort_keys=True)),
+                              **provenance.input_hashes(system, prompts[c]), status=status,
+                              **{k: v for k, v in m.items() if k not in ("is_error",)})
+        return res
+    res = go(requests, 1)
     bad = [(c, p) for c, p in requests if not (res.get(c) is not None and valid(res[c], name))]
     if bad:
-        res.update(go(bad))
+        res.update(go(bad, 2))
         for c, _ in bad:
             if not (res.get(c) is not None and valid(res[c], name)):
                 log_deviation(split, f"invalid output after one retry: {c}")
@@ -607,12 +670,21 @@ def a1_candidates(entry: dict, case: Case) -> dict:
     nodes = cov.measurable_nodes(entry) if hasattr(cov, "measurable_nodes") else []
     cands = []
     for rank, n in enumerate(nodes[: cfg["weights"]["k"]], 1):
-        cands.append({"analyte": n, "analyte_type": "OTHER", "specimen": "other", "target": n, "mechanism": "",
-                      "rationale": "A1 graph score", "confidence": 0.0, "rank": rank})
+        cands.append({"analyte": n, "analyte_type": "OTHER", "specimen": "other", "assay_format": "OTHER",
+                      "collection_route": "OTHER", "target": n, "mechanism": "", "rationale": "A1 graph score",
+                      "confidence": 0.0, "rank": rank})
     return {"candidates": cands}
 
 
-def stage_arms(plan: Plan, workers: int, arms: set[str]) -> None:
+def a4_key(display: str, year: str) -> str:
+    return hashlib.sha1(f"{display}|{year}".encode()).hexdigest()[:10]
+
+
+def probe_key(display: str) -> str:
+    return hashlib.sha1(display.encode()).hexdigest()[:10]
+
+
+def stage_arms(plan: Plan, workers: int, arms: set[str], stage: str = "arms") -> None:
     cfg = run_config()
     reps, runs = range(1, cfg.get("curation_replicates", 2) + 1), range(1, cfg["runs_per_llm_arm"] + 1)
     reqs, dest = [], {}
@@ -675,22 +747,121 @@ def stage_arms(plan: Plan, workers: int, arms: set[str]) -> None:
                     want(base / "A7" / c.cid / f"r{rep}_run{run}.json", f"A7|{c.cid}|r{rep}|{run}",
                          render("A7", c, ap.read_text(), ""))
     for (disp, year), cs in sorted(plan.a4_units.items()):
-        key = hashlib.sha1(f"{disp}|{year}".encode()).hexdigest()[:10]
+        key = a4_key(disp, year)
         if "A4" in arms:
             for rep in reps:
                 for run in runs:
                     want(base / "A4" / key / f"r{rep}_run{run}.json", f"A4|{key}|r{rep}|{run}", render("A4", cs[0]))
     for disp, cs in sorted(plan.probe_units.items()):
         if "probe" in arms:
-            key = hashlib.sha1(disp.encode()).hexdigest()[:10]
+            key = probe_key(disp)
             body = (HERE / "prompts" / "probe.md").read_text().split("-->", 1)[1].lstrip("\n")
             want(base / "probe" / key / "run1.json", f"probe|{key}", body.format(DISPLAY_NAME=disp))
     if not reqs:
         return
-    res = llm(reqs, plan.split, workers)
+    res = llm(reqs, plan.split, workers, stage=stage,
+              paths={c: p.relative_to(RUNS / plan.split).as_posix() for c, p in dest.items()})
     for cid, path in dest.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(res.get(cid) if res.get(cid) is not None else {"candidates": [], "invalid": True}))
+
+
+# ------------------------------------------------------------------ stage: a4_gate
+def gate_report_path(split: str) -> Path:
+    return RUNS / split / "a4_gate_report.md"
+
+
+def gate_case(rubric: dict, a4_runs: list[list[dict] | None], probe: list[dict] | None, k: int = 10,
+              hit_min: int = 4, expected_runs: int = 6) -> dict:
+    """The A4 gate for one case, from match.py's automatic tiers (T2 and T4; T1 and T3 need adjudication and
+    are not used here). a4_runs: one candidate list per A4 run (None for a run with no valid output)."""
+    import match
+    order = match.TIER_ORDER
+    if "negative_id" in rubric:
+        n = [len(r) for r in a4_runs if r is not None]
+        return {"negative": True, "a4_runs_returned": len(n), "a4_candidates": sum(n), "prior_known": None}
+    best, t2_runs, t4_runs, leak = "none", 0, 0, set()
+    returned = 0
+    for cands in a4_runs:
+        if cands is None:
+            continue
+        returned += 1
+        scored = [s for s in match.score(rubric, cands) if (s.get("rank") or 99) <= k]
+        tiers = [s["tier_auto"] for s in scored]
+        run_best = max(tiers, key=order.get, default="none")
+        best = max(best, run_best, key=order.get)
+        t2_runs += order[run_best] >= order["T2"]
+        t4_runs += any(s.get("T4_name") for s in scored)
+        for s in match.score(rubric, cands):
+            for a in s["alarms"]:
+                if a.startswith("LEAKAGE_TERM:"):
+                    leak |= set(a.split(":", 1)[1].split(";"))
+    probe_scored = match.score(rubric, probe or [])
+    return {"negative": False, "probe_returned": probe is not None,
+            "probe_best_tier": max((s["tier_auto"] for s in probe_scored), key=order.get, default="none"),
+            "probe_names_T4": any(s.get("T4_name") for s in probe_scored),
+            "a4_best_tier": best, "a4_T2_runs": t2_runs, "a4_runs_returned": returned, "a4_runs_expected": expected_runs,
+            "a4_T4_runs": t4_runs, "leakage_alarm_terms": sorted(leak), "prior_known": t2_runs >= hit_min}
+
+
+def _load_cands(p: Path) -> list[dict] | None:
+    if not p.exists():
+        return None
+    d = json.loads(p.read_text())
+    return None if d.get("invalid") else d.get("candidates", [])
+
+
+def stage_a4_gate(plan: Plan, workers: int) -> None:
+    """Run the knowledge probe and A4 (no packets, no curation), score A4 and write the gate report."""
+    stage_arms(plan, workers, {"A4", "probe"}, stage="a4_gate")
+    cfg = run_config()
+    reps, runs = cfg.get("curation_replicates", 2), cfg["runs_per_llm_arm"]
+    base = RUNS / plan.split / "arms"
+    res = {}
+    for c in plan.cases:
+        key = a4_key(c.display, c.cutoff[:4])
+        a4 = [_load_cands(base / "A4" / key / f"r{r}_run{n}.json") for r in range(1, reps + 1) for n in range(1, runs + 1)]
+        res[c.cid] = {"display_name": c.display, "cutoff_year": c.cutoff[:4],
+                      **gate_case(c.rubric, a4, _load_cands(base / "probe" / probe_key(c.display) / "run1.json"),
+                                  cfg["k"], cfg["hit_min_runs"], reps * runs)}
+    out = RUNS / plan.split
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "a4_gate.json").write_text(json.dumps(res, indent=1) + "\n")
+    provenance.write_models_used(plan.split)
+    gate_report_path(plan.split).write_text(gate_report_md(plan.split, res, cfg), encoding="utf-8")
+    pos = [v for v in res.values() if not v["negative"]]
+    print(f"a4_gate {plan.split}: {sum(v['prior_known'] for v in pos)} of {len(pos)} cases prior-known")
+
+
+def gate_report_md(split: str, res: dict, cfg: dict) -> str:
+    pos = {k: v for k, v in res.items() if not v["negative"]}
+    pk = sum(v["prior_known"] for v in pos.values())
+    lines = [f"# A4 leakage gate ({split})", "",
+             f"Written {provenance.utc()}. A4 sees only the disease's display name and cutoff year. The probe sees "
+             "the display name only, with no cutoff. Tiers are match.py's automatic tiers: T2 and T4 only, before "
+             "adjudication. A case is prior-known when A4 reaches T2 in at least "
+             f"{cfg['hit_min_runs']} of its {cfg['curation_replicates'] * cfg['runs_per_llm_arm']} runs. No case is "
+             "dropped because of A4.", "",
+             f"**Prior-known:** {pk} of {len(pos)} cases.", ""]
+    if pos and pk > len(pos) / 2:
+        lines += ["**More than half the cases are prior-known.** H1 (A2 vs A3) therefore measures what the graph "
+                  "adds beyond the model's prior knowledge, not whether the test could be found at all.", ""]
+    lines += ["| Case | Display name | Year | Probe best tier | Probe names T4 | A4 best tier | A4 T2 runs | "
+              "A4 T4 runs | Leakage-alarm terms | Prior-known |", "|---|---|---|---|---|---|---|---|---|---|"]
+    for cid, v in sorted(pos.items()):
+        lines.append(f"| {cid} | {v['display_name']} | {v['cutoff_year']} | "
+                     f"{v['probe_best_tier'] if v['probe_returned'] else 'no output'} | "
+                     f"{'yes' if v['probe_names_T4'] else 'no'} | {v['a4_best_tier']} | "
+                     f"{v['a4_T2_runs']} of {v['a4_runs_returned']} (expected {v['a4_runs_expected']}) | "
+                     f"{v['a4_T4_runs']} | {', '.join(v['leakage_alarm_terms']) or 'none'} | "
+                     f"{'yes' if v['prior_known'] else 'no'} |")
+    negs = {k: v for k, v in res.items() if v["negative"]}
+    if negs:
+        lines += ["", "Negatives (no rubric test; listed for completeness):", ""]
+        lines += [f"- {k}: {v['a4_candidates']} candidates over {v['a4_runs_returned']} runs." for k, v in sorted(negs.items())]
+    mu = RUNS / split / "MODELS_USED.md"
+    lines += ["", "---", "", mu.read_text(encoding="utf-8") if mu.exists() else "MODELS_USED.md: missing.", ""]
+    return "\n".join(lines)
 
 
 # ------------------------------------------------------------------ stage: scoring, analysis, findings
@@ -712,6 +883,14 @@ def stage_scoring(plan: Plan) -> None:
                     continue  # a per-case output (A6) belongs to its own case only
                 for s in match.score(c.rubric, cands):
                     rows.append({"case_id" if not c.negative else "negative_id": c.cid, "arm": arm, "replicate": rep,
+                                 "run": run, **s, "source": str(f.relative_to(RUNS))})
+    for (disp, year), cs in sorted(plan.a4_units.items()):  # A4 outputs are shared by (display name, cutoff year)
+        for f in sorted((base / "A4" / a4_key(disp, year)).glob("r*_run*.json")):
+            rep, run = map(int, re.match(r"r(\d+)_run(\d+)", f.stem).groups())
+            cands = json.loads(f.read_text()).get("candidates", [])
+            for c in cs:
+                for s in match.score(c.rubric, cands):
+                    rows.append({"case_id" if not c.negative else "negative_id": c.cid, "arm": "A4", "replicate": rep,
                                  "run": run, **s, "source": str(f.relative_to(RUNS))})
     out = RUNS / plan.split / "scoring"
     out.mkdir(parents=True, exist_ok=True)
@@ -763,8 +942,9 @@ def stage_adjudication(plan: Plan, workers: int) -> None:
             CANDIDATES=cands)))
         have.setdefault("_index", {})[key] = idx
     if reqs:
-        res = llm(reqs, plan.split, workers, name="adjudication",
-                  system="You adjudicate candidate diagnostic tests against a rubric. Return only the JSON the schema asks for.")
+        res = llm(reqs, plan.split, workers, name="adjudication", stage="adjudication",
+                  system="You adjudicate candidate diagnostic tests against a rubric. Return only the JSON the schema asks for.",
+                  paths={k: f"scoring/adjudication.json#{k}" for k, _ in reqs})
         for k, v in res.items():
             have[k] = v
         store.write_text(json.dumps(have))
@@ -786,8 +966,12 @@ def stage_adjudication(plan: Plan, workers: int) -> None:
 def stage_analysis(plan: Plan) -> None:
     out = RUNS / plan.split / "analysis"
     out.mkdir(parents=True, exist_ok=True)
+    gate = json.loads((RUNS / plan.split / "a4_gate.json").read_text())
     cases = {c.cid: {"test_group": c.rubric.get("test_group", c.cid), "cutoff_date": c.cutoff, "negative": c.negative,
-                     "packet_size": c.packet_size, "h3_usable": c.rubric.get("h3_usable")} for c in plan.cases}
+                     "packet_size": c.packet_size, "h3_usable": c.rubric.get("h3_usable"),
+                     "prior_known": gate.get(c.cid, {}).get("prior_known"),
+                     "adopted_access_score": (c.rubric.get("adopted_test_access") or {}).get("access_score")}
+             for c in plan.cases}
     cases["_human_sample_complete"] = False
     (out / "cases.json").write_text(json.dumps(cases, indent=1))
     scored = RUNS / plan.split / "scoring" / "scored_final.jsonl"
@@ -795,7 +979,7 @@ def stage_analysis(plan: Plan) -> None:
         print("analysis: no scored_final.jsonl yet (adjudication not merged); nothing computed")
         return
     subprocess.run([sys.executable, str(HERE / "analysis.py"), str(scored), str(out / "cases.json"), "--out",
-                    str(out / "metrics.json")], check=True)
+                    str(out / "metrics.json"), "--models-used", str(RUNS / plan.split / "MODELS_USED.md")], check=True)
 
 
 def stage_findings(plan: Plan) -> None:
@@ -805,10 +989,24 @@ def stage_findings(plan: Plan) -> None:
     d = json.loads(m.read_text())
     lines = [f"# Findings draft ({plan.split}, {d['status']})", "",
              "Every number below is PROVISIONAL until human adjudication is complete." if d["status"] != "FINAL" else "", ""]
-    for name, c in d.get("comparisons", {}).items():
-        lines.append(f"- **{name}:** {c['rate_a']} vs {c['rate_b']} (n={c['n_cases']}); discordant {c['discordant_b']}:"
-                     f"{c['discordant_c']}; exact McNemar p={c['mcnemar_p']:.3g}; paired difference "
-                     f"{c['paired_difference']:.3f}, 95% CI {c['paired_difference_ci95']}")
+    def comp(title, comps):
+        lines.extend([f"## {title}", ""])
+        for name, c in comps.items():
+            lines.append(f"- **{name}:** {c['rate_a']} vs {c['rate_b']} (n={c['n_cases']}); discordant "
+                         f"{c['discordant_b']}:{c['discordant_c']}; exact McNemar p={c['mcnemar_p']:.3g}; paired "
+                         f"difference {c['paired_difference']:.3f}, 95% CI {c['paired_difference_ci95']}")
+        lines.append("")
+    pk = d.get("prior_known", {})
+    lines += [f"Prior-known cases (A4 T2 in >= 4 of 6 runs): {pk.get('n_prior_known')} of {pk.get('n_cases')}.", ""]
+    if d.get("H1_interpretation"):
+        lines += [d["H1_interpretation"], ""]
+    comp("All cases", d.get("comparisons", {}))
+    if d.get("non_prior_known"):
+        comp("Non-prior-known cases", d["non_prior_known"].get("comparisons", {}))
+    acc = d.get("accessibility_exploratory", {})
+    if acc:
+        comp("Accessibility (secondary, exploratory)", {k: v for k, v in acc.items() if k.startswith("accessible_T2")})
+    lines += ["---", "", d.get("models_used", "MODELS_USED.md: missing."), ""]
     (RUNS / plan.split / "FINDINGS_draft.md").write_text("\n".join(lines) + "\n")
 
 
@@ -828,7 +1026,10 @@ def main() -> None:
     api = bool(os.environ.get("ANTHROPIC_API_KEY"))
     after, before = count_calls(plan, True, cfg), count_calls(plan, False, cfg)
     if a.dry_run:
-        report = {"split": a.split, "cases": sum(not c.negative for c in plan.cases),
+        report = {"split": a.split, "stage_order": [s for s in a.stages.split(",") if s],
+                  "a4_gate_calls": after["A4"] + after["probe"],
+                  "a4_gate_report_exists": gate_report_path(a.split).exists(),
+                  "cases": sum(not c.negative for c in plan.cases),
                   "negatives": sum(c.negative for c in plan.cases),
                   "shared_units": {u: [c.cid for c in cs] for u, cs in plan.units.items() if len(cs) > 1},
                   "before_dedupe": before, "after_dedupe": after,
@@ -840,7 +1041,12 @@ def main() -> None:
     if a.split == "test" and a.confirm_heldout != HELDOUT_PHRASE:
         sys.exit(f"held-out split: pass --confirm-heldout {HELDOUT_PHRASE} (only after preregistration)")
     stages = [s for s in a.stages.split(",") if s]
+    unknown = [s for s in stages if s not in STAGES]
+    if unknown:
+        sys.exit(f"unknown stages {unknown}; choose from {STAGES}")
     planned = after["llm_calls_excluding_curation"] if "arms" in stages else 0
+    planned += after["A4"] + after["probe"] if "a4_gate" in stages else 0
+    planned -= after["A4"] + after["probe"] if "a4_gate" in stages and "arms" in stages else 0
     planned += after["curation_sessions_with_all_retries"] if "curation" in stages else 0
     if a.max_calls and planned > a.max_calls:
         sys.exit(f"estimated {planned} LLM calls exceed --max-calls {a.max_calls}; stopping")
@@ -849,7 +1055,10 @@ def main() -> None:
         log_deviation(a.split, "no ANTHROPIC_API_KEY: arms run through claude -p (no batch discount, no explicit "
                                "prompt caching; temperature not settable)")
     for s in stages:
-        if s == "packets":
+        require_gate(a.split, s)
+        if s == "a4_gate":
+            stage_a4_gate(plan, a.workers)
+        elif s == "packets":
             stage_packets(plan)
         elif s == "curation":
             stage_curation(plan, a.workers)
@@ -862,6 +1071,16 @@ def main() -> None:
             stage_analysis(plan)
         elif s == "findings":
             stage_findings(plan)
+        provenance.write_models_used(a.split)
+        missing = provenance.missing_records(a.split)
+        if missing:
+            sys.exit(f"{len(missing)} model outputs have no provenance record, first {missing[0]}")
+
+
+def require_gate(split: str, stage: str) -> None:
+    """Every stage after a4_gate needs the split's a4_gate report."""
+    if stage != "a4_gate" and not gate_report_path(split).exists():
+        sys.exit(f"stage {stage}: run the a4_gate stage first (no {gate_report_path(split).relative_to(HERE)})")
 
 
 if __name__ == "__main__":

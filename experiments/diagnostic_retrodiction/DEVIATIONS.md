@@ -40,6 +40,8 @@ when a run is reported.
 | 24 | 2026-11-16 | Arm literature: A2, A3, A5, A6 and A7 receive the packet abstracts the replicate's curated entry cites, not the whole packet. Whole packets reach about 128,000 abstracts (Alzheimer disease, 2019). | default, pending Chris |
 | 25 | 2026-11-16 | Negatives run with the test split only. Dev has no negatives. | default, pending Chris |
 | 26 | 2026-11-16 | A6 and A7 run per case, not per unit, because the A6 ablation target and the A7 stripping depend on the case's rubric. A1, A2, A3 and A5 run per unit. | default, pending Chris |
+| 27 | 2026-12-09 | A4 leakage gate. A4 and the knowledge probe run first on each split (stage `a4_gate`), before packets and curation, and every later stage requires the gate report. A case is prior-known if A4 reaches T2 in ≥4 of 6 runs. No case is dropped. H1, H2 and H3 are reported on all cases and on the non-prior-known cases. If more than half the test cases are prior-known, the report states that H1 measures what the graph adds beyond the model's prior knowledge. | decided |
+| 28 | 2026-12-09 | Accessibility measure, secondary and exploratory. Candidates add `assay_format` and `collection_route`. `access_table.yaml` scores route, complexity, cost band and availability, 0–3 each, sum 0–12. Cost bands are placeholders on CMS CLFS 2026 rates. Every positive rubric carries `adopted_test_access`. There are two endpoints: the accessible-T2 hit rate A2 vs A3, and the per-case best T2 hit's access_score minus the adopted test's. It never rescues the primary. | default, pending Chris |
 
 ## Forced by tools or models
 

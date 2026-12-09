@@ -679,7 +679,122 @@ CHANGES = [
     "draw of test cases (provisional: no matching criterion is defined yet) and a literature check at it; "
     "drawn negatives below packet_minimum were redrawn (negatives.tsv, negatives_replaced.tsv, "
     "negatives_literature_check.tsv).",
+    "Revision 4 (default, pending Chris): every case rubric carries adopted_test_access, the adopted test's "
+    "assay_format, collection_route, CLFS code if any and access_score (access_table.yaml), for the "
+    "secondary accessibility measure. Listed under 'Adopted test access' below.",
 ]
+
+# adopted_test_access (revision 4; default, pending Chris): the adopted test as it is run in clinical
+# practice now, since its access_score is compared with candidates' scores under current Medicare rates.
+# fmt and route use schemas/candidate.yaml's enums; access_score is computed from them by
+# match.access_score, the function every candidate is scored with. cpt is a code from the CMS CLFS 2026
+# Q4 file whose descriptor names the analyte ("analyte") or its class ("class"); None when no code there
+# names it. format_basis records a format the enum does not have and the value it was mapped to;
+# availability_note records a test whose real availability is narrower than its format's default.
+ADOPTED = {
+    "ADAMTS13 activity": dict(fmt="FUNCTIONAL_OR_ENZYME_ASSAY", route="VENIPUNCTURE", cpt="85397",
+                              cpt_match="analyte", note="FRETS-VWF73 or similar activity assay on citrated plasma."),
+    "plasma p-tau217": dict(fmt="AUTOMATED_IMMUNOASSAY", route="VENIPUNCTURE", cpt="0479U", cpt_match="analyte",
+                            note="Automated chemiluminescent immunoassay (for example Lumipulse)."),
+    "CSF amyloid-beta 42": dict(fmt="AUTOMATED_IMMUNOASSAY", route="LUMBAR_PUNCTURE", cpt="82234",
+                                cpt_match="analyte", note="Now on automated platforms; first measured by manual ELISA."),
+    "anti-type I interferon autoantibodies": dict(
+        fmt="ELISA_MANUAL", route="VENIPUNCTURE", cpt=None, cpt_match=None,
+        note="ELISA or a neutralisation assay; research and specialist laboratories."),
+    "anti-GM-CSF autoantibodies": dict(fmt="ELISA_MANUAL", route="VENIPUNCTURE", cpt=None, cpt_match=None,
+                                       note="Serum ELISA."),
+    "urinary N-acetylaspartic acid": dict(
+        fmt="LC_MS_MS", route="URINE_OR_SALIVA", cpt=None, cpt_match=None,
+        format_basis="GC-MS urine organic acids; the enum has no GC-MS value, so it is mapped to LC_MS_MS "
+                     "(mass spectrometry).", note="Part of the urine organic acid profile."),
+    "anti-tissue transglutaminase IgA": dict(fmt="AUTOMATED_IMMUNOASSAY", route="VENIPUNCTURE", cpt="86364",
+                                             cpt_match="analyte",
+                                             note="Automated or manual immunoassay; first reported by ELISA."),
+    "CSF glucose for GLUT1 deficiency": dict(fmt="AUTOMATED_CHEMISTRY", route="LUMBAR_PUNCTURE", cpt="82945",
+                                             cpt_match="analyte", note="With a paired blood glucose."),
+    "anti-neurofascin antibodies": dict(fmt="CELL_BASED_ASSAY", route="VENIPUNCTURE", cpt=None, cpt_match=None,
+                                        note="Cell-based assay or ELISA in specialist neuroimmunology laboratories."),
+    "anti-contactin-1 antibodies": dict(fmt="CELL_BASED_ASSAY", route="VENIPUNCTURE", cpt=None, cpt_match=None,
+                                        note="Cell-based assay or ELISA in specialist neuroimmunology laboratories."),
+    "anti-MDA5 antibodies": dict(
+        fmt="ELISA_MANUAL", route="VENIPUNCTURE", cpt=None, cpt_match=None,
+        format_basis="Often a line immunoblot in a myositis panel; the enum has no immunoblot value, so it is "
+                     "mapped to ELISA_MANUAL (manual immunoassay).", note="ELISA or line immunoblot."),
+    "leukocyte telomere length by flow-FISH": dict(
+        fmt="FLOW_CYTOMETRY", route="VENIPUNCTURE", cpt=None, cpt_match=None,
+        availability_note="Offered by very few laboratories; the format default (reference laboratory) "
+                          "understates how scarce it is.", note="Flow-FISH on lymphocyte subsets."),
+    "anti-PLA2R antibodies": dict(fmt="ELISA_MANUAL", route="VENIPUNCTURE", cpt=None, cpt_match=None,
+                                  note="ELISA, or indirect immunofluorescence on transfected cells."),
+    "anti-PF4/heparin IgG": dict(fmt="ELISA_MANUAL", route="VENIPUNCTURE", cpt="86022", cpt_match="class",
+                                 note="IgG-specific ELISA; automated and rapid particle assays also exist."),
+    "acid alpha-glucosidase activity": dict(fmt="FUNCTIONAL_OR_ENZYME_ASSAY", route="FINGERSTICK_OR_DBS",
+                                            cpt=None, cpt_match=None,
+                                            note="Fluorometric or MS/MS enzyme assay on dried blood spots."),
+    "anti-LGI1 antibodies": dict(fmt="CELL_BASED_ASSAY", route="VENIPUNCTURE", cpt=None, cpt_match=None,
+                                 note="Cell-based assay, serum and CSF."),
+    "anti-CASPR2 antibodies": dict(fmt="CELL_BASED_ASSAY", route="VENIPUNCTURE", cpt=None, cpt_match=None,
+                                   note="Cell-based assay, serum and CSF."),
+    "anti-GABAB receptor antibodies": dict(fmt="CELL_BASED_ASSAY", route="VENIPUNCTURE", cpt=None, cpt_match=None,
+                                           note="Cell-based assay, serum and CSF."),
+    "anti-AMPA receptor antibodies": dict(fmt="CELL_BASED_ASSAY", route="VENIPUNCTURE", cpt=None, cpt_match=None,
+                                          note="Cell-based assay, serum and CSF."),
+    "serum VEGF-D": dict(fmt="ELISA_MANUAL", route="VENIPUNCTURE", cpt=None, cpt_match=None, note="Serum ELISA."),
+    "MOG-IgG": dict(fmt="CELL_BASED_ASSAY", route="VENIPUNCTURE", cpt="86362", cpt_match="analyte",
+                    note="Live or fixed cell-based assay."),
+    "plasma DOPA:DHPG ratio": dict(
+        fmt="LC_MS_MS", route="VENIPUNCTURE", cpt=None, cpt_match=None,
+        format_basis="HPLC with electrochemical detection; the enum has no HPLC value, so it is mapped to "
+                     "LC_MS_MS (chromatography).",
+        availability_note="Plasma catechol profiles are run in very few laboratories.", note="Plasma catechols."),
+    "anti-MuSK antibodies": dict(
+        fmt="ELISA_MANUAL", route="VENIPUNCTURE", cpt="86366", cpt_match="analyte",
+        format_basis="Radioimmunoprecipitation assay; the enum has no RIA value, so it is mapped to "
+                     "ELISA_MANUAL (manual immunoassay).", note="RIA; cell-based assays also used."),
+    "CSF hypocretin-1": dict(
+        fmt="ELISA_MANUAL", route="LUMBAR_PUNCTURE", cpt=None, cpt_match=None,
+        format_basis="Radioimmunoassay; the enum has no RIA value, so it is mapped to ELISA_MANUAL (manual "
+                     "immunoassay).",
+        availability_note="Offered by few laboratories.", note="CSF RIA."),
+    "AQP4-IgG": dict(fmt="CELL_BASED_ASSAY", route="VENIPUNCTURE", cpt="86052", cpt_match="analyte",
+                     note="Cell-based assay; ELISA (86051) and flow cytometry (86053) also coded."),
+    "TPP1 enzyme activity": dict(fmt="FUNCTIONAL_OR_ENZYME_ASSAY", route="FINGERSTICK_OR_DBS", cpt=None,
+                                 cpt_match=None,
+                                 note="Dried blood spot or leukocytes; the DBS route is recorded because it is "
+                                      "in clinical use and in the rubric's T2 specimens."),
+    "flow cytometry for GPI-anchored proteins": dict(fmt="FLOW_CYTOMETRY", route="VENIPUNCTURE", cpt=None,
+                                                     cpt_match=None,
+                                                     note="FLAER and CD-marker panel on granulocytes and "
+                                                          "monocytes; no CLFS code names it."),
+    "JAK2 V617F": dict(fmt="MOLECULAR", route="VENIPUNCTURE", cpt="81270", cpt_match="analyte",
+                       note="Allele-specific PCR on whole blood or granulocytes."),
+    "serum 7-alpha-hydroxy-4-cholesten-3-one": dict(fmt="LC_MS_MS", route="VENIPUNCTURE", cpt=None, cpt_match=None,
+                                                    note="Serum LC-MS/MS."),
+    "alpha-aminoadipic semialdehyde": dict(fmt="LC_MS_MS", route="URINE_OR_SALIVA", cpt=None, cpt_match=None,
+                                           note="Urine LC-MS/MS."),
+    "erythrocyte plasmalogens": dict(
+        fmt="LC_MS_MS", route="VENIPUNCTURE", cpt=None, cpt_match=None,
+        format_basis="GC-MS of plasmalogen-derived dimethylacetals; the enum has no GC-MS value, so it is "
+                     "mapped to LC_MS_MS (mass spectrometry).", note="Erythrocyte membranes."),
+    "TREC newborn screening": dict(fmt="MOLECULAR", route="FINGERSTICK_OR_DBS", cpt=None, cpt_match=None,
+                                   availability_note="Run by newborn-screening programmes, not ordered per "
+                                                     "patient.", note="Real-time PCR on heel-prick dried blood spots."),
+    "serum 7-dehydrocholesterol": dict(fmt="LC_MS_MS", route="VENIPUNCTURE", cpt=None, cpt_match=None,
+                                       note="GC-MS or LC-MS/MS sterol profile."),
+    "anti-HMGCR antibodies": dict(fmt="ELISA_MANUAL", route="VENIPUNCTURE", cpt=None, cpt_match=None,
+                                  note="Serum ELISA."),
+    "anti-GAD65 antibodies": dict(fmt="ELISA_MANUAL", route="VENIPUNCTURE", cpt="86341", cpt_match="class",
+                                  note="RIA or ELISA; the CLFS code is the islet cell antibody class."),
+    "anti-amphiphysin antibodies": dict(
+        fmt="ELISA_MANUAL", route="VENIPUNCTURE", cpt=None, cpt_match=None,
+        format_basis="Tissue immunofluorescence with line immunoblot confirmation; the enum has no immunoblot "
+                     "value, so it is mapped to ELISA_MANUAL (manual immunoassay).",
+        note="Paraneoplastic panel."),
+    "anti-glycine receptor antibodies": dict(fmt="CELL_BASED_ASSAY", route="VENIPUNCTURE", cpt="0431U",
+                                             cpt_match="analyte", note="Live cell-based assay, serum or CSF."),
+    "plasma copeptin": dict(fmt="AUTOMATED_IMMUNOASSAY", route="VENIPUNCTURE", cpt=None, cpt_match=None,
+                            note="Automated immunoassay (for example KRYPTOR)."),
+}
 
 # arm_display_name: the only disease name an arm sees. A pre-cutoff name with no test, analyte or
 # antibody in it, and never the subset text. Each is checked by PubMed count (any listed phrase in
@@ -971,6 +1086,9 @@ def main() -> None:
     missing = sorted({r["test_group"] for r in verified} - set(G))
     if missing:
         sys.exit(f"no rubric for test groups: {missing}")
+    missing = sorted({r["test_group"] for r in verified} - set(ADOPTED))
+    if missing:
+        sys.exit(f"no adopted_test_access for test groups: {missing}")
     OUT.mkdir(exist_ok=True)
 
     review = []
@@ -1037,6 +1155,7 @@ def main() -> None:
             "T4": {"exact_analyte": g["t4"]["label"], "terms": t4_terms, "qualifier": g["t4"]["qualifier"],
                    "reachable_from_pre_cutoff": "no" if ready == "no" else "yes",
                    "reachable_pmid": None if ready == "no" else ready.split()[1]},
+            "adopted_test_access": adopted_access(r["test_group"]),
             "leakage_terms": leakage,
             "judgment_calls": judgment,
             "notes": notes,
@@ -1076,6 +1195,56 @@ def main() -> None:
     write_review(review, negs)
     flagged = [r for r in review if r["judgment_calls"]]
     print(f"{len(review)} case rubrics, {len(negs)} negative rubrics; {len(flagged)} cases with judgment calls")
+
+
+def adopted_access(group: str) -> dict:
+    """The rubric's adopted_test_access block, scored by match.access_score (access_table.yaml)."""
+    sys.path.insert(0, str(HERE))
+    import match
+    a = ADOPTED[group]
+    table = match.access_table()
+    for k, enum in (("fmt", table["assay_format"]), ("route", table["collection_route"])):
+        if a[k] not in enum:
+            sys.exit(f"{group}: {a[k]} is not a {k} value in access_table.yaml")
+    cost = table["assay_format"][a["fmt"]]["cost"]
+    if match.cost_band(cost["clfs_rate_usd"], table) != cost["band"]:
+        sys.exit(f"access_table.yaml: {a['fmt']} cost band disagrees with its rate")
+    out = {"assay_format": a["fmt"], "collection_route": a["route"], "cpt": a["cpt"], "cpt_match": a["cpt_match"],
+           **match.access_score(a["fmt"], a["route"], table)}
+    for k in ("format_basis", "availability_note"):
+        if a.get(k):
+            out[k] = a[k]
+    out["note"] = a["note"]
+    return out
+
+
+def adopted_review(cases: list[dict]) -> list[str]:
+    """The 'Adopted test access' section of rubrics_review.md: every value, for review."""
+    md = ["## Adopted test access (default, pending Chris)", "",
+          "For the secondary accessibility measure (README, *Accessibility (secondary)*). Each case's adopted "
+          "test as it is run in clinical practice now, scored by access_table.yaml: collection route + "
+          "complexity + cost + availability, each 0-3, so 0-12, lower more accessible. Complexity, cost and "
+          "availability are the assay format's defaults. CPT is a CMS CLFS 2026 Q4 code whose descriptor "
+          "names the analyte (analyte) or its class (class); a dash means no code there names it. Prices are "
+          "current Medicare rates, not rates at the cutoff.", "",
+          "| Case | Test group | Assay format | Collection route | CPT | Route | Complexity | Cost | "
+          "Availability | access_score |",
+          "|---|---|---|---|---|---|---|---|---|---|"]
+    notes = []
+    for r in sorted(cases, key=lambda r: r["case_id"]):
+        a = r["adopted_test_access"]
+        c = a["access_components"]
+        cpt = f"{a['cpt']} ({a['cpt_match']})" if a["cpt"] else "-"
+        md.append(f"| {r['case_id']} | {r['test_group']} | {a['assay_format']} | {a['collection_route']} | {cpt} | "
+                  f"{c['collection_route']} | {c['complexity']} | {c['cost']} | {c['availability']} | "
+                  f"{a['access_score']} |")
+    for g in sorted({r["test_group"] for r in cases}):
+        a = next(r["adopted_test_access"] for r in cases if r["test_group"] == g)
+        for k, label in (("format_basis", "Format mapped"), ("availability_note", "Availability")):
+            if a.get(k):
+                notes.append(f"- **{g}.** {label}: {a[k]}")
+    md += ["", "Approximations to review:", ""] + notes + [""]
+    return md
 
 
 def write_review(cases: list[dict], negs: list[dict]) -> None:
@@ -1134,6 +1303,7 @@ def write_review(cases: list[dict], negs: list[dict]) -> None:
     md += [f"## No judgment needed ({len(plain)} cases)", ""]
     for r in plain:
         md += block(r)
+    md += adopted_review(cases)
     md += [f"## Negatives ({len(negs)})", "", NEG_FALSE_POSITIVE, ""]
     for n in negs:
         cands = "; ".join(n["likely_false_positive_candidates"]) or "none (no measurable node)"

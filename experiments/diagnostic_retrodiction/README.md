@@ -11,7 +11,7 @@ time-sliced entry. The question is how often the real test is among them.
 
 ## Status and next session
 
-Status at 2026-11-16. The protocol is a draft. No LLM arm, packet or curation
+Status at 2026-12-09. The protocol is a draft. No LLM arm, packet or curation
 has been run.
 
 **Done:**
@@ -46,26 +46,36 @@ has been run.
   - `prereg_draft/REVIEW.md`.
 - **Orchestrator:** `run_all.py`, resumable, with a dry-run mode; it has been
   dry-run for both splits.
+- **Added 2026-12-09:**
+  - the single-agent scope (see *Decisions*);
+  - the per-call provenance log and `MODELS_USED.md`;
+  - the A4 leakage gate as the first stage (`a4_gate`);
+  - the accessibility measure: `access_table.yaml`, new candidate fields,
+    and `adopted_test_access` in every positive rubric.
 
 **Next, in order:**
-1. **Review:** go through `prereg_draft/REVIEW.md` and the defaults in
-   `DEVIATIONS.md`. Confirm or change each item.
-2. **A1:** implement A1's scoring in `run_all.py` from `a1_config.yaml`. Only
+1. **Dev A4 gate:** `run_all.py --split dev --stages a4_gate`, before A1
+   scoring and curation. Read `runs/dev/a4_gate_report.md` and
+   `runs/dev/MODELS_USED.md`.
+2. **Review:** go through `prereg_draft/REVIEW.md` and the defaults in
+   `DEVIATIONS.md`, including the access table and the adopted-test values.
+   Confirm or change each item.
+3. **A1:** implement A1's scoring in `run_all.py` from `a1_config.yaml`. Only
    the candidate rule is wired now.
-3. **Matching criterion:** define it for the negatives' cutoffs, or confirm
+4. **Matching criterion:** define it for the negatives' cutoffs, or confirm
    the unmatched seeded draw.
-4. **Dev packets and curation:**
+5. **Dev packets and curation:**
    `run_all.py --split dev --stages packets,curation`. Check the worktree
    exclusions, the deny rules, the transcript audit and the
    `claude -p` flags on a real session.
-5. **Dev arms and scoring:** `--split dev --stages arms,scoring,analysis`.
+6. **Dev arms and scoring:** `--split dev --stages arms,scoring,analysis`.
    Measure real tokens and times, and replace the dry-run assumptions (`EST`
    in `run_all.py`).
-6. **Freeze:** the prompts, schema, A1 configuration, rubrics and matcher. No
-   tuning on test data.
-7. **Preregister:** tag prereg-v1 and register on OSF.
-8. **Held-out run:** run the test split
-   (`--split test --confirm-heldout I-HAVE-PREREGISTERED`), then human
+7. **Freeze:** the prompts, schema, A1 configuration, rubrics, matcher and
+   access table. No tuning on test data.
+8. **Preregister:** tag prereg-v1 and register on OSF.
+9. **Held-out run:** run the test split
+   (`--split test --confirm-heldout I-HAVE-PREREGISTERED`), A4 gate first, then human
    adjudication, then the final analysis.
 
 ## Decisions
@@ -141,10 +151,31 @@ drafts.
   the erythrocyte-plasmalogens test_group with C047, which passes the
   literature check and is that group's representative.
 - **Single model family.**
+  - **Deliberate, for this experiment.** Its purpose is to test whether the
+    pipeline can recover known tests at all. It therefore uses one agent,
+    Claude Code, with claude-opus-5-5 for every curation, arm, probe and
+    adjudication call. `RUN_CONFIG.yaml` stays single-model.
+  - **Later experiments.** Other model families and agents are planned for
+    later experiments that propose new tests rather than retrodict known
+    ones. There, cross-family checks will be required: proposers and
+    adjudicators from a second family, and a model with open training data
+    for contamination audits.
   - **Removed:** the second-family arms A2′ and A3′, and their robustness
     check, are gone from *Arms* and *Endpoints*.
   - **Leakage:** checked within the one family by A4 (disease name and
-    cutoff year only) and by the T4 leakage alarm (see *Scoring*).
+    cutoff year only), which runs first as a gate (see *Arms*), and by the T4
+    leakage alarm (see *Scoring*).
+  - **Provenance.** Every model call writes one record to
+    `runs/<split>/provenance.jsonl` (`provenance.py`). A record holds:
+    - the provider, and the requested and API-returned model;
+    - the `claude` CLI version and the call's settings;
+    - SHA-256 hashes of the prompt and input, and the token counts;
+    - the request ID, timestamps and status;
+    - the git SHA and the `RUN_CONFIG.yaml` hash.
+
+    No key is ever logged. `runs/<split>/MODELS_USED.md` is rewritten at the
+    end of every stage, and every report includes it. A test fails if any
+    output lacks a record.
   - **Limitation:** recorded under *Limitations*.
 - **Power.** The test set is 41 cases in 33 test-group clusters (42 before
   C036 was excluded).
@@ -209,6 +240,7 @@ primary.
 - **H3, decoys:** scored separately. For each arm, the fraction of decoy
   diseases (`decoys.tsv`) where the decoy biomarker appears in the arm's top
   10.
+- **Accessibility, exploratory:** see *Accessibility (secondary)*.
 - **Cut-offs:**
   - hit rates for each of T1–T4 at top-10;
   - T2 hit rates at top-1, top-3, top-5 and top-10;
@@ -255,6 +287,24 @@ Every LLM arm uses one model family, named in `RUN_CONFIG.yaml`.
 - **Levels:** 25%, 50%, 75% and 100% of those nodes are removed, seeded,
   nearest to the target first.
 - **No match:** if no node matches T1, A6 is NA for that case.
+
+**A4 and the probe run first, as a leakage gate.** On each split, A4 and the
+knowledge probe run before packets and curation, which they do not need
+(`run_all.py`, stage `a4_gate`).
+- **Runs:** A4 runs 6 times per case (3 runs × 2 replicate labels). The probe
+  runs once per display name.
+- **Scoring:** A4 is scored by `match.py`'s automatic tiers.
+- **Report:** `runs/<split>/a4_gate_report.md` gives, per case:
+  - the probe's score;
+  - A4's best tier;
+  - A4's T2 runs out of 6;
+  - T4 hits;
+  - leakage-alarm terms.
+- **Prior-known:** a case is prior-known if A4 reaches T2 in at least 4 of its
+  6 runs. No case is ever dropped because of A4.
+- **Order:** later stages refuse to run on a split until its gate report
+  exists. On the test split, the gate needs
+  `--confirm-heldout I-HAVE-PREREGISTERED`, like every other test stage.
 
 **LLM arms (A2–A7).** Each runs 3 times per case on each of the 2 curation
 replicates, at temperature 0 where the model supports it (`RUN_CONFIG.yaml`).
@@ -805,6 +855,16 @@ negative, written by `build_rubrics.py`). The tiers are judged against it:
 
 - **Unit.** The case. The primary analysis uses the test set; the dev set is
   for developing prompts and arms and is not scored for the endpoints.
+- **A4 first.** A4 and the probe run first on each split, as the leakage gate
+  (see *Arms*).
+- **Prior-known cases.** A case is prior-known if A4 reaches T2 in at least 4
+  of its 6 runs.
+  - **No drops:** no case is ever dropped because of A4.
+  - **Reporting:** H1, H2 and H3 are reported on all cases, and again on the
+    non-prior-known cases.
+  - **H1's reading:** if more than half the test cases are prior-known, the
+    report states that H1 measures what the graph adds beyond the model's
+    prior knowledge.
 - **Clustering.** Cases sharing a `test_group` are not independent: an arm
   that finds AQP4-IgG once will tend to find it for every entry carrying it.
   The primary McNemar test treats cases as independent. Two checks follow:
@@ -827,6 +887,43 @@ negative, written by `build_rubrics.py`). The tiers are judged against it:
   So every comparison is reported as an effect size with a 95% CI as well as
   its test (see *Decisions*).
 
+## Accessibility (secondary)
+
+An exploratory secondary measure. It asks whether the arms' T2 hits could be
+run as easily as the test that was adopted.
+
+- **Fields.** Every candidate states its `assay_format` and its
+  `collection_route` (`schemas/candidate.yaml`). The arm prompts describe both
+  neutrally and never ask for cheap or simple tests.
+- **Score.** `access_table.yaml` gives four parts, each scored 0 to 3:
+  - collection route: urine or saliva, fingerstick or dried blood spot,
+    venipuncture, lumbar puncture;
+  - assay complexity: CLIA waived, moderate, high, or reference-lab LDT;
+  - cost band per assay format, each band citing a representative CPT code
+    and its rate on the CMS Clinical Laboratory Fee Schedule for 2026;
+  - availability: WHO EDL Level I, hospital lab, reference lab, or single
+    specialist lab.
+
+  `access_score` is the sum, 0 to 12, and lower is more accessible.
+  Complexity, cost and availability depend on the assay format only.
+- **Adopted test.** Each positive rubric carries `adopted_test_access`: the
+  real test's format, route, CPT code if any, and `access_score`, computed by
+  the same function. The values are listed for review in
+  `rubrics/rubrics_review.md`.
+- **Endpoints, both exploratory:**
+  - **(a)** the accessible-T2 hit rate, A2 vs A3. It is a T2 hit by the
+    primary's rule whose candidate has an `access_score` at or below the
+    adopted test's.
+  - **(b)** per case, the best T2 hit's `access_score` minus the adopted
+    test's. For each run, take the lowest-scoring top-10 T2 hit, then the
+    median over the runs that have one.
+- **Limits.**
+  - It never rescues the primary.
+  - Prices are current US Medicare rates, not rates at the cutoff.
+  - A cheaper format does not show that the test would work.
+  - The bands and scores are placeholders (`DEVIATIONS.md`, default pending
+    Chris).
+
 ## Pending before prereg-v1
 
 - [ ] Define the matching criterion for the negatives' cutoffs, which are
@@ -837,8 +934,14 @@ negative, written by `build_rubrics.py`). The tiers are judged against it:
   in `DEVIATIONS.md`.
 - [ ] Implement A1's scoring from `a1_config.yaml`.
 - [ ] Freeze `audit_transcript.py`, `a1_config.yaml`, the prompts, the
-  schemas, `match.py` and `analysis.py` after the dev run, before the test
-  run.
+  schemas, `match.py`, `analysis.py` and `access_table.yaml` after the dev
+  run, before the test run.
+- [ ] Run the dev a4_gate and review `runs/dev/a4_gate_report.md`.
+- [ ] Review `access_table.yaml`: its cost-band thresholds, its scores per
+  assay format, and the format mappings it approximates.
+- [ ] Review each case's `adopted_test_access` in `rubrics/rubrics_review.md`.
+- [ ] Freeze `access_table.yaml` and `provenance.py` with the other
+  components.
 - [ ] Register on OSF.
 
 ## Limitations
@@ -879,6 +982,8 @@ negative, written by `build_rubrics.py`). The tiers are judged against it:
   shows that the findings hold for another family's models, or for a model
   whose training predates the cutoffs. Leakage is checked only within the
   family, by A4 and the T4 alarm.
+  - Cross-family checks are planned for the later experiments that propose
+    new tests (see *Decisions*, *Single model family*).
 - **Germline negatives.** Five of the 11 usable negatives are monogenic
   germline disorders. They lack an accessible test only because this
   experiment excludes germline sequencing, so an arm that proposes nothing
@@ -977,13 +1082,15 @@ negative, written by `build_rubrics.py`). The tiers are judged against it:
 | `DEVIATIONS.md` | every protocol change since the first README draft, with its status |
 | `prereg_draft/REVIEW.md` | every open judgment call, one line each |
 | `audit_transcript.py` | the curation transcript audit |
-| `tests/` | unit tests for the audit, the matcher and the analysis (synthetic data) |
+| `tests/` | unit tests for the audit, the matcher, the analysis, the A4 gate, accessibility and provenance (synthetic data) |
 | `a1_config.yaml` | A1's node-type → analyte_type table and weights |
 | `schemas/candidate.yaml`, `schemas/adjudication.yaml` | arm output and adjudication schemas |
 | `prompts/` | curation, arm system prompt, A2, A3, A4, probe and adjudication prompts (and `screenerC2.md`) |
-| `match.py` | automatic T2/T4 matching and alarms |
+| `match.py` | automatic T2/T4 matching, alarms and `access_score` |
+| `access_table.yaml` | accessibility scores per collection route and assay format, with CMS CLFS 2026 cost bands |
+| `provenance.py` | per-call provenance log and `MODELS_USED.md` |
 | `analysis.py` | endpoint analysis (PROVISIONAL until human adjudication) |
-| `run_all.py` | resumable orchestrator with `--dry-run` |
+| `run_all.py` | resumable orchestrator with `--dry-run`; the `a4_gate` stage runs first |
 | `find_decoys.py` | runs the fixed decoy query and maps hits to kb files |
 | `decoy_query.txt` | the decoy query, run date and hit count |
 | `decoy_candidates.tsv` | all 48 hits with MeSH, MONDO and kb matches |

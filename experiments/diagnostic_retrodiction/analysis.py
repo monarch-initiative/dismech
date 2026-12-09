@@ -20,8 +20,22 @@ Rules (README, *Endpoints*, *Decisions*):
   - Sensitivity: one case per test_group (earliest cutoff, ties by case_id).
   - Every number is marked PROVISIONAL until every candidate is adjudicated and the human
     adjudication sample is complete.
+  - Prior knowledge (A4 gate): cases.json carries prior_known per case (A4 reaches T2 in >= 4 of
+    6 runs). No case is dropped. H1, H2 and H3 are reported on all cases and again on the
+    non-prior-known cases. If more than half the cases are prior-known, the report states that H1
+    measures what the graph adds beyond the model's prior knowledge.
+  - Accessibility (secondary, exploratory; never rescues the primary): every scored candidate
+    carries access_score (match.py, access_table.yaml) and each case its adopted test's
+    adopted_access_score.
+      (a) accessible-T2 hit rate: the primary's hit rule, counting only T2-or-better candidates
+          with access_score <= the adopted test's; A2 vs A3 with the same comparison statistics.
+      (b) per case and arm, the access_score of the best (lowest-scoring) top-10 T2-or-better
+          candidate in each run that has one, the median over those runs, minus the adopted
+          test's access_score. Negative means more accessible than the adopted test.
+  - Every report includes runs/<split>/MODELS_USED.md (--models-used).
 
-Usage: python analysis.py scored.jsonl cases.json --out metrics.json [--seed 20261114 --boot 2000]
+Usage: python analysis.py scored.jsonl cases.json --out metrics.json [--models-used MODELS_USED.md]
+       [--seed 20261114 --boot 2000]
 """
 from __future__ import annotations
 
@@ -29,6 +43,7 @@ import argparse
 import json
 import math
 import random
+import statistics
 from collections import defaultdict
 from pathlib import Path
 
@@ -181,22 +196,16 @@ def h3(rows, cases, arm, seed, boot):
     return {"pooled_restricted": one(restricted, neg), "pooled_unrestricted": one(pos, neg), "by_packet_tertile": tert}
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("scored", type=Path)
-    ap.add_argument("cases", type=Path)
-    ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--seed", type=int, default=20261114)
-    ap.add_argument("--boot", type=int, default=2000)
-    a = ap.parse_args()
-    rows = [json.loads(l) for l in a.scored.read_text().splitlines() if l.strip()]
-    cases = json.loads(a.cases.read_text())
-    provisional = not rows or not all(r.get("adjudicated") for r in rows) or not cases.get("_human_sample_complete")
-    cases.pop("_human_sample_complete", None)
-    pos_rows = [r for r in rows if r.get("case_id")]
+PAIRS = {"primary_A2_vs_A3": ("A2", "A3"), "confirmatory_A2_vs_A5": ("A2", "A5"),
+         "exploratory_A1_vs_A5": ("A1", "A5"), "exploratory_A2_vs_A6": ("A2", "A6")}
+
+
+def endpoints(rows, cases, seed, boot) -> dict:
+    """Per-arm rates, the H1/H2 comparisons, the one-case-per-group sensitivity and H3, on these rows and cases."""
+    pos_rows = [r for r in rows if r.get("case_id") in cases]
     arms = sorted({r["arm"] for r in rows})
     outc = {arm: case_outcomes(pos_rows, arm) for arm in arms}
-    rep = {"status": "PROVISIONAL" if provisional else "FINAL", "arms": {}}
+    rep = {"arms": {}}
     for arm in arms:
         o = outc[arm]
         rep["arms"][arm] = {
@@ -206,18 +215,104 @@ def main() -> None:
             "tier_rates_top10": {t: _rate(case_outcomes(pos_rows, arm, t, 10)) for t in ("T1", "T2", "T3", "T4")},
             "T2_rates_topk": {k: _rate(case_outcomes(pos_rows, arm, "T2", k)) for k in (1, 3, 5, 10)},
         }
-    pairs = {"primary_A2_vs_A3": ("A2", "A3"), "confirmatory_A2_vs_A5": ("A2", "A5"),
-             "exploratory_A1_vs_A5": ("A1", "A5"), "exploratory_A2_vs_A6": ("A2", "A6")}
-    rep["comparisons"] = {name: compare(outc[x], outc[y], cases, a.seed, a.boot)
-                          for name, (x, y) in pairs.items() if x in outc and y in outc}
+    rep["comparisons"] = {name: compare(outc[x], outc[y], cases, seed, boot)
+                          for name, (x, y) in PAIRS.items() if x in outc and y in outc}
     reps = _representatives(cases)
     rep["sensitivity_one_case_per_group"] = {
         name: compare({i: v for i, v in outc[x].items() if i in reps}, {i: v for i, v in outc[y].items() if i in reps},
-                      cases, a.seed, a.boot) for name, (x, y) in pairs.items() if x in outc and y in outc}
-    rep["H3"] = {arm: h3(rows, cases, arm, a.seed, a.boot) for arm in arms}
-    rep["alarms"] = sum(bool(r.get("alarms")) for r in rows)
+                      cases, seed, boot) for name, (x, y) in PAIRS.items() if x in outc and y in outc}
+    rep["H3"] = {arm: h3([r for r in rows if (r.get("case_id") in cases or r.get("negative_id") in cases)], cases, arm,
+                         seed, boot) for arm in arms}
+    return rep
+
+
+def accessible_rows(rows, cases):
+    """Rows with the tier set to none wherever the candidate is less accessible than the case's adopted test,
+    or either score is missing. Runs keep their rows, so the hit rule's run count is unchanged."""
+    out = []
+    for r in rows:
+        adopted = (cases.get(r.get("case_id")) or {}).get("adopted_access_score")
+        ok = adopted is not None and r.get("access_score") is not None and r["access_score"] <= adopted
+        out.append(r if ok else {**r, "tier": "none"})
+    return out
+
+
+def access_delta(rows, cases, arm, k=10):
+    """Per case: median over runs (that have one) of the lowest access_score among top-k T2-or-better
+    candidates, minus the adopted test's access_score."""
+    best = defaultdict(dict)
+    for r in rows:
+        if r["arm"] != arm or not r.get("case_id") or (r.get("rank") or 99) > k:
+            continue
+        if TIERS.get(r.get("tier", "none"), 0) < TIERS["T2"] or r.get("access_score") is None:
+            continue
+        key = (r["replicate"], r["run"])
+        prev = best[r["case_id"]].get(key)
+        best[r["case_id"]][key] = r["access_score"] if prev is None else min(prev, r["access_score"])
+    per = {}
+    for cid, runs in best.items():
+        adopted = (cases.get(cid) or {}).get("adopted_access_score")
+        if adopted is None or not runs:
+            continue
+        per[cid] = {"best_T2_access_score_median": statistics.median(runs.values()), "adopted_access_score": adopted,
+                    "delta": statistics.median(runs.values()) - adopted, "runs_with_T2": len(runs)}
+    ds = [v["delta"] for v in per.values()]
+    return {"per_case": per, "n_cases": len(per), "median_delta": statistics.median(ds) if ds else None,
+            "mean_delta": sum(ds) / len(ds) if ds else None}
+
+
+def accessibility(rows, cases, seed, boot) -> dict:
+    pos = [r for r in rows if r.get("case_id") in cases]
+    acc = accessible_rows(pos, cases)
+    outc = {arm: case_outcomes(acc, arm) for arm in ("A2", "A3") if any(r["arm"] == arm for r in acc)}
+    rep = {"label": "EXPLORATORY secondary; never used to rescue the primary. Prices are current US Medicare "
+                    "rates (CMS CLFS 2026), not rates at the cutoff, and a more accessible format does not show the "
+                    "test would work.",
+           "accessible_T2_hit_rate": {arm: _rate(o) for arm, o in outc.items()}}
+    if "A2" in outc and "A3" in outc:
+        rep["accessible_T2_A2_vs_A3"] = compare(outc["A2"], outc["A3"], cases, seed, boot)
+    rep["best_T2_access_minus_adopted"] = {arm: access_delta(pos, cases, arm) for arm in sorted({r["arm"] for r in pos})}
+    return rep
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("scored", type=Path)
+    ap.add_argument("cases", type=Path)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--models-used", type=Path, default=None, help="runs/<split>/MODELS_USED.md")
+    ap.add_argument("--seed", type=int, default=20261114)
+    ap.add_argument("--boot", type=int, default=2000)
+    a = ap.parse_args()
+    rows = [json.loads(l) for l in a.scored.read_text().splitlines() if l.strip()]
+    cases = json.loads(a.cases.read_text())
+    rep = report(rows, cases, a.seed, a.boot,
+                 a.models_used.read_text(encoding="utf-8") if a.models_used and a.models_used.exists() else None)
     a.out.write_text(json.dumps(rep, indent=2) + "\n")
-    print(f"{rep['status']}: {len(rows)} scored candidates, arms {arms}")
+    print(f"{rep['status']}: {len(rows)} scored candidates, arms {sorted(rep['arms'])}")
+
+
+def report(rows, cases, seed=20261114, boot=2000, models_used: str | None = None) -> dict:
+    cases = dict(cases)
+    provisional = not rows or not all(r.get("adjudicated") for r in rows) or not cases.get("_human_sample_complete")
+    cases.pop("_human_sample_complete", None)
+    rep = {"status": "PROVISIONAL" if provisional else "FINAL",
+           "models_used": models_used or "MODELS_USED.md: missing; this report cannot say which models ran."}
+    rep.update(endpoints(rows, cases, seed, boot))
+    pos = {c: v for c, v in cases.items() if not v.get("negative")}
+    flagged = {c: v for c, v in pos.items() if v.get("prior_known") is not None}
+    n_pk = sum(bool(v["prior_known"]) for v in flagged.values())
+    rep["prior_known"] = {"n_cases": len(pos), "n_assessed": len(flagged), "n_prior_known": n_pk,
+                          "cases": sorted(c for c, v in flagged.items() if v["prior_known"])}
+    if pos and n_pk > len(pos) / 2:
+        rep["H1_interpretation"] = ("More than half the cases are prior-known (A4 reaches T2 in at least 4 of 6 runs), "
+                                    "so H1 measures what the graph adds beyond the model's prior knowledge.")
+    if flagged:
+        keep = {c: v for c, v in cases.items() if v.get("negative") or v.get("prior_known") is False}
+        rep["non_prior_known"] = endpoints(rows, keep, seed, boot)
+    rep["accessibility_exploratory"] = accessibility(rows, cases, seed, boot)
+    rep["alarms"] = sum(bool(r.get("alarms")) for r in rows)
+    return rep
 
 
 def _rate(o):
