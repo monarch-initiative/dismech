@@ -36483,6 +36483,7 @@ window.searchData = [
       "Supportive and anticipatory care",
       "Hematopoietic stem cell transplantation",
       "Enzyme replacement therapy (preclinical)",
+      "Oral betaine (Cystadane) pharmacological chaperone (phase Ib/II)",
       "scAAV9/AGA gene replacement therapy (investigational)"
     ],
     "environmental": [],
@@ -36495,7 +36496,7 @@ window.searchData = [
     "num_phenotypes": 41,
     "num_pathophysiology": 5,
     "num_genes": 1,
-    "num_treatments": 4,
+    "num_treatments": 5,
     "causal_graph_edges": "56",
     "causal_graph_longest_path": "5"
   },
@@ -123621,8 +123622,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "6",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "17",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Congenital Disorder of Glycosylation Type IIr",
@@ -124377,13 +124378,14 @@ window.searchData = [
       "CFEOM3B",
       "CFEOM3C",
       "CFEOM5",
-      "Tukel syndrome"
+      "Tukel syndrome",
+      "CFEOM with synergistic divergence"
     ],
     "description": "Congenital fibrosis of the extraocular muscles (CFEOM) is a congenital, non-progressive restrictive ophthalmoplegia with blepharoptosis, in which the eyes are held in a fixed, usually infraducted position and cannot be elevated above the horizontal midline. Despite the name, CFEOM is not a primary myopathy: it is a congenital cranial dysinnervation disorder (CCDD). The primary lesion lies in the developing oculomotor (cranial nerve III) and trochlear (cranial nerve IV) nuclei and their axons; neuropathology and high-resolution orbital MRI show absent or hypoplastic ocular motor nerves and loss of the corresponding alpha motor neurons, with the extraocular muscle atrophy and \"fibrosis\" that gives the disorder its name arising secondarily from denervation. Aberrant reinnervation of denervated muscles by misrouted branches of the surviving oculomotor nerve produces the synkinetic and paradoxical residual eye movements that are characteristic of the disorder. Four principal molecular routes converge on this lesion: gain-of-function missense variants in the anterograde kinesin KIF21A that attenuate its autoinhibition and stall superior-division oculomotor axons (CFEOM1, and the dominant CFEOM3B); recessive loss of the homeodomain transcription factor PHOX2A/ARIX, which is required to specify the nIII/nIV motor nuclei (CFEOM2); heterozygous missense variants in the neuron-specific beta-tubulins TUBB3 and TUBB2B that alter microtubule dynamics and microtubule-kinesin interaction (CFEOM3, with variable CNS involvement); and recessive loss of COL25A1 (CFEOM5). CFEOM sits in the CCDD family alongside Duane retraction syndrome, Moebius syndrome, and horizontal gaze palsy with progressive scoliosis, all of which arise from maldevelopment or miswiring of ocular motor cranial nerves rather than from a primary muscle defect. Management is supportive and surgical - inferior rectus recession to correct the chin-up head posture, ptosis suspension surgery, refractive correction, and amblyopia therapy - and does not restore normal ocular motility.",
     "pathophysiology": [
       "KIF21A Kinesin Autoinhibition Loss",
       "PHOX2A-Dependent Oculomotor and Trochlear Nucleus Specification Failure",
-      "Beta-Tubulin Microtubule Dysfunction in Cranial Motor Neurons",
+      "Tubulin Microtubule Dysfunction in Cranial Motor Neurons",
       "COL25A1 Loss in Oculomotor Neuron Development",
       "Oculomotor Axon Stalling and Aberrant Growth Cone Guidance",
       "Hypoplasia of the Oculomotor and Trochlear Nerves",
@@ -124442,17 +124444,44 @@ window.searchData = [
       "Peripheral Axonal Neuropathy",
       "Intellectual Disability",
       "Postaxial Oligodactyly",
-      "Syndactyly"
+      "Syndactyly",
+      "Absent Bell Phenomenon",
+      "Levator Palpebrae Superioris Atrophy",
+      "Superior Rectus Atrophy",
+      "Impaired Ocular Adduction",
+      "Synergistic Divergence",
+      "Marcus Gunn Jaw Winking Synkinesis",
+      "Oculocutaneous Hypopigmentation",
+      "Absent Pupillary Light and Near Reflexes",
+      "Impaired Convergence",
+      "Abnormal Electroretinogram",
+      "Reduced Visual Acuity",
+      "Hypoplastic Anterior Commissure",
+      "Dysgenesis of the Basal Ganglia",
+      "Congenital Joint Contractures",
+      "Hypoplasia of the Olfactory Bulb",
+      "Anosmia",
+      "Hypogonadotropic Hypogonadism",
+      "Midface Retrusion",
+      "Vocal Cord Paralysis",
+      "Tracheomalacia",
+      "Episodic Vomiting"
     ],
     "phenotype_categories": [
       "Ophthalmologic"
     ],
     "phenotype_hpo_categories": [
+      "Digestive",
+      "Endocrine",
       "Eye",
+      "Genitourinary",
       "Head and Neck",
+      "Integument",
       "Limbs",
       "Musculoskeletal",
-      "Nervous System"
+      "Nervous System",
+      "Respiratory",
+      "Voice"
     ],
     "phenotype_ids": [
       "HP:0001491",
@@ -124462,7 +124491,7 @@ window.searchData = [
       "HP:0000577",
       "HP:6000597",
       "HP:6000596",
-      "HP:0031705",
+      "HP:0001477",
       "HP:0000539",
       "HP:0000646",
       "HP:0000559",
@@ -124473,15 +124502,41 @@ window.searchData = [
       "HP:0003477",
       "HP:0001249",
       "HP:0006210",
-      "HP:0006101"
+      "HP:0006101",
+      "HP:6000709",
+      "HP:0012241",
+      "HP:0012242",
+      "HP:0000542",
+      "HP:0033851",
+      "HP:0025186",
+      "HP:0001010",
+      "HP:0007695",
+      "HP:0000619",
+      "HP:0000512",
+      "HP:0007663",
+      "HP:0030303",
+      "HP:0025102",
+      "HP:0002803",
+      "HP:0040326",
+      "HP:0000458",
+      "HP:0000044",
+      "HP:0011800",
+      "HP:0001605",
+      "HP:0002779",
+      "HP:0002572"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
     "genes": [
       "KIF21A",
       "PHOX2A",
       "TUBB3",
       "TUBB2B",
-      "COL25A1"
+      "COL25A1",
+      "TUBA1A"
     ],
     "treatments": [
       "Inferior Rectus Recession (Strabismus Surgery)",
@@ -124493,11 +124548,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Congenital_Fibrosis_of_the_Extraocular_Muscles.yaml",
     "page_url": "../pages/disorders/Congenital_Fibrosis_of_the_Extraocular_Muscles.html",
-    "num_phenotypes": 19,
+    "num_phenotypes": 40,
     "num_pathophysiology": 10,
-    "num_genes": 5,
+    "num_genes": 6,
     "num_treatments": 4,
-    "causal_graph_edges": "37",
+    "causal_graph_edges": "51",
     "causal_graph_longest_path": "7"
   },
   {
@@ -132924,11 +132979,13 @@ window.searchData = [
       "Oligomenorrhea",
       "Hypokalemia",
       "Decreased circulating renin concentration",
-      "Congenital adrenal hyperplasia",
+      "Adrenal hyperplasia",
       "Premature adrenarche",
       "Elevated serum 11-deoxycortisol",
       "Increased circulating androgen concentration",
       "Abnormal circulating deoxycorticosterone level",
+      "Premature pubarche",
+      "Elevated circulating 17-hydroxyprogesterone concentration",
       "Hirsutism",
       "Infertility",
       "Tall stature",
@@ -132960,11 +133017,13 @@ window.searchData = [
       "HP:0000876",
       "HP:0002900",
       "HP:0003351",
-      "HP:0008258",
+      "HP:0008221",
       "HP:0012412",
       "HP:0025436",
       "HP:0030348",
       "HP:0031186",
+      "HP:0012411",
+      "HP:0031213",
       "HP:0001007",
       "HP:0000789",
       "HP:0000098",
@@ -132991,11 +133050,11 @@ window.searchData = [
     ],
     "source_file": "Cortisone_Reductase_Deficiency.yaml",
     "page_url": "../pages/disorders/Cortisone_Reductase_Deficiency.html",
-    "num_phenotypes": 16,
+    "num_phenotypes": 18,
     "num_pathophysiology": 4,
     "num_genes": 2,
     "num_treatments": 1,
-    "causal_graph_edges": "28",
+    "causal_graph_edges": "29",
     "causal_graph_longest_path": "4"
   },
   {
@@ -142554,8 +142613,8 @@ window.searchData = [
     "num_pathophysiology": 9,
     "num_genes": 1,
     "num_treatments": 6,
-    "causal_graph_edges": "23",
-    "causal_graph_longest_path": "9"
+    "causal_graph_edges": "35",
+    "causal_graph_longest_path": "10"
   },
   {
     "name": "DYRK1A-related intellectual disability syndrome",
@@ -183043,9 +183102,12 @@ window.searchData = [
       "TCO",
       "fPTC-PRN",
       "NMTC1",
+      "NMTC2",
+      "NMTC3",
+      "NMTC4",
       "Long Telomere Syndrome PTC"
     ],
-    "description": "Familial nonmedullary thyroid carcinoma (FNMTC) is the inherited predisposition to thyroid carcinoma arising from thyroid follicular cells (non-medullary, predominantly papillary histology). It is defined clinically by the occurrence of non-medullary thyroid carcinoma in two or more first-degree relatives in the absence of a recognized predisposing tumor syndrome and in the absence of shared antecedent ionizing-radiation exposure, and accounts for roughly 3-15% of non-medullary thyroid carcinoma depending on the case definition used. About 5% of familial cases are syndromic (familial adenomatous polyposis, Cowden/PTEN hamartoma tumor syndrome, Carney complex, Werner syndrome, DICER1 syndrome); the remaining ~95% are non-syndromic and are the subject of this entry. Non-syndromic FNMTC is not a single-gene Mendelian disease: it is markedly genetically heterogeneous, most often modeled as a polygenic trait built from multiple low- to moderate-penetrance susceptibility alleles, or as autosomal-dominant susceptibility with reduced, age-dependent penetrance and variable expressivity. Numerous candidate genes (FOXE1, SRGAP1, NKX2-1/TITF-1, SRRM2, MAP2K5, DUOX2, HABP2) and linkage loci (TCO/19p13.2, fPTC-PRN/1q21, NMTC1/2q21, MNG1/14q32, FTEN/8p23.1-p22, 6q22, 8q24) have been reported, but no single gene explains the majority of families and several reported associations have failed replication. Familial tumors are histologically indistinguishable from sporadic papillary and follicular carcinoma and carry the same somatic drivers, so FNMTC is best modeled as the familial predisposition layer sitting above the sporadic molecular entities rather than as a distinct tumor type.",
+    "description": "Familial nonmedullary thyroid carcinoma (FNMTC) is the inherited predisposition to thyroid carcinoma arising from thyroid follicular cells (non-medullary, predominantly papillary histology). It is defined clinically by the occurrence of non-medullary thyroid carcinoma in two or more first-degree relatives in the absence of a recognized predisposing tumor syndrome and in the absence of shared antecedent ionizing-radiation exposure, and accounts for roughly 3-15% of non-medullary thyroid carcinoma depending on the case definition used. About 5% of familial cases are syndromic (familial adenomatous polyposis, Cowden/PTEN hamartoma tumor syndrome, Carney complex, Werner syndrome, DICER1 syndrome); the remaining ~95% are non-syndromic and are the subject of this entry. Non-syndromic FNMTC is not a single-gene Mendelian disease: it is markedly genetically heterogeneous, most often modeled as a polygenic trait built from multiple low- to moderate-penetrance susceptibility alleles, or as autosomal-dominant susceptibility with reduced, age-dependent penetrance and variable expressivity. Numerous candidate genes (FOXE1, SRGAP1, NKX2-1/TITF-1, SRRM2, MAP2K5, DUOX2, HABP2) and linkage loci (TCO/19p13.2, fPTC-PRN/1q21, 2q21 (originally reported as NMTC1; OMIM NMTC3), MNG1/14q32, FTEN/8p23.1-p22, 6q22, 8q24) have been reported, but no single gene explains the majority of families and several reported associations have failed replication. Familial tumors are histologically indistinguishable from sporadic papillary and follicular carcinoma and carry the same somatic drivers, so FNMTC is best modeled as the familial predisposition layer sitting above the sporadic molecular entities rather than as a distinct tumor type.",
     "pathophysiology": [
       "Inherited Non-Syndromic Susceptibility in Thyroid Follicular Cells",
       "Perturbed Thyroid Transcription Factor and Growth-Regulatory Signaling",
@@ -219091,6 +219153,76 @@ window.searchData = [
     "num_genes": 1,
     "num_treatments": 3,
     "causal_graph_edges": "16",
+    "causal_graph_longest_path": "4"
+  },
+  {
+    "name": "Hereditary Beta-2-Microglobulin Amyloidosis",
+    "disease_id": "MONDO:0971010",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-07T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Hereditary beta-2-microglobulin amyloidosis (AB2M amyloidosis, OMIM 620659, amyloidosis hereditary systemic 6) is an autosomal dominant systemic amyloidosis caused by heterozygous destabilising missense variants in B2M, the gene for the invariant light chain of HLA class I. Two kindreds are the basis of the gene-disease claim: a French family carrying Asp76Asn (D76N), with slowly progressive bowel dysfunction and autonomic neuropathy, and a Portuguese family carrying Pro32Leu (P32L), with cardiomyopathy, soft-tissue, gastrointestinal and neuropathic involvement and sicca syndrome. A third P32L carrier, an unrelated US patient, presented with cardiac amyloidosis that bone scintigraphy mistook for transthyretin disease.\nIt is the inverse of dialysis-related amyloidosis, which is caused by wild-type beta-2-microglobulin. There, renal failure raises the plasma concentration of a poorly amyloidogenic protein and the amyloid goes to bone and joints. Here the protein is intrinsically unstable, plasma concentration and renal function are normal or the concentration is low, and the deposits are visceral with no osteoarticular disease. Only the variant protein is found in the deposits.",
+    "pathophysiology": [
+      "Destabilising B2M Missense Variant",
+      "Shear-Primed Misfolding of Variant Beta-2-Microglobulin",
+      "Visceral AB2M Amyloid Deposition"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "protein folding"
+    ],
+    "phenotypes": [
+      "Progressive Gastrointestinal Dysfunction",
+      "Autonomic Neuropathy",
+      "Cardiomyopathy",
+      "Sensorimotor Neuropathy",
+      "Hepatic Amyloidosis",
+      "Salivary Gland Involvement",
+      "Low Circulating Beta-2-Microglobulin"
+    ],
+    "phenotype_categories": [
+      "Gastrointestinal",
+      "Neurological",
+      "Cardiovascular",
+      "Laboratory"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Digestive",
+      "Head and Neck",
+      "Metabolism",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0011024",
+      "HP:0012332",
+      "HP:0001638",
+      "HP:0007141",
+      "HP:0012280",
+      "HP:0010286",
+      "HP:0025347"
+    ],
+    "frequencies": [
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "B2M"
+    ],
+    "treatments": [
+      "Heart Transplantation"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Hereditary_Beta-2-Microglobulin_Amyloidosis.yaml",
+    "page_url": "../pages/disorders/Hereditary_Beta-2-Microglobulin_Amyloidosis.html",
+    "num_phenotypes": 7,
+    "num_pathophysiology": 3,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "10",
     "causal_graph_longest_path": "4"
   },
   {
@@ -264487,8 +264619,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 9,
-    "causal_graph_edges": "16",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "21",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Jet Lag",
@@ -265530,8 +265662,8 @@ window.searchData = [
     "num_pathophysiology": 9,
     "num_genes": 1,
     "num_treatments": 7,
-    "causal_graph_edges": "21",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "33",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Juvenile Absence Epilepsy",
@@ -284866,7 +284998,14 @@ window.searchData = [
     "frequencies": [],
     "genes": [
       "FN1",
-      "EGF"
+      "EGF",
+      "TGFA",
+      "HBEGF",
+      "ROS1",
+      "PDGFRB",
+      "RET",
+      "EGFR",
+      "BRAF"
     ],
     "treatments": [
       "Surgical excision"
@@ -284877,10 +285016,10 @@ window.searchData = [
     "page_url": "../pages/disorders/Lipofibromatosis.html",
     "num_phenotypes": 3,
     "num_pathophysiology": 4,
-    "num_genes": 2,
+    "num_genes": 9,
     "num_treatments": 1,
-    "causal_graph_edges": "9",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "7",
+    "causal_graph_longest_path": "2"
   },
   {
     "name": "Lipoic Acid Synthetase Deficiency",
@@ -300342,8 +300481,8 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "14",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "30",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Mandibular Hypoplasia, Deafness, Progeroid Features, and Lipodystrophy Syndrome",
@@ -343335,8 +343474,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "4",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "19",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Neuronal Ceroid Lipofuscinosis 7",
@@ -390287,13 +390426,18 @@ window.searchData = [
       "Hyperoxaluria",
       "Calcium oxalate nephrolithiasis",
       "Nephrocalcinosis",
-      "Stage 5 chronic kidney disease"
+      "Stage 5 chronic kidney disease",
+      "Chronic kidney disease",
+      "Elevated urinary L-glycerate level",
+      "Elevated circulating oxalate concentration",
+      "Retinal crystals"
     ],
     "phenotype_categories": [
       "Biochemical",
       "Clinical"
     ],
     "phenotype_hpo_categories": [
+      "Eye",
       "Genitourinary",
       "Metabolism"
     ],
@@ -390301,23 +390445,43 @@ window.searchData = [
       "HP:0003159",
       "HP:0008672",
       "HP:0000121",
-      "HP:0003774"
+      "HP:0003774",
+      "HP:0012622",
+      "HP:6000670",
+      "HP:6000567",
+      "HP:0030507"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "FREQUENT"
+    ],
     "genes": [
       "GRHPR"
     ],
-    "treatments": [],
-    "environmental": [],
-    "biochemical": [],
+    "treatments": [
+      "High Fluid Intake",
+      "Crystallization Inhibitors",
+      "Dialysis",
+      "Kidney Transplantation"
+    ],
+    "environmental": [
+      "Dehydration",
+      "Excess vitamin C intake",
+      "Excess intake of oxalate-rich foods",
+      "High-salt diet",
+      "Excessive extracorporeal shock wave lithotripsy"
+    ],
+    "biochemical": [
+      "Urinary L-glycerate",
+      "Urinary oxalate excretion"
+    ],
     "source_file": "Primary_Hyperoxaluria_Type_2.yaml",
     "page_url": "../pages/disorders/Primary_Hyperoxaluria_Type_2.html",
-    "num_phenotypes": 4,
+    "num_phenotypes": 8,
     "num_pathophysiology": 5,
     "num_genes": 1,
-    "num_treatments": 0,
-    "causal_graph_edges": "5",
-    "causal_graph_longest_path": "5"
+    "num_treatments": 4,
+    "causal_graph_edges": "22",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Primary Hyperoxaluria Type 3",
@@ -392346,14 +392510,16 @@ window.searchData = [
       "PFIC3",
       "PFIC4",
       "PFIC5",
+      "SLC51A-related cholestasis",
       "MYO5B-related cholestasis",
       "USP53-related cholestasis",
       "KIF12-related cholestasis",
       "ZFYVE19-related cholestasis",
+      "SEMA7A-related cholestasis",
       "VPS33B-related cholestasis",
       "PSKH1-related cholestasis"
     ],
-    "description": "Progressive familial intrahepatic cholestasis (PFIC) is a genetically heterogeneous group of autosomal recessive disorders of hepatocanalicular bile formation that present in infancy or childhood with intrahepatic cholestasis of hepatocellular origin, intractable pruritus, jaundice, fat and fat-soluble vitamin malabsorption, growth failure, and progression to biliary fibrosis, cirrhosis and end-stage liver disease. The central diagnostic axis is the serum gamma-glutamyltransferase (GGT) split: PFIC1 (ATP8B1, encoding the FIC1 P4-ATPase aminophospholipid flippase) and PFIC2 (ABCB11, encoding the bile salt export pump BSEP) are low/normal-GGT diseases in which injury is confined to the hepatocyte, whereas PFIC3 (ABCB4, encoding the MDR3 phosphatidylcholine floppase) is a high-GGT cholangiopathy because bile salts that are not buffered into mixed micelles by biliary phosphatidylcholine attack the cholangiocyte apical membrane and release GGT. Newer forms include TJP2 (PFIC4), NR1H4/FXR (PFIC5), MYO5B (PFIC10) and the emerging USP53 (PFIC7), KIF12 (PFIC8), ZFYVE19 (PFIC9), VPS33B (PFIC12) and PSKH1 (PFIC13) cholestases. Management has been transformed by ileal bile acid transporter (IBAT) inhibitors - odevixibat and maralixibat - which interrupt enterohepatic bile acid recirculation pharmacologically, complementing surgical biliary diversion and liver transplantation.",
+    "description": "Progressive familial intrahepatic cholestasis (PFIC) is a genetically heterogeneous group of autosomal recessive disorders of hepatocanalicular bile formation that present in infancy or childhood with intrahepatic cholestasis of hepatocellular origin, intractable pruritus, jaundice, fat and fat-soluble vitamin malabsorption, growth failure, and progression to biliary fibrosis, cirrhosis and end-stage liver disease. The central diagnostic axis is the serum gamma-glutamyltransferase (GGT) split: PFIC1 (ATP8B1, encoding the FIC1 P4-ATPase aminophospholipid flippase) and PFIC2 (ABCB11, encoding the bile salt export pump BSEP) are low/normal-GGT diseases in which injury is confined to the hepatocyte, whereas PFIC3 (ABCB4, encoding the MDR3 phosphatidylcholine floppase) is a high-GGT cholangiopathy because bile salts that are not buffered into mixed micelles by biliary phosphatidylcholine attack the cholangiocyte apical membrane and release GGT. Newer forms include TJP2 (PFIC4), NR1H4/FXR (PFIC5), MYO5B (PFIC10) and the emerging USP53 (PFIC7), KIF12 (PFIC8), ZFYVE19 (PFIC9), VPS33B (PFIC12) and PSKH1 (PFIC13) cholestases, and two forms each resting on one or two families: SLC51A/OSTalpha deficiency (PFIC6) and SEMA7A (PFIC11). Management has been transformed by ileal bile acid transporter (IBAT) inhibitors - odevixibat and maralixibat - which interrupt enterohepatic bile acid recirculation pharmacologically, complementing surgical biliary diversion and liver transplantation.",
     "pathophysiology": [
       "Canalicular Bile Formation Defect",
       "FIC1 Flippase Loss and Canalicular Membrane Destabilization",
@@ -392364,6 +392530,8 @@ window.searchData = [
       "FXR Bile Acid Sensing and Transcriptional Failure",
       "Apical Trafficking Failure of Canalicular Transporters",
       "PSKH1 Kinase Loss and Abnormal Cilia",
+      "OSTalpha Basolateral Bile Acid Efflux Loss",
+      "Repression of Hepatic Bile Acid Synthesis",
       "Hepatocellular Bile Salt Retention",
       "Enterohepatic Bile Acid Recirculation",
       "Systemic Bile Acid Load and Pruritogenesis",
@@ -392395,6 +392563,7 @@ window.searchData = [
       "negative regulation of bile acid biosynthetic process",
       "establishment of epithelial cell polarity",
       "cilium organization",
+      "bile acid biosynthetic process",
       "bile acid secretion",
       "extracellular matrix organization"
     ],
@@ -392413,6 +392582,7 @@ window.searchData = [
       "Failure to thrive",
       "Short stature",
       "Steatorrhea",
+      "Rickets",
       "Vitamin K-responsive coagulopathy",
       "Sensorineural hearing impairment",
       "Chronic diarrhea",
@@ -392427,6 +392597,7 @@ window.searchData = [
       "Laboratory",
       "Growth",
       "Gastrointestinal",
+      "Skeletal",
       "Hematological",
       "Auditory",
       "Neoplastic"
@@ -392440,6 +392611,7 @@ window.searchData = [
       "Immune",
       "Integument",
       "Metabolism",
+      "Musculoskeletal",
       "Neoplasm"
     ],
     "phenotype_ids": [
@@ -392457,6 +392629,7 @@ window.searchData = [
       "HP:0001508",
       "HP:0004322",
       "HP:0002570",
+      "HP:0002748",
       "HP:0008151",
       "HP:0000407",
       "HP:0002028",
@@ -392482,7 +392655,9 @@ window.searchData = [
       "KIF12",
       "ZFYVE19",
       "VPS33B",
-      "PSKH1"
+      "PSKH1",
+      "SLC51A",
+      "SEMA7A"
     ],
     "treatments": [
       "Odevixibat",
@@ -392505,11 +392680,11 @@ window.searchData = [
     ],
     "source_file": "Progressive_Familial_Intrahepatic_Cholestasis.yaml",
     "page_url": "../pages/disorders/Progressive_Familial_Intrahepatic_Cholestasis.html",
-    "num_phenotypes": 21,
-    "num_pathophysiology": 17,
-    "num_genes": 11,
+    "num_phenotypes": 22,
+    "num_pathophysiology": 19,
+    "num_genes": 13,
     "num_treatments": 11,
-    "causal_graph_edges": "81",
+    "causal_graph_edges": "84",
     "causal_graph_longest_path": "5"
   },
   {
@@ -446979,8 +447154,8 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 2,
     "num_treatments": 2,
-    "causal_graph_edges": "13",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "20",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "Spinocerebellar Ataxia Type 36",
@@ -454064,8 +454239,8 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "1",
-    "causal_graph_longest_path": "1"
+    "causal_graph_edges": "17",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Stiff Skin Syndrome",
@@ -466425,7 +466600,7 @@ window.searchData = [
       "Diffuse",
       "Malignant"
     ],
-    "description": "A rare, locally aggressive tumour of the synovial lining of joints, bursae and tendon sheaths, mostly in young and middle-aged adults. A CSF1 gene aberration in a population of neoplastic mononuclear cells leads to overexpression of CSF1, which recruits CSF1 receptor-bearing macrophages and other inflammatory cells that make up much of the tumour, with osteoclast-like giant cells, foamy macrophages and haemosiderin. The localized type, most often in the digits and hands, is mostly indolent; the diffuse type, most often in the knee, is locally aggressive and recurs often. Patients present with joint pain, swelling and stiffness, and diffuse disease can progress to joint arthrosis. A malignant form is rare. MRI is the main diagnostic test; complete resection is the first-line treatment, and the CSF1 receptor inhibitors pexidartinib and vimseltinib produced responses in randomised trials.",
+    "description": "A rare, locally aggressive tumour of the synovial lining of joints, bursae and tendon sheaths, mostly in young and middle-aged adults. A CSF1 gene aberration in a population of neoplastic mononuclear cells leads to overexpression of CSF1, which recruits CSF1 receptor-bearing macrophages and other inflammatory cells that make up much of the tumour, with osteoclast-like giant cells, foamy macrophages and haemosiderin. The localized type, most often in the digits and hands, is mostly indolent; the diffuse type, most often in the knee, is locally aggressive and recurs often. Patients present with joint pain, swelling and stiffness, and diffuse disease can progress to joint arthrosis. A malignant form is rare. MRI is the main diagnostic test; complete resection is the first-line treatment, and the CSF1 receptor inhibitors pexidartinib, vimseltinib and pimicotinib produced responses in randomised trials.",
     "pathophysiology": [
       "CSF1 Overexpression",
       "CSF1R-Bearing Macrophage Recruitment",
@@ -466477,7 +466652,12 @@ window.searchData = [
       "Radiotherapy",
       "Pexidartinib",
       "Vimseltinib",
-      "Emactuzumab"
+      "Emactuzumab",
+      "Pimicotinib",
+      "Imatinib",
+      "Nilotinib",
+      "Chemotherapy for the Malignant Form",
+      "CSF1R Kinase Inhibitors in the Malignant Form"
     ],
     "environmental": [],
     "biochemical": [],
@@ -466486,8 +466666,8 @@ window.searchData = [
     "num_phenotypes": 8,
     "num_pathophysiology": 3,
     "num_genes": 1,
-    "num_treatments": 5,
-    "causal_graph_edges": "15",
+    "num_treatments": 10,
+    "causal_graph_edges": "18",
     "causal_graph_longest_path": "4"
   },
   {
@@ -471586,8 +471766,8 @@ window.searchData = [
     "num_pathophysiology": 11,
     "num_genes": 2,
     "num_treatments": 6,
-    "causal_graph_edges": "16",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "30",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "Toxocariasis",
@@ -483052,8 +483232,8 @@ window.searchData = [
     "num_pathophysiology": 9,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "12",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "28",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "VPS51-Related Pontocerebellar Hypoplasia-CDG",
@@ -488119,8 +488299,8 @@ window.searchData = [
     "num_pathophysiology": 17,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "25",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "37",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Waardenburg Syndrome Type 2F",
@@ -499259,17 +499439,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4515,
-  "total_subtypes": 5570,
-  "total_disorders_and_subtypes": 10085,
-  "total_unique_evidence_sources": 68638,
-  "total_unique_publications": 63997,
+  "total_disorder_pages": 4516,
+  "total_subtypes": 5576,
+  "total_disorders_and_subtypes": 10092,
+  "total_unique_evidence_sources": 68693,
+  "total_unique_publications": 64042,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 323,
-  "total_pathographs": 4510,
-  "total_unique_pathological_events": 29665,
+  "total_pathographs": 4511,
+  "total_unique_pathological_events": 29670,
   "total_modules": 247,
-  "total_research_reports": 4620,
+  "total_research_reports": 4621,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 210
