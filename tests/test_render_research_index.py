@@ -147,14 +147,15 @@ def test_registry_drives_legend_and_pill_colors(tmp_path: Path) -> None:
     output_path = tmp_path / "pages" / "research" / "index.html"
     render_research_index([], output_path=output_path)
     html = output_path.read_text()
+    css = (tmp_path / "pages" / "assets" / "research_index.css").read_text()
 
     for entry in DEEP_RESEARCH_PROVIDERS:
         # Legend category name and description text.
         assert entry["name"] in html
         assert entry["description"] in html
-        # Pill CSS rule generated per key.
-        assert f".provider-pill.provider-{entry['key']}" in html
-        assert entry["pill"]["background"] in html
+        # Pill CSS rule generated per key in the external stylesheet.
+        assert f".provider-pill.provider-{entry['key']}" in css
+        assert entry["pill"]["background"] in css
         # Product link only for entries that carry one.
         if entry["url"]:
             assert entry["url"] in html

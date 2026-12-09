@@ -1,0 +1,2470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distal Myopathy 4 · OpenScientist · Deep Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+                :root {
+            /* Canonical dismech editorial palette — single source of truth.
+               Included by all page templates via Jinja2 include. */
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+            --max-width: 960px;
+            /* Legacy aliases */
+            --primary: var(--teal);
+            --primary-light: #0eb5c3;
+            --primary-dark: #006e79;
+            --secondary: #6366f1;
+            --bg: var(--gray-50);
+            --card-bg: #ffffff;
+            --card: #ffffff;
+            --text: var(--gray-800);
+            --text-muted: var(--gray-600);
+            --border: var(--gray-200);
+            --accent: var(--teal);
+            --accent-orange: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-sky: #0ea5e9;
+            --tree-border: var(--teal-light);
+            --chip-bg: #e0f2fe;
+            --chip-text: #0369a1;
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+                /* Reader-facing AI-curation / not-medical-advice disclaimer.
+           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
+           (grey, not amber) so it reads as distinct from the pre-alpha
+           ".notice-banner" it may sit alongside. Palette variables carry literal
+           fallbacks so this partial also renders correctly in templates that do
+           not include _palette.css.j2. */
+        .dismech-disclaimer {
+            /* Flex rather than an absolutely positioned button: the dismiss
+               control stays in flow, so it can never overlap the text however
+               the bar wraps on a narrow screen. */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 10px 16px;
+            background: var(--gray-100, #f3f4f6);
+            color: var(--gray-700, #374151);
+            border-bottom: 1px solid var(--gray-300, #d1d5db);
+            font-family: inherit;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* `display: flex` above outranks the UA rule for the `hidden`
+           attribute, so dismissal needs this to actually hide the bar. */
+        .dismech-disclaimer[hidden] {
+            display: none;
+        }
+
+        .dismech-disclaimer p {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: var(--max-width, 960px);
+            margin: 0 auto;
+        }
+
+        .dismech-disclaimer strong {
+            color: var(--gray-900, #111827);
+        }
+
+        .dismech-disclaimer a {
+            color: var(--primary, #00838f);
+            text-decoration: underline;
+        }
+
+        /* Hidden until the script confirms it can act on a click, so a reader
+           without JavaScript is never shown a dead control. */
+        .dismech-disclaimer-dismiss {
+            display: none;
+        }
+
+        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+            display: flex;
+            flex: 0 0 auto;
+            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
+               rightmost ~33px of every page that embeds the annotation client
+               (disorder.html.j2, module.html.j2) and swallows clicks there. The
+               offset is applied on every surface for consistency; it is only
+               whitespace on the pages without the client. Measured in headless
+               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
+            margin-right: 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dismech-disclaimer-dismiss:hover {
+            background: var(--gray-300, #d1d5db);
+        }
+
+        .dismech-disclaimer-dismiss:focus-visible {
+            outline: 2px solid var(--primary, #00838f);
+            outline-offset: 2px;
+        }
+
+        /* The button's footprint (28px wide + 28px clearance) sits only on the
+           right, so the centred text lands about half that left of true centre.
+           Mirroring the footprint fixes it, but costs the same width again — so
+           it is only applied where there is room to spare. Below this, a small
+           optical offset beats losing 56px of text width on a phone. */
+        @media (min-width: 900px) {
+            .dismech-disclaimer.is-dismissible::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 28px;
+                margin-left: 28px;
+            }
+        }
+
+        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
+           be dismissed for the session; this cannot, so the page never ends up
+           carrying no disclaimer at all. */
+        .dismech-disclaimer-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--gray-600, #4b5563);
+        }
+
+        /* `p.` is load-bearing. Both templates that use this partial also define
+           `.page-footer a` (teal, no underline) — equal specificity, but declared
+           thousands of lines later, so it would win. The extra type selector puts
+           this rule ahead of it. */
+        p.dismech-disclaimer-footer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--gray-800);
+            line-height: 1.7;
+            background:
+                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
+                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .report-subtitle {
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.75rem;
+        }
+
+        .report-date {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 999px;
+            color: var(--gray-700);
+        }
+
+        .meta-chip-prompt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.92em;
+        }
+
+        a.meta-chip-link {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        a.meta-chip-link:hover {
+            border-color: var(--teal-light);
+            text-decoration: none;
+        }
+
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        
+        .provider-pill.provider-edison {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        
+        .provider-pill.provider-asta {
+            border-color: #d9f99d;
+            background: #f7fee7;
+            color: #3f6212;
+        }
+        
+        .provider-pill.provider-openai {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        
+        .provider-pill.provider-cyberian {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        
+        .provider-pill.provider-perplexity {
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+        
+        .provider-pill.provider-claude-code {
+            border-color: #f3c2b3;
+            background: #fdf2ee;
+            color: #b8451f;
+        }
+        
+        .provider-pill.provider-antigravity {
+            border-color: #99f6e4;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        
+        .provider-pill.provider-unsloth-studio {
+            border-color: #fde68a;
+            background: #fffbeb;
+            color: #92400e;
+        }
+        
+        .provider-pill.provider-fallback {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        .provider-pill.provider-openscientist {
+            border-color: #c4b5fd;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        
+        .provider-pill.provider-other {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+
+        .report-body {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1.6rem 1.8rem;
+            overflow-wrap: break-word;
+        }
+
+        .report-body h1,
+        .report-body h2,
+        .report-body h3,
+        .report-body h4 {
+            color: var(--gray-900);
+            line-height: 1.25;
+            margin: 1.4rem 0 0.6rem;
+        }
+
+        .report-body h1 { font-size: 1.5rem; }
+        .report-body h2 { font-size: 1.25rem; }
+        .report-body h3 { font-size: 1.08rem; }
+
+        .report-body h1:first-child,
+        .report-body h2:first-child,
+        .report-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-body p,
+        .report-body ul,
+        .report-body ol,
+        .report-body table,
+        .report-body blockquote,
+        .report-body pre {
+            margin-bottom: 1rem;
+        }
+
+        .report-body ul,
+        .report-body ol {
+            padding-left: 1.4rem;
+        }
+
+        .report-body a {
+            word-break: break-word;
+        }
+
+        .report-body table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-body th,
+        .report-body td {
+            border: 1px solid var(--gray-200);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-body thead {
+            background: var(--teal-50);
+        }
+
+        .report-body pre {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+
+        .report-body code {
+            font-size: 0.9em;
+        }
+
+        .report-body blockquote {
+            border-left: 3px solid var(--teal-light);
+            padding-left: 1rem;
+            color: var(--gray-600);
+        }
+
+        .report-body img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wide tables are collapsed by default and scroll horizontally when open. */
+        .report-body details.report-table {
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .report-body details.report-table > summary {
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--teal);
+            user-select: none;
+        }
+
+        .report-body details.report-table[open] > summary {
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .report-body .report-table-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .report-body details.report-table table {
+            margin-bottom: 0;
+        }
+
+        /* In-text citation links to the reference list. */
+        .report-body a[href^="#ref-"] {
+            color: var(--teal);
+            border-bottom: 1px dotted var(--teal-light);
+        }
+
+        .report-body a[href^="#ref-"]:hover {
+            text-decoration: none;
+            border-bottom-style: solid;
+        }
+
+        /* Keep an anchored reference clear of the sticky nav when jumped to. */
+        .report-body a[id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .side-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1rem 1.1rem;
+        }
+
+        .side-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--teal);
+            margin-bottom: 0.7rem;
+        }
+
+        .side-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .side-links a {
+            color: var(--gray-700);
+        }
+
+        .side-links a:hover {
+            color: var(--teal);
+        }
+
+        .side-links .current {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .side-links .provider-pill {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-nav a {
+            max-width: 45%;
+        }
+
+        .report-nav .disabled {
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1.3rem 1rem 2.5rem;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .report-body {
+                padding: 1.2rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+    <p>
+        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+    </p>
+    <button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</aside>
+
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+    <style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+    <div class="dm-nav-inner">
+        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+        <ul class="dm-nav-links">
+            <li><a href="../../app/index.html">Browse</a></li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Disorders</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Mechanisms</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/modules/index.html">Modules</a></li>
+                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                        <li><a href="../../pages/genes/index.html">Genes</a></li>
+                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                        <li><a href="../../app/models/index.html">Computational models</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu active">
+                    <summary>Research</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                        <li><a href="../../pages/projects/index.html">Projects</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Data</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                        <li><a href="../../downloads/index.html">Downloads</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Docs</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../details/index.html">Documentation</a></li>
+                        <li><a href="../../contributing/index.html">How to contribute</a></li>
+                        <li><a href="../../elements/index.html">Schema</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        </ul>
+    </div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+
+    <div class="layout">
+        <main>
+            <div class="breadcrumb">
+                <a href="../../index.html">Home</a>
+                <span> / </span>
+                <a href="index.html">Deep Research</a>
+                <span> / </span>
+                <span>Distal Myopathy 4</span>
+            </div>
+
+            <header class="report-header">
+                <h1>Distal Myopathy 4</h1>
+                
+                <p class="report-subtitle">Distal myopathy 4 (MONDO:0013550, OMIM 614065): disease characteristics research report</p>
+                
+                
+                <div class="report-date">2026-12-04</div>
+                
+                <div class="report-meta">
+                    <span class="provider-pill provider-openscientist">OpenScientist</span>
+                    
+                    
+                    <a class="meta-chip meta-chip-link" href="http://purl.obolibrary.org/obo/MONDO_0013550" target="_blank" rel="noopener noreferrer">MONDO:0013550</a>
+                    
+                    
+                    
+                    <span class="meta-chip">Model: openscientist-autonomous</span>
+                    
+                    
+                    <span class="meta-chip">39 citations</span>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+                        <a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+                        <code>f452f0a9c7e3</code>
+                    </span>
+                    
+                </div>
+            </header>
+
+            <article class="report-body">
+                <h1>Distal myopathy 4 (<a href="http://purl.obolibrary.org/obo/MONDO_0013550" target="_blank" rel="noopener noreferrer">MONDO:0013550</a>, OMIM 614065): disease characteristics research report</h1>
+<h2>Summary</h2>
+<p><strong>Distal myopathy 4 (MPD4), also called distal ABD-filaminopathy, is caused by heterozygous missense variants in the N-terminal actin-binding domain (ABD) of FLNC</strong>, the gene encoding filamin C (<a href="https://bioregistry.io/HGNC:3756" target="_blank" rel="noopener noreferrer">HGNC:3756</a>, NCBI Gene 2318, UniProt Q14315, chromosome 7q32.1, 2725 amino acids, transcript NM_001458.5). Four causal alleles are published across five families and 26 affected individuals worldwide: p.Ala193Thr, p.Cys203Tyr, p.Met222Val and p.Met251Thr. Every one of these residues lies in the second calponin-homology subdomain (CH2, residues 163 to 270). The clinical picture is adult-onset, symmetric, slowly progressive weakness and wasting of the anterior upper limb and posterior lower limb muscles, with sparing of tibialis anterior even in advanced disease, preserved ambulation in all published patients, creatine kinase normal to mildly raised, and no cardiac or respiratory involvement (<a href="https://pubmed.ncbi.nlm.nih.gov/15824355/">PMID: 15824355</a>).</p>
+<p>Position within FLNC determines which of three diseases occurs. ABD missense variants give MPD4. Rod-domain and Ig24 dimerization-domain variants give myofibrillar myopathy 5 (OMIM 609524), with proximal weakness, desmin and myotilin aggregates, and cardiac and respiratory failure. Truncating variants anywhere in the gene give arrhythmogenic and dilated cardiomyopathy through haploinsufficiency. The mechanism that separates MPD4 from the other two is a gain of function: the ABD substitutions <strong>increase</strong> filamin C affinity for F-actin rather than destroying it (<a href="https://pubmed.ncbi.nlm.nih.gov/21620354/">PMID: 21620354</a>). Structural analysis performed for this report places all four residues in the buried core of CH2 and not at the CH1-CH2 interface, which identifies CH2 fold destabilization as the shared initiating lesion.</p>
+<p>Ten findings were recorded over five iterations, five of them original quantitative analyses rather than literature synthesis. A ClinVar audit of all 1,418 pathogenic/likely pathogenic FLNC records showed that 92.8% carry composite trait sets naming three diseases at once, so variant databases cannot establish the domain-phenotype rule and the report sources it from segregating family studies instead. A conservation and population-frequency analysis found all four residues invariant across 40 vertebrate orthologs and absent from 1.45 million gnomAD alleles. A structured phenotype comparison of 5 ABD cohorts (26 individuals) against 5 rod cohorts (46 individuals) identified aggregate-free myopathology as the feature that statistically separates the two diseases (1/4 vs 5/5, Fisher p = 0.0476), with cardiac and respiratory sparing at p = 0.0079 each. An AlphaFold structural test refuted the CH1-CH2 interface hypothesis (p = 0.398) and supported a core-packing hypothesis (p = 0.0266). An epidemiological bound from a 219-patient genotyped distal myopathy cohort in which FLNC was absent places MPD4 prevalence below 0.65 per million. A ClinicalTrials.gov query found zero interventional trials in any FLNC-related myopathy.</p>
+<hr />
+<h2>Section 1. Disease information</h2>
+<p><i class="fa-database"></i> MPD4 is an autosomal dominant Mendelian myopathy of adult onset. The clinical description is <strong>patient-derived</strong>, resting on a small number of primary family reports. The gene-level, variant-level and structural information is <strong>aggregated</strong> from ClinVar, gnomAD v4, UniProt and AlphaFold DB. The mechanistic information mixes in vitro biochemistry on recombinant ABD fragments, cell culture, non-human model organisms, and computational inference; these sources are labelled separately throughout.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Preferred name</td>
+<td>Distal myopathy 4</td>
+</tr>
+<tr>
+<td>MONDO ID</td>
+<td><a href="http://purl.obolibrary.org/obo/MONDO_0013550" target="_blank" rel="noopener noreferrer">MONDO:0013550</a></td>
+</tr>
+<tr>
+<td>OMIM</td>
+<td>614065 (phenotype); FLNC gene entry 102565</td>
+</tr>
+<tr>
+<td>Orphanet</td>
+<td><a href="https://bioregistry.io/ORPHA:603" target="_blank" rel="noopener noreferrer">ORPHA:603</a> "Distal myopathy" (parent term). MPD4 has no separate ORPHA code</td>
+</tr>
+<tr>
+<td>ICD-10</td>
+<td>G71.0 (muscular dystrophy). No MPD4-specific code</td>
+</tr>
+<tr>
+<td>ICD-11</td>
+<td>8C70.Y "Other specified muscular dystrophy". No MPD4-specific code</td>
+</tr>
+<tr>
+<td>MeSH</td>
+<td>D049288 "Distal Myopathies"; D020966 "Muscular Dystrophies". No MPD4 descriptor</td>
+</tr>
+<tr>
+<td>MedGen</td>
+<td>C3279249</td>
+</tr>
+<tr>
+<td>Synonyms</td>
+<td>Myopathy, distal, type 4; MPD4; distal ABD-filaminopathy; distal filaminopathy; filamin C-related distal myopathy; Williams distal myopathy</td>
+</tr>
+<tr>
+<td>Category</td>
+<td>Mendelian, autosomal dominant</td>
+</tr>
+<tr>
+<td>Causal gene</td>
+<td>FLNC (filamin C), <a href="https://bioregistry.io/HGNC:3756" target="_blank" rel="noopener noreferrer">HGNC:3756</a>, NCBI Gene 2318</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Disambiguation from similarly numbered diseases</h3>
+<p><i class="fa-triangle-exclamation"></i> The serial name "distal myopathy, type 4" is easy to confuse with other numbered distal myopathies that have different causal genes. MPD1 is <em>MYH7</em> (Laing distal myopathy, OMIM 160500). MPD2 is <em>MATR3</em> (OMIM 606070). MPD3 maps to 8p22-q11 and 12q13-q22 without a confirmed gene. MPD5 and MPD6 involve <em>ACTN2</em>. Only MPD4, OMIM 614065, <a href="http://purl.obolibrary.org/obo/MONDO_0013550" target="_blank" rel="noopener noreferrer">MONDO:0013550</a>, is FLNC. Every clinical statement in this report is sourced to a family carrying a confirmed FLNC ABD variant. Part of the difficulty is that FLNC itself causes several distinct diseases, which is addressed in Section 4.</p>
+<hr />
+<h2>Section 2. Etiology</h2>
+<h3>Disease causal factors</h3>
+<p>A single heterozygous missense substitution in the FLNC N-terminal actin-binding domain. The complete published allelic series:</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>cDNA (NM_001458.5)</th>
+<th>Protein</th>
+<th>Subdomain</th>
+<th>Family</th>
+<th>n affected</th>
+<th>PMID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>c.752T&gt;C</td>
+<td>p.Met251Thr</td>
+<td>CH2</td>
+<td>Australian kindred</td>
+<td>14</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/15824355/">15824355</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/21620354/">21620354</a></td>
+</tr>
+<tr>
+<td>c.577G&gt;A</td>
+<td>p.Ala193Thr</td>
+<td>CH2</td>
+<td>Italian family</td>
+<td>5</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/21620354/">21620354</a></td>
+</tr>
+<tr>
+<td>c.664A&gt;G</td>
+<td>p.Met222Val</td>
+<td>CH2</td>
+<td>Italian family</td>
+<td>4</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/30685713/">30685713</a></td>
+</tr>
+<tr>
+<td>c.608G&gt;A</td>
+<td>p.Cys203Tyr</td>
+<td>CH2</td>
+<td>French</td>
+<td>1</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/32607581/">32607581</a></td>
+</tr>
+<tr>
+<td>c.577G&gt;A</td>
+<td>p.Ala193Thr</td>
+<td>CH2</td>
+<td>Japanese siblings, independent</td>
+<td>2</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/41139502/">41139502</a></td>
+</tr>
+</tbody>
+</table></div></details>
+<p>All four residues lie within CH2 (163 to 270). No MPD4 allele has been reported in CH1 (43 to 150). The founding study established linkage in the Australian kindred to a single 18.6 Mbp region of chromosome 7 containing 151 genes, then sequenced FLNC: "<em>Sequencing of FLNC cDNA identified a c.752T&gt;C (p.Met251Thr) mutation in the N-terminal actin-binding domain (ABD); this mutation segregated with the disease and was absent in 200 controls. We identified an Italian family with the same phenotype and found a c.577G&gt;A (p.Ala193Thr) filamin C ABD mutation that segregated with the disease</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/21620354/">PMID: 21620354</a>).</p>
+<p>The p.Cys203Tyr allele is explicitly assigned to this OMIM entry: "<em>A novel heterozygous missense variant c.608G&gt;A, p.(Cys203Tyr) in the actin binding domain of FLCN was found to cause an upper limb distal myopathy (MIM #614065)</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/32607581/">PMID: 32607581</a>). The p.Met222Val allele was reported as "<em>a novel mutation in exon 3 of FLNC gene (c.A664G:p.M222V), within the N-terminal actin-binding (ABD) domain</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/30685713/">PMID: 30685713</a>).</p>
+<h3>Genetic risk factors beyond the causal variant</h3>
+<p><i class="fa-circle-question"></i> None established. No modifier locus has been mapped for MPD4. Genetic background effects are plausible given that the same p.Ala193Thr allele produces distal onset in an Italian family and proximal onset in Japanese siblings, but with 26 published patients no modifier study has been possible.</p>
+<h3>Environmental risk factors</h3>
+<p><i class="fa-circle-xmark"></i> None identified. No toxin, drug, infection or occupational exposure is implicated. Age is a determinant of expression rather than a risk factor, since onset is in the fourth decade on average. Sex shows no reported effect.</p>
+<h3>Protective factors</h3>
+<p><i class="fa-circle-xmark"></i> None identified, genetic or environmental.</p>
+<h3>Gene-environment interactions</h3>
+<p><i class="fa-lightbulb"></i> One mechanistically motivated and partly supported interaction exists: contractile activity. In zebrafish lacking filamin C, muscle fibres form normally and then dissolve in an activity-dependent manner, establishing that damage requires mechanical load rather than failure of developmental specification (<a href="https://pubmed.ncbi.nlm.nih.gov/22706277/">PMID: 22706277</a>). The human prediction, that high-load eccentric exercise accelerates MPD4 progression while the low-load tibialis anterior is spared, is untested. A parallel observation in a different filaminopathy context is that strenuous treadmill exercise significantly increased sarcomeric lesion density in heterozygous R349P desmin knock-in mice and their wild-type siblings, with the authors concluding "<em>Eccentric and high-intensity physical activity may exhibit a disease-promoting effect on skeletal muscles in desminopathy</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/40947309/">PMID: 40947309</a>).</p>
+<hr />
+<h2>Section 3. Phenotypes</h2>
+<p>The canonical description comes from the Australian kindred and is reproduced in the Italian and French families: "<em>Affected patients had a slowly progressive condition with symmetric, distal weakness and wasting of the anterior upper and posterior lower limbs, with sparing of tibialis anterior, even in advanced disease. All patients remained ambulant and there was no evidence of cardiac or respiratory muscle involvement</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/15824355/">PMID: 15824355</a>).</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>Type</th>
+<th>Onset</th>
+<th>Severity</th>
+<th>Progression</th>
+<th>Frequency</th>
+<th>HPO term</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Distal muscle weakness</td>
+<td>Clinical sign</td>
+<td>Adult, mean 32.5 y</td>
+<td>Mild to moderate</td>
+<td>Progressive over decades</td>
+<td>Defining feature</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0002460" target="_blank" rel="noopener noreferrer">HP:0002460</a></td>
+</tr>
+<tr>
+<td>Hand and forearm weakness and wasting</td>
+<td>Clinical sign</td>
+<td>Adult</td>
+<td>Moderate</td>
+<td>Progressive</td>
+<td>Usually presenting complaint</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0009005" target="_blank" rel="noopener noreferrer">HP:0009005</a></td>
+</tr>
+<tr>
+<td>Posterior calf weakness</td>
+<td>Clinical sign</td>
+<td>Adult</td>
+<td>Mild to moderate</td>
+<td>Progressive</td>
+<td>Common</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0003431" target="_blank" rel="noopener noreferrer">HP:0003431</a></td>
+</tr>
+<tr>
+<td>Tibialis anterior sparing</td>
+<td>Clinical sign</td>
+<td>Throughout</td>
+<td>n/a</td>
+<td>Persists into advanced disease</td>
+<td>Discriminating sign</td>
+<td>contrast <a href="http://purl.obolibrary.org/obo/HP_0008996" target="_blank" rel="noopener noreferrer">HP:0008996</a></td>
+</tr>
+<tr>
+<td>Distal amyotrophy</td>
+<td>Physical manifestation</td>
+<td>Adult</td>
+<td>Moderate</td>
+<td>Progressive</td>
+<td>Accompanies weakness</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0003693" target="_blank" rel="noopener noreferrer">HP:0003693</a></td>
+</tr>
+<tr>
+<td>Preserved ambulation</td>
+<td>Clinical sign</td>
+<td>Lifelong</td>
+<td>n/a</td>
+<td>Stable</td>
+<td>5/5 ABD cohorts</td>
+<td>contrast <a href="http://purl.obolibrary.org/obo/HP_0002355" target="_blank" rel="noopener noreferrer">HP:0002355</a></td>
+</tr>
+<tr>
+<td>Elevated creatine kinase</td>
+<td>Laboratory abnormality</td>
+<td>Adult</td>
+<td>Mild, normal to 2.5-4.5 × ULN</td>
+<td>Stable</td>
+<td>Variable</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0003236" target="_blank" rel="noopener noreferrer">HP:0003236</a></td>
+</tr>
+<tr>
+<td>Myopathic EMG</td>
+<td>Laboratory abnormality</td>
+<td>Adult</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>9/9 tested</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0003458" target="_blank" rel="noopener noreferrer">HP:0003458</a></td>
+</tr>
+<tr>
+<td>Increased fibre size variation</td>
+<td>Laboratory abnormality</td>
+<td>Adult</td>
+<td>Non-specific</td>
+<td>n/a</td>
+<td>Common</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0003557" target="_blank" rel="noopener noreferrer">HP:0003557</a></td>
+</tr>
+<tr>
+<td>Absent cardiac involvement</td>
+<td>Negative finding</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>0/5 ABD cohorts</td>
+<td>contrast <a href="http://purl.obolibrary.org/obo/HP_0001638" target="_blank" rel="noopener noreferrer">HP:0001638</a></td>
+</tr>
+<tr>
+<td>Absent respiratory involvement</td>
+<td>Negative finding</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>0/5 ABD cohorts</td>
+<td>contrast <a href="http://purl.obolibrary.org/obo/HP_0002747" target="_blank" rel="noopener noreferrer">HP:0002747</a></td>
+</tr>
+<tr>
+<td>Absent protein aggregates</td>
+<td>Negative pathology</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>3/4 biopsied cohorts</td>
+<td>contrast <a href="http://purl.obolibrary.org/obo/HP_0003557" target="_blank" rel="noopener noreferrer">HP:0003557</a></td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Quantified frequency against the comparator disease</h3>
+<p><i class="fa-chart-column"></i> A phenotype matrix was built covering every primary report of an FLNC ABD variant (5 cohorts, 26 individuals) and FLNC rod/Ig-domain cohorts (5 cohorts, 46 individuals). Cohort-level Fisher exact tests, permissive coding:</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>ABD</th>
+<th>Rod/Ig24</th>
+<th>Odds ratio</th>
+<th>Fisher p</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pathological protein aggregates on biopsy</td>
+<td>1/4</td>
+<td>5/5</td>
+<td>0</td>
+<td><strong>0.0476</strong></td>
+</tr>
+<tr>
+<td>Cardiac involvement</td>
+<td>0/5</td>
+<td>4/4</td>
+<td>0</td>
+<td><strong>0.0079</strong></td>
+</tr>
+<tr>
+<td>Respiratory muscle weakness</td>
+<td>0/5</td>
+<td>4/4</td>
+<td>0</td>
+<td><strong>0.0079</strong></td>
+</tr>
+<tr>
+<td>Distal weakness at onset</td>
+<td>4/5</td>
+<td>1/5</td>
+<td>16</td>
+<td>0.206</td>
+</tr>
+<tr>
+<td>Hand or anterior upper-limb involvement</td>
+<td>4/5</td>
+<td>1/5</td>
+<td>16</td>
+<td>0.206</td>
+</tr>
+<tr>
+<td>Ambulation preserved</td>
+<td>5/5</td>
+<td>1/3</td>
+<td>inf</td>
+<td>0.107</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>Onset age does not separate the groups: ABD mean 32.5 years (range 25 to 45, 4 cohorts) versus rod mean 36.2 years (range 5 to 50, 5 cohorts), Mann-Whitney U = 6.5, one-sided p = 0.229.</p>
+<p>{{figure:plot_8.png|caption=Phenotype matrix of every published FLNC actin-binding-domain cohort against FLNC rod and Ig-domain cohorts, with Fisher exact tests on the discriminating features. Aggregate-free myopathology separates the two diseases at p = 0.0476; cardiac and respiratory sparing at p = 0.0079 each; clinical distribution of weakness does not reach significance.}}</p>
+<p>A strict sensitivity analysis recoded cardiac and respiratory status as missing wherever the primary report did not explicitly assess the organ. The aggregate contrast is unchanged at 1/4 vs 5/5, p = 0.0476. Cardiac falls to 0/2 vs 4/4, p = 0.067, and respiratory to 0/1 vs 4/4, p = 0.20.</p>
+<p>{{figure:plot_9.png|caption=Sensitivity analysis recoding cardiac and respiratory status as missing where the primary report did not explicitly assess the organ. The aggregate-free myopathology contrast survives at p = 0.0476; the organ-sparing contrasts rest on a single explicitly assessed kindred and weaken to p = 0.067 and p = 0.20.}}</p>
+<p><i class="fa-triangle-exclamation"></i> The apparent sparing of heart and diaphragm, which is the practically important difference from rod-domain disease for surveillance planning, survives only in the one kindred where it was explicitly sought. It should be reported as "not observed in 14 explicitly assessed individuals" rather than as established organ sparing, and ABD carriers still warrant a baseline cardiac assessment.</p>
+<h3>Two cohorts that break the distal rule</h3>
+<p><i class="fa-scale-balanced"></i> Reported here rather than smoothed over. The p.Met222Val family had myofibrillar changes on biopsy: "<em>Muscle biopsy, performed in one subject, identified relevant myofibrillar abnormalities</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/30685713/">PMID: 30685713</a>). The Japanese p.Ala193Thr siblings began proximally in their 40s, and "<em>The younger brother was initially suspected to have spinal muscular atrophy based on electromyography findings</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/41139502/">PMID: 41139502</a>). The serial name "distal myopathy 4" names the modal presentation of the Australian and Italian kindreds. A proximal-onset FLNC-ABD patient is still MPD4.</p>
+<h3>Quality of life impact</h3>
+<p><i class="fa-circle-question"></i> Not available as a measured quantity. No formal instrument (EQ-5D, SF-36, PROMIS, INQoL, ACTIVLIM) has been applied to an MPD4 cohort. Reported impact is on manual dexterity, grip and fine motor tasks, and secondarily on walking endurance.</p>
+<hr />
+<h2>Section 4. Genetic and molecular information</h2>
+<h3>Gene and protein</h3>
+<p>FLNC, 7q32.1, 48 exons spanning 29 kb, canonical transcript NM_001458.5, protein NP_001449.3, 2725 amino acids. Domain architecture: N-terminal 1 to 42, CH1 43 to 150, CH2 163 to 270 (CH1 plus CH2 constitute the ABD, InterPro IPR001715), ROD1 comprising Ig-like repeats 1 to 15 up to residue 1761, hinge 1 at 1762 to 1793, ROD2 comprising repeats 16 to 23 up to 2600, and the Ig24 dimerization domain 2601 to 2725. The ABD is encoded by exons 2 to 5 and constitutes 270/2725 = 9.9% of the protein.</p>
+<p>{{figure:plot_7.png|caption=FLNC domain map showing distal myopathy 4 actin-binding-domain variants, myofibrillar myopathy 5 rod and dimerization-domain variants, and the alleles carried by every existing animal model. No model carries a patient ABD allele.}}</p>
+<h3>Variant classification under ACMG/AMP</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PM2</strong> absent from population databases</td>
+<td>gnomAD v4: c.608G&gt;A p.Cys203Tyr allele count 0 of 1,447,158 exome alleles; c.577G&gt;A p.Ala193Thr absent entirely</td>
+</tr>
+<tr>
+<td><strong>PM1</strong> critical functional domain</td>
+<td>ABD is a defined functional domain with a specific disease association; FLNC missense constraint is high (missense Z = 6.57, o/e missense 0.750)</td>
+</tr>
+<tr>
+<td><strong>PP3</strong> computational support</td>
+<td>All four residues invariant in 40/40 vertebrate FLNC orthologs; conserved in paralogs FLNA (P21333) and FLNB (O75369)</td>
+</tr>
+<tr>
+<td><strong>PP1</strong> co-segregation</td>
+<td>Demonstrated in the Australian and both Italian kindreds</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>ClinVar GRCh38 coordinates: p.Ala193Thr = chr7:128835550, classified Pathogenic/Likely pathogenic with multiple submitters and no conflicts; p.Cys203Tyr = chr7:128837166, Likely pathogenic.</p>
+<h3>Conservation and constraint</h3>
+<p><i class="fa-dna"></i> 40 FLNC orthologous sequences (2500 to 2900 aa) spanning primates, rodents, carnivores, cetaceans, bats, monotremes (<em>Ornithorhynchus anatinus</em>), reptiles (<em>Podarcis muralis</em>, <em>Pogona vitticeps</em>, <em>Chrysemys picta</em>), amphibians (<em>Leptobrachium leishanense</em>, <em>Microcaecilia unicolor</em>) and teleosts (<em>Lates calcarifer</em>, <em>Oncorhynchus kisutch</em>) were retrieved from UniProt and residues mapped to human Q14315 by unique flanking k-mer anchoring. Ala193, Cys203, Met222 and Met251 are identical in 40/40 orthologs (100%). Arg269 is conserved in 35/36 (97%, lysine in <em>Microcaecilia unicolor</em>). The same four residues occupy the aligned positions in human FLNA and FLNB.</p>
+<p>{{figure:plot_6.png|caption=Conservation of the five FLNC CH2 residues mutated in distal myopathy 4 across all available vertebrate FLNC orthologs and the FLNA and FLNB paralogs. Ala193, Cys203, Met222 and Met251 are invariant in 40 of 40 orthologs.}}</p>
+<p>{{figure:plot_5.png|caption=k-mer anchored cross-species and cross-paralog conservation of the FLNC CH2 residues. Unique flanking k-mer anchoring replaced an earlier hand-written alignment that a mouse-ortholog sanity check showed to be unreliable.}}</p>
+<p>{{figure:plot_4.png|caption=Earlier Needleman-Wunsch alignment of filamin actin-binding domains, retained to document the methodological correction. A sanity check against the mouse ortholog revealed errors in this alignment, which motivated the k-mer anchoring approach used for the final conservation call.}}</p>
+<p>Gene-level constraint from gnomAD: pLI = 0.99999954, o/e LoF = 0.358 (90% CI 0.302 to 0.426), LoF Z = 8.69, missense Z = 6.57, o/e missense = 0.750. <i class="fa-triangle-exclamation"></i> The near-complete intolerance to loss of function is relevant to the separate truncating-variant cardiomyopathy phenotype, not to MPD4, which is a gain of function.</p>
+<h3>Variant type and origin</h3>
+<p>Missense, single nucleotide substitution, germline. No somatic MPD4 variant is reported. No MPD4 case is attributable to a repeat expansion, aneuploidy, translocation or inversion, so karyotype, FISH and chromosomal microarray are uninformative. One structural variant has recently been described in FLNC causing distal myopathy, an insertion of two inverted fragments from intron 2 into exon 3 producing a frameshift, identified by family-based genome sequencing in a family where two relatives had initially been given referral diagnoses of Charcot-Marie-Tooth disease and amyotrophic lateral sclerosis (<a href="https://pubmed.ncbi.nlm.nih.gov/42244138/">PMID: 42244138</a>). That variant is a frameshift and therefore falls into the truncating class rather than the ABD missense class, but it maps to the ABD-encoding exons and widens the mutational spectrum of FLNC distal disease.</p>
+<h3>Functional consequence: gain of function</h3>
+<p><i class="fa-circle-check"></i> "<em>The two filamin C ABD mutations increase actin-binding affinity in a manner similar to filamin A and filamin B ABD mutations</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/21620354/">PMID: 21620354</a>). This is the single most important mechanistic fact about MPD4. Cell-culture expression of the p.Met251Thr ABD also showed reduced nuclear localization. The gain-of-function direction means gene replacement or FLNC upregulation is mechanistically inappropriate as a therapy.</p>
+<p>Structural precedent exists in the paralog filamin B, where disease substitutions in CH2 raise actin affinity without collapsing the fold: "<em>The conservation of tertiary structure in the presence of these mutations shows that the compact ABD conformation is stable to the sequence substitutions</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/19505475/">PMID: 19505475</a>). The homologous FLNB substitutions W148R and M202V lower melting temperature by 6 to 7 degrees C while retaining the compact CH1-CH2 arrangement.</p>
+<h3>Genotype-phenotype correlation by domain</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>FLNC region</th>
+<th>Variant class</th>
+<th>Disease</th>
+<th>OMIM</th>
+<th>Mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ABD (CH1-CH2, 43 to 270)</td>
+<td>Missense</td>
+<td>Distal myopathy 4</td>
+<td>614065</td>
+<td>Gain of F-actin affinity</td>
+</tr>
+<tr>
+<td>ROD1, ROD2, Ig24</td>
+<td>Missense, in-frame</td>
+<td>Myofibrillar myopathy 5</td>
+<td>609524</td>
+<td>Ig misfolding, aggregation</td>
+</tr>
+<tr>
+<td>Anywhere</td>
+<td>Truncating (nonsense, frameshift, splice)</td>
+<td>Arrhythmogenic / dilated cardiomyopathy</td>
+<td>617047</td>
+<td>Haploinsufficiency</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>A review covering the full filaminopathy spectrum states the distinction directly: FLNC mutations "<em>were also found in families with a distal myopathy phenotype, caused either by mutations in the actin-binding domain of FLNc that result in increased actin-binding and non-specific myopathic abnormalities without myofibrillar myopathy pathology, or a nonsense mutation in the rod domain that leads to RNA instability, haploinsufficiency</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/23109048/">PMID: 23109048</a>).</p>
+<h3><i class="fa-circle-xmark"></i> ClinVar cannot demonstrate this rule</h3>
+<p>All 1,418 pathogenic/likely pathogenic FLNC records were retrieved via NCBI E-utilities and parsed for protein position, variant class and trait set. 1,316 of 1,418 (92.8%) carry a composite trait set naming distal myopathy, myofibrillar myopathy and cardiomyopathy together. Only 4 variants are annotated distal myopathy exclusively, 92 cardiomyopathy exclusively, 4 myofibrillar exclusively. Using the composite annotations, the apparent ABD share did not differ between "distal myopathy annotated" and "cardiomyopathy annotated" sets (Fisher OR = 1.56, p = 0.555). Using the phenotype-exclusive subsets the comparison is underpowered (n = 4 vs 74; missense share 75% vs 29.7%, OR = 7.09, p = 0.094), directionally consistent with the published rule but not significant. Separately, missense and truncating P/LP variants distribute across FLNC in proportion to domain length, with no ABD enrichment of missense over truncating (63/685 = 9.2% vs 49/508 = 9.6%, OR = 0.95, p = 0.841).</p>
+<p>{{figure:plot_1.png|caption=Test of whether ClinVar FLNC variants annotated with distal myopathy cluster in the actin-binding domain relative to cardiomyopathy-annotated variants. Composite trait sets destroy the phenotype signal: Fisher OR = 1.56, p = 0.555.}}</p>
+<p>{{figure:plot_2.png|caption=Restricting ClinVar FLNC pathogenic variants to phenotype-exclusive trait sets. Only 4 variants are distal-myopathy-exclusive against 74 cardiomyopathy-exclusive, leaving the comparison underpowered at p = 0.094 despite a directionally correct odds ratio of 7.09.}}</p>
+<p>{{figure:plot_3.png|caption=Composition of the 1,418 pathogenic and likely pathogenic ClinVar FLNC records: trait-set composition, variant classes, and positional distribution relative to the actin-binding domain. Missense and truncating variants distribute in proportion to domain length with no ABD enrichment (OR = 0.95, p = 0.841).}}</p>
+<p><i class="fa-triangle-exclamation"></i> Practical consequence for anyone populating a knowledge base: ClinVar classification is evidence of pathogenicity only, not of which FLNC phenotype a variant produces. Most of the 74 ABD missense P/LP variants in ClinVar are not demonstrated MPD4 alleles. A laboratory report naming all three diseases for an ABD missense variant should not be read as predicting cardiac disease.</p>
+<h3>Modifier genes</h3>
+<p><i class="fa-circle-question"></i> None established for MPD4. Candidates on mechanistic grounds, all untested in this disease: <em>BAG3</em>, <em>CRYAB</em>, <em>HSPB7</em>, <em>HSPB8</em>, <em>SYNPO2</em>, <em>XIRP1</em>, <em>XIRP2</em>, <em>PGM5</em> (aciculin).</p>
+<h3>Epigenetic information and chromosomal abnormalities</h3>
+<p><i class="fa-circle-xmark"></i> Not available and not applicable respectively. No methylation, histone or chromatin study of MPD4 muscle exists. No large-scale genetic change causes MPD4.</p>
+<hr />
+<h2>Section 5. Environmental information</h2>
+<p><i class="fa-circle-xmark"></i> <strong>Environmental factors.</strong> None implicated. No toxin, radiation, pollutant or occupational exposure is associated with MPD4 in any report.</p>
+<p><strong>Lifestyle factors.</strong> Mechanical loading is the only candidate, supported by activity-dependent fibre dissolution in filamin C-deficient zebrafish (<a href="https://pubmed.ncbi.nlm.nih.gov/22706277/">PMID: 22706277</a>) and by exercise-induced lesion formation in a related myofibrillar myopathy mouse model (<a href="https://pubmed.ncbi.nlm.nih.gov/40947309/">PMID: 40947309</a>). No human exercise study exists in MPD4. Statins and other myotoxic drugs are a general confounder in any myopathy workup and should be excluded at diagnosis; no statin-MPD4 interaction is documented.</p>
+<p><strong>Infectious agents.</strong> <i class="fa-circle-xmark"></i> Not applicable. No pathogen causes or triggers MPD4.</p>
+<hr />
+<h2>Section 6. Mechanism and pathophysiology</h2>
+<h3>6.1 The causal chain</h3>
+<p>Evidence type is given for every step. Steps marked <strong>[INFERRED]</strong> have no direct experimental demonstration in MPD4 and are stated as hypotheses.</p>
+<ol>
+<li>
+<p><strong>A heterozygous missense variant arises in FLNC exons 3 to 5</strong>, substituting Ala193, Cys203, Met222 or Met251. <em>Evidence: human genetics, segregation in 5 families (<a href="https://pubmed.ncbi.nlm.nih.gov/21620354/">PMID: 21620354</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/30685713/">30685713</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/32607581/">32607581</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/41139502/">41139502</a>).</em>
+   → This <strong>results in</strong> step 2.</p>
+</li>
+<li>
+<p><strong>The substitution replaces a buried core-packing residue of the CH2 subdomain.</strong> Burial counts of 22, 24, 22 and 21 neighbouring residues within 10 Å against a CH2 median of 18.5 (Mann-Whitney U = 339.5, one-sided p = 0.0266). Each substitution imposes a large volume change (A193T +28 Å³, C203Y +85 Å³, M222V -23 Å³, M251T -47 Å³) and, in three of four, a large hydropathy drop (-2.5, -3.8, -2.6). <em>Evidence: computational, this work (AlphaFold AF-Q14315-2-F1-model_v6).</em>
+   → This <strong>leads to</strong> step 3.</p>
+</li>
+<li>
+<p><strong>Core repacking destabilizes the CH2 fold, loosening the closed, autoinhibited CH1-CH2 arrangement.</strong> <strong>[INFERRED]</strong> <em>No thermodynamic or hydrogen-deuterium exchange measurement on mutant FLNC CH2 has been published. The inference follows the established model for tandem CH domains in which CH2 occludes the CH1 actin-binding surface, and the measured 6 to 7 degree C melting-temperature drop for homologous FLNB CH2 substitutions (<a href="https://pubmed.ncbi.nlm.nih.gov/19505475/">PMID: 19505475</a>).</em>
+   → This <strong>results in</strong> step 4.</p>
+</li>
+<li>
+<p><strong>The exposed CH1 surface raises filamin C affinity for F-actin.</strong> <em>Evidence: in vitro co-sedimentation with recombinant mutant ABD (<a href="https://pubmed.ncbi.nlm.nih.gov/21620354/">PMID: 21620354</a>). This is a measured gain of function.</em>
+   → This <strong>leads to</strong> steps 5 and 5b.</p>
+</li>
+<li>
+<p><strong>Higher-affinity binding slows filamin C exchange at the Z-disc.</strong> <strong>[INFERRED]</strong> <em>No FRAP or turnover measurement in MPD4 muscle exists.</em></p>
+</li>
+</ol>
+<p><strong>5b. The ABD pool available to the nucleus falls.</strong> <em>Evidence: reduced nuclear localization of the mutant ABD in cultured cells (<a href="https://pubmed.ncbi.nlm.nih.gov/21620354/">PMID: 21620354</a>). The downstream consequence of losing nuclear filamin C is unknown and supports no clinical claim here.</em>
+   → Step 5 <strong>causes</strong> step 6.</p>
+<ol>
+<li>
+<p><strong>Impaired detach-and-reattach cycling degrades the mechanical coupling between the Z-disc, the thin filament, and the sarcolemmal integrin and sarcoglycan complexes.</strong> <strong>[INFERRED]</strong> <em>The necessity of the actin link is demonstrated: "F93A/L98E mutations completely disrupted FLNC-actin interaction while preserving FLNC's ability to interact with other binding partners ITGB1 (β1 integrin) and γ-SAG (γ-sarcoglycan), as well as maintaining FLNC subcellular localization" and "Loss of FLNC-actin interaction in embryonic cardiomyocytes resulted in embryonic lethality and cardiac developmental defects" (<a href="https://pubmed.ncbi.nlm.nih.gov/37492967/">PMID: 37492967</a>). That allele removes actin binding whereas MPD4 increases it, so it establishes necessity of the interaction, not the MPD4 mechanism.</em>
+   → This <strong>results in</strong> step 7.</p>
+</li>
+<li>
+<p><strong>Repeated contraction produces cumulative myofibrillar injury without misfolded-Ig aggregation.</strong> <em>Evidence: activity-dependent fibre dissolution in filamin C-null zebrafish (<a href="https://pubmed.ncbi.nlm.nih.gov/22706277/">PMID: 22706277</a>); aggregate-free human ABD pathology, "The second variant associated with mutations in the actin-binding domain of filamin C is characterized by weakness of distal muscles and morphologically by non-specific myopathic features" (<a href="https://pubmed.ncbi.nlm.nih.gov/22961544/">PMID: 22961544</a>); 1/4 vs 5/5 aggregates, Fisher p = 0.0476, this work.</em>
+   → This <strong>causes</strong> step 8.</p>
+</li>
+<li>
+<p><strong>The muscles under the highest sustained mechanical load fail first: anterior forearm and intrinsic hand muscles, and the posterior calf, with tibialis anterior spared.</strong> <em>Evidence: human clinical, 14-member kindred (<a href="https://pubmed.ncbi.nlm.nih.gov/15824355/">PMID: 15824355</a>). The load explanation for the specific muscle selectivity is </em><em>[INFERRED]</em><em>: no load measurement or fibre-type analysis across MPD4-affected and MPD4-spared muscles has been done.</em>
+   → This <strong>produces</strong> step 9.</p>
+</li>
+<li>
+<p><strong>Slowly progressive distal myopathy with preserved ambulation, CK normal to mildly raised, and no cardiac or respiratory failure.</strong> <em>Evidence: human clinical (<a href="https://pubmed.ncbi.nlm.nih.gov/15824355/">PMID: 15824355</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/21620354/">21620354</a>).</em></p>
+</li>
+</ol>
+<p>{{figure:plot_13.png|caption=Causal chain for distal myopathy 4 from the CH2 core packing defect to hand and posterior-leg weakness. Demonstrated steps are distinguished from inferred steps, and the branches to rod-domain myofibrillar myopathy 5 and truncating-variant cardiomyopathy are shown.}}</p>
+<pre><code class="language-dot">digraph mpd4 {
+  rankdir=TB;
+  &quot;FLNC missense\nexons 3-5&quot; -&gt; &quot;Buried CH2\ncore-packing residue\nreplaced&quot;;
+  &quot;Buried CH2\ncore-packing residue\nreplaced&quot; -&gt; &quot;CH2 fold\ndestabilised&quot; [style=dashed];
+  &quot;CH2 fold\ndestabilised&quot; -&gt; &quot;CH1 actin surface\nexposed&quot; [style=dashed];
+  &quot;CH1 actin surface\nexposed&quot; -&gt; &quot;Increased F-actin\naffinity&quot;;
+  &quot;Increased F-actin\naffinity&quot; -&gt; &quot;Slowed Z-disc\nexchange&quot; [style=dashed];
+  &quot;Increased F-actin\naffinity&quot; -&gt; &quot;Reduced nuclear\nABD pool&quot;;
+  &quot;Slowed Z-disc\nexchange&quot; -&gt; &quot;Impaired\nmechanotransduction&quot; [style=dashed];
+  &quot;Impaired\nmechanotransduction&quot; -&gt; &quot;Contraction-dependent\ninjury, no aggregates&quot;;
+  &quot;Contraction-dependent\ninjury, no aggregates&quot; -&gt; &quot;Hand, forearm,\nposterior calf weakness&quot;;
+  &quot;Hand, forearm,\nposterior calf weakness&quot; -&gt; &quot;Distal myopathy 4\nambulation preserved&quot;;
+
+  &quot;FLNC rod / Ig24\nmissense&quot; -&gt; &quot;Ig fold\ndestabilised&quot;;
+  &quot;Ig fold\ndestabilised&quot; -&gt; &quot;Desmin + myotilin\naggregates&quot;;
+  &quot;Desmin + myotilin\naggregates&quot; -&gt; &quot;HSPB7 loss,\nCASA failure&quot;;
+  &quot;HSPB7 loss,\nCASA failure&quot; -&gt; &quot;Myofibrillar myopathy 5\ncardiac + respiratory&quot;;
+
+  &quot;FLNC truncating\nvariant&quot; -&gt; &quot;Nonsense-mediated\ndecay&quot;;
+  &quot;Nonsense-mediated\ndecay&quot; -&gt; &quot;Haploinsufficiency&quot;;
+  &quot;Haploinsufficiency&quot; -&gt; &quot;Arrhythmogenic /\ndilated cardiomyopathy&quot;;
+}
+</code></pre>
+<h3>6.2 Structural evidence for step 2, and two refuted alternatives</h3>
+<p><i class="fa-microscope"></i> Computational analysis on the AlphaFold model of human filamin C (AF-Q14315-2-F1-model_v6, 2692 residues). Numbering was verified against canonical Q14315 by confirming Ala193, Cys203, Met222, Met251 and Arg269 at the expected positions before any inference was drawn. Model confidence at the four sites is high (pLDDT 90.9, 84.9, 94.3, 93.6; ABD mean 85.1 against 75.1 for the whole model). Arg269 sits in the disordered CH2-ROD1 linker at pLDDT 48.4 and was excluded.</p>
+<p><strong>Test 1, three-dimensional clustering.</strong> Mean pairwise Cβ distance among the four sites is 14.13 Å (maximum 20.98 Å). Against 20,000 random quartets drawn from the whole ABD this is significant (p = 0.0238, null mean 25.12 Å). Against 20,000 random quartets drawn from CH2 alone it is not (p = 0.185, null mean 17.11 Å). <i class="fa-circle-xmark"></i> The apparent clustering is explained entirely by all four residues lying in CH2. They do not form a discrete surface patch.</p>
+<p><strong>Test 2, the CH1-CH2 interface hypothesis.</strong> Minimum distance to any CH1 residue is 16.25 Å (Ala193), 19.25 Å (Cys203), 12.38 Å (Met222) and 6.67 Å (Met251), against a CH2 background median of 15.24 Å (IQR 10.3 to 18.5). Mann-Whitney one-sided U = 199.0, p = 0.398. <i class="fa-circle-xmark"></i> The variant sites are not closer to CH1 than CH2 residues in general. Only Met251 makes interface contact.</p>
+<p>{{figure:plot_10.png|caption=AlphaFold structural analysis of the filamin C actin-binding domain. After verifying residue numbering, the four distal myopathy 4 sites show no CH2-specific three-dimensional clustering (p = 0.185 against CH2 quartets) and no proximity to the CH1-CH2 interface (p = 0.398), refuting the simplest version of the interface hypothesis.}}</p>
+<p><strong>Test 3, the burial hypothesis.</strong> Neighbours with Cβ within 10 Å number 22, 24, 22 and 21 for the four sites, against a CH2 background median of 18.5 (IQR 13 to 21, range 3 to 29), placing them at the 75th, 86th, 75th and 64th percentiles. Mann-Whitney one-sided U = 339.5, p = 0.0266. <i class="fa-circle-check"></i> Every wild-type residue is hydrophobic or a thiol (Kyte-Doolittle +1.8, +2.5, +1.9, +1.9), and each substitution either over-stuffs the core (A193T +28 Å³, C203Y +85 Å³) or hollows it (M222V -23 Å³, M251T -47 Å³). Both directions destabilize a folded domain.</p>
+<p>{{figure:plot_11.png|caption=The four distal myopathy 4 residues are buried in the CH2 hydrophobic core, at the 64th to 86th percentile of CH2 burial (Mann-Whitney p = 0.0266). Local fold destabilization, not direct CH1 contact, is the shared initiating lesion.}}</p>
+<p>This explains why MPD4 produces no protein aggregates. A destabilized CH2 within an otherwise intact 2725-residue protein that still localizes to the Z-disc is a different lesion from a destabilized Ig domain in the rod that becomes an aggregation seed. CH2 is also the shared mutational target across the filamin family: in filamin B, "<em>Primary variants in FLNB mostly occur in the domain (CH2) and surrounding the hinge-1 region</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/33255942/">PMID: 33255942</a>).</p>
+<h3>6.3 Branches to the other FLNC diseases</h3>
+<p><strong>Branch A, rod and Ig24 missense or in-frame variants.</strong> These destabilize an individual Ig-like fold. The misfolded repeat seeds aggregation that recruits desmin, myotilin and other Z-disc proteins. Biophysical work on the C-terminal fragment shows the mechanism directly: the ΔPGL and W2710X mutations "<em>exposed a hydrophobic groove in the 24th domain thereby reducing their interaction with HspB7</em>", and W2710X "<em>formed either monomers or aggregates</em>" where wild type formed dimers (<a href="https://pubmed.ncbi.nlm.nih.gov/40564978/">PMID: 40564978</a>). In the W2711X knock-in mouse, "<em>the expression of heat shock protein beta-7 (HSPB7) is almost completely abolished</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/32887649/">PMID: 32887649</a>). Clinically this gives proximal onset, aggregates, and cardiac and respiratory failure: "<em>Slowly progressive muscle weakness was mostly pronounced proximally, initially affecting the lower extremities and involving the upper extremities in the course of disease progression</em>" and "<em>Patients frequently developed respiratory muscle weakness. About one-third of the patients showed cardiac abnormalities comprising conduction blocks, tachycardia, diastolic dysfunction and left ventricular hypertrophy</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/18055494/">PMID: 18055494</a>).</p>
+<p><strong>Branch B, truncating variants anywhere in FLNC.</strong> Nonsense-mediated decay gives haploinsufficiency and arrhythmogenic or dilated cardiomyopathy. "<em>New evidence indicates that loss-of-function mutations in filamin C (FLNC) contribute to DCM and portend high risk of ventricular arrhythmia</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/33040239/">PMID: 33040239</a>). In a 534-patient multicentre DCM cohort, "<em>FLNC, LMNA, DSP, and PLN variants were linked to arrhythmias</em>" and "<em>LMNA, FLNC, and BAG3 variants had the highest risk for heart failure and arrhythmogenic adverse outcomes</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/40938777/">PMID: 40938777</a>). This is the commonest clinical context in which FLNC is sequenced today and explains why ClinVar trait annotations are dominated by cardiomyopathy.</p>
+<h3>6.4 Molecular pathways and cellular processes</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Process</th>
+<th>GO term</th>
+<th>Relevance to MPD4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Actin filament binding</td>
+<td><a href="http://purl.obolibrary.org/obo/GO_0051015" target="_blank" rel="noopener noreferrer">GO:0051015</a></td>
+<td>Directly altered, gain of affinity</td>
+</tr>
+<tr>
+<td>Actin filament bundle assembly</td>
+<td><a href="http://purl.obolibrary.org/obo/GO_0051017" target="_blank" rel="noopener noreferrer">GO:0051017</a></td>
+<td>Downstream of altered cross-linking</td>
+</tr>
+<tr>
+<td>Z disc</td>
+<td><a href="http://purl.obolibrary.org/obo/GO_0030018" target="_blank" rel="noopener noreferrer">GO:0030018</a></td>
+<td>Primary localization of filamin C</td>
+</tr>
+<tr>
+<td>Actin filament</td>
+<td><a href="http://purl.obolibrary.org/obo/GO_0005884" target="_blank" rel="noopener noreferrer">GO:0005884</a></td>
+<td>Binding partner</td>
+</tr>
+<tr>
+<td>Structural constituent of muscle</td>
+<td><a href="http://purl.obolibrary.org/obo/GO_0008307" target="_blank" rel="noopener noreferrer">GO:0008307</a></td>
+<td>Molecular function of filamin C</td>
+</tr>
+<tr>
+<td>Structural molecule activity conferring elasticity</td>
+<td><a href="http://purl.obolibrary.org/obo/GO_0097493" target="_blank" rel="noopener noreferrer">GO:0097493</a></td>
+<td>Mechanical function</td>
+</tr>
+<tr>
+<td>Cell-matrix adhesion</td>
+<td><a href="http://purl.obolibrary.org/obo/GO_0007160" target="_blank" rel="noopener noreferrer">GO:0007160</a></td>
+<td>Via ITGB1 and sarcoglycan links</td>
+</tr>
+<tr>
+<td>Chaperone-mediated autophagy</td>
+<td><a href="http://purl.obolibrary.org/obo/GO_0061684" target="_blank" rel="noopener noreferrer">GO:0061684</a></td>
+<td>Central to branch A, hypothetical in MPD4</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>The chaperone-assisted selective autophagy (CASA) pathway, mediated by BAG3, HSPB8 and HSPA8, maintains filamin C turnover under mechanical stress. BAG3 functions as a scaffold linking Hsp70 and small heat shock proteins to signalling components, and the Hsp70-BAG3 module "<em>serves as a sensor of a mechanical force during mechanotransduction</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/34297413/">PMID: 34297413</a>). HSPB7 controls actin filament assembly through filamin C (<a href="https://pubmed.ncbi.nlm.nih.gov/36171660/">PMID: 36171660</a>). SYNPO2 isoforms act as adapters engaged in filamin C proteostasis under mechanical stress, with SYNPO2e dynamically transferred into filamin C-containing myofibrillar lesions and recruiting BAG3 into them, data that provide "<em>evidence for a role of myofibrillar lesions as a transient quality control compartment essential to prevent and repair contraction-induced myofibril damage in muscle</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/34637763/">PMID: 34637763</a>). Aciculin (PGM5) interacts with filamin C and Xin, colocalizes at intercalated discs and myotendinous junctions, and its knockdown in myotubes "<em>led to failure in myofibril assembly, alignment and membrane attachment, and a massive reduction in myofibril number</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/24963132/">PMID: 24963132</a>). Filamin C is also a substrate of the cardiac-enriched F-box protein Fbxl22 for proteasome-dependent degradation (<a href="https://pubmed.ncbi.nlm.nih.gov/22972877/">PMID: 22972877</a>).</p>
+<p><i class="fa-triangle-exclamation"></i> None of this pathway biology has been shown to be perturbed in MPD4. It is the mechanism of branch A, where aggregates form. In MPD4 there are no aggregates to clear.</p>
+<h3>6.5 Other mechanism categories</h3>
+<p><strong>Protein dysfunction.</strong> Altered binding affinity of a structural cross-linker. Not enzymatic loss, not catalytic.</p>
+<p><strong>Metabolic changes.</strong> <i class="fa-circle-xmark"></i> None characterised in MPD4. Not available.</p>
+<p><strong>Immune system involvement.</strong> <i class="fa-circle-xmark"></i> Absent. Biopsies show no inflammatory infiltrate (<a href="https://pubmed.ncbi.nlm.nih.gov/15824355/">PMID: 15824355</a>).</p>
+<p><strong>Tissue damage mechanisms.</strong> Mechanical injury with fibre size variation, internal nuclei, increased endomysial connective tissue and fatty replacement. No oxidative stress, ischaemia or necrosis mechanism documented in MPD4.</p>
+<p><strong>Biochemical abnormalities.</strong> Serum creatine kinase normal to roughly 2.5 to 4.5 times the upper limit of normal, lower than in most dystrophies.</p>
+<p><strong>Epigenetic changes.</strong> <i class="fa-circle-xmark"></i> Not studied. Not available.</p>
+<h3>6.6 Molecular profiling and advanced technologies</h3>
+<p><i class="fa-circle-xmark"></i> <strong>No MPD4-specific dataset exists in any omics modality.</strong> No transcriptomic, proteomic, metabolomic, lipidomic, single-cell, spatial or multi-omic study has been performed on MPD4 muscle. No CRISPR or RNAi screen has used FLNC ABD variants as a readout.</p>
+<p>Informative by contrast, proteomic work on the related diseases exists. An iPSC-derived myogenic platform carrying two truncating FLNc variants (p.Q1662X, p.Y2704X) shows "<em>poor sarcomeric organization and hallmarks of filaminopathies, including protein aggregation and proteostatic dysfunction, marked by elevated aggresome formation and an increased basal autophagic flux</em>", with three-dimensional musculoids identifying new disease-associated proteins in ER stress and protein folding such as DNAJC10 (<a href="https://pubmed.ncbi.nlm.nih.gov/41680819/">PMID: 41680819</a>). Laser capture microdissection of myotendinous junctions has identified filamin C among the z-disc costameric ligands enriched there (<a href="https://pubmed.ncbi.nlm.nih.gov/25071420/">PMID: 25071420</a>).</p>
+<p><i class="fa-lightbulb"></i> Because MPD4 selects specific muscles and spares tibialis anterior, spatial or single-nucleus profiling of affected and spared muscle from the same patient is the single most informative omics experiment not yet performed.</p>
+<hr />
+<h2>Section 7. Anatomical structures affected</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Structure</th>
+<th>Ontology term</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Organ system</td>
+<td>Musculoskeletal system</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0002204" target="_blank" rel="noopener noreferrer">UBERON:0002204</a></td>
+<td>Affected</td>
+</tr>
+<tr>
+<td>Organ</td>
+<td>Skeletal muscle</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0001134" target="_blank" rel="noopener noreferrer">UBERON:0001134</a></td>
+<td>Affected</td>
+</tr>
+<tr>
+<td>Tissue</td>
+<td>Forearm muscle, anterior compartment</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0001500" target="_blank" rel="noopener noreferrer">UBERON:0001500</a></td>
+<td>Affected, early</td>
+</tr>
+<tr>
+<td>Tissue</td>
+<td>Intrinsic hand muscles</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0001497" target="_blank" rel="noopener noreferrer">UBERON:0001497</a></td>
+<td>Affected, early</td>
+</tr>
+<tr>
+<td>Tissue</td>
+<td>Gastrocnemius</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0001388" target="_blank" rel="noopener noreferrer">UBERON:0001388</a></td>
+<td>Affected</td>
+</tr>
+<tr>
+<td>Tissue</td>
+<td>Soleus</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0011907" target="_blank" rel="noopener noreferrer">UBERON:0011907</a></td>
+<td>Affected</td>
+</tr>
+<tr>
+<td>Tissue</td>
+<td>Tibialis anterior</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0001385" target="_blank" rel="noopener noreferrer">UBERON:0001385</a></td>
+<td><strong>Spared</strong></td>
+</tr>
+<tr>
+<td>Tissue</td>
+<td>Myocardium</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0002349" target="_blank" rel="noopener noreferrer">UBERON:0002349</a></td>
+<td>Not involved in ABD families</td>
+</tr>
+<tr>
+<td>Tissue</td>
+<td>Diaphragm</td>
+<td><a href="http://purl.obolibrary.org/obo/UBERON_0001103" target="_blank" rel="noopener noreferrer">UBERON:0001103</a></td>
+<td>Not involved in ABD families</td>
+</tr>
+<tr>
+<td>Cell</td>
+<td>Skeletal muscle fibre</td>
+<td><a href="http://purl.obolibrary.org/obo/CL_0000188" target="_blank" rel="noopener noreferrer">CL:0000188</a></td>
+<td>Primary target</td>
+</tr>
+<tr>
+<td>Cell</td>
+<td>Skeletal muscle myoblast / satellite cell</td>
+<td><a href="http://purl.obolibrary.org/obo/CL_0000515" target="_blank" rel="noopener noreferrer">CL:0000515</a> / <a href="http://purl.obolibrary.org/obo/CL_0000594" target="_blank" rel="noopener noreferrer">CL:0000594</a></td>
+<td>Not characterised</td>
+</tr>
+<tr>
+<td>Subcellular</td>
+<td>Z disc</td>
+<td><a href="http://purl.obolibrary.org/obo/GO_0030018" target="_blank" rel="noopener noreferrer">GO:0030018</a></td>
+<td>Primary localization</td>
+</tr>
+<tr>
+<td>Subcellular</td>
+<td>Sarcomere</td>
+<td><a href="http://purl.obolibrary.org/obo/GO_0030017" target="_blank" rel="noopener noreferrer">GO:0030017</a></td>
+<td>Affected</td>
+</tr>
+<tr>
+<td>Subcellular</td>
+<td>Myotendinous junction</td>
+<td><a href="http://purl.obolibrary.org/obo/GO_0005927" target="_blank" rel="noopener noreferrer">GO:0005927</a></td>
+<td>Filamin C relocalizes here in branch A</td>
+</tr>
+<tr>
+<td>Subcellular</td>
+<td>Costamere</td>
+<td><a href="http://purl.obolibrary.org/obo/GO_0043034" target="_blank" rel="noopener noreferrer">GO:0043034</a></td>
+<td>Mechanical coupling</td>
+</tr>
+<tr>
+<td>Subcellular</td>
+<td>Sarcolemma</td>
+<td><a href="http://purl.obolibrary.org/obo/GO_0042383" target="_blank" rel="noopener noreferrer">GO:0042383</a></td>
+<td>Via ITGB1, sarcoglycan</td>
+</tr>
+<tr>
+<td>Subcellular</td>
+<td>Nucleus</td>
+<td><a href="http://purl.obolibrary.org/obo/GO_0005634" target="_blank" rel="noopener noreferrer">GO:0005634</a></td>
+<td>Reduced mutant ABD localization</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Secondary organ involvement.</strong> None in MPD4. This is the practical difference from branch A, where cardiac conduction disease, diastolic dysfunction and respiratory muscle weakness are common.</p>
+<p><strong>Lateralization.</strong> Bilateral and symmetric in all reported families (<a href="https://pubmed.ncbi.nlm.nih.gov/15824355/">PMID: 15824355</a>). <i class="fa-triangle-exclamation"></i> Asymmetric weakness argues against MPD4 and toward an acquired cause, particularly inclusion body myositis.</p>
+<hr />
+<h2>Section 8. Temporal development</h2>
+<p><strong>Onset age.</strong> Adult. Mean 32.5 years across the five ABD families, range 25 to 45. The latest reported onset is in the fifth decade (Japanese siblings, <a href="https://pubmed.ncbi.nlm.nih.gov/41139502/">PMID: 41139502</a>). No congenital or childhood-onset ABD case is published.</p>
+<p><strong>Onset pattern.</strong> Insidious and chronic. Patients typically notice reduced grip or difficulty with fine manipulation over months to years.</p>
+<p><strong>Disease stages.</strong> <i class="fa-circle-question"></i> No formal staging system exists. An informal description from the family reports:</p>
+<ol>
+<li>Presymptomatic, with possible mild CK elevation.</li>
+<li>Early: hand weakness, reduced grip, difficulty with fine manipulation; calf wasting sometimes noticed first.</li>
+<li>Established: visible wasting of forearms and calves, reduced walking endurance, independent ambulation preserved.</li>
+<li>Advanced: marked distal wasting with tibialis anterior still functioning, so foot drop is uncharacteristic. No published patient has progressed beyond preserved ambulation.</li>
+</ol>
+<p><strong>Progression rate.</strong> Slow, over decades. <i class="fa-circle-xmark"></i> No quantitative natural history study with repeated strength or MRI measurement exists. This is one of three major gaps identified in this report.</p>
+<p><strong>Course pattern.</strong> Chronic progressive. No relapsing, remitting, episodic or fluctuating pattern reported.</p>
+<p><strong>Duration.</strong> Chronic and lifelong.</p>
+<p><strong>Remission.</strong> <i class="fa-circle-xmark"></i> None reported, spontaneous or treatment-induced. Not applicable.</p>
+<p><strong>Critical periods.</strong> <i class="fa-clock"></i> None identified in humans. In zebrafish, filamin C is dispensable for fibre specification and becomes necessary once contractile activity begins (<a href="https://pubmed.ncbi.nlm.nih.gov/22706277/">PMID: 22706277</a>), which suggests the vulnerable window opens with mechanical loading rather than during myogenesis. If this transfers to humans, the window for intervention is the presymptomatic adult decades, which is long.</p>
+<hr />
+<h2>Section 9. Inheritance and population</h2>
+<h3>Epidemiology</h3>
+<p><i class="fa-chart-column"></i> No direct prevalence estimate exists. Two independent bounds were computed for this report and agree on an order of magnitude below 1 per million.</p>
+<p><strong>Cohort-based bound.</strong> In a Spanish neuromuscular reference-centre series of 219 distal myopathy patients, "<em>Suspected pathogenic variants were identified in 68.7% of patients across 19 genes, but 85% concentrated in 8: MYH7, ANO5, DYSF, TTN, MYOT, HSPB1, GNE and HNRNPDL</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/39775307/">PMID: 39775307</a>). FLNC is absent from that list, giving zero FLNC-ABD cases. Clopper-Pearson one-sided 97.5% upper bounds: 2.43% of molecularly diagnosed cases, 1.67% of all distal myopathy. The same study reports "<em>We found a minimum prevalence of MPDs of 3.9 per 100,000 individuals</em>", giving an MPD4 prevalence upper bound of <strong>0.065 per 100,000, that is 0.65 per million</strong>.</p>
+<p><strong>Case-count bound.</strong> 26 published individuals across 5 families. Against a world population of 8.1 billion this gives 0.032 per million at 10-fold under-ascertainment, 0.32 per million at 100-fold and 1.6 per million at 500-fold.</p>
+<p>{{figure:plot_12.png|caption=Upper bound on the prevalence of distal myopathy 4 derived from a 219-patient genotyped distal myopathy cohort in which FLNC was absent, and from the global published case count. Both approaches place prevalence below 1 per million, three to four orders of magnitude below the Orphanet rare-disease threshold of 500 per million.}}</p>
+<p><strong>Incidence.</strong> <i class="fa-circle-xmark"></i> Not estimable. Not available.</p>
+<h3>Genetic epidemiology</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value for MPD4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inheritance pattern</td>
+<td>Autosomal dominant, segregation demonstrated over three generations in the Australian kindred</td>
+</tr>
+<tr>
+<td>Penetrance</td>
+<td>Appears high; no non-penetrant adult carrier reported. <i class="fa-triangle-exclamation"></i> Pedigrees too small for age-corrected estimation</td>
+</tr>
+<tr>
+<td>Expressivity</td>
+<td>Variable. Identical p.Ala193Thr allele gives distal onset in Italy and proximal onset with neurogenic EMG in Japan</td>
+</tr>
+<tr>
+<td>Anticipation</td>
+<td>Not reported. No repeat expansion mechanism, so not expected</td>
+</tr>
+<tr>
+<td>Germline mosaicism</td>
+<td>Not reported for any FLNC-ABD variant</td>
+</tr>
+<tr>
+<td>Founder effects</td>
+<td>None. p.Ala193Thr arose independently in Italian and Japanese populations, so it is recurrent rather than founder</td>
+</tr>
+<tr>
+<td>Consanguinity</td>
+<td>Not relevant to a dominant disorder; no consanguineous MPD4 family reported</td>
+</tr>
+<tr>
+<td>Carrier frequency</td>
+<td>Not applicable (dominant, affected heterozygotes). Population allele frequency zero in gnomAD v4</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Population demographics</h3>
+<p><strong>Affected populations.</strong> Australian of European descent, two independent Italian families, one French patient, one Japanese sibling pair. No ethnic predilection can be inferred from five families.</p>
+<p><strong>Geographic distribution.</strong> Australia, Italy, France, Japan. This reflects reporting centres rather than true disease distribution.</p>
+<p><strong>Variant geography.</strong> p.Met251Thr Australia only; p.Ala193Thr Italy and Japan independently; p.Met222Val Italy; p.Cys203Tyr France.</p>
+<p><strong>Sex ratio.</strong> Approximately 1:1. Both sexes affected in the Australian and Italian kindreds with no reported severity difference. <i class="fa-triangle-exclamation"></i> The sample is far too small to exclude a modest sex effect.</p>
+<p><strong>Age distribution.</strong> All reported patients are adults. The youngest symptomatic patient was 25 at onset; the oldest at onset was in the fifth decade.</p>
+<hr />
+<h2>Section 10. Diagnostics</h2>
+<h3>Clinical tests</h3>
+<p><strong>Laboratory tests.</strong> Serum creatine kinase (LOINC 2157-6), normal to roughly 2.5 to 4.5 times the upper limit. <i class="fa-triangle-exclamation"></i> A normal CK does not exclude MPD4.</p>
+<p><strong>Biomarkers.</strong> <i class="fa-circle-xmark"></i> None validated. No serum, imaging or molecular biomarker tracks MPD4 presence or progression.</p>
+<p><strong>Imaging.</strong> <i class="fa-microscope"></i> Muscle MRI is the most useful non-genetic test. The expected pattern is fatty infiltration of the posterior calf compartment and forearm flexors with preservation of tibialis anterior, which inverts the pattern of most other distal myopathies. In the allelic rod-domain filaminopathy, the MRI pattern is distinct and well characterised: "<em>In filaminopathy, the biceps femoris and semitendinosus were at least equally affected as the sartorius muscle, and the medial gastrocnemius was more affected than the lateral gastrocnemius. The semimembranosus mostly showed more alterations than the adductor magnus (sensitivity 88%, specificity 96%)</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/18765652/">PMID: 18765652</a>). A recent multicentre study of 165 patients across 19 disease genes found that "<em>Disease-specific muscle MRI patterns showed high diagnostic accuracy</em>", with an XGBoost classifier reaching 69% balanced accuracy across 11 genetic entities (<a href="https://pubmed.ncbi.nlm.nih.gov/42961653/">PMID: 42961653</a>). Quantitative MRI at 3 T and 7 T has been applied to filamin C-related distal myopathy, finding "<em>Marked fatty replacement of peroneus muscles was also present in DES-related MFM and FLNC-related distal myopathy</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/41854206/">PMID: 41854206</a>).</p>
+<p><strong>Functional tests.</strong> Grip dynamometry, timed hand-function tasks, 6-minute walk. <i class="fa-circle-xmark"></i> None validated specifically for MPD4.</p>
+<p><strong>Electrophysiology.</strong> EMG is myopathic, documented in 9 of 9 tested in the Australian kindred (<a href="https://pubmed.ncbi.nlm.nih.gov/15824355/">PMID: 15824355</a>). <i class="fa-triangle-exclamation"></i> Important caveat: the Japanese siblings showed neurogenic features that prompted a spinal muscular atrophy workup (<a href="https://pubmed.ncbi.nlm.nih.gov/41139502/">PMID: 41139502</a>). Nerve conduction studies are normal and serve to exclude distal neuropathy, the main clinical mimic.</p>
+<p><strong>Biopsy and pathology.</strong> <i class="fa-vial"></i> Non-specific myopathic change: fibre size variation, internal nuclei, increased connective tissue, sometimes end-stage change. The discriminating finding is a <strong>negative</strong> one: absence of desmin and myotilin aggregates, cytoplasmic bodies and rimmed vacuoles. Biopsy in 4 of the Australian kindred showed end-stage or non-specific myopathic change without inflammation or vacuoles. Immunostaining should include desmin, myotilin, alphaB-crystallin and filamin C.</p>
+<h3>Genetic testing</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Modality</th>
+<th>Utility for MPD4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Multi-gene distal myopathy / LGMD panel</td>
+<td><i class="fa-circle-check"></i> First-line in practice. FLNC is on all current panels</td>
+</tr>
+<tr>
+<td>Whole exome sequencing</td>
+<td><i class="fa-circle-check"></i> Effective; the ABD is well covered</td>
+</tr>
+<tr>
+<td>Single-gene FLNC sequencing</td>
+<td>Appropriate with a characteristic MRI pattern or a known family variant</td>
+</tr>
+<tr>
+<td>Whole genome sequencing</td>
+<td>Adds little over WES for known MPD4 alleles, but detected a complex FLNC structural variant in exon 3 missed by other methods (<a href="https://pubmed.ncbi.nlm.nih.gov/42244138/">PMID: 42244138</a>)</td>
+</tr>
+<tr>
+<td>RNA sequencing</td>
+<td>Useful only to resolve a candidate splice variant</td>
+</tr>
+<tr>
+<td>Chromosomal microarray</td>
+<td><i class="fa-circle-xmark"></i> Uninformative. Not applicable</td>
+</tr>
+<tr>
+<td>Karyotyping, FISH</td>
+<td><i class="fa-circle-xmark"></i> Uninformative. Not applicable</td>
+</tr>
+<tr>
+<td>Mitochondrial DNA testing</td>
+<td><i class="fa-circle-xmark"></i> Uninformative except to exclude a mimic</td>
+</tr>
+<tr>
+<td>Repeat expansion testing</td>
+<td><i class="fa-circle-xmark"></i> Uninformative. Not applicable</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><i class="fa-triangle-exclamation"></i> Because FLNC is absent from the 19 genes diagnostic in a 219-patient distal myopathy series, FLNC-ABD disease will almost always be found by broad panel, exome or genome sequencing rather than by targeted testing driven by clinical suspicion. A clinician who recognises the Australian-kindred pattern is working from a 14-person description.</p>
+<h3>Omics-based diagnostics</h3>
+<p><i class="fa-circle-xmark"></i> Not available. No proteomic, metabolomic, epigenomic or liquid-biopsy diagnostic exists for MPD4.</p>
+<h3>Clinical criteria</h3>
+<p><i class="fa-circle-question"></i> No formal diagnostic criteria exist. A working definition from the primary literature: adult-onset, symmetric, slowly progressive distal weakness of hands and posterior calves with tibialis anterior sparing; myopathic EMG; CK normal to mildly raised; no cardiac or respiratory involvement; biopsy without protein aggregates; and a heterozygous FLNC ABD missense variant with segregation or absence from population databases.</p>
+<h3>Differential diagnosis</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Gene</th>
+<th>Distinguishing feature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Myofibrillar myopathy 5</td>
+<td>FLNC rod/Ig24</td>
+<td>Proximal onset, desmin aggregates, cardiac and respiratory involvement</td>
+</tr>
+<tr>
+<td>Laing distal myopathy (MPD1)</td>
+<td>MYH7</td>
+<td>Tibialis anterior affected first, the inverse pattern</td>
+</tr>
+<tr>
+<td>GNE myopathy</td>
+<td>GNE</td>
+<td>Quadriceps-sparing, tibialis anterior involved, rimmed vacuoles</td>
+</tr>
+<tr>
+<td>Welander distal myopathy</td>
+<td>TIA1</td>
+<td>Hand extensors, Scandinavian</td>
+</tr>
+<tr>
+<td>Tibial muscular dystrophy (Udd)</td>
+<td>TTN</td>
+<td>Anterior tibial, onset after 35 (<a href="https://pubmed.ncbi.nlm.nih.gov/8503797/">PMID: 8503797</a>)</td>
+</tr>
+<tr>
+<td>MATR3 distal myopathy (MPD2)</td>
+<td>MATR3</td>
+<td>Vocal cord and pharyngeal involvement</td>
+</tr>
+<tr>
+<td>Dysferlinopathy</td>
+<td>DYSF</td>
+<td>Calf involvement, much higher CK, recessive</td>
+</tr>
+<tr>
+<td>ANO5 myopathy</td>
+<td>ANO5</td>
+<td>Calf involvement, high CK, recessive</td>
+</tr>
+<tr>
+<td>Inclusion body myositis</td>
+<td>acquired</td>
+<td>Asymmetric, finger flexors and quadriceps, inflammatory infiltrate</td>
+</tr>
+<tr>
+<td>Charcot-Marie-Tooth, dHMN</td>
+<td>various</td>
+<td>Abnormal nerve conduction, neurogenic EMG</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Screening</h3>
+<p><i class="fa-circle-xmark"></i> No population or newborn screening exists or is justified at a prevalence below 1 per million. Cascade testing of at-risk adult relatives after a proband variant is identified is appropriate.</p>
+<hr />
+<h2>Section 11. Outcome and prognosis</h2>
+<p><strong>Survival and life expectancy.</strong> <i class="fa-circle-check"></i> Not reduced. No MPD4-attributed death is reported. The absence of cardiac and respiratory involvement removes the two mechanisms that shorten life in rod-domain filaminopathy.</p>
+<p><strong>Mortality.</strong> No disease-specific mortality documented. 5-year and 10-year survival are not applicable concepts for this disease.</p>
+<p><strong>Morbidity and disability.</strong> Confined to motor function. The dominant disability is loss of hand dexterity and grip, which affects writing, fastening, tool use and fine manipulation. Reduced walking endurance follows calf wasting, but foot clearance is preserved because tibialis anterior is spared, so foot drop and the associated fall risk are uncharacteristic. 23 of 26 published individuals have never lost ambulation, and the other 3 are from the Japanese and French reports where ambulatory status was not explicitly stated.</p>
+<p><strong>Quality of life measures.</strong> <i class="fa-circle-xmark"></i> Not measured in any MPD4 cohort. Not available.</p>
+<p><strong>Complications.</strong> No cardiomyopathy, arrhythmia, respiratory insufficiency or dysphagia reported in ABD families. Secondary musculoskeletal complications (contractures, tendon shortening) are plausible but not systematically reported.</p>
+<p><strong>Recovery potential.</strong> <i class="fa-circle-xmark"></i> None. The course is progressive and no treatment alters it.</p>
+<p><strong>Prognostic factors.</strong> <i class="fa-circle-check"></i> Domain position is the strongest available prognostic variable. An ABD variant predicts preserved ambulation, no cardiac disease and no respiratory disease; a rod or Ig24 variant predicts the opposite (cardiac 0/5 vs 4/4, p = 0.0079; respiratory 0/5 vs 4/4, p = 0.0079). This should be stated at the time of genetic counselling because it changes the surveillance plan.</p>
+<p><strong>Prognostic biomarkers.</strong> <i class="fa-circle-xmark"></i> None validated. CK does not track progression.</p>
+<p><i class="fa-triangle-exclamation"></i> With 26 published individuals, no survival analysis, quality-of-life measurement or natural-history endpoint exists. The case count sets a hard ceiling on what can ever be claimed about prognosis in this disease without new cohort assembly.</p>
+<hr />
+<h2>Section 12. Treatment</h2>
+<h3>Current state, established by direct query</h3>
+<p><i class="fa-circle-xmark"></i> A ClinicalTrials.gov API v2 search on 2026-12-04 across the terms FLNC, filamin C, filaminopathy, myofibrillar myopathy and distal myopathy returned 63 unique studies and <strong>zero interventional trials in any FLNC-related myopathy</strong>.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Search term</th>
+<th>Studies returned</th>
+<th>FLNC-relevant interventional</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FLNC</td>
+<td>3</td>
+<td>0</td>
+</tr>
+<tr>
+<td>filamin C</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>filaminopathy</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>myofibrillar myopathy</td>
+<td>9</td>
+<td>0</td>
+</tr>
+<tr>
+<td>distal myopathy</td>
+<td>50</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>The only FLNC-related registrations are observational and cardiological: NCT06446271 (Bio-SCOTCH cardiomyopathy genotype registry, recruiting, n = 750) and NCT05450783 (PET-MRI in arrhythmogenic cardiomyopathy, recruiting, n = 80), both with phase "NA". Two further hits were keyword false positives (NCT06807515 "FL Nourish" capsules in cancer; NCT03033953 whey supplementation). The only Phase 3 trials returned under "distal myopathy" treat GNE myopathy: NCT04671472 (NPC-09, completed) and NCT02377921 (aceneuramic acid extended release in GNEM/HIBM, completed).</p>
+<h3>Treatment modalities</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Modality</th>
+<th>Status for MPD4</th>
+<th>NCIT concept</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pharmacotherapy</td>
+<td><i class="fa-circle-xmark"></i> None approved or investigational</td>
+<td>NCIT:C15632 (pharmacotherapy)</td>
+</tr>
+<tr>
+<td>Pharmacogenomics</td>
+<td><i class="fa-circle-xmark"></i> Not applicable</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>Gene therapy</td>
+<td><i class="fa-circle-xmark"></i> Not attempted; mechanistically inappropriate</td>
+<td>NCIT:C15431 (gene therapy)</td>
+</tr>
+<tr>
+<td>Cell therapy</td>
+<td><i class="fa-circle-xmark"></i> Not attempted</td>
+<td>NCIT:C15445 (cell therapy)</td>
+</tr>
+<tr>
+<td>RNA-based therapy</td>
+<td><i class="fa-circle-xmark"></i> Not attempted; the rational candidate</td>
+<td>NCIT:C180278 (RNA interference therapy)</td>
+</tr>
+<tr>
+<td>Targeted therapy</td>
+<td><i class="fa-circle-xmark"></i> None</td>
+<td>NCIT:C2985 (targeted therapy)</td>
+</tr>
+<tr>
+<td>Immunotherapy</td>
+<td><i class="fa-circle-xmark"></i> Not applicable, no inflammatory component</td>
+<td>NCIT:C15262 (immunotherapy)</td>
+</tr>
+<tr>
+<td>Surgical intervention</td>
+<td>None specific; tendon transfer case by case</td>
+<td>NCIT:C17173 (surgical procedure)</td>
+</tr>
+<tr>
+<td>Supportive care</td>
+<td>Orthoses, adaptive devices for hand function</td>
+<td>NCIT:C15285 (supportive care)</td>
+</tr>
+<tr>
+<td>Rehabilitation</td>
+<td>Physiotherapy, occupational therapy</td>
+<td>NCIT:C15635 (physical therapy); NCIT:C15560 (occupational therapy)</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><i class="fa-lightbulb"></i> <strong>Why gene replacement is the wrong approach here.</strong> MPD4 is a gain of F-actin binding affinity, so adding wild-type FLNC would not remove the mutant protein. This contrasts with the truncating-variant cardiomyopathy, where replacement is exactly right and is under active preclinical development: a triple-AAV split-intein strategy restored full-length FLNC in cardiomyocyte-specific Flnc-knockout mice, where "<em>A total vector dose of 1 × 1013 genome copies/kg restored FLNC to approximately endogenous abundance, preserved systolic function and ventricular dimensions, limited cardiac enlargement, attenuated fibrotic remodeling, and prevented premature death</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/42900537/">PMID: 42900537</a>). That therapy addresses a different allele class with the opposite mechanism and would not help MPD4.</p>
+<p><i class="fa-lightbulb"></i> <strong>The mechanistically matched approach is allele-selective silencing.</strong> Proof of concept exists for a different dominant gain-of-function myofibrillar myopathy. In Ldb3 Ala165Val knock-in mice, "<em>A single intramuscular-injection of an AAV9-delivered microRNA-based shRNA produced substantial knockdown of mutant Ldb3 transcripts and protein in Ldb3 Ala165Val/+ knock-in mice treated either before or after the onset of pathology. Treatment after disease onset reduced filamin-C and CASA protein aggregates and improved muscle strength, whereas early intervention prevented development of molecular and histological features of myopathy</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/42388791/">PMID: 42388791</a>). Precise correction of a splice-level FLNC defect has also been shown in iPSC-derived cardiomyocytes using an intron-targeting microexon platform (<a href="https://pubmed.ncbi.nlm.nih.gov/42779617/">PMID: 42779617</a>). Neither approach has been attempted for an MPD4 allele.</p>
+<p><strong>Proteostasis-directed therapy</strong> is discussed for rod-domain filaminopathy where aggregates form, and is not expected to help MPD4, which has no aggregates. Modulators of BAG3-mediated autophagy including 5-azacytidine and cantharidin have been tested in a pulmonary fibrosis context (<a href="https://pubmed.ncbi.nlm.nih.gov/35834635/">PMID: 35834635</a>), establishing the druggability of the pathway without establishing its relevance here.</p>
+<p><strong>Rehabilitation and exercise prescription.</strong> <i class="fa-scale-balanced"></i> Physiotherapy and occupational therapy focused on hand function, grip and fine motor tasks. Exercise prescription is genuinely uncertain: activity-dependent damage in filamin C-deficient zebrafish (<a href="https://pubmed.ncbi.nlm.nih.gov/22706277/">PMID: 22706277</a>) and exercise-induced lesion formation in desminopathy mice (<a href="https://pubmed.ncbi.nlm.nih.gov/40947309/">PMID: 40947309</a>) argue for avoiding maximal eccentric loading, while deconditioning is a real competing risk. Human data from a different FLNC allele class points the other way: in 45 FLNC truncating-variant carriers followed for 4.9 years, "<em>high-intensity exercise did not appear to be associated with an increased risk of LTA or structural cardiac disease in FLNCtv carriers</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/40866082/">PMID: 40866082</a>). Moderate aerobic activity with avoidance of maximal eccentric loading is the pragmatic position, resting on model-organism inference.</p>
+<p><strong>Treatment outcomes, response rates and adverse events.</strong> <i class="fa-circle-xmark"></i> Not applicable. No treatment has been trialled.</p>
+<h3>Treatment strategy</h3>
+<p>A realistic plan for a newly diagnosed patient:</p>
+<ol>
+<li>Confirm the domain position of the variant and the segregation evidence.</li>
+<li>Perform a baseline cardiac assessment (ECG and echocardiogram) once, to document the expected normal result and to cover the small chance of a second variant.</li>
+<li>Do not commit to lifelong cardiac surveillance on the basis of a composite ClinVar trait annotation alone. Domain position, not the trait field, drives the surveillance decision.</li>
+<li>Establish baseline whole-body muscle MRI and grip dynamometry.</li>
+<li>Refer to physiotherapy and occupational therapy for hand function.</li>
+<li>Offer genetic counselling and cascade testing of adult relatives.</li>
+<li>Register the patient in a filaminopathy natural-history cohort.</li>
+</ol>
+<p><i class="fa-triangle-exclamation"></i> With under 30 published patients across 5 families on 4 alleles, a conventional randomised trial is not feasible. An n-of-1 or natural-history-controlled design is the realistic route for any future intervention.</p>
+<hr />
+<h2>Section 13. Prevention</h2>
+<p><strong>Primary prevention.</strong> <i class="fa-circle-xmark"></i> Not possible for a dominantly inherited germline variant. Reproductive options for a known carrier are preimplantation genetic testing and prenatal diagnosis, both technically straightforward once the familial variant is known. Both concern a late-onset, non-life-shortening condition, which makes this a counselling discussion rather than a medical recommendation.</p>
+<p><strong>Secondary prevention.</strong> Cascade genetic testing of adult at-risk relatives allows early identification and baseline assessment. Because the disease is adult-onset and not life-threatening, predictive testing of minors is not indicated.</p>
+<p><strong>Tertiary prevention.</strong> Physiotherapy and occupational therapy to maintain hand function and prevent contractures. Avoidance of maximal eccentric loading on mechanistic grounds. Fall prevention, although fall risk is lower than in distal myopathies that affect tibialis anterior.</p>
+<p><strong>Immunization.</strong> <i class="fa-circle-xmark"></i> No disease-specific vaccination requirement. Standard adult immunisation applies.</p>
+<p><strong>Screening programs.</strong> <i class="fa-circle-xmark"></i> None exist and none is justified at a prevalence below 1 per million.</p>
+<p><strong>Genetic screening.</strong> Targeted familial variant testing only. No population carrier screening.</p>
+<p><strong>Risk stratification.</strong> <i class="fa-circle-check"></i> Domain position is the stratifier:</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Variant class</th>
+<th>Predicted course</th>
+<th>Surveillance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ABD missense</td>
+<td>Skeletal only, ambulation preserved</td>
+<td>Baseline cardiac assessment once; muscle MRI; grip strength</td>
+</tr>
+<tr>
+<td>Rod / Ig24 missense</td>
+<td>Proximal, aggregates, cardiac and respiratory</td>
+<td>Annual cardiac and respiratory function</td>
+</tr>
+<tr>
+<td>Truncating anywhere</td>
+<td>Arrhythmogenic / dilated cardiomyopathy</td>
+<td>ICD risk assessment, arrhythmia monitoring</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><i class="fa-triangle-exclamation"></i> Applying the truncating-variant cardiac protocol to an ABD missense carrier is an overtreatment error, and a realistic one given how FLNC variants are annotated in ClinVar.</p>
+<p><strong>Behavioral interventions.</strong> Maintenance of moderate physical activity; avoidance of myotoxic agents where alternatives exist.</p>
+<p><strong>Genetic counselling.</strong> 50% transmission risk per pregnancy. Counselling should state the domain-specific prognosis explicitly, including that ABD variants in the published families have not caused cardiac or respiratory disease and have not cost ambulation.</p>
+<p><strong>Public health and environmental interventions.</strong> <i class="fa-circle-xmark"></i> Not applicable at this prevalence with no environmental contribution.</p>
+<p><strong>Prophylaxis.</strong> <i class="fa-circle-xmark"></i> None available.</p>
+<hr />
+<h2>Section 14. Other species and natural disease</h2>
+<h3>Taxonomy and orthologs</h3>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Species</th>
+<th>NCBI Taxon</th>
+<th>FLNC ortholog, NCBI Gene</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Homo sapiens</em></td>
+<td>9606</td>
+<td>FLNC, 2318</td>
+</tr>
+<tr>
+<td><em>Mus musculus</em></td>
+<td>10090</td>
+<td>Flnc, 68794</td>
+</tr>
+<tr>
+<td><em>Rattus norvegicus</em></td>
+<td>10116</td>
+<td>Flnc, 300024</td>
+</tr>
+<tr>
+<td><em>Danio rerio</em></td>
+<td>7955</td>
+<td>flnca 558744; flncb 334157</td>
+</tr>
+<tr>
+<td><em>Gallus gallus</em></td>
+<td>9031</td>
+<td>FLNC, 396445</td>
+</tr>
+<tr>
+<td><em>Canis lupus familiaris</em></td>
+<td>9615</td>
+<td>FLNC, 486638</td>
+</tr>
+<tr>
+<td><em>Bos taurus</em></td>
+<td>9913</td>
+<td>FLNC, 540780</td>
+</tr>
+<tr>
+<td><em>Sus scrofa</em></td>
+<td>9823</td>
+<td>FLNC, 100157055</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><i class="fa-dna"></i> Zebrafish carry two co-orthologs, flnca and flncb, from the teleost genome duplication. Single-gene zebrafish mutants are partially compensated and double targeting is required for a full phenotype.</p>
+<h3>Breed</h3>
+<p><i class="fa-circle-xmark"></i> No VBO breed-associated FLNC myopathy is catalogued. Not applicable.</p>
+<h3>Natural disease in other species</h3>
+<p><i class="fa-circle-xmark"></i> <strong>No naturally occurring animal disease corresponding to MPD4 is recorded. OMIA has no entry for FLNC ABD myopathy in any species.</strong> This is a genuine negative rather than an unsearched gap: the dog and cat genetic myopathy literature, which has produced natural models for dystrophin and SGCA among others, has not produced an FLNC ABD model. For comparison, a naturally occurring porcine myopathy caused by a de novo germline MYH7 mutation has been characterised as a large animal model of human distal myopathy type 1, the disease most often confused with MPD4 by name (<a href="https://pubmed.ncbi.nlm.nih.gov/23153285/">PMID: 23153285</a>).</p>
+<p><strong>Veterinary relevance.</strong> None established.</p>
+<h3>Comparative biology</h3>
+<p><strong>Comparative pathology.</strong> The W2711X knock-in mouse reproduces branch A, not MPD4. Homozygotes show drastically reduced FLNc protein, relocalization of mutant FLNc from Z-discs to myotendinous junctions and myofibrillar lesions, lesions lacking BAG3, and near-complete loss of HSPB7 (<a href="https://pubmed.ncbi.nlm.nih.gov/32887649/">PMID: 32887649</a>). Both heterozygous and homozygous W2711X filamin-C knock-in mice carry xirp 1/2- and filamin-C-positive sarcomeric lesions in soleus (<a href="https://pubmed.ncbi.nlm.nih.gov/40947309/">PMID: 40947309</a>). <i class="fa-circle-xmark"></i> No animal reproduces the MPD4 distal, aggregate-free phenotype.</p>
+<p>Separately, mice carrying biallelic FLNC mutations in the Ig22-23 region behave unexpectedly: homozygous FlncAGA/AGA and FlncGA/GA animals are embryonically lethal, but compound heterozygous FlncGA/AGA mice "<em>are viable, develop normally, reach puberty and it was verified by ECG and Eco-CG that their cardiac muscle is functionally normal</em>", and in fact "<em>demonstrated better results in the grip strength physiological test in comparison to WT animals</em>" (<a href="https://pubmed.ncbi.nlm.nih.gov/40003875/">PMID: 40003875</a>). This warns that FLNC genotype-phenotype relationships in mouse do not map simply onto allele severity.</p>
+<p><strong>Evolutionary conservation.</strong> Strong. Ala193, Cys203, Met222 and Met251 are identical in 40 of 40 vertebrate FLNC orthologs, spanning roughly 450 million years from teleosts to primates. Arg269 is conserved in 35 of 36. All four residues are present at the aligned positions in FLNA and FLNB, so the CH2 core is conserved across the whole filamin family. The tandem calponin-homology fold (InterPro IPR001715) is shared with alpha-actinin, spectrin, dystrophin and utrophin. <i class="fa-lightbulb"></i> This argues that the CH2 element in question is a general filamin actin-binding regulatory element. Tissue specificity of MPD4 comes from FLNC being the striated-muscle filamin, not from the residue. The parallel is direct: FLNA and FLNB ABD mutations cause otopalatodigital spectrum and Larsen/atelosteogenesis skeletal dysplasias through the same gain-of-actin-affinity route.</p>
+<p><strong>Zoonotic potential and cross-species susceptibility.</strong> <i class="fa-circle-xmark"></i> None. Not applicable.</p>
+<hr />
+<h2>Section 15. Model organisms</h2>
+<h3><i class="fa-circle-xmark"></i> The central finding: no model of MPD4 exists</h3>
+<p>An allele-class audit of all published in vivo FLNC models gives: Ig24 dimerization domain 3, whole-gene loss of function 2, engineered ABD loss of actin binding 1, and <strong>patient ABD missense gain of affinity 0</strong>.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Species / type</th>
+<th>Allele class</th>
+<th>Phenotype</th>
+<th>Models MPD4?</th>
+<th>PMID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>stretched out</em> (sot) + flnca MO</td>
+<td>Zebrafish, LOF mutant</td>
+<td>Whole-gene LOF</td>
+<td>Fibres specify normally then dissolve, activity-dependent</td>
+<td><i class="fa-circle-xmark"></i> No</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/22706277/">22706277</a></td>
+</tr>
+<tr>
+<td>flncb morphant</td>
+<td>Zebrafish, knockdown</td>
+<td>Whole-gene LOF</td>
+<td>Abnormal cardiac contractile function and ultrastructure</td>
+<td><i class="fa-circle-xmark"></i> No</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/28008423/">28008423</a></td>
+</tr>
+<tr>
+<td>Tg FLNC W2710X</td>
+<td>Zebrafish, transgenic</td>
+<td>Ig24 truncation</td>
+<td>Z-disk localization, BAG3 recruited to aggregates, CASA fails</td>
+<td><i class="fa-circle-xmark"></i> No</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/26969713/">26969713</a></td>
+</tr>
+<tr>
+<td>FLNC W2711X knock-in</td>
+<td>Mouse</td>
+<td>Ig24 truncation</td>
+<td>Reduced FLNc, MTJ relocalization, BAG3-free lesions, HSPB7 loss</td>
+<td><i class="fa-circle-xmark"></i> No</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/32887649/">32887649</a></td>
+</tr>
+<tr>
+<td>W2711X, soleus analysis</td>
+<td>Mouse</td>
+<td>Ig24 truncation</td>
+<td>xirp 1/2-positive lesions in het and hom</td>
+<td><i class="fa-circle-xmark"></i> No</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/40947309/">40947309</a></td>
+</tr>
+<tr>
+<td>FLNC F93A/L98E knock-in</td>
+<td>Mouse</td>
+<td>Engineered ABD, <strong>loss</strong> of actin binding</td>
+<td>Embryonic lethal, ventricular wall malformation</td>
+<td><i class="fa-circle-xmark"></i> Reverse direction</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/37492967/">37492967</a></td>
+</tr>
+<tr>
+<td>FlncAGA, FlncGA</td>
+<td>Mouse, CRISPR</td>
+<td>Ig22-23</td>
+<td>Hom lethal; compound het viable and normal</td>
+<td><i class="fa-circle-xmark"></i> No</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/40003875/">40003875</a></td>
+</tr>
+</tbody>
+</table></div></details>
+<p><i class="fa-scale-balanced"></i> The F93A/L98E mouse deserves specific comment because it is the only ABD knock-in and could be mistaken for an MPD4 model. It is an informative negative control. It establishes that the filamin C to F-actin linkage is required for cardiac development, placing a floor on how much actin binding a cell can lose, but says nothing about the consequence of binding actin too tightly. That the engineered loss-of-binding allele is embryonic lethal in heart while MPD4 patients have no reported cardiac disease is itself consistent evidence that the patient variants are not loss-of-actin-binding alleles.</p>
+<h3>Cellular and in vitro models</h3>
+<p>Recombinant ABD fragments for co-sedimentation assays established the gain of actin affinity, and cultured cells transfected with mutant ABD showed reduced nuclear localization (<a href="https://pubmed.ncbi.nlm.nih.gov/21620354/">PMID: 21620354</a>). iPSC-derived myogenic cells and human skeletal muscle organoids are an available platform for FLNC work, demonstrated for truncating variants with 2D myotubes and 3D musculoids (<a href="https://pubmed.ncbi.nlm.nih.gov/41680819/">PMID: 41680819</a>), but have not been applied to an MPD4 allele. iPSC-derived cardiomyocytes have been used to compare FLNC missense variants with distinct clinical phenotypes (<a href="https://pubmed.ncbi.nlm.nih.gov/39315490/">PMID: 39315490</a>) and to model FLNC loss (<a href="https://pubmed.ncbi.nlm.nih.gov/38761081/">PMID: 38761081</a>), again in the cardiac rather than the distal-myopathy context.</p>
+<h3>Phenotype recapitulation and limitations</h3>
+<p><i class="fa-circle-xmark"></i> <strong>No existing model shows distal, aggregate-free, cardiac-sparing weakness.</strong> Specific limitations:</p>
+<ul>
+<li>Zebrafish gene duplication (flnca and flncb) requires double targeting and complicates loss-of-function interpretation.</li>
+<li>Mouse hindlimb anatomy and quadrupedal loading do not map onto the human hand-and-posterior-calf pattern, so even a correct knock-in may not reproduce the muscle selectivity.</li>
+<li>All existing models test loss of function or aggregation. MPD4 is a gain of binding affinity, so none addresses the relevant mechanism.</li>
+<li>Model readouts (desmin and filamin aggregates, CASA failure, xirp 1/2 lesions) are precisely the features MPD4 lacks.</li>
+<li>Short rodent lifespan relative to a disease taking decades to manifest in humans.</li>
+<li>Heterozygous W2711X mice are mildly affected, which suggests an MPD4 knock-in may need ageing or exercise challenge to express a phenotype, even though human MPD4 is dominant at heterozygous dosage.</li>
+</ul>
+<h3>Research applications and resources</h3>
+<p><i class="fa-flask"></i> The missing reagent is a Flnc p.Met251Thr or p.Ala193Thr knock-in, heterozygous to match human dosage, phenotyped with load-matched analysis of forelimb against hindlimb muscles.</p>
+<p><strong>Resources.</strong> MGI (Flnc, <a href="https://bioregistry.io/MGI:95557" target="_blank" rel="noopener noreferrer">MGI:95557</a>), ZFIN (flnca, flncb), IMPC, IMSR, EMMA, MMRRC, Alliance of Genome Resources, AlphaFold DB (AF-Q14315-2-F1), UniProt Q14315, ClinVar, gnomAD v4.</p>
+<p><i class="fa-triangle-exclamation"></i> Technical note for anyone reusing the structural analysis: the AlphaFold entry for FLNC is isoform Q14315-2 at 2692 residues, not the 2725-residue canonical isoform. Residue identity at positions 193, 203, 222, 251 and 269 was verified as A, C, M, M, R before any inference was drawn, confirming the 33-residue difference lies downstream of the ABD.</p>
+<hr />
+<h2>Mechanistic model</h2>
+<p>The full mechanistic picture places MPD4 as one of three diseases arising from one gene by domain position, each with a distinct molecular lesion.</p>
+<pre><code class="language-dot">digraph flnc_three_diseases {
+  rankdir=LR;
+  &quot;FLNC\n2725 aa&quot; -&gt; &quot;ABD\nCH1 43-150\nCH2 163-270&quot;;
+  &quot;FLNC\n2725 aa&quot; -&gt; &quot;ROD1 / ROD2 / Ig24\n271-2725&quot;;
+  &quot;FLNC\n2725 aa&quot; -&gt; &quot;Any position&quot;;
+
+  &quot;ABD\nCH1 43-150\nCH2 163-270&quot; -&gt; &quot;Missense in buried\nCH2 core&quot;;
+  &quot;Missense in buried\nCH2 core&quot; -&gt; &quot;CH2 destabilised\n→ gain of F-actin affinity&quot;;
+  &quot;CH2 destabilised\n→ gain of F-actin affinity&quot; -&gt; &quot;Distal myopathy 4\nOMIM 614065\nno aggregates\nno cardiac disease&quot;;
+
+  &quot;ROD1 / ROD2 / Ig24\n271-2725&quot; -&gt; &quot;Missense / in-frame&quot;;
+  &quot;Missense / in-frame&quot; -&gt; &quot;Ig fold destabilised\n→ aggregation seed&quot;;
+  &quot;Ig fold destabilised\n→ aggregation seed&quot; -&gt; &quot;Myofibrillar myopathy 5\nOMIM 609524\ndesmin aggregates\ncardiac + respiratory&quot;;
+
+  &quot;Any position&quot; -&gt; &quot;Truncating&quot;;
+  &quot;Truncating&quot; -&gt; &quot;NMD → haploinsufficiency&quot;;
+  &quot;NMD → haploinsufficiency&quot; -&gt; &quot;Arrhythmogenic /\ndilated cardiomyopathy\nOMIM 617047&quot;;
+}
+</code></pre>
+<p>The three branches are distinguishable in principle by domain position, by biopsy (aggregates present or absent), and by organ involvement. They are not distinguishable by ClinVar trait annotation, which conflates all three in 92.8% of records.</p>
+<hr />
+<h2>Evidence base</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>PMID</th>
+<th>Role in this report</th>
+<th>Supports or challenges</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/15824355/">15824355</a></td>
+<td>Canonical clinical phenotype, 14-member Australian kindred, 7q32 linkage, explicit absence of cardiac and respiratory involvement</td>
+<td>Supports Sections 3, 7, 8, 11</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/21620354/">21620354</a></td>
+<td>FLNC ABD variants identified; gain of F-actin affinity; reduced nuclear localization; explicit contrast with rod-domain disease</td>
+<td>Supports Sections 2, 4, 6. The anchor paper</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/30685713/">30685713</a></td>
+<td>p.Met222Val family</td>
+<td>Supports the allelic series; <strong>challenges</strong> the aggregate-free rule (myofibrillar abnormalities on biopsy)</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/32607581/">32607581</a></td>
+<td>p.Cys203Tyr, explicitly tagged MIM #614065</td>
+<td>Supports the MONDO/OMIM assignment</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/41139502/">41139502</a></td>
+<td>Japanese p.Ala193Thr siblings</td>
+<td>Supports allele recurrence; <strong>challenges</strong> the distal-onset rule and the reliability of EMG</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/27816332/">27816332</a></td>
+<td>Three patients with predominantly proximal myopathy from p.A193T</td>
+<td><strong>Challenges</strong> the distal rule independently; one patient lacked typical myofibrillar histology</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/22961544/">22961544</a></td>
+<td>ABD variants give non-specific myopathic features; rod-domain MRI pattern</td>
+<td>Supports Sections 3, 6, 10</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/23109048/">23109048</a></td>
+<td>Review stating the ABD / rod / truncating trichotomy directly</td>
+<td>Supports Section 4</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/18055494/">18055494</a></td>
+<td>31 German p.Trp2710X patients, proximal weakness, respiratory and cardiac rates</td>
+<td>Supplies the comparator arm of the phenotype matrix</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/18765652/">18765652</a></td>
+<td>Muscle imaging patterns across 46 myofibrillar myopathy patients</td>
+<td>Supports Section 10 differential imaging</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/19505475/">19505475</a></td>
+<td>FLNB ABD crystal structures: enhanced actin binding without structural collapse</td>
+<td>Supports the structural model in Section 6, step 3</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/33255942/">33255942</a></td>
+<td>FLNB variants concentrate in CH2</td>
+<td>Supports CH2 as the family-wide mutational target</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/22706277/">22706277</a></td>
+<td>Zebrafish filamin C, activity-dependent fibre dissolution</td>
+<td>Supports steps 7 and the gene-environment interaction</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/28008423/">28008423</a></td>
+<td>flncb morphant cardiac phenotype, FLNC splice mutations in DCM</td>
+<td>Supports the haploinsufficiency branch</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/26969713/">26969713</a></td>
+<td>Tg FLNC W2710X, BAG3 recruitment, CASA failure</td>
+<td>Defines branch A; shows what MPD4 lacks</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/32887649/">32887649</a></td>
+<td>W2711X knock-in mouse, HSPB7 loss</td>
+<td>Defines branch A in mouse</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/40947309/">40947309</a></td>
+<td>xirp 1/2 lesion quantification; exercise increases lesions</td>
+<td>Supports the mechanical-load hypothesis indirectly</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/37492967/">37492967</a></td>
+<td>F93A/L98E ABD knock-in, embryonic lethal</td>
+<td><strong>Challenges</strong> the assumption that an ABD mouse models MPD4; direction of effect is reversed</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/40003875/">40003875</a></td>
+<td>Biallelic Ig22-23 mice, compound het viable and stronger than WT</td>
+<td><strong>Challenges</strong> simple allele-severity mapping in mouse</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/40564978/">40564978</a></td>
+<td>C-terminal FLNC fragment biophysics, HspB7 interaction lost</td>
+<td>Supports the branch A mechanism</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/39775307/">39775307</a></td>
+<td>219-patient Spanish distal myopathy series, FLNC absent, 3.9 per 100,000</td>
+<td>Supplies both terms of the prevalence bound</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/42244138/">42244138</a></td>
+<td>Complex FLNC structural variant in exon 3 found by genome sequencing</td>
+<td>Widens the mutational spectrum; supports WGS utility</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/42961653/">42961653</a></td>
+<td>165-patient muscle MRI study with machine learning classification</td>
+<td>Supports Section 10 imaging</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/41854206/">41854206</a></td>
+<td>Quantitative 3 T and 7 T MRI including FLNC-related distal myopathy</td>
+<td>Supports Section 10</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/42900537/">42900537</a></td>
+<td>Triple-AAV FLNC replacement in Flnc-knockout mice</td>
+<td>Supports the haploinsufficiency therapy route; <strong>shows why it does not apply to MPD4</strong></td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/42388791/">42388791</a></td>
+<td>AAV-RNAi against mutant Ldb3 reverses myofibrillar myopathy</td>
+<td>Proof of concept for the mechanistically matched MPD4 approach</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/42779617/">42779617</a></td>
+<td>Microexon incorporation corrects an FLNC splice defect in iPSC-CMs</td>
+<td>Alternative correction route</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/41680819/">41680819</a></td>
+<td>iPSC skeletal muscle organoid model of truncating FLNC variants</td>
+<td>Available platform, not yet applied to MPD4</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/33040239/">33040239</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/40938777/">40938777</a></td>
+<td>FLNC truncating variants and arrhythmia risk in DCM</td>
+<td>Define the truncating branch</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/40866082/">40866082</a></td>
+<td>Exercise intensity in 45 FLNC truncating-variant carriers</td>
+<td><strong>Challenges</strong> a blanket exercise restriction</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/34637763/">34637763</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/24963132/">24963132</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/34297413/">34297413</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/36171660/">36171660</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/22972877/">22972877</a></td>
+<td>SYNPO2, aciculin, BAG3, small HSPs, Fbxl22 in filamin C proteostasis</td>
+<td>Pathway context; none demonstrated perturbed in MPD4</td>
+</tr>
+<tr>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/23153285/">23153285</a></td>
+<td>Naturally occurring porcine MYH7 myopathy</td>
+<td>Comparator for Section 14; shows what a natural large-animal model looks like, and that none exists for FLNC</td>
+</tr>
+</tbody>
+</table></div></details>
+<hr />
+<h2>Limitations and knowledge gaps</h2>
+<p><i class="fa-triangle-exclamation"></i> <strong>Sample size.</strong> The entire clinical evidence base is 26 individuals in 5 families carrying 4 alleles. Every clinical frequency in this report has a wide confidence interval. The Fisher tests comparing ABD with rod cohorts treat cohorts, not individuals, as the unit of analysis, which is conservative but low-powered: the significant results survive, but distal onset at OR = 16 does not reach p &lt; 0.05 with 5 cohorts per arm.</p>
+<p><i class="fa-triangle-exclamation"></i> <strong>Organ sparing rests on one kindred.</strong> Cardiac and respiratory sparing drops from p = 0.0079 to p = 0.067 and p = 0.20 under strict coding, because only the Australian kindred explicitly assessed and reported these organs. This should be stated as "not observed in 14 explicitly assessed individuals".</p>
+<p><i class="fa-triangle-exclamation"></i> <strong>Publication and ascertainment bias.</strong> Families are reported because they are informative. Milder or atypical ABD carriers are probably undiagnosed, and the absence of FLNC from a 219-patient unselected distal myopathy cohort shows MPD4 is either genuinely rare or systematically missed.</p>
+<p><i class="fa-triangle-exclamation"></i> <strong>The structural analysis is computational.</strong> Burial and interface results come from an AlphaFold model. Residue identity was verified before use and Arg269 was excluded for low confidence (pLDDT 48.4 in a disordered linker), but a predicted structure is not an experimental one. No mutant structure or stability measurement exists for any MPD4 allele.</p>
+<p><i class="fa-triangle-exclamation"></i> <strong>Step 3 of the causal chain is unmeasured.</strong> CH2 destabilization is the hinge of the whole mechanism and has never been measured directly for these four alleles. The supporting evidence is a 6 to 7 degree C melting-temperature drop in the homologous FLNB substitutions, not FLNC.</p>
+<p><i class="fa-triangle-exclamation"></i> <strong>Steps 5, 6 and the load explanation for muscle selectivity are inferred.</strong> No FRAP or turnover measurement in MPD4 muscle; no mechanotransduction assay; no load measurement across affected and spared muscles.</p>
+<p><i class="fa-triangle-exclamation"></i> <strong>Aggregated databases carry composite annotations.</strong> ClinVar FLNC trait fields conflate three distinct diseases in 92.8% of pathogenic records, which is why they were audited rather than used as evidence.</p>
+<p><i class="fa-circle-xmark"></i> <strong>No omics data of any kind exist for MPD4 muscle.</strong> No transcriptomic, proteomic, metabolomic, lipidomic, single-cell or spatial dataset.</p>
+<p><i class="fa-circle-xmark"></i> <strong>No model organism carries a patient MPD4 allele</strong>, and <strong>no interventional trial has ever enrolled an FLNC myopathy patient.</strong></p>
+<hr />
+<h2>Proposed follow-up experiments</h2>
+<p><i class="fa-flask"></i> Ranked by how directly each tests a currently inferred step.</p>
+<ol>
+<li>
+<p><strong>Measure CH2 thermodynamic stability for A193T, C203Y, M222V and M251T</strong> by differential scanning fluorimetry and hydrogen-deuterium exchange on recombinant ABD fragments. This is the direct test of step 3, the weakest link in the causal chain, and the cheapest experiment on this list. A predicted result: all four lower the CH2 melting temperature, with C203Y (+85 Å³) the largest effect.</p>
+</li>
+<li>
+<p><strong>Generate a heterozygous Flnc knock-in mouse carrying the human-equivalent Met251Thr allele</strong> and phenotype forelimb against hindlimb muscles under matched load, with ageing and treadmill challenge. This fills the single largest reagent gap. Design note: heterozygous W2711X mice are mildly affected, so ageing or exercise challenge is likely to be required to express a phenotype.</p>
+</li>
+<li>
+<p><strong>Perform spatial or single-nucleus transcriptomics on affected (gastrocnemius) and spared (tibialis anterior) muscle from the same MPD4 patient.</strong> This is the direct human test of the load-selectivity hypothesis at step 8, and it requires only a single consenting patient with two biopsies.</p>
+</li>
+<li>
+<p><strong>Establish a prospective natural history cohort</strong> with annual quantitative muscle MRI (proton density fat fraction and water T2, following the protocol validated at 3 T and 7 T in <a href="https://pubmed.ncbi.nlm.nih.gov/41854206/">PMID: 41854206</a>) and grip dynamometry. No progression rate has ever been measured, and no future trial can define an endpoint without this.</p>
+</li>
+<li>
+<p><strong>Test allele-selective silencing in patient iPSC-derived myotubes and skeletal muscle organoids</strong>, using the platform demonstrated for truncating FLNC variants (<a href="https://pubmed.ncbi.nlm.nih.gov/41680819/">PMID: 41680819</a>) and the AAV-microRNA-shRNA approach proven for mutant Ldb3 (<a href="https://pubmed.ncbi.nlm.nih.gov/42388791/">PMID: 42388791</a>). This is the mechanistically matched therapeutic strategy for a gain-of-affinity variant.</p>
+</li>
+<li>
+<p><strong>Reannotate FLNC in ClinVar by domain</strong>, so that laboratory reports predict the correct phenotype and the correct surveillance plan. The audit in this report quantifies the problem: 1,316 of 1,418 pathogenic records name three diseases at once.</p>
+</li>
+<li>
+<p><strong>Reclassify FLNC-ABD variants already sitting in exome data as VUS.</strong> The invariance across 40 orthologs, the absence from 1.45 million gnomAD alleles, and the core-packing evidence all support upgrading specific CH2 missense variants. This is the practical route to a larger cohort without waiting for new families to present.</p>
+</li>
+</ol>
+<h2>Artifacts</h2>
+<ul>
+<li><a href="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/final_report.html">OpenScientist final report</a></li>
+<li><a href="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/final_report.pdf">OpenScientist final report</a></li>
+<li><a href="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance.json">OpenScientist provenance</a></li>
+<li><a href="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_flnc_abd_conservation.csv">OpenScientist flnc abd conservation</a></li>
+<li><a href="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_flnc_clinvar_plp.csv">OpenScientist flnc clinvar plp</a></li>
+<li><a href="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_flnc_clinvar_plp_annotated.csv">OpenScientist flnc clinvar plp annotated</a></li>
+<li><a href="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_1.json">OpenScientist plot 1</a>
+<img alt="OpenScientist plot 1" src="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_1.png" /></li>
+<li><a href="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_10.json">OpenScientist plot 10</a>
+<img alt="OpenScientist plot 10" src="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_10.png" /></li>
+<li><a href="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_11.json">OpenScientist plot 11</a>
+<img alt="OpenScientist plot 11" src="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_11.png" /></li>
+<li><a href="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_12.json">OpenScientist plot 12</a>
+<img alt="OpenScientist plot 12" src="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_12.png" /></li>
+<li><a href="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_13.json">OpenScientist plot 13</a>
+<img alt="OpenScientist plot 13" src="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_13.png" /></li>
+<li><a href="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_2.json">OpenScientist plot 2</a>
+<img alt="OpenScientist plot 2" src="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_2.png" /></li>
+<li><a href="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_3.json">OpenScientist plot 3</a>
+<img alt="OpenScientist plot 3" src="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_3.png" /></li>
+<li><a href="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_4.json">OpenScientist plot 4</a>
+<img alt="OpenScientist plot 4" src="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_4.png" /></li>
+<li><a href="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_5.json">OpenScientist plot 5</a>
+<img alt="OpenScientist plot 5" src="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_5.png" /></li>
+<li><a href="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_6.json">OpenScientist plot 6</a>
+<img alt="OpenScientist plot 6" src="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_6.png" /></li>
+<li><a href="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_7.json">OpenScientist plot 7</a>
+<img alt="OpenScientist plot 7" src="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_7.png" /></li>
+<li><a href="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_8.json">OpenScientist plot 8</a>
+<img alt="OpenScientist plot 8" src="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_8.png" /></li>
+<li><a href="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_9.json">OpenScientist plot 9</a>
+<img alt="OpenScientist plot 9" src="../../research/Distal_Myopathy_4-deep-research-openscientist_artifacts/provenance_plot_9.png" /></li>
+</ul>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>42</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>42</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Quoted claims checked</td>
+<td>27</td>
+</tr>
+<tr>
+<td>Quoted claims found in source</td>
+<td>27</td>
+</tr>
+<tr>
+<td>Quoted claims <strong>not</strong> found in source</td>
+<td>0</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>42</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>16</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>References that may not be about this subject</h3>
+<p>These identifiers resolve, so they are not fabrications, but the records they resolve to share almost none of this report's vocabulary. That is a clue and not a verdict - a paper can be relevant in ways its title and abstract do not spell out - so read them before deciding:</p>
+<ul>
+<li><code>PMID:34297413</code> (4 mentions) - The role of Bag3 in cell signaling.</li>
+<li>shared terms: filamin, domain</li>
+<li><code>PMID:36171660</code> (4 mentions) - Role of Small Heat Shock Proteins in the Remodeling of Actin Microfilaments.</li>
+<li>shared terms: filamin</li>
+</ul>
+<p>Weighed against this report's own most characteristic terms: <code>class</code>, <code>mpd4</code>, <code>flnc</code>, <code>distal</code>, <code>disease</code>, <code>abd</code>, <code>variant</code>, <code>myopathy</code>, <code>fa-circle-xmark</code>, <code>muscle</code>, <code>filamin</code>, <code>cardiac</code>, <code>patient</code>, <code>allele</code>, <code>domain</code>, <code>exist</code>, <code>gene</code>, <code>phenotype</code>, <code>fa-triangle-exclamation</code>, <code>aggregate</code>.</p>
+<p>All extracted references resolved successfully.
+Resolving is not the same as being relevant, though - see the references listed above as possibly off topic.</p>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>50</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>37</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>11</td>
+</tr>
+<tr>
+<td>Terms whose name was checked</td>
+<td>32</td>
+</tr>
+<tr>
+<td>Terms named correctly</td>
+<td>16</td>
+</tr>
+<tr>
+<td>Terms named as a <strong>different</strong> term</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Terms whose name is worth a second look</td>
+<td>6</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Terms the report names something else</h3>
+<p>These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:</p>
+<ul>
+<li><code>MONDO:0013550</code> (3 mentions) - the report calls it "MONDO ID"; MONDO calls it <strong>distal myopathy with posterior leg and anterior hand involvement</strong></li>
+<li><code>HP:0002460</code> (1 mention) - the report calls it "Defining feature"; HP calls it <strong>Distal muscle weakness</strong></li>
+<li><code>HP:0009005</code> (1 mention) - the report calls it "Usually presenting complaint"; HP calls it <strong>Weakness of the intrinsic hand muscles</strong></li>
+<li><code>HP:0003431</code> (1 mention) - the report calls it "Common"; HP calls it <strong>Decreased motor nerve conduction velocity</strong></li>
+<li><code>HP:0003693</code> (1 mention) - the report calls it "Accompanies weakness"; HP calls it <strong>Distal amyotrophy</strong></li>
+<li><code>HP:0003236</code> (1 mention) - the report calls it "Variable"; HP calls it <strong>Elevated circulating creatine kinase activity</strong></li>
+<li><code>HP:0003458</code> (1 mention) - the report calls it "9/9 tested"; HP calls it <strong>EMG: myopathic abnormalities</strong></li>
+<li><code>HP:0003557</code> (2 mentions) - the report calls it "Common"; HP calls it <strong>Increased variability in muscle fiber diameter</strong></li>
+<li><code>UBERON:0011907</code> (1 mention) - the report calls it "Soleus"; UBERON calls it <strong>gastrocnemius medialis</strong></li>
+<li><code>NCIT:C2985</code> (1 mention) - the report calls it "targeted therapy"; NCIT calls it <strong>Diabetes Mellitus</strong></li>
+</ul>
+<h3>Unresolved terms</h3>
+<p>These identifiers do not exist in an ontology that resolved other terms from the same prefix, so they were most likely invented:</p>
+<ul>
+<li><code>HP:0008996</code> (1 mention) - HP does not contain this term</li>
+</ul>
+<h3>Obsolete terms</h3>
+<p>These terms are real but deprecated. Citing one is not a fabrication; it does mean the report is naming something the ontology has retired:</p>
+<ul>
+<li><code>HP:0002355</code> (obsolete Difficulty walking) (1 mention) - replaced by <code>HP:0001288</code></li>
+</ul>
+<h3>Terms whose name is worth a second look</h3>
+<p>The report's name for these is recognisably related to the term's own name without being one of them. A loose paraphrase reads the same way as a citation of the wrong sibling term - and so does a <em>related</em> synonym, which the ontology records precisely because it names something adjacent rather than the same thing - so these are listed rather than judged:</p>
+<ul>
+<li><code>UBERON:0001134</code> (1 mention) - the report calls it "Skeletal muscle"; UBERON calls it <strong>skeletal muscle tissue</strong>, and lists "skeletal muscle" among its other names</li>
+<li><code>UBERON:0001500</code> (1 mention) - the report calls it "Forearm muscle, anterior compartment"; UBERON calls it <strong>muscle of manus</strong>, and lists "muscle organ of manus" among its other names</li>
+<li><code>UBERON:0001497</code> (1 mention) - the report calls it "Intrinsic hand muscles"; UBERON calls it <strong>muscle of pelvic girdle</strong>, and lists "pelvic girdle muscle" among its other names</li>
+<li><code>CL:0000188</code> (1 mention) - the report calls it "Skeletal muscle fibre"; CL calls it <strong>cell of skeletal muscle</strong>, and lists "skeletal muscle cell" among its other names</li>
+<li><code>GO:0005927</code> (1 mention) - the report calls it "Myotendinous junction"; GO calls it <strong>muscle tendon junction</strong>, and lists "myotendinous junction" among its other names</li>
+<li><code>NCIT:C17173</code> (1 mention) - the report calls it "surgical procedure"; NCIT calls it <strong>Surgery</strong>, and lists "Surgical Profession" among its other names</li>
+</ul>
+<h3>Terms the ontology service could not be reached for</h3>
+<p>9 term(s) could not be checked because the ontology service was unreachable (a timeout, 5xx, 408 or 429), not because anything looks wrong with them. Re-run when the service is reachable -- the label cache resumes, so only the unresolved terms are retried:</p>
+<ul>
+<li><code>GO:0043034</code> (1 mention)</li>
+<li><code>NCIT:C15632</code> (1 mention)</li>
+<li><code>NCIT:C15431</code> (1 mention)</li>
+<li><code>NCIT:C15445</code> (1 mention)</li>
+<li><code>NCIT:C180278</code> (1 mention)</li>
+<li><code>NCIT:C15262</code> (1 mention)</li>
+<li><code>NCIT:C15285</code> (1 mention)</li>
+<li><code>NCIT:C15560</code> (1 mention)</li>
+<li><code>MGI:95557</code> (1 mention)</li>
+</ul>
+<h3>Terms whose obsolescence could not be checked</h3>
+<p>1 term(s) resolved, so they exist, but the ontology service was unreachable for the deprecation check -- treat their obsolescence as unknown rather than clean, and re-run to confirm:</p>
+<ul>
+<li><code>NCIT:C2985</code> (1 mention)</li>
+</ul>
+<h3>Prefixes with no resolver</h3>
+<p>Terms carrying these prefixes were not checked either way, because no configured ontology covers them. An unrecognised prefix may name an ontology this run could not reach as easily as one that does not exist, so nothing here is evidence of fabrication: <code>ORPHA</code>.</p>
+            </article>
+
+            <nav class="report-nav" aria-label="Report navigation">
+                
+                <a href="Distal_Myopathy_3-openscientist.html">← Distal Myopathy 3 (OpenScientist)</a>
+                
+                
+                <a href="Distal_Myopathy_6_Adult-Onset_Autosomal_Dominant-falcon.html">Distal Myopathy 6, Adult-Onset, Autosomal Dominant (Falcon) →</a>
+                
+            </nav>
+        </main>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <h2>This Disorder</h2>
+                <ul class="side-links">
+                    
+                    <li><a href="../disorders/Distal_Myopathy_4.html#literature-summaries">Disorder page ↗</a></li>
+                    
+                    <li><a href="index.html">All research reports</a></li>
+                    
+                    <li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/Distal_Myopathy_4-deep-research-openscientist.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+                    
+                </ul>
+            </div>
+
+            
+            <div class="side-card">
+                <h2>Other Reports</h2>
+                <ul class="side-links">
+                    
+                    <li>
+                        
+                        <span class="provider-pill provider-openscientist" aria-current="page">OpenScientist</span>
+                        <span class="current"> (this report)</span>
+                        
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+</body>
+</html>
