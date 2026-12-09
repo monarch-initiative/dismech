@@ -11,9 +11,10 @@ time-sliced entry. The question is how often the real test is among them.
 
 ## Status and next session
 
-Status at 2026-12-09. The protocol is a draft. The dev A4 gate has been run
-once and is incomplete (19 of 51 calls succeeded; see *Next*). No other LLM
-arm, packet or curation has been run.
+Status at 2026-12-09. The protocol is a draft. The dev A4 gate is complete:
+all 5 dev cases are prior-known, and every probe names the exact analyte. It
+mixes two CLI configurations and is archived, not analysed
+(`runs/dev/README.md`). No other LLM arm, packet or curation has been run.
 
 **Done:**
 - **Controls:** negative controls (`negatives.tsv`) and decoys from one fixed
@@ -58,14 +59,10 @@ arm, packet or curation has been run.
     29–31). The dev A4 outputs were re-scored with no new calls.
 
 **Next, in order:**
-1. **Dev A4 gate, complete it:** rerun `run_all.py --split dev --stages
-   a4_gate`. It requests only the 11 A4 runs and 5 probe runs that have no
-   output; the first run's 32 failed calls (exit code 1, zero tokens) kept no
-   error text, so check `error_class` and `error_first_line` in
-   `runs/dev/provenance.jsonl` this time, and the real input tokens per call
-   (about 2,100 expected, against 140,207 before). Then read
-   `runs/dev/a4_gate_report.md` and `runs/dev/MODELS_USED.md`.
-   `--rescore` re-scores existing outputs without calls.
+1. **Dev A4 gate: done.** All 5 cases are prior-known
+   (`runs/dev/a4_gate_report.md`). The gate mixes full-context and
+   minimal-context calls; see `runs/dev/README.md`. Minimal-context calls
+   used 2,183–2,247 input tokens each, against about 140,215 before.
 2. **Review:** go through `prereg_draft/REVIEW.md` and the defaults in
    `DEVIATIONS.md`, including the access table and the adopted-test values.
    Confirm or change each item.
@@ -951,8 +948,8 @@ run as easily as the test that was adopted.
 - [ ] Freeze `audit_transcript.py`, `a1_config.yaml`, the prompts, the
   schemas, `match.py`, `analysis.py` and `access_table.yaml` after the dev
   run, before the test run.
-- [ ] Complete the dev a4_gate (11 A4 and 5 probe runs missing) and review
-  `runs/dev/a4_gate_report.md`.
+- [x] Complete the dev a4_gate and review `runs/dev/a4_gate_report.md`
+  (archived with `runs/dev/README.md`).
 - [ ] Review the matcher fix (DEVIATIONS.md row 29) before freezing
   `match.py`.
 - [ ] Review `access_table.yaml`: its cost-band thresholds, its scores per
@@ -1040,6 +1037,25 @@ run as easily as the test that was adopted.
 
 ## Files
 
+**runs/ commit rules** (`runs/.gitignore`, checked by
+`tests/test_runs_commit_rules.py`):
+- **Committed:** arm and probe outputs (model JSON under `arms/`), scoring
+  files, `provenance.jsonl`, `MODELS_USED.md`, the A4 gate files
+  (`a4_gate.json`, `a4_gate_report.md`), metrics, findings, and a split's
+  `README.md`.
+- **Never committed:**
+  - literature text: packets, `abstracts.jsonl` and any file holding abstract
+    text, including curated entries (`curation/**/entry.yaml`) and the
+    modified entries fed to A5–A7 (`arms/**/*_entry.yaml`), whose evidence
+    snippets quote abstracts;
+  - curation worktrees and raw curation transcripts;
+  - `tmp/` and logs;
+  - any file over 5 MB. `.gitignore` cannot match on size, so the test
+    fails if a tracked or staged file under `runs/` is larger.
+- **Provenance is scrubbed:** `provenance.py` writes `<redacted>` for any
+  e-mail address and `<home>` for any home-directory path, and drops keys and
+  auth headers. A test checks committed provenance.
+
 | File | What it is |
 |---|---|
 | `README.md` | this document |
@@ -1125,6 +1141,7 @@ run as easily as the test that was adopted.
 | `match.py` | automatic T2/T4 matching, alarms and `access_score` |
 | `access_table.yaml` | accessibility scores per collection route and assay format, with CMS CLFS 2026 cost bands |
 | `provenance.py` | per-call provenance log and `MODELS_USED.md` |
+| `runs/` | run outputs under the commit rules above; `runs/dev/README.md` describes the archived dev gate |
 | `cli_context_check.py` | offline capture of what one arm `claude -p` call sends (size, tools, messages, effort); no model call |
 | `analysis.py` | endpoint analysis (PROVISIONAL until human adjudication) |
 | `run_all.py` | resumable orchestrator with `--dry-run`; the `a4_gate` stage runs first |

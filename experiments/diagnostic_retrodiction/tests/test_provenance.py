@@ -125,3 +125,28 @@ def test_cli_meta_reports_effort_fields():
     assert m["effort_fields"] == {"system:init.per_turn_effort_active": True} and m["effort_reported"] is None
     res = json.dumps({"type": "result", "subtype": "success", "effort": "high", "modelUsage": {}})
     assert provenance.cli_meta(init + "\n" + res)["effort_reported"] == "high"
+
+
+def test_record_redacts_emails_home_paths_and_auth(tmp_path, monkeypatch):
+    """CLI error text and reported paths can carry the account e-mail or a home path; records never keep them."""
+    monkeypatch.setattr(provenance, "RUNS", tmp_path)
+    home = str(Path.home())
+    provenance.record("dev", stage="arms", custom_id="u|r1|A2|1", attempt=1, output_path="arms/u/r1/A2_run1.json",
+                      status="error", error_first_line=f"failed for someone@example.org in {home}/.claude/x",
+                      stderr_first_line="Authorization: Bearer abc.def.ghi at /Users/alice/proj",
+                      context_loaded={"cwd": f"{home}/repo", f"{home}/key": "x-api-key: k-123"})
+    text = (tmp_path / "dev" / "provenance.jsonl").read_text()
+    for leaked in ("someone@example.org", home, "/Users/alice", "abc.def.ghi", "k-123"):
+        assert leaked not in text, leaked
+    rec = json.loads(text)
+    assert "<redacted>" in rec["error_first_line"] and rec["error_first_line"].count("<home>") == 1
+    assert rec["context_loaded"]["cwd"] == "<home>/repo" and "<home>/key" in rec["context_loaded"]
+
+
+@pytest.mark.parametrize("split", ["dev", "test"])
+def test_committed_provenance_has_no_email_home_path_or_key(split):
+    p = provenance.RUNS / split / "provenance.jsonl"
+    if not p.exists():
+        pytest.skip(f"no runs/{split}/provenance.jsonl")
+    text = p.read_text(encoding="utf-8")
+    assert provenance.scrub(text) == text

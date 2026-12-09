@@ -10,7 +10,9 @@ runs/<split>/provenance.jsonl, with:
   git_sha (HEAD of this checkout) and run_config_sha256 (RUN_CONFIG.yaml bytes).
 No environment variable, header or key is ever logged: records are built from explicit fields only, and
 scrub() replaces any value of a secret-looking environment variable (and any Anthropic key pattern)
-before a record is written.
+before a record is written. It also replaces every e-mail address with <redacted> and every home-directory
+path (this user's home, and any /home/<name> or /Users/<name>) with <home>, since CLI error text and
+reported paths can carry them.
 
 At the end of each stage run_all.py writes runs/<split>/MODELS_USED.md from the log (models_used_md);
 analysis.py and the A4 gate report include it. missing_records() lists every model output under
@@ -34,6 +36,10 @@ RUNS = HERE / "runs"
 _LOCK = threading.Lock()
 _SECRET_NAME = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL", re.I)
 _KEY_PATTERN = re.compile(r"sk-ant-[A-Za-z0-9_\-]+")
+_AUTH_PATTERN = re.compile(r"(?i)\b(?:authorization\s*:?\s*)?(?:bearer|basic)\s+\S+"
+                           r"|\b(?:authorization|x-api-key|api[_-]?key|access[_-]?token)\s*[:=]\s*\S+")
+_EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+_HOME_ANY = re.compile(r"/(?:home|Users)/[^/\s\"'<>]+")
 # Non-model outputs under runs/<split>/arms: graph-only A1 rankings and the modified entries fed to arms.
 NON_MODEL_OUTPUTS = re.compile(r"(^|/)A1\.json$|_entry\.yaml$|(^|/)entry\.yaml$")
 
@@ -71,16 +77,22 @@ def claude_cli_version() -> str:
 
 
 def scrub(obj):
-    """Replace any secret-looking environment value, and any Anthropic key pattern, wherever it appears."""
+    """Replace secret-looking environment values, Anthropic keys, auth headers, e-mail addresses (<redacted>)
+    and home-directory paths (<home>) wherever they appear, in values and in keys."""
     secrets = [v for k, v in os.environ.items() if _SECRET_NAME.search(k) and v and len(v) >= 8]
+    home = str(Path.home())
 
     def s(x):
         if isinstance(x, str):
             for v in secrets:
                 x = x.replace(v, "[REDACTED]")
-            return _KEY_PATTERN.sub("[REDACTED]", x)
+            x = _AUTH_PATTERN.sub("[REDACTED]", _KEY_PATTERN.sub("[REDACTED]", x))
+            x = _EMAIL.sub("<redacted>", x)
+            if home not in ("/", ""):
+                x = x.replace(home, "<home>")
+            return _HOME_ANY.sub("<home>", x)
         if isinstance(x, dict):
-            return {k: s(v) for k, v in x.items()}
+            return {s(k): s(v) for k, v in x.items()}
         if isinstance(x, list):
             return [s(v) for v in x]
         return x
