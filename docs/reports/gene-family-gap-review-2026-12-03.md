@@ -38,8 +38,8 @@ tiers filed under the lumped terms "mitochondrial disease" (MONDO:0044970) or
   (PRORP), autosomal dominant hypophosphatemic rickets (FGF23), CK syndrome
   (NSDHL) and the HPDL infantile neurodevelopmental disorder. With them the
   review adds 48 disease entries.
-- **Six of the 48 were also written on main while this review was open**:
-  COXPD14 (FARS2), COXPD20 (VARS2), linear skin defects with multiple
+- **Seven of the 48 were also written on main while this review was open**:
+  COXPD1 (GFM1), COXPD14 (FARS2), COXPD20 (VARS2), linear skin defects with multiple
   congenital anomalies 2 (COX7B) and 3 (NDUFB11), STT3B-CDG and
   SUCLG1-related mitochondrial DNA depletion syndrome. Main's versions were
   kept and this review's own versions dropped. This review's findings were
@@ -47,8 +47,9 @@ tiers filed under the lumped terms "mitochondrial disease" (MONDO:0044970) or
   `UNKNOWN` (main had `CAUSATIVE`), the COX7B, NDUFB11 and VARS2 records give
   a germline origin, and the two linear skin defects entries conform to the
   complex IV and complex I mechanism modules, which their groupings require.
-  Main had already typed FARS2, VARS2 and SUCLG1 `CAUSATIVE`, as this review
-  did.
+  Main had already typed GFM1, FARS2, VARS2 and SUCLG1 `CAUSATIVE`, as this
+  review did. Main's COXPD1 entry has a different file name from this
+  review's, so the merge kept both until the duplicate was removed.
 - **11 genes have no established human disease.** The searches and what they
   returned are in [the table below](#genes-with-no-established-human-disease).
   Nothing was added for them.
@@ -108,7 +109,7 @@ gene's own record in each entry.
 | ATP5MK | Complex V | New entry and existing entry | [Leigh Syndrome](../../kb/disorders/Leigh_Syndrome.yaml) (unknown); [Mitochondrial Complex V (ATP Synthase) Deficiency, Nuclear Type 6](../../kb/disorders/Mitochondrial_Complex_V_ATP_Synthase_Deficiency_Nuclear_Type_6.yaml) (unknown) |
 | ATP5PB | Complex V | No established human disease | - |
 | ATP5PO | Complex V | New entry | [Mitochondrial Complex V (ATP Synthase) Deficiency, Nuclear Type 7](../../kb/disorders/Mitochondrial_Complex_V_ATP_Synthase_Deficiency_Nuclear_Type_7.yaml) (causative) |
-| GFM1 | Mitochondrial translation | New entry | [Hepatoencephalopathy Due To Combined Oxidative Phosphorylation Defect Type 1](../../kb/disorders/Hepatoencephalopathy_Due_To_Combined_Oxidative_Phosphorylation_Defect_Type_1.yaml) (causative) |
+| GFM1 | Mitochondrial translation | New entry | [Combined Oxidative Phosphorylation Defect Type 1](../../kb/disorders/Combined_Oxidative_Phosphorylation_Defect_Type_1.yaml) (causative) |
 | GFM2 | Mitochondrial translation | New entry | [Combined Oxidative Phosphorylation Deficiency 39](../../kb/disorders/Combined_Oxidative_Phosphorylation_Deficiency_39.yaml) (unknown) |
 | AARS2 | Mitochondrial translation | New entry | [AARS2-Related Disorder](../../kb/disorders/AARS2-Related_Disorder.yaml) (causative) |
 | CARS2 | Mitochondrial translation | New entry | [Combined Oxidative Phosphorylation Defect Type 27](../../kb/disorders/Combined_Oxidative_Phosphorylation_Defect_Type_27.yaml) (unknown) |
@@ -335,7 +336,43 @@ haplogroup-defining variants.
         summaries.
     - Decitabine is bound to two ChEBI identifiers in different entries
         (CHEBI:749378 and CHEBI:50131).
-- **Pinned source drift.** The ClinGen gene-validity CSV in `data/clingen/`
-    differs from the checksum pinned in its manifest, and two Orphanet records
-    fetched in this review were built from the 2026-06-23 Orphadata release
-    while the manifest pins 2025-12-09. Neither pin was changed.
+    - Eight complex I deficiency nuclear types (11, 13, 15, 17, 18, 22, 24 and
+        34) conform their complex I deficiency node only to
+        `primary_oxphos_deficiency#OXPHOS Complex Deficiency`. The other 28,
+        including the 12 created in this review, conform it to
+        `complex_i_deficiency#Impaired NADH:Ubiquinone Oxidoreduction and ATP
+        Synthesis`.
+    - Some genetic records for family genes leave `variant_origin` unset, so
+        their gene pages report the origin as unrecorded. They are ADA in Omenn
+        syndrome and in hemolytic anemia due to erythrocyte adenosine deaminase
+        overproduction, and HK1 in hexokinase-deficiency hemolytic anemia. Also
+        affected are PEX12, PEX3, PEX14 and PEX11B in peroxisome biogenesis
+        disorders 3B, 10A, 10B, 13A and 14B, MARS2 and COQ4 in spastic ataxia,
+        and HNF1A in HNF1A-related hepatic adenomatosis, whose lesion node
+        records a somatic origin.
+    - ClinGen's current export files PEX1's Definitive assertion under
+        MONDO:0100259, peroxisome biogenesis disorder due to PEX1 defect, which
+        the KB binds as a subtype of Zellweger spectrum disorders. The cached
+        copy of the same assertion, from an older export, files it under
+        MONDO:0019234, and the peroxisome biogenesis disorder entry records the
+        tier on that basis. If the assertion has moved, the tier belongs with
+        the PEX1 subtype.
+    - The BRAF-mutant papillary thyroid cancer entry's driver node, "BRAF V600E
+        Constitutive Activation", binds no gene, so the gene layer finds no node
+        naming BRAF there.
+- **LHON's nuclear arLHON genes reach no mechanism node.** This review added
+    seven nuclear genes to the LHON entry's arLHON subtype (NDUFS2, NDUFA12,
+    NDUFS7, NDUFV1, NDUFAF2, NDUFAF4 and NDUFAF8), all typed `UNKNOWN`. No
+    pathophysiology node carries any of them; DNAJC30 is the only nuclear gene
+    wired. The entry's lesion node, "Complex I Subunit Missense Mutation",
+    carries the four mtDNA genes and binds complex I's NADH dehydrogenase
+    (ubiquinone) activity, which the three assembly factors do not have. Wiring
+    them needs a separate node for nuclear subunit and assembly-factor loss, of
+    the kind the complex I deficiency module calls "Complex I Biogenesis or
+    Repair Failure".
+- **ClinGen export newer than its pin.** The 103 ClinGen gene-validity records
+    cached in this review were built from ClinGen's 2026-11-25 export, which is
+    newer than the 2026-10-04 export pinned in `data/clingen/MANIFEST.yaml`.
+    Each file's `source_snapshot` records the export it came from. The pin was
+    not changed. The two Orphanet records fetched in this review come from the
+    2026-06-23 Orphadata release, which is the release now pinned.
