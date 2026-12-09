@@ -8,10 +8,13 @@ const regionFormatter = readFileSync(
     "utf8",
 );
 
-for (const templateName of ["disorder", "module"]) {
+for (const [templateName, sourceFile] of [
+    ["disorder", "_pathograph.js.j2"],
+    ["module", "_module_pathograph.js.j2"],
+]) {
     test(`${templateName} tooltip distinguishes sequence landmarks from targets`, () => {
         const template = readFileSync(
-            new URL(`../../src/dismech/templates/${templateName}.html.j2`, import.meta.url),
+            new URL(`../../src/dismech/templates/${sourceFile}`, import.meta.url),
             "utf8",
         );
         const start = template.indexOf("function formatGeneTerm(gene)");
