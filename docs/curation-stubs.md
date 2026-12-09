@@ -175,6 +175,10 @@ entry inside another disease, or nothing at all is a curator's first job. The
 seeder deliberately does not guess, because guessing is what produced the
 grouping-as-Disease precedent the dashboard created.
 
+The rules for making that call are in [Lump or split?](lump-split-guide.md),
+which points to the recorded design decision for each kind of disease: the
+general rule, and the separate ladders for cancers, infections and injuries.
+
 Three of the five values retire a stub *without* a disorder entry:
 
 | Decision | What happens |
