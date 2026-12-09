@@ -120,8 +120,11 @@ validate file:
 #    downloads PDFs nor writes `full_text_attempted` back into cached records.
 #    Cache normalization is a curator/CI step; an editor keystroke should not
 #    leave the curator's worktree dirty. Measured on kb/disorders/Asthma.yaml
-#    (193 snippets): `validate` takes ~8m25s and leaves 106 modified
-#    references_cache/ files behind; this takes ~22s and leaves none. Keep it
+#    (193 snippets) at the time: `validate` took ~8m25s and left 106 modified
+#    references_cache/ files behind; this took ~22s and left none. (`validate`
+#    no longer modifies tracked caches either -- `trust_cached_entries` in
+#    conf/reference_validator_config.yaml and #9963 -- but it still
+#    normalizes term caches and fetches newly cited references.) Keep it
 #    that way — a step added here must not modify tracked files. (Validating a
 #    newly cited reference still *creates* its cache record, which is wanted:
 #    that is a new untracked file the curator should commit, not churn.)
@@ -178,6 +181,16 @@ validate-pre-edit file:
         echo "⚠ Reference validation reported issues (advisory here; run \`just validate\` before committing)"
     fi
     echo "✓ Pre-edit validation passed for {{file}}"
+
+# Run the per-entry structural tests in tests/test_data.py (test_disorder_file,
+# test_module_file, test_comorbidity_file) on the given KB files only. These
+# are the `kb_data` checks the merge queue runs over the whole KB; CI runs this
+# on the entries a curation PR changes, so an entry-local failure shows up on
+# the PR rather than in the queue (#18313). Deleted files are skipped.
+#   just test-kb-files kb/disorders/Asthma.yaml kb/modules/fibrotic_response.yaml
+[group('QC')]
+test-kb-files *files: gen-python
+    uv run python scripts/run_changed_kb_entry_tests.py "$@"
 
 # Full validation of one or more disorder files, batched by validator phase.
 # This is intended for CI changed-file validation, where a PR may touch hundreds
@@ -308,6 +321,16 @@ new-history *ARGS:
 [group('Analysis')]
 last-pass-report *args="":
     uv run python -m dismech.last_pass {{args}}
+
+# Validate schema, lifecycle and artifact integrity of ontology proposals
+[group('QC')]
+validate-ontology-changes:
+    uv run python -m dismech.ontology_changes validate
+
+# Query proposals or emit a reviewable Markdown request; never publishes
+[group('Analysis')]
+ontology-changes *ARGS:
+    uv run python -m dismech.ontology_changes "$@"
 
 # Validate a single history record
 [group('QC')]
@@ -820,6 +843,30 @@ grouping-anchor-audit *args="":
 grouping-mondo-consistency *args="":
     uv run python scripts/grouping_mondo_consistency.py {{args}}
 
+# For each grouping with a MONDO mapping, fetch the mapped term's MONDO
+# descendant closure and report which descendants a dismech entry already
+# covers and which are curation gaps. By default only exactMatch mappings
+# drive gaps (an exact mapping says the two concepts are the same, so a
+# missing descendant is a real gap); --include-inexact also reports the
+# narrow/broad/related mappings as a diagnostic. Needs the ~588 MB local MONDO
+# build (`just fetch-ontology-dbs mondo`) -- this is the descendant-closure
+# direction grouping-mondo-consistency deliberately avoids. Report-only.
+[group('QC')]
+grouping-mondo-gaps *args="":
+    uv run python scripts/grouping_mondo_gaps.py {{args}}
+
+# Local, deterministic census of every disorder's MONDO anchoring: primary
+# disease_term state (missing/obsolete/label-drift via OAK), whether an
+# unanchored entry mentions MONDO elsewhere (promote vs. new-term candidate),
+# the mondo_mappings skos-predicate breakdown (narrow/broad granularity
+# mismatch, read subject to object with the dismech entry as the subject),
+# and shared primary anchors (the same MONDO id as >1 entry's disease_term --
+# see check-shared-disease-terms for the gate on that). Needs the local MONDO
+# OAK build. Report-only; --tsv also writes a machine-readable worklist.
+[group('QC')]
+mondo-anchor-audit *args="":
+    uv run python scripts/mondo_anchor_audit.py {{args}}
+
 # For every grouping with a HAS_MOLECULAR_FUNCTION criterion, check that each
 # member's causal genes carry an activity under the criterion's GO roots in
 # GO's own annotations (QuickGO) or in the gene's ai-gene-review core functions
@@ -932,12 +979,14 @@ check-enum-cache:
 check-enum-cache-offline:
     uv run python -m dismech.enum_cache --schema {{schema_path}} --cache-dir cache --oak-config {{oak_config}} --offline
 
-# Report non-canonical CURIE ordering in enum and ontology term caches.
-# Phase 0 is advisory/read-only: warnings do not fail until the coordinated
-# cache normalization cutover enables strict ordering.
+# Gate: every cache/enums/*.csv and cache/*/terms.csv must be in canonical
+# (codepoint) CURIE order -- the order `just normalize-cache` writes. Read-only,
+# offline, sub-second; exits 1 on an out-of-order row. Runs in `just qc` and as
+# an ungated whole-tree CI step, because appended-at-end rows arrive in
+# kb/-only curation PRs and by merge (#7753). Fix with `just normalize-cache`.
 [group('QC')]
 check-cache-order:
-    uv run python -m dismech.enum_cache --cache-dir cache --check-order
+    uv run python -m dismech.enum_cache --cache-dir cache --check-order --strict-order
 
 # Pre-provision the sqlite:obo:* ontology DBs (with resume/retry) that term
 # validation needs, so a flaky/blocked download does not abort validation
@@ -1041,6 +1090,52 @@ check-claims claims=claims_file *args="":
 next-unclaimed count="5" claims=claims_file *args="":
     uv run dismech-stubs next {{count}} --claims {{ if claims =~ '^--' { claims_file + " " + claims } else { claims } }} {{args}}
 
+# Run this as the LAST step before opening a curation PR. It re-checks the MONDO
+# ID against open claim issues AND open PRs (the creation-time guard only sees
+# claims at open time; this catches a sibling that pulled ahead into a PR while
+# you curated — the #16098 -> PR #16142 failure, issue #16202). Pass
+# --self-issue / --self-branch to exclude your own; exits non-zero on a competitor
+[group('Curation')]
+preflight-claim-conflict mondo *args="":
+    uv run python scripts/preflight_claim_conflict.py {{mondo}} {{args}}
+
+# Run this immediately AFTER filing a claim issue, before curating (issue #16202).
+# It re-reads the open claims for this MONDO off the immediately-consistent list
+# endpoint and applies the lowest-issue-number keeper rule the workflow guard uses.
+# exit 0 = your claim is the keeper, proceed; exit 3 = you lost the race, stand
+# down and close your claim as a duplicate of the printed KEEPER; exit 2 = error.
+[group('Curation')]
+claim-self-check mondo *args="":
+    uv run python scripts/claim_self_check.py {{mondo}} {{args}}
+
+# Writes one snapshot to tmp/issues.json; --from tmp/issues.json re-sorts it.
+# Every excluded issue is counted under a reason code. Read-only.
+# Shortlist existing open issues of any kind (N picks, or --list)
+[group('Curation')]
+select-issues *args="":
+    uv run python -m dismech.issue_queue.cli select {{args}}
+
+# From GitHub's link and cross-reference records, never the `#N` text search,
+# which also matches `ORPHA:N`. Prints state/relation for each PR.
+# Show the PRs attached to one or more issues
+[group('Curation')]
+issue-prs +issues:
+    uv run python -m dismech.issue_queue.cli prs {{issues}}
+
+# A label listed here never routes an issue, so issues carrying only such
+# labels land in the GENERAL lane. Report-only.
+# List repository labels that no issue-lane rule reads
+[group('Curation')]
+check-issue-lanes:
+    uv run python -m dismech.issue_queue.cli lanes
+
+# Assigns the issue, creates a worktree, and opens a tmux window running
+# `claude`. Run only for an issue the user named; --dry-run changes nothing.
+# Open one named issue as its own interactive Claude Code session
+[group('Curation')]
+launch-issue-session issue *args="":
+    uv run python -m dismech.issue_queue.launch {{issue}} {{args}}
+
 # Never overwrites an existing stub. Default source format is the Monarch
 # rare-disease-identification prioritised list.
 # Add stubs for nominated diseases that are neither curated nor already stubbed
@@ -1069,7 +1164,7 @@ stub-obsolescence *args="":
 
 # Run all QC checks (cache contracts + validation + modules + deep-research report checks)
 [group('QC')]
-qc: check-stubs check-skill-files check-case-collisions check-reference-cache-nul-bytes check-duplicate-keys check-block-scalar-comments check-enum-values check-hypothesis-links check-delivery-system check-entity-refs check-logical-rules check-causal-targets check-shared-disease-terms compliance-connectivity check-gene-activity-grounding check-cancer-origin check-granularity check-knowledge-gap-targets check-qualifier-terms check-coarse-phenotypes check-source-defect-claims check-snippet-boundaries check-reference-cache-frontmatter check-term-cache-integrity check-not4curation check-folded-hyphens check-folded-yaml check-snippet-length check-title-snippets check-reference-titles check-reference-titles-present check-snippet-grading check-retired-support-prose check-empty-snippets check-environmental-evidence validate-all validate-modules validate-module-collections validate-groupings validate-synthesis-all validate-phenotype-distributions validate-hypothesis-assessment-all validate-hypothesis-reconciliation-all qc-deep-research
+qc: validate-ontology-changes check-stubs check-skill-files check-case-collisions check-unsuccessful-research check-reference-cache-nul-bytes check-reference-cache-welded-headings check-duplicate-keys check-block-scalar-comments check-enum-values check-hypothesis-links check-delivery-system check-gene-namespaces check-entity-refs check-logical-rules check-causal-targets check-name-collisions check-shared-disease-terms compliance-connectivity check-gene-activity-grounding check-cancer-origin check-granularity check-knowledge-gap-targets check-qualifier-terms check-codelists check-coarse-phenotypes check-source-defect-claims check-snippet-boundaries check-reference-cache-frontmatter check-term-cache-integrity check-cache-order check-not4curation check-folded-hyphens check-folded-yaml check-snippet-length check-title-snippets check-reference-titles check-reference-titles-present check-snippet-grading check-retired-support-prose check-empty-snippets check-environmental-evidence validate-all validate-modules validate-module-collections validate-groupings validate-synthesis-all validate-phenotype-distributions validate-hypothesis-assessment-all validate-hypothesis-reconciliation-all qc-deep-research
     @echo "All QC checks passed!"
 
 # Deep research QC: provider coverage + citation/reference coverage
@@ -1147,6 +1242,18 @@ assay-inventory *args="":
 [group('QC')]
 model-inventory *args="":
     uv run python scripts/model_inventory.py {{args}}
+
+# Filter `computational_models` for quantitative medicine (QM) candidates: one
+# step per part of FDA's definition (mechanistic, rerunnable, outputs mapped to
+# a LOINC test or HPO phenotype, tied to a treatment target or an FDA surrogate
+# endpoint), then the survivors' decision links with relationship, fidelity and
+# typed divergences. Counts each step; ranks nothing, since a link is "not a
+# quality score" (docs/explanation/model-credibility.md). Report-only, exits 0.
+#   just model-qm-candidates
+#   just model-qm-candidates --format tsv --out tmp/qm_candidates.tsv
+[group('QC')]
+model-qm-candidates *args="":
+    uv run python scripts/model_qm_candidates.py {{args}}
 
 # For a named entity, the schema path of every string match, whether the holding
 # object carries a bound term, and whether the mention is identity, prose or
@@ -1434,6 +1541,30 @@ alias validate-references := validate-kb-references
 count-verified-snippets *args:
     uv run python -m dismech.reference_snippet_audit --schema {{schema_path}} --config {{ref_validator_config}} {{args}}
 
+# Sync signed fair-use excerpts from the PRIVATE monarch-initiative/claimstore
+# repo into signed_excerpts/. Needs read access to claimstore and a local clone,
+# at ../claimstore by default or wherever CLAIMSTORE_DIR points. Selection
+# (target_repo, referenced_in, prune) lives in conf/reference_validator_config.yaml.
+# Pass --check to report drift without writing. Commit the changed
+# signed_excerpts/*.yaml with the disorder files that quote them; CI validates
+# against the committed copy and never needs claimstore.
+[group('Research')]
+sync-signed-excerpts *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    src="${CLAIMSTORE_DIR:-../claimstore}/signed_excerpts"
+    if [ ! -d "$src" ]; then
+        echo "claimstore not found at $src" >&2
+        echo "Clone the private repo (needs read access) and/or set CLAIMSTORE_DIR:" >&2
+        echo "  git clone git@github.com:monarch-initiative/claimstore.git ../claimstore" >&2
+        exit 2
+    fi
+    if ! uv run linkml-reference-validator excerpts --help >/dev/null 2>&1; then
+        echo "linkml-reference-validator has no 'excerpts sync' command; upgrade to >=0.7.0" >&2
+        exit 2
+    fi
+    uv run linkml-reference-validator excerpts sync --config {{ref_validator_config}} --source "$src" {{args}}
+
 # Audit curated `clinical_trials` status/phase against live ClinicalTrials.gov.
 # A trial's `status:`/`phase:` are a snapshot taken at curation time and nothing
 # re-checks them: the trial registry is the one live-API reference source with no
@@ -1506,9 +1637,10 @@ check-not4curation *args:
 # `conformance` compares every conforms_to edge's two sides, which is an
 # INDEPENDENT check on the classes because conforming pairs are curated as
 # "same kind of thing" by an unrelated process. Conformance is gated on both
-# sides being HIGH confidence by default -- letting the gene/CL/UBERON fallbacks
-# in multiplies the mismatch rate several times over; pass --include-low to see
-# the rest, or `--format conformance-gates` for the current rate under each gate.
+# sides being curated or HIGH confidence by default -- letting the GO MF, CHEBI
+# and gene/CL/UBERON rules in multiplies the mismatch rate several times over;
+# pass --include-low to see the rest, or `--format conformance-gates` for the
+# current rate at each confidence level.
 # Read-only: the tree and seed table under kb/node_classes/ are inputs.
 [group('QC')]
 node-class-scan *args:
@@ -1529,18 +1661,29 @@ node-role-audit *args:
 
 # Parse and check the compact pathograph node-class tree
 # (kb/node_classes/pathograph_node_classes.txt). The tree is curated content
-# with no schema slot yet; its leaves are real (node, disease) pairs, and a
-# tree whose leaves have drifted from the KB is worse than no tree because it
-# still looks grounded. Bare invocation checks the
-# grammar only (instant); --verify-kb also resolves every cited leaf against
-# kb/ (slow: parses the whole KB); --check-definitions verifies every `=`
-# line's term labels against the caches (--online: against OLS); --evaluate
-# runs each logical definition over its own examples and the whole KB (needs
-# the local OAK GO sqlite). --format yaml|json|text emits the tree, `text`
-# being a stable round-trip of the compact form.
+# whose classes are also the values of Pathophysiology.node_class; its leaves
+# are real (node, disease) pairs, and a tree whose leaves have drifted from the
+# KB is worse than no tree because it still looks grounded. Bare invocation
+# checks the grammar only (instant); --verify-kb also resolves every cited leaf
+# against kb/ and checks each :split_from (slow: parses the whole KB);
+# --check-definitions verifies every `=` line's term labels against the caches
+# (--online: against OLS); --evaluate runs each logical definition over its own
+# examples and the whole KB, taking the GO is_a closure from --go-obo <file> or
+# the local OAK GO sqlite (never downloaded implicitly). --format
+# yaml|json|text emits the tree, `text` being a stable round-trip of the
+# compact form; --format linkml-enum prints the generated node_class enum.
 [group('QC')]
 node-classes *args:
     uv run python -m dismech.node_classes {{args}}
+
+# Regenerate src/dismech/schema/pathograph_node_class.yaml, the enum behind
+# Pathophysiology.node_class, from the node-class tree. Run it after changing a
+# class or gloss in kb/node_classes/pathograph_node_classes.txt, bump the
+# tree's VERSION line by its VERSIONING rules, and commit both files together;
+# tests/test_node_classes.py fails while they disagree.
+[group('Schema')]
+gen-node-class-enum:
+    uv run python -m dismech.node_classes --write-enum
 
 # Validate the Claude Code skill files under .claude/skills/ (#11758). A skill
 # whose SKILL.md is missing or miscased is simply never loaded -- no error, and
@@ -1594,6 +1737,15 @@ check-block-scalar-comments *files:
 check-case-collisions:
     uv run python scripts/check_case_collisions.py
 
+# deep-research-client 0.2.14 marks a run that produced no report -- a from-memory
+# answer, a refusal, a self-declared incomplete draft -- answer_status: unsuccessful
+# and exits 4, but the file still lands in research/. Ungated and whole-tree
+# because the PRs that add one touch only research/ and kb/. ~2s, offline.
+# Fail when research/ holds a deep-research run marked answer_status: unsuccessful
+[group('QC')]
+check-unsuccessful-research *args="":
+    uv run python scripts/check_unsuccessful_research.py {{args}}
+
 # PDF text extraction emits an unmapped glyph -- usually an fi/fl ligature -- as
 # U+0000, and one NUL makes grep treat the whole file as binary and silently drop
 # it from its output. Repair with scripts/repair_reference_cache_nuls.py --apply.
@@ -1602,6 +1754,16 @@ check-case-collisions:
 [group('QC')]
 check-reference-cache-nul-bytes:
     uv run python scripts/check_reference_cache_nul_bytes.py
+
+# Ungated and whole-tree for the same reason as check-case-collisions. ~3s, offline.
+# Fails on a cache file whose abstract heading is welded onto the next word
+# ("AbstractCastleman"), which breaks whole-word quote matching; fix with
+# `just fetch-reference --force <ID>`. Pass --update-baseline to shrink the
+# grandfathered list, --strict to see every finding.
+# Guard against welded abstract headings in references_cache/ (#16621)
+[group('QC')]
+check-reference-cache-welded-headings *args:
+    uv run python scripts/check_reference_cache_welded_headings.py {{ args }}
 
 # Guard against KB values that are not permissible in their slot's enum (#10061).
 # The schema-narrowing twin of check-duplicate-keys: #10003 narrowed
@@ -1627,6 +1789,33 @@ check-enum-values *files:
 [group('QC')]
 check-delivery-system *args:
     uv run python scripts/check_delivery_system.py {{args}}
+
+# Check the gene namespace of every model and dataset gene, and that its
+# identifier is real. Non-human genes (Alliance MODs: MGI, RGD, ZFIN, Xenbase,
+# FB, WB, SGD; then NCBIGene, UniProtKB) are admitted only on the genes of
+# animal_models, experimental_models and datasets; a model organism's gene must
+# use its MOD; a MOD or NCBIGene binding must be cached in cache/<prefix>/terms.csv
+# with the official symbol as its label. Offline, whole-KB. `--format list` also
+# prints the advisory rows (hgnc: genes on a MOD-organism record).
+#   just check-gene-namespaces
+#   just check-gene-namespaces kb/disorders/TMEM165-Congenital_Disorder_of_Glycosylation.yaml
+#   Gate model and dataset gene namespaces (MOD first, then NCBIGene/UniProtKB)
+[group('QC')]
+check-gene-namespaces *args:
+    uv run python scripts/check_gene_namespaces.py {{args}}
+
+# Like check-gene-namespaces, but first resolves every uncached MOD identifier
+# through the Alliance API and every uncached NCBIGene one through NCBI
+# E-utilities, writing their cache rows, and checks every UniProtKB accession's
+# species with UniProt. Rejects retired records, human genes (which are hgnc:),
+# and NCBIGene/UniProtKB records for a species that has a MOD. Run it after
+# adding a non-human gene binding, and commit the cache rows with it. The term
+# validator cannot check MOD or NCBIGene labels; this is the only check that
+# does. Set NCBI_API_KEY to lift the 3 requests/second limit.
+#   Resolve new MOD/NCBIGene identifiers, then run the gene-namespace gate
+[group('QC')]
+check-gene-namespaces-online *args:
+    uv run python scripts/check_gene_namespaces.py --online {{args}}
 
 # Resolve every `<kind>#<name>` entity reference in kb/ (#9473). The same rules
 # run in `check_entity_ref_foreign_keys`, but that test is selected by the
@@ -1675,6 +1864,45 @@ check-causal-targets *files:
 [group('QC')]
 list-causal-targets *files:
     uv run python scripts/check_causal_targets.py --report "$@"
+
+# Rows sharing a pathograph node name collapse into ONE node, silently: the
+# graph keys nodes on `name` and the last row wins (#15443). Gates only the
+# UNSTRATIFIED class -- same-section rows not told apart by distinct `subtype:`
+# values -- with the existing backlog grandfathered in
+# tests/name_collision_baseline.txt (shrink-only). Offline, whole KB by default.
+[group('QC')]
+check-name-collisions *files:
+    uv run python scripts/check_name_collisions.py "$@"
+
+# Census of every name collision (UNSTRATIFIED / STRATIFIED / CROSS_SECTION),
+# exit 0. Pass `--format tsv` for one row per collision.
+[group('QC')]
+list-name-collisions *args:
+    uv run python scripts/check_name_collisions.py --report "$@"
+
+# Drop baseline rows that no longer collide. Never adds a row.
+[group('QC')]
+update-name-collision-baseline:
+    uv run python scripts/check_name_collisions.py --update-baseline
+
+# What a `conforms_to` link claims but nothing checks: whether the conforming
+# node carries the module node's content. The anchor itself IS a foreign key
+# (groupings.module_node_names resolves it), so what is missing is CLAUDE.md's
+# own contract -- "should include the expected biological processes and causal
+# edges from the module" -- under which a node can name an anchor it shares
+# nothing with and pass every gate. Report-only and NOT in `just qc`: a
+# conformer binding the specific process where the module binds the generic one
+# is the substitution the primer asks for, not a defect, and telling those
+# apart needs a GO closure this deliberately runs without. Read the per-module
+# ranking, not the corpus total. `--strict` gates a subset for whoever wants it.
+[group('QC')]
+check-conformance-content *args:
+    uv run python scripts/check_conformance_content.py "$@"
+
+# One line per conformance-content finding (anchor, node, what diverged).
+[group('QC')]
+list-conformance-content *args:
+    uv run python scripts/check_conformance_content.py --format list "$@"
 
 # Resolve every hypothesis exploration directory to its kb entry. A directory
 # under kb/hypotheses/ reaches the disease page through two verbatim name
@@ -1868,6 +2096,62 @@ list-coarse-phenotypes *files:
 update-coarse-phenotype-baseline:
     uv run python scripts/check_coarse_phenotypes.py --update-baseline
 
+# Check computable-phenotype code lists (`CodeList` on a definition's criteria).
+# Every code must carry its list's code_system prefix and syntax, and when the
+# list names a cached `source_reference` (HDRUK:, PHEKB:) every code and its
+# label must appear in that record. Offline; nothing else validates these codes,
+# because `codes` is not bound to an ontology enum. See docs/computable-phenotypes.md.
+[group('QC')]
+check-codelists *files:
+    uv run dismech check-codelists "$@"
+
+# Partition disorder entries among N participants (or any labels) in balanced groups
+# that are never split. Default criterion `omim-ps`: one group per OMIM
+# phenotypic series plus every entry tied to it (by its own omimps_mappings or
+# a grouping's); entries with no series are excluded and counted. Writes a TSV
+# (person, group_id, group_label, entry_name, weight) and a summary to stderr.
+#   just partition-entries --people tmp/people.txt --by omim-ps -o tmp/assignments.tsv
+# `--by dismech-series` groups by dismech's own series instead (entries with
+# >=2 subtypes, and groupings that cross-cut no other grouping); add
+# `--series-dir DIR` for one series-name list per participant, and `--links`
+# for a prefilled Claude Code on the web session link per series. See
+# docs/partition-entries.md and the comprehensively-curate-phenotypic-series skill.
+#   just partition-entries --people 26 --by dismech-series --series-dir tmp/series
+# `--by omimps` makes each OMIM phenotypic series (cache/omimps/series_members.tsv)
+# one unit, weighted by its OMIM member count, whether or not dismech models it.
+#   just partition-entries --people 26 --by omimps --series-dir tmp/omimps --links
+#   just partition-entries --people 26 --seed 7    # participant-1..participant-26
+#   just partition-entries --people "team-a,team-b,team-c"
+[group('Curation')]
+partition-entries *args:
+    uv run dismech partition-entries "$@"
+
+# Print the context table for one dismech series: every OMIM member of its
+# phenotypic series (OMIM id, title, causal genes, MONDO class) with the dismech
+# entry or subtype row covering it, or "no dismech entry yet", then the dismech
+# entries matching no OMIM member. Offline; reads cache/omimps/series_members.tsv.
+# The comprehensively-curate-phenotypic-series skill runs this first. Also takes
+# an OMIMPS id or OMIM series label, reporting which entries model that series.
+#   just series-context "Bardet-Biedl Syndrome"
+#   just series-context OMIMPS:209900
+[group('Curation')]
+series-context name:
+    uv run dismech series-context "$1"
+
+# Rebuild cache/omimps/series_members.tsv (OMIM phenotypic-series membership,
+# titles and causal genes) from Mondo's OMIM ingest and the Mondo build. Needs
+# both local builds: `just fetch-ontology-dbs omim mondo`. Commit the result.
+[group('Curation')]
+build-omimps-series-members *args:
+    uv run dismech build-omimps-series-members "$@"
+
+# Print a `definitions:` fragment for HDR UK Phenotype Library phenotype(s) and
+# cache their HDRUK: reference records. Needs network.
+#   just hdruk-definition PH304 PH3021
+[group('Research')]
+hdruk-definition +ids:
+    uv run dismech hdruk-definition "$@"
+
 # Check ontology labels on terms nested inside `qualifiers` (#10197).
 # `linkml-term-validator` validates slots bound to ontology-backed dynamic enums;
 # `Qualifier.predicate`/`value` are plain Descriptors with no such binding, so
@@ -1921,6 +2205,24 @@ list-gene-term-mismatches *files:
 [group('QC')]
 list-gene-term-mismatches-online *files:
     uv run python scripts/check_gene_term_identity.py --resolve "$@"
+
+# Report ClinGen gene-disease validity rows whose gene is not the causal gene
+# MONDO records for the row's disease class (#12941). The worked case pairs
+# COQ6 with MONDO:0014754, which MONDO defines by COQ7: a quotable CGGV: row
+# that passes every gate. Reads MONDO's RO:0004003 axioms from OLS, cached in
+# the gitignored tmp/clingen_mondo_genes.json, so this offline recipe has no
+# opinion until the -online one has run once. Disputed/Refuted rows are
+# counted separately (ClinGen often curates a gene AGAINST another gene's
+# disease on purpose). REPORT-ONLY: exits 0; `--strict` exits 1 on mismatches.
+[group('QC')]
+list-clingen-mondo-gene-mismatches *args:
+    uv run python scripts/list_clingen_mondo_gene_mismatches.py "$@"
+
+# Same, fetching every MONDO class not yet cached from OLS (~2,000 classes,
+# a few minutes on a cold cache). Needs network; not for CI.
+[group('QC')]
+list-clingen-mondo-gene-mismatches-online *args:
+    uv run python scripts/list_clingen_mondo_gene_mismatches.py --resolve "$@"
 
 # Adjudicate free-text claims that a *cited source* is defective (#9226) --
 # "the cached abstract is truncated", "that record has no abstract", "the
@@ -2066,9 +2368,11 @@ update-retired-support-prose-baseline:
 # self-contradicting (#8184). Also compares the same sentence across files and
 # fails on HUMAN_CLINICAL against IN_VITRO/MODEL_ORGANISM/COMPUTATIONAL (#11221).
 # Grandfathered against origin/main like the length and title checks.
+# Pass kb/ paths to report only on the files you touched; the whole corpus is
+# still indexed, because a cross-file pair's other side can be any entry.
 [group('QC')]
-check-snippet-grading:
-    uv run python scripts/check_snippet_grading.py --against-ref origin/main
+check-snippet-grading *args="":
+    uv run python scripts/check_snippet_grading.py --against-ref origin/main {{ args }}
 
 # List every snippet-grading divergence, baselined or not (triage view).
 # `--fields all` adds the `supports` divergences, which are NOT gated -- see the
@@ -2077,7 +2381,7 @@ check-snippet-grading:
 # including the report-only pairs involving OTHER (pending #10273).
 [group('QC')]
 list-snippet-grading *args="":
-    uv run python scripts/check_snippet_grading.py --all {{args}}
+    uv run python scripts/check_snippet_grading.py --all {{ args }}
 
 # Regenerate both snippet-grading baselines (per-file and cross-file) after
 # intentionally changing the set (e.g. reconciling backlog divergences). Review
@@ -2169,6 +2473,9 @@ alias validate-references-all := validate-kb-references-all
 # With data-file arguments, only normalize caches cited by those files. Omit
 # arguments only for an explicit whole-cache maintenance pass (issues #7844,
 # #8203). The quoting predicate is intentionally a no-op on valid bare CURIEs.
+# Line-end whitespace is trimmed only on cache files git does not track yet
+# (fresh fetches); a committed record is never rewritten for whitespace, so the
+# validate recipes that run this first leave tracked caches alone (#9963).
 [group('QC')]
 fix-references-cache *files:
     #!/usr/bin/env bash
@@ -2284,6 +2591,11 @@ ai-blame-annotate-all:
     else
         echo "Completed without errors."
     fi
+
+# Lint Python with the pinned ruff -- the same command CI runs (#9964)
+[group('QC')]
+lint-python *args:
+    uv run ruff check . {{args}}
 
 # Lint the schema
 [group('QC')]
@@ -2483,17 +2795,15 @@ gen-nih-topics-page:
 #
 # SOURCE_DATE_EPOCH pins the build clock (reproducible-builds.org). Without it
 # MkDocs stamps every page's `update_date` with *today*, which lands in
-# elements/sitemap.xml as ~2,950 <lastmod> lines. elements/ is committed and
-# `deploy-docs` fails the build unless a fresh render matches it byte for byte,
-# so a date-stamped sitemap makes that check fail on every push made on a
-# different day from the last regeneration — which is exactly what happened
-# (red on main from 2026-08-03 onward, 3013 insertions / 3013 deletions).
+# elements/sitemap.xml as ~2,950 <lastmod> lines, so every regeneration on a
+# new day rewrites the whole sitemap (3013 insertions / 3013 deletions) in the
+# generate-pages PR that commits elements/, even when nothing else changed.
 #
 # The value is an arbitrary fixed constant, not a real modification time. That
 # loses nothing: MkDocs stamps every page with the *build* date, so `lastmod`
 # never carried per-page modification info to begin with — it was uniformly
 # wrong, and is now uniformly stable. Do not change it to something that varies
-# (git commit time, `date`), or the check starts failing again.
+# (git commit time, `date`), or that churn comes back.
 [group('Pages')]
 gen-schema-docs:
     just gen-doc
@@ -2734,19 +3044,34 @@ templates_dir := "templates"
 # at the end of the body, and a `reference_validation:` summary in the YAML
 # frontmatter. Lookups are cached into the same `references_cache/` the KB
 # validators read, so a reference checked here does not need re-fetching when it
-# is later cited from a `kb/` entry.
+# is later cited from a `kb/` entry. `--validation-trust-cache` (deep-research-client
+# >= 0.2.16) makes the run read a reference already in that directory exactly as
+# committed, never re-fetching or rewriting it; only new citations write files.
+# Without it a run re-fetched cached entries whose extractor stamp was missing and
+# rewrote their frontmatter (deep-research-client#122, dismech#9963).
 #
 # The report is written to disk BEFORE validation runs, so a network failure
-# during validation costs you the validation section, never the report.
+# during validation costs you the validation results, never the report. Since
+# 0.2.16 the report still records the attempt: its `reference_validation:` block
+# reads `status: failed`, with the error and `needs_review: true`, so a failed
+# run does not look like one that was never validated.
 #
 # THEREFORE: a non-zero exit from a research recipe does NOT mean the research
 # failed. Validation problems exit 3 with the report already saved. Do not re-run
 # the provider (a falcon run is ~20 minutes and costs real money) -- recover with
 #   just validate-research-reference <the report that was written>
+# The recipe prints that command for you. Once the report is placed in
+# research/, it warns for each validation the run asked for that the report does
+# not record as done -- no block in the frontmatter, or one reading
+# `status: failed` -- and names the report where it now is (#18772). The
+# client's own failure section names the staging path, which is gone by then.
 #
 # To skip it (quick iteration, or no network):
-#   just dr_validation='' research-disorder falcon Marfan_Syndrome
-dr_validation := "--validate-references --validation-cache-dir references_cache"
+#   just dr_validation='--no-validate-references' research-disorder falcon Marfan_Syndrome
+# Not `dr_validation=''`: since deep-research-client 0.2.15 references are
+# validated by default, so an empty variable only drops our cache directory and
+# the run validates into ~/.deep_research_cache/references instead.
+dr_validation := "--validate-references --validation-cache-dir references_cache --validation-trust-cache"
 
 # Ontology term validation applied to a deep-research report as it is generated
 # (needs deep-research-client >= 0.2.11 and its `terms` extra, which pulls in
@@ -2763,30 +3088,39 @@ dr_validation := "--validate-references --validation-cache-dir references_cache"
 # Results are written into the report itself: a `## Term Validation` section at
 # the end of the body, and a `term_validation:` summary in the YAML frontmatter.
 #
-# Two choices worth knowing about, both settled by testing rather than taste:
+# Which ontologies, and how each is looked up, is set in conf/dr_ontologies.yaml
+# (deep-research-client >= 0.2.17). `--ontology-config` implies
+# `--validate-terms`, so the flag is not repeated here. Passing it also
+# appends a section to the research prompt asking for terms from those
+# ontologies only, and a CURIE from any other ontology is reported as not
+# configured rather than looked up. Prefix matching is case-insensitive, so
+# the HGNC entry covers this repo's lowercase `hgnc:` too.
+# Two choices in that file worth knowing about, both settled by testing rather
+# than taste:
 #
-#   * NO `--term-oak-config conf/oak_config.yaml`. Our config routes the prefixes
-#     reports actually cite (MONDO, HP, GO, CL, UBERON, CHEBI, NCIT) to OLS, which
-#     is what the upstream default `ols:` adapter does anyway -- but it also maps
+#   * NOT conf/oak_config.yaml. That config routes the prefixes reports
+#     actually cite (MONDO, HP, GO, CL, UBERON, CHEBI, NCIT) to OLS, which is
+#     what the default `ols:` adapter does anyway -- but it also maps
 #     HGNC/GENO/ECTO/XCO to `sqlite:obo:`, and passing it made a research run
-#     download a 380 MB hgnc.db mid-validation. Pass it yourself for a run where
-#     ECTO or GENO terms matter and you will take the local builds.
-#   * `--term-skip-prefix HGNC`, because gene CURIEs cannot be checked reliably
-#     either way. `sqlite:obo:hgnc` holds them under the lowercase `hgnc:` this
-#     repo uses, so the uppercase `HGNC:4283` a report writes resolves to nothing
-#     and is reported as invented; through `ols:` the same CURIE comes back as
-#     "mitochondrial chromosome". Both are false alarms on a real gene (GJB1).
-#     Skipping reports the prefix as unverifiable instead. Matching is
-#     case-insensitive, so this covers `hgnc:` too.
+#     download a 380 MB hgnc.db mid-validation.
+#   * HGNC is listed with `""`: named in the prompt, never checked, because
+#     gene CURIEs cannot be checked reliably either way. `sqlite:obo:hgnc` holds
+#     them under the lowercase `hgnc:` this repo uses, so the uppercase
+#     `HGNC:4283` a report writes resolves to nothing and is reported as
+#     invented; through `ols:` the same CURIE comes back as "mitochondrial
+#     chromosome". Both are false alarms on a real gene (GJB1). The prefix is
+#     reported as unverifiable instead.
 #
 # Like reference validation, this runs AFTER the report is written to disk, and
 # is deliberately not gated: a bad CURIE in a provider artifact is information,
 # not a reason to discard a 20-minute run. Recover a lost section with
 #   just validate-research-terms <the report that was written>
+# which the recipe prints, with the placed report's path, when the section is
+# missing or failed.
 #
 # To skip it (quick iteration, or no network):
 #   just dr_term_validation='' research-disorder falcon Marfan_Syndrome
-dr_term_validation := "--validate-terms --term-cache-dir terms_cache --term-skip-prefix HGNC"
+dr_term_validation := "--ontology-config conf/dr_ontologies.yaml --term-cache-dir terms_cache"
 
 # Provider fallback (`--fallback`, new in deep-research-client 0.2.11): let
 # another provider take the job when the one you asked for has no credentials or
@@ -2826,6 +3160,12 @@ dr_term_validation := "--validate-terms --term-cache-dir terms_cache --term-skip
 # Those disagree routinely and innocently: `research-disorder edison Foo` writes
 # `-edison.md` for a report whose provider is `falcon`, and the cyberian-codex
 # recipe writes `-cyberian-codex.md` for a run whose provider is `cyberian`.
+#
+# Each recipe also hands the alignment step, after `--`, the validation flags its
+# client run was given (`dr_validation`, `dr_term_validation` and the trailing
+# args). Alignment is the step that knows where the report finally lands, so it
+# is the one that warns when a validation those flags asked for is missing or
+# failed in the placed report. The warning never changes the exit code.
 dr_fallback := ""
 dr_align := "uv run python scripts/align_research_provider.py"
 
@@ -2885,7 +3225,8 @@ research-datasets provider disorder *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -2940,7 +3281,146 @@ alternative-models-research provider slug *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
+    fi
+    rmdir "$staging_dir" 2>/dev/null || true
+    exit ${dr_status:-0}
+
+# Print the prompt `just claim-confirmation` would send for one use case in
+# templates/claim_confirmation/, and stop. Rendered through the client's own
+# template processor, so the preview cannot drift from what a run sends.
+# Print it first: the claim list is the whole experiment, and a run costs real
+# time and credit.
+# Example: just claim-confirmation-prompt paul_2023_pesticides
+[group('Research')]
+claim-confirmation-prompt slug:
+    uv run python scripts/claim_confirmation_vars.py {{slug}} --format prompt
+
+# Deep research asking whether each claim drawn from a single source is
+# independently confirmed, contradicted, or untested elsewhere. Independent
+# excludes the source's own companion papers and papers that merely cite it, so
+# the answer separates an established finding from a single-source one.
+#
+# Unlike its siblings, every variable is hand-written in
+# templates/claim_confirmation/<slug>.yaml, because nothing here can derive a
+# claim list: which assertions of a source are worth checking is the curator's
+# judgement. Committing the spec is what makes a run reproducible rather than
+# hand-assembled and lost.
+#
+# This answers "has anyone else reported this", not "does my quote say what I
+# attached it to" -- the second is claim-evidence mismatch (#10609, #12106) and
+# needs the cached document, not the literature.
+# Examples:
+#   just claim-confirmation-prompt paul_2023_pesticides
+#   just claim-confirmation openscientist paul_2023_pesticides
+[group('Research')]
+claim-confirmation provider slug *args="":
+    #!/usr/bin/env bash
+    set -e
+    entry=$(uv run python scripts/claim_confirmation_vars.py {{slug}} --format entry)
+    out_dir="{{research_dir}}/claim_confirmation"
+    mkdir -p "$out_dir"
+    output_file="$out_dir/$entry-claim-confirmation-{{slug}}-deep-research-{{provider}}.md"
+    requested_provider="{{provider}}"
+    staging_dir=$(mkdir -p {{dr_staging_dir}} && mktemp -d "{{dr_staging_dir}}/run.XXXXXX")
+    staged_file="$staging_dir/$(basename "$output_file")"
+    # The variable values are multi-line, so they go through a NUL-separated
+    # file: command substitution would drop the separators.
+    uv run python scripts/claim_confirmation_vars.py {{slug}} --format null > "$staging_dir/vars"
+    var_args=()
+    while IFS= read -r -d '' record; do
+        var_args+=(--var "$record")
+    done < "$staging_dir/vars"
+    rm -f "$staging_dir/vars"
+    echo "Claim confirmation: $entry [{{slug}}] ({{provider}}) -> $output_file"
+    provider_arg=$([[ "{{provider}}" == "cborg" ]] && echo "--use-cborg" || echo "--provider {{provider}}")
+    {{dr_client}} research \
+        --template {{templates_dir}}/claim_confirmation_research.md \
+        "${var_args[@]}" \
+        $provider_arg \
+        --output "$staged_file" \
+        --separate-citations "$staged_file.citations.md" \
+        {{dr_validation}} \
+        {{dr_term_validation}} \
+        {{dr_fallback}} \
+        {{args}} || dr_status=$?
+    if [ -f "$staged_file" ]; then
+        {{dr_stamp}} "$staged_file"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
+    fi
+    rmdir "$staging_dir" 2>/dev/null || true
+    exit ${dr_status:-0}
+
+# Print the prompt `just nam-mining` would send for one use case in
+# templates/nam_mining/, and stop. Rendered through the client's own template
+# processor, so the preview cannot drift from what a run sends.
+# Print it first: the systems list and the candidate nodes are the whole
+# experiment, and a run costs real time and credit.
+# Example: just nam-mining-prompt zheng_2023_hmo_graft
+[group('Research')]
+nam-mining-prompt slug:
+    uv run python scripts/nam_mining_vars.py {{slug}} --format prompt
+
+# Deep research dissecting one paper into its biological systems, then deciding
+# for each system which mechanism nodes it bears on, with a relationship verb,
+# a fidelity tier, the scale it actually observes, and what it does not model.
+# Written for NAM screening, where one paper routinely holds several separable
+# systems and a registry record is wanted for each whether or not it anchors to
+# a node.
+#
+# Like claim-confirmation, the per-paper variables are hand-written in
+# templates/nam_mining/<slug>.yaml, because nothing here can derive them: which
+# systems a paper contains and which nodes are worth testing are the screener's
+# judgement. Committing the spec is what makes a run reproducible rather than
+# hand-assembled and lost. The `nam-mining-dismech` skill is the procedure for writing
+# one, including the triage that decides whether a paper earns a run at all.
+#
+# The ninth variable is generated from the schema, so the prompt carries the link
+# object's own slot definitions rather than a paraphrase free to drift from them.
+#
+# This answers "what does each system in this paper model, and how faithfully",
+# not "is this model valid" -- the second is research-model-validity, which
+# takes one named model and searches the whole literature on it.
+# Examples:
+#   just nam-mining-prompt zheng_2023_hmo_graft
+#   just nam-mining openscientist zheng_2023_hmo_graft
+[group('Research')]
+nam-mining provider slug *args="":
+    #!/usr/bin/env bash
+    set -e
+    entry=$(uv run python scripts/nam_mining_vars.py {{slug}} --format entry)
+    out_dir="{{research_dir}}/nam_mining"
+    mkdir -p "$out_dir"
+    output_file="$out_dir/$entry-nam-mining-{{slug}}-deep-research-{{provider}}.md"
+    requested_provider="{{provider}}"
+    staging_dir=$(mkdir -p {{dr_staging_dir}} && mktemp -d "{{dr_staging_dir}}/run.XXXXXX")
+    staged_file="$staging_dir/$(basename "$output_file")"
+    # The variable values are multi-line, so they go through a NUL-separated
+    # file: command substitution would drop the separators.
+    uv run python scripts/nam_mining_vars.py {{slug}} --format null > "$staging_dir/vars"
+    var_args=()
+    while IFS= read -r -d '' record; do
+        var_args+=(--var "$record")
+    done < "$staging_dir/vars"
+    rm -f "$staging_dir/vars"
+    echo "NAM mining: $entry [{{slug}}] ({{provider}}) -> $output_file"
+    provider_arg=$([[ "{{provider}}" == "cborg" ]] && echo "--use-cborg" || echo "--provider {{provider}}")
+    {{dr_client}} research \
+        --template {{templates_dir}}/nam_mining_research.md \
+        "${var_args[@]}" \
+        $provider_arg \
+        --output "$staged_file" \
+        --separate-citations "$staged_file.citations.md" \
+        {{dr_validation}} \
+        {{dr_term_validation}} \
+        {{dr_fallback}} \
+        {{args}} || dr_status=$?
+    if [ -f "$staged_file" ]; then
+        {{dr_stamp}} "$staged_file"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -3048,6 +3528,7 @@ discover-dbgap-immport *args="":
 #   just research-disorder openai Huntingtons_Disease --model gpt-4o
 #   just research-disorder cborg Crohn_Disease
 #   just research-disorder claude_code Sarcoidosis   # no extra key; reuses Claude Code creds
+#   just research-disorder unsloth Sarcoidosis       # local model; needs Unsloth Studio + UNSLOTH_API_KEY
 [group('Research')]
 research-disorder provider disorder *args="":
     #!/usr/bin/env bash
@@ -3089,7 +3570,8 @@ research-disorder provider disorder *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -3170,7 +3652,8 @@ research-module provider module *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -3249,7 +3732,8 @@ research-comorbidity provider comorbidity *args="":
 	    {{args}} || dr_status=$?
 	if [ -f "$staged_file" ]; then
 	    {{dr_stamp}} "$staged_file"
-	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+	        -- {{dr_validation}} {{dr_term_validation}} {{args}}
 	fi
 	rmdir "$staging_dir" 2>/dev/null || true
 	exit ${dr_status:-0}
@@ -3295,7 +3779,8 @@ research-surrogacy provider disease surrogate clinical_outcome *args="":
 	    {{args}} || dr_status=$?
 	if [ -f "$staged_file" ]; then
 	    {{dr_stamp}} "$staged_file"
-	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+	        -- {{dr_validation}} {{dr_term_validation}} {{args}}
 	fi
 	rmdir "$staging_dir" 2>/dev/null || true
 	exit ${dr_status:-0}
@@ -3341,7 +3826,8 @@ research-drug-mechanism provider disease drug asserted_mechanism *args="":
 	    {{args}} || dr_status=$?
 	if [ -f "$staged_file" ]; then
 	    {{dr_stamp}} "$staged_file"
-	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+	        -- {{dr_validation}} {{dr_term_validation}} {{args}}
 	fi
 	rmdir "$staging_dir" 2>/dev/null || true
 	exit ${dr_status:-0}
@@ -3384,7 +3870,8 @@ research-model-validity provider disease model *args="":
 	    {{args}} || dr_status=$?
 	if [ -f "$staged_file" ]; then
 	    {{dr_stamp}} "$staged_file"
-	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+	        -- {{dr_validation}} {{dr_term_validation}} {{args}}
 	fi
 	rmdir "$staging_dir" 2>/dev/null || true
 	exit ${dr_status:-0}
@@ -3430,7 +3917,8 @@ research-disorder-cyberian-codex disorder *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -3446,7 +3934,8 @@ research-providers:
 #
 # Rewrites each report in place, replacing any previous `## Reference Validation`
 # section, so it is safe to re-run. Lookups land in `references_cache/` like every
-# other reference fetch.
+# other reference fetch; `--trust-cache` leaves the committed files there as they
+# are and only adds files for references not yet cached.
 #
 # NOTE the asymmetry with generation-time validation: this adds the markdown
 # section but NOT a `reference_validation:` frontmatter block. Upstream only
@@ -3477,6 +3966,7 @@ research-providers:
 validate-research-reference +args:
     {{dr_client}} validate-references \
         --cache-dir references_cache \
+        --trust-cache \
         --in-place \
         {{args}}
 
@@ -3510,7 +4000,7 @@ validate-research-reference +args:
 validate-research-terms +args:
     {{dr_client}} validate-terms \
         --cache-dir terms_cache \
-        --skip-prefix HGNC \
+        --ontology-config conf/dr_ontologies.yaml \
         --in-place \
         {{args}}
 
@@ -3534,8 +4024,13 @@ preflight-dr report mondo *args="":
 
 # One TSV row per disorder summarizing deep-research provider coverage.
 # Summary lines are prefixed with "#" so the table stays easy to grep/awk.
+# Reports filed under a key that is no disorder slug have no row, so the
+# summary lists them as `# unmatched` lines, each classified: another kb
+# entry, a respelled slug, a topic pass on an entry, a paper review, a stub,
+# or UNKNOWN (#16581). Listing them changes no coverage figure.
 # Examples:
 #   just research-status
+#   just research-status | grep -P '^# unmatched\t'
 #   just research-status --provider openscientist
 #   just research-status --missing-provider openscientist
 [group('Research')]
@@ -3669,7 +4164,7 @@ fetch-reference +identifiers:
     for identifier in "${ids[@]}"; do
         echo "Fetching reference: $identifier"
         case "$identifier" in
-            CIViC_EID:*|CIVIC_EID:*|civic_eid:*|CIViC_ASSERTION:*|CIVIC_ASSERTION:*|civic_assertion:*|ICTRP:*|ictrp:*|CGGV:*|CGDS:*|ORPHA:*|Orphanet:*|ICEES:*|NCIT:*)
+            CIViC_EID:*|CIVIC_EID:*|civic_eid:*|CIViC_ASSERTION:*|CIVIC_ASSERTION:*|civic_assertion:*|ICTRP:*|ictrp:*|GCST:*|gcst:*|HDRUK:*|hdruk:*|PHEKB:*|phekb:*|CGGV:*|CGDS:*|ORPHA:*|Orphanet:*|ICEES:*|NCIT:*|OECDTG:*|oecdtg:*|IMPC:*)
                 if [ ${#flags[@]} -gt 0 ]; then
                     echo "Note: ${flags[*]} ignored for $identifier; structured-source records are always rebuilt." >&2
                 fi
@@ -3684,6 +4179,15 @@ fetch-reference +identifiers:
                 ;;
             ICTRP:*|ictrp:*)
                 uv run python -m dismech.structured_sources.cli rebuild ictrp --id "$identifier"
+                ;;
+            GCST:*|gcst:*)
+                uv run python -m dismech.structured_sources.cli rebuild gwas-catalog --id "$identifier"
+                ;;
+            HDRUK:*|hdruk:*)
+                uv run python -m dismech.structured_sources.cli rebuild hdruk --id "$identifier"
+                ;;
+            PHEKB:*|phekb:*)
+                uv run python -m dismech.structured_sources.cli rebuild phekb --id "$identifier"
                 ;;
             # Structured-source prefixes have no linkml-reference-validator
             # fetcher, so handing them to `cache reference` only ever printed
@@ -3724,6 +4228,24 @@ fetch-reference +identifiers:
                 ;;
             ICEES:*)
                 uv run python -m dismech.structured_sources.cli rebuild icees --id "$identifier"
+                ;;
+            # The paragraph index is committed, so unlike the other structured
+            # prefixes there is nothing to refresh and no network call: the
+            # rebuild renders `data/oecd_tg/*-paragraphs.json`. The guideline PDF
+            # is pinned by sha256 in that manifest and is not needed here.
+            OECDTG:*|oecdtg:*)
+                uv run python -m dismech.structured_sources.cli rebuild oecd-tg --id "$identifier"
+                ;;
+            IMPC:*)
+                # One record per mouse gene (IMPC:MGI:<n>), built from the
+                # three release reports pinned in data/impc/MANIFEST.yaml.
+                for impc_file in genotype-phenotype-assertions-ALL.csv.gz procedureCompletenessAndPhenotypeHits.csv.gz viability.csv.gz; do
+                    if [ ! -f "data/impc/$impc_file" ]; then
+                        uv run python -m dismech.structured_sources.cli refresh impc
+                        break
+                    fi
+                done
+                uv run python -m dismech.structured_sources.cli rebuild impc --id "$identifier"
                 ;;
             NCIT:*)
                 # `rebuild ncit` opens sqlite:obo:ncit, and OAK downloads that
@@ -3938,6 +4460,25 @@ icees-rebuild *args="":
 icees-list limit="20":
     uv run python -m dismech.structured_sources.cli list icees --limit {{limit}}
 
+# Refresh the IMPC release reports (pinned by data/impc/MANIFEST.yaml).
+# --repin records new checksums after the manifest URLs move to a new release.
+[group('Research')]
+impc-refresh *ARGS:
+    uv run python -m dismech.structured_sources.cli refresh impc {{ARGS}}
+
+# Rebuild references_cache/IMPC_MGI_*.md. Pass --id IMPC:MGI:<n> (repeatable);
+# with no --id this writes a record for every IMPC gene, which is not what the
+# committed cache holds, so rebuild the cited genes only:
+#   just impc-rebuild --id IMPC:MGI:1353510
+[group('Research')]
+impc-rebuild *args="":
+    uv run python -m dismech.structured_sources.cli rebuild impc {{args}}
+
+# List the first N IMPC gene identifiers in the pinned release
+[group('Research')]
+impc-list limit="20":
+    uv run python -m dismech.structured_sources.cli list impc --limit {{limit}}
+
 # Refresh STRchive loci JSON (pinned by data/strchive/MANIFEST.yaml)
 [group('Research')]
 strchive-refresh:
@@ -3976,6 +4517,29 @@ ictrp-rebuild *args="":
 ictrp-list limit="20":
     uv run python -m dismech.structured_sources.cli list ictrp --limit {{limit}}
 
+# Fetch NHGRI-EBI GWAS Catalog study record(s) into references_cache/, so a
+# study's association rows can be quoted as evidence citing GCST:<accession>.
+# Accepts GCST:GCST90476178, GCST90476178 or a bare number.
+#   just gwas-catalog-fetch GCST90476178 GCST90258638
+[group('Research')]
+gwas-catalog-fetch +identifiers:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for identifier in "$@"; do
+        uv run python -m dismech.structured_sources.cli rebuild gwas-catalog --id "$identifier"
+    done
+
+# Refresh every cached references_cache/GCST_*.md from the GWAS Catalog API.
+# Use --id to restrict to specific accessions.
+[group('Research')]
+gwas-catalog-rebuild *args="":
+    uv run python -m dismech.structured_sources.cli rebuild gwas-catalog {{args}}
+
+# List the study accessions already cached from the GWAS Catalog
+[group('Research')]
+gwas-catalog-list limit="20":
+    uv run python -m dismech.structured_sources.cli list gwas-catalog --limit {{limit}}
+
 # Fetch EPA's ToxCast/Tox21 assay-endpoint annotations into data/toxcast/.
 # These describe what each assay measures — intended gene target, target family,
 # biological process, species, tissue, method and signal direction — and are the
@@ -4001,6 +4565,16 @@ toxcast-refresh *args="":
 [group('Research')]
 toxcast-coverage *args="":
     uv run python scripts/toxcast_pathograph_coverage.py "$@"
+
+# Turn the Complement-ARIE Landscape Analysis "Q&A-Question Details" download
+# into papers.tsv, answers.jsonl and questions.tsv beside it. The download is
+# ~128 MB and not committed: fetch it from the dashboard named in
+# data/complement-arie/MANIFEST.yaml. The script checks its sha256 against the
+# manifest and stops on a mismatch (--no-verify to parse another snapshot).
+# See docs/reports/complement-arie-landscape-analysis-2026-10-30.md.
+[group('Research')]
+complement-arie-parse *args:
+    uv run python scripts/complement_arie_landscape.py "$@"
 
 # How far the DNT in vitro battery's endpoints reach into the pathograph: the 17
 # distinct processes of DNT-IVB v1.0 and v2.0 (doi:10.3389/ftox.2024.1359507),
@@ -4389,8 +4963,8 @@ normalize-cache:
 # What this gives up: before, every `validate*` run re-sorted the caches whether
 # or not it had touched them, which quietly repaired ordering broken some other
 # way, most often by a merge of two branches that each appended rows to the same
-# cache file. That case is no longer self-healed here. Ordering is audited only
-# by `check-cache-order`, which is advisory and not part of `qc` or CI;
+# cache file. That case is no longer self-healed here. Ordering is gated by
+# `check-cache-order`, which is in `qc` and runs whole-tree in CI (#7753);
 # `check-term-cache-integrity` checks row structure, not order. Run
 # `just normalize-cache` by hand after such a merge. A missing or unreadable
 # stamp falls back to normalizing, so a degraded run fails safe. (#11005)
@@ -4560,6 +5134,12 @@ list-research:
 literature-scan days='7' max_records='100':
     uv run python scripts/literature_scan.py --days {{days}} --max-records {{max_records}}
 
+# Packet of papers indexed recently that cite references KB entries already use.
+# Pass entry stems to scan only those, e.g. `just citation-scan 7 Asthma Marfan_Syndrome`
+[group('Research')]
+citation-scan days='7' *entries:
+    uv run python scripts/citation_scan.py --days {{days}} {{entries}}
+
 # Generate a deterministic Europe PMC mechanistic knowledge-gap scan packet
 [group('Research')]
 knowledge-gap-scan days='7' max_records='200':
@@ -4703,3 +5283,31 @@ jev-audit-cache *args:
 [group('Schedule')]
 schedule-expand config=".claude/schedule-config.yaml" *flags:
     uv run python -m dismech.schedule --config {{config}} {{flags}}
+
+# ============== OECD Test Guideline extraction (#16338) ==============
+
+# Rebuild the paragraph index for a Test Guideline PDF. The PDF is not committed;
+# `data/oecd_tg/MANIFEST.yaml` pins the bytes the committed index was built from.
+# Extraction uses pypdf's layout mode: the default mode inserts spaces inside words
+# on this document, which would make every quote unusable as a verbatim quote.
+extract-oecd-tg pdf out="data/oecd_tg/tg442d-paragraphs.json":
+    @uv run python scripts/extract_oecd_tg.py {{pdf}} --out {{out}}
+
+# Each quote must be a real substring of the paragraph it cites. This cannot tell
+# whether a quote supports the value it is attached to -- a verbatim quote cited for a
+# claim it does not make passes, and that needs a reader. Pass no --records to report
+# on the index alone.
+# Check extracted Test Guideline facts against the paragraphs they cite
+check-tg-extraction *args="":
+    @uv run python scripts/check_tg_extraction.py {{args}}
+
+# Rebuild references_cache/OECDTG_*.md from the committed paragraph indexes, so a KB
+# entry can cite `OECDTG:442D` and quote a paragraph. Offline and deterministic: the
+# index is committed, the PDF is not needed, and re-running changes nothing unless the
+# index did. Commit the cache file alongside the entry that cites it.
+oecd-tg-rebuild *args="":
+    @uv run python -m dismech.structured_sources.cli rebuild oecd-tg {{args}}
+
+# Which Test Guidelines have a quotable record
+oecd-tg-list:
+    @uv run python -m dismech.structured_sources.cli list oecd-tg

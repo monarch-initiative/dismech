@@ -19,7 +19,7 @@ from linkml_runtime.utils.schemaview import SchemaView
 
 ROOT_DIR = Path(__file__).parent.parent
 SCHEMA_PATH = ROOT_DIR / "src" / "dismech" / "schema" / "dismech.yaml"
-TEMPLATE_PATH = ROOT_DIR / "src" / "dismech" / "templates" / "disorder.html.j2"
+TEMPLATE_PATH = ROOT_DIR / "src" / "dismech" / "templates" / "_pathograph.js.j2"
 
 
 @pytest.fixture(scope="module")
@@ -82,6 +82,6 @@ def test_every_typed_value_has_a_page_icon(schema_view):
         TEMPLATE_PATH.read_text(),
         re.DOTALL,
     )
-    assert block, "EXPERIMENTAL_MODEL_TYPE_ICONS not found in disorder.html.j2"
+    assert block, "EXPERIMENTAL_MODEL_TYPE_ICONS not found in _pathograph.js.j2"
     iconed = set(re.findall(r"^\s*([A-Z_]+):", block.group(1), re.MULTILINE))
     assert set(_values(schema_view)) - {"OTHER"} == iconed

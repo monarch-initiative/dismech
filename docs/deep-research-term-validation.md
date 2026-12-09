@@ -48,6 +48,7 @@ The results are graded, and the grades matter when you read them:
 | Terms whose name is worth a second look | The report's name is recognisably related without being the term's own name — a paraphrase, or a *related* synonym. Listed, not judged. |
 | Terms named inconsistently | The report gives one identifier more than one name of its own. |
 | Prefixes with no resolver | Not checked either way. Not evidence of anything. |
+| Terms from ontologies not configured (`NOT_CONFIGURED`) | The CURIE's prefix is not in `conf/dr_ontologies.yaml`, so the report reached outside the ontologies it was asked to use. Not looked up, and not evidence of fabrication. Disease databases (OMIM, ORPHA, MedGen) land here by design. |
 
 Some of the middle two categories are noise on a well-behaved report — a report
 writing "distal weakness" next to `HP:0002460` (*Distal muscle weakness*) is
@@ -104,24 +105,39 @@ report whose every CURIE resolves but whose labels name different terms still
 shows `0.0`. That is why `labels_mismatched` and `needs_review` are stated
 outright. Do not read the rate alone as an all-clear.
 
-## Two configuration choices, and why
+## The ontology config, and two choices in it
 
-Both were settled by running the validator, not by preference.
+Which ontologies a report is asked to cite, and how each is looked up, is set in
+`conf/dr_ontologies.yaml` and passed as `--ontology-config`
+(deep-research-client 0.2.17 or later). That flag does three things:
 
-**No `--term-oak-config conf/oak_config.yaml`.** Our config routes the prefixes
-reports actually cite — MONDO, HP, GO, CL, UBERON, CHEBI, NCIT — to OLS, which
-is exactly what the upstream default `ols:` adapter already does. But it also
-maps HGNC, GENO, ECTO, XCO, OPL and the ICD prefixes to `sqlite:obo:`, and
-passing it made a validation run download a 380 MB `hgnc.db` mid-report. Pass it
-yourself for a run where ECTO or GENO terms matter and you will take the local
-builds:
+- it appends a section to the research prompt asking for `PREFIX:ID (term
+  label)` CURIEs from those ontologies only;
+- it turns term validation on (it implies `--validate-terms`);
+- it limits validation to those ontologies, reporting a CURIE from any other
+  ontology as `NOT_CONFIGURED` without a lookup.
+
+The file lists MONDO, HP, GO, CL, UBERON, CHEBI, NCIT and NCBITaxon with an empty
+value, meaning the default `ols:` adapter, and HGNC with `""`, meaning named in
+the prompt but never checked. Prefix matching is case-insensitive, so the HGNC
+entry also covers the lowercase `hgnc:` this repository uses.
+
+Both choices were settled by running the validator, not by preference.
+
+**Not `conf/oak_config.yaml`.** That config routes the prefixes reports
+actually cite — MONDO, HP, GO, CL, UBERON, CHEBI, NCIT — to OLS, which is
+exactly what the default `ols:` adapter already does. But it also maps HGNC,
+GENO, ECTO, XCO, OPL and the ICD prefixes to `sqlite:obo:`, and using it made a
+validation run download a 380 MB `hgnc.db` mid-report. For a run where ECTO or
+GENO terms matter and you will take the local builds, pass a config that lists
+them with an explicit adapter:
 
 ```bash
-just dr_term_validation='--validate-terms --term-cache-dir terms_cache --term-oak-config conf/oak_config.yaml' \
+just dr_term_validation='--ontology-config my_ontologies.yaml --term-cache-dir terms_cache' \
     research-disorder falcon Silicosis
 ```
 
-**`--term-skip-prefix HGNC`**, because gene CURIEs cannot be checked reliably
+**HGNC is listed with `""`**, because gene CURIEs cannot be checked reliably
 either way, and both failure modes are false alarms on a real gene:
 
 | Adapter | `HGNC:4283` (which is GJB1) |
@@ -129,8 +145,7 @@ either way, and both failure modes are false alarms on a real gene:
 | `sqlite:obo:hgnc` | does not resolve — the build holds genes under the lowercase `hgnc:` this repo uses, so an uppercase CURIE is reported as invented |
 | `ols:` | resolves to **"mitochondrial chromosome"** |
 
-Skipping reports the prefix as unverifiable instead, which is honest. Matching
-is case-insensitive, so it covers `hgnc:` too. Gene identifiers in a report
+Not checking it reports the prefix as unverifiable instead, which is honest. Gene identifiers in a report
 still need checking — do it the way you already do, against HGNC itself, when
 you bind one into a `kb/` entry.
 
@@ -190,7 +205,7 @@ The flags live in one place, the `dr_term_validation` variable in
 `project.justfile`:
 
 ```
-dr_term_validation := "--validate-terms --term-cache-dir terms_cache --term-skip-prefix HGNC"
+dr_term_validation := "--ontology-config conf/dr_ontologies.yaml --term-cache-dir terms_cache"
 ```
 
 To skip it — quick iteration, or no network:
@@ -200,8 +215,13 @@ just dr_term_validation='' research-disorder falcon Marfan_Syndrome
 ```
 
 Validation runs **after** the report is written to disk, so a network failure
-during it costs you the validation section, never the report. Recover with
-`just validate-research-terms <the report that was written>`.
+during it costs you the validation results, never the report. Since
+deep-research-client 0.2.16 the report records the failure: its
+`term_validation:` block reads `status: failed` with the error and
+`needs_review: true`, and the run exits 3. Recover with
+`just validate-research-terms <the report that was written>`. The recipe
+prints that command, with the path the report was placed at, whenever the
+report has no `term_validation:` block or one that reads `status: failed`.
 
 Other options `deep-research-client` accepts (pass them through the recipe's
 trailing `*args`, or override `dr_term_validation`):
@@ -209,10 +229,11 @@ trailing `*args`, or override `dr_term_validation`):
 | Flag | Effect |
 |---|---|
 | `--term-adapter TEXT` | OAK adapter to resolve through. Default `ols:`; `sqlite:obo:` downloads each ontology once and answers locally. |
-| `--term-oak-config PATH` | Per-prefix adapter map, for ontologies the default adapter does not serve. |
+| `--term-oak-config PATH` | Per-prefix adapter map. Ignored when `--ontology-config` is given, which already says how each ontology is looked up. |
 | `--term-offline` | Resolve only from the label cache; uncached terms are reported as unverifiable. |
 | `--term-max-terms N` | Stop after N terms. The report records `truncated: true`. |
-| `--term-skip-prefix PREFIX` | Report a prefix as unverifiable instead of resolving it. Repeatable. |
+| `--ontology-config PATH` | Ontologies to ask for and check, with an adapter each (`conf/dr_ontologies.yaml` by default). Implies `--validate-terms`. |
+| `--term-skip-prefix PREFIX` | Report a prefix as unverifiable instead of resolving it. Repeatable. With the ontology config, prefer listing the prefix with `""`. |
 | `--no-term-labels` | Existence checking only. Turns off the check that catches most real errors, so rarely worth it. |
 | `--fail-on-unresolved` | Exit non-zero on an unresolved or mislabelled term. For pipelines, not interactive runs. |
 
@@ -266,7 +287,7 @@ Because the format is identical, a curator who wants the pre-warm can opt in for
 a run:
 
 ```bash
-just dr_term_validation='--validate-terms --term-cache-dir cache --term-skip-prefix HGNC' \
+just dr_term_validation='--ontology-config conf/dr_ontologies.yaml --term-cache-dir cache' \
     research-disorder falcon Marfan_Syndrome
 ```
 
