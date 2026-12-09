@@ -149,8 +149,10 @@ def test_index_omits_the_category_filter_when_nothing_is_tagged(
 
     html = output_path.read_text()
     assert '<select class="control" id="category-filter"' not in html
+    assert "assets/module_index.js?v=" in html
+    module_index_js = (tmp_path / "assets" / "module_index.js").read_text()
     # The script still runs; it must tolerate the missing control.
-    assert "categoryFilter ? categoryFilter.value : ''" in html
+    assert "categoryFilter ? categoryFilter.value : ''" in module_index_js
 
 
 def test_module_categories_stays_off_disorder_entries() -> None:
