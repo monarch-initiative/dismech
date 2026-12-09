@@ -7,7 +7,7 @@ configured strings through; it does not discover new releases or test whether
 the account can access a model.
 
 For an illustrated overview of how the tiers, labels and models fit together,
-see the [model routing explainer](explainers/index.md).
+see the model routing explainer on the [Explainers](explainers/index.md) page.
 
 **Policy: follow the latest model in each task's family, without release-bump
 PRs.** Use `opus`, `sonnet`, and `haiku` in the config. Every managed workflow
