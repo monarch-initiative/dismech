@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Celia&#39;s Encephalopathy · Claude Code · Deep Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+                :root {
+            /* Canonical dismech editorial palette — single source of truth.
+               Included by all page templates via Jinja2 include. */
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+            --max-width: 960px;
+            /* Legacy aliases */
+            --primary: var(--teal);
+            --primary-light: #0eb5c3;
+            --primary-dark: #006e79;
+            --secondary: #6366f1;
+            --bg: var(--gray-50);
+            --card-bg: #ffffff;
+            --card: #ffffff;
+            --text: var(--gray-800);
+            --text-muted: var(--gray-600);
+            --border: var(--gray-200);
+            --accent: var(--teal);
+            --accent-orange: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --accent-sky: #0ea5e9;
+            --tree-border: var(--teal-light);
+            --chip-bg: #e0f2fe;
+            --chip-text: #0369a1;
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+                /* Reader-facing AI-curation / not-medical-advice disclaimer.
+           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
+           (grey, not amber) so it reads as distinct from the pre-alpha
+           ".notice-banner" it may sit alongside. Palette variables carry literal
+           fallbacks so this partial also renders correctly in templates that do
+           not include _palette.css.j2. */
+        .dismech-disclaimer {
+            /* Flex rather than an absolutely positioned button: the dismiss
+               control stays in flow, so it can never overlap the text however
+               the bar wraps on a narrow screen. */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 10px 16px;
+            background: var(--gray-100, #f3f4f6);
+            color: var(--gray-700, #374151);
+            border-bottom: 1px solid var(--gray-300, #d1d5db);
+            font-family: inherit;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* `display: flex` above outranks the UA rule for the `hidden`
+           attribute, so dismissal needs this to actually hide the bar. */
+        .dismech-disclaimer[hidden] {
+            display: none;
+        }
+
+        .dismech-disclaimer p {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: var(--max-width, 960px);
+            margin: 0 auto;
+        }
+
+        .dismech-disclaimer strong {
+            color: var(--gray-900, #111827);
+        }
+
+        .dismech-disclaimer a {
+            color: var(--primary, #00838f);
+            text-decoration: underline;
+        }
+
+        /* Hidden until the script confirms it can act on a click, so a reader
+           without JavaScript is never shown a dead control. */
+        .dismech-disclaimer-dismiss {
+            display: none;
+        }
+
+        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+            display: flex;
+            flex: 0 0 auto;
+            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
+               rightmost ~33px of every page that embeds the annotation client
+               (disorder.html.j2, module.html.j2) and swallows clicks there. The
+               offset is applied on every surface for consistency; it is only
+               whitespace on the pages without the client. Measured in headless
+               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
+            margin-right: 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .dismech-disclaimer-dismiss:hover {
+            background: var(--gray-300, #d1d5db);
+        }
+
+        .dismech-disclaimer-dismiss:focus-visible {
+            outline: 2px solid var(--primary, #00838f);
+            outline-offset: 2px;
+        }
+
+        /* The button's footprint (28px wide + 28px clearance) sits only on the
+           right, so the centred text lands about half that left of true centre.
+           Mirroring the footprint fixes it, but costs the same width again — so
+           it is only applied where there is room to spare. Below this, a small
+           optical offset beats losing 56px of text width on a phone. */
+        @media (min-width: 900px) {
+            .dismech-disclaimer.is-dismissible::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 28px;
+                margin-left: 28px;
+            }
+        }
+
+        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
+           be dismissed for the session; this cannot, so the page never ends up
+           carrying no disclaimer at all. */
+        .dismech-disclaimer-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--gray-600, #4b5563);
+        }
+
+        /* `p.` is load-bearing. Both templates that use this partial also define
+           `.page-footer a` (teal, no underline) — equal specificity, but declared
+           thousands of lines later, so it would win. The extra type selector puts
+           this rule ahead of it. */
+        p.dismech-disclaimer-footer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--gray-800);
+            line-height: 1.7;
+            background:
+                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
+                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb span {
+            color: var(--gray-500);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--teal);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .report-subtitle {
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--gray-700);
+            margin-bottom: 0.75rem;
+        }
+
+        .report-date {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 999px;
+            color: var(--gray-700);
+        }
+
+        .meta-chip-prompt code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.92em;
+        }
+
+        a.meta-chip-link {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        a.meta-chip-link:hover {
+            border-color: var(--teal-light);
+            text-decoration: none;
+        }
+
+        .provider-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        
+        .provider-pill.provider-edison {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        
+        .provider-pill.provider-asta {
+            border-color: #d9f99d;
+            background: #f7fee7;
+            color: #3f6212;
+        }
+        
+        .provider-pill.provider-openai {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        
+        .provider-pill.provider-cyberian {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #9a3412;
+        }
+        
+        .provider-pill.provider-perplexity {
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
+        }
+        
+        .provider-pill.provider-claude-code {
+            border-color: #f3c2b3;
+            background: #fdf2ee;
+            color: #b8451f;
+        }
+        
+        .provider-pill.provider-antigravity {
+            border-color: #99f6e4;
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+        
+        .provider-pill.provider-unsloth-studio {
+            border-color: #fde68a;
+            background: #fffbeb;
+            color: #92400e;
+        }
+        
+        .provider-pill.provider-fallback {
+            border-color: #fca5a5;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        
+        .provider-pill.provider-openscientist {
+            border-color: #c4b5fd;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        
+        .provider-pill.provider-other {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+
+        .report-body {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1.6rem 1.8rem;
+            overflow-wrap: break-word;
+        }
+
+        .report-body h1,
+        .report-body h2,
+        .report-body h3,
+        .report-body h4 {
+            color: var(--gray-900);
+            line-height: 1.25;
+            margin: 1.4rem 0 0.6rem;
+        }
+
+        .report-body h1 { font-size: 1.5rem; }
+        .report-body h2 { font-size: 1.25rem; }
+        .report-body h3 { font-size: 1.08rem; }
+
+        .report-body h1:first-child,
+        .report-body h2:first-child,
+        .report-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-body p,
+        .report-body ul,
+        .report-body ol,
+        .report-body table,
+        .report-body blockquote,
+        .report-body pre {
+            margin-bottom: 1rem;
+        }
+
+        .report-body ul,
+        .report-body ol {
+            padding-left: 1.4rem;
+        }
+
+        .report-body a {
+            word-break: break-word;
+        }
+
+        .report-body table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-body th,
+        .report-body td {
+            border: 1px solid var(--gray-200);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-body thead {
+            background: var(--teal-50);
+        }
+
+        .report-body pre {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+
+        .report-body code {
+            font-size: 0.9em;
+        }
+
+        .report-body blockquote {
+            border-left: 3px solid var(--teal-light);
+            padding-left: 1rem;
+            color: var(--gray-600);
+        }
+
+        .report-body img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wide tables are collapsed by default and scroll horizontally when open. */
+        .report-body details.report-table {
+            margin-bottom: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .report-body details.report-table > summary {
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--teal);
+            user-select: none;
+        }
+
+        .report-body details.report-table[open] > summary {
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .report-body .report-table-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .report-body details.report-table table {
+            margin-bottom: 0;
+        }
+
+        /* In-text citation links to the reference list. */
+        .report-body a[href^="#ref-"] {
+            color: var(--teal);
+            border-bottom: 1px dotted var(--teal-light);
+        }
+
+        .report-body a[href^="#ref-"]:hover {
+            text-decoration: none;
+            border-bottom-style: solid;
+        }
+
+        /* Keep an anchored reference clear of the sticky nav when jumped to. */
+        .report-body a[id^="ref-"] {
+            scroll-margin-top: 5rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .side-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(17, 24, 39, 0.03);
+            padding: 1rem 1.1rem;
+        }
+
+        .side-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--teal);
+            margin-bottom: 0.7rem;
+        }
+
+        .side-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .side-links a {
+            color: var(--gray-700);
+        }
+
+        .side-links a:hover {
+            color: var(--teal);
+        }
+
+        .side-links .current {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .side-links .provider-pill {
+            font-size: 0.78rem;
+            padding: 2px 8px;
+        }
+
+        .report-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .report-nav a {
+            max-width: 45%;
+        }
+
+        .report-nav .disabled {
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1.3rem 1rem 2.5rem;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .report-body {
+                padding: 1.2rem 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+    <p>
+        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+    </p>
+    <button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</aside>
+
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+    <style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+    <div class="dm-nav-inner">
+        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+        <ul class="dm-nav-links">
+            <li><a href="../../app/index.html">Browse</a></li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Disorders</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Mechanisms</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/modules/index.html">Modules</a></li>
+                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                        <li><a href="../../pages/genes/index.html">Genes</a></li>
+                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                        <li><a href="../../app/models/index.html">Computational models</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu active">
+                    <summary>Research</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                        <li><a href="../../pages/projects/index.html">Projects</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Data</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                        <li><a href="../../downloads/index.html">Downloads</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="dm-nav-menu">
+                    <summary>Docs</summary>
+                    <ul class="dm-nav-panel">
+                        <li><a href="../../details/index.html">Documentation</a></li>
+                        <li><a href="../../contributing/index.html">How to contribute</a></li>
+                        <li><a href="../../elements/index.html">Schema</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        </ul>
+    </div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+
+    <div class="layout">
+        <main>
+            <div class="breadcrumb">
+                <a href="../../index.html">Home</a>
+                <span> / </span>
+                <a href="index.html">Deep Research</a>
+                <span> / </span>
+                <span>Celia&#39;s Encephalopathy</span>
+            </div>
+
+            <header class="report-header">
+                <h1>Celia&#39;s Encephalopathy</h1>
+                
+                <p class="report-subtitle">Celia&#39;s Encephalopathy (Progressive Encephalopathy With or Without Lipodystrophy, PELD): Research Report</p>
+                
+                
+                <div class="report-date">2026-12-05</div>
+                
+                <div class="report-meta">
+                    <span class="provider-pill provider-claude-code">Claude Code</span>
+                    
+                    
+                    <a class="meta-chip meta-chip-link" href="http://purl.obolibrary.org/obo/MONDO_0014402" target="_blank" rel="noopener noreferrer">MONDO:0014402</a>
+                    
+                    
+                    
+                    <span class="meta-chip">Model: claude-haiku-5-5, claude-opus-5-5</span>
+                    
+                    
+                    <span class="meta-chip">19 citations</span>
+                    
+                    
+                    
+                    
+                    <span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+                        <a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+                        <code>f452f0a9c7e3</code>
+                    </span>
+                    
+                </div>
+            </header>
+
+            <article class="report-body">
+                <h1>Celia's Encephalopathy (Progressive Encephalopathy With or Without Lipodystrophy, PELD): Research Report</h1>
+<p><strong>Scope.</strong> This report covers the disease defined by OMIM #615924, caused by biallelic (two-copy) variants in <strong>BSCL2</strong>, the gene that encodes the protein seipin. BSCL2 is NCBI Gene 26580 (KEGG <a href="https://bioregistry.io/HSA:26580" target="_blank" rel="noopener noreferrer">HSA:26580</a>). I did not retrieve the MONDO record, so the mapping <a href="http://purl.obolibrary.org/obo/MONDO_0014402" target="_blank" rel="noopener noreferrer">MONDO:0014402</a> is taken from the request and has not been checked.</p>
+<p><strong>How the sources were gathered.</strong> PubMed and PMC pages blocked automated access with a CAPTCHA, so most details come from Europe PMC metadata, publisher pages and database mirrors. Several full texts could only be read in part, and those spots are marked "(partial-text summary)". Quotes are taken from abstracts or indexed snippets. I did not retrieve any ontology IDs (HPO, GO, CL, UBERON, NCIT, CHEBI) in this session. Terms are therefore given as labels only, and their IDs should be added after looking them up.</p>
+<hr />
+<h2>1. Disease information</h2>
+<p><strong>What it is.</strong> Celia's encephalopathy is a rare, autosomal recessive brain disease of childhood. It causes developmental regression of motor and cognitive skills in the first years of life and often leads to death in the first decade. Patients can have little fat loss, typical generalized lipodystrophy (loss of body fat), or something in between, which is why the formal name says "with or without lipodystrophy" (OMIM #615924, <a href="https://git.lsit.ucsb.edu/publicdata/nih-gov/raw/branch/main/www.ncbi.nlm.nih.gov/omim/615924">OMIM mirror</a>).</p>
+<p>The disease was first described in 2013 in 6 children from 4 unrelated families in Murcia, Spain. The authors concluded that "exon 7 skipping in the BSCL2 gene due to the c.985C&gt;T mutation is responsible for a novel early onset, fatal neurodegenerative syndrome involving cerebral cortex and basal ganglia" (Guillén-Navarro et al., <em>J Med Genet</em> 2013;50:401–9, <strong><a href="https://pubmed.ncbi.nlm.nih.gov/23564749/" target="_blank" rel="noopener noreferrer">PMID 23564749</a></strong>, DOI 10.1136/jmedgenet-2013-101525).</p>
+<p><strong>Identifiers</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>ID</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OMIM</td>
+<td>#615924 (PELD)</td>
+<td>OMIM mirror</td>
+</tr>
+<tr>
+<td>Orphanet</td>
+<td><a href="https://bioregistry.io/ORPHA:363400" target="_blank" rel="noopener noreferrer">ORPHA:363400</a></td>
+<td>OMIM, MedGen, GARD</td>
+</tr>
+<tr>
+<td>ICD-11</td>
+<td>8E47, "Encephalopathy, not elsewhere classified"</td>
+<td><a href="https://www.kegg.jp/entry/H03121">KEGG H03121</a></td>
+</tr>
+<tr>
+<td>KEGG DISEASE</td>
+<td>H03121</td>
+<td>KEGG</td>
+</tr>
+<tr>
+<td>MedGen / GTR</td>
+<td>863137 / C4014700 ("Severe neurodegenerative syndrome with lipodystrophy")</td>
+<td><a href="https://https.ncbi.nlm.nih.gov/medgen/863137">MedGen</a>, <a href="https://https.ncbi.nlm.nih.gov/gtr/conditions/C4014700">GTR</a></td>
+</tr>
+<tr>
+<td>MONDO</td>
+<td><a href="http://purl.obolibrary.org/obo/MONDO_0014402" target="_blank" rel="noopener noreferrer">MONDO:0014402</a></td>
+<td>From the request; not checked</td>
+</tr>
+<tr>
+<td>ICD-10, MeSH</td>
+<td>No specific code found</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Synonyms.</strong> Celia's encephalopathy (CE); PELD; progressive encephalopathy with or without lipodystrophy; severe neurodegenerative syndrome with lipodystrophy; severe neurodegenerative syndrome due to BSCL2 deficiency.</p>
+<p><strong>Where the evidence comes from.</strong> Almost everything known comes from individual case reports and small case series, which are then aggregated in OMIM, Orphanet and reviews. There are no registry or EHR cohorts.</p>
+<hr />
+<h2>2. Etiology</h2>
+<p><strong>Cause.</strong> The disease is genetic and Mendelian. It is caused by homozygous or compound heterozygous BSCL2 variants that make the cell skip <strong>exon 7</strong> when it splices the BSCL2 RNA. The result is an abnormal protein called "Celia seipin."</p>
+<p>The 2021 review describes the founding variant this way: "This cytosine to thymine transition creates a cryptic splicing zone that leads to intronization of exon 7." It adds that most other variants linked to lipodystrophy with epileptic encephalopathy also appear to cause loss of exon 7 (Sánchez-Iglesias et al., <em>J Clin Med</em> 2021;10:1435, <strong><a href="https://pubmed.ncbi.nlm.nih.gov/33916074/" target="_blank" rel="noopener noreferrer">PMID 33916074</a></strong>).</p>
+<p><strong>Genetic risk factors</strong>
+- <strong>c.985C&gt;T</strong> is the founding Spanish variant. Its predicted effect is p.(Arg329Ter), but in practice exon 7 is skipped and the protein becomes the truncated <strong>p.(Tyr289Leufs*64)</strong> (<a href="https://www.frontiersin.org/journals/genetics/articles/10.3389/fgene.2025.1528563/full">Frontiers 2025 case report, PMID 40092559</a>).
+- <strong>c.974dupG</strong> (also written c.782dupG or c.783insG) was shown to "lead[] to the skipping of exon 7 of the BSCL2 gene." The authors describe it as a variant of Celia's encephalopathy "with variable phenotypic expression" (Sánchez-Iglesias et al., <em>Neurogenetics</em> 2019;20:73–82, <strong><a href="https://pubmed.ncbi.nlm.nih.gov/30903322/" target="_blank" rel="noopener noreferrer">PMID 30903322</a></strong>).
+- No susceptibility loci from genome-wide association studies and no confirmed modifier genes have been reported.</p>
+<p><strong>Environmental risk factors.</strong> None are known.</p>
+<p><strong>Protective factors.</strong>
+- <strong>Heterozygous parents.</strong> Parents who carry one copy are asymptomatic. The 2021 review proposes that normal seipin may sequester the mutant protein, which would protect carriers (<a href="https://pubmed.ncbi.nlm.nih.gov/33916074/" target="_blank" rel="noopener noreferrer">PMID 33916074</a>, partial-text summary). This is a hypothesis.
+- <strong>Unsaturated fatty acids.</strong> In cultured fat-precursor cells (preadipocytes) from a homozygous c.985C&gt;T patient, unsaturated fatty acids "significantly reduced expression of the BSCL2 transcript without exon 7, by 34 to 63%" (Sánchez-Iglesias et al., <em>PLoS ONE</em> 2016, DOI 10.1371/journal.pone.0158874; the <a href="https://pubmed.ncbi.nlm.nih.gov/27391332/" target="_blank" rel="noopener noreferrer">PMID 27391332</a> comes from the review's reference list and is unverified). The authors concluded that Celia seipin expression "can be altered by exogenous factors such as fatty acids." This is in vitro evidence only.</p>
+<p><strong>Gene–environment interaction.</strong> The fatty-acid effect above is the only reported example. It is the rationale for the omega-3 dietary approach described in Section 12. Nothing relevant was found in CTD or other gene–environment databases.</p>
+<hr />
+<h2>3. Phenotypes</h2>
+<p>No study gives percentage frequencies. The counts below come from the 2021 review's patient table of about 23 patients (<a href="https://pubmed.ncbi.nlm.nih.gov/33916074/" target="_blank" rel="noopener noreferrer">PMID 33916074</a>, partial-text summary) and from case reports.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>Type</th>
+<th>Onset and course</th>
+<th>Frequency</th>
+<th>Suggested HPO label</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Developmental (psychomotor) regression</td>
+<td>Sign</td>
+<td>Ages 2–5; progressive</td>
+<td>Universal, a defining feature</td>
+<td>Developmental regression</td>
+<td>OMIM; <a href="https://pubmed.ncbi.nlm.nih.gov/23564749/" target="_blank" rel="noopener noreferrer">PMID 23564749</a></td>
+</tr>
+<tr>
+<td>Language delay, then loss of speech</td>
+<td>Sign</td>
+<td>Early childhood</td>
+<td>Common</td>
+<td>Delayed speech and language development; Loss of speech</td>
+<td>OMIM; <a href="https://pubmed.ncbi.nlm.nih.gov/33916074/" target="_blank" rel="noopener noreferrer">PMID 33916074</a></td>
+</tr>
+<tr>
+<td>Intellectual disability or cognitive decline</td>
+<td>Sign</td>
+<td>Childhood; progressive</td>
+<td>Universal</td>
+<td>Intellectual disability; Cognitive decline (dementia)</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/40092559/" target="_blank" rel="noopener noreferrer">PMID 40092559</a></td>
+</tr>
+<tr>
+<td>Seizures (tonic-clonic, absence, myoclonic), often refractory, with status epilepticus</td>
+<td>Sign</td>
+<td>Ages 3–9</td>
+<td>Very common</td>
+<td>Seizure; Myoclonus; Status epilepticus</td>
+<td>PMIDs 27632409, 40092559</td>
+</tr>
+<tr>
+<td>Progressive myoclonus epilepsy</td>
+<td>Sign</td>
+<td>About ages 4–5 in the Opri series</td>
+<td>Subset of patients</td>
+<td>Progressive myoclonus epilepsy</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/27632409/" target="_blank" rel="noopener noreferrer">PMID 27632409</a></td>
+</tr>
+<tr>
+<td>Ataxia, gait disturbance, falls</td>
+<td>Sign</td>
+<td>Childhood</td>
+<td>Common</td>
+<td>Ataxia; Gait disturbance</td>
+<td>OMIM; <a href="https://pubmed.ncbi.nlm.nih.gov/40092559/" target="_blank" rel="noopener noreferrer">PMID 40092559</a></td>
+</tr>
+<tr>
+<td>Spasticity, hyperreflexia, tetraparesis</td>
+<td>Sign</td>
+<td>Late stage</td>
+<td>Common</td>
+<td>Spasticity; Hyperreflexia; Spastic tetraparesis</td>
+<td>OMIM</td>
+</tr>
+<tr>
+<td>Tremor, dystonia, dysarthria</td>
+<td>Sign</td>
+<td>Late stage</td>
+<td>Frequent</td>
+<td>Tremor; Dystonia; Dysarthria</td>
+<td>OMIM; <a href="https://pubmed.ncbi.nlm.nih.gov/40092559/" target="_blank" rel="noopener noreferrer">PMID 40092559</a></td>
+</tr>
+<tr>
+<td>Dysphagia needing a feeding tube (PEG)</td>
+<td>Sign</td>
+<td>Advanced stage</td>
+<td>Common in advanced disease</td>
+<td>Dysphagia; Feeding difficulties</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/33916074/" target="_blank" rel="noopener noreferrer">PMID 33916074</a></td>
+</tr>
+<tr>
+<td>Hyperactivity</td>
+<td>Behavioral</td>
+<td>Childhood</td>
+<td>Some patients</td>
+<td>Hyperactivity</td>
+<td>OMIM</td>
+</tr>
+<tr>
+<td>Generalized lipodystrophy</td>
+<td>Physical</td>
+<td>Infancy</td>
+<td>About 18 of 23 patients</td>
+<td>Generalized lipodystrophy</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/33916074/" target="_blank" rel="noopener noreferrer">PMID 33916074</a></td>
+</tr>
+<tr>
+<td>Hypertriglyceridemia, hepatic steatosis, hepatomegaly, raised liver enzymes</td>
+<td>Lab / sign</td>
+<td>Childhood</td>
+<td>Common</td>
+<td>Hypertriglyceridemia; Hepatic steatosis; Hepatomegaly; Elevated circulating hepatic transaminase concentration</td>
+<td>PMIDs 33916074, 40092559</td>
+</tr>
+<tr>
+<td>Very low leptin, insulin resistance, acanthosis nigricans, glucose intolerance or diabetes</td>
+<td>Lab / sign</td>
+<td>Childhood</td>
+<td>Subset</td>
+<td>Hypoleptinemia; Insulin resistance; Acanthosis nigricans</td>
+<td>PMIDs 33916074, 33099310</td>
+</tr>
+<tr>
+<td>Hypertrophic cardiomyopathy</td>
+<td>Sign</td>
+<td>—</td>
+<td>1 case</td>
+<td>Hypertrophic cardiomyopathy</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/33916074/" target="_blank" rel="noopener noreferrer">PMID 33916074</a></td>
+</tr>
+<tr>
+<td>Caudate and diffuse brain atrophy on MRI</td>
+<td>Imaging</td>
+<td>Progressive</td>
+<td>Consistent finding</td>
+<td>Caudate atrophy; Cerebral atrophy</td>
+<td>PMIDs 33916074, 40092559</td>
+</tr>
+<tr>
+<td>Precocious puberty, hypercortisolism, splenomegaly</td>
+<td>Sign</td>
+<td>Childhood</td>
+<td>Single c.974dupG case</td>
+<td>Precocious puberty; Hypercortisolism; Splenomegaly</td>
+<td><a href="https://pubmed.ncbi.nlm.nih.gov/40092559/" target="_blank" rel="noopener noreferrer">PMID 40092559</a></td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Quality of life.</strong> No formal measures such as EQ-5D or SF-36 have been published. Qualitatively, the impact is profound: loss of walking and speech, dependence on tube feeding, and refractory epilepsy.</p>
+<hr />
+<h2>4. Genetic and molecular information</h2>
+<p><strong>Causal gene.</strong> BSCL2 (seipin), OMIM 606158, on chromosome 11q12.3 (NCBI Gene 26580). The HGNC ID was not retrieved. The original OMIM reference for gene identification is Magre et al., <em>Nat Genet</em> 2001 (<a href="https://pubmed.ncbi.nlm.nih.gov/11479539/" target="_blank" rel="noopener noreferrer">PMID 11479539</a>, taken from the review's reference list).</p>
+<p><strong>Same gene, different diseases.</strong> BSCL2 variants also cause congenital generalized lipodystrophy type 2 (CGL2, OMIM 269700) through loss of function. Heterozygous dominant missense variants cause seipinopathy motor-neuron disease (Windpassinger et al. 2004, <a href="https://pubmed.ncbi.nlm.nih.gov/14981520/" target="_blank" rel="noopener noreferrer">PMID 14981520</a>, per the review). The 2021 review attributes the neurological picture in Celia's encephalopathy to a toxic gain of function by Celia seipin, and the lipodystrophy to loss of function (<a href="https://pubmed.ncbi.nlm.nih.gov/33916074/" target="_blank" rel="noopener noreferrer">PMID 33916074</a>, partial-text summary).</p>
+<p><strong>Reported variants</strong></p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Type</th>
+<th>Effect</th>
+<th>Genotypes reported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>c.985C&gt;T, p.(Arg329Ter) → p.(Tyr289Leufs*64); OMIM allelic variant 606158.0017</td>
+<td>Nonsense, creates a cryptic splice site</td>
+<td>Exon 7 skipped</td>
+<td>Homozygous; compound heterozygous with c.507_511del, c.538G&gt;T or c.1004A&gt;C</td>
+</tr>
+<tr>
+<td>c.974dupG, p.(Ile326HisfsTer12)</td>
+<td>Frameshift, splicing effect</td>
+<td>Exon 7 skipped (<a href="https://pubmed.ncbi.nlm.nih.gov/30903322/" target="_blank" rel="noopener noreferrer">PMID 30903322</a>)</td>
+<td>Homozygous (≥5 patients); compound heterozygous with c.1015C&gt;T, c.1020_1021delAA or c.757G&gt;T</td>
+</tr>
+<tr>
+<td>c.1048C&gt;T</td>
+<td>Nonsense</td>
+<td>—</td>
+<td>Homozygous (sisters)</td>
+</tr>
+<tr>
+<td>c.1076dupC</td>
+<td>Frameshift</td>
+<td>—</td>
+<td>Homozygous (Italian boy, <a href="https://pubmed.ncbi.nlm.nih.gov/33099310/" target="_blank" rel="noopener noreferrer">PMID 33099310</a>, per the review)</td>
+</tr>
+<tr>
+<td>c.566T&gt;A, p.(Met189Lys)</td>
+<td>Missense, de novo heterozygous</td>
+<td>—</td>
+<td>Two siblings, which suggests germline mosaicism in a parent; presentation was developmental and epileptic encephalopathy (Fernández-Marmiesse et al., <em>Seizure</em> 2019, <strong><a href="https://pubmed.ncbi.nlm.nih.gov/31369919/" target="_blank" rel="noopener noreferrer">PMID 31369919</a></strong>)</td>
+</tr>
+</tbody>
+</table></div></details>
+<p>Sources for the variant list: <a href="https://pubmed.ncbi.nlm.nih.gov/33916074/" target="_blank" rel="noopener noreferrer">PMID 33916074</a> (partial-text summary); <a href="https://www.frontiersin.org/journals/genetics/articles/10.3389/fgene.2025.1528563/full">Frontiers 2025</a>.</p>
+<p>The 2025 review table counts 24 patients: 12 homozygous, 9 compound heterozygous and 3 heterozygous (<a href="https://pubmed.ncbi.nlm.nih.gov/40092559/" target="_blank" rel="noopener noreferrer">PMID 40092559</a>). The c.974dupG variant in the 2025 case was classified <strong>Pathogenic under ACMG criteria</strong>. ClinVar classifications and gnomAD allele frequencies were not retrieved.</p>
+<p><strong>Origin.</strong> All reported variants are germline. No somatic involvement is known.</p>
+<p><strong>Modifiers.</strong> None identified. Severity differs by variant: "individuals with c.974dupG mutation exhibit delayed disease progression and extended survival compared to c.985C&gt;T mutation carriers" (<a href="https://pubmed.ncbi.nlm.nih.gov/40092559/" target="_blank" rel="noopener noreferrer">PMID 40092559</a>).</p>
+<p><strong>Epigenetics and chromosomal abnormalities.</strong> No data. Not applicable.</p>
+<hr />
+<h2>5. Environmental information</h2>
+<p>There are no known environmental, lifestyle or infectious causes. Diet acts as a modifier of the metabolic features and possibly of transcript expression (Sections 2 and 12).</p>
+<hr />
+<h2>6. Mechanism and pathophysiology</h2>
+<h3>Causal chain</h3>
+<ol>
+<li><strong>Biallelic BSCL2 variant</strong> (c.985C&gt;T, c.974dupG and others) <strong>leads to</strong> a cryptic splice signal or splicing disruption around exon 7. This is shown directly by splicing and cDNA analysis (PMIDs 23564749, 30903322).</li>
+<li><strong>This results in</strong> exon 7 being skipped and more of the BSCL2-201 transcript (the one lacking exon 7) being made. This was measured by qPCR in patient fibroblasts and white blood cells (<a href="https://pubmed.ncbi.nlm.nih.gov/30903322/" target="_blank" rel="noopener noreferrer">PMID 30903322</a>).</li>
+<li><strong>The transcript is translated into</strong> Celia seipin, p.(Tyr289Leufs*64), which has a new C-terminal end and lacks the second transmembrane domain. The 2021 review argues this places the protein in the ER lumen instead of the ER membrane (<a href="https://pubmed.ncbi.nlm.nih.gov/33916074/" target="_blank" rel="noopener noreferrer">PMID 33916074</a>). The topology is inferred.</li>
+<li><strong>Celia seipin misfolds and forms abnormally large aggregates.</strong> The authors report that mutant seipin forms much larger aggregates than normal seipin, pointing to impaired oligomerization. They describe Celia's encephalopathy as "a new protein misfolding neurodegenerative disease" (Ruiz-Riquelme et al., <em>Neurobiol Dis</em> 2015;83:44–53, <strong><a href="https://pubmed.ncbi.nlm.nih.gov/26282322/" target="_blank" rel="noopener noreferrer">PMID 26282322</a></strong>). This is in vitro work.</li>
+<li><strong>Two branches follow.</strong></li>
+<li><strong>5a (neurons).</strong> Aggregates accumulate in the ER and in neuronal nuclei. Ubiquitin-positive intranuclear inclusions containing mutant seipin were found in a homozygous patient's brain (<a href="https://pubmed.ncbi.nlm.nih.gov/26282322/" target="_blank" rel="noopener noreferrer">PMID 26282322</a>). These <strong>are proposed to cause</strong> ER stress and activation of the unfolded protein response (UPR), and then apoptosis. The 2016 paper states: "we have proposed a toxic gain of function mechanism, so that Celia seipin accumulation in the ER of neurons might induce the unfolded protein response (UPR)…" (PLoS ONE 2016). The ER stress link is partly inferred.</li>
+<li><strong>5b (fat tissue).</strong> Loss of normal seipin function in lipid-droplet formation and adipocyte maturation <strong>leads to</strong> generalized lipodystrophy and very low leptin. Celia seipin "may play an underappreciated role in adipocyte maturation but not in senescence" (PLoS ONE 2016). The lipodystrophy then <strong>leads to</strong> high triglycerides, fatty liver and insulin resistance. The mouse model shows MASLD (metabolic-associated fatty liver disease) with dysregulated FGF21 (Cobelo-Gómez et al., <em>Int J Mol Sci</em> 2025;26:12037, <strong><a href="https://pubmed.ncbi.nlm.nih.gov/41465464/" target="_blank" rel="noopener noreferrer">PMID 41465464</a></strong>).</li>
+<li><strong>Possible modifying step.</strong> In postmortem brain tissue, the authors reported reduced seipin and absent PEX16, raising a possible peroxisome-biogenesis and oxidative-stress defect (Sánchez-Iglesias et al., <em>Neuroscience</em> 2019;396, <strong><a href="https://pubmed.ncbi.nlm.nih.gov/30447390/" target="_blank" rel="noopener noreferrer">PMID 30447390</a></strong>). The review calls this unconfirmed.</li>
+<li><strong>Neuronal loss and astrogliosis</strong> in the caudate, putamen and cerebral cortex follow. This is shown postmortem: "severe neurone loss, astrogliosis and intranuclear changes in the brain" (<a href="https://pubmed.ncbi.nlm.nih.gov/23564749/" target="_blank" rel="noopener noreferrer">PMID 23564749</a>). One case showed microglial activation without inclusions. In mice, Purkinje cells are lost in patches and brain glucose uptake falls (<a href="https://pubmed.ncbi.nlm.nih.gov/37717662/" target="_blank" rel="noopener noreferrer">PMID 37717662</a>).</li>
+<li><strong>This results in</strong> regression, refractory epilepsy and a progressive movement disorder, and then death in childhood.</li>
+</ol>
+<h3>Mechanism checklist</h3>
+<ul>
+<li><strong>Pathways.</strong> Lipid-droplet biogenesis and triglyceride storage; ER protein quality control and the UPR (proposed); peroxisome biogenesis (unconfirmed); leptin and FGF21 endocrine signalling.</li>
+<li><strong>Suggested GO process labels.</strong> Lipid droplet formation; fat cell differentiation; response to endoplasmic reticulum stress; neuron apoptotic process; peroxisome organization.</li>
+<li><strong>Suggested GO compartment labels.</strong> Endoplasmic reticulum membrane; nucleus (intranuclear inclusion body); lipid droplet.</li>
+<li><strong>Suggested CL cell-type labels.</strong> Neuron; Purkinje cell; astrocyte (reactive gliosis); microglial cell; fat cell (adipocyte); preadipocyte; hepatocyte.</li>
+<li><strong>Immune involvement.</strong> Only microglial activation in one autopsy.</li>
+<li><strong>Omics.</strong> Only targeted qPCR of BSCL2 transcripts has been done. No published transcriptomic, proteomic, metabolomic, single-cell or CRISPR datasets were found.</li>
+</ul>
+<hr />
+<h2>7. Anatomical structures affected</h2>
+<ul>
+<li><strong>Primary organ.</strong> Brain: caudate nucleus, putamen and cerebral cortex in humans; cerebellar cortex and Purkinje cells in mice. Bilateral and diffuse, with the caudate most affected (PMIDs 23564749, 33916074, 40092559, 37717662).</li>
+<li><strong>Secondary organs.</strong> Adipose tissue (lipodystrophy); liver (steatosis, hepatomegaly); heart (one case of hypertrophic cardiomyopathy); spleen (one case).</li>
+<li><strong>Body systems.</strong> Nervous, endocrine/metabolic, hepatic.</li>
+<li><strong>Suggested UBERON labels.</strong> Caudate nucleus; putamen; cerebral cortex; cerebellar cortex; adipose tissue; liver.</li>
+<li><strong>Subcellular.</strong> ER, nucleus (aggregates) and peroxisome (proposed).</li>
+</ul>
+<hr />
+<h2>8. Temporal development</h2>
+<ul>
+<li><strong>Onset.</strong> Infancy to early childhood. In the classic course, birth is normal, feeding problems and weight loss appear in the first month, language is delayed, and regression begins at about ages 2–5. With c.974dupG, regression can start as late as age 9 (PMIDs 33916074, 40092559).</li>
+<li><strong>Course.</strong> Steadily progressive and insidious, with no remissions reported.</li>
+<li><strong>Stages (informal).</strong></li>
+<li>Developmental delay.</li>
+<li>Regression with seizures.</li>
+<li>Loss of walking and speech, with dysphagia.</li>
+<li>Death.</li>
+<li><strong>Critical period.</strong> The early preschool years, before regression. The metreleptin cases suggest that treating early may matter (<a href="https://pubmed.ncbi.nlm.nih.gov/29367704/" target="_blank" rel="noopener noreferrer">PMID 29367704</a>), but this is unproven.</li>
+</ul>
+<hr />
+<h2>9. Inheritance and population</h2>
+<ul>
+<li><strong>Inheritance.</strong> Autosomal recessive (OMIM). The one de novo heterozygous missense family (<a href="https://pubmed.ncbi.nlm.nih.gov/31369919/" target="_blank" rel="noopener noreferrer">PMID 31369919</a>) is an exception.</li>
+<li><strong>Penetrance and expressivity.</strong> Penetrance is apparently complete in biallelic patients. Expressivity varies by variant, with c.974dupG milder than c.985C&gt;T.</li>
+<li><strong>Germline mosaicism.</strong> Suggested in the de novo c.566T&gt;A sibling pair.</li>
+<li><strong>Founder effect.</strong> c.985C&gt;T clusters in Murcia, Spain (4 unrelated families, <a href="https://pubmed.ncbi.nlm.nih.gov/23564749/" target="_blank" rel="noopener noreferrer">PMID 23564749</a>). No formal haplotype study was retrieved.</li>
+<li><strong>Prevalence.</strong> Orphanet-derived data says "No data available." For comparison, all lipodystrophies in Spain have an estimated prevalence of about 2.78 per million (<a href="https://iegext02.helmholtz-munich.de/phenodis/disease/show/12458">PhenoDis</a>).</li>
+<li><strong>Reported patients.</strong> About 23–24 patients from Spain (9), Italy (6), the USA (2), Taiwan (2), and Brazil, Iran, China and France (1 each) (PMIDs 33916074, 40092559).</li>
+<li><strong>Consanguinity.</strong> Present in some families but not required; for example, the 2025 Chinese patient's parents were not related.</li>
+<li><strong>Carrier frequency and sex ratio.</strong> Not reported. Both sexes are affected.</li>
+</ul>
+<hr />
+<h2>10. Diagnostics</h2>
+<ul>
+<li><strong>Genetic testing.</strong> Exome sequencing or a lipodystrophy or epilepsy gene panel that includes BSCL2 (<a href="https://pubmed.ncbi.nlm.nih.gov/40092559/" target="_blank" rel="noopener noreferrer">PMID 40092559</a> used WES), then parental segregation. Because the disease variants work through mis-splicing, RNA or cDNA analysis showing exon 7 skipping, or qPCR of the BSCL2-201 transcript in fibroblasts or leukocytes, can confirm pathogenicity (<a href="https://pubmed.ncbi.nlm.nih.gov/30903322/" target="_blank" rel="noopener noreferrer">PMID 30903322</a>). CMA, karyotype, FISH, mtDNA testing and repeat-expansion testing are not relevant.</li>
+<li><strong>Laboratory tests.</strong> Triglycerides, liver enzymes, leptin (very low), glucose and insulin.</li>
+<li><strong>Imaging.</strong> MRI shows caudate and diffuse brain atrophy. FDG-PET showed parieto-occipital hypometabolism in one patient, and PET improvement was tracked during metreleptin treatment.</li>
+<li><strong>EEG.</strong> Slow background with diffuse epileptiform discharges (<a href="https://pubmed.ncbi.nlm.nih.gov/40092559/" target="_blank" rel="noopener noreferrer">PMID 40092559</a>).</li>
+<li><strong>Neuropathology.</strong> Ubiquitin- and seipin-positive intranuclear inclusions, neuronal loss and astrogliosis (PMIDs 23564749, 26282322).</li>
+<li><strong>Diagnostic criteria.</strong> No formal criteria exist.</li>
+<li><strong>Differential diagnosis.</strong></li>
+<li>CGL2 without neurodegeneration: intellectual disability without regression.</li>
+<li>Other progressive myoclonus epilepsies and neuronal ceroid lipofuscinoses: no lipodystrophy.</li>
+<li>CGL1 (AGPAT2): no neurological involvement.</li>
+<li>Seipinopathy motor-neuron disease: dominant, adult onset.</li>
+<li><strong>Screening.</strong> No newborn screening. Cascade carrier testing within families.</li>
+</ul>
+<hr />
+<h2>11. Outcome and prognosis</h2>
+<ul>
+<li><strong>Survival.</strong> Deaths are reported between under 1 year and 28 years, mostly at ages 6–11 (<a href="https://pubmed.ncbi.nlm.nih.gov/33916074/" target="_blank" rel="noopener noreferrer">PMID 33916074</a>, partial-text summary). In the founding series, 5 of 6 children died at ages 6–8 (OMIM summary). The 2025 c.974dupG patient died at 11 years 11 months from status epilepticus.</li>
+<li><strong>Causes of death.</strong> Status epilepticus; pneumonia or respiratory sepsis secondary to neurodegeneration.</li>
+<li><strong>Morbidity.</strong> Total dependence in daily life, tube feeding and refractory epilepsy.</li>
+<li><strong>Prognostic factors.</strong> The variant: c.974dupG gives later onset and longer survival than c.985C&gt;T (<a href="https://pubmed.ncbi.nlm.nih.gov/40092559/" target="_blank" rel="noopener noreferrer">PMID 40092559</a>). No other prognostic biomarkers are established.</li>
+</ul>
+<hr />
+<h2>12. Treatment</h2>
+<p>There is no approved disease-specific therapy. All evidence comes from uncontrolled case reports.</p>
+<ul>
+<li><strong>Metreleptin (recombinant leptin) plus omega-3 PUFA diet</strong> (suggested NCIT labels: Metreleptin; Omega-3 Fatty Acid).</li>
+<li>One c.985C&gt;T girl started metreleptin at age 3 and omega-3 at age 6. At 7.5 years she was "alive and leads a normal life for her mental age of 30 months." PET showed better glucose uptake in the thalamus, cerebellum and brainstem. The authors described "a clear slowdown in neurological regression." In cell culture, the aberrant transcript fell by 32% (Araújo-Vilar et al., <em>Eur J Hum Genet</em> 2018, <strong><a href="https://pubmed.ncbi.nlm.nih.gov/29367704/" target="_blank" rel="noopener noreferrer">PMID 29367704</a></strong>).</li>
+<li>Per the 2021 review, she was walking with support at 11.5 years. Fenofibrate and pioglitazone were added in 2018 and were well tolerated.</li>
+<li><strong>Metreleptin in an Italian boy (c.1076dupC, 0.06 mg/kg/day).</strong> His lipids and insulin resistance improved within 2 months and his fatty liver improved by 1 year. "Seizure frequency decreased but was not eliminated" (Pedicelli et al., <em>Ital J Pediatr</em> 2020, <strong><a href="https://pubmed.ncbi.nlm.nih.gov/33099310/" target="_blank" rel="noopener noreferrer">PMID 33099310</a></strong>). The authors note that they could not fully exclude CGL2.</li>
+<li><strong>Antiseizure drugs</strong> (levetiracetam, topiramate, valproate and others). Seizures are often refractory. ACTH gave "without much success," the ketogenic diet showed no clear benefit, and vagus nerve stimulation gave temporary improvement (<a href="https://pubmed.ncbi.nlm.nih.gov/33916074/" target="_blank" rel="noopener noreferrer">PMID 33916074</a>).</li>
+<li><strong>Supportive care.</strong> A diet low in fat and simple sugars, a PEG feeding tube, and physiotherapy, occupational and speech therapy within multidisciplinary care.</li>
+<li><strong>Gene, cell, RNA or antisense (ASO) therapy and clinical trials.</strong> No published or registered intervention for this disease was found. A splice-correcting ASO approach would be a logical option given the mechanism, but this is my inference and has not been reported. AAV delivery of BSCL2 has restored fat tissue in Bscl2 knockout (CGL2) mice (<a href="https://doaj.org/article/d43c02e6cbf049fbb35281ccc31309ac">Mol Ther Methods Clin Dev 2022</a>), but it has not been tested in a Celia's encephalopathy model.</li>
+<li><strong>Pharmacogenomics.</strong> None.</li>
+</ul>
+<hr />
+<h2>13. Prevention</h2>
+<ul>
+<li><strong>Primary.</strong> Genetic counseling for carrier parents, who have a 25% recurrence risk with each pregnancy. Prenatal or preimplantation testing is possible once the family variants are known.</li>
+<li><strong>Secondary.</strong> Early molecular diagnosis in infants with generalized lipodystrophy, which may allow early metreleptin (unproven).</li>
+<li><strong>Tertiary.</strong> Metabolic control, seizure management and prevention of aspiration.</li>
+<li><strong>Not applicable.</strong> Vaccines, public-health measures and environmental interventions.</li>
+</ul>
+<hr />
+<h2>14. Other species and natural disease</h2>
+<p>No naturally occurring disease has been reported in animals; nothing was found in OMIA. Seipin is conserved from yeast to mammals. The mouse orthologue is Bscl2. A 2022 review covers seipin across experimental animal models (<em>Biomolecules</em> 2022, <a href="https://pubmed.ncbi.nlm.nih.gov/35740965/" target="_blank" rel="noopener noreferrer">PMID 35740965</a>). There is no zoonotic relevance.</p>
+<hr />
+<h2>15. Model organisms</h2>
+<ul>
+<li><strong>Celia knock-in mouse.</strong> Global knock-in of the aberrant human BSCL2 transcript (Cre/loxP).</li>
+<li>"Around 12% of homozygous and 5.4% of heterozygous knock-in mice showed severe neurological symptoms early in life," with dramatically shortened lifespan, lower brain glucose uptake, patchy Purkinje cell loss and intranuclear inclusions in cerebellar cortex cells.</li>
+<li>The authors call it "the first murine model of Celia's encephalopathy which partially recapitulates the phenotype" (Cobelo-Gómez et al., <em>Neurobiol Dis</em> 2023;187, <strong><a href="https://pubmed.ncbi.nlm.nih.gov/37717662/" target="_blank" rel="noopener noreferrer">PMID 37717662</a></strong>).</li>
+<li><strong>Limitations.</strong> Low penetrance. Cerebellar rather than caudate predominance. Neurological symptoms in heterozygotes, unlike human carriers.</li>
+<li><strong>The same Celia knock-in and a Bscl2 knockout</strong> both develop MASLD with higher Fgf21. The knockout mice have more severe ballooning and fibrosis (<a href="https://pubmed.ncbi.nlm.nih.gov/41465464/" target="_blank" rel="noopener noreferrer">PMID 41465464</a>).</li>
+<li><strong>Cell models.</strong> Patient fibroblasts and preadipocytes; adipose-derived mesenchymal stem cells; cell lines overexpressing Celia seipin (PMIDs 26282322, 30903322; PLoS ONE 2016).</li>
+<li><strong>Not found.</strong> No zebrafish, fly or iPSC-neuron Celia models were found in this search.</li>
+</ul>
+<hr />
+<h2>Key references (PMIDs from Europe PMC metadata unless noted)</h2>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>PMID</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>23564749</td>
+<td>Guillén-Navarro et al., <em>J Med Genet</em> 2013</td>
+</tr>
+<tr>
+<td>26282322</td>
+<td>Ruiz-Riquelme et al., <em>Neurobiol Dis</em> 2015</td>
+</tr>
+<tr>
+<td>27391332 (unverified)</td>
+<td>Sánchez-Iglesias et al., <em>PLoS ONE</em> 2016, <a href="https://doi.org/10.1371/journal.pone.0158874" target="_blank" rel="noopener noreferrer">doi:10.1371/journal.pone.0158874</a></td>
+</tr>
+<tr>
+<td>27632409</td>
+<td>Opri et al., <em>Seizure</em> 2016</td>
+</tr>
+<tr>
+<td>29367704</td>
+<td>Araújo-Vilar et al., <em>Eur J Hum Genet</em> 2018</td>
+</tr>
+<tr>
+<td>30447390</td>
+<td>Sánchez-Iglesias et al., <em>Neuroscience</em> 2019</td>
+</tr>
+<tr>
+<td>30903322</td>
+<td>Sánchez-Iglesias et al., <em>Neurogenetics</em> 2019</td>
+</tr>
+<tr>
+<td>31369919</td>
+<td>Fernández-Marmiesse et al., <em>Seizure</em> 2019</td>
+</tr>
+<tr>
+<td>33099310</td>
+<td>Pedicelli et al., <em>Ital J Pediatr</em> 2020</td>
+</tr>
+<tr>
+<td>33916074</td>
+<td>Sánchez-Iglesias et al., <em>J Clin Med</em> 2021 (review)</td>
+</tr>
+<tr>
+<td>37717662</td>
+<td>Cobelo-Gómez et al., <em>Neurobiol Dis</em> 2023</td>
+</tr>
+<tr>
+<td>40092559</td>
+<td>Wang et al., <em>Front Genet</em> 2025</td>
+</tr>
+<tr>
+<td>41465464</td>
+<td>Cobelo-Gómez et al., <em>Int J Mol Sci</em> 2025</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Sources consulted:</strong> <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8037292/">PMC8037292</a> (via Europe PMC), <a href="https://git.lsit.ucsb.edu/publicdata/nih-gov/raw/branch/main/www.ncbi.nlm.nih.gov/omim/615924">OMIM mirror</a>, <a href="https://www.kegg.jp/entry/H03121">KEGG H03121</a>, <a href="https://www.frontiersin.org/journals/genetics/articles/10.3389/fgene.2025.1528563/full">Frontiers 2025</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/37717662/">PubMed 37717662</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/26282322/">PubMed 26282322</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/30903322/">PubMed 30903322</a>, <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4938205/">PMC4938205</a>, <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7585287/">PMC7585287</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5839047">PMC5839047</a>, <a href="https://www.mdpi.com/1422-0067/26/24/12037">MDPI IJMS 2025</a>, <a href="https://iegext02.helmholtz-munich.de/phenodis/disease/show/12458">PhenoDis</a>, <a href="https://https.ncbi.nlm.nih.gov/medgen/863137">MedGen</a>, <a href="https://https.ncbi.nlm.nih.gov/gtr/conditions/C4014700">GTR</a>, <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9221541/">Biomolecules 2022 review</a>, <a href="https://doaj.org/article/d43c02e6cbf049fbb35281ccc31309ac">Mol Ther Methods Clin Dev 2022</a>, <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/">Europe PMC REST API</a>.</p>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>32</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>32</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Quoted claims checked</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Quoted claims found in source</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Quoted claims <strong>not</strong> found in source</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Quoted claims with nothing to check against</td>
+<td>1</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>32</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>25</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Quotes not found in the cited source</h3>
+<p>Searched the abstract, any retrieved full text, and the title. A quote drawn from a part of the paper that was not retrieved will appear here too, so check before treating one as invented:</p>
+<p>1 of these was searched against an abstract alone, with no full text retrieved - marked <em>abstract only</em> below. Where full text can be fetched, re-running with it will settle them; where the source publishes only a summary to PubMed, as GeneReviews chapters do, it will not, and the quote has to be checked by hand against the chapter itself.</p>
+<ul>
+<li><code>PMID:27391332</code>: "significantly reduced expression of the BSCL2 transcript without exon 7, by 34 to 63%"</li>
+<li>closest text in source: "RESULTS: the treatment of preadipocytes with unsaturated fatty acids significantly reduced the expression of the BSCL2 transcript without exon 7 by 34 to 63%"</li>
+<li><code>PMID:26282322</code> <em>(abstract only)</em>: "a new protein misfolding neurodegenerative disease"</li>
+<li>closest text in source: "Celia's Encephalopathy (MIM #615924) is a recently discovered fatal neurodegenerative syndrome associated with a new BSCL2 mutation (c.985C&gt;T) that results in an aberrant isoform of seipin (Celia seipin)"</li>
+<li><code>PMID:23564749</code>: "severe neurone loss, astrogliosis and intranuclear changes in the brain"</li>
+<li>closest text in source: "Neuropathological studies showed severe neurone loss, astrogliosis and intranuclear ubiquitin(+) aggregates in neurones from multiple cortical regions and in the caudate nucleus"</li>
+</ul>
+<h3>Quotes that could not be checked</h3>
+<p>There was no text to compare these against, so they are neither confirmed nor contradicted:</p>
+<ul>
+<li><code>DOI:10.1371/journal.pone.0158874</code>: "significantly reduced expression of the BSCL2 transcript without exon 7, by 34 to 63%"</li>
+<li>Reference resolved but exposes no abstract or full text to search</li>
+</ul>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Terms whose name was checked</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Terms named correctly</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Terms named as a <strong>different</strong> term</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Terms the report names something else</h3>
+<p>These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:</p>
+<ul>
+<li><code>MONDO:0014402</code> (2 mentions) - the report calls it "MONDO"; MONDO calls it <strong>severe neurodegenerative syndrome with lipodystrophy</strong></li>
+</ul>
+<h3>Prefixes with no resolver</h3>
+<p>Terms carrying these prefixes were not checked either way, because no configured ontology covers them. An unrecognised prefix may name an ontology this run could not reach as easily as one that does not exist, so nothing here is evidence of fabrication: <code>HSA</code>, <code>ORPHA</code>.</p>
+            </article>
+
+            <nav class="report-nav" aria-label="Report navigation">
+                
+                <a href="CEDNIK_Syndrome-perplexity.html">← CEDNIK Syndrome (Perplexity)</a>
+                
+                
+                <a href="Celiac_Disease-cyberian-codex.html">Celiac Disease (Cyberian Codex) →</a>
+                
+            </nav>
+        </main>
+
+        <aside class="sidebar">
+            <div class="side-card">
+                <h2>This Disorder</h2>
+                <ul class="side-links">
+                    
+                    <li><a href="../disorders/Celia&#39;s_Encephalopathy.html#literature-summaries">Disorder page ↗</a></li>
+                    
+                    <li><a href="index.html">All research reports</a></li>
+                    
+                    <li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/Celias_Encephalopathy-deep-research-claude_code.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+                    
+                </ul>
+            </div>
+
+            
+            <div class="side-card">
+                <h2>Other Reports</h2>
+                <ul class="side-links">
+                    
+                    <li>
+                        
+                        <span class="provider-pill provider-claude-code" aria-current="page">Claude Code</span>
+                        <span class="current"> (this report)</span>
+                        
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </aside>
+    </div>
+</body>
+</html>
