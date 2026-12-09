@@ -10,9 +10,10 @@ version: 1
 candidate_rule: coverage_audit.measurable_node
 
 # Rules are tried in order; the first match gives the candidate's analyte_type.
-# census_implicit_class is census.classify's implicit_class on the node's identity text;
-# term_prefix is the CURIE prefix of any identity term bound to the node.
+# census_implicit_class is the node's analyte class (analyte_class below) from its identity text (name and
+# bound term labels); term_prefix is the CURIE prefix of any identity term bound to the node.
 node_type_to_analyte_type:
+  - {when: {name_regex: "(?i)\\b(?:total |serum |plasma |circulating )?(?:Ig[AGME]|immunoglobulin [AGME])\\b"}, analyte_type: PROTEIN_LEVEL, require_no_named_antigen: true}
   - {when: {census_implicit_class: AUTOANTIBODY}, analyte_type: AUTOANTIBODY}
   - {when: {census_implicit_class: ENZYME_ACTIVITY}, analyte_type: ENZYME_ACTIVITY}
   - {when: {census_implicit_class: FLOW_CYTOMETRY}, analyte_type: CELL_SURFACE_MARKER}
@@ -20,6 +21,7 @@ node_type_to_analyte_type:
   - {when: {census_implicit_class: CIRCULATING_METABOLITE}, analyte_type: METABOLITE}
   - {when: {section: genetic, variant_origin: SOMATIC}, analyte_type: SOMATIC_VARIANT}
   - {when: {name_regex: "(?i)telomer|excision circle|TREC"}, analyte_type: CELLULAR_DNA_MEASURE}
+  - {when: {name_regex: "(?i)cholest\\w*|\\w*sterol\\b|\\bhydroxy(?!lase)|\\d-one\\b|\\b\\w+ic acid\\b|\\bbile acids?\\b|\\bamino acids?\\b"}, analyte_type: METABOLITE}
   - {when: {term_prefix: CHEBI}, analyte_type: METABOLITE}
   - {when: {term_prefix: [hgnc, NCIT, PR]}, analyte_type: PROTEIN_LEVEL}
   - {when: {section: [phenotypes, biochemical]}, analyte_type: PROTEIN_LEVEL}
@@ -55,8 +57,9 @@ root_cause_node: >-
 
 # Edges that count as causal for distance and for the root-cause rule: dismech.qc_plugins CAUSAL_PREDICATES
 # plus GENE_WIRING_PREDICATES (a gene contributing to a mechanism). Readout edges (a biomarker or test-result
-# phenotype reporting on a mechanism) are observational, not causal, so a node reached only by a readout is
-# off every causal path.
+# phenotype reporting on a mechanism) are observational, not causal, and are deliberately excluded (decided
+# 2026-12-09, DEVIATIONS.md row 32): a node reached only by a readout is off every causal path and ranks after
+# every reachable node.
 causal_predicates: [causes, leads_to, triggers, exacerbates, contributes_to]
 
 # A root cause has no incoming causal edge and at least one outgoing one; a node with no causal edge at all
@@ -71,11 +74,24 @@ unreachable_ranked_after_reachable: true
 # or a term within neighbourhood_radius of one, is bound to a node there. A node with no bound term is
 # contained when a node of the same normalised name is there.
 term_neighbourhood: {source: local OAK semsql builds (~/.data/oaklib/<prefix>.db), predicate: rdfs:subClassOf}
+# The builds are pinned in RUN_CONFIG.yaml ontology_builds (version, download date, SHA-256); A1 refuses to run
+# if a pinned build is missing or its hash differs. A neighbour whose label or synonym names one of the case's
+# leakage terms (in_packet: no) is dropped from the expansion and logged in A1_meta.yaml
+# (leakage_flagged_neighbours).
 untermed_node_match: normalised_name
 
-# Census specimen categories to the candidate schema's specimen. Census has one BLOOD category and names no
-# finer blood specimen, so BLOOD takes the analyte type's default_specimen (every default is blood-derived).
-census_specimen_map: {DRIED_BLOOD_SPOT: dried_blood_spot, BLOOD: default, URINE: urine, CSF: csf}
+# Census specimen categories to the candidate schema's specimen. Census has one BLOOD category, so a stated
+# blood specimen is resolved from the node's own words (blood_specimen_words, first match in this order), and
+# takes the analyte type's default_specimen (every default is blood-derived) only when it names none of them.
+census_specimen_map: {DRIED_BLOOD_SPOT: dried_blood_spot, BLOOD: blood_words, URINE: urine, CSF: csf}
+blood_specimen_words:
+  - {regex: "(?i)\\bserum\\b", specimen: serum}
+  - {regex: "(?i)\\bplasma\\b", specimen: plasma}
+  - {regex: "(?i)\\bleukocyte\\w*|white blood cell\\w*|\\bwbc\\b", specimen: leukocytes}
+  - {regex: "(?i)\\blymphocyte\\w*", specimen: lymphocytes}
+  - {regex: "(?i)\\berythrocyte\\w*|red blood cell\\w*|\\brbc\\b", specimen: erythrocytes}
+  - {regex: "(?i)\\bplatelet\\w*", specimen: platelets}
+  - {regex: "(?i)\\bwhole blood\\b", specimen: whole_blood}
 census_specimen_precedence: [DRIED_BLOOD_SPOT, BLOOD, URINE, CSF]   # when a node states several
 
 # Accessibility fields (secondary measure, access_table.yaml): a fixed format per analyte_type and a fixed
@@ -96,3 +112,16 @@ collection_route_by_specimen:
   dried_blood_spot: FINGERSTICK_OR_DBS
   urine: URINE_OR_SALIVA
   csf: LUMBAR_PUNCTURE
+
+# Analyte class (revised 2026-12-09, DEVIATIONS.md row 32). census.classify reports an implicit class only
+# when no specimen is stated, so the class rules above never fired on a node that named its specimen. A1
+# instead applies census's IMPLICIT_BLOOD_CLASSES patterns (and its somatic-heme-driver rule) to the node's
+# name and term labels whether or not a specimen is stated, and keeps the stated specimen. Census itself is
+# unchanged: it also builds the sampling frame.
+# AUTOANTIBODY needs a named target antigen or auto/anti- wording: census's pattern also matches a bare
+# isotype (IgE), and a total immunoglobulin level is a protein level, not an autoantibody. A total-Ig node
+# (first rule above) is PROTEIN_LEVEL only when it names no antigen.
+analyte_class:
+  source: census.IMPLICIT_BLOOD_CLASSES on name and term labels, specimen stated or not
+  autoantibody_requires_regex: >-
+    (?i)auto-?antibod|autoimmun|\banti-\S|antibod\w*\s+(?:to|against|directed against)\s+\S|(?<![\w-])(?!(?:serum|plasma|csf|blood|total|circulating|increased|decreased|elevated|raised|high|low|reduced|igg|iga|igm|ige|igd|polyclonal|monoclonal|neutrali[sz]ing|natural|the|of|or|and)\b)[A-Za-z0-9][\w/()+.-]*\s+(?:receptor\s+)?(?:auto)?antibod

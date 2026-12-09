@@ -67,9 +67,8 @@ mixes two CLI configurations and is archived, not analysed
    `DEVIATIONS.md`, including the access table and the adopted-test values.
    Confirm or change each item.
 3. **A1: implemented** (`run_all.py`, `a1_rank`; tests in
-   `tests/test_a1.py`). Decide the open points in DEVIATIONS.md row 32 before
-   the dev arms: the missing HP and NCIT ontology builds, readout edges, and
-   the node-type table's gaps seen in the offline sanity check.
+   `tests/test_a1.py`), with its open points decided (DEVIATIONS.md row 32)
+   and its ontology builds pinned (`RUN_CONFIG.yaml` `ontology_builds`).
 4. **Matching criterion:** define it for the negatives' cutoffs, or confirm
    the unmatched seeded draw.
 5. **Dev packets and curation:**
@@ -286,9 +285,29 @@ Every LLM arm uses one model family, named in `RUN_CONFIG.yaml`.
   specificity alone when no differential resolves. That is multiplied by
   1 / (1 + causal distance from the root-cause node).
 - **Mapping:** the top-scoring nodes are mapped to test candidates through a
-  fixed table from node type to `analyte_type`.
+  fixed table from node type to `analyte_type`. A node's analyte class comes
+  from its name and term labels even when it states a specimen, and the
+  stated specimen is kept. AUTOANTIBODY needs a named target antigen or
+  auto/anti- wording; a total immunoglobulin level is PROTEIN_LEVEL.
 - **Weights:** fixed before the dev set is run and never tuned on the test
   set.
+- **Causal distance uses causal edges only.** Readout edges, where a biomarker
+  or test-result phenotype reports on a mechanism, are observational and not
+  causal. A biomarker attached only by a readout is therefore off every causal
+  path and ranks after every reachable node.
+- **Mechanism nodes that name no specimen are not candidates.** A1 takes only
+  nodes that pass the coverage audit's measurable-node rule. A mechanism node
+  such as C003's "Amyloid Beta (Aβ42)" or C038's "TPP1 lysosomal peptidase
+  deficiency" names no specimen, so A1 cannot propose it, even where it is the
+  adopted test's analyte. This limits A1 by design: it proposes what the graph
+  records as measurable, and does not infer a test from a mechanism.
+- **Ontologies are pinned, not time-sliced.** Specificity counts a term's
+  direct parents and children (HP, NCIT, GO, ChEBI, CL, MONDO; HGNC has no
+  hierarchy) from one build per ontology for every case, pinned by SHA-256 in
+  `RUN_CONFIG.yaml` (`ontology_builds`); A1 refuses to run on any other build.
+  A neighbour whose label or synonym names one of the case's leakage terms
+  (`in_packet: no`) is dropped from the expansion and logged in the A1
+  metadata. Why the builds are not time-sliced: see *Limitations*.
 
 **A5, scrambled graph.**
 - **Scramble:** degree-preserving double-edge swaps of the causal edges, 10 ×
@@ -947,8 +966,9 @@ run as easily as the test that was adopted.
 - [ ] Review the judgment calls in `prereg_draft/REVIEW.md` and the defaults
   in `DEVIATIONS.md`.
 - [x] Implement A1's scoring from `a1_config.yaml`.
-- [ ] Decide A1's open points (DEVIATIONS.md row 32), then freeze
-  `a1_config.yaml`.
+- [x] Decide A1's open points (DEVIATIONS.md row 32) and pin its ontology
+  builds.
+- [ ] Freeze `a1_config.yaml` with the other components.
 - [ ] Freeze `audit_transcript.py`, `a1_config.yaml`, the prompts, the
   schemas, `match.py`, `analysis.py` and `access_table.yaml` after the dev
   run, before the test run.
@@ -1034,6 +1054,15 @@ run as easily as the test that was adopted.
   system prompt that places the model in the past; A2 and A3 see it equally.
   Each record lists it under `context_loaded.not_removable` (DEVIATIONS.md,
   row 30).
+- **Ontologies are not time-sliced.** A1 reads current ontology builds
+  (pinned, `RUN_CONFIG.yaml` `ontology_builds`) for every case, not builds
+  from each cutoff. HP began in 2008 and most cutoffs precede it, so there is
+  no build to slice to. The entries' terms are validated against current
+  builds, so an older build would lack many of their IDs and drop them. The
+  terms themselves come from the time-sliced entry; the ontology adds only
+  structure (which terms are direct parents or children). A neighbour that
+  names a leakage term is dropped and logged, but structure added after a
+  cutoff can still place two terms closer than they were at the time.
 - **Temperature not set.** claude-opus-5-5 accepts no sampling parameters,
   so every LLM call runs at the model's default sampling. The protocol's
   temperature 0 is not applied; repeated runs measure that variability

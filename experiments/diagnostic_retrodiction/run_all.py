@@ -894,15 +894,42 @@ def _a1_audit():
     return audit
 
 
+def ontology_pins() -> dict[str, dict]:
+    """RUN_CONFIG.yaml ontology_builds: the one pinned build per A1 ontology (version IRI, date, SHA-256)."""
+    return run_config().get("ontology_builds") or {}
+
+
+_VERIFIED: dict[Path, str] = {}
+
+
+def verify_build(path: Path, sha256: str) -> None:
+    """Refuse to run (exit) unless the local build's SHA-256 equals the pinned one. Hashed once per process."""
+    if path not in _VERIFIED:
+        h = hashlib.sha256()
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 24), b""):
+                h.update(chunk)
+        _VERIFIED[path] = h.hexdigest()
+    if _VERIFIED[path] != sha256:
+        sys.exit(f"A1: {path} has SHA-256 {_VERIFIED[path]}, not the pinned {sha256} (RUN_CONFIG.yaml "
+                 "ontology_builds). Restore the pinned build, or re-pin deliberately and log it in DEVIATIONS.md.")
+
+
 class TermNeighbourhood:
     """A term plus the terms within `radius` rdfs:subClassOf steps (parents and children), read from the local
-    OAK semsql build for its prefix. A prefix with no local build contributes the term alone and is listed in
-    `missing`, which A1 reports."""
+    OAK semsql build for its prefix. A pinned ontology (RUN_CONFIG.yaml ontology_builds) must be present with
+    the pinned SHA-256, or A1 refuses to run. A prefix with no pin and no local build contributes the term alone
+    and is listed in `missing`, which A1 reports."""
 
-    def __init__(self, radius: int = 1, oak_dir: Path = OAK_DIR) -> None:
+    SYNONYMS = ("rdfs:label", "oio:hasExactSynonym", "oio:hasRelatedSynonym", "oio:hasNarrowSynonym",
+                "oio:hasBroadSynonym")
+
+    def __init__(self, radius: int = 1, oak_dir: Path = OAK_DIR, pins: dict | None = None) -> None:
         self.radius, self.oak_dir = radius, oak_dir
+        self.pins = ontology_pins() if pins is None else pins
         self.dbs: dict = {}
         self.cache: dict[str, frozenset] = {}
+        self.name_cache: dict[str, list[str]] = {}
         self.missing: set[str] = set()
 
     def _db(self, prefix: str):
@@ -910,8 +937,22 @@ class TermNeighbourhood:
         key = prefix.lower()
         if key not in self.dbs:
             p = self.oak_dir / f"{key}.db"
+            pin = self.pins.get(key)
+            if pin is not None:
+                if not p.exists():
+                    sys.exit(f"A1: pinned ontology build {p} is missing (RUN_CONFIG.yaml ontology_builds.{key})")
+                verify_build(p, pin["sha256"])
             self.dbs[key] = sqlite3.connect(f"file:{p}?mode=ro", uri=True) if p.exists() else None
         return self.dbs[key]
+
+    def names(self, curie: str) -> list[str]:
+        """The term's label and synonyms (exact, related, narrow, broad) in its build."""
+        if curie not in self.name_cache:
+            db = self._db(curie.split(":", 1)[0])
+            q = f"select value from statements where subject=? and predicate in ({','.join('?' * len(self.SYNONYMS))})"
+            self.name_cache[curie] = sorted({r[0] for r in db.execute(q, (curie, *self.SYNONYMS)) if r[0]}) \
+                if db is not None else []
+        return self.name_cache[curie]
 
     def of(self, curie: str) -> frozenset:
         if curie not in self.cache:
@@ -984,6 +1025,26 @@ def a1_pathographs() -> A1Pathographs:
     return _A1_PATHOGRAPHS
 
 
+def a1_analyte_class(identity: str, context: str, cfg: dict) -> str:
+    """The node's analyte class from its name and term labels, whether or not a specimen is stated
+    (a1_config.yaml analyte_class): census's somatic-heme-driver rule, then its IMPLICIT_BLOOD_CLASSES patterns,
+    with AUTOANTIBODY kept only when the text names a target antigen or uses auto/anti- wording."""
+    import census
+    if census.NONACCESSIBLE_SPECIMEN_RE.search(identity):
+        return ""
+    somatic = bool(census.SOMATIC_VOCAB_RE.search(identity) or census.SOMATIC_MARKER_RE.search(identity)
+                   or census.ACQUIRED_VARIANT_RE.search(identity))
+    if somatic and census.HEMATOLOGIC_RE.search(context):
+        return "SOMATIC_HEME_DRIVER"
+    auto_re = re.compile(cfg["analyte_class"]["autoantibody_requires_regex"].strip())
+    for name, pattern in census.IMPLICIT_BLOOD_CLASSES.items():
+        if pattern.search(identity):
+            if name == "AUTOANTIBODY" and not auto_re.search(identity):
+                continue
+            return name
+    return ""
+
+
 def _a1_rule_matches(when: dict, facts: dict) -> bool:
     for key, val in when.items():
         vals = val if isinstance(val, list) else [val]
@@ -1036,7 +1097,7 @@ def a1_distances(entry: dict, cfg: dict) -> tuple[dict[str, int], dict[str, str]
 
 
 def a1_rank(entry: dict, own_stem: str, pg: A1Pathographs, cfg: dict | None = None,
-            nb: TermNeighbourhood | None = None) -> tuple[list[dict], dict]:
+            nb: TermNeighbourhood | None = None, leakage_terms: list[str] | None = None) -> tuple[list[dict], dict]:
     """A1, the graph-only arm, exactly as a1_config.yaml states: candidates are measurable nodes that the
     node-type table maps to an analyte type; score = specificity (mean of differential and all-pathograph
     specificity, or all-pathograph alone with no resolved differential) x 1/(1+d)^exponent; top k, ties by
@@ -1065,9 +1126,27 @@ def a1_rank(entry: dict, own_stem: str, pg: A1Pathographs, cfg: dict | None = No
     resolved = list(dict.fromkeys(resolved))
     n_all = len(pg.stems) - (own_stem in pg.stems)
 
+    import match
+    leak = set(leakage_terms or [])
+    leak_flags: list[dict] = []
+
+    def neighbourhood(node: dict) -> set[str]:
+        """The node's terms plus their neighbours, minus any neighbour whose label or synonym names a leakage
+        term (in_packet no); each dropped neighbour is logged in the metadata."""
+        out = set(node["ids"])
+        for i in sorted(node["ids"]):
+            for t in sorted(nb.of(i) - {i}):
+                hit = sorted({lt for nm in nb.names(t) for lt in match.names_in(nm, leak)}) if leak else []
+                if hit:
+                    leak_flags.append({"node": node["name"], "term": i, "neighbour": t,
+                                       "neighbour_names": nb.names(t), "leakage_terms": hit})
+                else:
+                    out.add(t)
+        return out
+
     def containing(node: dict) -> set[str]:
         if node["ids"]:
-            hood = set().union(*(nb.of(i) for i in sorted(node["ids"])))
+            hood = neighbourhood(node)
             stems = set().union(*(pg.by_id.get(t, set()) for t in hood)) if hood else set()
         else:
             stems = set(pg.by_name_norm.get(audit.norm(node["name"]), set()))
@@ -1083,11 +1162,14 @@ def a1_rank(entry: dict, own_stem: str, pg: A1Pathographs, cfg: dict | None = No
         it = raw.get((section, node["name"])) or {}
         text = audit.NOT_A_SPECIMEN_RE.sub(" ", node["identity"])
         c = census.classify(text, text, [], context, {})
-        facts = {"implicit_class": c["implicit_class"], "section": section, "name": node["name"],
+        facts = {"implicit_class": a1_analyte_class(node["identity"], context, cfg), "section": section,
+                 "name": node["name"],
                  "variant_origin": it.get("variant_origin") or (it.get("genetic_context") or {}).get("variant_origin"),
                  "prefixes": {i.split(":", 1)[0] for i in node["ids"]}}
+        auto_re = re.compile(cfg["analyte_class"]["autoantibody_requires_regex"].strip())
         atype = next((r["analyte_type"] for r in cfg["node_type_to_analyte_type"]
-                      if _a1_rule_matches(r["when"], facts)), None)
+                      if _a1_rule_matches(r["when"], facts)
+                      and not (r.get("require_no_named_antigen") and auto_re.search(node["identity"]))), None)
         if atype is None:
             continue
         specimen = cfg["default_specimen"][atype]
@@ -1095,6 +1177,9 @@ def a1_rank(entry: dict, own_stem: str, pg: A1Pathographs, cfg: dict | None = No
             hits = set(c["specimen_hits"].split(","))
             cat = next((k for k in cfg["census_specimen_precedence"] if k in hits), None)
             mapped = cfg["census_specimen_map"].get(cat) if cat else None
+            if mapped == "blood_words":
+                mapped = next((w["specimen"] for w in cfg["blood_specimen_words"]
+                               if re.search(w["regex"], node["identity"])), None)
             if mapped and mapped != "default":
                 specimen = mapped
         inside = containing(node)
@@ -1130,13 +1215,17 @@ def a1_rank(entry: dict, own_stem: str, pg: A1Pathographs, cfg: dict | None = No
             "own_entry": own_stem, "comparison_pathographs": n_all, "measurable_nodes": n_meas,
             "candidates_before_cut": len(scored), "roots": roots, "unreachable_distance": d_unreach,
             "resolved_differentials": resolved, "unresolved_differentials": unresolved,
-            "neighbourhood_missing_prefixes": sorted(nb.missing)}
+            "neighbourhood_missing_prefixes": sorted(nb.missing),
+            "leakage_flagged_neighbours": leak_flags,
+            "ontology_builds": {k: {kk: v.get(kk) for kk in ("version_iri", "sha256")}
+                                for k, v in sorted(ontology_pins().items())}}
     return cands, meta
 
 
 def a1_candidates(entry: dict, case: Case) -> tuple[dict, dict]:
     """A1 for one time-sliced entry: ({"candidates": [...]}, metadata)."""
-    cands, meta = a1_rank(entry, Path(case.kb_file).stem, a1_pathographs())
+    leak = [b["term"] for b in case.rubric.get("leakage_terms") or [] if b.get("in_packet") == "no"]
+    cands, meta = a1_rank(entry, Path(case.kb_file).stem, a1_pathographs(), leakage_terms=leak)
     return {"candidates": cands}, meta
 
 
