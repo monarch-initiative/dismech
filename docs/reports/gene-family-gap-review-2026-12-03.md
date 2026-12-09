@@ -38,6 +38,17 @@ tiers filed under the lumped terms "mitochondrial disease" (MONDO:0044970) or
   (PRORP), autosomal dominant hypophosphatemic rickets (FGF23), CK syndrome
   (NSDHL) and the HPDL infantile neurodevelopmental disorder. With them the
   review adds 48 disease entries.
+- **Six of the 48 were also written on main while this review was open**:
+  COXPD14 (FARS2), COXPD20 (VARS2), linear skin defects with multiple
+  congenital anomalies 2 (COX7B) and 3 (NDUFB11), STT3B-CDG and
+  SUCLG1-related mitochondrial DNA depletion syndrome. Main's versions were
+  kept and this review's own versions dropped. This review's findings were
+  then applied to main's versions: COX7B, NDUFB11 and STT3B are typed
+  `UNKNOWN` (main had `CAUSATIVE`), the COX7B, NDUFB11 and VARS2 records give
+  a germline origin, and the two linear skin defects entries conform to the
+  complex IV and complex I mechanism modules, which their groupings require.
+  Main had already typed FARS2, VARS2 and SUCLG1 `CAUSATIVE`, as this review
+  did.
 - **11 genes have no established human disease.** The searches and what they
   returned are in [the table below](#genes-with-no-established-human-disease).
   Nothing was added for them.
@@ -298,7 +309,11 @@ haplogroup-defining variants.
         complex I reports.
     - Subunit lesion nodes bind molecular functions inconsistently. Some bind the
         whole complex's activity (NDUFV2, COX7B, ATP5F1A, ATP5F1D, ATP5PO), others
-        structural molecule activity (NDUFB11, NDUFA8, ATP5MK).
+        structural molecule activity (NDUFA8, ATP5MK). NDUFB11 is bound both
+        ways: to structural molecule activity in complex I deficiency nuclear
+        type 30 and histiocytoid cardiomyopathy, and to complex I's NADH
+        dehydrogenase (ubiquinone) activity in linear skin defects with
+        multiple congenital anomalies 3.
     - GFM2, SUCLG1, NDUFS3 and NDUFA13 have ClinGen Moderate tiers for Leigh
         syndrome but no record in the Leigh syndrome entry, which is deliberately
         not a complete gene list.
