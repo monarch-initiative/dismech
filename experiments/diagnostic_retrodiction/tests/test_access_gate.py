@@ -198,3 +198,34 @@ def test_a4_gate_stage_end_to_end_with_a_stubbed_model(tmp_path, monkeypatch):
     assert all(v["a4_runs_returned"] == 6 and v["prior_known"] is False for v in gate.values())
     assert provenance.model_outputs("dev", tmp_path) and not provenance.missing_records("dev", tmp_path)
     run_all.require_gate("dev", "packets")
+
+
+def test_a7_output_is_scored_and_reaches_metrics(tmp_path, monkeypatch):
+    """A stub A7 output under arms/A7/<case>/ is scored by stage_scoring and reported in metrics.json."""
+    import provenance
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr(run_all, "RUNS", tmp_path)
+    monkeypatch.setattr(provenance, "RUNS", tmp_path)
+    monkeypatch.setattr(provenance, "claude_cli_version", lambda: "stub")
+
+    def fake_cli(prompt, system, name="candidate"):  # adjudication only: no verdict upgrades anything
+        n = prompt.count("\n") + 1
+        return {"verdicts": [{"index": i, "T1": False, "T3": False, "CLINICAL_T1_ONLY": False} for i in range(n)]}, \
+            {"path": "claude -p (json)", "model_returned": ["claude-opus-5-5"], "settings": {}}
+    monkeypatch.setattr(run_all, "call_cli", fake_cli)
+    plan = run_all.load_plan("dev")
+    hit = cand(analyte="anti-GABAB receptor antibody", target="GABBR1", specimen="serum")
+    for rep in (1, 2):
+        for run in (1, 2, 3):
+            p = tmp_path / "dev" / "arms" / "A7" / "C025" / f"r{rep}_run{run}.json"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(json.dumps({"candidates": [hit]}))
+    (tmp_path / "dev" / "a4_gate.json").write_text("{}")
+    run_all.stage_scoring(plan)
+    scored = [json.loads(l) for l in (tmp_path / "dev" / "scoring" / "scored_auto.jsonl").read_text().splitlines()]
+    a7 = [r for r in scored if r["arm"] == "A7"]
+    assert len(a7) == 6 and all(r["case_id"] == "C025" and r["tier_auto"] in ("T2", "T4") for r in a7)
+    run_all.stage_adjudication(plan, workers=2)
+    run_all.stage_analysis(plan)
+    m = json.loads((tmp_path / "dev" / "analysis" / "metrics.json").read_text())
+    assert m["arms"]["A7"]["n_cases"] == 1 and m["arms"]["A7"]["hit_rate_T2_top10"] == 1.0

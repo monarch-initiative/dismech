@@ -196,8 +196,11 @@ date, and checks the proposals against what happened. Nothing is written to
   (`2a931df2ac7`), to build the sampling frame.
 - **Where outputs go.** The time-sliced curations, packets and scores will
   live in this directory.
-- **Guard.** `git diff --stat origin/main -- kb/ src/ references_cache/` is
-  empty at every commit on this branch.
+- **Guard.** `git diff --stat origin/main...HEAD -- kb/ src/ references_cache/`
+  is empty at every commit on this branch. The three-dot form compares the
+  branch with its merge base, so it shows only this branch's own changes. The
+  two-dot form also lists every change made on `main` since the branch
+  started.
 
 Sections headed "as done" describe work already carried out, with numbers from
 the committed files. The remaining sections state the protocol as decided but
@@ -997,6 +1000,17 @@ run as easily as the test that was adopted.
 - **Two cases cannot raise a leakage alarm.** For C015 and C016 every leakage
   term is already in the packet, so a leak shows only as an unusually good
   result, not as an alarm.
+- **Effort on the CLI path is set but not confirmed.** Every `claude -p` call
+  (curation, arms, probe, A4 and adjudication) is given `RUN_CONFIG.yaml`'s
+  effort in three ways: the `--effort` flag, the `CLAUDE_CODE_EFFORT_LEVEL`
+  environment variable and the `effortLevel` settings key. Setting all three
+  to the same value means the level does not depend on which one takes
+  precedence. claude 2.1.340 does not report the level it applied: its init
+  event carries only `per_turn_effort_active`. Provenance therefore records
+  the requested level, the mechanism and every effort field the CLI reports
+  (`effort_requested`, `effort_mechanism`, `effort_fields_reported`), and
+  leaves `effort_applied` empty unless the CLI names a level (DEVIATIONS.md,
+  F6).
 - **Temperature not set.** claude-opus-5-5 accepts no sampling parameters,
   so every LLM call runs at the model's default sampling. The protocol's
   temperature 0 is not applied; repeated runs measure that variability

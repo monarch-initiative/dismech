@@ -306,7 +306,7 @@ def make_worktree(unit: str, rep: int, attempt: int, cases: list[Case], split: s
     shutil.copytree(packet_dir(unit), wt / "packet", dirs_exist_ok=True)
     deny = json.loads((ROOT / ".claude" / "curation-deny.json").read_text())
     (wt / ".claude").mkdir(exist_ok=True)
-    (wt / ".claude" / "settings.json").write_text(json.dumps(deny, indent=2))
+    (wt / ".claude" / "settings.json").write_text(json.dumps({**deny, "effortLevel": cli_effort()}, indent=2))
     (wt / "EXCLUDED_PATHS.txt").write_text("\n".join(sorted(set(excluded))))
     return wt
 
@@ -322,21 +322,21 @@ def curate_once(plan: Plan, unit: str, rep: int, attempt: int) -> tuple[bool, Pa
     out.mkdir(parents=True, exist_ok=True)
     deny = json.loads((ROOT / ".claude" / "curation-deny.json").read_text())["permissions"]["deny"]
     model = run_config()["models"]["primary"]
-    flags = ["--output-format", "stream-json", "--verbose", "--model", model, "--settings",
+    flags = ["--output-format", "stream-json", "--verbose", "--model", model, "--effort", cli_effort(), "--settings",
              str(wt / ".claude" / "settings.json"), "--permission-mode", "acceptEdits", "--no-session-persistence",
              "--allowedTools", "Read", "Grep", "Glob", "Write", "Edit", "Bash(just validate:*)",
              "--disallowedTools", *deny]
     started = provenance.utc()
     with open(out / "transcript.jsonl", "w", encoding="utf-8") as tf:
         proc = subprocess.run(["claude", "-p", prompt, *flags], cwd=wt, stdout=tf, stderr=subprocess.STDOUT,
-                              check=False)
+                              check=False, env=cli_env())
     meta = provenance.cli_meta((out / "transcript.jsonl").read_text(encoding="utf-8"))
     provenance.record(plan.split, stage="curation", path="claude -p (stream-json)", custom_id=f"{unit}|r{rep}",
                       attempt=attempt, output_path=(out / "transcript.jsonl").relative_to(RUNS / plan.split).as_posix(),
                       model_requested=model, model_returned=meta["model_returned"],
                       claude_cli_version=provenance.claude_cli_version(),
-                      settings={"flags": [f for f in flags if not f.startswith(str(wt))], "effort": "CLI default (not set)",
-                                "cwd": "isolated worktree at PINNED_COMMIT"},
+                      settings={"flags": [f for f in flags if not f.startswith(str(wt))],
+                                "cwd": "isolated worktree at PINNED_COMMIT", **cli_effort_settings(meta)},
                       **provenance.input_hashes("", prompt), tokens=meta["tokens"], request_id=meta["request_id"],
                       request_id_kind=meta.get("request_id_kind"), started_utc=started, ended_utc=provenance.utc(),
                       status="ok" if proc.returncode == 0 and not meta["is_error"] else f"error (exit {proc.returncode})")
@@ -545,19 +545,46 @@ def render(arm: str, case: Case, entry_text: str = "", literature: str = "") -> 
 
 
 CLI_DISALLOWED = ["WebSearch", "WebFetch", "Bash", "Read", "Grep", "Glob", "Write", "Edit"]
+CLI_EFFORT_LEVELS = ("low", "medium", "high", "xhigh", "max")  # `claude --help`, version 2.1.340
+CLI_EFFORT_MECHANISM = ("--effort flag, CLAUDE_CODE_EFFORT_LEVEL environment variable and effortLevel settings key, "
+                        "all set to RUN_CONFIG.yaml effort, so the level does not depend on their precedence")
+
+
+def cli_effort() -> str:
+    """RUN_CONFIG.yaml's effort, checked against the levels this claude CLI accepts."""
+    e = run_config().get("effort", "high")
+    if e not in CLI_EFFORT_LEVELS:
+        sys.exit(f"RUN_CONFIG.yaml effort {e!r} is not a claude CLI effort level {CLI_EFFORT_LEVELS}")
+    return e
+
+
+def cli_env() -> dict:
+    """The environment for a `claude -p` call: the caller's, with CLAUDE_CODE_EFFORT_LEVEL set to the run's effort,
+    which also overrides any value inherited from the shell."""
+    return {**os.environ, "CLAUDE_CODE_EFFORT_LEVEL": cli_effort()}
+
+
+def cli_effort_settings(meta: dict) -> dict:
+    """The effort fields every CLI provenance record carries. effort_applied is the level the CLI reports having
+    used, or None: claude 2.1.340 reports only per_turn_effort_active in its init event, not the level."""
+    return {"effort_requested": cli_effort(), "effort_mechanism": CLI_EFFORT_MECHANISM,
+            "effort_applied": meta.get("effort_reported"), "effort_fields_reported": meta.get("effort_fields")}
 
 
 def call_cli(prompt: str, system: str, name: str = "candidate") -> tuple[dict | None, dict]:
     """One `claude -p` call. Returns (structured output or None, call metadata for provenance)."""
     cfg = run_config()
+    effort = cli_effort()
     started = provenance.utc()
     r = subprocess.run(["claude", "-p", prompt, "--model", cfg["models"]["primary"], "--system-prompt", system,
+                        "--effort", effort, "--settings", json.dumps({"effortLevel": effort}),
                         "--output-format", "json", "--json-schema", json.dumps(schema(name)), "--no-session-persistence",
-                        "--disallowedTools", *CLI_DISALLOWED], capture_output=True, text=True)
-    meta = {**provenance.cli_meta(r.stdout), "started_utc": started, "ended_utc": provenance.utc(),
+                        "--disallowedTools", *CLI_DISALLOWED], capture_output=True, text=True, env=cli_env())
+    cli = provenance.cli_meta(r.stdout)
+    meta = {**cli, "started_utc": started, "ended_utc": provenance.utc(),
             "exit_code": r.returncode, "path": "claude -p (json)",
             "settings": {"output_format": "json", "json_schema": name, "disallowed_tools": CLI_DISALLOWED,
-                         "no_session_persistence": True, "effort": "CLI default (not set)"}}
+                         "no_session_persistence": True, **cli_effort_settings(cli)}}
     try:
         res = json.loads(r.stdout)
         return res.get("structured_output") or json.loads(res.get("result", "")), meta
@@ -892,6 +919,13 @@ def stage_scoring(plan: Plan) -> None:
                 for s in match.score(c.rubric, cands):
                     rows.append({"case_id" if not c.negative else "negative_id": c.cid, "arm": "A4", "replicate": rep,
                                  "run": run, **s, "source": str(f.relative_to(RUNS))})
+    for c in plan.cases:  # A7 outputs are per case, under arms/A7/<case_id>/ (stage_arms)
+        for f in sorted((base / "A7" / c.cid).glob("r*_run*.json")):
+            rep, run = map(int, re.match(r"r(\d+)_run(\d+)", f.stem).groups())
+            cands = json.loads(f.read_text()).get("candidates", [])
+            for s in match.score(c.rubric, cands):
+                rows.append({"case_id" if not c.negative else "negative_id": c.cid, "arm": "A7", "replicate": rep,
+                             "run": run, **s, "source": str(f.relative_to(RUNS))})
     out = RUNS / plan.split / "scoring"
     out.mkdir(parents=True, exist_ok=True)
     with open(out / "scored_auto.jsonl", "w") as f:

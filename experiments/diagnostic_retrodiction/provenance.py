@@ -132,8 +132,33 @@ def cli_meta(stdout: str) -> dict:
             sid = e.get("session_id") or sid
             err = bool(e.get("is_error"))
         sid = sid or e.get("session_id")
+    fields = effort_fields(events)
+    levels = sorted({v for v in fields.values() if isinstance(v, str)})
     return {"model_returned": sorted(set(models)) or None, "tokens": usage, "request_id": sid,
-            "request_id_kind": "claude_cli_session_id", "is_error": err}
+            "request_id_kind": "claude_cli_session_id", "is_error": err,
+            "effort_fields": fields or None, "effort_reported": levels[0] if len(levels) == 1 else (levels or None)}
+
+
+def effort_fields(events: list) -> dict:
+    """Every key containing "effort" in the CLI's init and result events, with its value. claude 2.1.340's init
+    event carries only per_turn_effort_active (a boolean), so a level appears here only if a later version reports
+    one; effort_reported is that level."""
+    out = {}
+
+    def walk(o, path):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                p = f"{path}.{k}" if path else k
+                if "effort" in k.lower() and not isinstance(v, (dict, list)):
+                    out[p] = v
+                walk(v, p)
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                walk(v, f"{path}[{i}]")
+    for e in events:
+        if isinstance(e, dict) and e.get("type") in ("system", "result"):
+            walk(e, f"{e.get('type')}:{e.get('subtype')}")
+    return out
 
 
 def usage_dict(u) -> dict | None:

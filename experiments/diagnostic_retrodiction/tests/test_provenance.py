@@ -72,3 +72,42 @@ def test_cli_meta_reads_json_and_stream_json():
     stream = "\n".join([json.dumps({"type": "system", "subtype": "init", "model": "claude-opus-5-5",
                                     "session_id": "s2"}), single])
     assert provenance.cli_meta(stream)["model_returned"] == ["claude-opus-5-5"]
+
+
+def test_cli_calls_carry_run_config_effort(monkeypatch):
+    """Every arm/probe/A4/adjudication `claude -p` call passes RUN_CONFIG effort by flag, env and settings."""
+    import types
+
+    import run_all
+    seen = {}
+
+    def fake_run(args, **kw):
+        seen["args"], seen["env"] = args, kw.get("env") or {}
+        out = json.dumps({"type": "result", "is_error": False, "session_id": "s", "modelUsage": {"claude-opus-5-5": {}},
+                          "structured_output": {"candidates": []}})
+        return types.SimpleNamespace(stdout=out, returncode=0)
+    monkeypatch.setattr(run_all.subprocess, "run", fake_run)
+    monkeypatch.setenv("CLAUDE_CODE_EFFORT_LEVEL", "low")  # a stray shell value must not win
+    effort = run_all.run_config()["effort"]
+    out, meta = run_all.call_cli("prompt", "system")
+    a = seen["args"]
+    assert a[a.index("--effort") + 1] == effort
+    assert json.loads(a[a.index("--settings") + 1]) == {"effortLevel": effort}
+    assert seen["env"]["CLAUDE_CODE_EFFORT_LEVEL"] == effort
+    s = meta["settings"]
+    assert s["effort_requested"] == effort and s["effort_applied"] is None and "--effort flag" in s["effort_mechanism"]
+
+
+def test_bad_run_config_effort_stops(monkeypatch):
+    import run_all
+    monkeypatch.setattr(run_all, "run_config", lambda: {"effort": "ultra"})
+    with pytest.raises(SystemExit):
+        run_all.cli_effort()
+
+
+def test_cli_meta_reports_effort_fields():
+    init = json.dumps({"type": "system", "subtype": "init", "model": "claude-opus-5-5", "per_turn_effort_active": True})
+    m = provenance.cli_meta(init)
+    assert m["effort_fields"] == {"system:init.per_turn_effort_active": True} and m["effort_reported"] is None
+    res = json.dumps({"type": "result", "subtype": "success", "effort": "high", "modelUsage": {}})
+    assert provenance.cli_meta(init + "\n" + res)["effort_reported"] == "high"
