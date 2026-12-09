@@ -173,7 +173,7 @@ def test_gate_report_states_h1_reading_when_most_cases_prior_known(tmp_path, mon
            "C3": {**base, "a4_T2_runs": 1, "prior_known": False}}
     md = run_all.gate_report_md("dev", res, {"hit_min_runs": 4, "curation_replicates": 2, "runs_per_llm_arm": 3})
     assert "**Prior-known:** 2 of 3 cases." in md and "beyond the model's prior knowledge" in md
-    assert "| C1 | x | 2000 | T2 | no | T2 | 5 of 6 (expected 6) | 0 | none | yes |" in md
+    assert "| C1 | x | 2000 | T2 | no | T2 | 5 of 6 (expected 6) | 0 | 0 | none | yes |" in md
     json.dumps(res)
 
 

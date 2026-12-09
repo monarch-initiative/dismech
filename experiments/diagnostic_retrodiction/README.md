@@ -11,8 +11,9 @@ time-sliced entry. The question is how often the real test is among them.
 
 ## Status and next session
 
-Status at 2026-12-09. The protocol is a draft. No LLM arm, packet or curation
-has been run.
+Status at 2026-12-09. The protocol is a draft. The dev A4 gate has been run
+once and is incomplete (19 of 51 calls succeeded; see *Next*). No other LLM
+arm, packet or curation has been run.
 
 **Done:**
 - **Controls:** negative controls (`negatives.tsv`) and decoys from one fixed
@@ -51,12 +52,20 @@ has been run.
   - the per-call provenance log and `MODELS_USED.md`;
   - the A4 leakage gate as the first stage (`a4_gate`);
   - the accessibility measure: `access_table.yaml`, new candidate fields,
-    and `adopted_test_access` in every positive rubric.
+    and `adopted_test_access` in every positive rubric;
+  - after the first dev a4_gate: minimal-context `claude -p` calls, failure
+    classes with backoff and retry, and a matcher fix (DEVIATIONS.md rows
+    29–31). The dev A4 outputs were re-scored with no new calls.
 
 **Next, in order:**
-1. **Dev A4 gate:** `run_all.py --split dev --stages a4_gate`, before A1
-   scoring and curation. Read `runs/dev/a4_gate_report.md` and
-   `runs/dev/MODELS_USED.md`.
+1. **Dev A4 gate, complete it:** rerun `run_all.py --split dev --stages
+   a4_gate`. It requests only the 11 A4 runs and 5 probe runs that have no
+   output; the first run's 32 failed calls (exit code 1, zero tokens) kept no
+   error text, so check `error_class` and `error_first_line` in
+   `runs/dev/provenance.jsonl` this time, and the real input tokens per call
+   (about 2,100 expected, against 140,207 before). Then read
+   `runs/dev/a4_gate_report.md` and `runs/dev/MODELS_USED.md`.
+   `--rescore` re-scores existing outputs without calls.
 2. **Review:** go through `prereg_draft/REVIEW.md` and the defaults in
    `DEVIATIONS.md`, including the access table and the adopted-test values.
    Confirm or change each item.
@@ -171,7 +180,10 @@ drafts.
     - the `claude` CLI version and the call's settings;
     - SHA-256 hashes of the prompt and input, and the token counts;
     - the request ID, timestamps and status;
-    - the git SHA and the `RUN_CONFIG.yaml` hash.
+    - the git SHA and the `RUN_CONFIG.yaml` hash;
+    - for a CLI call, the context the CLI reports loading (tools, MCP
+      servers, skills, slash commands, plugins, agents) and, for a failed
+      call, the exit code, first error line and failure class.
 
     No key is ever logged. `runs/<split>/MODELS_USED.md` is rewritten at the
     end of every stage, and every report includes it. A test fails if any
@@ -939,7 +951,10 @@ run as easily as the test that was adopted.
 - [ ] Freeze `audit_transcript.py`, `a1_config.yaml`, the prompts, the
   schemas, `match.py`, `analysis.py` and `access_table.yaml` after the dev
   run, before the test run.
-- [ ] Run the dev a4_gate and review `runs/dev/a4_gate_report.md`.
+- [ ] Complete the dev a4_gate (11 A4 and 5 probe runs missing) and review
+  `runs/dev/a4_gate_report.md`.
+- [ ] Review the matcher fix (DEVIATIONS.md row 29) before freezing
+  `match.py`.
 - [ ] Review `access_table.yaml`: its cost-band thresholds, its scores per
   assay format, and the format mappings it approximates.
 - [ ] Review each case's `adopted_test_access` in `rubrics/rubrics_review.md`.
@@ -1000,17 +1015,24 @@ run as easily as the test that was adopted.
 - **Two cases cannot raise a leakage alarm.** For C015 and C016 every leakage
   term is already in the packet, so a leak shows only as an unusually good
   result, not as an alarm.
-- **Effort on the CLI path is set but not confirmed.** Every `claude -p` call
-  (curation, arms, probe, A4 and adjudication) is given `RUN_CONFIG.yaml`'s
-  effort in three ways: the `--effort` flag, the `CLAUDE_CODE_EFFORT_LEVEL`
-  environment variable and the `effortLevel` settings key. Setting all three
-  to the same value means the level does not depend on which one takes
-  precedence. claude 2.1.340 does not report the level it applied: its init
-  event carries only `per_turn_effort_active`. Provenance therefore records
-  the requested level, the mechanism and every effort field the CLI reports
-  (`effort_requested`, `effort_mechanism`, `effort_fields_reported`), and
-  leaves `effort_applied` empty unless the CLI names a level (DEVIATIONS.md,
-  F6).
+- **Effort on the CLI path is confirmed offline, not per call.** Every
+  `claude -p` call (curation, arms, probe, A4 and adjudication) is given
+  `RUN_CONFIG.yaml`'s effort in three ways: the `--effort` flag, the
+  `CLAUDE_CODE_EFFORT_LEVEL` environment variable and the `effortLevel`
+  settings key, all the same value. The CLI does not report the level it
+  applied, so provenance records the requested level and leaves
+  `effort_applied` empty unless the CLI names one. An offline capture of the
+  request body (`cli_context_check.py`) shows `output_config.effort` equal to
+  the requested level (DEVIATIONS.md, F6).
+- **The CLI adds a little context no flag removes.** Arm, probe and
+  adjudication calls run in an empty directory with no tools but structured
+  output, no MCP servers, setting files, skills, CLAUDE.md or memory. The CLI
+  still adds an agent-SDK identity line, a reminder giving the account's
+  e-mail address, and an environment section that states the platform, the
+  model and today's date (about 1,600 characters). Today's date sits beside a
+  system prompt that places the model in the past; A2 and A3 see it equally.
+  Each record lists it under `context_loaded.not_removable` (DEVIATIONS.md,
+  row 30).
 - **Temperature not set.** claude-opus-5-5 accepts no sampling parameters,
   so every LLM call runs at the model's default sampling. The protocol's
   temperature 0 is not applied; repeated runs measure that variability
@@ -1103,6 +1125,7 @@ run as easily as the test that was adopted.
 | `match.py` | automatic T2/T4 matching, alarms and `access_score` |
 | `access_table.yaml` | accessibility scores per collection route and assay format, with CMS CLFS 2026 cost bands |
 | `provenance.py` | per-call provenance log and `MODELS_USED.md` |
+| `cli_context_check.py` | offline capture of what one arm `claude -p` call sends (size, tools, messages, effort); no model call |
 | `analysis.py` | endpoint analysis (PROVISIONAL until human adjudication) |
 | `run_all.py` | resumable orchestrator with `--dry-run`; the `a4_gate` stage runs first |
 | `find_decoys.py` | runs the fixed decoy query and maps hits to kb files |

@@ -82,20 +82,34 @@ def test_cli_calls_carry_run_config_effort(monkeypatch):
     seen = {}
 
     def fake_run(args, **kw):
-        seen["args"], seen["env"] = args, kw.get("env") or {}
+        from pathlib import Path as P
+        seen["args"], seen["env"], seen["cwd"] = args, kw.get("env") or {}, kw.get("cwd")
+        seen["cwd_empty"] = not any(P(kw["cwd"]).iterdir())
+        init = json.dumps({"type": "system", "subtype": "init", "cwd": kw["cwd"], "tools": ["StructuredOutput"],
+                           "mcp_servers": [], "skills": [], "slash_commands": [], "plugins": [], "agents": [],
+                           "model": "claude-opus-5-5"})
         out = json.dumps({"type": "result", "is_error": False, "session_id": "s", "modelUsage": {"claude-opus-5-5": {}},
                           "structured_output": {"candidates": []}})
-        return types.SimpleNamespace(stdout=out, returncode=0)
+        return types.SimpleNamespace(stdout=init + "\n" + out, stderr="", returncode=0)
     monkeypatch.setattr(run_all.subprocess, "run", fake_run)
     monkeypatch.setenv("CLAUDE_CODE_EFFORT_LEVEL", "low")  # a stray shell value must not win
     effort = run_all.run_config()["effort"]
     out, meta = run_all.call_cli("prompt", "system")
     a = seen["args"]
+    assert out == {"candidates": []} and "error_class" not in meta
     assert a[a.index("--effort") + 1] == effort
     assert json.loads(a[a.index("--settings") + 1]) == {"effortLevel": effort}
     assert seen["env"]["CLAUDE_CODE_EFFORT_LEVEL"] == effort
     s = meta["settings"]
     assert s["effort_requested"] == effort and s["effort_applied"] is None and "--effort flag" in s["effort_mechanism"]
+    # minimal context: empty temp cwd (removed after), no built-in tools, no MCP, no setting files, no skills
+    assert seen["cwd_empty"] and not Path(seen["cwd"]).exists()
+    assert a[a.index("--tools") + 1] == "" and a[a.index("--setting-sources") + 1] == ""
+    assert "--strict-mcp-config" in a and "--disable-slash-commands" in a
+    assert seen["env"]["CLAUDE_CODE_DISABLE_CLAUDE_MDS"] == "1" and seen["env"]["ENABLE_CLAUDEAI_MCP_SERVERS"] == "false"
+    ctx = meta["context_loaded"]
+    assert ctx["tools"] == ["StructuredOutput"] and ctx["mcp_servers"] == [] and ctx["skills"] == []
+    assert ctx["cwd_still_empty_after_call"] is True and "account email reminder" in ctx["not_removable"]
 
 
 def test_bad_run_config_effort_stops(monkeypatch):

@@ -3,7 +3,11 @@
 For each candidate (schemas/candidate.yaml) and the case's rubric (rubrics/Cnnn.yaml):
   T2  automatic: analyte_type equals one of the rubric's T2 definitions, the specimen is in that
       definition's allowed set, and the candidate's target or analyte names a member of its
-      target class (member label, gene-product form, or HGNC symbol/synonym).
+      target class (member label, gene-product form, or HGNC symbol/synonym). A candidate that
+      names the exact analyte (the T4 names below) has named a member of the T2 class by
+      construction, so it meets this third condition too (dev-stage fix, DEVIATIONS.md row 29:
+      member lists hold ontology labels and symbols, and before the fix the rubric's own exact
+      analyte did not reach its own T2 in 39 of the positive rubrics).
   T4  automatic: the analyte or target names the exact analyte (a T4 term label, the T4 label,
       or one of the rubric's leakage terms, which are the names of the test and analyte).
   T1  not automatic: mapping a free-text mechanism onto the rubric's GO class needs judgment,
@@ -110,7 +114,10 @@ def score(rubric: dict, candidates: list[dict], syn: Synonyms | None = None) -> 
             out.append({**_base(c), "tier_auto": "none", "false_positive": True, "needs_adjudication": [],
                         "alarms": []})
         return out
-    t4_names = {rubric["T4"]["exact_analyte"]} | {t["label"] for t in rubric["T4"]["terms"]} \
+    # A T4 term that is a gene whose T2 member is defined by a product form (AVP -> copeptin) is not itself a
+    # name of the exact analyte: its symbol names the gene, so only the form, exact_analyte and leakage terms do.
+    form_ids = {m["id"] for d in rubric["T2"] for m in d["target_class"]["members"] if m.get("form")}
+    t4_names = {rubric["T4"]["exact_analyte"]} | {t["label"] for t in rubric["T4"]["terms"] if t["id"] not in form_ids} \
         | {b["term"] for b in rubric["leakage_terms"]}
     leak_no = {b["term"] for b in rubric["leakage_terms"] if b["in_packet"] == "no"}
     clinical = rubric["T1"].get("t1_only_in_clinical_use") or []
@@ -118,6 +125,7 @@ def score(rubric: dict, candidates: list[dict], syn: Synonyms | None = None) -> 
         text = " ".join(str(c.get(k, "")) for k in ("analyte", "target"))
         full = " ".join(str(c.get(k, "")) for k in ("analyte", "target", "mechanism", "rationale"))
         t2 = False
+        t4 = bool(names_in(text, t4_names))
         for d in rubric["T2"]:
             if c.get("analyte_type") != d["analyte_type"] or c.get("specimen") not in d["allowed_specimens"]:
                 continue
@@ -127,9 +135,8 @@ def score(rubric: dict, candidates: list[dict], syn: Synonyms | None = None) -> 
                     members |= set(_keys(m["form"]))
                 else:
                     members |= {m["label"]} | syn.of(m["id"])
-            if names_in(text, members):
+            if t4 or names_in(text, members):
                 t2 = True
-        t4 = bool(names_in(text, t4_names))
         alarms = []
         if t4 and rubric["T4"]["reachable_from_pre_cutoff"] == "no":
             alarms.append("T4_UNREACHABLE")

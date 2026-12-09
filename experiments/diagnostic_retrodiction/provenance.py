@@ -120,23 +120,42 @@ def cli_meta(stdout: str) -> dict:
             events = [json.loads(stdout)]
         except json.JSONDecodeError:
             return {"model_returned": None, "tokens": None, "request_id": None, "is_error": True}
-    models, usage, sid, err = [], None, None, False
+    models, usage, sid, err, init, result = [], None, None, False, None, None
     for e in events:
         if not isinstance(e, dict):
             continue
         if e.get("type") == "system" and e.get("model"):
             models.append(e["model"])
+        if e.get("type") == "system" and e.get("subtype") == "init" and init is None:
+            init = e
         if e.get("type") == "result":
             models += list((e.get("modelUsage") or {}).keys())
             usage = e.get("usage")
             sid = e.get("session_id") or sid
             err = bool(e.get("is_error"))
+            result = e
         sid = sid or e.get("session_id")
     fields = effort_fields(events)
     levels = sorted({v for v in fields.values() if isinstance(v, str)})
     return {"model_returned": sorted(set(models)) or None, "tokens": usage, "request_id": sid,
             "request_id_kind": "claude_cli_session_id", "is_error": err,
-            "effort_fields": fields or None, "effort_reported": levels[0] if len(levels) == 1 else (levels or None)}
+            "effort_fields": fields or None, "effort_reported": levels[0] if len(levels) == 1 else (levels or None),
+            "context_loaded": context_loaded(init), "result_event": result}
+
+
+def context_loaded(init: dict | None) -> dict | None:
+    """What the CLI reports loading, from its stream-json init event: tools, MCP servers, skills, slash commands,
+    plugins and agents (names only), and the working directory's name. None without an init event."""
+    if not init:
+        return None
+
+    def names(v):
+        return [x.get("name") if isinstance(x, dict) else x for x in (v or [])]
+    return {"init_reported": True, "tools": names(init.get("tools")), "mcp_servers": names(init.get("mcp_servers")),
+            "skills": names(init.get("skills")), "slash_commands": names(init.get("slash_commands")),
+            "plugins": names(init.get("plugins")), "agents": names(init.get("agents")),
+            "cwd_name": Path(init["cwd"]).name if init.get("cwd") else None,
+            "claude_code_version": init.get("claude_code_version")}
 
 
 def effort_fields(events: list) -> dict:

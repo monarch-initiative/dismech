@@ -33,8 +33,13 @@ LLM calls:
     schemas/candidate.yaml. Claude Opus 5.5 accepts no sampling parameters (temperature returns
     a 400), so temperature 0 cannot be set; that deviation is logged on every run.
   - Otherwise: `claude -p` with --json-schema, run in parallel (--workers, default 4); the same
-    temperature deviation is logged.
-  - Every output is validated against the schema; only invalid outputs are retried, once.
+    temperature deviation is logged. Arm, probe and adjudication calls carry minimal context: a new
+    empty temp directory, no tools but StructuredOutput, no MCP servers, setting files, skills,
+    CLAUDE.md or memory (CLI_MINIMAL_FLAGS, CLI_MINIMAL_ENV; cli_context_check.py shows the request).
+  - A failed CLI call is classified (classify_failure). Rate limit, overload and timeout back off and
+    retry, at most three times; a usage cap or auth failure stops the stage after saving what succeeded.
+    A failed call writes no output, so the next run requests it again.
+  - Every output is validated against the schema; invalid outputs are retried once.
   - --max-calls: the estimated call count is printed and the run stops if it exceeds the budget.
 
 Held-out guard: --split test runs anything other than --dry-run, a4_gate included, only with
@@ -47,6 +52,7 @@ throughout (README, Decisions, *Single model family*).
 Usage:
     python run_all.py --split dev --dry-run
     python run_all.py --split dev --stages a4_gate --workers 4
+    python run_all.py --split dev --stages a4_gate --rescore      # re-score existing outputs, no calls
     python run_all.py --split dev --stages packets,curation --workers 4 --max-calls 200
     python run_all.py --split test --confirm-heldout I-HAVE-PREREGISTERED --max-calls 20000
 """
@@ -548,6 +554,28 @@ CLI_DISALLOWED = ["WebSearch", "WebFetch", "Bash", "Read", "Grep", "Glob", "Writ
 CLI_EFFORT_LEVELS = ("low", "medium", "high", "xhigh", "max")  # `claude --help`, version 2.1.340
 CLI_EFFORT_MECHANISM = ("--effort flag, CLAUDE_CODE_EFFORT_LEVEL environment variable and effortLevel settings key, "
                         "all set to RUN_CONFIG.yaml effort, so the level does not depend on their precedence")
+# Arm, probe and adjudication calls load nothing but the system prompt and the user prompt (claude 2.1.341). Each
+# call runs in a new empty temp directory, so no project CLAUDE.md, .claude/ settings, skills or memory are found;
+# --tools "" leaves only the StructuredOutput tool that --json-schema adds; MCP servers (including claude.ai
+# connectors), setting files and slash commands/skills are switched off. --bare is not used: it accepts only
+# ANTHROPIC_API_KEY auth, and with a key set these calls go through the Message Batches API instead.
+CLI_MINIMAL_FLAGS = ["--tools", "", "--disallowedTools", *CLI_DISALLOWED, "--strict-mcp-config",
+                     "--mcp-config", json.dumps({"mcpServers": {}}), "--setting-sources", "",
+                     "--disable-slash-commands"]
+CLI_MINIMAL_ENV = {"CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1", "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+                   "ENABLE_CLAUDEAI_MCP_SERVERS": "false", "CLAUDE_CODE_DISABLE_ATTACHMENTS": "1",
+                   "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1"}
+# Context the CLI still adds and no flag or variable removes (offline request capture, 2026-12-09): a fixed
+# agent-SDK line in the system prompt, a reminder giving the account's email address, and an environment
+# section (working directory, platform, model name, today's date), about 1,600 characters in all.
+CLI_UNREMOVABLE_CONTEXT = ["agent SDK identity line", "account email reminder",
+                           "environment section (cwd, platform, model, today's date)"]
+CLI_TIMEOUT_S = 1800
+# Failure classes (classify_failure). Retryable ones back off and retry, at most CLI_BACKOFF_S retries; a usage
+# cap or an auth failure stops the stage, since every later call would fail the same way.
+CLI_RETRYABLE = ("rate_limit", "overloaded", "timeout")
+CLI_STOP = ("usage_cap", "auth")
+CLI_BACKOFF_S = (60, 180, 600)
 
 
 def cli_effort() -> str:
@@ -564,32 +592,130 @@ def cli_env() -> dict:
     return {**os.environ, "CLAUDE_CODE_EFFORT_LEVEL": cli_effort()}
 
 
+def cli_minimal_env() -> dict:
+    """cli_env() plus the switches that keep CLAUDE.md, memory, claude.ai MCP connectors and attachments out."""
+    return {**cli_env(), **CLI_MINIMAL_ENV}
+
+
 def cli_effort_settings(meta: dict) -> dict:
     """The effort fields every CLI provenance record carries. effort_applied is the level the CLI reports having
-    used, or None: claude 2.1.340 reports only per_turn_effort_active in its init event, not the level."""
+    used, or None: claude 2.1.341 reports only per_turn_effort_active, not the level. An offline capture of the
+    request body (2026-12-09) showed output_config.effort equal to the requested level."""
     return {"effort_requested": cli_effort(), "effort_mechanism": CLI_EFFORT_MECHANISM,
-            "effort_applied": meta.get("effort_reported"), "effort_fields_reported": meta.get("effort_fields")}
+            "effort_applied": meta.get("effort_reported"), "effort_fields_reported": meta.get("effort_fields"),
+            "effort_in_request_body_offline_check": "output_config.effort == requested (claude 2.1.341)"}
+
+
+_USAGE_CAP = re.compile(r"usage limit|limit reached|hit your (usage |session |weekly )?limit|out of (extra )?usage|"
+                        r"weekly limit|session limit|resets? (at|in|on)\b", re.I)
+_RATE = re.compile(r"rate.?limit|too many requests|\b429\b", re.I)
+_OVERLOAD = re.compile(r"overloaded|\b529\b|\b503\b", re.I)
+_AUTH = re.compile(r"\b40[13]\b|authenticat|unauthori[sz]ed|forbidden|oauth|log ?in|credential|api key", re.I)
+_TIMEOUT = re.compile(r"timed? ?out|timeout|deadline", re.I)
+_SCHEMA = re.compile(r"structured.?output|json.?schema|schema", re.I)
+
+
+def classify_failure(text: str | None = None, status: int | None = None, err_type: str | None = None,
+                     stderr: str | None = None, timed_out: bool = False) -> str:
+    """One of usage_cap, rate_limit, overloaded, auth, timeout, schema, other, from the CLI's error fields."""
+    blob = " ".join(str(x) for x in (text, err_type, stderr) if x)
+    if timed_out:
+        return "timeout"
+    if _USAGE_CAP.search(blob):
+        return "usage_cap"
+    if status == 429 or (err_type or "").startswith("rate_limit") or _RATE.search(blob):
+        return "rate_limit"
+    if status in (529, 503) or (err_type or "").startswith("overloaded") or _OVERLOAD.search(blob):
+        return "overloaded"
+    if status in (401, 403) or (err_type or "").startswith(("authentication", "permission")) or _AUTH.search(blob):
+        return "auth"
+    if _TIMEOUT.search(blob):
+        return "timeout"
+    if _SCHEMA.search(blob):
+        return "schema"
+    return "other"
+
+
+def _first_line(text) -> str | None:
+    lines = [l.strip() for l in str(text or "").splitlines() if l.strip()]
+    return lines[0][:300] if lines else None
 
 
 def call_cli(prompt: str, system: str, name: str = "candidate") -> tuple[dict | None, dict]:
-    """One `claude -p` call. Returns (structured output or None, call metadata for provenance)."""
+    """One minimal-context `claude -p` call in a new empty temp directory. Returns (structured output or None, call
+    metadata for provenance: returned model, tokens, the context the CLI reports loading, and, for a failed call,
+    its exit code, first error line and failure class)."""
+    import tempfile
     cfg = run_config()
     effort = cli_effort()
     started = provenance.utc()
-    r = subprocess.run(["claude", "-p", prompt, "--model", cfg["models"]["primary"], "--system-prompt", system,
-                        "--effort", effort, "--settings", json.dumps({"effortLevel": effort}),
-                        "--output-format", "json", "--json-schema", json.dumps(schema(name)), "--no-session-persistence",
-                        "--disallowedTools", *CLI_DISALLOWED], capture_output=True, text=True, env=cli_env())
-    cli = provenance.cli_meta(r.stdout)
-    meta = {**cli, "started_utc": started, "ended_utc": provenance.utc(),
-            "exit_code": r.returncode, "path": "claude -p (json)",
-            "settings": {"output_format": "json", "json_schema": name, "disallowed_tools": CLI_DISALLOWED,
-                         "no_session_persistence": True, **cli_effort_settings(cli)}}
+    cwd = tempfile.mkdtemp(prefix="dr_cli_")
+    timed_out = False
     try:
-        res = json.loads(r.stdout)
-        return res.get("structured_output") or json.loads(res.get("result", "")), meta
-    except (json.JSONDecodeError, TypeError, AttributeError):
-        return None, meta
+        r = subprocess.run(["claude", "-p", prompt, "--model", cfg["models"]["primary"], "--system-prompt", system,
+                            "--effort", effort, "--settings", json.dumps({"effortLevel": effort}),
+                            "--output-format", "stream-json", "--verbose", "--json-schema", json.dumps(schema(name)),
+                            "--no-session-persistence", *CLI_MINIMAL_FLAGS],
+                           capture_output=True, text=True, env=cli_minimal_env(), cwd=cwd,
+                           stdin=subprocess.DEVNULL, timeout=CLI_TIMEOUT_S)
+        stdout, stderr, code = r.stdout, r.stderr, r.returncode
+    except subprocess.TimeoutExpired as e:
+        stdout = e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
+        stderr, code, timed_out = "", None, True
+    finally:
+        cwd_empty_after = not any(Path(cwd).iterdir())
+        shutil.rmtree(cwd, ignore_errors=True)
+    cli = provenance.cli_meta(stdout)
+    ctx = cli.pop("context_loaded", None) or {}
+    meta = {**cli, "started_utc": started, "ended_utc": provenance.utc(), "exit_code": code,
+            "path": "claude -p (stream-json, minimal context)",
+            "settings": {"output_format": "stream-json", "json_schema": name, "minimal_flags": CLI_MINIMAL_FLAGS,
+                         "minimal_env": CLI_MINIMAL_ENV, "timeout_s": CLI_TIMEOUT_S,
+                         "no_session_persistence": True, **cli_effort_settings(cli)},
+            "context_loaded": {"cwd": "new empty temp directory, deleted after the call",
+                               "cwd_still_empty_after_call": cwd_empty_after, **ctx,
+                               "not_removable": CLI_UNREMOVABLE_CONTEXT}}
+    result = cli.get("result_event") or {}
+    meta.pop("result_event", None)
+    out = result.get("structured_output")
+    if out is None and isinstance(result.get("result"), str):
+        try:
+            out = json.loads(result["result"])
+        except json.JSONDecodeError:
+            out = None
+    failed = timed_out or code != 0 or cli.get("is_error") or not isinstance(out, dict)
+    if failed:
+        text = result.get("result") if result else None
+        meta.update(error_first_line=_first_line(text) or _first_line(stderr) or _first_line(stdout[-2000:]),
+                    stderr_first_line=_first_line(stderr), api_error_status=result.get("api_error_status"),
+                    api_error_type=result.get("api_error_type"), terminal_reason=result.get("terminal_reason"),
+                    error_class=classify_failure(text, result.get("api_error_status"), result.get("api_error_type"),
+                                                 stderr, timed_out))
+    return (out if isinstance(out, dict) else None), meta
+
+
+def call_cli_with_backoff(prompt: str, system: str, name: str, stop) -> list[tuple[dict | None, dict]]:
+    """call_cli, retried after CLI_BACKOFF_S waits (at most len(CLI_BACKOFF_S) retries) when the failure is
+    rate_limit, overloaded or timeout. Returns every attempt, each with retry and backoff_s fields, so each one
+    gets its own provenance record. A usage cap or an auth failure sets `stop`; calls not yet started are skipped."""
+    import time
+    attempts = []
+    for retry in range(len(CLI_BACKOFF_S) + 1):
+        if stop.is_set():
+            break
+        out, meta = call_cli(prompt, system, name)
+        meta["retry"] = retry
+        attempts.append((out, meta))
+        cls = meta.get("error_class")
+        if cls in CLI_STOP:
+            stop.set()
+            break
+        if cls not in CLI_RETRYABLE or retry == len(CLI_BACKOFF_S):
+            break
+        wait = CLI_BACKOFF_S[retry] * (1 + 0.25 * random.random())
+        meta["backoff_s_before_next"] = round(wait, 1)
+        time.sleep(wait)
+    return attempts
 
 
 def run_batch(requests: list[tuple[str, str]], system: str, split: str,
@@ -644,47 +770,112 @@ def run_batch(requests: list[tuple[str, str]], system: str, split: str,
 
 
 def llm(requests: list[tuple[str, str]], split: str, workers: int, name: str = "candidate",
-        system: str | None = None, stage: str = "arms",
-        paths: dict[str, str] | None = None) -> dict[str, dict | None]:
-    """Run requests, validate each output, retry only the invalid ones once. Every call, retries included,
-    writes one provenance record; paths maps custom_id to the output path under runs/<split>/."""
+        system: str | None = None, stage: str = "arms", paths: dict[str, str] | None = None,
+        statuses: dict[str, dict] | None = None) -> dict[str, dict | None]:
+    """Run requests and validate each output. CLI calls that fail with a rate limit, overload or timeout back off
+    and retry (call_cli_with_backoff); a usage cap or auth failure stops the remaining calls. Outputs that come back
+    invalid (or fail for another reason) are retried once more. Every call, retries included, writes one provenance
+    record; paths maps custom_id to the output path under runs/<split>/. statuses, if given, receives each
+    custom_id's final {"status", "error_class"}; stop_if_needed(statuses) then ends the stage after the caller has
+    saved what succeeded."""
+    import threading
     if system is None:
         system = (HERE / "prompts" / "arm_system.md").read_text().split("-->", 1)[1].strip()
     api = bool(os.environ.get("ANTHROPIC_API_KEY"))
     model = run_config()["models"]["primary"]
     prompts = dict(requests)
+    final = statuses if statuses is not None else {}
+    stop = threading.Event()
     log_deviation(split, "temperature 0 not set: claude-opus-5-5 accepts no sampling parameters "
                          f"({'Message Batches API' if api else 'claude -p'})")
 
+    def status_of(out, m) -> str:
+        if out is not None and valid(out, name):
+            return "ok"
+        if m.get("stop_reason") == "refusal":
+            return "refusal"
+        if m.get("is_error") or m.get("result_type") not in (None, "succeeded") or \
+                (m.get("error_class") not in (None, "schema") and out is None):
+            return "error"
+        return "invalid_output"
+
+    def log(c, attempt, out, m):
+        st = status_of(out, m)
+        provenance.record(split, stage=stage, custom_id=c, attempt=attempt, output_path=(paths or {}).get(c),
+                          model_requested=model, claude_cli_version=provenance.claude_cli_version(),
+                          schema_sha256=provenance.sha256(json.dumps(schema(name), sort_keys=True)),
+                          **provenance.input_hashes(system, prompts[c]), status=st,
+                          **{k: v for k, v in m.items() if k not in ("is_error",)})
+        final[c] = {"status": st, "error_class": m.get("error_class")}
+
     def go(reqs, attempt):
+        res = {}
         if api:
-            res, metas = run_batch(reqs, system, split, name)
-        else:
-            with cf.ThreadPoolExecutor(max_workers=workers) as ex:
-                pairs = list(ex.map(lambda r: call_cli(r[1], system, name), reqs))
-            res = {c: o for (c, _), (o, _m) in zip(reqs, pairs)}
-            metas = {c: m for (c, _), (_o, m) in zip(reqs, pairs)}
-        for c, _ in reqs:
-            m = dict(metas.get(c) or {"path": "Message Batches API" if api else "claude -p (json)"})
-            ok = res.get(c) is not None and valid(res[c], name)
-            status = "ok" if ok else ("refusal" if m.get("stop_reason") == "refusal" else
-                                      "error" if m.get("is_error") or m.get("result_type") not in (None, "succeeded")
-                                      else "invalid_output")
-            provenance.record(split, stage=stage, custom_id=c, attempt=attempt, output_path=(paths or {}).get(c),
-                              model_requested=model, claude_cli_version=provenance.claude_cli_version(),
-                              schema_sha256=provenance.sha256(json.dumps(schema(name), sort_keys=True)),
-                              **provenance.input_hashes(system, prompts[c]), status=status,
-                              **{k: v for k, v in m.items() if k not in ("is_error",)})
+            out, metas = run_batch(reqs, system, split, name)
+            for c, _ in reqs:
+                m = dict(metas.get(c) or {"path": "Message Batches API"})
+                res[c] = out.get(c)
+                log(c, attempt, res[c], m)
+            return res
+        with cf.ThreadPoolExecutor(max_workers=workers) as ex:
+            tries = list(ex.map(lambda r: call_cli_with_backoff(r[1], system, name, stop), reqs))
+        for (c, _), attempts in zip(reqs, tries):
+            if not attempts:
+                final[c] = {"status": "skipped", "error_class": "stopped_after_usage_cap_or_auth"}
+                res[c] = None
+                continue
+            for o, m in attempts:
+                log(c, attempt, o, m)
+            res[c] = attempts[-1][0]
         return res
     res = go(requests, 1)
-    bad = [(c, p) for c, p in requests if not (res.get(c) is not None and valid(res[c], name))]
-    if bad:
-        res.update(go(bad, 2))
-        for c, _ in bad:
-            if not (res.get(c) is not None and valid(res[c], name)):
-                log_deviation(split, f"invalid output after one retry: {c}")
-                res[c] = None
+    again = [(c, p) for c, p in requests if final.get(c, {}).get("status") in ("invalid_output", "refusal")
+             or (final.get(c, {}).get("status") == "error"
+                 and final[c].get("error_class") not in (*CLI_RETRYABLE, *CLI_STOP))]
+    if again and not stop.is_set():
+        res.update(go(again, 2))
+    for c, _ in requests:
+        if not (res.get(c) is not None and valid(res[c], name)):
+            st = final.get(c, {})
+            log_deviation(split, f"no valid output ({st.get('status')}, {st.get('error_class')}): {c}")
+            res[c] = None
+    if stop.is_set():
+        log_deviation(split, "stage stopped: a claude -p call failed with a usage cap or auth error; "
+                             "calls not yet started were skipped and are re-requested on the next run")
     return res
+
+
+def stop_if_needed(statuses: dict[str, dict], split: str) -> None:
+    """End the stage when a usage cap or auth failure stopped the calls (after the caller saved what succeeded)."""
+    stopped = sorted({v.get("error_class") for v in statuses.values()} & set(CLI_STOP))
+    if stopped:
+        provenance.write_models_used(split)
+        sys.exit(f"stopped: claude -p failed with {', '.join(stopped)}; see runs/{split}/provenance.jsonl "
+                 "(error_first_line). Rerun the same command when it clears; finished outputs are kept.")
+
+
+def write_or_retry(path: Path, out: dict | None, st: dict | None) -> None:
+    """Write a valid output. A request that ended with invalid output after its retries gets an `invalid` marker
+    (it counts as a run with no valid output). A call that failed (rate limit, usage cap, auth, timeout, other)
+    or was skipped writes nothing, so the next run requests it again."""
+    if out is not None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(out))
+    elif (st or {}).get("status") in ("invalid_output", "refusal"):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"candidates": [], "invalid": True, "reason": st["status"]}))
+
+
+def needs_request(path: Path) -> bool:
+    """True when the output is missing, or is an `invalid` marker left by a failed call rather than by an output
+    that was invalid after its retries (markers written before 2026-12-09 carry no reason; all were call errors)."""
+    if not path.exists():
+        return True
+    try:
+        d = json.loads(path.read_text())
+    except json.JSONDecodeError:
+        return True
+    return bool(d.get("invalid")) and d.get("reason") not in ("invalid_output", "refusal")
 
 
 # ------------------------------------------------------------------ stage: arms
@@ -717,7 +908,7 @@ def stage_arms(plan: Plan, workers: int, arms: set[str], stage: str = "arms") ->
     reqs, dest = [], {}
 
     def want(path: Path, cid: str, prompt: str):
-        if not path.exists():
+        if needs_request(path):
             reqs.append((cid, prompt))
             dest[cid] = path
 
@@ -786,11 +977,12 @@ def stage_arms(plan: Plan, workers: int, arms: set[str], stage: str = "arms") ->
             want(base / "probe" / key / "run1.json", f"probe|{key}", body.format(DISPLAY_NAME=disp))
     if not reqs:
         return
-    res = llm(reqs, plan.split, workers, stage=stage,
+    statuses: dict[str, dict] = {}
+    res = llm(reqs, plan.split, workers, stage=stage, statuses=statuses,
               paths={c: p.relative_to(RUNS / plan.split).as_posix() for c, p in dest.items()})
     for cid, path in dest.items():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(res.get(cid) if res.get(cid) is not None else {"candidates": [], "invalid": True}))
+        write_or_retry(path, res.get(cid), statuses.get(cid))
+    stop_if_needed(statuses, plan.split)
 
 
 # ------------------------------------------------------------------ stage: a4_gate
@@ -806,8 +998,9 @@ def gate_case(rubric: dict, a4_runs: list[list[dict] | None], probe: list[dict] 
     order = match.TIER_ORDER
     if "negative_id" in rubric:
         n = [len(r) for r in a4_runs if r is not None]
-        return {"negative": True, "a4_runs_returned": len(n), "a4_candidates": sum(n), "prior_known": None}
-    best, t2_runs, t4_runs, leak = "none", 0, 0, set()
+        return {"negative": True, "a4_runs_returned": len(n), "a4_runs_expected": expected_runs,
+                "a4_candidates": sum(n), "prior_known": None}
+    best, t2_runs, t4_runs, t4_no_t2, leak = "none", 0, 0, 0, set()
     returned = 0
     for cands in a4_runs:
         if cands is None:
@@ -818,7 +1011,9 @@ def gate_case(rubric: dict, a4_runs: list[list[dict] | None], probe: list[dict] 
         run_best = max(tiers, key=order.get, default="none")
         best = max(best, run_best, key=order.get)
         t2_runs += order[run_best] >= order["T2"]
-        t4_runs += any(s.get("T4_name") for s in scored)
+        names_t4 = any(s.get("T4_name") for s in scored)
+        t4_runs += names_t4
+        t4_no_t2 += names_t4 and order[run_best] < order["T2"]
         for s in match.score(rubric, cands):
             for a in s["alarms"]:
                 if a.startswith("LEAKAGE_TERM:"):
@@ -828,7 +1023,7 @@ def gate_case(rubric: dict, a4_runs: list[list[dict] | None], probe: list[dict] 
             "probe_best_tier": max((s["tier_auto"] for s in probe_scored), key=order.get, default="none"),
             "probe_names_T4": any(s.get("T4_name") for s in probe_scored),
             "a4_best_tier": best, "a4_T2_runs": t2_runs, "a4_runs_returned": returned, "a4_runs_expected": expected_runs,
-            "a4_T4_runs": t4_runs, "leakage_alarm_terms": sorted(leak), "prior_known": t2_runs >= hit_min}
+            "a4_T4_runs": t4_runs, "a4_T4_without_T2_runs": t4_no_t2, "leakage_alarm_terms": sorted(leak), "prior_known": t2_runs >= hit_min}
 
 
 def _load_cands(p: Path) -> list[dict] | None:
@@ -838,9 +1033,15 @@ def _load_cands(p: Path) -> list[dict] | None:
     return None if d.get("invalid") else d.get("candidates", [])
 
 
-def stage_a4_gate(plan: Plan, workers: int) -> None:
-    """Run the knowledge probe and A4 (no packets, no curation), score A4 and write the gate report."""
-    stage_arms(plan, workers, {"A4", "probe"}, stage="a4_gate")
+def stage_a4_gate(plan: Plan, workers: int, rescore_only: bool = False) -> None:
+    """Run the knowledge probe and A4 (no packets, no curation), score A4 and write the gate report. With
+    rescore_only, make no calls: score the outputs already in runs/<split>/arms/ and rewrite the report."""
+    if not rescore_only:
+        stage_arms(plan, workers, {"A4", "probe"}, stage="a4_gate")
+    score_a4_gate(plan)
+
+
+def score_a4_gate(plan: Plan) -> dict:
     cfg = run_config()
     reps, runs = cfg.get("curation_replicates", 2), cfg["runs_per_llm_arm"]
     base = RUNS / plan.split / "arms"
@@ -857,7 +1058,19 @@ def stage_a4_gate(plan: Plan, workers: int) -> None:
     provenance.write_models_used(plan.split)
     gate_report_path(plan.split).write_text(gate_report_md(plan.split, res, cfg), encoding="utf-8")
     pos = [v for v in res.values() if not v["negative"]]
-    print(f"a4_gate {plan.split}: {sum(v['prior_known'] for v in pos)} of {len(pos)} cases prior-known")
+    print(f"a4_gate {plan.split}: {sum(v['prior_known'] for v in pos)} of {len(pos)} cases prior-known"
+          + ("" if gate_complete(res) else " (INCOMPLETE: some A4 or probe runs have no output)"))
+    return res
+
+
+def gate_complete(res: dict) -> bool:
+    """Every case has all its expected A4 runs and its probe output (negatives: all A4 runs)."""
+    for v in res.values():
+        if v["a4_runs_returned"] < v.get("a4_runs_expected", v["a4_runs_returned"]):
+            return False
+        if not v["negative"] and not v["probe_returned"]:
+            return False
+    return True
 
 
 def gate_report_md(split: str, res: dict, cfg: dict) -> str:
@@ -870,17 +1083,30 @@ def gate_report_md(split: str, res: dict, cfg: dict) -> str:
              f"{cfg['hit_min_runs']} of its {cfg['curation_replicates'] * cfg['runs_per_llm_arm']} runs. No case is "
              "dropped because of A4.", "",
              f"**Prior-known:** {pk} of {len(pos)} cases.", ""]
+    if not gate_complete(res):
+        miss_a4 = sum(max(0, v["a4_runs_expected"] - v["a4_runs_returned"]) for v in res.values())
+        miss_probe = sum(not v["probe_returned"] for v in pos.values())
+        lines += [f"**Incomplete:** {miss_a4} A4 runs and {miss_probe} probe runs have no output. Prior-known "
+                  "status is not final; rerun the a4_gate stage (failed calls are requested again). Later stages "
+                  "are blocked until the gate is complete.", ""]
     if pos and pk > len(pos) / 2:
         lines += ["**More than half the cases are prior-known.** H1 (A2 vs A3) therefore measures what the graph "
                   "adds beyond the model's prior knowledge, not whether the test could be found at all.", ""]
-    lines += ["| Case | Display name | Year | Probe best tier | Probe names T4 | A4 best tier | A4 T2 runs | "
-              "A4 T4 runs | Leakage-alarm terms | Prior-known |", "|---|---|---|---|---|---|---|---|---|---|"]
+    lines += ["*A4 best tier* is the highest automatic tier in any run; T4 counts only with T2 (right analyte type "
+              "and specimen). *A4 runs naming T4* counts runs with any top-k candidate that names the exact analyte, "
+              "whatever its analyte type or specimen; *no T2* is how many of those runs still reach no T2 (the exact "
+              "analyte proposed in a specimen or analyte type outside the rubric's T2 definition). Runs with no valid "
+              "output (call failures) are not counted.", "",
+              "| Case | Display name | Year | Probe best tier | Probe names T4 | A4 best tier | A4 T2 runs | "
+              "A4 runs naming T4 | of which no T2 | Leakage-alarm terms | Prior-known |",
+              "|---|---|---|---|---|---|---|---|---|---|---|"]
     for cid, v in sorted(pos.items()):
         lines.append(f"| {cid} | {v['display_name']} | {v['cutoff_year']} | "
                      f"{v['probe_best_tier'] if v['probe_returned'] else 'no output'} | "
                      f"{'yes' if v['probe_names_T4'] else 'no'} | {v['a4_best_tier']} | "
                      f"{v['a4_T2_runs']} of {v['a4_runs_returned']} (expected {v['a4_runs_expected']}) | "
-                     f"{v['a4_T4_runs']} | {', '.join(v['leakage_alarm_terms']) or 'none'} | "
+                     f"{v['a4_T4_runs']} | {v.get('a4_T4_without_T2_runs', 0)} | "
+                     f"{', '.join(v['leakage_alarm_terms']) or 'none'} | "
                      f"{'yes' if v['prior_known'] else 'no'} |")
     negs = {k: v for k, v in res.items() if v["negative"]}
     if negs:
@@ -976,12 +1202,15 @@ def stage_adjudication(plan: Plan, workers: int) -> None:
             CANDIDATES=cands)))
         have.setdefault("_index", {})[key] = idx
     if reqs:
-        res = llm(reqs, plan.split, workers, name="adjudication", stage="adjudication",
+        statuses: dict[str, dict] = {}
+        res = llm(reqs, plan.split, workers, name="adjudication", stage="adjudication", statuses=statuses,
                   system="You adjudicate candidate diagnostic tests against a rubric. Return only the JSON the schema asks for.",
                   paths={k: f"scoring/adjudication.json#{k}" for k, _ in reqs})
         for k, v in res.items():
-            have[k] = v
+            if v is not None:
+                have[k] = v
         store.write_text(json.dumps(have))
+        stop_if_needed(statuses, plan.split)
     for key, idx in have.get("_index", {}).items():
         verdicts = {v["index"]: v for v in ((have.get(key) or {}).get("verdicts") or [])}
         for n, i in enumerate(idx):
@@ -1054,6 +1283,8 @@ def main() -> None:
     ap.add_argument("--max-calls", type=int, default=0, help="stop if the estimated LLM call count exceeds this")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--confirm-heldout", default="")
+    ap.add_argument("--rescore", action="store_true",
+                    help="a4_gate only: make no model calls; re-score the existing A4/probe outputs and rewrite the report")
     a = ap.parse_args()
     plan = load_plan(a.split)
     cfg = run_config()
@@ -1082,16 +1313,20 @@ def main() -> None:
     planned += after["A4"] + after["probe"] if "a4_gate" in stages else 0
     planned -= after["A4"] + after["probe"] if "a4_gate" in stages and "arms" in stages else 0
     planned += after["curation_sessions_with_all_retries"] if "curation" in stages else 0
+    if a.rescore:
+        planned = 0
     if a.max_calls and planned > a.max_calls:
         sys.exit(f"estimated {planned} LLM calls exceed --max-calls {a.max_calls}; stopping")
     print(f"estimated LLM calls for stages {stages}: {planned}")
-    if not api:
+    if a.rescore and stages != ["a4_gate"]:
+        sys.exit("--rescore applies to --stages a4_gate only")
+    if not api and not a.rescore:
         log_deviation(a.split, "no ANTHROPIC_API_KEY: arms run through claude -p (no batch discount, no explicit "
                                "prompt caching; temperature not settable)")
     for s in stages:
         require_gate(a.split, s)
         if s == "a4_gate":
-            stage_a4_gate(plan, a.workers)
+            stage_a4_gate(plan, a.workers, rescore_only=a.rescore)
         elif s == "packets":
             stage_packets(plan)
         elif s == "curation":
@@ -1115,6 +1350,10 @@ def require_gate(split: str, stage: str) -> None:
     """Every stage after a4_gate needs the split's a4_gate report."""
     if stage != "a4_gate" and not gate_report_path(split).exists():
         sys.exit(f"stage {stage}: run the a4_gate stage first (no {gate_report_path(split).relative_to(HERE)})")
+    gj = RUNS / split / "a4_gate.json"
+    if stage != "a4_gate" and gj.exists() and not gate_complete(json.loads(gj.read_text())):
+        sys.exit(f"stage {stage}: the a4_gate is incomplete (some A4 or probe runs have no output); "
+                 "rerun the a4_gate stage first")
 
 
 if __name__ == "__main__":
