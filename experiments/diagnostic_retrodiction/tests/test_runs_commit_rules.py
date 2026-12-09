@@ -10,12 +10,12 @@ MAX_BYTES = 5 * 1024 * 1024
 
 IGNORED = ["runs/dev/packets/u/abstracts.jsonl", "runs/dev/x/abstracts.jsonl", "runs/test/packet/p.tsv",
            "runs/dev/abstract_text.md", "runs/dev/worktrees/u__r1__a1/kb/disorders/X.yaml",
-           "runs/dev/curation/u/r1/attempt1/transcript.jsonl", "runs/dev/curation/u/r1/entry.yaml",
-           "runs/dev/arms/u/r1/A5_seed1_entry.yaml", "runs/dev/tmp/scratch.json", "runs/dev/deviations.log"]
+           "runs/dev/curation/u/r1/attempt1/transcript.jsonl", "runs/dev/tmp/scratch.json", "runs/dev/deviations.log"]
 COMMITTED = ["runs/dev/arms/A4/k/r1_run1.json", "runs/dev/arms/probe/p/run1.json", "runs/dev/arms/u/r1/A2_run1.json",
              "runs/dev/scoring/scored.jsonl", "runs/dev/scoring/adjudication.json", "runs/dev/provenance.jsonl",
              "runs/dev/MODELS_USED.md", "runs/dev/a4_gate.json", "runs/dev/a4_gate_report.md",
-             "runs/dev/analysis/metrics.json", "runs/dev/FINDINGS_draft.md", "runs/dev/README.md"]
+             "runs/dev/analysis/metrics.json", "runs/dev/FINDINGS_draft.md", "runs/dev/README.md",
+             "runs/dev/curation/u/r1/entry.yaml", "runs/dev/arms/u/r1/A5_seed1_entry.yaml"]
 
 
 def ignored(path: str) -> bool:

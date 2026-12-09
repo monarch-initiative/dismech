@@ -1039,17 +1039,18 @@ run as easily as the test that was adopted.
 
 **runs/ commit rules** (`runs/.gitignore`, checked by
 `tests/test_runs_commit_rules.py`):
-- **Committed:** arm and probe outputs (model JSON under `arms/`), scoring
-  files, `provenance.jsonl`, `MODELS_USED.md`, the A4 gate files
-  (`a4_gate.json`, `a4_gate_report.md`), metrics, findings, and a split's
-  `README.md`.
+- **Committed:** arm and probe outputs (model JSON under `arms/`), curated
+  entries (`curation/**/entry.yaml`) and the modified entries fed to A5–A7
+  (`arms/**/*_entry.yaml`), scoring files, `provenance.jsonl`,
+  `MODELS_USED.md`, the A4 gate files (`a4_gate.json`, `a4_gate_report.md`),
+  metrics, findings, and a split's `README.md`. The entries quote abstract
+  sentences as evidence snippets; they are committed by decision, as the
+  curation outputs.
 - **Never committed:**
-  - literature text: packets, `abstracts.jsonl` and any file holding abstract
-    text, including curated entries (`curation/**/entry.yaml`) and the
-    modified entries fed to A5–A7 (`arms/**/*_entry.yaml`), whose evidence
-    snippets quote abstracts;
+  - literature text: packets, `abstracts.jsonl` and other packet files;
   - curation worktrees and raw curation transcripts;
-  - `tmp/` and logs;
+  - `tmp/` and logs, including `deviations.log` (its content is in
+    `DEVIATIONS.md` and provenance);
   - any file over 5 MB. `.gitignore` cannot match on size, so the test
     fails if a tracked or staged file under `runs/` is larger.
 - **Provenance is scrubbed:** `provenance.py` writes `<redacted>` for any
