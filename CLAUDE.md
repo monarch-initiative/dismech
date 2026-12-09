@@ -2096,6 +2096,50 @@ disease-model assertion to (#15395, epic #15394).
 Worked examples: `ADNP-Related_Syndrome`, `ARX-Related_Lissencephaly_and_Interneuronopathy`,
 `Acromesomelic_Dysplasia_Maroteaux_Type`.
 
+### Which Line, and Where to Get It (`allele_terms`, `repository_stocks`)
+
+`model_mappings` names the *genotype* a database curated. Two sibling slots say
+which *line* a model is and where it can be ordered:
+
+```yaml
+- name: Kcnj10 knockout mouse
+  background: 'involves: 129S1/Sv'
+  allele_terms:
+  - preferred_term: Kir4.1 knockout     # the paper's name
+    term:
+      id: MGI:2182467
+      label: Kcnj10<tm1Lst>             # the database symbol
+  repository_stocks:
+  - MMRRC:000209-UNC
+```
+
+- **`allele_terms` takes an allele record** (MGI allele, `ZFIN:ZDB-ALT-…`, RGD
+  allele). The free-text `alleles` slot stays valid for existing records; use
+  `allele_terms` for new curation. Background strain stays in the existing
+  free-text `background` slot.
+- **`repository_stocks` takes the IMSR stock ID** (`MMRRC:000209-UNC`,
+  `JAX:017343`). A stock is checked through the model's own alleles: IMSR
+  answers a query by allele ID with every stock carrying it. So a stock needs an
+  `allele_terms` entry beside it, and must carry one of those alleles.
+- **Show that the paper's mice are that allele.** A record saying `Kcnj10-/-`
+  is not automatically `Kcnj10<tm1Lst>`. Trace the cited paper's methods to
+  the line's origin, or find the MGI genotype curated from the same paper
+  (MGI's `MGI_PhenoGenoMP.rpt` links genotypes to PubMed IDs). If the allele
+  cannot be established, leave both slots empty.
+- **Labels and stocks are fetched, never typed.** `just check-model-alleles-online`
+  fills `cache/mod_models/alleles.csv` (Monarch KG, the same label rule as
+  `model_mappings`) and `cache/mod_models/repository_stocks.csv` (IMSR); commit
+  the rows. `just check-model-alleles` (offline, in `just qc` and CI) fails a
+  gene or genotype ID as `NOT_AN_ALLELE`, an allele of a gene not among the
+  model's MOD `genes` as `ALLELE_GENE_MISMATCH`, and a stock that does not carry
+  the model's allele as `STOCK_ALLELE_MISMATCH`.
+- **Finding candidates.** `just mmrrc-fetch && just mmrrc-join` lists every
+  MMRRC line against dismech entries (see `projects/MMRRC_MOUSE_MODELS.md`). A
+  `BIND` row means the gene matches, not the allele: read before binding.
+
+Worked example: `EAST_Syndrome` (allele, stock, gene and the exactMatch MGI
+genotype curated from the same paper).
+
 ### Linking Environmental Factors into the Pathograph
 
 An `environmental:` entry only appears in the pathograph if it declares which

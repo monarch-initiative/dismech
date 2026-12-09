@@ -4903,8 +4903,38 @@ slots:
     range: string
     multivalued: true
   alleles:
+    description: >-
+      Allele symbols carried by the model, as free text (e.g. Alpl<tm1Jlm>).
+      Superseded for new curation by `allele_terms`, which carries the model
+      organism database identifier and is checked; this slot is kept so
+      existing records stay valid.
     range: string
     multivalued: true
+  allele_terms:
+    description: >-
+      Alleles carried by the animal model, each bound to its model organism
+      database allele record: MGI allele, ZFIN allele (ZDB-ALT-...) or RGD
+      allele. The label is the database's allele symbol in plain-text form,
+      e.g. Kcnj10<tm1Lst>. `just check-model-alleles` checks the record type
+      and label against cache/mod_models/alleles.csv, because MGI and RGD use
+      one ID space for genes, alleles and genotypes. A line is identified by
+      its alleles; the genotypes a database curates for it go in
+      `model_mappings`.
+    multivalued: true
+    range: AlleleDescriptor
+    inlined_as_list: true
+  repository_stocks:
+    description: >-
+      Repository stock identifiers from which this animal model can be
+      obtained, as listed in the International Mouse Strain Resource (IMSR),
+      e.g. MMRRC:000209-UNC or JAX:017343. A stock is a distribution unit, not
+      a genotype: it can carry more than one allele and be available live or
+      cryopreserved. `just check-model-alleles` checks each stock against
+      cache/mod_models/repository_stocks.csv and requires it to carry at least
+      one of the model's `allele_terms`.
+    multivalued: true
+    range: string
+    pattern: "^[A-Za-z][A-Za-z0-9]*:[A-Za-z0-9][A-Za-z0-9._-]*$"
   species:
     examples:
       - value: Human
@@ -9155,6 +9185,8 @@ classes:
       - publication
       - associated_phenotypes
       - modeled_mechanisms
+      - allele_terms
+      - repository_stocks
       - model_mappings
       - evidence
       - notes
@@ -9925,6 +9957,39 @@ classes:
             obligation_level: REQUIRED
       mapping_justification:
         required: true
+
+  ModelOrganismAlleleTerm:
+    is_a: Term
+    description: >-
+      A Term whose id is a model organism database allele record: an MGI
+      allele, a ZFIN allele (ZDB-ALT-...), or an RGD allele. MGI and RGD use
+      one ID space for genes, alleles and genotypes, so the pattern cannot tell
+      `MGI:1194504` (the Kcnj10 gene) from `MGI:2182467` (the Kcnj10<tm1Lst>
+      allele); `just check-model-alleles` checks the record type against a
+      committed cache instead.
+    slot_usage:
+      id:
+        pattern: "^(MGI:[0-9]+|ZFIN:ZDB-ALT-[0-9]{6}-[0-9]+|RGD:[0-9]+)$"
+
+  AlleleDescriptor:
+    is_a: Descriptor
+    description: >-
+      A descriptor for an allele carried by an animal model, bound to its
+      model organism database allele record.
+    comments:
+      - >-
+        Read the identifier from the database (the MGI allele page, or the
+        allele column of `just mmrrc-join` output, which is MGI-sourced via
+        IMSR) in the same step it is written. `preferred_term` may be the name
+        the paper uses (e.g. "Kir4.1 knockout"); `term.label` is the database
+        symbol.
+    slot_usage:
+      term:
+        range: ModelOrganismAlleleTerm
+        description: >-
+          The allele record, with its label normalized as
+          `just check-model-alleles` documents (superscript markup reduced to
+          angle brackets).
 
   ModelOrganismGenotypeTerm:
     is_a: Term

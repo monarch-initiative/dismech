@@ -343,6 +343,27 @@ def _model_mapping_terms(data: object) -> list[dict]:
     return out
 
 
+def _model_allele_terms(data: object) -> list[dict]:
+    """Every `animal_models[].allele_terms[]` descriptor that carries a `term`.
+
+    These name a model organism database *allele* (an MGI allele, a ZFIN
+    ZDB-ALT, an RGD allele), not a gene, in the ID space MGI and RGD share for
+    both. Their record type and label are checked by `just check-model-alleles`
+    against cache/mod_models/alleles.csv; the gene rules would demand a gene
+    symbol as the label of an allele.
+    """
+    out: list[dict] = []
+    if not isinstance(data, dict):
+        return out
+    for record in data.get("animal_models") or []:
+        if not isinstance(record, dict):
+            continue
+        for allele in record.get("allele_terms") or []:
+            if isinstance(allele, dict) and isinstance(allele.get("term"), dict):
+                out.append(allele)
+    return out
+
+
 def _bindings(node: object, path: str = "", seen: set[int] | None = None) -> list[tuple[str, dict]]:
     """(location, term) for every `term: {id: ...}` mapping in the document.
 
@@ -385,6 +406,7 @@ def check_document(path: Path, data: object, labels: dict[str, str] | None = Non
     model_genes = _model_genes(data)
     allowed = {id(gene) for _, gene, _ in model_genes}
     allowed.update(id(mapping) for mapping in _model_mapping_terms(data))
+    allowed.update(id(allele) for allele in _model_allele_terms(data))
 
     for location, descriptor in _bindings(data):
         curie = str(descriptor["term"]["id"])
