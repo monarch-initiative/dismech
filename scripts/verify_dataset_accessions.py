@@ -18,6 +18,7 @@ Prefix                  Resolver
 ``arrayexpress``        EBI BioStudies (E-MTAB-####, E-GEOD-####)
 ``scea``                EBI Single Cell Expression Atlas (E-####-####)
 ``pride``               EBI PRIDE (PXD######)
+``proteomexchange``     ProteomeCentral, with iProX fallback (PXD######)
 ``metabolights``        EBI MetaboLights (MTBLS###)
 ``ega``                 EGA metadata API (EGAS/EGAD########)
 ``osdr`` / ``nasa_osdr``NASA OSDR (OSD-###)
@@ -148,7 +149,8 @@ SHAPE = {
     "dbgap": re.compile(r"^phs\d+(\.v\d+)?(\.p\d+)?$", re.IGNORECASE),
     "arrayexpress": re.compile(r"^E-[A-Z]+-\d+$", re.IGNORECASE),
     "scea": re.compile(r"^E-[A-Z]+-\d+$", re.IGNORECASE),
-    "pride": re.compile(r"^PXD\d+$", re.IGNORECASE),
+    "pride": re.compile(r"^PXD\d+$", re.IGNORECASE),  # keep bare PXD on PRIDE
+    "proteomexchange": re.compile(r"^PXD\d+$", re.IGNORECASE),
     "metabolights": re.compile(r"^MTBLS\d+$", re.IGNORECASE),
     "ega": re.compile(r"^EGA[SD]\d+$", re.IGNORECASE),
     "osdr": re.compile(r"^OSD-\d+$", re.IGNORECASE),
@@ -167,7 +169,6 @@ PREFIX_ALIASES = {
     "nasa_osdr": "osdr",
     "geo_series": "geo",
     "ae": "arrayexpress",
-    "proteomexchange": "pride",
 }
 
 
@@ -495,6 +496,47 @@ def resolve_pride(local_id: str, throttle: Throttle, api_key: str | None):
     return OK, data.get("title", ""), "", {}
 
 
+def resolve_proteomexchange(local_id: str, throttle: Throttle, api_key: str | None):
+    """Resolve a consortium accession without assuming that PRIDE hosts it."""
+    accession = local_id.upper()
+    data = http_json(
+        "https://proteomecentral.proteomexchange.org/api/proxi/v0.1/datasets/"
+        + accession,
+        throttle,
+    )
+    if data is None:
+        # An iProX dataset can be public at the partner before it appears
+        # in the central metadata service. Only fall back on a real 404.
+        data = http_json(f"https://www.iprox.cn/proxi/datasets/{accession}", throttle)
+        if data is None:
+            return (
+                NOT_FOUND,
+                "",
+                f"no ProteomeCentral or iProX record for {accession}",
+                {},
+            )
+        identifiers = [data.get("accession")] if isinstance(data, dict) else []
+        repository = "iProX"
+    else:
+        identifiers = data.get("identifiers") if isinstance(data, dict) else None
+        summary = data.get("datasetSummary") if isinstance(data, dict) else None
+        repository = (
+            summary.get("hostingRepository") if isinstance(summary, dict) else None
+        )
+
+    if not isinstance(identifiers, list) or not any(
+        isinstance(item, dict)
+        and item.get("accession") == "MS:1001919"
+        and item.get("value") == accession
+        for item in identifiers
+    ):
+        return ERROR, "", f"response did not identify {accession}", {}
+    title = data.get("title")
+    if not isinstance(title, str) or not title.strip():
+        return ERROR, "", f"response did not provide a title for {accession}", {}
+    return OK, title, "", {"repository": repository} if repository else {}
+
+
 def resolve_metabolights(local_id: str, throttle: Throttle, api_key: str | None):
     data = http_json(
         f"https://www.ebi.ac.uk/metabolights/ws/studies/{urllib.parse.quote(local_id)}"
@@ -582,6 +624,7 @@ RESOLVERS = {
     "arrayexpress": resolve_arrayexpress,
     "scea": resolve_scea,
     "pride": resolve_pride,
+    "proteomexchange": resolve_proteomexchange,
     "metabolights": resolve_metabolights,
     "ega": resolve_ega,
     "osdr": resolve_osdr,

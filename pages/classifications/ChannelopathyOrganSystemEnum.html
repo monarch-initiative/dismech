@@ -1,407 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Channelopathy Classification - dismech</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
-    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <style>
-                :root {
-            /* Canonical dismech editorial palette — single source of truth.
-               Included by all page templates via Jinja2 include. */
-            --teal: #00838f;
-            --teal-mid: #008c99;
-            --teal-light: #a6ecf2;
-            --teal-50: #e8f6f8;
-            --gray-50: #f9fafb;
-            --gray-100: #f3f4f6;
-            --gray-200: #e5e7eb;
-            --gray-300: #d1d5db;
-            --gray-500: #6b7280;
-            --gray-600: #4b5563;
-            --gray-700: #374151;
-            --gray-800: #1f2937;
-            --gray-900: #111827;
-            --font: 'Lora', Georgia, 'Times New Roman', serif;
-            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
-            --max-width: 960px;
-            /* Legacy aliases */
-            --primary: var(--teal);
-            --primary-light: #0eb5c3;
-            --primary-dark: #006e79;
-            --secondary: #6366f1;
-            --bg: var(--gray-50);
-            --card-bg: #ffffff;
-            --card: #ffffff;
-            --text: var(--gray-800);
-            --text-muted: var(--gray-600);
-            --border: var(--gray-200);
-            --accent: var(--teal);
-            --accent-orange: #f59e0b;
-            --accent-rose: #f43f5e;
-            --accent-violet: #8b5cf6;
-            --accent-sky: #0ea5e9;
-            --tree-border: var(--teal-light);
-            --chip-bg: #e0f2fe;
-            --chip-text: #0369a1;
-            --banner-bg: #fef3c7;
-            --banner-border: #f59e0b;
-            --banner-text: #92400e;
-        }
-                /* Reader-facing AI-curation / not-medical-advice disclaimer.
-           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
-           (grey, not amber) so it reads as distinct from the pre-alpha
-           ".notice-banner" it may sit alongside. Palette variables carry literal
-           fallbacks so this partial also renders correctly in templates that do
-           not include _palette.css.j2. */
-        .dismech-disclaimer {
-            /* Flex rather than an absolutely positioned button: the dismiss
-               control stays in flow, so it can never overlap the text however
-               the bar wraps on a narrow screen. */
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            width: 100%;
-            box-sizing: border-box;
-            margin: 0;
-            padding: 10px 16px;
-            background: var(--gray-100, #f3f4f6);
-            color: var(--gray-700, #374151);
-            border-bottom: 1px solid var(--gray-300, #d1d5db);
-            font-family: inherit;
-            font-size: 0.85rem;
-            line-height: 1.5;
-            text-align: center;
-        }
-
-        /* `display: flex` above outranks the UA rule for the `hidden`
-           attribute, so dismissal needs this to actually hide the bar. */
-        .dismech-disclaimer[hidden] {
-            display: none;
-        }
-
-        .dismech-disclaimer p {
-            flex: 1 1 auto;
-            min-width: 0;
-            max-width: var(--max-width, 960px);
-            margin: 0 auto;
-        }
-
-        .dismech-disclaimer strong {
-            color: var(--gray-900, #111827);
-        }
-
-        .dismech-disclaimer a {
-            color: var(--primary, #00838f);
-            text-decoration: underline;
-        }
-
-        /* Hidden until the script confirms it can act on a click, so a reader
-           without JavaScript is never shown a dead control. */
-        .dismech-disclaimer-dismiss {
-            display: none;
-        }
-
-        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
-            display: flex;
-            flex: 0 0 auto;
-            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
-               rightmost ~33px of every page that embeds the annotation client
-               (disorder.html.j2, module.html.j2) and swallows clicks there. The
-               offset is applied on every surface for consistency; it is only
-               whitespace on the pages without the client. Measured in headless
-               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
-            margin-right: 28px;
-            align-items: center;
-            justify-content: center;
-            width: 28px;
-            height: 28px;
-            padding: 0;
-            border: 0;
-            border-radius: 4px;
-            background: none;
-            color: inherit;
-            font: inherit;
-            font-size: 1.15rem;
-            line-height: 1;
-            cursor: pointer;
-        }
-
-        .dismech-disclaimer-dismiss:hover {
-            background: var(--gray-300, #d1d5db);
-        }
-
-        .dismech-disclaimer-dismiss:focus-visible {
-            outline: 2px solid var(--primary, #00838f);
-            outline-offset: 2px;
-        }
-
-        /* The button's footprint (28px wide + 28px clearance) sits only on the
-           right, so the centred text lands about half that left of true centre.
-           Mirroring the footprint fixes it, but costs the same width again — so
-           it is only applied where there is room to spare. Below this, a small
-           optical offset beats losing 56px of text width on a phone. */
-        @media (min-width: 900px) {
-            .dismech-disclaimer.is-dismissible::before {
-                content: "";
-                flex: 0 0 auto;
-                width: 28px;
-                margin-left: 28px;
-            }
-        }
-
-        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
-           be dismissed for the session; this cannot, so the page never ends up
-           carrying no disclaimer at all. */
-        .dismech-disclaimer-footer {
-            margin-top: 8px;
-            font-size: 0.8rem;
-            color: var(--gray-600, #4b5563);
-        }
-
-        /* `p.` is load-bearing. Both templates that use this partial also define
-           `.page-footer a` (teal, no underline) — equal specificity, but declared
-           thousands of lines later, so it would win. The extra type selector puts
-           this rule ahead of it. */
-        p.dismech-disclaimer-footer a {
-            color: inherit;
-            text-decoration: underline;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            font-family: var(--font);
-            background: #fff;
-            color: var(--gray-800);
-            line-height: 1.7;
-        }
-
-        a {
-            color: var(--accent);
-            text-decoration: none;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        /* Sticky nav */
-        .container {
-            max-width: var(--max-width);
-            margin: 0 auto;
-            padding: 24px;
-        }
-
-        .breadcrumb {
-            margin-bottom: 16px;
-            font-size: 0.9rem;
-        }
-
-        .breadcrumb a {
-            color: var(--primary);
-        }
-
-        .breadcrumb span {
-            color: var(--text-muted);
-        }
-
-        .page-header {
-            background: var(--teal-50);
-            border: 1px solid var(--gray-200);
-            padding: 2.5rem 2rem 2rem;
-            border-radius: 12px;
-            margin-bottom: 24px;
-        }
-
-        .page-header::before { display: none; }
-
-        .page-header h1 {
-            font-size: 2.2rem;
-            font-weight: 700;
-            color: var(--teal);
-            margin-bottom: 12px;
-            letter-spacing: -0.02em;
-            line-height: 1.15;
-        }
-
-        .page-header p {
-            position: relative;
-            max-width: 820px;
-            color: var(--gray-700);
-        }
-
-        .header-meta {
-            margin-top: 14px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .chip {
-            display: inline-flex;
-            align-items: center;
-            border-radius: 999px;
-            padding: 5px 10px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            background: rgba(0, 131, 143, 0.1);
-            color: var(--teal);
-            border: 1px solid var(--teal-light);
-        }
-
-        .summary-card {
-            background: var(--card);
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            padding: 24px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-            margin-bottom: 20px;
-        }
-
-        .section-title {
-            font-size: 0.78rem;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            color: var(--text-muted);
-            margin-bottom: 10px;
-        }
-
-        .section-copy {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-        }
-
-        .tree {
-            list-style: none;
-            padding-left: 0;
-            margin: 0;
-        }
-
-        .node {
-            margin: 12px 0;
-            padding: 18px 20px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-        }
-
-        .node-row {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .node-name {
-            font-weight: 700;
-            color: var(--text);
-        }
-
-        .node-key {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            background: #ecfeff;
-            border-radius: 999px;
-            padding: 3px 9px;
-        }
-
-        .node-body {
-            margin-top: 12px;
-        }
-
-        .node-desc {
-            margin-top: 8px;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-        }
-
-        .linkout {
-            display: inline-flex;
-            align-items: center;
-            padding: 4px 9px;
-            border-radius: 999px;
-            background: var(--chip-bg);
-            color: var(--chip-text);
-            font-size: 0.8rem;
-            font-weight: 700;
-        }
-
-        .dismech-link {
-            background: #ecfccb;
-            color: #3f6212;
-        }
-
-        .children {
-            list-style: none;
-            padding-left: 18px;
-            margin: 12px 0 0;
-            border-left: 2px solid var(--tree-border);
-        }
-
-        .disorders {
-            list-style: none;
-            padding-left: 0;
-            margin: 12px 0 0;
-            display: grid;
-            gap: 8px;
-        }
-
-        .disorders li {
-            font-size: 0.95rem;
-        }
-
-        .disorder-link {
-            display: inline-flex;
-            align-items: center;
-            padding: 6px 10px;
-            background: #f0fdfa;
-            border: 1px solid var(--border);
-            border-radius: 999px;
-            color: var(--primary-dark);
-            font-weight: 600;
-        }
-
-        .disorder-link:hover {
-            text-decoration: none;
-            border-color: var(--primary-light);
-        }
-
-        @media (max-width: 720px) {
-            .container {
-                padding: 16px;
-            }
-
-            .page-header {
-                padding: 32px 24px;
-            }
-
-            .page-header h1 {
-                font-size: 1.8rem;
-            }
-        }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Channelopathy Classification - dismech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/classification.css?v=9eb8bf494e">
 </head>
 <body>
-    
 <aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
-    <p>
-        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+<p>
+<strong>AI-curated research resource &mdash; not medical advice.</strong>
         DisMech content is generated and maintained by AI curation agents under human
         review, from publicly accessible literature and curated biomedical knowledge
         resources. Nothing here is intended to inform medical diagnosis or treatment.
-        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
-    </p>
-    <button type="button" class="dismech-disclaimer-dismiss"
+<a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+</p>
+<button type="button" class="dismech-disclaimer-dismiss"
             aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
-        <span aria-hidden="true">&times;</span>
-    </button>
+<span aria-hidden="true">&times;</span>
+</button>
 </aside>
-
 <script>
     (function () {
         var KEY = 'dismech-disclaimer-dismissed';
@@ -430,9 +51,9 @@
         });
     })();
 </script>
-    
 
-    <style>
+
+<style>
     nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
         position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
         backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
@@ -474,64 +95,64 @@
     }
 </style>
 <nav class="dm-nav" aria-label="Site">
-    <div class="dm-nav-inner">
-        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
-        <ul class="dm-nav-links">
-            <li><a href="../../app/index.html">Browse</a></li>
-            <li>
-                <details class="dm-nav-menu active">
-                    <summary>Disorders</summary>
-                    <ul class="dm-nav-panel">
-                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
-                        <li><a href="../../pages/classifications/index.html" class="active" aria-current="true">Classifications</a></li>
-                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li>
-                <details class="dm-nav-menu">
-                    <summary>Mechanisms</summary>
-                    <ul class="dm-nav-panel">
-                        <li><a href="../../pages/modules/index.html">Modules</a></li>
-                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
-                        <li><a href="../../pages/genes/index.html">Genes</a></li>
-                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
-                        <li><a href="../../app/models/index.html">Computational models</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li>
-                <details class="dm-nav-menu">
-                    <summary>Research</summary>
-                    <ul class="dm-nav-panel">
-                        <li><a href="../../pages/research/index.html">Research reports</a></li>
-                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
-                        <li><a href="../../pages/projects/index.html">Projects</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li>
-                <details class="dm-nav-menu">
-                    <summary>Data</summary>
-                    <ul class="dm-nav-panel">
-                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
-                        <li><a href="../../downloads/index.html">Downloads</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li>
-                <details class="dm-nav-menu">
-                    <summary>Docs</summary>
-                    <ul class="dm-nav-panel">
-                        <li><a href="../../details/index.html">Documentation</a></li>
-                        <li><a href="../../contributing/index.html">How to contribute</a></li>
-                        <li><a href="../../elements/index.html">Schema</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
-        </ul>
-    </div>
+<div class="dm-nav-inner">
+<a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+<ul class="dm-nav-links">
+<li><a href="../../app/index.html">Browse</a></li>
+<li>
+<details class="dm-nav-menu active">
+<summary>Disorders</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+<li><a href="../../pages/classifications/index.html" class="active" aria-current="true">Classifications</a></li>
+<li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Mechanisms</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../pages/modules/index.html">Modules</a></li>
+<li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+<li><a href="../../pages/genes/index.html">Genes</a></li>
+<li><a href="../../pages/models/index.html">Runnable models</a></li>
+<li><a href="../../app/models/index.html">Computational models</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Research</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../pages/research/index.html">Research reports</a></li>
+<li><a href="../../app/discussions/index.html">Discussions</a></li>
+<li><a href="../../pages/projects/index.html">Projects</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Data</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+<li><a href="../../downloads/index.html">Downloads</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Docs</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../details/index.html">Documentation</a></li>
+<li><a href="../../contributing/index.html">How to contribute</a></li>
+<li><a href="../../elements/index.html">Schema</a></li>
+</ul>
+</details>
+</li>
+<li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+</ul>
+</div>
 </nav>
 <script>
     (function () {
@@ -552,300 +173,157 @@
         });
     })();
 </script>
-
-    <div class="container">
-        <div class="breadcrumb">
-            <a href="../../app/index.html">Browse All</a>
-            <span> / </span>
-            <a href="index.html">Classifications</a>
-            <span> / </span>
-            <span>Channelopathy Classification</span>
-        </div>
-
-        <header class="page-header">
-            <h1>Channelopathy Classification</h1>
-            
-            <p>Classification of channelopathies by primary organ system affected. Used to tag diseases caused by ion channel dysfunction.</p>
-            
-            <div class="header-meta">
-                <span class="chip">Schema enum: ChannelopathyOrganSystemEnum</span>
-                
-                <span class="chip">Schema source: https://w3id.org/monarch-initiative/dismech/classifications/channelopathies</span>
-                
-            </div>
-        </header>
-
-        
-        <section class="summary-card">
-            <div class="section-title">Schema Enum Description</div>
-            <div class="section-copy">Classification categories for channelopathies by affected organ system. Tag diseases like Long QT syndrome (cardiac), periodic paralysis (skeletal muscle), episodic ataxia (neurological), cystic fibrosis (epithelial), ORAI1 or STIM1 deficiency (immune). Disorders of ion pumps (e.g. ATP1A3, ATP1A2 Na+/K+-ATPase) are not channelopathies in this sense; the Channelopathies grouping requires an ion channel or ion channel regulator activity.</div>
-        </section>
-        
-
-        <ul class="tree">
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">cardiac channelopathy</span>
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Ion channel disorders primarily affecting cardiac rhythm (Long QT, Brugada, CPVT)</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Andersen-Tawil_Syndrome.html">Andersen-Tawil Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Brugada_syndrome.html">Brugada syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/CASQ2_CPVT.html">CASQ2 CPVT</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Dilated_Cardiomyopathy_1O.html">Dilated Cardiomyopathy 1O</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Familial_Long_QT_Syndrome.html">Familial Long QT Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Jervell_and_Lange-Nielsen_Syndrome_1.html">Jervell and Lange-Nielsen Syndrome 1</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Jervell_and_Lange-Nielsen_Syndrome_2.html">Jervell and Lange-Nielsen Syndrome 2</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Long_QT_Syndrome_1.html">Long QT Syndrome 1</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Long_QT_Syndrome_10.html">Long QT Syndrome 10</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Long_QT_Syndrome_14.html">Long QT Syndrome 14</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Long_QT_Syndrome_15.html">Long QT Syndrome 15</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Paroxysmal_Familial_Ventricular_Fibrillation.html">Paroxysmal Familial Ventricular Fibrillation</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Progressive_Familial_Heart_Block.html">Progressive Familial Heart Block</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/RYR2_CPVT.html">RYR2 CPVT</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Short_QT_Syndrome.html">Short QT Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Sick_Sinus_Syndrome_2,_Autosomal_Dominant.html">Sick Sinus Syndrome 2, Autosomal Dominant</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Sinoatrial_Node_Dysfunction_and_Deafness.html">Sinoatrial Node Dysfunction and Deafness</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Timothy_Syndrome.html">Timothy Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Torsade_de_Pointes_Syndrome_With_Short_Coupling_Interval.html">Torsade de Pointes Syndrome With Short Coupling Interval</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">skeletal muscle channelopathy</span>
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Ion channel disorders causing episodic weakness or myotonia</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/ABCC9-Related_Intellectual_Disability_and_Myopathy_Syndrome.html">ABCC9-Related Intellectual Disability and Myopathy Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Hyperkalemic_Periodic_Paralysis.html">Hyperkalemic Periodic Paralysis</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Hypokalemic_Periodic_Paralysis.html">Hypokalemic Periodic Paralysis</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Malignant_hyperthermia_of_anesthesia.html">Malignant hyperthermia of anesthesia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/RYR1-Related_Myopathy.html">RYR1-Related Myopathy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/SCN4A-Related_Myopathy,_Autosomal_Recessive.html">SCN4A-Related Myopathy, Autosomal Recessive</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Thomsen_and_Becker_disease.html">Thomsen and Becker disease</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">neurological channelopathy</span>
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Ion channel disorders affecting CNS (episodic ataxia, epilepsy, migraine)</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Autosomal_Dominant_Nonsyndromic_Hearing_Loss_2A.html">Autosomal Dominant Nonsyndromic Hearing Loss 2A</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/CACNA1A-Related_Disorder.html">CACNA1A-Related Disorder</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Charcot-Marie-Tooth_Disease_Axonal_Type_2C.html">Charcot-Marie-Tooth Disease Axonal Type 2C</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Developmental_And_Epileptic_Encephalopathy_46.html">Developmental And Epileptic Encephalopathy 46</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Developmental_and_Epileptic_Encephalopathy_14.html">Developmental and Epileptic Encephalopathy 14</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Developmental_and_Epileptic_Encephalopathy_19.html">Developmental and Epileptic Encephalopathy 19</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/EAST_Syndrome.html">EAST Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Epilepsy_of_Infancy_with_Migrating_Focal_Seizures.html">Epilepsy of Infancy with Migrating Focal Seizures</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Episodic_Ataxia.html">Episodic Ataxia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Familial_Hemiplegic_Migraine.html">Familial Hemiplegic Migraine</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/GABRB3-Related_Developmental_and_Epileptic_Encephalopathy.html">GABRB3-Related Developmental and Epileptic Encephalopathy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/GABRG2-Related_Epilepsy.html">GABRG2-Related Epilepsy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/GRIN1-Related_Neurodevelopmental_Disorder.html">GRIN1-Related Neurodevelopmental Disorder</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/GRIN2A-Related_Epileptic_Encephalopathy_and_Intellectual_Disability.html">GRIN2A-Related Epileptic Encephalopathy and Intellectual Disability</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Generalized_Epilepsy_with_Febrile_Seizures_Plus.html">Generalized Epilepsy with Febrile Seizures Plus</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Hereditary_Hyperekplexia.html">Hereditary Hyperekplexia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/KCNB1-Related_Developmental_and_Epileptic_Encephalopathy.html">KCNB1-Related Developmental and Epileptic Encephalopathy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/KCNH1_Associated_Disorder.html">KCNH1 Associated Disorder</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/KCNQ2_Developmental_and_Epileptic_Encephalopathy.html">KCNQ2 Developmental and Epileptic Encephalopathy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Paroxysmal_Dyskinesia.html">Paroxysmal Dyskinesia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Paroxysmal_Extreme_Pain_Disorder.html">Paroxysmal Extreme Pain Disorder</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Primary_Erythermalgia.html">Primary Erythermalgia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Progressive_Myoclonic_Epilepsy_Type_7.html">Progressive Myoclonic Epilepsy Type 7</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/SCN2A-Related_Developmental_and_Epileptic_Encephalopathy.html">SCN2A-Related Developmental and Epileptic Encephalopathy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/SCN8A-Related_Developmental_and_Epileptic_Encephalopathy.html">SCN8A-Related Developmental and Epileptic Encephalopathy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Syndromic_X-linked_Intellectual_Disability_94.html">Syndromic X-linked Intellectual Disability 94</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Temple-Baraitser_Syndrome.html">Temple-Baraitser Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Zimmermann-Laband_Syndrome.html">Zimmermann-Laband Syndrome</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">epithelial channelopathy</span>
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Ion channel disorders affecting epithelial transport (cystic fibrosis)</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/BEST1-Related_Dominant_Retinopathy.html">BEST1-Related Dominant Retinopathy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Bartter_syndrome.html">Bartter syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Congenital_Isolated_Hyperinsulinism.html">Congenital Isolated Hyperinsulinism</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Cystic_Fibrosis.html">Cystic Fibrosis</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Hypokalemic_Tubulopathy_and_Deafness.html">Hypokalemic Tubulopathy and Deafness</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Liddle_syndrome.html">Liddle syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Olmsted_Syndrome_1.html">Olmsted Syndrome 1</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">immune channelopathy</span>
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Ion channel disorders whose principal consequence is immune dysfunction, such as loss of store-operated calcium entry in lymphocytes (ORAI1 and STIM1 deficiency)</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/ORAI1_Deficiency.html">ORAI1 Deficiency</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/STIM1_Deficiency.html">STIM1 Deficiency</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-        </ul>
-    </div>
+<div class="container">
+<div class="breadcrumb">
+<a href="../../app/index.html">Browse All</a>
+<span> / </span>
+<a href="index.html">Classifications</a>
+<span> / </span>
+<span>Channelopathy Classification</span>
+</div>
+<header class="page-header">
+<h1>Channelopathy Classification</h1>
+<p>Classification of channelopathies by primary organ system affected. Used to tag diseases caused by ion channel dysfunction.</p>
+<div class="header-meta">
+<span class="chip">Schema enum: ChannelopathyOrganSystemEnum</span>
+<span class="chip">Schema source: https://w3id.org/monarch-initiative/dismech/classifications/channelopathies</span>
+</div>
+</header>
+<section class="summary-card">
+<div class="section-title">Schema Enum Description</div>
+<div class="section-copy">Classification categories for channelopathies by affected organ system. Tag diseases like Long QT syndrome (cardiac), periodic paralysis (skeletal muscle), episodic ataxia (neurological), cystic fibrosis (epithelial), ORAI1 or STIM1 deficiency (immune). Disorders of ion pumps (e.g. ATP1A3, ATP1A2 Na+/K+-ATPase) are not channelopathies in this sense; the Channelopathies grouping requires an ion channel or ion channel regulator activity.</div>
+</section>
+<ul class="tree">
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">cardiac channelopathy</span>
+</div>
+<div class="node-body">
+<div class="node-desc">Ion channel disorders primarily affecting cardiac rhythm (Long QT, Brugada, CPVT)</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Andersen-Tawil_Syndrome.html">Andersen-Tawil Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Brugada_syndrome.html">Brugada syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/CASQ2_CPVT.html">CASQ2 CPVT</a></li>
+<li><a class="disorder-link" href="../disorders/Dilated_Cardiomyopathy_1O.html">Dilated Cardiomyopathy 1O</a></li>
+<li><a class="disorder-link" href="../disorders/Familial_Long_QT_Syndrome.html">Familial Long QT Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Jervell_and_Lange-Nielsen_Syndrome_1.html">Jervell and Lange-Nielsen Syndrome 1</a></li>
+<li><a class="disorder-link" href="../disorders/Jervell_and_Lange-Nielsen_Syndrome_2.html">Jervell and Lange-Nielsen Syndrome 2</a></li>
+<li><a class="disorder-link" href="../disorders/Long_QT_Syndrome_1.html">Long QT Syndrome 1</a></li>
+<li><a class="disorder-link" href="../disorders/Long_QT_Syndrome_10.html">Long QT Syndrome 10</a></li>
+<li><a class="disorder-link" href="../disorders/Long_QT_Syndrome_14.html">Long QT Syndrome 14</a></li>
+<li><a class="disorder-link" href="../disorders/Long_QT_Syndrome_15.html">Long QT Syndrome 15</a></li>
+<li><a class="disorder-link" href="../disorders/Paroxysmal_Familial_Ventricular_Fibrillation.html">Paroxysmal Familial Ventricular Fibrillation</a></li>
+<li><a class="disorder-link" href="../disorders/Progressive_Familial_Heart_Block.html">Progressive Familial Heart Block</a></li>
+<li><a class="disorder-link" href="../disorders/RYR2_CPVT.html">RYR2 CPVT</a></li>
+<li><a class="disorder-link" href="../disorders/Short_QT_Syndrome.html">Short QT Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Sick_Sinus_Syndrome_2,_Autosomal_Dominant.html">Sick Sinus Syndrome 2, Autosomal Dominant</a></li>
+<li><a class="disorder-link" href="../disorders/Sinoatrial_Node_Dysfunction_and_Deafness.html">Sinoatrial Node Dysfunction and Deafness</a></li>
+<li><a class="disorder-link" href="../disorders/Timothy_Syndrome.html">Timothy Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Torsade_de_Pointes_Syndrome_With_Short_Coupling_Interval.html">Torsade de Pointes Syndrome With Short Coupling Interval</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">skeletal muscle channelopathy</span>
+</div>
+<div class="node-body">
+<div class="node-desc">Ion channel disorders causing episodic weakness or myotonia</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/ABCC9-Related_Intellectual_Disability_and_Myopathy_Syndrome.html">ABCC9-Related Intellectual Disability and Myopathy Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Hyperkalemic_Periodic_Paralysis.html">Hyperkalemic Periodic Paralysis</a></li>
+<li><a class="disorder-link" href="../disorders/Hypokalemic_Periodic_Paralysis.html">Hypokalemic Periodic Paralysis</a></li>
+<li><a class="disorder-link" href="../disorders/Malignant_hyperthermia_of_anesthesia.html">Malignant hyperthermia of anesthesia</a></li>
+<li><a class="disorder-link" href="../disorders/Multiminicore_Disease.html">Multiminicore Disease</a></li>
+<li><a class="disorder-link" href="../disorders/RYR1-Related_Myopathy.html">RYR1-Related Myopathy</a></li>
+<li><a class="disorder-link" href="../disorders/SCN4A-Related_Myopathy,_Autosomal_Recessive.html">SCN4A-Related Myopathy, Autosomal Recessive</a></li>
+<li><a class="disorder-link" href="../disorders/Thomsen_and_Becker_disease.html">Thomsen and Becker disease</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">neurological channelopathy</span>
+</div>
+<div class="node-body">
+<div class="node-desc">Ion channel disorders affecting CNS (episodic ataxia, epilepsy, migraine)</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Autosomal_Dominant_Nonsyndromic_Hearing_Loss_2A.html">Autosomal Dominant Nonsyndromic Hearing Loss 2A</a></li>
+<li><a class="disorder-link" href="../disorders/CACNA1A-Related_Disorder.html">CACNA1A-Related Disorder</a></li>
+<li><a class="disorder-link" href="../disorders/Charcot-Marie-Tooth_Disease_Axonal_Type_2C.html">Charcot-Marie-Tooth Disease Axonal Type 2C</a></li>
+<li><a class="disorder-link" href="../disorders/Developmental_And_Epileptic_Encephalopathy_46.html">Developmental And Epileptic Encephalopathy 46</a></li>
+<li><a class="disorder-link" href="../disorders/Developmental_and_Epileptic_Encephalopathy_14.html">Developmental and Epileptic Encephalopathy 14</a></li>
+<li><a class="disorder-link" href="../disorders/Developmental_and_Epileptic_Encephalopathy_19.html">Developmental and Epileptic Encephalopathy 19</a></li>
+<li><a class="disorder-link" href="../disorders/EAST_Syndrome.html">EAST Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Epilepsy_of_Infancy_with_Migrating_Focal_Seizures.html">Epilepsy of Infancy with Migrating Focal Seizures</a></li>
+<li><a class="disorder-link" href="../disorders/Episodic_Ataxia.html">Episodic Ataxia</a></li>
+<li><a class="disorder-link" href="../disorders/Familial_Hemiplegic_Migraine.html">Familial Hemiplegic Migraine</a></li>
+<li><a class="disorder-link" href="../disorders/GABRB3-Related_Developmental_and_Epileptic_Encephalopathy.html">GABRB3-Related Developmental and Epileptic Encephalopathy</a></li>
+<li><a class="disorder-link" href="../disorders/GABRG2-Related_Epilepsy.html">GABRG2-Related Epilepsy</a></li>
+<li><a class="disorder-link" href="../disorders/GRIN1-Related_Neurodevelopmental_Disorder.html">GRIN1-Related Neurodevelopmental Disorder</a></li>
+<li><a class="disorder-link" href="../disorders/GRIN2A-Related_Epileptic_Encephalopathy_and_Intellectual_Disability.html">GRIN2A-Related Epileptic Encephalopathy and Intellectual Disability</a></li>
+<li><a class="disorder-link" href="../disorders/Generalized_Epilepsy_with_Febrile_Seizures_Plus.html">Generalized Epilepsy with Febrile Seizures Plus</a></li>
+<li><a class="disorder-link" href="../disorders/Hereditary_Hyperekplexia.html">Hereditary Hyperekplexia</a></li>
+<li><a class="disorder-link" href="../disorders/KCNB1-Related_Developmental_and_Epileptic_Encephalopathy.html">KCNB1-Related Developmental and Epileptic Encephalopathy</a></li>
+<li><a class="disorder-link" href="../disorders/KCNH1_Associated_Disorder.html">KCNH1 Associated Disorder</a></li>
+<li><a class="disorder-link" href="../disorders/KCNQ2_Developmental_and_Epileptic_Encephalopathy.html">KCNQ2 Developmental and Epileptic Encephalopathy</a></li>
+<li><a class="disorder-link" href="../disorders/Paroxysmal_Dyskinesia.html">Paroxysmal Dyskinesia</a></li>
+<li><a class="disorder-link" href="../disorders/Paroxysmal_Extreme_Pain_Disorder.html">Paroxysmal Extreme Pain Disorder</a></li>
+<li><a class="disorder-link" href="../disorders/Primary_Erythermalgia.html">Primary Erythermalgia</a></li>
+<li><a class="disorder-link" href="../disorders/Progressive_Myoclonic_Epilepsy_Type_7.html">Progressive Myoclonic Epilepsy Type 7</a></li>
+<li><a class="disorder-link" href="../disorders/SCN2A-Related_Developmental_and_Epileptic_Encephalopathy.html">SCN2A-Related Developmental and Epileptic Encephalopathy</a></li>
+<li><a class="disorder-link" href="../disorders/SCN8A-Related_Developmental_and_Epileptic_Encephalopathy.html">SCN8A-Related Developmental and Epileptic Encephalopathy</a></li>
+<li><a class="disorder-link" href="../disorders/Syndromic_X-linked_Intellectual_Disability_94.html">Syndromic X-linked Intellectual Disability 94</a></li>
+<li><a class="disorder-link" href="../disorders/Temple-Baraitser_Syndrome.html">Temple-Baraitser Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Zimmermann-Laband_Syndrome.html">Zimmermann-Laband Syndrome</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">epithelial channelopathy</span>
+</div>
+<div class="node-body">
+<div class="node-desc">Ion channel disorders affecting epithelial transport (cystic fibrosis)</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/BEST1-Related_Dominant_Retinopathy.html">BEST1-Related Dominant Retinopathy</a></li>
+<li><a class="disorder-link" href="../disorders/Bartter_syndrome.html">Bartter syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Congenital_Isolated_Hyperinsulinism.html">Congenital Isolated Hyperinsulinism</a></li>
+<li><a class="disorder-link" href="../disorders/Cystic_Fibrosis.html">Cystic Fibrosis</a></li>
+<li><a class="disorder-link" href="../disorders/Hypokalemic_Tubulopathy_and_Deafness.html">Hypokalemic Tubulopathy and Deafness</a></li>
+<li><a class="disorder-link" href="../disorders/Liddle_syndrome.html">Liddle syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Olmsted_Syndrome_1.html">Olmsted Syndrome 1</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">immune channelopathy</span>
+</div>
+<div class="node-body">
+<div class="node-desc">Ion channel disorders whose principal consequence is immune dysfunction, such as loss of store-operated calcium entry in lymphocytes (ORAI1 and STIM1 deficiency)</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/ORAI1_Deficiency.html">ORAI1 Deficiency</a></li>
+<li><a class="disorder-link" href="../disorders/STIM1_Deficiency.html">STIM1 Deficiency</a></li>
+</ul>
+</div>
+</div>
+</li>
+</ul>
+</div>
 </body>
 </html>
