@@ -601,7 +601,10 @@ The first supported formats are exactly `cache/<prefix>/terms.csv` and
 `cache/enums/*.csv`. A generated directory name alone is not authorization to
 discard content. The job only unions **unchanged source rows plus additions**:
 every ancestor row must remain identical on both branches, and a CURIE present
-on both sides must have identical fields, including timestamps. The existing
+on both sides must have identical fields, including timestamps. One exception
+needs no judgement: a term that both the PR and `main` *added*, with the same
+CURIE spelling and label and a different `retrieved_at`, keeps `main`'s row,
+which is what rebasing the PR by hand gives (#14333). The existing
 structural validator checks the CSVs, then serialization is checked by parsing
 it back. Labels, timestamps and memberships are never invented. Reference
 markdown, hierarchy caches, other generated artifacts, competing values,

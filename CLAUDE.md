@@ -5721,8 +5721,11 @@ an approved clean branch is the merge controller's work,
 even when it is behind main. Do not refresh a branch merely for freshness.
 
 The separate `repair-caches` job handles additive conflicts in term and enum
-CSVs only. It preserves every source row, rejects competing fields (including
-timestamps) and deletions, and never checks out PR code. A private index changes
+CSVs only. It preserves every source row, rejects competing fields and
+deletions, and never checks out PR code. The one competing field it resolves is
+`retrieved_at` on a term that both the PR and `main` added with the same CURIE
+and label: it keeps `main`'s row (#14333). A timestamp change to a row both
+sides inherited is still an edit and is refused. A private index changes
 only verified conflicting CSV blobs in Git's ordinary merge result. Publication
 must fast-forward the exact inspected PR head; an explicit expected-head lease
 also rejects concurrent rewinds or branch deletion. This cannot rewrite history.
