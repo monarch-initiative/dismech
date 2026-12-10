@@ -1164,7 +1164,7 @@ stub-obsolescence *args="":
 
 # Run all QC checks (cache contracts + validation + modules + deep-research report checks)
 [group('QC')]
-qc: validate-ontology-changes check-stubs check-skill-files check-case-collisions check-unsuccessful-research check-reference-cache-nul-bytes check-reference-cache-welded-headings check-duplicate-keys check-block-scalar-comments check-enum-values check-hypothesis-links check-delivery-system check-gene-namespaces check-entity-refs check-logical-rules check-causal-targets check-name-collisions check-shared-disease-terms compliance-connectivity check-gene-activity-grounding check-cancer-origin check-granularity check-knowledge-gap-targets check-qualifier-terms check-codelists check-coarse-phenotypes check-source-defect-claims check-snippet-boundaries check-reference-cache-frontmatter check-term-cache-integrity check-cache-order check-not4curation check-folded-hyphens check-folded-yaml check-snippet-length check-title-snippets check-reference-titles check-reference-titles-present check-snippet-grading check-retired-support-prose check-empty-snippets check-environmental-evidence validate-all validate-modules validate-module-collections validate-groupings validate-synthesis-all validate-phenotype-distributions validate-hypothesis-assessment-all validate-hypothesis-reconciliation-all qc-deep-research
+qc: validate-ontology-changes check-stubs check-skill-files check-explainers check-case-collisions check-unsuccessful-research check-reference-cache-nul-bytes check-reference-cache-welded-headings check-duplicate-keys check-block-scalar-comments check-enum-values check-hypothesis-links check-delivery-system check-gene-namespaces check-entity-refs check-logical-rules check-causal-targets check-name-collisions check-shared-disease-terms compliance-connectivity check-gene-activity-grounding check-cancer-origin check-granularity check-knowledge-gap-targets check-qualifier-terms check-codelists check-coarse-phenotypes check-source-defect-claims check-snippet-boundaries check-reference-cache-frontmatter check-term-cache-integrity check-cache-order check-not4curation check-folded-hyphens check-folded-yaml check-snippet-length check-title-snippets check-reference-titles check-reference-titles-present check-snippet-grading check-retired-support-prose check-empty-snippets check-environmental-evidence validate-all validate-modules validate-module-collections validate-groupings validate-synthesis-all validate-phenotype-distributions validate-hypothesis-assessment-all validate-hypothesis-reconciliation-all qc-deep-research
     @echo "All QC checks passed!"
 
 # Deep research QC: provider coverage + citation/reference coverage
@@ -1696,6 +1696,15 @@ gen-node-class-enum:
 [group('QC')]
 check-skill-files:
     uv run python scripts/check_skill_files.py
+
+# Gate the standalone HTML explainers in docs/explainers/: each a single
+# self-contained full document under 300 KB, with no large data: URIs, no
+# external images, only pinned CDN scripts, and an entry on
+# docs/explainers/index.md. Ungated in CI for the same reason as
+# check-skill-files: explainers arrive in docs/-only PRs. Offline, instant.
+[group('QC')]
+check-explainers:
+    uv run python scripts/check_explainers.py
 
 # Rewrite the shared site header into the hand-written pages (index.html,
 # app/, details/) from src/dismech/templates/_site_nav.html.j2, which every
@@ -3271,6 +3280,68 @@ alternative-models-research provider slug *args="":
     provider_arg=$([[ "{{provider}}" == "cborg" ]] && echo "--use-cborg" || echo "--provider {{provider}}")
     {{dr_client}} research \
         --template {{templates_dir}}/disease_alternative_models_research.md \
+        "${var_args[@]}" \
+        $provider_arg \
+        --output "$staged_file" \
+        --separate-citations "$staged_file.citations.md" \
+        {{dr_validation}} \
+        {{dr_term_validation}} \
+        {{dr_fallback}} \
+        {{args}} || dr_status=$?
+    if [ -f "$staged_file" ]; then
+        {{dr_stamp}} "$staged_file"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
+    fi
+    rmdir "$staging_dir" 2>/dev/null || true
+    exit ${dr_status:-0}
+
+# Print the prompt `just mmrrc-strain-research` would send for one strain in
+# templates/mmrrc_strains/, and stop. Rendered through the client's own
+# template processor, so the preview cannot drift from what a run sends.
+# Print it first: the prompt is the whole experiment, and a run costs real time
+# and credit.
+# Example: just mmrrc-strain-prompt 034848_5xfad_b6
+[group('Research')]
+mmrrc-strain-prompt slug:
+    uv run python scripts/mmrrc_strain_vars.py {{slug}} --format prompt
+
+# Deep research on one distributed MMRRC mouse line: which publications are
+# actually about that stock rather than about a sibling sub-line, what the
+# allele does, which phenotypes have been observed at what age, sex, zygosity
+# and background, what was looked for and not found, and which curated
+# mechanism nodes a ModelMechanismLink could target.
+# The strain is one YAML in templates/mmrrc_strains/: ten of the prompt's
+# variables are the search plan written there by hand, because nothing in the
+# repository can derive which sub-lines a strain is confused with, or which
+# background confounds bear on its readouts. mmrrc_url is derived from the
+# stock number, and link_slot_definitions is read out of the schema by
+# scripts/nam_mining_vars.py, so this prompt and the NAM-mining one describe
+# the link object in the same words.
+# Examples:
+#   just mmrrc-strain-prompt 034848_5xfad_b6
+#   just mmrrc-strain-research openscientist 034848_5xfad_b6
+[group('Research')]
+mmrrc-strain-research provider slug *args="":
+    #!/usr/bin/env bash
+    set -e
+    entry=$(uv run python scripts/mmrrc_strain_vars.py {{slug}} --format entry)
+    output_file="{{research_dir}}/$entry-mmrrc-{{slug}}-deep-research-{{provider}}.md"
+    requested_provider="{{provider}}"
+    staging_dir=$(mkdir -p {{dr_staging_dir}} && mktemp -d "{{dr_staging_dir}}/run.XXXXXX")
+    staged_file="$staging_dir/$(basename "$output_file")"
+    # The variable values are multi-line, so they go through a NUL-separated
+    # file: command substitution would drop the separators.
+    uv run python scripts/mmrrc_strain_vars.py {{slug}} --format null > "$staging_dir/vars"
+    var_args=()
+    while IFS= read -r -d '' record; do
+        var_args+=(--var "$record")
+    done < "$staging_dir/vars"
+    rm -f "$staging_dir/vars"
+    echo "MMRRC strain: $entry [{{slug}}] ({{provider}}) -> $output_file"
+    provider_arg=$([[ "{{provider}}" == "cborg" ]] && echo "--use-cborg" || echo "--provider {{provider}}")
+    {{dr_client}} research \
+        --template {{templates_dir}}/mmrrc_strain_research.md \
         "${var_args[@]}" \
         $provider_arg \
         --output "$staged_file" \
