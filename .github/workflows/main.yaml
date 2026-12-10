@@ -59,20 +59,46 @@ jobs:
         with:
           persist-credentials: false
 
-      # Fetch the base-branch tip so the snippet-length ratchet can grandfather
-      # against the short snippets already on the base branch (origin/<base>)
-      # instead of a committed snapshot file that parallel merges clobber --
-      # keeping the base branch green by construction. Shallow: only the base
-      # tip tree is needed. `--force` is required: refs/remotes/origin/<base>
-      # already exists in the shallow checkout, so a non-forced update is
-      # rejected as non-fast-forward and would silently leave a stale ref. If
-      # the fetch fails anyway (fork/private context), resolve_baseline() falls
-      # back to the committed baseline, so the gate degrades to prior behavior.
+      # Fetch the base commit into refs/remotes/origin/<base> so the ratchet
+      # gates (snippet length, title snippets, snippet grading, retired prose,
+      # reference titles, gene activity grounding) can grandfather against
+      # what is already on the base branch instead of a committed snapshot
+      # file that parallel merges clobber. Shallow: only the base tree is
+      # needed. `--force` is required: refs/remotes/origin/<base> already
+      # exists in the shallow checkout, so a non-forced update is rejected as
+      # non-fast-forward and would silently leave a stale ref. If the fetch
+      # fails anyway (fork/private context), resolve_baseline() falls back to
+      # the committed baseline, so the gate degrades to prior behavior.
+      #
+      # For pull_request and merge_group builds the baseline is the first
+      # parent of the commit under test -- the base GitHub actually merged the
+      # PR onto -- not the base-branch tip at the time this step runs. The
+      # tip moves while a run is in flight: when a PR that *fixes* an entry
+      # merges in that window, the tested tree still holds the old version
+      # of the entry, the tip does not, and every ratchet blames the
+      # in-flight PR for findings in files it never touched (one PR merging
+      # turned several others red on 2026-11-27). On push the commit under
+      # test is the tip itself, so the tip is still what is fetched.
       - name: Fetch base branch for snippet ratchet
         continue-on-error: true
         env:
           BASE_REF: ${{ github.event.pull_request.base.ref || 'main' }}
-        run: git fetch --no-tags --force --depth=1 origin "$BASE_REF:refs/remotes/origin/$BASE_REF"
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          base_sha=""
+          if [ "$EVENT_NAME" = pull_request ] || [ "$EVENT_NAME" = merge_group ]; then
+            # A depth-1 checkout keeps the commit object, parents included,
+            # even though the parent commits themselves are not fetched.
+            base_sha=$(git cat-file -p HEAD | awk '/^parent /{print $2; exit}')
+          fi
+          # A merge-queue parent can be an earlier queue entry whose ref is
+          # already gone; if that SHA cannot be fetched, use the tip as before.
+          if [ -n "$base_sha" ] && git fetch --no-tags --force --depth=1 origin "$base_sha:refs/remotes/origin/$BASE_REF"; then
+            echo "Ratchet baseline: first parent of HEAD ($base_sha)"
+          else
+            echo "Ratchet baseline: tip of $BASE_REF"
+            git fetch --no-tags --force --depth=1 origin "$BASE_REF:refs/remotes/origin/$BASE_REF"
+          fi
 
       # Also runs on merge_group (merge-queue integration builds, #10168):
       # paths-filter supports that event since v4.0.1 -- `base`/`ref` default
@@ -143,6 +169,11 @@ jobs:
               - 'conf/reference_validator_config.yaml'
               - '.linkml-reference-validator.yaml'
               - 'signed_excerpts/**'
+              # pre-commit itself never runs in CI, so the tests that read its
+              # config are the only check on it: the whitespace fixers'
+              # exclusions (tests/test_precommit_whitespace_excludes.py, #16948)
+              # and the ruff rev (tests/test_ruff_version_pin.py, #9964).
+              - '.pre-commit-config.yaml'
               - 'tests/**/*.py'
               - 'pyproject.toml'
               - 'uv.lock'
@@ -244,9 +275,28 @@ jobs:
           # a scope-override label (PR #13814). Only that one path is allowed; the
           # other tests/*_baseline.txt files are shrink-only and a curation PR has
           # no business adding to them.
+          #
+          # `templates/research_specs/` is curation scope for the same reason
+          # again. A deep-research report records `template_file` as a bare path
+          # plus a `template_sha` of that file's git blob, so a committed report
+          # whose spec is *not* committed leaves its own provenance a dangling
+          # reference -- `just template-version-audit` cannot resolve it, and
+          # nothing reconstructs the prompt behind the result. The curation PR
+          # that commits the report is therefore the right place for its spec,
+          # and PR #20250 had to carry a scope-override for doing exactly that.
+          #
+          # Note what is deliberately NOT allowed: `templates/` itself. That
+          # directory also holds the shared prompts that drive every future run
+          # (`disease_pathophysiology_research.md`,
+          # `module_mechanism_research.md`, ...), and a curation PR editing one
+          # of those changes every subsequent report rather than documenting its
+          # own. That is an infra change and should keep needing infra review.
+          # One-off specs go in the subdirectory, following the convention
+          # `templates/nam_mining/` and `templates/alternative_models/` already
+          # set.
           if echo "$CHANGED" | grep -q '^kb/'; then
             INFRA=$(echo "$CHANGED" \
-              | grep -vE '^(kb/|stubs/|history/|cache/|references_cache/|research/|pages/|dashboard/)' \
+              | grep -vE '^(kb/|stubs/|history/|cache/|references_cache/|research/|pages/|dashboard/|templates/research_specs/)' \
               | grep -vxF 'tests/gene_activity_grounding_baseline.txt' \
               || true)
 
@@ -499,6 +549,9 @@ jobs:
           BASE_REF: ${{ github.event.pull_request.base.ref || 'main' }}
         run: |
           scripts/run_ci_gates.sh -j 4 <<'GATES'
+          # Also gates proposal-only PRs, which do not trigger Python tests.
+          Validate ontology change proposals :: just validate-ontology-changes
+
           # Runs on every PR (not gated by path filters) so kb-only changes are
           # still checked. The full pytest guard only runs when src/tests change,
           # which would otherwise let folded-scalar hyphen splits into kb/ files.
@@ -609,6 +662,11 @@ jobs:
           # disorder entries, so a changed-path filter would have skipped the very
           # change that broke it. Offline, well under a second.
           Check Claude Code skill files :: uv run python scripts/check_skill_files.py
+
+          # Ungated for the same reason: an HTML explainer arrives in a
+          # docs/-only PR, which selects no pytest lane. Size budget,
+          # self-containment and a landing-page entry. Offline, instant.
+          Check HTML explainers :: uv run python scripts/check_explainers.py
 
           # Ungated and whole-KB on purpose. A duplicated mapping key arrives by
           # MERGE, not by authoring: two concurrent curation PRs adding the same
