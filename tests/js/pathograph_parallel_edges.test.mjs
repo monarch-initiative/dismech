@@ -42,10 +42,13 @@ class Element {
     text(value) { this.content = value; return this; }
 }
 
-for (const templateName of ["disorder", "module"]) {
+for (const [templateName, sourceFile] of [
+    ["disorder", "_pathograph.js.j2"],
+    ["module", "_module_pathograph.js.j2"],
+]) {
     test(`${templateName} routes parallel roles separately and retains their titles`, () => {
         const template = readFileSync(
-            new URL(`../../src/dismech/templates/${templateName}.html.j2`, import.meta.url),
+            new URL(`../../src/dismech/templates/${sourceFile}`, import.meta.url),
             "utf8",
         );
         const layoutStart = template.indexOf("var g = new dagre.graphlib.Graph(");
