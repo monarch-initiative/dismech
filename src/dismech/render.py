@@ -2347,6 +2347,20 @@ DEEP_RESEARCH_PROVIDERS: list[_ProviderEntry] = [
         "pill": {"border": "#fde68a", "background": "#fffbeb", "color": "#92400e"},
     },
     {
+        "key": "toxindex",
+        "name": "ToxIndex",
+        "match_keys": ("toxindex",),
+        "humanize": {},
+        "url": "https://toxindex.com/",
+        "prefix": "",
+        "description": (
+            "Ranked documents and matched passages from the ToxIndex toxicology "
+            "literature and regulatory document index; a search result, not a "
+            "written report."
+        ),
+        "pill": {"border": "#fbcfe8", "background": "#fdf2f8", "color": "#9d174d"},
+    },
+    {
         "key": "fallback",
         "name": "Fallback",
         "match_keys": ("fallback",),

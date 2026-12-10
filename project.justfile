@@ -3593,9 +3593,18 @@ discover-dbgap-immport *args="":
     @uv run python scripts/discover_dbgap_immport.py {{args}}
 
 # Deep research on a disorder using specified provider
+# toxindex is a document search, not a deep-research agent, so like asta it gets
+# its own template: one short line, `<disease name> pathophysiology`, because the
+# search needs every word to match and condenses a longer prompt to 160
+# characters. It also runs without the ontology instruction in
+# dr_term_validation: that adds an "Ontology terms" section to the prompt,
+# which the search folded into its query, and a search result carries no
+# ontology terms to check. Its report supplements a deep-research report and
+# never replaces one; it needs TOXINDEX_API_KEY, which CI does not have.
 # Examples:
 #   just research-disorder perplexity Marfan_Syndrome
 #   just research-disorder asta Liver_Cirrhosis
+#   just research-disorder toxindex Arsenic_Poisoning  # chemical exposures only; needs TOXINDEX_API_KEY
 #   just research-disorder openai Huntingtons_Disease --model gpt-4o
 #   just research-disorder cborg Crohn_Disease
 #   just research-disorder claude_code Sarcoidosis   # no extra key; reuses Claude Code creds
@@ -3623,7 +3632,10 @@ research-disorder provider disorder *args="":
     requested_provider="{{provider}}"
     staging_dir=$(mkdir -p {{dr_staging_dir}} && mktemp -d "{{dr_staging_dir}}/run.XXXXXX")
     staged_file="$staging_dir/$(basename "$output_file")"
-    template_file=$([[ "{{provider}}" == "asta" ]] && echo "{{templates_dir}}/disease_pathophysiology_research_asta.md" || echo "{{templates_dir}}/disease_pathophysiology_research.md")
+    case "{{provider}}" in
+        asta|toxindex) template_file="{{templates_dir}}/disease_pathophysiology_research_{{provider}}.md" ;;
+        *) template_file="{{templates_dir}}/disease_pathophysiology_research.md" ;;
+    esac
     echo "Researching: $disease_name [${mondo_id:-no MONDO ID}] ({{provider}}) -> $output_file"
     provider_arg=$([[ "{{provider}}" == "cborg" ]] && echo "--use-cborg" || echo "--provider {{provider}}")
     {{dr_client}} research \
@@ -3636,13 +3648,13 @@ research-disorder provider disorder *args="":
         --output "$staged_file" \
         --separate-citations "$staged_file.citations.md" \
         {{dr_validation}} \
-        {{dr_term_validation}} \
+        $([[ "{{provider}}" == "toxindex" ]] || echo "{{dr_term_validation}}") \
         {{dr_fallback}} \
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
         {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
-            -- {{dr_validation}} {{dr_term_validation}} {{args}}
+            -- {{dr_validation}} $([[ "{{provider}}" == "toxindex" ]] || echo "{{dr_term_validation}}") {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
