@@ -357,10 +357,12 @@ def set_aside_replicate(split: str, unit: str, rep: int) -> Path | None:
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.move(str(src), str(dest))
     rel = dest.relative_to(RUNS / split).as_posix()
-    provenance.mark_superseded(
-        split, lambda r: r.get("stage") == "curation" and r.get("custom_id") == f"{unit}|r{rep}"
-        and r.get("run_id") != provenance.RUN_ID,
-        f"replicate rerun at {provenance.utc()} ({provenance.RUN_ID}); earlier attempt folders moved to {rel}/")
+    earlier = lambda r: (r.get("stage") == "curation" and r.get("custom_id") == f"{unit}|r{rep}"  # noqa: E731
+                         and r.get("run_id") != provenance.RUN_ID)
+    provenance.mark_superseded(split, earlier, f"replicate rerun at {provenance.utc()} ({provenance.RUN_ID}); "
+                                              f"earlier attempt folders moved to {rel}/")
+    provenance.relocate_outputs(split, lambda r: earlier(r) and r.get("superseded"),
+                                src.relative_to(RUNS / split).as_posix() + "/", rel + "/")
     return dest
 
 

@@ -81,6 +81,8 @@ def test_unfinished_replicate_is_set_aside_and_its_records_superseded(tmp_runs):
     assert (dest / "attempt1" / "checks.json").exists() and not run_all.replicate_dir("dev", unit, 2).exists()
     rec = provenance.read("dev")[0]
     assert rec["superseded"] and "superseded_run1/r2" in rec["superseded_reason"] and rec["run_id"] == "run-old"
+    assert rec["output_path"] == f"curation/{unit}/superseded_run1/r2/attempt1/transcript.jsonl"
+    assert rec["original_output_path"] == f"curation/{unit}/r2/attempt1/transcript.jsonl"
     assert provenance.active(provenance.read("dev")) == []
     md = provenance.models_used_md("dev")
     assert "1 superseded records excluded" in md and "Superseded records" in md

@@ -49,27 +49,32 @@ change the conclusion.
 
 ## C044 curation (time-sliced to 1992-12-31)
 
-Two runs of `--stages curation --cases C044`, both at commit `305d2e7e151`:
+Three runs of `--stages curation --cases C044`:
 
-| Run | run_id | Records | Outcome |
-|---|---|---|---|
-| 1 | `run-20261209T220827Z` | 4 (r1 attempts 1–2 ok; r2 attempts 1–2 exit 1, unclassified) | usage cap reached; **superseded** |
-| 2 | `run-20261210T014309Z` | 4, all calls ok | every attempt failed the transcript audit |
+| Run | Commit | run_id | Records | Outcome |
+|---|---|---|---|---|
+| 1 | `305d2e7e151` | `run-20261209T220827Z` | 4 (r1 attempts 1–2 ok; r2 attempts 1–2 exit 1, unclassified) | usage cap reached; **superseded** |
+| 2 | `305d2e7e151` | `run-20261210T014309Z` | 4, all calls ok | every attempt failed the transcript audit; r1 passes after the re-audit; r2's 2 records **superseded** by run 3 |
+| 3 | `f952a6724e2` | `run-20261210T064748Z` | 1 (r2 attempt 1, ok) | r1 skipped (passing entry); r2 attempt 1 passed every check |
 
 Run 2 wrote into the same attempt folders as run 1, so run 1's files did not survive; its provenance records
 are kept, marked superseded. Every run-2 attempt passed `just validate`, `check_cutoff` and the leakage audit
 and failed only the transcript audit. Two causes: the session was told to write its entry to the excluded path
 of the current C044 entry, so validating its own file was an excluded-path event (a pipeline bug, fixed); and
 three of the four attempts (r1 attempt 1, both r2 attempts) tried to list or glob `references_cache/` (not checked out, so nothing was read, but a real
-event). Re-audited with the fixed audit and no model call (DEVIATIONS.md row 33):
+event). Re-audited with the fixed audit and no model call (DEVIATIONS.md row 33), which gave r1 its entry. Run 3,
+with the fixed prompt and entry path, reran r2 only; it moved run 2's r2 folders to
+`curation/<unit>/superseded_run1/r2/` (not committed) before starting.
 
 | Replicate | Attempt used | Nodes | Edges (causal) | Cited PMIDs | Latest cited | Checks |
 |---|---|---|---|---|---|---|
 | r1 | attempt 2 | 21 | 22 (18) | 22, all in the packet | 1992-01-01 | validate, check_cutoff, leakage audit, transcript audit: all pass |
-| r2 | none | — | — | — | — | attempts 1 and 2 fail the transcript audit (references_cache/ probes) |
+| r2 | attempt 1 (run 3) | 21 | 20 (15) | 25, all in the packet | 1992-04-01 | validate, check_cutoff, leakage audit, transcript audit: all pass |
 
 - `curation/<unit>/r1/entry.yaml`, `entry_source.json`: r1's entry and which attempt produced it.
-- `curation/<unit>/r1_render.html`: the entry rendered by `python -m dismech.render`.
-- `curation/<unit>/r1_vs_current.diff`: r1's entry against the C044 entry at PINNED_COMMIT.
-- `curation/<unit>/r<n>/attempt<k>/`: checks, audit reports (original and `_reaudit`) and the leakage-term
-  list; the transcripts are not committed.
+- `curation/<unit>/r2/entry.yaml`, `entry_source.json`: r2's entry and which attempt produced it.
+- `curation/<unit>/r1_render.html`, `r2_render.html`: the entries rendered by `python -m dismech.render`.
+- `curation/<unit>/r1_vs_current.diff`, `r2_vs_current.diff`: each entry against the C044 entry at
+  PINNED_COMMIT.
+- `curation/<unit>/r<n>/attempt<k>/`: checks, audit reports (r1's original and `_reaudit`) and the
+  leakage-term list; the transcripts are not committed.

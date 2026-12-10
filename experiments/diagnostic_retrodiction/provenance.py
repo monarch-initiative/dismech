@@ -145,6 +145,30 @@ def mark_superseded(split: str, which, reason: str, runs: Path | None = None) ->
     return n
 
 
+def relocate_outputs(split: str, which, old_prefix: str, new_prefix: str, runs: Path | None = None) -> int:
+    """After output files move (a rerun setting attempt folders aside), point the matching records' output_path
+    at the new location, keeping the original as original_output_path. Returns how many records changed."""
+    runs = runs or RUNS
+    p = runs / split / "provenance.jsonl"
+    if not p.exists():
+        return 0
+    with _LOCK:
+        recs = [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+        n = 0
+        for r in recs:
+            op = r.get("output_path") or ""
+            if which(r) and op.startswith(old_prefix):
+                r.setdefault("original_output_path", op)
+                r["output_path"] = new_prefix + op[len(old_prefix):]
+                n += 1
+        if n:
+            tmp = p.with_suffix(".jsonl.tmp")
+            tmp.write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in recs),
+                           encoding="utf-8")
+            tmp.replace(p)
+    return n
+
+
 def read(split: str, runs: Path | None = None) -> list[dict]:
     runs = runs or RUNS
     p = runs / split / "provenance.jsonl"
