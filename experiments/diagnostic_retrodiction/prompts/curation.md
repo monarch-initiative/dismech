@@ -13,6 +13,10 @@ Rules:
   molecules only as the packet names them.
 - Do not search the web, fetch URLs, or read files outside this worktree. Do not run inline
   interpreters (python -c and the like).
+- references_cache/ is not part of this worktree, and you must not look for it, list it or search
+  it: the packet is the only literature. CLAUDE.md's steps that read references_cache/ (or
+  count-verified-snippets) do not apply here; `just validate` checks your snippets itself.
+- Write the entry only to {ENTRY_PATH}. Do not look for any other file for this disease.
 - Follow the repository's CLAUDE.md for the entry's schema and ontology bindings. Read term
   labels from the local caches; never write an identifier from memory.
 - Build the pathograph: pathophysiology nodes with causal downstream links, phenotypes, and any

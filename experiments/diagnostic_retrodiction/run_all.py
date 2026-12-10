@@ -325,14 +325,64 @@ def make_worktree(unit: str, rep: int, attempt: int, cases: list[Case], split: s
     return wt
 
 
-def curate_once(plan: Plan, unit: str, rep: int, attempt: int) -> tuple[bool, Path]:
+CURATION_STOP = ("usage_cap", "rate_limit", "auth")  # not an attempt: the stage stops and a rerun resumes
+
+
+def curation_entry_path(c0: Case) -> str:
+    """Where the session writes its entry inside the worktree. Not the case's own kb path: that path is excluded
+    (the current entry must not be readable), so a session told to write there named an excluded path every time
+    it validated its own work (DEVIATIONS.md row 33)."""
+    return f"kb/disorders/{Path(c0.kb_file).stem}__timesliced.yaml"
+
+
+def replicate_dir(split: str, unit: str, rep: int) -> Path:
+    return RUNS / split / "curation" / unit / f"r{rep}"
+
+
+def replicate_done(split: str, unit: str, rep: int) -> bool:
+    """A replicate is done when it has a passing entry.yaml (written only after every check passed)."""
+    return (replicate_dir(split, unit, rep) / "entry.yaml").exists()
+
+
+def set_aside_replicate(split: str, unit: str, rep: int) -> Path | None:
+    """Before a replicate is run again, move its earlier attempt folders to <unit>/superseded_run<k>/r<rep>/
+    (never overwrite them) and mark their provenance records superseded. Returns the new location, if any."""
+    src = replicate_dir(split, unit, rep)
+    if not src.exists() or not any(src.iterdir()):
+        return None
+    k = 1
+    while (src.parent / f"superseded_run{k}" / f"r{rep}").exists():
+        k += 1
+    dest = src.parent / f"superseded_run{k}" / f"r{rep}"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(src), str(dest))
+    rel = dest.relative_to(RUNS / split).as_posix()
+    provenance.mark_superseded(
+        split, lambda r: r.get("stage") == "curation" and r.get("custom_id") == f"{unit}|r{rep}"
+        and r.get("run_id") != provenance.RUN_ID,
+        f"replicate rerun at {provenance.utc()} ({provenance.RUN_ID}); earlier attempt folders moved to {rel}/")
+    return dest
+
+
+def curation_failure(meta: dict, exit_code: int | None, transcript: str) -> str | None:
+    """The failure class of a curation session (classify_failure, as for call_cli), or None if it ran."""
+    res = meta.get("result_event") or {}
+    if exit_code == 0 and not meta.get("is_error"):
+        return None
+    tail = "\n".join(transcript.splitlines()[-5:])
+    return classify_failure(res.get("result") or tail, res.get("api_error_status"), res.get("api_error_type"), tail)
+
+
+def curate_once(plan: Plan, unit: str, rep: int, attempt: int) -> tuple[str, Path]:
+    """One curation session and its checks. Returns (outcome, attempt folder): "passed", "failed" (an attempt
+    that counts), or a CURATION_STOP class (not an attempt; the folder is moved aside)."""
     cases = plan.units[unit]
     c0 = cases[0]
     wt = make_worktree(unit, rep, attempt, cases, plan.split)
-    entry = f"kb/disorders/{Path(c0.kb_file).stem}.yaml"
+    entry = curation_entry_path(c0)
     prompt = (HERE / "prompts" / "curation.md").read_text().split("-->", 1)[1].format(
         DISPLAY_NAME=c0.display, CUTOFF_DATE=c0.cutoff, CUTOFF_YEAR=c0.cutoff[:4], ENTRY_PATH=entry, PACKET_DIR="packet/")
-    out = RUNS / plan.split / "curation" / unit / f"r{rep}" / f"attempt{attempt}"
+    out = replicate_dir(plan.split, unit, rep) / f"attempt{attempt}"
     out.mkdir(parents=True, exist_ok=True)
     deny = json.loads((ROOT / ".claude" / "curation-deny.json").read_text())["permissions"]["deny"]
     model = run_config()["models"]["primary"]
@@ -343,23 +393,43 @@ def curate_once(plan: Plan, unit: str, rep: int, attempt: int) -> tuple[bool, Pa
     started = provenance.utc()
     with open(out / "transcript.jsonl", "w", encoding="utf-8") as tf:
         proc = subprocess.run(["claude", "-p", prompt, *flags], cwd=wt, stdout=tf, stderr=subprocess.STDOUT,
-                              check=False, env=cli_env())
-    meta = provenance.cli_meta((out / "transcript.jsonl").read_text(encoding="utf-8"))
+                              stdin=subprocess.DEVNULL, check=False, env=cli_env())
+    text = (out / "transcript.jsonl").read_text(encoding="utf-8")
+    meta = provenance.cli_meta(text)
+    fail = curation_failure(meta, proc.returncode, text)
+    res = meta.get("result_event") or {}
     provenance.record(plan.split, stage="curation", path="claude -p (stream-json)", custom_id=f"{unit}|r{rep}",
                       attempt=attempt, output_path=(out / "transcript.jsonl").relative_to(RUNS / plan.split).as_posix(),
                       model_requested=model, model_returned=meta["model_returned"],
                       claude_cli_version=provenance.claude_cli_version(),
-                      settings={"flags": [f for f in flags if not f.startswith(str(wt))],
+                      settings={"flags": [f for f in flags if not f.startswith(str(wt))], "entry_path": entry,
                                 "cwd": "isolated worktree at PINNED_COMMIT", **cli_effort_settings(meta)},
                       **provenance.input_hashes("", prompt), tokens=meta["tokens"], request_id=meta["request_id"],
                       request_id_kind=meta.get("request_id_kind"), started_utc=started, ended_utc=provenance.utc(),
-                      status="ok" if proc.returncode == 0 and not meta["is_error"] else f"error (exit {proc.returncode})")
-    ok, checks = True, {}
+                      status="ok" if fail is None else "error", exit_code=proc.returncode, error_class=fail,
+                      counted_as_attempt=fail not in CURATION_STOP,
+                      **({"error_first_line": _first_line(res.get("result") or text[-2000:])} if fail else {}))
+    if fail in CURATION_STOP:
+        return fail, out
+    ok, _checks = run_curation_checks(plan, unit, rep, out, wt, entry)
+    return ("passed" if ok else "failed"), out
+
+
+def run_curation_checks(plan: Plan, unit: str, rep: int, out: Path, wt: Path, entry: str,
+                        own_output: str | None = None, suffix: str = "",
+                        consolidate: bool = True) -> tuple[bool, dict]:
+    """check_cutoff, just validate, the transcript audit (excluded paths, network, out-of-packet PMIDs) and each
+    case's leakage-term audit on one attempt; writes checks<suffix>.json and the audit reports, and, if all pass
+    and consolidate, the replicate's entry.yaml."""
+    cases = plan.units[unit]
+    checks: dict[str, int | str] = {}
     banned = out / "leakage_terms_absent_from_packet.txt"
     banned.write_text("\n".join(leakage_no(cases)) + "\n", encoding="utf-8")
     ep = wt / entry
     if not ep.exists():
-        return False, out
+        checks["entry_written"] = "no"
+        (out / f"checks{suffix}.json").write_text(json.dumps(checks, indent=2))
+        return False, checks
     checks["check_cutoff"] = subprocess.run([sys.executable, str(HERE / "check_cutoff.py"), str(ep), "--packet",
                                              str(packet_dir(unit) / "packet.tsv"), "--banned", str(banned)],
                                             capture_output=True, text=True).returncode
@@ -368,38 +438,90 @@ def curate_once(plan: Plan, unit: str, rep: int, attempt: int) -> tuple[bool, Pa
     checks["audit"] = subprocess.run([sys.executable, str(HERE / "audit_transcript.py"), str(out / "transcript.jsonl"),
                                       "--packet", str(packet_dir(unit) / "packet.tsv"),
                                       *sum((["--exclude", e.lstrip("/") + "**"] for e in excl), []),
-                                      "--out", str(out / "audit.json")], capture_output=True, text=True).returncode
-    for c in cases:  # each case's own absent leakage terms, on the entry itself
+                                      "--worktree", str(wt), "--own-output", own_output or entry,
+                                      "--out", str(out / f"audit{suffix}.json")], capture_output=True,
+                                     text=True).returncode
+    for c in cases:  # each case's own absent leakage terms, on the whole transcript
         if c.negative:
             continue
         r = subprocess.run([sys.executable, str(HERE / "audit_transcript.py"), str(out / "transcript.jsonl"),
                             "--packet", str(packet_dir(unit) / "packet.tsv"), "--rubric",
-                            str(HERE / "rubrics" / f"{c.cid}.yaml"), "--out", str(out / f"audit_{c.cid}.json")],
+                            str(HERE / "rubrics" / f"{c.cid}.yaml"), "--out", str(out / f"audit_{c.cid}{suffix}.json")],
                            capture_output=True, text=True)
         checks[f"audit_{c.cid}"] = r.returncode
     ok = all(v == 0 for v in checks.values())
-    (out / "checks.json").write_text(json.dumps(checks, indent=2))
-    if ok:
+    (out / f"checks{suffix}.json").write_text(json.dumps(checks, indent=2))
+    if ok and consolidate:
         shutil.copy(ep, out.parent / "entry.yaml")
-    return ok, out
+        (out.parent / "entry_source.json").write_text(json.dumps(
+            {"attempt": out.name, "worktree_entry": entry, "copied_utc": provenance.utc()}, indent=2))
+    return ok, checks
 
 
 def stage_curation(plan: Plan, workers: int) -> None:
+    """Two attempts per replicate. A replicate with a passing entry.yaml is skipped; an unfinished one is moved
+    aside (set_aside_replicate) and run again from attempt 1. A usage cap, rate limit or auth failure is not an
+    attempt: it stops the stage after the sessions already running finish, and a rerun resumes."""
+    import threading
     cfg = run_config()
+    stop = threading.Event()
+    stopped: list[str] = []
     jobs = [(u, r) for u in sorted(plan.units) for r in range(1, cfg.get("curation_replicates", 2) + 1)
-            if not done(plan.split, "curation", u, f"r{r}")]
+            if not replicate_done(plan.split, u, r)]
 
     def one(job):
         u, r = job
-        for attempt in (1, 2):  # one retry
-            ok, out = curate_once(plan, u, r, attempt)
-            if ok:
+        if stop.is_set():
+            return
+        set_aside_replicate(plan.split, u, r)
+        attempt = 1
+        while attempt <= 2:  # one retry
+            if stop.is_set():
+                return
+            outcome, out = curate_once(plan, u, r, attempt)
+            if outcome in CURATION_STOP:
+                stop.set()
+                stopped.append(f"{u} r{r}: {outcome}")
+                return
+            if outcome == "passed":
                 mark(plan.split, "curation", u, f"r{r}", info={"attempt": attempt})
                 return
             log_deviation(plan.split, f"curation {u} r{r} attempt {attempt} failed ({out / 'checks.json'})")
+            attempt += 1
         log_deviation(plan.split, f"curation {u} r{r} failed twice; unit has no replicate {r}")
     with cf.ThreadPoolExecutor(max_workers=workers) as ex:
         list(ex.map(one, jobs))
+    if stopped:
+        provenance.write_models_used(plan.split)
+        log_deviation(plan.split, f"curation stopped: {'; '.join(stopped)}; rerun resumes unfinished replicates")
+        sys.exit(f"curation stopped ({'; '.join(stopped)}). Rerun the same command when it clears; replicates "
+                 "with a passing entry.yaml are kept and skipped.")
+
+
+def reaudit_curation(plan: Plan) -> dict:
+    """No model calls: re-run the checks on every existing attempt (transcript + the worktree's entry) with the
+    current check code, writing checks_reaudit.json / audit_reaudit.json beside the originals, and copy the first
+    passing attempt's entry to the replicate's entry.yaml. own_output is the path the session was told to write."""
+    out_all = {}
+    for u in sorted(plan.units):
+        for r in range(1, run_config().get("curation_replicates", 2) + 1):
+            rd = replicate_dir(plan.split, u, r)
+            res = {}
+            for a in sorted(rd.glob("attempt*")):
+                wt = RUNS / plan.split / "worktrees" / f"{u}__r{r}__a{a.name[len('attempt'):]}"
+                tr = (a / "transcript.jsonl").read_text(encoding="utf-8")
+                told = next((p for p in (curation_entry_path(plan.units[u][0]), plan.units[u][0].kb_file)
+                             if p in tr), curation_entry_path(plan.units[u][0]))
+                ok, checks = run_curation_checks(plan, u, r, a, wt, told, own_output=told, suffix="_reaudit",
+                                                 consolidate=False)
+                res[a.name] = {"passed": ok, "checks": checks, "entry_path_told": told}
+                if ok and not (rd / "entry.yaml").exists():
+                    shutil.copy(wt / told, rd / "entry.yaml")
+                    (rd / "entry_source.json").write_text(json.dumps(
+                        {"attempt": a.name, "worktree_entry": told, "copied_utc": provenance.utc(),
+                         "via": "reaudit (no model call)"}, indent=2))
+            out_all[f"{u} r{r}"] = res
+    return out_all
 
 
 # ------------------------------------------------------------------ arm inputs
@@ -1634,6 +1756,9 @@ def main() -> None:
     ap.add_argument("--cases", default="",
                     help="comma-separated case IDs: limit packets, curation, arms and scoring to these cases "
                          "(not a4_gate, analysis or findings, which describe the whole split)")
+    ap.add_argument("--reaudit", action="store_true",
+                    help="curation only: make no model calls; re-run the checks on existing attempts and copy the "
+                         "first passing attempt's entry to entry.yaml")
     ap.add_argument("--rescore", action="store_true",
                     help="a4_gate only: make no model calls; re-score the existing A4/probe outputs and rewrite the report")
     a = ap.parse_args()
@@ -1649,7 +1774,7 @@ def main() -> None:
     cfg = run_config()
     api = bool(os.environ.get("ANTHROPIC_API_KEY"))
     after, before = count_calls(plan, True, cfg), count_calls(plan, False, cfg)
-    planned = planned_calls(stages, after, a.rescore)
+    planned = planned_calls(stages, after, a.rescore or a.reaudit)
     if a.dry_run:
         report = {"split": a.split, "stage_order": stages,
                   "cases_filter": sorted(only) if only else None,
@@ -1672,6 +1797,12 @@ def main() -> None:
     if a.max_calls and planned > a.max_calls:
         sys.exit(f"estimated {planned} LLM calls exceed --max-calls {a.max_calls}; stopping")
     print(f"estimated LLM calls for stages {stages}: {planned}")
+    if a.reaudit:
+        if stages != ["curation"]:
+            sys.exit("--reaudit applies to --stages curation only")
+        print(json.dumps(reaudit_curation(plan), indent=1))
+        return
+    provenance.RUN_ID = provenance.new_run_id()
     if a.rescore and stages != ["a4_gate"]:
         sys.exit("--rescore applies to --stages a4_gate only")
     if not api and not a.rescore:

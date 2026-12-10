@@ -34,6 +34,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 RUNS = HERE / "runs"
 _LOCK = threading.Lock()
+#: One id per run_all.py invocation (set by run_all.main), written into every record so runs are distinguishable.
+RUN_ID: str | None = None
 _SECRET_NAME = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL", re.I)
 _KEY_PATTERN = re.compile(r"sk-ant-[A-Za-z0-9_\-]+")
 _AUTH_PATTERN = re.compile(r"(?i)\b(?:authorization\s*:?\s*)?(?:bearer|basic)\s+\S+"
@@ -101,7 +103,8 @@ def scrub(obj):
 
 def record(split: str, **fields) -> dict:
     """Append one call record to runs/<split>/provenance.jsonl (thread-safe)."""
-    rec = {"provider": "anthropic", "git_sha": git_sha(), "run_config_sha256": run_config_sha256(), **fields}
+    rec = {"provider": "anthropic", "git_sha": git_sha(), "run_config_sha256": run_config_sha256(),
+           **({"run_id": RUN_ID} if RUN_ID else {}), **fields}
     rec = scrub(rec)
     p = RUNS / split / "provenance.jsonl"
     with _LOCK:
@@ -109,6 +112,37 @@ def record(split: str, **fields) -> dict:
         with open(p, "a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False, sort_keys=True) + "\n")
     return rec
+
+
+def new_run_id() -> str:
+    return "run-" + dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+
+def active(recs: list[dict]) -> list[dict]:
+    """Records that count: every record not marked superseded."""
+    return [r for r in recs if not r.get("superseded")]
+
+
+def mark_superseded(split: str, which, reason: str, runs: Path | None = None) -> int:
+    """Mark the records for which which(record) is true as superseded, with a reason. Records are never deleted;
+    the file is rewritten in place under the lock. Returns how many records were newly marked."""
+    runs = runs or RUNS
+    p = runs / split / "provenance.jsonl"
+    if not p.exists():
+        return 0
+    with _LOCK:
+        recs = [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+        n = 0
+        for r in recs:
+            if not r.get("superseded") and which(r):
+                r["superseded"], r["superseded_reason"] = True, reason
+                n += 1
+        if n:
+            tmp = p.with_suffix(".jsonl.tmp")
+            tmp.write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in recs),
+                           encoding="utf-8")
+            tmp.replace(p)
+    return n
 
 
 def read(split: str, runs: Path | None = None) -> list[dict]:
@@ -225,12 +259,15 @@ def missing_records(split: str, runs: Path | None = None) -> list[str]:
 
 def models_used_md(split: str, runs: Path | None = None) -> str:
     runs = runs or RUNS
-    recs = read(split, runs)
+    every = read(split, runs)
+    recs = active(every)
+    old = [r for r in every if r.get("superseded")]
     lines = [f"# Models used ({split})", "",
-             f"Written {utc()} from `runs/{split}/provenance.jsonl` ({len(recs)} call records). One model "
+             f"Written {utc()} from `runs/{split}/provenance.jsonl` ({len(recs)} call records counted"
+             + (f"; {len(old)} superseded records excluded, listed below" if old else "") + "). One model "
              "family and one agent (Claude Code) by design (README, Decisions, *Single model family*).", ""]
     if not recs:
-        return "\n".join(lines + ["No model call has been recorded for this split.", ""])
+        return "\n".join(lines + ["No counted model call has been recorded for this split.", ""] + _superseded_md(old))
     groups = defaultdict(lambda: {"calls": 0, "ok": 0, "in": 0, "out": 0, "first": None, "last": None})
     for r in recs:
         key = (r.get("stage"), r.get("path"), r.get("model_requested"),
@@ -261,7 +298,21 @@ def models_used_md(split: str, runs: Path | None = None) -> str:
               f"- **Outputs without a provenance record:** {len(missing_records(split, runs))}.", ""]
     if len(shas) > 1 or len(cfgs) > 1:
         lines.insert(-1, "- **Warning:** calls span more than one commit or run configuration.")
-    return "\n".join(lines)
+    return "\n".join(lines + _superseded_md(old))
+
+
+def _superseded_md(old: list[dict]) -> list[str]:
+    """Footnote listing superseded records by stage, run and reason."""
+    if not old:
+        return []
+    lines = ["Superseded records (kept in provenance.jsonl, excluded from every count above):", ""]
+    groups = defaultdict(list)
+    for r in old:
+        groups[(r.get("stage"), r.get("run_id"), r.get("superseded_reason"))].append(r)
+    for (stage, rid, why), rs in sorted(groups.items(), key=lambda kv: tuple(map(str, kv[0]))):
+        statuses = ", ".join(sorted({str(r.get("status")) for r in rs}))
+        lines.append(f"- {stage}, {rid or 'no run_id'}: {len(rs)} records ({statuses}). {why}")
+    return lines + [""]
 
 
 def write_models_used(split: str, runs: Path | None = None) -> Path:

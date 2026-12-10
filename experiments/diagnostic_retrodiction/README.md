@@ -58,6 +58,12 @@ mixes two CLI configurations and is archived, not analysed
     classes with backoff and retry, and a matcher fix (DEVIATIONS.md rows
     29–31). The dev A4 outputs were re-scored with no new calls.
 
+- **C044 dev curation (2026-12-10):** replicate 1 has an entry (attempt 2,
+  after the re-audit in DEVIATIONS.md row 33); replicate 2 has none, since
+  both its attempts probed `references_cache/`, and needs a rerun
+  (`run_all.py --split dev --stages curation --cases C044`, which skips r1).
+  See `runs/dev/README.md`.
+
 **Next, in order:**
 1. **Dev A4 gate: done.** All 5 cases are prior-known
    (`runs/dev/a4_gate_report.md`). The gate mixes full-context and
@@ -1081,7 +1087,8 @@ run as easily as the test that was adopted.
   curation outputs.
 - **Never committed:**
   - literature text: packets, `abstracts.jsonl` and other packet files;
-  - curation worktrees and raw curation transcripts;
+  - curation worktrees, raw curation transcripts, and attempt folders a rerun
+    set aside (`curation/<unit>/superseded_run<k>/`);
   - `tmp/` and logs, including `deviations.log` (its content is in
     `DEVIATIONS.md` and provenance);
   - any file over 5 MB. `.gitignore` cannot match on size, so the test
