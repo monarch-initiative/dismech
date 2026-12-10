@@ -15,6 +15,11 @@ source corrections, the pending TPMT correction, explicitly qualified FOXE3
 grounding, and Waldenström susceptibility-series scope. They separate applied
 curation, corrected source mappings, and sensitivity experiments.
 
+[Mapping follow-up to merged phenotype curation](phenotype-series-mapping/README.md)
+checks SCID, Alport and D-2-HGA across six resources. It corrects SCID series
+scope, records a stale IL7R/CD45 definition, and distinguishes Alport concept
+ambiguity from the consistent D-2-HGA control.
+
 dismech grounds its entries in MONDO, and separately asserts its own hierarchy
 through `has_subtypes` and `kb/groupings/`. Those are independent claims, and
 they can disagree. Nothing in the validation stack checks that they don't:

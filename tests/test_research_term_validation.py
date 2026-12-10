@@ -15,6 +15,8 @@ import re
 import sys
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).parent.parent
 
 # Loaded the way tests/test_hypothesis_deep_research.py loads it: the script is
@@ -75,8 +77,7 @@ def test_term_validation_defaults_skip_hgnc() -> None:
     assert match is not None, "dr_term_validation variable not found"
     flags = match.group(1)
 
-    assert "--validate-terms" in flags
-    assert "--term-skip-prefix HGNC" in flags
+    assert "--ontology-config conf/dr_ontologies.yaml" in flags
     assert "--term-cache-dir terms_cache" in flags
     assert "--term-oak-config" not in flags, (
         "conf/oak_config.yaml routes HGNC/GENO/ECTO to sqlite:obo:, which makes "
@@ -94,7 +95,7 @@ def test_retrofit_recipe_matches_the_generation_time_defaults() -> None:
 
     assert "validate-terms" in body
     assert "--cache-dir terms_cache" in body
-    assert "--skip-prefix HGNC" in body
+    assert "--ontology-config conf/dr_ontologies.yaml" in body
     assert "--in-place" in body
     assert "{{dr_client}}" in body, (
         "go through the wrapper, as every other deep-research-client call does"
@@ -104,18 +105,47 @@ def test_retrofit_recipe_matches_the_generation_time_defaults() -> None:
 def test_hypothesis_research_validates_terms_by_default() -> None:
     """The hypothesis path builds its own command and needs the flags too."""
     assert hypothesis_deep_research.term_validation_args([]) == [
-        "--validate-terms",
+        "--ontology-config",
+        "conf/dr_ontologies.yaml",
         "--term-cache-dir",
         "terms_cache",
-        "--term-skip-prefix",
-        "HGNC",
     ]
+
+
+def test_dr_ontology_config_names_hgnc_without_checking_it() -> None:
+    """HGNC is named in the prompt but never looked up.
+
+    An empty string is deep-research-client's "name it, don't check it" value;
+    a blank (None) value would route HGNC through the default `ols:` adapter,
+    which returns "mitochondrial chromosome" for `HGNC:4283`.
+    """
+    config = yaml.safe_load(
+        (ROOT / "conf" / "dr_ontologies.yaml").read_text(encoding="utf-8")
+    )
+    adapters = config["ontology_adapters"]
+    assert adapters["HGNC"] == ""
+    for prefix in ("MONDO", "HP", "GO", "CL", "UBERON", "CHEBI", "NCIT"):
+        assert prefix in adapters
+        assert adapters[prefix] is None, f"{prefix} should use the default adapter"
+
+
+def test_hypothesis_config_path_exists() -> None:
+    """The hypothesis runner points at the same config file the justfile does."""
+    args = hypothesis_deep_research.term_validation_args([])
+    path = args[args.index("--ontology-config") + 1]
+    assert (ROOT / path).is_file()
 
 
 def test_caller_supplied_term_flags_win() -> None:
     """A curator steering term validation does not get the defaults as well."""
     assert hypothesis_deep_research.term_validation_args(["--term-offline"]) == []
     assert hypothesis_deep_research.term_validation_args(["--validate-terms"]) == []
+    assert (
+        hypothesis_deep_research.term_validation_args(
+            ["--ontology-config", "my_ontologies.yaml"]
+        )
+        == []
+    )
     assert hypothesis_deep_research.term_validation_args(["--param", "x=1"]) != []
 
 
@@ -147,10 +177,10 @@ def test_term_validation_can_be_switched_off(tmp_path) -> None:
         "extra_args": [],
     }
 
-    assert "--validate-terms" in hypothesis_deep_research.build_command(
+    assert "--ontology-config" in hypothesis_deep_research.build_command(
         record, **kwargs
     )
-    assert "--validate-terms" not in hypothesis_deep_research.build_command(
+    assert "--ontology-config" not in hypothesis_deep_research.build_command(
         record, validate_terms=False, **kwargs
     )
 
