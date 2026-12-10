@@ -3852,14 +3852,17 @@ strike count and how to clear it, deduplicated by a hidden marker keyed on the
 head SHA. It is a comment rather than a <code>CHANGES_REQUESTED</code> review because a
 review would outlive the push that clears the hold.</p>
 <p>A hold with no trace on the PR page is the <strong>cache-row hold</strong>. When a
-merge queue is active, a candidate that adds a row to a <code>cache/&lt;prefix&gt;/*.csv</code>
-term cache already added by a PR enqueued <em>earlier in the same sweep</em> is skipped
-for that sweep, because the two would conflict in the queue and the second
-would be ejected. Only multi-field rows (<code>curie,label,retrieved_at</code>) count; a
-bare-CURIE enum-cache row is identical in both PRs and merges cleanly. The hold
+merge queue is active, a candidate that changes rows in the same gap of a
+sorted <code>cache/&lt;prefix&gt;/*.csv</code> file as a PR enqueued <em>earlier in the same sweep</em>
+is skipped for that sweep, because the two would conflict in the queue and the
+second would be ejected. A gap is the space between two unchanged rows; two
+inserts there conflict even when their CURIEs differ, as does an insert right
+beside a row the other PR rewrites. Inserts one unchanged row apart merge
+cleanly and are let through, as is an identical change in both PRs. Enum caches
+are included (#20589). The hold
 is within-run and lasts exactly one sweep; it does not apply in direct-merge
 mode, and <code>--no-conflict-batching</code> disables it. Its only trace is a <code>SKIP</code> line
-naming the PR that holds the row. A failed changed-files lookup fails open.</p>
+naming the PR that holds the gap. A failed changed-files lookup fails open.</p>
 <p>Draft state is metadata, not a hold. An otherwise eligible draft is marked
 ready immediately before a complete re-read of the merge guards. If the attempt
 does not merge, its original draft state is restored.</p>
@@ -3955,7 +3958,10 @@ The agent still runs after a failed or timed-out repair job; cancellation stops 
 <code>cache/enums/*.csv</code>. A generated directory name alone is not authorization to
 discard content. The job only unions <strong>unchanged source rows plus additions</strong>:
 every ancestor row must remain identical on both branches, and a CURIE present
-on both sides must have identical fields, including timestamps. The existing
+on both sides must have identical fields, including timestamps. One exception
+needs no judgement: a term that both the PR and <code>main</code> <em>added</em>, with the same
+CURIE spelling and label and a different <code>retrieved_at</code>, keeps <code>main</code>'s row,
+which is what rebasing the PR by hand gives (#14333). The existing
 structural validator checks the CSVs, then serialization is checked by parsing
 it back. Labels, timestamps and memberships are never invented. Reference
 markdown, hierarchy caches, other generated artifacts, competing values,
