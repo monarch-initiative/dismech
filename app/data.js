@@ -78913,8 +78913,8 @@ window.searchData = [
     "num_pathophysiology": 10,
     "num_genes": 1,
     "num_treatments": 0,
-    "causal_graph_edges": "11",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "37",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "CDH23-associated pituitary adenoma 5",
@@ -105309,10 +105309,12 @@ window.searchData = [
       "Generalized 3-Hz Spike-Wave on EEG",
       "Generalized-Onset Seizures",
       "Generalized Tonic-Clonic Seizures",
+      "Febrile Seizures (GABRG2 Subtype)",
       "Hypoglycorrhachia (GLUT1 Subset)",
       "Attention and Behavioral Comorbidity"
     ],
     "phenotype_categories": [
+      "Neurological",
       "Laboratory",
       "Behavioral"
     ],
@@ -105325,6 +105327,7 @@ window.searchData = [
       "HP:0010848",
       "HP:0002197",
       "HP:0002069",
+      "HP:0002373",
       "HP:0011972",
       "HP:0007018"
     ],
@@ -105348,7 +105351,7 @@ window.searchData = [
     ],
     "source_file": "Childhood_Absence_Epilepsy.yaml",
     "page_url": "../pages/disorders/Childhood_Absence_Epilepsy.html",
-    "num_phenotypes": 6,
+    "num_phenotypes": 7,
     "num_pathophysiology": 7,
     "num_genes": 5,
     "num_treatments": 4,
@@ -369153,8 +369156,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "8",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "35",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "PRKAG2 Cardiac Syndrome",
@@ -435533,8 +435536,8 @@ window.searchData = [
     "num_pathophysiology": 9,
     "num_genes": 0,
     "num_treatments": 6,
-    "causal_graph_edges": "18",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "24",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Secondary Hypertension",
@@ -506401,8 +506404,8 @@ window.searchMetrics = {
   "total_disorder_pages": 4578,
   "total_subtypes": 5681,
   "total_disorders_and_subtypes": 10259,
-  "total_unique_evidence_sources": 69670,
-  "total_unique_publications": 64913,
+  "total_unique_evidence_sources": 69671,
+  "total_unique_publications": 64914,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 325,
   "total_pathographs": 4573,
