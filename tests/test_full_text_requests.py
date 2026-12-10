@@ -25,7 +25,7 @@ def _cache(root: Path, stem: str, **frontmatter: object) -> None:
     (root / "references_cache" / f"{stem}.md").write_text(text)
 
 
-def _ev(ref: str, snippet: str | None, **request: str) -> dict:
+def _ev(ref: str, snippet: str | None, **request: object) -> dict:
     ev = {
         "reference": ref,
         "reference_title": f"Paper {ref}",
@@ -84,7 +84,15 @@ def tiny_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
             {
                 "name": "Seizures",
                 "evidence": [
-                    _ev("PMID:1", "gamma delta epsilon zeta", note="check Table 2"),
+                    _ev(
+                        "PMID:1",
+                        "gamma delta epsilon zeta",
+                        note="check Table 2",
+                        claims_to_check=[
+                            "Onset is before age 2",
+                            "Penetrance is complete",
+                        ],
+                    ),
                     _ev("PMID:1", "words that are not there at all"),
                     _ev("PMID:2", "omicron pi rho sigma"),
                     _ev("PMID:3", "omicron pi rho sigma"),
@@ -135,6 +143,8 @@ def test_request_carries_cache_join_and_claim(tiny_repo: Path) -> None:
     assert req.claim == "Seizures"
     assert req.note == "check Table 2"
     assert req.badge == "full text · gold OA · CC-BY"
+    assert req.claims_to_check == ["Onset is before age 2", "Penetrance is complete"]
+    assert ftr.request_rows([req])[0]["claims_to_check"] == req.claims_to_check
     assert (req.meta["journal"], req.meta["year"], req.meta["doi"]) == (
         "J Test",
         "2020",
@@ -165,6 +175,7 @@ def test_check_cli_prints_states_only(tiny_repo: Path) -> None:
     assert result.exit_code == 0, result.output
     assert "resolved (3)" in result.output
     assert "Resolved requests can be removed" in result.output
+    assert "      check: Onset is before age 2" in result.output
     assert "Tier" not in result.output
     assert "9 request(s): 3 resolved, 2 read, 1 refetch" in result.output
 
@@ -214,6 +225,14 @@ def test_schema_accepts_request_and_rejects_unknown_reason() -> None:
         **base, full_text_request={"reason": "FIND_SUPPORT", "status": "UNOBTAINABLE"}
     )
     assert ev.full_text_request.reason == "FIND_SUPPORT"
+    listed = EvidenceItem(
+        **base,
+        full_text_request={
+            "reason": "CHECK_FIGURES_TABLES",
+            "claims_to_check": ["a", "b"],
+        },
+    )
+    assert listed.full_text_request.claims_to_check == ["a", "b"]
     with pytest.raises(ValidationError):
         EvidenceItem(**base, full_text_request={"reason": "RESOLVED"})
     with pytest.raises(ValidationError):
@@ -231,10 +250,20 @@ def test_evidence_partial_renders_badge_and_request(tiny_repo: Path) -> None:
         "{% macro render_evidence(evidence_list, max_visible=3) %}"
         '{% include "_evidence.html.j2" %}{% endmacro %}{{ render_evidence(evs) }}'
     )
-    html = macro.render(evs=[_ev("PMID:1", "gamma delta", note="check Table 2")])
+    html = macro.render(
+        evs=[
+            _ev(
+                "PMID:1",
+                "gamma delta",
+                note="check Table 2",
+                claims_to_check=["Onset is early"],
+            )
+        ]
+    )
     assert '<span class="badge-full-text"' in html
     assert "full text · gold OA · CC-BY" in html
     assert "Full text requested: Verify snippet in context. check Table 2" in html
+    assert "<li>Check: Onset is early</li>" in html
 
 
 def test_frontmatter_the_validator_accepts_is_read(tiny_repo: Path) -> None:

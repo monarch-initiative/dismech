@@ -7,7 +7,10 @@
 
 An evidence item carries a ``full_text_request`` when its claim needs someone
 with the full text: to read the snippet in context, to find support the
-abstract lacks, or to check a figure or table. Only the request is stored.
+abstract lacks, or to check a figure or table. Its optional
+``claims_to_check`` lists the specific claims to check against the full text,
+each a target for an excerpt; they are printed under the request and passed to
+claimstore. Only the request is stored.
 Whether full text is available is never written into an entry; it is worked
 out from the reference's linkml-reference-validator cache entry
 (``content_type``, ``full_text_attempted``, ``full_text_declined``,
@@ -189,6 +192,7 @@ class Request:
     claim: str | None = None
     requested_by: str | None = None
     meta: dict | None = field(default=None, repr=False)
+    claims_to_check: list[str] = field(default_factory=list)
 
     @property
     def badge(self) -> str | None:
@@ -209,9 +213,11 @@ def iter_requests(data: Any, path: Path) -> Iterator[Request]:
 
     >>> doc = {"phenotypes": [{"name": "Seizures", "evidence": [
     ...     {"reference": "PMID:1", "snippet": "a quote",
-    ...      "full_text_request": {"reason": "FIND_SUPPORT", "note": "Table 2"}}]}]}
-    >>> [(r.where, r.reference, r.reason, r.claim, r.status) for r in iter_requests(doc, Path("x.yaml"))]
-    [('phenotypes[0].evidence[0]', 'PMID:1', 'FIND_SUPPORT', 'Seizures', 'OPEN')]
+    ...      "full_text_request": {"reason": "FIND_SUPPORT", "note": "Table 2",
+    ...                            "claims_to_check": ["Onset is before age 2"]}}]}]}
+    >>> [(r.where, r.reference, r.reason, r.claim, r.status, r.claims_to_check)
+    ...  for r in iter_requests(doc, Path("x.yaml"))]
+    [('phenotypes[0].evidence[0]', 'PMID:1', 'FIND_SUPPORT', 'Seizures', 'OPEN', ['Onset is before age 2'])]
     """
 
     def walk(node: Any, where: str, claim: str | None) -> Iterator[Request]:
@@ -230,6 +236,7 @@ def iter_requests(data: Any, path: Path) -> Iterator[Request]:
                     claim=claim,
                     requested_by=req.get("requested_by"),
                     meta=cached_meta(ref),
+                    claims_to_check=list(req.get("claims_to_check") or []),
                 )
             own = node.get("description") or node.get("name")
             here = own if isinstance(own, str) else claim
@@ -453,7 +460,7 @@ def request_rows(requests: list[Request]) -> list[dict]:
     ...             "a quote", "FIND_SUPPORT", "Table 2", "OPEN", claim="Seizures")
     >>> row = request_rows([r])[0]
     >>> sorted(row)
-    ['claim', 'location', 'note', 'reason', 'reference_id', 'snippet', 'target']
+    ['claim', 'claims_to_check', 'location', 'note', 'reason', 'reference_id', 'snippet', 'target']
     >>> row["target"].endswith("X.yaml"), row["location"]
     (True, 'phenotypes[0].evidence[0]')
     """
@@ -464,6 +471,7 @@ def request_rows(requests: list[Request]) -> list[dict]:
             "snippet": r.snippet,
             "reason": r.reason,
             "note": r.note,
+            "claims_to_check": r.claims_to_check,
             "target": f"dismech:{r.rel_path}",
             "location": r.where,
         }
@@ -626,6 +634,8 @@ def print_states(
             typer.echo(
                 f"  {req.reference}{badge}{in_cs}  {req.reason}  {req.rel_path}:{req.where}{cite}{note}"
             )
+            for claim in req.claims_to_check:
+                typer.echo(f"      check: {claim}")
     if by_state["resolved"]:
         typer.echo(
             "\nResolved requests can be removed: the snippet now validates against "

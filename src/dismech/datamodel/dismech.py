@@ -1,5 +1,5 @@
 # Auto generated from dismech.yaml by pythongen.py version: 0.0.1
-# Generation date: 2026-12-10T07:50:21
+# Generation date: 2026-12-10T08:56:05
 # Schema: dismech
 #
 # id: https://w3id.org/monarch-initiative/dismech
@@ -2584,6 +2584,7 @@ class FullTextRequest(YAMLRoot):
     reason: Union[str, "FullTextRequestReason"] = None
     note: Optional[str] = None
     requested_by: Optional[str] = None
+    claims_to_check: Optional[Union[str, list[str]]] = empty_list()
     status: Optional[Union[str, "FullTextRequestStatus"]] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
@@ -2597,6 +2598,10 @@ class FullTextRequest(YAMLRoot):
 
         if self.requested_by is not None and not isinstance(self.requested_by, str):
             self.requested_by = str(self.requested_by)
+
+        if not isinstance(self.claims_to_check, list):
+            self.claims_to_check = [self.claims_to_check] if self.claims_to_check is not None else []
+        self.claims_to_check = [v if isinstance(v, str) else str(v) for v in self.claims_to_check]
 
         if self.status is not None and not isinstance(self.status, FullTextRequestStatus):
             self.status = FullTextRequestStatus(self.status)
@@ -16229,6 +16234,9 @@ slots.fullTextRequest__note = Slot(uri=DISMECH.note, name="fullTextRequest__note
 
 slots.fullTextRequest__requested_by = Slot(uri=DISMECH.requested_by, name="fullTextRequest__requested_by", curie=DISMECH.curie('requested_by'),
                    model_uri=DISMECH.fullTextRequest__requested_by, domain=None, range=Optional[str])
+
+slots.fullTextRequest__claims_to_check = Slot(uri=DISMECH.claims_to_check, name="fullTextRequest__claims_to_check", curie=DISMECH.curie('claims_to_check'),
+                   model_uri=DISMECH.fullTextRequest__claims_to_check, domain=None, range=Optional[Union[str, list[str]]])
 
 slots.fullTextRequest__status = Slot(uri=DISMECH.status, name="fullTextRequest__status", curie=DISMECH.curie('status'),
                    model_uri=DISMECH.fullTextRequest__status, domain=None, range=Optional[Union[str, "FullTextRequestStatus"]])

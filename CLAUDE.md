@@ -4689,7 +4689,8 @@ When a claim needs someone with the full text — to read an abstract snippet in
 context, to find support the abstract lacks, or to check a figure or table —
 add a `full_text_request` to the evidence item (`reason`:
 `VERIFY_SNIPPET_IN_CONTEXT` / `FIND_SUPPORT` / `CHECK_FIGURES_TABLES`, plus
-`note` and optional `requested_by`). The shape is shared with mechmaker
+`note`, optional `requested_by`, and optional `claims_to_check`: a list of the
+specific claims to check against the full text, each a target for an excerpt). The shape is shared with mechmaker
 (mechmaker#122).
 
 - **Never record availability.** Whether full text is cached or open access is

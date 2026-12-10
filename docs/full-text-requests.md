@@ -19,6 +19,9 @@ evidence:
     reason: CHECK_FIGURES_TABLES     # or VERIFY_SNIPPET_IN_CONTEXT, FIND_SUPPORT
     note: The per-gene breakdown of growth hormone deficiency is in Table 2.
     requested_by: claude-code         # optional: a GitHub login or agent name
+    claims_to_check:                  # optional: specific claims to check
+    - Growth hormone deficiency affects about half of the children in the NCI cohort.
+    - The deficiency is reported for FANCA and FANCC alike.
 ```
 
 | `reason` | Use when |
@@ -26,6 +29,12 @@ evidence:
 | `VERIFY_SNIPPET_IN_CONTEXT` | the snippet is from the abstract, and someone should read it in context to confirm it says what the claim needs |
 | `FIND_SUPPORT` | the abstract does not support the claim, and the full text probably does |
 | `CHECK_FIGURES_TABLES` | the claim rests on a figure or table |
+
+`claims_to_check` lists specific claims that the person with the full text
+should check against it, one per entry. Each is a target for an excerpt.
+`just full-text-requests` prints them under the request, the rendered page
+lists them, and tier 3 passes them to claimstore. There, each claim goes on the
+curation worklist as its own excerpt target.
 
 `status` is `OPEN` (the default; leave it out) or `UNOBTAINABLE`, which marks a
 request no one can fill so the target stops retrying it. There is no `RESOLVED`
@@ -92,7 +101,7 @@ to, and ends by listing each tier it skipped and why.
    PDF obtained through institutional access is added to Zotero first. The
    The claimstore clone must be clean and fast-forward to its upstream, or the
    tier is skipped with the reason. The target writes the open requests (reference id, claim, snippet, reason, note,
-   target file) to `tmp/` and runs claimstore's `just ingest-requests` on them.
+   `claims_to_check`, target file) to `tmp/` and runs claimstore's `just ingest-requests` on them.
    That deposits each PDF and its Markdown into claimstore, adds each snippet
    found in the full text as an excerpt carrying the request's claim, and writes
    the rest to a worklist for a curator. The target then runs claimstore's
@@ -116,3 +125,11 @@ claimstore cannot write an excerpt for a request with no snippet
 worklist with the reason. A curator with claimstore access reads the full text,
 writes an excerpt for the claim in `claimstore/excerpts/<REF>.yaml`, runs
 `just validate` there, and then `just full-text-requests` here picks it up.
+
+## Migration notes
+
+The slot is new and optional, so no existing entry changes. `claims_to_check`
+was added to the shared contract after the first version of the slot. A request
+written without it stays valid, and a request that names its claims in `note`
+can move them into `claims_to_check`, one claim per entry. The field name and
+shape match the mechmaker template and ai-gene-review.

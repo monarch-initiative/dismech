@@ -15176,6 +15176,9 @@ class FullTextRequest(ConfiguredBaseModel):
     reason: FullTextRequestReason = Field(default=..., description="""What the full text is needed for.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FullTextRequest']} })
     note: Optional[str] = Field(default=None, description="""What to look for, in a sentence.""", json_schema_extra = { "linkml_meta": {'domain_of': ['GeneSetAssociation', 'FullTextRequest']} })
     requested_by: Optional[str] = Field(default=None, description="""GitHub login of the person, or harness name of the agent, who asked.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FullTextRequest']} })
+    claims_to_check: Optional[list[str]] = Field(default=None, description="""Specific claims the curator or agent with the full text should check against it, one per entry. Each is a target for an excerpt.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FullTextRequest'],
+         'examples': [{'value': 'Growth hormone deficiency affects about half of the '
+                                'children in the NCI cohort.'}]} })
     status: Optional[FullTextRequestStatus] = Field(default=None, description="""OPEN, or UNOBTAINABLE once no one can get the full text, so it is not retried. Absent means OPEN.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ClinicalTrial',
                        'FullTextRequest',
                        'AlgorithmValidationStatus',
