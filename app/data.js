@@ -56951,6 +56951,85 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "BRCA2-Related Cancer Predisposition",
+    "disease_id": "MONDO:0700269",
+    "category": "Mendelian",
+    "parents": [
+      "Hereditary neoplastic syndrome"
+    ],
+    "creation_date": "2026-12-10T03:15:31Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "An autosomal dominant hereditary cancer predisposition caused by heterozygous germline loss-of-function variants in BRCA2, the mediator that loads and stabilizes the RAD51 recombinase on DNA and so is required for homologous-recombination repair of DNA double-strand breaks and for protection of stalled replication forks. Female breast cancer is the dominant manifestation (cumulative risk to age 80 of 69% in the prospective consortium cohort), with an ovarian cancer risk of 17%, well below that of BRCA1 carriers; male breast, prostate, pancreatic and stomach cancers are also elevated. Penetrance is incomplete and age-dependent and is modified by family history, variant position and polygenic background. Tumorigenesis needs loss of the remaining wild-type allele, and the resulting homologous-recombination deficiency is also the tumour's vulnerability to PARP inhibition, which reversion mutations restoring the BRCA2 reading frame overcome. ClinGen lumps the BRCA2-associated cancers into this single gene-disease entity on the grounds that they share molecular mechanism and inheritance pattern. The entry covers the monoallelic, adult-onset predisposition only; biallelic BRCA2 causes Fanconi anemia complementation group D1, a separate recessive childhood disease that ClinGen curates separately and that dismech curates in Fanconi_Anemia.",
+    "pathophysiology": [
+      "Germline BRCA2 Loss of Function",
+      "Somatic BRCA2 Second-Hit Inactivation",
+      "Failure of RAD51 Loading and Homologous Recombination",
+      "Loss of Stalled Replication Fork Protection",
+      "Homologous Recombination Deficiency and Genomic Instability",
+      "Clonal Expansion and Tumor Initiation",
+      "PARP-Inhibitor Sensitivity",
+      "BRCA2 Reversion-Mediated Therapy Resistance"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "double-strand break repair via homologous recombination",
+      "protection of stalled replication forks from MRE11-mediated nascent strand degradation",
+      "DNA repair"
+    ],
+    "phenotypes": [
+      "Breast carcinoma",
+      "Ovarian carcinoma",
+      "Male breast cancer",
+      "Prostate cancer",
+      "Pancreatic cancer",
+      "Stomach cancer",
+      "Melanoma"
+    ],
+    "phenotype_categories": [
+      "Neoplastic"
+    ],
+    "phenotype_hpo_categories": [
+      "Breast",
+      "Digestive",
+      "Genitourinary",
+      "Neoplasm"
+    ],
+    "phenotype_ids": [
+      "HP:0003002",
+      "HP:0025318",
+      "HP:0012125",
+      "HP:0002894",
+      "HP:0012126",
+      "HP:0002861"
+    ],
+    "frequencies": [
+      "FREQUENT"
+    ],
+    "genes": [
+      "BRCA2"
+    ],
+    "treatments": [
+      "PARP-inhibitor therapy",
+      "Risk-reducing salpingo-oophorectomy",
+      "Risk-reducing mastectomy",
+      "Breast cancer surveillance",
+      "Prostate cancer screening",
+      "Genetic counseling and cascade testing"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "BRCA2-Related_Cancer_Predisposition.yaml",
+    "page_url": "../pages/disorders/BRCA2-Related_Cancer_Predisposition.html",
+    "num_phenotypes": 7,
+    "num_pathophysiology": 8,
+    "num_genes": 1,
+    "num_treatments": 6,
+    "causal_graph_edges": "24",
+    "causal_graph_longest_path": "7"
+  },
+  {
     "name": "BRCA-Mutant Prostate Cancer",
     "disease_id": "MONDO:0008315",
     "category": "",
@@ -119007,8 +119086,8 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "10",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "19",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Combined Oxidative Phosphorylation Defect Type 4",
@@ -200277,13 +200356,16 @@ window.searchData = [
     "subtypes": [
       "Classic Galactosemia",
       "Galactokinase Deficiency",
-      "Epimerase Deficiency"
+      "Epimerase Deficiency",
+      "Mutarotase Deficiency"
     ],
-    "description": "Galactosemia is an inborn error of galactose metabolism caused by deficiency of one of three enzymes in the Leloir pathway: galactose-1-phosphate uridyltransferase (GALT, classic galactosemia), galactokinase (GALK), or UDP-galactose-4-epimerase (GALE). Classic galactosemia (GALT deficiency) is the most severe form, presenting in neonates with feeding difficulties, failure to thrive, hepatomegaly, jaundice, and increased susceptibility to E. coli sepsis. Early dietary restriction of galactose prevents acute toxicity but long-term complications including cognitive impairment, speech disorders, and premature ovarian insufficiency may still occur.\n",
+    "description": "Galactosemia is an inborn error of galactose metabolism caused by deficiency of one of four enzymes in the Leloir pathway: galactose-1-phosphate uridyltransferase (GALT, classic galactosemia or type I), galactokinase (GALK1, type II), UDP-galactose-4-epimerase (GALE, type III), or galactose mutarotase (GALM, type IV, described in 2019). Classic galactosemia (GALT deficiency) is the most severe form, presenting in neonates with feeding difficulties, failure to thrive, hepatomegaly, jaundice, and increased susceptibility to E. coli sepsis. Early dietary restriction of galactose prevents acute toxicity but long-term complications including cognitive impairment, speech disorders, and premature ovarian insufficiency may still occur. The generalized form of epimerase deficiency resembles classic galactosemia, while the peripheral form is usually clinically silent. Galactokinase and mutarotase deficiencies act upstream of galactose-1-phosphate: free galactose accumulates and is reduced to galactitol, so cataract is the consistent manifestation, mutarotase deficiency being the milder of the two.\n",
     "pathophysiology": [
       "GALT Deficiency in the Leloir Pathway",
       "GALK1 galactokinase deficiency",
       "GALE UDP-galactose epimerase deficiency",
+      "GALM galactose mutarotase deficiency",
+      "Free galactose accumulation",
       "Galactose-1-phosphate accumulation",
       "UDP-hexose depletion",
       "Impaired Glycosylation",
@@ -200311,19 +200393,30 @@ window.searchData = [
       "E. coli sepsis",
       "Intellectual disability",
       "Speech disorders",
+      "Dysarthria",
       "Premature ovarian insufficiency",
       "Tremor",
       "Reduced bone mineral density",
       "Dystonia",
       "Hypoglycemia",
       "Renal tubular dysfunction",
+      "Aminoaciduria",
       "Hypotonia",
-      "Coagulopathy"
+      "Coagulopathy",
+      "Feeding difficulties",
+      "Vomiting",
+      "Global developmental delay",
+      "Sensorineural hearing loss",
+      "Short stature",
+      "Elevated hepatic transaminases",
+      "Encephalopathy",
+      "Pseudotumor cerebri"
     ],
     "phenotype_categories": [],
     "phenotype_hpo_categories": [
       "Blood",
       "Digestive",
+      "Ear",
       "Eye",
       "Genitourinary",
       "Growth",
@@ -200341,44 +200434,60 @@ window.searchData = [
       "HP:0040187",
       "HP:0001249",
       "HP:0002167",
+      "HP:0001260",
       "HP:0008209",
       "HP:0001337",
       "HP:0004349",
       "HP:0001332",
       "HP:0001943",
       "HP:0000124",
+      "HP:0003355",
       "HP:0001252",
-      "HP:0001892"
+      "HP:0001892",
+      "HP:0011968",
+      "HP:0002013",
+      "HP:0001263",
+      "HP:0000407",
+      "HP:0004322",
+      "HP:0002910",
+      "HP:0001298",
+      "HP:0002516"
     ],
     "frequencies": [
       "FREQUENT",
       "OCCASIONAL",
-      "VERY_FREQUENT"
+      "VERY_FREQUENT",
+      "VERY_RARE"
     ],
     "genes": [
       "GALT variants (Classic galactosemia)",
       "GALK1 variants (Galactokinase deficiency)",
-      "GALE variants (Epimerase deficiency)"
+      "GALE variants (Epimerase deficiency)",
+      "GALM variants (Mutarotase deficiency)"
     ],
     "treatments": [
       "Galactose-restricted diet",
       "Calcium, vitamin K1, and vitamin D3 supplementation",
       "Hormone replacement therapy",
-      "Speech therapy"
+      "Speech therapy",
+      "Cataract surgery"
     ],
     "environmental": [],
     "biochemical": [
       "Erythrocyte galactose-1-phosphate",
       "Erythrocyte GALT enzyme activity",
-      "Urinary galactitol"
+      "Urinary galactitol",
+      "Blood galactose",
+      "Erythrocyte galactokinase activity",
+      "Erythrocyte GALE enzyme activity"
     ],
     "source_file": "Galactosemia.yaml",
     "page_url": "../pages/disorders/Galactosemia.html",
-    "num_phenotypes": 15,
-    "num_pathophysiology": 12,
-    "num_genes": 3,
-    "num_treatments": 4,
-    "causal_graph_edges": "39",
+    "num_phenotypes": 25,
+    "num_pathophysiology": 14,
+    "num_genes": 4,
+    "num_treatments": 5,
+    "causal_graph_edges": "52",
     "causal_graph_longest_path": "4"
   },
   {
@@ -252307,8 +252416,8 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "19",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "30",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Immunodeficiency 64",
@@ -255403,27 +255512,38 @@ window.searchData = [
     "creation_date": "2026-06-17T22:30:00Z",
     "updated_date": null,
     "subtypes": [
+      "Congenital BASD",
       "BASD Type 1",
       "BASD Type 2",
       "BASD Type 3",
       "BASD Type 4",
+      "BASD Type 5",
+      "BASD Type 6",
       "CTX",
       "Bile acid conjugation defect 1"
     ],
-    "description": "Inborn disorders of bile acid synthesis (also called inborn errors of bile acid metabolism, IEBAM, or bile acid synthesis disorders, BASD) are a group of rare autosomal recessive genetic defects of the enzymes required to convert cholesterol into the primary bile acids cholic acid (CA) and chenodeoxycholic acid (CDCA). Each subtype is caused by deficiency of a specific enzyme in the hepatic bile acid synthetic pathway (e.g., HSD3B7, AKR1D1, CYP7B1, CYP27A1, AMACR) or in the final amidation/conjugation steps (BAAT, SLC27A5). Loss of enzyme activity produces two convergent consequences: failure to synthesize normal primary bile acids (impairing bile flow and intestinal fat and fat-soluble vitamin absorption) and accumulation of atypical, hepatotoxic and cholestatic C27 bile acid intermediates. Most subtypes present in the neonatal or infantile period with cholestasis that is characteristically accompanied by normal serum gamma-glutamyltransferase (GGT) and normal or low serum total bile acids, often without pruritus, a pattern that distinguishes them from biliary atresia and other cholestatic disorders. Some subtypes (AMACR, CYP7B1) also produce later-onset neurologic disease. Critically, most subtypes are treatable with oral primary bile acid replacement (cholic acid, FDA-approved; chenodeoxycholic acid), which suppresses production of toxic intermediates, restores bile flow, and can prevent progression to cirrhosis and liver failure. One enzyme-specific member, cerebrotendinous xanthomatosis (sterol 27-hydroxylase / CYP27A1 deficiency), is curated separately in dismech as its own entry.\n",
+    "description": "Inborn disorders of bile acid synthesis (also called inborn errors of bile acid metabolism, IEBAM, or bile acid synthesis disorders, BASD) are a group of rare autosomal recessive genetic defects of the enzymes required to convert cholesterol into the primary bile acids cholic acid (CA) and chenodeoxycholic acid (CDCA). Each subtype is caused by deficiency of one step of the hepatic pathway: modification of the sterol nucleus (HSD3B7, AKR1D1), oxysterol 7alpha-hydroxylation in the acidic pathway (CYP7B1), side-chain oxidation (CYP27A1, and the peroxisomal AMACR, ABCD3 and ACOX2 steps), or the final amidation with glycine or taurine (BAAT). Six of these, BASD types 1 to 6, form OMIM's congenital bile acid synthesis defect phenotypic series (PS607765) and are grouped here under one intermediate subtype. Loss of enzyme activity produces two convergent consequences: failure to synthesize normal primary bile acids (impairing bile flow and intestinal fat and fat-soluble vitamin absorption) and accumulation of atypical, hepatotoxic and cholestatic bile acid intermediates upstream of the block. Most subtypes present in the neonatal or infantile period with cholestasis that is characteristically accompanied by normal serum gamma-glutamyltransferase (GGT) and normal or low serum total bile acids, often without pruritus, a pattern that distinguishes them from biliary atresia and other cholestatic disorders. The deficient bile acid pool also causes fat-soluble vitamin deficiency, with rickets, vitamin K-dependent bleeding and, from vitamin E deficiency, hyporeflexia. AMACR deficiency also causes adult-onset neurologic disease, and CYP7B1 variants also cause the allelic hereditary spastic paraplegia SPG5. Most subtypes are treatable with oral primary bile acid replacement (cholic acid, FDA-approved; chenodeoxycholic acid), which suppresses production of toxic intermediates, restores bile flow, and can prevent progression to cirrhosis and liver failure. Cerebrotendinous xanthomatosis (CYP27A1), AMACR deficiency (BASD type 4) and ABCD3 deficiency (BASD type 5) are curated as their own dismech entries and appear here as pointer subtypes.\n",
     "pathophysiology": [
+      "Germline HSD3B7 Loss-of-Function Variants",
+      "Germline AKR1D1 Loss-of-Function Variants",
+      "Germline CYP7B1 Loss-of-Function Variants",
+      "Germline AMACR Loss-of-Function Variants",
+      "Germline BAAT Loss-of-Function Variants",
       "Hepatic Bile Acid Synthetic Enzyme Deficiency",
       "Loss of Primary Bile Acids and Accumulation of Toxic Intermediates",
       "Cholestasis and Progressive Liver Injury",
+      "Fat-Soluble Vitamin Deficiency",
       "Fat and Fat-Soluble Vitamin Malabsorption"
     ],
     "cell_types": [
       "Hepatocyte",
-      "Cholangiocyte"
+      "Cholangiocyte",
+      "Enterocyte"
     ],
     "cell_type_ids": [
       "CL:0000182",
-      "CL:1000488"
+      "CL:1000488",
+      "CL:0000584"
     ],
     "biological_processes": [
       "Bile acid biosynthetic process",
@@ -255438,19 +255558,36 @@ window.searchData = [
       "Failure to thrive",
       "Abnormal bleeding",
       "Hepatic cirrhosis",
+      "Hepatic failure",
+      "Hepatosplenomegaly",
+      "Giant cell hepatitis",
+      "Extramedullary hematopoiesis",
+      "Rickets",
+      "Decreased circulating vitamin E concentration",
+      "Hyporeflexia",
+      "Renal cyst",
       "Peripheral neuropathy",
-      "Spastic paraplegia",
       "Rod-cone dystrophy"
     ],
     "phenotype_categories": [
+      "Hepatic",
+      "Laboratory",
+      "Gastrointestinal",
+      "Growth",
+      "Hematologic",
+      "Skeletal",
       "Neurologic",
+      "Renal",
       "Ophthalmologic"
     ],
     "phenotype_hpo_categories": [
       "Blood",
+      "Cardiovascular",
       "Digestive",
       "Eye",
+      "Genitourinary",
       "Growth",
+      "Immune",
       "Integument",
       "Metabolism",
       "Musculoskeletal",
@@ -255465,12 +255602,26 @@ window.searchData = [
       "HP:0001508",
       "HP:0001892",
       "HP:0001394",
+      "HP:0001399",
+      "HP:0001433",
+      "HP:0200084",
+      "HP:0001978",
+      "HP:0002748",
+      "HP:0100513",
+      "HP:0001265",
+      "HP:0000107",
       "HP:0009830",
-      "HP:0001258",
       "HP:0000510"
     ],
     "frequencies": [],
-    "genes": [],
+    "genes": [
+      "HSD3B7 loss-of-function variants",
+      "AKR1D1 loss-of-function variants",
+      "CYP7B1 loss-of-function variants",
+      "AMACR loss-of-function variants",
+      "BAAT loss-of-function variants",
+      "SLC27A5"
+    ],
     "treatments": [
       "Cholic Acid Replacement",
       "Chenodeoxycholic Acid Replacement",
@@ -255479,15 +255630,21 @@ window.searchData = [
       "Liver Transplantation"
     ],
     "environmental": [],
-    "biochemical": [],
+    "biochemical": [
+      "Serum total bile acids",
+      "Urinary 3beta-hydroxy-Delta5 bile acids",
+      "Urinary 3-oxo-Delta4 bile acids",
+      "3beta-hydroxy-5-cholenoic acid",
+      "Glycine and taurine bile acid conjugates"
+    ],
     "source_file": "Inborn_Disorder_of_Bile_Acid_Synthesis.yaml",
     "page_url": "../pages/disorders/Inborn_Disorder_of_Bile_Acid_Synthesis.html",
-    "num_phenotypes": 11,
-    "num_pathophysiology": 4,
-    "num_genes": 0,
+    "num_phenotypes": 18,
+    "num_pathophysiology": 10,
+    "num_genes": 6,
     "num_treatments": 5,
-    "causal_graph_edges": "4",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "41",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Inborn Disorder of Cobalamin Metabolism and Transport",
@@ -304654,6 +304811,111 @@ window.searchData = [
     "causal_graph_longest_path": "10"
   },
   {
+    "name": "Manitoba Oculotrichoanal Syndrome",
+    "disease_id": "MONDO:0009560",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-10T00:20:04Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "An autosomal recessive multiple congenital malformation syndrome caused by biallelic loss-of-function variants in FREM1, which encodes an extracellular matrix protein of epithelial basement membranes. The cardinal findings are a wedge-shaped extension of the anterior hairline toward the ipsilateral eye, a spectrum of eyelid and ocular surface malformations ranging from upper eyelid coloboma to cryptophthalmos, a broad or bifid nasal tip, anal stenosis or anterior displacement of the anus, and omphalocele or umbilical hernia. The syndrome was first delineated in the Oji-Cree population of the Island Lake region of northern Manitoba, Canada. Growth and psychomotor development are reported as normal, which distinguishes it from Fraser syndrome, the more severe disorder of the same FRAS/FREM protein complex.",
+    "pathophysiology": [
+      "Biallelic FREM1 Loss of Function",
+      "Loss of FREM1 from the Epithelial Basement Membrane",
+      "Failure of Embryonic Epidermal Adhesion",
+      "Failure of Eyelid Formation and Ocular Surface Epithelial Development",
+      "Impaired Midline Facial Morphogenesis",
+      "Disrupted Structural Development of the Lower Gastrointestinal Tract"
+    ],
+    "cell_types": [
+      "epidermal keratinocyte",
+      "corneal epithelial cell",
+      "conjunctival epithelial cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000312",
+      "CL:0000575",
+      "CL:1000432"
+    ],
+    "biological_processes": [
+      "epidermal cell-matrix adhesion",
+      "eyelid development",
+      "face morphogenesis",
+      "structural development of the lower gastrointestinal tract"
+    ],
+    "phenotypes": [
+      "Aberrant Anterior Hairline",
+      "Absent or Interrupted Eyebrow",
+      "Upper Eyelid Coloboma",
+      "Cryptophthalmos",
+      "Anophthalmia",
+      "Microphthalmia",
+      "Symblepharon",
+      "Corneal Opacity",
+      "Bifid Nasal Tip",
+      "Broad Nasal Tip",
+      "Hypertelorism",
+      "Anal Stenosis",
+      "Anteriorly Placed Anus",
+      "Omphalocele",
+      "Umbilical Hernia"
+    ],
+    "phenotype_categories": [
+      "Integumentary",
+      "Ocular",
+      "Craniofacial",
+      "Digestive",
+      "Abdominal Wall"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Eye",
+      "Head and Neck",
+      "Integument",
+      "Musculoskeletal"
+    ],
+    "phenotype_ids": [
+      "HP:0005325",
+      "HP:0100840",
+      "HP:0000636",
+      "HP:0001126",
+      "HP:0000528",
+      "HP:0000568",
+      "HP:0430007",
+      "HP:0007957",
+      "HP:0000456",
+      "HP:0000455",
+      "HP:0000316",
+      "HP:0002025",
+      "HP:0001545",
+      "HP:0001539",
+      "HP:0001537"
+    ],
+    "frequencies": [],
+    "genes": [
+      "FREM1"
+    ],
+    "treatments": [
+      "Ocular Surface Lubrication",
+      "Eyelid Synechia Release and Coloboma Repair",
+      "Surgery or Prosthesis for Anophthalmia and Cryptophthalmos",
+      "Rhinoplasty",
+      "Anal Dilation",
+      "Abdominal Wall Defect Repair",
+      "Genetic Counseling"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Manitoba_Oculotrichoanal_Syndrome.yaml",
+    "page_url": "../pages/disorders/Manitoba_Oculotrichoanal_Syndrome.html",
+    "num_phenotypes": 15,
+    "num_pathophysiology": 6,
+    "num_genes": 1,
+    "num_treatments": 7,
+    "causal_graph_edges": "34",
+    "causal_graph_longest_path": "6"
+  },
+  {
     "name": "Mannose-binding Lectin Deficiency",
     "disease_id": "MONDO:0013714",
     "category": "Mendelian",
@@ -335177,6 +335439,84 @@ window.searchData = [
     "causal_graph_longest_path": "5"
   },
   {
+    "name": "NR3C2-Related Early-Onset Hypertension With Exacerbation in Pregnancy",
+    "disease_id": "MONDO:0011517",
+    "category": "Mendelian",
+    "parents": [
+      "Autosomal dominant disease",
+      "Monogenic hypertension"
+    ],
+    "creation_date": "2026-12-09T23:08:30Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "A rare autosomal dominant form of monogenic hypertension caused by a gain-of-function missense variant in NR3C2, which encodes the mineralocorticoid receptor. The variant distorts the receptor's ligand-binding pocket so that steroids lacking a 21-hydroxyl group, which normally antagonise the receptor, become agonists, and the receptor is also constitutively active. Affected members of the single genotyped kindred had severe hypertension before the age of 20 years with low renin and low aldosterone, and the two women who were pregnant had severe exacerbation of hypertension attributed to high gestational progesterone.",
+    "pathophysiology": [
+      "NR3C2 Ser810Leu Gain-of-Function Variant",
+      "Mineralocorticoid Receptor Ligand-Binding Pocket Distortion",
+      "Broadened Mineralocorticoid Receptor Ligand Specificity",
+      "Progesterone Activation of the Mutant Receptor in Pregnancy",
+      "Cortisone Activation of the Mutant Receptor in the Distal Nephron",
+      "Constitutive Mineralocorticoid Receptor Signaling in the Distal Nephron",
+      "Increased Distal Nephron Sodium Reabsorption",
+      "Renal Potassium Wasting",
+      "Suppressed Renin-Angiotensin-Aldosterone Axis"
+    ],
+    "cell_types": [
+      "kidney collecting duct principal cell"
+    ],
+    "cell_type_ids": [
+      "CL:1001431"
+    ],
+    "biological_processes": [
+      "mineralocorticoid receptor signaling in the distal nephron",
+      "renal sodium ion absorption",
+      "renin-angiotensin regulation of aldosterone production"
+    ],
+    "phenotypes": [
+      "Severe early-onset hypertension",
+      "Severe hypertension in pregnancy",
+      "Hypokalemia",
+      "Decreased circulating renin concentration",
+      "Decreased circulating aldosterone concentration"
+    ],
+    "phenotype_categories": [
+      "Cardiovascular",
+      "Biochemical"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Endocrine",
+      "Metabolism"
+    ],
+    "phenotype_ids": [
+      "HP:0000822",
+      "HP:0002900",
+      "HP:0003351",
+      "HP:0004319"
+    ],
+    "frequencies": [],
+    "genes": [
+      "NR3C2"
+    ],
+    "treatments": [
+      "Amiloride",
+      "Potassium replacement",
+      "Steroidal mineralocorticoid receptor antagonists",
+      "Delivery",
+      "Genetic counselling"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "NR3C2-Related_Early-Onset_Hypertension_With_Exacerbation_in_Pregnancy.yaml",
+    "page_url": "../pages/disorders/NR3C2-Related_Early-Onset_Hypertension_With_Exacerbation_in_Pregnancy.html",
+    "num_phenotypes": 5,
+    "num_pathophysiology": 9,
+    "num_genes": 1,
+    "num_treatments": 5,
+    "causal_graph_edges": "21",
+    "causal_graph_longest_path": "9"
+  },
+  {
     "name": "NR5A1-related sex development disorder",
     "disease_id": "MONDO:1060211",
     "category": "Mendelian",
@@ -337520,8 +337860,8 @@ window.searchData = [
     "num_pathophysiology": 10,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "12",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "28",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Neonatal Lupus Erythematosus",
@@ -348832,6 +349172,102 @@ window.searchData = [
     "num_treatments": 2,
     "causal_graph_edges": "15",
     "causal_graph_longest_path": "5"
+  },
+  {
+    "name": "Nevus Comedonicus",
+    "disease_id": "MONDO:0014873",
+    "category": "Genetic",
+    "parents": [
+      "Epidermal nevus syndrome"
+    ],
+    "creation_date": "2026-12-10T03:15:31Z",
+    "updated_date": null,
+    "subtypes": [
+      "Isolated NC",
+      "NC Syndrome"
+    ],
+    "description": "A mosaic developmental anomaly of the pilosebaceous unit in which grouped, often linear comedones (dilated follicular openings filled with keratin plugs) form in a segmental distribution, present from birth or appearing in childhood. Lesions can become inflamed and cystic. In genotyped cases the cause is a post-zygotic gain-of-function variant in NEK9, a NIMA-family protein kinase, found in lesional tissue: the variants increase NEK9 activation loop phosphorylation, and lesional follicles lose follicular differentiation markers and express an interfollicular keratin, so the follicle makes epidermal-type keratin plugs instead of a hair. When the mutant clone also reaches non-cutaneous lineages, nevus comedonicus is accompanied by ocular, skeletal and central nervous system anomalies, most typically an ipsilateral congenital cataract and digit malformations; this combination is nevus comedonicus syndrome. The isolated and syndromic forms are curated here as one entry with two subtypes, because the same NEK9 mechanism is documented in both and the extent of the clone, not a different cause, separates them. Fewer than 50 syndromic cases have been published. The disease is sporadic and is not transmitted through the germline as far as is reported.",
+    "pathophysiology": [
+      "Post-Zygotic NEK9 Gain-of-Function Variant",
+      "Increased NEK9 Kinase Activation",
+      "Disrupted Hair Follicle Differentiation",
+      "Comedo Formation in Dilated Follicular Infundibula",
+      "Extracutaneous Contribution of the NEK9-Mutant Clone"
+    ],
+    "cell_types": [
+      "hair follicle cell",
+      "keratinocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0002559",
+      "CL:0000312"
+    ],
+    "biological_processes": [
+      "follicular keratinocyte differentiation"
+    ],
+    "phenotypes": [
+      "Nevus comedonicus",
+      "Inflammatory acne cysts",
+      "Secondary cutaneous neoplasms",
+      "Congenital cataract",
+      "Malformations of fingers and toes",
+      "Skeletal anomalies",
+      "Central nervous system anomalies",
+      "Congenital pulmonary airway malformation",
+      "Internal carotid artery aneurysm"
+    ],
+    "phenotype_categories": [
+      "Dermatologic",
+      "Ophthalmologic",
+      "Skeletal",
+      "Neurological",
+      "Respiratory",
+      "Cardiovascular"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Eye",
+      "Immune",
+      "Integument",
+      "Limbs",
+      "Musculoskeletal",
+      "Neoplasm",
+      "Nervous System",
+      "Prenatal and Birth",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0020154",
+      "HP:0001061",
+      "HP:0008069",
+      "HP:0000519",
+      "HP:0011297",
+      "HP:0000924",
+      "HP:0002011",
+      "HP:0010959",
+      "HP:0004944"
+    ],
+    "frequencies": [
+      "OBLIGATE"
+    ],
+    "genes": [
+      "NEK9"
+    ],
+    "treatments": [
+      "Surgical excision",
+      "Laser therapy",
+      "Topical therapy"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Nevus_Comedonicus.yaml",
+    "page_url": "../pages/disorders/Nevus_Comedonicus.html",
+    "num_phenotypes": 9,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 3,
+    "causal_graph_edges": "19",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Nevus of Ota",
@@ -394991,9 +395427,16 @@ window.searchData = [
       "Liver Transplantation",
       "Kidney Transplantation",
       "Dialysis",
-      "Hydration and Citrate Supplementation"
+      "Hyperhydration",
+      "Citrate Supplementation"
     ],
-    "environmental": [],
+    "environmental": [
+      "Intravascular volume depletion",
+      "High-dose NSAIDs and other drugs that can compromise kidney function",
+      "Vitamin C intake above the recommended daily allowance",
+      "Loop diuretics",
+      "Large intake of oxalate-rich foods"
+    ],
     "biochemical": [
       "Urinary oxalate excretion",
       "Plasma oxalate",
@@ -395004,8 +395447,8 @@ window.searchData = [
     "num_phenotypes": 11,
     "num_pathophysiology": 5,
     "num_genes": 1,
-    "num_treatments": 7,
-    "causal_graph_edges": "28",
+    "num_treatments": 8,
+    "causal_graph_edges": "31",
     "causal_graph_longest_path": "7"
   },
   {
@@ -441923,8 +442366,8 @@ window.searchData = [
     "num_pathophysiology": 10,
     "num_genes": 2,
     "num_treatments": 6,
-    "causal_graph_edges": "16",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "28",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Sjogren-Larsson Syndrome",
@@ -505123,19 +505566,19 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4568,
-  "total_subtypes": 5675,
-  "total_disorders_and_subtypes": 10243,
-  "total_unique_evidence_sources": 69457,
-  "total_unique_publications": 64725,
+  "total_disorder_pages": 4572,
+  "total_subtypes": 5681,
+  "total_disorders_and_subtypes": 10253,
+  "total_unique_evidence_sources": 69538,
+  "total_unique_publications": 64794,
   "total_unique_disease_categories": 60,
-  "total_unique_phenotype_categories": 324,
-  "total_pathographs": 4563,
-  "total_unique_pathological_events": 29878,
+  "total_unique_phenotype_categories": 325,
+  "total_pathographs": 4567,
+  "total_unique_pathological_events": 29909,
   "total_modules": 247,
-  "total_research_reports": 4667,
+  "total_research_reports": 4671,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 225
+  "total_groupings": 226
 };
 window.dispatchEvent(new Event('searchDataReady'));
