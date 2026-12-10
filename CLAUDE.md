@@ -496,6 +496,12 @@ Rules:
   `docs/reports/` for analysis reports, `docs/research/` for research provenance,
   `docs/curation-notes/` for per-disease curation notes). Everything under `docs/`
   should also be surfaced in the `mkdocs.yml` nav.
+- **A standalone HTML explainer goes in `docs/explainers/<slug>.html`**, only
+  when the layout carries meaning Markdown cannot (a flow board, a diagram);
+  text, tables and code stay Markdown. It must be one self-contained full
+  document under 300 KB (wrap a claude.ai artifact: doctype, charset,
+  viewport, `<title>`), with an entry on `docs/explainers/index.md`.
+  `just check-explainers` gates it; the conventions are on that index page.
 - **Everything under `docs/` is written for a human reader, never for another
   agent or a future session of yourself.** This holds even in
   `docs/superpowers/`, whose *subject* is agent investigations — the audience
@@ -5105,6 +5111,7 @@ as evidence `snippet:` values.
 | `ICEES:` | ICEES Knowledge Graph (KGX, RENCI/UNC) | One record per disease/phenotype comorbidity pair (MONDO/HP both sides), with per-cohort chi-square rows | ICEES terms |
 | `NCIT:` | NCI Thesaurus selected predicate edges (via OAK `sqlite:obo:ncit`) | One record per subject carrying a selected predicate; currently `NCIT:P302` (Accepted_Therapeutic_Use_For), 796 drug→indication assertions | NCIT terms |
 | `ICTRP:` | WHO International Clinical Trials Registry Platform search portal | One record per trial, fetched per identifier on demand (no bulk file) | WHO ICTRP terms |
+| `IMPC:` | IMPC per-release reports (significant calls, phenotyping coverage, viability), pinned by `data/impc/MANIFEST.yaml` | One record per mouse gene (`IMPC:MGI:<n>`), built on demand for cited genes | CC BY 4.0 |
 | `GCST:` | NHGRI-EBI GWAS Catalog REST API v2 | One record per study, fetched per accession on demand (no bulk file); stamped with the Catalog data release | CC0 for recent studies; EMBL-EBI terms otherwise |
 | `OECDTG:` | OECD Test Guideline PDFs, pinned by sha256 in `data/oecd_tg/MANIFEST.yaml` | One record per guideline; currently TG 442D, 51 paragraphs — the General Introduction plus each appendix's `Initial Considerations` and `Principle of the Test` | CC BY 4.0 |
 
@@ -5161,6 +5168,50 @@ just ncit-p302-audit --format summary   # advisory treatment-coverage audit
 See `projects/NCIT_TREATMENT_INDICATIONS.md` for the completeness project. The
 coded molecular-target relation `NCIT:A7` (`Has_Target`) is a natural follow-on
 predicate for the same source but is not yet ingested.
+
+**Citing an IMPC knockout record (`IMPC:MGI:<n>`):**
+
+An IMPC record holds what the International Mouse Phenotyping Consortium found
+for one mouse gene's knockout lines in the pinned data release, in three
+tables: viability, **phenotyping coverage** (the procedures each colony went
+through, the top-level MP systems tested, and which of them gave a significant
+call), and every
+significant call (`| MP term | MP name | Procedure | Parameter | Zygosity | Sex
+| p-value | Effect size | Centre | Allele | Resource |`). Build it with
+`just fetch-reference IMPC:MGI:<n>` (or `just impc-rebuild --id ...`); only
+cited genes are committed.
+
+```yaml
+animal_models:
+- name: Arhgef1 tm1a(EUCOMM)Wtsi knockout mouse (IMPC)
+  species: Mouse
+  genes:
+  - preferred_term: Arhgef1
+    term: {id: MGI:1353510, label: Arhgef1}
+  modeled_mechanisms:
+  - target: <pathophysiology node>
+    relationship: PARTIALLY_RECAPITULATES
+    model_scale: CELLULAR
+    evidence:
+    - reference: IMPC:MGI:1353510
+      reference_title: "IMPC knockout phenotyping of Arhgef1 (MGI:1353510)"
+      supports: SUPPORT
+      evidence_source: MODEL_ORGANISM
+      snippet: "MP:0003131 | increased erythrocyte cell number | Hematology | Red blood cell count | homozygote"
+```
+
+Rules specific to this source:
+
+- **It is model-organism evidence about a null allele**, so it belongs on an
+  `animal_models` record (`evidence_source: MODEL_ORGANISM`), never as the only
+  support for a human phenotype, and its `limitations` should say what the
+  allele and zygosity are relative to the patients' variants.
+- **A significant call is a finding; an absent one is not, unless the system
+  was tested.** Quote a `## Phenotyping coverage` row to show a system was
+  tested without a call before writing `FAILS_TO_RECAPITULATE`.
+- **Set `model_scale` from what the procedure measured** (blood counts are
+  `CELLULAR`, organ weights and histology `TISSUE`, behaviour and survival
+  `ORGANISM`), not from the node it is cited for.
 
 **Citing a GWAS Catalog study (`GCST:`):**
 
@@ -5676,8 +5727,11 @@ an approved clean branch is the merge controller's work,
 even when it is behind main. Do not refresh a branch merely for freshness.
 
 The separate `repair-caches` job handles additive conflicts in term and enum
-CSVs only. It preserves every source row, rejects competing fields (including
-timestamps) and deletions, and never checks out PR code. A private index changes
+CSVs only. It preserves every source row, rejects competing fields and
+deletions, and never checks out PR code. The one competing field it resolves is
+`retrieved_at` on a term that both the PR and `main` added with the same CURIE
+and label: it keeps `main`'s row (#14333). A timestamp change to a row both
+sides inherited is still an edit and is refused. A private index changes
 only verified conflicting CSV blobs in Git's ordinary merge result. Publication
 must fast-forward the exact inspected PR head; an explicit expected-head lease
 also rejects concurrent rewinds or branch deletion. This cannot rewrite history.
@@ -5765,14 +5819,17 @@ logged without failing the run, so the `SKIP` line in the run summary
 (suffixed with the notice outcome) stays the record of last resort.
 
 **A fourth hold is invisible from the PR page, and lasts one sweep.** When a merge queue is
-active, a candidate that adds a `cache/<prefix>/*.csv` term-cache row already
-added by a PR enqueued earlier in the *same* sweep is skipped, because the two
-would conflict in the queue and the second would be ejected. Only multi-field
-rows (`curie,label,retrieved_at`) count — a bare-CURIE enum row is identical
-bytes in both PRs and merges cleanly. The hold is within-run and queue-mode
+active, a candidate that changes rows in the same gap of a sorted
+`cache/<prefix>/*.csv` file as a PR enqueued earlier in the *same* sweep is
+skipped, because the two would conflict in the queue and the second would be
+ejected. "Same gap" is git's own conflict rule: inserts between the same two
+unchanged rows, or an insert right beside a row the other PR rewrites. Inserts
+one unchanged row apart merge cleanly and are let through, and so is an
+identical change in both PRs (the same bare enum row). Enum caches count
+(#20589). The hold is within-run and queue-mode
 only, clears itself on the next sweep, and is disabled by
 `--no-conflict-batching`. Unlike the ejection hold, it posts nothing on the PR:
-its only trace is a `SKIP` line in the run summary, which names the PR holding the contended row;
+its only trace is a `SKIP` line in the run summary, which names the PR holding the contended gap;
 `just auto-merge-preview` reports it too.
 
 Immediately before each action, the controller re-reads every PR guard and pins
