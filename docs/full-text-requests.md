@@ -41,7 +41,14 @@ it as a badge on each evidence item, for example `abstract only · green OA` or
 
 **A request is resolved when its snippet validates** against cached full text or
 exactly matches a signed excerpt. That is worked out, never recorded; remove the
-request once it is reported resolved. `just validate` and
+request once it is reported resolved. A signed excerpt resolves any request,
+because a curator wrote it in claimstore for this claim against the full text.
+Public full text in `references_cache/` resolves only a
+`VERIFY_SNIPPET_IN_CONTEXT` request: a cached full text also contains the
+abstract, so an abstract snippet validating there says nothing about a table or
+about support the abstract lacked. A `FIND_SUPPORT` or `CHECK_FIGURES_TABLES`
+request on a reference with cached full text stays `read` until someone reads
+the full text, updates the snippet, and removes the request. `just validate` and
 `just validate-disorders` print each changed file's requests and say which are
 resolved. The check is advisory and never fails validation.
 
@@ -49,8 +56,8 @@ resolved. The check is advisory and never fails validation.
 
 | State | Meaning | What to do |
 |---|---|---|
-| `resolved` | the snippet validates against full text or a signed excerpt | remove the request |
-| `read` | full text is cached, but the snippet is not in it | read the cached full text; fix the snippet |
+| `resolved` | the snippet matches a signed excerpt, or (for `VERIFY_SNIPPET_IN_CONTEXT`) validates against cached full text | remove the request |
+| `read` | full text is cached, and the request still needs someone to read it | read the cached full text; fix the snippet; remove the request |
 | `refetch` | open access, but no full text cached | tier 1 fetches it again |
 | `needs access` | closed or unknown | tiers 2 and 3 |
 | `not cached` | the reference is not in `references_cache/` | `just fetch-reference <ID>` |
@@ -83,15 +90,16 @@ to, and ends by listing each tier it skipped and why.
 3. **claimstore write access plus a full-text source**, only with `--deposit`.
    The full-text source is a Zotero library (`$ZOTERO_DIR` or `~/Zotero`); a
    PDF obtained through institutional access is added to Zotero first. The
-   target writes the open requests (reference id, claim, snippet, reason, note,
+   The claimstore clone must be clean and fast-forward to its upstream, or the
+   tier is skipped with the reason. The target writes the open requests (reference id, claim, snippet, reason, note,
    target file) to `tmp/` and runs claimstore's `just ingest-requests` on them.
    That deposits each PDF and its Markdown into claimstore, adds each snippet
    found in the full text as an excerpt carrying the request's claim, and writes
    the rest to a worklist for a curator. The target then runs claimstore's
    `just validate`, commits and pushes claimstore, syncs the signed excerpts
-   back, and opens a dismech pull request with the changed `signed_excerpts/`
-   from a fresh worktree off `origin/main`, so the caller's checkout is never
-   switched.
+   back, and opens a dismech pull request from a fresh worktree off
+   `origin/main`, so the caller's checkout is never switched. Only the
+   `signed_excerpts/` files the sync changed are copied into it.
 
 Tier 3 is opt-in because it pushes to claimstore and opens a pull request. A
 machine with Zotero can run it on a schedule; it is the same target, not

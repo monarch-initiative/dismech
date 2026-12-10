@@ -4695,10 +4695,13 @@ add a `full_text_request` to the evidence item (`reason`:
 - **Never record availability.** Whether full text is cached or open access is
   read from the reference's cache entry (`content_type`, `full_text_attempted`,
   `full_text_declined`, `oa_status`, `license`); pages show it as a badge.
-- **Never record resolution.** A request is resolved when its snippet validates
-  against cached full text or exactly matches a signed excerpt; `just validate`
-  and `just validate-disorders` say so, and you then remove the request. `status`
-  is only `OPEN` (default) or `UNOBTAINABLE` (stop retrying).
+- **Never record resolution.** A request is resolved when its snippet exactly
+  matches a signed excerpt, or, for `VERIFY_SNIPPET_IN_CONTEXT` only, validates
+  against cached full text (a cached full text holds the abstract too, so it
+  cannot answer `FIND_SUPPORT` or `CHECK_FIGURES_TABLES`; those stay `read`
+  until someone reads it). `just validate` and `just validate-disorders` say so,
+  and you then remove the request. `status` is only `OPEN` (default) or
+  `UNOBTAINABLE` (stop retrying).
 - `just full-text-requests` triages every request and runs the tiers your access
   allows: (1) refetch open-access references with no cached full text; (2) with a
   claimstore clone or `gh` read access, `just sync-signed-excerpts` and report

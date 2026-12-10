@@ -92,6 +92,7 @@ def tiny_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
                     _ev("PMID:5", "never fetched yet"),
                     _ev("PMID:3", None, status="UNOBTAINABLE"),
                     _ev("PMID:6", "beta gamma  delta epsilon"),
+                    _ev("PMID:1", "gamma delta epsilon zeta", reason="FIND_SUPPORT"),
                 ],
             }
         ],
@@ -119,7 +120,9 @@ def test_triage_assigns_each_state(tiny_repo: Path) -> None:
             ("PMID:4", "evidence[4]"),
             ("PMID:6", "evidence[7]"),
         ],
-        "read": [("PMID:1", "evidence[1]")],
+        # A cached full text holds the abstract too, so a snippet validating
+        # there does not answer FIND_SUPPORT: someone still has to read it.
+        "read": [("PMID:1", "evidence[1]"), ("PMID:1", "evidence[8]")],
         "refetch": [("PMID:2", "evidence[2]")],
         "needs access": [("PMID:3", "evidence[3]")],
         "not cached": [("PMID:5", "evidence[5]")],
@@ -163,7 +166,7 @@ def test_check_cli_prints_states_only(tiny_repo: Path) -> None:
     assert "resolved (3)" in result.output
     assert "Resolved requests can be removed" in result.output
     assert "Tier" not in result.output
-    assert "8 request(s): 3 resolved, 1 read, 1 refetch" in result.output
+    assert "9 request(s): 3 resolved, 2 read, 1 refetch" in result.output
 
 
 def test_dry_run_without_access_reports_skipped_tiers(
@@ -232,3 +235,20 @@ def test_evidence_partial_renders_badge_and_request(tiny_repo: Path) -> None:
     assert '<span class="badge-full-text"' in html
     assert "full text · gold OA · CC-BY" in html
     assert "Full text requested: Verify snippet in context. check Table 2" in html
+
+
+def test_frontmatter_the_validator_accepts_is_read(tiny_repo: Path) -> None:
+    """A U+2028 in a title breaks PyYAML but not the validator's loader (PMID:27951541)."""
+    path = tiny_repo / "references_cache/PMID_7.md"
+    path.write_text(
+        '---\nreference_id: PMID:7\ntitle: "Two\u2028lines"\ncontent_type: abstract_only\n'
+        "full_text_attempted: true\n---\n\n## Content\n\nText.\n"
+    )
+    assert ftr.reference_availability("PMID:7") == "abstract only"
+
+
+def test_unreadable_frontmatter_reads_as_uncached(tiny_repo: Path) -> None:
+    (tiny_repo / "references_cache/PMID_8.md").write_text(
+        "---\ntitle: a: b: c\n---\nText\n"
+    )
+    assert ftr.reference_availability("PMID:8") is None

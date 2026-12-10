@@ -109,7 +109,7 @@ validate file:
     just fix-references-cache "{{file}}"
     {{ref_validator}} validate data {{file}} --schema {{schema_path}} --target-class Disease --config {{ref_validator_config}}
     just _normalize-cache-if-changed "$cache_stamp"
-    uv run python -m dismech.full_text_requests --check {{file}}
+    uv run python -m dismech.full_text_requests --check {{file}} || true
     echo "✓ All validations passed for {{file}}"
 
 # Fast, non-mutating validation of a single disorder file, for the pre-edit hook
@@ -240,7 +240,7 @@ validate-disorders *files:
 
     just _normalize-cache-if-changed "$cache_stamp" || exit_code=1
     # Advisory: report full-text requests, including those now resolved.
-    uv run python -m dismech.full_text_requests --check "${existing[@]}"
+    uv run python -m dismech.full_text_requests --check "${existing[@]}" || true
     if [ $exit_code -ne 0 ]; then
         echo "✗ Validation failed for one or more disorder files (see above)"
         exit $exit_code

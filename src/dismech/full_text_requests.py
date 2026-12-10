@@ -13,13 +13,15 @@ out from the reference's linkml-reference-validator cache entry
 (``content_type``, ``full_text_attempted``, ``full_text_declined``,
 ``oa_status``, ``license``), here and on the rendered pages. A request is
 resolved, never by an edit, but when its snippet validates against cached full
-text or a signed excerpt; the request can then be removed. A request no one can
+text (VERIFY_SNIPPET_IN_CONTEXT only) or a signed excerpt; the request can
+then be removed. A request no one can
 fill is marked ``status: UNOBTAINABLE`` and is not retried.
 
 States (shared with the mechmaker template):
 
-  resolved      the snippet validates against full text or a signed excerpt
-  read          full text is cached, but the snippet is not in it: read it
+  resolved      the snippet matches a signed excerpt, or (VERIFY_SNIPPET_IN_CONTEXT
+                only) validates against cached full text
+  read          full text is cached and the request still needs someone to read it
   refetch       open access, but no full text cached: the public fetch may have missed it
   needs access  closed or unknown: needs someone with access to the full text
   not cached    the reference is not in references_cache/: ``just fetch-reference`` it
@@ -59,6 +61,7 @@ from linkml_reference_validator.cli.shared import load_validation_config
 from linkml_reference_validator.etl.reference_fetcher import (
     NEEDS_FULL_TEXT_TYPES,
     ReferenceFetcher,
+    _load_frontmatter_mapping,
 )
 from linkml_reference_validator.validation.supporting_text_validator import (
     SupportingTextValidator,
@@ -111,7 +114,10 @@ def cached_meta(reference: str) -> dict | None:
     split = split_frontmatter("".join(lines))
     if split is None:
         return None
-    return yaml.safe_load(split.frontmatter) or {}
+    # The validator's own loader, so a header it accepts (a title with a U+2028
+    # line separator, which PyYAML rejects) reads the same here, and one it
+    # cannot read is treated as uncached in both places.
+    return _load_frontmatter_mapping(split.frontmatter)
 
 
 def availability(meta: dict | None) -> str | None:
@@ -263,30 +269,40 @@ def state(
 
     ``check(snippet, reference)`` is the validator's result. ``signed(snippet,
     reference)`` says whether the snippet is exactly a signed excerpt, which
-    claimstore verified against the full text; it is asked separately because
-    the validator stops at the first match, and a snippet also found in the
-    abstract never reaches the signed excerpts.
+    claimstore verified against the full text for this claim; it is asked
+    separately because the validator stops at the first match, and a snippet
+    also found in the abstract never reaches the signed excerpts.
 
-    >>> meta = {"content_type": "full_text_xml"}
+    A signed excerpt resolves any request. Public full text in the cache
+    resolves only VERIFY_SNIPPET_IN_CONTEXT, when the snippet validates against
+    it: a cached full text also holds the abstract, so a snippet validating
+    there says nothing about a table or about support the abstract lacked.
+    FIND_SUPPORT and CHECK_FIGURES_TABLES on a cached full text stay ``read``
+    until someone reads it and removes the request.
+
     >>> found = lambda s, r: type("R", (), {"is_valid": True, "match_result": None})()
-    >>> state(Request(Path("x"), "evidence[0]", "PMID:1", "a quote", "FIND_SUPPORT", None, "OPEN", meta=meta), found)
-    'resolved'
-    >>> signed = lambda s, r: type("R", (), {"is_valid": True,
-    ...     "match_result": type("M", (), {"match_location": "signed_excerpts"})()})()
-    >>> meta = {"content_type": "abstract_only"}
-    >>> state(Request(Path("x"), "evidence[0]", "PMID:1", "a quote", "FIND_SUPPORT", None, "OPEN", meta=meta), signed)
-    'resolved'
-    >>> meta = {"content_type": "abstract_only", "oa_status": "green"}
     >>> missing = lambda s, r: type("R", (), {"is_valid": False, "match_result": None})()
-    >>> state(Request(Path("x"), "evidence[0]", "PMID:1", "a quote", "FIND_SUPPORT", None, "OPEN", meta=meta), missing)
-    'refetch'
-    >>> state(Request(Path("x"), "evidence[0]", "PMID:1", "a quote", "FIND_SUPPORT", None, "OPEN", meta={"content_type": "abstract_only"}), missing)
+    >>> full = {"content_type": "full_text_xml"}
+    >>> def req(reason, meta, snippet="a quote", status="OPEN"):
+    ...     return Request(Path("x"), "evidence[0]", "PMID:1", snippet, reason, None, status, meta=meta)
+    >>> state(req("VERIFY_SNIPPET_IN_CONTEXT", full), found)
+    'resolved'
+    >>> state(req("FIND_SUPPORT", full), found), state(req("CHECK_FIGURES_TABLES", full), found)
+    ('read', 'read')
+    >>> state(req("VERIFY_SNIPPET_IN_CONTEXT", full), missing)
+    'read'
+    >>> state(req("FIND_SUPPORT", full), found, lambda s, r: True)
+    'resolved'
+    >>> via_signed = lambda s, r: type("R", (), {"is_valid": True,
+    ...     "match_result": type("M", (), {"match_location": "signed_excerpts"})()})()
+    >>> state(req("FIND_SUPPORT", {"content_type": "abstract_only"}), via_signed)
+    'resolved'
+    >>> green = {"content_type": "abstract_only", "oa_status": "green"}
+    >>> state(req("VERIFY_SNIPPET_IN_CONTEXT", green), found), state(req("FIND_SUPPORT", green), missing)
+    ('refetch', 'refetch')
+    >>> state(req("FIND_SUPPORT", {"content_type": "abstract_only"}), missing)
     'needs access'
-    >>> in_abstract = lambda s, r: type("R", (), {"is_valid": True, "match_result": None})()
-    >>> req = Request(Path("x"), "evidence[0]", "PMID:1", "a quote", "VERIFY_SNIPPET_IN_CONTEXT", None, "OPEN", meta=meta)
-    >>> state(req, in_abstract), state(req, in_abstract, lambda s, r: True)
-    ('refetch', 'resolved')
-    >>> state(Request(Path("x"), "evidence[0]", "PMID:1", None, "FIND_SUPPORT", None, "UNOBTAINABLE"), missing)
+    >>> state(req("FIND_SUPPORT", None, None, "UNOBTAINABLE"), missing)
     'unobtainable'
     """
     if req.status == "UNOBTAINABLE":
@@ -299,9 +315,9 @@ def state(
         via_signed = (
             getattr(result.match_result, "match_location", None) == "signed_excerpts"
         )
-        if (result.is_valid and (full or via_signed)) or signed(
-            req.snippet, req.reference
-        ):
+        if via_signed or signed(req.snippet, req.reference):
+            return "resolved"
+        if result.is_valid and full and req.reason == "VERIFY_SNIPPET_IN_CONTEXT":
             return "resolved"
     if full:
         return "read"
@@ -456,7 +472,11 @@ def request_rows(requests: list[Request]) -> list[dict]:
 
 
 def deposit(claimstore_dir: Path, requests: list[Request], zotero_dir: Path) -> None:
-    """Run claimstore's ``just ingest-requests`` and ``just validate``; commit and push."""
+    """Run claimstore's ``just ingest-requests`` and ``just validate``; commit and push.
+
+    The caller has checked the clone is clean (:func:`claimstore_not_ready`), so
+    only what this run wrote is committed.
+    """
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     requests_file = repo_root() / "tmp" / f"full-text-requests-{stamp}.yaml"
     requests_file.parent.mkdir(exist_ok=True)
@@ -503,9 +523,17 @@ def open_signed_excerpts_pr(resolved: list[Request]) -> None:
         cwd=root,
         check=True,
     )
-    shutil.rmtree(tree / "signed_excerpts")
-    shutil.copytree(root / "signed_excerpts", tree / "signed_excerpts")
-    subprocess.run(["git", "add", "--", "signed_excerpts"], cwd=tree, check=True)
+    # Only the paths the sync changed, so excerpts that reached main since the
+    # caller's checkout was made are not dropped.
+    for path in changed_paths(changed):
+        source, dest = root / path, tree / path
+        if source.exists():
+            shutil.copy2(source, dest)
+        else:
+            dest.unlink(missing_ok=True)
+    subprocess.run(
+        ["git", "add", "--all", "--", "signed_excerpts"], cwd=tree, check=True
+    )
     body = "Signed excerpts synced from claimstore by `just full-text-requests --deposit`.\n\n"
     body += "".join(f"- {r.reference} ({r.rel_path}:{r.where})\n" for r in resolved)
     subprocess.run(
@@ -514,6 +542,7 @@ def open_signed_excerpts_pr(resolved: list[Request]) -> None:
         check=True,
     )
     subprocess.run(["git", "push", "-u", "origin", branch], cwd=tree, check=True)
+    subprocess.run(["git", "worktree", "remove", str(tree)], cwd=root, check=True)
     subprocess.run(
         [
             "gh",
@@ -528,10 +557,36 @@ def open_signed_excerpts_pr(resolved: list[Request]) -> None:
             "--body",
             body,
         ],
-        cwd=tree,
+        cwd=root,
         check=True,
     )
-    subprocess.run(["git", "worktree", "remove", str(tree)], cwd=root, check=True)
+
+
+def changed_paths(porcelain: str) -> list[str]:
+    r"""Paths in ``git status --porcelain`` output, untracked directories excluded.
+
+    >>> changed_paths(" M signed_excerpts/PMID_1.yaml\n?? signed_excerpts/PMID_2.yaml\n D signed_excerpts/PMID_3.yaml\n")
+    ['signed_excerpts/PMID_1.yaml', 'signed_excerpts/PMID_2.yaml', 'signed_excerpts/PMID_3.yaml']
+    """
+    return [
+        line[3:]
+        for line in porcelain.splitlines()
+        if line[3:] and not line.endswith("/")
+    ]
+
+
+def claimstore_not_ready(claimstore_dir: Path) -> str | None:
+    """Why a claimstore clone cannot take a deposit, or None once it is fast-forwarded.
+
+    It must be a full clone with no local changes, so tier 3 commits only what
+    it wrote, and up to date with its upstream, so its push is not rejected.
+    """
+    if _run(["git", "status", "--porcelain"], cwd=claimstore_dir).stdout.strip():
+        return f"{claimstore_dir} has uncommitted changes"
+    pull = _run(["git", "pull", "--ff-only"], cwd=claimstore_dir)
+    if pull.returncode != 0:
+        return f"{claimstore_dir} cannot fast-forward: {pull.stderr.strip()[:200]}"
+    return None
 
 
 # --- report -----------------------------------------------------------------
@@ -669,6 +724,8 @@ def main(
         )
     elif claimstore_dir is None:
         skipped.append("tier 3: no local claimstore clone")
+    elif not dry_run and (why := claimstore_not_ready(claimstore_dir)):
+        skipped.append(f"tier 3: {why}")
     elif not open_requests:
         typer.echo("\nTier 3: no open request lacks full text")
     elif dry_run:
