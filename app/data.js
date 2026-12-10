@@ -6365,6 +6365,96 @@ window.searchData = [
     "causal_graph_longest_path": "8"
   },
   {
+    "name": "ACTG2 Visceral Myopathy",
+    "disease_id": "MONDO:0020754",
+    "category": "Mendelian",
+    "parents": [
+      "visceral myopathy",
+      "chronic intestinal pseudoobstruction"
+    ],
+    "creation_date": "2026-12-10T03:15:31Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "A disorder of visceral smooth muscle caused by pathogenic variants in ACTG2, the gene for gamma-2 enteric smooth muscle actin, the actin of the contractile thin filaments in the muscle of the bowel and bladder. Most cases are heterozygous missense variants, about three quarters of them de novo, and most of those fall at a handful of conserved arginine codons that contain a CpG dinucleotide. The mutant actin is still made but is incorporated poorly into thin filaments and disturbs filaments built from the normal protein, so the smooth muscle of the gut and bladder contracts weakly. The hollow organs are anatomically open but do not empty.\nThe clinical picture is a single spectrum rather than two diseases. At the severe end it presents before birth with fetal megacystis and, after birth, as megacystis-microcolon-intestinal hypoperistalsis syndrome (MMIHS): a distended bladder, microcolon, malrotation, feeding intolerance and functional bowel obstruction in the newborn, often with dependence on parenteral nutrition and urinary catheterization. At the milder end it presents in later childhood or adulthood as chronic intestinal pseudo-obstruction with episodic waxing and waning of motility, recurrent urinary tract infections and bladder dysfunction. The same heterozygous variant can appear de novo in a child with MMIHS and segregate in a family with later-onset pseudo-obstruction. Severity tracks the affected residue, with Arg178 worst, then Arg257, then Arg40, and poor outcomes (parenteral-nutrition dependence, transplantation, death) are concentrated in the arginine alleles. A few families show recessive inheritance with biallelic variants and a similar phenotype. Treatment is supportive: parenteral nutrition, bladder drainage, surgery where needed, multivisceral or intestinal transplantation, and avoiding drugs that slow the bowel and bladder. Early molecular diagnosis matters mainly because it spares children laparotomies for an obstruction that is functional rather than mechanical.",
+    "pathophysiology": [
+      "Heterozygous ACTG2 Missense Variant",
+      "Biallelic ACTG2 Variants",
+      "Impaired Gamma-2 Enteric Actin Polymerization",
+      "Disorganized Smooth Muscle Actin Filament Bundles",
+      "Reduced Visceral Smooth Muscle Contractility",
+      "Failure of Intestinal Peristalsis",
+      "Failure of Detrusor Contraction"
+    ],
+    "cell_types": [
+      "enteric smooth muscle cell",
+      "smooth muscle cell of bladder"
+    ],
+    "cell_type_ids": [
+      "CL:0002504",
+      "CL:0002597"
+    ],
+    "biological_processes": [
+      "polymerization of gamma-2 enteric actin into thin filaments",
+      "smooth muscle contraction"
+    ],
+    "phenotypes": [
+      "Megacystis",
+      "Congenital megaureter",
+      "Prune belly",
+      "Chronic bladder dysfunction",
+      "Recurrent urinary tract infections",
+      "Intestinal malrotation",
+      "Microcolon",
+      "Intestinal pseudo-obstruction",
+      "Abdominal distention",
+      "Feeding intolerance",
+      "Dependency on parenteral nutrition"
+    ],
+    "phenotype_categories": [
+      "Genitourinary",
+      "Digestive"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Genitourinary",
+      "Immune"
+    ],
+    "phenotype_ids": [
+      "HP:0000021",
+      "HP:0008676",
+      "HP:0004392",
+      "HP:0000009",
+      "HP:0000010",
+      "HP:0002566",
+      "HP:0004388",
+      "HP:0004389",
+      "HP:0003270",
+      "HP:0011968",
+      "HP:0033994"
+    ],
+    "frequencies": [],
+    "genes": [
+      "ACTG2"
+    ],
+    "treatments": [
+      "Total parenteral nutrition",
+      "Multivisceral or isolated intestinal transplantation",
+      "Urinary catheterization or diversion",
+      "Avoidance of motility-suppressing medications",
+      "Genetic counseling and evaluation of at-risk relatives"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "ACTG2_Visceral_Myopathy.yaml",
+    "page_url": "../pages/disorders/ACTG2_Visceral_Myopathy.html",
+    "num_phenotypes": 11,
+    "num_pathophysiology": 7,
+    "num_genes": 1,
+    "num_treatments": 5,
+    "causal_graph_edges": "29",
+    "causal_graph_longest_path": "8"
+  },
+  {
     "name": "ACTH-Independent Macronodular Adrenal Hyperplasia 3",
     "disease_id": "MONDO:0700299",
     "category": "Mendelian",
@@ -147138,20 +147228,25 @@ window.searchData = [
       "Dominant-Negative Interference with WT1 Target Recognition",
       "Loss of the WT1 Transcriptional Program in Podocytes",
       "Failure of Gonadal Somatic Cell Differentiation",
-      "Diffuse Mesangial Sclerosis",
+      "Mesangial Matrix Expansion and Glomerular Sclerosis",
       "Biallelic WT1 Inactivation in Nephrogenic Rests"
     ],
     "cell_types": [
       "podocyte",
-      "glomerular mesangial cell"
+      "glomerular mesangial cell",
+      "metanephric mesenchyme stem cell"
     ],
     "cell_type_ids": [
       "CL:0000653",
-      "CL:1000742"
+      "CL:1000742",
+      "CL:0000324"
     ],
     "biological_processes": [
       "glomerulus development",
-      "sex differentiation"
+      "sex differentiation",
+      "glomerular filtration",
+      "mesenchymal to epithelial transition involved in metanephros morphogenesis",
+      "nephron development"
     ],
     "phenotypes": [
       "Steroid-Resistant Nephrotic Syndrome",
@@ -147212,8 +147307,8 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 7,
-    "causal_graph_edges": "20",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "23",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Deoxyhypusine Synthase Deficiency",
@@ -154467,18 +154562,21 @@ window.searchData = [
     "phenotypes": [
       "Dilated Cardiomyopathy",
       "Ventricular Arrhythmia",
-      "Congestive Heart Failure"
+      "Congestive Heart Failure",
+      "Sudden Cardiac Death"
     ],
     "phenotype_categories": [
       "Cardiovascular"
     ],
     "phenotype_hpo_categories": [
-      "Cardiovascular"
+      "Cardiovascular",
+      "Constitutional"
     ],
     "phenotype_ids": [
       "HP:0001644",
       "HP:0004308",
-      "HP:0001635"
+      "HP:0001635",
+      "HP:0001645"
     ],
     "frequencies": [
       "OBLIGATE"
@@ -154494,12 +154592,12 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Dilated_Cardiomyopathy_1DD.yaml",
     "page_url": "../pages/disorders/Dilated_Cardiomyopathy_1DD.html",
-    "num_phenotypes": 3,
+    "num_phenotypes": 4,
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "7",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "13",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Dilated Cardiomyopathy 1E",
@@ -166285,7 +166383,8 @@ window.searchData = [
     "biological_processes": [
       "HIF-mediated hypoxia response in normoxia",
       "cellular response to hypoxia driving EPO transcription",
-      "erythrocyte differentiation"
+      "erythrocyte differentiation",
+      "pseudohypoxic cellular response to hypoxia"
     ],
     "phenotypes": [
       "Polycythemia",
@@ -180052,7 +180151,7 @@ window.searchData = [
       "FLT3-ITD Mutated AML",
       "FLT3-TKD Mutated AML"
     ],
-    "description": "FLT3-mutated acute myeloid leukemia (AML) is characterized by activating mutations in the FMS-like tyrosine kinase 3 (FLT3) receptor, occurring in approximately 30% of newly diagnosed AML cases. The two main mutation types are internal tandem duplications (ITD) in the juxtamembrane domain (25%) and tyrosine kinase domain (TKD) point mutations (7-10%). FLT3-ITD mutations confer an adverse prognosis with high relapse rates, while FLT3-TKD mutations have intermediate prognostic impact. The development of FLT3 inhibitors (midostaurin, gilteritinib) has significantly improved outcomes for these patients, representing a key example of precision medicine in AML.",
+    "description": "FLT3-mutated acute myeloid leukemia (AML) is characterized by somatic activating mutations in the FMS-like tyrosine kinase 3 (FLT3) receptor, occurring in approximately 30% of newly diagnosed AML cases. The two main mutation types are internal tandem duplications (ITD) in the juxtamembrane domain (~25% of AML) and tyrosine kinase domain (TKD) point mutations (~6-8% of AML). FLT3-ITD mutations confer an adverse prognosis with high relapse rates, while FLT3-TKD mutations have a less adverse prognostic impact. Targeted FLT3 inhibitors (midostaurin, gilteritinib, quizartinib) combined with chemotherapy or used as monotherapy in relapsed/refractory disease have significantly improved clinical outcomes.",
     "pathophysiology": [
       "FLT3 Receptor Constitutive Activation",
       "STAT5 Hyperactivation",
@@ -180067,10 +180166,10 @@ window.searchData = [
       "CL:0000835"
     ],
     "biological_processes": [
-      "signal transduction",
-      "cell population proliferation",
+      "FLT3-driven STAT5 signaling",
+      "MAPK cascade",
       "apoptotic process",
-      "myeloid cell differentiation"
+      "cell population proliferation"
     ],
     "phenotypes": [
       "Leukocytosis",
@@ -180110,6 +180209,7 @@ window.searchData = [
     "treatments": [
       "Midostaurin",
       "Gilteritinib",
+      "Quizartinib",
       "Intensive Chemotherapy (7+3)",
       "Allogeneic Stem Cell Transplantation"
     ],
@@ -180123,9 +180223,9 @@ window.searchData = [
     "num_phenotypes": 6,
     "num_pathophysiology": 5,
     "num_genes": 2,
-    "num_treatments": 4,
-    "causal_graph_edges": "4",
-    "causal_graph_longest_path": "2"
+    "num_treatments": 5,
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "FLVCR1-Related Retinopathy with or without Ataxia",
@@ -238290,6 +238390,116 @@ window.searchData = [
     "num_genes": 1,
     "num_treatments": 6,
     "causal_graph_edges": "29",
+    "causal_graph_longest_path": "7"
+  },
+  {
+    "name": "Hypogonadotropic Hypogonadism 11 With or Without Anosmia",
+    "disease_id": "MONDO:0013913",
+    "category": "Mendelian",
+    "parents": [
+      "Hypogonadotropic hypogonadism"
+    ],
+    "creation_date": "2026-12-10T03:15:31Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "An autosomal recessive, normosmic form of congenital hypogonadotropic hypogonadism caused by biallelic loss-of-function variants in TACR3, the gene for the neurokinin-3 receptor (NK3R), the G protein-coupled receptor for the neuropeptide neurokinin B (NKB). The kisspeptin/neurokinin B/dynorphin (KNDy) neurons of the hypothalamic arcuate nucleus express both neurokinin B and NK3R, and neurokinin B acting on these neurons drives the pulsatile kisspeptin output that sets the frequency of GnRH release. Loss of the receptor lowers the frequency of GnRH pulses rather than abolishing GnRH, which gives the endocrine signature shared with the ligand disease (HH10, TAC3): luteinizing hormone (LH) is very low and almost apulsatile while follicle-stimulating hormone (FSH) is normal or near-normal, so the serum FSH/LH ratio is high.\nAffected males have micropenis, sometimes with cryptorchidism, small testes and absent puberty; affected females have absent breast development, primary amenorrhoea and very low estradiol. Sex steroids and inhibin B are low. The sense of smell and the olfactory bulbs are normal. The hypothalamic defect can be bypassed: pulsatile GnRH restores pulsatile LH and, in a reported TACR3 woman, follicular recruitment, and continuous kisspeptin infusion restores LH pulsatility. Neurokinin B signalling appears essential for starting reproductive function but less so for maintaining it, so hypogonadotropism in patients with neurokinin-B-pathway variants frequently reverses in adulthood after treatment is withdrawn, and can later relapse.",
+    "pathophysiology": [
+      "Biallelic TACR3 Loss-of-Function Variants",
+      "Loss of NK3R Signalling in Arcuate KNDy Neurons",
+      "Reduced Kisspeptin-Driven GnRH Pulse Generation",
+      "Deficient Pituitary LH Secretion With Relatively Preserved FSH",
+      "Deficient Testicular Testosterone Production",
+      "Deficient Ovarian Estradiol Production"
+    ],
+    "cell_types": [
+      "KNDy neuron",
+      "hypothalamic gonadotropin-releasing hormone neuron",
+      "pituitary gonadotroph",
+      "Leydig cell",
+      "granulosa cell"
+    ],
+    "cell_type_ids": [
+      "CL:4023125",
+      "CL:0011111",
+      "CL:0000437",
+      "CL:0000178",
+      "CL:0000501"
+    ],
+    "biological_processes": [
+      "tachykinin receptor signaling pathway",
+      "neuropeptide signaling pathway",
+      "luteinizing hormone secretion",
+      "testosterone biosynthetic process",
+      "estrogen biosynthetic process"
+    ],
+    "phenotypes": [
+      "Hypogonadotropic Hypogonadism",
+      "Absence of Pubertal Development",
+      "Decreased Circulating LH",
+      "Decreased Serum Testosterone",
+      "Micropenis",
+      "Cryptorchidism",
+      "Decreased Testicular Size",
+      "Male Infertility",
+      "Breast Hypoplasia",
+      "Primary Amenorrhea",
+      "Decreased Serum Estradiol",
+      "Female Infertility",
+      "Decreased Circulating Inhibin B",
+      "Reduced Bone Mineral Density"
+    ],
+    "phenotype_categories": [
+      "Endocrine",
+      "Genitourinary",
+      "Integumentary",
+      "Musculoskeletal"
+    ],
+    "phenotype_hpo_categories": [
+      "Breast",
+      "Endocrine",
+      "Genitourinary",
+      "Musculoskeletal"
+    ],
+    "phenotype_ids": [
+      "HP:0000044",
+      "HP:0008197",
+      "HP:0030344",
+      "HP:0040171",
+      "HP:0000054",
+      "HP:0000028",
+      "HP:0008734",
+      "HP:0003251",
+      "HP:0003187",
+      "HP:0000786",
+      "HP:0008214",
+      "HP:0008222",
+      "HP:0031100",
+      "HP:0004349"
+    ],
+    "frequencies": [
+      "OBLIGATE",
+      "VERY_FREQUENT"
+    ],
+    "genes": [
+      "TACR3"
+    ],
+    "treatments": [
+      "Pulsatile GnRH Therapy",
+      "Continuous Kisspeptin Infusion",
+      "Testosterone Replacement",
+      "Estrogen and Progestin Replacement",
+      "Gonadotropin Therapy for Fertility",
+      "Treatment Withdrawal to Test for Reversal"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Hypogonadotropic_Hypogonadism_11_With_Or_Without_Anosmia.yaml",
+    "page_url": "../pages/disorders/Hypogonadotropic_Hypogonadism_11_With_or_Without_Anosmia.html",
+    "num_phenotypes": 14,
+    "num_pathophysiology": 6,
+    "num_genes": 1,
+    "num_treatments": 6,
+    "causal_graph_edges": "33",
     "causal_graph_longest_path": "7"
   },
   {
@@ -344777,7 +344987,9 @@ window.searchData = [
     "genes": [
       "EEF1D"
     ],
-    "treatments": [],
+    "treatments": [
+      "Rehabilitation Therapy"
+    ],
     "environmental": [],
     "biochemical": [],
     "source_file": "Neurodevelopmental_Disorder_With_Thin_Corpus_Callosum_Hypotonia_And_Absent_Language.yaml",
@@ -344785,9 +344997,9 @@ window.searchData = [
     "num_phenotypes": 17,
     "num_pathophysiology": 5,
     "num_genes": 1,
-    "num_treatments": 0,
-    "causal_graph_edges": "16",
-    "causal_graph_longest_path": "5"
+    "num_treatments": 1,
+    "causal_graph_edges": "24",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Neurodevelopmental Disorder With or Without Autism or Seizures",
@@ -364833,6 +365045,7 @@ window.searchData = [
       "pyrin inflammasome complex assembly",
       "interleukin-1 beta production",
       "production of molecular mediator involved in inflammatory response",
+      "neutrophil chemotaxis",
       "actin filament organization"
     ],
     "phenotypes": [
@@ -364844,7 +365057,8 @@ window.searchData = [
       "Elevated CRP"
     ],
     "phenotype_categories": [
-      "Phenotype",
+      "Musculoskeletal",
+      "Dermatologic",
       "Laboratory"
     ],
     "phenotype_hpo_categories": [
@@ -410656,7 +410870,7 @@ window.searchData = [
     "creation_date": "2026-09-06T00:00:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "Rajab interstitial lung disease with brain calcifications 1 (RILDBC1) is an autosomal recessive multisystem disorder caused by biallelic variants in FARSB, the gene for the beta subunit of CYTOPLASMIC phenylalanyl-tRNA synthetase (PheRS, also called FARS1). PheRS is an (alpha-beta)2 heterotetramer built from the FARSA and FARSB gene products; it charges phenylalanine onto tRNA-Phe, the committed step for incorporating phenylalanine into every cytoplasmic protein. The disease therefore belongs to the recessive aminoacyl-tRNA-synthetase (ARS1) deficiency family alongside LARS1, MARS1, IARS1 and YARS1. Its clinical signature is a triad: early interstitial lung disease, intracranial calcification, and growth restriction. The lung phenotype is the one that most often brings the child to attention and most often determines survival; the cited source characterises it as pulmonary alveolar proteinosis presenting radiologically as interstitial lung disease, and places it in an 86-100% band. Note that band spans FARSA, FARSB and MARS1 deficiency collectively; it is not a FARSB point estimate. It is nonetheless tiered below, where the growth and anemia bands are not, because it does not straddle the FREQUENT/VERY_FREQUENT boundary those two do; it touches OBLIGATE only at its 100% endpoint, and VERY_FREQUENT is the conservative reading with no FARSB point estimate available. Liver involvement, anemia and developmental delay complete the picture. The finer radiological and histological detail usually given for this disease - bilateral symmetric basal-ganglia calcification with preserved myelination, and cholesterol granulomas on lung biopsy - is deliberately NOT asserted here, because no reference cited by this entry states it for FARSB; see `notes`, which records it as a lead together with the papers to fetch. Two features place the disease inside a wider ARS1 pattern rather than making it an isolated oddity. First, systematic phenotype comparison across ARS1 deficiencies puts FARSB with FARSA, IARS1, LARS1, MARS1 and YARS1 in a single multisystem cluster defined by growth abnormality, liver disease, hypoalbuminemia and interstitial lung disease - which is to say the lung and liver phenotype is a property of this branch of the ARS1 family, not of FARSB alone. That cluster membership is the source's own clustering result; note that the same source's per-symptom sentences for liver disease and for hypoalbuminemia both omit FARSB, so neither is asserted here as a FARSB frequency (see the Liver Disease phenotype, which records the discrepancy, and `notes`). Second, residual aminoacylation in FARSB patient fibroblasts falls further when the cells are warmed, the same temperature sensitivity documented in LARS1 deficiency, which supplies a mechanism for clinical deterioration during febrile illness.",
+    "description": "Rajab interstitial lung disease with brain calcifications 1 (RILDBC1) is an autosomal recessive multisystem disorder caused by biallelic variants in FARSB, the gene for the beta subunit of cytoplasmic phenylalanyl-tRNA synthetase (PheRS, also called FARS1). PheRS is an (alpha-beta)2 heterotetramer built from the FARSA and FARSB gene products; it charges phenylalanine onto tRNA-Phe, the committed step for incorporating phenylalanine into every cytoplasmic protein. The disease therefore belongs to the recessive aminoacyl-tRNA-synthetase (ARS1) deficiency family alongside LARS1, MARS1, IARS1 and YARS1. Its clinical signature is a triad of early interstitial lung disease (often histologically pulmonary alveolar proteinosis), intracranial calcifications involving the basal ganglia and cerebral cortex, and growth restriction, frequently accompanied by hepatic cirrhosis, cerebral aneurysms, microcytic anemia, and developmental delay without progressive leukodystrophy or retinopathy. Across ARS1 cohorts, respiratory symptoms occur in 86-100% of FARSA-, FARSB-, and MARS1-deficient patients (a pooled multi-gene band rather than a FARSB-specific point estimate) and usually determine survival. Mechanistically, biallelic FARSB variants destabilize both FARSB and its obligate heterotetramer partner FARSA, reducing residual fibroblast aminoacylation activity with marked thermolability at febrile temperatures, although preserved bulk protein synthesis in some compound heterozygotes also points toward essential non-translational functions of cytoplasmic PheRS.",
     "pathophysiology": [
       "Biallelic FARSB Variants",
       "Reduced Cytoplasmic Phenylalanyl-tRNA Synthetase Activity",
@@ -410665,8 +410879,14 @@ window.searchData = [
       "Alveolar Lipoproteinaceous Accumulation",
       "Impaired Somatic Growth"
     ],
-    "cell_types": [],
-    "cell_type_ids": [],
+    "cell_types": [
+      "fibroblast",
+      "alveolar macrophage"
+    ],
+    "cell_type_ids": [
+      "CL:0000057",
+      "CL:0000583"
+    ],
     "biological_processes": [
       "phenylalanyl-tRNA aminoacylation",
       "cytoplasmic translation"
@@ -410675,23 +410895,33 @@ window.searchData = [
       "Interstitial Lung Disease",
       "Intraalveolar Phospholipid Accumulation",
       "Cerebral Calcification",
+      "Cerebral Aneurysm",
+      "Microcephaly",
+      "Hypotonia",
+      "Osteopenia",
+      "Cholesterol Pneumonitis",
       "Growth Restriction",
       "Failure to Thrive",
       "Microcytic Anemia",
       "Global Developmental Delay",
+      "Cirrhosis",
       "Liver Disease"
     ],
     "phenotype_categories": [
       "Respiratory",
       "Neurological",
+      "Cardiovascular",
+      "Skeletal",
       "Growth",
       "Hematological",
       "Hepatic"
     ],
     "phenotype_hpo_categories": [
       "Blood",
+      "Cardiovascular",
       "Digestive",
       "Growth",
+      "Head and Neck",
       "Musculoskeletal",
       "Nervous System",
       "Respiratory"
@@ -410700,10 +410930,16 @@ window.searchData = [
       "HP:0006530",
       "HP:0006517",
       "HP:0002514",
+      "HP:0004944",
+      "HP:0000252",
+      "HP:0001252",
+      "HP:0000938",
+      "HP:0033364",
       "HP:0001510",
       "HP:0001508",
       "HP:0001935",
       "HP:0001263",
+      "HP:0001394",
       "HP:0001392"
     ],
     "frequencies": [
@@ -410720,11 +410956,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Rajab_Interstitial_Lung_Disease_With_Brain_Calcifications_1.yaml",
     "page_url": "../pages/disorders/Rajab_Interstitial_Lung_Disease_With_Brain_Calcifications_1.html",
-    "num_phenotypes": 8,
+    "num_phenotypes": 14,
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "22",
+    "causal_graph_edges": "29",
     "causal_graph_longest_path": "7"
   },
   {
@@ -429115,8 +429351,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "9",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "13",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "SYCP3-related spermatogenic failure",
@@ -447230,6 +447466,8 @@ window.searchData = [
       "CL:0000019"
     ],
     "biological_processes": [
+      "inner dynein arm assembly",
+      "axoneme assembly",
       "Sperm axoneme assembly"
     ],
     "phenotypes": [
@@ -447269,8 +447507,8 @@ window.searchData = [
     "num_pathophysiology": 3,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "11",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "12",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Spermatogenic Failure 19",
@@ -506160,17 +506398,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4576,
+  "total_disorder_pages": 4578,
   "total_subtypes": 5681,
-  "total_disorders_and_subtypes": 10257,
-  "total_unique_evidence_sources": 69632,
-  "total_unique_publications": 64884,
+  "total_disorders_and_subtypes": 10259,
+  "total_unique_evidence_sources": 69670,
+  "total_unique_publications": 64913,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 325,
-  "total_pathographs": 4571,
-  "total_unique_pathological_events": 29936,
+  "total_pathographs": 4573,
+  "total_unique_pathological_events": 29945,
   "total_modules": 247,
-  "total_research_reports": 4675,
+  "total_research_reports": 4677,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 227
