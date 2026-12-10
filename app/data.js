@@ -14104,7 +14104,7 @@ window.searchData = [
     "num_pathophysiology": 11,
     "num_genes": 0,
     "num_treatments": 6,
-    "causal_graph_edges": "17",
+    "causal_graph_edges": "30",
     "causal_graph_longest_path": "6"
   },
   {
@@ -71106,6 +71106,76 @@ window.searchData = [
     "causal_graph_longest_path": "3"
   },
   {
+    "name": "Brain Small Vessel Disease 5 With Osteoporosis",
+    "disease_id": "MONDO:0979880",
+    "category": "Mendelian",
+    "parents": [
+      "Familial porencephaly",
+      "Cerebral small vessel disease"
+    ],
+    "creation_date": "2026-12-09T12:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Brain small vessel disease 5 with osteoporosis is an autosomal dominant cerebral small vessel disease caused by heterozygous loss-of-function variants in ARHGEF15, which encodes Rho guanine nucleotide exchange factor 15 (ephexin5). The founding report described one missense variant cosegregating in two families and a second missense and a stop-gain variant in two sporadic patients. Every variant carrier also had severe osteoporosis, in some cases with osteoporotic fractures, so the disorder combines cerebral small vessel disease with a skeletal phenotype not seen in the collagen IV brain small vessel diseases. In vitro, the variants inactivate RhoA/ROCK2 signalling and disorganize the F-actin cytoskeleton of vascular smooth muscle and endothelial cells, and impair canonical Wnt/beta-catenin signalling in osteoblasts; a knock-in mouse carrying the orthologous V368M substitution develops small vessel disease-like pathology, behavioural abnormalities and severe osteoporosis. Only four families or sporadic patients have been reported and no disease-specific management is described.",
+    "pathophysiology": [
+      "ARHGEF15 Loss of Function",
+      "Vascular RhoA-ROCK2 Inactivation and Actin Disorganization",
+      "Osteoblast Wnt Signaling Impairment",
+      "Cerebral Small Vessel Pathology"
+    ],
+    "cell_types": [
+      "vascular smooth muscle cell",
+      "endothelial cell",
+      "osteoblast"
+    ],
+    "cell_type_ids": [
+      "CL:0000359",
+      "CL:0000115",
+      "CL:0000062"
+    ],
+    "biological_processes": [
+      "Rho protein signal transduction",
+      "actin filament organization",
+      "canonical Wnt signaling pathway"
+    ],
+    "phenotypes": [
+      "Cerebral small vessel disease",
+      "Osteoporosis",
+      "Osteoporotic fracture"
+    ],
+    "phenotype_categories": [
+      "Neurological",
+      "Musculoskeletal"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0100659",
+      "HP:0000939",
+      "HP:0002756"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT"
+    ],
+    "genes": [
+      "ARHGEF15"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Brain_Small_Vessel_Disease_5_With_Osteoporosis.yaml",
+    "page_url": "../pages/disorders/Brain_Small_Vessel_Disease_5_With_Osteoporosis.html",
+    "num_phenotypes": 3,
+    "num_pathophysiology": 4,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "9",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Brain Small Vessel Disease 6 With Leukoencephalopathy",
     "disease_id": "MONDO:0980711",
     "category": "Mendelian",
@@ -81308,8 +81378,8 @@ window.searchData = [
     "num_pathophysiology": 12,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "19",
-    "causal_graph_longest_path": "9"
+    "causal_graph_edges": "34",
+    "causal_graph_longest_path": "10"
   },
   {
     "name": "CLOVES Syndrome",
@@ -90245,8 +90315,8 @@ window.searchData = [
     "num_pathophysiology": 14,
     "num_genes": 0,
     "num_treatments": 3,
-    "causal_graph_edges": "24",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "38",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "Carbonic Anhydrase VA Deficiency",
@@ -106065,7 +106135,14 @@ window.searchData = [
     "frequencies": [],
     "genes": [
       "FN1",
-      "PDGFRA"
+      "PDGFRA",
+      "FGFR2",
+      "TEK",
+      "MERTK",
+      "PRG4",
+      "NTRK1",
+      "FGFR1",
+      "FGFR3"
     ],
     "treatments": [
       "Surgical excision"
@@ -106076,9 +106153,9 @@ window.searchData = [
     "page_url": "../pages/disorders/Chondroid_Synoviocytic_Neoplasm.html",
     "num_phenotypes": 4,
     "num_pathophysiology": 3,
-    "num_genes": 2,
+    "num_genes": 9,
     "num_treatments": 1,
-    "causal_graph_edges": "8",
+    "causal_graph_edges": "14",
     "causal_graph_longest_path": "3"
   },
   {
@@ -115331,8 +115408,8 @@ window.searchData = [
     "num_pathophysiology": 12,
     "num_genes": 0,
     "num_treatments": 4,
-    "causal_graph_edges": "18",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "33",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Cold Agglutinin Disease",
@@ -126240,6 +126317,9 @@ window.searchData = [
       "Facial palsy",
       "Areflexia",
       "Peripheral hypomyelination",
+      "Decreased number of large peripheral myelinated nerve fibers",
+      "Myelin tomacula",
+      "Cranial nerve dysfunction",
       "Arthrogryposis multiplex congenita",
       "Polyhydramnios",
       "Axonal loss",
@@ -126275,6 +126355,9 @@ window.searchData = [
       "HP:0010628",
       "HP:0001284",
       "HP:0007182",
+      "HP:0003387",
+      "HP:0030175",
+      "HP:0031910",
       "HP:0002804",
       "HP:0001561",
       "HP:0003447",
@@ -126304,11 +126387,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Congenital_Hypomyelinating_Neuropathy.yaml",
     "page_url": "../pages/disorders/Congenital_Hypomyelinating_Neuropathy.html",
-    "num_phenotypes": 17,
+    "num_phenotypes": 20,
     "num_pathophysiology": 6,
     "num_genes": 5,
     "num_treatments": 1,
-    "causal_graph_edges": "22",
+    "causal_graph_edges": "25",
     "causal_graph_longest_path": "6"
   },
   {
@@ -131717,6 +131800,113 @@ window.searchData = [
     "num_treatments": 3,
     "causal_graph_edges": "28",
     "causal_graph_longest_path": "6"
+  },
+  {
+    "name": "Contractures, Pterygia, and Spondylocarpotarsal Fusion Syndrome 1B",
+    "disease_id": "MONDO:0020746",
+    "category": "Musculoskeletal Disorder",
+    "parents": [
+      "Congenital Limb Malformation"
+    ],
+    "creation_date": "2026-12-08T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "CPSFS1B is the autosomal recessive form of MYH3-related congenital contracture and skeletal fusion syndrome. Affected individuals carry biallelic MYH3 variants, most often a truncating or splice-altering allele in trans with the recurrent hypomorphic 5' UTR splice-donor variant c.-9+1G>A, and present with congenital joint contractures, neck and limb pterygia, multiple vertebral fusions with scoliosis, carpal and tarsal fusions, and short stature. The presentation overlaps the autosomal dominant form (CPSFS1A) and the Escobar variant of multiple pterygium syndrome, and ranges from mild adult disease to a lethal fetal arthrogryposis when both alleles are null. Unlike the dominant MYH3 arthrogryposes, where altered motor-domain function is thought to drive hypercontraction, the recessive alleles reduce the amount of functional embryonic myosin; mice lacking Myh3 develop scoliosis and vertebral fusion with increased YAP signalling in skeletal muscle.",
+    "pathophysiology": [
+      "Biallelic MYH3 Loss of Function",
+      "Defective Embryonic Skeletal Muscle Development",
+      "Reduced Fetal Movement",
+      "Increased YAP Signaling in Skeletal Muscle",
+      "Axial and Appendicular Bony Fusion"
+    ],
+    "cell_types": [
+      "skeletal muscle fiber"
+    ],
+    "cell_type_ids": [
+      "CL:0008002"
+    ],
+    "biological_processes": [
+      "skeletal muscle tissue development"
+    ],
+    "phenotypes": [
+      "Congenital contracture",
+      "Arthrogryposis multiplex congenita",
+      "Camptodactyly",
+      "Knee flexion contracture",
+      "Pterygium",
+      "Webbed neck",
+      "Popliteal pterygium",
+      "Vertebral fusion",
+      "Fused cervical vertebrae",
+      "Scoliosis",
+      "Lumbar hyperlordosis",
+      "Lunate-triquetral fusion",
+      "Tarsal synostosis",
+      "Short stature",
+      "Short neck",
+      "Limited neck range of motion",
+      "Pectus carinatum",
+      "Ptosis",
+      "Downslanted palpebral fissures",
+      "Low-set ears",
+      "Global developmental delay"
+    ],
+    "phenotype_categories": [
+      "Musculoskeletal",
+      "Growth",
+      "Craniofacial",
+      "Neurodevelopmental"
+    ],
+    "phenotype_hpo_categories": [
+      "Ear",
+      "Eye",
+      "Growth",
+      "Head and Neck",
+      "Integument",
+      "Limbs",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0002803",
+      "HP:0002804",
+      "HP:0012385",
+      "HP:0006380",
+      "HP:0001059",
+      "HP:0000465",
+      "HP:0009756",
+      "HP:0002948",
+      "HP:0002949",
+      "HP:0002650",
+      "HP:0002938",
+      "HP:0004251",
+      "HP:0008368",
+      "HP:0004322",
+      "HP:0000470",
+      "HP:0000466",
+      "HP:0000768",
+      "HP:0000508",
+      "HP:0000494",
+      "HP:0000369",
+      "HP:0001263"
+    ],
+    "frequencies": [],
+    "genes": [
+      "MYH3"
+    ],
+    "treatments": [
+      "Halo Traction and Posterior Spinal Osteotomy"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Contractures_Pterygia_and_Spondylocarpotarsal_Fusion_Syndrome_1B.yaml",
+    "page_url": "../pages/disorders/Contractures,_Pterygia,_and_Spondylocarpotarsal_Fusion_Syndrome_1B.html",
+    "num_phenotypes": 21,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "22",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Cooks Syndrome",
@@ -140772,8 +140962,8 @@ window.searchData = [
     "num_pathophysiology": 14,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "24",
-    "causal_graph_longest_path": "10"
+    "causal_graph_edges": "36",
+    "causal_graph_longest_path": "11"
   },
   {
     "name": "DEPDC5-Related Epilepsy",
@@ -148128,8 +148318,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "13",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "27",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Developmental And Epileptic Encephalopathy 77",
@@ -174852,6 +175042,96 @@ window.searchData = [
     "num_treatments": 10,
     "causal_graph_edges": "64",
     "causal_graph_longest_path": "7"
+  },
+  {
+    "name": "Exanthema Subitum",
+    "disease_id": "MONDO:0000337",
+    "category": "Infectious Disease",
+    "parents": [
+      "Betaherpesvirus infection",
+      "Viral exanthem"
+    ],
+    "creation_date": "2026-12-08T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [
+      "HHV-7 roseola"
+    ],
+    "description": "Exanthema subitum (roseola infantum, sixth disease) is the common febrile exanthem of infancy caused by primary infection with human herpesvirus 6B (HHV-6B), and in a minority of cases by human herpesvirus 7 (HHV-7). Over 90% of children acquire HHV-6B by age 3, usually from asymptomatic shedding of virus in the saliva of caregivers and older siblings. The illness has a characteristic biphasic course: 3-4 days of high fever (often with uvulo-palatoglossal junctional \"Nagayama spots\", mild diarrhea, edematous eyelids and cervical lymphadenopathy) followed, at defervescence, by the sudden appearance of a discrete rose-pink macular or maculopapular rash beginning on the trunk. HHV-6B is a T-lymphotropic betaherpesvirus that enters CD4+ T cells using the receptor CD134 (OX40), replicates to produce a cell-associated viremia, and then establishes lifelong latency in monocytes/macrophages. Febrile seizures are the most frequent complication; rare severe complications include encephalitis/encephalopathy. The disease is generally benign and self-limited, and management is supportive.",
+    "pathophysiology": [
+      "CD134-mediated infection of CD4+ T lymphocytes",
+      "Cell-associated viremia",
+      "High fever",
+      "Establishment of latency in monocytes/macrophages"
+    ],
+    "cell_types": [
+      "CD4-positive, alpha-beta T cell",
+      "monocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000624",
+      "CL:0000576"
+    ],
+    "biological_processes": [
+      "symbiont entry into host cell",
+      "viral genome replication",
+      "fever generation",
+      "establishment of viral latency"
+    ],
+    "phenotypes": [
+      "Fever",
+      "Maculopapular rash",
+      "Febrile seizures",
+      "Enanthem (Nagayama spots)",
+      "Diarrhea",
+      "Palpebral edema",
+      "Cervical lymphadenopathy",
+      "Bulging fontanelle",
+      "Encephalitis"
+    ],
+    "phenotype_categories": [
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Digestive",
+      "Head and Neck",
+      "Immune",
+      "Integument",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001945",
+      "HP:0040186",
+      "HP:0002373",
+      "HP:0030249",
+      "HP:0002014",
+      "HP:0100540",
+      "HP:0025289",
+      "HP:6000647",
+      "HP:0033993"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "OCCASIONAL",
+      "FREQUENT",
+      "VERY_RARE"
+    ],
+    "genes": [],
+    "treatments": [
+      "Supportive care"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Exanthema_Subitum.yaml",
+    "page_url": "../pages/disorders/Exanthema_Subitum.html",
+    "num_phenotypes": 9,
+    "num_pathophysiology": 4,
+    "num_genes": 0,
+    "num_treatments": 1,
+    "causal_graph_edges": "7",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Exfoliation Syndrome",
@@ -203222,7 +203502,8 @@ window.searchData = [
       "Surgical resection",
       "Adjuvant radiotherapy",
       "Denosumab",
-      "Zoledronic acid"
+      "Zoledronic acid",
+      "Pazopanib"
     ],
     "environmental": [],
     "biochemical": [],
@@ -203231,7 +203512,7 @@ window.searchData = [
     "num_phenotypes": 3,
     "num_pathophysiology": 2,
     "num_genes": 0,
-    "num_treatments": 4,
+    "num_treatments": 5,
     "causal_graph_edges": "6",
     "causal_graph_longest_path": "1"
   },
@@ -214462,7 +214743,7 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 0,
     "num_treatments": 5,
-    "causal_graph_edges": "12",
+    "causal_graph_edges": "27",
     "causal_graph_longest_path": "5"
   },
   {
@@ -226145,7 +226426,7 @@ window.searchData = [
     "num_pathophysiology": 15,
     "num_genes": 11,
     "num_treatments": 15,
-    "causal_graph_edges": "84",
+    "causal_graph_edges": "86",
     "causal_graph_longest_path": "6"
   },
   {
@@ -262963,8 +263244,8 @@ window.searchData = [
     "num_pathophysiology": 10,
     "num_genes": 0,
     "num_treatments": 6,
-    "causal_graph_edges": "19",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "31",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Irritable Bowel Syndrome",
@@ -280771,8 +281052,8 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "15",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "29",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Lathyrism",
@@ -298201,8 +298482,8 @@ window.searchData = [
     "num_pathophysiology": 14,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "19",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "32",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "MSX2-Related Craniosynostosis",
@@ -320608,8 +320889,16 @@ window.searchData = [
       "Accumulation of Pyruvate and Lactate",
       "Neuronal Energy Failure"
     ],
-    "cell_types": [],
-    "cell_type_ids": [],
+    "cell_types": [
+      "fibroblast",
+      "neuron",
+      "cell of skeletal muscle"
+    ],
+    "cell_type_ids": [
+      "CL:0000057",
+      "CL:0000540",
+      "CL:0000188"
+    ],
     "biological_processes": [
       "pyruvate import into mitochondria",
       "pyruvate decarboxylation to acetyl-CoA"
@@ -320655,7 +320944,10 @@ window.searchData = [
     "frequencies": [
       "VERY_FREQUENT"
     ],
-    "genes": [],
+    "genes": [
+      "MPC1",
+      "MPC2"
+    ],
     "treatments": [
       "Ketogenic diet",
       "Glutamine supplementation"
@@ -320666,10 +320958,10 @@ window.searchData = [
     "page_url": "../pages/disorders/Mitochondrial_Pyruvate_Carrier_Deficiency.html",
     "num_phenotypes": 10,
     "num_pathophysiology": 6,
-    "num_genes": 0,
+    "num_genes": 2,
     "num_treatments": 2,
-    "causal_graph_edges": "19",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "21",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Mitochondrial Spastic Paraplegia",
@@ -331214,6 +331506,71 @@ window.searchData = [
     "num_treatments": 5,
     "causal_graph_edges": "10",
     "causal_graph_longest_path": "3"
+  },
+  {
+    "name": "Myxoid Liposarcoma",
+    "disease_id": "MONDO:0013280",
+    "category": "",
+    "parents": [],
+    "creation_date": "2026-12-09T02:35:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "A liposarcoma driven by a FUS::DDIT3 fusion gene, arising mostly in the limbs and notable for metastasising outside the lung more readily than to it. The chimeric transcription factor blocks adipocyte differentiation, which the cited work calls the block responsible for this tumour's pathogenesis. No cited source here states what produces the myxoid matrix itself. The 2026 WHO classification grades it rather than splitting it: round cells exceeding 5% of the tumour, usually with diminished myxoid matrix, make it higher grade, so what was once called round cell liposarcoma is the high-grade end of this one entity.",
+    "pathophysiology": [
+      "FUS::DDIT3 Fusion Gene",
+      "Adipocyte Differentiation Block",
+      "Myxoid Tumour with Round Cell Progression"
+    ],
+    "cell_types": [
+      "adipocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000136"
+    ],
+    "biological_processes": [
+      "fat cell differentiation"
+    ],
+    "phenotypes": [
+      "Limb mass",
+      "Extrapulmonary metastasis"
+    ],
+    "phenotype_categories": [
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Musculoskeletal",
+      "Neoplasm"
+    ],
+    "phenotype_ids": [
+      "HP:0012031",
+      "HP:6000285"
+    ],
+    "frequencies": [],
+    "genes": [
+      "FUS",
+      "DDIT3",
+      "EWSR1"
+    ],
+    "treatments": [
+      "Anthracycline-based chemotherapy",
+      "Trabectedin",
+      "Radiotherapy",
+      "Surgical resection",
+      "TCR-engineered T-cell therapy"
+    ],
+    "environmental": [],
+    "biochemical": [
+      "Cancer-testis antigen expression"
+    ],
+    "source_file": "Myxoid_Liposarcoma.yaml",
+    "page_url": "../pages/disorders/Myxoid_Liposarcoma.html",
+    "num_phenotypes": 2,
+    "num_pathophysiology": 3,
+    "num_genes": 3,
+    "num_treatments": 5,
+    "causal_graph_edges": "11",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Myxoid Pleomorphic Liposarcoma",
@@ -343359,8 +343716,8 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "15",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "20",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Neurodevelopmental Disorder with Microcephaly, Seizures, and Cortical Atrophy",
@@ -346489,8 +346846,8 @@ window.searchData = [
     "num_pathophysiology": 3,
     "num_genes": 4,
     "num_treatments": 4,
-    "causal_graph_edges": "6",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "20",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Neutral Lipid Storage Myopathy",
@@ -364938,8 +365295,8 @@ window.searchData = [
     "num_pathophysiology": 19,
     "num_genes": 4,
     "num_treatments": 8,
-    "causal_graph_edges": "36",
-    "causal_graph_longest_path": "10"
+    "causal_graph_edges": "55",
+    "causal_graph_longest_path": "11"
   },
   {
     "name": "POT1 Tumor Predisposition Syndrome",
@@ -376242,7 +376599,7 @@ window.searchData = [
     "num_pathophysiology": 13,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "49",
+    "causal_graph_edges": "54",
     "causal_graph_longest_path": "7"
   },
   {
@@ -389914,8 +390271,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 4,
     "num_treatments": 5,
-    "causal_graph_edges": "12",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "20",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Preterm Premature Rupture of the Membranes",
@@ -395948,7 +396305,7 @@ window.searchData = [
     "num_pathophysiology": 9,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "20",
+    "causal_graph_edges": "31",
     "causal_graph_longest_path": "5"
   },
   {
@@ -414010,8 +414367,8 @@ window.searchData = [
     "num_pathophysiology": 9,
     "num_genes": 0,
     "num_treatments": 9,
-    "causal_graph_edges": "20",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "32",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Ring Chromosome 20 Syndrome",
@@ -416831,8 +417188,8 @@ window.searchData = [
     "num_pathophysiology": 20,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "32",
-    "causal_graph_longest_path": "8"
+    "causal_graph_edges": "44",
+    "causal_graph_longest_path": "9"
   },
   {
     "name": "SCN2A-Related Developmental and Epileptic Encephalopathy",
@@ -446694,6 +447051,162 @@ window.searchData = [
     "num_treatments": 2,
     "causal_graph_edges": "20",
     "causal_graph_longest_path": "4"
+  },
+  {
+    "name": "Spinal Muscular Atrophy with Congenital Bone Fractures",
+    "disease_id": "MONDO:0000209",
+    "category": "Mendelian",
+    "parents": [
+      "Arthrogryposis Multiplex Congenita"
+    ],
+    "creation_date": "2026-12-08T12:00:00Z",
+    "updated_date": null,
+    "subtypes": [
+      "SMABF1",
+      "SMABF2"
+    ],
+    "description": "Autosomal recessive, prenatal-onset neuromuscular disease caused by biallelic variants in TRIP4 (SMABF1) or ASCC1 (SMABF2). These genes encode two subunits of the activating signal cointegrator 1 (ASC-1) transcriptional coregulator complex. Affected fetuses move little or not at all and develop congenital contractures (arthrogryposis multiplex congenita), and many are born with fractures of the long bones. Severe neonatal hypotonia, areflexia, dysphagia and respiratory distress from birth follow, with pulmonary hypoplasia in some cases. Most affected children die of respiratory failure in the neonatal period or infancy. Patent ductus arteriosus and other congenital heart defects are common; cardiomyopathy is reported mainly with TRIP4. A simplified cerebral gyral pattern and ventricular dilatation are reported with ASCC1. Muscle biopsies show variable, small and immature fibres. Some cases show neurogenic features (type 1 fibre grouping, neurogenic EMG, apoptotic spinal motor neurons), others myopathic ones (oxidative rims, Z-band enlargement, myopathic EMG). Whether the disease is primarily a motor neuron disease, a muscle disease, or both is unresolved. Congenital fractures occur in essentially all ASCC1 cases but in only some TRIP4 families. In ASCC1 deficiency they are attributed to an intrinsic bone defect: ASCC1 loss diverts mesenchymal stromal cells from osteoblast toward adipocyte differentiation and leaves immature, poorly mineralised woven bone. Fetal immobility alone is not thought to explain them. There is no disease-specific treatment.",
+    "pathophysiology": [
+      "TRIP4 Truncation With Shorter ASC-1 Isoform",
+      "ASCC1 Protein Loss",
+      "ASC-1 Complex Transcriptional Coregulator Dysfunction",
+      "Disrupted Motor Neuron Outgrowth and Neuromuscular Junction Formation",
+      "Prenatal Spinal Motor Neuron Loss",
+      "Impaired Fetal Skeletal Muscle Maturation",
+      "Fetal Hypokinesia",
+      "Neonatal Motor Unit Failure",
+      "Impaired Osteoblast Differentiation With Adipogenic Shift",
+      "Immature Poorly Mineralized Bone"
+    ],
+    "cell_types": [
+      "spinal cord alpha motor neuron",
+      "skeletal muscle fiber",
+      "mesenchymal stromal cell",
+      "osteoblast"
+    ],
+    "cell_type_ids": [
+      "CL:0011001",
+      "CL:0008002",
+      "CL:0000134",
+      "CL:0000062"
+    ],
+    "biological_processes": [
+      "motor neuron axon guidance",
+      "neuromuscular junction development",
+      "apoptotic process",
+      "skeletal muscle tissue development",
+      "osteoblast differentiation",
+      "fat cell differentiation",
+      "SMAD protein signal transduction"
+    ],
+    "phenotypes": [
+      "Arthrogryposis multiplex congenita",
+      "Multiple prenatal fractures",
+      "Decreased fetal movement",
+      "Fetal akinesia sequence",
+      "Polyhydramnios",
+      "Cystic hygroma",
+      "Hydrops fetalis",
+      "Premature birth",
+      "Neonatal hypotonia",
+      "Areflexia",
+      "Skeletal muscle atrophy",
+      "Peripheral axonal neuropathy",
+      "Fiber type grouping",
+      "Increased variability in muscle fiber diameter",
+      "Neonatal respiratory distress",
+      "Pulmonary hypoplasia",
+      "Dysphagia",
+      "Patent ductus arteriosus",
+      "Atrial septal defect",
+      "Cardiomyopathy",
+      "Simplified gyral pattern",
+      "Ventriculomegaly",
+      "Thin ribs",
+      "Slender long bone",
+      "Reduced bone mineral density",
+      "Talipes equinovarus",
+      "Micrognathia",
+      "Cleft palate",
+      "Cryptorchidism",
+      "Abnormality of coagulation"
+    ],
+    "phenotype_categories": [
+      "Musculoskeletal",
+      "Prenatal",
+      "Neuromuscular",
+      "Respiratory",
+      "Digestive",
+      "Cardiovascular",
+      "Nervous System",
+      "Skeletal",
+      "Craniofacial",
+      "Genitourinary",
+      "Hematologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Digestive",
+      "Genitourinary",
+      "Head and Neck",
+      "Limbs",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System",
+      "Prenatal and Birth",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0002804",
+      "HP:0005855",
+      "HP:0001558",
+      "HP:0001989",
+      "HP:0001561",
+      "HP:0000476",
+      "HP:0001789",
+      "HP:0001622",
+      "HP:0001319",
+      "HP:0001284",
+      "HP:0003202",
+      "HP:0003477",
+      "HP:0033685",
+      "HP:0003557",
+      "HP:0002643",
+      "HP:0002089",
+      "HP:0002015",
+      "HP:0001643",
+      "HP:0001631",
+      "HP:0001638",
+      "HP:0009879",
+      "HP:0002119",
+      "HP:0000883",
+      "HP:0003100",
+      "HP:0004349",
+      "HP:0001762",
+      "HP:0000347",
+      "HP:0000175",
+      "HP:0000028",
+      "HP:0001928"
+    ],
+    "frequencies": [],
+    "genes": [
+      "TRIP4",
+      "ASCC1"
+    ],
+    "treatments": [
+      "Supportive respiratory and palliative care"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Spinal_Muscular_Atrophy_with_Congenital_Bone_Fractures.yaml",
+    "page_url": "../pages/disorders/Spinal_Muscular_Atrophy_with_Congenital_Bone_Fractures.html",
+    "num_phenotypes": 30,
+    "num_pathophysiology": 10,
+    "num_genes": 2,
+    "num_treatments": 1,
+    "causal_graph_edges": "29",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Spinal Muscular Atrophy with Respiratory Distress Type 1",
@@ -501939,19 +502452,19 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4539,
-  "total_subtypes": 5652,
-  "total_disorders_and_subtypes": 10191,
-  "total_unique_evidence_sources": 69095,
-  "total_unique_publications": 64393,
+  "total_disorder_pages": 4544,
+  "total_subtypes": 5655,
+  "total_disorders_and_subtypes": 10199,
+  "total_unique_evidence_sources": 69154,
+  "total_unique_publications": 64450,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 323,
-  "total_pathographs": 4534,
-  "total_unique_pathological_events": 29764,
+  "total_pathographs": 4539,
+  "total_unique_pathological_events": 29786,
   "total_modules": 247,
-  "total_research_reports": 4640,
+  "total_research_reports": 4643,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 217
+  "total_groupings": 220
 };
 window.dispatchEvent(new Event('searchDataReady'));
