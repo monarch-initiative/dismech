@@ -6009,6 +6009,120 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "ACSL5 Deficiency",
+    "disease_id": "MONDO:0957253",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-04T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "ACSL5 deficiency is an ultra-rare autosomal recessive congenital diarrhea and enteropathy (CODE) caused by biallelic variants in ACSL5, which encodes long-chain acyl-CoA synthetase 5, the isoform that provides most long-chain acyl-CoA synthetase activity in the small-intestinal epithelium. Activation of absorbed long-chain fatty acids to their CoA thioesters is the first intracellular step in enterocyte handling of dietary fat and is required for re-esterification to triglyceride and chylomicron export. In the index consanguineous Omani family, six individuals homozygous for a loss-of-function missense variant (p.Thr453Lys) presented in the neonatal period with recurrent vomiting and diarrhea and severe failure to thrive; a second, Iranian, infant homozygous for p.Gly583Asp had chronic diarrhea, postprandial vomiting, growth faltering, hypoalbuminemia, hypocalcemia, hypomagnesemia and vitamin D-deficient rickets. Like DGAT1 deficiency, it is a defect of intracellular enterocyte lipid handling after fat has been taken up across the apical membrane, and it is fat-dependent and treatable: total parenteral nutrition or a medium-chain-triglyceride formula restricted in long-chain triglycerides, which bypasses the ACSL5 step, resolved symptoms and allowed catch-up growth, and dietary treatment appears to be needed only in early life. Mouse knockouts show delayed dietary fat absorption and, when ACSL5 is deleted only in the intestine, enhanced postprandial GLP-1 and PYY secretion with reduced food intake, a second, satiety-hormone mechanism that may contribute to poor appetite and vomiting. A naturally occurring Australian Kelpie dog deletion removing ACSL5 causes juvenile intestinal lipid malabsorption with steatorrhea and stunted growth.",
+    "pathophysiology": [
+      "Loss of ACSL5 Long-Chain Acyl-CoA Synthetase Activity",
+      "Impaired Enterocyte Triglyceride Re-esterification and Chylomicron Output",
+      "Impaired Intestinal Long-Chain Fat Absorption",
+      "Enhanced Postprandial GLP-1 and PYY Secretion"
+    ],
+    "cell_types": [
+      "Small-intestinal enterocyte",
+      "Intestinal L cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000584",
+      "CL:0002279"
+    ],
+    "biological_processes": [
+      "Enterocyte triglyceride synthesis",
+      "Chylomicron assembly",
+      "Intestinal lipid absorption",
+      "GLP-1 and PYY secretion"
+    ],
+    "phenotypes": [
+      "Diarrhea",
+      "Vomiting",
+      "Failure to thrive",
+      "Abdominal distention",
+      "Poor appetite",
+      "Reduced subcutaneous adipose tissue",
+      "Generalized muscle wasting",
+      "Hypoalbuminemia",
+      "Decreased circulating vitamin D concentration",
+      "Hypocalcemia",
+      "Hypomagnesemia",
+      "Tetany",
+      "Elevated circulating parathyroid hormone level",
+      "Rickets",
+      "Delayed skeletal maturation",
+      "Metabolic acidosis",
+      "Irritability",
+      "Hypoglycemia",
+      "Elevated circulating hepatic transaminase concentration"
+    ],
+    "phenotype_categories": [
+      "Digestive",
+      "Growth",
+      "Metabolic",
+      "Musculoskeletal",
+      "Neurological",
+      "Endocrine",
+      "Skeletal",
+      "Behavioral",
+      "Hepatic"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Endocrine",
+      "Growth",
+      "Integument",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0002014",
+      "HP:0002013",
+      "HP:0001508",
+      "HP:0003270",
+      "HP:0004396",
+      "HP:0003758",
+      "HP:0003202",
+      "HP:0003073",
+      "HP:0100512",
+      "HP:0002901",
+      "HP:0002917",
+      "HP:0001281",
+      "HP:0003165",
+      "HP:0002748",
+      "HP:0002750",
+      "HP:0001942",
+      "HP:0000737",
+      "HP:0001943",
+      "HP:0002910"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "ACSL5"
+    ],
+    "treatments": [
+      "MCT-Based Formula Restricted in Long-Chain Fat",
+      "Total Parenteral Nutrition",
+      "Calcium, Magnesium and Vitamin D Supplementation"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "ACSL5_Deficiency.yaml",
+    "page_url": "../pages/disorders/ACSL5_Deficiency.html",
+    "num_phenotypes": 19,
+    "num_pathophysiology": 4,
+    "num_genes": 1,
+    "num_treatments": 3,
+    "causal_graph_edges": "23",
+    "causal_graph_longest_path": "7"
+  },
+  {
     "name": "ACTA1-Related Nemaline Myopathy",
     "disease_id": "MONDO:0008070",
     "category": "Mendelian",
@@ -32322,11 +32436,17 @@ window.searchData = [
       "Thoracic aortic aneurysm",
       "Aortic dissection risk",
       "Coarctation of aorta",
-      "Aortic valve calcification"
+      "Aortic valve calcification",
+      "Calcification of the aorta",
+      "Aortic tortuosity",
+      "Pulmonic stenosis",
+      "Patent foramen ovale",
+      "Mitral regurgitation"
     ],
     "phenotype_categories": [],
     "phenotype_hpo_categories": [
-      "Cardiovascular"
+      "Cardiovascular",
+      "Musculoskeletal"
     ],
     "phenotype_ids": [
       "HP:0001647",
@@ -32335,7 +32455,12 @@ window.searchData = [
       "HP:0012727",
       "HP:0002647",
       "HP:0001680",
-      "HP:0001646"
+      "HP:0004380",
+      "HP:0004963",
+      "HP:0006687",
+      "HP:0001642",
+      "HP:0001655",
+      "HP:0001653"
     ],
     "frequencies": [],
     "genes": [
@@ -32350,7 +32475,7 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Aortic_Valve_Disease_2.yaml",
     "page_url": "../pages/disorders/Aortic_Valve_Disease_2.html",
-    "num_phenotypes": 7,
+    "num_phenotypes": 12,
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 3,
@@ -35731,15 +35856,60 @@ window.searchData = [
       "Limb joint contracture",
       "Talipes equinovarus",
       "Decreased fetal movement",
-      "Limitation of joint mobility"
+      "Limitation of joint mobility",
+      "Joint stiffness",
+      "Skeletal muscle atrophy",
+      "Reduced subcutaneous adipose tissue",
+      "Abnormal facial shape",
+      "Fatty replacement of skeletal muscle",
+      "Elbow extension contracture",
+      "Long-bone fracture",
+      "Peripheral hypomyelination",
+      "Motor milestone delay",
+      "Motor deterioration",
+      "Microcephaly",
+      "Agenesis of corpus callosum",
+      "Optic atrophy",
+      "Global developmental delay",
+      "Seizure",
+      "Cryptorchidism",
+      "Feeding difficulties",
+      "Decreased total neutrophil count",
+      "Neurodevelopmental delay",
+      "Strabismus",
+      "Tremor",
+      "Dystonia",
+      "Nemaline bodies",
+      "Hand clenching",
+      "Genu recurvatum",
+      "Rocker bottom foot",
+      "Generalized edema",
+      "Micrognathia"
     ],
     "phenotype_categories": [
       "Musculoskeletal",
-      "Prenatal"
+      "Prenatal",
+      "Craniofacial",
+      "Skeletal",
+      "Neurological",
+      "Ophthalmologic",
+      "Genitourinary",
+      "Gastrointestinal",
+      "Hematologic"
     ],
     "phenotype_hpo_categories": [
+      "Blood",
+      "Cellular",
+      "Digestive",
+      "Eye",
+      "Genitourinary",
+      "Head and Neck",
+      "Immune",
+      "Integument",
       "Limbs",
+      "Metabolism",
       "Musculoskeletal",
+      "Nervous System",
       "Prenatal and Birth"
     ],
     "phenotype_ids": [
@@ -35747,7 +35917,35 @@ window.searchData = [
       "HP:0003121",
       "HP:0001762",
       "HP:0001558",
-      "HP:0001376"
+      "HP:0001376",
+      "HP:0001387",
+      "HP:0003202",
+      "HP:0003758",
+      "HP:0001999",
+      "HP:0012548",
+      "HP:0034393",
+      "HP:0025736",
+      "HP:0007182",
+      "HP:0001270",
+      "HP:0002333",
+      "HP:0000252",
+      "HP:0001274",
+      "HP:0000648",
+      "HP:0001263",
+      "HP:0001250",
+      "HP:0000028",
+      "HP:0011968",
+      "HP:0001875",
+      "HP:0012758",
+      "HP:0000486",
+      "HP:0001337",
+      "HP:0001332",
+      "HP:0003798",
+      "HP:0001188",
+      "HP:0002816",
+      "HP:0001838",
+      "HP:0007430",
+      "HP:0000347"
     ],
     "frequencies": [],
     "genes": [
@@ -35772,11 +35970,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Arthrogryposis_Multiplex_Congenita.yaml",
     "page_url": "../pages/disorders/Arthrogryposis_Multiplex_Congenita.html",
-    "num_phenotypes": 5,
+    "num_phenotypes": 33,
     "num_pathophysiology": 9,
     "num_genes": 9,
     "num_treatments": 5,
-    "causal_graph_edges": "29",
+    "causal_graph_edges": "46",
     "causal_graph_longest_path": "5"
   },
   {
@@ -43176,6 +43374,7 @@ window.searchData = [
     "phenotypes": [
       "Congenital nystagmus",
       "Pendular nystagmus",
+      "Jerk nystagmus",
       "Reduced visual acuity",
       "Strabismus"
     ],
@@ -43188,12 +43387,14 @@ window.searchData = [
     "phenotype_ids": [
       "HP:0006934",
       "HP:0012043",
+      "HP:0000639",
       "HP:0007663",
       "HP:0000486"
     ],
     "frequencies": [
       "OBLIGATE",
-      "FREQUENT"
+      "FREQUENT",
+      "OCCASIONAL"
     ],
     "genes": [
       "NYS2 locus (6p12) -- causal gene not identified"
@@ -43206,11 +43407,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Autosomal_Dominant_Congenital_Nystagmus_2.yaml",
     "page_url": "../pages/disorders/Autosomal_Dominant_Congenital_Nystagmus_2.html",
-    "num_phenotypes": 4,
+    "num_phenotypes": 5,
     "num_pathophysiology": 1,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "5",
+    "causal_graph_edges": "6",
     "causal_graph_longest_path": "2"
   },
   {
@@ -63752,8 +63953,8 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 2,
     "num_treatments": 1,
-    "causal_graph_edges": "10",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "17",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Biliary Atresia",
@@ -71810,6 +72011,60 @@ window.searchData = [
     "num_treatments": 1,
     "causal_graph_edges": "6",
     "causal_graph_longest_path": "3"
+  },
+  {
+    "name": "Breasts and Nipples Aplasia or Hypoplasia 1",
+    "disease_id": "MONDO:0100490",
+    "category": "Mendelian",
+    "parents": [
+      "Isolated congenital breast hypoplasia/aplasia"
+    ],
+    "creation_date": "2026-12-08T02:08:49Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Breasts and/or nipples, aplasia or hypoplasia of, 1 (BNAH1; MIM 113700) is the gene-unknown, autosomal dominant form of isolated congenital absence or underdevelopment of the breast and nipple-areola complex. It is defined by families in which affected members of either sex in successive generations have absent or hypoplastic nipples, with absent or hypoplastic breast tissue in affected women, and no consistent malformation elsewhere. The father and two daughters in one South African family had hypoplastic or absent nipples with varying breast hypoplasia, and an Indian newborn with bilateral absence of breast tissue, areolae and nipples had the same finding in her mother and two maternal relatives. No causal gene or locus has been identified, so the mechanism recorded here is only the developmental failure that the phenotype implies. The entry is kept separate from BNAH2 (biallelic PTPRF loss, MIM 616001) because the two differ in inheritance and in the only established cause, and from the syndromic forms (ectodermal dysplasias, ulnar-mammary, limb-mammary, scalp-ear-nipple and Poland syndromes) that must be excluded before a family is assigned here.",
+    "pathophysiology": [
+      "Failure of Mammary Gland and Nipple-Areola Development"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "mammary gland development",
+      "nipple morphogenesis"
+    ],
+    "phenotypes": [
+      "Amastia",
+      "Athelia",
+      "Hypothelia",
+      "Breast Hypoplasia"
+    ],
+    "phenotype_categories": [
+      "Integument"
+    ],
+    "phenotype_hpo_categories": [
+      "Breast"
+    ],
+    "phenotype_ids": [
+      "HP:0100783",
+      "HP:0002561",
+      "HP:0002557",
+      "HP:0003187"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Breast and Nipple-Areola Reconstructive Surgery"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Breasts_and_Nipples_Aplasia_or_Hypoplasia_1.yaml",
+    "page_url": "../pages/disorders/Breasts_and_Nipples_Aplasia_or_Hypoplasia_1.html",
+    "num_phenotypes": 4,
+    "num_pathophysiology": 1,
+    "num_genes": 0,
+    "num_treatments": 1,
+    "causal_graph_edges": "7",
+    "causal_graph_longest_path": "1"
   },
   {
     "name": "Breasts and Nipples Aplasia or Hypoplasia 2",
@@ -89026,8 +89281,8 @@ window.searchData = [
     "num_pathophysiology": 9,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "14",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "23",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Campomelic Dysplasia",
@@ -97747,15 +98002,17 @@ window.searchData = [
       "MKRN3",
       "DLK1",
       "KISS1R",
-      "KISS1",
-      "Idiopathic"
+      "Idiopathic",
+      "Secondary"
     ],
-    "description": "Central precocious puberty (CPP) is gonadotropin-releasing hormone (GnRH)-dependent precocious puberty caused by premature reactivation of the hypothalamic-pituitary-gonadal (HPG) axis, with onset of secondary sexual characteristics before age 8 years in girls and 9 years in boys. Premature reactivation of pulsatile GnRH secretion drives pituitary gonadotropin (LH/FSH) release and gonadal sex-steroid production, producing accelerated linear growth, advanced skeletal maturation, and early pubertal development. The reawakening of the GnRH pulse generator reflects a loss of the prepubertal restraint that normally holds the axis quiescent during childhood. Most cases in girls are idiopathic, but monogenic causes are increasingly recognized, including loss-of-function variants in the imprinted, paternally expressed genes MKRN3 and DLK1, and rare gain-of-function variants in the kisspeptin pathway (KISS1, KISS1R). CPP is distinguished from peripheral (GnRH-independent) precocious puberty, in which sex steroids are produced independently of the HPG axis.",
+    "description": "Central precocious puberty (CPP) is gonadotropin-releasing hormone (GnRH)-dependent precocious puberty caused by premature reactivation of the hypothalamic-pituitary-gonadal (HPG) axis, with onset of secondary sexual characteristics before age 8 years in girls and 9 years in boys. Premature reactivation of pulsatile GnRH secretion drives pituitary gonadotropin (LH/FSH) release and gonadal sex-steroid production, producing accelerated linear growth, advanced skeletal maturation, and early pubertal development. The reawakening of the GnRH pulse generator reflects a loss of the prepubertal restraint that normally holds the axis quiescent during childhood. Most cases in girls are idiopathic, but monogenic causes are increasingly recognized, including loss-of-function variants in the imprinted, paternally expressed genes MKRN3 and DLK1, and a rare activating variant in the kisspeptin receptor KISS1R; KISS1 and PROKR2 variants are reported but disputed. CPP is distinguished from peripheral (GnRH-independent) precocious puberty, in which sex steroids are produced independently of the HPG axis.",
     "pathophysiology": [
+      "Reduced MKRN3 Ubiquitin Ligase Activity",
       "Loss of Paternally Expressed Imprinted Restraint on the GnRH Pulse Generator",
       "Enhanced Kisspeptin-KISS1R Drive on GnRH Secretion",
       "Premature Reactivation of Pulsatile GnRH Secretion",
-      "Early HPG Axis Activation and Premature Gonadarche"
+      "Early HPG Axis Activation and Premature Gonadarche",
+      "Loss of DLK1 Restraint on Adipogenesis"
     ],
     "cell_types": [
       "GnRH neuron"
@@ -97765,46 +98022,85 @@ window.searchData = [
     ],
     "biological_processes": [
       "Gonadotropin secretion",
-      "Positive regulation of gonadotropin secretion"
+      "Positive regulation of gonadotropin secretion",
+      "negative regulation of fat cell differentiation"
     ],
     "phenotypes": [
       "Precocious puberty",
       "Accelerated skeletal maturation",
       "Tall stature in childhood",
-      "Premature thelarche"
+      "Premature thelarche",
+      "Premature pubarche",
+      "Elevated circulating luteinizing hormone level",
+      "Elevated circulating follicle stimulating hormone level",
+      "Precocious puberty in males",
+      "Reduced adult height",
+      "Hypothalamic hamartoma",
+      "Increased adipose tissue",
+      "Obesity",
+      "Type II diabetes mellitus",
+      "Hyperlipidemia"
     ],
     "phenotype_categories": [],
     "phenotype_hpo_categories": [
       "Endocrine",
       "Growth",
-      "Musculoskeletal"
+      "Metabolism",
+      "Musculoskeletal",
+      "Neoplasm",
+      "Nervous System"
     ],
     "phenotype_ids": [
       "HP:0000826",
       "HP:0005616",
       "HP:0000098",
-      "HP:0010314"
+      "HP:0010314",
+      "HP:0012411",
+      "HP:0011969",
+      "HP:0008232",
+      "HP:0008185",
+      "HP:0004322",
+      "HP:0002444",
+      "HP:0009126",
+      "HP:0001513",
+      "HP:0005978",
+      "HP:0003077"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "FREQUENT"
+    ],
     "genes": [
       "MKRN3 loss-of-function",
       "DLK1 loss-of-function",
-      "KISS1 gain-of-function",
-      "KISS1R gain-of-function"
+      "KISS1 missense variants (three reported children)",
+      "KISS1R gain-of-function",
+      "PROKR2 frameshift (single report)",
+      "MECP2 rare variants (candidate)"
     ],
     "treatments": [
       "GnRH Analog Therapy"
     ],
-    "environmental": [],
-    "biochemical": [],
+    "environmental": [
+      "Prolonged childhood overweight or obesity",
+      "High-fat diet",
+      "Per- and polyfluoroalkyl substance exposure",
+      "International adoption and migration",
+      "COVID-19 pandemic lockdown"
+    ],
+    "biochemical": [
+      "Basal follicle-stimulating hormone",
+      "Basal luteinizing hormone",
+      "Serum DLK1",
+      "Serum kisspeptin and DLK1 (treatment monitoring)"
+    ],
     "source_file": "Central_Precocious_Puberty.yaml",
     "page_url": "../pages/disorders/Central_Precocious_Puberty.html",
-    "num_phenotypes": 4,
-    "num_pathophysiology": 4,
-    "num_genes": 4,
+    "num_phenotypes": 14,
+    "num_pathophysiology": 6,
+    "num_genes": 6,
     "num_treatments": 1,
-    "causal_graph_edges": "11",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "26",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Central Retinal Artery Occlusion",
@@ -113275,6 +113571,8 @@ window.searchData = [
       "Failure of Secondary Palatal Shelf Elevation and Fusion",
       "Loss of p63-Driven IRF6 Transactivation",
       "Disruption of the Orofacial Developmental Gene Regulatory Network",
+      "Impaired E-cadherin/p120-catenin Epithelial Adhesion",
+      "Reduced ARHGAP29 Rho GTPase-Activating Activity",
       "Orofacial Homeodomain Transcription Factor Haploinsufficiency",
       "Reduced Sumoylation of Palatogenesis Regulators",
       "Reduced BMP4 Signaling in Lip Development"
@@ -113282,11 +113580,13 @@ window.searchData = [
     "cell_types": [
       "cranial neural crest cell",
       "palatal shelf mesenchyme (cranial neural crest-derived)",
-      "oral periderm cell"
+      "oral periderm cell",
+      "oral and facial epithelial cell"
     ],
     "cell_type_ids": [
       "CL:0011012",
-      "CL:0000078"
+      "CL:0000078",
+      "CL:0000066"
     ],
     "biological_processes": [
       "neural crest cell migration",
@@ -113294,7 +113594,8 @@ window.searchData = [
       "cell population proliferation",
       "secondary palate development",
       "epithelial cell apoptosis in palatal shelf fusion",
-      "roof of mouth development"
+      "roof of mouth development",
+      "cell-cell adhesion mediated by cadherin"
     ],
     "phenotypes": [
       "Cleft lip",
@@ -113338,6 +113639,9 @@ window.searchData = [
       "GRHL3",
       "MSX1",
       "FOXE1",
+      "CDH1",
+      "CTNND1",
+      "ARHGAP29",
       "TP63",
       "TGFB3",
       "SUMO1",
@@ -113362,10 +113666,10 @@ window.searchData = [
     "source_file": "Cleft_Lip_Palate.yaml",
     "page_url": "../pages/disorders/Cleft_Lip_Palate.html",
     "num_phenotypes": 9,
-    "num_pathophysiology": 7,
-    "num_genes": 10,
+    "num_pathophysiology": 9,
+    "num_genes": 13,
     "num_treatments": 5,
-    "causal_graph_edges": "28",
+    "causal_graph_edges": "34",
     "causal_graph_longest_path": "6"
   },
   {
@@ -124004,6 +124308,134 @@ window.searchData = [
     "num_treatments": 7,
     "causal_graph_edges": "49",
     "causal_graph_longest_path": "6"
+  },
+  {
+    "name": "Congenital Diarrhea 14",
+    "disease_id": "MONDO:0976266",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-04T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Congenital diarrhea 14 is an autosomal recessive congenital diarrhea and enteropathy (CODE) described in a single sibling pair, a brother and sister who presented in infancy with congenital diarrhea requiring parenteral nutrition together with diffuse arterial hypoplasia. Both carried compound heterozygous missense variants in GRWD1 (p.H307R inherited from the mother and p.V368F from the father). GRWD1 (glutamate-rich WD repeat containing 1) is a nucleolar WD40 protein required for late steps of large ribosomal subunit assembly; its yeast and nematode orthologues act as chaperones for the ribosomal protein RPL3. Both patient variants weakened the interaction of GRWD1 with RPL3 and with ribosome assembly factors and shifted the protein from the nucleus to the cytoplasm, so the disorder is proposed to be a ribosome biogenesis defect whose intestinal expression is goblet cell dysfunction. That intestinal link rests on a mosaic grwd1 crispant zebrafish, which had a shortened gut with enlarged, rounded goblet cells, disorganized enterocytes and a transcriptomic signature of ribosomal stress and p53 activation. Human intestinal histology, the mechanism of the arterial hypoplasia, and the natural history beyond infancy have not been reported.",
+    "pathophysiology": [
+      "Impaired GRWD1 Chaperoning of RPL3",
+      "Defective Large Ribosomal Subunit Biogenesis",
+      "Nucleolar Surveillance and p53 Pathway Activation",
+      "Intestinal Goblet Cell Enlargement and Epithelial Disorganization",
+      "Congenital Intestinal Failure"
+    ],
+    "cell_types": [
+      "Intestinal goblet cell",
+      "Enterocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0019031",
+      "CL:0019033"
+    ],
+    "biological_processes": [
+      "Large ribosomal subunit biogenesis",
+      "p53-mediated signalling",
+      "Intestinal epithelial structure maintenance"
+    ],
+    "phenotypes": [
+      "Congenital Diarrhea",
+      "Dependency on Parenteral Nutrition",
+      "Diffuse Arterial Hypoplasia"
+    ],
+    "phenotype_categories": [
+      "Gastrointestinal",
+      "Cardiovascular"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Digestive"
+    ],
+    "phenotype_ids": [
+      "HP:0002014",
+      "HP:0033994",
+      "HP:0011004"
+    ],
+    "frequencies": [],
+    "genes": [
+      "GRWD1"
+    ],
+    "treatments": [
+      "Parenteral Nutrition"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Congenital_Diarrhea_14.yaml",
+    "page_url": "../pages/disorders/Congenital_Diarrhea_14.html",
+    "num_phenotypes": 3,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "13",
+    "causal_graph_longest_path": "6"
+  },
+  {
+    "name": "Congenital Diarrhea 15",
+    "disease_id": "MONDO:0976268",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-04T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Congenital diarrhea 15 is an autosomal recessive congenital diarrhea and enteropathy (CODE) described in a single male infant with biallelic variants in MYO1A (p.I678F inherited from the father and p.D240N from the mother). He presented at two months of age with abrupt, severe watery diarrhea peaking at 150 ml/kg/day and a 15% weight loss, continued to have liquid stool on total parenteral nutrition, and then improved so that the diarrhea had resolved by his second birthday. MYO1A (myosin-1A) is an actin-based monomeric motor whose expression is essentially restricted to the intestine, where it is one of the most abundant brush-border proteins and tethers the apical membrane to the microvillar actin core. The proband's duodenal biopsy showed closely packed, teardrop-shaped enterocytes and reduced MYO1A at the brush border, mirroring the membrane herniations and fused microvilli of Myo1a-knockout mice; both patient variants mislocalized when expressed in a brush-border cell model. The self-limited course matches the Myo1a-knockout mouse, which survives because other class I myosins (MYO1C, MYO1D) redistribute to the brush border, so the disorder is proposed to be a transient, compensable brush-border motor deficiency. Note that MYO1A had earlier been proposed as the DFNA48 hearing-loss gene; that association has since been refuted, and this intestinal phenotype is unrelated to it.",
+    "pathophysiology": [
+      "MYO1A Brush-Border Mislocalization",
+      "Microvillar Membrane Herniation and Fusion",
+      "Severe Watery Diarrhea",
+      "Compensatory Class I Myosin Redistribution"
+    ],
+    "cell_types": [
+      "Enterocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0019033"
+    ],
+    "biological_processes": [
+      "Microvillus organization",
+      "Redistribution of class I myosins to the brush border"
+    ],
+    "phenotypes": [
+      "Severe Congenital Diarrhea",
+      "Weight Loss",
+      "Dependency on Parenteral Nutrition",
+      "Abnormal Duodenal Enterocyte Morphology"
+    ],
+    "phenotype_categories": [
+      "Gastrointestinal",
+      "Growth"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Growth"
+    ],
+    "phenotype_ids": [
+      "HP:0002014",
+      "HP:0001824",
+      "HP:0033994",
+      "HP:0025129"
+    ],
+    "frequencies": [],
+    "genes": [
+      "MYO1A"
+    ],
+    "treatments": [
+      "Total Parenteral Nutrition"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Congenital_Diarrhea_15.yaml",
+    "page_url": "../pages/disorders/Congenital_Diarrhea_15.html",
+    "num_phenotypes": 4,
+    "num_pathophysiology": 4,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "12",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Congenital Disorder of Glycosylation, Type ICC",
@@ -156618,8 +157050,8 @@ window.searchData = [
     "num_pathophysiology": 0,
     "num_genes": 0,
     "num_treatments": 0,
-    "causal_graph_edges": "0",
-    "causal_graph_longest_path": "0"
+    "causal_graph_edges": "1",
+    "causal_graph_longest_path": "1"
   },
   {
     "name": "Distal Arthrogryposis Type 11",
@@ -162788,6 +163220,220 @@ window.searchData = [
     "causal_graph_longest_path": "6"
   },
   {
+    "name": "Rapid-Onset Dystonia-Parkinsonism",
+    "disease_id": "MONDO:0007496",
+    "category": "Mendelian",
+    "parents": [
+      "inherited dystonia",
+      "parkinsonian disorder"
+    ],
+    "creation_date": "2026-12-08T12:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Rapid-onset dystonia-parkinsonism (RDP; dystonia 12, DYT12) is an autosomal dominant movement disorder with reduced penetrance caused by heterozygous missense variants in ATP1A3, which encodes the neuron-specific alpha-3 catalytic subunit of the Na+/K+-ATPase. Carriers can be asymptomatic for years and then, typically in adolescence or early adulthood and often within a day of a physical or psychological stressor, develop dystonia and parkinsonism over hours to weeks. Symptoms begin focally (most often in an arm) and become multifocal or generalized, with prominent bulbar involvement (dysarthria, dysphagia), bradykinesia and postural instability; the deficits are permanent and do not respond to levodopa. Seizures, headache, cognitive impairment and psychiatric illness are more common in carriers than in non-carrier relatives. RDP is one historically defined point on the ATP1A3-related disorder spectrum; the allelic alternating hemiplegia of childhood and CAPOS syndrome are curated as separate entries.",
+    "pathophysiology": [
+      "ATP1A3 Alpha-3 Sodium Pump Loss of Function",
+      "Impaired Neuronal Transmembrane Ion Gradient Maintenance",
+      "Stress-Triggered Cerebellar-Basal Ganglia Network Dysfunction"
+    ],
+    "cell_types": [
+      "neuron",
+      "Purkinje cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000540",
+      "CL:0000121"
+    ],
+    "biological_processes": [
+      "maintenance of transmembrane electrochemical gradient",
+      "intracellular sodium ion homeostasis",
+      "neuronal action potential"
+    ],
+    "phenotypes": [
+      "Generalized dystonia",
+      "Parkinsonism",
+      "Bradykinesia",
+      "Postural instability",
+      "Dysarthria",
+      "Dysphagia",
+      "Tremor",
+      "Seizure",
+      "Headache",
+      "Cognitive impairment",
+      "Psychosis"
+    ],
+    "phenotype_categories": [
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0007325",
+      "HP:0001300",
+      "HP:0002067",
+      "HP:0002172",
+      "HP:0001260",
+      "HP:0002015",
+      "HP:0001337",
+      "HP:0001250",
+      "HP:0002315",
+      "HP:0100543",
+      "HP:0000709"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT"
+    ],
+    "genes": [
+      "ATP1A3"
+    ],
+    "treatments": [
+      "Supportive multidisciplinary care and trigger avoidance"
+    ],
+    "environmental": [
+      "Physical or psychological stressor preceding onset"
+    ],
+    "biochemical": [],
+    "source_file": "Dystonia_12.yaml",
+    "page_url": "../pages/disorders/Rapid-Onset_Dystonia-Parkinsonism.html",
+    "num_phenotypes": 11,
+    "num_pathophysiology": 3,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "13",
+    "causal_graph_longest_path": "4"
+  },
+  {
+    "name": "PRKRA-Related Dystonia",
+    "disease_id": "MONDO:0012789",
+    "category": "Mendelian",
+    "parents": [
+      "inherited dystonia",
+      "combined dystonia"
+    ],
+    "creation_date": "2026-12-08T13:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "PRKRA-related dystonia (dystonia 16, DYT16, DYT-PRKRA) is a rare, mainly autosomal recessive, early-onset dystonia or dystonia-parkinsonism caused by variants in PRKRA, which encodes PACT, the stress-activated activator of the eIF2-alpha kinase PKR. It typically begins in childhood or adolescence, frequently in a limb, and progresses to generalized dystonia with axial, oromandibular and laryngeal involvement; some patients have parkinsonian features, and the disorder does not respond to levodopa. Patient-cell and cell-model studies point to dysregulated PACT-PKR signalling and the integrated stress response. Pallidal deep brain stimulation has improved dystonia in the few patients reported.",
+    "pathophysiology": [
+      "Dysregulated PACT-PKR Integrated Stress Response Signalling",
+      "Abnormal Cerebellar Purkinje Cell Development",
+      "Enhanced RIG-I-Dependent Type I Interferon Induction"
+    ],
+    "cell_types": [
+      "Purkinje cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000121"
+    ],
+    "biological_processes": [
+      "integrated stress response signaling",
+      "apoptotic process",
+      "Purkinje cell dendrite morphogenesis",
+      "cerebellum development",
+      "type I interferon production",
+      "RIG-I signaling pathway"
+    ],
+    "phenotypes": [
+      "Generalized dystonia",
+      "Limb dystonia at onset",
+      "Axial dystonia",
+      "Oromandibular dystonia",
+      "Laryngeal dystonia",
+      "Parkinsonism"
+    ],
+    "phenotype_categories": [
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Nervous System",
+      "Voice"
+    ],
+    "phenotype_ids": [
+      "HP:0007325",
+      "HP:0002451",
+      "HP:0002530",
+      "HP:0012048",
+      "HP:0012049",
+      "HP:0001300"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "PRKRA"
+    ],
+    "treatments": [
+      "Pallidal deep brain stimulation"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Dystonia_16.yaml",
+    "page_url": "../pages/disorders/PRKRA-Related_Dystonia.html",
+    "num_phenotypes": 6,
+    "num_pathophysiology": 3,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "6",
+    "causal_graph_longest_path": "4"
+  },
+  {
+    "name": "Dystonia 22, Adult-Onset",
+    "disease_id": "MONDO:0957542",
+    "category": "Mendelian",
+    "parents": [
+      "inherited dystonia"
+    ],
+    "creation_date": "2026-12-08T16:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Dystonia 22, adult-onset (DYT22, adult-onset form) is an autosomal recessive isolated focal dystonia beginning in adulthood, described in carriers of the homozygous TSPOAP1 missense variant p.Gly1808Ser. TSPOAP1 encodes RIM-binding protein 1 (RIMBP1), a presynaptic active-zone scaffold that couples calcium channels to neurotransmitter release. In vitro, the variant produces larger spike-evoked calcium transients and enhanced neurotransmission, the opposite of the reduced release expected from the truncating loss-of-function variants that cause the separately curated juvenile-onset form (progressive generalized dystonia with intellectual disability and cerebellar atrophy). The adult-onset form is known from a single family in the discovery study.",
+    "pathophysiology": [
+      "RIMBP1 p.Gly1808Ser Enhanced Presynaptic Release"
+    ],
+    "cell_types": [
+      "neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0000540"
+    ],
+    "biological_processes": [
+      "spike-evoked synaptic vesicle exocytosis"
+    ],
+    "phenotypes": [
+      "Adult-onset focal dystonia"
+    ],
+    "phenotype_categories": [
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0004373"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT"
+    ],
+    "genes": [
+      "TSPOAP1"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Dystonia_22_Adult_Onset.yaml",
+    "page_url": "../pages/disorders/Dystonia_22,_Adult-Onset.html",
+    "num_phenotypes": 1,
+    "num_pathophysiology": 1,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "3",
+    "causal_graph_longest_path": "3"
+  },
+  {
     "name": "Dystonia 22, Juvenile-Onset",
     "disease_id": "MONDO:0957539",
     "category": "Mendelian",
@@ -163084,6 +163730,70 @@ window.searchData = [
     "causal_graph_longest_path": "5"
   },
   {
+    "name": "COL6A3-Related Dystonia",
+    "disease_id": "MONDO:0014627",
+    "category": "Mendelian",
+    "parents": [
+      "inherited dystonia"
+    ],
+    "creation_date": "2026-12-08T15:30:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "COL6A3-related dystonia (dystonia 27, DYT27) is a proposed autosomal recessive isolated dystonia attributed to biallelic variants in COL6A3, the alpha-3 chain of collagen VI, a gene better known for the allelic Bethlem myopathy and Ullrich congenital muscular dystrophy (curated separately). Reported patients have childhood- to early-adult-onset dystonia beginning in the neck (cervical dystonia) or hand (writer's cramp) and becoming focal, segmental or generalized, without muscle disease. The gene-disease relationship is contested: a large replication study found no segregating biallelic variants and questioned causality, and ClinGen classifies COL6A3 in dystonia 27 as Limited. A mouse lacking the dystonia-associated COL6A3 C-terminal domain has a dystonia-like phenotype linked to impaired endocannabinoid signalling in the basal pontine nuclei.",
+    "pathophysiology": [
+      "Disruption of the COL6A3 Dystonia-Associated Domain",
+      "Impaired Axonal Outgrowth",
+      "Impaired Endocannabinoid Signalling in Basal Pontine Nuclei"
+    ],
+    "cell_types": [
+      "neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0000540"
+    ],
+    "biological_processes": [
+      "axon extension",
+      "endocannabinoid signaling pathway"
+    ],
+    "phenotypes": [
+      "Early-onset isolated dystonia",
+      "Cervical dystonia",
+      "Writer's cramp"
+    ],
+    "phenotype_categories": [
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Head and Neck",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001332",
+      "HP:0000473",
+      "HP:0002356"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT"
+    ],
+    "genes": [
+      "COL6A3"
+    ],
+    "treatments": [
+      "Anticholinergic therapy and botulinum toxin"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Dystonia_27.yaml",
+    "page_url": "../pages/disorders/COL6A3-Related_Dystonia.html",
+    "num_phenotypes": 3,
+    "num_pathophysiology": 3,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "5",
+    "causal_graph_longest_path": "2"
+  },
+  {
     "name": "VPS16-Related Dystonia",
     "disease_id": "MONDO:0025691",
     "category": "Mendelian",
@@ -163165,6 +163875,127 @@ window.searchData = [
     "causal_graph_longest_path": "3"
   },
   {
+    "name": "AOPEP-Related Dystonia",
+    "disease_id": "MONDO:0030455",
+    "category": "Mendelian",
+    "parents": [
+      "inherited dystonia"
+    ],
+    "creation_date": "2026-12-08T14:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "AOPEP-related dystonia (dystonia 31, DYT31, Zech-Boesch syndrome) is an autosomal recessive dystonia caused by biallelic, mostly protein-truncating variants in AOPEP, which encodes aminopeptidase O, a zinc-dependent aminopeptidase. Dystonia begins between childhood and the fourth decade, predominantly affects the upper and lower limbs with variable craniocervical involvement, is progressive and generalizes in about 60% of patients. Most patients have isolated dystonia; some develop parkinsonism later in the course. Variable expressivity and age-related penetrance are suggested by occasional homozygous carriers without dystonia. How loss of aminopeptidase O causes dystonia is unknown.",
+    "pathophysiology": [
+      "AOPEP Aminopeptidase O Loss of Function"
+    ],
+    "cell_types": [
+      "glial cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000125"
+    ],
+    "biological_processes": [],
+    "phenotypes": [
+      "Limb-predominant progressive dystonia",
+      "Generalized dystonia",
+      "Parkinsonism"
+    ],
+    "phenotype_categories": [
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0002451",
+      "HP:0007325",
+      "HP:0001300"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "AOPEP"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Dystonia_31.yaml",
+    "page_url": "../pages/disorders/AOPEP-Related_Dystonia.html",
+    "num_phenotypes": 3,
+    "num_pathophysiology": 1,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "3",
+    "causal_graph_longest_path": "2"
+  },
+  {
+    "name": "VPS11-Related Dystonia",
+    "disease_id": "MONDO:0030486",
+    "category": "Mendelian",
+    "parents": [
+      "inherited dystonia"
+    ],
+    "creation_date": "2026-12-08T15:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "VPS11-related dystonia (dystonia 32, DYT32) is an autosomal recessive complex dystonia caused by biallelic variants in VPS11, a core subunit of the HOPS endolysosomal tethering complex. Two patients are reported. The first developed dystonia at 30 years, beginning in one arm and generalizing over five years with dysarthria progressing to anarthria and dysphagia, with pallidal and nigral T2 hypointensity on MRI and no response to levodopa or anticholinergics. The second had childhood exercise-triggered paroxysmal episodes followed by cervical dystonia and hemidystonia, myoclonus, pyramidal signs, cerebellar ataxia and dysphagia, evolving into a complicated spastic paraplegia. Patient fibroblasts in both show clear vacuoles and, in the first, accumulation of autophagic and lysosomal proteins, consistent with impaired autophagosome-lysosome fusion. Biallelic VPS11 variants also cause the allelic infantile hypomyelinating leukodystrophy 12, curated as a separate entry.",
+    "pathophysiology": [
+      "VPS11 Loss of Function and HOPS Complex Dysfunction",
+      "Impaired Autophagosome-Lysosome Fusion"
+    ],
+    "cell_types": [
+      "fibroblast"
+    ],
+    "cell_type_ids": [
+      "CL:0000057"
+    ],
+    "biological_processes": [
+      "autophagosome-lysosome fusion"
+    ],
+    "phenotypes": [
+      "Generalized dystonia",
+      "Dysarthria",
+      "Dysphagia",
+      "Myoclonus",
+      "Cerebellar ataxia",
+      "Spastic paraplegia"
+    ],
+    "phenotype_categories": [
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0007325",
+      "HP:0001260",
+      "HP:0002015",
+      "HP:0001336",
+      "HP:0001251",
+      "HP:0001258"
+    ],
+    "frequencies": [],
+    "genes": [
+      "VPS11"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Dystonia_32.yaml",
+    "page_url": "../pages/disorders/VPS11-Related_Dystonia.html",
+    "num_phenotypes": 6,
+    "num_pathophysiology": 2,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "8",
+    "causal_graph_longest_path": "3"
+  },
+  {
     "name": "EIF2AK2-Related Dystonia",
     "disease_id": "MONDO:0030513",
     "category": "Mendelian",
@@ -163236,6 +164067,64 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Dystonia 37, Early-Onset, With Striatal Lesions",
+    "disease_id": "MONDO:0957385",
+    "category": "Mendelian",
+    "parents": [
+      "inherited dystonia"
+    ],
+    "creation_date": "2026-12-08T14:30:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Dystonia 37, early-onset, with striatal lesions (DYT37) is an autosomal recessive disorder caused by biallelic variants in NUP54, which encodes a central-channel nucleoporin of the nuclear pore complex. It was described in three unrelated individuals with early-onset dystonia accompanied by dysphagia and choreoathetosis and T2-hyperintense lesions in the striatum. All reported variants cluster in the C-terminal region of NUP54 that interacts with NUP62, and the phenotype resembles NUP62-related infantile bilateral striatal necrosis, which is curated as a separate entry. Evidence rests on a single report.",
+    "pathophysiology": [
+      "NUP54 Nuclear Pore Complex Dysfunction",
+      "Striatal Lesions"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "nucleocytoplasmic transport"
+    ],
+    "phenotypes": [
+      "Early-onset dystonia",
+      "Dysphagia",
+      "Choreoathetosis",
+      "T2-hyperintense striatal lesions"
+    ],
+    "phenotype_categories": [
+      "Clinical",
+      "Imaging"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001332",
+      "HP:0002015",
+      "HP:0001266",
+      "HP:0007183"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT"
+    ],
+    "genes": [
+      "NUP54"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Dystonia_37_Early-onset_With_Striatal_Lesions.yaml",
+    "page_url": "../pages/disorders/Dystonia_37,_Early-Onset,_With_Striatal_Lesions.html",
+    "num_phenotypes": 4,
+    "num_pathophysiology": 2,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "6",
+    "causal_graph_longest_path": "3"
+  },
+  {
     "name": "Dystroglycanopathy",
     "disease_id": "MONDO:0018276",
     "category": "Mendelian",
@@ -163279,7 +164168,8 @@ window.searchData = [
       "Cobblestone Cortical Malformation",
       "Inhibitory synapse dysfunction and seizure susceptibility",
       "Retinal basement membrane disruption and eye malformations",
-      "Dystroglycan as signaling hub"
+      "Dystroglycan as signaling hub",
+      "Neuromuscular junction transmission deficit"
     ],
     "cell_types": [
       "skeletal muscle fiber",
@@ -163311,7 +164201,8 @@ window.searchData = [
       "cerebral cortex development",
       "synapse assembly",
       "retina morphogenesis in camera-type eye",
-      "signal transduction"
+      "signal transduction",
+      "neuromuscular synaptic transmission"
     ],
     "phenotypes": [
       "Proximal muscle weakness",
@@ -163341,7 +164232,26 @@ window.searchData = [
       "Hypoplasia of penis",
       "Cryptorchidism",
       "Cleft palate",
-      "Cochlear hypoplasia"
+      "Cochlear hypoplasia",
+      "Calf muscle hypertrophy",
+      "Limb-girdle muscle weakness",
+      "Loss of ambulation",
+      "Motor delay",
+      "Multiple joint contractures",
+      "Scoliosis",
+      "Lumbar hyperlordosis",
+      "Respiratory insufficiency",
+      "Feeding difficulties",
+      "Macroglossia",
+      "Facial diplegia",
+      "Fatigable weakness",
+      "Cardiomyopathy",
+      "Microcephaly",
+      "Periventricular white matter abnormality",
+      "Ventriculomegaly",
+      "Cerebellar cyst",
+      "Polymicrogyria",
+      "Gray matter heterotopia"
     ],
     "phenotype_categories": [
       "MUSCULOSKELETAL",
@@ -163349,16 +164259,23 @@ window.searchData = [
       "OPHTHALMOLOGICAL",
       "GENITOURINARY",
       "CRANIOFACIAL",
-      "AUDITORY"
+      "AUDITORY",
+      "RESPIRATORY",
+      "GASTROINTESTINAL",
+      "CARDIOVASCULAR"
     ],
     "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Digestive",
       "Ear",
       "Eye",
       "Genitourinary",
       "Head and Neck",
+      "Limbs",
       "Metabolism",
       "Musculoskeletal",
-      "Nervous System"
+      "Nervous System",
+      "Respiratory"
     ],
     "phenotype_ids": [
       "HP:0003701",
@@ -163388,13 +164305,33 @@ window.searchData = [
       "HP:0008736",
       "HP:0000028",
       "HP:0000175",
-      "HP:0008586"
+      "HP:0008586",
+      "HP:0008981",
+      "HP:0003325",
+      "HP:0002505",
+      "HP:0001270",
+      "HP:0002828",
+      "HP:0002650",
+      "HP:0002938",
+      "HP:0002093",
+      "HP:0011968",
+      "HP:0000158",
+      "HP:0001349",
+      "HP:0030197",
+      "HP:0001638",
+      "HP:0000252",
+      "HP:0002518",
+      "HP:0002119",
+      "HP:0002350",
+      "HP:0002126",
+      "HP:0002282"
     ],
     "frequencies": [
       "OBLIGATE",
       "VERY_FREQUENT",
       "FREQUENT",
-      "OCCASIONAL"
+      "OCCASIONAL",
+      "VERY_RARE"
     ],
     "genes": [
       "POMT1",
@@ -163429,11 +164366,11 @@ window.searchData = [
     ],
     "source_file": "Dystroglycanopathy.yaml",
     "page_url": "../pages/disorders/Dystroglycanopathy.html",
-    "num_phenotypes": 28,
-    "num_pathophysiology": 11,
+    "num_phenotypes": 47,
+    "num_pathophysiology": 12,
     "num_genes": 17,
     "num_treatments": 5,
-    "causal_graph_edges": "41",
+    "causal_graph_edges": "50",
     "causal_graph_longest_path": "7"
   },
   {
@@ -177641,10 +178578,17 @@ window.searchData = [
       "Impaired Bone Mineralization and Structural Weakness"
     ],
     "cell_types": [
-      "Preosteoblast"
+      "chondrocyte",
+      "preosteoblast",
+      "osteoblast",
+      "Preosteoblast",
+      "hypertrophic chondrocyte"
     ],
     "cell_type_ids": [
-      "CL:0007010"
+      "CL:0000138",
+      "CL:0007010",
+      "CL:0000062",
+      "CL:0000743"
     ],
     "biological_processes": [
       "fibroblast growth factor receptor signaling pathway",
@@ -177706,7 +178650,8 @@ window.searchData = [
       "FGFR2 transmembrane-domain variants"
     ],
     "treatments": [
-      "Respiratory support and tracheostomy"
+      "Respiratory support and tracheostomy",
+      "Gastrostomy Nutritional Support"
     ],
     "environmental": [],
     "biochemical": [],
@@ -177715,8 +178660,8 @@ window.searchData = [
     "num_phenotypes": 13,
     "num_pathophysiology": 6,
     "num_genes": 1,
-    "num_treatments": 1,
-    "causal_graph_edges": "13",
+    "num_treatments": 2,
+    "causal_graph_edges": "16",
     "causal_graph_longest_path": "6"
   },
   {
@@ -218773,7 +219718,7 @@ window.searchData = [
       "Hemophilia B",
       "Hemophilia B Leyden"
     ],
-    "description": "Hemophilia is the family of X-linked inherited coagulation factor deficiencies in which a pathogenic variant in F8 or F9 removes one of the two subunits of the intrinsic tenase complex. Factor VIIIa is the cofactor and factor IXa the protease of that single complex, so losing either one disables the same enzymatic step: factor X activation on the activated platelet surface, and with it the propagation-phase burst of thrombin that converts a fragile primary platelet plug into a durable fibrin clot. This is why hemophilia A and hemophilia B were regarded as one disease until Christmas disease was separated from it in 1952, and why they remain clinically indistinguishable at the bedside: the presenting picture in both is bleeding into joints and deep muscle, prolonged or delayed bleeding after injury and surgery, and a severity that tracks residual factor activity rather than which factor is missing.\nThree features hold across the family and are curated here rather than in each member entry. First, the shared lesion is a complex, not a protein \u2014 the mechanism chain is symmetric from either side. Second, severity is graded by residual activity on the same thresholds for both factors (severe under 1%, moderate 1-5%, mild 5-40%), so the family is stratified along an axis that is quantitative and factor-agnostic. Third, the dominant iatrogenic complication of both is the same in kind \u2014 a neutralizing alloantibody response to the infused replacement factor that makes replacement therapy fail \u2014 although it differs sharply in degree and character between the two factors, and that difference is one of the few places where hemophilia A and B genuinely diverge.\nThis root entry deliberately carries only what holds for hemophilia as a family. The gene-specific molecular pathology, variant spectra, product-specific pharmacology, epidemiology and management are not re-derived here: hemophilia A is fully curated in `Hemophilia_A.yaml` and hemophilia B in `Hemophilia_B.yaml`, and both already declare `Coagulation Disorder` and `Bleeding Disorder` as parents. Hemophilia B Leyden has no entry of its own and is represented here as a subtype only.\n",
+    "description": "Hemophilia is the family of X-linked inherited coagulation factor deficiencies in which a pathogenic variant in F8 or F9 removes one of the two subunits of the intrinsic tenase complex. Factor VIIIa is the cofactor and factor IXa the protease of that single complex, so losing either one disables the same enzymatic step: factor X activation on the activated platelet surface, and with it the propagation-phase burst of thrombin that converts a fragile primary platelet plug into a durable fibrin clot. This is why hemophilia A and hemophilia B were regarded as one disease until Christmas disease was separated from it in 1952, and why they remain clinically indistinguishable at the bedside: the presenting picture in both is bleeding into joints and deep muscle, prolonged or delayed bleeding after injury and surgery, and a severity that tracks residual factor activity rather than which factor is missing.\nThree features hold across the family and are curated here rather than in each member entry. First, the shared lesion is a complex, not a protein \u2014 the mechanism chain is symmetric from either side. Second, severity is graded by residual activity on the same thresholds for both factors (severe under 1%, moderate 1-5%, mild 5-40%), so the family is stratified along an axis that is quantitative and factor-agnostic. Third, the dominant iatrogenic complication of both is the same in kind \u2014 a neutralizing alloantibody response to the infused replacement factor that makes replacement therapy fail \u2014 although it differs sharply in degree and character between the two factors, and that difference is one of the few places where hemophilia A and B genuinely diverge.\nThis root entry deliberately carries what holds for hemophilia as a family. The gene-specific molecular pathology, variant spectra, product-specific pharmacology, and member-specific epidemiology and management are not re-derived here: hemophilia A is fully curated in `Hemophilia_A.yaml` and hemophilia B in `Hemophilia_B.yaml`, and both already declare `Coagulation Disorder` and `Bleeding Disorder` as parents. Hemophilia B Leyden has no entry of its own and is represented here as a subtype only.\n",
     "pathophysiology": [
       "Intrinsic Tenase Subunit Deficiency",
       "Intrinsic Tenase Complex Failure",
@@ -218782,8 +219727,20 @@ window.searchData = [
       "Alloimmune Inhibitor Response to Replacement Factor",
       "Refractoriness to Factor Replacement"
     ],
-    "cell_types": [],
-    "cell_type_ids": [],
+    "cell_types": [
+      "liver sinusoidal endothelial cell",
+      "hepatocyte",
+      "activated platelet",
+      "B cell",
+      "plasma cell"
+    ],
+    "cell_type_ids": [
+      "CL:1000398",
+      "CL:0000182",
+      "CL:0000233",
+      "CL:0000236",
+      "CL:0000786"
+    ],
     "biological_processes": [
       "intrinsic pathway of blood coagulation",
       "assembly of the factor VIIIa-factor IXa intrinsic tenase complex",
@@ -231777,8 +232734,8 @@ window.searchData = [
     "num_pathophysiology": 9,
     "num_genes": 1,
     "num_treatments": 0,
-    "causal_graph_edges": "10",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "17",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Hypercholanemia Familial 2",
@@ -245426,6 +246383,60 @@ window.searchData = [
     "num_treatments": 10,
     "causal_graph_edges": "35",
     "causal_graph_longest_path": "6"
+  },
+  {
+    "name": "Ichthyosis Hystrix Lambert Type",
+    "disease_id": "MONDO:0007809",
+    "category": "Mendelian",
+    "parents": [
+      "ichthyosis hystrix",
+      "keratinopathic ichthyosis"
+    ],
+    "creation_date": "2026-12-09T17:40:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Ichthyosis hystrix, Lambert type (ichthyosis hystrix gravior) is a very rare inherited disorder of cornification named for the Lambert family of Suffolk, the \"porcupine men\" documented between 1731 and 1851. Skin that is normal at birth develops dark, spiny, verrucous hyperkeratosis from infancy, with sparing of the face, palms and soles and without blistering. The upper epidermis shows binucleate keratinocytes and shells of tonofilaments around the nucleus, the ultrastructure also seen in ichthyosis hystrix of Curth-Macklin. Whether the Lambert type is a disease of its own, and which gene causes it, is unsettled: MONDO and OMIM record a provisional link to KRT10 from a single family, the same family earlier tested negative for KRT10 variants, and Orphanet has retired the Lambert type into the Curth-Macklin type.",
+    "pathophysiology": [
+      "Perinuclear Keratin Filament Shells in Upper Keratinocytes"
+    ],
+    "cell_types": [
+      "suprabasal keratinocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000312"
+    ],
+    "biological_processes": [
+      "intermediate filament organization"
+    ],
+    "phenotypes": [
+      "Spiny Verrucous Hyperkeratosis"
+    ],
+    "phenotype_categories": [
+      "Dermatologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Integument"
+    ],
+    "phenotype_ids": [
+      "HP:0000962"
+    ],
+    "frequencies": [
+      "OBLIGATE"
+    ],
+    "genes": [
+      "KRT10"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Ichthyosis_Hystrix_Lambert_Type.yaml",
+    "page_url": "../pages/disorders/Ichthyosis_Hystrix_Lambert_Type.html",
+    "num_phenotypes": 1,
+    "num_pathophysiology": 1,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "0",
+    "causal_graph_longest_path": "0"
   },
   {
     "name": "Ichthyosis Prematurity Syndrome",
@@ -271302,6 +272313,9 @@ window.searchData = [
       "Nail Dystrophy",
       "Flexion Contractures",
       "Autoamputation of Digits",
+      "Severe Diffuse Palmoplantar Keratoderma",
+      "Palmoplantar Fissures",
+      "Bleeding With Minor Trauma",
       "Striate Palmoplantar Keratoderma"
     ],
     "phenotype_categories": [
@@ -271311,6 +272325,7 @@ window.searchData = [
       "Musculoskeletal"
     ],
     "phenotype_hpo_categories": [
+      "Blood",
       "Constitutional",
       "Growth",
       "Immune",
@@ -271336,6 +272351,9 @@ window.searchData = [
       "HP:0008404",
       "HP:0001371",
       "HP:0007460",
+      "HP:0007447",
+      "HP:0031057",
+      "HP:0011889",
       "HP:0005588"
     ],
     "frequencies": [
@@ -271358,11 +272376,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "KRT1_Keratinopathies.yaml",
     "page_url": "../pages/disorders/KRT1_Keratinopathies.html",
-    "num_phenotypes": 19,
+    "num_phenotypes": 22,
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 6,
-    "causal_graph_edges": "18",
+    "causal_graph_edges": "21",
     "causal_graph_longest_path": "4"
   },
   {
@@ -285800,7 +286818,34 @@ window.searchData = [
       "Choroid Plexus Carcinoma",
       "Leukemia",
       "Multiple Primary Cancers",
-      "Neuroblastoma Predisposition"
+      "Neuroblastoma Predisposition",
+      "Rhabdomyosarcoma",
+      "Medulloblastoma",
+      "Colorectal Cancer",
+      "Gastric Cancer",
+      "Lung Cancer",
+      "Pancreatic Cancer",
+      "Ovarian Cancer",
+      "Prostate Cancer",
+      "Melanoma",
+      "Head and Neck Cancer",
+      "Astrocytoma",
+      "Wilms Tumor",
+      "Thyroid Cancer",
+      "Kidney Cancer",
+      "Non-Hodgkin Lymphoma",
+      "Gestational Choriocarcinoma",
+      "Glioblastoma",
+      "Ependymoma",
+      "Central Primitive Neuroectodermal Tumor",
+      "Acute Lymphoblastic Leukemia",
+      "Acute Myeloid Leukemia",
+      "Myelodysplasia",
+      "Hodgkin Lymphoma",
+      "Laryngeal Cancer",
+      "Testicular Cancer",
+      "Colorectal Polyposis",
+      "Lung Adenocarcinoma"
     ],
     "phenotype_categories": [
       "Neoplastic"
@@ -285808,11 +286853,15 @@ window.searchData = [
     "phenotype_hpo_categories": [
       "Blood",
       "Breast",
+      "Digestive",
       "Endocrine",
+      "Genitourinary",
       "Immune",
       "Musculoskeletal",
       "Neoplasm",
-      "Nervous System"
+      "Nervous System",
+      "Prenatal and Birth",
+      "Respiratory"
     ],
     "phenotype_ids": [
       "HP:0030448",
@@ -285823,15 +286872,44 @@ window.searchData = [
       "HP:0030392",
       "HP:0002488",
       "HP:0002664",
-      "HP:0003006"
+      "HP:0003006",
+      "HP:0002859",
+      "HP:0002885",
+      "HP:0003003",
+      "HP:0012126",
+      "HP:0100526",
+      "HP:0002894",
+      "HP:0100615",
+      "HP:0012125",
+      "HP:0002861",
+      "HP:0012288",
+      "HP:0009592",
+      "HP:0002667",
+      "HP:0002890",
+      "HP:0009726",
+      "HP:0012539",
+      "HP:0100768",
+      "HP:0012174",
+      "HP:0002888",
+      "HP:0030070",
+      "HP:0006721",
+      "HP:0004808",
+      "HP:0002863",
+      "HP:0012189",
+      "HP:0100605",
+      "HP:0010788",
+      "HP:0200063",
+      "HP:0030078"
     ],
     "frequencies": [
       "VERY_FREQUENT",
       "FREQUENT",
-      "OCCASIONAL"
+      "OCCASIONAL",
+      "VERY_RARE"
     ],
     "genes": [
-      "TP53"
+      "TP53",
+      "CHEK2"
     ],
     "treatments": [
       "Toronto Protocol Cancer Surveillance",
@@ -285841,19 +286919,26 @@ window.searchData = [
       "Radiation Avoidance",
       "Metformin Chemoprevention (Investigational)",
       "Cell-Free DNA (Liquid Biopsy) Surveillance (Investigational)",
-      "Neuroblastoma Surveillance"
+      "Neuroblastoma Surveillance",
+      "Bilateral Mastectomy for LFS-Associated Breast Cancer",
+      "Gastrointestinal Endoscopic Surveillance",
+      "Dermatologic Surveillance",
+      "Carcinogen Exposure Avoidance",
+      "Social Work and Psychosocial Support",
+      "Optional Organ-Specific Cancer Screening"
     ],
     "environmental": [],
     "biochemical": [
-      "TP53 Genetic Testing"
+      "TP53 Genetic Testing",
+      "Adrenal Androgen Panel"
     ],
     "source_file": "Li-Fraumeni_Syndrome.yaml",
     "page_url": "../pages/disorders/Li-Fraumeni_Syndrome.html",
-    "num_phenotypes": 9,
+    "num_phenotypes": 36,
     "num_pathophysiology": 19,
-    "num_genes": 1,
-    "num_treatments": 8,
-    "causal_graph_edges": "47",
+    "num_genes": 2,
+    "num_treatments": 14,
+    "causal_graph_edges": "80",
     "causal_graph_longest_path": "8"
   },
   {
@@ -285939,8 +287024,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "12",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Liberfarb syndrome",
@@ -286501,7 +287586,9 @@ window.searchData = [
       "LGMD-D1",
       "LGMD-D2",
       "LGMD-D3",
-      "LGMD-D4"
+      "LGMD-D4",
+      "LGMD-D5",
+      "LGMD1H"
     ],
     "description": "Autosomal dominant limb-girdle muscular dystrophies (LGMD-D) are a genetically heterogeneous group of inherited myopathies caused by heterozygous pathogenic variants in distinct genes, sharing the cardinal clinical features of progressive proximal pelvic and shoulder girdle muscle weakness with onset after age 2 years, elevated serum creatine kinase, and dystrophic changes on muscle biopsy. The 2018 ENMC workshop reformed LGMD nomenclature and designated the autosomal dominant subtypes as LGMD-D1 (DNAJB6), LGMD-D2 (TNPO3), LGMD-D3 (HNRNPDL), LGMD-D4 (CAPN3 dominant), and LGMD-D5 (COL6A1/COL6A2/COL6A3; Bethlem myopathy). The underlying molecular mechanisms are diverse, encompassing defects in Z-disc proteostasis (LGMD-D1), nuclear import of splicing factors (LGMD-D2), RNA-binding protein phase separation and fibrillation (LGMD-D3), and sarcomere remodeling (LGMD-D4). All LGMD-D subtypes are adult-onset and slowly progressive with a generally better prognosis than autosomal recessive forms.",
     "pathophysiology": [
@@ -286532,14 +287619,28 @@ window.searchData = [
       "Scapular Winging",
       "Progressive Proximal Muscle Weakness",
       "Waddling Gait",
-      "Abnormal Muscle Fiber Morphology"
+      "Abnormal Muscle Fiber Morphology",
+      "Rimmed Vacuoles",
+      "Distal Muscle Weakness",
+      "Finger Flexor Weakness",
+      "Dysphagia",
+      "Arachnodactyly",
+      "Myalgia",
+      "Calf Muscle Hypertrophy",
+      "Increased Circulating Lactate",
+      "Multiple Mitochondrial DNA Deletions"
     ],
     "phenotype_categories": [
       "Neurological",
       "Biochemical",
-      "Histological"
+      "Histological",
+      "Skeletal",
+      "Metabolic"
     ],
     "phenotype_hpo_categories": [
+      "Cellular",
+      "Constitutional",
+      "Digestive",
       "Limbs",
       "Metabolism",
       "Musculoskeletal",
@@ -286551,7 +287652,16 @@ window.searchData = [
       "HP:0003691",
       "HP:0009073",
       "HP:0002515",
-      "HP:0004303"
+      "HP:0004303",
+      "HP:0003805",
+      "HP:0002460",
+      "HP:0031177",
+      "HP:0002015",
+      "HP:0001166",
+      "HP:0003326",
+      "HP:0008981",
+      "HP:0002151",
+      "HP:0003689"
     ],
     "frequencies": [],
     "genes": [
@@ -286570,11 +287680,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Limb-Girdle_Muscular_Dystrophy_Autosomal_Dominant.yaml",
     "page_url": "../pages/disorders/Limb-Girdle_Muscular_Dystrophy,_Autosomal_Dominant.html",
-    "num_phenotypes": 6,
+    "num_phenotypes": 15,
     "num_pathophysiology": 5,
     "num_genes": 4,
     "num_treatments": 4,
-    "causal_graph_edges": "9",
+    "causal_graph_edges": "10",
     "causal_graph_longest_path": "3"
   },
   {
@@ -291485,7 +292595,7 @@ window.searchData = [
       "Autism spectrum disorder",
       "Obesity",
       "Accelerated skeletal maturation",
-      "Brain malformation",
+      "Chiari malformation",
       "Ventriculomegaly"
     ],
     "phenotype_categories": [
@@ -291531,8 +292641,8 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "7",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "20",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Lyme Disease",
@@ -291905,8 +293015,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 2,
     "num_treatments": 5,
-    "causal_graph_edges": "7",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "12",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Lymphatic filariasis",
@@ -315257,7 +316367,10 @@ window.searchData = [
     "parents": [],
     "creation_date": "2026-08-22T00:00:00Z",
     "updated_date": null,
-    "subtypes": [],
+    "subtypes": [
+      "MYO5B form",
+      "STX3 form"
+    ],
     "description": "Microvillus inclusion disease (MVID) is an ultra-rare autosomal recessive congenital enteropathy and the prototype of the \"defective enterocyte trafficking and polarity\" class of congenital diarrheas and enteropathies (CODEs). Biallelic loss-of-function variants in MYO5B, which encodes the unconventional actin-based motor myosin Vb, disable apical recycling-endosome traffic in the polarized enterocyte. Apical transporters and brush-border components are no longer delivered to or retained at the apical membrane; instead the brush border is lost and internalized microvilli accumulate inside the cell as the pathognomonic intracytoplasmic microvillus inclusions, with subapical accumulation of periodic-acid-Schiff-positive secretory granules. Affected neonates have profuse, life-threatening watery diarrhea that begins in the first days of life (early-onset form) or within the first months (late-onset form) and, critically, does NOT remit on fasting or on removal of any dietary constituent - the feature that separates MVID from the substrate-dependent diet-induced congenital diarrheas. Children are dependent on parenteral nutrition from birth, and the natural history is dominated by the complications of that dependence: intestinal-failure-associated liver disease, catheter sepsis, growth failure and renal impairment. Small-bowel transplantation remains the only definitive treatment. Because myosin Vb also organizes apical traffic at the hepatocyte canalicular membrane, MYO5B variants additionally cause a low-GGT intrahepatic cholestasis (PFIC10) that may occur with or without the enteropathy, making MVID a two-organ disease of one shared trafficking mechanism rather than a purely intestinal disorder.",
     "pathophysiology": [
       "MYO5B Loss and Failure of Apical Recycling-Endosome Traffic",
@@ -315325,8 +316438,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 2,
     "num_treatments": 2,
-    "causal_graph_edges": "6",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "8",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Middle East Respiratory Syndrome",
@@ -322376,17 +323489,20 @@ window.searchData = [
       "Spastic Tetraplegia",
       "Acquired Microcephaly",
       "Ectopia Lentis",
-      "Dystonia"
+      "Dystonia",
+      "Nephrolithiasis"
     ],
     "phenotype_categories": [
       "Neurological",
       "Gastrointestinal",
       "Respiratory",
-      "Ophthalmologic"
+      "Ophthalmologic",
+      "Renal"
     ],
     "phenotype_hpo_categories": [
       "Digestive",
       "Eye",
+      "Genitourinary",
       "Head and Neck",
       "Metabolism",
       "Musculoskeletal",
@@ -322404,7 +323520,8 @@ window.searchData = [
       "HP:0002510",
       "HP:0000253",
       "HP:0001083",
-      "HP:0001332"
+      "HP:0001332",
+      "HP:0000787"
     ],
     "frequencies": [
       "FREQUENT"
@@ -322425,12 +323542,12 @@ window.searchData = [
     ],
     "source_file": "Molybdenum_Cofactor_Deficiency_Type_A.yaml",
     "page_url": "../pages/disorders/Molybdenum_Cofactor_Deficiency_Type_A.html",
-    "num_phenotypes": 11,
+    "num_phenotypes": 12,
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "9",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "23",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Monilethrix",
@@ -330803,7 +331920,9 @@ window.searchData = [
     "updated_date": null,
     "subtypes": [
       "SGCE-related myoclonus-dystonia",
-      "KCTD17-related myoclonus-dystonia"
+      "KCTD17-related myoclonus-dystonia",
+      "KCNN2-related myoclonus-dystonia",
+      "18p11 locus myoclonus-dystonia"
     ],
     "description": "Myoclonus-dystonia syndrome is a rare, usually childhood-onset movement disorder characterized by brief myoclonic jerks with dystonia, prominent upper body involvement, alcohol responsiveness, and frequent psychiatric features. Pathogenic variants in SGCE, and less commonly KCTD17, disrupt movement-circuit function; SGCE-related disease shows autosomal dominant inheritance with maternal imprinting and reduced penetrance after maternal transmission.",
     "pathophysiology": [
@@ -333092,6 +334211,120 @@ window.searchData = [
     "num_genes": 1,
     "num_treatments": 3,
     "causal_graph_edges": "13",
+    "causal_graph_longest_path": "4"
+  },
+  {
+    "name": "NEUROG3-Related Congenital Diarrhea",
+    "disease_id": "MONDO:0012479",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-04T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "NEUROG3-related congenital diarrhea (enteric anendocrinosis, DIAR4) is an autosomal recessive congenital diarrhea and enteropathy (CODE) caused by biallelic loss-of-function variants in NEUROG3, which encodes neurogenin 3, a basic helix-loop-helix transcription factor expressed in endocrine progenitor cells of the intestine and pancreas. Without it, intestinal stem-cell progeny cannot take the enteroendocrine fate, so the intestinal mucosa is almost or completely devoid of chromogranin A-positive enteroendocrine cells while absorptive, goblet and Paneth cells are present in normal numbers and the mucosal architecture is normal on routine histology. The result is severe malabsorptive diarrhea that begins when enteral feeds are introduced, abates with fasting, and usually requires long-term parenteral nutrition, with dehydration, hyperchloremic metabolic acidosis and failure to thrive. The same lesion in the pancreas impairs islet endocrine-cell differentiation and causes insulin-dependent diabetes, whose age of onset ranges from the neonatal period to childhood or adulthood. Onset does not track allele class strictly: some patients with functionally null alleles have developed diabetes only in middle childhood. Later-recognized features are hypogonadotropic hypogonadism, severe short stature and, in some patients, pituitary hypoplasia with multiple pituitary hormone deficiencies and proximal renal tubulopathy, extending the disorder from a gut enteropathy to a multi-organ endocrinopathy.",
+    "pathophysiology": [
+      "Loss of NEUROG3 Proendocrine Transcription Factor Activity",
+      "Failure of Enteroendocrine Cell Differentiation",
+      "Loss of Enteroendocrine Control of Nutrient and Fluid Absorption",
+      "Impaired Pancreatic Islet Endocrine Cell Differentiation",
+      "Hypothalamic-Pituitary Axis Dysfunction"
+    ],
+    "cell_types": [
+      "Endocrine progenitor cell",
+      "Enteroendocrine cell",
+      "Pancreatic endocrine cell"
+    ],
+    "cell_type_ids": [
+      "CL:0002351",
+      "CL:0000164",
+      "CL:0008024"
+    ],
+    "biological_processes": [
+      "Enteroendocrine cell differentiation",
+      "Endocrine pancreas development"
+    ],
+    "phenotypes": [
+      "Enteric Anendocrinosis",
+      "Congenital Malabsorptive Diarrhea",
+      "Malabsorption",
+      "Dehydration",
+      "Hyperchloremic Metabolic Acidosis",
+      "Vomiting",
+      "Failure to Thrive",
+      "Insulin-Dependent Diabetes Mellitus",
+      "Neonatal Insulin-Dependent Diabetes Mellitus",
+      "Exocrine Pancreatic Insufficiency",
+      "Intrauterine Growth Retardation",
+      "Hypogonadotropic Hypogonadism",
+      "Delayed Puberty",
+      "Short Stature",
+      "Hypopituitarism",
+      "Small Pituitary Gland",
+      "Proximal Tubulopathy",
+      "Cholestatic Liver Disease",
+      "Portal Hypertension"
+    ],
+    "phenotype_categories": [
+      "Gastrointestinal",
+      "Metabolic",
+      "Growth",
+      "Endocrine",
+      "Renal",
+      "Hepatic"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Digestive",
+      "Endocrine",
+      "Genitourinary",
+      "Growth",
+      "Metabolism",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:6001346",
+      "HP:0002014",
+      "HP:0002024",
+      "HP:0001944",
+      "HP:0004918",
+      "HP:0002013",
+      "HP:0001508",
+      "HP:0100651",
+      "HP:0000857",
+      "HP:0001738",
+      "HP:0001511",
+      "HP:0000044",
+      "HP:0000823",
+      "HP:0004322",
+      "HP:0040075",
+      "HP:0012506",
+      "HP:0000114",
+      "HP:0002611",
+      "HP:0001409"
+    ],
+    "frequencies": [
+      "OBLIGATE",
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "NEUROG3 loss-of-function variants"
+    ],
+    "treatments": [
+      "Parenteral Nutrition",
+      "Insulin Therapy",
+      "Sex Hormone Replacement"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "NEUROG3-Related_Congenital_Diarrhea.yaml",
+    "page_url": "../pages/disorders/NEUROG3-Related_Congenital_Diarrhea.html",
+    "num_phenotypes": 19,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 3,
+    "causal_graph_edges": "26",
     "causal_graph_longest_path": "4"
   },
   {
@@ -337417,7 +338650,8 @@ window.searchData = [
     "biological_processes": [
       "actin filament bundle assembly",
       "podocyte cell migration",
-      "stress fiber assembly"
+      "stress fiber assembly",
+      "glomerular filtration"
     ],
     "phenotypes": [
       "Proteinuria",
@@ -337482,7 +338716,7 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "18",
+    "causal_graph_edges": "20",
     "causal_graph_longest_path": "9"
   },
   {
@@ -345745,8 +346979,8 @@ window.searchData = [
     "num_pathophysiology": 10,
     "num_genes": 1,
     "num_treatments": 7,
-    "causal_graph_edges": "8",
-    "causal_graph_longest_path": "1"
+    "causal_graph_edges": "34",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Neuromyelitis Optica Spectrum Disorder with Anti-AQP4 Antibodies",
@@ -355115,7 +356349,7 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 0,
-    "causal_graph_edges": "17",
+    "causal_graph_edges": "18",
     "causal_graph_longest_path": "7"
   },
   {
@@ -358773,8 +360007,8 @@ window.searchData = [
     "num_pathophysiology": 3,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "2",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "11",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Osteogenesis Imperfecta Type V",
@@ -359475,8 +360709,8 @@ window.searchData = [
     "num_pathophysiology": 3,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "2",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "17",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Osteogenesis Imperfecta Type XIV",
@@ -363732,6 +364966,107 @@ window.searchData = [
     "causal_graph_longest_path": "8"
   },
   {
+    "name": "PERCC1-Related Congenital Enteropathy",
+    "disease_id": "MONDO:0032857",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-04T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "PERCC1-related congenital enteropathy is an ultra-rare autosomal recessive congenital diarrhea and enteropathy (CODE) of enteroendocrine cell (EEC) dysfunction. It was first described clinically as Intractable Diarrhea of Infancy Syndrome (IDIS) in families of Iraqi-Jewish descent, and its basis was resolved by whole-genome sequencing: homozygous or compound heterozygous noncoding deletions (the 7 kb deltaL and 3.1 kb deltaS alleles) remove a conserved gut regulatory element, the intestine-critical region (ICR), that drives expression of the adjacent, previously unannotated PERCC1 gene in the developing stomach, pancreas and duodenum. Biallelic truncating coding variants in PERCC1 (the recurrent Irish c.390C>G p.Tyr130* and several private nonsense and frameshift alleles) and a whole-gene 16p13.3 deletion that also removes CLCN7 cause the same enteropathy. PERCC1 is expressed in enteroendocrine progenitors and gastric G cells; its loss leaves EECs forming but failing to mature into hormone-producing subtypes, so gastrin, somatostatin, ghrelin and GLP-1/GLP-2 production falls. Patients present in the first weeks of life with severe, diet-induced (osmotic/malabsorptive) watery diarrhea, hypernatremic dehydration and metabolic acidosis; diarrhea ceases on fasting, endoscopy and routine histology are normal or show only nonspecific villous atrophy, and parenteral nutrition is required through childhood. Low and meal-unresponsive serum gastrin is a diagnostic clue, and the GLP-2 analogue teduglutide has reduced or ended parenteral nutrition dependence in reported patients. PERCC1 is absent from GRCh37 and poorly captured by exome kits, so diagnosis usually requires targeted sequencing or genome sequencing.",
+    "pathophysiology": [
+      "Intestine-Critical Region Enhancer Deletion",
+      "Loss of Gastrointestinal PERCC1 Expression",
+      "PERCC1 Truncating Coding Variants",
+      "Impaired Enteroendocrine Cell Subtype Maturation",
+      "Enteroendocrine Hormone Deficiency",
+      "Impaired Intestinal Nutrient and Fluid Absorption"
+    ],
+    "cell_types": [
+      "Enteroendocrine cell",
+      "Gastrin-secreting G cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000164",
+      "CL:0000508"
+    ],
+    "biological_processes": [
+      "PERCC1 gene expression",
+      "Enteroendocrine cell differentiation",
+      "Enteroendocrine hormone secretion",
+      "Intestinal absorption"
+    ],
+    "phenotypes": [
+      "Intractable Diarrhea",
+      "Osmotic Diarrhea",
+      "Steatorrhea",
+      "Hypernatremic Dehydration",
+      "Metabolic Acidosis",
+      "Failure to Thrive",
+      "Vomiting",
+      "Dependency on Parenteral Nutrition",
+      "Hepatic Steatosis",
+      "Sepsis",
+      "Low Serum Gastrin",
+      "Villous Atrophy",
+      "Exocrine Pancreatic Insufficiency"
+    ],
+    "phenotype_categories": [
+      "Gastrointestinal",
+      "Metabolic",
+      "Growth",
+      "Hepatic",
+      "Infectious",
+      "Laboratory"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Endocrine",
+      "Growth",
+      "Immune",
+      "Metabolism"
+    ],
+    "phenotype_ids": [
+      "HP:0002041",
+      "HP:0033310",
+      "HP:0002570",
+      "HP:0004906",
+      "HP:0001942",
+      "HP:0001508",
+      "HP:0002013",
+      "HP:0033994",
+      "HP:0001397",
+      "HP:0100806",
+      "HP:0500166",
+      "HP:0011473",
+      "HP:0001738"
+    ],
+    "frequencies": [
+      "OBLIGATE",
+      "FREQUENT",
+      "OCCASIONAL",
+      "VERY_FREQUENT",
+      "VERY_RARE"
+    ],
+    "genes": [
+      "PERCC1"
+    ],
+    "treatments": [
+      "Parenteral Nutrition",
+      "Teduglutide"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "PERCC1-Related_Congenital_Enteropathy.yaml",
+    "page_url": "../pages/disorders/PERCC1-Related_Congenital_Enteropathy.html",
+    "num_phenotypes": 13,
+    "num_pathophysiology": 6,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "34",
+    "causal_graph_longest_path": "7"
+  },
+  {
     "name": "PET100-Related COX Deficiency",
     "disease_id": "MONDO:0033646",
     "category": "Mendelian",
@@ -365291,6 +366626,114 @@ window.searchData = [
     "num_treatments": 2,
     "causal_graph_edges": "25",
     "causal_graph_longest_path": "7"
+  },
+  {
+    "name": "PLVAP Deficiency",
+    "disease_id": "MONDO:0032586",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-04T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "PLVAP deficiency is an ultra-rare autosomal recessive congenital diarrhea and enteropathy (CODE) caused by biallelic variants in PLVAP, which encodes plasmalemma vesicle-associated protein (PV1), the structural component of the diaphragms that span the fenestrae, transendothelial channels and caveolar necks of fenestrated capillary endothelium. It is the one member of the OMIM congenital diarrhea series whose primary lesion lies in the vasculature rather than in the intestinal epithelium. Without diaphragms, the fenestrated capillaries of the intestine lose their barrier to plasma proteins and lipoproteins, which leak into the interstitium and lumen: the result is a severe \"sieving\" protein-losing enteropathy with profound hypoalbuminemia, hypoproteinemia, loss of IgG, IgA and other immunoglobulins with IgM spared, hypertriglyceridemia, anasarca, ascites and effusions, and recurrent infection and venous thrombosis. The epithelium and lymphatics look normal on biopsy; the interstitium is edematous with lipid deposits near the endothelium. Truncating variants cause neonatal or infantile disease with early death, sometimes with syndromic features (coloboma, renal, cardiac and facial anomalies), while missense variants cause an attenuated protein-losing enteropathy that can present in childhood or adulthood. The human disease closely reproduces the Plvap knockout mouse.",
+    "pathophysiology": [
+      "Loss of PLVAP Expression in Fenestrated Endothelium",
+      "Loss of Endothelial Fenestral Diaphragms",
+      "Sieving Leak of Plasma Proteins from Intestinal Capillaries",
+      "Systemic Loss of Plasma Proteins"
+    ],
+    "cell_types": [
+      "Fenestrated capillary endothelial cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000666"
+    ],
+    "biological_processes": [
+      "Increased intestinal capillary permeability"
+    ],
+    "phenotypes": [
+      "Protein-Losing Enteropathy",
+      "Diarrhea",
+      "Hypoalbuminemia",
+      "Hypoproteinemia",
+      "Hypertriglyceridemia",
+      "Hypogammaglobulinemia",
+      "Anasarca",
+      "Ascites",
+      "Pericardial Effusion",
+      "Venous Thrombosis",
+      "Recurrent Infections",
+      "Hyponatremia",
+      "Metabolic Acidosis",
+      "Coloboma",
+      "Renal Dysplasia",
+      "Cryptorchidism",
+      "Low-Set Ears",
+      "Micrognathia"
+    ],
+    "phenotype_categories": [
+      "Gastrointestinal",
+      "Metabolic",
+      "Immunological",
+      "Cardiovascular",
+      "Hematological",
+      "Ophthalmological",
+      "Renal",
+      "Genitourinary",
+      "Craniofacial"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Cellular",
+      "Digestive",
+      "Ear",
+      "Eye",
+      "Genitourinary",
+      "Head and Neck",
+      "Immune",
+      "Metabolism",
+      "Musculoskeletal"
+    ],
+    "phenotype_ids": [
+      "HP:0002243",
+      "HP:0005208",
+      "HP:0003073",
+      "HP:0003075",
+      "HP:0002155",
+      "HP:0004313",
+      "HP:0012050",
+      "HP:0001541",
+      "HP:0001698",
+      "HP:0004936",
+      "HP:0002719",
+      "HP:0002902",
+      "HP:0001942",
+      "HP:0000589",
+      "HP:0000110",
+      "HP:0000028",
+      "HP:0000369",
+      "HP:0000347"
+    ],
+    "frequencies": [
+      "OBLIGATE"
+    ],
+    "genes": [
+      "PLVAP loss-of-function variants"
+    ],
+    "treatments": [
+      "Supportive care with albumin infusion"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "PLVAP_Deficiency.yaml",
+    "page_url": "../pages/disorders/PLVAP_Deficiency.html",
+    "num_phenotypes": 18,
+    "num_pathophysiology": 4,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "16",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "PMM2-Congenital Disorder of Glycosylation",
@@ -371568,7 +373011,6 @@ window.searchData = [
       "PARK19A",
       "PARK19B",
       "PARK20",
-      "PARK22",
       "PARK23",
       "PARK25"
     ],
@@ -371796,7 +373238,9 @@ window.searchData = [
       "RAB32",
       "PSAP",
       "DNAJC13",
-      "TMEM230"
+      "TMEM230",
+      "PSMF1",
+      "EPG5"
     ],
     "treatments": [
       "Levodopa/Carbidopa",
@@ -371843,9 +373287,9 @@ window.searchData = [
     "page_url": "../pages/disorders/Parkinson's_Disease.html",
     "num_phenotypes": 22,
     "num_pathophysiology": 38,
-    "num_genes": 23,
+    "num_genes": 25,
     "num_treatments": 16,
-    "causal_graph_edges": "140",
+    "causal_graph_edges": "139",
     "causal_graph_longest_path": "15"
   },
   {
@@ -371862,6 +373306,9 @@ window.searchData = [
       "PKD",
       "PNKD",
       "EKD3",
+      "EKD1",
+      "EKD2",
+      "PNKD2",
       "PED",
       "PNKD3",
       "ADCY5",
@@ -372676,7 +374123,11 @@ window.searchData = [
     ],
     "creation_date": "2026-05-05T01:33:38Z",
     "updated_date": null,
-    "subtypes": [],
+    "subtypes": [
+      "PDA1",
+      "PDA2",
+      "PDA3"
+    ],
     "description": "Patent ductus arteriosus is persistent postnatal patency of the fetal ductus arteriosus, the vascular connection between the pulmonary artery and aorta. It is especially common in preterm infants, where persistent shunting can become hemodynamically significant, contribute to pulmonary overcirculation or systemic hypoperfusion, and complicate respiratory and neonatal outcomes.",
     "pathophysiology": [
       "Prostaglandin and oxygen-tension ductal closure signaling",
@@ -372750,8 +374201,80 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "15",
+    "causal_graph_edges": "16",
     "causal_graph_longest_path": "4"
+  },
+  {
+    "name": "Patent Ductus Arteriosus 2",
+    "disease_id": "MONDO:0014878",
+    "category": "Mendelian",
+    "parents": [
+      "Patent Ductus Arteriosus",
+      "Congenital Heart Defect"
+    ],
+    "creation_date": "2026-12-09T12:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Patent ductus arteriosus 2 (PDA2) is the familial, nonsyndromic form of patent ductus arteriosus caused by heterozygous loss-of-function variants in TFAP2B, which encodes transcription factor AP-2 beta, a neural-crest-enriched transcription factor. The same gene causes Char syndrome, in which ductal patency comes with a characteristic face and fifth-finger anomalies; in PDA2 the duct fails to close in term-born relatives who have none of those extracardiac features. The reported variants abolish TFAP2B transactivation, and functional study of two of them points to haploinsufficiency rather than the dominant-negative mechanism described for the Char syndrome missense variants. Loss of TFAP2B is thought to disturb the neural-crest-derived ductal smooth muscle that constricts and remodels the duct after birth, leaving a persistent left-to-right aortopulmonary shunt.",
+    "pathophysiology": [
+      "TFAP2B Loss-of-Function Variants",
+      "Reduced TFAP2B Transcriptional Activity in Cardiac Neural Crest",
+      "Impaired Ductal Smooth Muscle Development",
+      "Failure of Postnatal Ductal Closure",
+      "Persistent Left-to-Right Aortopulmonary Shunt"
+    ],
+    "cell_types": [
+      "cardiac neural crest cell",
+      "ductus arteriosus smooth muscle cell"
+    ],
+    "cell_type_ids": [
+      "CL:2000073",
+      "CL:0000359"
+    ],
+    "biological_processes": [
+      "regulation of transcription by RNA polymerase II",
+      "BMP signaling pathway",
+      "ductus arteriosus closure"
+    ],
+    "phenotypes": [
+      "Patent ductus arteriosus",
+      "Heart murmur",
+      "Congestive heart failure",
+      "Pulmonary arterial hypertension"
+    ],
+    "phenotype_categories": [
+      "Cardiovascular"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0001643",
+      "HP:0030148",
+      "HP:0001635",
+      "HP:0002092"
+    ],
+    "frequencies": [
+      "OBLIGATE"
+    ],
+    "genes": [
+      "TFAP2B"
+    ],
+    "treatments": [
+      "Transcatheter device closure",
+      "Surgical ductal ligation"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Patent_Ductus_Arteriosus_2.yaml",
+    "page_url": "../pages/disorders/Patent_Ductus_Arteriosus_2.html",
+    "num_phenotypes": 4,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Patent Ductus Arteriosus 3",
@@ -393423,37 +394946,67 @@ window.searchData = [
       "Hyperoxaluria",
       "Calcium oxalate nephrolithiasis",
       "Nephrocalcinosis",
-      "Stage 5 chronic kidney disease"
+      "Stage 5 chronic kidney disease",
+      "Elevated circulating oxalate concentration",
+      "Elevated urine glycolate",
+      "Retinal crystals",
+      "Visual loss",
+      "Bone pain",
+      "Recurrent fractures",
+      "Left ventricular diastolic dysfunction"
     ],
     "phenotype_categories": [
       "Biochemical",
       "Clinical"
     ],
     "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Constitutional",
+      "Eye",
       "Genitourinary",
-      "Metabolism"
+      "Metabolism",
+      "Musculoskeletal"
     ],
     "phenotype_ids": [
       "HP:0003159",
       "HP:0008672",
       "HP:0000121",
-      "HP:0003774"
+      "HP:0003774",
+      "HP:6000567",
+      "HP:0031981",
+      "HP:0030507",
+      "HP:0000572",
+      "HP:0002653",
+      "HP:0002757",
+      "HP:0025168"
     ],
     "frequencies": [],
     "genes": [
       "AGXT"
     ],
-    "treatments": [],
+    "treatments": [
+      "Pyridoxine",
+      "Lumasiran",
+      "Nedosiran",
+      "Liver Transplantation",
+      "Kidney Transplantation",
+      "Dialysis",
+      "Hydration and Citrate Supplementation"
+    ],
     "environmental": [],
-    "biochemical": [],
+    "biochemical": [
+      "Urinary oxalate excretion",
+      "Plasma oxalate",
+      "Plasma glycolate"
+    ],
     "source_file": "Primary_Hyperoxaluria_Type_1.yaml",
     "page_url": "../pages/disorders/Primary_Hyperoxaluria_Type_1.html",
-    "num_phenotypes": 4,
+    "num_phenotypes": 11,
     "num_pathophysiology": 5,
     "num_genes": 1,
-    "num_treatments": 0,
-    "causal_graph_edges": "5",
-    "causal_graph_longest_path": "5"
+    "num_treatments": 7,
+    "causal_graph_edges": "28",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Primary Hyperoxaluria Type 2",
@@ -399177,23 +400730,29 @@ window.searchData = [
       "Progressive Abdominal Distension",
       "Intractable Abdominal Pain",
       "Progressive Intestinal Obstruction",
-      "Ovarian Involvement"
+      "Ovarian Involvement",
+      "Abdominal Adhesions",
+      "Cachexia"
     ],
     "phenotype_categories": [
       "Gastrointestinal",
-      "Gynecologic"
+      "Gynecologic",
+      "Constitutional"
     ],
     "phenotype_hpo_categories": [
       "Constitutional",
       "Digestive",
       "Genitourinary",
+      "Growth",
       "Neoplasm"
     ],
     "phenotype_ids": [
       "HP:0003270",
       "HP:0002027",
       "HP:0005214",
-      "HP:0100615"
+      "HP:0100615",
+      "HP:0033134",
+      "HP:0004326"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -399222,12 +400781,12 @@ window.searchData = [
     ],
     "source_file": "Pseudomyxoma_Peritonei.yaml",
     "page_url": "../pages/disorders/Pseudomyxoma_Peritonei.html",
-    "num_phenotypes": 4,
+    "num_phenotypes": 6,
     "num_pathophysiology": 8,
     "num_genes": 5,
     "num_treatments": 5,
-    "causal_graph_edges": "17",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "23",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "Pseudopseudohypoparathyroidism",
@@ -411077,14 +412636,20 @@ window.searchData = [
       "Altered Dopaminergic Signalling with Relative Dopamine Excess",
       "Sensorimotor Network Hyperexcitability",
       "Rest-Dependent Urge to Move with Circadian Timing",
-      "Periodic Limb Movements of Sleep",
+      "Spinal Periodic Limb Movement Generation",
       "Sleep Disruption and Its Consequences",
       "D2/D3 Receptor Occupancy by Agonist Therapy"
     ],
-    "cell_types": [],
-    "cell_type_ids": [],
+    "cell_types": [
+      "neuromelanin-containing dopaminergic neuron",
+      "dopaminergic neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0000700"
+    ],
     "biological_processes": [
       "iron ion transport",
+      "regulation of transcription by RNA polymerase II",
       "dopaminergic synaptic transmission",
       "glutamatergic synaptic transmission",
       "circadian rhythm",
@@ -411127,8 +412692,8 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 2,
     "num_treatments": 3,
-    "causal_graph_edges": "12",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Restrictive Cardiomyopathy",
@@ -447053,7 +448618,9 @@ window.searchData = [
     "genes": [
       "RBBP7"
     ],
-    "treatments": [],
+    "treatments": [
+      "Genetic Counseling"
+    ],
     "environmental": [],
     "biochemical": [],
     "source_file": "Spermatogenic_Failure_X-linked_9.yaml",
@@ -447061,7 +448628,7 @@ window.searchData = [
     "num_phenotypes": 5,
     "num_pathophysiology": 6,
     "num_genes": 1,
-    "num_treatments": 0,
+    "num_treatments": 1,
     "causal_graph_edges": "15",
     "causal_graph_longest_path": "7"
   },
@@ -473256,28 +474823,33 @@ window.searchData = [
       "Thunderstorm Concentration and Osmotic Rupture of Pollen Grains",
       "Deep Airway Deposition of Paucimicronic Allergen Particles",
       "Bronchial Epithelial Barrier Dysfunction Facilitating Allergen Access",
+      "Pre-existing Aeroallergen-Specific IgE Sensitization",
       "IgE-Mediated Mast Cell Activation and Type 2 Airway Inflammation",
       "Bronchoconstriction and Acute Airflow Obstruction",
       "Beta2 Agonist Occupancy of Airway Smooth Muscle Receptors"
     ],
     "cell_types": [
       "bronchial epithelial cell",
+      "dendritic cell",
       "mast cell",
       "eosinophil",
       "T-helper 2 cell",
-      "goblet cell",
-      "bronchial smooth muscle cell"
+      "bronchial smooth muscle cell",
+      "goblet cell"
     ],
     "cell_type_ids": [
       "CL:0002328",
+      "CL:0000451",
       "CL:0000097",
       "CL:0000771",
       "CL:0000546",
-      "CL:0000160",
-      "CL:0002598"
+      "CL:0002598",
+      "CL:0000160"
     ],
     "biological_processes": [
       "response to osmotic stress (pollen grain rupture)",
+      "tight junction organization",
+      "innate immune response",
       "inflammatory response",
       "type I hypersensitivity",
       "mast cell degranulation",
@@ -473330,11 +474902,11 @@ window.searchData = [
     "source_file": "Thunderstorm_Asthma.yaml",
     "page_url": "../pages/disorders/Thunderstorm_Asthma.html",
     "num_phenotypes": 7,
-    "num_pathophysiology": 6,
+    "num_pathophysiology": 7,
     "num_genes": 0,
     "num_treatments": 4,
-    "causal_graph_edges": "10",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "21",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Thymic Carcinoma",
@@ -474778,6 +476350,76 @@ window.searchData = [
     "num_treatments": 4,
     "causal_graph_edges": "19",
     "causal_graph_longest_path": "5"
+  },
+  {
+    "name": "HPCA-Related Dystonia",
+    "disease_id": "MONDO:0009141",
+    "category": "Mendelian",
+    "parents": [
+      "inherited dystonia"
+    ],
+    "creation_date": "2026-12-08T13:30:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "HPCA-related dystonia (torsion dystonia 2, DYT2, DYT-HPCA) is a rare autosomal recessive dystonia caused by biallelic variants in HPCA, which encodes hippocalcin, a neuronal calcium sensor expressed almost exclusively in the brain and most highly in the striatum. Dystonia begins between infancy and early adulthood, usually in the limbs or neck, and becomes generalized in most patients while remaining most marked in the upper limbs, neck and cranial muscles. The phenotype ranges from isolated dystonia to combined forms with chorea, dysarthria, developmental delay or intellectual disability, seizures and executive dysfunction. Cell studies indicate perturbed calcium signalling and increased neuronal excitability. The DYT2 label was used for decades for clinically defined autosomal recessive isolated dystonia before HPCA was identified; this entry covers the HPCA-defined disease only.",
+    "pathophysiology": [
+      "Hippocalcin Dysfunction",
+      "Perturbed Neuronal Calcium Signalling and Hyperexcitability"
+    ],
+    "cell_types": [
+      "neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0000540"
+    ],
+    "biological_processes": [
+      "calcium-mediated signaling",
+      "regulation of neuronal action potential"
+    ],
+    "phenotypes": [
+      "Generalized dystonia",
+      "Limb dystonia at onset",
+      "Chorea",
+      "Dysarthria",
+      "Impaired executive functioning",
+      "Intellectual disability",
+      "Seizure",
+      "Global developmental delay"
+    ],
+    "phenotype_categories": [
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0007325",
+      "HP:0002451",
+      "HP:0002072",
+      "HP:0001260",
+      "HP:0033051",
+      "HP:0001249",
+      "HP:0001250",
+      "HP:0001263"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "HPCA"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Torsion_Dystonia_2.yaml",
+    "page_url": "../pages/disorders/HPCA-Related_Dystonia.html",
+    "num_phenotypes": 8,
+    "num_pathophysiology": 2,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "3",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Torsion Dystonia 6",
@@ -478206,8 +479848,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 3,
     "num_treatments": 3,
-    "causal_graph_edges": "8",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "11",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Trichuriasis",
@@ -488777,6 +490419,7 @@ window.searchData = [
       "HSV Encephalitis",
       "Arboviral Encephalitis",
       "EEE",
+      "WEE",
       "Enteroviral Encephalitis",
       "VZV Encephalitis"
     ],
@@ -491711,6 +493354,108 @@ window.searchData = [
     "causal_graph_longest_path": "5"
   },
   {
+    "name": "WNT2B Deficiency",
+    "disease_id": "MONDO:0032575",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-04T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "WNT2B deficiency is an ultra-rare autosomal recessive congenital diarrhea and enteropathy (CODE) caused by biallelic loss-of-function variants in WNT2B, a Wnt ligand produced mainly by the subepithelial mesenchyme of the gut that signals through beta-catenin to sustain the intestinal stem cell niche. Unlike most members of the congenital diarrhea series, the primary lesion is in the niche rather than in the epithelium: patient-derived human intestinal organoids show that loss of mesenchymal WNT2B alone is enough to reproduce the phenotype. Intestinal stem cells are depleted (reduced OLFM4), patient enteroids cannot be expanded, and the mucosa shows gastric oxyntic atrophy, colonic crypt dropout, enteroendocrine cell hyperplasia, loss of duodenal NHE3 and DRA, antral metaplasia and secondary chronic inflammation. Patients present in the neonatal period with severe osmotic diarrhea and failure to thrive and depend on parenteral nutrition for years. Many have anterior eye dysgenesis (microcornea, corneal clouding, iris coloboma, cataract). Osteoporosis with low-trauma fractures has been reported in two patients, and 46,XX testicular disorder of sex development and early gastric adenoma with high-grade dysplasia in single patients. Immunosuppression does not help, consistent with the inflammation being secondary.",
+    "pathophysiology": [
+      "Loss of Mesenchymal WNT2B Niche Signal",
+      "Intestinal Stem Cell Depletion",
+      "Epithelial Maturation and Absorptive Failure",
+      "Secondary Mucosal Inflammation"
+    ],
+    "cell_types": [
+      "Intestinal crypt stem cell"
+    ],
+    "cell_type_ids": [
+      "CL:0002250"
+    ],
+    "biological_processes": [
+      "Canonical Wnt signaling to the intestinal epithelium"
+    ],
+    "phenotypes": [
+      "Osmotic Diarrhea",
+      "Failure to Thrive",
+      "Dependency on Parenteral Nutrition",
+      "Atrophic Gastritis",
+      "Gastrointestinal Inflammation",
+      "Decreased Plasma Citrulline",
+      "Gastric Adenoma with Dysplasia",
+      "Microcornea",
+      "Corneal Opacity",
+      "Esotropia",
+      "Corneal Neovascularization",
+      "Iridocorneal Adhesions",
+      "Congenital Cataract",
+      "Iris Coloboma",
+      "Osteoporosis",
+      "Atypical Genital Development"
+    ],
+    "phenotype_categories": [
+      "Gastrointestinal",
+      "Growth",
+      "Metabolic",
+      "Neoplasm",
+      "Ophthalmological",
+      "Musculoskeletal",
+      "Genitourinary"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Eye",
+      "Genitourinary",
+      "Growth",
+      "Immune",
+      "Metabolism",
+      "Musculoskeletal",
+      "Neoplasm"
+    ],
+    "phenotype_ids": [
+      "HP:0033310",
+      "HP:0001508",
+      "HP:0033994",
+      "HP:0002582",
+      "HP:0004386",
+      "HP:0003572",
+      "HP:0006753",
+      "HP:0000482",
+      "HP:0007957",
+      "HP:0000565",
+      "HP:0011496",
+      "HP:0011483",
+      "HP:0000519",
+      "HP:0000612",
+      "HP:0000939",
+      "HP:0000062"
+    ],
+    "frequencies": [
+      "OBLIGATE",
+      "VERY_RARE"
+    ],
+    "genes": [
+      "WNT2B loss-of-function variants"
+    ],
+    "treatments": [
+      "Parenteral nutrition",
+      "Immunosuppression (ineffective)",
+      "Endoscopic resection of gastric adenoma"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "WNT2B_Deficiency.yaml",
+    "page_url": "../pages/disorders/WNT2B_Deficiency.html",
+    "num_phenotypes": 16,
+    "num_pathophysiology": 4,
+    "num_genes": 1,
+    "num_treatments": 3,
+    "causal_graph_edges": "12",
+    "causal_graph_longest_path": "5"
+  },
+  {
     "name": "WT1-Related Wilms Tumor Predisposition",
     "disease_id": "MONDO:0008679",
     "category": "Mendelian",
@@ -493639,6 +495384,109 @@ window.searchData = [
     "num_genes": 1,
     "num_treatments": 7,
     "causal_graph_edges": "49",
+    "causal_graph_longest_path": "6"
+  },
+  {
+    "name": "Western Equine Encephalitis",
+    "disease_id": "MONDO:0019380",
+    "category": "Infectious Disease",
+    "parents": [
+      "Arbovirus Infection",
+      "Viral Encephalitis"
+    ],
+    "creation_date": "2026-12-09T23:02:31Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Western equine encephalitis (WEE) is a mosquito-borne alphaviral encephalitis of the Americas, caused by western equine encephalitis virus (WEEV, Togaviridae). WEEV is itself a recombinant virus, descended from a recombination event between eastern equine encephalitis virus and a Sindbis-like virus. It is maintained in an enzootic cycle between Culex tarsalis mosquitoes and passerine birds, including house finches and house sparrows, with humans and horses infected as incidental dead-end hosts. Entry into neurons is mediated by protocadherin 10, and the ancestral high-virulence strains additionally engage the lipoprotein receptors VLDLR and ApoER2. Once in the central nervous system the virus replicates in neurons, producing neuronal destruction, microglial nests and spongy lesions concentrated in the striatum, thalamic and pontine nuclei and cerebellum. Most infections are asymptomatic or mild; symptomatic disease opens with a febrile prodrome and may progress to encephalitis, and severity is strongly age-dependent, with the highest case fatality in infants under one year. Human disease was epidemic in North America in the first half of the twentieth century and has since become very rare there, while the virus re-emerged in Argentina and Uruguay in late 2023. No human vaccine or antiviral is licensed and management is supportive.",
+    "pathophysiology": [
+      "Mosquito-Bite Inoculation and Peripheral Replication",
+      "Receptor-Mediated Entry into Neurons",
+      "Neuroinvasion of the Central Nervous System",
+      "Viral Capsid Suppression of IRF3-Dependent Neuronal Cytoprotection",
+      "Maturation-Dependent Shortfall in Neuronal Interferon Protection",
+      "Neuronal Infection and Parenchymal Injury",
+      "CNS Glial Activation and Lymphocytic Infiltration",
+      "Nigrostriatal Dopaminergic Neuron Loss"
+    ],
+    "cell_types": [
+      "neuron",
+      "microglial cell",
+      "astrocyte",
+      "dopaminergic neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0000540",
+      "CL:0000129",
+      "CL:0000127",
+      "CL:0000700"
+    ],
+    "biological_processes": [
+      "viral genome replication",
+      "entry receptor-mediated virion attachment to host cell",
+      "endocytosis involved in viral entry into host cell",
+      "symbiont-mediated suppression of host IRF3 activity",
+      "cellular response to type I interferon",
+      "neuroinflammatory response"
+    ],
+    "phenotypes": [
+      "Fever",
+      "Chills",
+      "Headache",
+      "Myalgia",
+      "Infectious encephalitis",
+      "Seizure",
+      "Tetraplegia",
+      "Spasticity",
+      "Cognitive impairment",
+      "Personality changes",
+      "Hypoventilation",
+      "Parkinsonism"
+    ],
+    "phenotype_categories": [
+      "Constitutional",
+      "Neurological",
+      "Musculoskeletal",
+      "Neuropsychiatric",
+      "Respiratory"
+    ],
+    "phenotype_hpo_categories": [
+      "Constitutional",
+      "Immune",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0001945",
+      "HP:0025143",
+      "HP:0002315",
+      "HP:0003326",
+      "HP:0002383",
+      "HP:0001250",
+      "HP:0002445",
+      "HP:0001257",
+      "HP:0100543",
+      "HP:0000751",
+      "HP:0002791",
+      "HP:0001300"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Supportive Care",
+      "Vector Control and Personal Protection",
+      "Investigational Alphavirus Vaccines"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Western_Equine_Encephalitis.yaml",
+    "page_url": "../pages/disorders/Western_Equine_Encephalitis.html",
+    "num_phenotypes": 12,
+    "num_pathophysiology": 8,
+    "num_genes": 0,
+    "num_treatments": 3,
+    "causal_graph_edges": "28",
     "causal_graph_longest_path": "6"
   },
   {
@@ -497046,13 +498894,23 @@ window.searchData = [
       "Barrel-shaped chest",
       "Epiphyseal dysplasia",
       "Flattened femoral head",
-      "Osteoarthritis"
+      "Osteoarthritis",
+      "Short neck",
+      "Scoliosis",
+      "Kyphoscoliosis",
+      "Hypoplasia of the odontoid process",
+      "Short femoral neck",
+      "Coxa vara",
+      "Arthralgia",
+      "Back pain"
     ],
     "phenotype_categories": [
       "Skeletal"
     ],
     "phenotype_hpo_categories": [
+      "Constitutional",
       "Growth",
+      "Head and Neck",
       "Limbs",
       "Musculoskeletal"
     ],
@@ -497062,7 +498920,15 @@ window.searchData = [
       "HP:0001552",
       "HP:0002656",
       "HP:0008812",
-      "HP:0002758"
+      "HP:0002758",
+      "HP:0000470",
+      "HP:0002650",
+      "HP:0002751",
+      "HP:0003311",
+      "HP:0100864",
+      "HP:0002812",
+      "HP:0002829",
+      "HP:0003418"
     ],
     "frequencies": [],
     "genes": [
@@ -497070,17 +498936,20 @@ window.searchData = [
     ],
     "treatments": [
       "Hip Arthroplasty for End-Stage Hip Osteoarthritis",
+      "Orthopedic Spine Surgery for Scoliosis or Kyphosis",
+      "Analgesic Pain Management for Osteoarthritis",
+      "Avoidance of Extreme Neck Manipulation and High-Impact Joint Loading",
       "Molecular Carrier Testing and Presymptomatic Diagnosis"
     ],
     "environmental": [],
     "biochemical": [],
     "source_file": "X-Linked_Spondyloepiphyseal_Dysplasia_Tarda.yaml",
     "page_url": "../pages/disorders/X-Linked_Spondyloepiphyseal_Dysplasia_Tarda.html",
-    "num_phenotypes": 6,
+    "num_phenotypes": 14,
     "num_pathophysiology": 6,
     "num_genes": 1,
-    "num_treatments": 2,
-    "causal_graph_edges": "12",
+    "num_treatments": 5,
+    "causal_graph_edges": "26",
     "causal_graph_longest_path": "7"
   },
   {
@@ -503254,19 +505123,19 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4549,
-  "total_subtypes": 5663,
-  "total_disorders_and_subtypes": 10212,
-  "total_unique_evidence_sources": 69253,
-  "total_unique_publications": 64538,
+  "total_disorder_pages": 4568,
+  "total_subtypes": 5675,
+  "total_disorders_and_subtypes": 10243,
+  "total_unique_evidence_sources": 69457,
+  "total_unique_publications": 64725,
   "total_unique_disease_categories": 60,
-  "total_unique_phenotype_categories": 323,
-  "total_pathographs": 4544,
-  "total_unique_pathological_events": 29813,
+  "total_unique_phenotype_categories": 324,
+  "total_pathographs": 4563,
+  "total_unique_pathological_events": 29878,
   "total_modules": 247,
-  "total_research_reports": 4647,
+  "total_research_reports": 4667,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 222
+  "total_groupings": 225
 };
 window.dispatchEvent(new Event('searchDataReady'));
