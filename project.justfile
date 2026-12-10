@@ -109,6 +109,7 @@ validate file:
     just fix-references-cache "{{file}}"
     {{ref_validator}} validate data {{file}} --schema {{schema_path}} --target-class Disease --config {{ref_validator_config}}
     just _normalize-cache-if-changed "$cache_stamp"
+    uv run python -m dismech.full_text_requests --check {{file}} || true
     echo "✓ All validations passed for {{file}}"
 
 # Fast, non-mutating validation of a single disorder file, for the pre-edit hook
@@ -238,6 +239,8 @@ validate-disorders *files:
     echo ""
 
     just _normalize-cache-if-changed "$cache_stamp" || exit_code=1
+    # Advisory: report full-text requests, including those now resolved.
+    uv run python -m dismech.full_text_requests --check "${existing[@]}" || true
     if [ $exit_code -ne 0 ]; then
         echo "✗ Validation failed for one or more disorder files (see above)"
         exit $exit_code
@@ -1564,6 +1567,20 @@ sync-signed-excerpts *args:
         exit 2
     fi
     uv run linkml-reference-validator excerpts sync --config {{ref_validator_config}} --source "$src" {{args}}
+
+# Collect every `full_text_request` on an evidence item, join each with its
+# reference cache entry (OA status, licence, DOI, year, journal), and do as much
+# as the caller's access allows: (1) anyone -- triage, and re-fetch open-access
+# references with no cached full text; (2) claimstore read -- sync signed
+# excerpts and report which requested references claimstore holds in full;
+# (3) claimstore write plus a Zotero library, with --deposit -- hand the requests
+# to claimstore's `just ingest-requests`, validate, push, and open a dismech PR
+# with the synced signed excerpts. Reports each tier it skipped and why. Pass
+# --dry-run to change nothing, --check for states only. Full texts never enter
+# this repository. See docs/full-text-requests.md.
+[group('Research')]
+full-text-requests *args:
+    uv run python -m dismech.full_text_requests {{args}}
 
 # Audit curated `clinical_trials` status/phase against live ClinicalTrials.gov.
 # A trial's `status:`/`phase:` are a snapshot taken at curation time and nothing

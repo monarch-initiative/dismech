@@ -209,6 +209,27 @@ enums:
         title: Unknown
         description: Directness has not yet been assessed
 
+  FullTextRequestReason:
+    description: What a full-text request needs the full text for.
+    permissible_values:
+      VERIFY_SNIPPET_IN_CONTEXT:
+        description: Read the snippet in context, to confirm it says what the claim needs.
+      FIND_SUPPORT:
+        description: Find a quote that supports the claim, which the abstract lacks.
+      CHECK_FIGURES_TABLES:
+        description: Check a figure or table that the claim rests on.
+
+  FullTextRequestStatus:
+    description: >-
+      Where a full-text request stands. There is no RESOLVED: a request is
+      resolved when its snippet validates against cached full text or a
+      signed excerpt, which is worked out, not stored.
+    permissible_values:
+      OPEN:
+        description: Waiting for someone with the full text.
+      UNOBTAINABLE:
+        description: No one can get the full text. Not retried.
+
   QuoteRoleEnum:
     description: >-
       Where the quoted sentence sits in the cited publication's own argument:
@@ -4043,6 +4064,12 @@ slots:
       - This is automatically validated by the linkml-reference-validator tool.
     implements:
       - linkml:excerpt
+  full_text_request:
+    range: FullTextRequest
+    inlined: true
+    description: >-
+      Set when the claim needs someone with the full text to check it. See
+      `just full-text-requests`.
   reference_title:
     description: The title of the referenced publication
     range: string
@@ -8009,6 +8036,37 @@ classes:
       - snippet
       - explanation
       - images
+      - full_text_request
+  FullTextRequest:
+    description: >-
+      A request for someone with the full text to check this evidence. Only
+      the request is stored. Whether the full text is available is never
+      written here: it is worked out from the reference's entry in
+      references_cache/ when pages render and when `just full-text-requests`
+      runs. A request is resolved when its snippet validates against cached
+      full text or a signed excerpt; that is worked out too, never stored, and
+      the request is then removed.
+    attributes:
+      reason:
+        range: FullTextRequestReason
+        required: true
+        description: What the full text is needed for.
+      note:
+        description: What to look for, in a sentence.
+      requested_by:
+        description: GitHub login of the person, or harness name of the agent, who asked.
+      claims_to_check:
+        multivalued: true
+        description: >-
+          Specific claims the curator or agent with the full text should check
+          against it, one per entry. Each is a target for an excerpt.
+        examples:
+          - value: Growth hormone deficiency affects about half of the children in the NCI cohort.
+      status:
+        range: FullTextRequestStatus
+        description: >-
+          OPEN, or UNOBTAINABLE once no one can get the full text, so it is not
+          retried. Absent means OPEN.
   CausalEdge:
     description: A reference to a downstream effect or consequence in a causal relationship
     slots:

@@ -4683,6 +4683,36 @@ Never claim a check that did not finish. If evidence cannot be verified, use an
 exact quote from a better source, move the claim to notes where appropriate, or
 remove the evidence.
 
+### Full-Text Requests (`full_text_request`, `just full-text-requests`)
+
+When a claim needs someone with the full text — to read an abstract snippet in
+context, to find support the abstract lacks, or to check a figure or table —
+add a `full_text_request` to the evidence item (`reason`:
+`VERIFY_SNIPPET_IN_CONTEXT` / `FIND_SUPPORT` / `CHECK_FIGURES_TABLES`, plus
+`note`, optional `requested_by`, and optional `claims_to_check`: a list of the
+specific claims to check against the full text, each a target for an excerpt). The shape is shared with mechmaker
+(mechmaker#122).
+
+- **Never record availability.** Whether full text is cached or open access is
+  read from the reference's cache entry (`content_type`, `full_text_attempted`,
+  `full_text_declined`, `oa_status`, `license`); pages show it as a badge.
+- **Never record resolution.** A request is resolved when its snippet exactly
+  matches a signed excerpt, or, for `VERIFY_SNIPPET_IN_CONTEXT` only, validates
+  against cached full text (a cached full text holds the abstract too, so it
+  cannot answer `FIND_SUPPORT` or `CHECK_FIGURES_TABLES`; those stay `read`
+  until someone reads it). `just validate` and `just validate-disorders` say so,
+  and you then remove the request. `status` is only `OPEN` (default) or
+  `UNOBTAINABLE` (stop retrying).
+- `just full-text-requests` triages every request and runs the tiers your access
+  allows: (1) refetch open-access references with no cached full text; (2) with a
+  claimstore clone or `gh` read access, `just sync-signed-excerpts` and report
+  which references claimstore holds; (3) with claimstore write access, a Zotero
+  library and `--deposit`, run claimstore's `just ingest-requests`, push
+  claimstore, and open a dismech PR with the synced `signed_excerpts/`. It says
+  which tiers it skipped and why. Full texts never enter this repository.
+
+See [`docs/full-text-requests.md`](docs/full-text-requests.md).
+
 ### GeneReviews and StatPearls Baseline (`just check-genereviews`)
 
 A GeneReviews chapter is the mandatory phenotype baseline for a Mendelian entry
