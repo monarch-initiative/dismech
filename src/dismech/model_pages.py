@@ -318,17 +318,23 @@ def _environment():
 
 
 def render_model_page(ctx: dict[str, Any], output_path: Path) -> Path:
-    html = _environment().get_template("model_page.html.j2").render(m=ctx)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(html)
-    return output_path
+    from dismech.page_assets import render_page_to_file
+
+    return render_page_to_file(
+        _environment().get_template("model_page.html.j2"),
+        output_path,
+        m=ctx,
+    )
 
 
 def render_model_index(contexts: list[dict[str, Any]], output_path: Path) -> Path:
-    html = _environment().get_template("model_index.html.j2").render(models=contexts)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(html)
-    return output_path
+    from dismech.page_assets import render_page_to_file
+
+    return render_page_to_file(
+        _environment().get_template("model_index.html.j2"),
+        output_path,
+        models=contexts,
+    )
 
 
 def render_all_model_pages(
