@@ -121488,6 +121488,116 @@ window.searchData = [
     "causal_graph_longest_path": "6"
   },
   {
+    "name": "Combined Oxidative Phosphorylation Deficiency 53",
+    "disease_id": "MONDO:0030378",
+    "category": "Mendelian",
+    "parents": [
+      "Combined Oxidative Phosphorylation Deficiency",
+      "Mitochondrial Disease"
+    ],
+    "creation_date": "2026-12-02T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "COXPD53 is an autosomal recessive multisystem disorder caused by biallelic loss-of-function variants in C2orf69, a conserved gene of previously unknown function whose product carries an N-terminal signal peptide that targets it to mitochondria. The protein has homology to esterase enzymes, but no enzymatic activity has been demonstrated.\nThe disease was defined in 2021 by two independent reports. One described eight individuals with hypomyelination, microcephaly, liver dysfunction and recurrent autoinflammation; the other described twenty children from eight families with a fatal syndrome of severe autoinflammation and a progressive leukoencephalopathy with recurrent seizures. Patients show signs of respiratory chain dysfunction, and loss of C2orf69 lowers mitochondrial membrane potential and oxidative respiration in cultured cells. A second, less expected consequence is reduced glycogen branching enzyme 1 (GBE1), with periodic acid-Schiff-positive deposits in muscle and other tissues, which led the authors to describe a glycogen-storage-associated mitochondriopathy. Zebrafish lacking c2orf69 develop persistent brain inflammation and die of spontaneous seizures.\nLater single-patient reports added developmental regression and autistic features, and a first missense allele (p.Pro107Arg) that lowered C2ORF69 and GBE1 protein in fibroblasts but left muscle respiratory chain assays normal, so a respiratory chain defect is not found in every patient. How C2ORF69 loss produces autoinflammation, and whether the immune and neural features follow from the mitochondrial defect, the glycogen defect, or both, is unresolved.",
+    "pathophysiology": [
+      "Biallelic C2orf69 Loss of Function",
+      "Mitochondrial Respiratory Chain Dysfunction",
+      "Reduced GBE1 and Abnormal Glycogen Storage",
+      "Dysregulated Immune Signaling and Autoinflammation",
+      "Progressive Leukoencephalopathy and Neurodegeneration"
+    ],
+    "cell_types": [
+      "oligodendrocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000128"
+    ],
+    "biological_processes": [
+      "oxidative phosphorylation",
+      "glycogen branching",
+      "inflammatory response",
+      "myelination"
+    ],
+    "phenotypes": [
+      "Systemic autoinflammation",
+      "Recurrent fever",
+      "CNS hypomyelination",
+      "Leukoencephalopathy",
+      "Seizure",
+      "Microcephaly",
+      "Cerebral atrophy",
+      "Cerebellar atrophy",
+      "Thin corpus callosum",
+      "Global developmental delay",
+      "Developmental regression",
+      "Autistic behavior",
+      "Hypertonia",
+      "Lower limb spasticity",
+      "Hyperreflexia",
+      "Liver dysfunction",
+      "Elevated circulating hepatic transaminase concentration",
+      "Failure to thrive",
+      "Mitochondrial respiratory chain defects",
+      "Increased muscle glycogen content"
+    ],
+    "phenotype_categories": [
+      "Immunological",
+      "Neurological",
+      "Behavioral",
+      "Hepatic",
+      "Growth",
+      "Metabolic",
+      "Musculoskeletal"
+    ],
+    "phenotype_hpo_categories": [
+      "Cellular",
+      "Digestive",
+      "Growth",
+      "Head and Neck",
+      "Immune",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0033428",
+      "HP:0001954",
+      "HP:0003429",
+      "HP:0002352",
+      "HP:0001250",
+      "HP:0000252",
+      "HP:0002059",
+      "HP:0001272",
+      "HP:0033725",
+      "HP:0001263",
+      "HP:0002376",
+      "HP:0000729",
+      "HP:0001276",
+      "HP:0002061",
+      "HP:0001347",
+      "HP:0001410",
+      "HP:0002910",
+      "HP:0001508",
+      "HP:0200125",
+      "HP:0009051"
+    ],
+    "frequencies": [],
+    "genes": [
+      "C2orf69"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Combined_Oxidative_Phosphorylation_Deficiency_53.yaml",
+    "page_url": "../pages/disorders/Combined_Oxidative_Phosphorylation_Deficiency_53.html",
+    "num_phenotypes": 20,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "24",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Combined Oxidative Phosphorylation Deficiency 58",
     "disease_id": "MONDO:0957537",
     "category": "Mendelian",
@@ -122870,7 +122980,7 @@ window.searchData = [
     "num_pathophysiology": 11,
     "num_genes": 1,
     "num_treatments": 0,
-    "causal_graph_edges": "21",
+    "causal_graph_edges": "23",
     "causal_graph_longest_path": "6"
   },
   {
@@ -144841,6 +144951,106 @@ window.searchData = [
     "num_treatments": 5,
     "causal_graph_edges": "28",
     "causal_graph_longest_path": "7"
+  },
+  {
+    "name": "DPYSL5-Related Complex Neurodevelopmental Disorder",
+    "disease_id": "MONDO:0030331",
+    "category": "Mendelian",
+    "parents": [
+      "Neurodevelopmental disorder",
+      "Ritscher-Schinzel Syndrome"
+    ],
+    "creation_date": "2026-12-11T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "DPYSL5-related complex neurodevelopmental disorder (OMIM and MONDO name it Ritscher-Schinzel syndrome 4) is an autosomal dominant disorder caused by heterozygous, mostly de novo, missense variants in DPYSL5. DPYSL5 encodes CRMP5, a collapsin response mediator protein that binds microtubules and regulates dendrite outgrowth, axon guidance and synapse formation in developing neurons. Affected individuals have developmental delay and intellectual disability, often with agenesis of the corpus callosum and cerebellar or vermis hypoplasia, and some have autism, ataxia or epilepsy. The disorder carries the Ritscher-Schinzel name because one of the two sisters in the first published Ritscher-Schinzel family carries a DPYSL5 variant, but the congenital heart defects and characteristic facial features of Ritscher-Schinzel syndrome are absent. Its mechanism is neuronal cytoskeletal, not the endosomal recycling defect of the other Ritscher-Schinzel forms.",
+    "pathophysiology": [
+      "DPYSL5 Missense Variant",
+      "Impaired Dendritic and Axonal Outgrowth Regulation",
+      "Synaptic Maturation Defect",
+      "Failure of Corpus Callosum Formation",
+      "Abnormal Cerebellar Development"
+    ],
+    "cell_types": [
+      "neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0000540"
+    ],
+    "biological_processes": [
+      "dendrite morphogenesis",
+      "axon extension",
+      "synapse organization",
+      "corpus callosum development"
+    ],
+    "phenotypes": [
+      "Agenesis of corpus callosum",
+      "Cerebellar vermis hypoplasia",
+      "Cerebellar hypoplasia",
+      "Chiari type I malformation",
+      "Aplasia of the olfactory bulb",
+      "Global developmental delay",
+      "Delayed speech and language development",
+      "Intellectual disability",
+      "Autistic behavior",
+      "Self-injurious behavior",
+      "Ataxia",
+      "Infantile spasms",
+      "Muscle weakness",
+      "Strabismus",
+      "Constipation"
+    ],
+    "phenotype_categories": [
+      "Neurological",
+      "Behavioral",
+      "Eye",
+      "Gastrointestinal"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Eye",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001274",
+      "HP:0001320",
+      "HP:0001321",
+      "HP:0007099",
+      "HP:0032466",
+      "HP:0001263",
+      "HP:0000750",
+      "HP:0001249",
+      "HP:0000729",
+      "HP:0100716",
+      "HP:0001251",
+      "HP:0012469",
+      "HP:0001324",
+      "HP:0000486",
+      "HP:0002019"
+    ],
+    "frequencies": [
+      "FREQUENT",
+      "VERY_RARE",
+      "VERY_FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "DPYSL5"
+    ],
+    "treatments": [
+      "Genetic Counseling"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "DPYSL5-Related_Complex_Neurodevelopmental_Disorder.yaml",
+    "page_url": "../pages/disorders/DPYSL5-Related_Complex_Neurodevelopmental_Disorder.html",
+    "num_phenotypes": 15,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "11",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "DSP Cardiomyopathy",
@@ -172296,6 +172506,8 @@ window.searchData = [
       "FSHB",
       "ETAA1",
       "CCDC170",
+      "ESR1",
+      "FN1",
       "KRAS",
       "PIK3CA",
       "ARID1A",
@@ -172328,7 +172540,7 @@ window.searchData = [
     "page_url": "../pages/disorders/Endometriosis.html",
     "num_phenotypes": 7,
     "num_pathophysiology": 15,
-    "num_genes": 16,
+    "num_genes": 18,
     "num_treatments": 10,
     "causal_graph_edges": "16",
     "causal_graph_longest_path": "6"
@@ -180755,8 +180967,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "7",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "17",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "FHONDA Syndrome",
@@ -183517,6 +183729,108 @@ window.searchData = [
     "num_genes": 1,
     "num_treatments": 1,
     "causal_graph_edges": "15",
+    "causal_graph_longest_path": "5"
+  },
+  {
+    "name": "Familial Chilblain Lupus",
+    "disease_id": "MONDO:0018827",
+    "category": "Mendelian",
+    "parents": [
+      "Type I interferonopathies",
+      "Cutaneous lupus erythematosus"
+    ],
+    "creation_date": "2026-12-11T06:45:00Z",
+    "updated_date": null,
+    "subtypes": [
+      "CHBL1",
+      "CHBL2"
+    ],
+    "description": "Familial chilblain lupus is a monogenic, usually autosomal dominant form of cutaneous lupus erythematosus and a type I interferonopathy. It begins in early childhood with painful, cold-precipitated bluish-red papular, nodular or plaque-like lesions of the fingers, toes, nose, cheeks and ears that may ulcerate and mutilate. Arthralgia or arthritis, lymphopenia and antinuclear antibodies are the common extracutaneous findings. Most families carry a heterozygous loss-of-function variant in TREX1, the major cytosolic 3'-5' DNA exonuclease; undegraded self DNA engages cGAS-STING and produces a constitutive type I interferon signature in skin and blood that cold and UV exposure amplify. A gain-of-function STING1 variant causes the same phenotype in one reported family, and the dominant SAMHD1 locus that OMIM lists as chilblain lupus 2 is disputed. Janus kinase inhibition improves skin lesions and suppresses the interferon signature in small case series.\n",
+    "pathophysiology": [
+      "TREX1 exonuclease loss of function",
+      "UV-induced DNA damage",
+      "Cold-induced cellular stress",
+      "Cytosolic self-DNA sensing by cGAS-STING",
+      "Constitutive type I interferon signaling",
+      "Acral interferon-driven cutaneous inflammation",
+      "Systemic autoimmune and inflammatory involvement"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "response to UV",
+      "DNA damage response",
+      "response to cold",
+      "cellular senescence",
+      "cGAS/STING signaling pathway",
+      "type I interferon-mediated signaling pathway"
+    ],
+    "phenotypes": [
+      "Chilblains",
+      "Acral ulceration",
+      "Arthralgia",
+      "Arthritis",
+      "Lymphopenia",
+      "Antinuclear antibody positivity",
+      "Cutaneous photosensitivity",
+      "Acrocyanosis",
+      "Cryofibrinogenemia",
+      "Cerebral vasculitis"
+    ],
+    "phenotype_categories": [
+      "Dermatologic",
+      "Musculoskeletal",
+      "Hematologic",
+      "Immunologic",
+      "Vascular",
+      "Neurologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Constitutional",
+      "Immune",
+      "Integument",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0009710",
+      "HP:0006121",
+      "HP:0002829",
+      "HP:0001369",
+      "HP:0001888",
+      "HP:0003493",
+      "HP:0000992",
+      "HP:0001063",
+      "HP:0034422",
+      "HP:0005318"
+    ],
+    "frequencies": [
+      "OBLIGATE",
+      "VERY_RARE"
+    ],
+    "genes": [
+      "TREX1",
+      "STING1",
+      "SAMHD1"
+    ],
+    "treatments": [
+      "Baricitinib",
+      "Tofacitinib"
+    ],
+    "environmental": [
+      "Cold and wet exposure",
+      "Ultraviolet light exposure"
+    ],
+    "biochemical": [],
+    "source_file": "Familial_Chilblain_Lupus.yaml",
+    "page_url": "../pages/disorders/Familial_Chilblain_Lupus.html",
+    "num_phenotypes": 10,
+    "num_pathophysiology": 7,
+    "num_genes": 3,
+    "num_treatments": 2,
+    "causal_graph_edges": "18",
     "causal_graph_longest_path": "5"
   },
   {
@@ -252657,8 +252971,8 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "10",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "20",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Immunodeficiency 132A",
@@ -260452,17 +260766,17 @@ window.searchData = [
     "disease_id": "MONDO:0000565",
     "category": "Infectious",
     "parents": [
-      "endocardial disease",
-      "bacterial infectious disease"
+      "endocardial disease"
     ],
     "creation_date": "2026-08-10T00:20:00Z",
     "updated_date": null,
     "subtypes": [
       "Left-sided native valve",
       "Right-sided",
-      "Prosthetic valve"
+      "Prosthetic valve",
+      "Mycotic"
     ],
-    "description": "Microbial infection of the endocardial surface, characteristically of a valve, producing a vegetation of fibrin, platelets, and organisms. The disease is best understood as an infection that requires a thrombus first. A sterile platelet-fibrin clot forms on injured endothelium and only then is seeded from the bloodstream, which is why the organism alone is not sufficient and why the anatomical substrate matters as much as the bacteraemia. That same fibrin scaffold then shields the organisms from phagocytes and from antibiotic penetration, which is why treatment takes weeks rather than days and why surgery is sometimes the only option.\n",
+    "description": "Microbial infection of the endocardial surface, characteristically of a valve, producing a vegetation of fibrin, platelets, and organisms. The detailed mechanisms and treatments in this parent entry describe predominantly bacterial endocarditis; mycotic endocarditis is represented by a pointer to its separately curated entry. In the bacterial context, the disease is best understood as an infection that often requires a thrombus first. A sterile platelet-fibrin clot forms on injured endothelium and is then seeded from the bloodstream, which is why the organism alone is not sufficient and why the anatomical substrate matters as much as the bacteraemia. That same fibrin scaffold then shields the organisms from phagocytes and from antibiotic penetration, which is why treatment takes weeks rather than days and why surgery is sometimes the only option.\n",
     "pathophysiology": [
       "Endothelial injury and sterile thrombus formation",
       "Transient bacteraemia",
@@ -294663,6 +294977,148 @@ window.searchData = [
     "causal_graph_longest_path": "5"
   },
   {
+    "name": "Lujan-Fryns Syndrome",
+    "disease_id": "MONDO:0010655",
+    "category": "Mendelian",
+    "parents": [
+      "X-linked syndromic intellectual disability",
+      "MED12-related disorder"
+    ],
+    "creation_date": "2026-12-10T20:21:53Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Lujan-Fryns syndrome (Lujan syndrome, X-linked intellectual disability with marfanoid habitus) is a rare X-linked syndromic intellectual disability that mainly affects males. The core picture is mild to moderate intellectual disability, hypotonia, a tall and slender (marfanoid) build that becomes evident after puberty, long hyperextensible fingers, macrocephaly, a long narrow face with maxillary hypoplasia, a high narrow palate, a small or receding chin, a short philtrum, hypernasal speech without velopharyngeal insufficiency, dysgenesis of the corpus callosum, and frequent behavioural or psychiatric problems, among them autistic-like behaviour, hyperactivity, shyness, aggression and, in some patients, psychosis. The original Lujan family carries the hemizygous MED12 missense variant c.3020A>G (p.Asn1007Ser), making the syndrome allelic with FG syndrome 1 (MED12 p.Arg961Trp) and X-linked Ohdo syndrome. In patient-derived cells the p.Asn1007Ser variant weakens Mediator-dependent repression of GLI3-driven Sonic hedgehog target genes, impairs the REST corepressor function of the MED12 interface, and produces a variant-specific immediate-early gene expression pattern. The purely clinical diagnosis is genetically heterogeneous: UPF3B and ZDHHC9 truncating variants, and NKAP and LAS1L variants or copy-number changes, have been found in males given the label, and most males with a tentative clinical diagnosis carry no MED12 variant.",
+    "pathophysiology": [
+      "MED12 p.Asn1007Ser Alters CDK8 Kinase Module Function",
+      "Derepression of GLI3-Dependent Sonic Hedgehog Target Transcription",
+      "Impaired REST-Dependent Silencing of Neuronal Genes",
+      "Dysregulated Immediate-Early Gene Response"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "regulation of transcription by RNA polymerase II",
+      "smoothened signaling pathway",
+      "negative regulation of transcription by RNA polymerase II",
+      "transcription by RNA polymerase II"
+    ],
+    "phenotypes": [
+      "Intellectual disability",
+      "Hypotonia",
+      "Corpus callosum dysgenesis",
+      "Seizures",
+      "Macrocephaly",
+      "High forehead",
+      "Prominent forehead",
+      "Long narrow face",
+      "Maxillary hypoplasia",
+      "High narrow palate",
+      "Small or receding mandible",
+      "Prominent nasal bridge",
+      "Short philtrum",
+      "Dental crowding",
+      "Hypernasal speech",
+      "Dysphagia",
+      "Marfanoid habitus",
+      "Long hyperextensible fingers",
+      "Joint hypermobility",
+      "Pectus excavatum",
+      "Scoliosis",
+      "Autistic behavior",
+      "Hyperactivity",
+      "Excessive shyness",
+      "Aggressive behavior",
+      "Emotional lability",
+      "Psychosis",
+      "Schizophrenia",
+      "Atrial septal defect",
+      "Ventricular septal defect",
+      "Aortic root dilatation",
+      "Mitral valve prolapse",
+      "Testicular size"
+    ],
+    "phenotype_categories": [
+      "Neurologic",
+      "Craniofacial",
+      "Gastrointestinal",
+      "Skeletal",
+      "Behavioral",
+      "Cardiovascular",
+      "Genitourinary"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Digestive",
+      "Genitourinary",
+      "Growth",
+      "Head and Neck",
+      "Limbs",
+      "Musculoskeletal",
+      "Nervous System",
+      "Voice"
+    ],
+    "phenotype_ids": [
+      "HP:0001249",
+      "HP:0001252",
+      "HP:0007370",
+      "HP:0001250",
+      "HP:0000256",
+      "HP:0000348",
+      "HP:0011220",
+      "HP:0000275",
+      "HP:0000327",
+      "HP:0000218",
+      "HP:0000347",
+      "HP:0000426",
+      "HP:0000322",
+      "HP:0000678",
+      "HP:0001611",
+      "HP:0002015",
+      "HP:0001519",
+      "HP:0100807",
+      "HP:0001382",
+      "HP:0000767",
+      "HP:0002650",
+      "HP:0000729",
+      "HP:0007018",
+      "HP:0100962",
+      "HP:0000718",
+      "HP:0000712",
+      "HP:0000709",
+      "HP:0100753",
+      "HP:0001631",
+      "HP:0001629",
+      "HP:0002616",
+      "HP:0001634",
+      "HP:0000053"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "MED12"
+    ],
+    "treatments": [
+      "Special education and neuropsychological follow-up",
+      "Psychiatric evaluation and surveillance",
+      "Speech and swallowing therapy",
+      "Dental surveillance",
+      "Genetic counseling"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Lujan-Fryns_Syndrome.yaml",
+    "page_url": "../pages/disorders/Lujan-Fryns_Syndrome.html",
+    "num_phenotypes": 33,
+    "num_pathophysiology": 4,
+    "num_genes": 1,
+    "num_treatments": 5,
+    "causal_graph_edges": "9",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Lujo Hemorrhagic Fever",
     "disease_id": "MONDO:0017872",
     "category": "Infectious",
@@ -304392,8 +304848,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 0,
-    "causal_graph_edges": "14",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "17",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Maculopapular Cutaneous Mastocytosis",
@@ -334046,6 +334502,113 @@ window.searchData = [
     "causal_graph_longest_path": "0"
   },
   {
+    "name": "Mycotic Endocarditis",
+    "disease_id": "MONDO:0042433",
+    "category": "Infectious",
+    "parents": [
+      "infective endocarditis",
+      "fungal infectious disease"
+    ],
+    "creation_date": "2026-12-10T14:22:46Z",
+    "updated_date": null,
+    "subtypes": [
+      "Candida",
+      "Aspergillus"
+    ],
+    "description": "Fungal infection of the endocardium, usually involving a native or prosthetic cardiac valve. Candida species predominate, followed by Aspergillus species; Histoplasma and Scedosporium species are less frequent documented causes. Bloodstream invasion or perioperative inoculation precedes adherence to valve endothelium or damaged endocardium. Candida adds biofilm-mediated persistence, while bulky, friable vegetations can destroy valve tissue and embolize systemically. Diagnosis combines blood culture, echocardiography, fungal biomarkers, and examination of resected tissue. Management generally combines prolonged pathogen-directed antifungal therapy with cardiac valve surgery; selected patients require long-term suppressive treatment.",
+    "pathophysiology": [
+      "Antibacterial-Associated Candida Dysbiosis",
+      "Candida Gastrointestinal Barrier Translocation",
+      "Candida Fungaemia",
+      "Aspergillus Hematogenous Dissemination",
+      "Perioperative Aspergillus Valve Inoculation",
+      "Fungal Adherence to Valve Endothelium",
+      "Candida Als3-Dependent Endothelial Endocytosis",
+      "Prosthetic Material Colonization",
+      "Candida Biofilm Formation on the Cardiac Valve",
+      "Large Friable Vegetation Formation",
+      "Systemic Embolization of Fungal Vegetation Fragments",
+      "Valve Destruction",
+      "Valvular Regurgitation",
+      "Perivalvular and Aortic Destructive Extension"
+    ],
+    "cell_types": [
+      "valve endothelial cell",
+      "endothelial cell",
+      "platelet"
+    ],
+    "cell_type_ids": [
+      "CL:4030033",
+      "CL:0000115",
+      "CL:0000233"
+    ],
+    "biological_processes": [
+      "adhesion of symbiont to host endothelial cell",
+      "clathrin-dependent endocytosis",
+      "single-species biofilm formation in or on host organism"
+    ],
+    "phenotypes": [
+      "Fever",
+      "Heart Murmur",
+      "Septic Embolism",
+      "Stroke",
+      "Lower-Limb Acute Ischemia",
+      "Endophthalmitis",
+      "Congestive Heart Failure",
+      "Perivalvular Abscess",
+      "Aortic Pseudoaneurysm"
+    ],
+    "phenotype_categories": [
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Eye",
+      "Immune",
+      "Metabolism",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001945",
+      "HP:0030148",
+      "HP:0033553",
+      "HP:0001297",
+      "HP:0033401",
+      "HP:0100533",
+      "HP:0001635",
+      "HP:0001627",
+      "HP:0031625"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Initial Lipid Amphotericin B Therapy for Candida Endocarditis",
+      "High-Dose Echinocandin Therapy for Candida Endocarditis",
+      "Long-Term Fluconazole Suppression for Candida Endocarditis",
+      "Voriconazole-Based Therapy for Aspergillus Endocarditis",
+      "Liposomal Amphotericin B Therapy for Aspergillus Endocarditis",
+      "Prolonged Itraconazole Suppression for Aspergillus Endocarditis",
+      "Early Cardiac Valve Surgery"
+    ],
+    "environmental": [
+      "Antibacterial exposure and abdominal surgery",
+      "Prosthetic heart valve or prior cardiac surgery",
+      "Central venous catheter",
+      "Injection drug use",
+      "Immunosuppression"
+    ],
+    "biochemical": [],
+    "source_file": "Mycotic_Endocarditis.yaml",
+    "page_url": "../pages/disorders/Mycotic_Endocarditis.html",
+    "num_phenotypes": 9,
+    "num_pathophysiology": 14,
+    "num_genes": 0,
+    "num_treatments": 7,
+    "causal_graph_edges": "36",
+    "causal_graph_longest_path": "9"
+  },
+  {
     "name": "Myelodysplastic Syndrome",
     "disease_id": "MONDO:0018881",
     "category": "",
@@ -336287,7 +336850,10 @@ window.searchData = [
     "genes": [
       "FUS",
       "DDIT3",
-      "EWSR1"
+      "EWSR1",
+      "TERT promoter mutation",
+      "PIK3CA mutation",
+      "TP53 mutation"
     ],
     "treatments": [
       "Anthracycline-based chemotherapy",
@@ -336304,7 +336870,7 @@ window.searchData = [
     "page_url": "../pages/disorders/Myxoid_Liposarcoma.html",
     "num_phenotypes": 2,
     "num_pathophysiology": 3,
-    "num_genes": 3,
+    "num_genes": 6,
     "num_treatments": 5,
     "causal_graph_edges": "11",
     "causal_graph_longest_path": "4"
@@ -398019,8 +398585,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "15",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Primary Ciliary Dyskinesia 50",
@@ -401767,8 +402333,8 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "12",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "23",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Progressive Myoclonic Epilepsy Type 8",
@@ -418900,8 +419466,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "16",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "21",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Rheumatic Heart Disease",
@@ -421169,9 +421735,10 @@ window.searchData = [
       "RSS1",
       "RSS2",
       "RSS3",
+      "RSS4",
       "CCC-related"
     ],
-    "description": "Ritscher-Schinzel syndrome (RSS), also called 3C (cranio-cerebello-cardiac) syndrome, is a rare multiple congenital anomalies syndrome defined by a triad of craniofacial dysmorphism, cerebellar malformations (notably Dandy-Walker malformation and cerebellar vermis hypoplasia), and congenital heart defects, with variable developmental delay/intellectual disability. RSS is genetically heterogeneous and is now understood as an endosomal \"recyclinopathy\": it is caused by biallelic or X-linked variants in genes encoding subunits of the Commander multiprotein assembly and the functionally coupled WASH complex (WASHC5, CCDC22, VPS35L, and the CCC-complex subunits COMMD4, COMMD9, CCDC93), which together drive SNX17-dependent endosomal recycling of integral membrane cargo proteins required for tissue development.",
+    "description": "Ritscher-Schinzel syndrome (RSS), also called 3C (cranio-cerebello-cardiac) syndrome, is a rare multiple congenital anomalies syndrome defined by a triad of craniofacial dysmorphism, cerebellar malformations (notably Dandy-Walker malformation and cerebellar vermis hypoplasia), and congenital heart defects, with variable developmental delay/intellectual disability. RSS is genetically heterogeneous and is now understood as an endosomal \"recyclinopathy\": it is caused by biallelic or X-linked variants in genes encoding subunits of the Commander multiprotein assembly and the functionally coupled WASH complex (WASHC5, CCDC22, VPS35L, and the CCC-complex subunits COMMD4, COMMD9, CCDC93), which together drive SNX17-dependent endosomal recycling of integral membrane cargo proteins required for tissue development. OMIM also lists a fourth form, Ritscher-Schinzel syndrome 4, caused by heterozygous DPYSL5 variants found in the original Ritscher-Schinzel family; it is a neuronal cytoskeletal disorder without the cardiac and facial features, curated separately, and this entry's pathophysiology does not apply to it.",
     "pathophysiology": [
       "Commander/WASH complex deficiency",
       "Impaired SNX17-dependent endosomal recycling",
@@ -509249,7 +509816,8 @@ window.searchData = [
       "Deep plantar creases",
       "Deep palmar crease",
       "Overtubulated long bones",
-      "Generalized hyperpigmentation"
+      "Generalized hyperpigmentation",
+      "Patent ductus arteriosus"
     ],
     "phenotype_categories": [
       "Oral",
@@ -509331,7 +509899,8 @@ window.searchData = [
       "HP:0001869",
       "HP:0006191",
       "HP:0006391",
-      "HP:0007440"
+      "HP:0007440",
+      "HP:0001643"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -509352,7 +509921,7 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Zimmermann_Laband_Syndrome.yaml",
     "page_url": "../pages/disorders/Zimmermann-Laband_Syndrome.html",
-    "num_phenotypes": 48,
+    "num_phenotypes": 49,
     "num_pathophysiology": 10,
     "num_genes": 3,
     "num_treatments": 2,
@@ -510509,17 +511078,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4614,
-  "total_subtypes": 5710,
-  "total_disorders_and_subtypes": 10324,
-  "total_unique_evidence_sources": 70432,
-  "total_unique_publications": 65506,
+  "total_disorder_pages": 4619,
+  "total_subtypes": 5716,
+  "total_disorders_and_subtypes": 10335,
+  "total_unique_evidence_sources": 70483,
+  "total_unique_publications": 65556,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 325,
-  "total_pathographs": 4609,
-  "total_unique_pathological_events": 30140,
+  "total_pathographs": 4614,
+  "total_unique_pathological_events": 30169,
   "total_modules": 247,
-  "total_research_reports": 4716,
+  "total_research_reports": 4719,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 241
