@@ -222,3 +222,27 @@ def test_caller_supplied_reference_flags_win() -> None:
     assert args(["--no-validate-references"]) == []
     assert args(["--validation-cache-dir", "references_cache"]) == []
     assert args(["--validate-terms"]) == ["--no-validate-references"]
+
+
+def test_toxindex_runs_its_own_short_template_without_term_validation() -> None:
+    """ToxIndex is a search, so a long prompt or an ontology section spoils its query.
+
+    The search needs every word of its query to match and condenses a longer
+    prompt to 160 characters. With --ontology-config the client adds an
+    "Ontology terms" section to the prompt, and the search folded that text
+    into its query, returning one off-topic document where the bare query
+    returned twelve on-topic ones. A search result also carries no ontology
+    terms to check.
+    """
+    template = (ROOT / "templates" / "disease_pathophysiology_research_toxindex.md").read_text()
+    assert template.strip() == "{disease_name} pathophysiology"
+    assert "\n" not in template.strip() and not template.lstrip().startswith(("#", "-"))
+
+    recipe = re.search(
+        r'(?ms)^research-disorder provider disorder.*?^    exit \$\{dr_status:-0\}$', JUSTFILE
+    )
+    assert recipe is not None, "research-disorder recipe not found"
+    body = recipe.group(0)
+    assert "asta|toxindex) template_file=" in body
+    skipped = '$([[ "{{provider}}" == "toxindex" ]] || echo "{{dr_term_validation}}")'
+    assert body.count("{{dr_term_validation}}") == body.count(skipped) == 2
