@@ -578,6 +578,56 @@
             margin-top: 8px;
         }
 
+        .facet-filter {
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0 0 8px;
+            padding: 5px 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font: inherit;
+            font-size: 0.85rem;
+        }
+        .facet-filter:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        .facet-note {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            margin-top: 6px;
+        }
+        .pager {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin: 16px 0;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        .pager button {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font: inherit;
+            font-size: 0.85rem;
+            color: var(--primary-color);
+        }
+        .pager button:hover:not(:disabled) {
+            border-color: var(--primary-color);
+        }
+        .pager button:disabled {
+            color: var(--gray-300);
+            cursor: default;
+        }
+        .index-status {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-style: italic;
+        }
         .facet-show-more:hover {
             text-decoration: underline;
         }
@@ -826,6 +876,7 @@
     <script src="schema.js"></script>
     <script src="data.js"></script>
     <script src="search_sort_state.js"></script>
+    <script src="browse_pagination.js"></script>
     <script>
         // Token separators for the search index. Apostrophes are included so
         // "Parkinson's" indexes as "parkinson" and the query "Parkinson" is a
@@ -841,10 +892,27 @@
                 this.searchQuery = '';
                 this.miniSearch = null;
                 this.facetCounts = {};
-                this.expandedFacets = new Set();
                 this.FACET_LIMIT = 8;
+                // "Show more" reveals this many further facet values per click,
+                // rather than a checkbox for every one of ~11,000 treatments.
+                this.FACET_STEP = 50;
+                // Facets with more values than this get a filter box.
+                this.FACET_FILTER_MIN = 20;
+                this.facetShown = {};
+                this.facetQueries = {};
                 this.TAG_LIMIT = 5;
                 this.sortBy = 'name-asc';
+                // Only one page of cards is drawn at a time (#20893): drawing all
+                // ~4,500 put a quarter of a million elements on the page.
+                this.PAGE_SIZE = 25;
+                this.page = 1;
+                this.filtered = [];
+                this.sorted = [];
+                // The search index is built in slices after the first page is
+                // drawn. A query typed before it is ready waits here, outside
+                // searchQuery, so nothing sorts by a relevance it cannot compute.
+                this.indexReady = false;
+                this.pendingQuery = null;
 
                 this.waitForData();
             }
@@ -885,12 +953,22 @@
             }
 
             init() {
-                this.buildSearchIndex();
                 this.render();
                 this.bindEvents();
+                this.buildSearchIndex().then(() => {
+                    this.indexReady = true;
+                    document.getElementById('searchInput').dataset.searchIndex = 'ready';
+                    if (this.pendingQuery !== null) {
+                        this.searchQuery = this.pendingQuery;
+                        this.pendingQuery = null;
+                        this.render();
+                    } else {
+                        this.renderResults();
+                    }
+                });
             }
 
-            buildSearchIndex() {
+            async buildSearchIndex() {
                 const searchableFields = this.schema.searchableFields || [];
                 const documents = this.data.map((record, idx) => {
                     const doc = { _id: idx };
@@ -919,7 +997,10 @@
                     },
                 });
 
-                this.miniSearch.addAll(documents);
+                // One addAll() call over every disorder was a single task of
+                // tens of seconds on a phone. Adding in short slices lets the
+                // page keep answering taps and scrolling meanwhile.
+                await window.BrowsePagination.addInSlices(documents, (doc) => this.miniSearch.add(doc));
             }
 
             computeFacetCounts(filteredData) {
@@ -1053,13 +1134,34 @@
                 });
             }
 
+            // The query or a filter changed: re-match, recount the facets over
+            // every match, and go back to the first page.
             render() {
                 window.SearchSortState.sync(this);
 
-                const filtered = this.filter();
-                this.facetCounts = this.computeFacetCounts(filtered);
+                this.filtered = this.filter();
+                this.facetCounts = this.computeFacetCounts(this.filtered);
                 this.renderFacets();
-                this.renderResults(this.sortResults(filtered));
+                this.sorted = this.sortResults(this.filtered);
+                this.page = 1;
+                this.renderResults();
+            }
+
+            // Only the order changed: the matches and facet counts still hold.
+            resort() {
+                window.SearchSortState.sync(this);
+                this.sorted = this.sortResults(this.filtered);
+                this.page = 1;
+                this.renderResults();
+            }
+
+            goToPage(page) {
+                this.page = page;
+                this.renderResults();
+                const container = document.getElementById('resultsContainer');
+                if (container.getBoundingClientRect().top < 0) {
+                    container.scrollIntoView({ block: 'start' });
+                }
             }
 
             renderFacets() {
@@ -1072,34 +1174,64 @@
 
                     if (entries.length === 0) return;
 
-                    const isExpanded = this.expandedFacets.has(facet.field);
-                    const visibleEntries = isExpanded ? entries : entries.slice(0, this.FACET_LIMIT);
-                    const hasMore = entries.length > this.FACET_LIMIT;
-
                     html += `<div class="facet-group" data-field="${facet.field}">
                         <h3>${facet.label}</h3>`;
-
-                    visibleEntries.forEach(([value, count]) => {
-                        const checked = this.activeFilters[facet.field]?.has(value) ? 'checked' : '';
-                        html += `<label class="facet-item">
-                            <input type="checkbox" data-field="${facet.field}" data-value="${this.escapeHtml(value)}" ${checked}>
-                            <span title="${this.escapeHtml(value)}">${this.escapeHtml(value)}</span>
-                            <span class="count">${count}</span>
-                        </label>`;
-                    });
-
-                    if (hasMore) {
-                        const remaining = entries.length - this.FACET_LIMIT;
-                        html += `<div class="facet-show-more" data-field="${facet.field}">
-                            ${isExpanded ? 'Show less' : `Show ${remaining} more...`}
-                        </div>`;
+                    if (entries.length > this.FACET_FILTER_MIN) {
+                        const query = this.facetQueries[facet.field] || '';
+                        html += `<input type="search" class="facet-filter" data-field="${facet.field}"
+                            placeholder="Filter ${this.escapeHtml(facet.label.toLowerCase())}"
+                            aria-label="Filter ${this.escapeHtml(facet.label)}" value="${this.escapeHtml(query)}">`;
                     }
-
+                    html += `<div class="facet-values" data-field="${facet.field}">${this.renderFacetValues(facet.field, entries)}</div>`;
                     html += '</div>';
                 });
 
                 sidebar.innerHTML = html;
                 this.updateFacetsToggle();
+            }
+
+            // The checkboxes of one facet, without its heading or filter box, so
+            // typing in the filter box redraws only these and keeps its focus.
+            renderFacetValues(field, entries) {
+                const shown = this.facetShown[field] || this.FACET_LIMIT;
+                const query = this.facetQueries[field] || '';
+                const { visible, matched, remaining } = window.BrowsePagination.facetWindow(entries, {
+                    query,
+                    shown,
+                    active: this.activeFilters[field],
+                });
+
+                let html = '';
+                visible.forEach(([value, count]) => {
+                    const checked = this.activeFilters[field]?.has(value) ? 'checked' : '';
+                    html += `<label class="facet-item">
+                        <input type="checkbox" data-field="${field}" data-value="${this.escapeHtml(value)}" ${checked}>
+                        <span title="${this.escapeHtml(value)}">${this.escapeHtml(value)}</span>
+                        <span class="count">${count}</span>
+                    </label>`;
+                });
+
+                if (query && matched === 0) {
+                    html += '<div class="facet-note">No matching values</div>';
+                }
+                if (remaining > 0) {
+                    const next = Math.min(remaining, this.FACET_STEP);
+                    html += `<div class="facet-show-more" data-field="${field}" data-action="more">
+                        Show ${next.toLocaleString('en-US')} more (${remaining.toLocaleString('en-US')} not shown)
+                    </div>`;
+                }
+                if (shown > this.FACET_LIMIT) {
+                    html += `<div class="facet-show-more" data-field="${field}" data-action="less">Show less</div>`;
+                }
+                return html;
+            }
+
+            redrawFacetValues(field) {
+                const box = document.querySelector(`#facetsSidebar .facet-values[data-field="${field}"]`);
+                if (!box) return;
+                const counts = this.facetCounts[field] || {};
+                const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+                box.innerHTML = this.renderFacetValues(field, entries);
             }
 
             updateFacetsToggle() {
@@ -1109,13 +1241,23 @@
                     active ? `Filters (${active} active)` : 'Filters';
             }
 
-            renderResults(results) {
+            renderResults() {
                 const container = document.getElementById('resultsContainer');
+                const results = this.sorted;
+                const total = results.length;
+                const slice = window.BrowsePagination.pageSlice(total, this.page, this.PAGE_SIZE);
+                this.page = slice.page;
+                const countText = total > this.PAGE_SIZE
+                    ? `${window.BrowsePagination.rangeLabel(slice, total)} disorders`
+                    : `${total} disorder${total !== 1 ? 's' : ''}`;
 
                 const hasSearch = !!this.searchQuery;
                 let html = `<div class="results-header">
-                    <span class="results-count">${results.length} disorder${results.length !== 1 ? 's' : ''}</span>
-                    <div class="results-controls">
+                    <span class="results-count">${countText}</span>`;
+                if (!this.indexReady && this.pendingQuery) {
+                    html += `<span class="index-status">Search index still loading; your search will run when it is ready</span>`;
+                }
+                html += `<div class="results-controls">
                         <label class="sort-control" for="sortSelect">
                             Sort by
                             <select id="sortSelect" class="sort-select">
@@ -1132,20 +1274,32 @@
                     </div>
                 </div>`;
 
-                if (results.length === 0) {
+                if (total === 0) {
                     html += `<div class="no-results">
                         <h3>No disorders found</h3>
                         <p>Try adjusting your search or filters</p>
                     </div>`;
                 } else {
+                    const pager = this.renderPager(slice);
+                    html += pager;
                     html += '<div class="results-list">';
-                    results.forEach(record => {
+                    results.slice(slice.start, slice.end).forEach(record => {
                         html += this.renderDisorderCard(record);
                     });
                     html += '</div>';
+                    html += pager;
                 }
 
                 container.innerHTML = html;
+            }
+
+            renderPager(slice) {
+                if (slice.pageCount < 2) return '';
+                return `<nav class="pager" aria-label="Result pages">
+                    <button type="button" data-page="${slice.page - 1}" ${slice.page === 1 ? 'disabled' : ''}>Previous</button>
+                    <span>Page ${slice.page.toLocaleString('en-US')} of ${slice.pageCount.toLocaleString('en-US')}</span>
+                    <button type="button" data-page="${slice.page + 1}" ${slice.page === slice.pageCount ? 'disabled' : ''}>Next</button>
+                </nav>`;
             }
 
             renderDisorderCard(record) {
@@ -1330,6 +1484,11 @@
                 searchInput.addEventListener('input', (e) => {
                     clearTimeout(debounceTimer);
                     debounceTimer = setTimeout(() => {
+                        if (!this.indexReady) {
+                            this.pendingQuery = e.target.value;
+                            this.renderResults();
+                            return;
+                        }
                         this.searchQuery = e.target.value;
                         this.render();
                     }, 150);
@@ -1362,12 +1521,21 @@
                 document.getElementById('facetsSidebar').addEventListener('click', (e) => {
                     if (e.target.classList.contains('facet-show-more')) {
                         const field = e.target.dataset.field;
-                        if (this.expandedFacets.has(field)) {
-                            this.expandedFacets.delete(field);
-                        } else {
-                            this.expandedFacets.add(field);
-                        }
-                        this.renderFacets();
+                        const shown = this.facetShown[field] || this.FACET_LIMIT;
+                        this.facetShown[field] = e.target.dataset.action === 'more'
+                            ? shown + this.FACET_STEP
+                            : this.FACET_LIMIT;
+                        this.redrawFacetValues(field);
+                    }
+                });
+
+                // Filter boxes on long facets
+                document.getElementById('facetsSidebar').addEventListener('input', (e) => {
+                    if (e.target.classList.contains('facet-filter')) {
+                        const field = e.target.dataset.field;
+                        this.facetQueries[field] = e.target.value;
+                        this.facetShown[field] = this.FACET_LIMIT;
+                        this.redrawFacetValues(field);
                     }
                 });
 
@@ -1377,8 +1545,15 @@
                         this.activeFilters = {};
                         window.SearchSortState.reset(this, 'name-asc');
                         document.getElementById('searchInput').value = '';
-                        this.expandedFacets.clear();
+                        this.pendingQuery = null;
+                        this.facetShown = {};
+                        this.facetQueries = {};
                         this.render();
+                        return;
+                    }
+                    const pageButton = e.target.closest('.pager button[data-page]');
+                    if (pageButton && !pageButton.disabled) {
+                        this.goToPage(Number(pageButton.dataset.page));
                     }
                 });
 
@@ -1386,7 +1561,7 @@
                 document.getElementById('resultsContainer').addEventListener('change', (e) => {
                     if (e.target.id === 'sortSelect') {
                         window.SearchSortState.selectSort(this, e.target.value);
-                        this.render();
+                        this.resort();
                     }
                 });
             }
