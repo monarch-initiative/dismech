@@ -113,6 +113,23 @@ def test_each_kind_of_flip_fails(tmp_path: Path, snippet: str) -> None:
     assert len(_scan(tmp_path, snippet).findings) == 1
 
 
+@pytest.mark.parametrize(
+    "snippet",
+    [
+        "Rest tremor | +",  # quote stops partway through the ++ cell
+        "+ | ++ | – | − | ++",  # quote starts partway through the ++ cell
+    ],
+)
+def test_a_cell_cut_short_at_a_quote_edge_fails(tmp_path: Path, snippet: str) -> None:
+    assert len(_scan(tmp_path, snippet).findings) == 1
+
+
+def test_plus_does_not_match_plus_minus_at_a_quote_edge(tmp_path: Path) -> None:
+    """``+`` and ``±`` are different words, not a word and its prefix."""
+    report = _scan(tmp_path, "Microcephaly | - | + | +")
+    assert len(report.findings) == 1
+
+
 def test_plus_minus_is_already_caught_by_the_validator(tmp_path: Path) -> None:
     """The validator spells ``±`` as ``pm``, so a ``±`` swap never reaches this check."""
     report = _scan(tmp_path, "Microcephaly | - | + | + | NA | +")

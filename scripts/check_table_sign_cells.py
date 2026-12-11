@@ -16,8 +16,10 @@ Signal
 A snippet containing ``|`` that has at least one **sign cell**: a cell made only
 of ``+``, ``-``, ``−``, ``–``, ``—`` or ``±`` characters, bounded by a pipe or
 by the start or end of the text (``| + |``, ``| ++ |``, ``| − |``). Each sign
-character in such a cell is replaced by a word (``signplus``, ``signminus``,
-``signplusminus``) on both sides, and the snippet is compared again exactly as
+character in such a cell is replaced by a word (``signpos``, ``signneg``,
+``signpm``), and the cell is wrapped in ``signcell`` ... ``signend``, on both
+sides. The markers make a cell match only a whole cell, so a quote ending
+``| +`` cannot match a source cell ``| ++ |``. The snippet is then compared exactly as
 the validator compares it: split on ``...``, editorial brackets removed, then
 normalized and matched as a substring of the cached body.
 
@@ -38,7 +40,7 @@ finding with either.
 
 No baseline
 -----------
-When this landed, 748 snippets in ``kb/`` quoted a table row with a sign cell
+When this landed, 633 snippets in ``kb/`` quoted a table row with a sign cell
 and none of them disagreed with its source, so it is a hard gate. Offline:
 it reads only ``references_cache/``.
 
@@ -85,14 +87,14 @@ SCAN_DIR = ROOT / "kb"
 #: Sign characters, and the word each becomes inside a sign cell. Every dash a
 #: publisher prints for "absent" reads as one minus.
 SIGN_WORDS = {
-    "+": " signplus ",
-    "-": " signminus ",
-    "−": " signminus ",  # minus sign
-    "–": " signminus ",  # en dash
-    "—": " signminus ",  # em dash
-    "‐": " signminus ",  # hyphen
-    "‑": " signminus ",  # non-breaking hyphen
-    "±": " signplusminus ",
+    "+": " signpos ",
+    "-": " signneg ",
+    "−": " signneg ",  # minus sign
+    "–": " signneg ",  # en dash
+    "—": " signneg ",  # em dash
+    "‐": " signneg ",  # hyphen
+    "‑": " signneg ",  # non-breaking hyphen
+    "±": " signpm ",
 }
 
 #: A cell holding only sign characters, bounded by a pipe or a line edge.
@@ -105,7 +107,11 @@ SIGN_CELL = re.compile(
 def tokenize_sign_cells(text: str) -> str:
     """Replace each sign character in a sign cell with a word, leaving the rest."""
     return SIGN_CELL.sub(
-        lambda match: " " + "".join(SIGN_WORDS[ch] for ch in match.group(1)) + " ",
+        lambda match: (
+            " signcell "
+            + "".join(SIGN_WORDS[ch] for ch in match.group(1))
+            + " signend "
+        ),
         text,
     )
 
@@ -160,6 +166,8 @@ class SignAwareChecker:
             # Mismatches, abstract-only, uncached, skipped prefixes and
             # cache-defect (relaxed) matches are other checks' business.
             return "not_cache_verified", None
+        # check_pair has already accepted a signed-excerpt match; asking again
+        # only separates those (already sign-exact) pairs in the census.
         if self.index.matches_signed_excerpt(pair.reference_id, pair.snippet):
             return "signed_excerpt", None
         body = self._sign_body(pair.reference_id)
