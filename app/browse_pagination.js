@@ -35,7 +35,9 @@
     // ordered. A `query` keeps the values containing it (case-insensitive);
     // `shown` caps how many are drawn. A value in `active` (a Set of checked
     // values) is always drawn, even past the cap or outside the query, so a
-    // checked box can always be unchecked where it was checked.
+    // checked box can always be unchecked where it was checked. That includes
+    // a checked value no current match carries (other filters took its count
+    // to zero), which is drawn with a count of 0.
     function facetWindow(entries, { query = '', shown, active } = {}) {
         const needle = query.trim().toLowerCase();
         const matched = needle
@@ -47,6 +49,12 @@
             for (const entry of entries) {
                 if (active.has(entry[0]) && !drawn.has(entry[0])) {
                     visible.push(entry);
+                    drawn.add(entry[0]);
+                }
+            }
+            for (const value of active) {
+                if (!drawn.has(value)) {
+                    visible.push([value, 0]);
                 }
             }
         }

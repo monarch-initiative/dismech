@@ -93,6 +93,15 @@ describe('facetWindow', () => {
         assert.equal(visible.length, 8);
     });
 
+    it('draws a checked value with no current matches at a count of 0', () => {
+        // Another filter left no match carrying 'Gone', so it is missing from the
+        // counts; it must still be drawn so it can be unchecked.
+        const { visible } = facetWindow(entries, { shown: 8, active: new Set(['Gone', 'Drug 2']) });
+        assert.deepEqual(visible.filter(([v]) => v === 'Gone'), [['Gone', 0]]);
+        assert.equal(visible.filter(([v]) => v === 'Drug 2').length, 1);
+        assert.equal(visible.length, 9);
+    });
+
     it('reports no matches for a query nothing contains', () => {
         const { visible, matched, remaining } = facetWindow(entries, { query: 'zzz', shown: 8 });
         assert.deepEqual([visible.length, matched, remaining], [0, 0, 0]);

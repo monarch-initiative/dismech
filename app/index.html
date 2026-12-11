@@ -578,6 +578,17 @@
             margin-top: 8px;
         }
 
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+            border: 0;
+        }
         .facet-filter {
             width: 100%;
             box-sizing: border-box;
@@ -866,6 +877,7 @@
                 <div class="loading">Loading facets...</div>
             </aside>
 
+            <div id="resultsAnnouncer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
             <main id="resultsContainer">
                 <div class="loading">Loading data...</div>
             </main>
@@ -912,6 +924,7 @@
                 // drawn. A query typed before it is ready waits here, outside
                 // searchQuery, so nothing sorts by a relevance it cannot compute.
                 this.indexReady = false;
+                this.indexFailed = false;
                 this.pendingQuery = null;
 
                 this.waitForData();
@@ -968,6 +981,12 @@
                         this.searchQuery = pending;
                         this.render();
                     }
+                }).catch((error) => {
+                    // Without this, a query typed early would show "still
+                    // loading" forever. Browsing and the filters still work.
+                    console.error('Building the search index failed', error);
+                    this.indexFailed = true;
+                    this.renderResults();
                 });
             }
 
@@ -1175,7 +1194,9 @@
                     const counts = this.facetCounts[facet.field] || {};
                     const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
 
-                    if (entries.length === 0) return;
+                    // A facet with no values left is hidden, unless one of its
+                    // values is checked: that box must stay reachable to uncheck.
+                    if (entries.length === 0 && !this.activeFilters[facet.field]?.size) return;
 
                     html += `<div class="facet-group" data-field="${facet.field}">
                         <h3>${facet.label}</h3>`;
@@ -1223,7 +1244,7 @@
                         Show ${next.toLocaleString('en-US')} more (${remaining.toLocaleString('en-US')} not shown)
                     </div>`;
                 }
-                if (shown > this.FACET_LIMIT) {
+                if (shown > this.FACET_LIMIT && matched > this.FACET_LIMIT) {
                     html += `<div class="facet-show-more" data-field="${field}" data-action="less">Show less</div>`;
                 }
                 return html;
@@ -1257,7 +1278,9 @@
                 const hasSearch = !!this.searchQuery;
                 let html = `<div class="results-header">
                     <span class="results-count">${countText}</span>`;
-                if (!this.indexReady && this.pendingQuery) {
+                if (this.indexFailed) {
+                    html += `<span class="index-status">Search is unavailable: the search index failed to load. Browsing and filters still work.</span>`;
+                } else if (!this.indexReady && this.pendingQuery) {
                     html += `<span class="index-status">Search index still loading; your search will run when it is ready</span>`;
                 }
                 html += `<div class="results-controls">
@@ -1294,6 +1317,13 @@
                 }
 
                 container.innerHTML = html;
+                // The results area is rebuilt on every change, and a live region
+                // that is itself replaced is not reliably announced, so a page or
+                // result change is read out from this one, which stays put.
+                const pageText = slice.pageCount > 1
+                    ? `, page ${slice.page} of ${slice.pageCount}`
+                    : '';
+                document.getElementById('resultsAnnouncer').textContent = `${countText}${pageText}`;
             }
 
             renderPager(slice) {
