@@ -103,7 +103,11 @@ ALLOWED_REFERENCE_PREFIXES = (
     "CIVIC_ASSERTION:",
     "CIVIC_EID:",
     "ICEES:",  # ICEES KG comorbidity pairs
+    "IMPC:",  # IMPC knockout phenotyping, one record per mouse gene (IMPC:MGI:<n>)
     "ICTRP:",  # WHO ICTRP trial registrations (ChiCTR, ISRCTN, EUCTR, JPRN, ...)
+    "GCST:",  # GWAS Catalog studies (references_cache/GCST_*.md)
+    "HDRUK:",  # HDR UK Phenotype Library computable phenotypes (references_cache/HDRUK_*.md)
+    "PHEKB:",  # PheKB phenotype algorithm pages (references_cache/PHEKB_*.md)
     "NCIT:",  # NCI Thesaurus predicate edges (e.g. NCIT:P302 therapeutic use)
     "STRCHIVE:",  # STRchive tandem-repeat disease loci (references_cache/STRCHIVE_*.md)
     "metabolights:",  # dataset accession; skip_prefixes in the validator config
@@ -439,7 +443,9 @@ def check_orpha_evidence_is_graded_other(filepath, data=None):
                     f"record is a database entry, not a study, so it takes OTHER"
                 )
 
-    assert not errors, f"ORPHA evidence_source errors in {Path(filepath).name}: {errors}"
+    assert not errors, (
+        f"ORPHA evidence_source errors in {Path(filepath).name}: {errors}"
+    )
 
 
 def test_schema_validity(validator):
@@ -1825,6 +1831,7 @@ def test_reference_range_on_biochemical_validates(validator):
                         "evidence": [
                             {
                                 "reference": "PMID:12345678",
+                                "reference_title": "A placeholder title",
                                 "supports": "SUPPORT",
                                 "snippet": "serum potassium reference interval",
                             }

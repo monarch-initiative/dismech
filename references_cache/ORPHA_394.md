@@ -76,7 +76,7 @@ A rare metabolic disease of methionine catabolism characterized by accumulation 
 | HP:0001010 | Hypopigmentation of the skin | Occasional (29-5%) |
 | HP:0001025 | Urticaria | Occasional (29-5%) |
 | HP:0001083 | Ectopia lentis | Very frequent (99-80%) |
-| HP:0001132 | Lens subluxation | Occasional (29-5%) |
+| HP:0001132 | Lens subluxation | Frequent (79-30%) |
 | HP:0001166 | Arachnodactyly | Very frequent (99-80%) |
 | HP:0001249 | Intellectual disability | Very frequent (99-80%) |
 | HP:0001250 | Seizure | Occasional (29-5%) |
@@ -132,6 +132,6 @@ A rare metabolic disease of methionine catabolism characterized by accumulation 
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=394)
