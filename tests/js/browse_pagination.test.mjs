@@ -152,23 +152,94 @@ describe('addInSlices', () => {
     });
 });
 
-describe('the disorder browser uses these helpers', () => {
-    const html = readFileSync(join(root, 'app', 'index.html'), 'utf-8');
+// app/index.html, app/models/index.html and app/discussions/index.html each
+// carry their own copy of the browser script. The models and discussions copies
+// missed #20893's paging until a follow-up, so these checks cover all three.
+const BROWSERS = [
+    ['index.html', 'browse_pagination.js'],
+    [join('models', 'index.html'), '../browse_pagination.js'],
+    [join('discussions', 'index.html'), '../browse_pagination.js'],
+];
 
-    it('loads browse_pagination.js before the page script', () => {
-        const helper = html.indexOf('<script src="browse_pagination.js"></script>');
-        const pageScript = html.indexOf('class FacetedSearch');
-        assert.ok(helper > 0, 'browse_pagination.js is not loaded');
-        assert.ok(helper < pageScript, 'browse_pagination.js loads after the page script');
+for (const [rel, src] of BROWSERS) {
+    describe(`app/${rel} uses these helpers`, () => {
+        const html = readFileSync(join(root, 'app', rel), 'utf-8');
+
+        it('loads browse_pagination.js before the page script', () => {
+            const helper = html.indexOf(`<script src="${src}"></script>`);
+            const pageScript = html.indexOf('class FacetedSearch');
+            assert.ok(helper > 0, `${src} is not loaded`);
+            assert.ok(helper < pageScript, `${src} loads after the page script`);
+        });
+
+        it('draws one page of cards, not every match', () => {
+            assert.match(html, /results\.slice\(slice\.start, slice\.end\)\.forEach/);
+            assert.doesNotMatch(html, /results\.forEach\(record =>/);
+        });
+
+        it('builds the search index in slices, not with one addAll call', () => {
+            assert.match(html, /BrowsePagination\.addInSlices\(documents/);
+            assert.doesNotMatch(html, /miniSearch\.addAll\(/);
+        });
+
+        it('has the screen-reader announcer the results code writes to', () => {
+            assert.match(html, /id="resultsAnnouncer"[^>]*aria-live="polite"/);
+        });
+    });
+}
+
+// The methods of the page's FacetedSearch class, keyed by name, with comment
+// lines dropped and each line trimmed, so only the code is compared.
+function browserMethods(html) {
+    const out = {};
+    let name = null;
+    let body = [];
+    for (const line of html.split('\n')) {
+        const head = line.match(/^ {12}(?:async )?([A-Za-z]\w*)\([^)]*\) \{$/);
+        if (head) {
+            if (name) out[name] = body.join('\n');
+            name = head[1];
+            body = [];
+        } else if (name && /^ {8}\}$/.test(line)) {
+            out[name] = body.join('\n');
+            name = null;
+        } else if (name && !/^\s*\/\//.test(line)) {
+            body.push(line.trim());
+        }
+    }
+    return out;
+}
+
+describe('the three browsers share one copy of the browsing code', () => {
+    // compareNames and the card renderer differ on purpose: each page orders
+    // and draws its own kind of entry. renderResults holds the paging, so it is
+    // compared too, once each page's own sort options, entry noun and card
+    // function name are set aside. Every other method must match exactly.
+    const PAGE_SPECIFIC = new Set(['compareNames']);
+    const isCard = (name) => /^render[A-Z]\w*Card$/.test(name);
+    const withoutLabels = (code) => code
+        .split('\n')
+        .filter((line) => !line.includes('<option'))
+        .join('\n')
+        .replace(/\b(disorder|model|discussion)(s?)\b/g, 'ENTRY$2')
+        .replace(/\brender[A-Z]\w*Card\b/g, 'renderCARD');
+    const [first, ...rest] = BROWSERS.map(([rel]) => {
+        const methods = browserMethods(readFileSync(join(root, 'app', rel), 'utf-8'));
+        methods.renderResults = withoutLabels(methods.renderResults || '');
+        return [rel, methods];
+    });
+    const shared = Object.keys(first[1]).filter((name) => !PAGE_SPECIFIC.has(name) && !isCard(name));
+
+    it('finds the shared methods to compare', () => {
+        for (const name of ['render', 'renderResults', 'renderFacets', 'renderPager', 'bindEvents', 'buildSearchIndex']) {
+            assert.ok(shared.includes(name), `${name} not found in app/index.html`);
+        }
     });
 
-    it('draws one page of cards, not every match', () => {
-        assert.match(html, /results\.slice\(slice\.start, slice\.end\)\.forEach/);
-        assert.doesNotMatch(html, /results\.forEach\(record =>/);
-    });
-
-    it('builds the search index in slices, not with one addAll call', () => {
-        assert.match(html, /BrowsePagination\.addInSlices\(documents/);
-        assert.doesNotMatch(html, /miniSearch\.addAll\(/);
-    });
+    for (const [rel, methods] of rest) {
+        it(`app/${rel} matches app/index.html outside its own cards, labels and ordering`, () => {
+            const drifted = shared.filter((name) => methods[name] !== first[1][name]);
+            assert.deepEqual(drifted, [], `app/${rel} differs from app/index.html in: ${drifted.join(', ')}`);
+        });
+    }
 });
