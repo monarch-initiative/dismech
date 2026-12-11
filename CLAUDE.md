@@ -2057,6 +2057,51 @@ injected mouse cochlin both on `MGI:1278313`, human minigene cells on `hgnc:`),
 `Severe_Combined_Immunodeficiency_Due_To_CORO1A_Deficiency`,
 `BBSome-Related_Retinitis_Pigmentosa` (a mouse dataset's gene on `MGI:`).
 
+### Animal Models in Model Organism Databases (`model_mappings`)
+
+When an animal model is also curated in MGI, ZFIN or RGD, `model_mappings`
+records which database record it is: an MGI genotype, a ZFIN fish
+(`ZFIN:ZDB-FISH-…`) or an RGD strain, the record the database attaches its own
+disease-model assertion to (#15395, epic #15394).
+
+```yaml
+- species: Mouse (Mus musculus)
+  genotype: Arx conditional loss in Dlx5/6-lineage ganglionic-eminence neurons
+  model_mappings:
+  - term:
+      id: MGI:3844352
+      label: "Arx<tm1Gldn>/Y Tg(mI56i-cre,-EGFP)1Kc/0"
+    mapping_predicate: skos:narrowMatch
+    mapping_source: "PMID:19439424"
+    mapping_justification: >-
+      Same line and paper; MGI records the hemizygous males as one genotype.
+```
+
+- **Read as "this DisMech model *predicate* that record".** `exactMatch`: same
+  alleles and zygosity. `narrowMatch`: the record is one genotype of a broader
+  DisMech model (a line reported in both sexes is two MGI genotypes, so two
+  mappings). `broadMatch`: the reverse. `relatedMatch`: same gene and disease,
+  different allele or zygosity. Not `closeMatch`.
+- **Confirm by reading the allele record, not by matching gene and disease.**
+  A candidate pair from monarch-animal-models is a lead. On its first worked
+  examples it paired an Adnp knockout with two point-mutant knock-ins and the
+  `Npr2(cn/cn)` mouse with the `slw` allele; the right mappings went to other
+  DisMech records, or nowhere.
+- **The label is generated, never typed.** `just check-model-mappings-online`
+  fetches each new record from the Monarch KG into
+  `cache/mod_models/genotypes.csv`; commit the row with the entry. The label is
+  the record's name with `<sup>x</sup>` written `<x>`, other markup removed, and
+  the `[background:]` part dropped.
+- **A gene ID here is the error to watch for.** MGI and RGD use one ID space
+  for genes and genotypes, so `MGI:1097716` (the Arx gene) is well-formed in
+  this slot. `just check-model-mappings` (offline, in `just qc` and CI) checks
+  the cached record type, and fails it as `NOT_A_GENOTYPE`.
+- A disagreement over *which disease* the model is for is not recorded here;
+  it is derivable from the database's own assertion.
+
+Worked examples: `ADNP-Related_Syndrome`, `ARX-Related_Lissencephaly_and_Interneuronopathy`,
+`Acromesomelic_Dysplasia_Maroteaux_Type`.
+
 ### Linking Environmental Factors into the Pathograph
 
 An `environmental:` entry only appears in the pathograph if it declares which
@@ -4682,6 +4727,36 @@ The snippet counter is fast and advisory; `validate-disorders` is the gate.
 Never claim a check that did not finish. If evidence cannot be verified, use an
 exact quote from a better source, move the claim to notes where appropriate, or
 remove the evidence.
+
+### Full-Text Requests (`full_text_request`, `just full-text-requests`)
+
+When a claim needs someone with the full text — to read an abstract snippet in
+context, to find support the abstract lacks, or to check a figure or table —
+add a `full_text_request` to the evidence item (`reason`:
+`VERIFY_SNIPPET_IN_CONTEXT` / `FIND_SUPPORT` / `CHECK_FIGURES_TABLES`, plus
+`note`, optional `requested_by`, and optional `claims_to_check`: a list of the
+specific claims to check against the full text, each a target for an excerpt). The shape is shared with mechmaker
+(mechmaker#122).
+
+- **Never record availability.** Whether full text is cached or open access is
+  read from the reference's cache entry (`content_type`, `full_text_attempted`,
+  `full_text_declined`, `oa_status`, `license`); pages show it as a badge.
+- **Never record resolution.** A request is resolved when its snippet exactly
+  matches a signed excerpt, or, for `VERIFY_SNIPPET_IN_CONTEXT` only, validates
+  against cached full text (a cached full text holds the abstract too, so it
+  cannot answer `FIND_SUPPORT` or `CHECK_FIGURES_TABLES`; those stay `read`
+  until someone reads it). `just validate` and `just validate-disorders` say so,
+  and you then remove the request. `status` is only `OPEN` (default) or
+  `UNOBTAINABLE` (stop retrying).
+- `just full-text-requests` triages every request and runs the tiers your access
+  allows: (1) refetch open-access references with no cached full text; (2) with a
+  claimstore clone or `gh` read access, `just sync-signed-excerpts` and report
+  which references claimstore holds; (3) with claimstore write access, a Zotero
+  library and `--deposit`, run claimstore's `just ingest-requests`, push
+  claimstore, and open a dismech PR with the synced `signed_excerpts/`. It says
+  which tiers it skipped and why. Full texts never enter this repository.
+
+See [`docs/full-text-requests.md`](docs/full-text-requests.md).
 
 ### GeneReviews and StatPearls Baseline (`just check-genereviews`)
 
