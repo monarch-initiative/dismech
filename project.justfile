@@ -109,6 +109,7 @@ validate file:
     just fix-references-cache "{{file}}"
     {{ref_validator}} validate data {{file}} --schema {{schema_path}} --target-class Disease --config {{ref_validator_config}}
     just _normalize-cache-if-changed "$cache_stamp"
+    uv run python -m dismech.full_text_requests --check {{file}} || true
     echo "✓ All validations passed for {{file}}"
 
 # Fast, non-mutating validation of a single disorder file, for the pre-edit hook
@@ -238,6 +239,8 @@ validate-disorders *files:
     echo ""
 
     just _normalize-cache-if-changed "$cache_stamp" || exit_code=1
+    # Advisory: report full-text requests, including those now resolved.
+    uv run python -m dismech.full_text_requests --check "${existing[@]}" || true
     if [ $exit_code -ne 0 ]; then
         echo "✗ Validation failed for one or more disorder files (see above)"
         exit $exit_code
@@ -1164,7 +1167,7 @@ stub-obsolescence *args="":
 
 # Run all QC checks (cache contracts + validation + modules + deep-research report checks)
 [group('QC')]
-qc: validate-ontology-changes check-stubs check-skill-files check-explainers check-case-collisions check-unsuccessful-research check-reference-cache-nul-bytes check-reference-cache-welded-headings check-duplicate-keys check-block-scalar-comments check-enum-values check-hypothesis-links check-delivery-system check-gene-namespaces check-entity-refs check-logical-rules check-causal-targets check-name-collisions check-shared-disease-terms compliance-connectivity check-gene-activity-grounding check-cancer-origin check-granularity check-knowledge-gap-targets check-qualifier-terms check-codelists check-coarse-phenotypes check-source-defect-claims check-snippet-boundaries check-reference-cache-frontmatter check-term-cache-integrity check-cache-order check-not4curation check-folded-hyphens check-folded-yaml check-snippet-length check-title-snippets check-reference-titles check-reference-titles-present check-snippet-grading check-retired-support-prose check-empty-snippets check-environmental-evidence validate-all validate-modules validate-module-collections validate-groupings validate-synthesis-all validate-phenotype-distributions validate-hypothesis-assessment-all validate-hypothesis-reconciliation-all qc-deep-research
+qc: validate-ontology-changes check-stubs check-skill-files check-explainers check-case-collisions check-unsuccessful-research check-reference-cache-nul-bytes check-reference-cache-welded-headings check-duplicate-keys check-block-scalar-comments check-enum-values check-hypothesis-links check-delivery-system check-model-mappings check-gene-namespaces check-entity-refs check-logical-rules check-causal-targets check-name-collisions check-shared-disease-terms compliance-connectivity check-gene-activity-grounding check-cancer-origin check-granularity check-knowledge-gap-targets check-qualifier-terms check-codelists check-coarse-phenotypes check-source-defect-claims check-snippet-boundaries check-reference-cache-frontmatter check-term-cache-integrity check-cache-order check-not4curation check-folded-hyphens check-folded-yaml check-snippet-length check-title-snippets check-reference-titles check-reference-titles-present check-snippet-grading check-retired-support-prose check-empty-snippets check-environmental-evidence validate-all validate-modules validate-module-collections validate-groupings validate-synthesis-all validate-phenotype-distributions validate-hypothesis-assessment-all validate-hypothesis-reconciliation-all qc-deep-research
     @echo "All QC checks passed!"
 
 # Deep research QC: provider coverage + citation/reference coverage
@@ -1565,6 +1568,20 @@ sync-signed-excerpts *args:
     fi
     uv run linkml-reference-validator excerpts sync --config {{ref_validator_config}} --source "$src" {{args}}
 
+# Collect every `full_text_request` on an evidence item, join each with its
+# reference cache entry (OA status, licence, DOI, year, journal), and do as much
+# as the caller's access allows: (1) anyone -- triage, and re-fetch open-access
+# references with no cached full text; (2) claimstore read -- sync signed
+# excerpts and report which requested references claimstore holds in full;
+# (3) claimstore write plus a Zotero library, with --deposit -- hand the requests
+# to claimstore's `just ingest-requests`, validate, push, and open a dismech PR
+# with the synced signed excerpts. Reports each tier it skipped and why. Pass
+# --dry-run to change nothing, --check for states only. Full texts never enter
+# this repository. See docs/full-text-requests.md.
+[group('Research')]
+full-text-requests *args:
+    uv run python -m dismech.full_text_requests {{args}}
+
 # Audit curated `clinical_trials` status/phase against live ClinicalTrials.gov.
 # A trial's `status:`/`phase:` are a snapshot taken at curation time and nothing
 # re-checks them: the trial registry is the one live-API reference source with no
@@ -1825,6 +1842,21 @@ check-gene-namespaces *args:
 [group('QC')]
 check-gene-namespaces-online *args:
     uv run python scripts/check_gene_namespaces.py --online {{args}}
+
+# Check `animal_models[].model_mappings` (MGI genotype / ZFIN fish / RGD strain
+# links, #15395) against cache/mod_models/genotypes.csv: the record must be a
+# genotype, not a gene that shares its ID space, and `term.label` must be the
+# normalized label. Offline; in `just qc`. A new record fails as UNCACHED until
+# `just check-model-mappings-online` has fetched it -- commit the cache row.
+[group('QC')]
+check-model-mappings *files:
+    uv run python scripts/check_model_mappings.py "$@"
+
+# Fetch uncached MOD records from the Monarch KG entity API into the cache,
+# then run the same check. Needs network.
+[group('QC')]
+check-model-mappings-online *files:
+    uv run python scripts/check_model_mappings.py --resolve "$@"
 
 # Resolve every `<kind>#<name>` entity reference in kb/ (#9473). The same rules
 # run in `check_entity_ref_foreign_keys`, but that test is selected by the
