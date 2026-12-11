@@ -652,6 +652,14 @@ class CachedReferenceIndex:
                 return "\n".join(lines[index + 1 :]).strip()
         return body
 
+    def raw_body(self, reference_id: str) -> str | None:
+        """The cached body exactly as the validator reads it, before normalization.
+
+        For a check that needs characters ``normalize`` deletes, such as the
+        ``+``/``−`` cells of a table row (#16120).
+        """
+        return self._read_body(reference_id)
+
     def _read_body(self, reference_id: str) -> str | None:
         if reference_id.casefold().startswith("file:"):
             local = self._read_local_file(reference_id)

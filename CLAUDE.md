@@ -4539,6 +4539,15 @@ or `−` printed as a minus, a Lancet middle-dot decimal (`57·4` is `57.4`), an
 `+/–`. A match must also start and end on whole words, so `activates` does not
 match `inactivates`.
 
+**A cell holding only a sign is still deleted, so `just check-table-sign-cells`
+compares it.** In a quoted table row such as `Rest tremor | ++ | − | +`, the
+validator reads the `+` and `−` cells as spaces, so the row with every
+patient's value flipped verified too (#16120). The check re-compares each
+table-row snippet that the cache verifies with its sign-only cells kept as
+words; any dash spelling of "absent" counts as one minus. It is offline, in
+`just qc`, and an ungated CI step with no baseline. A finding means re-copying
+the row from the cached reference cell by cell.
+
 **Greek letters are transliterated, so both spellings verify.** `normalize_text`
 maps them through `greek_map` on both sides: `α3β3` becomes `alpha3beta3`, `γ`
 becomes `gamma`, and `NF-κB` becomes `nf kappab`. A snippet reading `α3β3` and
@@ -4601,6 +4610,7 @@ just check-folded-yaml
 just check-snippet-length
 just check-title-snippets
 just check-snippet-grading kb/disorders/MyDisease.yaml
+just check-table-sign-cells kb/disorders/MyDisease.yaml
 just check-reference-titles
 just check-retired-support-prose
 just check-environmental-evidence
