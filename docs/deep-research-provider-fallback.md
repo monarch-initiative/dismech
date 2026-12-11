@@ -55,34 +55,54 @@ Turning it on for a single run you are watching is the case it is built for.
 
 With a bare `--fallback`, the client tries the other providers in the order it
 registers them, skipping any that are not available and any that do not write
-real reports (the mock provider). As of 0.2.17 that order is the same as in
-0.2.15:
+real reports (the mock provider). As of 0.2.18 that order is:
 
 openai, falcon, asta, perplexity, consensus, openscientist, cyberian, biomni,
-tooluniverse, claude_code, antigravity, rss_agent
+tooluniverse, claude_code, antigravity, rss_agent, toxindex
 
 so on a machine with only the local CLI providers, `claude_code` is chosen
 before `antigravity`. `rss_agent` registers only when its local checkout is
-configured, so on most machines the list ends at `antigravity`, as it did in
-0.2.14.
+configured, and `toxindex` only when `TOXINDEX_API_KEY` is set, so on most
+machines the list ends at `antigravity`, as it did in 0.2.14.
+
+**`toxindex` can be chosen by a bare `--fallback` from 0.2.18.** Until 0.2.17
+it was a stub that was never available. It is now a working provider that
+registers whenever `TOXINDEX_API_KEY` is set, and the client does not exclude
+it from automatic fallback. But it is a search engine, not a deep-research
+agent: it returns ranked documents and matched passages for a short query and
+writes no synthesis. A disorder recipe that falls back to it would place a
+passage list, searched with the disorder prompt condensed to 160 characters,
+under the entry's name. On a machine where the key is set, name the order with
+`--fallback-provider` rather than using a bare `--fallback`. Use ToxIndex
+through `just research-disorder toxindex <Slug>`, which sends it a one-line
+template, instead (see the
+`initiate-new-disorder-creation` skill).
 
 `claude_managed` (Claude Managed Agents, new in 0.2.15) is **never** chosen by a
 bare `--fallback`, even though it registers whenever `ANTHROPIC_API_KEY` is set,
 which it is in this repository's agent workflows. The client marks it as too
 costly to stand in for another provider (`automatic_fallback = False`); name it
-with `--provider` or `--fallback-provider` to use it. The `deeper_med` and
-`toxindex` stubs are registered but never available, so they are never chosen
-either. Biomni stays out of the list unless `DISMECH_ENABLE_BIOMNI=1`
+with `--provider` or `--fallback-provider` to use it. The `deeper_med` stub is
+registered but never available, so it is never chosen either. Biomni stays out of the list unless `DISMECH_ENABLE_BIOMNI=1`
 is set. Name the order with `--fallback-provider` when it matters which one runs.
 
 `unsloth` (Unsloth Studio, new in 0.2.17) is also **never** chosen by a bare
 `--fallback`, for a different reason: it runs whichever local model Studio has
 loaded, often a small one, and the client will not quietly replace a hosted
 provider's report with that model's (`automatic_fallback = False`). It registers
-only when `UNSLOTH_API_KEY` is set, and then after every other provider, so it is
-the default for a run with no `--provider` only on a machine where nothing else
-is configured. Name it with `--fallback-provider unsloth` to use it as a
-fallback.
+only when `UNSLOTH_API_KEY` is set. Name it with `--fallback-provider unsloth`
+to use it as a fallback.
+
+## A run must name its provider (0.2.18)
+
+From 0.2.18 the client picks a provider for you only inside an active Claude
+Code session (`CLAUDECODE=1` or `CLAUDE_CODE_ENTRYPOINT` set), and then only
+`claude_code`. Anywhere else, a `research` call with no `--provider` (and no
+`--fallback-provider`) stops with an error listing the available providers,
+where earlier releases ran the first configured one. Every `just research-*`
+recipe already names its provider (`cborg` passes `--use-cborg`, which counts),
+so this changes nothing for the recipes; it matters only for a direct
+`scripts/run_deep_research_client.sh research ...` call.
 
 ## An unsuccessful answer is not a fallback
 
