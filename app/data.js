@@ -187767,7 +187767,21 @@ window.searchData = [
       "Hypertension",
       "Acanthosis nigricans",
       "Polycystic ovaries",
-      "Atherosclerosis"
+      "Atherosclerosis",
+      "Excess fat in face and neck",
+      "Skeletal muscle hypertrophy",
+      "Multiple lipomas",
+      "Hirsutism",
+      "Oligomenorrhea",
+      "Dilated cardiomyopathy",
+      "Cardiac conduction and rhythm disorders",
+      "Myalgia",
+      "Muscle cramps",
+      "Elevated creatine kinase",
+      "Distal muscle weakness",
+      "Congenital cataract",
+      "Demyelinating peripheral neuropathy",
+      "Intellectual disability"
     ],
     "phenotype_categories": [
       "Physical",
@@ -187775,13 +187789,18 @@ window.searchData = [
     ],
     "phenotype_hpo_categories": [
       "Cardiovascular",
+      "Constitutional",
       "Digestive",
       "Endocrine",
+      "Eye",
       "Genitourinary",
+      "Head and Neck",
       "Immune",
       "Integument",
       "Metabolism",
-      "Musculoskeletal"
+      "Musculoskeletal",
+      "Neoplasm",
+      "Nervous System"
     ],
     "phenotype_ids": [
       "HP:0003635",
@@ -187794,7 +187813,21 @@ window.searchData = [
       "HP:0000822",
       "HP:0000956",
       "HP:0000147",
-      "HP:0002621"
+      "HP:0002621",
+      "HP:0000468",
+      "HP:0003712",
+      "HP:0001012",
+      "HP:0001007",
+      "HP:0000876",
+      "HP:0001644",
+      "HP:0031546",
+      "HP:0003326",
+      "HP:0003394",
+      "HP:0003236",
+      "HP:0002460",
+      "HP:0000519",
+      "HP:0007108",
+      "HP:0001249"
     ],
     "frequencies": [
       "FREQUENT"
@@ -187827,12 +187860,12 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Familial_Partial_Lipodystrophy.yaml",
     "page_url": "../pages/disorders/Familial_Partial_Lipodystrophy.html",
-    "num_phenotypes": 11,
+    "num_phenotypes": 25,
     "num_pathophysiology": 9,
     "num_genes": 11,
     "num_treatments": 9,
-    "causal_graph_edges": "17",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "24",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Familial Pityriasis Rubra Pilaris",
@@ -294612,7 +294645,9 @@ window.searchData = [
     "treatments": [
       "Wide Surgical Excision",
       "Radiotherapy",
-      "Chemotherapy"
+      "Chemotherapy",
+      "Apatinib",
+      "Immune Checkpoint Blockade Combined with Anlotinib"
     ],
     "environmental": [],
     "biochemical": [],
@@ -294621,7 +294656,7 @@ window.searchData = [
     "num_phenotypes": 3,
     "num_pathophysiology": 2,
     "num_genes": 0,
-    "num_treatments": 3,
+    "num_treatments": 5,
     "causal_graph_edges": "4",
     "causal_graph_longest_path": "2"
   },
@@ -336872,7 +336907,7 @@ window.searchData = [
     "num_pathophysiology": 3,
     "num_genes": 6,
     "num_treatments": 5,
-    "causal_graph_edges": "11",
+    "causal_graph_edges": "18",
     "causal_graph_longest_path": "4"
   },
   {
@@ -511081,14 +511116,14 @@ window.searchMetrics = {
   "total_disorder_pages": 4619,
   "total_subtypes": 5716,
   "total_disorders_and_subtypes": 10335,
-  "total_unique_evidence_sources": 70483,
-  "total_unique_publications": 65556,
+  "total_unique_evidence_sources": 70493,
+  "total_unique_publications": 65566,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 325,
   "total_pathographs": 4614,
   "total_unique_pathological_events": 30169,
   "total_modules": 247,
-  "total_research_reports": 4719,
+  "total_research_reports": 4720,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 241
