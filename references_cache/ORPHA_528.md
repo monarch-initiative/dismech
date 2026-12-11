@@ -104,8 +104,14 @@ A rare autosomal recessive form of lipodystrophy characterized by the associatio
 | OMIM:613327 | Broader |
 | UMLS:C0221032 | Exact |
 
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:1060 | Systemic cystic angiomatosis-Seip syndrome | Moved to | ORPHA:528 | Congenital generalized lipodystrophy |
+
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=528)
