@@ -197,7 +197,9 @@ Agentic CI has a threat model ordinary CI does not: **PR content is model
 input**. A title, body, comment, or diff can carry text crafted to redirect an
 agent that reads it (prompt injection). Three mechanisms address this:
 
-1. **No fork PRs.** `close-fork-prs` closes them at the door. Two reasons, per
+1. **No fork PRs.** `close-fork-prs` closes them in a sweep every 15 minutes (it
+   is not a `pull_request_target` workflow, which GitHub blocks by default in public
+   repositories since 2026-12-02). Two reasons, per
    its header comment: fork-authored content is the injection entry point, and
    fork-triggered workflows don't receive repo secrets, so they can't be
    AI-reviewed anyway. Contributors push branches to `origin` instead — see
@@ -477,14 +479,17 @@ head SHA. It is a comment rather than a `CHANGES_REQUESTED` review because a
 review would outlive the push that clears the hold.
 
 A hold with no trace on the PR page is the **cache-row hold**. When a
-merge queue is active, a candidate that adds a row to a `cache/<prefix>/*.csv`
-term cache already added by a PR enqueued *earlier in the same sweep* is skipped
-for that sweep, because the two would conflict in the queue and the second
-would be ejected. Only multi-field rows (`curie,label,retrieved_at`) count; a
-bare-CURIE enum-cache row is identical in both PRs and merges cleanly. The hold
+merge queue is active, a candidate that changes rows in the same gap of a
+sorted `cache/<prefix>/*.csv` file as a PR enqueued *earlier in the same sweep*
+is skipped for that sweep, because the two would conflict in the queue and the
+second would be ejected. A gap is the space between two unchanged rows; two
+inserts there conflict even when their CURIEs differ, as does an insert right
+beside a row the other PR rewrites. Inserts one unchanged row apart merge
+cleanly and are let through, as is an identical change in both PRs. Enum caches
+are included (#20589). The hold
 is within-run and lasts exactly one sweep; it does not apply in direct-merge
 mode, and `--no-conflict-batching` disables it. Its only trace is a `SKIP` line
-naming the PR that holds the row. A failed changed-files lookup fails open.
+naming the PR that holds the gap. A failed changed-files lookup fails open.
 
 Draft state is metadata, not a hold. An otherwise eligible draft is marked
 ready immediately before a complete re-read of the merge guards. If the attempt
@@ -596,7 +601,10 @@ The first supported formats are exactly `cache/<prefix>/terms.csv` and
 `cache/enums/*.csv`. A generated directory name alone is not authorization to
 discard content. The job only unions **unchanged source rows plus additions**:
 every ancestor row must remain identical on both branches, and a CURIE present
-on both sides must have identical fields, including timestamps. The existing
+on both sides must have identical fields, including timestamps. One exception
+needs no judgement: a term that both the PR and `main` *added*, with the same
+CURIE spelling and label and a different `retrieved_at`, keeps `main`'s row,
+which is what rebasing the PR by hand gives (#14333). The existing
 structural validator checks the CSVs, then serialization is checked by parsing
 it back. Labels, timestamps and memberships are never invented. Reference
 markdown, hierarchy caches, other generated artifacts, competing values,

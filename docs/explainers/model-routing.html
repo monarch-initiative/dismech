@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dismech Model Routing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap">
+<style>
+/* Layout: one reading column, a full-width routing board, tier strip colour-coded by model weight */
+:root{
+  --bg:#f6f7f5; --surface:#ffffff; --fg:#1d2321; --muted:#5b6662; --line:#d9dfdc;
+  --accent:#2f6f5e; --accent-soft:#e3efea;
+  --t1:#6f8f3a; --t2:#2f7d8c; --t3:#3b55a0; --t4:#7a3f8f; --tev:#a5662a;
+  --warn-bg:#fbf3e6; --warn-fg:#7a4a12;
+  --display:"Fraunces",Georgia,serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141917; --surface:#1c2320; --fg:#e4ebe8; --muted:#9aa8a3; --line:#2f3934;
+  --accent:#7cc4ad; --accent-soft:#1f332c;
+  --t1:#a6c46a; --t2:#6cc0cf; --t3:#93a8ec; --t4:#c895da; --tev:#e0a46a;
+  --warn-bg:#2e2516; --warn-fg:#f0c88a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917; --surface:#1c2320; --fg:#e4ebe8; --muted:#9aa8a3; --line:#2f3934;
+  --accent:#7cc4ad; --accent-soft:#1f332c;
+  --t1:#a6c46a; --t2:#6cc0cf; --t3:#93a8ec; --t4:#c895da; --tev:#e0a46a;
+  --warn-bg:#2e2516; --warn-fg:#f0c88a; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 64px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:48px}
+.col{max-width:700px}
+h1,h2,h3{font-family:var(--display);font-weight:600;text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(30px,5vw,44px)}
+h2{font-size:26px;margin-bottom:12px}
+h3{font-size:18px;font-family:var(--body);font-weight:600}
+p{margin:0 0 12px}
+code,.mono{font-family:var(--mono);font-size:.88em}
+code{background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+a{color:var(--accent)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.lede{font-size:18px;color:var(--muted);margin-top:14px}
+section{display:flex;flex-direction:column;gap:8px}
+
+/* routing board */
+.board{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:14px;align-items:stretch}
+.lane{display:flex;flex-direction:column;gap:10px;min-width:0}
+.lane-h{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-bottom:4px;border-bottom:1px solid var(--line)}
+.node{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.45}
+.node b{display:block;font-weight:600;font-size:14.5px}
+.node .m{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.lab{display:inline-block;font-family:var(--mono);font-size:12px;padding:1px 7px;border-radius:999px;border:1px solid currentColor;margin:2px 4px 2px 0;white-space:nowrap}
+.c1{color:var(--t1)} .c2{color:var(--t2)} .c3{color:var(--t3)} .c4{color:var(--t4)} .cev{color:var(--tev)}
+.tier{border-left:4px solid currentColor;display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.tier .who{color:var(--fg);font-weight:600}
+.tier .n{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.arrow-note{font-size:13px;color:var(--muted)}
+@media (max-width:760px){.board{grid-template-columns:1fr}}
+
+/* table */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:620px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;font-family:var(--mono)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
+.card p:last-child{margin:0}
+.status{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:4px;margin-left:6px;vertical-align:2px}
+.live{background:var(--accent-soft);color:var(--accent)}
+.idea{background:var(--warn-bg);color:var(--warn-fg)}
+ul{margin:0;padding-left:20px}
+li{margin-bottom:6px}
+.callout{background:var(--warn-bg);color:var(--warn-fg);border-radius:8px;padding:12px 16px;font-size:15px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.flow .step{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow .to{color:var(--muted)}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="col">
+  <div class="eyebrow">dismech · agent operations · Dec 2026</div>
+  <h1>Matching each curation task to the right agent</h1>
+  <p class="lede">Some dismech jobs only <em>sort</em> work: they file issues and tag each one with a difficulty label. Other jobs <em>do</em> the work, and each one picks up only its own difficulty tier with a model sized for it. Today those models are Haiku, Sonnet, Opus and Fable. Because the label is the only thing connecting the two kinds of job, any model can take a tier, open-weight models included.</p>
+</header>
+
+<section>
+  <h2>How work flows</h2>
+  <div class="board">
+    <div class="lane">
+      <div class="lane-h">1 · Jobs that file and label</div>
+      <div class="node"><b>Literature, preprint and knowledge-gap scans</b><span class="m">scheduled · Haiku</span><br>File issues pre-labelled <span class="lab c1">low_effort</span> (bounded additions) or <span class="lab c3">high_effort</span> (new diseases)</div>
+      <div class="node"><b>Jev recuration intake</b><span class="m">weekly, Tue · Jev decision model</span><br>Up to 10 diseases a week, labelled <span class="lab cev">evidence-claim-mismatch</span></div>
+      <div class="node"><b>People, @claude, deep-research follow-ups</b><span class="m">ad hoc</span><br>Labelled by hand when filed; most arrive with no difficulty label</div>
+    </div>
+    <div class="lane">
+      <div class="lane-h">2 · The label is the contract</div>
+      <div class="node tier c1"><span class="who">low_effort</span><span class="n">401 open</span></div>
+      <div class="node tier c2"><span class="who">medium_effort</span><span class="n">101 open</span></div>
+      <div class="node tier c3"><span class="who">high_effort or no label</span><span class="n">default tier</span></div>
+      <div class="node tier c4"><span class="who">very-hard</span><span class="n">1 open</span></div>
+      <div class="node tier cev"><span class="who">evidence-claim-mismatch</span><span class="n">overrides effort</span></div>
+      <div class="arrow-note">Exactly one difficulty label. Items with two are skipped rather than guessed.</div>
+    </div>
+    <div class="lane">
+      <div class="lane-h">3 · Curation scanner (one job per row)</div>
+      <div class="node tier c1"><span class="who">Haiku</span><span class="n">bounded additions to existing entries; never new diseases</span></div>
+      <div class="node tier c2"><span class="who">Sonnet</span><span class="n">bounded but less mechanical updates</span></div>
+      <div class="node tier c3"><span class="who">Opus</span><span class="n">new disease entries; everything unlabelled</span></div>
+      <div class="node tier c4"><span class="who">Fable 5.1</span><span class="n">extensive reasoning across mechanisms or entries</span></div>
+      <div class="node tier cev"><span class="who">Opus, evidence review</span><span class="n">evidence-claim-mismatch skill</span></div>
+      <div class="arrow-note">Each row picks one unassigned item per run and opens a PR. The PR shepherd and code review (both Opus) take it from there.</div>
+    </div>
+  </div>
+  <p class="arrow-note" style="margin-top:6px">Open issue counts read from monarch-initiative/dismech on 9 Dec 2026.</p>
+</section>
+
+<section class="col">
+  <h2>Why it is built this way</h2>
+  <ul>
+    <li><strong>Sorting is cheap, doing is expensive.</strong> The scans that find work run on Haiku. The costly models are spent only on the items that have been routed to them.</li>
+    <li><strong>One file decides the models.</strong> <code>.github/agent-config.yaml</code> lists the scanner's tier rows and the model for every single-model workflow. Changing a tier's model is a one-line config change. No prompts or workflow files need editing.</li>
+    <li><strong>Follow the newest model in each family.</strong> Rows use family aliases (<code>haiku</code>, <code>sonnet</code>, <code>opus</code>), so a new release takes over without a PR. Fable is the exception: it is pinned to <code>claude-fable-5-1</code> while the very-hard tier is first evaluated.</li>
+    <li><strong>Safe defaults.</strong> Unlabelled work goes to Opus, not Haiku. The low tier hands any request for a new disease back up to the high tier. The tier names describe a queue; they don't change Claude Code's own reasoning-effort setting.</li>
+    <li><strong>Every run is traced.</strong> Each run carries tier tags into Langfuse, and the result records which models actually ran. That is the data for checking whether a tier's model is pulling its weight.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>The tiers in detail</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Queue</th><th>Model</th><th>Picks up</th><th>Typical work</th></tr></thead>
+    <tbody>
+      <tr><td><span class="lab c1">low_effort</span></td><td>haiku</td><td>curation + low_effort</td><td>Add a phenotype or reference to an existing entry from evidence already in hand; low-risk follow-ups</td></tr>
+      <tr><td><span class="lab c2">medium_effort</span></td><td>sonnet</td><td>curation + medium_effort</td><td>Several related edits, reconciling claims across sources</td></tr>
+      <tr><td><span class="lab c3">high_effort</span></td><td>opus</td><td>curation with no lower label</td><td>New disease entries, unlabelled hand-filed issues</td></tr>
+      <tr><td><span class="lab c4">very-hard</span></td><td>claude-fable-5-1</td><td>curation + very-hard</td><td>Lump/split redesigns (for example Usher syndrome), new mechanism modules, corpus-wide fixes</td></tr>
+      <tr><td><span class="lab cev">evidence review</span></td><td>opus</td><td>curation + evidence-claim-mismatch</td><td>Re-check snippets that Jev flagged against their claims, then fix the evidence or the claim</td></tr>
+    </tbody>
+  </table></div>
+  <p class="arrow-note">The other workflows use one model each: Haiku for the literature, preprint and knowledge-gap scans; Sonnet for discussions and de-duplication; Opus for the PR shepherd, review, the post-review agent, weekly compliance and report, and @claude replies.</p>
+</section>
+
+<section>
+  <h2>Swapping in open-weight models</h2>
+  <div class="col">
+    <p>The workers only see a label and a model string, so nothing in the routing ties a tier to Claude. Putting an open-weight model on a tier needs three things, and so far only the first is in place.</p>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>A config slot for it <span class="status live">in place</span></h3><p><code>agent-config.yaml</code> already has a <code>provider:</code> key. It is reserved for a provider abstraction and the workflows don't read it yet. The issue-triage action already accepts a key for CBorg, Berkeley Lab's model gateway, which serves open-weight models alongside commercial ones.</p></div>
+    <div class="card"><h3>A harness that can talk to it <span class="status idea">to build</span></h3><p>The workers run inside Claude Code. An open-weight model needs either a gateway that speaks the same API, or a second agent harness behind the same label contract. The scanner's prompt, skills and validation stay as they are.</p></div>
+    <div class="card"><h3>Evidence that it can do the tier <span class="status idea">to build</span></h3><p>Before any swap, run the candidate on that tier's past issues. Score it with the same checks a PR has to pass anyway: schema validation, quote validation and term validation. Then score it against the dismech-bench cases. The low tier is the obvious first candidate, because its work is bounded and its output fully checkable.</p></div>
+    <div class="card"><h3>What the swap would buy</h3><p>Lower cost on high-volume tiers, the ability to run curation inside environments that can't call commercial APIs, and an independent second opinion from a different model family.</p></div>
+  </div>
+</section>
+
+<section class="col">
+  <h2>Decision models: Jev</h2>
+  <p>Jev is TypeSafe's "System One" model. It doesn't write text or explain itself. It answers a narrow question about structured input with a typed label and a probability. That makes it a different kind of tool from the agents above: a judgment our code can call, cheaply and at corpus scale.</p>
+  <h3 style="margin-top:12px">How we use it today <span class="status live">running</span></h3>
+  <div class="flow" style="margin:10px 0 14px">
+    <span class="step"><code>just jev-audit</code> pairs every assertion with its quoted snippet</span><span class="to">→</span>
+    <span class="step">Jev answers MATCH / PARTIAL / MISMATCH for the whole claim and for each part</span><span class="to">→</span>
+    <span class="step">history kept in dismech-evals</span><span class="to">→</span>
+    <span class="step">weekly intake files up to 10 disease issues</span><span class="to">→</span>
+    <span class="step">Opus evidence review opens a PR</span>
+  </div>
+  <p>Our strategy rests on four rules:</p>
+  <ul>
+    <li><strong>Code owns the workflow; the model owns one judgment.</strong> Jev answers whether a snippet supports a claim. Pairing claims with snippets, building the queue and filing issues are deterministic code.</li>
+    <li><strong>Its judgments are advisory.</strong> A Jev label never edits the knowledge base, changes <code>supports</code> or <code>directness</code>, or becomes a benchmark curator label. It only decides what an agent or a curator looks at next. It judges whether the snippet supports the claim, not whether the source is good or the claim is true.</li>
+    <li><strong>Decisions are kept apart from the knowledge base.</strong> dismech holds the classifier code, dismech-evals holds the corpus assessment history with pinned versions (currently <code>jev-1.13.0</code>), and dismech-bench holds the curated benchmark. The evals workflow has no write access to dismech.</li>
+    <li><strong>Failures are never read as judgments.</strong> Missing evidence, API errors and unresolvable bindings are recorded separately. They don't count as a MISMATCH.</li>
+  </ul>
+  <h3 style="margin-top:12px">Where decision models fit next <span class="status idea">proposal</span></h3>
+  <p>Routing has a gap that a decision model could fill: most hand-filed issues arrive with no difficulty label, so they all land on Opus. A Jev-style question such as "is this bounded to one existing entry with evidence in hand?" would return a typed tier and a confidence. Code would then apply the label only when the confidence is high, and leave the rest on the safe Opus default. The same pattern could answer two other questions: whether a scan's lead is new or a duplicate, and whether a PR is ready for the merge controller.</p>
+</section>
+
+<section class="col">
+  <h2>Known gaps</h2>
+  <div class="callout">
+    <ul>
+      <li>No dedicated job assigns difficulty yet. Labels come from the scans that file issues, from people, or not at all. The generic issue-triage action applies labels but doesn't target the difficulty tiers.</li>
+      <li>The very-hard tier barely gets used: one open issue. Its Fable 5.1 pin was meant to be revisited after the first runs; Fable 5.2 is now out.</li>
+      <li>Nothing yet measures whether each tier's model is the right size. The Langfuse traces and the models-used records hold the data, but nobody has analysed it per tier.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>Sources: monarch-initiative/dismech on main — <code>.github/agent-config.yaml</code>, <code>docs/agent-config.md</code>, <code>.github/workflows/curation-scanner.yml</code>, the literature/preprint/knowledge-gap scan workflows, <code>docs/jev-evidence-audit.md</code>, <code>docs/explanation/design-decisions.md</code> ("Jev judgments prioritize recuration") and <code>.claude/skills/typesafe-ai</code>.</footer>
+</div>
+</body>
+</html>

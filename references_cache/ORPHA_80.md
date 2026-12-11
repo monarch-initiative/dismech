@@ -21,6 +21,16 @@ content_type: "structured_record"
 
 A rare systemic autoimmune disease characterized by hypercoagulability with vascular thrombosis and, in women, pregnancy morbidity (miscarriages, severe pre-eclampsia, placental insufficiency) in the presence of serum antiphospholipid antibodies, such as lupus anticoagulant, anticardiolipin antibodies, and anti-beta2-glycoprotein 1 antibodies.
 
+## Natural history
+
+- Age of onset: Adult
+
+## Epidemiology
+
+| Class | Region | Type | Source |
+|---|---|---|---|
+| 1-5 / 10 000 | Worldwide | Point prevalence | PMID:34985614 |
+
 ## Phenotypes
 
 | HPO ID | Phenotype | Frequency |
@@ -79,6 +89,6 @@ A rare systemic autoimmune disease characterized by hypercoagulability with vasc
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=80)

@@ -129,8 +129,20 @@ Depending on user preference, use one or more of the following commands
 - `just research-disorder openscientist DISORDER_NAME`
 - `just research-disorder claude_code DISORDER_NAME`
 - `just research-disorder antigravity DISORDER_NAME`
+- `just research-disorder unsloth DISORDER_NAME` (local model; see below)
 
 Use the filesystem-friendly name here.
+
+For an entry about a chemical exposure, a ToxIndex document search can be run
+**as well**, with `just research-disorder toxindex DISORDER_NAME` (see
+*ToxIndex* below). It is a document search, not a deep-research report, and
+does not count as this step.
+
+Every recipe names its provider. If you call
+`scripts/run_deep_research_client.sh research` directly, pass `--provider`:
+since `deep-research-client` 0.2.18 the client picks a provider for you only
+inside a Claude Code session, and then only `claude_code`. Elsewhere it stops
+with an error listing the available providers.
 
 **If the provider you were asked to use is unavailable**, do not substitute one
 by hand and write a paragraph about it into the history record — six committed
@@ -171,7 +183,9 @@ deep-research report and do not take evidence from it: delete it (with its
 `.citations.md` sidecar) and re-run, or use another provider.
 `just check-unsuccessful-research` fails while one is in `research/`, and
 `just preflight-dr` refuses it. An unsuccessful answer is not a missing
-credential, so `--fallback` does not hand it to another provider.
+credential, so `--fallback` does not hand it to another provider. (`unsloth`
+does not apply this check: a Studio run that fails or finishes without a report
+raises an error, and no report is written.)
 
 `antigravity` drives Google's local Antigravity CLI (`agy`) the same way
 `claude_code` drives `claude`. It needs no API key: authenticate once by
@@ -183,6 +197,46 @@ and is allowed 30 minutes per run. It is not installed in CI. Requires
 directory holding agent-instruction files (this repository's root, with its
 `CLAUDE.md`) could come back as an empty report; 0.2.15 fixes that
 (deep-research-client#113), so no empty-directory workaround is needed.
+
+`unsloth` runs deep research on a **local, open model** through
+[Unsloth Studio](https://unsloth.ai)'s own Deep Research feature: the model
+Studio has loaded plans, searches the web, reads pages, and writes a report
+whose links point at the pages it collected. Requires
+`deep-research-client >= 0.2.17` and a running Studio:
+
+1. Start Unsloth Studio and load a chat model in it.
+2. Create an API key in Studio's settings.
+3. `export UNSLOTH_API_KEY=<key>` in your shell (`just` reads
+   `config.public.mk`, not `.env`), and `export UNSLOTH_BASE_URL=<url>` if
+   Studio is not at the default `http://127.0.0.1:8888`, for example when
+   Studio runs on Windows and dismech in WSL.
+4. Check it with `scripts/run_deep_research_client.sh providers --check`, which
+   says whether Studio is running, whether the key is accepted, and which model
+   is loaded.
+
+The provider registers only when `UNSLOTH_API_KEY` is set, so it is never
+available in CI, and a bare `--fallback` never chooses it (name it with
+`--fallback-provider unsloth`). Useful parameters: `--param llm=<Studio model
+ID>` refuses to run unless that model is the loaded one; `--param max_steps=N`
+(default 12) and `--param max_sources=N` (default 40) bound the searches and
+pages; `--param keep_thread=true` keeps the run's chat thread in Studio to read
+afterwards. A run is cancelled in Studio after `--timeout` (default 1800 s) so
+it stops using the GPU.
+
+Read an `unsloth` report with its model in mind. The frontmatter `model` is
+Studio's ID for the model that wrote it, and `run_metadata` records
+`interface: Unsloth Studio`, Studio's release, the `unsloth` version, the
+quantization, and how many pages were collected and cited. Its citations are
+**web pages**, not a PubMed bibliography, so a report with few or no PMIDs is
+not thereby truncated, and reference validation has fewer identifiers to check.
+Upstream has tested one model so far, `unsloth/gemma-4-E4B-it-qat-GGUF` (a
+small one), on Studio v0.1.924-beta; other local chat models are untried. The
+provider drives the routes Studio's own interface uses, which are not a
+documented public API, so a Studio update can break it until the client
+catches up. (Upstream also describes using a Studio model as the LLM behind
+the `tooluniverse` provider, through Studio's OpenAI-compatible `/v1`
+endpoint. dismech does not install the `tooluniverse` extra, so that route is
+not available here.)
 
 `falcon` requires `EDISON_API_KEY` **or** `FUTUREHOUSE_API_KEY` to be exported
 in the environment — both names refer to the same key and are accepted
@@ -254,6 +308,11 @@ Timing varies by provider. As a rule of thumb:
   `num_turns`, `total_cost_usd`, `session_id`).
 - `antigravity` is a single agentic session like `claude_code`, capped at 30
   minutes; there is no representative dismech timing yet.
+- `unsloth` depends on the local model and hardware; it is capped at 30
+  minutes by default and there is no representative dismech timing yet.
+- `toxindex` is a search plus metadata lookups, not an agent run; the client
+  rates it fast and allows 60 s per request by default. There is no
+  representative dismech timing yet.
 
 On completion, this will create a file here:
 
@@ -277,6 +336,99 @@ For example:
 - `research/Urticaria-deep-research-falcon_artifacts/` *(falcon only)*
 
 You MUST read this before progressing.
+
+#### ToxIndex, for chemical-exposure entries
+
+`toxindex` searches ToxIndex's index of toxicology literature (including PMC
+full text), regulatory opinions and agency bulletins
+([ToxIndex](https://toxindex.com/), from Insilica). It is a search engine, not
+a deep-research agent. It returns ranked documents with the passages that
+matched, and writes no synthesis. Use it only for an entry where a chemical
+exposure is part of the disease (a poisoning, a drug or chemical toxicity, an
+occupational or environmental exposure in `environmental:`). Run it **in addition to** a deep-research report from the
+list above, never instead of one. Requires `deep-research-client >= 0.2.18` and
+`TOXINDEX_API_KEY` exported in your shell. The key is not set in CI, so the
+provider is never available there.
+
+```bash
+just research-disorder toxindex Arsenic_Poisoning
+just research-disorder toxindex Arsenic_Poisoning --param limit=50
+```
+
+- **Its own template, like `asta`.** The recipe sends
+  `templates/disease_pathophysiology_research_toxindex.md`, which is one line:
+  `<disease name> pathophysiology`. The search needs every word of its query
+  to match, works best with about 2-15 words, and condenses a longer prompt to
+  at most 160 characters, so the full disorder template would become a query
+  about the template's own instructions rather than the disease. For the same
+  reason the recipe runs ToxIndex **without** the ontology-term section that
+  term validation adds to the prompt: the search folded that section into its
+  query and returned one off-topic document where the bare query returned a
+  dozen on-topic ones. A search result names no ontology terms to check, so
+  nothing is lost. Reference validation still runs.
+- **What a run looks like.** `Arsenic_Poisoning` (2026-12-09) took about 20
+  seconds and returned 15 documents for `Arsenic Poisoning pathophysiology`,
+  all about arsenic: five papers with a PMID, four more with only a DOI, and
+  six ATSDR site health consultations and assessments.
+- **Optional, and only with a key.** Without `TOXINDEX_API_KEY` (always the case
+  in CI) skip it: do not substitute another provider, and no note is needed.
+  Do not set `dr_fallback` for a ToxIndex run: a fallback provider would
+  receive the one-line template and its output would be placed as the entry's
+  deep-research report.
+- **Parameters.** `--param limit=N` (default 20, maximum 100) sets how many
+  documents come back. `--param bricks=...` restricts the search to named
+  document collections ("bricks"); the provider's own examples are `lit-pmc` and
+  `sccs-opinions`. Leave it off to search every collection your key is licensed
+  for.
+- **Where it lands.** `research/<Slug>-deep-research-toxindex.md`, placed
+  like any other report (a second run gets the run date appended). `just
+  research-status` counts it as a provider for the entry, but it is not the
+  entry's required deep-research report.
+- **Reading it.** Each hit carries its collection, its document id and a
+  SHA-256 of the document. A PMID, PMCID, DOI or agency URL is shown where the
+  index holds one. A hit with only collection and SHA-256 provenance cannot be
+  cited. A file with few PMIDs is not truncated; that is what this source
+  looks like.
+- **Every hit is a lead.** For a hit with a PMID or DOI, cite the paper the
+  normal way: `just fetch-reference`, and an exact snippet from the
+  `references_cache/` file, not from the ToxIndex passage. A regulatory opinion,
+  agency bulletin or test guideline is not an evidence reference (design
+  decisions §6e). Read it, then cite the primary literature it relies on.
+- **Sage.** ToxIndex also has a conversational agent, Sage. The client cannot
+  submit a question to it (`--model sage` raises an error), but a conversation
+  finished in the ToxIndex web app can be saved with
+  `scripts/run_deep_research_client.sh toxindex-conversation <id> --output
+  <file>`. Its citations are ToxIndex tool-call ids, not PMIDs or DOIs, so it
+  too is a lead.
+- **Fallback.** With the key set, a bare `--fallback` can choose `toxindex`,
+  and a disorder recipe would then place a passage list under the entry's
+  name. Where the key is set, name the order with `--fallback-provider`
+  instead (see
+  [`docs/deep-research-provider-fallback.md`](../../../docs/deep-research-provider-fallback.md)).
+
+#### Provider parameters (`--param`)
+
+Every research recipe passes its trailing arguments to the client, so
+`--param key=value` works on all of them
+(`just research-disorder falcon X --param max_tokens=12000`).
+`scripts/run_deep_research_client.sh providers --show-params` lists each
+provider's parameters. Since `deep-research-client` 0.2.18, a parameter that
+takes a list (`allowed_domains`, `search_domain_filter`, `add_dirs`,
+`allowed_tools`, `bricks`, and others) can be written three ways, all meaning
+the same thing:
+
+```bash
+--param bricks=lit-pmc,sccs-opinions
+--param 'bricks=["lit-pmc", "sccs-opinions"]'    # JSON: use when a value contains a comma
+--param bricks=lit-pmc --param bricks=sccs-opinions
+```
+
+An empty value (`--param bricks=`) means "not set" for a parameter whose
+default is not set (so `bricks=` searches every collection), and an empty list
+otherwise. The `artifact_*` list parameters still take only the comma form.
+The client's cache now treats the three spellings as one, so after upgrading
+from 0.2.17 a cached run that had passed a list parameter as a string runs once
+more instead of being answered from the cache.
 
 ### Step 3a: Read the report's validation results (REQUIRED)
 
@@ -315,6 +467,13 @@ Two places to look:
 
 **What to do with it:**
 
+- **A block reading `status: failed` has no results.** Since
+  deep-research-client 0.2.16, a validator that stopped (usually a network
+  failure) is recorded as `status: failed`, an `error`, and `needs_review: true`
+  in place of the counts. Nothing was checked. Re-run validation alone with
+  `just validate-research-reference <report>` (or
+  `just validate-research-terms <report>` for a failed `term_validation:`);
+  do not re-run the provider.
 - **Read `needs_review` first.** It is set when any identifier failed to
   resolve, *or* any quote failed to match, *or* any reference looks off topic.
   Do **not** read `confabulation_rate` as the whole-report signal — it measures
