@@ -231649,7 +231649,8 @@ window.searchData = [
       "Progressive disseminated histoplasmosis",
       "Mediastinal granulomatous disease",
       "African histoplasmosis",
-      "Histoplasma pericarditis"
+      "Histoplasma pericarditis",
+      "Histoplasmosis meningitis"
     ],
     "description": "Histoplasmosis is an endemic systemic mycosis caused by thermally dimorphic fungi of the genus Histoplasma, acquired by inhaling aerosolized microconidia from soil enriched with bird or bat droppings. At body temperature the fungus converts to a yeast that is taken up by alveolar macrophages and survives inside them, neutralizing the phagolysosome, masking its cell wall beta-glucan from Dectin-1 behind alpha-(1,3)-glucan, and detoxifying phagocyte reactive oxygen with a secreted superoxide dismutase and two catalases. Infected mononuclear phagocytes carry the yeast to the mediastinal lymph nodes and the reticuloendothelial system before Th1 cell-mediated immunity contains it in granulomas that typically calcify. Most infections in immunocompetent hosts are asymptomatic or a self-limited acute pneumonia; impaired cellular immunity, most often advanced HIV disease, transplantation or tumour necrosis factor blockade, permits progressive disseminated infection, while pre-existing emphysema permits chronic cavitary pulmonary disease. Granulomatous mediastinal disease can progress to fibrosing mediastinitis long after the infection itself has resolved.",
     "pathophysiology": [
@@ -231793,6 +231794,114 @@ window.searchData = [
     "num_treatments": 4,
     "causal_graph_edges": "60",
     "causal_graph_longest_path": "13"
+  },
+  {
+    "name": "Histoplasmosis Meningitis",
+    "disease_id": "MONDO:0001471",
+    "category": "Infectious Disease",
+    "parents": [
+      "histoplasmosis",
+      "fungal meningitis"
+    ],
+    "creation_date": "2026-12-11T13:18:43Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Histoplasmosis meningitis is infection of the meninges by the dimorphic fungus Histoplasma capsulatum, the commonest form of central nervous system histoplasmosis. It usually appears as a subacute to chronic meningitis of insidious onset, with headache and confusion and often without fever or neck stiffness, and the same infection produces hydrocephalus, cranial nerve palsies, mass lesions in the brain or spinal cord and, rarely, ischemic stroke from inflammation of small cerebral vessels. The cerebrospinal fluid shows a lymphocytic pleocytosis in about half of patients, raised protein in about three quarters and low glucose in about half, and is entirely normal in roughly a fifth. Infection is acquired by inhaling microconidia from soil, and the meninges are seeded through the bloodstream from the primary lung infection. Most patients are immunocompromised by advanced HIV disease, transplantation or immunosuppressive drugs, but roughly a quarter to a half have no recognised immunosuppression. Diagnosis rests on detecting Histoplasma antigen and anti-Histoplasma antibody in the cerebrospinal fluid, because culture is positive in only about a fifth of cases. Treatment is longer than for disseminated disease without central nervous system involvement: liposomal amphotericin B for four to six weeks, then itraconazole for at least a year, with the cerebrospinal fluid rechecked before treatment stops. Mortality is high and relapse is a recognised late failure.",
+    "pathophysiology": [
+      "Inhalation of aerosolized microconidia",
+      "Intracellular yeast persistence in alveolar macrophages",
+      "Impaired cell-mediated immunity",
+      "Histoplasma dissemination to the central nervous system",
+      "Chronic inflammation of the leptomeninges",
+      "Cerebral and spinal cord histoplasmomas",
+      "Granulomatous vasculitis of small cerebral vessels",
+      "Obstruction of cerebrospinal fluid flow"
+    ],
+    "cell_types": [
+      "alveolar macrophage",
+      "CD4-positive, alpha-beta T cell",
+      "macrophage",
+      "epithelioid macrophage"
+    ],
+    "cell_type_ids": [
+      "CL:0000583",
+      "CL:0000624",
+      "CL:0000235",
+      "CL:0002150"
+    ],
+    "biological_processes": [
+      "phagocytosis of inhaled conidia",
+      "defense response to fungus",
+      "chronic inflammatory response of the meninges",
+      "leukocyte migration into the cerebrospinal fluid",
+      "granuloma formation in the central nervous system",
+      "inflammatory response of the vessel wall",
+      "cerebrospinal fluid circulation"
+    ],
+    "phenotypes": [
+      "Meningitis",
+      "Headache",
+      "Confusion and altered mental status",
+      "Fever",
+      "Nuchal rigidity",
+      "Cranial nerve paralysis",
+      "CSF lymphocytic pleocytosis",
+      "Increased CSF protein concentration",
+      "Hypoglycorrhachia",
+      "Hydrocephalus",
+      "Focal brain mass lesion",
+      "Ischemic stroke"
+    ],
+    "phenotype_categories": [
+      "Clinical",
+      "Laboratory",
+      "Imaging"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Head and Neck",
+      "Immune",
+      "Metabolism",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001287",
+      "HP:0002315",
+      "HP:0001289",
+      "HP:0001945",
+      "HP:0031179",
+      "HP:0006824",
+      "HP:0200149",
+      "HP:0002922",
+      "HP:0011972",
+      "HP:0000238",
+      "HP:6001083",
+      "HP:0002140"
+    ],
+    "frequencies": [
+      "OBLIGATE",
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [],
+    "treatments": [
+      "Liposomal Amphotericin B Induction Therapy",
+      "Itraconazole Step-Down and Maintenance Therapy",
+      "Alternative Triazole Step-Down Therapy",
+      "Fluconazole",
+      "Antiretroviral Therapy in People Living with HIV",
+      "Ventriculoperitoneal Shunt Placement"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Histoplasmosis_Meningitis.yaml",
+    "page_url": "../pages/disorders/Histoplasmosis_Meningitis.html",
+    "num_phenotypes": 12,
+    "num_pathophysiology": 8,
+    "num_genes": 0,
+    "num_treatments": 6,
+    "causal_graph_edges": "24",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Hodgkin Lymphoma",
@@ -375609,6 +375718,73 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Papillary Intralymphatic Angioendothelioma",
+    "disease_id": "MONDO:0018714",
+    "category": "Cancer",
+    "parents": [],
+    "creation_date": "2026-12-11T18:03:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "A vascular tumour of intermediate malignancy, locally aggressive and rarely metastasising, in which hobnail endothelial cells form intraluminal papillary tufts with hyaline cores inside lymphatic-type channels. It usually presents as an ill-defined, slowly growing cutaneous plaque or nodule on a limb, most often in infants, children and young adults, though cases are reported across the whole age range. Bone, deep soft tissue and visceral sites are all reported and all uncommon. Maria Dabska described it in 1969 as a malignant childhood tumour, and it was renamed for its borderline behaviour and its lymphatic phenotype; the eponym and the older endovascular name both remain in use. Wide excision with clear margins is the usual treatment. Fewer than forty cases had been reported by 2018. No recurrent genetic abnormality is known: one cited source states the pathogenesis is unknown and reports a PIK3CA variant in a single patient with an overgrowth syndrome, which implicates the pathway rather than establishing a driver. The lineage question - whether the proliferating cell is lymphatic or blood vascular endothelium - is recorded as an open disagreement rather than settled.",
+    "pathophysiology": [
+      "Intralymphatic Hobnail Endothelial Proliferation",
+      "Intraluminal Papillary Tufts with Hyaline Cores",
+      "Local Invasion of Deeper Structures",
+      "Regional Lymph Node Spread"
+    ],
+    "cell_types": [
+      "lymphatic endothelial cell"
+    ],
+    "cell_type_ids": [
+      "CL:0002138"
+    ],
+    "biological_processes": [
+      "endothelial cell proliferation"
+    ],
+    "phenotypes": [
+      "Cutaneous or subcutaneous mass",
+      "Skin neoplasm",
+      "Deep or visceral lesion",
+      "Intraosseous lesion",
+      "Pain at the tumour site",
+      "Nodal or distant metastasis"
+    ],
+    "phenotype_categories": [
+      "Neoplastic"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Constitutional",
+      "Integument",
+      "Musculoskeletal",
+      "Neoplasm"
+    ],
+    "phenotype_ids": [
+      "HP:0001482",
+      "HP:0008069",
+      "HP:0100742",
+      "HP:0010622",
+      "HP:0012531"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Wide local excision",
+      "Sentinel lymph node biopsy",
+      "Curettage for intraosseous disease"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Papillary_Intralymphatic_Angioendothelioma.yaml",
+    "page_url": "../pages/disorders/Papillary_Intralymphatic_Angioendothelioma.html",
+    "num_phenotypes": 6,
+    "num_pathophysiology": 4,
+    "num_genes": 0,
+    "num_treatments": 3,
+    "causal_graph_edges": "5",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Papillary Thyroid Carcinoma",
     "disease_id": "MONDO:0005075",
     "category": "",
@@ -511113,19 +511289,19 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4619,
-  "total_subtypes": 5716,
-  "total_disorders_and_subtypes": 10335,
-  "total_unique_evidence_sources": 70493,
-  "total_unique_publications": 65566,
+  "total_disorder_pages": 4621,
+  "total_subtypes": 5717,
+  "total_disorders_and_subtypes": 10338,
+  "total_unique_evidence_sources": 70527,
+  "total_unique_publications": 65599,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 325,
-  "total_pathographs": 4614,
-  "total_unique_pathological_events": 30169,
+  "total_pathographs": 4616,
+  "total_unique_pathological_events": 30180,
   "total_modules": 247,
-  "total_research_reports": 4720,
+  "total_research_reports": 4722,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 241
+  "total_groupings": 242
 };
 window.dispatchEvent(new Event('searchDataReady'));
