@@ -123770,9 +123770,11 @@ window.searchData = [
       "Olfactory Bulb Hypoplasia"
     ],
     "cell_types": [
+      "migratory cranial neural crest cell",
       "olfactory bulb interneuron"
     ],
     "cell_type_ids": [
+      "CL:0000008",
       "CL:1001434"
     ],
     "biological_processes": [
@@ -123822,8 +123824,8 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "16",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Congenital Bilateral Absence of Vas Deferens",
@@ -138426,8 +138428,8 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 4,
     "num_treatments": 4,
-    "causal_graph_edges": "12",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "26",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Cushing's Syndrome",
@@ -149439,8 +149441,12 @@ window.searchData = [
       "Defective Respiratory Chain Complex Assembly",
       "Neuronal Energy Failure and Epileptic Encephalopathy"
     ],
-    "cell_types": [],
-    "cell_type_ids": [],
+    "cell_types": [
+      "neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0000540"
+    ],
     "biological_processes": [
       "mitochondrial translational elongation",
       "mitochondrial respiratory chain complex assembly"
@@ -149481,8 +149487,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "8",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "11",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Developmental And Epileptic Encephalopathy 46",
@@ -197348,6 +197354,132 @@ window.searchData = [
     "num_treatments": 4,
     "causal_graph_edges": "33",
     "causal_graph_longest_path": "11"
+  },
+  {
+    "name": "Fungal Discitis",
+    "disease_id": "MONDO:8000005",
+    "category": "Infectious Disease",
+    "parents": [
+      "Infectious discitis",
+      "Fungal infectious disease"
+    ],
+    "creation_date": "2026-12-10T14:43:29Z",
+    "updated_date": null,
+    "subtypes": [
+      "Candida Discitis",
+      "Aspergillus Discitis"
+    ],
+    "description": "Fungal discitis is an indolent fungal infection of the intervertebral disc and the adjacent vertebral endplates (spondylodiscitis), caused most often by Candida yeasts and by Aspergillus molds, less often by Mucorales molds, Candidozyma auris and Cryptococcus neoformans, and rarely by the dimorphic fungi Coccidioides, Blastomyces, Histoplasma, Paracoccidioides and Talaromyces and by other molds such as Scedosporium. Fungi reach the discovertebral unit by hematogenous seeding during candidemia or disseminated aspergillosis, or by direct inoculation during spinal surgery or an invasive spinal procedure. It arises mainly in hosts with a condition that predisposes to invasive fungal disease, such as immunosuppression, an indwelling central venous catheter, prolonged antibiotics, injection drug use or prior spinal surgery, although immunocompetent patients are also affected. Because it presents as weeks to months of back pain, often without fever, and resembles pyogenic or tuberculous spondylodiscitis, diagnosis is delayed and rests on MRI together with culture or histopathology of vertebral or disc tissue. Treatment requires months of antifungal therapy, with azoles such as fluconazole for Candida and voriconazole for Aspergillus, amphotericin B, or echinocandins, and with debridement, decompression or stabilization in selected patients.",
+    "pathophysiology": [
+      "Host Predisposition to Invasive Fungal Infection",
+      "Fungal Bloodstream Invasion",
+      "Hematogenous Fungal Discovertebral Seeding",
+      "Direct Inoculation During Spinal Surgery or Procedure",
+      "Fungal Disc-Endplate Infection",
+      "Granulomatous Inflammation with Tissue Necrosis",
+      "Osteoclast-Mediated Bone Resorption and Reactive Bone Formation",
+      "Vertebral Bone Destruction",
+      "Epidural and Paravertebral Extension",
+      "Fungal Lanosterol 14-alpha-Demethylation by CYP51 (Azole Target)",
+      "Fungal Ergosterol Production",
+      "Ergosterol-Dependent Fungal Plasma-Membrane Organization",
+      "Polyene Binding and Ergosterol Extraction from the Fungal Membrane",
+      "Fungal beta-1,3-Glucan Synthesis by Fks Glucan Synthase (Echinocandin Target)"
+    ],
+    "cell_types": [
+      "macrophage",
+      "epithelioid macrophage",
+      "multinucleated giant cell",
+      "neutrophil",
+      "osteoclast",
+      "osteoblast"
+    ],
+    "cell_type_ids": [
+      "CL:0000235",
+      "CL:0002150",
+      "CL:0000647",
+      "CL:0000775",
+      "CL:0000092",
+      "CL:0000062"
+    ],
+    "biological_processes": [
+      "syncytium formation by cell-cell fusion",
+      "granuloma formation",
+      "defense response to fungus",
+      "chronic inflammatory response",
+      "bone resorption",
+      "ergosterol biosynthetic process",
+      "ergosterol metabolic process",
+      "plasma membrane organization",
+      "(1->3)-beta-D-glucan biosynthetic process"
+    ],
+    "phenotypes": [
+      "Back Pain",
+      "Fever",
+      "Fungemia",
+      "Elevated Erythrocyte Sedimentation Rate",
+      "Elevated C-Reactive Protein",
+      "Abnormal Vertebral Endplates",
+      "Kyphosis",
+      "Spinal Cord Compression",
+      "Paraplegia",
+      "Spinal Epidural Abscess",
+      "Paravertebral or Psoas Abscess"
+    ],
+    "phenotype_categories": [],
+    "phenotype_hpo_categories": [
+      "Constitutional",
+      "Immune",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0003418",
+      "HP:0001945",
+      "HP:0034749",
+      "HP:0003565",
+      "HP:0011227",
+      "HP:0005106",
+      "HP:0002808",
+      "HP:0002176",
+      "HP:0010550",
+      "HP:0033181",
+      "HP:0025615"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT"
+    ],
+    "genes": [],
+    "treatments": [
+      "Fluconazole and Other Azoles for Candida Discitis",
+      "Voriconazole and Other Triazoles for Aspergillus Discitis",
+      "Amphotericin B Therapy",
+      "Echinocandin Therapy",
+      "Surgical Debridement, Decompression and Stabilization"
+    ],
+    "environmental": [
+      "Immunosuppression",
+      "Diabetes mellitus",
+      "Injection Drug Use",
+      "Prior Spinal Surgery or Spinal Procedure",
+      "Indwelling Central Venous Catheter",
+      "Prolonged Antimicrobial Therapy"
+    ],
+    "biochemical": [
+      "Erythrocyte sedimentation rate",
+      "Serum beta-D-glucan",
+      "Serum galactomannan"
+    ],
+    "source_file": "Fungal_Discitis.yaml",
+    "page_url": "../pages/disorders/Fungal_Discitis.html",
+    "num_phenotypes": 11,
+    "num_pathophysiology": 14,
+    "num_genes": 0,
+    "num_treatments": 5,
+    "causal_graph_edges": "43",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "Furunculosis",
@@ -284128,6 +284260,7 @@ window.searchData = [
       "Battery manufacture",
       "Mining",
       "E-waste recycling",
+      "Indoor firing range",
       "Lead-adulterated oral opium",
       "Lead-adulterated heroin"
     ],
@@ -284141,7 +284274,7 @@ window.searchData = [
     "num_pathophysiology": 23,
     "num_genes": 0,
     "num_treatments": 4,
-    "causal_graph_edges": "51",
+    "causal_graph_edges": "52",
     "causal_graph_longest_path": "7"
   },
   {
@@ -448265,6 +448398,82 @@ window.searchData = [
     "causal_graph_longest_path": "7"
   },
   {
+    "name": "Specific Language Impairment",
+    "disease_id": "MONDO:0000724",
+    "category": "Complex",
+    "parents": [
+      "Neurodevelopmental Disorder"
+    ],
+    "creation_date": "2026-12-10T21:00:00Z",
+    "updated_date": null,
+    "subtypes": [
+      "SLI5"
+    ],
+    "description": "Specific language impairment (SLI) is a developmental disorder in which a child fails to acquire spoken language normally despite adequate opportunity, normal hearing and nonverbal ability, and no neurological or other explanatory condition. It affects about 7% of children entering school, involves expressive and often receptive language (grammar, vocabulary, phonology), persists in a substantial share of children and is associated with later reading and academic difficulties. SLI is highly heritable and genetically complex: linkage regions on 16q (SLI1), 19q (SLI2), 13q21 (SLI3) and 7q35-q36 (SLI4) and common variants in CMIP, ATP2C2 and CNTNAP2 influence nonword repetition, a measure of phonological short-term memory, while an ancestral TM4SF20 deletion common in Southeast Asia (SLI5) causes early language delay with cerebral white matter hyperintensities. Consensus terminology now uses developmental language disorder (DLD), a broader category that drops the requirement for normal nonverbal IQ.",
+    "pathophysiology": [
+      "ATP2C2 Variation at the SLI1 Locus",
+      "CMIP Variation at the SLI1 Locus",
+      "FOXP2-Regulated CNTNAP2 Variation",
+      "Phonological Short-Term Memory Deficit",
+      "Truncated TM4SF20 Cytoplasmic Accumulation"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "phonological short-term memory",
+      "TM4SF20 plasma membrane targeting"
+    ],
+    "phenotypes": [
+      "Expressive Language Impairment",
+      "Receptive Language Impairment",
+      "Deficit in Nonword Repetition",
+      "Reading Difficulties",
+      "Social, Emotional and Behavioural Problems",
+      "Attention Deficit Hyperactivity Disorder",
+      "Early Language Delay",
+      "Cerebral White Matter Hyperintensities"
+    ],
+    "phenotype_categories": [
+      "Neurological",
+      "Behavioral"
+    ],
+    "phenotype_hpo_categories": [
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0002474",
+      "HP:0010863",
+      "HP:0002526",
+      "HP:0010522",
+      "HP:0000708",
+      "HP:0007018",
+      "HP:0000750",
+      "HP:0040328"
+    ],
+    "frequencies": [],
+    "genes": [
+      "CNTNAP2",
+      "CMIP",
+      "ATP2C2",
+      "TM4SF20",
+      "NFXL1",
+      "FOXP2"
+    ],
+    "treatments": [
+      "Speech and Language Therapy"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Specific_Language_Impairment.yaml",
+    "page_url": "../pages/disorders/Specific_Language_Impairment.html",
+    "num_phenotypes": 8,
+    "num_pathophysiology": 5,
+    "num_genes": 6,
+    "num_treatments": 1,
+    "causal_graph_edges": "12",
+    "causal_graph_longest_path": "3"
+  },
+  {
     "name": "Spermatogenic Failure 100",
     "disease_id": "MONDO:0978302",
     "category": "Mendelian",
@@ -507661,17 +507870,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4584,
-  "total_subtypes": 5685,
-  "total_disorders_and_subtypes": 10269,
-  "total_unique_evidence_sources": 69909,
-  "total_unique_publications": 65146,
+  "total_disorder_pages": 4586,
+  "total_subtypes": 5688,
+  "total_disorders_and_subtypes": 10274,
+  "total_unique_evidence_sources": 69986,
+  "total_unique_publications": 65223,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 325,
-  "total_pathographs": 4579,
-  "total_unique_pathological_events": 29987,
+  "total_pathographs": 4581,
+  "total_unique_pathological_events": 30005,
   "total_modules": 247,
-  "total_research_reports": 4694,
+  "total_research_reports": 4696,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 231
