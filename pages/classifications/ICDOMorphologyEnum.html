@@ -1,407 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ICD-O Morphology Classification - dismech</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
-    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <style>
-                :root {
-            /* Canonical dismech editorial palette — single source of truth.
-               Included by all page templates via Jinja2 include. */
-            --teal: #00838f;
-            --teal-mid: #008c99;
-            --teal-light: #a6ecf2;
-            --teal-50: #e8f6f8;
-            --gray-50: #f9fafb;
-            --gray-100: #f3f4f6;
-            --gray-200: #e5e7eb;
-            --gray-300: #d1d5db;
-            --gray-500: #6b7280;
-            --gray-600: #4b5563;
-            --gray-700: #374151;
-            --gray-800: #1f2937;
-            --gray-900: #111827;
-            --font: 'Lora', Georgia, 'Times New Roman', serif;
-            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
-            --max-width: 960px;
-            /* Legacy aliases */
-            --primary: var(--teal);
-            --primary-light: #0eb5c3;
-            --primary-dark: #006e79;
-            --secondary: #6366f1;
-            --bg: var(--gray-50);
-            --card-bg: #ffffff;
-            --card: #ffffff;
-            --text: var(--gray-800);
-            --text-muted: var(--gray-600);
-            --border: var(--gray-200);
-            --accent: var(--teal);
-            --accent-orange: #f59e0b;
-            --accent-rose: #f43f5e;
-            --accent-violet: #8b5cf6;
-            --accent-sky: #0ea5e9;
-            --tree-border: var(--teal-light);
-            --chip-bg: #e0f2fe;
-            --chip-text: #0369a1;
-            --banner-bg: #fef3c7;
-            --banner-border: #f59e0b;
-            --banner-text: #92400e;
-        }
-                /* Reader-facing AI-curation / not-medical-advice disclaimer.
-           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
-           (grey, not amber) so it reads as distinct from the pre-alpha
-           ".notice-banner" it may sit alongside. Palette variables carry literal
-           fallbacks so this partial also renders correctly in templates that do
-           not include _palette.css.j2. */
-        .dismech-disclaimer {
-            /* Flex rather than an absolutely positioned button: the dismiss
-               control stays in flow, so it can never overlap the text however
-               the bar wraps on a narrow screen. */
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            width: 100%;
-            box-sizing: border-box;
-            margin: 0;
-            padding: 10px 16px;
-            background: var(--gray-100, #f3f4f6);
-            color: var(--gray-700, #374151);
-            border-bottom: 1px solid var(--gray-300, #d1d5db);
-            font-family: inherit;
-            font-size: 0.85rem;
-            line-height: 1.5;
-            text-align: center;
-        }
-
-        /* `display: flex` above outranks the UA rule for the `hidden`
-           attribute, so dismissal needs this to actually hide the bar. */
-        .dismech-disclaimer[hidden] {
-            display: none;
-        }
-
-        .dismech-disclaimer p {
-            flex: 1 1 auto;
-            min-width: 0;
-            max-width: var(--max-width, 960px);
-            margin: 0 auto;
-        }
-
-        .dismech-disclaimer strong {
-            color: var(--gray-900, #111827);
-        }
-
-        .dismech-disclaimer a {
-            color: var(--primary, #00838f);
-            text-decoration: underline;
-        }
-
-        /* Hidden until the script confirms it can act on a click, so a reader
-           without JavaScript is never shown a dead control. */
-        .dismech-disclaimer-dismiss {
-            display: none;
-        }
-
-        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
-            display: flex;
-            flex: 0 0 auto;
-            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
-               rightmost ~33px of every page that embeds the annotation client
-               (disorder.html.j2, module.html.j2) and swallows clicks there. The
-               offset is applied on every surface for consistency; it is only
-               whitespace on the pages without the client. Measured in headless
-               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
-            margin-right: 28px;
-            align-items: center;
-            justify-content: center;
-            width: 28px;
-            height: 28px;
-            padding: 0;
-            border: 0;
-            border-radius: 4px;
-            background: none;
-            color: inherit;
-            font: inherit;
-            font-size: 1.15rem;
-            line-height: 1;
-            cursor: pointer;
-        }
-
-        .dismech-disclaimer-dismiss:hover {
-            background: var(--gray-300, #d1d5db);
-        }
-
-        .dismech-disclaimer-dismiss:focus-visible {
-            outline: 2px solid var(--primary, #00838f);
-            outline-offset: 2px;
-        }
-
-        /* The button's footprint (28px wide + 28px clearance) sits only on the
-           right, so the centred text lands about half that left of true centre.
-           Mirroring the footprint fixes it, but costs the same width again — so
-           it is only applied where there is room to spare. Below this, a small
-           optical offset beats losing 56px of text width on a phone. */
-        @media (min-width: 900px) {
-            .dismech-disclaimer.is-dismissible::before {
-                content: "";
-                flex: 0 0 auto;
-                width: 28px;
-                margin-left: 28px;
-            }
-        }
-
-        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
-           be dismissed for the session; this cannot, so the page never ends up
-           carrying no disclaimer at all. */
-        .dismech-disclaimer-footer {
-            margin-top: 8px;
-            font-size: 0.8rem;
-            color: var(--gray-600, #4b5563);
-        }
-
-        /* `p.` is load-bearing. Both templates that use this partial also define
-           `.page-footer a` (teal, no underline) — equal specificity, but declared
-           thousands of lines later, so it would win. The extra type selector puts
-           this rule ahead of it. */
-        p.dismech-disclaimer-footer a {
-            color: inherit;
-            text-decoration: underline;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            font-family: var(--font);
-            background: #fff;
-            color: var(--gray-800);
-            line-height: 1.7;
-        }
-
-        a {
-            color: var(--accent);
-            text-decoration: none;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        /* Sticky nav */
-        .container {
-            max-width: var(--max-width);
-            margin: 0 auto;
-            padding: 24px;
-        }
-
-        .breadcrumb {
-            margin-bottom: 16px;
-            font-size: 0.9rem;
-        }
-
-        .breadcrumb a {
-            color: var(--primary);
-        }
-
-        .breadcrumb span {
-            color: var(--text-muted);
-        }
-
-        .page-header {
-            background: var(--teal-50);
-            border: 1px solid var(--gray-200);
-            padding: 2.5rem 2rem 2rem;
-            border-radius: 12px;
-            margin-bottom: 24px;
-        }
-
-        .page-header::before { display: none; }
-
-        .page-header h1 {
-            font-size: 2.2rem;
-            font-weight: 700;
-            color: var(--teal);
-            margin-bottom: 12px;
-            letter-spacing: -0.02em;
-            line-height: 1.15;
-        }
-
-        .page-header p {
-            position: relative;
-            max-width: 820px;
-            color: var(--gray-700);
-        }
-
-        .header-meta {
-            margin-top: 14px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .chip {
-            display: inline-flex;
-            align-items: center;
-            border-radius: 999px;
-            padding: 5px 10px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            background: rgba(0, 131, 143, 0.1);
-            color: var(--teal);
-            border: 1px solid var(--teal-light);
-        }
-
-        .summary-card {
-            background: var(--card);
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            padding: 24px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-            margin-bottom: 20px;
-        }
-
-        .section-title {
-            font-size: 0.78rem;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            color: var(--text-muted);
-            margin-bottom: 10px;
-        }
-
-        .section-copy {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-        }
-
-        .tree {
-            list-style: none;
-            padding-left: 0;
-            margin: 0;
-        }
-
-        .node {
-            margin: 12px 0;
-            padding: 18px 20px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-        }
-
-        .node-row {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .node-name {
-            font-weight: 700;
-            color: var(--text);
-        }
-
-        .node-key {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            background: #ecfeff;
-            border-radius: 999px;
-            padding: 3px 9px;
-        }
-
-        .node-body {
-            margin-top: 12px;
-        }
-
-        .node-desc {
-            margin-top: 8px;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-        }
-
-        .linkout {
-            display: inline-flex;
-            align-items: center;
-            padding: 4px 9px;
-            border-radius: 999px;
-            background: var(--chip-bg);
-            color: var(--chip-text);
-            font-size: 0.8rem;
-            font-weight: 700;
-        }
-
-        .dismech-link {
-            background: #ecfccb;
-            color: #3f6212;
-        }
-
-        .children {
-            list-style: none;
-            padding-left: 18px;
-            margin: 12px 0 0;
-            border-left: 2px solid var(--tree-border);
-        }
-
-        .disorders {
-            list-style: none;
-            padding-left: 0;
-            margin: 12px 0 0;
-            display: grid;
-            gap: 8px;
-        }
-
-        .disorders li {
-            font-size: 0.95rem;
-        }
-
-        .disorder-link {
-            display: inline-flex;
-            align-items: center;
-            padding: 6px 10px;
-            background: #f0fdfa;
-            border: 1px solid var(--border);
-            border-radius: 999px;
-            color: var(--primary-dark);
-            font-weight: 600;
-        }
-
-        .disorder-link:hover {
-            text-decoration: none;
-            border-color: var(--primary-light);
-        }
-
-        @media (max-width: 720px) {
-            .container {
-                padding: 16px;
-            }
-
-            .page-header {
-                padding: 32px 24px;
-            }
-
-            .page-header h1 {
-                font-size: 1.8rem;
-            }
-        }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ICD-O Morphology Classification - dismech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/classification.css?v=9eb8bf494e">
 </head>
 <body>
-    
 <aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
-    <p>
-        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+<p>
+<strong>AI-curated research resource &mdash; not medical advice.</strong>
         DisMech content is generated and maintained by AI curation agents under human
         review, from publicly accessible literature and curated biomedical knowledge
         resources. Nothing here is intended to inform medical diagnosis or treatment.
-        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
-    </p>
-    <button type="button" class="dismech-disclaimer-dismiss"
+<a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+</p>
+<button type="button" class="dismech-disclaimer-dismiss"
             aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
-        <span aria-hidden="true">&times;</span>
-    </button>
+<span aria-hidden="true">&times;</span>
+</button>
 </aside>
-
 <script>
     (function () {
         var KEY = 'dismech-disclaimer-dismissed';
@@ -430,9 +51,9 @@
         });
     })();
 </script>
-    
 
-    <style>
+
+<style>
     nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
         position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
         backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
@@ -474,64 +95,64 @@
     }
 </style>
 <nav class="dm-nav" aria-label="Site">
-    <div class="dm-nav-inner">
-        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
-        <ul class="dm-nav-links">
-            <li><a href="../../app/index.html">Browse</a></li>
-            <li>
-                <details class="dm-nav-menu active">
-                    <summary>Disorders</summary>
-                    <ul class="dm-nav-panel">
-                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
-                        <li><a href="../../pages/classifications/index.html" class="active" aria-current="true">Classifications</a></li>
-                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li>
-                <details class="dm-nav-menu">
-                    <summary>Mechanisms</summary>
-                    <ul class="dm-nav-panel">
-                        <li><a href="../../pages/modules/index.html">Modules</a></li>
-                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
-                        <li><a href="../../pages/genes/index.html">Genes</a></li>
-                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
-                        <li><a href="../../app/models/index.html">Computational models</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li>
-                <details class="dm-nav-menu">
-                    <summary>Research</summary>
-                    <ul class="dm-nav-panel">
-                        <li><a href="../../pages/research/index.html">Research reports</a></li>
-                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
-                        <li><a href="../../pages/projects/index.html">Projects</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li>
-                <details class="dm-nav-menu">
-                    <summary>Data</summary>
-                    <ul class="dm-nav-panel">
-                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
-                        <li><a href="../../downloads/index.html">Downloads</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li>
-                <details class="dm-nav-menu">
-                    <summary>Docs</summary>
-                    <ul class="dm-nav-panel">
-                        <li><a href="../../details/index.html">Documentation</a></li>
-                        <li><a href="../../contributing/index.html">How to contribute</a></li>
-                        <li><a href="../../elements/index.html">Schema</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
-        </ul>
-    </div>
+<div class="dm-nav-inner">
+<a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+<ul class="dm-nav-links">
+<li><a href="../../app/index.html">Browse</a></li>
+<li>
+<details class="dm-nav-menu active">
+<summary>Disorders</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+<li><a href="../../pages/classifications/index.html" class="active" aria-current="true">Classifications</a></li>
+<li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Mechanisms</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../pages/modules/index.html">Modules</a></li>
+<li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+<li><a href="../../pages/genes/index.html">Genes</a></li>
+<li><a href="../../pages/models/index.html">Runnable models</a></li>
+<li><a href="../../app/models/index.html">Computational models</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Research</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../pages/research/index.html">Research reports</a></li>
+<li><a href="../../app/discussions/index.html">Discussions</a></li>
+<li><a href="../../pages/projects/index.html">Projects</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Data</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+<li><a href="../../downloads/index.html">Downloads</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Docs</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../details/index.html">Documentation</a></li>
+<li><a href="../../contributing/index.html">How to contribute</a></li>
+<li><a href="../../elements/index.html">Schema</a></li>
+</ul>
+</details>
+</li>
+<li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+</ul>
+</div>
 </nav>
 <script>
     (function () {
@@ -552,1176 +173,574 @@
         });
     })();
 </script>
-
-    <div class="container">
-        <div class="breadcrumb">
-            <a href="../../app/index.html">Browse All</a>
-            <span> / </span>
-            <a href="index.html">Classifications</a>
-            <span> / </span>
-            <span>ICD-O Morphology Classification</span>
-        </div>
-
-        <header class="page-header">
-            <h1>ICD-O Morphology Classification</h1>
-            
-            <p>Histological/morphological classification of cancers based on ICD-O morphology axis. Applies only to neoplastic diseases. Single-inheritance hierarchy.</p>
-            
-            <div class="header-meta">
-                <span class="chip">Schema enum: ICDOMorphologyEnum</span>
-                
-                <span class="chip">Schema source: https://w3id.org/monarch-initiative/dismech/classifications/icdo_morphology</span>
-                
-            </div>
-        </header>
-
-        
-        <section class="summary-card">
-            <div class="section-title">Schema Enum Description</div>
-            <div class="section-copy">ICD-O morphology axis classification for cancer subtypes. Values link to NCI Thesaurus for formal definitions.
+<div class="container">
+<div class="breadcrumb">
+<a href="../../app/index.html">Browse All</a>
+<span> / </span>
+<a href="index.html">Classifications</a>
+<span> / </span>
+<span>ICD-O Morphology Classification</span>
+</div>
+<header class="page-header">
+<h1>ICD-O Morphology Classification</h1>
+<p>Histological/morphological classification of cancers based on ICD-O morphology axis. Applies only to neoplastic diseases. Single-inheritance hierarchy.</p>
+<div class="header-meta">
+<span class="chip">Schema enum: ICDOMorphologyEnum</span>
+<span class="chip">Schema source: https://w3id.org/monarch-initiative/dismech/classifications/icdo_morphology</span>
+</div>
+</header>
+<section class="summary-card">
+<div class="section-title">Schema Enum Description</div>
+<div class="section-copy">ICD-O morphology axis classification for cancer subtypes. Values link to NCI Thesaurus for formal definitions.
 This is a coarse histogenetic vocabulary, not a slot for four-digit ICD-O codes. Two rules govern it.
 Granularity (the lump/split rule): a value names a morphology *family*, not an individual tumour entity. A family earns its own value when the knowledge base holds neoplastic entries that no existing value can hold correctly, and when it is a top-level morphology group in ICD-O / the WHO classification. A sub-family is split out of its parent only when it dominates curation practice — which is why ``Adenocarcinoma`` and ``Squamous Cell Carcinoma`` sit beside ``Carcinoma``, and ``Multiple Myeloma`` beside ``Plasma Cell Neoplasm``, while single entities (glomus tumour, chordoma, GIST) are held by their family rather than given a value of their own.
 Behaviour: this axis names the morphology family, and most values are behaviour-neutral — ``Nerve Sheath Neoplasm`` and ``Pericytic Neoplasm`` cover benign and malignant members alike. Where ICD-O itself splits a family on behaviour, the values follow it (``Adenoma`` vs ``Adenocarcinoma``). Do not read malignancy into a value that does not assert it. A first-class behaviour slot (the ICD-O ``/0``-``/3`` digit) and a place for the four-digit code itself remain open on monarch-initiative/dismech#7548.
 When no value fits, omit ``icdo_morphology`` and record why in the entry&#39;s ``notes`` or a ``CURATION_TODO`` discussion. There is deliberately no ``Other`` value: the omissions are the signal that tells us which family to add next, and this expansion was driven by exactly those notes.</div>
-        </section>
-        
-
-        <ul class="tree">
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Carcinoma</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C2916" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Cancer arising from epithelial cells</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/ALK-Rearranged_Non-Small_Cell_Lung_Cancer.html">ALK-Rearranged Non-Small Cell Lung Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Adenoid_Cystic_Carcinoma.html">Adenoid Cystic Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Aflatoxin-Related_Hepatocellular_Carcinoma.html">Aflatoxin-Related Hepatocellular Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Anal_Canal_Carcinoma.html">Anal Canal Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Anaplastic_Thyroid_Carcinoma.html">Anaplastic Thyroid Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Arsenic-Related_Cancers.html">Arsenic-Related Cancers</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/BRAF_V600E-Mutant_Non-Small_Cell_Lung_Cancer.html">BRAF V600E-Mutant Non-Small Cell Lung Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/BRAF-Mutant_Papillary_Thyroid_Cancer.html">BRAF-Mutant Papillary Thyroid Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Basal_Cell_Carcinoma.html">Basal Cell Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Bladder_Urothelial_Carcinoma.html">Bladder Urothelial Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Breast_Carcinoma.html">Breast Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Cervical_Cancer.html">Cervical Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Choroid_Plexus_Carcinoma.html">Choroid Plexus Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Chromophobe_Renal_Cell_Carcinoma.html">Chromophobe Renal Cell Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Clear_Cell_Renal_Cell_Carcinoma.html">Clear Cell Renal Cell Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/EGFR-Mutant_Non-Small_Cell_Lung_Cancer.html">EGFR-Mutant Non-Small Cell Lung Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/FGFR-Altered_Urothelial_Carcinoma.html">FGFR-Altered Urothelial Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Familial_Nonmedullary_Thyroid_Carcinoma.html">Familial Nonmedullary Thyroid Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Fibrolamellar_Hepatocellular_Carcinoma.html">Fibrolamellar Hepatocellular Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Hepatocellular_Carcinoma.html">Hepatocellular Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/KRAS_G12C-Mutant_Non-Small_Cell_Lung_Cancer.html">KRAS G12C-Mutant Non-Small Cell Lung Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Lung_Carcinoma.html">Lung Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/MET_Exon_14_Skipping_Non-Small_Cell_Lung_Cancer.html">MET Exon 14 Skipping Non-Small Cell Lung Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Medullary_Thyroid_Carcinoma.html">Medullary Thyroid Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Merkel_Cell_Carcinoma.html">Merkel Cell Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mucoepidermoid_Carcinoma.html">Mucoepidermoid Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/NTRK_Fusion-Positive_Cancer.html">NTRK Fusion-Positive Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/NUT_Carcinoma.html">NUT Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Non-Small_Cell_Lung_Cancer.html">Non-Small Cell Lung Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Papillary_Thyroid_Carcinoma.html">Papillary Thyroid Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/RET_Fusion-Positive_Thyroid_Cancer.html">RET Fusion-Positive Thyroid Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/RET-Rearranged_Non-Small_Cell_Lung_Cancer.html">RET-Rearranged Non-Small Cell Lung Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/ROS1-Rearranged_Non-Small_Cell_Lung_Cancer.html">ROS1-Rearranged Non-Small Cell Lung Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Renal_Cell_Carcinoma.html">Renal Cell Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Salivary_Gland_Polymorphous_Adenocarcinoma.html">Salivary Gland Polymorphous Adenocarcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Sinonasal_Undifferentiated_Carcinoma.html">Sinonasal Undifferentiated Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Thymic_Carcinoma.html">Thymic Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Thymic_Neuroendocrine_Carcinoma.html">Thymic Neuroendocrine Carcinoma</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Adenocarcinoma</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C2852" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Carcinoma arising from glandular epithelium</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/BRAF_V600E-Mutant_Colorectal_Cancer.html">BRAF V600E-Mutant Colorectal Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/BRCA-Mutant_Prostate_Cancer.html">BRCA-Mutant Prostate Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Cervical_Adenocarcinoma.html">Cervical Adenocarcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Cholangiocarcinoma.html">Cholangiocarcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/EBV-Associated_Gastric_Cancer.html">EBV-Associated Gastric Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/ER-Positive_Breast_Cancer.html">ER-Positive Breast Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Endometrial_Carcinoma.html">Endometrial Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Endometrial_Endometrioid_Adenocarcinoma.html">Endometrial Endometrioid Adenocarcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Esophageal_Adenocarcinoma.html">Esophageal Adenocarcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Ethmoid_Sinus_Adenocarcinoma.html">Ethmoid Sinus Adenocarcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/FGFR-Altered_Cholangiocarcinoma.html">FGFR-Altered Cholangiocarcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Fallopian_Tube_Cancer.html">Fallopian Tube Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Gallbladder_Cancer.html">Gallbladder Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Gastric_Adenocarcinoma.html">Gastric Adenocarcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Gastric_Cancer_H._pylori_Associated.html">Gastric Cancer H. pylori Associated</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/HER2-Positive_Breast_Cancer.html">HER2-Positive Breast Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/HER2-Positive_Colorectal_Cancer.html">HER2-Positive Colorectal Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/HER2-Positive_Gastric_Cancer.html">HER2-Positive Gastric Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/IDH-Mutant_Cholangiocarcinoma.html">IDH-Mutant Cholangiocarcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/MSI-High_Colorectal_Cancer.html">MSI-High Colorectal Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/MSI-High_Endometrial_Cancer.html">MSI-High Endometrial Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Ovarian_Endometrioid_Carcinoma.html">Ovarian Endometrioid Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Ovarian_Mucinous_Carcinoma.html">Ovarian Mucinous Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/PIK3CA-Mutant_Breast_Cancer.html">PIK3CA-Mutant Breast Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Pancreatic_Ductal_Adenocarcinoma.html">Pancreatic Ductal Adenocarcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Parathyroid_Gland_Carcinoma.html">Parathyroid Gland Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Prostate_Adenocarcinoma.html">Prostate Adenocarcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Thyroid_Follicular_Carcinoma.html">Thyroid Follicular Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Triple-Negative_Breast_Cancer.html">Triple-Negative Breast Cancer</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Squamous Cell Carcinoma</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C2929" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Carcinoma arising from squamous epithelium</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Cervical_Squamous_Cell_Carcinoma.html">Cervical Squamous Cell Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Cutaneous_Squamous_Cell_Carcinoma.html">Cutaneous Squamous Cell Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Esophageal_Squamous_Cell_Carcinoma.html">Esophageal Squamous Cell Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/HPV-Negative_Head_and_Neck_Cancer.html">HPV-Negative Head and Neck Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/HPV-Positive_Head_and_Neck_Cancer.html">HPV-Positive Head and Neck Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Laryngeal_Squamous_Cell_Carcinoma.html">Laryngeal Squamous Cell Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Nasopharyngeal_Carcinoma.html">Nasopharyngeal Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Oral_Cavity_Squamous_Cell_Carcinoma.html">Oral Cavity Squamous Cell Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Paranasal_Sinus_Squamous_Cell_Carcinoma.html">Paranasal Sinus Squamous Cell Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Penile_Cancer.html">Penile Cancer</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Squamous_Cell_Carcinoma_of_Penis.html">Squamous Cell Carcinoma of Penis</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Sarcoma</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C9118" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Cancer arising from mesenchymal tissue</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Alveolar_Rhabdomyosarcoma.html">Alveolar Rhabdomyosarcoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/CIC-Rearranged_Sarcoma.html">CIC-Rearranged Sarcoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Chondrosarcoma.html">Chondrosarcoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Clear_Cell_Sarcoma.html">Clear Cell Sarcoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Clear_Cell_Sarcoma_of_Kidney.html">Clear Cell Sarcoma of Kidney</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Dermatofibrosarcoma_Protuberans.html">Dermatofibrosarcoma Protuberans</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Desmoplastic_Small_Round_Cell_Tumor.html">Desmoplastic Small Round Cell Tumor</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Ectomesenchymoma.html">Ectomesenchymoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Embryonal_Rhabdomyosarcoma.html">Embryonal Rhabdomyosarcoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Epithelioid_Hemangioendothelioma.html">Epithelioid Hemangioendothelioma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Epithelioid_Sarcoma.html">Epithelioid Sarcoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Ewing_Sarcoma.html">Ewing Sarcoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Fibrosarcoma.html">Fibrosarcoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Gastrointestinal_Stromal_Tumor.html">Gastrointestinal Stromal Tumor</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Kaposi_Sarcoma.html">Kaposi Sarcoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Kidney_Sarcoma.html">Kidney Sarcoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Leiomyosarcoma.html">Leiomyosarcoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Liposarcoma.html">Liposarcoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Low-Grade_Fibromyxoid_Sarcoma.html">Low-Grade Fibromyxoid Sarcoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Malignant_Peripheral_Nerve_Sheath_Tumor.html">Malignant Peripheral Nerve Sheath Tumor</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Myxoid_Pleomorphic_Liposarcoma.html">Myxoid Pleomorphic Liposarcoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/NFATC2-Rearranged_Sarcoma.html">NFATC2-Rearranged Sarcoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Sarcoma_Of_Cervix_Uteri.html">Sarcoma Of Cervix Uteri</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Sarcoma_with_BCOR_Genetic_Alterations.html">Sarcoma with BCOR Genetic Alterations</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Synovial_Sarcoma.html">Synovial Sarcoma</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Leukemia</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3161" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Cancer of blood-forming tissues</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Acute_Erythroid_Leukemia.html">Acute Erythroid Leukemia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Acute_Lymphoblastic_Leukemia.html">Acute Lymphoblastic Leukemia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Acute_Megakaryoblastic_Leukemia.html">Acute Megakaryoblastic Leukemia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Acute_Myeloid_Leukemia_with_CEBPA_Somatic_Mutations.html">Acute Myeloid Leukemia with CEBPA Somatic Mutations</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Acute_Myeloid_Leukemia,_Core_Binding_Factor.html">Acute Myeloid Leukemia, Core Binding Factor</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Acute_Myeloid_Leukemia,_FLT3-Mutated.html">Acute Myeloid Leukemia, FLT3-Mutated</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Acute_Myeloid_Leukemia,_IDH-Mutated.html">Acute Myeloid Leukemia, IDH-Mutated</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Acute_Myeloid_Leukemia,_NPM1-Mutated.html">Acute Myeloid Leukemia, NPM1-Mutated</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Acute_Promyelocytic_Leukemia,_PML-RARA.html">Acute Promyelocytic Leukemia, PML-RARA</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Blastic_Plasmacytoid_Dendritic_Cell_Neoplasm.html">Blastic Plasmacytoid Dendritic Cell Neoplasm</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Chronic_Lymphocytic_Leukemia.html">Chronic Lymphocytic Leukemia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Chronic_Myeloid_Leukemia,_BCR-ABL1_Positive.html">Chronic Myeloid Leukemia, BCR-ABL1 Positive</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Chronic_Myelomonocytic_Leukemia.html">Chronic Myelomonocytic Leukemia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Hairy_Cell_Leukemia.html">Hairy Cell Leukemia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Juvenile_Myelomonocytic_Leukemia.html">Juvenile Myelomonocytic Leukemia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mixed_Phenotype_Acute_Leukemia.html">Mixed Phenotype Acute Leukemia</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Lymphoma</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3208" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Cancer of the lymphatic system</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Adult_T-Cell_Leukemia_Lymphoma.html">Adult T-Cell Leukemia/Lymphoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Burkitt_Lymphoma.html">Burkitt Lymphoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Diffuse_Large_B-Cell_Lymphoma.html">Diffuse Large B-Cell Lymphoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Follicular_Lymphoma.html">Follicular Lymphoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Gastrointestinal_Lymphoma.html">Gastrointestinal Lymphoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Heavy_Chain_Disease.html">Heavy Chain Disease</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Hepatosplenic_T-cell_Lymphoma.html">Hepatosplenic T-cell Lymphoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Lymphoma.html">Lymphoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Lymphomatoid_Granulomatosis.html">Lymphomatoid Granulomatosis</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mantle_Cell_Lymphoma.html">Mantle Cell Lymphoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mycosis_Fungoides.html">Mycosis Fungoides</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Peripheral_T-Cell_Lymphoma.html">Peripheral T-Cell Lymphoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Primary_Central_Nervous_System_Lymphoma.html">Primary Central Nervous System Lymphoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Primary_Cutaneous_Aggressive_Epidermotropic_CD8+_T-cell_Lymphoma.html">Primary Cutaneous Aggressive Epidermotropic CD8+ T-cell Lymphoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Primary_Tonsillar_Lymphoma.html">Primary_Tonsillar_Lymphoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Sezary_Syndrome.html">Sezary Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Splenic_Marginal_Zone_Lymphoma.html">Splenic Marginal Zone Lymphoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Subcutaneous_Panniculitis-like_T-cell_Lymphoma.html">Subcutaneous Panniculitis-like T-cell Lymphoma</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Multiple Myeloma</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3242" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Cancer of plasma cells</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Multiple_Myeloma.html">Multiple Myeloma</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Melanoma</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3224" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Cancer arising from melanocytes</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/BRAF_V600_Mutant_Melanoma.html">BRAF V600 Mutant Melanoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Cutaneous_Melanoma.html">Cutaneous Melanoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/KIT_Mutant_Melanoma.html">KIT Mutant Melanoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Melanoma_in_Congenital_Melanocytic_Nevus.html">Melanoma_in_Congenital_Melanocytic_Nevus</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/NRAS_Mutant_Melanoma.html">NRAS Mutant Melanoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Ocular_Melanoma.html">Ocular Melanoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Uveal_Melanoma.html">Uveal Melanoma</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Glioma</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3059" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Cancer arising from glial cells</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Diffuse_Astrocytoma.html">Diffuse Astrocytoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Diffuse_Midline_Glioma,_H3_K27-Altered.html">Diffuse Midline Glioma, H3 K27-Altered</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Ependymoma.html">Ependymoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Glioblastoma,_IDH-Wildtype.html">Glioblastoma, IDH-Wildtype</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Glioma.html">Glioma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/IDH-Mutant_Astrocytoma.html">IDH-Mutant Astrocytoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/IDH-Mutant_and_1p_19q-Codeleted_Oligodendroglioma.html">IDH-Mutant and 1p/19q-Codeleted Oligodendroglioma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Pilocytic_Astrocytoma.html">Pilocytic Astrocytoma</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Embryonal Neoplasm</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3264" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Cancer arising from embryonic tissue</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Cribriform_Neuroepithelial_Tumor.html">Cribriform Neuroepithelial Tumor</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Ganglioneuroblastoma.html">Ganglioneuroblastoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Hepatoblastoma.html">Hepatoblastoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Medulloblastoma.html">Medulloblastoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Medulloblastoma,_SHH-Activated.html">Medulloblastoma, SHH-Activated</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Medulloblastoma,_WNT-Activated.html">Medulloblastoma, WNT-Activated</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Melanotic_Neuroectodermal_Tumor_of_Infancy.html">Melanotic Neuroectodermal Tumor of Infancy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Neuroblastoma.html">Neuroblastoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Pineoblastoma.html">Pineoblastoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Pituitary_Blastoma.html">Pituitary Blastoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Retinoblastoma.html">Retinoblastoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Rhabdoid_Tumor.html">Rhabdoid Tumor</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Rhabdoid_Tumor_Predisposition_Syndrome_1.html">Rhabdoid Tumor Predisposition Syndrome 1</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Rhabdoid_Tumor_Predisposition_Syndrome_2.html">Rhabdoid Tumor Predisposition Syndrome 2</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Wilms_Tumor.html">Wilms Tumor</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Adenoma</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C2855" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Benign neoplasm of glandular epithelium; the benign counterpart of Adenocarcinoma</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Adrenal_Cortex_Adenoma.html">Adrenal Cortex Adenoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/GNAS-related_pituitary_adenoma_3.html">GNAS-related pituitary adenoma 3</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Pancreatic_Mucinous_Cystadenoma.html">Pancreatic Mucinous Cystadenoma</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Trophoblastic Tumor</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3422" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Neoplasm of trophoblastic cells, gestational or non-gestational</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Choriocarcinoma.html">Choriocarcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Gestational_Trophoblastic_Neoplasm.html">Gestational Trophoblastic Neoplasm</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Mesothelial Neoplasm</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3786" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Neoplasm arising from the mesothelium lining the pleura, peritoneum, pericardium or tunica vaginalis</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Malignant_Mesothelioma.html">Malignant Mesothelioma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Malignant_Peritoneal_Mesothelioma.html">Malignant Peritoneal Mesothelioma</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Pericytic Neoplasm</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C6528" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Mesenchymal neoplasm arising from the perivascular (pericytic) cells of connective and soft tissue</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Glomus_Tumor.html">Glomus Tumor</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Infantile_Myofibromatosis.html">Infantile_Myofibromatosis</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Nerve Sheath Neoplasm</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C4972" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Neoplasm arising from the cells of the peripheral nerve sheath</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Granular_Cell_Tumor.html">Granular Cell Tumor</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Malignant_Melanotic_Nerve_Sheath_Tumor.html">Malignant Melanotic Nerve Sheath Tumor</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Neurofibroma.html">Neurofibroma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Perineurioma.html">Perineurioma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Schwannoma.html">Schwannoma</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Meningioma</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3230" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Neoplasm of meningothelial (arachnoidal) cells</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Meningioma.html">Meningioma</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Germ Cell Tumor</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3708" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Gonadal or extragonadal neoplasm originating from germ cells</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Embryonal_Carcinoma.html">Embryonal Carcinoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Malignant_Germ_Cell_Tumor_of_Ovary.html">Malignant Germ Cell Tumor of Ovary</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Malignant_Non-Dysgerminomatous_Germ_Cell_Tumor_Of_Ovary.html">Malignant Non-Dysgerminomatous Germ Cell Tumor Of Ovary</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mixed_Germ_Cell_Tumor.html">Mixed Germ Cell Tumor</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Sacrococcygeal_Teratoma.html">Sacrococcygeal Teratoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Testicular_Germ_Cell_Tumor.html">Testicular Germ Cell Tumor</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Testicular_Seminoma.html">Testicular Seminoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Yolk_Sac_Tumor.html">Yolk Sac Tumor</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Sex Cord-Stromal Tumor</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3794" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Neoplasm of the gonadal sex cord and stromal cells (granulosa, Sertoli, Leydig, fibroblast)</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Adult_Granulosa_Cell_Tumor_of_Ovary.html">Adult Granulosa Cell Tumor of Ovary</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Testicular_Sex_Cord-Stromal_Neoplasm.html">Testicular Sex Cord-Stromal Neoplasm</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Neuroendocrine Neoplasm</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3809" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Neoplasm of cells showing neuroendocrine differentiation</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Non-functional_Pancreatic_Neuroendocrine_Tumor.html">Non-functional Pancreatic Neuroendocrine Tumor</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Pacak-Zhuang_syndrome.html">Pacak-Zhuang syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Pancreatic_Neuroendocrine_Tumor.html">Pancreatic Neuroendocrine Tumor</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Pheochromocytoma_and_Paraganglioma.html">Pheochromocytoma and Paraganglioma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Pituitary_Tumor.html">Pituitary Tumor</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Small_Cell_Lung_Cancer.html">Small Cell Lung Cancer</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Plasma Cell Neoplasm</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C4665" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Clonal proliferation of immunoglobulin-secreting plasma cells</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/POEMS_Syndrome.html">POEMS Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Plasma_Cell_Neoplasm.html">Plasma Cell Neoplasm</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Myeloproliferative Neoplasm</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C4345" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Clonal myeloid neoplasm with effective but excessive production of one or more mature blood cell lineages</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Essential_Thrombocythemia.html">Essential Thrombocythemia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Myeloproliferative_Neoplasm,_Unclassifiable.html">Myeloproliferative Neoplasm, Unclassifiable</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Polycythemia_Vera.html">Polycythemia Vera</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Primary_Myelofibrosis.html">Primary Myelofibrosis</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Myelodysplastic Syndrome</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3247" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Clonal myeloid neoplasm characterised by dysplasia and ineffective haematopoiesis</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Myelodysplastic_Syndrome.html">Myelodysplastic Syndrome</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">Histiocytic and Dendritic Cell Neoplasm</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C9294" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Neoplasm of histiocytes and accessory/dendritic cells</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Erdheim-Chester_Disease.html">Erdheim-Chester Disease</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Histiocytic_Sarcoma.html">Histiocytic Sarcoma</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Langerhans_Cell_Histiocytosis.html">Langerhans Cell Histiocytosis</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Rosai-Dorfman_Disease.html">Rosai-Dorfman Disease</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-        </ul>
-    </div>
+</section>
+<ul class="tree">
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Carcinoma</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C2916" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Cancer arising from epithelial cells</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/ALK-Rearranged_Non-Small_Cell_Lung_Cancer.html">ALK-Rearranged Non-Small Cell Lung Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/Adenoid_Cystic_Carcinoma.html">Adenoid Cystic Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Aflatoxin-Related_Hepatocellular_Carcinoma.html">Aflatoxin-Related Hepatocellular Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Anal_Canal_Carcinoma.html">Anal Canal Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Anaplastic_Thyroid_Carcinoma.html">Anaplastic Thyroid Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Arsenic-Related_Cancers.html">Arsenic-Related Cancers</a></li>
+<li><a class="disorder-link" href="../disorders/BRAF_V600E-Mutant_Non-Small_Cell_Lung_Cancer.html">BRAF V600E-Mutant Non-Small Cell Lung Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/BRAF-Mutant_Papillary_Thyroid_Cancer.html">BRAF-Mutant Papillary Thyroid Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/Basal_Cell_Carcinoma.html">Basal Cell Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Bladder_Urothelial_Carcinoma.html">Bladder Urothelial Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Breast_Carcinoma.html">Breast Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Cervical_Cancer.html">Cervical Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/Choroid_Plexus_Carcinoma.html">Choroid Plexus Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Chromophobe_Renal_Cell_Carcinoma.html">Chromophobe Renal Cell Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Clear_Cell_Renal_Cell_Carcinoma.html">Clear Cell Renal Cell Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/EGFR-Mutant_Non-Small_Cell_Lung_Cancer.html">EGFR-Mutant Non-Small Cell Lung Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/FGFR-Altered_Urothelial_Carcinoma.html">FGFR-Altered Urothelial Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Familial_Nonmedullary_Thyroid_Carcinoma.html">Familial Nonmedullary Thyroid Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Fibrolamellar_Hepatocellular_Carcinoma.html">Fibrolamellar Hepatocellular Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Hepatocellular_Carcinoma.html">Hepatocellular Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/KRAS_G12C-Mutant_Non-Small_Cell_Lung_Cancer.html">KRAS G12C-Mutant Non-Small Cell Lung Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/Lung_Carcinoma.html">Lung Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/MET_Exon_14_Skipping_Non-Small_Cell_Lung_Cancer.html">MET Exon 14 Skipping Non-Small Cell Lung Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/Medullary_Thyroid_Carcinoma.html">Medullary Thyroid Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Merkel_Cell_Carcinoma.html">Merkel Cell Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Mucoepidermoid_Carcinoma.html">Mucoepidermoid Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/NTRK_Fusion-Positive_Cancer.html">NTRK Fusion-Positive Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/NUT_Carcinoma.html">NUT Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Non-Small_Cell_Lung_Cancer.html">Non-Small Cell Lung Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/Papillary_Thyroid_Carcinoma.html">Papillary Thyroid Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/RET_Fusion-Positive_Thyroid_Cancer.html">RET Fusion-Positive Thyroid Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/RET-Rearranged_Non-Small_Cell_Lung_Cancer.html">RET-Rearranged Non-Small Cell Lung Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/ROS1-Rearranged_Non-Small_Cell_Lung_Cancer.html">ROS1-Rearranged Non-Small Cell Lung Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/Renal_Cell_Carcinoma.html">Renal Cell Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Salivary_Gland_Polymorphous_Adenocarcinoma.html">Salivary Gland Polymorphous Adenocarcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Sinonasal_Undifferentiated_Carcinoma.html">Sinonasal Undifferentiated Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Thymic_Carcinoma.html">Thymic Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Thymic_Neuroendocrine_Carcinoma.html">Thymic Neuroendocrine Carcinoma</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Adenocarcinoma</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C2852" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Carcinoma arising from glandular epithelium</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/BRAF_V600E-Mutant_Colorectal_Cancer.html">BRAF V600E-Mutant Colorectal Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/BRCA-Mutant_Prostate_Cancer.html">BRCA-Mutant Prostate Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/Cervical_Adenocarcinoma.html">Cervical Adenocarcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Cholangiocarcinoma.html">Cholangiocarcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/EBV-Associated_Gastric_Cancer.html">EBV-Associated Gastric Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/ER-Positive_Breast_Cancer.html">ER-Positive Breast Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/Endometrial_Carcinoma.html">Endometrial Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Endometrial_Endometrioid_Adenocarcinoma.html">Endometrial Endometrioid Adenocarcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Esophageal_Adenocarcinoma.html">Esophageal Adenocarcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Ethmoid_Sinus_Adenocarcinoma.html">Ethmoid Sinus Adenocarcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/FGFR-Altered_Cholangiocarcinoma.html">FGFR-Altered Cholangiocarcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Fallopian_Tube_Cancer.html">Fallopian Tube Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/Gallbladder_Cancer.html">Gallbladder Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/Gastric_Adenocarcinoma.html">Gastric Adenocarcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Gastric_Cancer_H._pylori_Associated.html">Gastric Cancer H. pylori Associated</a></li>
+<li><a class="disorder-link" href="../disorders/HER2-Positive_Breast_Cancer.html">HER2-Positive Breast Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/HER2-Positive_Colorectal_Cancer.html">HER2-Positive Colorectal Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/HER2-Positive_Gastric_Cancer.html">HER2-Positive Gastric Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/IDH-Mutant_Cholangiocarcinoma.html">IDH-Mutant Cholangiocarcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/MSI-High_Colorectal_Cancer.html">MSI-High Colorectal Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/MSI-High_Endometrial_Cancer.html">MSI-High Endometrial Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/Ovarian_Endometrioid_Carcinoma.html">Ovarian Endometrioid Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Ovarian_Mucinous_Carcinoma.html">Ovarian Mucinous Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/PIK3CA-Mutant_Breast_Cancer.html">PIK3CA-Mutant Breast Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/Pancreatic_Ductal_Adenocarcinoma.html">Pancreatic Ductal Adenocarcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Parathyroid_Gland_Carcinoma.html">Parathyroid Gland Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Prostate_Adenocarcinoma.html">Prostate Adenocarcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Thyroid_Follicular_Carcinoma.html">Thyroid Follicular Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Triple-Negative_Breast_Cancer.html">Triple-Negative Breast Cancer</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Squamous Cell Carcinoma</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C2929" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Carcinoma arising from squamous epithelium</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Cervical_Squamous_Cell_Carcinoma.html">Cervical Squamous Cell Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Cutaneous_Squamous_Cell_Carcinoma.html">Cutaneous Squamous Cell Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Esophageal_Squamous_Cell_Carcinoma.html">Esophageal Squamous Cell Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/HPV-Negative_Head_and_Neck_Cancer.html">HPV-Negative Head and Neck Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/HPV-Positive_Head_and_Neck_Cancer.html">HPV-Positive Head and Neck Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/Laryngeal_Squamous_Cell_Carcinoma.html">Laryngeal Squamous Cell Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Nasopharyngeal_Carcinoma.html">Nasopharyngeal Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Oral_Cavity_Squamous_Cell_Carcinoma.html">Oral Cavity Squamous Cell Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Paranasal_Sinus_Squamous_Cell_Carcinoma.html">Paranasal Sinus Squamous Cell Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Penile_Cancer.html">Penile Cancer</a></li>
+<li><a class="disorder-link" href="../disorders/Squamous_Cell_Carcinoma_of_Penis.html">Squamous Cell Carcinoma of Penis</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Sarcoma</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C9118" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Cancer arising from mesenchymal tissue</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Alveolar_Rhabdomyosarcoma.html">Alveolar Rhabdomyosarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/Atypical_Lipomatous_Tumor_Well-Differentiated_Liposarcoma.html">Atypical Lipomatous Tumor/Well-Differentiated Liposarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/CIC-Rearranged_Sarcoma.html">CIC-Rearranged Sarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/Chondrosarcoma.html">Chondrosarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/Clear_Cell_Sarcoma.html">Clear Cell Sarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/Clear_Cell_Sarcoma_of_Kidney.html">Clear Cell Sarcoma of Kidney</a></li>
+<li><a class="disorder-link" href="../disorders/Dermatofibrosarcoma_Protuberans.html">Dermatofibrosarcoma Protuberans</a></li>
+<li><a class="disorder-link" href="../disorders/Desmoplastic_Small_Round_Cell_Tumor.html">Desmoplastic Small Round Cell Tumor</a></li>
+<li><a class="disorder-link" href="../disorders/Ectomesenchymoma.html">Ectomesenchymoma</a></li>
+<li><a class="disorder-link" href="../disorders/Embryonal_Rhabdomyosarcoma.html">Embryonal Rhabdomyosarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/Epithelioid_Hemangioendothelioma.html">Epithelioid Hemangioendothelioma</a></li>
+<li><a class="disorder-link" href="../disorders/Epithelioid_Sarcoma.html">Epithelioid Sarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/Ewing_Sarcoma.html">Ewing Sarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/Extraskeletal_Myxoid_Chondrosarcoma.html">Extraskeletal Myxoid Chondrosarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/Fibrosarcoma.html">Fibrosarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/Gastrointestinal_Stromal_Tumor.html">Gastrointestinal Stromal Tumor</a></li>
+<li><a class="disorder-link" href="../disorders/Kaposi_Sarcoma.html">Kaposi Sarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/Kidney_Sarcoma.html">Kidney Sarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/Leiomyosarcoma.html">Leiomyosarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/Liposarcoma.html">Liposarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/Low-Grade_Fibromyxoid_Sarcoma.html">Low-Grade Fibromyxoid Sarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/Low-Grade_Myofibroblastic_Sarcoma.html">Low-Grade Myofibroblastic Sarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/Malignant_Peripheral_Nerve_Sheath_Tumor.html">Malignant Peripheral Nerve Sheath Tumor</a></li>
+<li><a class="disorder-link" href="../disorders/Myxofibrosarcoma.html">Myxofibrosarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/Myxoid_Liposarcoma.html">Myxoid Liposarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/Myxoid_Pleomorphic_Liposarcoma.html">Myxoid Pleomorphic Liposarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/NFATC2-Rearranged_Sarcoma.html">NFATC2-Rearranged Sarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/Pleomorphic_Rhabdomyosarcoma.html">Pleomorphic Rhabdomyosarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/Sarcoma_Of_Cervix_Uteri.html">Sarcoma Of Cervix Uteri</a></li>
+<li><a class="disorder-link" href="../disorders/Sarcoma_with_BCOR_Genetic_Alterations.html">Sarcoma with BCOR Genetic Alterations</a></li>
+<li><a class="disorder-link" href="../disorders/Sclerosing_Epithelioid_Fibrosarcoma.html">Sclerosing Epithelioid Fibrosarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/Synovial_Sarcoma.html">Synovial Sarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/TFCP2-Rearranged_Rhabdomyosarcoma.html">TFCP2-Rearranged Rhabdomyosarcoma</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Leukemia</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3161" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Cancer of blood-forming tissues</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Acute_Erythroid_Leukemia.html">Acute Erythroid Leukemia</a></li>
+<li><a class="disorder-link" href="../disorders/Acute_Lymphoblastic_Leukemia.html">Acute Lymphoblastic Leukemia</a></li>
+<li><a class="disorder-link" href="../disorders/Acute_Megakaryoblastic_Leukemia.html">Acute Megakaryoblastic Leukemia</a></li>
+<li><a class="disorder-link" href="../disorders/Acute_Myeloid_Leukemia_with_CEBPA_Somatic_Mutations.html">Acute Myeloid Leukemia with CEBPA Somatic Mutations</a></li>
+<li><a class="disorder-link" href="../disorders/Acute_Myeloid_Leukemia,_Core_Binding_Factor.html">Acute Myeloid Leukemia, Core Binding Factor</a></li>
+<li><a class="disorder-link" href="../disorders/Acute_Myeloid_Leukemia,_FLT3-Mutated.html">Acute Myeloid Leukemia, FLT3-Mutated</a></li>
+<li><a class="disorder-link" href="../disorders/Acute_Myeloid_Leukemia,_IDH-Mutated.html">Acute Myeloid Leukemia, IDH-Mutated</a></li>
+<li><a class="disorder-link" href="../disorders/Acute_Myeloid_Leukemia,_NPM1-Mutated.html">Acute Myeloid Leukemia, NPM1-Mutated</a></li>
+<li><a class="disorder-link" href="../disorders/Acute_Promyelocytic_Leukemia,_PML-RARA.html">Acute Promyelocytic Leukemia, PML-RARA</a></li>
+<li><a class="disorder-link" href="../disorders/Blastic_Plasmacytoid_Dendritic_Cell_Neoplasm.html">Blastic Plasmacytoid Dendritic Cell Neoplasm</a></li>
+<li><a class="disorder-link" href="../disorders/Chronic_Lymphocytic_Leukemia.html">Chronic Lymphocytic Leukemia</a></li>
+<li><a class="disorder-link" href="../disorders/Chronic_Myeloid_Leukemia,_BCR-ABL1_Positive.html">Chronic Myeloid Leukemia, BCR-ABL1 Positive</a></li>
+<li><a class="disorder-link" href="../disorders/Chronic_Myelomonocytic_Leukemia.html">Chronic Myelomonocytic Leukemia</a></li>
+<li><a class="disorder-link" href="../disorders/Hairy_Cell_Leukemia.html">Hairy Cell Leukemia</a></li>
+<li><a class="disorder-link" href="../disorders/Juvenile_Myelomonocytic_Leukemia.html">Juvenile Myelomonocytic Leukemia</a></li>
+<li><a class="disorder-link" href="../disorders/Mixed_Phenotype_Acute_Leukemia.html">Mixed Phenotype Acute Leukemia</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Lymphoma</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3208" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Cancer of the lymphatic system</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Adult_T-Cell_Leukemia_Lymphoma.html">Adult T-Cell Leukemia/Lymphoma</a></li>
+<li><a class="disorder-link" href="../disorders/Burkitt_Lymphoma.html">Burkitt Lymphoma</a></li>
+<li><a class="disorder-link" href="../disorders/Diffuse_Large_B-Cell_Lymphoma.html">Diffuse Large B-Cell Lymphoma</a></li>
+<li><a class="disorder-link" href="../disorders/Follicular_Lymphoma.html">Follicular Lymphoma</a></li>
+<li><a class="disorder-link" href="../disorders/Gastrointestinal_Lymphoma.html">Gastrointestinal Lymphoma</a></li>
+<li><a class="disorder-link" href="../disorders/Heavy_Chain_Disease.html">Heavy Chain Disease</a></li>
+<li><a class="disorder-link" href="../disorders/Hepatosplenic_T-cell_Lymphoma.html">Hepatosplenic T-cell Lymphoma</a></li>
+<li><a class="disorder-link" href="../disorders/Lymphoma.html">Lymphoma</a></li>
+<li><a class="disorder-link" href="../disorders/Lymphomatoid_Granulomatosis.html">Lymphomatoid Granulomatosis</a></li>
+<li><a class="disorder-link" href="../disorders/Mantle_Cell_Lymphoma.html">Mantle Cell Lymphoma</a></li>
+<li><a class="disorder-link" href="../disorders/Mycosis_Fungoides.html">Mycosis Fungoides</a></li>
+<li><a class="disorder-link" href="../disorders/Peripheral_T-Cell_Lymphoma.html">Peripheral T-Cell Lymphoma</a></li>
+<li><a class="disorder-link" href="../disorders/Primary_Central_Nervous_System_Lymphoma.html">Primary Central Nervous System Lymphoma</a></li>
+<li><a class="disorder-link" href="../disorders/Primary_Cutaneous_Aggressive_Epidermotropic_CD8+_T-cell_Lymphoma.html">Primary Cutaneous Aggressive Epidermotropic CD8+ T-cell Lymphoma</a></li>
+<li><a class="disorder-link" href="../disorders/Primary_Tonsillar_Lymphoma.html">Primary_Tonsillar_Lymphoma</a></li>
+<li><a class="disorder-link" href="../disorders/Sezary_Syndrome.html">Sezary Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Splenic_Marginal_Zone_Lymphoma.html">Splenic Marginal Zone Lymphoma</a></li>
+<li><a class="disorder-link" href="../disorders/Subcutaneous_Panniculitis-like_T-cell_Lymphoma.html">Subcutaneous Panniculitis-like T-cell Lymphoma</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Multiple Myeloma</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3242" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Cancer of plasma cells</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Multiple_Myeloma.html">Multiple Myeloma</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Melanoma</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3224" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Cancer arising from melanocytes</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/BRAF_V600_Mutant_Melanoma.html">BRAF V600 Mutant Melanoma</a></li>
+<li><a class="disorder-link" href="../disorders/Cutaneous_Melanoma.html">Cutaneous Melanoma</a></li>
+<li><a class="disorder-link" href="../disorders/KIT_Mutant_Melanoma.html">KIT Mutant Melanoma</a></li>
+<li><a class="disorder-link" href="../disorders/Melanoma_in_Congenital_Melanocytic_Nevus.html">Melanoma_in_Congenital_Melanocytic_Nevus</a></li>
+<li><a class="disorder-link" href="../disorders/NRAS_Mutant_Melanoma.html">NRAS Mutant Melanoma</a></li>
+<li><a class="disorder-link" href="../disorders/Ocular_Melanoma.html">Ocular Melanoma</a></li>
+<li><a class="disorder-link" href="../disorders/Uveal_Melanoma.html">Uveal Melanoma</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Glioma</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3059" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Cancer arising from glial cells</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Diffuse_Astrocytoma.html">Diffuse Astrocytoma</a></li>
+<li><a class="disorder-link" href="../disorders/Diffuse_Midline_Glioma,_H3_K27-Altered.html">Diffuse Midline Glioma, H3 K27-Altered</a></li>
+<li><a class="disorder-link" href="../disorders/Ependymoma.html">Ependymoma</a></li>
+<li><a class="disorder-link" href="../disorders/Glioblastoma,_IDH-Wildtype.html">Glioblastoma, IDH-Wildtype</a></li>
+<li><a class="disorder-link" href="../disorders/Glioma.html">Glioma</a></li>
+<li><a class="disorder-link" href="../disorders/IDH-Mutant_Astrocytoma.html">IDH-Mutant Astrocytoma</a></li>
+<li><a class="disorder-link" href="../disorders/IDH-Mutant_and_1p_19q-Codeleted_Oligodendroglioma.html">IDH-Mutant and 1p/19q-Codeleted Oligodendroglioma</a></li>
+<li><a class="disorder-link" href="../disorders/Pilocytic_Astrocytoma.html">Pilocytic Astrocytoma</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Embryonal Neoplasm</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3264" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Cancer arising from embryonic tissue</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Cribriform_Neuroepithelial_Tumor.html">Cribriform Neuroepithelial Tumor</a></li>
+<li><a class="disorder-link" href="../disorders/Ganglioneuroblastoma.html">Ganglioneuroblastoma</a></li>
+<li><a class="disorder-link" href="../disorders/Hepatoblastoma.html">Hepatoblastoma</a></li>
+<li><a class="disorder-link" href="../disorders/Medulloblastoma.html">Medulloblastoma</a></li>
+<li><a class="disorder-link" href="../disorders/Medulloblastoma,_SHH-Activated.html">Medulloblastoma, SHH-Activated</a></li>
+<li><a class="disorder-link" href="../disorders/Medulloblastoma,_WNT-Activated.html">Medulloblastoma, WNT-Activated</a></li>
+<li><a class="disorder-link" href="../disorders/Melanotic_Neuroectodermal_Tumor_of_Infancy.html">Melanotic Neuroectodermal Tumor of Infancy</a></li>
+<li><a class="disorder-link" href="../disorders/Neuroblastoma.html">Neuroblastoma</a></li>
+<li><a class="disorder-link" href="../disorders/Pineoblastoma.html">Pineoblastoma</a></li>
+<li><a class="disorder-link" href="../disorders/Pituitary_Blastoma.html">Pituitary Blastoma</a></li>
+<li><a class="disorder-link" href="../disorders/Retinoblastoma.html">Retinoblastoma</a></li>
+<li><a class="disorder-link" href="../disorders/Rhabdoid_Tumor.html">Rhabdoid Tumor</a></li>
+<li><a class="disorder-link" href="../disorders/Rhabdoid_Tumor_Predisposition_Syndrome_1.html">Rhabdoid Tumor Predisposition Syndrome 1</a></li>
+<li><a class="disorder-link" href="../disorders/Rhabdoid_Tumor_Predisposition_Syndrome_2.html">Rhabdoid Tumor Predisposition Syndrome 2</a></li>
+<li><a class="disorder-link" href="../disorders/Wilms_Tumor.html">Wilms Tumor</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Adenoma</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C2855" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Benign neoplasm of glandular epithelium; the benign counterpart of Adenocarcinoma</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Adrenal_Cortex_Adenoma.html">Adrenal Cortex Adenoma</a></li>
+<li><a class="disorder-link" href="../disorders/GNAS-related_pituitary_adenoma_3.html">GNAS-related pituitary adenoma 3</a></li>
+<li><a class="disorder-link" href="../disorders/Pancreatic_Mucinous_Cystadenoma.html">Pancreatic Mucinous Cystadenoma</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Trophoblastic Tumor</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3422" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Neoplasm of trophoblastic cells, gestational or non-gestational</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Choriocarcinoma.html">Choriocarcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Gestational_Trophoblastic_Neoplasm.html">Gestational Trophoblastic Neoplasm</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Mesothelial Neoplasm</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3786" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Neoplasm arising from the mesothelium lining the pleura, peritoneum, pericardium or tunica vaginalis</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Malignant_Mesothelioma.html">Malignant Mesothelioma</a></li>
+<li><a class="disorder-link" href="../disorders/Malignant_Peritoneal_Mesothelioma.html">Malignant Peritoneal Mesothelioma</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Pericytic Neoplasm</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C6528" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Mesenchymal neoplasm arising from the perivascular (pericytic) cells of connective and soft tissue</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Glomus_Tumor.html">Glomus Tumor</a></li>
+<li><a class="disorder-link" href="../disorders/Infantile_Myofibromatosis.html">Infantile_Myofibromatosis</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Nerve Sheath Neoplasm</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C4972" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Neoplasm arising from the cells of the peripheral nerve sheath</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Granular_Cell_Tumor.html">Granular Cell Tumor</a></li>
+<li><a class="disorder-link" href="../disorders/Malignant_Melanotic_Nerve_Sheath_Tumor.html">Malignant Melanotic Nerve Sheath Tumor</a></li>
+<li><a class="disorder-link" href="../disorders/Neurofibroma.html">Neurofibroma</a></li>
+<li><a class="disorder-link" href="../disorders/Neurofibromatosis.html">Neurofibromatosis</a></li>
+<li><a class="disorder-link" href="../disorders/Perineurioma.html">Perineurioma</a></li>
+<li><a class="disorder-link" href="../disorders/Schwannoma.html">Schwannoma</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Meningioma</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3230" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Neoplasm of meningothelial (arachnoidal) cells</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Meningioma.html">Meningioma</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Germ Cell Tumor</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3708" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Gonadal or extragonadal neoplasm originating from germ cells</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Embryonal_Carcinoma.html">Embryonal Carcinoma</a></li>
+<li><a class="disorder-link" href="../disorders/Malignant_Germ_Cell_Tumor_of_Ovary.html">Malignant Germ Cell Tumor of Ovary</a></li>
+<li><a class="disorder-link" href="../disorders/Malignant_Non-Dysgerminomatous_Germ_Cell_Tumor_Of_Ovary.html">Malignant Non-Dysgerminomatous Germ Cell Tumor Of Ovary</a></li>
+<li><a class="disorder-link" href="../disorders/Mixed_Germ_Cell_Tumor.html">Mixed Germ Cell Tumor</a></li>
+<li><a class="disorder-link" href="../disorders/Sacrococcygeal_Teratoma.html">Sacrococcygeal Teratoma</a></li>
+<li><a class="disorder-link" href="../disorders/Testicular_Germ_Cell_Tumor.html">Testicular Germ Cell Tumor</a></li>
+<li><a class="disorder-link" href="../disorders/Testicular_Seminoma.html">Testicular Seminoma</a></li>
+<li><a class="disorder-link" href="../disorders/Yolk_Sac_Tumor.html">Yolk Sac Tumor</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Sex Cord-Stromal Tumor</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3794" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Neoplasm of the gonadal sex cord and stromal cells (granulosa, Sertoli, Leydig, fibroblast)</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Adult_Granulosa_Cell_Tumor_of_Ovary.html">Adult Granulosa Cell Tumor of Ovary</a></li>
+<li><a class="disorder-link" href="../disorders/Testicular_Sex_Cord-Stromal_Neoplasm.html">Testicular Sex Cord-Stromal Neoplasm</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Neuroendocrine Neoplasm</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3809" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Neoplasm of cells showing neuroendocrine differentiation</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Non-functional_Pancreatic_Neuroendocrine_Tumor.html">Non-functional Pancreatic Neuroendocrine Tumor</a></li>
+<li><a class="disorder-link" href="../disorders/Pacak-Zhuang_syndrome.html">Pacak-Zhuang syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Pancreatic_Neuroendocrine_Tumor.html">Pancreatic Neuroendocrine Tumor</a></li>
+<li><a class="disorder-link" href="../disorders/Pheochromocytoma_and_Paraganglioma.html">Pheochromocytoma and Paraganglioma</a></li>
+<li><a class="disorder-link" href="../disorders/Pituitary_Tumor.html">Pituitary Tumor</a></li>
+<li><a class="disorder-link" href="../disorders/Small_Cell_Lung_Cancer.html">Small Cell Lung Cancer</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Plasma Cell Neoplasm</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C4665" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Clonal proliferation of immunoglobulin-secreting plasma cells</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/POEMS_Syndrome.html">POEMS Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Plasma_Cell_Neoplasm.html">Plasma Cell Neoplasm</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Myeloproliferative Neoplasm</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C4345" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Clonal myeloid neoplasm with effective but excessive production of one or more mature blood cell lineages</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Essential_Thrombocythemia.html">Essential Thrombocythemia</a></li>
+<li><a class="disorder-link" href="../disorders/Myeloproliferative_Neoplasm,_Unclassifiable.html">Myeloproliferative Neoplasm, Unclassifiable</a></li>
+<li><a class="disorder-link" href="../disorders/Polycythemia_Vera.html">Polycythemia Vera</a></li>
+<li><a class="disorder-link" href="../disorders/Primary_Myelofibrosis.html">Primary Myelofibrosis</a></li>
+<li><a class="disorder-link" href="../disorders/Systemic_Mastocytosis.html">Systemic Mastocytosis</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Myelodysplastic Syndrome</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C3247" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Clonal myeloid neoplasm characterised by dysplasia and ineffective haematopoiesis</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Myelodysplastic_Syndrome.html">Myelodysplastic Syndrome</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">Histiocytic and Dendritic Cell Neoplasm</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/NCIT_C9294" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Neoplasm of histiocytes and accessory/dendritic cells</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Erdheim-Chester_Disease.html">Erdheim-Chester Disease</a></li>
+<li><a class="disorder-link" href="../disorders/Histiocytic_Sarcoma.html">Histiocytic Sarcoma</a></li>
+<li><a class="disorder-link" href="../disorders/Langerhans_Cell_Histiocytosis.html">Langerhans Cell Histiocytosis</a></li>
+<li><a class="disorder-link" href="../disorders/Rosai-Dorfman_Disease.html">Rosai-Dorfman Disease</a></li>
+</ul>
+</div>
+</div>
+</li>
+</ul>
+</div>
 </body>
 </html>
