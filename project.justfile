@@ -109,6 +109,7 @@ validate file:
     just fix-references-cache "{{file}}"
     {{ref_validator}} validate data {{file}} --schema {{schema_path}} --target-class Disease --config {{ref_validator_config}}
     just _normalize-cache-if-changed "$cache_stamp"
+    uv run python -m dismech.full_text_requests --check {{file}} || true
     echo "✓ All validations passed for {{file}}"
 
 # Fast, non-mutating validation of a single disorder file, for the pre-edit hook
@@ -238,6 +239,8 @@ validate-disorders *files:
     echo ""
 
     just _normalize-cache-if-changed "$cache_stamp" || exit_code=1
+    # Advisory: report full-text requests, including those now resolved.
+    uv run python -m dismech.full_text_requests --check "${existing[@]}" || true
     if [ $exit_code -ne 0 ]; then
         echo "✗ Validation failed for one or more disorder files (see above)"
         exit $exit_code
@@ -1164,7 +1167,7 @@ stub-obsolescence *args="":
 
 # Run all QC checks (cache contracts + validation + modules + deep-research report checks)
 [group('QC')]
-qc: validate-ontology-changes check-stubs check-skill-files check-case-collisions check-unsuccessful-research check-reference-cache-nul-bytes check-reference-cache-welded-headings check-duplicate-keys check-block-scalar-comments check-enum-values check-hypothesis-links check-delivery-system check-gene-namespaces check-entity-refs check-logical-rules check-causal-targets check-name-collisions check-shared-disease-terms compliance-connectivity check-gene-activity-grounding check-cancer-origin check-granularity check-knowledge-gap-targets check-qualifier-terms check-codelists check-coarse-phenotypes check-source-defect-claims check-snippet-boundaries check-reference-cache-frontmatter check-term-cache-integrity check-cache-order check-not4curation check-folded-hyphens check-folded-yaml check-snippet-length check-title-snippets check-reference-titles check-reference-titles-present check-snippet-grading check-retired-support-prose check-empty-snippets check-environmental-evidence validate-all validate-modules validate-module-collections validate-groupings validate-synthesis-all validate-phenotype-distributions validate-hypothesis-assessment-all validate-hypothesis-reconciliation-all qc-deep-research
+qc: validate-ontology-changes check-stubs check-skill-files check-explainers check-case-collisions check-unsuccessful-research check-reference-cache-nul-bytes check-reference-cache-welded-headings check-duplicate-keys check-block-scalar-comments check-enum-values check-hypothesis-links check-delivery-system check-model-mappings check-gene-namespaces check-entity-refs check-logical-rules check-causal-targets check-name-collisions check-shared-disease-terms compliance-connectivity check-gene-activity-grounding check-cancer-origin check-granularity check-knowledge-gap-targets check-qualifier-terms check-codelists check-coarse-phenotypes check-source-defect-claims check-snippet-boundaries check-reference-cache-frontmatter check-term-cache-integrity check-cache-order check-not4curation check-folded-hyphens check-folded-yaml check-snippet-length check-title-snippets check-reference-titles check-reference-titles-present check-snippet-grading check-retired-support-prose check-empty-snippets check-table-sign-cells check-environmental-evidence validate-all validate-modules validate-module-collections validate-groupings validate-synthesis-all validate-phenotype-distributions validate-hypothesis-assessment-all validate-hypothesis-reconciliation-all qc-deep-research
     @echo "All QC checks passed!"
 
 # Deep research QC: provider coverage + citation/reference coverage
@@ -1565,6 +1568,20 @@ sync-signed-excerpts *args:
     fi
     uv run linkml-reference-validator excerpts sync --config {{ref_validator_config}} --source "$src" {{args}}
 
+# Collect every `full_text_request` on an evidence item, join each with its
+# reference cache entry (OA status, licence, DOI, year, journal), and do as much
+# as the caller's access allows: (1) anyone -- triage, and re-fetch open-access
+# references with no cached full text; (2) claimstore read -- sync signed
+# excerpts and report which requested references claimstore holds in full;
+# (3) claimstore write plus a Zotero library, with --deposit -- hand the requests
+# to claimstore's `just ingest-requests`, validate, push, and open a dismech PR
+# with the synced signed excerpts. Reports each tier it skipped and why. Pass
+# --dry-run to change nothing, --check for states only. Full texts never enter
+# this repository. See docs/full-text-requests.md.
+[group('Research')]
+full-text-requests *args:
+    uv run python -m dismech.full_text_requests {{args}}
+
 # Audit curated `clinical_trials` status/phase against live ClinicalTrials.gov.
 # A trial's `status:`/`phase:` are a snapshot taken at curation time and nothing
 # re-checks them: the trial registry is the one live-API reference source with no
@@ -1697,6 +1714,15 @@ gen-node-class-enum:
 check-skill-files:
     uv run python scripts/check_skill_files.py
 
+# Gate the standalone HTML explainers in docs/explainers/: each a single
+# self-contained full document under 300 KB, with no large data: URIs, no
+# external images, only pinned CDN scripts, and an entry on
+# docs/explainers/index.md. Ungated in CI for the same reason as
+# check-skill-files: explainers arrive in docs/-only PRs. Offline, instant.
+[group('QC')]
+check-explainers:
+    uv run python scripts/check_explainers.py
+
 # Rewrite the shared site header into the hand-written pages (index.html,
 # app/, details/) from src/dismech/templates/_site_nav.html.j2, which every
 # Jinja template includes. Run after editing the partial; --check reports only.
@@ -1816,6 +1842,21 @@ check-gene-namespaces *args:
 [group('QC')]
 check-gene-namespaces-online *args:
     uv run python scripts/check_gene_namespaces.py --online {{args}}
+
+# Check `animal_models[].model_mappings` (MGI genotype / ZFIN fish / RGD strain
+# links, #15395) against cache/mod_models/genotypes.csv: the record must be a
+# genotype, not a gene that shares its ID space, and `term.label` must be the
+# normalized label. Offline; in `just qc`. A new record fails as UNCACHED until
+# `just check-model-mappings-online` has fetched it -- commit the cache row.
+[group('QC')]
+check-model-mappings *files:
+    uv run python scripts/check_model_mappings.py "$@"
+
+# Fetch uncached MOD records from the Monarch KG entity API into the cache,
+# then run the same check. Needs network.
+[group('QC')]
+check-model-mappings-online *files:
+    uv run python scripts/check_model_mappings.py --resolve "$@"
 
 # Resolve every `<kind>#<name>` entity reference in kb/ (#9473). The same rules
 # run in `check_entity_ref_foreign_keys`, but that test is selected by the
@@ -2441,6 +2482,15 @@ update-reference-title-baseline:
 check-empty-snippets:
     uv run python scripts/check_empty_snippets.py
 
+# The snippet validator deletes `+` and `−`, so a quoted table row with its
+# patient values flipped verifies. This re-compares table-row snippets with
+# sign-only cells kept (#16120). Offline, ~20s, no baseline: the KB was clean
+# when it landed. Takes KB paths; with none it scans all of kb/.
+# Fail a quoted table row whose +/− cells differ from the cited source
+[group('QC')]
+check-table-sign-cells *ARGS:
+    uv run python scripts/check_table_sign_cells.py {{ARGS}}
+
 # List every empty snippet, including NO_EVIDENCE-exempt ones (triage view).
 [group('QC')]
 list-empty-snippets:
@@ -2795,17 +2845,15 @@ gen-nih-topics-page:
 #
 # SOURCE_DATE_EPOCH pins the build clock (reproducible-builds.org). Without it
 # MkDocs stamps every page's `update_date` with *today*, which lands in
-# elements/sitemap.xml as ~2,950 <lastmod> lines. elements/ is committed and
-# `deploy-docs` fails the build unless a fresh render matches it byte for byte,
-# so a date-stamped sitemap makes that check fail on every push made on a
-# different day from the last regeneration — which is exactly what happened
-# (red on main from 2026-08-03 onward, 3013 insertions / 3013 deletions).
+# elements/sitemap.xml as ~2,950 <lastmod> lines, so every regeneration on a
+# new day rewrites the whole sitemap (3013 insertions / 3013 deletions) in the
+# generate-pages PR that commits elements/, even when nothing else changed.
 #
 # The value is an arbitrary fixed constant, not a real modification time. That
 # loses nothing: MkDocs stamps every page with the *build* date, so `lastmod`
 # never carried per-page modification info to begin with — it was uniformly
 # wrong, and is now uniformly stable. Do not change it to something that varies
-# (git commit time, `date`), or the check starts failing again.
+# (git commit time, `date`), or that churn comes back.
 [group('Pages')]
 gen-schema-docs:
     just gen-doc
@@ -3062,6 +3110,11 @@ templates_dir := "templates"
 # failed. Validation problems exit 3 with the report already saved. Do not re-run
 # the provider (a falcon run is ~20 minutes and costs real money) -- recover with
 #   just validate-research-reference <the report that was written>
+# The recipe prints that command for you. Once the report is placed in
+# research/, it warns for each validation the run asked for that the report does
+# not record as done -- no block in the frontmatter, or one reading
+# `status: failed` -- and names the report where it now is (#18772). The
+# client's own failure section names the staging path, which is gone by then.
 #
 # To skip it (quick iteration, or no network):
 #   just dr_validation='--no-validate-references' research-disorder falcon Marfan_Syndrome
@@ -3112,6 +3165,8 @@ dr_validation := "--validate-references --validation-cache-dir references_cache 
 # is deliberately not gated: a bad CURIE in a provider artifact is information,
 # not a reason to discard a 20-minute run. Recover a lost section with
 #   just validate-research-terms <the report that was written>
+# which the recipe prints, with the placed report's path, when the section is
+# missing or failed.
 #
 # To skip it (quick iteration, or no network):
 #   just dr_term_validation='' research-disorder falcon Marfan_Syndrome
@@ -3155,6 +3210,12 @@ dr_term_validation := "--ontology-config conf/dr_ontologies.yaml --term-cache-di
 # Those disagree routinely and innocently: `research-disorder edison Foo` writes
 # `-edison.md` for a report whose provider is `falcon`, and the cyberian-codex
 # recipe writes `-cyberian-codex.md` for a run whose provider is `cyberian`.
+#
+# Each recipe also hands the alignment step, after `--`, the validation flags its
+# client run was given (`dr_validation`, `dr_term_validation` and the trailing
+# args). Alignment is the step that knows where the report finally lands, so it
+# is the one that warns when a validation those flags asked for is missing or
+# failed in the placed report. The warning never changes the exit code.
 dr_fallback := ""
 dr_align := "uv run python scripts/align_research_provider.py"
 
@@ -3214,7 +3275,8 @@ research-datasets provider disorder *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -3269,7 +3331,70 @@ alternative-models-research provider slug *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
+    fi
+    rmdir "$staging_dir" 2>/dev/null || true
+    exit ${dr_status:-0}
+
+# Print the prompt `just mmrrc-strain-research` would send for one strain in
+# templates/mmrrc_strains/, and stop. Rendered through the client's own
+# template processor, so the preview cannot drift from what a run sends.
+# Print it first: the prompt is the whole experiment, and a run costs real time
+# and credit.
+# Example: just mmrrc-strain-prompt 034848_5xfad_b6
+[group('Research')]
+mmrrc-strain-prompt slug:
+    uv run python scripts/mmrrc_strain_vars.py {{slug}} --format prompt
+
+# Deep research on one distributed MMRRC mouse line: which publications are
+# actually about that stock rather than about a sibling sub-line, what the
+# allele does, which phenotypes have been observed at what age, sex, zygosity
+# and background, what was looked for and not found, and which curated
+# mechanism nodes a ModelMechanismLink could target.
+# The strain is one YAML in templates/mmrrc_strains/: ten of the prompt's
+# variables are the search plan written there by hand, because nothing in the
+# repository can derive which sub-lines a strain is confused with, or which
+# background confounds bear on its readouts. mmrrc_url is derived from the
+# stock number, and link_slot_definitions is read out of the schema by
+# scripts/nam_mining_vars.py, so this prompt and the NAM-mining one describe
+# the link object in the same words.
+# Examples:
+#   just mmrrc-strain-prompt 034848_5xfad_b6
+#   just mmrrc-strain-research openscientist 034848_5xfad_b6
+[group('Research')]
+mmrrc-strain-research provider slug *args="":
+    #!/usr/bin/env bash
+    set -e
+    entry=$(uv run python scripts/mmrrc_strain_vars.py {{slug}} --format entry)
+    output_file="{{research_dir}}/$entry-mmrrc-{{slug}}-deep-research-{{provider}}.md"
+    requested_provider="{{provider}}"
+    staging_dir=$(mkdir -p {{dr_staging_dir}} && mktemp -d "{{dr_staging_dir}}/run.XXXXXX")
+    staged_file="$staging_dir/$(basename "$output_file")"
+    # The variable values are multi-line, so they go through a NUL-separated
+    # file: command substitution would drop the separators.
+    uv run python scripts/mmrrc_strain_vars.py {{slug}} --format null > "$staging_dir/vars"
+    var_args=()
+    while IFS= read -r -d '' record; do
+        var_args+=(--var "$record")
+    done < "$staging_dir/vars"
+    rm -f "$staging_dir/vars"
+    echo "MMRRC strain: $entry [{{slug}}] ({{provider}}) -> $output_file"
+    provider_arg=$([[ "{{provider}}" == "cborg" ]] && echo "--use-cborg" || echo "--provider {{provider}}")
+    {{dr_client}} research \
+        --template {{templates_dir}}/mmrrc_strain_research.md \
+        "${var_args[@]}" \
+        $provider_arg \
+        --output "$staged_file" \
+        --separate-citations "$staged_file.citations.md" \
+        {{dr_validation}} \
+        {{dr_term_validation}} \
+        {{dr_fallback}} \
+        {{args}} || dr_status=$?
+    if [ -f "$staged_file" ]; then
+        {{dr_stamp}} "$staged_file"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -3334,7 +3459,8 @@ claim-confirmation provider slug *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -3405,7 +3531,8 @@ nam-mining provider slug *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -3507,9 +3634,18 @@ discover-dbgap-immport *args="":
     @uv run python scripts/discover_dbgap_immport.py {{args}}
 
 # Deep research on a disorder using specified provider
+# toxindex is a document search, not a deep-research agent, so like asta it gets
+# its own template: one short line, `<disease name> pathophysiology`, because the
+# search needs every word to match and condenses a longer prompt to 160
+# characters. It also runs without the ontology instruction in
+# dr_term_validation: that adds an "Ontology terms" section to the prompt,
+# which the search folded into its query, and a search result carries no
+# ontology terms to check. Its report supplements a deep-research report and
+# never replaces one; it needs TOXINDEX_API_KEY, which CI does not have.
 # Examples:
 #   just research-disorder perplexity Marfan_Syndrome
 #   just research-disorder asta Liver_Cirrhosis
+#   just research-disorder toxindex Arsenic_Poisoning  # chemical exposures only; needs TOXINDEX_API_KEY
 #   just research-disorder openai Huntingtons_Disease --model gpt-4o
 #   just research-disorder cborg Crohn_Disease
 #   just research-disorder claude_code Sarcoidosis   # no extra key; reuses Claude Code creds
@@ -3537,7 +3673,10 @@ research-disorder provider disorder *args="":
     requested_provider="{{provider}}"
     staging_dir=$(mkdir -p {{dr_staging_dir}} && mktemp -d "{{dr_staging_dir}}/run.XXXXXX")
     staged_file="$staging_dir/$(basename "$output_file")"
-    template_file=$([[ "{{provider}}" == "asta" ]] && echo "{{templates_dir}}/disease_pathophysiology_research_asta.md" || echo "{{templates_dir}}/disease_pathophysiology_research.md")
+    case "{{provider}}" in
+        asta|toxindex) template_file="{{templates_dir}}/disease_pathophysiology_research_{{provider}}.md" ;;
+        *) template_file="{{templates_dir}}/disease_pathophysiology_research.md" ;;
+    esac
     echo "Researching: $disease_name [${mondo_id:-no MONDO ID}] ({{provider}}) -> $output_file"
     provider_arg=$([[ "{{provider}}" == "cborg" ]] && echo "--use-cborg" || echo "--provider {{provider}}")
     {{dr_client}} research \
@@ -3550,12 +3689,13 @@ research-disorder provider disorder *args="":
         --output "$staged_file" \
         --separate-citations "$staged_file.citations.md" \
         {{dr_validation}} \
-        {{dr_term_validation}} \
+        $([[ "{{provider}}" == "toxindex" ]] || echo "{{dr_term_validation}}") \
         {{dr_fallback}} \
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} $([[ "{{provider}}" == "toxindex" ]] || echo "{{dr_term_validation}}") {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -3636,7 +3776,8 @@ research-module provider module *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -3715,7 +3856,8 @@ research-comorbidity provider comorbidity *args="":
 	    {{args}} || dr_status=$?
 	if [ -f "$staged_file" ]; then
 	    {{dr_stamp}} "$staged_file"
-	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+	        -- {{dr_validation}} {{dr_term_validation}} {{args}}
 	fi
 	rmdir "$staging_dir" 2>/dev/null || true
 	exit ${dr_status:-0}
@@ -3761,7 +3903,8 @@ research-surrogacy provider disease surrogate clinical_outcome *args="":
 	    {{args}} || dr_status=$?
 	if [ -f "$staged_file" ]; then
 	    {{dr_stamp}} "$staged_file"
-	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+	        -- {{dr_validation}} {{dr_term_validation}} {{args}}
 	fi
 	rmdir "$staging_dir" 2>/dev/null || true
 	exit ${dr_status:-0}
@@ -3807,7 +3950,8 @@ research-drug-mechanism provider disease drug asserted_mechanism *args="":
 	    {{args}} || dr_status=$?
 	if [ -f "$staged_file" ]; then
 	    {{dr_stamp}} "$staged_file"
-	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+	        -- {{dr_validation}} {{dr_term_validation}} {{args}}
 	fi
 	rmdir "$staging_dir" 2>/dev/null || true
 	exit ${dr_status:-0}
@@ -3850,7 +3994,8 @@ research-model-validity provider disease model *args="":
 	    {{args}} || dr_status=$?
 	if [ -f "$staged_file" ]; then
 	    {{dr_stamp}} "$staged_file"
-	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+	    {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+	        -- {{dr_validation}} {{dr_term_validation}} {{args}}
 	fi
 	rmdir "$staging_dir" 2>/dev/null || true
 	exit ${dr_status:-0}
@@ -3896,7 +4041,8 @@ research-disorder-cyberian-codex disorder *args="":
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
-        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")"
+        {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
+            -- {{dr_validation}} {{dr_term_validation}} {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -4002,8 +4148,13 @@ preflight-dr report mondo *args="":
 
 # One TSV row per disorder summarizing deep-research provider coverage.
 # Summary lines are prefixed with "#" so the table stays easy to grep/awk.
+# Reports filed under a key that is no disorder slug have no row, so the
+# summary lists them as `# unmatched` lines, each classified: another kb
+# entry, a respelled slug, a topic pass on an entry, a paper review, a stub,
+# or UNKNOWN (#16581). Listing them changes no coverage figure.
 # Examples:
 #   just research-status
+#   just research-status | grep -P '^# unmatched\t'
 #   just research-status --provider openscientist
 #   just research-status --missing-provider openscientist
 [group('Research')]
@@ -4137,7 +4288,7 @@ fetch-reference +identifiers:
     for identifier in "${ids[@]}"; do
         echo "Fetching reference: $identifier"
         case "$identifier" in
-            CIViC_EID:*|CIVIC_EID:*|civic_eid:*|CIViC_ASSERTION:*|CIVIC_ASSERTION:*|civic_assertion:*|ICTRP:*|ictrp:*|GCST:*|gcst:*|HDRUK:*|hdruk:*|PHEKB:*|phekb:*|CGGV:*|CGDS:*|ORPHA:*|Orphanet:*|ICEES:*|NCIT:*|OECDTG:*|oecdtg:*)
+            CIViC_EID:*|CIVIC_EID:*|civic_eid:*|CIViC_ASSERTION:*|CIVIC_ASSERTION:*|civic_assertion:*|ICTRP:*|ictrp:*|GCST:*|gcst:*|HDRUK:*|hdruk:*|PHEKB:*|phekb:*|CGGV:*|CGDS:*|ORPHA:*|Orphanet:*|ICEES:*|NCIT:*|OECDTG:*|oecdtg:*|IMPC:*)
                 if [ ${#flags[@]} -gt 0 ]; then
                     echo "Note: ${flags[*]} ignored for $identifier; structured-source records are always rebuilt." >&2
                 fi
@@ -4208,6 +4359,17 @@ fetch-reference +identifiers:
             # is pinned by sha256 in that manifest and is not needed here.
             OECDTG:*|oecdtg:*)
                 uv run python -m dismech.structured_sources.cli rebuild oecd-tg --id "$identifier"
+                ;;
+            IMPC:*)
+                # One record per mouse gene (IMPC:MGI:<n>), built from the
+                # three release reports pinned in data/impc/MANIFEST.yaml.
+                for impc_file in genotype-phenotype-assertions-ALL.csv.gz procedureCompletenessAndPhenotypeHits.csv.gz viability.csv.gz; do
+                    if [ ! -f "data/impc/$impc_file" ]; then
+                        uv run python -m dismech.structured_sources.cli refresh impc
+                        break
+                    fi
+                done
+                uv run python -m dismech.structured_sources.cli rebuild impc --id "$identifier"
                 ;;
             NCIT:*)
                 # `rebuild ncit` opens sqlite:obo:ncit, and OAK downloads that
@@ -4421,6 +4583,25 @@ icees-rebuild *args="":
 [group('Research')]
 icees-list limit="20":
     uv run python -m dismech.structured_sources.cli list icees --limit {{limit}}
+
+# Refresh the IMPC release reports (pinned by data/impc/MANIFEST.yaml).
+# --repin records new checksums after the manifest URLs move to a new release.
+[group('Research')]
+impc-refresh *ARGS:
+    uv run python -m dismech.structured_sources.cli refresh impc {{ARGS}}
+
+# Rebuild references_cache/IMPC_MGI_*.md. Pass --id IMPC:MGI:<n> (repeatable);
+# with no --id this writes a record for every IMPC gene, which is not what the
+# committed cache holds, so rebuild the cited genes only:
+#   just impc-rebuild --id IMPC:MGI:1353510
+[group('Research')]
+impc-rebuild *args="":
+    uv run python -m dismech.structured_sources.cli rebuild impc {{args}}
+
+# List the first N IMPC gene identifiers in the pinned release
+[group('Research')]
+impc-list limit="20":
+    uv run python -m dismech.structured_sources.cli list impc --limit {{limit}}
 
 # Refresh STRchive loci JSON (pinned by data/strchive/MANIFEST.yaml)
 [group('Research')]
