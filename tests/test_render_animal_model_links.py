@@ -153,11 +153,13 @@ def test_model_edge_styling_matches_cx2_for_every_predicate(tmp_path: Path) -> N
     output_path = tmp_path / "pages" / "disorders" / "Example_Disease.html"
     render_disorder(disorder_path, output_path=output_path)
     html = output_path.read_text()
+    assert "pathograph.js" in html
+    pathograph_js = (output_path.parent.parent / "assets" / "pathograph.js").read_text()
 
     # Every predicate cx2 styles is also styled in the HTML table.
     for predicate in MODEL_RELATIONSHIP_PREDICATES.values():
         assert predicate in EDGE_STYLE_BY_PREDICATE, f"cx2 missing {predicate}"
-        assert f"{predicate}:" in html or f'"{predicate}"' in html, (
+        assert f"{predicate}:" in pathograph_js or f'"{predicate}"' in pathograph_js, (
             f"HTML MODEL_EDGE_STYLES missing {predicate}"
         )
 
@@ -170,7 +172,9 @@ def test_model_edge_styling_matches_cx2_for_every_predicate(tmp_path: Path) -> N
         "pg-arrow-model-tee",
         "pg-arrow-model-readout",
     ):
-        assert f'.attr("id", "{marker}")' in html, f"marker {marker} not in defs"
+        assert f'.attr("id", "{marker}")' in pathograph_js, (
+            f"marker {marker} not in defs"
+        )
 
     # cx2 agrees that these three are non-causal.
     assert EDGE_STYLE_BY_PREDICATE["fails_to_model"].target_arrow_shape == "tee"

@@ -105,9 +105,23 @@ def test_full_page_template_includes_disclaimer(template: Path) -> None:
     assert _include_pattern("_disclaimer.html.j2").search(
         text
     ), f"{template.name} does not include the disclaimer markup partial"
-    assert _include_pattern("_disclaimer.css.j2").search(
-        text
-    ), f"{template.name} does not include the disclaimer style partial"
+    has_inline_css = _include_pattern("_disclaimer.css.j2").search(text)
+    if not has_inline_css:
+        # Templates that link a shared external stylesheet (e.g. disorder.html.j2
+        # -> _disorder.css.j2) must include _disclaimer.css.j2 in that stylesheet.
+        css_links = re.findall(r'href="[^"]*/([a-z0-9_-]+\.css)(?:\?[^"]*)?"', text)
+        linked_css_includes = [
+            TEMPLATE_DIR / f"_{name}.j2"
+            for name in css_links
+            if (TEMPLATE_DIR / f"_{name}.j2").is_file()
+        ]
+        assert any(
+            _include_pattern("_disclaimer.css.j2").search(css_tpl.read_text())
+            for css_tpl in linked_css_includes
+        ), (
+            f"{template.name} does not include _disclaimer.css.j2 directly or "
+            "through a linked stylesheet template"
+        )
 
 
 def test_non_jinja_generated_pages_carry_disclaimer() -> None:
