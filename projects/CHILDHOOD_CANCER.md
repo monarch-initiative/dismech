@@ -98,7 +98,7 @@ lists and the WHO 5th edition Paediatric Tumours and CNS classifications, see
 | KMT2A-rearranged infant leukemia | Subtype only, in part | `Acute_Lymphoblastic_Leukemia` (`KMT2A-rearranged`); `B-Lymphoblastic_Leukemia_Lymphoma_With_Recurrent_Genetic_Abnormality` (`KMT2A-rearranged`); `Acute_Megakaryoblastic_Leukemia` (`KMT2A-Rearranged AMKL`); `Mixed_Phenotype_Acute_Leukemia` (`MPAL KMT2A`). None of these rows is specific to infants, although three of their descriptions mention infants. |
 | T-ALL | Subtype only | `Acute_Lymphoblastic_Leukemia` (`T-ALL` and `ETP-ALL`) |
 | JMML | Own entry | `Juvenile_Myelomonocytic_Leukemia` |
-| Infantile fibrosarcoma | Subtype only | `Fibrosarcoma` (`Infantile Fibrosarcoma`). The entry lists infantile and congenital fibrosarcoma among its synonyms, but its `disease_term` is fibrosarcoma. |
+| Infantile fibrosarcoma | Own entry | `Infantile_Fibrosarcoma` (MONDO:0004557), split out of `Fibrosarcoma` per issue #18788; a `curated_in` pointer subtype remains on `Fibrosarcoma`. |
 | CIC-rearranged sarcoma | Own entry | `CIC-Rearranged_Sarcoma` |
 | BCOR-altered sarcoma | Own entry | `Sarcoma_with_BCOR_Genetic_Alterations` |
 | Alveolar soft part sarcoma | Own entry | `Alveolar_Soft_Part_Sarcoma` |
