@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IMPC Knockouts and Disease Mechanism - dismech Projects</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/project.css?v=99dbc200d6">
+</head>
+<body>
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+<p>
+<strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+<a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+</p>
+<button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+<span aria-hidden="true">&times;</span>
+</button>
+</aside>
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+<style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+<div class="dm-nav-inner">
+<a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+<ul class="dm-nav-links">
+<li><a href="../../app/index.html">Browse</a></li>
+<li>
+<details class="dm-nav-menu">
+<summary>Disorders</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+<li><a href="../../pages/classifications/index.html">Classifications</a></li>
+<li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Mechanisms</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../app/mechanisms/index.html" aria-label="Browse mechanisms">Browse</a></li>
+<li><a href="../../pages/modules/index.html">Modules</a></li>
+<li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+<li><a href="../../pages/genes/index.html">Genes</a></li>
+<li><a href="../../pages/models/index.html">Runnable models</a></li>
+<li><a href="../../app/models/index.html">Computational models</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu active">
+<summary>Research</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../pages/research/index.html">Research reports</a></li>
+<li><a href="../../app/discussions/index.html">Discussions</a></li>
+<li><a href="../../pages/projects/index.html" class="active" aria-current="true">Projects</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Data</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+<li><a href="../../downloads/index.html">Downloads</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Docs</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../details/index.html">Documentation</a></li>
+<li><a href="../../contributing/index.html">How to contribute</a></li>
+<li><a href="../../elements/index.html">Schema</a></li>
+</ul>
+</details>
+</li>
+<li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+</ul>
+</div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+<div class="hero-bg">
+<section class="hero">
+<h1>IMPC Knockouts and Disease Mechanism</h1>
+<div class="hero-meta">
+<span class="badge status-IN_PROGRESS">In progress</span>
+<span class="tag">models</span><span class="tag">animal-models</span><span class="tag">mouse</span><span class="tag">impc</span><span class="tag">mammalian-phenotype</span>
+</div>
+</section>
+</div>
+<div class="layout">
+<div class="breadcrumb">
+<a href="../../">Home</a>
+<span> / </span>
+<a href="index.html">Projects</a>
+<span> / </span>
+<span>IMPC Knockouts and Disease Mechanism</span>
+</div>
+<aside class="sidebar">
+<div class="panel">
+<h2>Diseases (14)</h2>
+<div class="chip-list">
+<a class="chip" href="../disorders/Hermansky-Pudlak_Syndrome.html">Hermansky Pudlak Syndrome</a>
+<a class="chip" href="../disorders/Griscelli_Syndrome_Type_2.html">Griscelli Syndrome Type 2</a>
+<a class="chip" href="../disorders/Chediak-Higashi_Syndrome.html">Chediak-Higashi Syndrome</a>
+<a class="chip" href="../disorders/Oculocutaneous_Albinism.html">Oculocutaneous Albinism</a>
+<a class="chip" href="../disorders/Gray_Platelet_Syndrome.html">Gray Platelet Syndrome</a>
+<a class="chip" href="../disorders/Hyper-IgM_Syndrome_Type_2.html">Hyper-IgM Syndrome Type 2</a>
+<a class="chip" href="../disorders/Sitosterolemia.html">Sitosterolemia</a>
+<a class="chip" href="../disorders/X-Linked_Hypophosphatemia.html">X-Linked Hypophosphatemia</a>
+<a class="chip" href="../disorders/Autosomal_Recessive_Hypophosphatemic_Rickets_1.html">Autosomal Recessive Hypophosphatemic Rickets 1</a>
+<a class="chip" href="../disorders/Severe_Combined_Immunodeficiency_Due_To_CARD11_Deficiency.html">Severe Combined Immunodeficiency Due To CARD11 Deficiency</a>
+<a class="chip" href="../disorders/Myeloperoxidase_Deficiency.html">Myeloperoxidase Deficiency</a>
+<a class="chip" href="../disorders/Pyrimidine_5-Nucleotidase_Deficiency.html">Pyrimidine 5 Nucleotidase Deficiency</a>
+<a class="chip" href="../disorders/Alport_Syndrome.html">Alport Syndrome</a>
+<a class="chip" href="../disorders/Diamond-Blackfan_Anemia.html">Diamond-Blackfan Anemia</a>
+</div>
+</div>
+<div class="source-link">
+<a href="https://github.com/monarch-initiative/dismech/blob/main/projects/IMPC.md">View source markdown &rarr;</a>
+</div>
+</aside>
+<article class="content">
+<h1 id="impc-knockouts-and-disease-mechanism">IMPC Knockouts and Disease Mechanism</h1>
+<p><strong>Bottom line:</strong> IMPC knockouts say a disease gene matters, and in which broad
+body system, but they rarely reach the mechanism a dismech entry describes.
+Across 3,625 germline causative gene-disease pairs, 57% of the mouse orthologs
+have been phenotyped. For those, the knockout hits 24% of the organ systems the
+human entry's phenotypes touch and IMPC tested, against 18% for a randomly chosen
+phenotyped gene. At the level of individual phenotypes the figures are 6% against
+4%. Two thirds of the human-affected systems were tested in the mouse and gave no
+call. In 55 pairs (3%) an IMPC call names a cell type or process that one of the
+entry's own pathophysiology nodes binds. Nearly all of those are blood-cell,
+platelet, immune, pigmentation or bone-mineral disorders, the places where the
+IMPC pipeline measures something close to the mechanism. For susceptibility, risk
+and modifier genes (the complex-disease case) the excess over random is smaller
+still. IMPC data can now be cited as <code>IMPC:MGI:&lt;n&gt;</code>, and a pilot adds 17
+IMPC-backed animal models to 12 entries where the readout does measure the node.
+The gene-function half of the question, what knockouts say about molecular and
+cellular function at all, is in the companion
+<a href="https://github.com/ai4curation/ai-gene-review/blob/main/projects/IMPC.md">ai-gene-review <code>projects/IMPC.md</code></a>.
+Its main result explains this one: no IMPC call is defined on a molecular
+function, and its cellular calls are almost all blood counts.</p>
+<h2 id="question">Question</h2>
+<p>Can IMPC knockouts elucidate the mechanisms of disease, either Mendelian or
+otherwise? We split this into four things a knockout could contribute to a
+dismech entry:</p>
+<ol>
+<li><strong>Coverage.</strong> Has the mouse ortholog been phenotyped, and in a genotype
+   relevant to the human disease (heterozygotes for a dominant disease)?</li>
+<li><strong>System concordance.</strong> Does the knockout reproduce the organ systems the
+   human disease affects, more than an arbitrary knockout would, counting only
+   systems IMPC actually tested?</li>
+<li><strong>Phenotype concordance.</strong> Does it reproduce the individual phenotypes?</li>
+<li><strong>Mechanism contact.</strong> Does any IMPC call land on a cell type or biological
+   process that the entry's pathophysiology graph names?</li>
+</ol>
+<h2 id="method">Method</h2>
+<p><a href="IMPC/impc_disease_concordance.py"><code>IMPC/impc_disease_concordance.py</code></a> walks
+every <code>kb/disorders/</code> entry and takes each germline <code>genetic:</code> row bound to an
+<code>hgnc:</code> gene (<code>CAUSATIVE</code>, or <code>SUSCEPTIBILITY</code> / <code>RISK_FACTOR</code> / <code>MODIFIER</code>).
+It maps the human symbol to the mouse gene through IMPC's own gene table and
+reads IMPC data release 25.0, pinned in <code>data/impc/MANIFEST.yaml</code>: every
+significant call (83,166 rows, legacy EuroPhenome and MGP lines included), the
+procedures and systems each colony was tested for, and viability.</p>
+<ul>
+<li><strong>Systems.</strong> Each HPO phenotype is lifted to its organ-system class (children
+  of <code>HP:0000118</code>, HP 2026-09-01) and compared with the IMPC top-level MP
+  categories through the hand-curated
+<a href="IMPC/hp_mp_system_map.yaml"><code>IMPC/hp_mp_system_map.yaml</code></a>. Each human system
+  is then <em>hit</em>, <em>tested without a call</em>, or <em>never tested</em> for that gene.
+  Recall is hits over tested systems, so an untested system is not counted as a
+  miss. Systems IMPC cannot test at all (neoplasm, breast, voice,
+  constitutional, cellular) are dropped.</li>
+<li><strong>Phenotypes.</strong> Each HPO and MP term is reduced to the cell type, anatomical
+  entity or process its OWL logical definition says the abnormality inheres in
+  (HP 2026-09-01, MP 2026-10-29). A human phenotype is matched when an IMPC call
+  for the gene shares a bearer with it, comparing cell types through the CL
+<code>is_a</code> hierarchy (CL 2026-06-08).</li>
+<li><strong>Mechanism contact.</strong> A pair has contact when an IMPC call's MP definition
+  names a CL term related by <code>is_a</code>, in either direction, to a node's
+<code>cell_types</code> binding, ignoring very general cells such as leukocyte. Contact
+  also counts when the call names a GO process that is a node's
+<code>biological_processes</code> binding or one of its ancestors (GO 2026-07-26).</li>
+<li><strong>Baseline.</strong> Every recall is set against the mean recall of 300 random
+  phenotyped IMPC genes scored against the same entry, because a gene with many
+  calls overlaps almost any profile.</li>
+</ul>
+<p>Per-pair results are in <a href="IMPC/results/pairs.tsv"><code>IMPC/results/pairs.tsv</code></a>;
+the generated report is <a href="IMPC/results/CONCORDANCE.md"><code>IMPC/results/CONCORDANCE.md</code></a>.</p>
+<h2 id="results">Results</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">Causative</th>
+<th style="text-align: right;">Susceptibility / risk / modifier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gene-disease pairs</td>
+<td style="text-align: right;">3,625</td>
+<td style="text-align: right;">812</td>
+</tr>
+<tr>
+<td>Mouse ortholog in IMPC's gene table</td>
+<td style="text-align: right;">3,537 (98%)</td>
+<td style="text-align: right;">769 (95%)</td>
+</tr>
+<tr>
+<td>Phenotyped by IMPC</td>
+<td style="text-align: right;">2,068 (57%)</td>
+<td style="text-align: right;">413 (51%)</td>
+</tr>
+<tr>
+<td>At least one significant call</td>
+<td style="text-align: right;">1,926 (53%)</td>
+<td style="text-align: right;">367 (45%)</td>
+</tr>
+<tr>
+<td>...including a lethality call</td>
+<td style="text-align: right;">1,049 (54%)</td>
+<td style="text-align: right;">119 (32%)</td>
+</tr>
+<tr>
+<td>Heterozygotes also tested</td>
+<td style="text-align: right;">1,593 (77%)</td>
+<td style="text-align: right;">243 (59%)</td>
+</tr>
+<tr>
+<td>Human systems hit / tested without call / untested</td>
+<td style="text-align: right;">19% / 67% / 14%</td>
+<td style="text-align: right;">17% / 67% / 16%</td>
+</tr>
+<tr>
+<td>Mean system recall over tested systems</td>
+<td style="text-align: right;">0.24</td>
+<td style="text-align: right;">0.22</td>
+</tr>
+<tr>
+<td>...random phenotyped IMPC gene</td>
+<td style="text-align: right;">0.18</td>
+<td style="text-align: right;">0.19</td>
+</tr>
+<tr>
+<td>Mean phenotype recall (shared bearer)</td>
+<td style="text-align: right;">0.061</td>
+<td style="text-align: right;">0.078</td>
+</tr>
+<tr>
+<td>...random phenotyped IMPC gene</td>
+<td style="text-align: right;">0.037</td>
+<td style="text-align: right;">0.053</td>
+</tr>
+<tr>
+<td>Mean system recall, heterozygote calls only</td>
+<td style="text-align: right;">0.15</td>
+<td style="text-align: right;">0.21</td>
+</tr>
+<tr>
+<td>Mechanism contact (CL or GO shared with a node)</td>
+<td style="text-align: right;">55 (3%)</td>
+<td style="text-align: right;">20 (5%)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Most human-affected systems were tested and came back normal.</strong> Of the organ
+systems a disease entry's phenotypes touch, IMPC tested 86% in the mouse, and
+two thirds gave no call. Most of that is the expected gap between a human disease
+and a young null mouse, not evidence against the mechanism. The pipeline ends in
+early adulthood, runs one test per system, and uses null alleles on one inbred
+background. But it is now visible per pair, which it was not when only
+significant calls were compared.</p>
+<p><strong>Concordance is modest at the system level and small at the phenotype level.</strong>
+The knockout beats a random gene by six points of system recall and about two of
+phenotype recall. Phenotype matching through logical definitions is strict, so
+the absolute numbers are low for every gene. The excess over baseline is the
+measure to read.</p>
+<p><strong>Lethality is the most common thing IMPC says about a disease gene.</strong> 54% of
+causative pairs with any call include a lethality call. That is informative about
+essentiality, but it also means many adult phenotypes were read on heterozygotes
+or not at all. Diamond-Blackfan anaemia is an example: of its 15 genes, only
+<em>Rps26</em> has been phenotyped.</p>
+<p><strong>Genotype matters.</strong> For a dominant disease the heterozygote is the matching
+genotype. Restricting to heterozygote calls drops causative recall from 0.24 to
+0.15, and 77% of phenotyped causative pairs had heterozygotes tested at all.</p>
+<p><strong>Recorded loss of function does not raise concordance.</strong> Pairs whose
+pathophysiology node records loss of function reach 0.23 against a 0.18
+baseline. Gain-of-function, dominant-negative, neomorphic and hypermorphic pairs
+reach 0.22 against 0.17. A knockout should model a loss-of-function disease
+better, so the absence of a difference says these measures are too coarse to see
+it, not that the biology does not matter. Only 781 of the 3,625 causative pairs
+record an impact at all, 22 of them <code>UNKNOWN</code>.</p>
+<p><strong>Mechanism contact clusters where IMPC counts cells.</strong> The 55 causative
+contacts are mostly platelets and erythrocytes (10 pairs each), monocytes,
+neutrophils and T-cell subsets, melanosome organization (<code>GO:0032438</code>, 8 pairs)
+and bone mineralization. Many raw contacts are coincidental: the matched cell
+type is real but the call does not measure what the node claims. Others are the
+wrong direction, where the human disease is gain-of-function and a null mouse
+does not model it (WHIM syndrome, THPO-related thrombocythemia, KCNN4
+stomatocytosis, STAT1 gain-of-function candidiasis). Reading the list by hand is
+what the pilot below did.</p>
+<h2 id="citing-impc-impcmgin">Citing IMPC: <code>IMPC:MGI:&lt;n&gt;</code></h2>
+<p>dismech can now cite IMPC data directly. <code>src/dismech/structured_sources/impc.py</code>
+builds one <code>references_cache/IMPC_MGI_&lt;n&gt;.md</code> record per mouse gene from the
+release pinned in <code>data/impc/MANIFEST.yaml</code>. Each record has three quotable
+tables: viability; phenotyping coverage, meaning which procedures each colony
+went through and which top-level systems were tested and significant; and every
+significant call. Coverage is what lets an entry say "haematology was run and
+found nothing", not only "a call was made". Records are built on demand for
+cited genes, never for all ~9,900:</p>
+<pre><code class="language-bash">just fetch-reference IMPC:MGI:2448554     # or: just impc-rebuild --id IMPC:MGI:2448554
+just impc-refresh                         # download the pinned release reports
+</code></pre>
+<p>CLAUDE.md (<em>Citing an IMPC knockout record</em>) has the evidence pattern and the
+rules: IMPC evidence is <code>MODEL_ORGANISM</code> evidence about a null allele;
+<code>model_scale</code> comes from what the procedure measured; and an absent call counts
+only where the coverage table shows the system was tested.</p>
+<h2 id="pilot-impc-backed-animal-models">Pilot: IMPC-backed animal models</h2>
+<p>The pilot took the mechanism-contact pairs and kept those where the human disease
+is recessive or loss-of-function and the IMPC readout measures what the node
+claims. That gave 17 knockout records in 12 entries. Each links to its node
+through <code>modeled_mechanisms</code>, with readouts quoting IMPC call rows and
+limitations naming what the pipeline does not measure.</p>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Mouse line(s)</th>
+<th>Node</th>
+<th>Readout</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../disorders/Hermansky-Pudlak_Syndrome.html">Hermansky Pudlak Syndrome</a></td>
+<td><em>Hps5</em>, <em>Hps6</em>, <em>Dtnbp1</em>, <em>Bloc1s6</em>, <em>Bloc1s5</em></td>
+<td>Defective Melanosome Biogenesis</td>
+<td>coat, iris and skin pigment</td>
+</tr>
+<tr>
+<td><a href="../disorders/Griscelli_Syndrome_Type_2.html">Griscelli Syndrome Type 2</a></td>
+<td><em>Rab27a</em></td>
+<td>Failure of Peripheral Melanosome Capture and Transfer to Keratinocytes</td>
+<td>coat colour and pattern</td>
+</tr>
+<tr>
+<td><a href="../disorders/Chediak-Higashi_Syndrome.html">Chediak-Higashi Syndrome</a></td>
+<td><em>Lyst</em></td>
+<td>Melanosome Dysfunction and Partial Albinism</td>
+<td>coat colour, iris</td>
+</tr>
+<tr>
+<td><a href="../disorders/Oculocutaneous_Albinism.html">Oculocutaneous Albinism</a></td>
+<td><em>Slc24a5</em>, <em>Dct</em></td>
+<td>Cutaneous and Hair Hypopigmentation; Ocular Hypopigmentation and Foveal Maldevelopment</td>
+<td>coat colour, iris transillumination</td>
+</tr>
+<tr>
+<td><a href="../disorders/Gray_Platelet_Syndrome.html">Gray Platelet Syndrome</a></td>
+<td><em>Nbeal2</em></td>
+<td>Macrothrombocytopenia and Impaired Platelet Function</td>
+<td>platelet count, mean platelet volume</td>
+</tr>
+<tr>
+<td><a href="../disorders/Hyper-IgM_Syndrome_Type_2.html">Hyper-IgM Syndrome Type 2</a></td>
+<td><em>Aicda</em></td>
+<td>Giant Germinal Center Formation</td>
+<td>germinal centre B cells</td>
+</tr>
+<tr>
+<td><a href="../disorders/Sitosterolemia.html">Sitosterolemia</a></td>
+<td><em>Abcg8</em></td>
+<td>Macrothrombocytopenia</td>
+<td>mean platelet volume</td>
+</tr>
+<tr>
+<td><a href="../disorders/X-Linked_Hypophosphatemia.html">X-Linked Hypophosphatemia</a></td>
+<td><em>Phex</em> (EuroPhenome)</td>
+<td>Reduced Circulating Phosphate; Skeletal Mineralization Failure</td>
+<td>serum phosphate, bone mineral density, alkaline phosphatase</td>
+</tr>
+<tr>
+<td><a href="../disorders/Autosomal_Recessive_Hypophosphatemic_Rickets_1.html">Autosomal Recessive Hypophosphatemic Rickets 1</a></td>
+<td><em>Dmp1</em></td>
+<td>Chronic Hypophosphatemia; Skeletal Mineralization Failure</td>
+<td>serum phosphate, bone mineral density and content</td>
+</tr>
+<tr>
+<td><a href="../disorders/Severe_Combined_Immunodeficiency_Due_To_CARD11_Deficiency.html">Severe Combined Immunodeficiency Due To CARD11 Deficiency</a></td>
+<td><em>Card11</em></td>
+<td>Loss of Antigen-Receptor-Driven T Cell Activation</td>
+<td>regulatory and effector T cells</td>
+</tr>
+<tr>
+<td><a href="../disorders/Myeloperoxidase_Deficiency.html">Myeloperoxidase Deficiency</a></td>
+<td><em>Mpo</em></td>
+<td>Loss of Neutrophil and Monocyte Myeloperoxidase Activity</td>
+<td>large unstained cells, neutrophil and monocyte counts</td>
+</tr>
+<tr>
+<td><a href="../disorders/Pyrimidine_5-Nucleotidase_Deficiency.html">Pyrimidine 5 Nucleotidase Deficiency</a></td>
+<td><em>Nt5c3</em></td>
+<td>Shortened Erythrocyte Survival</td>
+<td>red cell distribution width</td>
+</tr>
+</tbody>
+</table>
+<p>The <em>Mpo</em> line is the clearest case of a high-throughput readout landing on a
+mechanism. A peroxidase-based analyser counts myeloperoxidase-negative
+neutrophils and monocytes as "large unstained cells". So the IMPC pattern of
+fewer neutrophils and monocytes with more large unstained cells is a direct
+readout of absent peroxidase activity. That is the same artefact that flags MPO
+deficiency in patients. The pigmentation lines are the commonest kind of contact.
+Coat colour is visible, scored in every line, and reports melanosome biogenesis
+through its end product. The weakest pilot links (<em>Abcg8</em>, <em>Nt5c3</em>) are recorded
+with <code>fidelity: LOW</code> and say why.</p>
+<h2 id="answer-as-far-as-it-goes">Answer, as far as it goes</h2>
+<ul>
+<li><strong>Mendelian disease: a phenotype check, rarely a mechanism.</strong> An IMPC
+  knockout can confirm that loss of the gene disturbs the right system and
+  stage. For blood, immune, pigmentation and mineral-metabolism disorders it can
+  reach the affected cell or analyte. It cannot place the gene's product in a
+  pathophysiology node: that needs the molecular and cellular readouts IMPC does
+  not make.</li>
+<li><strong>Complex disease: weaker still.</strong> Susceptibility and risk genes are knocked
+  out completely, whereas the human effect is usually a small change in dosage
+  or regulation. Their system concordance is barely above random.</li>
+<li><strong>Where it is useful for dismech:</strong> an <code>animal_models</code> record citing
+<code>IMPC:MGI:&lt;n&gt;</code> that <code>RECAPITULATES</code> or <code>PARTIALLY_RECAPITULATES</code> a node the
+  readout measures, as in the pilot. A null mouse that was tested for the
+  defining human system and showed nothing is a candidate <code>FAILS_TO_RECAPITULATE</code>
+  link or <code>HUMAN_MODEL_MISMATCH</code> discussion. The coverage table makes that
+  checkable, but it still needs a curator to judge whether the IMPC test could
+  have detected the human phenotype.</li>
+</ul>
+<h2 id="caveats">Caveats</h2>
+<ul>
+<li>The system map is coarse by design, and logical-definition matching misses
+  phenotypes whose HP and MP definitions name related but different entities.</li>
+<li>Gene mapping uses IMPC's human-symbol field; 1:many orthologs are pooled.</li>
+<li>dismech phenotype lists are curated from human literature and are uneven
+  across entries, which affects recall in both directions.</li>
+<li>IMPC is predominantly C57BL/6N, early adult and null alleles; the analysis
+  says nothing about knock-in models of patient variants.</li>
+</ul>
+<h2 id="how-this-relates-to-existing-projects">How this relates to existing projects</h2>
+<ul>
+<li><a href="COMMONFUND/KOMP2.md"><code>COMMONFUND/KOMP2.md</code></a> proposed a ten-gene IMPC
+  concordance pass and a <code>komp2.py</code> helper. This project runs that comparison
+  corpus-wide, and the <code>IMPC:</code> source is the citable helper. KOMP2's evidence
+  wording still describes IMPC evidence as <code>PARTIAL</code>, a <code>supports</code> value that has
+  been retired. The right encoding is <code>SUPPORT</code> with <code>evidence_source:
+  MODEL_ORGANISM</code>.</li>
+<li><a href="MODEL_ORGANISM_ASSAYS.md"><code>MODEL_ORGANISM_ASSAYS.md</code></a> is designing readout
+  slots for an IMPReSS parameter and an MP result term. Once they exist, the
+  pilot readouts can carry the parameter and MP term structurally instead of
+  only inside the quoted row.</li>
+</ul>
+<h2 id="plan">Plan</h2>
+<ul>
+<li>[x] Corpus-wide coverage, system concordance and mechanism-contact pass.</li>
+<li>[x] Pin an IMPC release and read it instead of the live API.</li>
+<li>[x] Separate "tested, no call" from "never tested" per system.</li>
+<li>[x] CL-hierarchy mechanism contact and phenotype-level matching.</li>
+<li>[x] Heterozygote-only recall.</li>
+<li>[x] <code>IMPC:</code> structured reference source, with tests and documentation.</li>
+<li>[x] Pilot: 17 IMPC-backed animal models in 12 entries.</li>
+<li>[ ] Extend the pilot to the remaining coincidental-looking contacts after
+      reading each, and to diseases whose node is measured by a procedure IMPC
+      runs (hearing, bone, glucose tolerance) even where no cell or process term
+      is shared.</li>
+<li>[ ] Draft <code>FAILS_TO_RECAPITULATE</code> links for well-characterised loss-of-function
+      diseases whose defining system was tested without a call, each checked by
+      hand for whether the IMPC test could see the human phenotype.</li>
+<li>[ ] Complex-disease genes against GWAS effect direction. dismech does not
+      record a direction for most susceptibility genes, so this needs that data
+      first.</li>
+</ul>
+<h2 id="reproduce">Reproduce</h2>
+<p>Raw downloads go to the git-ignored <code>.cache/impc/</code> and <code>data/impc/*.csv.gz</code>.</p>
+<pre><code class="language-bash">just impc-refresh
+uv run python projects/IMPC/fetch_impc.py
+curl -sSL -o .cache/impc/mp.owl https://purl.obolibrary.org/obo/mp.owl
+curl -sSL -o .cache/impc/hp.owl https://purl.obolibrary.org/obo/hp.owl
+curl -sSL -o .cache/impc/hp.obo https://purl.obolibrary.org/obo/hp.obo
+curl -sSL -o .cache/impc/go-basic.obo https://purl.obolibrary.org/obo/go/go-basic.obo
+curl -sSL -o .cache/impc/cl-basic.obo https://purl.obolibrary.org/obo/cl/cl-basic.obo
+uv run python projects/IMPC/impc_disease_concordance.py
+</code></pre>
+<h2 id="key-literature">Key literature</h2>
+<p>Titles verified against PubMed; background only, not used as KB evidence.</p>
+<ul>
+<li>PMID:28650483 Meehan TF et al. 2017. Disease model discovery from 3,328 gene
+  knockouts by The International Mouse Phenotyping Consortium.</li>
+<li>PMID:32005800 Cacheiro P et al. 2020. Human and mouse essentiality screens as
+  a resource for disease gene discovery.</li>
+<li>PMID:36305825 Groza T et al. 2023. The International Mouse Phenotyping
+  Consortium: comprehensive knockout phenotyping underpinning the study of
+  human disease.</li>
+<li>PMID:37160609 da Silva-Buttkus P et al. 2023. Knockout mouse models as a
+  resource for the study of rare diseases.</li>
+<li>PMID:27626380 Dickinson ME et al. 2016. High-throughput discovery of novel
+  developmental phenotypes.</li>
+</ul>
+</article>
+</div>
+</body>
+</html>

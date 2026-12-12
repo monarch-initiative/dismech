@@ -1,402 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Disease Trajectories - dismech</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
-    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <style>
-        *, *::before, *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-                :root {
-            /* Canonical dismech editorial palette — single source of truth.
-               Included by all page templates via Jinja2 include. */
-            --teal: #00838f;
-            --teal-mid: #008c99;
-            --teal-light: #a6ecf2;
-            --teal-50: #e8f6f8;
-            --gray-50: #f9fafb;
-            --gray-100: #f3f4f6;
-            --gray-200: #e5e7eb;
-            --gray-300: #d1d5db;
-            --gray-500: #6b7280;
-            --gray-600: #4b5563;
-            --gray-700: #374151;
-            --gray-800: #1f2937;
-            --gray-900: #111827;
-            --font: 'Lora', Georgia, 'Times New Roman', serif;
-            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
-            --max-width: 960px;
-            /* Legacy aliases */
-            --primary: var(--teal);
-            --primary-light: #0eb5c3;
-            --primary-dark: #006e79;
-            --secondary: #6366f1;
-            --bg: var(--gray-50);
-            --card-bg: #ffffff;
-            --card: #ffffff;
-            --text: var(--gray-800);
-            --text-muted: var(--gray-600);
-            --border: var(--gray-200);
-            --accent: var(--teal);
-            --accent-orange: #f59e0b;
-            --accent-rose: #f43f5e;
-            --accent-violet: #8b5cf6;
-            --accent-sky: #0ea5e9;
-            --tree-border: var(--teal-light);
-            --chip-bg: #e0f2fe;
-            --chip-text: #0369a1;
-            --banner-bg: #fef3c7;
-            --banner-border: #f59e0b;
-            --banner-text: #92400e;
-        }
-                /* Reader-facing AI-curation / not-medical-advice disclaimer.
-           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
-           (grey, not amber) so it reads as distinct from the pre-alpha
-           ".notice-banner" it may sit alongside. Palette variables carry literal
-           fallbacks so this partial also renders correctly in templates that do
-           not include _palette.css.j2. */
-        .dismech-disclaimer {
-            /* Flex rather than an absolutely positioned button: the dismiss
-               control stays in flow, so it can never overlap the text however
-               the bar wraps on a narrow screen. */
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            width: 100%;
-            box-sizing: border-box;
-            margin: 0;
-            padding: 10px 16px;
-            background: var(--gray-100, #f3f4f6);
-            color: var(--gray-700, #374151);
-            border-bottom: 1px solid var(--gray-300, #d1d5db);
-            font-family: inherit;
-            font-size: 0.85rem;
-            line-height: 1.5;
-            text-align: center;
-        }
-
-        /* `display: flex` above outranks the UA rule for the `hidden`
-           attribute, so dismissal needs this to actually hide the bar. */
-        .dismech-disclaimer[hidden] {
-            display: none;
-        }
-
-        .dismech-disclaimer p {
-            flex: 1 1 auto;
-            min-width: 0;
-            max-width: var(--max-width, 960px);
-            margin: 0 auto;
-        }
-
-        .dismech-disclaimer strong {
-            color: var(--gray-900, #111827);
-        }
-
-        .dismech-disclaimer a {
-            color: var(--primary, #00838f);
-            text-decoration: underline;
-        }
-
-        /* Hidden until the script confirms it can act on a click, so a reader
-           without JavaScript is never shown a dead control. */
-        .dismech-disclaimer-dismiss {
-            display: none;
-        }
-
-        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
-            display: flex;
-            flex: 0 0 auto;
-            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
-               rightmost ~33px of every page that embeds the annotation client
-               (disorder.html.j2, module.html.j2) and swallows clicks there. The
-               offset is applied on every surface for consistency; it is only
-               whitespace on the pages without the client. Measured in headless
-               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
-            margin-right: 28px;
-            align-items: center;
-            justify-content: center;
-            width: 28px;
-            height: 28px;
-            padding: 0;
-            border: 0;
-            border-radius: 4px;
-            background: none;
-            color: inherit;
-            font: inherit;
-            font-size: 1.15rem;
-            line-height: 1;
-            cursor: pointer;
-        }
-
-        .dismech-disclaimer-dismiss:hover {
-            background: var(--gray-300, #d1d5db);
-        }
-
-        .dismech-disclaimer-dismiss:focus-visible {
-            outline: 2px solid var(--primary, #00838f);
-            outline-offset: 2px;
-        }
-
-        /* The button's footprint (28px wide + 28px clearance) sits only on the
-           right, so the centred text lands about half that left of true centre.
-           Mirroring the footprint fixes it, but costs the same width again — so
-           it is only applied where there is room to spare. Below this, a small
-           optical offset beats losing 56px of text width on a phone. */
-        @media (min-width: 900px) {
-            .dismech-disclaimer.is-dismissible::before {
-                content: "";
-                flex: 0 0 auto;
-                width: 28px;
-                margin-left: 28px;
-            }
-        }
-
-        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
-           be dismissed for the session; this cannot, so the page never ends up
-           carrying no disclaimer at all. */
-        .dismech-disclaimer-footer {
-            margin-top: 8px;
-            font-size: 0.8rem;
-            color: var(--gray-600, #4b5563);
-        }
-
-        /* `p.` is load-bearing. Both templates that use this partial also define
-           `.page-footer a` (teal, no underline) — equal specificity, but declared
-           thousands of lines later, so it would win. The extra type selector puts
-           this rule ahead of it. */
-        p.dismech-disclaimer-footer a {
-            color: inherit;
-            text-decoration: underline;
-        }
-
-        body {
-            font-family: var(--font);
-            color: var(--gray-800);
-            line-height: 1.7;
-            background:
-                radial-gradient(circle at top right, rgba(166, 236, 242, 0.42), transparent 24%),
-                linear-gradient(180deg, #fff 0%, var(--gray-50) 100%);
-        }
-
-        a {
-            color: var(--teal);
-            text-decoration: none;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        .hero-bg {
-            background: var(--teal-50);
-            border-bottom: 1px solid var(--gray-200);
-        }
-
-        .hero {
-            max-width: var(--max-width);
-            margin: 0 auto;
-            padding: 5.25rem 1.5rem 3.25rem;
-        }
-
-        .hero h1 {
-            font-size: 2.35rem;
-            font-weight: 700;
-            color: var(--teal);
-            line-height: 1.12;
-            margin-bottom: 0.7rem;
-            letter-spacing: -0.02em;
-        }
-
-        .hero-tagline {
-            font-size: 1.15rem;
-            font-style: italic;
-            color: var(--gray-700);
-            margin-bottom: 0.75rem;
-        }
-
-        .hero-sub {
-            color: var(--gray-600);
-            font-size: 1rem;
-            max-width: 590px;
-            margin-bottom: 1.2rem;
-        }
-
-        .hero-stats {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-        }
-
-        .hero-stat {
-            display: inline-flex;
-            align-items: center;
-            padding: 0.3rem 0.75rem;
-            background: #fff;
-            border: 1px solid var(--teal-light);
-            border-radius: 999px;
-            font-size: 0.82rem;
-            color: var(--teal);
-            font-weight: 600;
-        }
-
-        .main {
-            max-width: var(--max-width);
-            margin: 0 auto;
-            padding: 2rem 1.5rem 4rem;
-        }
-
-        .breadcrumb {
-            margin-bottom: 1.5rem;
-            font-size: 0.9rem;
-            color: var(--gray-600);
-        }
-
-        .breadcrumb span {
-            color: var(--gray-500);
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 20px;
-        }
-
-        .card {
-            background: #fff;
-            border-radius: 12px;
-            border: 1px solid var(--gray-200);
-            padding: 24px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-        }
-
-        .pair-title {
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: var(--gray-800);
-            margin-bottom: 12px;
-        }
-
-        .pair-title a {
-            color: inherit;
-        }
-
-        .disease-list {
-            display: grid;
-            gap: 10px;
-            margin-bottom: 16px;
-        }
-
-        .disease-row {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            color: var(--gray-500);
-        }
-
-        .disease-label {
-            font-size: 0.78rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: var(--gray-500);
-        }
-
-        .disease-name {
-            font-weight: 600;
-            color: var(--gray-800);
-        }
-
-        .badges {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 18px;
-        }
-
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            padding: 5px 10px;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 700;
-        }
-
-        .badge-directionality {
-            background: #e0f2fe;
-            color: #0369a1;
-        }
-
-        .badge-status {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .badge-status.badge-status-complete {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .badge-status.badge-status-candidate {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .badge-status.badge-status-unknown {
-            background: var(--gray-100);
-            color: var(--gray-600);
-        }
-
-        .card-link {
-            font-weight: 700;
-            color: var(--teal);
-        }
-
-        @media (max-width: 900px) {
-            .hero {
-                padding: 4.25rem 1.1rem 2.4rem;
-            }
-
-            .hero h1 {
-                font-size: 1.6rem;
-            }
-
-            .main {
-                padding: 1.3rem 1rem 2.5rem;
-            }
-        }
-
-        @media (max-width: 720px) {
-            .grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disease Trajectories - dismech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/comorbidity_index.css?v=614d8d4e98">
 </head>
 <body>
-    
 <aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
-    <p>
-        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+<p>
+<strong>AI-curated research resource &mdash; not medical advice.</strong>
         DisMech content is generated and maintained by AI curation agents under human
         review, from publicly accessible literature and curated biomedical knowledge
         resources. Nothing here is intended to inform medical diagnosis or treatment.
-        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
-    </p>
-    <button type="button" class="dismech-disclaimer-dismiss"
+<a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+</p>
+<button type="button" class="dismech-disclaimer-dismiss"
             aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
-        <span aria-hidden="true">&times;</span>
-    </button>
+<span aria-hidden="true">&times;</span>
+</button>
 </aside>
-
 <script>
     (function () {
         var KEY = 'dismech-disclaimer-dismissed';
@@ -425,7 +51,7 @@
         });
     })();
 </script>
-    <style>
+<style>
     nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
         position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
         backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
@@ -467,64 +93,65 @@
     }
 </style>
 <nav class="dm-nav" aria-label="Site">
-    <div class="dm-nav-inner">
-        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
-        <ul class="dm-nav-links">
-            <li><a href="../../app/index.html">Browse</a></li>
-            <li>
-                <details class="dm-nav-menu active">
-                    <summary>Disorders</summary>
-                    <ul class="dm-nav-panel">
-                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
-                        <li><a href="../../pages/classifications/index.html">Classifications</a></li>
-                        <li><a href="../../pages/comorbidities/index.html" class="active" aria-current="true">Trajectories</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li>
-                <details class="dm-nav-menu">
-                    <summary>Mechanisms</summary>
-                    <ul class="dm-nav-panel">
-                        <li><a href="../../pages/modules/index.html">Modules</a></li>
-                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
-                        <li><a href="../../pages/genes/index.html">Genes</a></li>
-                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
-                        <li><a href="../../app/models/index.html">Computational models</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li>
-                <details class="dm-nav-menu">
-                    <summary>Research</summary>
-                    <ul class="dm-nav-panel">
-                        <li><a href="../../pages/research/index.html">Research reports</a></li>
-                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
-                        <li><a href="../../pages/projects/index.html">Projects</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li>
-                <details class="dm-nav-menu">
-                    <summary>Data</summary>
-                    <ul class="dm-nav-panel">
-                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
-                        <li><a href="../../downloads/index.html">Downloads</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li>
-                <details class="dm-nav-menu">
-                    <summary>Docs</summary>
-                    <ul class="dm-nav-panel">
-                        <li><a href="../../details/index.html">Documentation</a></li>
-                        <li><a href="../../contributing/index.html">How to contribute</a></li>
-                        <li><a href="../../elements/index.html">Schema</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
-        </ul>
-    </div>
+<div class="dm-nav-inner">
+<a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+<ul class="dm-nav-links">
+<li><a href="../../app/index.html">Browse</a></li>
+<li>
+<details class="dm-nav-menu active">
+<summary>Disorders</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+<li><a href="../../pages/classifications/index.html">Classifications</a></li>
+<li><a href="../../pages/comorbidities/index.html" class="active" aria-current="true">Trajectories</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Mechanisms</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../app/mechanisms/index.html" aria-label="Browse mechanisms">Browse</a></li>
+<li><a href="../../pages/modules/index.html">Modules</a></li>
+<li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+<li><a href="../../pages/genes/index.html">Genes</a></li>
+<li><a href="../../pages/models/index.html">Runnable models</a></li>
+<li><a href="../../app/models/index.html">Computational models</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Research</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../pages/research/index.html">Research reports</a></li>
+<li><a href="../../app/discussions/index.html">Discussions</a></li>
+<li><a href="../../pages/projects/index.html">Projects</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Data</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+<li><a href="../../downloads/index.html">Downloads</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Docs</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../details/index.html">Documentation</a></li>
+<li><a href="../../contributing/index.html">How to contribute</a></li>
+<li><a href="../../elements/index.html">Schema</a></li>
+</ul>
+</details>
+</li>
+<li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+</ul>
+</div>
 </nav>
 <script>
     (function () {
@@ -545,1713 +172,1187 @@
         });
     })();
 </script>
-
-    <div class="hero-bg">
-        <section class="hero">
-            <h1>Disease Trajectories</h1>
-            <p class="hero-tagline">Curated comorbidity and disease-pair trajectories</p>
-            <p class="hero-sub">
+<div class="hero-bg">
+<section class="hero">
+<h1>Disease Trajectories</h1>
+<p class="hero-tagline">Curated comorbidity and disease-pair trajectories</p>
+<p class="hero-sub">
                 Browse curated comorbidity and disease-pair trajectory pages, including
                 directionality, curation status, and links back to the underlying disorder entries.
-            </p>
-            <div class="hero-stats">
-                <span class="hero-stat">58 trajectory pairs</span>
-            </div>
-        </section>
-    </div>
-
-    <main class="main">
-        <div class="breadcrumb">
-            <a href="../../">Home</a>
-            <span> / </span>
-            <span>Disease Trajectories</span>
-        </div>
-
-        <div class="grid">
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Achoo_Syndrome__Migraine.html">Achoo Syndrome <span aria-hidden="true">&harr;</span> Migraine</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Achoo_Syndrome.html">Achoo Syndrome</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Migraine.html">Migraine</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-curated">CURATED</span>
-                </div>
-
-                <a class="card-link" href="com_Achoo_Syndrome__Migraine.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Alzheimer_Disease__Cancer.html">Alzheimer Disease <span aria-hidden="true">&harr;</span> Cancer</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Alzheimer_Disease.html">Alzheimer Disease</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <span class="disease-name">Cancer</span>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">BIDIRECTIONAL</span>
-                    <span class="badge badge-status badge-status-curated">CURATED</span>
-                </div>
-
-                <a class="card-link" href="com_Alzheimer_Disease__Cancer.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Alzheimer_Disease__Type_2_Diabetes_Mellitus.html">Alzheimer Disease <span aria-hidden="true">&harr;</span> Type 2 Diabetes Mellitus</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Alzheimer_Disease.html">Alzheimer Disease</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Type_2_Diabetes_Mellitus.html">Type 2 Diabetes Mellitus</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">B_BEFORE_A</span>
-                    <span class="badge badge-status badge-status-curated">CURATED</span>
-                </div>
-
-                <a class="card-link" href="com_Alzheimer_Disease__Type_2_Diabetes_Mellitus.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Asthma__Chronic_Obstructive_Pulmonary_Disease.html">Asthma <span aria-hidden="true">&harr;</span> Chronic Obstructive Pulmonary Disease</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Asthma.html">Asthma</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Chronic_Obstructive_Pulmonary_Disease.html">Chronic Obstructive Pulmonary Disease</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Asthma__Chronic_Obstructive_Pulmonary_Disease.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Asthma__Cystic_Fibrosis.html">Asthma <span aria-hidden="true">&harr;</span> Cystic Fibrosis</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Asthma.html">Asthma</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Cystic_Fibrosis.html">Cystic Fibrosis</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Asthma__Cystic_Fibrosis.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Asthma__Fibromyalgia.html">Asthma <span aria-hidden="true">&harr;</span> Fibromyalgia</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Asthma.html">Asthma</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Fibromyalgia.html">Fibromyalgia</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Asthma__Fibromyalgia.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Atopic_Dermatitis__Asthma.html">Atopic Dermatitis <span aria-hidden="true">&harr;</span> Asthma</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Atopic_Dermatitis.html">Atopic Dermatitis</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Asthma.html">Asthma</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-curated">CURATED</span>
-                </div>
-
-                <a class="card-link" href="com_Atopic_Dermatitis__Asthma.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Atopic_Dermatitis__Type_2_Diabetes_Mellitus.html">Atopic Dermatitis <span aria-hidden="true">&harr;</span> Type 2 Diabetes Mellitus</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Atopic_Dermatitis.html">Atopic Dermatitis</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Type_2_Diabetes_Mellitus.html">Type 2 Diabetes Mellitus</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Atopic_Dermatitis__Type_2_Diabetes_Mellitus.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Attention_Deficit-Hyperactivity_Disorder__Obesity.html">Attention Deficit-Hyperactivity Disorder <span aria-hidden="true">&harr;</span> Obesity</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Attention_Deficit-Hyperactivity_Disorder.html">Attention Deficit-Hyperactivity Disorder</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Obesity.html">Obesity</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-curated">CURATED</span>
-                </div>
-
-                <a class="card-link" href="com_Attention_Deficit-Hyperactivity_Disorder__Obesity.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Autoimmune_Gastritis__Hashimotos_Thyroiditis.html">Autoimmune Gastritis <span aria-hidden="true">&harr;</span> Hashimotos Thyroiditis</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Autoimmune_Gastritis.html">Autoimmune Gastritis</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Hashimoto&#39;s_Thyroiditis.html">Hashimotos Thyroiditis</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">BIDIRECTIONAL</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Autoimmune_Gastritis__Hashimotos_Thyroiditis.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Chronic_Kidney_Disease__Dieulafoy_Lesion.html">Chronic Kidney Disease <span aria-hidden="true">&harr;</span> Dieulafoy Lesion</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Chronic_Kidney_Disease.html">Chronic Kidney Disease</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Dieulafoy_Lesion.html">Dieulafoy Lesion</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Chronic_Kidney_Disease__Dieulafoy_Lesion.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Chronic_Kidney_Disease__Gout.html">Chronic Kidney Disease <span aria-hidden="true">&harr;</span> Gout</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Chronic_Kidney_Disease.html">Chronic Kidney Disease</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Gout.html">Gout</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Chronic_Kidney_Disease__Gout.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Chronic_Obstructive_Pulmonary_Disease__Fibromyalgia.html">Chronic Obstructive Pulmonary Disease <span aria-hidden="true">&harr;</span> Fibromyalgia</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Chronic_Obstructive_Pulmonary_Disease.html">Chronic Obstructive Pulmonary Disease</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Fibromyalgia.html">Fibromyalgia</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Chronic_Obstructive_Pulmonary_Disease__Fibromyalgia.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Chronic_Pancreatitis__Pancreatic_Ductal_Adenocarcinoma.html">Chronic Pancreatitis <span aria-hidden="true">&harr;</span> Pancreatic Ductal Adenocarcinoma</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Chronic_Pancreatitis.html">Chronic Pancreatitis</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Pancreatic_Ductal_Adenocarcinoma.html">Pancreatic Ductal Adenocarcinoma</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Chronic_Pancreatitis__Pancreatic_Ductal_Adenocarcinoma.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Clonal_Hematopoiesis__Sepsis.html">Clonal Hematopoiesis <span aria-hidden="true">&harr;</span> Sepsis</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Clonal_Hematopoiesis.html">Clonal Hematopoiesis</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Sepsis.html">Sepsis</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-curated">CURATED</span>
-                </div>
-
-                <a class="card-link" href="com_Clonal_Hematopoiesis__Sepsis.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Diabetes_Mellitus__Dieulafoy_Lesion.html">Diabetes Mellitus <span aria-hidden="true">&harr;</span> Dieulafoy Lesion</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Diabetes_mellitus.html">Diabetes Mellitus</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Dieulafoy_Lesion.html">Dieulafoy Lesion</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Diabetes_Mellitus__Dieulafoy_Lesion.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Diabetes_Mellitus__Peripheral_Artery_Disease.html">Diabetes Mellitus <span aria-hidden="true">&harr;</span> Peripheral Artery Disease</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Diabetes_mellitus.html">Diabetes Mellitus</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Peripheral_Artery_Disease.html">Peripheral Artery Disease</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Diabetes_Mellitus__Peripheral_Artery_Disease.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Endometriosis__Fibromyalgia.html">Endometriosis <span aria-hidden="true">&harr;</span> Fibromyalgia</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Endometriosis.html">Endometriosis</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Fibromyalgia.html">Fibromyalgia</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Endometriosis__Fibromyalgia.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Essential_Hypertension__Dieulafoy_Lesion.html">Essential Hypertension <span aria-hidden="true">&harr;</span> Dieulafoy Lesion</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Essential_Hypertension.html">Essential Hypertension</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Dieulafoy_Lesion.html">Dieulafoy Lesion</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Essential_Hypertension__Dieulafoy_Lesion.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Essential_Hypertension__Peripheral_Artery_Disease.html">Essential Hypertension <span aria-hidden="true">&harr;</span> Peripheral Artery Disease</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Essential_Hypertension.html">Essential Hypertension</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Peripheral_Artery_Disease.html">Peripheral Artery Disease</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Essential_Hypertension__Peripheral_Artery_Disease.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Gastroesophageal_Reflux_Disease__Irritable_Bowel_Syndrome.html">Gastroesophageal Reflux Disease <span aria-hidden="true">&harr;</span> Irritable Bowel Syndrome</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Gastroesophageal_Reflux_Disease.html">Gastroesophageal Reflux Disease</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Irritable_Bowel_Syndrome.html">Irritable Bowel Syndrome</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Gastroesophageal_Reflux_Disease__Irritable_Bowel_Syndrome.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Hirschsprung_Disease__Neuroblastoma.html">Hirschsprung Disease <span aria-hidden="true">&harr;</span> Neuroblastoma</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Hirschsprung_Disease.html">Hirschsprung Disease</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Neuroblastoma.html">Neuroblastoma</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Hirschsprung_Disease__Neuroblastoma.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Hyperlipidemia__Peripheral_Artery_Disease.html">Hyperlipidemia <span aria-hidden="true">&harr;</span> Peripheral Artery Disease</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Hyperlipidemia.html">Hyperlipidemia</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Peripheral_Artery_Disease.html">Peripheral Artery Disease</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Hyperlipidemia__Peripheral_Artery_Disease.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Asthma.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Asthma</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Asthma.html">Asthma</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Asthma.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Complex_Regional_Pain_Syndrome_Type_1.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Complex Regional Pain Syndrome Type 1</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Complex_Regional_Pain_Syndrome_Type_1.html">Complex Regional Pain Syndrome Type 1</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Complex_Regional_Pain_Syndrome_Type_1.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Endometriosis.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Endometriosis</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Endometriosis.html">Endometriosis</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Endometriosis.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Fibromyalgia.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Fibromyalgia</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Fibromyalgia.html">Fibromyalgia</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Fibromyalgia.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Gastroesophageal_Reflux_Disease.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Gastroesophageal Reflux Disease</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Gastroesophageal_Reflux_Disease.html">Gastroesophageal Reflux Disease</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Gastroesophageal_Reflux_Disease.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Generalized_Anxiety_Disorder.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Generalized Anxiety Disorder</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Generalized_Anxiety_Disorder.html">Generalized Anxiety Disorder</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Generalized_Anxiety_Disorder.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Irritable_Bowel_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Irritable Bowel Syndrome</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Irritable_Bowel_Syndrome.html">Irritable Bowel Syndrome</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Irritable_Bowel_Syndrome.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Major_Depressive_Disorder.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Major Depressive Disorder</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Major_Depressive_Disorder.html">Major Depressive Disorder</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Major_Depressive_Disorder.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Mast_Cell_Activation_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Mast Cell Activation Syndrome</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Mast_Cell_Activation_Syndrome.html">Mast Cell Activation Syndrome</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Mast_Cell_Activation_Syndrome.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Migraine.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Migraine</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Migraine.html">Migraine</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Migraine.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Mitral_Valve_Prolapse.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Mitral Valve Prolapse</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Mitral_Valve_Prolapse.html">Mitral Valve Prolapse</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Mitral_Valve_Prolapse.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Myalgic_Encephalomyelitis_Chronic_Fatigue_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Myalgic Encephalomyelitis Chronic Fatigue Syndrome</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Myalgic_Encephalomyelitis_Chronic_Fatigue_Syndrome.html">Myalgic Encephalomyelitis Chronic Fatigue Syndrome</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Myalgic_Encephalomyelitis_Chronic_Fatigue_Syndrome.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Panic_Disorder.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Panic Disorder</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Panic_Disorder.html">Panic Disorder</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Panic_Disorder.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Postural_Orthostatic_Tachycardia_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Postural Orthostatic Tachycardia Syndrome</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Postural_Orthostatic_Tachycardia_Syndrome.html">Postural Orthostatic Tachycardia Syndrome</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Postural_Orthostatic_Tachycardia_Syndrome.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Inclusion_Body_Myositis__T_Cell_Large_Granular_Lymphocytic_Leukemia.html">Inclusion Body Myositis <span aria-hidden="true">&harr;</span> T Cell Large Granular Lymphocytic Leukemia</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Inclusion_Body_Myositis.html">Inclusion Body Myositis</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <span class="disease-name">T Cell Large Granular Lymphocytic Leukemia</span>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-curated">CURATED</span>
-                </div>
-
-                <a class="card-link" href="com_Inclusion_Body_Myositis__T_Cell_Large_Granular_Lymphocytic_Leukemia.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Influenza__Alzheimer_Disease.html">Influenza <span aria-hidden="true">&harr;</span> Alzheimer Disease</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Influenza.html">Influenza</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Alzheimer_Disease.html">Alzheimer Disease</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Influenza__Alzheimer_Disease.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Influenza__Myocardial_Infarction.html">Influenza <span aria-hidden="true">&harr;</span> Myocardial Infarction</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Influenza.html">Influenza</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Myocardial_Infarction.html">Myocardial Infarction</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-curated">CURATED</span>
-                </div>
-
-                <a class="card-link" href="com_Influenza__Myocardial_Infarction.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Liver_Cirrhosis__Hepatocellular_Carcinoma.html">Liver Cirrhosis <span aria-hidden="true">&harr;</span> Hepatocellular Carcinoma</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Liver_Cirrhosis.html">Liver Cirrhosis</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Hepatocellular_Carcinoma.html">Hepatocellular Carcinoma</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Liver_Cirrhosis__Hepatocellular_Carcinoma.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Major_Depressive_Disorder__Type_2_Diabetes_Mellitus.html">Major Depressive Disorder <span aria-hidden="true">&harr;</span> Type 2 Diabetes Mellitus</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Major_Depressive_Disorder.html">Major Depressive Disorder</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Type_2_Diabetes_Mellitus.html">Type 2 Diabetes Mellitus</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">BIDIRECTIONAL</span>
-                    <span class="badge badge-status badge-status-curated">CURATED</span>
-                </div>
-
-                <a class="card-link" href="com_Major_Depressive_Disorder__Type_2_Diabetes_Mellitus.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Major_Depressive_Disorder__Vitiligo.html">Major Depressive Disorder <span aria-hidden="true">&harr;</span> Vitiligo</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Major_Depressive_Disorder.html">Major Depressive Disorder</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Vitiligo.html">Vitiligo</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">BIDIRECTIONAL</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Major_Depressive_Disorder__Vitiligo.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Malignant_Melanoma__Disseminated_Intravascular_Coagulation.html">Malignant Melanoma <span aria-hidden="true">&harr;</span> Disseminated Intravascular Coagulation</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <span class="disease-name">Malignant Melanoma</span>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <span class="disease-name">Disseminated Intravascular Coagulation</span>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Malignant_Melanoma__Disseminated_Intravascular_Coagulation.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Mast_Cell_Activation_Syndrome__Myalgic_Encephalomyelitis_Chronic_Fatigue_Syndrome.html">Mast Cell Activation Syndrome <span aria-hidden="true">&harr;</span> Myalgic Encephalomyelitis Chronic Fatigue Syndrome</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Mast_Cell_Activation_Syndrome.html">Mast Cell Activation Syndrome</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Myalgic_Encephalomyelitis_Chronic_Fatigue_Syndrome.html">Myalgic Encephalomyelitis Chronic Fatigue Syndrome</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Mast_Cell_Activation_Syndrome__Myalgic_Encephalomyelitis_Chronic_Fatigue_Syndrome.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Mast_Cell_Activation_Syndrome__Postural_Orthostatic_Tachycardia_Syndrome.html">Mast Cell Activation Syndrome <span aria-hidden="true">&harr;</span> Postural Orthostatic Tachycardia Syndrome</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Mast_Cell_Activation_Syndrome.html">Mast Cell Activation Syndrome</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Postural_Orthostatic_Tachycardia_Syndrome.html">Postural Orthostatic Tachycardia Syndrome</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Mast_Cell_Activation_Syndrome__Postural_Orthostatic_Tachycardia_Syndrome.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Metabolic_Dysfunction-Associated_Steatotic_Liver_Disease__Coronary_Artery_Disease.html">Metabolic Dysfunction-Associated Steatotic Liver Disease <span aria-hidden="true">&harr;</span> Coronary Artery Disease</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Metabolic_Dysfunction-Associated_Steatotic_Liver_Disease.html">Metabolic Dysfunction-Associated Steatotic Liver Disease</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Coronary_Artery_Disease.html">Coronary Artery Disease</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-curated">CURATED</span>
-                </div>
-
-                <a class="card-link" href="com_Metabolic_Dysfunction-Associated_Steatotic_Liver_Disease__Coronary_Artery_Disease.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Myalgic_Encephalomyelitis_Chronic_Fatigue_Syndrome__Postural_Orthostatic_Tachycardia_Syndrome.html">Myalgic Encephalomyelitis Chronic Fatigue Syndrome <span aria-hidden="true">&harr;</span> Postural Orthostatic Tachycardia Syndrome</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Myalgic_Encephalomyelitis_Chronic_Fatigue_Syndrome.html">Myalgic Encephalomyelitis Chronic Fatigue Syndrome</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Postural_Orthostatic_Tachycardia_Syndrome.html">Postural Orthostatic Tachycardia Syndrome</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Myalgic_Encephalomyelitis_Chronic_Fatigue_Syndrome__Postural_Orthostatic_Tachycardia_Syndrome.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Obesity__Gastroesophageal_Reflux_Disease.html">Obesity <span aria-hidden="true">&harr;</span> Gastroesophageal Reflux Disease</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Obesity.html">Obesity</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Gastroesophageal_Reflux_Disease.html">Gastroesophageal Reflux Disease</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Obesity__Gastroesophageal_Reflux_Disease.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Obesity__Heart_Failure.html">Obesity <span aria-hidden="true">&harr;</span> Heart Failure</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Obesity.html">Obesity</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Heart_Failure.html">Heart Failure</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Obesity__Heart_Failure.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Obesity__Obstructive_Sleep_Apnea.html">Obesity <span aria-hidden="true">&harr;</span> Obstructive Sleep Apnea</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Obesity.html">Obesity</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Obstructive_Sleep_Apnea.html">Obstructive Sleep Apnea</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Obesity__Obstructive_Sleep_Apnea.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Obesity__Polycystic_Ovary_Syndrome.html">Obesity <span aria-hidden="true">&harr;</span> Polycystic Ovary Syndrome</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Obesity.html">Obesity</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Polycystic_Ovary_Syndrome.html">Polycystic Ovary Syndrome</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">BIDIRECTIONAL</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Obesity__Polycystic_Ovary_Syndrome.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Obstructive_Sleep_Apnea__Secondary_Hypertension.html">Obstructive Sleep Apnea <span aria-hidden="true">&harr;</span> Secondary Hypertension</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Obstructive_Sleep_Apnea.html">Obstructive Sleep Apnea</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Secondary_Hypertension.html">Secondary Hypertension</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Obstructive_Sleep_Apnea__Secondary_Hypertension.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Psoriasis__Psoriatic_Arthritis.html">Psoriasis <span aria-hidden="true">&harr;</span> Psoriatic Arthritis</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Psoriasis.html">Psoriasis</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Psoriatic_Arthritis.html">Psoriatic Arthritis</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Psoriasis__Psoriatic_Arthritis.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Respiratory_Syncytial_Virus_Infection__Heart_Failure.html">Respiratory Syncytial Virus Infection <span aria-hidden="true">&harr;</span> Heart Failure</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Respiratory_Syncytial_Virus_Infection.html">Respiratory Syncytial Virus Infection</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Heart_Failure.html">Heart Failure</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-curated">CURATED</span>
-                </div>
-
-                <a class="card-link" href="com_Respiratory_Syncytial_Virus_Infection__Heart_Failure.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Rhinovirus_Infection__Asthma.html">Rhinovirus Infection <span aria-hidden="true">&harr;</span> Asthma</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Rhinovirus_Infection.html">Rhinovirus Infection</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Asthma.html">Asthma</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-curated">CURATED</span>
-                </div>
-
-                <a class="card-link" href="com_Rhinovirus_Infection__Asthma.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Type_2_Diabetes_Mellitus__Lichen_Simplex_Chronicus__Prurigo_Nodularis.html">Type 2 Diabetes Mellitus <span aria-hidden="true">&harr;</span> Union of Lichen Simplex Chronicus, Prurigo Nodularis</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Type_2_Diabetes_Mellitus.html">Type 2 Diabetes Mellitus</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <span class="disease-name">Union of Lichen Simplex Chronicus, Prurigo Nodularis</span>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">A_BEFORE_B</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Type_2_Diabetes_Mellitus__Lichen_Simplex_Chronicus__Prurigo_Nodularis.html">Open trajectory page &rarr;</a>
-            </article>
-            
-            
-            <article class="card">
-                <div class="pair-title">
-                    <a href="com_Wilsons_Disease__Osteoporosis.html">Wilsons Disease <span aria-hidden="true">&harr;</span> Osteoporosis</a>
-                </div>
-
-                <div class="disease-list">
-                    <div class="disease-row">
-                        <span class="disease-label">Disease A</span>
-                        
-                        <a class="disease-name" href="../disorders/Wilson_Disease.html">Wilsons Disease</a>
-                        
-                    </div>
-                    <div class="disease-row">
-                        <span class="disease-label">Disease B</span>
-                        
-                        <a class="disease-name" href="../disorders/Osteoporosis.html">Osteoporosis</a>
-                        
-                    </div>
-                </div>
-
-                <div class="badges">
-                    <span class="badge badge-directionality">UNKNOWN</span>
-                    <span class="badge badge-status badge-status-candidate">CANDIDATE</span>
-                </div>
-
-                <a class="card-link" href="com_Wilsons_Disease__Osteoporosis.html">Open trajectory page &rarr;</a>
-            </article>
-            
-        </div>
-    </main>
+</p>
+<div class="hero-stats">
+<span class="hero-stat">58 trajectory pairs</span>
+</div>
+</section>
+</div>
+<main class="main">
+<div class="breadcrumb">
+<a href="../../">Home</a>
+<span> / </span>
+<span>Disease Trajectories</span>
+</div>
+<div class="grid">
+<article class="card">
+<div class="pair-title">
+<a href="com_Achoo_Syndrome__Migraine.html">Achoo Syndrome <span aria-hidden="true">&harr;</span> Migraine</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Achoo_Syndrome.html">Achoo Syndrome</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Migraine.html">Migraine</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-curated">CURATED</span>
+</div>
+<a class="card-link" href="com_Achoo_Syndrome__Migraine.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Alzheimer_Disease__Cancer.html">Alzheimer Disease <span aria-hidden="true">&harr;</span> Cancer</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Alzheimer_Disease.html">Alzheimer Disease</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<span class="disease-name">Cancer</span>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">BIDIRECTIONAL</span>
+<span class="badge badge-status badge-status-curated">CURATED</span>
+</div>
+<a class="card-link" href="com_Alzheimer_Disease__Cancer.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Alzheimer_Disease__Type_2_Diabetes_Mellitus.html">Alzheimer Disease <span aria-hidden="true">&harr;</span> Type 2 Diabetes Mellitus</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Alzheimer_Disease.html">Alzheimer Disease</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Type_2_Diabetes_Mellitus.html">Type 2 Diabetes Mellitus</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">B_BEFORE_A</span>
+<span class="badge badge-status badge-status-curated">CURATED</span>
+</div>
+<a class="card-link" href="com_Alzheimer_Disease__Type_2_Diabetes_Mellitus.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Asthma__Chronic_Obstructive_Pulmonary_Disease.html">Asthma <span aria-hidden="true">&harr;</span> Chronic Obstructive Pulmonary Disease</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Asthma.html">Asthma</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Chronic_Obstructive_Pulmonary_Disease.html">Chronic Obstructive Pulmonary Disease</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Asthma__Chronic_Obstructive_Pulmonary_Disease.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Asthma__Cystic_Fibrosis.html">Asthma <span aria-hidden="true">&harr;</span> Cystic Fibrosis</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Asthma.html">Asthma</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Cystic_Fibrosis.html">Cystic Fibrosis</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Asthma__Cystic_Fibrosis.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Asthma__Fibromyalgia.html">Asthma <span aria-hidden="true">&harr;</span> Fibromyalgia</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Asthma.html">Asthma</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Fibromyalgia.html">Fibromyalgia</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Asthma__Fibromyalgia.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Atopic_Dermatitis__Asthma.html">Atopic Dermatitis <span aria-hidden="true">&harr;</span> Asthma</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Atopic_Dermatitis.html">Atopic Dermatitis</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Asthma.html">Asthma</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-curated">CURATED</span>
+</div>
+<a class="card-link" href="com_Atopic_Dermatitis__Asthma.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Atopic_Dermatitis__Type_2_Diabetes_Mellitus.html">Atopic Dermatitis <span aria-hidden="true">&harr;</span> Type 2 Diabetes Mellitus</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Atopic_Dermatitis.html">Atopic Dermatitis</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Type_2_Diabetes_Mellitus.html">Type 2 Diabetes Mellitus</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Atopic_Dermatitis__Type_2_Diabetes_Mellitus.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Attention_Deficit-Hyperactivity_Disorder__Obesity.html">Attention Deficit-Hyperactivity Disorder <span aria-hidden="true">&harr;</span> Obesity</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Attention_Deficit-Hyperactivity_Disorder.html">Attention Deficit-Hyperactivity Disorder</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Obesity.html">Obesity</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-curated">CURATED</span>
+</div>
+<a class="card-link" href="com_Attention_Deficit-Hyperactivity_Disorder__Obesity.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Autoimmune_Gastritis__Hashimotos_Thyroiditis.html">Autoimmune Gastritis <span aria-hidden="true">&harr;</span> Hashimotos Thyroiditis</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Autoimmune_Gastritis.html">Autoimmune Gastritis</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Hashimoto&#39;s_Thyroiditis.html">Hashimotos Thyroiditis</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">BIDIRECTIONAL</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Autoimmune_Gastritis__Hashimotos_Thyroiditis.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Chronic_Kidney_Disease__Dieulafoy_Lesion.html">Chronic Kidney Disease <span aria-hidden="true">&harr;</span> Dieulafoy Lesion</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Chronic_Kidney_Disease.html">Chronic Kidney Disease</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Dieulafoy_Lesion.html">Dieulafoy Lesion</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Chronic_Kidney_Disease__Dieulafoy_Lesion.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Chronic_Kidney_Disease__Gout.html">Chronic Kidney Disease <span aria-hidden="true">&harr;</span> Gout</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Chronic_Kidney_Disease.html">Chronic Kidney Disease</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Gout.html">Gout</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Chronic_Kidney_Disease__Gout.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Chronic_Obstructive_Pulmonary_Disease__Fibromyalgia.html">Chronic Obstructive Pulmonary Disease <span aria-hidden="true">&harr;</span> Fibromyalgia</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Chronic_Obstructive_Pulmonary_Disease.html">Chronic Obstructive Pulmonary Disease</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Fibromyalgia.html">Fibromyalgia</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Chronic_Obstructive_Pulmonary_Disease__Fibromyalgia.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Chronic_Pancreatitis__Pancreatic_Ductal_Adenocarcinoma.html">Chronic Pancreatitis <span aria-hidden="true">&harr;</span> Pancreatic Ductal Adenocarcinoma</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Chronic_Pancreatitis.html">Chronic Pancreatitis</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Pancreatic_Ductal_Adenocarcinoma.html">Pancreatic Ductal Adenocarcinoma</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Chronic_Pancreatitis__Pancreatic_Ductal_Adenocarcinoma.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Clonal_Hematopoiesis__Sepsis.html">Clonal Hematopoiesis <span aria-hidden="true">&harr;</span> Sepsis</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Clonal_Hematopoiesis.html">Clonal Hematopoiesis</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Sepsis.html">Sepsis</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-curated">CURATED</span>
+</div>
+<a class="card-link" href="com_Clonal_Hematopoiesis__Sepsis.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Diabetes_Mellitus__Dieulafoy_Lesion.html">Diabetes Mellitus <span aria-hidden="true">&harr;</span> Dieulafoy Lesion</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Diabetes_mellitus.html">Diabetes Mellitus</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Dieulafoy_Lesion.html">Dieulafoy Lesion</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Diabetes_Mellitus__Dieulafoy_Lesion.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Diabetes_Mellitus__Peripheral_Artery_Disease.html">Diabetes Mellitus <span aria-hidden="true">&harr;</span> Peripheral Artery Disease</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Diabetes_mellitus.html">Diabetes Mellitus</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Peripheral_Artery_Disease.html">Peripheral Artery Disease</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Diabetes_Mellitus__Peripheral_Artery_Disease.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Endometriosis__Fibromyalgia.html">Endometriosis <span aria-hidden="true">&harr;</span> Fibromyalgia</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Endometriosis.html">Endometriosis</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Fibromyalgia.html">Fibromyalgia</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Endometriosis__Fibromyalgia.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Essential_Hypertension__Dieulafoy_Lesion.html">Essential Hypertension <span aria-hidden="true">&harr;</span> Dieulafoy Lesion</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Essential_Hypertension.html">Essential Hypertension</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Dieulafoy_Lesion.html">Dieulafoy Lesion</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Essential_Hypertension__Dieulafoy_Lesion.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Essential_Hypertension__Peripheral_Artery_Disease.html">Essential Hypertension <span aria-hidden="true">&harr;</span> Peripheral Artery Disease</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Essential_Hypertension.html">Essential Hypertension</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Peripheral_Artery_Disease.html">Peripheral Artery Disease</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Essential_Hypertension__Peripheral_Artery_Disease.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Gastroesophageal_Reflux_Disease__Irritable_Bowel_Syndrome.html">Gastroesophageal Reflux Disease <span aria-hidden="true">&harr;</span> Irritable Bowel Syndrome</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Gastroesophageal_Reflux_Disease.html">Gastroesophageal Reflux Disease</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Irritable_Bowel_Syndrome.html">Irritable Bowel Syndrome</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Gastroesophageal_Reflux_Disease__Irritable_Bowel_Syndrome.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Hirschsprung_Disease__Neuroblastoma.html">Hirschsprung Disease <span aria-hidden="true">&harr;</span> Neuroblastoma</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Hirschsprung_Disease.html">Hirschsprung Disease</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Neuroblastoma.html">Neuroblastoma</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Hirschsprung_Disease__Neuroblastoma.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Hyperlipidemia__Peripheral_Artery_Disease.html">Hyperlipidemia <span aria-hidden="true">&harr;</span> Peripheral Artery Disease</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Hyperlipidemia.html">Hyperlipidemia</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Peripheral_Artery_Disease.html">Peripheral Artery Disease</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Hyperlipidemia__Peripheral_Artery_Disease.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Asthma.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Asthma</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Asthma.html">Asthma</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Asthma.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Complex_Regional_Pain_Syndrome_Type_1.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Complex Regional Pain Syndrome Type 1</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Complex_Regional_Pain_Syndrome_Type_1.html">Complex Regional Pain Syndrome Type 1</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Complex_Regional_Pain_Syndrome_Type_1.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Endometriosis.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Endometriosis</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Endometriosis.html">Endometriosis</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Endometriosis.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Fibromyalgia.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Fibromyalgia</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Fibromyalgia.html">Fibromyalgia</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Fibromyalgia.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Gastroesophageal_Reflux_Disease.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Gastroesophageal Reflux Disease</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Gastroesophageal_Reflux_Disease.html">Gastroesophageal Reflux Disease</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Gastroesophageal_Reflux_Disease.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Generalized_Anxiety_Disorder.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Generalized Anxiety Disorder</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Generalized_Anxiety_Disorder.html">Generalized Anxiety Disorder</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Generalized_Anxiety_Disorder.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Irritable_Bowel_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Irritable Bowel Syndrome</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Irritable_Bowel_Syndrome.html">Irritable Bowel Syndrome</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Irritable_Bowel_Syndrome.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Major_Depressive_Disorder.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Major Depressive Disorder</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Major_Depressive_Disorder.html">Major Depressive Disorder</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Major_Depressive_Disorder.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Mast_Cell_Activation_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Mast Cell Activation Syndrome</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Mast_Cell_Activation_Syndrome.html">Mast Cell Activation Syndrome</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Mast_Cell_Activation_Syndrome.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Migraine.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Migraine</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Migraine.html">Migraine</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Migraine.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Mitral_Valve_Prolapse.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Mitral Valve Prolapse</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Mitral_Valve_Prolapse.html">Mitral Valve Prolapse</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Mitral_Valve_Prolapse.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Myalgic_Encephalomyelitis_Chronic_Fatigue_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Myalgic Encephalomyelitis Chronic Fatigue Syndrome</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Myalgic_Encephalomyelitis_Chronic_Fatigue_Syndrome.html">Myalgic Encephalomyelitis Chronic Fatigue Syndrome</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Myalgic_Encephalomyelitis_Chronic_Fatigue_Syndrome.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Panic_Disorder.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Panic Disorder</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Panic_Disorder.html">Panic Disorder</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Panic_Disorder.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Hypermobile_Ehlers-Danlos_Syndrome__Postural_Orthostatic_Tachycardia_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome <span aria-hidden="true">&harr;</span> Postural Orthostatic Tachycardia Syndrome</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Hypermobile_Ehlers-Danlos_Syndrome.html">Hypermobile Ehlers-Danlos Syndrome</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Postural_Orthostatic_Tachycardia_Syndrome.html">Postural Orthostatic Tachycardia Syndrome</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Hypermobile_Ehlers-Danlos_Syndrome__Postural_Orthostatic_Tachycardia_Syndrome.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Inclusion_Body_Myositis__T_Cell_Large_Granular_Lymphocytic_Leukemia.html">Inclusion Body Myositis <span aria-hidden="true">&harr;</span> T Cell Large Granular Lymphocytic Leukemia</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Inclusion_Body_Myositis.html">Inclusion Body Myositis</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<span class="disease-name">T Cell Large Granular Lymphocytic Leukemia</span>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-curated">CURATED</span>
+</div>
+<a class="card-link" href="com_Inclusion_Body_Myositis__T_Cell_Large_Granular_Lymphocytic_Leukemia.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Influenza__Alzheimer_Disease.html">Influenza <span aria-hidden="true">&harr;</span> Alzheimer Disease</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Influenza.html">Influenza</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Alzheimer_Disease.html">Alzheimer Disease</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Influenza__Alzheimer_Disease.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Influenza__Myocardial_Infarction.html">Influenza <span aria-hidden="true">&harr;</span> Myocardial Infarction</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Influenza.html">Influenza</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Myocardial_Infarction.html">Myocardial Infarction</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-curated">CURATED</span>
+</div>
+<a class="card-link" href="com_Influenza__Myocardial_Infarction.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Liver_Cirrhosis__Hepatocellular_Carcinoma.html">Liver Cirrhosis <span aria-hidden="true">&harr;</span> Hepatocellular Carcinoma</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Liver_Cirrhosis.html">Liver Cirrhosis</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Hepatocellular_Carcinoma.html">Hepatocellular Carcinoma</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Liver_Cirrhosis__Hepatocellular_Carcinoma.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Major_Depressive_Disorder__Type_2_Diabetes_Mellitus.html">Major Depressive Disorder <span aria-hidden="true">&harr;</span> Type 2 Diabetes Mellitus</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Major_Depressive_Disorder.html">Major Depressive Disorder</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Type_2_Diabetes_Mellitus.html">Type 2 Diabetes Mellitus</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">BIDIRECTIONAL</span>
+<span class="badge badge-status badge-status-curated">CURATED</span>
+</div>
+<a class="card-link" href="com_Major_Depressive_Disorder__Type_2_Diabetes_Mellitus.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Major_Depressive_Disorder__Vitiligo.html">Major Depressive Disorder <span aria-hidden="true">&harr;</span> Vitiligo</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Major_Depressive_Disorder.html">Major Depressive Disorder</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Vitiligo.html">Vitiligo</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">BIDIRECTIONAL</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Major_Depressive_Disorder__Vitiligo.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Malignant_Melanoma__Disseminated_Intravascular_Coagulation.html">Malignant Melanoma <span aria-hidden="true">&harr;</span> Disseminated Intravascular Coagulation</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<span class="disease-name">Malignant Melanoma</span>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<span class="disease-name">Disseminated Intravascular Coagulation</span>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Malignant_Melanoma__Disseminated_Intravascular_Coagulation.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Mast_Cell_Activation_Syndrome__Myalgic_Encephalomyelitis_Chronic_Fatigue_Syndrome.html">Mast Cell Activation Syndrome <span aria-hidden="true">&harr;</span> Myalgic Encephalomyelitis Chronic Fatigue Syndrome</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Mast_Cell_Activation_Syndrome.html">Mast Cell Activation Syndrome</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Myalgic_Encephalomyelitis_Chronic_Fatigue_Syndrome.html">Myalgic Encephalomyelitis Chronic Fatigue Syndrome</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Mast_Cell_Activation_Syndrome__Myalgic_Encephalomyelitis_Chronic_Fatigue_Syndrome.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Mast_Cell_Activation_Syndrome__Postural_Orthostatic_Tachycardia_Syndrome.html">Mast Cell Activation Syndrome <span aria-hidden="true">&harr;</span> Postural Orthostatic Tachycardia Syndrome</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Mast_Cell_Activation_Syndrome.html">Mast Cell Activation Syndrome</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Postural_Orthostatic_Tachycardia_Syndrome.html">Postural Orthostatic Tachycardia Syndrome</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Mast_Cell_Activation_Syndrome__Postural_Orthostatic_Tachycardia_Syndrome.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Metabolic_Dysfunction-Associated_Steatotic_Liver_Disease__Coronary_Artery_Disease.html">Metabolic Dysfunction-Associated Steatotic Liver Disease <span aria-hidden="true">&harr;</span> Coronary Artery Disease</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Metabolic_Dysfunction-Associated_Steatotic_Liver_Disease.html">Metabolic Dysfunction-Associated Steatotic Liver Disease</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Coronary_Artery_Disease.html">Coronary Artery Disease</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-curated">CURATED</span>
+</div>
+<a class="card-link" href="com_Metabolic_Dysfunction-Associated_Steatotic_Liver_Disease__Coronary_Artery_Disease.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Myalgic_Encephalomyelitis_Chronic_Fatigue_Syndrome__Postural_Orthostatic_Tachycardia_Syndrome.html">Myalgic Encephalomyelitis Chronic Fatigue Syndrome <span aria-hidden="true">&harr;</span> Postural Orthostatic Tachycardia Syndrome</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Myalgic_Encephalomyelitis_Chronic_Fatigue_Syndrome.html">Myalgic Encephalomyelitis Chronic Fatigue Syndrome</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Postural_Orthostatic_Tachycardia_Syndrome.html">Postural Orthostatic Tachycardia Syndrome</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Myalgic_Encephalomyelitis_Chronic_Fatigue_Syndrome__Postural_Orthostatic_Tachycardia_Syndrome.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Obesity__Gastroesophageal_Reflux_Disease.html">Obesity <span aria-hidden="true">&harr;</span> Gastroesophageal Reflux Disease</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Obesity.html">Obesity</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Gastroesophageal_Reflux_Disease.html">Gastroesophageal Reflux Disease</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Obesity__Gastroesophageal_Reflux_Disease.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Obesity__Heart_Failure.html">Obesity <span aria-hidden="true">&harr;</span> Heart Failure</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Obesity.html">Obesity</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Heart_Failure.html">Heart Failure</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Obesity__Heart_Failure.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Obesity__Obstructive_Sleep_Apnea.html">Obesity <span aria-hidden="true">&harr;</span> Obstructive Sleep Apnea</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Obesity.html">Obesity</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Obstructive_Sleep_Apnea.html">Obstructive Sleep Apnea</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Obesity__Obstructive_Sleep_Apnea.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Obesity__Polycystic_Ovary_Syndrome.html">Obesity <span aria-hidden="true">&harr;</span> Polycystic Ovary Syndrome</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Obesity.html">Obesity</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Polycystic_Ovary_Syndrome.html">Polycystic Ovary Syndrome</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">BIDIRECTIONAL</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Obesity__Polycystic_Ovary_Syndrome.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Obstructive_Sleep_Apnea__Secondary_Hypertension.html">Obstructive Sleep Apnea <span aria-hidden="true">&harr;</span> Secondary Hypertension</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Obstructive_Sleep_Apnea.html">Obstructive Sleep Apnea</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Secondary_Hypertension.html">Secondary Hypertension</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Obstructive_Sleep_Apnea__Secondary_Hypertension.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Psoriasis__Psoriatic_Arthritis.html">Psoriasis <span aria-hidden="true">&harr;</span> Psoriatic Arthritis</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Psoriasis.html">Psoriasis</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Psoriatic_Arthritis.html">Psoriatic Arthritis</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Psoriasis__Psoriatic_Arthritis.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Respiratory_Syncytial_Virus_Infection__Heart_Failure.html">Respiratory Syncytial Virus Infection <span aria-hidden="true">&harr;</span> Heart Failure</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Respiratory_Syncytial_Virus_Infection.html">Respiratory Syncytial Virus Infection</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Heart_Failure.html">Heart Failure</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-curated">CURATED</span>
+</div>
+<a class="card-link" href="com_Respiratory_Syncytial_Virus_Infection__Heart_Failure.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Rhinovirus_Infection__Asthma.html">Rhinovirus Infection <span aria-hidden="true">&harr;</span> Asthma</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Rhinovirus_Infection.html">Rhinovirus Infection</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Asthma.html">Asthma</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-curated">CURATED</span>
+</div>
+<a class="card-link" href="com_Rhinovirus_Infection__Asthma.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Type_2_Diabetes_Mellitus__Lichen_Simplex_Chronicus__Prurigo_Nodularis.html">Type 2 Diabetes Mellitus <span aria-hidden="true">&harr;</span> Union of Lichen Simplex Chronicus, Prurigo Nodularis</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Type_2_Diabetes_Mellitus.html">Type 2 Diabetes Mellitus</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<span class="disease-name">Union of Lichen Simplex Chronicus, Prurigo Nodularis</span>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">A_BEFORE_B</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Type_2_Diabetes_Mellitus__Lichen_Simplex_Chronicus__Prurigo_Nodularis.html">Open trajectory page &rarr;</a>
+</article>
+<article class="card">
+<div class="pair-title">
+<a href="com_Wilsons_Disease__Osteoporosis.html">Wilsons Disease <span aria-hidden="true">&harr;</span> Osteoporosis</a>
+</div>
+<div class="disease-list">
+<div class="disease-row">
+<span class="disease-label">Disease A</span>
+<a class="disease-name" href="../disorders/Wilson_Disease.html">Wilsons Disease</a>
+</div>
+<div class="disease-row">
+<span class="disease-label">Disease B</span>
+<a class="disease-name" href="../disorders/Osteoporosis.html">Osteoporosis</a>
+</div>
+</div>
+<div class="badges">
+<span class="badge badge-directionality">UNKNOWN</span>
+<span class="badge badge-status badge-status-candidate">CANDIDATE</span>
+</div>
+<a class="card-link" href="com_Wilsons_Disease__Osteoporosis.html">Open trajectory page &rarr;</a>
+</article>
+</div>
+</main>
 </body>
 </html>

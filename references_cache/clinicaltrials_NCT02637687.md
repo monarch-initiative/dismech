@@ -3,6 +3,7 @@ reference_id: clinicaltrials:NCT02637687
 extractor_version: 1
 title: A Phase 1/2 Study of the Oral TRK Inhibitor Larotrectinib in Pediatric Patients With Advanced Solid or Primary Central Nervous System Tumors
 content_type: summary
+full_text_attempted: true
 ---
 
 # A Phase 1/2 Study of the Oral TRK Inhibitor Larotrectinib in Pediatric Patients With Advanced Solid or Primary Central Nervous System Tumors

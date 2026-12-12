@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Argyria · Claude Code · Deep Research</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/research_report.css?v=ce8d223d28">
+</head>
+<body>
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+<p>
+<strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+<a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+</p>
+<button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+<span aria-hidden="true">&times;</span>
+</button>
+</aside>
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+<style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+<div class="dm-nav-inner">
+<a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+<ul class="dm-nav-links">
+<li><a href="../../app/index.html">Browse</a></li>
+<li>
+<details class="dm-nav-menu">
+<summary>Disorders</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+<li><a href="../../pages/classifications/index.html">Classifications</a></li>
+<li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Mechanisms</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../app/mechanisms/index.html" aria-label="Browse mechanisms">Browse</a></li>
+<li><a href="../../pages/modules/index.html">Modules</a></li>
+<li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+<li><a href="../../pages/genes/index.html">Genes</a></li>
+<li><a href="../../pages/models/index.html">Runnable models</a></li>
+<li><a href="../../app/models/index.html">Computational models</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu active">
+<summary>Research</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../pages/research/index.html" class="active" aria-current="true">Research reports</a></li>
+<li><a href="../../app/discussions/index.html">Discussions</a></li>
+<li><a href="../../pages/projects/index.html">Projects</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Data</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+<li><a href="../../downloads/index.html">Downloads</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Docs</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../details/index.html">Documentation</a></li>
+<li><a href="../../contributing/index.html">How to contribute</a></li>
+<li><a href="../../elements/index.html">Schema</a></li>
+</ul>
+</details>
+</li>
+<li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+</ul>
+</div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+<div class="layout">
+<main>
+<div class="breadcrumb">
+<a href="../../index.html">Home</a>
+<span> / </span>
+<a href="index.html">Deep Research</a>
+<span> / </span>
+<span>Argyria</span>
+</div>
+<header class="report-header">
+<h1>Argyria</h1>
+<p class="report-subtitle">1. Disease Information</p>
+<div class="report-date">2026-12-06</div>
+<div class="report-meta">
+<span class="provider-pill provider-claude-code">Claude Code</span>
+<a class="meta-chip meta-chip-link" href="http://purl.obolibrary.org/obo/MONDO_0018952" target="_blank" rel="noopener noreferrer">MONDO:0018952</a>
+<span class="meta-chip">Model: claude-haiku-5-5, claude-opus-4-8, claude-opus-5-5</span>
+<span class="meta-chip">13 citations</span>
+<span class="meta-chip meta-chip-prompt"
+                          title="Prompt revision (git blob hash) f452f0a9c7e3536175154b9683c45663f686f283 &#10;Resolve with: git log --find-object=f452f0a9c7e3536175154b9683c45663f686f283 -- templates/">
+                        Prompt:
+<a href="https://github.com/monarch-initiative/dismech/blob/main/templates/disease_pathophysiology_research.md" target="_blank" rel="noopener noreferrer">disease_pathophysiology_research.md</a>
+<code>f452f0a9c7e3</code>
+</span>
+</div>
+</header>
+<article class="report-body">
+<h2>1. Disease Information</h2>
+<p><strong>Overview.</strong> Argyria is the permanent blue-gray or slate-gray discoloration of skin and other tissues caused by deposition of silver after prolonged ingestion, topical application, inhalation, or parenteral exposure to silver or silver salts. Mota &amp; Dinis-Oliveira define it as "inert silver deposition in a tissue, typically the skin," producing blue/gray spots or a diffuse hue, and emphasize it is "mainly a cosmetic condition" (<a href="https://pubmed.ncbi.nlm.nih.gov/34068024/" target="_blank" rel="noopener noreferrer">PMID 34068024</a>). The MeSH definition is "a permanent ashen-gray discoloration of the skin, conjunctiva, and internal organs resulting from long-continued use of silver salts" (<a href="https://meshb.nlm.nih.gov/record/ui?ui=D001129">NLM MeSH D001129</a>).</p>
+<p><strong>Key identifiers.</strong>
+- <strong>MONDO:</strong> <a href="http://purl.obolibrary.org/obo/MONDO_0018952" target="_blank" rel="noopener noreferrer">MONDO:0018952</a> (as given; corroborated by the NORD/Mondo rare-disease listing, <a href="https://rarediseases.org/mondo-disease/argyria/">rarediseases.org</a>)
+- <strong>MeSH:</strong> <strong>D001129</strong> (NOT D001120 — I could find no record for D001120; the correct descriptor "Argyria" is D001129, <a href="https://meshb.nlm.nih.gov/record/ui?ui=D001129">MeSH</a>)
+- <strong>Orphanet:</strong> ORPHA <strong>60014</strong> (<a href="https://pharos.nih.gov/diseases/argyria">Pharos/NCATS</a>)
+- <strong>ICD-10:</strong> <strong>T56.8</strong> (toxic effect of other metals) per secondary sources; this should be confirmed against an official ICD-10 browser. Argyria has no dedicated L-chapter dermatology code and is generally coded as a toxic effect of silver.
+- <strong>OMIM:</strong> Not applicable (not a Mendelian disorder; "not recorded" as given).</p>
+<p><strong>Synonyms / alternative names.</strong> Argyria; argyrosis (particularly for ocular/eye silver deposition); silver staining; "silver poisoning"; generalized argyria (GA); localized argyria (LA); azure lunula (nail form); amalgam tattoo (a localized oral form, per Mota &amp; Dinis-Oliveira 2021). "Blue man" / "blue skin" are lay descriptors (see Amber et al. 2014, <a href="https://pubmed.ncbi.nlm.nih.gov/24571592/" target="_blank" rel="noopener noreferrer">PMID 24571592</a>).</p>
+<p><strong>Information source type.</strong> Disease-level knowledge here is <strong>aggregated from the case-report/case-series literature and toxicological reviews</strong>, not from a structured EHR cohort. There is no genetic registry; the evidence base is dominated by individual human case reports plus occupational cross-sectional studies and animal toxicokinetic studies.</p>
+<hr />
+<h2>2. Etiology</h2>
+<p><strong>Primary cause (environmental/toxicological).</strong> Chronic cumulative exposure to <strong>silver (elemental), soluble silver salts (silver nitrate, silver sulfadiazine, silver acetate), colloidal silver / silver proteins, and silver nanoparticles (AgNP)</strong>. Mota &amp; Dinis-Oliveira 2021 state argyria "typically has an occupational or iatrogenic etiology" and divide it by route/distribution into <strong>generalized argyria (GA)</strong> from systemic exposure and <strong>localized argyria (LA)</strong> from local deposition (<a href="https://pubmed.ncbi.nlm.nih.gov/34068024/" target="_blank" rel="noopener noreferrer">PMID 34068024</a>).</p>
+<p>Documented exposure sources (Mota &amp; Dinis-Oliveira 2021, Table 1; corroborating case reports):
+- <strong>Oral colloidal silver / "silver solutions"</strong> taken as alternative-medicine remedies — the dominant modern cause of GA, driven by online marketing. Case examples: Wadhera &amp; Fung, Dermatol Online J 2005;11(1):12 (colloidal silver for arthritis, <a href="https://escholarship.org/uc/item/0832g6d3">eScholarship</a>); Brandt et al., J Am Acad Dermatol 2005 (homemade silver solution, <a href="https://pubmed.ncbi.nlm.nih.gov/16021155/" target="_blank" rel="noopener noreferrer">PMID 16021155</a>); Kwon et al., Ann Dermatol 2009 (&gt;5 yr colloidal silver).
+- <strong>Iatrogenic systemic:</strong> silver arsphenamine IV (historical syphilis therapy — the basis of the EPA reference dose, see §9/§5); oral silver pills for epilepsy/GI/neuropsychiatric conditions.
+- <strong>Iatrogenic topical:</strong> silver nitrate ophthalmic drops (Credé prophylaxis for neonatal gonococcal conjunctivitis), silver nitrate for trachoma/chemical cautery, nasal drops, silver sulfadiazine burn cream, silver-impregnated sutures/dressings, urinary-tract silver nitrate instillation (Gordon 1981, <a href="https://pubmed.ncbi.nlm.nih.gov/6781273/" target="_blank" rel="noopener noreferrer">PMID 6781273</a>).
+- <strong>Occupational (inhalation of silver dust/fumes):</strong> silver reclamation, photographic/silver-halide manufacture, precious-metal powder work, silversmithing, mirror/jewelry manufacture (occupational argyria of nasal mucosa, Ferrara 2018, <a href="https://pubmed.ncbi.nlm.nih.gov/28779465/" target="_blank" rel="noopener noreferrer">PMID 28779465</a>).
+- <strong>Localized/dental/body:</strong> dental amalgam ("amalgam tattoo," the most common LA form; Weathers 1974, <a href="https://pubmed.ncbi.nlm.nih.gov/4420521/" target="_blank" rel="noopener noreferrer">PMID 4420521</a>; Aoyagi 2004, <a href="https://pubmed.ncbi.nlm.nih.gov/15510863/" target="_blank" rel="noopener noreferrer">PMID 15510863</a>); acupuncture needles (Tanita 1985, <a href="https://pubmed.ncbi.nlm.nih.gov/4062338/" target="_blank" rel="noopener noreferrer">PMID 4062338</a>); silver jewelry and sterling-silver piercings; endodontic silver cones (Kehoe 1984, <a href="https://pubmed.ncbi.nlm.nih.gov/6589349/" target="_blank" rel="noopener noreferrer">PMID 6589349</a>); silver acetate anti-smoking lozenges (East 1980, <a href="https://pubmed.ncbi.nlm.nih.gov/7438526/" target="_blank" rel="noopener noreferrer">PMID 7438526</a>).</p>
+<p><strong>Risk factors — genetic.</strong> <strong>None established.</strong> Argyria is not known to have causal variants, susceptibility loci, or confirmed modifier genes. No GWAS or ClinVar entries define risk. Individual variation in gastrointestinal silver absorption and in metallothionein/selenium status is biologically plausible as a modifier but is <strong>not demonstrated</strong> in human genetic studies (inferred, low evidence).</p>
+<p><strong>Risk factors — environmental/host.</strong> Cumulative silver dose and exposure duration (suggested cumulative oral elemental silver of ~2–30 g for GA, though Mota &amp; Dinis-Oliveira note these figures lack a defined time window); solubility and particle size of the silver species (particulate/colloidal/ionic &gt; metallic/insoluble); route (parenteral and ingested absorbed more than topical intact skin); <strong>sun/UV exposure</strong> (worsens visible discoloration); and use of alternative-medicine silver products. Age, general health, and nutrition affect GI absorption ("up to 10% of ingested silver" absorbed, variable; <a href="https://pubmed.ncbi.nlm.nih.gov/34068024/" target="_blank" rel="noopener noreferrer">PMID 34068024</a>).</p>
+<p><strong>Protective factors.</strong> <strong>Avoidance/cessation of silver exposure</strong> halts progression (but does not reverse deposition). <strong>Sun avoidance / broad-spectrum sunscreen (SPF ≥30)</strong> reduces the intensity of visible discoloration. There are <strong>no proven genetic protective alleles</strong>. <strong>Selenium and sulfur</strong> are described as having "favorable modifying effects on the metabolism and toxicity of silver by forming complexes," i.e., they sequester silver as poorly soluble, biologically inert Ag₂Se/Ag₂S — a detoxification pathway rather than a prevention of the cosmetic deposit (reviewed in Mota &amp; Dinis-Oliveira 2021; Aaseth 1981 "Argyria — tissue deposition of silver as selenide," <a href="https://pubmed.ncbi.nlm.nih.gov/7313508/" target="_blank" rel="noopener noreferrer">PMID 7313508</a>).</p>
+<p><strong>Gene–environment interactions.</strong> Not applicable in any demonstrated sense; argyria is a dose-dependent chemical deposition disease. Any GxE contribution (e.g., metallothionein/selenoprotein capacity influencing deposition) is <strong>hypothetical and unverified</strong>.</p>
+<hr />
+<h2>3. Phenotypes</h2>
+<p>All phenotypes are <strong>acquired, environmentally induced manifestations</strong>, not inherited features. Onset depends entirely on exposure timing (adult-onset in most case reports; congenital/neonatal only from Credé silver-nitrate prophylaxis). Progression is typically <strong>insidious and chronic</strong>; the pigmentation is <strong>permanent (stable once exposure stops, does not spontaneously regress)</strong>. Frequencies below are qualitative (the literature is case-based, not cohorted).</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Phenotype</th>
+<th>Type</th>
+<th>Characteristics</th>
+<th>Suggested HPO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Diffuse blue-gray / slate-gray / metallic skin discoloration, accentuated in <strong>sun-exposed areas</strong> (face, hands, neck)</td>
+<td>Physical manifestation / clinical sign</td>
+<td>Hallmark of GA; "saltish or metallic diffuse skin pigmentation"; permanent (<a href="https://pubmed.ncbi.nlm.nih.gov/34068024/" target="_blank" rel="noopener noreferrer">PMID 34068024</a>)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001010" target="_blank" rel="noopener noreferrer">HP:0001010</a> (Abnormality of skin pigmentation); <a href="http://purl.obolibrary.org/obo/HP_0000953" target="_blank" rel="noopener noreferrer">HP:0000953</a> (Hyperpigmentation of the skin)</td>
+</tr>
+<tr>
+<td><strong>Azure lunula</strong> — bluish discoloration of the nail lunulae</td>
+<td>Physical sign</td>
+<td>Frequently accompanies GA; may extend into proximal nail (<a href="https://pubmed.ncbi.nlm.nih.gov/34068024/" target="_blank" rel="noopener noreferrer">PMID 34068024</a>)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001598" target="_blank" rel="noopener noreferrer">HP:0001598</a> (Abnormality of the nail)</td>
+</tr>
+<tr>
+<td><strong>Ocular argyrosis</strong> — gray/blue/green/brown deposition in conjunctiva, cornea (esp. Descemet's membrane), lacrimal caruncle</td>
+<td>Clinical sign / lab-pathologic</td>
+<td>"Seemingly the earliest indicator of silver accumulation in the body" after systemic exposure; may mimic conjunctival melanoma (Tendler 2017, <a href="https://pubmed.ncbi.nlm.nih.gov/28399037/" target="_blank" rel="noopener noreferrer">PMID 28399037</a>)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000481" target="_blank" rel="noopener noreferrer">HP:0000481</a> (Abnormality of the cornea); <a href="http://purl.obolibrary.org/obo/HP_0000541" target="_blank" rel="noopener noreferrer">HP:0000541</a>-adjacent conjunctival terms</td>
+</tr>
+<tr>
+<td>Gray/blue discoloration of <strong>oral/mucous membranes</strong> (diffuse tinge, early GA sign; focal amalgam tattoo)</td>
+<td>Physical sign</td>
+<td>Diffuse tinge distinguishes GA from focal amalgam tattoo (<a href="https://pubmed.ncbi.nlm.nih.gov/34068024/" target="_blank" rel="noopener noreferrer">PMID 34068024</a>)</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000163" target="_blank" rel="noopener noreferrer">HP:0000163</a> (Abnormality of the mouth/oral mucosa)</td>
+</tr>
+<tr>
+<td><strong>Localized macular darkening</strong> at silver contact/implant sites (near-black)</td>
+<td>Physical manifestation</td>
+<td>Confined to incision/pore/implant site; sterling-silver piercings, acupuncture, dental</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0001000" target="_blank" rel="noopener noreferrer">HP:0001000</a> (Abnormality of skin pigmentation)</td>
+</tr>
+<tr>
+<td>Nyctalopia (decreased night vision) in ocular argyrosis</td>
+<td>Symptom</td>
+<td>Reported in precious-metal workers with corneal silver (Rosenman 1987); association not statistically confirmed</td>
+<td><a href="http://purl.obolibrary.org/obo/HP_0000662" target="_blank" rel="noopener noreferrer">HP:0000662</a> (Nyctalopia)</td>
+</tr>
+</tbody>
+</table></div></details>
+<p><strong>Quality-of-life impact.</strong> The burden is predominantly <strong>psychosocial/cosmetic</strong> (visible, permanent, often disfiguring discoloration leading to embarrassment and social distress); Mota &amp; Dinis-Oliveira describe argyria as "mainly a cosmetic condition." Silver deposition is generally regarded as biologically <strong>inert</strong> and not associated with irreversible toxic organ damage. No argyria-specific EQ-5D/SF-36 data were retrieved; QoL evidence is anecdotal.</p>
+<hr />
+<h2>4. Genetic / Molecular Information</h2>
+<ul>
+<li><strong>Causal genes:</strong> <strong>None / Not applicable.</strong> Argyria has no causal gene, OMIM entry, or defined inheritance. The causal agent is the chemical silver ion.</li>
+<li><strong>Pathogenic variants, allele frequencies, somatic vs germline, functional consequences:</strong> <strong>Not applicable</strong> — there are no disease-defining variants (no ClinVar/HGMD entries for argyria as a monogenic disease).</li>
+<li><strong>Modifier genes:</strong> None established. Candidate biological modifiers (metallothioneins — e.g., <em>MT1</em>/<em>MT2</em> family; selenoproteins/<em>GPX</em> via selenium handling) are mechanistically plausible for silver sequestration but <strong>unverified in human argyria</strong> (inferred).</li>
+<li><strong>Epigenetic information:</strong> No DNA-methylation/histone data specific to argyria were retrieved; none expected given the mechanism.</li>
+<li><strong>Chromosomal abnormalities:</strong> Not applicable.</li>
+</ul>
+<hr />
+<h2>5. Environmental Information</h2>
+<p>This is the core etiologic section for an environmental disease.</p>
+<ul>
+<li><strong>Chemical agents (CHEBI):</strong> silver / silver atom (<a href="http://purl.obolibrary.org/obo/CHEBI_30512" target="_blank" rel="noopener noreferrer">CHEBI:30512</a>); silver(1+) cation (<a href="http://purl.obolibrary.org/obo/CHEBI_49521" target="_blank" rel="noopener noreferrer">CHEBI:49521</a>); silver nitrate (<a href="http://purl.obolibrary.org/obo/CHEBI_32130" target="_blank" rel="noopener noreferrer">CHEBI:32130</a>); silver sulfadiazine; colloidal silver / silver proteins; silver nanoparticles. Deposited inert species: <strong>silver sulfide (Ag₂S)</strong> and <strong>silver selenide (Ag₂Se)</strong>, plus elemental/atomic silver (Ag⁰).</li>
+<li><strong>Dose/exposure benchmarks:</strong></li>
+<li>Dietary silver intake ~<strong>0.4–27 µg/day</strong>; WHO drinking-water disinfection permissible level <strong>0.1 mg Ag/L</strong> (Mota &amp; Dinis-Oliveira 2021).</li>
+<li>Occupational air limit historically ~<strong>0.01 mg/m³</strong>, with a limit of <strong>0.1 mg/m³</strong> for metallic silver "becoming more common" since metallic silver "shows less propensity to cause argyria" (<a href="https://pubmed.ncbi.nlm.nih.gov/34068024/" target="_blank" rel="noopener noreferrer">PMID 34068024</a>).</li>
+<li><strong>EPA IRIS chronic oral Reference Dose (RfD) for silver = 5 × 10⁻³ mg/kg-day (0.005 mg/kg/day)</strong>, with argyria as the critical effect, LOAEL <strong>1.4 × 10⁻² mg/kg-day</strong>, uncertainty factor 3, confidence "low." This is derived from Gaul &amp; Staud (1935), who reported 70 generalized-argyria cases, using the lowest IV dose causing argyria in one patient — <strong>1 g metallic silver</strong> (4 g silver arsphenamine × 0.23 silver fraction) (<a href="https://corpora.tika.apache.org/base/docs/govdocs1/034/034244.html">EPA IRIS silver record, via mirror</a>; <a href="https://www.atsdr.cdc.gov/ToxProfiles/tp146.pdf">ATSDR Toxicological Profile for Silver</a>).</li>
+<li><strong>Occupational prevalence of silver effects (small cohorts):</strong> Rosenman, Moss &amp; Kon 1979 — of 30 silver-nitrate/silver-oxide workers, <strong>6 had argyria and 20 had ocular argyrosis</strong> (<a href="https://pubmed.ncbi.nlm.nih.gov/469606/" target="_blank" rel="noopener noreferrer">PMID 469606</a>); Rosenman 1987 — <strong>5/8 (63%)</strong> long-term precious-metal powder workers had corneal silver; a 1989 silver-reclamation study found <strong>29%</strong> with ocular deposition. These are too small to be population prevalence estimates.</li>
+<li><strong>Lifestyle factors:</strong> Use of alternative/complementary "colloidal silver" supplements is the key behavioral risk; smoking-cessation silver acetate lozenges are a historical source. UV/sun exposure is a lifestyle modifier of visibility.</li>
+<li><strong>Infectious agents:</strong> <strong>Not applicable</strong> — argyria is non-infectious. (Silver is instead used <em>as</em> an antimicrobial, which is why exposures occur.)</li>
+</ul>
+<hr />
+<h2>6. Mechanism / Pathophysiology</h2>
+<h3>Ordered causal chain (initiating exposure → clinical manifestation)</h3>
+<ol>
+<li><strong>Chronic exposure to silver</strong> (ingested colloidal/ionic silver, inhaled silver dust, topical/parenteral silver salts) <strong>leads to</strong> absorption of silver — up to ~10% of ingested silver via the GI tract; also via lung and skin (particulate/colloidal and ionic silver absorbed, metallic/insoluble silver poorly absorbed) (<a href="https://pubmed.ncbi.nlm.nih.gov/34068024/" target="_blank" rel="noopener noreferrer">PMID 34068024</a>).</li>
+<li>Absorbed silver ions (Ag⁺) enter the circulation and <strong>are stabilized by complexing with plasma proteins (mainly albumin, also globulins)</strong>, which <strong>results in</strong> systemic distribution to skin, liver, spleen, kidney, muscle, cerebellum, heart, lung, duodenum (<a href="https://pubmed.ncbi.nlm.nih.gov/34068024/" target="_blank" rel="noopener noreferrer">PMID 34068024</a>).</li>
+<li>As soft electrophiles, Ag⁺ ions <strong>react covalently with soft nucleophiles — particularly thiol (–SH) groups</strong> — in cysteine-rich collagen, proteoglycans, and intracellular metallothioneins, which <strong>results in</strong> binding/retention of silver in connective tissue underlying epithelial surfaces (<a href="https://pubmed.ncbi.nlm.nih.gov/34068024/" target="_blank" rel="noopener noreferrer">PMID 34068024</a>).</li>
+<li>The deposited silver <strong>settles preferentially at basement membranes</strong> (of blood vessels, eccrine sweat glands, dermal adnexa), on <strong>dermal elastic fibers</strong>, and at the dermo-epidermal junction, largely <strong>sparing the epidermis</strong> and lying mainly <strong>extracellularly</strong> (also within histiocytes/fibroblasts) (<a href="https://pubmed.ncbi.nlm.nih.gov/34068024/" target="_blank" rel="noopener noreferrer">PMID 34068024</a>; ultrastructure: Reymond 1980 <a href="https://pubmed.ncbi.nlm.nih.gov/7387059/" target="_blank" rel="noopener noreferrer">PMID 7387059</a>; Massi 1998 <a href="https://pubmed.ncbi.nlm.nih.gov/9491215/" target="_blank" rel="noopener noreferrer">PMID 9491215</a>).</li>
+<li>In light-exposed skin, <strong>silver ions undergo photoreduction to atomic silver (Ag⁰)</strong> (analogous to photographic-film darkening), which is then <strong>oxidized mainly to silver sulfide (Ag₂S) and silver selenide (Ag₂Se)</strong> — these poorly soluble, inert precipitates <strong>cause</strong> the characteristic permanent slate/blue-gray color (<a href="https://pubmed.ncbi.nlm.nih.gov/34068024/" target="_blank" rel="noopener noreferrer">PMID 34068024</a>; selenide: Aaseth 1981 <a href="https://pubmed.ncbi.nlm.nih.gov/7313508/" target="_blank" rel="noopener noreferrer">PMID 7313508</a>; selenium detected by X-ray microanalysis: Matsumura/Shimizu 1992 <a href="https://pubmed.ncbi.nlm.nih.gov/1619110/" target="_blank" rel="noopener noreferrer">PMID 1619110</a>).</li>
+<li><strong>Branch (non-photic tissues, e.g., GI tract, internal organs):</strong> without light, conversion of silver to its elemental/precipitated form is attributed to tissue enzymes/redox systems rather than photoreduction (inferred mechanism) (<a href="https://pubmed.ncbi.nlm.nih.gov/34068024/" target="_blank" rel="noopener noreferrer">PMID 34068024</a>).</li>
+<li><strong>In parallel, silver stimulates melanin production</strong> (possibly via increased tyrosinase activity), which <strong>contributes to</strong> the enhanced pigmentation of sun-exposed areas; the stratum corneum's light-filtering also modulates apparent color (palms appear less pigmented than dorsa despite similar dermal silver) (<a href="https://pubmed.ncbi.nlm.nih.gov/34068024/" target="_blank" rel="noopener noreferrer">PMID 34068024</a>).</li>
+<li><strong>Net clinical manifestation:</strong> permanent blue-gray cutaneous (and conjunctival/corneal/mucosal) discoloration. Because the deposits are chemically inert, the process is <strong>cosmetic</strong> and generally <strong>not associated with irreversible toxic organ injury</strong> (<a href="https://pubmed.ncbi.nlm.nih.gov/34068024/" target="_blank" rel="noopener noreferrer">PMID 34068024</a>).</li>
+</ol>
+<h3>Checklist detail</h3>
+<ul>
+<li><strong>Molecular pathways / biochemistry:</strong> thiol (cysteine) coordination chemistry of soft-metal Ag⁺; photoreduction/photo-oxidation redox; selenium/sulfur sequestration forming Ag₂Se/Ag₂S. No canonical signaling cascade (no Wnt/MAPK/mTOR involvement). Suggested GO terms: <strong><a href="http://purl.obolibrary.org/obo/GO_0046686" target="_blank" rel="noopener noreferrer">GO:0046686</a></strong> (response to cadmium ion — nearest "response to metal ion" class; see <strong><a href="http://purl.obolibrary.org/obo/GO_0010038" target="_blank" rel="noopener noreferrer">GO:0010038</a></strong> response to metal ion, <strong><a href="http://purl.obolibrary.org/obo/GO_0071294" target="_blank" rel="noopener noreferrer">GO:0071294</a></strong> cellular response to zinc ion as analogous metal-handling terms), <strong><a href="http://purl.obolibrary.org/obo/GO_0042471" target="_blank" rel="noopener noreferrer">GO:0042471</a></strong> (ear/pigment-adjacent — not apt); more apt: <strong><a href="http://purl.obolibrary.org/obo/GO_0006882" target="_blank" rel="noopener noreferrer">GO:0006882</a></strong> (intracellular zinc ion homeostasis as a metallothionein-related analog). Melanin arm: <strong><a href="http://purl.obolibrary.org/obo/GO_0042438" target="_blank" rel="noopener noreferrer">GO:0042438</a></strong> (melanin biosynthetic process).</li>
+<li><strong>Protein dysfunction:</strong> No intrinsic protein misfolding mechanism; silver binds metallothioneins and collagen/elastin thiol/sulfur groups (UniProt metallothionein-2 P02795 as a representative Ag-binding protein — binding, not dysfunction).</li>
+<li><strong>Immune involvement:</strong> Not a primary mechanism; deposits are inert. Rare speculative associations (e.g., one pauci-immune glomerulonephritis case) are unconfirmed.</li>
+<li><strong>Tissue damage mechanisms:</strong> Minimal; the condition is deposition, not oxidative necrosis/fibrosis (in contrast to high-dose silver-nanoparticle toxicology, below).</li>
+<li><strong>Molecular profiling (omics):</strong> No transcriptomic/proteomic/metabolomic argyria signatures were retrieved — this reflects the mechanism (physicochemical deposition) rather than a gap I can fill.</li>
+<li><strong>Advanced technologies / model data:</strong> AgNP toxicokinetic studies in rodents show silver distribution and, at high doses, glial/blood-brain-barrier ultrastructural effects (mouse oral AgNP: Particle and Fibre Toxicology 2021, <a href="https://particleandfibretoxicology.biomedcentral.com/track/pdf/10.1186/s12989-021-00418-x">article</a>), but these address silver toxicology broadly, not the argyria pigment mechanism specifically.</li>
+</ul>
+<p><strong>Cell types (suggested CL):</strong> eccrine sweat gland (secretory) cells / basal lamina region (<a href="http://purl.obolibrary.org/obo/CL_0000454" target="_blank" rel="noopener noreferrer">CL:0000454</a> epithelial cell of sweat gland); fibroblast (<a href="http://purl.obolibrary.org/obo/CL_0000057" target="_blank" rel="noopener noreferrer">CL:0000057</a>); dermal macrophage/histiocyte (<a href="http://purl.obolibrary.org/obo/CL_0000235" target="_blank" rel="noopener noreferrer">CL:0000235</a>); melanocyte (<a href="http://purl.obolibrary.org/obo/CL_0000148" target="_blank" rel="noopener noreferrer">CL:0000148</a>). <strong>GO cellular component:</strong> basement membrane (<a href="http://purl.obolibrary.org/obo/GO_0005604" target="_blank" rel="noopener noreferrer">GO:0005604</a>); extracellular matrix (<a href="http://purl.obolibrary.org/obo/GO_0031012" target="_blank" rel="noopener noreferrer">GO:0031012</a>); lysosome (<a href="http://purl.obolibrary.org/obo/GO_0005764" target="_blank" rel="noopener noreferrer">GO:0005764</a>, for lysosomally bound silver precipitates).</p>
+<hr />
+<h2>7. Anatomical Structures Affected</h2>
+<ul>
+<li><strong>Primary organ:</strong> <strong>Skin</strong> (<a href="http://purl.obolibrary.org/obo/UBERON_0002097" target="_blank" rel="noopener noreferrer">UBERON:0002097</a>, skin of body; <a href="http://purl.obolibrary.org/obo/UBERON_0002067" target="_blank" rel="noopener noreferrer">UBERON:0002067</a> dermis). Within skin: eccrine <strong>sweat glands</strong> (<a href="http://purl.obolibrary.org/obo/UBERON_0001820" target="_blank" rel="noopener noreferrer">UBERON:0001820</a>), dermal <strong>elastic fibers</strong>, <strong>basement membrane</strong> of dermal vessels and adnexa, dermo-epidermal junction; epidermis largely spared.</li>
+<li><strong>Eye (argyrosis):</strong> cornea — especially <strong>Descemet's membrane</strong> and Bowman's membrane — and <strong>conjunctiva</strong> (bulbar and palpebral) (<a href="http://purl.obolibrary.org/obo/UBERON_0000964" target="_blank" rel="noopener noreferrer">UBERON:0000964</a> cornea; <a href="http://purl.obolibrary.org/obo/UBERON_0001711" target="_blank" rel="noopener noreferrer">UBERON:0001711</a> conjunctiva), and lacrimal caruncle. Ocular involvement is often the earliest systemic indicator (<a href="https://pubmed.ncbi.nlm.nih.gov/34068024/" target="_blank" rel="noopener noreferrer">PMID 34068024</a>; Pala 2008 <a href="https://pubmed.ncbi.nlm.nih.gov/18971576/" target="_blank" rel="noopener noreferrer">PMID 18971576</a>; Dudeja 2019 <a href="https://pubmed.ncbi.nlm.nih.gov/30672485/" target="_blank" rel="noopener noreferrer">PMID 30672485</a>).</li>
+<li><strong>Nails:</strong> lunulae (azure lunula).</li>
+<li><strong>Mucous membranes:</strong> oral mucosa (diffuse GA tinge or focal amalgam tattoo), nasal, tracheal/bronchial, urinary tract, vaginal, penile (localized forms).</li>
+<li><strong>Internal organs (systemic GA):</strong> silver detectable in liver, spleen, kidney, and other viscera at autopsy/biopsy; generally inert.</li>
+<li><strong>Localization/laterality:</strong> Skin discoloration is typically <strong>bilateral and symmetric</strong> in GA with accentuation in sun-exposed sites; LA is <strong>focal/unilateral</strong> at the contact site. <strong>Body systems:</strong> integumentary (primary); ophthalmic; mucosal surfaces of respiratory/GI/genitourinary tracts (minor).</li>
+</ul>
+<p><strong>Tissue/cell level:</strong> connective tissue (dermis, elastic fibers), epithelial basement membranes, eccrine gland epithelium; silver sits mainly extracellularly with some in fibroblasts and histiocytes. <strong>Subcellular:</strong> extracellular matrix/basement membrane; lysosomal binding of Ag₂S/Ag₂Se precipitates in soft tissue.</p>
+<hr />
+<h2>8. Temporal Development</h2>
+<ul>
+<li><strong>Onset:</strong> Adult-onset in nearly all case reports, following <strong>months to years</strong> of cumulative exposure (GA from colloidal silver often becomes noticeable after several months to years). Neonatal exposure historically via Credé silver-nitrate prophylaxis. Onset pattern is <strong>insidious/chronic</strong>.</li>
+<li><strong>Progression:</strong> Gradual deepening of discoloration with continued exposure; <strong>plateaus/stabilizes once exposure stops</strong>. There are no formal "stages." Disease course is <strong>chronic and essentially lifelong/permanent</strong>.</li>
+<li><strong>Remission:</strong> <strong>No spontaneous regression.</strong> The only documented clearance is <strong>treatment-induced</strong> via laser (see §12); even then, one recurrence at ~11 months despite sun protection has been reported.</li>
+<li><strong>Critical window:</strong> The actionable window is <strong>before deposition</strong> — i.e., stopping exposure prevents worsening but not reversal; there is no biological window for spontaneous recovery.</li>
+</ul>
+<hr />
+<h2>9. Inheritance and Population</h2>
+<ul>
+<li><strong>Inheritance pattern / penetrance / expressivity / anticipation / mosaicism / founder effects / consanguinity / carrier frequency:</strong> <strong>All Not applicable</strong> — argyria is acquired and non-genetic. There is no inheritance, no OMIM, no carrier state.</li>
+<li><strong>Epidemiology:</strong> <strong>Rare</strong>; no reliable incidence or prevalence figures exist. Orphanet lists it (ORPHA 60014) and Mota &amp; Dinis-Oliveira 2021 note "no incidence figures" and that argyria is "often overlooked… given its rarity," while case reports — especially GA from non-medical oral colloidal silver bought online — have been increasing. Occupational cohorts (silver workers) are the main source of denominator-based figures, but these are small (see §5).</li>
+<li><strong>Population demographics / geography:</strong> No ethnic predisposition (it is exposure-driven). Geographic/temporal clustering tracks <strong>occupational silver industries</strong> and <strong>alternative-medicine colloidal-silver use</strong> (predominantly reported from Western countries in recent literature). <strong>Sex ratio:</strong> not established; cases occur in both sexes (localized piercing argyria case series skew female; occupational historically male) — no validated ratio. <strong>Age:</strong> predominantly adults.</li>
+</ul>
+<hr />
+<h2>10. Diagnostics</h2>
+<ul>
+<li><strong>Clinical diagnosis:</strong> History of silver exposure plus characteristic blue-gray discoloration is "highly suggestive," but Mota &amp; Dinis-Oliveira state "a histopathological analysis with Energy-Dispersive X-ray Spectroscopy is required" for confirmation (<a href="https://pubmed.ncbi.nlm.nih.gov/34068024/" target="_blank" rel="noopener noreferrer">PMID 34068024</a>).</li>
+<li><strong>Skin biopsy / histopathology:</strong> Fine black/brown granules along basement membranes, around eccrine sweat glands, and on elastic fibers in the dermis; granules ~<strong>30–100 nm</strong>, electron-dense on EM (Reymond 1980 <a href="https://pubmed.ncbi.nlm.nih.gov/7387059/" target="_blank" rel="noopener noreferrer">PMID 7387059</a>; occupational ultrastructure studies). <strong>Dark-field microscopy</strong> increases sensitivity for the granules (summary-level; verify). (<a href="https://pathologyoutlines.com/topic/skinnontumorargyria.html">PathologyOutlines argyria</a>)</li>
+<li><strong>Electron microscopy + X-ray microanalysis / EDX (gold standard for element ID):</strong> detects <strong>silver together with sulfur and (variably) selenium</strong> within granules (Matsumura/Shimizu 1992 four-case series, <a href="https://pubmed.ncbi.nlm.nih.gov/1619110/" target="_blank" rel="noopener noreferrer">PMID 1619110</a>; Massi 1998 <a href="https://pubmed.ncbi.nlm.nih.gov/9491215/" target="_blank" rel="noopener noreferrer">PMID 9491215</a>; Landas 1986 <a href="https://pubmed.ncbi.nlm.nih.gov/3515707/" target="_blank" rel="noopener noreferrer">PMID 3515707</a>). In occupational cases, co-detected mercury/titanium/iron reflect workplace exposure.</li>
+<li><strong>Imaging / non-invasive:</strong> reflectance confocal microscopy can visualize dermal silver deposits in LA (García-Martínez 2016, <a href="https://pubmed.ncbi.nlm.nih.gov/26997486/" target="_blank" rel="noopener noreferrer">PMID 26997486</a>); for the eye, <strong>slit-lamp examination</strong> is first-line, and non-invasive methods have been described (Güemes-Villahoz 2020, <a href="https://pubmed.ncbi.nlm.nih.gov/32107027/" target="_blank" rel="noopener noreferrer">PMID 32107027</a>).</li>
+<li><strong>Biomarkers / silver levels:</strong> Serum, urine, fecal, and hair silver can document exposure but are described as <strong>not reliable for diagnosis or risk assessment</strong> (summary-level from the review; verify). No validated diagnostic biomarker.</li>
+<li><strong>Genetic/omics testing:</strong> <strong>Not applicable / not used.</strong></li>
+<li><strong>Differential diagnosis:</strong> cyanosis/cyanotic heart disease (Rich 1972, <a href="https://pubmed.ncbi.nlm.nih.gov/5044489/" target="_blank" rel="noopener noreferrer">PMID 5044489</a>), chrysiasis (gold), hemochromatosis, Addison disease, drug-induced pigmentation (minocycline, amiodarone, antimalarials), ochronosis, methemoglobinemia, blue nevus/melanoma (especially mucosal amalgam tattoo vs melanoma, and ocular argyrosis vs conjunctival melanoma — Tendler 2017, <a href="https://pubmed.ncbi.nlm.nih.gov/28399037/" target="_blank" rel="noopener noreferrer">PMID 28399037</a>).</li>
+<li><strong>Screening:</strong> No population screening. In occupational settings, surveillance for ocular silver deposition (slit-lamp) and air monitoring are the relevant preventive measures.</li>
+</ul>
+<hr />
+<h2>11. Outcome / Prognosis</h2>
+<ul>
+<li><strong>Survival/mortality:</strong> Argyria is <strong>not life-threatening</strong> and does not reduce life expectancy; it is a cosmetic condition with inert deposits. No substantiated argyria-attributable deaths in the reviewed literature (<a href="https://pubmed.ncbi.nlm.nih.gov/34068024/" target="_blank" rel="noopener noreferrer">PMID 34068024</a>). (High-dose acute silver-salt poisoning is a separate toxicologic entity.)</li>
+<li><strong>Morbidity/function:</strong> Main morbidity is <strong>cosmetic/psychosocial</strong> (permanent conspicuous discoloration). Ocular argyrosis is usually asymptomatic; possible nyctalopia and unproven associations with glaucoma/cataract.</li>
+<li><strong>Disease course / recovery:</strong> <strong>Permanent without treatment</strong>; no spontaneous recovery. Partial-to-good cosmetic improvement achievable with laser (below). Stopping exposure prevents progression.</li>
+<li><strong>Prognostic factors:</strong> cumulative dose/duration and exposure cessation; depth/density of dermal deposition affects laser responsiveness. No molecular prognostic biomarkers.</li>
+</ul>
+<hr />
+<h2>12. Treatment</h2>
+<p>There is <strong>no established pharmacologic cure</strong>; management is prevention of further exposure plus cosmetic measures. Suggested NCIT terms noted where applicable.</p>
+<ul>
+<li><strong>Exposure cessation + photoprotection (first-line, mandatory):</strong> Stop all silver sources; broad-spectrum <strong>sunscreen (SPF ≥30)</strong> and sun avoidance reduce the intensity of discoloration (UV "aggravates the discoloration" via increased melanin, <a href="https://pubmed.ncbi.nlm.nih.gov/34068024/" target="_blank" rel="noopener noreferrer">PMID 34068024</a>). NCIT: sunscreen/photoprotection (C1360 ascorbic acid unrelated; use NCIT:C1511 "preventive therapy" conceptually).</li>
+<li><strong>Laser therapy (the only treatment with documented efficacy):</strong> Mota &amp; Dinis-Oliveira: "Safe and effective treatment has only been accomplished with laser techniques, though only a few cases have been reported and with limited follow-up time."</li>
+<li><strong>Q-switched 1064-nm Nd:YAG laser</strong> — the most reported modality; low-fluence protocols cleared discoloration over several sessions (Jacob et al. Int J Dermatol 2011, <a href="https://pubmed.ncbi.nlm.nih.gov/21595676/">PMID 21595676</a>; acupuncture-induced argyria, Arunkajohnsak 2020, <a href="https://pubmed.ncbi.nlm.nih.gov/32995425/" target="_blank" rel="noopener noreferrer">PMID 32995425</a>; quantitative NIR-monitored treatment, Saager/Mabuchi 2013, <a href="https://pubmed.ncbi.nlm.nih.gov/23322674/" target="_blank" rel="noopener noreferrer">PMID 23322674</a>). A systematic review (search to March 2020) of 11 studies, all case reports, concluded laser therapy clears pigment nearly completely but flags <strong>severe procedural pain</strong> as the main limitation (<a href="https://www.pubmed.gov/32538530/">PMID 32538530</a>). NCIT: laser therapy (NCIT:C15215).</li>
+<li><strong>Picosecond 755-nm alexandrite laser</strong> — comparable results to Q-switched Nd:YAG in a side-by-side case (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6692100">PMC6692100</a>).</li>
+<li><strong>Caveats:</strong> treatment is painful (general anesthesia used in some cases); small samples; at least one <strong>recurrence ~11 months</strong> post-treatment despite sun protection; nanosecond Q-switched lasers gave only minimal improvement in sterling-silver piercing argyria, with picosecond suggested as superior (2025 piercing case series).</li>
+<li><strong>Treatments reported to FAIL / be ineffective:</strong> chelation (dimercaprol/BAL, DMPS, sodium thiosulfate, EDTA, D-penicillamine), hydroquinone and other depigmenting creams, and dermabrasion (summary-level from the review; chelation ineffectiveness is widely reported). The "5% hydroquinone" item in the template was not confirmed in the retrieved text.</li>
+<li><strong>Ocular argyrosis:</strong> Nd:YAG laser (e.g., iridotomy/YAG) has cleared corneal/ocular deposits in isolated cases (Geyer 1989, <a href="https://pubmed.ncbi.nlm.nih.gov/2611183/" target="_blank" rel="noopener noreferrer">PMID 2611183</a>).</li>
+<li><strong>Amalgam tattoo (LA):</strong> prevention by irrigation during dental work; established lesions treated by excision/grafting if desired.</li>
+<li><strong>Pharmacogenomics / targeted / gene / cell / immunotherapy:</strong> <strong>Not applicable.</strong></li>
+</ul>
+<hr />
+<h2>13. Prevention</h2>
+<ul>
+<li><strong>Primary prevention (most important):</strong> <strong>Avoid ingestion of colloidal silver / silver supplements</strong> (no proven health benefit; argyria risk), and <strong>occupational controls</strong> — air limits (~0.01–0.1 mg/m³), ventilation, respiratory/eye protection, hygiene in silver industries (<a href="https://www.atsdr.cdc.gov/ToxProfiles/tp146.pdf">ATSDR Toxicological Profile for Silver</a>). Public-health/consumer education on marketed "colloidal silver" products (FDA has warned such products are not recognized as safe/effective).</li>
+<li><strong>Secondary prevention:</strong> Occupational surveillance (slit-lamp detection of ocular argyrosis as an early marker of systemic accumulation); recognizing early mucosal/lunular discoloration to prompt exposure cessation.</li>
+<li><strong>Tertiary prevention:</strong> Photoprotection to limit progression/visibility; laser for established cosmetic burden.</li>
+<li><strong>Environmental intervention:</strong> Limit silver in drinking water (WHO 0.1 mg/L), control industrial silver dust/fumes.</li>
+<li><strong>Immunization / prophylactic drugs / genetic counseling / carrier screening:</strong> <strong>Not applicable.</strong></li>
+</ul>
+<hr />
+<h2>14. Other Species / Natural Disease</h2>
+<ul>
+<li><strong>Taxonomy / natural disease in animals:</strong> I did not retrieve a primary OMIA entry documenting naturally occurring "argyria" as a named disease in companion animals or wildlife in this session. Silver deposition/toxicosis is experimentally inducible (see §15) and can occur in animals exposed to silver, but a species-cataloged natural-disease record was <strong>not confirmed</strong> — stated as a gap rather than filled from memory. (Human: <em>Homo sapiens</em>, NCBI:txid9606.)</li>
+<li><strong>Orthologous genes:</strong> Not applicable (no causal gene).</li>
+<li><strong>Comparative biology:</strong> The silver photoreduction/sulfide-selenide sequestration chemistry is a general physicochemical process not species-specific; selenide-based detoxification of silver is documented across mammals (Aaseth 1981, <a href="https://pubmed.ncbi.nlm.nih.gov/7313508/" target="_blank" rel="noopener noreferrer">PMID 7313508</a>).</li>
+<li><strong>Zoonotic/transmission:</strong> Not applicable (non-infectious).</li>
+</ul>
+<hr />
+<h2>15. Model Organisms</h2>
+<p>There are no "disease models of argyria" in the genetic sense; relevant systems are <strong>silver/AgNP toxicokinetic and deposition studies</strong>, chiefly in <strong>rodents</strong>:</p>
+<ul>
+<li><strong>Mouse (Mus musculus, NCBI:txid10090), oral AgNP:</strong> silver accumulates in tissues with highest end-of-treatment concentration in brain (then testis, liver, spleen), slow clearance, with effects on glial cells and blood-brain-barrier ultrastructure (Particle and Fibre Toxicology 2021, <a href="https://particleandfibretoxicology.biomedcentral.com/track/pdf/10.1186/s12989-021-00418-x">article</a>).</li>
+<li><strong>Rat (Rattus norvegicus, NCBI:txid10116):</strong> oral AgNP/silver acetate toxicokinetics show distribution to GI tract and reticuloendothelial organs (liver, spleen) as major sites; a 2023 study found brain/testis minor sites, with acknowledged contradictory rodent reports (Arch Toxicol 2023, <a href="https://link.springer.com/article/10.1007/s00204-023-03511-6">article</a>); 13-week oral subchronic AgNP toxicity studied in F344 rats (2012).</li>
+<li><strong>Model characteristics / limitations:</strong> These models recapitulate <strong>silver biodistribution and deposition</strong> (relevant to argyria's deposition mechanism and the inert Ag₀/Ag₂S/Ag₂Se chemistry) and silver toxicokinetics, but they are <strong>not designed to reproduce the cosmetic blue-gray cutaneous phenotype</strong> per se, and dose/route differ from human chronic low-dose ingestion. <strong>Genetic model types (knockout/knock-in/transgenic):</strong> Not applicable.</li>
+<li><strong>Resources:</strong> rodent toxicology literature (PubMed), ATSDR Toxicological Profile for Silver; no MGI/ZFIN/FlyBase argyria-specific lines.</li>
+</ul>
+<hr />
+<h2>Summary of ontology/identifier annotations</h2>
+<ul>
+<li><strong>Disease:</strong> <a href="http://purl.obolibrary.org/obo/MONDO_0018952" target="_blank" rel="noopener noreferrer">MONDO:0018952</a>; MeSH <strong>D001129</strong>; Orphanet <a href="https://bioregistry.io/ORPHA:60014" target="_blank" rel="noopener noreferrer">ORPHA:60014</a>; ICD-10 T56.8 (confirm); no OMIM; no causal gene.</li>
+<li><strong>Chemical (CHEBI):</strong> silver atom <a href="http://purl.obolibrary.org/obo/CHEBI_30512" target="_blank" rel="noopener noreferrer">CHEBI:30512</a>; silver(1+) <a href="http://purl.obolibrary.org/obo/CHEBI_49521" target="_blank" rel="noopener noreferrer">CHEBI:49521</a>; silver nitrate <a href="http://purl.obolibrary.org/obo/CHEBI_32130" target="_blank" rel="noopener noreferrer">CHEBI:32130</a>; deposited Ag₂S, Ag₂Se (inert precipitates).</li>
+<li><strong>HPO:</strong> <a href="http://purl.obolibrary.org/obo/HP_0000953" target="_blank" rel="noopener noreferrer">HP:0000953</a> (hyperpigmentation of skin), <a href="http://purl.obolibrary.org/obo/HP_0001010" target="_blank" rel="noopener noreferrer">HP:0001010</a> (skin pigmentation abnormality), <a href="http://purl.obolibrary.org/obo/HP_0000481" target="_blank" rel="noopener noreferrer">HP:0000481</a> (corneal abnormality), <a href="http://purl.obolibrary.org/obo/HP_0000662" target="_blank" rel="noopener noreferrer">HP:0000662</a> (nyctalopia), <a href="http://purl.obolibrary.org/obo/HP_0001598" target="_blank" rel="noopener noreferrer">HP:0001598</a> (nail abnormality).</li>
+<li><strong>UBERON:</strong> 0002097 skin, 0002067 dermis, 0001820 eccrine sweat gland, 0000964 cornea, 0001711 conjunctiva.</li>
+<li><strong>CL:</strong> 0000454 (sweat gland epithelial cell), 0000057 (fibroblast), 0000235 (macrophage/histiocyte), 0000148 (melanocyte).</li>
+<li><strong>GO:</strong> 0042438 (melanin biosynthetic process), 0010038 (response to metal ion), 0005604 (basement membrane), 0031012 (extracellular matrix), 0005764 (lysosome).</li>
+<li><strong>NCIT (treatment):</strong> laser therapy (C15215); photoprotection/preventive care.</li>
+</ul>
+<h2>Evidence-source note</h2>
+<p>Human clinical evidence is <strong>case-report/case-series dominated</strong> (laser treatment, ocular argyrosis, individual GA/LA exposures). Occupational data are small cross-sectional cohorts (Rosenman studies). Toxicokinetic/mechanistic support includes in vivo rodent AgNP studies and in vitro/EDX ultrastructural analyses. Regulatory toxicology (EPA IRIS RfD, ATSDR profile) rests substantially on the historical Gaul &amp; Staud (1935) argyria case series.</p>
+<p><strong>Key sources:</strong> Mota &amp; Dinis-Oliveira 2021 (<a href="https://pubmed.ncbi.nlm.nih.gov/34068024/" target="_blank" rel="noopener noreferrer">PMID 34068024</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8152497/">PMC8152497</a>); <a href="https://meshb.nlm.nih.gov/record/ui?ui=D001129">NLM MeSH D001129</a>; <a href="https://pharos.nih.gov/diseases/argyria">Pharos/Orphanet</a>; laser systematic review <a href="https://www.pubmed.gov/32538530/">PMID 32538530</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/21595676/">PMID 21595676</a>; Wadhera &amp; Fung 2005 (<a href="https://escholarship.org/uc/item/0832g6d3">eScholarship</a>); Brandt 2005 (<a href="https://pubmed.ncbi.nlm.nih.gov/16021155/" target="_blank" rel="noopener noreferrer">PMID 16021155</a>); EDX/selenium Matsumura 1992 (<a href="https://pubmed.ncbi.nlm.nih.gov/1619110/" target="_blank" rel="noopener noreferrer">PMID 1619110</a>); Aaseth 1981 selenide (<a href="https://pubmed.ncbi.nlm.nih.gov/7313508/" target="_blank" rel="noopener noreferrer">PMID 7313508</a>); Rosenman 1979 (<a href="https://pubmed.ncbi.nlm.nih.gov/469606/" target="_blank" rel="noopener noreferrer">PMID 469606</a>); <a href="https://corpora.tika.apache.org/base/docs/govdocs1/034/034244.html">EPA IRIS silver</a>; <a href="https://www.atsdr.cdc.gov/ToxProfiles/tp146.pdf">ATSDR Toxicological Profile for Silver</a>.</p>
+<p><strong>Gaps explicitly not filled from memory:</strong> EPA RfD revision date (sources conflict 1991 vs 1996); exact ICD-10 verification; precise incidence/prevalence (none exist); OMIA natural-disease catalog entry (not retrieved); the "5% hydroquinone" and some StatPearls-specific diagnostic/laser-parameter details (StatPearls page was blocked by a CAPTCHA this session and could not be verified).</p>
+<h2>Reference Validation</h2>
+<p>Checked with <code>linkml-reference-validator</code> 0.8.0.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>References checked</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Quoted claims checked</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Quoted claims found in source</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Quoted claims <strong>not</strong> found in source</td>
+<td>2</td>
+</tr>
+<tr>
+<td>References weighed for topical relevance</td>
+<td>30</td>
+</tr>
+<tr>
+<td>On topic</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Off topic</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Quotes not found in the cited source</h3>
+<p>Searched the abstract, any retrieved full text, and the title. A quote drawn from a part of the paper that was not retrieved will appear here too, so check before treating one as invented:</p>
+<p>Every one of these was searched against an abstract alone, with no full text retrieved - marked <em>abstract only</em> below. Where full text can be fetched, re-running with it will settle them; where the source publishes only a summary to PubMed, as GeneReviews chapters do, it will not, and the quote has to be checked by hand against the chapter itself.</p>
+<ul>
+<li><code>PMID:34068024</code> <em>(abstract only)</em>: "mainly a cosmetic condition"</li>
+<li>Text part not found as substring: 'mainly a cosmetic condition' (note: only abstract available for <a href="https://pubmed.ncbi.nlm.nih.gov/34068024/" target="_blank" rel="noopener noreferrer">PMID:34068024</a>, full text may contain this excerpt)</li>
+<li><code>PMID:34068024</code> <em>(abstract only)</em>: "shows less propensity to cause argyria"</li>
+<li>closest text in source: "This work aims to fully review the state of the art regarding pathophysiology, diagnosis, treatment, and relevant clinical and forensic features of argyria"</li>
+</ul>
+<h2>Term Validation</h2>
+<p>Checked with <code>linkml-term-validator</code> 0.4.5, through the <code>ols:</code> adapter.</p>
+<details class="report-table"><summary>Table (click to expand)</summary><div class="report-table-scroll"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terms checked</td>
+<td>33</td>
+</tr>
+<tr>
+<td>Resolved</td>
+<td>31</td>
+</tr>
+<tr>
+<td>Unresolved (possible confabulation)</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Obsolete</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Unverifiable</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Terms whose name was checked</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Terms named correctly</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Terms named as a <strong>different</strong> term</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Terms whose name is worth a second look</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div></details>
+<h3>Terms the report names something else</h3>
+<p>These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:</p>
+<ul>
+<li><code>HP:0001598</code> (2 mentions) - the report calls it "Abnormality of the nail", "nail abnormality"; HP calls it <strong>Concave nail</strong></li>
+</ul>
+<h3>Unresolved terms</h3>
+<p>These identifiers do not exist in an ontology that resolved other terms from the same prefix, so they were most likely invented:</p>
+<ul>
+<li><code>CHEBI:49521</code> (3 mentions) - CHEBI does not contain this term</li>
+</ul>
+<h3>Terms whose name is worth a second look</h3>
+<p>The report's name for these is recognisably related to the term's own name without being one of them. A loose paraphrase reads the same way as a citation of the wrong sibling term - and so does a <em>related</em> synonym, which the ontology records precisely because it names something adjacent rather than the same thing - so these are listed rather than judged:</p>
+<ul>
+<li><code>HP:0001010</code> (2 mentions) - the report calls it "skin pigmentation abnormality"; HP calls it <strong>Hypopigmentation of the skin</strong>, and lists "Skin hypopigmentation" among its other names</li>
+<li><code>HP:0000953</code> (2 mentions) - the report calls it "hyperpigmentation of skin"; HP calls it <strong>Hyperpigmentation of the skin</strong></li>
+<li><code>HP:0000481</code> (2 mentions) - the report calls it "corneal abnormality"; HP calls it <strong>Abnormal cornea morphology</strong>, and lists "Corneal abnormality" among its other names</li>
+<li><code>HP:0000163</code> (1 mention) - the report calls it "Abnormality of the mouth/oral mucosa"; HP calls it <strong>Abnormal oral cavity morphology</strong>, and lists "Abnormality of the oral cavity" among its other names</li>
+</ul>
+<h3>Terms named inconsistently</h3>
+<p>The report gives these identifiers more than one name of its own:</p>
+<ul>
+<li><code>HP:0001598</code> - called "Abnormality of the nail", "nail abnormality"</li>
+<li><code>HP:0000662</code> - called "Nyctalopia", "nyctalopia"</li>
+</ul>
+<h3>Prefixes with no resolver</h3>
+<p>Terms carrying these prefixes were not checked either way, because no configured ontology covers them. An unrecognised prefix may name an ontology this run could not reach as easily as one that does not exist, so nothing here is evidence of fabrication: <code>ORPHA</code>.</p>
+</article>
+<nav class="report-nav" aria-label="Report navigation">
+<a href="Argininosuccinic_Aciduria-openscientist.html">← Argininosuccinic Aciduria (OpenScientist)</a>
+<a href="ARHGDIA-Related_Steroid-Resistant_Nephrotic_Syndrome-claude_code.html">ARHGDIA-Related Steroid-Resistant Nephrotic Syndrome (Claude Code) →</a>
+</nav>
+</main>
+<aside class="sidebar">
+<div class="side-card">
+<h2>This Disorder</h2>
+<ul class="side-links">
+<li><a href="../disorders/Argyria.html#literature-summaries">Disorder page ↗</a></li>
+<li><a href="index.html">All research reports</a></li>
+<li><a href="https://github.com/monarch-initiative/dismech/blob/main/research/Argyria-deep-research-claude_code.md" target="_blank" rel="noopener noreferrer">View report source ↗</a></li>
+</ul>
+</div>
+<div class="side-card">
+<h2>Other Reports</h2>
+<ul class="side-links">
+<li>
+<span class="provider-pill provider-claude-code" aria-current="page">Claude Code</span>
+<span class="current"> (this report)</span>
+</li>
+</ul>
+</div>
+</aside>
+</div>
+</body>
+</html>
