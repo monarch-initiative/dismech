@@ -56,7 +56,7 @@ Canavan disease (CD) is a neurodegenerative disorder; its spectrum varies betwee
 | HP:0002020 | Gastroesophageal reflux | Frequent (79-30%) |
 | HP:0002353 | EEG abnormality | Very frequent (99-80%) |
 | HP:0002376 | Developmental regression | Occasional (29-5%) |
-| HP:0004372 | Reduced consciousness/confusion | Very frequent (99-80%) |
+| HP:0004372 | Reduced consciousness | Very frequent (99-80%) |
 | HP:0007703 | Abnormality of retinal pigmentation | Occasional (29-5%) |
 | HP:0008872 | Feeding difficulties in infancy | Very frequent (99-80%) |
 | HP:0100543 | Cognitive impairment | Very frequent (99-80%) |
@@ -76,6 +76,6 @@ Canavan disease (CD) is a neurodegenerative disorder; its spectrum varies betwee
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=141)

@@ -54,7 +54,7 @@ A rare inflammatory disease characterized by an acute febrile, systemic, self-li
 | HP:0001701 | Pericarditis | Frequent (79-30%) |
 | HP:0001894 | Thrombocytosis | Frequent (79-30%) |
 | HP:0001945 | Fever | Frequent (79-30%) |
-| HP:0001974 | Leukocytosis | Frequent (79-30%) |
+| HP:0001974 | Increased total leukocyte count | Frequent (79-30%) |
 | HP:0002014 | Diarrhea | Frequent (79-30%) |
 | HP:0002017 | Nausea and vomiting | Occasional (29-5%) |
 | HP:0002027 | Abdominal pain | Frequent (79-30%) |
@@ -100,6 +100,6 @@ A rare inflammatory disease characterized by an acute febrile, systemic, self-li
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=2331)
