@@ -311,8 +311,8 @@ def state(
     >>> state(req("FIND_SUPPORT", tried), missing)
     'needs access'
 
-    A reference the public fetch never tried is worth one more fetch, whatever
-    its (often unrecorded) OA status:
+    A reference the public fetch never tried is worth one more fetch, unless
+    it is recorded as closed:
 
     >>> state(req("FIND_SUPPORT", {"content_type": "abstract_only"}), missing)
     'refetch'
@@ -337,13 +337,13 @@ def state(
             return "resolved"
     if full:
         return "read"
-    if req.meta.get("full_text_declined"):
+    oa = req.meta.get("oa_status")
+    if req.meta.get("full_text_declined") or oa == "closed":
         return "needs access"
     # Never tried: the public fetch has not looked for full text at all.
     if not req.meta.get("full_text_attempted"):
         return "refetch"
-    oa = req.meta.get("oa_status")
-    if oa and oa != "closed":
+    if oa:
         return "refetch"
     return "needs access"
 

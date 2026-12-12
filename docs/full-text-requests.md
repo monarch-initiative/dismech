@@ -67,7 +67,7 @@ resolved. The check is advisory and never fails validation.
 |---|---|---|
 | `resolved` | the snippet matches a signed excerpt, or (for `VERIFY_SNIPPET_IN_CONTEXT`) validates against cached full text | remove the request |
 | `read` | full text is cached, and the request still needs someone to read it | read the cached full text; fix the snippet; remove the request |
-| `refetch` | open access, or never tried by the public fetch, and no full text cached | tier 1 fetches it again |
+| `refetch` | open access, or never tried by the public fetch and not known to be closed, and no full text cached | tier 1 fetches it again |
 | `needs access` | closed or unknown | tiers 2 and 3 |
 | `not cached` | the reference is not in `references_cache/` | `just fetch-reference <ID>` |
 | `unobtainable` | marked so | nothing; not retried |

@@ -289,6 +289,7 @@ def test_unreadable_frontmatter_reads_as_uncached(tiny_repo: Path) -> None:
         # The public fetch never looked for full text: worth a fetch even with
         # no OA status recorded (most abstract-only cache entries have none).
         ({"content_type": "abstract_only"}, "refetch"),
+        ({"content_type": "abstract_only", "oa_status": "closed"}, "needs access"),
         (
             {"content_type": "abstract_only", "full_text_attempted": True},
             "needs access",
