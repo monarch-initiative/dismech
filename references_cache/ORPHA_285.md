@@ -58,15 +58,13 @@ Ehlers-Danlos syndrome, hypermobility type (HT-EDS) is the most frequent form of
 | HP:0000974 | Hyperextensible skin | Very frequent (99-80%) |
 | HP:0000977 | Soft skin | Frequent (79-30%) |
 | HP:0000978 | Bruising susceptibility | Frequent (79-30%) |
-| HP:0000987 | Atypical scarring of skin | Occasional (29-5%) |
 | HP:0001063 | Acrocyanosis | Very frequent (99-80%) |
 | HP:0001065 | Striae distensae | Frequent (79-30%) |
+| HP:0001075 | Atrophic scars | Frequent (79-30%) |
 | HP:0001097 | Keratoconjunctivitis sicca | Occasional (29-5%) |
 | HP:0001166 | Arachnodactyly | Frequent (79-30%) |
 | HP:0001373 | Joint dislocation | Very frequent (99-80%) |
 | HP:0001376 | Limitation of joint mobility | Occasional (29-5%) |
-| HP:0001382 | Joint hypermobility | Very frequent (99-80%) |
-| HP:0001382 | Joint hypermobility | Very frequent (99-80%) |
 | HP:0001482 | Subcutaneous nodule | Occasional (29-5%) |
 | HP:0001537 | Umbilical hernia | Occasional (29-5%) |
 | HP:0001634 | Mitral valve prolapse | Frequent (79-30%) |
@@ -87,6 +85,7 @@ Ehlers-Danlos syndrome, hypermobility type (HT-EDS) is the most frequent form of
 | HP:0002650 | Scoliosis | Occasional (29-5%) |
 | HP:0002705 | High, narrow palate | Occasional (29-5%) |
 | HP:0002758 | Osteoarthritis | Frequent (79-30%) |
+| HP:0002761 | Generalized joint hypermobility | Very frequent (99-80%) |
 | HP:0002797 | Osteolysis | Occasional (29-5%) |
 | HP:0002827 | Hip dislocation | Very frequent (99-80%) |
 | HP:0002829 | Arthralgia | Very frequent (99-80%) |
@@ -104,9 +103,11 @@ Ehlers-Danlos syndrome, hypermobility type (HT-EDS) is the most frequent form of
 | HP:0012378 | Fatigue | Very frequent (99-80%) |
 | HP:0012532 | Chronic pain | Frequent (79-30%) |
 | HP:0012732 | Anorectal anomaly | Occasional (29-5%) |
+| HP:0025509 | Piezogenic pedal papules | Frequent (79-30%) |
 | HP:0030880 | Raynaud phenomenon | Occasional (29-5%) |
 | HP:0031607 | Pelvic organ prolapse | Frequent (79-30%) |
 | HP:0032152 | Keratosis pilaris | Occasional (29-5%) |
+| HP:0100541 | Femoral hernia | Frequent (79-30%) |
 | HP:0100550 | Tendon rupture | Occasional (29-5%) |
 | HP:0100645 | Cystocele | Occasional (29-5%) |
 | HP:0100823 | Genital hernia | Occasional (29-5%) |
@@ -126,6 +127,6 @@ Ehlers-Danlos syndrome, hypermobility type (HT-EDS) is the most frequent form of
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=285)
