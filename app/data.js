@@ -13087,7 +13087,7 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 0,
-    "causal_graph_edges": "13",
+    "causal_graph_edges": "15",
     "causal_graph_longest_path": "5"
   },
   {
@@ -13584,6 +13584,113 @@ window.searchData = [
     "num_treatments": 3,
     "causal_graph_edges": "48",
     "causal_graph_longest_path": "10"
+  },
+  {
+    "name": "Achondrogenesis Type IB",
+    "disease_id": "MONDO:0010966",
+    "category": "Mendelian",
+    "parents": [
+      "Achondrogenesis",
+      "SLC26A2-Related Skeletal Dysplasia",
+      "Lethal Skeletal Dysplasia"
+    ],
+    "creation_date": "2026-12-11T07:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Achondrogenesis type IB (ACG1B; Fraccaro type; OMIM #600972) is an autosomal recessive, perinatally lethal chondrodysplasia caused by biallelic loss-of-function variants in SLC26A2, which encodes the diastrophic dysplasia sulfate transporter (DTDST), a sulfate/chloride antiporter of the cell membrane. Loss of sulfate uptake leaves cartilage proteoglycans undersulfated, and the degree of undersulfation in patient cartilage is highest in ACG1B, the most severe end of the SLC26A2 spectrum that continues through atelosteogenesis type II and diastrophic dysplasia to recessive multiple epiphyseal dysplasia. Affected fetuses have extreme micromelia, a short neck and trunk, a narrow thorax, a protuberant abdomen and hydrops; radiographs show only mildly reduced skull ossification and short ribs without fractures, and cartilage histology shows collagen rings around chondrocytes. The 2023 ISDS nosology lists the disorder as achondrogenesis, SLC26A2-related.",
+    "pathophysiology": [
+      "Loss of SLC26A2 Sulfate Transport",
+      "Proteoglycan Undersulfation in Cartilage",
+      "Intracellular Collagen II and IX Retention",
+      "ATF6-Mediated Unfolded Protein Response",
+      "FGFR3 Signaling Overactivation",
+      "Failure of Cartilage Matrix and Endochondral Ossification",
+      "Thoracic Hypoplasia"
+    ],
+    "cell_types": [
+      "chondrocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000138"
+    ],
+    "biological_processes": [
+      "sulfate transmembrane transport",
+      "sulfation",
+      "chondroitin sulfate proteoglycan biosynthetic process",
+      "ATF6-mediated unfolded protein response",
+      "fibroblast growth factor receptor signaling pathway",
+      "extracellular matrix organization",
+      "endochondral ossification"
+    ],
+    "phenotypes": [
+      "Extreme Micromelia",
+      "Short Neck",
+      "Narrow Chest",
+      "Pulmonary Hypoplasia",
+      "Protuberant Abdomen",
+      "Umbilical Hernia",
+      "Inguinal Hernia",
+      "Brachydactyly",
+      "Flat Face",
+      "Cleft Palate",
+      "Thickened Nuchal Soft Tissue",
+      "Hydrops Fetalis",
+      "Mildly Decreased Skull Ossification",
+      "Short Ribs Without Fractures",
+      "Short Trapezoid Femur"
+    ],
+    "phenotype_categories": [
+      "Skeletal",
+      "Respiratory",
+      "Abdominal",
+      "Craniofacial",
+      "Integument",
+      "Fetal"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Head and Neck",
+      "Limbs",
+      "Metabolism",
+      "Musculoskeletal",
+      "Prenatal and Birth",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0002983",
+      "HP:0000470",
+      "HP:0000774",
+      "HP:0002089",
+      "HP:0001538",
+      "HP:0001537",
+      "HP:0000023",
+      "HP:0001156",
+      "HP:0012368",
+      "HP:0000175",
+      "HP:0000474",
+      "HP:0001789",
+      "HP:0004331",
+      "HP:0000773",
+      "HP:0003097"
+    ],
+    "frequencies": [],
+    "genes": [
+      "SLC26A2"
+    ],
+    "treatments": [
+      "Genetic Counseling and Prenatal Testing",
+      "Palliative Care for Live-Born Neonates"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Achondrogenesis_Type_IB.yaml",
+    "page_url": "../pages/disorders/Achondrogenesis_Type_IB.html",
+    "num_phenotypes": 15,
+    "num_pathophysiology": 7,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "23",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "Achondrogenesis Type II",
@@ -39435,6 +39542,88 @@ window.searchData = [
     "num_treatments": 3,
     "causal_graph_edges": "23",
     "causal_graph_longest_path": "7"
+  },
+  {
+    "name": "Atrichia With Papular Lesions",
+    "disease_id": "MONDO:0008847",
+    "category": "Mendelian",
+    "parents": [
+      "Hair Disorder",
+      "Genodermatosis"
+    ],
+    "creation_date": "2026-12-08T12:00:00Z",
+    "updated_date": null,
+    "subtypes": [
+      "Alopecia universalis congenita"
+    ],
+    "description": "Atrichia with papular lesions (APL) is a rare autosomal recessive form of permanent, total hair loss caused by biallelic loss-of-function variants in HR, the gene for the hairless nuclear receptor corepressor. Children are born with scalp hair, or with sparse hair, that is shed in the first months of life and never regrows. Eyebrows and eyelashes are absent or sparse, and secondary axillary, pubic and body hair does not develop. Small keratin-filled follicular cysts appear as milia-like papules on the face, scalp and limbs during infancy or childhood. Growth, teeth, nails and sweating are normal. Scalp biopsy shows that the lower two thirds of each follicle has broken down into keratinizing cysts, leaving an empty infundibulum and no hair shaft. The same disorder without visible papules is catalogued as alopecia universalis congenita (OMIM 203655); it is the same HR loss of function and is curated here as a subtype. APL is often misdiagnosed as autoimmune alopecia areata universalis, and treatments for that disease do not work in APL.",
+    "pathophysiology": [
+      "Biallelic HR Loss of Function",
+      "Loss of Hairless Corepressor Activity on the Vitamin D Receptor",
+      "Loss of Hairless H3K9 Demethylase Activity",
+      "Failure of Hair Follicle Regeneration After the First Hair Cycle",
+      "Replacement of Follicles by Keratinizing Cysts"
+    ],
+    "cell_types": [
+      "outer root sheath cell",
+      "inner root sheath cell"
+    ],
+    "cell_type_ids": [
+      "CL:0002561",
+      "CL:0002560"
+    ],
+    "biological_processes": [
+      "hair cycle"
+    ],
+    "phenotypes": [
+      "Permanent Total Scalp Hair Loss in Infancy",
+      "Generalized Body Hair Absence",
+      "Absent Axillary Hair",
+      "Absent Pubic Hair",
+      "Sparse or Absent Eyebrows",
+      "Sparse or Absent Eyelashes",
+      "Milia-like Papules",
+      "Milia",
+      "Hypopigmented Scalp Streaks"
+    ],
+    "phenotype_categories": [
+      "Cutaneous"
+    ],
+    "phenotype_hpo_categories": [
+      "Head and Neck",
+      "Integument"
+    ],
+    "phenotype_ids": [
+      "HP:0500262",
+      "HP:0002289",
+      "HP:0002221",
+      "HP:0002555",
+      "HP:0045075",
+      "HP:0200102",
+      "HP:0200034",
+      "HP:0001056",
+      "HP:0007535"
+    ],
+    "frequencies": [
+      "OBLIGATE"
+    ],
+    "genes": [
+      "HR"
+    ],
+    "treatments": [
+      "Genetic Counseling",
+      "Avoidance of Ineffective Immunosuppressive Therapy"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Atrichia_With_Papular_Lesions.yaml",
+    "page_url": "../pages/disorders/Atrichia_With_Papular_Lesions.html",
+    "num_phenotypes": 9,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "16",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Atrioventricular Septal Defect",
@@ -123170,7 +123359,9 @@ window.searchData = [
     "parents": [],
     "creation_date": "2026-12-11T19:04:42Z",
     "updated_date": null,
-    "subtypes": [],
+    "subtypes": [
+      "NE-CHE"
+    ],
     "description": "A vascular tumour of intermediate malignancy defined not by one pattern but by the coexistence of at least two morphologically distinct vascular components in a single lesion - most often a retiform one alongside an epithelioid, hemangioma-like or low-grade angiosarcoma-like area. It usually arises in the skin and subcutis of a distal limb and has been reported from newborns to the age of 80, with a female predominance. About a quarter of cases carry a YAP1::MAML2 fusion, and further one-off fusions of MAML2 and of other partners have been sequenced. In the one series that compared them, every YAP1-rearranged tumour was a female child with an acral lesion while that series' fusion-negative cases were adults with a wide anatomic distribution; the cases carrying the one-off fusions were themselves adults, so the split is a feature of that cohort and of YAP1 rather than of fusion status at large. Local recurrence is frequent and metastasis uncommon, except in a subset expressing neuroendocrine markers, which arises more often at deep sites and behaves more aggressively. Excision with negative margins is the treatment.",
     "pathophysiology": [
       "MAML2 or YAP1 Gene Fusion",
@@ -168455,9 +168646,10 @@ window.searchData = [
     "updated_date": null,
     "subtypes": [
       "BOS1",
-      "BOR1"
+      "BOR1",
+      "OTFCS1"
     ],
-    "description": "A gene-axis spectrum of second-pharyngeal-arch, otic and renal developmental anomalies caused by heterozygous loss-of-function variants in EYA1, which encodes a transcriptional coactivator and protein tyrosine phosphatase that partners the SIX1 homeodomain transcription factor. Affected individuals have branchial cleft cysts, sinuses or fistulae, preauricular pits, malformations of the outer, middle and inner ear, and conductive, sensorineural or mixed hearing impairment, together with variable congenital anomalies of the kidney and urinary tract (CAKUT). Presence of CAKUT has historically split the condition into two named diseases \u2014 branchiootorenal syndrome 1 (BOR1, with renal involvement) and branchiootic syndrome 1 (BOS1, without) \u2014 but the same EYA1 haploinsufficiency underlies both, the renal branch is a variably penetrant downstream arm of one developmental lesion rather than a separate mechanism, and both presentations recur within single families. This entry therefore models the EYA1 spectrum as one pathograph with BOS1 and BOR1 as subtypes. See `notes` for the full lump/split rationale.",
+    "description": "A gene-axis spectrum of second-pharyngeal-arch, otic and renal developmental anomalies caused by heterozygous loss-of-function variants in EYA1, which encodes a transcriptional coactivator and protein tyrosine phosphatase that partners the SIX1 homeodomain transcription factor. Affected individuals have branchial cleft cysts, sinuses or fistulae, preauricular pits, malformations of the outer, middle and inner ear, and conductive, sensorineural or mixed hearing impairment, together with variable congenital anomalies of the kidney and urinary tract (CAKUT). Presence of CAKUT has historically split the condition into two named diseases \u2014 branchiootorenal syndrome 1 (BOR1, with renal involvement) and branchiootic syndrome 1 (BOS1, without) \u2014 but the same EYA1 haploinsufficiency underlies both, the renal branch is a variably penetrant downstream arm of one developmental lesion rather than a separate mechanism, and both presentations recur within single families. This entry therefore models the EYA1 spectrum as one pathograph with BOS1 and BOR1 as subtypes. EYA1-related otofaciocervical syndrome, which adds facial and shoulder girdle anomalies, is the third subtype (OTFCS1) for the same reason. See `notes` for the full lump/split rationale.",
     "pathophysiology": [
       "EYA1 Loss-of-Function Variant",
       "EYA1 Haploinsufficiency",
@@ -168495,7 +168687,8 @@ window.searchData = [
       "Renal Agenesis",
       "Vesicoureteral Reflux",
       "Ureteropelvic Junction Obstruction",
-      "Stage 5 Chronic Kidney Disease"
+      "Stage 5 Chronic Kidney Disease",
+      "Scapular Winging"
     ],
     "phenotype_categories": [
       "Auditory",
@@ -168506,7 +168699,9 @@ window.searchData = [
       "Ear",
       "Genitourinary",
       "Head and Neck",
-      "Integument"
+      "Integument",
+      "Limbs",
+      "Musculoskeletal"
     ],
     "phenotype_ids": [
       "HP:0000365",
@@ -168524,7 +168719,8 @@ window.searchData = [
       "HP:0000104",
       "HP:0000076",
       "HP:0000074",
-      "HP:0003774"
+      "HP:0003774",
+      "HP:0003691"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -168548,7 +168744,7 @@ window.searchData = [
     "biochemical": [],
     "source_file": "EYA1-Related_Branchiootorenal_Spectrum.yaml",
     "page_url": "../pages/disorders/EYA1-Related_Branchiootorenal_Spectrum_Disorder.html",
-    "num_phenotypes": 16,
+    "num_phenotypes": 17,
     "num_pathophysiology": 6,
     "num_genes": 3,
     "num_treatments": 7,
@@ -175356,7 +175552,6 @@ window.searchData = [
     "description": "Epithelioid hemangioendothelioma (EHE) is an ultra-rare, low-grade malignant vascular sarcoma of endothelial lineage whose clinical behaviour sits between benign haemangioma and high-grade angiosarcoma. It is a fusion-defined entity: a somatic t(1;3)(p36;q25) translocation generates a WWTR1(TAZ)-CAMTA1 chimeric transcriptional coactivator in roughly 90% of cases, and a smaller subset instead carries a YAP1-TFE3 fusion. Both fusions short-circuit the Hippo pathway, producing a constitutively nuclear TEAD coactivator that reprograms endothelial cells. EHE most often involves liver, lung, bone and soft tissue, is frequently multifocal at presentation, and has a strikingly heterogeneous course ranging from years of radiographic stability to rapidly fatal dissemination.",
     "pathophysiology": [
       "WWTR1-CAMTA1 Fusion Oncogene Formation",
-      "YAP1-TFE3 Fusion Oncogene Formation",
       "Constitutive Nuclear TAZ-TEAD Transcriptional Activation",
       "mTORC1 Pathway Activation",
       "Endothelial Cell Reprogramming",
@@ -175463,10 +175658,10 @@ window.searchData = [
     "source_file": "Epithelioid_Hemangioendothelioma.yaml",
     "page_url": "../pages/disorders/Epithelioid_Hemangioendothelioma.html",
     "num_phenotypes": 10,
-    "num_pathophysiology": 9,
+    "num_pathophysiology": 8,
     "num_genes": 5,
     "num_treatments": 11,
-    "causal_graph_edges": "18",
+    "causal_graph_edges": "15",
     "causal_graph_longest_path": "5"
   },
   {
@@ -231459,6 +231654,80 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Histidinemia",
+    "disease_id": "MONDO:0009345",
+    "category": "Mendelian",
+    "parents": [
+      "Inborn Error of Metabolism",
+      "Disorder of Amino Acid Metabolism"
+    ],
+    "creation_date": "2026-12-02T09:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Histidinemia is an autosomal recessive block of the first step of histidine catabolism, caused by deficiency of histidase (histidine ammonia-lyase, EC 4.3.1.3), encoded by HAL. Histidase deaminates L-histidine to trans-urocanic acid in the liver and in the epidermis. When it is deficient, histidine accumulates in blood and spills into urine, and urocanic acid is decreased in blood and in skin; minor pathways take up part of the excess, so histidine transamination products and histamine also rise. These biochemical findings are the established and obligate consequences of the enzyme block. Whether the block causes clinical disease is a separate question, and the answer from long-term newborn-screening follow-up is that in almost all cases it does not. The disorder was first described in children ascertained for speech delay and intellectual disability, and was screened for in Japan, the United Kingdom, Austria and elsewhere, where it proved to be about as frequent as phenylketonuria. Cohorts identified at birth and followed for up to 18 years show normal development and growth, no correlation between intelligence and plasma histidine, and no benefit from a low-histidine diet; one Austrian cohort found untreated children scored higher than dietary-treated ones. The disorder is now widely regarded as a benign metabolic variant, and the entry records the neurological features reported in early ascertained cases without asserting a causal edge to them.",
+    "pathophysiology": [
+      "Biallelic HAL Loss-of-Function Variants",
+      "Loss of Histidine Ammonia-Lyase Activity",
+      "Hepatic Block of Histidine Catabolism",
+      "Histidine Accumulation",
+      "Increased Histidine Decarboxylation to Histamine",
+      "Epidermal Urocanic Acid Deficiency",
+      "Reduced Epidermal UVB Photoprotection"
+    ],
+    "cell_types": [
+      "hepatocyte",
+      "keratinocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000182",
+      "CL:0000312"
+    ],
+    "biological_processes": [
+      "L-histidine catabolic process"
+    ],
+    "phenotypes": [
+      "Hyperhistidinemia",
+      "Histidinuria",
+      "Reduced circulating urocanic acid",
+      "Delayed speech and language development",
+      "Intellectual disability"
+    ],
+    "phenotype_categories": [
+      "Biochemical",
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Genitourinary",
+      "Metabolism",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0010906",
+      "HP:0002927",
+      "HP:0034870",
+      "HP:0000750",
+      "HP:0001249"
+    ],
+    "frequencies": [],
+    "genes": [
+      "HAL"
+    ],
+    "treatments": [
+      "Low-histidine diet",
+      "Genetic Counseling"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Histidinemia.yaml",
+    "page_url": "../pages/disorders/Histidinemia.html",
+    "num_phenotypes": 5,
+    "num_pathophysiology": 7,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "16",
+    "causal_graph_longest_path": "5"
+  },
+  {
     "name": "Histiocytic Sarcoma",
     "disease_id": "MONDO:0019479",
     "category": "Cancer",
@@ -266528,11 +266797,13 @@ window.searchData = [
       "Early-Onset Colitis",
       "Perianal Abscess",
       "Anal Fistula",
-      "Recurrent Infections"
+      "Recurrent Infections",
+      "Folliculitis"
     ],
     "phenotype_categories": [
       "Gastrointestinal",
-      "Immunological"
+      "Immunological",
+      "Dermatologic"
     ],
     "phenotype_hpo_categories": [
       "Digestive",
@@ -266543,7 +266814,8 @@ window.searchData = [
       "HP:0002583",
       "HP:0009789",
       "HP:0010447",
-      "HP:0002719"
+      "HP:0002719",
+      "HP:0025084"
     ],
     "frequencies": [
       "OBLIGATE",
@@ -266561,12 +266833,12 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Interleukin-10_Receptor_Deficiency.yaml",
     "page_url": "../pages/disorders/Interleukin-10_Receptor_Deficiency.html",
-    "num_phenotypes": 4,
+    "num_phenotypes": 5,
     "num_pathophysiology": 4,
     "num_genes": 2,
     "num_treatments": 2,
-    "causal_graph_edges": "7",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "11",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Intermediate Charcot-Marie-Tooth Disease",
@@ -342926,6 +343198,93 @@ window.searchData = [
     "causal_graph_longest_path": "9"
   },
   {
+    "name": "Nephrotic Syndrome Type 4",
+    "disease_id": "MONDO:0009733",
+    "category": "Mendelian",
+    "parents": [
+      "Familial Idiopathic Steroid-Resistant Nephrotic Syndrome"
+    ],
+    "creation_date": "2026-12-11T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Steroid-resistant nephrotic syndrome caused by a heterozygous germline WT1 variant in a child without the genital anomalies, gonadal dysgenesis or Wilms tumor that define Denys-Drash and Frasier syndromes. The classic presentation is congenital or infantile nephrotic syndrome with diffuse mesangial sclerosis on biopsy, caused by a missense variant in the zinc-finger exons 8 and 9 and progressing to kidney failure within months to a few years. WT1 is the zinc-finger transcription factor that maintains the podocyte gene program; the variant disrupts that program, podocyte development stalls, mesangial matrix expands and the glomeruli sclerose. GeneReviews now treats the isolated nephropathy, Denys-Drash and Frasier syndromes as one WT1 disorder continuum, and a child who presents with isolated nephropathy can later develop Wilms tumor, so tumor surveillance applies here too. Most variants arise de novo.",
+    "pathophysiology": [
+      "Heterozygous WT1 Variant",
+      "Altered WT1 DNA Binding",
+      "Loss of the WT1 Transcriptional Program in Podocytes",
+      "Delayed Podocyte Development and Structural Damage",
+      "Podocyte Apoptosis with Notch Activation",
+      "Disrupted Podocyte-to-Endothelial Angiogenic Signalling",
+      "Mesangial Matrix Expansion and Diffuse Mesangial Sclerosis",
+      "Progressive Glomerulosclerosis"
+    ],
+    "cell_types": [
+      "podocyte",
+      "glomerular mesangial cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000653",
+      "CL:1000742"
+    ],
+    "biological_processes": [
+      "podocyte differentiation",
+      "podocyte development",
+      "podocyte apoptotic process",
+      "Notch signaling pathway",
+      "glomerular filtration"
+    ],
+    "phenotypes": [
+      "Steroid-resistant nephrotic syndrome",
+      "Diffuse mesangial sclerosis",
+      "Focal segmental glomerulosclerosis",
+      "Stage 5 chronic kidney disease",
+      "Hypertension",
+      "Normal genital development at presentation",
+      "Gonadal insufficiency",
+      "Wilms tumor"
+    ],
+    "phenotype_categories": [],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Endocrine",
+      "Genitourinary",
+      "Neoplasm"
+    ],
+    "phenotype_ids": [
+      "HP:0012588",
+      "HP:0001967",
+      "HP:0000097",
+      "HP:0003774",
+      "HP:0000822",
+      "HP:0000135",
+      "HP:0002667"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "WT1"
+    ],
+    "treatments": [
+      "Wilms Tumor Surveillance",
+      "Renin-Angiotensin-Aldosterone System Inhibition",
+      "Glucocorticoid and Calcineurin Inhibitor Therapy",
+      "Dialysis and Kidney Transplantation"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Nephrotic_Syndrome_Type_4.yaml",
+    "page_url": "../pages/disorders/Nephrotic_Syndrome_Type_4.html",
+    "num_phenotypes": 8,
+    "num_pathophysiology": 8,
+    "num_genes": 1,
+    "num_treatments": 4,
+    "causal_graph_edges": "20",
+    "causal_graph_longest_path": "7"
+  },
+  {
     "name": "Nerve Agent Poisoning",
     "disease_id": "MONDO:0100331",
     "category": "Environmental",
@@ -375928,7 +376287,7 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 0,
     "num_treatments": 3,
-    "causal_graph_edges": "5",
+    "causal_graph_edges": "6",
     "causal_graph_longest_path": "4"
   },
   {
@@ -391014,7 +391373,8 @@ window.searchData = [
     "phenotypes": [
       "Slow-growing dermal or subcutaneous mass",
       "Local recurrence",
-      "Lymph node and lung metastasis"
+      "Regional lymph node metastasis",
+      "Distant metastasis"
     ],
     "phenotype_categories": [
       "Neoplastic"
@@ -391035,11 +391395,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Plexiform_Fibrohistiocytic_Tumor.yaml",
     "page_url": "../pages/disorders/Plexiform_Fibrohistiocytic_Tumor.html",
-    "num_phenotypes": 3,
+    "num_phenotypes": 4,
     "num_pathophysiology": 2,
     "num_genes": 0,
     "num_treatments": 2,
-    "causal_graph_edges": "5",
+    "causal_graph_edges": "6",
     "causal_graph_longest_path": "2"
   },
   {
@@ -436168,6 +436528,88 @@ window.searchData = [
     "causal_graph_longest_path": "11"
   },
   {
+    "name": "Sarcosinemia",
+    "disease_id": "MONDO:0010008",
+    "category": "Mendelian",
+    "parents": [
+      "disorder of methylamine metabolism",
+      "Inborn error of metabolism"
+    ],
+    "creation_date": "2026-12-01T18:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Sarcosinemia is an autosomal recessive inborn error of one-carbon and choline metabolism in which deficient mitochondrial sarcosine dehydrogenase (SARDH) activity blocks the conversion of sarcosine (N-methylglycine) to glycine, so sarcosine accumulates in plasma and is excreted in urine. The biochemical defect is well established; its clinical significance is not. Children found by newborn urine screening and unaffected siblings found by family screening have been clinically normal, and Orphanet and most authors regard the trait as benign. A minority of reported patients, almost all ascertained because they were already neurologically unwell, had intellectual disability, developmental delay, dystonia, ataxia or, in one 2026 report, an acute encephalitis-like leukoencephalopathy. Whether SARDH deficiency contributes to those features is unresolved, and ClinGen rates the SARDH-sarcosinemia relationship as Limited. In this entry the biochemical chain is modelled as established and the neurological phenotypes are recorded as reported associations with no causal edge.",
+    "pathophysiology": [
+      "SARDH Deficiency",
+      "Sarcosine Accumulation"
+    ],
+    "cell_types": [
+      "hepatocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000182"
+    ],
+    "biological_processes": [
+      "one-carbon metabolic process",
+      "choline metabolic process"
+    ],
+    "phenotypes": [
+      "Hypersarcosinemia",
+      "Hypersarcosinuria",
+      "Intellectual disability",
+      "Global developmental delay",
+      "Dystonia",
+      "Ataxia",
+      "Leukoencephalopathy",
+      "Bilateral tonic-clonic seizure",
+      "Optic atrophy",
+      "Hypertrophic cardiomyopathy"
+    ],
+    "phenotype_categories": [
+      "Metabolic",
+      "Neurological",
+      "Ophthalmological",
+      "Cardiovascular"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Eye",
+      "Genitourinary",
+      "Metabolism",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0010896",
+      "HP:0010897",
+      "HP:0001249",
+      "HP:0001263",
+      "HP:0001332",
+      "HP:0001251",
+      "HP:0002352",
+      "HP:0002069",
+      "HP:0000648",
+      "HP:0001639"
+    ],
+    "frequencies": [
+      "OBLIGATE",
+      "VERY_FREQUENT"
+    ],
+    "genes": [
+      "SARDH"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Sarcosinemia.yaml",
+    "page_url": "../pages/disorders/Sarcosinemia.html",
+    "num_phenotypes": 10,
+    "num_pathophysiology": 2,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "7",
+    "causal_graph_longest_path": "3"
+  },
+  {
     "name": "Satoyoshi Syndrome",
     "disease_id": "MONDO:0010922",
     "category": "Autoimmune",
@@ -458752,8 +459194,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 0,
     "num_treatments": 3,
-    "causal_graph_edges": "14",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "19",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Splenic Marginal Zone Lymphoma",
@@ -459243,7 +459685,7 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 2,
     "num_treatments": 2,
-    "causal_graph_edges": "20",
+    "causal_graph_edges": "21",
     "causal_graph_longest_path": "5"
   },
   {
@@ -497077,6 +497519,7 @@ window.searchData = [
     "treatments": [
       "Congenital heart defect surgical palliation or repair",
       "Anticoagulation after embolic stroke",
+      "Asplenia infection prophylaxis",
       "Genetic counseling"
     ],
     "environmental": [],
@@ -497086,8 +497529,8 @@ window.searchData = [
     "num_phenotypes": 15,
     "num_pathophysiology": 5,
     "num_genes": 1,
-    "num_treatments": 3,
-    "causal_graph_edges": "25",
+    "num_treatments": 4,
+    "causal_graph_edges": "26",
     "causal_graph_longest_path": "6"
   },
   {
@@ -507653,6 +508096,71 @@ window.searchData = [
     "causal_graph_longest_path": "3"
   },
   {
+    "name": "YAP1-TFE3 Hemangioendothelioma",
+    "disease_id": null,
+    "category": "Cancer",
+    "parents": [],
+    "creation_date": "2026-12-11T20:45:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "A malignant vascular tumour defined by a YAP1-TFE3 fusion, separated from conventional epithelioid hemangioendothelioma on morphology, immunophenotype and clinical course. Where conventional epithelioid hemangioendothelioma carries a WWTR1-CAMTA1 fusion and forms cords and single files in a myxochondroid stroma with only intracytoplasmic lumina, this tumour forms mature vascular channels lined by large epithelioid cells with abundant glassy eosinophilic cytoplasm, and expresses nuclear TFE3 while CAMTA1 is negative in all but one reported case. It arises most often in soft tissue, then bone, lung and liver; about two-thirds of patients present with multifocal disease. The course is indolent over many years despite a high propensity for metastasis.",
+    "pathophysiology": [
+      "YAP1-TFE3 Fusion",
+      "Endothelial-to-Mesenchymal Transition",
+      "Anoikis Resistance and Increased Migration",
+      "Multifocal and Metastatic Vasoformative Tumour"
+    ],
+    "cell_types": [
+      "endothelial cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000115"
+    ],
+    "biological_processes": [
+      "anoikis",
+      "endothelial cell migration"
+    ],
+    "phenotypes": [
+      "Soft tissue mass",
+      "Bone neoplasm",
+      "Pulmonary neoplasm",
+      "Hepatic neoplasm"
+    ],
+    "phenotype_categories": [
+      "Neoplastic"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Musculoskeletal",
+      "Neoplasm",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0031459",
+      "HP:0010622",
+      "HP:0100526",
+      "HP:0002896"
+    ],
+    "frequencies": [],
+    "genes": [
+      "YAP1",
+      "TFE3"
+    ],
+    "treatments": [
+      "Primary surgical resection"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "YAP1-TFE3_Hemangioendothelioma.yaml",
+    "page_url": "../pages/disorders/YAP1-TFE3_Hemangioendothelioma.html",
+    "num_phenotypes": 4,
+    "num_pathophysiology": 4,
+    "num_genes": 2,
+    "num_treatments": 1,
+    "causal_graph_edges": "7",
+    "causal_graph_longest_path": "5"
+  },
+  {
     "name": "YWHAG Syndrome",
     "disease_id": "MONDO:0033365",
     "category": "Mendelian",
@@ -511543,19 +512051,19 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4624,
-  "total_subtypes": 5717,
-  "total_disorders_and_subtypes": 10341,
-  "total_unique_evidence_sources": 70564,
-  "total_unique_publications": 65636,
+  "total_disorder_pages": 4630,
+  "total_subtypes": 5720,
+  "total_disorders_and_subtypes": 10350,
+  "total_unique_evidence_sources": 70644,
+  "total_unique_publications": 65710,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 325,
-  "total_pathographs": 4619,
-  "total_unique_pathological_events": 30192,
+  "total_pathographs": 4625,
+  "total_unique_pathological_events": 30219,
   "total_modules": 247,
-  "total_research_reports": 4725,
+  "total_research_reports": 4731,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 242
+  "total_groupings": 245
 };
 window.dispatchEvent(new Event('searchDataReady'));
