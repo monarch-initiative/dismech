@@ -169,6 +169,11 @@ jobs:
               - 'conf/reference_validator_config.yaml'
               - '.linkml-reference-validator.yaml'
               - 'signed_excerpts/**'
+              # pre-commit itself never runs in CI, so the tests that read its
+              # config are the only check on it: the whitespace fixers'
+              # exclusions (tests/test_precommit_whitespace_excludes.py, #16948)
+              # and the ruff rev (tests/test_ruff_version_pin.py, #9964).
+              - '.pre-commit-config.yaml'
               - 'tests/**/*.py'
               - 'pyproject.toml'
               - 'uv.lock'
@@ -270,9 +275,28 @@ jobs:
           # a scope-override label (PR #13814). Only that one path is allowed; the
           # other tests/*_baseline.txt files are shrink-only and a curation PR has
           # no business adding to them.
+          #
+          # `templates/research_specs/` is curation scope for the same reason
+          # again. A deep-research report records `template_file` as a bare path
+          # plus a `template_sha` of that file's git blob, so a committed report
+          # whose spec is *not* committed leaves its own provenance a dangling
+          # reference -- `just template-version-audit` cannot resolve it, and
+          # nothing reconstructs the prompt behind the result. The curation PR
+          # that commits the report is therefore the right place for its spec,
+          # and PR #20250 had to carry a scope-override for doing exactly that.
+          #
+          # Note what is deliberately NOT allowed: `templates/` itself. That
+          # directory also holds the shared prompts that drive every future run
+          # (`disease_pathophysiology_research.md`,
+          # `module_mechanism_research.md`, ...), and a curation PR editing one
+          # of those changes every subsequent report rather than documenting its
+          # own. That is an infra change and should keep needing infra review.
+          # One-off specs go in the subdirectory, following the convention
+          # `templates/nam_mining/` and `templates/alternative_models/` already
+          # set.
           if echo "$CHANGED" | grep -q '^kb/'; then
             INFRA=$(echo "$CHANGED" \
-              | grep -vE '^(kb/|stubs/|history/|cache/|references_cache/|research/|pages/|dashboard/)' \
+              | grep -vE '^(kb/|stubs/|history/|cache/|references_cache/|research/|pages/|dashboard/|templates/research_specs/)' \
               | grep -vxF 'tests/gene_activity_grounding_baseline.txt' \
               || true)
 
@@ -567,6 +591,11 @@ jobs:
           # Same live grandfathering against the base branch. ~2.5 min, offline.
           Check for new snippet-grading divergences :: uv run python scripts/check_snippet_grading.py --against-ref "origin/$BASE_REF"
 
+          # Ungated: a table row quoted with its +/− cells wrong verifies under
+          # the snippet validator, which deletes those characters (#16120), and
+          # it arrives in a kb/-only curation PR. Offline, no baseline.
+          Check sign cells in quoted table rows :: uv run python scripts/check_table_sign_cells.py
+
           # Ungated for the same reason: prose arguing for the retired
           # `supports: PARTIAL` grade arrives in kb/-only curation PRs, usually as
           # an explanation copied from another evidence item (issue #12805).
@@ -638,6 +667,11 @@ jobs:
           # disorder entries, so a changed-path filter would have skipped the very
           # change that broke it. Offline, well under a second.
           Check Claude Code skill files :: uv run python scripts/check_skill_files.py
+
+          # Ungated for the same reason: an HTML explainer arrives in a
+          # docs/-only PR, which selects no pytest lane. Size budget,
+          # self-containment and a landing-page entry. Offline, instant.
+          Check HTML explainers :: uv run python scripts/check_explainers.py
 
           # Ungated and whole-KB on purpose. A duplicated mapping key arrives by
           # MERGE, not by authoring: two concurrent curation PRs adding the same
@@ -714,6 +748,14 @@ jobs:
           # gating them would turn every oligonucleotide entry in the KB red for a
           # change none of their curators made. Offline, seconds, one walk.
           Check delivery systems are consistent :: uv run python scripts/check_delivery_system.py
+
+          # `animal_models[].model_mappings` name MGI genotypes, ZFIN fish and RGD
+          # strains, which no OAK adapter serves, so `validate-terms` passes any
+          # label there. And MGI/RGD gene and genotype IDs share one namespace, so
+          # a gene ID typed into a mapping is well-formed. This reads each
+          # record's type and label from cache/mod_models/genotypes.csv (#15395).
+          # Ungated because the PRs that add a mapping touch only kb/. Offline.
+          Check animal model MOD mappings :: uv run python scripts/check_model_mappings.py
 
           # Ungated and whole-KB on purpose, and for a sharper reason than the
           # checks around it: the entity-ref rules ARE covered by pytest

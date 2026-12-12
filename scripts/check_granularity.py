@@ -12,10 +12,12 @@ Deterministic classes (``--strict`` gates on them)
     an entry with no ``infectious_agent`` block, an agent with no NCBITaxon
     binding, no ``transmission`` block, an entry anchored to ``MONDO:0005550``
     *infectious disease* itself, a subtype naming a disease that already has
-    its own entry without saying so, two entries sharing a ``disease_term``
-    with no ``skos:broadMatch`` (or legacy ``skos:narrowMatch``) between them,
-    two agents in one entry bound to the same taxon, a ``curated_in`` pointer
-    at a file that does not exist.
+    its own entry without saying so, an entry sharing its ``disease_term``
+    without recording how (the rule ``check_shared_disease_terms.py`` gates
+    on: ``skos:exactMatch`` for the one entry that is the class,
+    ``skos:broadMatch`` or legacy ``skos:narrowMatch`` for the others), two
+    agents in one entry bound to the same taxon, a ``curated_in`` pointer at a
+    file that does not exist.
 
 Advisory classes (never gate)
     A finding here is a *question* the ladder asks a curator, not an answer. An
@@ -91,6 +93,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from check_cancer_origin import NEOPLASM_RE, NOT_NEOPLASM_RE
+from check_shared_disease_terms import Member, assess_group, mondo_predicates
 
 from dismech import kb_cache
 from dismech.kb_cache import load_document
@@ -435,27 +438,6 @@ def lump_waiver_recorded(review_notes: object) -> bool:
     return False
 
 
-#: ``skos:broadMatch`` is the canonical anchor spelling (the stratum, as
-#: subject, records its broader parent as broadMatch); the legacy
-#: ``skos:narrowMatch`` spelling is still accepted on existing entries while
-#: that backlog migrates (dismech#10165, dismech#16243).
-_ANCHOR_PREDICATES = frozenset({"skos:broadMatch", "skos:narrowMatch"})
-
-
-def _anchor_targets(doc: dict) -> set[str]:
-    """MONDO CURIEs this entry anchors to via §3a/§3e (broadMatch, or legacy narrowMatch)."""
-    mappings = doc.get("mappings")
-    if not isinstance(mappings, dict):
-        return set()
-    out: set[str] = set()
-    for m in _as_dicts(mappings.get("mondo_mappings")):
-        if m.get("mapping_predicate") in _ANCHOR_PREDICATES:
-            term_id = _term_id(m)
-            if term_id:
-                out.add(term_id)
-    return out
-
-
 # --------------------------------------------------------------------------
 # The corpus index
 # --------------------------------------------------------------------------
@@ -469,13 +451,32 @@ class CorpusIndex:
     by_term: dict[str, list[str]] = field(default_factory=dict)
     by_name: dict[str, list[str]] = field(default_factory=dict)
     term_of: dict[str, str | None] = field(default_factory=dict)
+    # The terms of each entry's own ``has_subtypes`` rows. A pointer may land on
+    # one of those rather than on the entry's ``disease_term``: SCA49 is curated
+    # as a subtype row of the broader SAMD9L spectrum entry, and its pointer
+    # from the ataxia family is consistent with that row, not a mismatch.
+    subtype_terms_of: dict[str, set[str]] = field(default_factory=dict)
+    # Every ``mapping_predicate`` each entry records in ``mappings.mondo_mappings``
+    # for its own ``disease_term``. ``DUPLICATE_ANCHOR`` judges a shared term
+    # group by group, so it needs these for every member, not just the entry
+    # being reported.
+    own_term_predicates: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
     def add(self, slug: str, doc: dict) -> None:
         self.slugs.add(slug)
         term_id = _term_id(doc.get("disease_term"))
         self.term_of[slug] = term_id
+        subtypes = doc.get("has_subtypes")
+        self.subtype_terms_of[slug] = {
+            t
+            for st in (subtypes if isinstance(subtypes, list) else [])
+            if isinstance(st, dict)
+            and _pointer_target(st) is None
+            and (t := _term_id(st.get("subtype_term")))
+        }
         if term_id:
             self.by_term.setdefault(term_id, []).append(slug)
+            self.own_term_predicates[slug] = mondo_predicates(doc, term_id)
         key = normalise_name(doc.get("name"))
         if key:
             self.by_name.setdefault(key, []).append(slug)
@@ -552,7 +553,12 @@ def _assess_pointers(
         )
         st_term = _term_id(st.get("subtype_term"))
         target_term = index.term_of.get(target)
-        if st_term and target_term and st_term != target_term:
+        if (
+            st_term
+            and target_term
+            and st_term != target_term
+            and st_term not in index.subtype_terms_of.get(target, set())
+        ):
             report.findings.append(
                 Finding(
                     slug,
@@ -562,21 +568,47 @@ def _assess_pointers(
             )
 
 
+def _shared_anchor_problems(slug: str, mondo_id: str, index: CorpusIndex) -> list[str]:
+    """What is wrong with how ``slug`` records the ``disease_term`` it shares.
+
+    The rule is ``check_shared_disease_terms.assess_group``, called rather
+    than restated, so the two checks cannot disagree about one group (#16620).
+    Each member records the shared CURIE as ``skos:exactMatch`` (at most one
+    member, the one that is the class) or ``skos:broadMatch`` (or the legacy
+    ``skos:narrowMatch``). So the exactMatch holder is not reported, and two
+    members that both claim exactMatch are both reported.
+
+    Members are named by file name: the shared check prints ``Path(p).stem``
+    for the other exactMatch claimants, and a bare slug with a dot in it
+    (``22q11.2_Deletion_Syndrome``) would lose everything after the dot.
+    """
+    members = [
+        Member(f"{member}.yaml", index.own_term_predicates.get(member, ()))
+        for member in sorted(index.by_term.get(mondo_id, []))
+    ]
+    return [
+        problem.detail
+        for problem in assess_group(mondo_id, members)
+        if problem.path == f"{slug}.yaml"
+    ]
+
+
 def _assess_cross_entry(
-    slug: str, doc: dict, subtypes: list[dict], index: CorpusIndex, report: EntryReport
+    slug: str, subtypes: list[dict], index: CorpusIndex, report: EntryReport
 ) -> None:
     """Shared anchors and double modelling: the rules §3a and §3e hold in common."""
     mondo_id = report.mondo_id
     if mondo_id:
         others = [s for s in index.by_term.get(mondo_id, []) if s != slug]
-        if others and mondo_id not in _anchor_targets(doc):
-            report.findings.append(
-                Finding(
-                    slug,
-                    DUPLICATE_ANCHOR,
-                    f"{mondo_id} is also the disease_term of {', '.join(sorted(others))}; no skos:broadMatch (or skos:narrowMatch) recorded here",
+        if others:
+            for detail in _shared_anchor_problems(slug, mondo_id, index):
+                report.findings.append(
+                    Finding(
+                        slug,
+                        DUPLICATE_ANCHOR,
+                        f"{mondo_id} is also the disease_term of {', '.join(sorted(others))}; {detail}",
+                    )
                 )
-            )
 
     for st in subtypes:
         if _pointer_target(st):
@@ -633,7 +665,7 @@ def assess(
     _assess_pointers(slug, subtypes, index, report)
 
     if report.infectious or cross_entry_everywhere:
-        _assess_cross_entry(slug, doc, subtypes, index, report)
+        _assess_cross_entry(slug, subtypes, index, report)
 
     if not report.infectious:
         return report
