@@ -30,6 +30,7 @@ from dismech.entity_refs import (
 from dismech.export import browser_export
 from dismech.export.browser_export import HPO_TOP_LEVEL_CATEGORIES
 from dismech.export.utils import RESEARCH_REPORT_PATTERN, slugify
+from dismech.full_text_requests import reference_availability
 from dismech.graph import (
     animal_model_label,
     build_causal_graph,
@@ -110,6 +111,10 @@ def _get_shared_env(template_dir_str: str) -> Environment:
     # peer-reviewed. A global for the same reason: it depends only on the
     # reference identifier, never on which page is being rendered.
     env.globals["is_preprint"] = _reference_is_preprint
+    # Full-text availability badge ("abstract only · green OA · CC-BY"), worked
+    # out from the reference's cache entry and never stored in the KB, so it
+    # cannot go stale (mechmaker#122). A global for the same reason.
+    env.globals["full_text_availability"] = reference_availability
     # Alias -> schema-slot map for the pathograph's jump-to-card fallback
     # (issue #9394). A card advertises its section in the singular
     # (`data-dismech-type="phenotype"`), while a normalised reference carries
@@ -2347,6 +2352,20 @@ DEEP_RESEARCH_PROVIDERS: list[_ProviderEntry] = [
         "pill": {"border": "#fde68a", "background": "#fffbeb", "color": "#92400e"},
     },
     {
+        "key": "toxindex",
+        "name": "ToxIndex",
+        "match_keys": ("toxindex",),
+        "humanize": {},
+        "url": "https://toxindex.com/",
+        "prefix": "",
+        "description": (
+            "Ranked documents and matched passages from the ToxIndex toxicology "
+            "literature and regulatory document index; a search result, not a "
+            "written report."
+        ),
+        "pill": {"border": "#fbcfe8", "background": "#fdf2f8", "color": "#9d174d"},
+    },
+    {
         "key": "fallback",
         "name": "Fallback",
         "match_keys": ("fallback",),
@@ -2579,7 +2598,11 @@ def collect_literature_summaries(
     """
     if not research_root.is_dir():
         return []
-    md = markdown_lib.Markdown(extensions=["tables", "fenced_code"]) if include_html else None
+    md = (
+        markdown_lib.Markdown(extensions=["tables", "fenced_code"])
+        if include_html
+        else None
+    )
     results = []
     for md_path in sorted(research_root.glob(f"{disorder_slug}-deep-research-*.md")):
         if md_path.name.endswith(".citations.md"):
@@ -2952,9 +2975,7 @@ def render_disorder(
             disorder,
             [file_stem, disorder_slug],
             research_root,
-            _resolve_nearby_dir(
-                yaml_path.parent, f"history/{yaml_path.parent.name}"
-            ),
+            _resolve_nearby_dir(yaml_path.parent, f"history/{yaml_path.parent.name}"),
         )
         if literature_sections
         else [],
