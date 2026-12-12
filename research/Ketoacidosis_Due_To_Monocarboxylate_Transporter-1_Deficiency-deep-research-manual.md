@@ -5,7 +5,7 @@ cached: false
 start_time: '2026-12-12T21:54:30Z'
 end_time: '2026-12-12T21:58:20Z'
 duration_seconds: 230.0
-citation_count: 18
+citation_count: 20
 notes: >
   Literature review written in an agent session from connector searches, not
   by a deep-research-client provider (`just research-disorder` was not used:
@@ -13,8 +13,12 @@ notes: >
   Perplexity or OpenAI key was available). Sources were found with the PubMed
   connector (search and article metadata), NCBI E-utilities (PubMed esummary
   and efetch, and PMC full text of PMID:43150172) and the Firecrawl research
-  paper index (recency search for reports newer than the 2026 reviews). The
-  Consensus connector was not available. Full text was read from the
+  paper index (recency search for reports newer than the 2026 reviews).
+  Consensus was used for literature discovery: it was not connected in the
+  session that wrote this report, so one Consensus search ("monocarboxylate
+  transporter 1 (SLC16A1) deficiency recurrent ketoacidosis", 20 results) was
+  run in another session of the same project, and its hits were looked up in
+  PubMed and are cited here by PMID, not by Consensus link. Full text was read from the
   repository's references_cache for PMID:26608392, PMID:31380330,
   PMID:35729663 and PMID:42724849, and from PMC for PMID:43150172; other
   papers were read as abstracts. Searches covered PubMed to 2026-12-12; no
@@ -76,8 +80,9 @@ because their mechanisms point in opposite directions (PMID:43150172):
 - **Inheritance:** autosomal recessive for the severe form, with clinically
   relevant heterozygous carriers. In the original series, mutational status
   correlated with ketoacidosis severity, MCT1 protein level and transport
-  capacity (PMID:25390740). A family with a heterozygous p.Arg328Ter variant in
-  two symptomatic boys supports that a single variant can cause recurrent
+  capacity (PMID:25390740). A heterozygous p.Arg328Ter variant in two
+  half-brothers with recurrent ketoacidosis, shared by their healthy mother,
+  supports that a single variant can cause recurrent
   ketoacidosis (PMID:26608392). Heterozygous relatives of homozygous patients
   were often asymptomatic, suggesting that heterozygous variants cause disease
   together with other genetic or environmental factors (PMID:31380330,
@@ -89,7 +94,9 @@ because their mechanisms point in opposite directions (PMID:43150172):
   families (PMID:40464101); a heterozygous p.Ile101Met missense variant was
   found in a child with cyclic vomiting and ketoacidosis (PMID:36082648); a
   homozygous c.747_750del frameshift was found in a patient with ketotic and
-  lactic acidosis (PMID:35729663).
+  lactic acidosis (PMID:35729663); a homozygous c.218delG (p.Gly73ValfsX8)
+  frameshift was found in an infant with onset at 3 days and complex white
+  and gray matter disease with heterotopia (PMID:31380330).
 - **Genotype-phenotype:** homozygous patients present younger, have more
   profound ketoacidosis and are more likely to have developmental delay and
   epilepsy (PMID:25390740 as summarized in PMID:31380330, PMID:32318771,
@@ -223,14 +230,23 @@ No disease-specific therapy or trial exists.
 - Whether hypoglycemia reflects MCT1 loss itself or prolonged fasting is not
   established.
 
+## Further literature found but not read
+
+These came from the Consensus search. They have no abstract in PubMed and no
+full text in the indexes used, so nothing in this report rests on them.
+
+- PMID:25651259. van Hasselt PM, Ferdinandusse S, van Haaften G. Reply letter, Monocarboxylate transporter 1 deficiency and ketone utilization. N Engl J Med 2015. https://pubmed.ncbi.nlm.nih.gov/25651259/
+- PMID:33504614. Sass JO, Grünert SC. Impaired ketone body utilisation as a cause of life-threatening ketoacidosis. Postgrad Med J 2022 (letter). https://pubmed.ncbi.nlm.nih.gov/33504614/
+- A 2018 review by Sass and colleagues in J Inborn Errors Metab Screen and a 2022 book chapter on ketolysis defects were also listed. Neither has a PubMed record, so neither is cited.
+
 ## References
 
 - PMID:25390740. van Hasselt PM et al. Monocarboxylate transporter 1 deficiency and ketone utilization. N Engl J Med 2014. https://pubmed.ncbi.nlm.nih.gov/25390740/
 - PMID:43150172. da Silva M, Grünert SC, Sass JO. Monocarboxylate transporter 1 (MCT1): SLC16A1 variants and associated clinical phenotypes. Orphanet J Rare Dis 2026. https://pmc.ncbi.nlm.nih.gov/articles/PMC13846197/
 - PMID:42724849. Khalifa YM et al. Monocarboxylate transporter 1 deficiency: a rare case report and systematic review of genetically confirmed cases. 2025. https://pmc.ncbi.nlm.nih.gov/articles/PMC13561253/
 - PMID:26608392. Balasubramaniam S et al. Heterozygous MCT1 (SLC16A1) deficiency as a cause of recurrent ketoacidosis. JIMD Rep 2016. https://pmc.ncbi.nlm.nih.gov/articles/PMC5059203/
-- PMID:31380330. A SLC16A1 mutation in an infant with ketoacidosis and neuroimaging assessment. Front Pediatr 2019. https://pmc.ncbi.nlm.nih.gov/articles/PMC6657212/
-- PMID:35729663. Mitochondrial bioenergetic is impaired in MCT1 deficiency: a new clinical case and review of the literature. 2022. https://pmc.ncbi.nlm.nih.gov/articles/PMC9215049/
+- PMID:31380330. Al-Khawaga S et al. A SLC16A1 mutation in an infant with ketoacidosis and neuroimaging assessment. Front Pediatr 2019. https://pmc.ncbi.nlm.nih.gov/articles/PMC6657212/
+- PMID:35729663. Stanescu S et al. Mitochondrial bioenergetic is impaired in MCT1 deficiency: a new clinical case and review of the literature. Orphanet J Rare Dis 2022. https://pmc.ncbi.nlm.nih.gov/articles/PMC9215049/
 - PMID:40464101. Dweikat I et al. Genotype and clinical phenotype of MCT1 deficiency in three Palestinian children. Am J Med Genet A 2025. https://pubmed.ncbi.nlm.nih.gov/40464101/
 - PMID:36082648. Bozacı AE, Ünal AT. Rare cause of ketolysis: MCT1 deficiency. Turk J Pediatr 2022. https://pubmed.ncbi.nlm.nih.gov/36082648/
 - PMID:32318771. Nicolas-Jilwan M et al. The neuroimaging findings of MCT1 deficiency. Neuroradiology 2020. https://pubmed.ncbi.nlm.nih.gov/32318771/
@@ -250,12 +266,12 @@ Checked with `linkml-reference-validator` 0.8.0.
 
 | Outcome | Count |
 | --- | --- |
-| References checked | 26 |
-| Resolved | 26 |
+| References checked | 28 |
+| Resolved | 28 |
 | Unresolved (possible confabulation) | 0 |
 | Unverifiable | 0 |
-| References weighed for topical relevance | 26 |
-| On topic | 21 |
+| References weighed for topical relevance | 28 |
+| On topic | 22 |
 | Off topic | 0 |
 
 All extracted references resolved successfully.
