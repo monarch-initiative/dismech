@@ -171,12 +171,14 @@ def capture(out, oak, obo, commit):
     )
 
 
-def build_variant(projection, variant, phase="after"):
+def build_variant(projection, variant, phase="after", *, subjects=None):
+    """Compile a scoped resource comparison; default subjects preserve the FHH pilot."""
+    subjects = SUBJECTS if subjects is None else subjects
     kb, audit = pilot.compile_snapshot(projection, phase)
     included = {"DOID", *VARIANTS[variant]}
     decisions = []
     selected = set()
-    for subject in sorted(SUBJECTS):
+    for subject in sorted(subjects):
         record = projection["annotations"]["terms"][subject]
         for target, annotation in sorted(record["mappings"].items()):
             if target.split(":")[0] not in included:
@@ -245,11 +247,11 @@ def build_variant(projection, variant, phase="after"):
             )
     proxies = proxy_merges.ProxyPolicy(projection["annotations"]).apply(kb)
     kb["labels"] = dict(sorted(kb["labels"].items()))
-    kb["name"] = f"{SERIES} complete family: {phase}/{variant}"
+    kb["name"] = f"{projection['series']} complete family: {phase}/{variant}"
     audit.update(
         external_mapping_decisions=decisions,
         proxy_decisions=proxies,
-        model_subjects=sorted(SUBJECTS),
+        model_subjects=sorted(subjects),
         scope=projection["scope"],
     )
     return kb, audit
