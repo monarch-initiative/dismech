@@ -1,407 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mechanistic Disease Classification - dismech</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
-    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <style>
-                :root {
-            /* Canonical dismech editorial palette — single source of truth.
-               Included by all page templates via Jinja2 include. */
-            --teal: #00838f;
-            --teal-mid: #008c99;
-            --teal-light: #a6ecf2;
-            --teal-50: #e8f6f8;
-            --gray-50: #f9fafb;
-            --gray-100: #f3f4f6;
-            --gray-200: #e5e7eb;
-            --gray-300: #d1d5db;
-            --gray-500: #6b7280;
-            --gray-600: #4b5563;
-            --gray-700: #374151;
-            --gray-800: #1f2937;
-            --gray-900: #111827;
-            --font: 'Lora', Georgia, 'Times New Roman', serif;
-            --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
-            --max-width: 960px;
-            /* Legacy aliases */
-            --primary: var(--teal);
-            --primary-light: #0eb5c3;
-            --primary-dark: #006e79;
-            --secondary: #6366f1;
-            --bg: var(--gray-50);
-            --card-bg: #ffffff;
-            --card: #ffffff;
-            --text: var(--gray-800);
-            --text-muted: var(--gray-600);
-            --border: var(--gray-200);
-            --accent: var(--teal);
-            --accent-orange: #f59e0b;
-            --accent-rose: #f43f5e;
-            --accent-violet: #8b5cf6;
-            --accent-sky: #0ea5e9;
-            --tree-border: var(--teal-light);
-            --chip-bg: #e0f2fe;
-            --chip-text: #0369a1;
-            --banner-bg: #fef3c7;
-            --banner-border: #f59e0b;
-            --banner-text: #92400e;
-        }
-                /* Reader-facing AI-curation / not-medical-advice disclaimer.
-           Styles the bar emitted by _disclaimer.html.j2. Deliberately neutral
-           (grey, not amber) so it reads as distinct from the pre-alpha
-           ".notice-banner" it may sit alongside. Palette variables carry literal
-           fallbacks so this partial also renders correctly in templates that do
-           not include _palette.css.j2. */
-        .dismech-disclaimer {
-            /* Flex rather than an absolutely positioned button: the dismiss
-               control stays in flow, so it can never overlap the text however
-               the bar wraps on a narrow screen. */
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            width: 100%;
-            box-sizing: border-box;
-            margin: 0;
-            padding: 10px 16px;
-            background: var(--gray-100, #f3f4f6);
-            color: var(--gray-700, #374151);
-            border-bottom: 1px solid var(--gray-300, #d1d5db);
-            font-family: inherit;
-            font-size: 0.85rem;
-            line-height: 1.5;
-            text-align: center;
-        }
-
-        /* `display: flex` above outranks the UA rule for the `hidden`
-           attribute, so dismissal needs this to actually hide the bar. */
-        .dismech-disclaimer[hidden] {
-            display: none;
-        }
-
-        .dismech-disclaimer p {
-            flex: 1 1 auto;
-            min-width: 0;
-            max-width: var(--max-width, 960px);
-            margin: 0 auto;
-        }
-
-        .dismech-disclaimer strong {
-            color: var(--gray-900, #111827);
-        }
-
-        .dismech-disclaimer a {
-            color: var(--primary, #00838f);
-            text-decoration: underline;
-        }
-
-        /* Hidden until the script confirms it can act on a click, so a reader
-           without JavaScript is never shown a dead control. */
-        .dismech-disclaimer-dismiss {
-            display: none;
-        }
-
-        .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
-            display: flex;
-            flex: 0 0 auto;
-            /* Clears the Hypothes.is sidebar, which mounts a toolbar over the
-               rightmost ~33px of every page that embeds the annotation client
-               (disorder.html.j2, module.html.j2) and swallows clicks there. The
-               offset is applied on every surface for consistency; it is only
-               whitespace on the pages without the client. Measured in headless
-               Chromium at 1280w: toolbar x 1247-1280, button right edge 44px. */
-            margin-right: 28px;
-            align-items: center;
-            justify-content: center;
-            width: 28px;
-            height: 28px;
-            padding: 0;
-            border: 0;
-            border-radius: 4px;
-            background: none;
-            color: inherit;
-            font: inherit;
-            font-size: 1.15rem;
-            line-height: 1;
-            cursor: pointer;
-        }
-
-        .dismech-disclaimer-dismiss:hover {
-            background: var(--gray-300, #d1d5db);
-        }
-
-        .dismech-disclaimer-dismiss:focus-visible {
-            outline: 2px solid var(--primary, #00838f);
-            outline-offset: 2px;
-        }
-
-        /* The button's footprint (28px wide + 28px clearance) sits only on the
-           right, so the centred text lands about half that left of true centre.
-           Mirroring the footprint fixes it, but costs the same width again — so
-           it is only applied where there is room to spare. Below this, a small
-           optical offset beats losing 56px of text width on a phone. */
-        @media (min-width: 900px) {
-            .dismech-disclaimer.is-dismissible::before {
-                content: "";
-                flex: 0 0 auto;
-                width: 28px;
-                margin-left: 28px;
-            }
-        }
-
-        /* Non-dismissible footer line (_disclaimer_footer.html.j2). The bar can
-           be dismissed for the session; this cannot, so the page never ends up
-           carrying no disclaimer at all. */
-        .dismech-disclaimer-footer {
-            margin-top: 8px;
-            font-size: 0.8rem;
-            color: var(--gray-600, #4b5563);
-        }
-
-        /* `p.` is load-bearing. Both templates that use this partial also define
-           `.page-footer a` (teal, no underline) — equal specificity, but declared
-           thousands of lines later, so it would win. The extra type selector puts
-           this rule ahead of it. */
-        p.dismech-disclaimer-footer a {
-            color: inherit;
-            text-decoration: underline;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            font-family: var(--font);
-            background: #fff;
-            color: var(--gray-800);
-            line-height: 1.7;
-        }
-
-        a {
-            color: var(--accent);
-            text-decoration: none;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        /* Sticky nav */
-        .container {
-            max-width: var(--max-width);
-            margin: 0 auto;
-            padding: 24px;
-        }
-
-        .breadcrumb {
-            margin-bottom: 16px;
-            font-size: 0.9rem;
-        }
-
-        .breadcrumb a {
-            color: var(--primary);
-        }
-
-        .breadcrumb span {
-            color: var(--text-muted);
-        }
-
-        .page-header {
-            background: var(--teal-50);
-            border: 1px solid var(--gray-200);
-            padding: 2.5rem 2rem 2rem;
-            border-radius: 12px;
-            margin-bottom: 24px;
-        }
-
-        .page-header::before { display: none; }
-
-        .page-header h1 {
-            font-size: 2.2rem;
-            font-weight: 700;
-            color: var(--teal);
-            margin-bottom: 12px;
-            letter-spacing: -0.02em;
-            line-height: 1.15;
-        }
-
-        .page-header p {
-            position: relative;
-            max-width: 820px;
-            color: var(--gray-700);
-        }
-
-        .header-meta {
-            margin-top: 14px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .chip {
-            display: inline-flex;
-            align-items: center;
-            border-radius: 999px;
-            padding: 5px 10px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            background: rgba(0, 131, 143, 0.1);
-            color: var(--teal);
-            border: 1px solid var(--teal-light);
-        }
-
-        .summary-card {
-            background: var(--card);
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            padding: 24px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-            margin-bottom: 20px;
-        }
-
-        .section-title {
-            font-size: 0.78rem;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            color: var(--text-muted);
-            margin-bottom: 10px;
-        }
-
-        .section-copy {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-        }
-
-        .tree {
-            list-style: none;
-            padding-left: 0;
-            margin: 0;
-        }
-
-        .node {
-            margin: 12px 0;
-            padding: 18px 20px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-        }
-
-        .node-row {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .node-name {
-            font-weight: 700;
-            color: var(--text);
-        }
-
-        .node-key {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            background: #ecfeff;
-            border-radius: 999px;
-            padding: 3px 9px;
-        }
-
-        .node-body {
-            margin-top: 12px;
-        }
-
-        .node-desc {
-            margin-top: 8px;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-        }
-
-        .linkout {
-            display: inline-flex;
-            align-items: center;
-            padding: 4px 9px;
-            border-radius: 999px;
-            background: var(--chip-bg);
-            color: var(--chip-text);
-            font-size: 0.8rem;
-            font-weight: 700;
-        }
-
-        .dismech-link {
-            background: #ecfccb;
-            color: #3f6212;
-        }
-
-        .children {
-            list-style: none;
-            padding-left: 18px;
-            margin: 12px 0 0;
-            border-left: 2px solid var(--tree-border);
-        }
-
-        .disorders {
-            list-style: none;
-            padding-left: 0;
-            margin: 12px 0 0;
-            display: grid;
-            gap: 8px;
-        }
-
-        .disorders li {
-            font-size: 0.95rem;
-        }
-
-        .disorder-link {
-            display: inline-flex;
-            align-items: center;
-            padding: 6px 10px;
-            background: #f0fdfa;
-            border: 1px solid var(--border);
-            border-radius: 999px;
-            color: var(--primary-dark);
-            font-weight: 600;
-        }
-
-        .disorder-link:hover {
-            text-decoration: none;
-            border-color: var(--primary-light);
-        }
-
-        @media (max-width: 720px) {
-            .container {
-                padding: 16px;
-            }
-
-            .page-header {
-                padding: 32px 24px;
-            }
-
-            .page-header h1 {
-                font-size: 1.8rem;
-            }
-        }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mechanistic Disease Classification - dismech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/classification.css?v=9eb8bf494e">
 </head>
 <body>
-    
 <aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
-    <p>
-        <strong>AI-curated research resource &mdash; not medical advice.</strong>
+<p>
+<strong>AI-curated research resource &mdash; not medical advice.</strong>
         DisMech content is generated and maintained by AI curation agents under human
         review, from publicly accessible literature and curated biomedical knowledge
         resources. Nothing here is intended to inform medical diagnosis or treatment.
-        <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
-    </p>
-    <button type="button" class="dismech-disclaimer-dismiss"
+<a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+</p>
+<button type="button" class="dismech-disclaimer-dismiss"
             aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
-        <span aria-hidden="true">&times;</span>
-    </button>
+<span aria-hidden="true">&times;</span>
+</button>
 </aside>
-
 <script>
     (function () {
         var KEY = 'dismech-disclaimer-dismissed';
@@ -430,9 +51,9 @@
         });
     })();
 </script>
-    
 
-    <style>
+
+<style>
     nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
         position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
         backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
@@ -474,64 +95,64 @@
     }
 </style>
 <nav class="dm-nav" aria-label="Site">
-    <div class="dm-nav-inner">
-        <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
-        <ul class="dm-nav-links">
-            <li><a href="../../app/index.html">Browse</a></li>
-            <li>
-                <details class="dm-nav-menu active">
-                    <summary>Disorders</summary>
-                    <ul class="dm-nav-panel">
-                        <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
-                        <li><a href="../../pages/classifications/index.html" class="active" aria-current="true">Classifications</a></li>
-                        <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li>
-                <details class="dm-nav-menu">
-                    <summary>Mechanisms</summary>
-                    <ul class="dm-nav-panel">
-                        <li><a href="../../pages/modules/index.html">Modules</a></li>
-                        <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
-                        <li><a href="../../pages/genes/index.html">Genes</a></li>
-                        <li><a href="../../pages/models/index.html">Runnable models</a></li>
-                        <li><a href="../../app/models/index.html">Computational models</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li>
-                <details class="dm-nav-menu">
-                    <summary>Research</summary>
-                    <ul class="dm-nav-panel">
-                        <li><a href="../../pages/research/index.html">Research reports</a></li>
-                        <li><a href="../../app/discussions/index.html">Discussions</a></li>
-                        <li><a href="../../pages/projects/index.html">Projects</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li>
-                <details class="dm-nav-menu">
-                    <summary>Data</summary>
-                    <ul class="dm-nav-panel">
-                        <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
-                        <li><a href="../../downloads/index.html">Downloads</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li>
-                <details class="dm-nav-menu">
-                    <summary>Docs</summary>
-                    <ul class="dm-nav-panel">
-                        <li><a href="../../details/index.html">Documentation</a></li>
-                        <li><a href="../../contributing/index.html">How to contribute</a></li>
-                        <li><a href="../../elements/index.html">Schema</a></li>
-                    </ul>
-                </details>
-            </li>
-            <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
-        </ul>
-    </div>
+<div class="dm-nav-inner">
+<a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+<ul class="dm-nav-links">
+<li><a href="../../app/index.html">Browse</a></li>
+<li>
+<details class="dm-nav-menu active">
+<summary>Disorders</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+<li><a href="../../pages/classifications/index.html" class="active" aria-current="true">Classifications</a></li>
+<li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Mechanisms</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../pages/modules/index.html">Modules</a></li>
+<li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+<li><a href="../../pages/genes/index.html">Genes</a></li>
+<li><a href="../../pages/models/index.html">Runnable models</a></li>
+<li><a href="../../app/models/index.html">Computational models</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Research</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../pages/research/index.html">Research reports</a></li>
+<li><a href="../../app/discussions/index.html">Discussions</a></li>
+<li><a href="../../pages/projects/index.html">Projects</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Data</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+<li><a href="../../downloads/index.html">Downloads</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Docs</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../details/index.html">Documentation</a></li>
+<li><a href="../../contributing/index.html">How to contribute</a></li>
+<li><a href="../../elements/index.html">Schema</a></li>
+</ul>
+</details>
+</li>
+<li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+</ul>
+</div>
 </nav>
 <script>
     (function () {
@@ -552,834 +173,436 @@
         });
     })();
 </script>
-
-    <div class="container">
-        <div class="breadcrumb">
-            <a href="../../app/index.html">Browse All</a>
-            <span> / </span>
-            <a href="index.html">Classifications</a>
-            <span> / </span>
-            <span>Mechanistic Disease Classification</span>
-        </div>
-
-        <header class="page-header">
-            <h1>Mechanistic Disease Classification</h1>
-            
-            <p>Classification of diseases by underlying molecular mechanism, affected pathway, or cellular structure. These &#34;-opathy&#34; categories group diseases that share defects in the same biological system regardless of clinical presentation.</p>
-            
-            <div class="header-meta">
-                <span class="chip">Schema enum: MechanisticNosologyEnum</span>
-                
-                <span class="chip">Schema source: https://w3id.org/monarch-initiative/dismech/classifications/mechanistic_nosology</span>
-                
-            </div>
-        </header>
-
-        
-        <section class="summary-card">
-            <div class="section-title">Schema Enum Description</div>
-            <div class="section-copy">Classification of diseases by molecular mechanism or affected cellular system. Tag diseases with their primary mechanistic category.</div>
-        </section>
-        
-
-        <ul class="tree">
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">RASopathy</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/MONDO_0021060" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">RAS/MAPK signaling pathway disorders (Noonan, Costello, CFC, NF1)</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Houge-Janssens_Syndrome.html">Houge-Janssens Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Juvenile_Myelomonocytic_Leukemia.html">Juvenile Myelomonocytic Leukemia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/NF1_Microdeletion_Syndrome.html">NF1 Microdeletion Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Neurofibromatosis-Noonan_Syndrome.html">Neurofibromatosis-Noonan Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Noonan_Syndrome_6.html">Noonan Syndrome 6</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Noonan_Syndrome_with_Multiple_Lentigines.html">Noonan Syndrome with Multiple Lentigines</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Noonan_Syndrome-like_Disorder_with_Loose_Anagen_Hair.html">Noonan Syndrome-like Disorder with Loose Anagen Hair</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Osteofibrous_Dysplasia.html">Osteofibrous Dysplasia</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">ciliopathy</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/MONDO_0005308" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Primary cilia structure/function disorders (PKD, Bardet-Biedl, Joubert)</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/BBSome-related_retinitis_pigmentosa.html">BBSome-related retinitis pigmentosa</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Bardet-Biedl_syndrome.html">Bardet-Biedl syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/CFAP418-related_retinal_ciliopathy.html">CFAP418-related retinal ciliopathy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Cone-rod_dystrophy_20.html">Cone-rod dystrophy 20</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Ellis-van_Creveld_Syndrome.html">Ellis-van Creveld Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Heart_Defect-Tongue_Hamartoma-Polysyndactyly_Syndrome.html">Heart Defect-Tongue Hamartoma-Polysyndactyly Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Leber_Congenital_Amaurosis_with_Early-Onset_Deafness.html">Leber Congenital Amaurosis with Early-Onset Deafness</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/McKusick-Kaufman_syndrome.html">McKusick-Kaufman syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Multiple_Epiphyseal_Dysplasia,_Al-Gazali_Type.html">Multiple Epiphyseal Dysplasia, Al-Gazali Type</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Nephronophthisis.html">Nephronophthisis</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Oculocerebrodental_Syndrome.html">Oculocerebrodental Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Orofaciodigital_Syndrome.html">Orofaciodigital Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Orofaciodigital_Syndrome_17.html">Orofaciodigital Syndrome 17</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/PRKACA-Related_Cardioacrofacial_Dysplasia.html">PRKACA-Related Cardioacrofacial Dysplasia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Polycystic_Kidney_Disease_3.html">Polycystic Kidney Disease 3</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Primary_Ciliary_Dyskinesia_3.html">Primary Ciliary Dyskinesia 3</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Primary_Ciliary_Dyskinesia_30.html">Primary Ciliary Dyskinesia 30</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Primary_Ciliary_Dyskinesia_37.html">Primary Ciliary Dyskinesia 37</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Primary_Ciliary_Dyskinesia_40.html">Primary Ciliary Dyskinesia 40</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Primary_Ciliary_Dyskinesia_47_and_Lissencephaly.html">Primary Ciliary Dyskinesia 47 and Lissencephaly</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Primary_Ciliary_Dyskinesia_50.html">Primary Ciliary Dyskinesia 50</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Primary_Ciliary_Dyskinesia_9.html">Primary Ciliary Dyskinesia 9</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Primary_Ciliary_Dyskinesia.html">Primary_Ciliary_Dyskinesia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/RP2-Related_Retinopathy.html">RP2-Related Retinopathy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/RPGR-Related_Retinopathy.html">RPGR-Related Retinopathy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Renal-Hepatic-Pancreatic_Dysplasia_2.html">Renal-Hepatic-Pancreatic Dysplasia 2</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Senior-Loken_Syndrome.html">Senior-Loken Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_24.html">Spermatogenic Failure 24</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_33.html">Spermatogenic Failure 33</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_41.html">Spermatogenic Failure 41</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_46.html">Spermatogenic Failure 46</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_47.html">Spermatogenic Failure 47</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_49.html">Spermatogenic Failure 49</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_51.html">Spermatogenic Failure 51</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_72.html">Spermatogenic Failure 72</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_84.html">Spermatogenic Failure 84</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_95.html">Spermatogenic Failure 95</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_X-linked_3.html">Spermatogenic Failure X-linked 3</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Stromme_Syndrome.html">Stromme Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Visceral_Heterotaxy_9.html">Visceral Heterotaxy 9</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">laminopathy</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/MONDO_0021106" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Nuclear lamina disorders (EDMD, progeria, lipodystrophy)</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Buschke-Ollendorff_Syndrome.html">Buschke-Ollendorff Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Microcephaly_27,_Primary,_Autosomal_Dominant.html">Microcephaly 27, Primary, Autosomal Dominant</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Nestor-Guillermo_progeria_syndrome.html">Nestor-Guillermo progeria syndrome</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">collagenopathy</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/MONDO_0004603" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Collagen synthesis/structure disorders (OI, EDS, Alport)</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Bone_Fragility_With_Contractures_Arterial_Rupture_And_Deafness.html">Bone Fragility With Contractures Arterial Rupture And Deafness</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Classical-like_Ehlers-Danlos_Syndrome.html">Classical-like Ehlers-Danlos Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Ehlers-Danlos_Syndrome.html">Ehlers-Danlos Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Myopathic_Ehlers-Danlos_Syndrome.html">Myopathic Ehlers-Danlos Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Osteogenesis_Imperfecta_Type_II.html">Osteogenesis Imperfecta Type II</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Osteogenesis_Imperfecta_Type_IV.html">Osteogenesis Imperfecta Type IV</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Osteogenesis_Imperfecta_Type_VIII.html">Osteogenesis Imperfecta Type VIII</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Osteogenesis_Imperfecta_Type_XII.html">Osteogenesis Imperfecta Type XII</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Osteogenesis_Imperfecta_Type_XIX.html">Osteogenesis Imperfecta Type XIX</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Osteogenesis_Imperfecta_Type_XVIII.html">Osteogenesis Imperfecta Type XVIII</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Osteogenesis_Imperfecta_Type_XXII.html">Osteogenesis Imperfecta Type XXII</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">desmosomopathy</span>
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Desmosomal cell-cell adhesion disorders (Naxos disease, Carvajal syndrome, arrhythmogenic cardiomyopathy, pemphigus, desmosomal palmoplantar keratodermas)</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Acantholytic_Blistering_of_Oral_and_Laryngeal_Mucosa.html">Acantholytic Blistering of Oral and Laryngeal Mucosa</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Carvajal_Syndrome.html">Carvajal Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/DSP_Cardiomyopathy.html">DSP Cardiomyopathy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Darier_Disease.html">Darier Disease</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Dilated_Cardiomyopathy_1BB.html">Dilated Cardiomyopathy 1BB</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Dilated_Cardiomyopathy_with_Woolly_Hair,_Keratoderma,_and_Tooth_Agenesis.html">Dilated Cardiomyopathy with Woolly Hair, Keratoderma, and Tooth Agenesis</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Hailey-Hailey_Disease.html">Hailey-Hailey Disease</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Naxos_disease.html">Naxos disease</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Olmsted_Syndrome_2.html">Olmsted Syndrome 2</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/PKP2-Related_Arrhythmogenic_Cardiomyopathy.html">PKP2-Related Arrhythmogenic Cardiomyopathy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Peeling_Skin_Syndrome.html">Peeling Skin Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Pemphigus_Erythematosus.html">Pemphigus Erythematosus</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Pemphigus_Foliaceus.html">Pemphigus Foliaceus</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Pemphigus_Vulgaris.html">Pemphigus Vulgaris</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Skin_Fragility-Woolly_Hair_Syndrome.html">Skin Fragility-Woolly Hair Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Striate_Palmoplantar_Keratoderma_Type_1.html">Striate Palmoplantar Keratoderma Type 1</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Striate_Palmoplantar_Keratoderma_Type_2.html">Striate Palmoplantar Keratoderma Type 2</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/arrhythmogenic_right_ventricular_cardiomyopathy.html">arrhythmogenic right ventricular cardiomyopathy</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">mitochondrial disease</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/MONDO_0044970" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Mitochondrial function/genome disorders (MELAS, MERRF, Leigh)</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/3-Hydroxyacyl-CoA_Dehydrogenase_Deficiency.html">3-Hydroxyacyl-CoA Dehydrogenase Deficiency</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/3-Methylglutaconic_Aciduria_Type_9.html">3-Methylglutaconic Aciduria Type 9</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Autosomal_Dominant_Progressive_External_Ophthalmoplegia.html">Autosomal Dominant Progressive External Ophthalmoplegia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Autosomal_Recessive_Progressive_External_Ophthalmoplegia_1.html">Autosomal Recessive Progressive External Ophthalmoplegia 1</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Autosomal_Recessive_Spondylometaphyseal_Dysplasia,_Megarbane_Type.html">Autosomal Recessive Spondylometaphyseal Dysplasia, Megarbane Type</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Barth_syndrome.html">Barth syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Behr_Syndrome.html">Behr Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Bjornstad_Syndrome.html">Bjornstad Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/COQ4-Related_Neonatal_Encephalomyopathy.html">COQ4-Related Neonatal Encephalomyopathy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/COX18-Related_COX_Deficiency.html">COX18-Related COX Deficiency</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/COX20-Related_COX_Deficiency.html">COX20-Related COX Deficiency</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/COX4I2-Related_Pancreatic_Insufficiency-Anemia-Hyperostosis_Syndrome.html">COX4I2-Related Pancreatic Insufficiency-Anemia-Hyperostosis Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/COX6A2-Related_COX_Deficiency.html">COX6A2-Related COX Deficiency</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Cardiomyopathy-Hypotonia-Lactic_Acidosis_Syndrome.html">Cardiomyopathy-Hypotonia-Lactic Acidosis Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Charcot-Marie-Tooth_Disease_X-linked_Recessive_4.html">Charcot-Marie-Tooth Disease X-linked Recessive 4</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Charcot-Marie-Tooth_Disease,_Axonal,_Autosomal_Recessive,_Type_2A2B.html">Charcot-Marie-Tooth Disease, Axonal, Autosomal Recessive, Type 2A2B</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Combined_Malonic_and_Methylmalonic_Aciduria.html">Combined Malonic and Methylmalonic Aciduria</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Combined_Oxidative_Phosphorylation_Defect_Type_15.html">Combined Oxidative Phosphorylation Defect Type 15</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Combined_Oxidative_Phosphorylation_Defect_Type_23.html">Combined Oxidative Phosphorylation Defect Type 23</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Combined_Oxidative_Phosphorylation_Defect_Type_3.html">Combined Oxidative Phosphorylation Defect Type 3</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Combined_Oxidative_Phosphorylation_Deficiency_34.html">Combined Oxidative Phosphorylation Deficiency 34</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Combined_Oxidative_Phosphorylation_Deficiency_35.html">Combined Oxidative Phosphorylation Deficiency 35</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Combined_Oxidative_Phosphorylation_Deficiency_36.html">Combined Oxidative Phosphorylation Deficiency 36</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Combined_Oxidative_Phosphorylation_Deficiency_51.html">Combined Oxidative Phosphorylation Deficiency 51</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Combined_Oxidative_Phosphorylation_Deficiency_52.html">Combined Oxidative Phosphorylation Deficiency 52</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Combined_Oxidative_Phosphorylation_Deficiency_58.html">Combined Oxidative Phosphorylation Deficiency 58</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Combined_Oxidative_Phosphorylation_Deficiency_60.html">Combined Oxidative Phosphorylation Deficiency 60</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/DECR_Deficiency.html">DECR Deficiency</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Dilated_Cardiomyopathy_1GG.html">Dilated Cardiomyopathy 1GG</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/ECHS1_Deficiency.html">ECHS1 Deficiency</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Ethylmalonic_Encephalopathy.html">Ethylmalonic Encephalopathy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/FBXL4-Related_Mitochondrial_DNA_Depletion_Syndrome.html">FBXL4-Related Mitochondrial DNA Depletion Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/HSD10_Mitochondrial_Disease.html">HSD10 Mitochondrial Disease</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Hereditary_Spastic_Paraplegia_7.html">Hereditary Spastic Paraplegia 7</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Histiocytoid_Cardiomyopathy.html">Histiocytoid Cardiomyopathy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Hydrops-Lactic_Acidosis-Sideroblastic_Anemia-Multisystemic_Failure_Syndrome.html">Hydrops-Lactic Acidosis-Sideroblastic Anemia-Multisystemic Failure Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Hypermetabolism_Due_To_Uncoupled_Mitochondrial_Oxidative_Phosphorylation_2.html">Hypermetabolism Due To Uncoupled Mitochondrial Oxidative Phosphorylation 2</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/IDH3B-Related_Retinopathy.html">IDH3B-Related Retinopathy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Infantile_Cerebellar-Retinal_Degeneration.html">Infantile Cerebellar-Retinal Degeneration</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/LETM1-Related_Childhood-Onset_Neurodegeneration.html">LETM1-Related Childhood-Onset Neurodegeneration</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Leber_Hereditary_Optic_Neuropathy.html">Leber Hereditary Optic Neuropathy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Leber_Optic_Atrophy_and_Dystonia.html">Leber Optic Atrophy and Dystonia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Lipoic_Acid_Synthetase_Deficiency.html">Lipoic Acid Synthetase Deficiency</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/MELAS_Syndrome.html">MELAS Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/MERRF_Syndrome.html">MERRF Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/MRPL44_Deficiency.html">MRPL44 Deficiency</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/MT-ATP6_MT-ATP8-Related_Infantile_Hypertrophic_Cardiomyopathy.html">MT-ATP6/MT-ATP8-Related Infantile Hypertrophic Cardiomyopathy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/MTO1_Deficiency.html">MTO1 Deficiency</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_14.html">Mitochondrial Complex I Deficiency, Nuclear Type 14</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_15.html">Mitochondrial Complex I Deficiency, Nuclear Type 15</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_17.html">Mitochondrial Complex I Deficiency, Nuclear Type 17</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_18.html">Mitochondrial Complex I Deficiency, Nuclear Type 18</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_22.html">Mitochondrial Complex I Deficiency, Nuclear Type 22</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_24.html">Mitochondrial Complex I Deficiency, Nuclear Type 24</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_26.html">Mitochondrial Complex I Deficiency, Nuclear Type 26</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_32.html">Mitochondrial Complex I Deficiency, Nuclear Type 32</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_33.html">Mitochondrial Complex I Deficiency, Nuclear Type 33</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_34.html">Mitochondrial Complex I Deficiency, Nuclear Type 34</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_36.html">Mitochondrial Complex I Deficiency, Nuclear Type 36</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_39.html">Mitochondrial Complex I Deficiency, Nuclear Type 39</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_II_Deficiency,_Nuclear_Type_1.html">Mitochondrial Complex II Deficiency, Nuclear Type 1</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_II_Deficiency,_Nuclear_Type_3.html">Mitochondrial Complex II Deficiency, Nuclear Type 3</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_V_ATP_Synthase_Deficiency,_Nuclear_Type_1.html">Mitochondrial Complex V (ATP Synthase) Deficiency, Nuclear Type 1</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_V_ATP_Synthase_Deficiency,_Nuclear_Type_2.html">Mitochondrial Complex V (ATP Synthase) Deficiency, Nuclear Type 2</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_V_ATP_Synthase_Deficiency,_Nuclear_Type_3.html">Mitochondrial Complex V (ATP Synthase) Deficiency, Nuclear Type 3</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_DNA_Depletion_Syndrome_12B_Cardiomyopathic_Type.html">Mitochondrial DNA Depletion Syndrome 12B (Cardiomyopathic Type)</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_DNA_Depletion_Syndrome_14B_Cardioencephalomyopathic_Type.html">Mitochondrial DNA Depletion Syndrome 14B (Cardioencephalomyopathic Type)</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_DNA_Depletion_Syndrome_17.html">Mitochondrial DNA Depletion Syndrome 17</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_DNA_Depletion_Syndrome_3_Hepatocerebral_Type.html">Mitochondrial DNA Depletion Syndrome 3 (Hepatocerebral Type)</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_DNA_Depletion_Syndrome_6_Hepatocerebral_Type.html">Mitochondrial DNA Depletion Syndrome 6 (Hepatocerebral Type)</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_DNA_Depletion_Syndrome_7.html">Mitochondrial DNA Depletion Syndrome 7</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_DNA_Depletion_Syndrome,_Myopathic_Form.html">Mitochondrial DNA Depletion Syndrome, Myopathic Form</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Mitochondrial_Trifunctional_Protein_Deficiency.html">Mitochondrial Trifunctional Protein Deficiency</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Multiple_Mitochondrial_Dysfunctions_Syndrome_1.html">Multiple Mitochondrial Dysfunctions Syndrome 1</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Multiple_Mitochondrial_Dysfunctions_Syndrome_2.html">Multiple Mitochondrial Dysfunctions Syndrome 2</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Multiple_Mitochondrial_Dysfunctions_Syndrome_4.html">Multiple Mitochondrial Dysfunctions Syndrome 4</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Multiple_Mitochondrial_Dysfunctions_Syndrome_5.html">Multiple Mitochondrial Dysfunctions Syndrome 5</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Multiple_Mitochondrial_Dysfunctions_Syndrome_6.html">Multiple Mitochondrial Dysfunctions Syndrome 6</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Multiple_Mitochondrial_Dysfunctions_Syndrome_7.html">Multiple Mitochondrial Dysfunctions Syndrome 7</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Multiple_Mitochondrial_Dysfunctions_Syndrome_9B.html">Multiple Mitochondrial Dysfunctions Syndrome 9B</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/NARP_syndrome.html">NARP syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Nonketotic_Hyperglycinemia.html">Nonketotic Hyperglycinemia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Optic_Atrophy_14.html">Optic Atrophy 14</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Optic_Atrophy_15.html">Optic Atrophy 15</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Optic_Atrophy_3.html">Optic Atrophy 3</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/PET100-Related_COX_Deficiency.html">PET100-Related COX Deficiency</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/PET117-Related_COX_Deficiency.html">PET117-Related COX Deficiency</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Parkinson_Disease,_Mitochondrial.html">Parkinson Disease, Mitochondrial</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Pearson_syndrome.html">Pearson syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Perrault_Syndrome.html">Perrault Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Primary_Coenzyme_Q10_Deficiency.html">Primary Coenzyme Q10 Deficiency</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Progressive_External_Ophthalmoplegia_Autosomal_Recessive_6.html">Progressive External Ophthalmoplegia Autosomal Recessive 6</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Progressive_External_Ophthalmoplegia_with_Mitochondrial_DNA_Deletions,_Autosomal_Recessive_4.html">Progressive External Ophthalmoplegia with Mitochondrial DNA Deletions, Autosomal Recessive 4</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Proximal_tubulopathy-diabetes_mellitus-cerebellar_ataxia_syndrome.html">Proximal tubulopathy-diabetes mellitus-cerebellar ataxia syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Reversible_Infantile_Cytochrome_c_Oxidase_Deficiency.html">Reversible Infantile Cytochrome c Oxidase Deficiency</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/SCO1-Related_COX_Deficiency.html">SCO1-Related COX Deficiency</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/SDHA-Related_Neurodegeneration_With_Ataxia_and_Optic_Atrophy.html">SDHA-Related Neurodegeneration With Ataxia and Optic Atrophy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/SUCLA2-Related_Mitochondrial_DNA_Depletion_Syndrome.html">SUCLA2-Related Mitochondrial DNA Depletion Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/SURF1-Related_Leigh_Syndrome.html">SURF1-Related Leigh Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Sengers_syndrome.html">Sengers syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Sensory_Ataxic_Neuropathy,_Dysarthria,_and_Ophthalmoparesis.html">Sensory Ataxic Neuropathy, Dysarthria, and Ophthalmoparesis</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Severe_X-linked_Mitochondrial_Encephalomyopathy.html">Severe X-linked Mitochondrial Encephalomyopathy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Sudden_cardiac_failure,_infantile.html">Sudden cardiac failure, infantile</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/TACO1-Related_COX_Deficiency.html">TACO1-Related COX Deficiency</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">amyloidopathy</span>
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Amyloid protein aggregation disorders (Alzheimer&#39;s, CAA, hereditary cerebral amyloid angiopathy)</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/AA_Amyloidosis.html">AA Amyloidosis</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Early-Onset_Autosomal_Dominant_Alzheimer_Disease.html">Early-Onset Autosomal Dominant Alzheimer Disease</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Gerstmann-Straussler-Scheinker_Syndrome.html">Gerstmann-Straussler-Scheinker Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Stromal_Corneal_Dystrophy.html">Stromal Corneal Dystrophy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/TGFBI_Corneal_Dystrophies.html">TGFBI Corneal Dystrophies</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">tauopathy</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/MONDO_0005574" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Tau protein aggregation disorders (Alzheimer&#39;s, PSP, CBD)</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Corticobasal_Syndrome.html">Corticobasal Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Early-Onset_Autosomal_Dominant_Alzheimer_Disease.html">Early-Onset Autosomal Dominant Alzheimer Disease</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Frontotemporal_Dementia.html">Frontotemporal Dementia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Pick_Disease.html">Pick Disease</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">synucleinopathy</span>
-                
-                
-                <a class="linkout" href="http://purl.obolibrary.org/obo/MONDO_0000510" target="_blank">term</a>
-                
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Alpha-synuclein aggregation disorders (Parkinson&#39;s, DLB, MSA)</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Dementia_with_Lewy_Bodies.html">Dementia with Lewy Bodies</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/LRRK2-Related_Parkinson_Disease.html">LRRK2-Related Parkinson Disease</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">intermediate filament disease</span>
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Intermediate filament structure/aggregation disorders (Alexander disease/GFAP, epidermolysis bullosa simplex/keratins)</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Alexander_Disease.html">Alexander Disease</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Cataract_12_Multiple_Types.html">Cataract 12 Multiple Types</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Cataract_33.html">Cataract 33</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Dermatopathia_Pigmentosa_Reticularis.html">Dermatopathia Pigmentosa Reticularis</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Dilated_Cardiomyopathy_1I.html">Dilated Cardiomyopathy 1I</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Epidermolytic_Palmoplantar_Keratoderma_1.html">Epidermolytic Palmoplantar Keratoderma 1</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/KRT74-Related_Pure_Hair-Nail_Ectodermal_Dysplasia.html">KRT74-Related Pure Hair-Nail Ectodermal Dysplasia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/KRT85-Related_Pure_Hair-Nail_Ectodermal_Dysplasia.html">KRT85-Related Pure Hair-Nail Ectodermal Dysplasia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Microcephaly_27,_Primary,_Autosomal_Dominant.html">Microcephaly 27, Primary, Autosomal Dominant</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Pachyonychia_Congenita.html">Pachyonychia Congenita</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-            
-    <li>
-        <div class="node">
-            <div class="node-row">
-                <span class="node-name">proteotoxic disease</span>
-                
-                
-            </div>
-
-            <div class="node-body">
-                
-                <div class="node-desc">Diseases driven by toxic protein misfolding/aggregation and proteostasis failure (Alexander disease, polyQ disorders)</div>
-                
-
-                
-                <div class="section-title">Tagged Disorders</div>
-                <ul class="disorders">
-                    
-                    <li><a class="disorder-link" href="../disorders/Alexander_Disease.html">Alexander Disease</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Alpha-1_Antitrypsin_Deficiency.html">Alpha-1 Antitrypsin Deficiency</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Amyloidosis.html">Amyloidosis</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Amyotrophic_Lateral_Sclerosis.html">Amyotrophic Lateral Sclerosis</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Amyotrophic_Lateral_Sclerosis_Type_1.html">Amyotrophic Lateral Sclerosis Type 1</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Cataract_39,_Multiple_Types.html">Cataract 39, Multiple Types</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Dilated_Cardiomyopathy_1HH.html">Dilated Cardiomyopathy 1HH</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Early-Onset_Autosomal_Dominant_Alzheimer_Disease.html">Early-Onset Autosomal Dominant Alzheimer Disease</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Familial_Encephalopathy_With_Neuroserpin_Inclusion_Bodies.html">Familial Encephalopathy With Neuroserpin Inclusion Bodies</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Fragile_X-Associated_Tremor_Ataxia_Syndrome.html">Fragile X-Associated Tremor Ataxia Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Frontotemporal_Dementia.html">Frontotemporal Dementia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Gerstmann-Straussler-Scheinker_Syndrome.html">Gerstmann-Straussler-Scheinker Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Huntington_disease-like_2.html">Huntington disease-like 2</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/KLICK_Syndrome.html">KLICK Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Light_Chain_Deposition_Disease.html">Light Chain Deposition Disease</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Lipoprotein_Glomerulopathy.html">Lipoprotein Glomerulopathy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Microcephaly-Capillary_Malformation_Syndrome.html">Microcephaly-Capillary Malformation Syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Neurodevelopmental_Disorder_with_Microcephaly,_Hypotonia,_and_Absent_Language.html">Neurodevelopmental Disorder with Microcephaly, Hypotonia, and Absent Language</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Neurodevelopmental_Disorder_with_Poor_Growth,_Spastic_Tetraplegia,_and_Hearing_Loss.html">Neurodevelopmental Disorder with Poor Growth, Spastic Tetraplegia, and Hearing Loss</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Neurohypophyseal_Diabetes_Insipidus.html">Neurohypophyseal Diabetes Insipidus</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Primary_Lateral_Sclerosis.html">Primary Lateral Sclerosis</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Primary_Progressive_Aphasia.html">Primary Progressive Aphasia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Semantic_Dementia.html">Semantic Dementia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Spinocerebellar_Ataxia_48.html">Spinocerebellar Ataxia 48</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Spinocerebellar_ataxia_type_17.html">Spinocerebellar ataxia type 17</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Stankiewicz-Isidor_syndrome.html">Stankiewicz-Isidor syndrome</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Stromal_Corneal_Dystrophy.html">Stromal Corneal Dystrophy</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/TGFBI_Corneal_Dystrophies.html">TGFBI Corneal Dystrophies</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/UCHL1-Related_Neurodegeneration_with_Optic_Atrophy_and_Spastic_Paraplegia.html">UCHL1-Related Neurodegeneration with Optic Atrophy and Spastic Paraplegia</a></li>
-                    
-                    <li><a class="disorder-link" href="../disorders/Vici_Syndrome.html">Vici Syndrome</a></li>
-                    
-                </ul>
-                
-
-                
-            </div>
-        </div>
-    </li>
-    
-            
-        </ul>
-    </div>
+<div class="container">
+<div class="breadcrumb">
+<a href="../../app/index.html">Browse All</a>
+<span> / </span>
+<a href="index.html">Classifications</a>
+<span> / </span>
+<span>Mechanistic Disease Classification</span>
+</div>
+<header class="page-header">
+<h1>Mechanistic Disease Classification</h1>
+<p>Classification of diseases by underlying molecular mechanism, affected pathway, or cellular structure. These &#34;-opathy&#34; categories group diseases that share defects in the same biological system regardless of clinical presentation.</p>
+<div class="header-meta">
+<span class="chip">Schema enum: MechanisticNosologyEnum</span>
+<span class="chip">Schema source: https://w3id.org/monarch-initiative/dismech/classifications/mechanistic_nosology</span>
+</div>
+</header>
+<section class="summary-card">
+<div class="section-title">Schema Enum Description</div>
+<div class="section-copy">Classification of diseases by molecular mechanism or affected cellular system. Tag diseases with their primary mechanistic category.</div>
+</section>
+<ul class="tree">
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">RASopathy</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/MONDO_0021060" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">RAS/MAPK signaling pathway disorders (Noonan, Costello, CFC, NF1)</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Houge-Janssens_Syndrome.html">Houge-Janssens Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Juvenile_Myelomonocytic_Leukemia.html">Juvenile Myelomonocytic Leukemia</a></li>
+<li><a class="disorder-link" href="../disorders/NF1_Microdeletion_Syndrome.html">NF1 Microdeletion Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Neurofibromatosis.html">Neurofibromatosis</a></li>
+<li><a class="disorder-link" href="../disorders/Neurofibromatosis-Noonan_Syndrome.html">Neurofibromatosis-Noonan Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Noonan_Syndrome_6.html">Noonan Syndrome 6</a></li>
+<li><a class="disorder-link" href="../disorders/Noonan_Syndrome_with_Multiple_Lentigines.html">Noonan Syndrome with Multiple Lentigines</a></li>
+<li><a class="disorder-link" href="../disorders/Noonan_Syndrome-like_Disorder_with_Loose_Anagen_Hair.html">Noonan Syndrome-like Disorder with Loose Anagen Hair</a></li>
+<li><a class="disorder-link" href="../disorders/Osteofibrous_Dysplasia.html">Osteofibrous Dysplasia</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">ciliopathy</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/MONDO_0005308" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Primary cilia structure/function disorders (PKD, Bardet-Biedl, Joubert)</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/BBSome-related_retinitis_pigmentosa.html">BBSome-related retinitis pigmentosa</a></li>
+<li><a class="disorder-link" href="../disorders/Bardet-Biedl_syndrome.html">Bardet-Biedl syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/CFAP418-related_retinal_ciliopathy.html">CFAP418-related retinal ciliopathy</a></li>
+<li><a class="disorder-link" href="../disorders/Cone-rod_dystrophy_20.html">Cone-rod dystrophy 20</a></li>
+<li><a class="disorder-link" href="../disorders/Ellis-van_Creveld_Syndrome.html">Ellis-van Creveld Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Heart_Defect-Tongue_Hamartoma-Polysyndactyly_Syndrome.html">Heart Defect-Tongue Hamartoma-Polysyndactyly Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/IFT140-related_Recessive_Ciliopathy.html">IFT140-related Recessive Ciliopathy</a></li>
+<li><a class="disorder-link" href="../disorders/Leber_Congenital_Amaurosis_with_Early-Onset_Deafness.html">Leber Congenital Amaurosis with Early-Onset Deafness</a></li>
+<li><a class="disorder-link" href="../disorders/McKusick-Kaufman_syndrome.html">McKusick-Kaufman syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Multiple_Epiphyseal_Dysplasia,_Al-Gazali_Type.html">Multiple Epiphyseal Dysplasia, Al-Gazali Type</a></li>
+<li><a class="disorder-link" href="../disorders/Nephronophthisis.html">Nephronophthisis</a></li>
+<li><a class="disorder-link" href="../disorders/Oculocerebrodental_Syndrome.html">Oculocerebrodental Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Orofaciodigital_Syndrome.html">Orofaciodigital Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Orofaciodigital_Syndrome_17.html">Orofaciodigital Syndrome 17</a></li>
+<li><a class="disorder-link" href="../disorders/PRKACA-Related_Cardioacrofacial_Dysplasia.html">PRKACA-Related Cardioacrofacial Dysplasia</a></li>
+<li><a class="disorder-link" href="../disorders/Polycystic_Kidney_Disease_3.html">Polycystic Kidney Disease 3</a></li>
+<li><a class="disorder-link" href="../disorders/Primary_Ciliary_Dyskinesia_3.html">Primary Ciliary Dyskinesia 3</a></li>
+<li><a class="disorder-link" href="../disorders/Primary_Ciliary_Dyskinesia_30.html">Primary Ciliary Dyskinesia 30</a></li>
+<li><a class="disorder-link" href="../disorders/Primary_Ciliary_Dyskinesia_37.html">Primary Ciliary Dyskinesia 37</a></li>
+<li><a class="disorder-link" href="../disorders/Primary_Ciliary_Dyskinesia_40.html">Primary Ciliary Dyskinesia 40</a></li>
+<li><a class="disorder-link" href="../disorders/Primary_Ciliary_Dyskinesia_47_and_Lissencephaly.html">Primary Ciliary Dyskinesia 47 and Lissencephaly</a></li>
+<li><a class="disorder-link" href="../disorders/Primary_Ciliary_Dyskinesia_50.html">Primary Ciliary Dyskinesia 50</a></li>
+<li><a class="disorder-link" href="../disorders/Primary_Ciliary_Dyskinesia_9.html">Primary Ciliary Dyskinesia 9</a></li>
+<li><a class="disorder-link" href="../disorders/Primary_Ciliary_Dyskinesia.html">Primary_Ciliary_Dyskinesia</a></li>
+<li><a class="disorder-link" href="../disorders/RP2-Related_Retinopathy.html">RP2-Related Retinopathy</a></li>
+<li><a class="disorder-link" href="../disorders/RPGR-Related_Retinopathy.html">RPGR-Related Retinopathy</a></li>
+<li><a class="disorder-link" href="../disorders/Renal-Hepatic-Pancreatic_Dysplasia_1.html">Renal-Hepatic-Pancreatic Dysplasia 1</a></li>
+<li><a class="disorder-link" href="../disorders/Renal-Hepatic-Pancreatic_Dysplasia_2.html">Renal-Hepatic-Pancreatic Dysplasia 2</a></li>
+<li><a class="disorder-link" href="../disorders/Senior-Loken_Syndrome.html">Senior-Loken Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_18.html">Spermatogenic Failure 18</a></li>
+<li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_24.html">Spermatogenic Failure 24</a></li>
+<li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_33.html">Spermatogenic Failure 33</a></li>
+<li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_41.html">Spermatogenic Failure 41</a></li>
+<li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_46.html">Spermatogenic Failure 46</a></li>
+<li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_47.html">Spermatogenic Failure 47</a></li>
+<li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_49.html">Spermatogenic Failure 49</a></li>
+<li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_51.html">Spermatogenic Failure 51</a></li>
+<li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_72.html">Spermatogenic Failure 72</a></li>
+<li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_84.html">Spermatogenic Failure 84</a></li>
+<li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_95.html">Spermatogenic Failure 95</a></li>
+<li><a class="disorder-link" href="../disorders/Spermatogenic_Failure_X-linked_3.html">Spermatogenic Failure X-linked 3</a></li>
+<li><a class="disorder-link" href="../disorders/Stromme_Syndrome.html">Stromme Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/TOPORS-Related_Retinopathy.html">TOPORS-Related Retinopathy</a></li>
+<li><a class="disorder-link" href="../disorders/Visceral_Heterotaxy_9.html">Visceral Heterotaxy 9</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">laminopathy</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/MONDO_0021106" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Nuclear lamina disorders (EDMD, progeria, lipodystrophy)</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Buschke-Ollendorff_Syndrome.html">Buschke-Ollendorff Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Microcephaly_27,_Primary,_Autosomal_Dominant.html">Microcephaly 27, Primary, Autosomal Dominant</a></li>
+<li><a class="disorder-link" href="../disorders/Nestor-Guillermo_progeria_syndrome.html">Nestor-Guillermo progeria syndrome</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">collagenopathy</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/MONDO_0004603" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Collagen synthesis/structure disorders (OI, EDS, Alport)</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Bone_Fragility_With_Contractures_Arterial_Rupture_And_Deafness.html">Bone Fragility With Contractures Arterial Rupture And Deafness</a></li>
+<li><a class="disorder-link" href="../disorders/Classical-like_Ehlers-Danlos_Syndrome.html">Classical-like Ehlers-Danlos Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Ehlers-Danlos_Syndrome.html">Ehlers-Danlos Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Myopathic_Ehlers-Danlos_Syndrome.html">Myopathic Ehlers-Danlos Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Osteogenesis_Imperfecta_Type_II.html">Osteogenesis Imperfecta Type II</a></li>
+<li><a class="disorder-link" href="../disorders/Osteogenesis_Imperfecta_Type_IV.html">Osteogenesis Imperfecta Type IV</a></li>
+<li><a class="disorder-link" href="../disorders/Osteogenesis_Imperfecta_Type_VIII.html">Osteogenesis Imperfecta Type VIII</a></li>
+<li><a class="disorder-link" href="../disorders/Osteogenesis_Imperfecta_Type_XII.html">Osteogenesis Imperfecta Type XII</a></li>
+<li><a class="disorder-link" href="../disorders/Osteogenesis_Imperfecta_Type_XIII.html">Osteogenesis Imperfecta Type XIII</a></li>
+<li><a class="disorder-link" href="../disorders/Osteogenesis_Imperfecta_Type_XIX.html">Osteogenesis Imperfecta Type XIX</a></li>
+<li><a class="disorder-link" href="../disorders/Osteogenesis_Imperfecta_Type_XVIII.html">Osteogenesis Imperfecta Type XVIII</a></li>
+<li><a class="disorder-link" href="../disorders/Osteogenesis_Imperfecta_Type_XXII.html">Osteogenesis Imperfecta Type XXII</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">desmosomopathy</span>
+</div>
+<div class="node-body">
+<div class="node-desc">Desmosomal cell-cell adhesion disorders (Naxos disease, Carvajal syndrome, arrhythmogenic cardiomyopathy, pemphigus, desmosomal palmoplantar keratodermas)</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Acantholytic_Blistering_of_Oral_and_Laryngeal_Mucosa.html">Acantholytic Blistering of Oral and Laryngeal Mucosa</a></li>
+<li><a class="disorder-link" href="../disorders/Carvajal_Syndrome.html">Carvajal Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/DSP_Cardiomyopathy.html">DSP Cardiomyopathy</a></li>
+<li><a class="disorder-link" href="../disorders/Darier_Disease.html">Darier Disease</a></li>
+<li><a class="disorder-link" href="../disorders/Dilated_Cardiomyopathy_1BB.html">Dilated Cardiomyopathy 1BB</a></li>
+<li><a class="disorder-link" href="../disorders/Dilated_Cardiomyopathy_with_Woolly_Hair,_Keratoderma,_and_Tooth_Agenesis.html">Dilated Cardiomyopathy with Woolly Hair, Keratoderma, and Tooth Agenesis</a></li>
+<li><a class="disorder-link" href="../disorders/Hailey-Hailey_Disease.html">Hailey-Hailey Disease</a></li>
+<li><a class="disorder-link" href="../disorders/Monilethrix.html">Monilethrix</a></li>
+<li><a class="disorder-link" href="../disorders/Naxos_disease.html">Naxos disease</a></li>
+<li><a class="disorder-link" href="../disorders/Olmsted_Syndrome_2.html">Olmsted Syndrome 2</a></li>
+<li><a class="disorder-link" href="../disorders/PKP2-Related_Arrhythmogenic_Cardiomyopathy.html">PKP2-Related Arrhythmogenic Cardiomyopathy</a></li>
+<li><a class="disorder-link" href="../disorders/Peeling_Skin_Syndrome.html">Peeling Skin Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Pemphigus_Erythematosus.html">Pemphigus Erythematosus</a></li>
+<li><a class="disorder-link" href="../disorders/Pemphigus_Foliaceus.html">Pemphigus Foliaceus</a></li>
+<li><a class="disorder-link" href="../disorders/Pemphigus_Vulgaris.html">Pemphigus Vulgaris</a></li>
+<li><a class="disorder-link" href="../disorders/Skin_Fragility-Woolly_Hair_Syndrome.html">Skin Fragility-Woolly Hair Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Striate_Palmoplantar_Keratoderma_Type_1.html">Striate Palmoplantar Keratoderma Type 1</a></li>
+<li><a class="disorder-link" href="../disorders/Striate_Palmoplantar_Keratoderma_Type_2.html">Striate Palmoplantar Keratoderma Type 2</a></li>
+<li><a class="disorder-link" href="../disorders/arrhythmogenic_right_ventricular_cardiomyopathy.html">arrhythmogenic right ventricular cardiomyopathy</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">mitochondrial disease</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/MONDO_0044970" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Mitochondrial function/genome disorders (MELAS, MERRF, Leigh)</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/3-Hydroxyacyl-CoA_Dehydrogenase_Deficiency.html">3-Hydroxyacyl-CoA Dehydrogenase Deficiency</a></li>
+<li><a class="disorder-link" href="../disorders/3-Methylglutaconic_Aciduria_Type_9.html">3-Methylglutaconic Aciduria Type 9</a></li>
+<li><a class="disorder-link" href="../disorders/Autosomal_Dominant_Progressive_External_Ophthalmoplegia.html">Autosomal Dominant Progressive External Ophthalmoplegia</a></li>
+<li><a class="disorder-link" href="../disorders/Autosomal_Recessive_Progressive_External_Ophthalmoplegia_1.html">Autosomal Recessive Progressive External Ophthalmoplegia 1</a></li>
+<li><a class="disorder-link" href="../disorders/Autosomal_Recessive_Spondylometaphyseal_Dysplasia,_Megarbane_Type.html">Autosomal Recessive Spondylometaphyseal Dysplasia, Megarbane Type</a></li>
+<li><a class="disorder-link" href="../disorders/Barth_syndrome.html">Barth syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Behr_Syndrome.html">Behr Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Bjornstad_Syndrome.html">Bjornstad Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/COQ4-Related_Neonatal_Encephalomyopathy.html">COQ4-Related Neonatal Encephalomyopathy</a></li>
+<li><a class="disorder-link" href="../disorders/COX18-Related_COX_Deficiency.html">COX18-Related COX Deficiency</a></li>
+<li><a class="disorder-link" href="../disorders/COX20-Related_COX_Deficiency.html">COX20-Related COX Deficiency</a></li>
+<li><a class="disorder-link" href="../disorders/COX4I2-Related_Pancreatic_Insufficiency-Anemia-Hyperostosis_Syndrome.html">COX4I2-Related Pancreatic Insufficiency-Anemia-Hyperostosis Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/COX6A2-Related_COX_Deficiency.html">COX6A2-Related COX Deficiency</a></li>
+<li><a class="disorder-link" href="../disorders/Cardiomyopathy-Hypotonia-Lactic_Acidosis_Syndrome.html">Cardiomyopathy-Hypotonia-Lactic Acidosis Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Charcot-Marie-Tooth_Disease_X-linked_Recessive_4.html">Charcot-Marie-Tooth Disease X-linked Recessive 4</a></li>
+<li><a class="disorder-link" href="../disorders/Charcot-Marie-Tooth_Disease,_Axonal,_Autosomal_Recessive,_Type_2A2B.html">Charcot-Marie-Tooth Disease, Axonal, Autosomal Recessive, Type 2A2B</a></li>
+<li><a class="disorder-link" href="../disorders/Combined_Malonic_and_Methylmalonic_Aciduria.html">Combined Malonic and Methylmalonic Aciduria</a></li>
+<li><a class="disorder-link" href="../disorders/Combined_Oxidative_Phosphorylation_Defect_Type_15.html">Combined Oxidative Phosphorylation Defect Type 15</a></li>
+<li><a class="disorder-link" href="../disorders/Combined_Oxidative_Phosphorylation_Defect_Type_23.html">Combined Oxidative Phosphorylation Defect Type 23</a></li>
+<li><a class="disorder-link" href="../disorders/Combined_Oxidative_Phosphorylation_Defect_Type_3.html">Combined Oxidative Phosphorylation Defect Type 3</a></li>
+<li><a class="disorder-link" href="../disorders/Combined_Oxidative_Phosphorylation_Deficiency_34.html">Combined Oxidative Phosphorylation Deficiency 34</a></li>
+<li><a class="disorder-link" href="../disorders/Combined_Oxidative_Phosphorylation_Deficiency_35.html">Combined Oxidative Phosphorylation Deficiency 35</a></li>
+<li><a class="disorder-link" href="../disorders/Combined_Oxidative_Phosphorylation_Deficiency_36.html">Combined Oxidative Phosphorylation Deficiency 36</a></li>
+<li><a class="disorder-link" href="../disorders/Combined_Oxidative_Phosphorylation_Deficiency_51.html">Combined Oxidative Phosphorylation Deficiency 51</a></li>
+<li><a class="disorder-link" href="../disorders/Combined_Oxidative_Phosphorylation_Deficiency_52.html">Combined Oxidative Phosphorylation Deficiency 52</a></li>
+<li><a class="disorder-link" href="../disorders/Combined_Oxidative_Phosphorylation_Deficiency_58.html">Combined Oxidative Phosphorylation Deficiency 58</a></li>
+<li><a class="disorder-link" href="../disorders/Combined_Oxidative_Phosphorylation_Deficiency_59.html">Combined Oxidative Phosphorylation Deficiency 59</a></li>
+<li><a class="disorder-link" href="../disorders/Combined_Oxidative_Phosphorylation_Deficiency_60.html">Combined Oxidative Phosphorylation Deficiency 60</a></li>
+<li><a class="disorder-link" href="../disorders/Congenital_Cataract-Progressive_Muscular_Hypotonia-Hearing_Loss-Developmental_Delay_Syndrome.html">Congenital Cataract-Progressive Muscular Hypotonia-Hearing Loss-Developmental Delay Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/DECR_Deficiency.html">DECR Deficiency</a></li>
+<li><a class="disorder-link" href="../disorders/Developmental_And_Epileptic_Encephalopathy_40.html">Developmental And Epileptic Encephalopathy 40</a></li>
+<li><a class="disorder-link" href="../disorders/Dilated_Cardiomyopathy_1GG.html">Dilated Cardiomyopathy 1GG</a></li>
+<li><a class="disorder-link" href="../disorders/ECHS1_Deficiency.html">ECHS1 Deficiency</a></li>
+<li><a class="disorder-link" href="../disorders/Ethylmalonic_Encephalopathy.html">Ethylmalonic Encephalopathy</a></li>
+<li><a class="disorder-link" href="../disorders/FBXL4-Related_Mitochondrial_DNA_Depletion_Syndrome.html">FBXL4-Related Mitochondrial DNA Depletion Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/HSD10_Mitochondrial_Disease.html">HSD10 Mitochondrial Disease</a></li>
+<li><a class="disorder-link" href="../disorders/Hereditary_Spastic_Paraplegia_7.html">Hereditary Spastic Paraplegia 7</a></li>
+<li><a class="disorder-link" href="../disorders/Histiocytoid_Cardiomyopathy.html">Histiocytoid Cardiomyopathy</a></li>
+<li><a class="disorder-link" href="../disorders/Hydrops-Lactic_Acidosis-Sideroblastic_Anemia-Multisystemic_Failure_Syndrome.html">Hydrops-Lactic Acidosis-Sideroblastic Anemia-Multisystemic Failure Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Hypermetabolism_Due_To_Uncoupled_Mitochondrial_Oxidative_Phosphorylation_2.html">Hypermetabolism Due To Uncoupled Mitochondrial Oxidative Phosphorylation 2</a></li>
+<li><a class="disorder-link" href="../disorders/IDH3B-Related_Retinopathy.html">IDH3B-Related Retinopathy</a></li>
+<li><a class="disorder-link" href="../disorders/Infantile_Cerebellar-Retinal_Degeneration.html">Infantile Cerebellar-Retinal Degeneration</a></li>
+<li><a class="disorder-link" href="../disorders/LETM1-Related_Childhood-Onset_Neurodegeneration.html">LETM1-Related Childhood-Onset Neurodegeneration</a></li>
+<li><a class="disorder-link" href="../disorders/Leber_Hereditary_Optic_Neuropathy.html">Leber Hereditary Optic Neuropathy</a></li>
+<li><a class="disorder-link" href="../disorders/Leber_Optic_Atrophy_and_Dystonia.html">Leber Optic Atrophy and Dystonia</a></li>
+<li><a class="disorder-link" href="../disorders/Leigh_Syndrome.html">Leigh Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Lipoic_Acid_Synthetase_Deficiency.html">Lipoic Acid Synthetase Deficiency</a></li>
+<li><a class="disorder-link" href="../disorders/MELAS_Syndrome.html">MELAS Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/MERRF_Syndrome.html">MERRF Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/MRPL44_Deficiency.html">MRPL44 Deficiency</a></li>
+<li><a class="disorder-link" href="../disorders/MT-ATP6_MT-ATP8-Related_Infantile_Hypertrophic_Cardiomyopathy.html">MT-ATP6/MT-ATP8-Related Infantile Hypertrophic Cardiomyopathy</a></li>
+<li><a class="disorder-link" href="../disorders/MTO1_Deficiency.html">MTO1 Deficiency</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_14.html">Mitochondrial Complex I Deficiency, Nuclear Type 14</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_15.html">Mitochondrial Complex I Deficiency, Nuclear Type 15</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_17.html">Mitochondrial Complex I Deficiency, Nuclear Type 17</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_18.html">Mitochondrial Complex I Deficiency, Nuclear Type 18</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_22.html">Mitochondrial Complex I Deficiency, Nuclear Type 22</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_24.html">Mitochondrial Complex I Deficiency, Nuclear Type 24</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_26.html">Mitochondrial Complex I Deficiency, Nuclear Type 26</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_32.html">Mitochondrial Complex I Deficiency, Nuclear Type 32</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_33.html">Mitochondrial Complex I Deficiency, Nuclear Type 33</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_34.html">Mitochondrial Complex I Deficiency, Nuclear Type 34</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_36.html">Mitochondrial Complex I Deficiency, Nuclear Type 36</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_I_Deficiency,_Nuclear_Type_39.html">Mitochondrial Complex I Deficiency, Nuclear Type 39</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_II_Deficiency,_Nuclear_Type_1.html">Mitochondrial Complex II Deficiency, Nuclear Type 1</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_II_Deficiency,_Nuclear_Type_2.html">Mitochondrial Complex II Deficiency, Nuclear Type 2</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_II_Deficiency,_Nuclear_Type_3.html">Mitochondrial Complex II Deficiency, Nuclear Type 3</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_II_Deficiency,_Nuclear_Type_4.html">Mitochondrial Complex II Deficiency, Nuclear Type 4</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_V_ATP_Synthase_Deficiency,_Nuclear_Type_1.html">Mitochondrial Complex V (ATP Synthase) Deficiency, Nuclear Type 1</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_V_ATP_Synthase_Deficiency,_Nuclear_Type_2.html">Mitochondrial Complex V (ATP Synthase) Deficiency, Nuclear Type 2</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_Complex_V_ATP_Synthase_Deficiency,_Nuclear_Type_3.html">Mitochondrial Complex V (ATP Synthase) Deficiency, Nuclear Type 3</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_DNA_Depletion_Syndrome_11.html">Mitochondrial DNA Depletion Syndrome 11</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_DNA_Depletion_Syndrome_12A_Cardiomyopathic_Type.html">Mitochondrial DNA Depletion Syndrome 12A (Cardiomyopathic Type)</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_DNA_Depletion_Syndrome_12B_Cardiomyopathic_Type.html">Mitochondrial DNA Depletion Syndrome 12B (Cardiomyopathic Type)</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_DNA_Depletion_Syndrome_14B_Cardioencephalomyopathic_Type.html">Mitochondrial DNA Depletion Syndrome 14B (Cardioencephalomyopathic Type)</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_DNA_Depletion_Syndrome_15_Hepatocerebral_Type.html">Mitochondrial DNA Depletion Syndrome 15 (Hepatocerebral Type)</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_DNA_Depletion_Syndrome_17.html">Mitochondrial DNA Depletion Syndrome 17</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_DNA_Depletion_Syndrome_18.html">Mitochondrial DNA Depletion Syndrome 18</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_DNA_Depletion_Syndrome_19.html">Mitochondrial DNA Depletion Syndrome 19</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_DNA_Depletion_Syndrome_3_Hepatocerebral_Type.html">Mitochondrial DNA Depletion Syndrome 3 (Hepatocerebral Type)</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_DNA_Depletion_Syndrome_6_Hepatocerebral_Type.html">Mitochondrial DNA Depletion Syndrome 6 (Hepatocerebral Type)</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_DNA_Depletion_Syndrome_7.html">Mitochondrial DNA Depletion Syndrome 7</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_DNA_Depletion_Syndrome,_Myopathic_Form.html">Mitochondrial DNA Depletion Syndrome, Myopathic Form</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_Pyruvate_Carrier_Deficiency.html">Mitochondrial Pyruvate Carrier Deficiency</a></li>
+<li><a class="disorder-link" href="../disorders/Mitochondrial_Trifunctional_Protein_Deficiency.html">Mitochondrial Trifunctional Protein Deficiency</a></li>
+<li><a class="disorder-link" href="../disorders/Multiple_Mitochondrial_Dysfunctions_Syndrome_1.html">Multiple Mitochondrial Dysfunctions Syndrome 1</a></li>
+<li><a class="disorder-link" href="../disorders/Multiple_Mitochondrial_Dysfunctions_Syndrome_2.html">Multiple Mitochondrial Dysfunctions Syndrome 2</a></li>
+<li><a class="disorder-link" href="../disorders/Multiple_Mitochondrial_Dysfunctions_Syndrome_4.html">Multiple Mitochondrial Dysfunctions Syndrome 4</a></li>
+<li><a class="disorder-link" href="../disorders/Multiple_Mitochondrial_Dysfunctions_Syndrome_5.html">Multiple Mitochondrial Dysfunctions Syndrome 5</a></li>
+<li><a class="disorder-link" href="../disorders/Multiple_Mitochondrial_Dysfunctions_Syndrome_6.html">Multiple Mitochondrial Dysfunctions Syndrome 6</a></li>
+<li><a class="disorder-link" href="../disorders/Multiple_Mitochondrial_Dysfunctions_Syndrome_7.html">Multiple Mitochondrial Dysfunctions Syndrome 7</a></li>
+<li><a class="disorder-link" href="../disorders/Multiple_Mitochondrial_Dysfunctions_Syndrome_9B.html">Multiple Mitochondrial Dysfunctions Syndrome 9B</a></li>
+<li><a class="disorder-link" href="../disorders/NARP_syndrome.html">NARP syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Nonketotic_Hyperglycinemia.html">Nonketotic Hyperglycinemia</a></li>
+<li><a class="disorder-link" href="../disorders/Optic_Atrophy_14.html">Optic Atrophy 14</a></li>
+<li><a class="disorder-link" href="../disorders/Optic_Atrophy_15.html">Optic Atrophy 15</a></li>
+<li><a class="disorder-link" href="../disorders/Optic_Atrophy_3.html">Optic Atrophy 3</a></li>
+<li><a class="disorder-link" href="../disorders/PET100-Related_COX_Deficiency.html">PET100-Related COX Deficiency</a></li>
+<li><a class="disorder-link" href="../disorders/PET117-Related_COX_Deficiency.html">PET117-Related COX Deficiency</a></li>
+<li><a class="disorder-link" href="../disorders/Parkinson_Disease,_Mitochondrial.html">Parkinson Disease, Mitochondrial</a></li>
+<li><a class="disorder-link" href="../disorders/Pearson_syndrome.html">Pearson syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Perrault_Syndrome.html">Perrault Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Primary_Coenzyme_Q10_Deficiency.html">Primary Coenzyme Q10 Deficiency</a></li>
+<li><a class="disorder-link" href="../disorders/Progressive_External_Ophthalmoplegia_Autosomal_Recessive_6.html">Progressive External Ophthalmoplegia Autosomal Recessive 6</a></li>
+<li><a class="disorder-link" href="../disorders/Progressive_External_Ophthalmoplegia_with_Mitochondrial_DNA_Deletions,_Autosomal_Recessive_4.html">Progressive External Ophthalmoplegia with Mitochondrial DNA Deletions, Autosomal Recessive 4</a></li>
+<li><a class="disorder-link" href="../disorders/Proximal_tubulopathy-diabetes_mellitus-cerebellar_ataxia_syndrome.html">Proximal tubulopathy-diabetes mellitus-cerebellar ataxia syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/RTN4IP1-Related_Optic_Atrophy.html">RTN4IP1-Related Optic Atrophy</a></li>
+<li><a class="disorder-link" href="../disorders/Reversible_Infantile_Cytochrome_c_Oxidase_Deficiency.html">Reversible Infantile Cytochrome c Oxidase Deficiency</a></li>
+<li><a class="disorder-link" href="../disorders/SCO1-Related_COX_Deficiency.html">SCO1-Related COX Deficiency</a></li>
+<li><a class="disorder-link" href="../disorders/SDHA-Related_Neurodegeneration_With_Ataxia_and_Optic_Atrophy.html">SDHA-Related Neurodegeneration With Ataxia and Optic Atrophy</a></li>
+<li><a class="disorder-link" href="../disorders/SUCLA2-Related_Mitochondrial_DNA_Depletion_Syndrome.html">SUCLA2-Related Mitochondrial DNA Depletion Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/SUCLG1-Related_Mitochondrial_DNA_Depletion_Syndrome.html">SUCLG1-Related Mitochondrial DNA Depletion Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/SURF1-Related_Leigh_Syndrome.html">SURF1-Related Leigh Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Sengers_syndrome.html">Sengers syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Sensory_Ataxic_Neuropathy,_Dysarthria,_and_Ophthalmoparesis.html">Sensory Ataxic Neuropathy, Dysarthria, and Ophthalmoparesis</a></li>
+<li><a class="disorder-link" href="../disorders/Severe_X-linked_Mitochondrial_Encephalomyopathy.html">Severe X-linked Mitochondrial Encephalomyopathy</a></li>
+<li><a class="disorder-link" href="../disorders/Sudden_cardiac_failure,_infantile.html">Sudden cardiac failure, infantile</a></li>
+<li><a class="disorder-link" href="../disorders/TACO1-Related_COX_Deficiency.html">TACO1-Related COX Deficiency</a></li>
+<li><a class="disorder-link" href="../disorders/TTC19-related_mitochondrial_complex_III_deficiency.html">TTC19-related mitochondrial complex III deficiency</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">amyloidopathy</span>
+</div>
+<div class="node-body">
+<div class="node-desc">Amyloid protein aggregation disorders (Alzheimer&#39;s, CAA, hereditary cerebral amyloid angiopathy)</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/AA_Amyloidosis.html">AA Amyloidosis</a></li>
+<li><a class="disorder-link" href="../disorders/Early-Onset_Autosomal_Dominant_Alzheimer_Disease.html">Early-Onset Autosomal Dominant Alzheimer Disease</a></li>
+<li><a class="disorder-link" href="../disorders/Gerstmann-Straussler-Scheinker_Syndrome.html">Gerstmann-Straussler-Scheinker Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Stromal_Corneal_Dystrophy.html">Stromal Corneal Dystrophy</a></li>
+<li><a class="disorder-link" href="../disorders/TGFBI_Corneal_Dystrophies.html">TGFBI Corneal Dystrophies</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">tauopathy</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/MONDO_0005574" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Tau protein aggregation disorders (Alzheimer&#39;s, PSP, CBD)</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Corticobasal_Syndrome.html">Corticobasal Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Early-Onset_Autosomal_Dominant_Alzheimer_Disease.html">Early-Onset Autosomal Dominant Alzheimer Disease</a></li>
+<li><a class="disorder-link" href="../disorders/Frontotemporal_Dementia.html">Frontotemporal Dementia</a></li>
+<li><a class="disorder-link" href="../disorders/Pick_Disease.html">Pick Disease</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">synucleinopathy</span>
+<a class="linkout" href="http://purl.obolibrary.org/obo/MONDO_0000510" target="_blank">term</a>
+</div>
+<div class="node-body">
+<div class="node-desc">Alpha-synuclein aggregation disorders (Parkinson&#39;s, DLB, MSA)</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Dementia_with_Lewy_Bodies.html">Dementia with Lewy Bodies</a></li>
+<li><a class="disorder-link" href="../disorders/LRRK2-Related_Parkinson_Disease.html">LRRK2-Related Parkinson Disease</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">intermediate filament disease</span>
+</div>
+<div class="node-body">
+<div class="node-desc">Intermediate filament structure/aggregation disorders (Alexander disease/GFAP, epidermolysis bullosa simplex/keratins)</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Alexander_Disease.html">Alexander Disease</a></li>
+<li><a class="disorder-link" href="../disorders/Cataract_12_Multiple_Types.html">Cataract 12 Multiple Types</a></li>
+<li><a class="disorder-link" href="../disorders/Cataract_33.html">Cataract 33</a></li>
+<li><a class="disorder-link" href="../disorders/Dermatopathia_Pigmentosa_Reticularis.html">Dermatopathia Pigmentosa Reticularis</a></li>
+<li><a class="disorder-link" href="../disorders/Dilated_Cardiomyopathy_1I.html">Dilated Cardiomyopathy 1I</a></li>
+<li><a class="disorder-link" href="../disorders/Epidermolytic_Palmoplantar_Keratoderma_1.html">Epidermolytic Palmoplantar Keratoderma 1</a></li>
+<li><a class="disorder-link" href="../disorders/KRT74-Related_Pure_Hair-Nail_Ectodermal_Dysplasia.html">KRT74-Related Pure Hair-Nail Ectodermal Dysplasia</a></li>
+<li><a class="disorder-link" href="../disorders/KRT85-Related_Pure_Hair-Nail_Ectodermal_Dysplasia.html">KRT85-Related Pure Hair-Nail Ectodermal Dysplasia</a></li>
+<li><a class="disorder-link" href="../disorders/Microcephaly_27,_Primary,_Autosomal_Dominant.html">Microcephaly 27, Primary, Autosomal Dominant</a></li>
+<li><a class="disorder-link" href="../disorders/Monilethrix.html">Monilethrix</a></li>
+<li><a class="disorder-link" href="../disorders/Pachyonychia_Congenita.html">Pachyonychia Congenita</a></li>
+</ul>
+</div>
+</div>
+</li>
+<li>
+<div class="node">
+<div class="node-row">
+<span class="node-name">proteotoxic disease</span>
+</div>
+<div class="node-body">
+<div class="node-desc">Diseases driven by toxic protein misfolding/aggregation and proteostasis failure (Alexander disease, polyQ disorders)</div>
+<div class="section-title">Tagged Disorders</div>
+<ul class="disorders">
+<li><a class="disorder-link" href="../disorders/Alexander_Disease.html">Alexander Disease</a></li>
+<li><a class="disorder-link" href="../disorders/Alpha-1_Antitrypsin_Deficiency.html">Alpha-1 Antitrypsin Deficiency</a></li>
+<li><a class="disorder-link" href="../disorders/Amyloidosis.html">Amyloidosis</a></li>
+<li><a class="disorder-link" href="../disorders/Amyotrophic_Lateral_Sclerosis.html">Amyotrophic Lateral Sclerosis</a></li>
+<li><a class="disorder-link" href="../disorders/Amyotrophic_Lateral_Sclerosis_Type_1.html">Amyotrophic Lateral Sclerosis Type 1</a></li>
+<li><a class="disorder-link" href="../disorders/Cataract_39,_Multiple_Types.html">Cataract 39, Multiple Types</a></li>
+<li><a class="disorder-link" href="../disorders/Dilated_Cardiomyopathy_1HH.html">Dilated Cardiomyopathy 1HH</a></li>
+<li><a class="disorder-link" href="../disorders/Early-Onset_Autosomal_Dominant_Alzheimer_Disease.html">Early-Onset Autosomal Dominant Alzheimer Disease</a></li>
+<li><a class="disorder-link" href="../disorders/Familial_Encephalopathy_With_Neuroserpin_Inclusion_Bodies.html">Familial Encephalopathy With Neuroserpin Inclusion Bodies</a></li>
+<li><a class="disorder-link" href="../disorders/Fragile_X-Associated_Tremor_Ataxia_Syndrome.html">Fragile X-Associated Tremor Ataxia Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Frontotemporal_Dementia.html">Frontotemporal Dementia</a></li>
+<li><a class="disorder-link" href="../disorders/Gerstmann-Straussler-Scheinker_Syndrome.html">Gerstmann-Straussler-Scheinker Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Huntington_disease-like_2.html">Huntington disease-like 2</a></li>
+<li><a class="disorder-link" href="../disorders/KLICK_Syndrome.html">KLICK Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Light_Chain_Deposition_Disease.html">Light Chain Deposition Disease</a></li>
+<li><a class="disorder-link" href="../disorders/Lipoprotein_Glomerulopathy.html">Lipoprotein Glomerulopathy</a></li>
+<li><a class="disorder-link" href="../disorders/Microcephaly-Capillary_Malformation_Syndrome.html">Microcephaly-Capillary Malformation Syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Neurodevelopmental_Disorder_with_Microcephaly,_Hypotonia,_and_Absent_Language.html">Neurodevelopmental Disorder with Microcephaly, Hypotonia, and Absent Language</a></li>
+<li><a class="disorder-link" href="../disorders/Neurodevelopmental_Disorder_with_Poor_Growth,_Spastic_Tetraplegia,_and_Hearing_Loss.html">Neurodevelopmental Disorder with Poor Growth, Spastic Tetraplegia, and Hearing Loss</a></li>
+<li><a class="disorder-link" href="../disorders/Neurohypophyseal_Diabetes_Insipidus.html">Neurohypophyseal Diabetes Insipidus</a></li>
+<li><a class="disorder-link" href="../disorders/Primary_Lateral_Sclerosis.html">Primary Lateral Sclerosis</a></li>
+<li><a class="disorder-link" href="../disorders/Primary_Progressive_Aphasia.html">Primary Progressive Aphasia</a></li>
+<li><a class="disorder-link" href="../disorders/Semantic_Dementia.html">Semantic Dementia</a></li>
+<li><a class="disorder-link" href="../disorders/Spinocerebellar_Ataxia_48.html">Spinocerebellar Ataxia 48</a></li>
+<li><a class="disorder-link" href="../disorders/Spinocerebellar_ataxia_type_17.html">Spinocerebellar ataxia type 17</a></li>
+<li><a class="disorder-link" href="../disorders/Stankiewicz-Isidor_syndrome.html">Stankiewicz-Isidor syndrome</a></li>
+<li><a class="disorder-link" href="../disorders/Stromal_Corneal_Dystrophy.html">Stromal Corneal Dystrophy</a></li>
+<li><a class="disorder-link" href="../disorders/TGFBI_Corneal_Dystrophies.html">TGFBI Corneal Dystrophies</a></li>
+<li><a class="disorder-link" href="../disorders/UCHL1-Related_Neurodegeneration_with_Optic_Atrophy_and_Spastic_Paraplegia.html">UCHL1-Related Neurodegeneration with Optic Atrophy and Spastic Paraplegia</a></li>
+<li><a class="disorder-link" href="../disorders/Vici_Syndrome.html">Vici Syndrome</a></li>
+</ul>
+</div>
+</div>
+</li>
+</ul>
+</div>
 </body>
 </html>

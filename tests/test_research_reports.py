@@ -7,7 +7,9 @@ it back out of there, so a fallback that left the name alone would make
 
 from __future__ import annotations
 
+import importlib.util
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -16,12 +18,16 @@ from pathlib import Path
 import pytest
 
 from dismech.research_reports import (
+    REFERENCE_VALIDATION,
+    TERM_VALIDATION,
     AlignmentError,
     align_report_provider,
     place_report,
     read_frontmatter,
+    requested_validations,
     retarget_path,
     strip_run_suffix,
+    validation_warnings,
 )
 
 ROOT = Path(__file__).parent.parent
@@ -521,3 +527,267 @@ def test_no_research_recipe_lets_the_client_write_into_research() -> None:
                 '"$staged_file"' in line
                 and '--into "$(dirname "$output_file")"' in line
             ), line
+
+
+# --- A run says when its validation is missing (#18772) ---------------------
+
+_ALIGN_SPEC = importlib.util.spec_from_file_location(
+    "align_research_provider", ROOT / "scripts" / "align_research_provider.py"
+)
+align_script = importlib.util.module_from_spec(_ALIGN_SPEC)
+_ALIGN_SPEC.loader.exec_module(align_script)
+
+#: The flags every research recipe passes by default, read from the justfile.
+DEFAULT_FLAGS = [
+    *shlex.split(re.search(r'(?m)^dr_validation := "(.*)"$', JUSTFILE).group(1)),
+    *shlex.split(re.search(r'(?m)^dr_term_validation := "(.*)"$', JUSTFILE).group(1)),
+]
+
+UNVALIDATED_REPORT = """---
+provider: falcon
+---
+
+# Report
+"""
+
+FAILED_REFERENCE_REPORT = """---
+provider: falcon
+reference_validation:
+  status: failed
+  error: 'Reference validation failed: timed out'
+  needs_review: true
+term_validation:
+  total_terms: 4
+  verified: 4
+---
+
+# Report
+"""
+
+VALIDATED_REPORT = """---
+provider: falcon
+reference_validation:
+  total_references: 3
+  verified: 3
+term_validation:
+  total_terms: 4
+  verified: 4
+---
+
+# Report
+"""
+
+UNSUCCESSFUL_REPORT = """---
+provider: falcon
+answer_status: unsuccessful
+---
+
+# I could not answer this.
+"""
+
+
+def keys(checks) -> list[str]:
+    return [check.key for check in checks]
+
+
+@pytest.mark.parametrize(
+    ("flags", "expected"),
+    [
+        # References are validated by default since deep-research-client 0.2.15.
+        ([], ["reference_validation"]),
+        (["--no-validate-references"], []),
+        # The last of the two switches wins, as Click resolves them.
+        (
+            ["--no-validate-references", "--validate-references"],
+            ["reference_validation"],
+        ),
+        (["--validate-references", "--no-validate-references"], []),
+        (["--validate-terms"], ["reference_validation", "term_validation"]),
+        # --ontology-config implies --validate-terms, in either spelling.
+        (["--ontology-config", "c.yaml"], ["reference_validation", "term_validation"]),
+        (["--ontology-config=c.yaml"], ["reference_validation", "term_validation"]),
+        # After a bare `--` the client reads arguments, not options.
+        (["--", "--no-validate-references"], ["reference_validation"]),
+    ],
+)
+def test_requested_validations_follow_the_clients_rules(flags, expected) -> None:
+    assert keys(requested_validations(flags)) == expected
+
+
+def test_the_recipes_default_flags_ask_for_both_validations() -> None:
+    assert keys(requested_validations(DEFAULT_FLAGS)) == [
+        "reference_validation",
+        "term_validation",
+    ]
+
+
+def test_the_flags_read_are_the_clients_own() -> None:
+    """Pins the option names and defaults the parser mirrors to the installed client."""
+    typer = pytest.importorskip("typer")
+    cli = pytest.importorskip("deep_research_client.cli")
+    research = typer.main.get_command(cli.app).commands["research"]
+    params = {param.name: param for param in research.params}
+
+    references = params["validate_references"]
+    assert references.opts == ["--validate-references"]
+    assert references.secondary_opts == ["--no-validate-references"]
+    assert references.default is True
+    assert params["validate_terms"].opts == ["--validate-terms"]
+    assert params["validate_terms"].default is False
+    assert params["ontology_config"].opts == ["--ontology-config"]
+
+
+def test_a_report_with_no_validation_blocks_gets_a_warning_for_each(
+    tmp_path: Path,
+) -> None:
+    report = write_report(tmp_path, "Foo-deep-research-falcon.md", UNVALIDATED_REPORT)
+
+    warnings = validation_warnings(report, (REFERENCE_VALIDATION, TERM_VALIDATION))
+
+    assert len(warnings) == 2
+    assert "has no reference_validation block" in warnings[0]
+    assert warnings[0].endswith(f"just validate-research-reference {report}")
+    assert "has no term_validation block" in warnings[1]
+    assert warnings[1].endswith(f"just validate-research-terms {report}")
+
+
+def test_a_failed_block_is_reported_with_its_error(tmp_path: Path) -> None:
+    report = write_report(
+        tmp_path, "Foo-deep-research-falcon.md", FAILED_REFERENCE_REPORT
+    )
+
+    warnings = validation_warnings(report, (REFERENCE_VALIDATION, TERM_VALIDATION))
+
+    assert len(warnings) == 1
+    assert "records reference_validation as failed" in warnings[0]
+    assert "(Reference validation failed: timed out)" in warnings[0]
+    assert warnings[0].endswith(f"just validate-research-reference {report}")
+
+
+@pytest.mark.parametrize(
+    ("body", "requested"),
+    [
+        (VALIDATED_REPORT, (REFERENCE_VALIDATION, TERM_VALIDATION)),
+        # Nothing asked for, nothing missing.
+        (UNVALIDATED_REPORT, ()),
+        # The client skips validation on purpose for a run that did not answer.
+        (UNSUCCESSFUL_REPORT, (REFERENCE_VALIDATION, TERM_VALIDATION)),
+    ],
+)
+def test_no_warning_without_a_gap(tmp_path: Path, body: str, requested) -> None:
+    report = write_report(tmp_path, "Foo-deep-research-falcon.md", body)
+
+    assert validation_warnings(report, requested) == []
+
+
+def test_the_recovery_command_quotes_the_path(tmp_path: Path) -> None:
+    report = write_report(
+        tmp_path / "with space", "Foo-deep-research-falcon.md", UNVALIDATED_REPORT
+    )
+
+    (warning,) = validation_warnings(report, (REFERENCE_VALIDATION,))
+
+    assert warning.endswith(f"just validate-research-reference '{report}'")
+
+
+def run_align(argv: list[str], capsys) -> tuple[int, str, str]:
+    status = align_script.main([str(arg) for arg in argv])
+    captured = capsys.readouterr()
+    return status, captured.out, captured.err
+
+
+def test_placement_warns_with_the_placed_path(tmp_path: Path, capsys) -> None:
+    """The warning names the report where it ends up, here under a dated name."""
+    research = tmp_path / "research"
+    write_report(research, "Foo-deep-research-falcon.md", FALCON_BODY)
+    staged = write_report(
+        tmp_path / "staging", "Foo-deep-research-falcon.md", UNVALIDATED_REPORT
+    )
+
+    status, out, err = run_align(
+        [staged, "--requested", "falcon", "--into", research, "--", *DEFAULT_FLAGS],
+        capsys,
+    )
+
+    (placed,) = (
+        path
+        for path in research.glob("Foo-deep-research-falcon-*.md")
+        if not path.name.endswith(".citations.md")
+    )
+    assert status == 0
+    assert f"placed report at {placed}" in out
+    assert err.count("warning: ") == 2
+    assert f"just validate-research-reference {placed}" in err
+    assert f"just validate-research-terms {placed}" in err
+    assert "staging" not in err
+
+
+def test_a_bare_separator_still_checks_the_default_reference_validation(
+    tmp_path: Path, capsys
+) -> None:
+    """`--` with no flags after it is a run that passed none: references default on."""
+    staged = write_report(
+        tmp_path / "staging", "Foo-deep-research-falcon.md", UNVALIDATED_REPORT
+    )
+
+    status, _, err = run_align(
+        [staged, "--requested", "falcon", "--into", tmp_path / "research", "--"],
+        capsys,
+    )
+
+    assert status == 0
+    assert err.count("warning: ") == 1
+    assert "has no reference_validation block" in err
+
+
+@pytest.mark.parametrize("extra", [[], ["--dry-run", "--", *DEFAULT_FLAGS]])
+def test_no_check_without_client_flags_or_on_a_dry_run(
+    tmp_path: Path, capsys, extra: list[str]
+) -> None:
+    """Without `--` nothing is known about the run; a dry run places nothing."""
+    staged = write_report(
+        tmp_path / "staging", "Foo-deep-research-falcon.md", UNVALIDATED_REPORT
+    )
+
+    status, _, err = run_align(
+        [staged, "--requested", "falcon", "--into", tmp_path / "research", *extra],
+        capsys,
+    )
+
+    assert status == 0
+    assert err == ""
+
+
+def _logical_lines(text: str) -> list[str]:
+    """The justfile's lines with backslash continuations joined."""
+    joined = re.sub(r"\\\n[ \t]*", " ", text)
+    return joined.splitlines()
+
+
+def test_every_align_call_passes_the_runs_validation_flags() -> None:
+    """Each recipe tells the align step what its client run was asked to validate."""
+    calls = [
+        line
+        for line in _logical_lines(JUSTFILE)
+        if "{{dr_align}}" in line
+        and ":=" not in line
+        and not line.lstrip().startswith("#")
+    ]
+    client_runs = [
+        line for line in JUSTFILE.splitlines() if line.strip() == "{{dr_validation}} \\"
+    ]
+
+    assert len(calls) == len(client_runs) >= 11
+    # The one exception: research-disorder runs toxindex without term validation
+    # (see test_toxindex_runs_its_own_short_template_without_term_validation), so
+    # it tells the align step the same, or the step would warn about a check the
+    # run deliberately did not ask for.
+    toxindex_form = (
+        '-- {{dr_validation}} $([[ "{{provider}}" == "toxindex" ]] '
+        '|| echo "{{dr_term_validation}}") {{args}}'
+    )
+    for call in calls:
+        assert call.rstrip().endswith(
+            ("-- {{dr_validation}} {{dr_term_validation}} {{args}}", toxindex_form)
+        ), call
+    assert sum(call.rstrip().endswith(toxindex_form) for call in calls) == 1

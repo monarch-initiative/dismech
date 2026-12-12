@@ -1,5 +1,5 @@
 # Auto generated from dismech.yaml by pythongen.py version: 0.0.1
-# Generation date: 2026-11-22T20:14:40
+# Generation date: 2026-12-10T08:56:05
 # Schema: dismech
 #
 # id: https://w3id.org/monarch-initiative/dismech
@@ -127,7 +127,7 @@ NAMO = CurieNamespace('namo', 'https://w3id.org/monarch-initiative/namo/')
 OSDR = CurieNamespace('osdr', 'https://osdr.nasa.gov/bio/repo/data/studies/')
 PHENOPACKET_STORE = CurieNamespace('phenopacket-store', 'https://github.com/monarch-initiative/phenopacket-store/tree/main/notebooks/')
 PRIDE = CurieNamespace('pride', 'https://www.ebi.ac.uk/pride/archive/projects/')
-PROTEOMEXCHANGE = CurieNamespace('proteomexchange', 'https://www.ebi.ac.uk/pride/archive/projects/')
+PROTEOMEXCHANGE = CurieNamespace('proteomexchange', 'https://proteomecentral.proteomexchange.org/dataset/')
 SCEA = CurieNamespace('scea', 'https://www.ebi.ac.uk/gxa/sc/experiments/')
 SEPIO = CurieNamespace('sepio', 'https://w3id.org/sepio-model/')
 SKOS = CurieNamespace('skos', 'http://www.w3.org/2004/02/skos/core#')
@@ -1602,9 +1602,7 @@ class PhenotypeContext(YAMLRoot):
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.genetic_context is not None and not isinstance(self.genetic_context, GeneticContext):
             self.genetic_context = GeneticContext(**as_dict(self.genetic_context))
@@ -1638,6 +1636,7 @@ class Dataset(YAMLRoot):
 
     accession: Union[str, DatasetAccession] = None
     title: Optional[str] = None
+    source_url: Optional[Union[str, URI]] = None
     description: Optional[str] = None
     organism: Optional[Union[dict, OrganismDescriptor]] = None
     data_type: Optional[Union[str, "DatasetTypeEnum"]] = None
@@ -1660,6 +1659,9 @@ class Dataset(YAMLRoot):
 
         if self.title is not None and not isinstance(self.title, str):
             self.title = str(self.title)
+
+        if self.source_url is not None and not isinstance(self.source_url, URI):
+            self.source_url = URI(self.source_url)
 
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
@@ -1691,9 +1693,7 @@ class Dataset(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="findings", slot_type=Finding, key_name="statement", keyed=False)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -1775,9 +1775,7 @@ class ExperimentalModel(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="findings", slot_type=Finding, key_name="statement", keyed=False)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -1888,9 +1886,7 @@ class Experiment(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="datasets", slot_type=Dataset, key_name="accession", keyed=True)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -1959,9 +1955,7 @@ class ExperimentalPerturbation(YAMLRoot):
         if self.effect is not None and not isinstance(self.effect, str):
             self.effect = str(self.effect)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -2021,9 +2015,7 @@ class ExperimentalReadout(YAMLRoot):
         if self.interpretation is not None and not isinstance(self.interpretation, str):
             self.interpretation = str(self.interpretation)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -2064,9 +2056,7 @@ class ExperimentalControl(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="perturbations", slot_type=ExperimentalPerturbation, key_name="name", keyed=True)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -2132,9 +2122,7 @@ class ExecutableProtocol(YAMLRoot):
         if self.retrieved_date is not None and not isinstance(self.retrieved_date, XSDDate):
             self.retrieved_date = XSDDate(self.retrieved_date)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -2178,9 +2166,7 @@ class ClinicalTrial(YAMLRoot):
         if self.status is not None and not isinstance(self.status, ClinicalTrialStatusEnum):
             self.status = ClinicalTrialStatusEnum(self.status)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         self._normalize_inlined_as_list(slot_name="target_phenotypes", slot_type=PhenotypeDescriptor, key_name="preferred_term", keyed=False)
 
@@ -2259,9 +2245,7 @@ class ComputationalModel(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="findings", slot_type=Finding, key_name="statement", keyed=False)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -2412,9 +2396,7 @@ class DifferentialDiagnosis(YAMLRoot):
             self.distinguishing_features = [self.distinguishing_features] if self.distinguishing_features is not None else []
         self.distinguishing_features = [v if isinstance(v, str) else str(v) for v in self.distinguishing_features]
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -2468,9 +2450,7 @@ class Subtype(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.review_notes is not None and not isinstance(self.review_notes, str):
             self.review_notes = str(self.review_notes)
@@ -2538,8 +2518,8 @@ class EvidenceItem(YAMLRoot):
     class_name: ClassVar[str] = "EvidenceItem"
     class_model_uri: ClassVar[URIRef] = DISMECH.EvidenceItem
 
+    reference_title: str = None
     reference: Optional[str] = None
-    reference_title: Optional[str] = None
     supports: Optional[Union[str, "EvidenceItemSupportEnum"]] = None
     directness: Optional[Union[str, "DirectnessEnum"]] = None
     quote_role: Optional[Union[str, "QuoteRoleEnum"]] = None
@@ -2547,13 +2527,16 @@ class EvidenceItem(YAMLRoot):
     snippet: Optional[str] = None
     explanation: Optional[str] = None
     images: Optional[Union[str, list[str]]] = empty_list()
+    full_text_request: Optional[Union[dict, "FullTextRequest"]] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
+        if self._is_empty(self.reference_title):
+            self.MissingRequiredField("reference_title")
+        if not isinstance(self.reference_title, str):
+            self.reference_title = str(self.reference_title)
+
         if self.reference is not None and not isinstance(self.reference, str):
             self.reference = str(self.reference)
-
-        if self.reference_title is not None and not isinstance(self.reference_title, str):
-            self.reference_title = str(self.reference_title)
 
         if self.supports is not None and not isinstance(self.supports, EvidenceItemSupportEnum):
             self.supports = EvidenceItemSupportEnum(self.supports)
@@ -2576,6 +2559,52 @@ class EvidenceItem(YAMLRoot):
         if not isinstance(self.images, list):
             self.images = [self.images] if self.images is not None else []
         self.images = [v if isinstance(v, str) else str(v) for v in self.images]
+
+        if self.full_text_request is not None and not isinstance(self.full_text_request, FullTextRequest):
+            self.full_text_request = FullTextRequest(**as_dict(self.full_text_request))
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
+class FullTextRequest(YAMLRoot):
+    """
+    A request for someone with the full text to check this evidence. Only the request is stored. Whether the full text
+    is available is never written here: it is worked out from the reference's entry in references_cache/ when pages
+    render and when `just full-text-requests` runs. A request is resolved when its snippet validates against cached
+    full text or a signed excerpt; that is worked out too, never stored, and the request is then removed.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = DISMECH["FullTextRequest"]
+    class_class_curie: ClassVar[str] = "dismech:FullTextRequest"
+    class_name: ClassVar[str] = "FullTextRequest"
+    class_model_uri: ClassVar[URIRef] = DISMECH.FullTextRequest
+
+    reason: Union[str, "FullTextRequestReason"] = None
+    note: Optional[str] = None
+    requested_by: Optional[str] = None
+    claims_to_check: Optional[Union[str, list[str]]] = empty_list()
+    status: Optional[Union[str, "FullTextRequestStatus"]] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self._is_empty(self.reason):
+            self.MissingRequiredField("reason")
+        if not isinstance(self.reason, FullTextRequestReason):
+            self.reason = FullTextRequestReason(self.reason)
+
+        if self.note is not None and not isinstance(self.note, str):
+            self.note = str(self.note)
+
+        if self.requested_by is not None and not isinstance(self.requested_by, str):
+            self.requested_by = str(self.requested_by)
+
+        if not isinstance(self.claims_to_check, list):
+            self.claims_to_check = [self.claims_to_check] if self.claims_to_check is not None else []
+        self.claims_to_check = [v if isinstance(v, str) else str(v) for v in self.claims_to_check]
+
+        if self.status is not None and not isinstance(self.status, FullTextRequestStatus):
+            self.status = FullTextRequestStatus(self.status)
 
         super().__post_init__(**kwargs)
 
@@ -2608,9 +2637,7 @@ class CausalEdge(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if not isinstance(self.hypothesis_groups, list):
             self.hypothesis_groups = [self.hypothesis_groups] if self.hypothesis_groups is not None else []
@@ -2656,9 +2683,7 @@ class TreatmentMechanismTarget(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -2698,9 +2723,7 @@ class EnvironmentalMechanismTarget(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -2737,9 +2760,7 @@ class ModelDivergence(YAMLRoot):
         if self.materiality is not None and not isinstance(self.materiality, ModelDivergenceMaterialityEnum):
             self.materiality = ModelDivergenceMaterialityEnum(self.materiality)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -2793,9 +2814,7 @@ class ModelMechanismLink(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="divergences", slot_type=ModelDivergence, key_name="divergence_type", keyed=False)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -2850,9 +2869,7 @@ class BiomarkerReadout(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -2905,9 +2922,7 @@ class PhenotypeReadout(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -3006,9 +3021,7 @@ class ReferenceRange(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="interpretation_bands", slot_type=ReferenceRangeBand, key_name="name", keyed=True)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -3159,9 +3172,7 @@ class SurrogateEndpoint(YAMLRoot):
         if self.retrieved_date is not None and not isinstance(self.retrieved_date, XSDDate):
             self.retrieved_date = XSDDate(self.retrieved_date)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -3474,9 +3485,7 @@ class ExternalAssertion(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -3551,9 +3560,7 @@ class Finding(YAMLRoot):
         if self.supporting_text is not None and not isinstance(self.supporting_text, str):
             self.supporting_text = str(self.supporting_text)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -3604,9 +3611,7 @@ class Prevalence(YAMLRoot):
         if self.rate_denominator is not None and not isinstance(self.rate_denominator, RateDenominatorEnum):
             self.rate_denominator = RateDenominatorEnum(self.rate_denominator)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -3654,9 +3659,7 @@ class GeneCaseFraction(YAMLRoot):
         if self.cohort_size is not None and not isinstance(self.cohort_size, int):
             self.cohort_size = int(self.cohort_size)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -3703,9 +3706,7 @@ class GeneDiseaseValidityAssertion(YAMLRoot):
         if self.subtype is not None and not isinstance(self.subtype, str):
             self.subtype = str(self.subtype)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -3748,9 +3749,7 @@ class ProgressionInfo(YAMLRoot):
         if self.age_range is not None and not isinstance(self.age_range, str):
             self.age_range = str(self.age_range)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.incubation_days is not None and not isinstance(self.incubation_days, str):
             self.incubation_days = str(self.incubation_days)
@@ -3800,9 +3799,7 @@ class ClinicalBurden(YAMLRoot):
         if self.rationale is not None and not isinstance(self.rationale, str):
             self.rationale = str(self.rationale)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -3857,9 +3854,7 @@ class EpidemiologyInfo(YAMLRoot):
         if self.unit is not None and not isinstance(self.unit, str):
             self.unit = str(self.unit)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -3919,9 +3914,7 @@ class Pathophysiology(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="cell_types", slot_type=CellTypeDescriptor, key_name="preferred_term", keyed=False)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         self._normalize_inlined_as_list(slot_name="biological_processes", slot_type=BiologicalProcessDescriptor, key_name="preferred_term", keyed=False)
 
@@ -4049,9 +4042,7 @@ class Phenotype(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="sequelae", slot_type=CausalEdge, key_name="target", keyed=False)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.context is not None and not isinstance(self.context, str):
             self.context = str(self.context)
@@ -4129,9 +4120,7 @@ class Biochemical(YAMLRoot):
             self.reference_ranges = [self.reference_ranges] if self.reference_ranges is not None else []
         self.reference_ranges = [v if isinstance(v, ReferenceRange) else ReferenceRange(**as_dict(v)) for v in self.reference_ranges]
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.specificity is not None and not isinstance(self.specificity, str):
             self.specificity = str(self.specificity)
@@ -4200,9 +4189,7 @@ class HistopathologyFinding(YAMLRoot):
         if self.diagnostic is not None and not isinstance(self.diagnostic, Bool):
             self.diagnostic = Bool(self.diagnostic)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -4280,9 +4267,7 @@ class ImagingFinding(YAMLRoot):
         if self.modifier is not None and not isinstance(self.modifier, ModifierEnum):
             self.modifier = ModifierEnum(self.modifier)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -4342,9 +4327,7 @@ class Genetic(YAMLRoot):
         if self.presence is not None and not isinstance(self.presence, str):
             self.presence = str(self.presence)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.association is not None and not isinstance(self.association, str):
             self.association = str(self.association)
@@ -4423,9 +4406,7 @@ class Environmental(YAMLRoot):
         if self.presence is not None and not isinstance(self.presence, str):
             self.presence = str(self.presence)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -4695,9 +4676,7 @@ class Stage(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -4752,9 +4731,7 @@ class AgentLifeCycle(YAMLRoot):
             self.vectors = [self.vectors] if self.vectors is not None else []
         self.vectors = [v if isinstance(v, str) else str(v) for v in self.vectors]
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -4797,9 +4774,7 @@ class AgentLifeCycleStage(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -4871,9 +4846,7 @@ class AnimalModel(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="modeled_mechanisms", slot_type=ModelMechanismLink, key_name="target", keyed=False)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -4960,9 +4933,7 @@ class Treatment(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="pdb_structures", slot_type=ProteinStructure, key_name="pdb_id", keyed=False)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -5115,9 +5086,7 @@ class TreatmentEffectModifier(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -5173,9 +5142,7 @@ class DeliverySystem(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -5211,9 +5178,7 @@ class InfectiousAgent(YAMLRoot):
         if self.food_source is not None and not isinstance(self.food_source, FoodDescriptor):
             self.food_source = FoodDescriptor(**as_dict(self.food_source))
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
@@ -5247,9 +5212,7 @@ class Transmission(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -5322,9 +5285,7 @@ class Diagnosis(YAMLRoot):
         if self.presence is not None and not isinstance(self.presence, str):
             self.presence = str(self.presence)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -5384,9 +5345,7 @@ class Inheritance(YAMLRoot):
         if self.parent_of_origin_effect is not None and not isinstance(self.parent_of_origin_effect, str):
             self.parent_of_origin_effect = str(self.parent_of_origin_effect)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
@@ -5441,9 +5400,7 @@ class Variant(YAMLRoot):
         if self.regulatory_target_gene is not None and not isinstance(self.regulatory_target_gene, GeneDescriptor):
             self.regulatory_target_gene = GeneDescriptor(**as_dict(self.regulatory_target_gene))
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if not isinstance(self.functional_effects, list):
             self.functional_effects = [self.functional_effects] if self.functional_effects is not None else []
@@ -5550,9 +5507,7 @@ class VariantPopulationEffect(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -5655,9 +5610,7 @@ class ModelingConsideration(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -5678,9 +5631,7 @@ class ClassificationAssignment(YAMLRoot):
     notes: Optional[str] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -6285,9 +6236,7 @@ class Definition(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="exclusion_criteria", slot_type=CriteriaItem, key_name="preferred_term", keyed=False)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -6322,9 +6271,7 @@ class AlgorithmValidationStatus(YAMLRoot):
         if self.rationale is not None and not isinstance(self.rationale, str):
             self.rationale = str(self.rationale)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -6381,9 +6328,7 @@ class CriteriaSet(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="additional_requirements", slot_type=CriteriaItem, key_name="preferred_term", keyed=False)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -6799,9 +6744,7 @@ class ComorbidityAssociation(YAMLRoot):
             self.association_signals = [self.association_signals] if self.association_signals is not None else []
         self.association_signals = [v if isinstance(v, AssociationSignal) else AssociationSignal(**as_dict(v)) for v in self.association_signals]
 
-        if not isinstance(self.literature_evidence, list):
-            self.literature_evidence = [self.literature_evidence] if self.literature_evidence is not None else []
-        self.literature_evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.literature_evidence]
+        self._normalize_inlined_as_list(slot_name="literature_evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if not isinstance(self.hypotheses, list):
             self.hypotheses = [self.hypotheses] if self.hypotheses is not None else []
@@ -6919,9 +6862,7 @@ class AssociationSignal(YAMLRoot):
         if self.go_enrichment is not None and not isinstance(self.go_enrichment, GOEnrichment):
             self.go_enrichment = GOEnrichment(**as_dict(self.go_enrichment))
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -7020,9 +6961,7 @@ class AssociationStatistics(YAMLRoot):
             self.metrics = [self.metrics] if self.metrics is not None else []
         self.metrics = [v if isinstance(v, AssociationMetric) else AssociationMetric(**as_dict(v)) for v in self.metrics]
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -7118,9 +7057,7 @@ class ComorbidityHypothesis(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         self._normalize_inlined_as_list(slot_name="pathophysiology", slot_type=Pathophysiology, key_name="name", keyed=True)
 
@@ -7150,9 +7087,7 @@ class UpstreamConditionHypothesis(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -7197,9 +7132,7 @@ class MechanisticHypothesis(YAMLRoot):
             self.applies_to_subtypes = [self.applies_to_subtypes] if self.applies_to_subtypes is not None else []
         self.applies_to_subtypes = [v if isinstance(v, str) else str(v) for v in self.applies_to_subtypes]
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -7264,9 +7197,7 @@ class Discussion(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="proposed_experiments", slot_type=Experiment, key_name="name", keyed=True)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.posed_by is not None and not isinstance(self.posed_by, str):
             self.posed_by = str(self.posed_by)
@@ -7432,9 +7363,7 @@ class GroupingCriteria(YAMLRoot):
         if self.logic is not None and not isinstance(self.logic, LogicalCriterion):
             self.logic = LogicalCriterion(**as_dict(self.logic))
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -7550,9 +7479,7 @@ class GroupingMember(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="differentiating_mechanisms", slot_type=DifferentiatingMechanism, key_name="description", keyed=False)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -7602,9 +7529,7 @@ class DifferentiatingMechanism(YAMLRoot):
         if self.modifier is not None and not isinstance(self.modifier, ModifierEnum):
             self.modifier = ModifierEnum(self.modifier)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -7664,9 +7589,7 @@ class ModuleCollection(YAMLRoot):
             self.child_collections = [self.child_collections] if self.child_collections is not None else []
         self.child_collections = [v if isinstance(v, str) else str(v) for v in self.child_collections]
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -7706,9 +7629,7 @@ class ModuleCollectionMember(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -7762,6 +7683,42 @@ class DirectnessEnum(EnumDefinitionImpl):
     _defn = EnumDefinition(
         name="DirectnessEnum",
         description="""How directly the quoted evidence bears on the claim it is attached to. The evidential counterpart of CausalLinkTypeEnum, which records the same notion of directness for a causal edge.""",
+    )
+
+class FullTextRequestReason(EnumDefinitionImpl):
+    """
+    What a full-text request needs the full text for.
+    """
+    VERIFY_SNIPPET_IN_CONTEXT = PermissibleValue(
+        text="VERIFY_SNIPPET_IN_CONTEXT",
+        description="Read the snippet in context, to confirm it says what the claim needs.")
+    FIND_SUPPORT = PermissibleValue(
+        text="FIND_SUPPORT",
+        description="Find a quote that supports the claim, which the abstract lacks.")
+    CHECK_FIGURES_TABLES = PermissibleValue(
+        text="CHECK_FIGURES_TABLES",
+        description="Check a figure or table that the claim rests on.")
+
+    _defn = EnumDefinition(
+        name="FullTextRequestReason",
+        description="What a full-text request needs the full text for.",
+    )
+
+class FullTextRequestStatus(EnumDefinitionImpl):
+    """
+    Where a full-text request stands. There is no RESOLVED: a request is resolved when its snippet validates against
+    cached full text or a signed excerpt, which is worked out, not stored.
+    """
+    OPEN = PermissibleValue(
+        text="OPEN",
+        description="Waiting for someone with the full text.")
+    UNOBTAINABLE = PermissibleValue(
+        text="UNOBTAINABLE",
+        description="No one can get the full text. Not retried.")
+
+    _defn = EnumDefinition(
+        name="FullTextRequestStatus",
+        description="""Where a full-text request stands. There is no RESOLVED: a request is resolved when its snippet validates against cached full text or a signed excerpt, which is worked out, not stored.""",
     )
 
 class QuoteRoleEnum(EnumDefinitionImpl):
@@ -14853,8 +14810,11 @@ slots.evidence_source = Slot(uri=DISMECH.evidence_source, name="evidence_source"
 slots.snippet = Slot(uri=DISMECH.snippet, name="snippet", curie=DISMECH.curie('snippet'),
                    model_uri=DISMECH.snippet, domain=None, range=Optional[str])
 
+slots.full_text_request = Slot(uri=DISMECH.full_text_request, name="full_text_request", curie=DISMECH.curie('full_text_request'),
+                   model_uri=DISMECH.full_text_request, domain=None, range=Optional[Union[dict, FullTextRequest]])
+
 slots.reference_title = Slot(uri=DISMECH.reference_title, name="reference_title", curie=DISMECH.curie('reference_title'),
-                   model_uri=DISMECH.reference_title, domain=None, range=Optional[str])
+                   model_uri=DISMECH.reference_title, domain=None, range=str)
 
 slots.explanation = Slot(uri=DISMECH.explanation, name="explanation", curie=DISMECH.curie('explanation'),
                    model_uri=DISMECH.explanation, domain=None, range=Optional[str])
@@ -16266,6 +16226,21 @@ slots.geneSetAssociation__relationship = Slot(uri=DISMECH.relationship, name="ge
 slots.geneSetAssociation__note = Slot(uri=DISMECH.note, name="geneSetAssociation__note", curie=DISMECH.curie('note'),
                    model_uri=DISMECH.geneSetAssociation__note, domain=None, range=Optional[str])
 
+slots.fullTextRequest__reason = Slot(uri=DISMECH.reason, name="fullTextRequest__reason", curie=DISMECH.curie('reason'),
+                   model_uri=DISMECH.fullTextRequest__reason, domain=None, range=Union[str, "FullTextRequestReason"])
+
+slots.fullTextRequest__note = Slot(uri=DISMECH.note, name="fullTextRequest__note", curie=DISMECH.curie('note'),
+                   model_uri=DISMECH.fullTextRequest__note, domain=None, range=Optional[str])
+
+slots.fullTextRequest__requested_by = Slot(uri=DISMECH.requested_by, name="fullTextRequest__requested_by", curie=DISMECH.curie('requested_by'),
+                   model_uri=DISMECH.fullTextRequest__requested_by, domain=None, range=Optional[str])
+
+slots.fullTextRequest__claims_to_check = Slot(uri=DISMECH.claims_to_check, name="fullTextRequest__claims_to_check", curie=DISMECH.curie('claims_to_check'),
+                   model_uri=DISMECH.fullTextRequest__claims_to_check, domain=None, range=Optional[Union[str, list[str]]])
+
+slots.fullTextRequest__status = Slot(uri=DISMECH.status, name="fullTextRequest__status", curie=DISMECH.curie('status'),
+                   model_uri=DISMECH.fullTextRequest__status, domain=None, range=Optional[Union[str, "FullTextRequestStatus"]])
+
 slots.geneClassification__values = Slot(uri=DISMECH.values, name="geneClassification__values", curie=DISMECH.curie('values'),
                    model_uri=DISMECH.geneClassification__values, domain=None, range=Union[str, list[str]])
 
@@ -16420,6 +16395,9 @@ slots.PhenotypeContext_sex = Slot(uri=DISMECH.sex, name="PhenotypeContext_sex", 
 
 slots.PhenotypeContext_evidence = Slot(uri=DISMECH.evidence, name="PhenotypeContext_evidence", curie=DISMECH.curie('evidence'),
                    model_uri=DISMECH.PhenotypeContext_evidence, domain=PhenotypeContext, range=Optional[Union[Union[dict, "EvidenceItem"], list[Union[dict, "EvidenceItem"]]]])
+
+slots.Dataset_source_url = Slot(uri=DISMECH.source_url, name="Dataset_source_url", curie=DISMECH.curie('source_url'),
+                   model_uri=DISMECH.Dataset_source_url, domain=Dataset, range=Optional[Union[str, URI]])
 
 slots.Dataset_description = Slot(uri=DISMECH.description, name="Dataset_description", curie=DISMECH.curie('description'),
                    model_uri=DISMECH.Dataset_description, domain=Dataset, range=Optional[str])

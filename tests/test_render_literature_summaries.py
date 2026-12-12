@@ -65,7 +65,7 @@ Actual summary with **signal**.
     assert "Prompt scaffold that should not render." not in results[0]["html"]
 
 
-def test_render_disorder_inlines_nearby_literature_summaries(
+def test_render_disorder_lazy_loads_nearby_literature_summaries(
     tmp_path: Path,
 ) -> None:
     disorder_path = tmp_path / "Test_Disorder.yaml"
@@ -103,7 +103,10 @@ citation_count: 7
     assert "Deep Research" in html
     assert "Cyberian Codex" in html
     assert "codex-local-synthesis" in html
-    assert "Calcium signaling" in html
+    assert 'data-report-url="../research/Test_Disorder-cyberian-codex.html"' in html
+    assert 'href="../research/Test_Disorder-cyberian-codex.html"' in html
+    # Report body lives on the standalone research page and is lazy-loaded on expand.
+    assert "Calcium signaling" not in html
     assert "Codex secondary synthesis." not in html
     assert 'class="research-reviews"' not in html
 
@@ -190,7 +193,7 @@ Summary.
     )
 
 
-def test_render_disorder_includes_rebased_literature_artifact_images(
+def test_render_disorder_links_standalone_page_for_literature_artifact_images(
     tmp_path: Path,
 ) -> None:
     disorder_path = tmp_path / "Test_Disorder.yaml"
@@ -219,11 +222,9 @@ Summary.
     render_disorder(disorder_path, output_path=output_path)
     html = output_path.read_text()
 
-    assert (
-        "../../research/Test_Disorder-deep-research-falcon_artifacts/image-1.png"
-        in html
-    )
-    assert "<img" in html
+    assert 'data-report-url="../research/Test_Disorder-falcon.html"' in html
+    assert 'href="../research/Test_Disorder-falcon.html"' in html
+    assert "Edison Scientific Literature" in html
 
 
 def test_render_disorder_links_hypothesis_research_without_inlining(

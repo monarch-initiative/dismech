@@ -23,6 +23,7 @@ import pytest
 from dismech.bookshelf import (
     DEFAULT_INDEX_DIR,
     MATCH_KINDS,
+    SINGLE_TOKEN_CONTAINS_MIN_LENGTH,
     SOURCE_TAGS,
     BookshelfIndex,
     Chapter,
@@ -182,9 +183,11 @@ def test_gene_related_forms_must_name_the_same_gene(index):
     ] == ["EXACT"]
 
 
-def test_single_token_and_stopword_only_names_never_contain_match(index):
+def test_short_single_token_and_stopword_only_names_never_contain_match(index):
     assert index.match("Syndrome") == []
-    assert index.match("Marfan") == []  # one token: exact only, and no exact title
+    # One short token: exact only, and there is no exact title. A long one-word
+    # name can contain-match; see the #12684 section below.
+    assert index.match("Marfan") == []
 
 
 def test_retired_chapter_is_flagged(index):
@@ -922,6 +925,96 @@ def test_committed_index_reads_the_gene_suffix_titles():
         assert suffixed.get(pmid) == gene
     # "Udd Distal Myopathy – Tibial Muscular Dystrophy" carries no gene.
     assert "20301498" not in suffixed
+
+
+# -- one-word names, and a disease word before -Related (#12684) ---------------
+
+
+@pytest.fixture
+def related_index() -> BookshelfIndex:
+    idx = BookshelfIndex()
+    for chapter in [
+        _chapter(
+            "genereviews",
+            "27336129",
+            "NBK368475",
+            "Nephronophthisis-Related Ciliopathies.",
+        ),
+        _chapter("genereviews", "20301380", "NBK1201", "NF2-Related Schwannomatosis."),
+        _chapter(
+            "genereviews",
+            "20301706",
+            "NBK1534",
+            "6q24-Related Transient Neonatal Diabetes Mellitus.",
+        ),
+        _chapter("genereviews", "20301578", "NBK1404", "Hemophilia A."),
+        _chapter("genereviews", "20301562", "NBK1388", "Familial Hemiplegic Migraine."),
+        _chapter(
+            "statpearls",
+            "30855843",
+            "NBK538255",
+            "Infection-Related Glomerulonephritis.",
+        ),
+    ]:
+        idx.add(chapter)
+    idx.snapshot_date = "2026-09-10"
+    return idx
+
+
+def test_long_one_word_name_is_a_containment_candidate(related_index):
+    # Before #12684 a one-word name could only ever match exactly, so the
+    # Nephronophthisis entry got NO_CHAPTER although its chapter is indexed.
+    assert [
+        (m.kind, m.chapter.pmid) for m in related_index.match("Nephronophthisis")
+    ] == [("CONTAINS", "27336129")]
+    assert [(m.kind, m.chapter.pmid) for m in related_index.match("Hemophilia")] == [
+        ("CONTAINS", "20301578")
+    ]
+
+
+def test_short_one_word_name_still_does_not_contain_match(related_index):
+    assert len("Migraine") < SINGLE_TOKEN_CONTAINS_MIN_LENGTH
+    assert related_index.match("Migraine") == []
+
+
+def test_disease_word_before_related_is_kept(related_index):
+    # Dropping "Nephronophthisis" would index the chapter as the exact title of
+    # an entry named "Ciliopathies", and so gate it as UNTAGGED_CHAPTER.
+    assert [m.kind for m in related_index.match("Ciliopathies")] == ["CONTAINS"]
+    assert [
+        m.kind
+        for m in related_index.match("Glomerulonephritis", sources=["statpearls"])
+    ] == ["CONTAINS"]
+
+
+def test_gene_or_band_before_related_is_still_dropped(related_index):
+    assert [m.kind for m in related_index.match("Schwannomatosis")] == ["EXACT"]
+    assert [
+        m.kind for m in related_index.match("Transient Neonatal Diabetes Mellitus")
+    ] == ["EXACT"]
+
+
+def test_one_word_entry_gets_a_candidate_not_a_gap(tmp_path, related_index):
+    report = _assess(tmp_path, related_index, _entry("Nephronophthisis"))
+    gr = report.sources["genereviews"]
+    assert gr.verdict == "CANDIDATE_CHAPTER"
+    assert [(r.pmid, r.kind) for r in gr.chapters] == [("27336129", "CONTAINS")]
+    assert not report.gating
+
+
+def test_broader_entry_is_not_gated_by_a_disease_scoped_chapter(
+    tmp_path, related_index
+):
+    report = _assess(tmp_path, related_index, _entry("Ciliopathies"))
+    assert report.sources["genereviews"].verdict == "CANDIDATE_CHAPTER"
+    assert not report.gating
+
+
+def test_committed_index_finds_the_nephronophthisis_chapter():
+    idx = BookshelfIndex.load(DEFAULT_INDEX_DIR, sources=["genereviews"])
+    hits = {m.chapter.pmid: m.kind for m in idx.match("Nephronophthisis")}
+    assert hits.get("27336129") == "CONTAINS"
+    assert "EXACT" not in {m.kind for m in idx.match("Ciliopathies")}
 
 
 # -- entries with no synonyms (#12075) ----------------------------------------
