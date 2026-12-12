@@ -1818,7 +1818,7 @@ check-delivery-system *args:
 
 # Check the gene namespace of every model and dataset gene, and that its
 # identifier is real. Non-human genes (Alliance MODs: MGI, RGD, ZFIN, Xenbase,
-# FB, WB, SGD; then NCBIGene, UniProtKB) are admitted only on the genes of
+# FB, WB, SGD, and PomBase; then NCBIGene, UniProtKB) are admitted only on the genes of
 # animal_models, experimental_models and datasets; a model organism's gene must
 # use its MOD; a MOD or NCBIGene binding must be cached in cache/<prefix>/terms.csv
 # with the official symbol as its label. Offline, whole-KB. `--format list` also
@@ -1831,7 +1831,7 @@ check-gene-namespaces *args:
     uv run python scripts/check_gene_namespaces.py {{args}}
 
 # Like check-gene-namespaces, but first resolves every uncached MOD identifier
-# through the Alliance API and every uncached NCBIGene one through NCBI
+# through the Alliance API (PomBase's through its own gene-name file) and every uncached NCBIGene one through NCBI
 # E-utilities, writing their cache rows, and checks every UniProtKB accession's
 # species with UniProt. Rejects retired records, human genes (which are hgnc:),
 # and NCBIGene/UniProtKB records for a species that has a MOD. Run it after
