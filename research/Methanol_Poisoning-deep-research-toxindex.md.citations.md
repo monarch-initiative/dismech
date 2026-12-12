@@ -1,0 +1,24 @@
+# Citations for Research Query
+
+**Query:** Methanol Poisoning pathophysiology
+**Provider:** toxindex
+**Generated:** 2026-12-10T14:31:12.866829
+
+1. Mohammed Abdulrahman Alrashed (2024). The Perils of Methanol Exposure: Insights into Toxicity and Clinical Management. Toxics. PMID:39771139 | PMCID:PMC11728796 | DOI:10.3390/toxics12120924 | OpenAlex:W4405654815 | https://doi.org/10.3390/toxics12120924
+2. Flávia Gabe Beltrami (2026). The 2025 Brazilian methanol poisoning crisis: a critical care and emergency medicine review. Revista da Associação Médica Brasileira. PMID:42138939 | PMCID:PMC13167053 | DOI:10.1590/1806-9282.20251885 | OpenAlex:W7154985292 | https://doi.org/10.1590/1806-9282.20251885
+3. Lekhansh Shukla (2019). Poisoning with Drugs of Abuse: Identification and Management. Indian Journal of Critical Care Medicine. PMID:32021008 | PMCID:PMC6996663 | DOI:10.5005/jp-journals-10071-23309 | OpenAlex:W3001598748 | https://doi.org/10.5005/jp-journals-10071-23309
+4. Alireza Ahmadzadeh (2024). Introducing a Possible Proteomic and Genomic Biomarker Panel Related to Methanol Poisoning: A Review. Journal of Cellular & Molecular Anesthesia. DOI:10.5812/jcma-146534 | OpenAlex:W4393432904 | https://doi.org/10.5812/jcma-146534
+5. Guilherme Nobre Nogueira (2026). Methanol intoxication and acute kidney injury: pathophysiological mechanisms and therapeutic approaches. Brazilian Journal of Nephrology. PMID:42184332 | PMCID:PMC13205139 | DOI:10.1590/2175-8239-jbn-2025-0344en | OpenAlex:W7162108783 | https://doi.org/10.1590/2175-8239-jbn-2025-0344en
+6. Junping Zhu (2026). Case Report: Methanol poisoning mimicking acute coronary syndrome—a fatal case of massive intracranial hemorrhage on dual antiplatelet therapy. Frontiers in Cardiovascular Medicine. PMID:42064847 | PMCID:PMC13125027 | DOI:10.3389/fcvm.2026.1801376 | OpenAlex:W7154496409 | https://doi.org/10.3389/fcvm.2026.1801376
+7. Mohammad Hossein Nikoo (2021). J Point and ST Elevation Resembling Brugada: A Marker of Mortality in Methanol Toxicity. Cardiology Research and Practice. PMID:34336271 | PMCID:PMC8315878 | DOI:10.1155/2021/5541385 | OpenAlex:W3183147957 | https://doi.org/10.1155/2021/5541385
+8. Yusuke Miyazaki (2025). Methanol Poisoning Without Typical Diagnostic Clues or Standard Antidotes: A Case Report on Clinical Decision-Making. Cureus. PMID:40978925 | PMCID:PMC12450070 | DOI:10.7759/cureus.90690 | OpenAlex:W4413390211 | https://doi.org/10.7759/cureus.90690
+9. Zahra Nekoukar (2021). Methanol poisoning as a new world challenge: A review. Annals of Medicine and Surgery. PMID:34141419 | PMCID:PMC8187162 | DOI:10.1016/j.amsu.2021.102445 | OpenAlex:W3167100238 | https://doi.org/10.1016/j.amsu.2021.102445
+10. Mary A. Wittler (2018). Toxic Alcohol Ingestion/Methanol Ingestion. MedEdPORTAL. PMID:30800940 | PMCID:PMC6342378 | DOI:10.15766/mep_2374-8265.10740 | OpenAlex:W2887817426 | https://doi.org/10.15766/mep_2374-8265.10740
+11. Todd A. Jaffe (2019). Acute and delayed toxicity from co-ingestion of methylene chloride and methanol. Toxicology Communications. PMID:31745533 | PMCID:PMC6863342 | DOI:10.1080/24734306.2019.1685222 | OpenAlex:W2987066473 | https://doi.org/10.1080/24734306.2019.1685222
+12. Heather McLellan (2023). ENC(C) Review Questions - Spring 2023. Canadian Journal of Emergency Nursing. DOI:10.29173/cjen213 | OpenAlex:W4384154517 | https://doi.org/10.29173/cjen213
+13. Sławomir Liberski (2022). Methanol-induced optic neuropathy: a still-present problem. Archives of Toxicology. PMID:34988610 | PMCID:PMC8731680 | DOI:10.1007/s00204-021-03202-0 | OpenAlex:W4205499850 | https://doi.org/10.1007/s00204-021-03202-0
+14. Ehab Said Aki (2025). Toxicology in Emergency Medicine. IntechOpen eBooks. DOI:10.5772/intechopen.1010983 | OpenAlex:W4412202337 | https://doi.org/10.5772/intechopen.1010983
+15. Kendra A. Klein (2017). Optical coherence tomography findings in methanol toxicity. International Journal of Retina and Vitreous. PMID:29021915 | PMCID:PMC5611614 | DOI:10.1186/s40942-017-0089-4 | OpenAlex:W2746127843 | https://doi.org/10.1186/s40942-017-0089-4
+16. Ehab Said Aki (2019). Toxicology in Emergency Medicine. IntechOpen eBooks. DOI:10.5772/intechopen.77011 | OpenAlex:W2909012222 | https://doi.org/10.5772/intechopen.77011
+17. Lucas Pedroza Daniel (2023). Intoxicação por Metanol como Emergência Crítica: Desafios Clínicos, Diagnósticos e Sistêmicos na Atenção de Urgência. RCMOS - Revista Científica Multidisciplinar O Saber. DOI:10.51473/rcmos.v1i1.2023.1903 | OpenAlex:W7117778334 | https://doi.org/10.51473/rcmos.v1i1.2023.1903
+18. V. L. N. Reddy (2023). Beyond the Shadows: Unravelling the Menace of Methanol-Induced Posterior Reversible Encephalopathy Syndrome. Cureus. PMID:38098903 | PMCID:PMC10719550 | DOI:10.7759/cureus.48779 | OpenAlex:W4388671542 | https://doi.org/10.7759/cureus.48779
