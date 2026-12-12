@@ -58768,7 +58768,9 @@ window.searchData = [
     "treatments": [
       "Topical antibiotic therapy"
     ],
-    "environmental": [],
+    "environmental": [
+      "Contact lens wear"
+    ],
     "biochemical": [],
     "source_file": "Bacterial_Conjunctivitis.yaml",
     "page_url": "../pages/disorders/Bacterial_Conjunctivitis.html",
@@ -58776,8 +58778,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 0,
     "num_treatments": 1,
-    "causal_graph_edges": "7",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "8",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Bacterial meningitis caused by gram-negative bacteria",
@@ -144844,6 +144846,7 @@ window.searchData = [
       "Multiple joint dislocations",
       "Micromelia",
       "Radial ray deficiency",
+      "Absent thumb",
       "Ichthyosis",
       "Normal intellect"
     ],
@@ -144870,6 +144873,7 @@ window.searchData = [
       "HP:0012095",
       "HP:0002983",
       "HP:0006433",
+      "HP:0009777",
       "HP:0008064"
     ],
     "frequencies": [
@@ -144881,17 +144885,19 @@ window.searchData = [
     "genes": [
       "DONSON"
     ],
-    "treatments": [],
+    "treatments": [
+      "Genetic Counseling"
+    ],
     "environmental": [],
     "biochemical": [],
     "source_file": "DONSON-Related_Microcephalic_Primordial_Dwarfism.yaml",
     "page_url": "../pages/disorders/DONSON-Related_Microcephalic_Primordial_Dwarfism.html",
-    "num_phenotypes": 10,
+    "num_phenotypes": 11,
     "num_pathophysiology": 4,
     "num_genes": 1,
-    "num_treatments": 0,
-    "causal_graph_edges": "13",
-    "causal_graph_longest_path": "4"
+    "num_treatments": 1,
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "DOORS Syndrome",
@@ -249010,8 +249016,8 @@ window.searchData = [
     "num_pathophysiology": 3,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "11",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "12",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "IRF2BPL-Related Neurodevelopmental Disorder with Regression",
@@ -391362,7 +391368,9 @@ window.searchData = [
     "treatments": [
       "Surgical resection",
       "Radiotherapy",
-      "Chemotherapy"
+      "Chemotherapy",
+      "Pazopanib",
+      "PD-1 inhibitor therapy"
     ],
     "environmental": [],
     "biochemical": [],
@@ -391371,9 +391379,9 @@ window.searchData = [
     "num_phenotypes": 3,
     "num_pathophysiology": 4,
     "num_genes": 4,
-    "num_treatments": 3,
-    "causal_graph_edges": "6",
-    "causal_graph_longest_path": "3"
+    "num_treatments": 5,
+    "causal_graph_edges": "12",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Pleural Tuberculosis",
@@ -492797,7 +492805,7 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 0,
     "num_treatments": 3,
-    "causal_graph_edges": "7",
+    "causal_graph_edges": "9",
     "causal_graph_longest_path": "3"
   },
   {
@@ -512284,8 +512292,8 @@ window.searchMetrics = {
   "total_disorder_pages": 4632,
   "total_subtypes": 5720,
   "total_disorders_and_subtypes": 10352,
-  "total_unique_evidence_sources": 70666,
-  "total_unique_publications": 65732,
+  "total_unique_evidence_sources": 70669,
+  "total_unique_publications": 65735,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 325,
   "total_pathographs": 4627,
