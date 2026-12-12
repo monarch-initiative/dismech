@@ -123083,6 +123083,72 @@ window.searchData = [
     "causal_graph_longest_path": "6"
   },
   {
+    "name": "Composite Hemangioendothelioma",
+    "disease_id": "MONDO:0018712",
+    "category": "Cancer",
+    "parents": [],
+    "creation_date": "2026-12-11T19:04:42Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "A vascular tumour of intermediate malignancy defined not by one pattern but by the coexistence of at least two morphologically distinct vascular components in a single lesion - most often a retiform one alongside an epithelioid, hemangioma-like or low-grade angiosarcoma-like area. It usually arises in the skin and subcutis of a distal limb and has been reported from newborns to the age of 80, with a female predominance. About a quarter of cases carry a YAP1::MAML2 fusion, and further one-off fusions of MAML2 and of other partners have been sequenced. In the one series that compared them, every YAP1-rearranged tumour was a female child with an acral lesion while that series' fusion-negative cases were adults with a wide anatomic distribution; the cases carrying the one-off fusions were themselves adults, so the split is a feature of that cohort and of YAP1 rather than of fusion status at large. Local recurrence is frequent and metastasis uncommon, except in a subset expressing neuroendocrine markers, which arises more often at deep sites and behaves more aggressively. Excision with negative margins is the treatment.",
+    "pathophysiology": [
+      "MAML2 or YAP1 Gene Fusion",
+      "Loss of the MAML2 NOTCH-Binding Domain",
+      "Multiphenotypic Endothelial Proliferation",
+      "Infiltrative Local Growth"
+    ],
+    "cell_types": [
+      "endothelial cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000115"
+    ],
+    "biological_processes": [
+      "Notch signaling pathway",
+      "endothelial cell proliferation"
+    ],
+    "phenotypes": [
+      "Cutaneous or subcutaneous mass",
+      "Skin neoplasm of the distal limb",
+      "Deep or visceral lesion",
+      "Metastatic spread"
+    ],
+    "phenotype_categories": [
+      "Neoplastic"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Integument",
+      "Neoplasm"
+    ],
+    "phenotype_ids": [
+      "HP:0001482",
+      "HP:0008069",
+      "HP:0100742"
+    ],
+    "frequencies": [],
+    "genes": [
+      "YAP1",
+      "MAML2",
+      "PTBP1"
+    ],
+    "treatments": [
+      "Radical surgical excision",
+      "Radiotherapy for unresectable disease",
+      "Pazopanib"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Composite_Hemangioendothelioma.yaml",
+    "page_url": "../pages/disorders/Composite_Hemangioendothelioma.html",
+    "num_phenotypes": 4,
+    "num_pathophysiology": 4,
+    "num_genes": 3,
+    "num_treatments": 3,
+    "causal_graph_edges": "8",
+    "causal_graph_longest_path": "5"
+  },
+  {
     "name": "Compton-North Congenital Myopathy",
     "disease_id": "MONDO:0012929",
     "category": "Mendelian",
@@ -511289,17 +511355,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4621,
+  "total_disorder_pages": 4622,
   "total_subtypes": 5717,
-  "total_disorders_and_subtypes": 10338,
-  "total_unique_evidence_sources": 70527,
-  "total_unique_publications": 65599,
+  "total_disorders_and_subtypes": 10339,
+  "total_unique_evidence_sources": 70542,
+  "total_unique_publications": 65614,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 325,
-  "total_pathographs": 4616,
-  "total_unique_pathological_events": 30180,
+  "total_pathographs": 4617,
+  "total_unique_pathological_events": 30184,
   "total_modules": 247,
-  "total_research_reports": 4722,
+  "total_research_reports": 4723,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 242
