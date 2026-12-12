@@ -780,24 +780,28 @@ window.searchData = [
       "Velopharyngeal structural and myogenic insufficiency",
       "DGCR8-associated miRNA-processing disruption",
       "Thymic developmental impairment",
-      "Candidate cortical and neurotransmitter mechanisms"
+      "Candidate cortical and neurotransmitter mechanisms",
+      "Candidate astrocyte mitochondrial and cell-adhesion dysfunction"
     ],
     "cell_types": [
       "cortical thymic epithelial cell",
       "T cell",
-      "neural progenitor cell"
+      "neural progenitor cell",
+      "astrocyte"
     ],
     "cell_type_ids": [
       "CL:0002364",
       "CL:0000084",
-      "CL:0011020"
+      "CL:0011020",
+      "CL:0000127"
     ],
     "biological_processes": [
       "pharyngeal system development",
       "palate development",
       "miRNA processing",
       "thymus development",
-      "neurogenesis"
+      "neurogenesis",
+      "cell adhesion (reduced adhesion-gene expression; adhesion itself not measured)"
     ],
     "phenotypes": [
       "Conotruncal heart defect",
@@ -869,10 +873,10 @@ window.searchData = [
     "source_file": "22q11.2_Deletion_Syndrome.yaml",
     "page_url": "../pages/disorders/22q11.2_Deletion_Syndrome.html",
     "num_phenotypes": 14,
-    "num_pathophysiology": 6,
+    "num_pathophysiology": 7,
     "num_genes": 2,
     "num_treatments": 9,
-    "causal_graph_edges": "23",
+    "causal_graph_edges": "24",
     "causal_graph_longest_path": "4"
   },
   {
@@ -161420,6 +161424,112 @@ window.searchData = [
     "causal_graph_longest_path": "6"
   },
   {
+    "name": "Dominant-Negative OTULIN-Related Autoinflammatory Syndrome",
+    "disease_id": "MONDO:0700338",
+    "category": "Mendelian",
+    "parents": [
+      "hereditary disease",
+      "autoinflammatory syndrome"
+    ],
+    "creation_date": "2026-12-12T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Autosomal dominant autoinflammation, panniculitis, and dermatosis syndrome (AIPDSA; OMIM 621030) is a neonatal- or infantile-onset systemic autoinflammatory disease caused by a single heterozygous dominant-negative missense variant in OTULIN, the deubiquitinase that removes methionine-1-linked (linear) polyubiquitin assembled by the linear ubiquitin chain assembly complex (LUBAC). The mutant protein is stable and still binds LUBAC and linear ubiquitin but has absent or very low deubiquitinase activity, so it suppresses the wild-type allele. Linear autoubiquitin chains accumulate on LUBAC, LUBAC recruitment to the TNF receptor signaling complex falls, and cells become sensitised to TNF-induced death, with dysregulated inflammatory signaling. The clinical picture phenocopies recessive OTULIN-related autoinflammatory syndrome (ORAS): fever, sterile neutrophilic skin lesions and panniculitis, omphalitis and poor wound healing, acute respiratory distress, marked neutrophilia and very high CRP. Corticosteroids help but relapse on tapering, and TNF blockade has produced sustained remission. Three patients with de novo variants (p.Cys129Ser in two, p.Arg306Gln in one) have been reported.",
+    "pathophysiology": [
+      "Dominant-Negative OTULIN Variant",
+      "LUBAC Linear Autoubiquitination",
+      "Impaired LUBAC Recruitment to the TNF Receptor Signaling Complex",
+      "Sensitisation to TNF-Induced Cell Death",
+      "Dysregulated Inflammatory Cytokine Signaling",
+      "Systemic Autoinflammation"
+    ],
+    "cell_types": [
+      "fibroblast",
+      "mesenchymal stem cell",
+      "monocyte",
+      "neutrophil"
+    ],
+    "cell_type_ids": [
+      "CL:0000057",
+      "CL:0000134",
+      "CL:0000576",
+      "CL:0000775"
+    ],
+    "biological_processes": [
+      "protein linear deubiquitination",
+      "tumor necrosis factor-mediated signaling pathway",
+      "extrinsic apoptotic signaling pathway",
+      "positive regulation of interleukin-6 production",
+      "increased interferon-beta production",
+      "inflammatory response"
+    ],
+    "phenotypes": [
+      "Fever",
+      "Neutrophilia",
+      "Elevated C-Reactive Protein",
+      "Panniculitis",
+      "Sterile Pustulosis",
+      "Erythema Nodosum",
+      "Neonatal Omphalitis",
+      "Poor Wound Healing",
+      "Necrotizing Skin Ulceration",
+      "Acute Respiratory Distress Syndrome",
+      "Growth Delay",
+      "Thrombocytopenia"
+    ],
+    "phenotype_categories": [
+      "Constitutional",
+      "Hematologic",
+      "Laboratory",
+      "Dermatologic",
+      "Respiratory",
+      "Growth"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Growth",
+      "Immune",
+      "Integument",
+      "Metabolism",
+      "Musculoskeletal",
+      "Prenatal and Birth",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0001945",
+      "HP:0011897",
+      "HP:0011227",
+      "HP:0012490",
+      "HP:0200039",
+      "HP:0012219",
+      "HP:0032435",
+      "HP:0001058",
+      "HP:0200042",
+      "HP:0033677",
+      "HP:0001510",
+      "HP:0001873"
+    ],
+    "frequencies": [],
+    "genes": [
+      "OTULIN"
+    ],
+    "treatments": [
+      "Systemic Corticosteroids",
+      "JAK Inhibitor Therapy",
+      "TNF Inhibitor Therapy"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Dominant_Negative_OTULIN-Related_Autoinflammatory_Syndrome.yaml",
+    "page_url": "../pages/disorders/Dominant-Negative_OTULIN-Related_Autoinflammatory_Syndrome.html",
+    "num_phenotypes": 12,
+    "num_pathophysiology": 6,
+    "num_genes": 1,
+    "num_treatments": 3,
+    "causal_graph_edges": "22",
+    "causal_graph_longest_path": "6"
+  },
+  {
     "name": "Donnai-Barrow syndrome",
     "disease_id": "MONDO:0009104",
     "category": "Mendelian",
@@ -164997,7 +165107,7 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "26",
+    "causal_graph_edges": "28",
     "causal_graph_longest_path": "8"
   },
   {
@@ -328803,7 +328913,7 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "17",
+    "causal_graph_edges": "18",
     "causal_graph_longest_path": "4"
   },
   {
@@ -497520,7 +497630,8 @@ window.searchData = [
       "Congenital heart defect surgical palliation or repair",
       "Anticoagulation after embolic stroke",
       "Asplenia infection prophylaxis",
-      "Genetic counseling"
+      "Genetic counseling",
+      "Asplenia vaccination"
     ],
     "environmental": [],
     "biochemical": [],
@@ -497529,8 +497640,8 @@ window.searchData = [
     "num_phenotypes": 15,
     "num_pathophysiology": 5,
     "num_genes": 1,
-    "num_treatments": 4,
-    "causal_graph_edges": "26",
+    "num_treatments": 5,
+    "causal_graph_edges": "27",
     "causal_graph_longest_path": "6"
   },
   {
@@ -512051,17 +512162,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4630,
+  "total_disorder_pages": 4631,
   "total_subtypes": 5720,
-  "total_disorders_and_subtypes": 10350,
-  "total_unique_evidence_sources": 70644,
-  "total_unique_publications": 65710,
+  "total_disorders_and_subtypes": 10351,
+  "total_unique_evidence_sources": 70648,
+  "total_unique_publications": 65714,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 325,
-  "total_pathographs": 4625,
-  "total_unique_pathological_events": 30219,
+  "total_pathographs": 4626,
+  "total_unique_pathological_events": 30224,
   "total_modules": 247,
-  "total_research_reports": 4731,
+  "total_research_reports": 4732,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 245
