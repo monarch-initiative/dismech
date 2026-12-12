@@ -37811,7 +37811,6 @@ window.searchData = [
       "Obligate Intracytosolic Rickettsial Niche",
       "Rhipicephalus Bite-Site Primary Reaction",
       "Astrakhan Fever Microvascular Inflammation",
-      "Febrile Astrakhan Fever Exanthem",
       "Astrakhan Fever Cellular Immune Perturbation"
     ],
     "cell_types": [
@@ -37867,10 +37866,10 @@ window.searchData = [
     "source_file": "Astrakhan_Spotted_Fever.yaml",
     "page_url": "../pages/disorders/Astrakhan_spotted_fever.html",
     "num_phenotypes": 6,
-    "num_pathophysiology": 6,
+    "num_pathophysiology": 5,
     "num_genes": 0,
     "num_treatments": 1,
-    "causal_graph_edges": "7",
+    "causal_graph_edges": "11",
     "causal_graph_longest_path": "4"
   },
   {
@@ -122633,6 +122632,88 @@ window.searchData = [
     "num_genes": 2,
     "num_treatments": 1,
     "causal_graph_edges": "9",
+    "causal_graph_longest_path": "4"
+  },
+  {
+    "name": "Complement Component 4B Deficiency",
+    "disease_id": "MONDO:0013720",
+    "category": "Mendelian",
+    "parents": [
+      "Complement Disorder"
+    ],
+    "creation_date": "2026-12-04T16:39:32Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Complement component 4B (C4B) deficiency is the absence of functional C4B protein, most often from zero copies of the C4B gene in the RCCX modules of the MHC class III region on chromosome 6p21.33, while C4A is still present. It is a partial (isotype) C4 deficiency and a common genotype, carried homozygously by about 3% of people of European ancestry. C4B forms covalent ester bonds with hydroxyl- and carbohydrate-rich surfaces more efficiently than C4A and has several-fold higher hemolytic activity, so its loss has been proposed to weaken classical-pathway opsonisation of encapsulated bacteria. The reported clinical associations (bacterial meningitis and recurrent infections, immune-complex glomerulonephritis and Henoch-Schonlein purpura, rheumatoid arthritis, adverse drug reactions) rest on small case-control studies and case reports, several of which were not replicated, so this entry describes a susceptibility state rather than a penetrant disease. This entry is scoped to homozygous C4B deficiency (zero functional C4B, C4A present).",
+    "pathophysiology": [
+      "Absent Functional C4B Protein",
+      "Reduced Classical Pathway Opsonization of Microbial Surfaces",
+      "Reduced Immune Complex Handling"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "complement activation, classical pathway",
+      "opsonization",
+      "immune complex clearance"
+    ],
+    "phenotypes": [
+      "Decreased Circulating Complement C4",
+      "Bacterial Meningitis",
+      "Recurrent Respiratory Infections",
+      "Recurrent Abscess Formation",
+      "Membranoproliferative Glomerulonephritis",
+      "Henoch-Schonlein Purpura",
+      "Rheumatoid Arthritis",
+      "Systemic Lupus Erythematosus",
+      "Adverse Drug Response",
+      "Prolonged Post-Infectious Symptoms"
+    ],
+    "phenotype_categories": [
+      "Laboratory",
+      "Infectious",
+      "Renal",
+      "Immunological",
+      "Musculoskeletal"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Genitourinary",
+      "Immune",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0045042",
+      "HP:5210217",
+      "HP:0002205",
+      "HP:0002722",
+      "HP:0000793",
+      "HP:0002633",
+      "HP:0001370",
+      "HP:0002725",
+      "HP:0020172"
+    ],
+    "frequencies": [],
+    "genes": [
+      "C4B"
+    ],
+    "treatments": [
+      "Plasma Therapy",
+      "Vaccination Against Encapsulated Bacteria",
+      "Antibiotic Prophylaxis"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Complement_Component_4B_Deficiency.yaml",
+    "page_url": "../pages/disorders/Complement_Component_4B_Deficiency.html",
+    "num_phenotypes": 10,
+    "num_pathophysiology": 3,
+    "num_genes": 1,
+    "num_treatments": 3,
+    "causal_graph_edges": "16",
     "causal_graph_longest_path": "4"
   },
   {
@@ -322379,7 +322460,6 @@ window.searchData = [
       "CL:0000540"
     ],
     "biological_processes": [
-      "FOXRED1-dependent mid-late complex I assembly",
       "mitochondrial respiratory chain complex I assembly",
       "oxidative phosphorylation",
       "mitochondrial electron transport, NADH to ubiquinone"
@@ -322459,7 +322539,7 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "9",
+    "causal_graph_edges": "18",
     "causal_graph_longest_path": "6"
   },
   {
@@ -354535,7 +354615,8 @@ window.searchData = [
     "genes": [],
     "treatments": [
       "Tasimelteon",
-      "Timed Melatonin"
+      "Timed Melatonin",
+      "Behavioral Modification and Reinforcement of Non-Photic Zeitgebers"
     ],
     "environmental": [],
     "biochemical": [],
@@ -354544,8 +354625,8 @@ window.searchData = [
     "num_phenotypes": 3,
     "num_pathophysiology": 4,
     "num_genes": 0,
-    "num_treatments": 2,
-    "causal_graph_edges": "5",
+    "num_treatments": 3,
+    "causal_graph_edges": "9",
     "causal_graph_longest_path": "3"
   },
   {
@@ -393222,6 +393303,114 @@ window.searchData = [
     "num_treatments": 6,
     "causal_graph_edges": "56",
     "causal_graph_longest_path": "3"
+  },
+  {
+    "name": "Poretti-Boltshauser Syndrome",
+    "disease_id": "MONDO:0014419",
+    "category": "Mendelian",
+    "parents": [
+      "hereditary neurological disease",
+      "central nervous system malformation",
+      "autosomal recessive disease"
+    ],
+    "creation_date": "2026-12-09T18:30:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "An autosomal recessive neurodevelopmental disorder caused by biallelic loss-of-function variants in LAMA1, which encodes the laminin alpha-1 chain of laminin-111, a basement-membrane extracellular-matrix protein. It is defined on neuroimaging by cerebellar dysplasia with cysts and an abnormally shaped fourth ventricle, in the absence of significant supratentorial anomalies and without muscular involvement. The clinical picture comprises non-progressive cerebellar ataxia, intellectual disability of variable degree (ranging to normal IQ in some adults), language impairment, oculomotor apraxia, and frequent ocular findings dominated by myopia, with strabismus, nystagmus, retinal dystrophy and, less often, a familial-exudative-vitreoretinopathy-like peripheral retinal avascularity. It is named after Poretti and Boltshauser; biallelic LAMA1 variants were identified as its cause by Aldinger and colleagues in 2014 (PMID:25105227). A naming cohort of 18 patients from 15 families (PMID:26932191) found biallelic LAMA1 variants in 14 of 15 families, with a recurrent frameshift (c.2935delA) acting as a founder allele in six Mediterranean families. Because laminin-111 is a tissue-specific basement-membrane component, mouse Lama1 models reproduce the two organ phenotypes separately: conditional cerebellar knockouts disrupt the pial basement membrane and the Bergmann glial scaffold, and retinal Lama1 mutants disrupt the inner limiting membrane with astrocyte migration into the vitreous and persistence of the fetal (hyaloid) vasculature. In infancy the condition closely mimics Joubert syndrome, but it carries no molar tooth sign and, unlike Joubert syndrome, spares the kidneys and liver and is non-progressive.",
+    "pathophysiology": [
+      "LAMA1 Biallelic Loss of Function",
+      "Laminin Alpha-1 Deficiency in Basement Membranes",
+      "Cerebellar Basement Membrane and Bergmann Glia Disruption",
+      "Impaired Cdc42-Dependent Cell Adhesion and Migration",
+      "Cerebellar Dysplasia",
+      "Retinal Inner Limiting Membrane Disruption"
+    ],
+    "cell_types": [
+      "Bergmann glial cell",
+      "cerebellar granule cell precursor",
+      "retinal astrocyte",
+      "retinal blood vessel endothelial cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000644",
+      "CL:0002362",
+      "CL:4033015",
+      "CL:0002585"
+    ],
+    "biological_processes": [
+      "basement membrane organization",
+      "cerebellum development",
+      "cerebellar granule cell precursor proliferation",
+      "radial glia guided migration of cerebellar granule cells",
+      "Cdc42 protein signal transduction",
+      "filopodium assembly",
+      "cell-matrix adhesion",
+      "cell migration",
+      "retina vasculature development"
+    ],
+    "phenotypes": [
+      "Nonprogressive cerebellar ataxia",
+      "Oculomotor apraxia",
+      "Cerebellar cysts",
+      "Abnormal fourth ventricle morphology",
+      "Intellectual disability",
+      "Language impairment",
+      "Myopia",
+      "Retinal dystrophy",
+      "Peripheral retinal avascularity",
+      "Strabismus",
+      "Nystagmus",
+      "Tics",
+      "Obsessive-compulsive trait",
+      "Anxiety"
+    ],
+    "phenotype_categories": [
+      "Neurologic",
+      "Ophthalmologic",
+      "Neuroimaging",
+      "Behavioral"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Eye",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0002470",
+      "HP:0000657",
+      "HP:0002350",
+      "HP:0010950",
+      "HP:0001249",
+      "HP:0002463",
+      "HP:0000545",
+      "HP:0000556",
+      "HP:0007685",
+      "HP:0000486",
+      "HP:0000639",
+      "HP:0100033",
+      "HP:0008770",
+      "HP:0000739"
+    ],
+    "frequencies": [
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "LAMA1"
+    ],
+    "treatments": [
+      "Ophthalmologic surveillance"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Poretti-Boltshauser_Syndrome.yaml",
+    "page_url": "../pages/disorders/Poretti-Boltshauser_Syndrome.html",
+    "num_phenotypes": 14,
+    "num_pathophysiology": 6,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "17",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Porokeratosis",
@@ -471492,8 +471681,8 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "9",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "14",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "TNFRSF9-Related Immunodeficiency",
@@ -477306,9 +477495,8 @@ window.searchData = [
     ],
     "biological_processes": [
       "corpus callosum development",
-      "eye development",
-      "nervous system development",
       "commissural neuron axon guidance",
+      "eye development",
       "eye morphogenesis",
       "camera-type eye morphogenesis",
       "regulation of AMPA receptor activity",
@@ -477373,7 +477561,7 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "10",
+    "causal_graph_edges": "14",
     "causal_graph_longest_path": "3"
   },
   {
@@ -511355,17 +511543,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4622,
+  "total_disorder_pages": 4624,
   "total_subtypes": 5717,
-  "total_disorders_and_subtypes": 10339,
-  "total_unique_evidence_sources": 70542,
-  "total_unique_publications": 65614,
+  "total_disorders_and_subtypes": 10341,
+  "total_unique_evidence_sources": 70564,
+  "total_unique_publications": 65636,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 325,
-  "total_pathographs": 4617,
-  "total_unique_pathological_events": 30184,
+  "total_pathographs": 4619,
+  "total_unique_pathological_events": 30192,
   "total_modules": 247,
-  "total_research_reports": 4723,
+  "total_research_reports": 4725,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 242
