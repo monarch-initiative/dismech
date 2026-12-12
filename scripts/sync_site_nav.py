@@ -40,6 +40,7 @@ STATIC_PAGES: dict[str, tuple[str, str]] = {
     "index.html": ("", ""),
     "app/index.html": ("../", "browse"),
     "app/discussions/index.html": ("../../", "discussions"),
+    "app/mechanisms/index.html": ("../../", "mechanisms-browser"),
     "app/models/index.html": ("../../", "models-browser"),
     "details/index.html": ("../", "docs"),
     "contributing/index.html": ("../", "contributing"),
