@@ -25,7 +25,7 @@ States (shared with the mechmaker template):
   resolved      the snippet matches a signed excerpt, or (VERIFY_SNIPPET_IN_CONTEXT
                 only) validates against cached full text
   read          full text is cached and the request still needs someone to read it
-  refetch       open access, but no full text cached: the public fetch may have missed it
+  refetch       open access or never tried, but no full text cached: the public fetch may have missed it
   needs access  closed or unknown: needs someone with access to the full text
   not cached    the reference is not in references_cache/: ``just fetch-reference`` it
   unobtainable  marked so; not retried
@@ -307,7 +307,16 @@ def state(
     >>> green = {"content_type": "abstract_only", "oa_status": "green"}
     >>> state(req("VERIFY_SNIPPET_IN_CONTEXT", green), found), state(req("FIND_SUPPORT", green), missing)
     ('refetch', 'refetch')
+    >>> tried = {"content_type": "abstract_only", "full_text_attempted": True}
+    >>> state(req("FIND_SUPPORT", tried), missing)
+    'needs access'
+
+    A reference the public fetch never tried is worth one more fetch, whatever
+    its (often unrecorded) OA status:
+
     >>> state(req("FIND_SUPPORT", {"content_type": "abstract_only"}), missing)
+    'refetch'
+    >>> state(req("FIND_SUPPORT", {"content_type": "abstract_only", "full_text_declined": "x"}), missing)
     'needs access'
     >>> state(req("FIND_SUPPORT", None, None, "UNOBTAINABLE"), missing)
     'unobtainable'
@@ -328,8 +337,13 @@ def state(
             return "resolved"
     if full:
         return "read"
+    if req.meta.get("full_text_declined"):
+        return "needs access"
+    # Never tried: the public fetch has not looked for full text at all.
+    if not req.meta.get("full_text_attempted"):
+        return "refetch"
     oa = req.meta.get("oa_status")
-    if oa and oa != "closed" and not req.meta.get("full_text_declined"):
+    if oa and oa != "closed":
         return "refetch"
     return "needs access"
 
@@ -479,6 +493,25 @@ def request_rows(requests: list[Request]) -> list[dict]:
     ]
 
 
+def claimstore_env(base: dict[str, str] | None = None, **extra: str) -> dict[str, str]:
+    """The environment for claimstore's own recipes: ``base`` (default the
+    current one) without dismech's ``VIRTUAL_ENV``, plus ``extra``.
+
+    claimstore's ``uv run`` uses its own environment, and an inherited
+    ``VIRTUAL_ENV`` only makes uv warn.
+
+    >>> claimstore_env({"VIRTUAL_ENV": "/x/.venv", "PATH": "/bin"}, ZOTERO_DIR="/z")
+    {'PATH': '/bin', 'ZOTERO_DIR': '/z'}
+    """
+    env = {
+        k: v
+        for k, v in (os.environ if base is None else base).items()
+        if k != "VIRTUAL_ENV"
+    }
+    env.update(extra)
+    return env
+
+
 def deposit(claimstore_dir: Path, requests: list[Request], zotero_dir: Path) -> None:
     """Run claimstore's ``just ingest-requests`` and ``just validate``; commit and push.
 
@@ -489,7 +522,7 @@ def deposit(claimstore_dir: Path, requests: list[Request], zotero_dir: Path) -> 
     requests_file = repo_root() / "tmp" / f"full-text-requests-{stamp}.yaml"
     requests_file.parent.mkdir(exist_ok=True)
     requests_file.write_text(yaml.safe_dump(request_rows(requests), sort_keys=False))
-    env = {**os.environ, "ZOTERO_DIR": str(zotero_dir), "DISMECH_DIR": str(repo_root())}
+    env = claimstore_env(ZOTERO_DIR=str(zotero_dir), DISMECH_DIR=str(repo_root()))
     worklist = requests_file.with_name(f"full-text-requests-{stamp}-worklist.yaml")
     subprocess.run(
         ["just", "ingest-requests", str(requests_file), "--worklist", str(worklist)],
@@ -498,7 +531,7 @@ def deposit(claimstore_dir: Path, requests: list[Request], zotero_dir: Path) -> 
         check=True,
     )
     typer.echo(f"  requests still needing a curator: {worklist}")
-    subprocess.run(["just", "validate"], cwd=claimstore_dir, check=True)
+    subprocess.run(["just", "validate"], cwd=claimstore_dir, env=env, check=True)
     paths = ["excerpts", "signed_excerpts", "references_cache", "cache"]
     subprocess.run(["git", "add", "--", *paths], cwd=claimstore_dir, check=True)
     if _run(["git", "diff", "--cached", "--quiet"], cwd=claimstore_dir).returncode == 0:
@@ -531,26 +564,38 @@ def open_signed_excerpts_pr(resolved: list[Request]) -> None:
         cwd=root,
         check=True,
     )
-    # Only the paths the sync changed, so excerpts that reached main since the
-    # caller's checkout was made are not dropped.
-    for path in changed_paths(changed):
-        source, dest = root / path, tree / path
-        if source.exists():
-            shutil.copy2(source, dest)
-        else:
-            dest.unlink(missing_ok=True)
-    subprocess.run(
-        ["git", "add", "--all", "--", "signed_excerpts"], cwd=tree, check=True
-    )
+    try:
+        # Only the paths the sync changed, so excerpts that reached main since the
+        # caller's checkout was made are not dropped.
+        for path in changed_paths(changed):
+            source, dest = root / path, tree / path
+            if source.exists():
+                shutil.copy2(source, dest)
+            else:
+                dest.unlink(missing_ok=True)
+        subprocess.run(
+            ["git", "add", "--all", "--", "signed_excerpts"], cwd=tree, check=True
+        )
+        subprocess.run(
+            [
+                "git",
+                "commit",
+                "-m",
+                "Sync signed excerpts answering full-text requests",
+            ],
+            cwd=tree,
+            check=True,
+        )
+        subprocess.run(["git", "push", "-u", "origin", branch], cwd=tree, check=True)
+    except subprocess.CalledProcessError:
+        # A failed commit (a pre-commit hook) or push leaves nothing behind, so
+        # the next run starts from the same clean state.
+        _run(["git", "worktree", "remove", "--force", str(tree)], cwd=root)
+        _run(["git", "branch", "-D", branch], cwd=root)
+        raise
+    subprocess.run(["git", "worktree", "remove", str(tree)], cwd=root, check=True)
     body = "Signed excerpts synced from claimstore by `just full-text-requests --deposit`.\n\n"
     body += "".join(f"- {r.reference} ({r.rel_path}:{r.where})\n" for r in resolved)
-    subprocess.run(
-        ["git", "commit", "-m", "Sync signed excerpts answering full-text requests"],
-        cwd=tree,
-        check=True,
-    )
-    subprocess.run(["git", "push", "-u", "origin", branch], cwd=tree, check=True)
-    subprocess.run(["git", "worktree", "remove", str(tree)], cwd=root, check=True)
     subprocess.run(
         [
             "gh",
