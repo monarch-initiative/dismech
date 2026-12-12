@@ -319,6 +319,30 @@ def _model_genes(data: object) -> list[tuple[str, dict, str | None]]:
     return out
 
 
+def _model_mapping_terms(data: object) -> list[dict]:
+    """Every `animal_models[].model_mappings[]` entry that carries a `term`.
+
+    These name a model organism database *genotype* -- an MGI genotype, a ZFIN
+    fish, an RGD strain (#15395) -- not a gene, and MGI and RGD use one ID space
+    for both. So a mapping's CURIE looks exactly like a gene CURIE sitting
+    outside a `genes` list, which is what NON_HUMAN_OUTSIDE_MODEL reports. The
+    record type and label are checked against cache/mod_models/genotypes.csv by
+    `just check-model-mappings`, which is the gate that can tell a genotype from
+    a gene; applying the gene rules here would demand an official gene symbol as
+    the label of a genotype and fail every correct mapping.
+    """
+    out: list[dict] = []
+    if not isinstance(data, dict):
+        return out
+    for record in data.get("animal_models") or []:
+        if not isinstance(record, dict):
+            continue
+        for mapping in record.get("model_mappings") or []:
+            if isinstance(mapping, dict) and isinstance(mapping.get("term"), dict):
+                out.append(mapping)
+    return out
+
+
 def _bindings(node: object, path: str = "", seen: set[int] | None = None) -> list[tuple[str, dict]]:
     """(location, term) for every `term: {id: ...}` mapping in the document.
 
@@ -360,6 +384,7 @@ def check_document(path: Path, data: object, labels: dict[str, str] | None = Non
     labels = {} if labels is None else labels
     model_genes = _model_genes(data)
     allowed = {id(gene) for _, gene, _ in model_genes}
+    allowed.update(id(mapping) for mapping in _model_mapping_terms(data))
 
     for location, descriptor in _bindings(data):
         curie = str(descriptor["term"]["id"])

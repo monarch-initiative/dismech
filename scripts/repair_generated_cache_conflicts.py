@@ -177,7 +177,11 @@ def build_merge(repo: GitRepo, head: str, base: str) -> MergePlan:
             i: repo.git("cat-file", "blob", oid).stdout
             for i, (_, oid) in entries.items()
         }
-        replacements[path] = merge_cache_csv(path, blobs.get(1), blobs[2], blobs[3])
+        # merge-tree was given (head, base), so stage 3 is trusted main: a term
+        # both sides cached with different timestamps keeps main's row.
+        replacements[path] = merge_cache_csv(
+            path, blobs.get(1), blobs[2], blobs[3], base_branch_side="theirs"
+        )
 
     with tempfile.TemporaryDirectory(prefix="cache-merge-index-") as tmp:
         env = process_env()
