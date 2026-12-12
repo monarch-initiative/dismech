@@ -171873,6 +171873,7 @@ window.searchData = [
     "subtypes": [
       "Botryoid Embryonal Rhabdomyosarcoma",
       "Spindle Cell Embryonal Rhabdomyosarcoma",
+      "MYOD1-Mutant",
       "Anaplastic Embryonal Rhabdomyosarcoma",
       "DICER1-Associated"
     ],
@@ -299715,6 +299716,7 @@ window.searchData = [
       "skeletal system development"
     ],
     "phenotypes": [
+      "Elevated pulmonary artery pressure on neonatal echocardiography",
       "Intellectual disability",
       "Global developmental delay",
       "Delayed speech and language development",
@@ -299769,9 +299771,11 @@ window.searchData = [
       "Head and Neck",
       "Integument",
       "Musculoskeletal",
-      "Nervous System"
+      "Nervous System",
+      "Respiratory"
     ],
     "phenotype_ids": [
+      "HP:0004890",
       "HP:0001249",
       "HP:0001263",
       "HP:0000750",
@@ -299832,7 +299836,7 @@ window.searchData = [
     "biochemical": [],
     "source_file": "MED13_Syndrome.yaml",
     "page_url": "../pages/disorders/MED13_Syndrome.html",
-    "num_phenotypes": 40,
+    "num_phenotypes": 41,
     "num_pathophysiology": 10,
     "num_genes": 1,
     "num_treatments": 4,
@@ -456101,6 +456105,49 @@ window.searchData = [
     "causal_graph_longest_path": "7"
   },
   {
+    "name": "Spindle Cell/Sclerosing Rhabdomyosarcoma, MYOD1-Mutant",
+    "disease_id": null,
+    "category": "Disease",
+    "parents": [],
+    "creation_date": "2026-12-12T09:55:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "A rhabdomyosarcoma defined by the recurrent somatic MYOD1 p.Leu122Arg substitution. Spindle cell/sclerosing rhabdomyosarcoma is a stand-alone entity in the WHO classification, within which three genomic groups have been defined, and this genotype is one of them. The lesion is a single-residue change in the basic region of a myogenic transcription factor, at a position that is leucine in every myogenic bHLH factor and arginine in the MYC family. Its carriers in the defining series had no survivors at ten years, against 48 per cent for embryonal rhabdomyosarcoma without the mutation. That ten-patient series was mostly adolescent and adult and mostly head and neck; a later series of thirty genotyped tumours spans ages 2 to 94 with half the patients children and a wider spread of sites, and finds the outcome equally poor in both age groups. The entity is promoted out of a subtype row on Embryonal_Rhabdomyosarcoma, where it was lumped with paratesticular spindle cell tumours of excellent prognosis.",
+    "pathophysiology": [
+      "MYOD1 p.Leu122Arg Somatic Mutation",
+      "Neomorphic MYC-like Basic-Domain Switch",
+      "Dominant Inhibition of Wild-Type MYOD1",
+      "Myogenic Differentiation Block",
+      "PI3K-AKT Pathway Activation",
+      "Cooperative Transformation of Myoblasts",
+      "Spindle Cell, Highly Cellular, MYOD1-Positive Tumour"
+    ],
+    "cell_types": [
+      "skeletal muscle myoblast"
+    ],
+    "cell_type_ids": [
+      "CL:0000515"
+    ],
+    "biological_processes": [],
+    "phenotypes": [],
+    "phenotype_categories": [],
+    "phenotype_hpo_categories": [],
+    "phenotype_ids": [],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Spindle_Cell_Sclerosing_Rhabdomyosarcoma_MYOD1_Mutant.yaml",
+    "page_url": "../pages/disorders/Spindle_Cell_Sclerosing_Rhabdomyosarcoma,_MYOD1-Mutant.html",
+    "num_phenotypes": 0,
+    "num_pathophysiology": 7,
+    "num_genes": 0,
+    "num_treatments": 0,
+    "causal_graph_edges": "5",
+    "causal_graph_longest_path": "2"
+  },
+  {
     "name": "Spinocerebellar Ataxia 27A",
     "disease_id": "MONDO:0008654",
     "category": "Mendelian",
@@ -470838,7 +470885,9 @@ window.searchData = [
     "genes": [
       "TFCP2",
       "FUS",
-      "EWSR1"
+      "EWSR1",
+      "CDKN2A",
+      "MTAP"
     ],
     "treatments": [
       "Surgical resection",
@@ -470850,7 +470899,7 @@ window.searchData = [
     "page_url": "../pages/disorders/TFCP2-Rearranged_Rhabdomyosarcoma.html",
     "num_phenotypes": 4,
     "num_pathophysiology": 4,
-    "num_genes": 3,
+    "num_genes": 5,
     "num_treatments": 2,
     "causal_graph_edges": "10",
     "causal_graph_longest_path": "4"
@@ -512289,15 +512338,15 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4632,
-  "total_subtypes": 5720,
-  "total_disorders_and_subtypes": 10352,
-  "total_unique_evidence_sources": 70669,
-  "total_unique_publications": 65735,
+  "total_disorder_pages": 4633,
+  "total_subtypes": 5721,
+  "total_disorders_and_subtypes": 10354,
+  "total_unique_evidence_sources": 70670,
+  "total_unique_publications": 65736,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 325,
-  "total_pathographs": 4627,
-  "total_unique_pathological_events": 30228,
+  "total_pathographs": 4628,
+  "total_unique_pathological_events": 30234,
   "total_modules": 247,
   "total_research_reports": 4733,
   "total_classifications": 21,
