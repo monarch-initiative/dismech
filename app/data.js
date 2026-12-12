@@ -105937,7 +105937,11 @@ window.searchData = [
       "Brainstem Involvement",
       "Pallidonigral Iron Accumulation",
       "Sensorineural Hearing Impairment",
-      "Retinitis Pigmentosa"
+      "Retinitis Pigmentosa",
+      "Gait Disturbance at Onset",
+      "Craniofacial Dystonia",
+      "Hypertonia",
+      "Hypersalivation"
     ],
     "phenotype_categories": [
       "Neurological",
@@ -105949,6 +105953,7 @@ window.searchData = [
       "Digestive",
       "Ear",
       "Eye",
+      "Head and Neck",
       "Musculoskeletal",
       "Nervous System"
     ],
@@ -105967,7 +105972,11 @@ window.searchData = [
       "HP:0012747",
       "HP:0012675",
       "HP:0000407",
-      "HP:0000510"
+      "HP:0000510",
+      "HP:0001288",
+      "HP:0012179",
+      "HP:0001276",
+      "HP:0003781"
     ],
     "frequencies": [
       "VERY_FREQUENT"
@@ -105985,11 +105994,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Childhood-Onset_Striatonigral_Degeneration.yaml",
     "page_url": "../pages/disorders/Childhood-Onset_Striatonigral_Degeneration.html",
-    "num_phenotypes": 15,
+    "num_phenotypes": 19,
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "23",
+    "causal_graph_edges": "26",
     "causal_graph_longest_path": "5"
   },
   {
@@ -111228,8 +111237,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "7",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "12",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Chronic Intestinal Pseudoobstruction",
@@ -149925,9 +149934,11 @@ window.searchData = [
       "Multiphenotypic Differentiation"
     ],
     "cell_types": [
+      "mesothelial cell",
       "fibroblast"
     ],
     "cell_type_ids": [
+      "CL:0000077",
       "CL:0000057"
     ],
     "biological_processes": [
@@ -149937,6 +149948,9 @@ window.searchData = [
     ],
     "phenotypes": [
       "Abdominal Mass",
+      "Abdominal Pain",
+      "Abdominal Distention",
+      "Constipation",
       "Ascites",
       "Weight Loss",
       "Fever",
@@ -149949,6 +149963,7 @@ window.searchData = [
       "Systemic"
     ],
     "phenotype_hpo_categories": [
+      "Constitutional",
       "Digestive",
       "Growth",
       "Metabolism",
@@ -149956,6 +149971,9 @@ window.searchData = [
     ],
     "phenotype_ids": [
       "HP:0031500",
+      "HP:0002027",
+      "HP:0003270",
+      "HP:0002019",
       "HP:0001541",
       "HP:0001824",
       "HP:0001945",
@@ -149967,7 +149985,8 @@ window.searchData = [
       "OCCASIONAL"
     ],
     "genes": [
-      "EWSR1-WT1 Fusion"
+      "EWSR1",
+      "WT1"
     ],
     "treatments": [
       "Multi-Agent Chemotherapy",
@@ -149981,12 +150000,12 @@ window.searchData = [
     ],
     "source_file": "Desmoplastic_Small_Round_Cell_Tumor.yaml",
     "page_url": "../pages/disorders/Desmoplastic_Small_Round_Cell_Tumor.html",
-    "num_phenotypes": 5,
+    "num_phenotypes": 8,
     "num_pathophysiology": 4,
-    "num_genes": 1,
+    "num_genes": 2,
     "num_treatments": 3,
-    "causal_graph_edges": "3",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "6",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Developmental and Epileptic Encephalopathy 116",
@@ -237984,6 +238003,92 @@ window.searchData = [
     "num_pathophysiology": 3,
     "num_genes": 0,
     "num_treatments": 1,
+    "causal_graph_edges": "14",
+    "causal_graph_longest_path": "4"
+  },
+  {
+    "name": "Hypertriglyceridemia 2",
+    "disease_id": "MONDO:0859149",
+    "category": "Mendelian",
+    "parents": [
+      "hypertriglyceridemia",
+      "inborn errors of metabolism"
+    ],
+    "creation_date": "2026-12-12T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Hypertriglyceridemia 2 (HYTG2) is a monogenic form of hypertriglyceridemia caused by loss-of-function variants in CREB3L3, which encodes CREB-H, an endoplasmic-reticulum-bound transcription factor expressed almost only in liver and small intestine. After cleavage by Golgi proteases, the N-terminal fragment of CREB-H activates genes for the lipoprotein lipase (LPL) co-activators APOC2, APOA4 and APOA5 and represses the LPL inhibitor APOC3. CREB-H also promotes APOE-dependent hepatic clearance of triglyceride-rich lipoprotein remnants. Loss of CREB-H therefore slows clearance of triglyceride-rich lipoproteins. Most carriers are heterozygous, and penetrance is incomplete and age-dependent. Disease is often unmasked or made worse by obesity, exogenous estrogen, pregnancy and a polygenic triglyceride-raising background, and triglycerides can reach the chylomicronemic range with acute pancreatitis. A biallelic nonsense case with severe hypertriglyceridemia resembling monogenic chylomicronemia has been reported.",
+    "pathophysiology": [
+      "CREB3L3 Loss of Function",
+      "Reduced Lipoprotein Lipase Activation",
+      "Impaired APOE-Dependent Remnant Clearance",
+      "Impaired Triglyceride-Rich Lipoprotein Clearance"
+    ],
+    "cell_types": [
+      "hepatocyte",
+      "enterocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000182",
+      "CL:0000584"
+    ],
+    "biological_processes": [
+      "positive regulation of lipoprotein lipase activity",
+      "chylomicron remnant clearance",
+      "triglyceride-rich lipoprotein particle clearance"
+    ],
+    "phenotypes": [
+      "Hypertriglyceridemia",
+      "Chylomicronemia",
+      "Acute Pancreatitis",
+      "Eruptive Xanthomas",
+      "Hepatosplenomegaly"
+    ],
+    "phenotype_categories": [
+      "Metabolic",
+      "Gastrointestinal",
+      "Dermatologic",
+      "Hepatic"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Digestive",
+      "Immune",
+      "Integument",
+      "Metabolism"
+    ],
+    "phenotype_ids": [
+      "HP:0002155",
+      "HP:0012238",
+      "HP:0001735",
+      "HP:0001013",
+      "HP:0001433"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "OCCASIONAL",
+      "VERY_RARE"
+    ],
+    "genes": [
+      "CREB3L3",
+      "APOA5"
+    ],
+    "treatments": [
+      "Low-Fat Diet and Lifestyle Modification",
+      "Fibrate Therapy",
+      "Omega-3 Fatty Acid Therapy"
+    ],
+    "environmental": [
+      "Exogenous estrogen administration",
+      "Obesity"
+    ],
+    "biochemical": [],
+    "source_file": "Hypertriglyceridemia_2.yaml",
+    "page_url": "../pages/disorders/Hypertriglyceridemia_2.html",
+    "num_phenotypes": 5,
+    "num_pathophysiology": 4,
+    "num_genes": 2,
+    "num_treatments": 3,
     "causal_graph_edges": "14",
     "causal_graph_longest_path": "4"
   },
@@ -340027,26 +340132,35 @@ window.searchData = [
     ],
     "phenotypes": [
       "Basal Ganglia Atrophy",
+      "Basal Ganglia Gliosis",
       "Developmental Arrest",
       "Choreoathetosis",
       "Dysphagia",
-      "Nystagmus"
+      "Nystagmus",
+      "Optic Atrophy",
+      "Cachexia"
     ],
     "phenotype_categories": [
       "Radiologic",
-      "Clinical"
+      "Pathological",
+      "Clinical",
+      "Ophthalmologic"
     ],
     "phenotype_hpo_categories": [
       "Digestive",
       "Eye",
+      "Growth",
       "Nervous System"
     ],
     "phenotype_ids": [
-      "HP:0002134",
-      "HP:0001263",
+      "HP:0012697",
+      "HP:0006999",
+      "HP:0007281",
       "HP:0001266",
       "HP:0002015",
-      "HP:0000639"
+      "HP:0012043",
+      "HP:0000648",
+      "HP:0004326"
     ],
     "frequencies": [],
     "genes": [
@@ -340056,15 +340170,18 @@ window.searchData = [
       "Oral Biotin Supplementation"
     ],
     "environmental": [],
-    "biochemical": [],
+    "biochemical": [
+      "Reduced IL-1 Receptor Antagonist Production by Mononuclear Cells",
+      "Reduced Proinflammatory Cytokine Production by Stimulated Mononuclear Cells"
+    ],
     "source_file": "NUP62-Related_Infantile_Bilateral_Striatal_Necrosis.yaml",
     "page_url": "../pages/disorders/NUP62-Related_Infantile_Bilateral_Striatal_Necrosis.html",
-    "num_phenotypes": 5,
+    "num_phenotypes": 8,
     "num_pathophysiology": 3,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "10",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "11",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "NUS1-Congenital Disorder of Glycosylation",
@@ -391238,7 +391355,9 @@ window.searchData = [
     "frequencies": [],
     "genes": [
       "TP53",
-      "RB1"
+      "RB1",
+      "CDKN2A",
+      "MSH2"
     ],
     "treatments": [
       "Surgical resection",
@@ -391251,7 +391370,7 @@ window.searchData = [
     "page_url": "../pages/disorders/Pleomorphic_Rhabdomyosarcoma.html",
     "num_phenotypes": 3,
     "num_pathophysiology": 4,
-    "num_genes": 2,
+    "num_genes": 4,
     "num_treatments": 3,
     "causal_graph_edges": "6",
     "causal_graph_longest_path": "3"
@@ -508268,7 +508387,7 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 2,
     "num_treatments": 1,
-    "causal_graph_edges": "7",
+    "causal_graph_edges": "13",
     "causal_graph_longest_path": "5"
   },
   {
@@ -512162,19 +512281,19 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4631,
+  "total_disorder_pages": 4632,
   "total_subtypes": 5720,
-  "total_disorders_and_subtypes": 10351,
-  "total_unique_evidence_sources": 70648,
-  "total_unique_publications": 65714,
+  "total_disorders_and_subtypes": 10352,
+  "total_unique_evidence_sources": 70666,
+  "total_unique_publications": 65732,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 325,
-  "total_pathographs": 4626,
-  "total_unique_pathological_events": 30224,
+  "total_pathographs": 4627,
+  "total_unique_pathological_events": 30228,
   "total_modules": 247,
-  "total_research_reports": 4732,
+  "total_research_reports": 4733,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 245
+  "total_groupings": 246
 };
 window.dispatchEvent(new Event('searchDataReady'));
