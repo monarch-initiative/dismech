@@ -2691,6 +2691,17 @@ gen-discussions-data:
 gen-models-data:
     uv run python -m dismech.export.models_export
 
+# Generate the mechanism browser's data.js: modules, module nodes and every
+# disease pathophysiology node, with the models linked to each (#21191)
+[group('Browser')]
+gen-mechanisms-data *args:
+    uv run python -m dismech.export.mechanisms_export {{args}}
+
+# Same dead-link gate for the mechanism browser's index
+[group('Browser')]
+check-mechanisms-links:
+    uv run python scripts/check_browser_data_links.py --data app/mechanisms/data.js
+
 # Rewrite cache/pathograph_stats.json (KB-wide mean pathograph edge count) read by render
 [group('Browser')]
 gen-pathograph-stats *args:
@@ -2703,7 +2714,7 @@ gen-pathographs:
 
 # Serve the browser app locally
 [group('Browser')]
-serve-browser: gen-browser-data gen-discussions-data gen-models-data
+serve-browser: gen-browser-data gen-discussions-data gen-models-data gen-mechanisms-data
     @echo "Starting local server at http://localhost:8000/app/"
     uv run python -m http.server 8000
 
@@ -2865,7 +2876,7 @@ gen-schema-docs:
 
 # Generate all pages and browser data
 [group('Pages')]
-gen-all: gen-browser-data gen-pathographs gen-discussions-data gen-models-data gen-pages gen-grouping-pages gen-project-pages gen-nih-topics-page gen-schema-docs
+gen-all: gen-browser-data gen-pathographs gen-discussions-data gen-models-data gen-mechanisms-data gen-pages gen-grouping-pages gen-project-pages gen-nih-topics-page gen-schema-docs
     @echo "Generated browser data, pathographs, disorder/comorbidity/grouping/project pages, and schema docs"
 
 # ============== KGX Export ==============
