@@ -25,6 +25,11 @@ same validation flags as the disorder recipe:
 
 * ``frontmatter`` -- the report carries a ``reference_validation:`` block, so
   its counters are summed below;
+* ``failed`` -- the block says ``status: failed``: validation was asked for
+  and the validator stopped before it had results. ``deep-research-client``
+  0.2.16 writes this block (``status``, ``error``, ``needs_review: true``) in
+  place of the counters, so the report does not read as never validated. It
+  carries no counters and is not summed with the validated reports;
 * ``body-only`` -- no block, but a ``## Reference Validation`` section exists
   (a retro-fitted report: checked, but its counters are not machine-readable
   here);
@@ -105,6 +110,7 @@ COUNTER_KEYS: tuple[str, ...] = (
 )
 
 STATUS_FRONTMATTER = "frontmatter"
+STATUS_FAILED = "failed"
 STATUS_BODY_ONLY = "body-only"
 STATUS_UNVALIDATED = "unvalidated"
 
@@ -149,6 +155,7 @@ class ReportRow:
 class Totals:
     reports: int = 0
     frontmatter: int = 0
+    failed: int = 0
     body_only: int = 0
     unvalidated: int = 0
     needs_review: int = 0
@@ -167,6 +174,8 @@ class Totals:
                 self.needs_review_missing += 1
             for key in COUNTER_KEYS:
                 self.counters[key] += row.counters.get(key, 0)
+        elif row.status == STATUS_FAILED:
+            self.failed += 1
         elif row.status == STATUS_BODY_ONLY:
             self.body_only += 1
         else:
@@ -269,7 +278,13 @@ def classify_report(path: Path, research_dir: Path) -> ReportRow | None:
         provider=report_provider(frontmatter, strip_run_suffix(match.group("provider"))),
         status=STATUS_UNVALIDATED,
     )
-    if isinstance(block, Mapping):
+    if isinstance(block, Mapping) and block.get("status") == "failed":
+        # deep-research-client >= 0.2.16 records a validator that stopped
+        # (network failure, say) as this block instead of results. Its
+        # needs_review is true, and it has no counters to sum.
+        row.status = STATUS_FAILED
+        row.needs_review = block.get("needs_review") is True
+    elif isinstance(block, Mapping):
         row.status = STATUS_FRONTMATTER
         row.needs_review = block.get("needs_review") is True
         row.validator_version = str(block.get("validator_version", "") or "")
@@ -315,6 +330,7 @@ def write_summary(
     out.write(f"Reports:              {overall.reports}\n")
     out.write(
         f"  validated (frontmatter block):  {overall.frontmatter}\n"
+        f"  validation failed (no results): {overall.failed}\n"
         f"  retro-fitted (body section only): {overall.body_only}\n"
         f"  unvalidated:                    {overall.unvalidated}\n"
     )
@@ -410,11 +426,18 @@ def _write_review_row(out: TextIO, row: ReportRow) -> None:
 
 
 def write_needs_review(out: TextIO, rows: list[ReportRow]) -> None:
-    flagged = [row for row in rows if row.needs_review]
+    failed = [row for row in rows if row.status == STATUS_FAILED]
+    flagged = [row for row in rows if row.needs_review and row.status != STATUS_FAILED]
     missing = [row for row in rows if row.needs_review_missing]
-    if not flagged and not missing:
+    if not flagged and not missing and not failed:
         out.write("No report carries needs_review: true, and none meets a trigger without it.\n")
         return
+    if failed:
+        out.write(
+            f"{len(failed)} report(s) whose reference validation failed before producing results "
+            "(re-run with just validate-research-reference):\n"
+        )
+        out.writelines(f"  {row.path}\n" for row in failed)
     if flagged:
         out.write(f"{len(flagged)} report(s) flagged needs_review (not found / unsupported quotes / off topic):\n")
         for row in flagged:
