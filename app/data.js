@@ -140839,7 +140839,8 @@ window.searchData = [
       "Oral rehydration and supportive care"
     ],
     "environmental": [
-      "Consumption of contaminated fresh produce or water"
+      "Consumption of contaminated fresh produce",
+      "Ingestion of contaminated water"
     ],
     "biochemical": [],
     "source_file": "Cyclosporiasis.yaml",
@@ -140848,8 +140849,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 0,
     "num_treatments": 3,
-    "causal_graph_edges": "14",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "19",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Cystic echinococcosis",
@@ -234393,7 +234394,11 @@ window.searchData = [
       "Cervical intraepithelial neoplasia",
       "Recurrent respiratory papillomatosis"
     ],
-    "phenotype_categories": [],
+    "phenotype_categories": [
+      "Dermatologic",
+      "Neoplastic",
+      "Respiratory"
+    ],
     "phenotype_hpo_categories": [
       "Genitourinary",
       "Integument",
@@ -234426,8 +234431,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 0,
     "num_treatments": 8,
-    "causal_graph_edges": "22",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "26",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Humeroradial Synostosis",
@@ -255251,7 +255256,7 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "18",
+    "causal_graph_edges": "23",
     "causal_graph_longest_path": "7"
   },
   {
@@ -300429,6 +300434,7 @@ window.searchData = [
       "skeletal system development"
     ],
     "phenotypes": [
+      "Scoliosis",
       "Elevated pulmonary artery pressure on neonatal echocardiography",
       "Intellectual disability",
       "Global developmental delay",
@@ -300436,14 +300442,18 @@ window.searchData = [
       "Hypotonia",
       "Facial dysmorphism",
       "Broad nasal tip",
+      "Pulmonary artery dilatation",
       "Congenital heart defects",
       "Autism spectrum disorder",
       "Attention deficit hyperactivity disorder",
       "Seizures and epileptic encephalopathy",
       "Optic nerve abnormalities",
+      "Congenital nystagmus",
+      "Astigmatism",
       "Retinal atrophy",
       "Macular hypoplasia",
       "Microcephaly",
+      "Abnormal cortical gyration",
       "Hippocampal malrotation",
       "Corpus callosum abnormalities",
       "Cerebral white matter hypoplasia",
@@ -300452,6 +300462,7 @@ window.searchData = [
       "Sensorineural hearing loss",
       "Hypoplasia of the cochlea",
       "Abnormality of the cochlear nerve",
+      "Lagophthalmos",
       "Duane anomaly",
       "Skeletal and limb abnormalities",
       "Restricted growth",
@@ -300490,6 +300501,7 @@ window.searchData = [
       "Respiratory"
     ],
     "phenotype_ids": [
+      "HP:0002650",
       "HP:0004890",
       "HP:0001249",
       "HP:0001263",
@@ -300497,14 +300509,18 @@ window.searchData = [
       "HP:0001252",
       "HP:0000271",
       "HP:0000455",
+      "HP:0004927",
       "HP:0001627",
       "HP:0000717",
       "HP:0007018",
       "HP:0001250",
       "HP:0000587",
+      "HP:0006934",
+      "HP:0000483",
       "HP:0001105",
       "HP:0001104",
       "HP:0000252",
+      "HP:0002536",
       "HP:0034396",
       "HP:0001273",
       "HP:0012430",
@@ -300513,6 +300529,7 @@ window.searchData = [
       "HP:0000407",
       "HP:0008586",
       "HP:0011396",
+      "HP:0030001",
       "HP:0009921",
       "HP:0000924",
       "HP:0001510",
@@ -300553,7 +300570,7 @@ window.searchData = [
     "biochemical": [],
     "source_file": "MED13_Syndrome.yaml",
     "page_url": "../pages/disorders/MED13_Syndrome.html",
-    "num_phenotypes": 43,
+    "num_phenotypes": 49,
     "num_pathophysiology": 10,
     "num_genes": 1,
     "num_treatments": 4,
@@ -390577,8 +390594,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 0,
     "num_treatments": 3,
-    "causal_graph_edges": "8",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "15",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Placenta Previa",
@@ -446994,8 +447011,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 0,
     "num_treatments": 2,
-    "causal_graph_edges": "10",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "15",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Sick Sinus Syndrome 2, Autosomal Dominant",
@@ -513784,8 +513801,8 @@ window.searchMetrics = {
   "total_disorder_pages": 4645,
   "total_subtypes": 5732,
   "total_disorders_and_subtypes": 10377,
-  "total_unique_evidence_sources": 70772,
-  "total_unique_publications": 65836,
+  "total_unique_evidence_sources": 70773,
+  "total_unique_publications": 65837,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 326,
   "total_pathographs": 4640,
