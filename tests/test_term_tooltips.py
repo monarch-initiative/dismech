@@ -584,6 +584,19 @@ def test_go_enrichment_tooltip_is_gated_on_a_bound_term() -> None:
     ) in text
 
 
+def _page_with_linked_assets(output_path: Path) -> str:
+    """Return a rendered HTML page plus the contents of any local linked CSS/JS."""
+    html = output_path.read_text()
+    extras: list[str] = []
+    for rel in re.findall(
+        r'(?:href|src)="((?!https?://)[^"]+\.(?:css|js))(?:\?[^"]*)?"', html
+    ):
+        asset = (output_path.parent / rel).resolve()
+        if asset.is_file():
+            extras.append(asset.read_text())
+    return "\n".join([html, *extras])
+
+
 def _rendered_pill_page(tmp_path: Path) -> str:
     """A disorder page exercising the pill shapes that differ for keyboard use."""
     disorder_path = tmp_path / "A11y_Disorder.yaml"
@@ -610,7 +623,7 @@ def _rendered_pill_page(tmp_path: Path) -> str:
         },
     )
     render_disorder(disorder_path, output_path=output_path)
-    return output_path.read_text()
+    return _page_with_linked_assets(output_path)
 
 
 def test_every_tooltip_is_reachable_and_uniquely_referenced(tmp_path: Path) -> None:
@@ -715,9 +728,9 @@ def test_comorbidity_tooltips_can_all_be_shown(tmp_path: Path) -> None:
     out = tmp_path / "comorbidities"
     rendered = [render_comorbidity(e, out / f"{e.stem}.html") for e in entries]
     pages = [
-        text
-        for text in (p.read_text() for p in rendered)
-        if 'class="pill-tip"' in text
+        _page_with_linked_assets(p)
+        for p in rendered
+        if 'class="pill-tip"' in p.read_text()
     ]
     assert pages, "no comorbidity page carries a tooltip"
     for i, html in enumerate(pages):
@@ -729,8 +742,10 @@ def test_module_tooltips_can_all_be_shown(tmp_path: Path) -> None:
     entries = sorted(source.glob("*.yaml")) if source.is_dir() else []
     if not entries:
         pytest.skip("no module entries available")
-    html = render_module(entries[0], tmp_path / "module.html").read_text()
-    _assert_every_tooltip_can_be_shown(html, entries[0].name)
+    out_path = render_module(entries[0], tmp_path / "module.html")
+    _assert_every_tooltip_can_be_shown(
+        _page_with_linked_assets(out_path), entries[0].name
+    )
 
 
 def test_disorder_tooltips_can_all_be_shown(tmp_path: Path) -> None:
