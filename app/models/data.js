@@ -739,6 +739,48 @@ window.searchData = [
     "source_file": "kb/disorders/Fabry_Disease.yaml"
   },
   {
+    "model_key": "Brucellosis--computational-model-blood-count-support-vector-machine-for-brucellosis--1",
+    "name": "Blood-count support vector machine for brucellosis",
+    "description": "A retrospective case-control study compared five algorithms using clinical information and blood-count indices. The support vector machine distinguished brucellosis cases from healthy controls with a reported test AUC of 0.991.",
+    "model_type": "Machine Learning",
+    "model_type_raw": "MACHINE_LEARNING",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:37859377",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Brucellosis",
+    "disease_id": "MONDO:0005683",
+    "category": "Infectious Disease",
+    "parents": [
+      "zoonotic bacterial infection",
+      "primary bacterial infectious disease"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [],
+    "num_mechanisms": 0,
+    "findings": [],
+    "num_findings": 0,
+    "evidence_refs": [
+      "PMID:37859377"
+    ],
+    "num_evidence": 1,
+    "notes": "The controls were healthy people from a different hospital. Performance among patients with other febrile illnesses was not evaluated.",
+    "creation_date": "2026-05-08T13:18:32Z",
+    "page_url": "../../pages/disorders/Brucellosis.html#computational-model-blood-count-support-vector-machine-for-brucellosis",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Brucellosis.yaml"
+  },
+  {
     "model_key": "Osteoporosis--computational-model-bone-cell-population-dynamics-model-of-the-remodeling-unit--1",
     "name": "Bone cell population dynamics model of the remodeling unit",
     "description": "A differential-equation model of autocrine and paracrine signalling between osteoblast and osteoclast lineages at a single remodeling site, solving for cell population dynamics and the resulting change in bone mass. It is the formal counterpart of this entry's Bone Remodeling Imbalance node.",
@@ -1008,6 +1050,51 @@ window.searchData = [
     "source_file": "kb/disorders/CDK8-Related_Disorder.yaml"
   },
   {
+    "model_key": "Melioidosis--computational-model-ceftazidime-continuous-infusion-vs-bolus-pk-pd-model-in-septicaemic-melioidosis--3",
+    "name": "Ceftazidime Continuous-Infusion vs Bolus PK/PD Model in Septicaemic Melioidosis",
+    "description": "Clinical pharmacokinetic/pharmacodynamic model and dosing simulation in patients with septicaemic melioidosis comparing constant intravenous infusion versus 8-hourly intermittent bolus ceftazidime against a 4x MIC (8 mg/L) target concentration, incorporating creatinine clearance scaling for renal failure.",
+    "model_type": "Physiological",
+    "model_type_raw": "PHYSIOLOGICAL",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:10930972",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Melioidosis",
+    "disease_id": "MONDO:0017775",
+    "category": "Infectious Disease",
+    "parents": [
+      "Bacterial Infection"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "B. pseudomallei Peptidoglycan Cross-Linking (Beta-Lactam Target)"
+    ],
+    "num_mechanisms": 1,
+    "findings": [
+      "Shows that continuous ceftazidime infusion prevents sub-therapeutic troughs below 4x MIC (8 mg/L) in patients with normal renal function and derives a renal-adjustment nomogram based on creatinine clearance."
+    ],
+    "num_findings": 1,
+    "evidence_refs": [
+      "PMID:10930972"
+    ],
+    "num_evidence": 1,
+    "notes": "",
+    "creation_date": "2026-08-08T00:00:00Z",
+    "page_url": "../../pages/disorders/Melioidosis.html#computational-model-ceftazidime-continuous-infusion-vs-bolus-pk-pd-model-in-septicaemic-melioidosis",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Melioidosis.yaml"
+  },
+  {
     "model_key": "Primary_Ciliary_Dyskinesia--computational-model-cfd-model-of-mucociliary-clearance-under-ciliary-abnormalities--0",
     "name": "CFD model of mucociliary clearance under ciliary abnormalities",
     "description": "Three-dimensional computational study of mucus transport under varied ciliary density, beat pattern, frequency, coordination and missing-cilia regions. The institutional abstract reports stronger effects for density, pattern and frequency and weaker effects for some spatial arrangements. This general physiological model is not calibrated to PCD patient genotypes or proven clinical trajectories.",
@@ -1217,6 +1304,56 @@ window.searchData = [
     "source_file": "kb/disorders/Heart_Failure.yaml"
   },
   {
+    "model_key": "Brucellosis--computational-model-clinical-nomogram-for-brucellar-spondylitis--0",
+    "name": "Clinical nomogram for brucellar spondylitis",
+    "description": "A logistic regression model estimates the probability of concurrent spondylitis in patients with brucellosis using age, disease duration, back pain, joint pain, white blood cell count and C-reactive protein.",
+    "model_type": "Machine Learning",
+    "model_type_raw": "MACHINE_LEARNING",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:41162916",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Brucellosis",
+    "disease_id": "MONDO:0005683",
+    "category": "Infectious Disease",
+    "parents": [
+      "zoonotic bacterial infection",
+      "primary bacterial infectious disease"
+    ],
+    "variables": [
+      "Presence of spondylitis"
+    ],
+    "variable_ids": [],
+    "variable_terms": [
+      "Spondylitis"
+    ],
+    "num_variables": 1,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "Osteoarticular seeding"
+    ],
+    "num_mechanisms": 1,
+    "findings": [
+      "Discrimination fell from an AUC of 0.93 in development (460 patients) to 0.87 in internal validation (198) and 0.77 at the second center (126)."
+    ],
+    "num_findings": 1,
+    "evidence_refs": [
+      "PMID:41162916"
+    ],
+    "num_evidence": 1,
+    "notes": "The retrospective study classified spinal disease present at assessment. Its performance for predicting future spinal involvement is unknown.",
+    "creation_date": "2026-05-08T13:18:32Z",
+    "page_url": "../../pages/disorders/Brucellosis.html#computational-model-clinical-nomogram-for-brucellar-spondylitis",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Brucellosis.yaml"
+  },
+  {
     "model_key": "Neuroblastoma--computational-model-clonal-evolution-model-of-induction-chemotherapy-in-neuroblastoma--4",
     "name": "Clonal-evolution model of induction chemotherapy in neuroblastoma",
     "description": "Ordinary differential equations for clonal evolution inside a neuroblastoma tumour under vincristine and cyclophosphamide, carrying both genetically conferred and phenotypic resistance alongside the two agents' pharmacokinetics, with an optimiser over dosing schedules.",
@@ -1256,6 +1393,51 @@ window.searchData = [
     "page_url": "../../pages/disorders/Neuroblastoma.html#computational-model-clonal-evolution-model-of-induction-chemotherapy-in-neuroblastoma",
     "model_page_url": "",
     "source_file": "kb/disorders/Neuroblastoma.yaml"
+  },
+  {
+    "model_key": "Melioidosis--computational-model-cotrimoxazole-tmp-smx-population-pk-pd-simulation-model-for-melioidosis-eradication--2",
+    "name": "Cotrimoxazole (TMP-SMX) Population PK/PD Simulation Model for Melioidosis Eradication",
+    "description": "Pharmacokinetic/pharmacodynamic (PK/PD) simulation model integrating literature bioavailability, protein binding, body-mass-scaled volumes of distribution, and in vitro concentration-dependent killing to evaluate oral trimethoprim-sulfamethoxazole eradication dosing regimens in Thai and Australian melioidosis populations.",
+    "model_type": "Physiological",
+    "model_type_raw": "PHYSIOLOGICAL",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:19620336",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Melioidosis",
+    "disease_id": "MONDO:0017775",
+    "category": "Infectious Disease",
+    "parents": [
+      "Bacterial Infection"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "B. pseudomallei Tetrahydrofolate Synthesis (TMP-SMX Target)"
+    ],
+    "num_mechanisms": 1,
+    "findings": [
+      "Demonstrates that the Australian 320/1,600 mg q12h regimen and the weight-based Thai regimen achieve the AUC0-24/MIC > 25 target for strains with MIC <= 1/19 mg/L, whereas the older fixed 160/800 mg q12h Thai regimen was underdosed."
+    ],
+    "num_findings": 1,
+    "evidence_refs": [
+      "PMID:19620336"
+    ],
+    "num_evidence": 1,
+    "notes": "",
+    "creation_date": "2026-08-08T00:00:00Z",
+    "page_url": "../../pages/disorders/Melioidosis.html#computational-model-cotrimoxazole-tmp-smx-population-pk-pd-simulation-model-for-melioidosis-eradication",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Melioidosis.yaml"
   },
   {
     "model_key": "Atrial_Fibrillation--computational-model-courtemanche-ramirez-nattel-human-atrial-action-potential-model--0",
@@ -1872,6 +2054,51 @@ window.searchData = [
     "source_file": "kb/disorders/Traumatic_Brain_Injury.yaml"
   },
   {
+    "model_key": "Melioidosis--computational-model-global-environmental-suitability-and-burden-model-of-burkholderia-pseudomallei--0",
+    "name": "Global Environmental Suitability and Burden Model of Burkholderia pseudomallei",
+    "description": "Boosted regression tree species distribution and burden model combining documented human and animal cases with environmental B. pseudomallei isolation records and geospatial covariates to predict global environmental suitability and annual human melioidosis incidence (165,000 cases; 89,000 deaths) across 79 endemic or predicted-endemic countries.",
+    "model_type": "Machine Learning",
+    "model_type_raw": "MACHINE_LEARNING",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:26877885",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Melioidosis",
+    "disease_id": "MONDO:0017775",
+    "category": "Infectious Disease",
+    "parents": [
+      "Bacterial Infection"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "Environmental host entry"
+    ],
+    "num_mechanisms": 1,
+    "findings": [
+      "Predicts 165,000 (95% CrI 68,000-412,000) human melioidosis cases and 89,000 (36,000-227,000) deaths per year worldwide, with severe underreporting in 45 known endemic countries and likely endemicity in 34 additional countries."
+    ],
+    "num_findings": 1,
+    "evidence_refs": [
+      "PMID:26877885"
+    ],
+    "num_evidence": 1,
+    "notes": "",
+    "creation_date": "2026-08-08T00:00:00Z",
+    "page_url": "../../pages/disorders/Melioidosis.html#computational-model-global-environmental-suitability-and-burden-model-of-burkholderia-pseudomallei",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Melioidosis.yaml"
+  },
+  {
     "model_key": "Phenylketonuria--computational-model-harvey-whole-body-pku-model--2",
     "name": "Harvey Whole-Body PKU Model",
     "description": "Sex-specific whole-body model for organ-resolved IEM biomarker prediction.",
@@ -2201,6 +2428,51 @@ window.searchData = [
     "page_url": "../../pages/disorders/Hyperinsulinemic_Hypoglycemia.html#computational-model-human-beta-cell-electrophysiology-and-calcium-ode",
     "model_page_url": "",
     "source_file": "kb/disorders/Hyperinsulinemic_Hypoglycemia.yaml"
+  },
+  {
+    "model_key": "Melioidosis--computational-model-human-melioidosis-seair-environment-transmission-ode-model--1",
+    "name": "Human Melioidosis SEAIR-Environment Transmission ODE Model",
+    "description": "Six-compartment nonlinear ordinary differential equation (ODE) model coupling five human population states (susceptible S, latently infected E, asymptomatic infectious A, symptomatic infectious I, recovered R) with an environmental B. pseudomallei reservoir compartment (Bm) to derive the basic reproduction number (R0), equilibrium stability, and parameter sensitivity.",
+    "model_type": "Kinetic",
+    "model_type_raw": "KINETIC",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:36411894",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Melioidosis",
+    "disease_id": "MONDO:0017775",
+    "category": "Infectious Disease",
+    "parents": [
+      "Bacterial Infection"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "Environmental host entry"
+    ],
+    "num_mechanisms": 1,
+    "findings": [
+      "Decomposes R0 into environment-to-human and human-to-human components and proves global asymptotic stability of the disease-free equilibrium when R0 < 1."
+    ],
+    "num_findings": 1,
+    "evidence_refs": [
+      "PMID:36411894"
+    ],
+    "num_evidence": 1,
+    "notes": "",
+    "creation_date": "2026-08-08T00:00:00Z",
+    "page_url": "../../pages/disorders/Melioidosis.html#computational-model-human-melioidosis-seair-environment-transmission-ode-model",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Melioidosis.yaml"
   },
   {
     "model_key": "Arsenic_Poisoning--computational-model-human-pbpk-model-for-inorganic-arsenic-and-its-methylated-metabolites--0",
@@ -7537,8 +7809,8 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_models": 156,
-  "total_source_entries": 71,
+  "total_models": 162,
+  "total_source_entries": 73,
   "total_model_types": 11,
   "total_runnable": 4,
   "total_with_repository": 58

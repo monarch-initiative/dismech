@@ -205,7 +205,7 @@ jobs:
           workflow: claude-code-review
 
       - name: Free disk space
-        uses: jlumbroso/free-disk-space@v1.3.1
+        uses: jlumbroso/free-disk-space@v2.0.0
         with:
           tool-cache: false
           android: true
@@ -565,7 +565,7 @@ jobs:
             exit 1
           fi
           python3 - "$file" <<'PY'
-          import json, os, sys
+          import json, os, re, sys
 
           def summary(md):
               path = os.environ.get("GITHUB_STEP_SUMMARY")
@@ -642,7 +642,19 @@ jobs:
           # `error` value and any future rate_limit_error.
           LIMIT_MARKERS = ("usage limit", "weekly limit", "hit your limit",
                            "rate limit", "rate_limit", "limit reached")
-          if any(m in haystack for m in LIMIT_MARKERS):
+          # Fixed substrings kept missing new wordings, because Claude puts the
+          # name of the window between "your" and "limit": "You've hit your
+          # session limit" (October 2026) and "You've hit your 5-hour limit"
+          # (December 2026, dismech#19455) both fell through to the generic
+          # branch after "hit your limit" was added. Two patterns cover the
+          # family instead of the next word: any short qualifier between "hit
+          # your" and "limit", and any "limit" followed closely by "resets",
+          # since a message that names a reset time is a quota message however
+          # the rest is worded. See dismech#7461, #11497 and #12403.
+          LIMIT_PATTERNS = (r"hit your [\w -]{0,30}limit",
+                            r"\blimit\b.{0,40}\bresets\b")
+          if (any(m in haystack for m in LIMIT_MARKERS)
+                  or any(re.search(p, haystack) for p in LIMIT_PATTERNS)):
               base_check = ("gh api 'repos/{owner}/{repo}/contents/.github/workflows/"
                             "claude-code-review.yml?ref=<base-branch>' --jq .content | "
                             "base64 -d | grep -c anthropic_api_key")
