@@ -191,3 +191,119 @@ def test_run_missing_parser_keeps_wrapper_args_separate_from_research_args() -> 
     assert args.dry_run is True
     assert args.max_disorders == 2
     assert args.research_args == ["--param", "max_iterations=1"]
+
+
+def _unmatched_tree(tmp_path: Path) -> tuple[Path, Path, Path]:
+    """A kb with one report under each kind of key the summary tells apart."""
+    kb_dir = tmp_path / "kb" / "disorders"
+    groupings = tmp_path / "kb" / "groupings"
+    research_dir = tmp_path / "research"
+    stubs_dir = tmp_path / "stubs"
+    for directory in (kb_dir, groupings, research_dir, stubs_dir):
+        directory.mkdir(parents=True)
+    for slug in ("Foo_Disease", "ATRX_Syndrome", "Ehlers-Danlos_Syndrome"):
+        (kb_dir / f"{slug}.yaml").write_text(f"name: {slug}\n", encoding="utf-8")
+    (groupings / "Foo_Group.yaml").write_text("name: Foo Group\n", encoding="utf-8")
+    (stubs_dir / "Queued_Disease.yaml").write_text("label: queued\n", encoding="utf-8")
+    for key in (
+        "Foo_Disease",
+        "Foo_Group",
+        "ATR-X_Syndrome",
+        "Ehlers-Danlos_Syndrome-phenotype-wiring",
+        "PMID_35429626-paper-review",
+        "Queued_Disease",
+        "Fooo_Disease",
+    ):
+        write_report(
+            research_dir / f"{key}-deep-research-falcon.md",
+            "falcon",
+            "2026-05-01T00:00:00",
+            1,
+        )
+    return kb_dir, research_dir, stubs_dir
+
+
+def test_reports_under_a_key_that_is_no_disorder_are_classified(tmp_path: Path) -> None:
+    """Coverage rows are built per disorder; the rest used to vanish (#16581)."""
+    kb_dir, research_dir, stubs_dir = _unmatched_tree(tmp_path)
+    reports = deep_research_coverage.collect_reports(research_dir)
+    rows = deep_research_coverage.build_coverage(kb_dir, research_dir, reports)
+
+    unmatched = deep_research_coverage.find_unmatched_keys(
+        reports, rows, kb_root=kb_dir.parent, stubs_dir=stubs_dir
+    )
+
+    assert [(item.kind, item.key, item.related) for item in unmatched] == [
+        ("ENTRY", "Foo_Group", str(kb_dir.parent / "groupings" / "Foo_Group.yaml")),
+        ("SPELLING", "ATR-X_Syndrome", str(kb_dir / "ATRX_Syndrome.yaml")),
+        # The slug's own hyphen is not where the topic starts.
+        (
+            "TOPIC",
+            "Ehlers-Danlos_Syndrome-phenotype-wiring",
+            str(kb_dir / "Ehlers-Danlos_Syndrome.yaml"),
+        ),
+        ("PAPER", "PMID_35429626-paper-review", ""),
+        ("STUB", "Queued_Disease", str(stubs_dir / "Queued_Disease.yaml")),
+        ("UNKNOWN", "Fooo_Disease", ""),
+    ]
+    assert [len(item.reports) for item in unmatched] == [1] * 6
+    # Listing them changes no coverage: the matched report still counts.
+    foo = next(row for row in rows if row.disorder.slug == "Foo_Disease")
+    assert foo.providers == ("falcon",)
+
+
+def test_unmatched_keys_are_summary_lines_not_table_rows(tmp_path: Path) -> None:
+    kb_dir, research_dir, stubs_dir = _unmatched_tree(tmp_path)
+    reports = deep_research_coverage.collect_reports(research_dir)
+    rows = deep_research_coverage.build_coverage(kb_dir, research_dir, reports)
+    unmatched = deep_research_coverage.find_unmatched_keys(
+        reports, rows, kb_root=kb_dir.parent, stubs_dir=stubs_dir
+    )
+
+    def status(listed) -> list[str]:
+        out = StringIO()
+        deep_research_coverage.write_status(
+            rows,
+            rows,
+            target_provider=None,
+            missing_provider=None,
+            out=out,
+            include_summary=True,
+            unmatched=listed,
+        )
+        return out.getvalue().splitlines()
+
+    with_unmatched, without = status(unmatched), status(())
+
+    assert [line for line in with_unmatched if not line.startswith("# unmatched")] == [
+        line for line in without if not line.startswith("# unmatched")
+    ]
+    assert "# unmatched_research_keys\t6" in with_unmatched
+    assert "# unmatched_research_keys\t0" in without
+    assert "# unmatched\tkind\tkey\trelated\treports" in with_unmatched
+    assert (
+        "# unmatched\tUNKNOWN\tFooo_Disease\t\t"
+        f"{research_dir / 'Fooo_Disease-deep-research-falcon.md'}"
+    ) in with_unmatched
+
+
+def test_research_status_cli_lists_unmatched_keys_and_exits_zero(
+    tmp_path: Path, capsys
+) -> None:
+    kb_dir, research_dir, stubs_dir = _unmatched_tree(tmp_path)
+    paths = [
+        "--kb-dir",
+        str(kb_dir),
+        "--research-dir",
+        str(research_dir),
+        "--stubs-dir",
+        str(stubs_dir),
+    ]
+
+    assert deep_research_coverage.main(["status", *paths]) == 0
+    output = capsys.readouterr().out
+    assert "# unmatched_research_keys\t6" in output
+    assert "# unmatched\tPAPER\tPMID_35429626-paper-review\t" in output
+
+    assert deep_research_coverage.main(["status", "--no-summary", *paths]) == 0
+    assert "unmatched" not in capsys.readouterr().out
