@@ -69596,7 +69596,9 @@ window.searchData = [
       "Thrombocytopenia",
       "Leukopenia",
       "Elevated hepatic transaminase",
-      "Meningoencephalitis"
+      "Meningoencephalitis",
+      "Fatigue",
+      "Myalgia"
     ],
     "phenotype_categories": [
       "Systemic",
@@ -69625,7 +69627,10 @@ window.searchData = [
       "HP:0001954",
       "HP:0001873",
       "HP:0001882",
-      "HP:0002910"
+      "HP:0002910",
+      "HP:0034387",
+      "HP:0012378",
+      "HP:0003326"
     ],
     "frequencies": [],
     "genes": [],
@@ -69636,11 +69641,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Borrelia_Miyamotoi_Disease.yaml",
     "page_url": "../pages/disorders/Borrelia_Miyamotoi_Disease.html",
-    "num_phenotypes": 10,
+    "num_phenotypes": 12,
     "num_pathophysiology": 5,
     "num_genes": 0,
     "num_treatments": 1,
-    "causal_graph_edges": "14",
+    "causal_graph_edges": "18",
     "causal_graph_longest_path": "4"
   },
   {
@@ -76103,24 +76108,32 @@ window.searchData = [
     "description": "Buruli ulcer is an indolent necrotizing disease of the skin and subcutaneous tissues caused by Mycobacterium ulcerans, leading to deep ulcerations and disability.",
     "pathophysiology": [
       "Mycobacterial RNA Polymerase (Rifampicin Target)",
+      "Mycolactone Sec61 Translocon Inhibition",
+      "Mycolactone AT2R Inhibition",
       "Mycolactone-mediated tissue destruction"
     ],
     "cell_types": [],
     "cell_type_ids": [],
     "biological_processes": [
-      "DNA-Templated Transcription"
+      "DNA-Templated Transcription",
+      "protein targeting to ER",
+      "angiotensin II type 2 receptor signaling"
     ],
     "phenotypes": [
-      "Skin ulcer"
+      "Skin ulcer",
+      "Impaired pain sensation"
     ],
     "phenotype_categories": [
-      "Dermatologic"
+      "Dermatologic",
+      "Neurologic"
     ],
     "phenotype_hpo_categories": [
-      "Integument"
+      "Integument",
+      "Nervous System"
     ],
     "phenotype_ids": [
-      "HP:0200042"
+      "HP:0200042",
+      "HP:0007328"
     ],
     "frequencies": [
       "VERY_FREQUENT"
@@ -76135,12 +76148,12 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Buruli_Ulcer.yaml",
     "page_url": "../pages/disorders/Buruli_ulcer.html",
-    "num_phenotypes": 1,
-    "num_pathophysiology": 2,
+    "num_phenotypes": 2,
+    "num_pathophysiology": 4,
     "num_genes": 0,
     "num_treatments": 3,
-    "causal_graph_edges": "2",
-    "causal_graph_longest_path": "1"
+    "causal_graph_edges": "4",
+    "causal_graph_longest_path": "2"
   },
   {
     "name": "Buschke-Ollendorff Syndrome",
@@ -106897,7 +106910,7 @@ window.searchData = [
       "IFN-gamma-Induced Aberrant Body Persistence",
       "Atypical Chlamydia pneumoniae Pneumonia",
       "Requirement for Cell-Penetrant Antimicrobials",
-      "Chlamydial Ribosomal Translation (Macrolide Target)"
+      "Chlamydial Ribosomal Translation"
     ],
     "cell_types": [
       "respiratory epithelial cell",
@@ -106956,7 +106969,8 @@ window.searchData = [
     "frequencies": [],
     "genes": [],
     "treatments": [
-      "Azithromycin"
+      "Azithromycin",
+      "Doxycycline"
     ],
     "environmental": [],
     "biochemical": [],
@@ -106965,8 +106979,8 @@ window.searchData = [
     "num_phenotypes": 6,
     "num_pathophysiology": 9,
     "num_genes": 0,
-    "num_treatments": 1,
-    "causal_graph_edges": "22",
+    "num_treatments": 2,
+    "causal_graph_edges": "25",
     "causal_graph_longest_path": "5"
   },
   {
@@ -190150,7 +190164,7 @@ window.searchData = [
       "Intrarenal Reflux",
       "Recurrent Urinary Tract Infections",
       "Acute Pyelonephritis",
-      "Renal Cortical Scarring",
+      "Renal Cortical Scars",
       "Reflux Nephropathy",
       "Renal Hypoplasia and Dysplasia",
       "Renal Dysplasia",
@@ -190160,7 +190174,8 @@ window.searchData = [
       "Hydronephrosis",
       "Duplicated Collecting System",
       "Bladder and Bowel Dysfunction",
-      "Joint Hypermobility"
+      "Joint Hypermobility",
+      "Ureteropelvic Junction Obstruction"
     ],
     "phenotype_categories": [
       "Renal",
@@ -190191,7 +190206,8 @@ window.searchData = [
       "HP:0000126",
       "HP:0000081",
       "HP:0000009",
-      "HP:0001382"
+      "HP:0001382",
+      "HP:0000074"
     ],
     "frequencies": [
       "OBLIGATE",
@@ -190218,12 +190234,12 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Familial_Vesicoureteral_Reflux.yaml",
     "page_url": "../pages/disorders/Familial_Vesicoureteral_Reflux.html",
-    "num_phenotypes": 16,
+    "num_phenotypes": 17,
     "num_pathophysiology": 12,
     "num_genes": 5,
     "num_treatments": 6,
-    "causal_graph_edges": "26",
-    "causal_graph_longest_path": "9"
+    "causal_graph_edges": "41",
+    "causal_graph_longest_path": "10"
   },
   {
     "name": "Familial Visceral Amyloidosis",
@@ -253037,7 +253053,8 @@ window.searchData = [
     "genes": [
       "HLA-DQB1",
       "CFH region / CFHR1-CFHR3 protective haplotype",
-      "C1GALT1"
+      "C1GALT1",
+      "SPRY2"
     ],
     "treatments": [
       "ACE inhibitors / ARBs",
@@ -253056,9 +253073,9 @@ window.searchData = [
     "page_url": "../pages/disorders/IgA_Nephropathy.html",
     "num_phenotypes": 10,
     "num_pathophysiology": 10,
-    "num_genes": 3,
+    "num_genes": 4,
     "num_treatments": 5,
-    "causal_graph_edges": "25",
+    "causal_graph_edges": "26",
     "causal_graph_longest_path": "10"
   },
   {
@@ -279707,7 +279724,8 @@ window.searchData = [
     ],
     "environmental": [],
     "biochemical": [
-      "Elevated lactate"
+      "Elevated lactate",
+      "Elevated GDF-15"
     ],
     "source_file": "Kearns-Sayre_Syndrome.yaml",
     "page_url": "../pages/disorders/Kearns-Sayre_syndrome.html",
@@ -302919,7 +302937,9 @@ window.searchData = [
       "Blood lactate",
       "Cerebrospinal fluid lactate",
       "Growth differentiation factor 15 (GDF-15)",
-      "Fibroblast growth factor 21 (FGF-21)"
+      "Fibroblast growth factor 21 (FGF-21)",
+      "Serum neurofilament light chain (NfL)",
+      "Circulating markers of NADH-reductive stress"
     ],
     "source_file": "MELAS_Syndrome.yaml",
     "page_url": "../pages/disorders/MELAS_Syndrome.html",
@@ -340368,7 +340388,8 @@ window.searchData = [
     "environmental": [],
     "biochemical": [
       "Intracellular ATP concentration",
-      "Complex V assembly intermediate and F1 subcomplex accumulation"
+      "Complex V assembly intermediate and F1 subcomplex accumulation",
+      "Low plasma citrulline"
     ],
     "source_file": "NARP_syndrome.yaml",
     "page_url": "../pages/disorders/NARP_syndrome.html",
@@ -379348,7 +379369,7 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 0,
     "num_treatments": 3,
-    "causal_graph_edges": "9",
+    "causal_graph_edges": "10",
     "causal_graph_longest_path": "4"
   },
   {
@@ -381873,7 +381894,8 @@ window.searchData = [
     ],
     "environmental": [],
     "biochemical": [
-      "Elevated lactate"
+      "Elevated lactate",
+      "Elevated GDF-15"
     ],
     "source_file": "Pearson_Syndrome.yaml",
     "page_url": "../pages/disorders/Pearson_syndrome.html",
@@ -515763,14 +515785,14 @@ window.searchMetrics = {
   "total_disorder_pages": 4654,
   "total_subtypes": 5743,
   "total_disorders_and_subtypes": 10397,
-  "total_unique_evidence_sources": 71164,
-  "total_unique_publications": 66216,
+  "total_unique_evidence_sources": 71176,
+  "total_unique_publications": 66228,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 326,
   "total_pathographs": 4649,
-  "total_unique_pathological_events": 30366,
+  "total_unique_pathological_events": 30368,
   "total_modules": 247,
-  "total_research_reports": 4752,
+  "total_research_reports": 4756,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 249
