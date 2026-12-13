@@ -1164,4 +1164,100 @@ function renderPathograph(containerId, data) {
     }
 
     layoutAndDraw();
+    /* The graph is drawn by an inline script partway down the page, so the
+       cards below it have not been parsed yet. Wait for them. */
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", addReturnButtons);
+    } else {
+        addReturnButtons();
+    }
+
+    /* -- Return to pathograph --
+       Each card that has a node in this graph gets a small button in its
+       top-right corner. It scrolls back up to the graph and highlights that
+       card's node, so a reader who jumped down from a tooltip can find their
+       place again. Cards with no node here get no button. */
+    function findNodeForCard(card) {
+        var name = card.getAttribute("data-dismech-node");
+        var type = canonicalKind(card.getAttribute("data-dismech-type"));
+        var fallback = null;
+        for (var i = 0; i < data.nodes.length; i++) {
+            var n = data.nodes[i];
+            if (n.id !== name) continue;
+            if (canonicalKind(n.node_type) === type) return n;
+            if (!fallback) fallback = n;
+        }
+        return fallback;
+    }
+
+    function addReturnButtons() {
+        var cards = document.querySelectorAll("[data-dismech-node]");
+        for (var i = 0; i < cards.length; i++) {
+            var card = cards[i];
+            if (card.querySelector(":scope > .pg-return, :scope > .pg-absent")) continue;
+            var node = findNodeForCard(card);
+            if (!node) {
+                /* The graph only draws items joined to it by a curated link.
+                   Say so, rather than leave the reader hunting for a button. */
+                var note = document.createElement("span");
+                note.className = "pg-absent";
+                note.textContent = "Not in pathograph";
+                note.title = "Not drawn in the pathograph: no curated causal link "
+                    + "connects this item to the rest of the graph yet.";
+                card.classList.add("has-pg-absent");
+                card.insertBefore(note, card.firstChild);
+                continue;
+            }
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "pg-return";
+            /* Most cards sit below the graph, but some sections come before
+               it, so the arrow points whichever way the graph actually is. */
+            var graphIsBelow = card.compareDocumentPosition(container) & Node.DOCUMENT_POSITION_FOLLOWING;
+            btn.textContent = (graphIsBelow ? "↓" : "↑") + " Pathograph";
+            btn.title = "Return to the pathograph";
+            btn.setAttribute("aria-label", "Return to " + node.id + " in the pathograph");
+            btn.addEventListener("click", (function(nodeId) {
+                return function(event) {
+                    /* The document-level click handler would otherwise unpin
+                       the node as soon as this click bubbles up to it. */
+                    event.stopPropagation();
+                    returnToNode(nodeId);
+                };
+            })(node.id));
+            card.classList.add("has-pg-return");
+            card.insertBefore(btn, card.firstChild);
+        }
+    }
+
+    /* The node may be drawn on its own, folded into a group, or hidden by a
+       legend checkbox. Return whichever drawn id stands for it. */
+    function drawnIdFor(nodeId) {
+        var node = nodeMap[nodeId];
+        if (node && !activeTypes.has(node.node_type)) {
+            var box = legendEl.querySelector('[data-type="' + CSS.escape(node.node_type) + '"] input');
+            if (box) { box.checked = true; box.dispatchEvent(new Event("change")); }
+        }
+        if (view.nodes.some(function(n) { return n.id === nodeId; })) return nodeId;
+        var group = (view.groups || []).filter(function(gn) {
+            return gn.members.some(function(m) { return m.id === nodeId; });
+        })[0];
+        return group ? group.id : null;
+    }
+
+    function returnToNode(nodeId) {
+        container.scrollIntoView({behavior: "smooth", block: "start"});
+        svg.call(zoom.transform, d3.zoomIdentity);
+        var drawnId = drawnIdFor(nodeId);
+        if (!drawnId) return;
+        hideTooltip();
+        pinnedNodeId = drawnId;
+        highlightNode(drawnId, true);
+        var nodeEl = nodesG.select('g[data-node-id="' + CSS.escape(drawnId) + '"]').node();
+        if (!nodeEl) return;
+        nodeEl.classList.remove("pg-return-pulse");
+        void nodeEl.getBoundingClientRect(); /* restart the animation on a repeat return */
+        nodeEl.classList.add("pg-return-pulse");
+        window.setTimeout(function() { nodeEl.classList.remove("pg-return-pulse"); }, 2500);
+    }
 }
