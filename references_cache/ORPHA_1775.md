@@ -43,6 +43,7 @@ A rare ectodermal dysplasia syndrome that often presents with the classic triad 
 
 | Symbol | Name | HGNC | Association |
 |---|---|---|---|
+| ACD | ACD shelterin complex subunit and telomerase recruitment factor | hgnc:25070 | Disease-causing germline mutation(s) in |
 | CTC1 | CST telomere replication complex component 1 | hgnc:26169 | Disease-causing germline mutation(s) in |
 | DKC1 | dyskerin pseudouridine synthase 1 | hgnc:2890 | Disease-causing germline mutation(s) in |
 | NHP2 | NHP2 ribonucleoprotein | hgnc:14377 | Disease-causing germline mutation(s) in |
@@ -143,12 +144,13 @@ A rare ectodermal dysplasia syndrome that often presents with the classic triad 
 | OMIM:613990 | Broader |
 | OMIM:615190 | Broader |
 | OMIM:616353 | Broader |
+| OMIM:616553 | Broader |
 | OMIM:620040 | Broader |
 | OMIM:620133 | Broader |
 | UMLS:C0265965 | Exact |
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=1775)
