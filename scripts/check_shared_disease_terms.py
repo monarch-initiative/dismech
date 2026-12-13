@@ -56,11 +56,12 @@ arguments.
 
 Relationship to ``just check-granularity``
 ------------------------------------------
-``scripts/check_granularity.py`` reports ``DUPLICATE_ANCHOR`` for infectious
-entries (all entries under ``--scope all``) when an entry shares a term and has
-no broadMatch (or legacy narrowMatch). That is report-only and weaker: it
-accepts a bare shared term as long as one entry in the group has the anchor
-predicate, and does not limit exact claims. This script is the gate.
+``scripts/check_granularity.py`` imports :func:`assess_group` and reports
+each finding it returns as ``DUPLICATE_ANCHOR``, so the two checks apply one
+rule (#16620). The difference is reach: ``DUPLICATE_ANCHOR`` covers infectious
+entries (all entries under ``--scope all``), has no baseline, and is
+report-only unless run with ``--strict``. This script is the gate. A change to
+the rule here changes ``DUPLICATE_ANCHOR`` too.
 
 Usage
 -----

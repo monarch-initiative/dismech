@@ -53,7 +53,7 @@ Multiple synostoses syndrome (MSS) is a rare developmental bone disorder charact
 | HP:0000405 | Conductive hearing impairment | Very frequent (99-80%) |
 | HP:0001156 | Brachydactyly | Very frequent (99-80%) |
 | HP:0001387 | Joint stiffness | Very frequent (99-80%) |
-| HP:0001597 | Abnormality of the nail | Occasional (29-5%) |
+| HP:0001597 | Abnormal nail morphology | Occasional (29-5%) |
 | HP:0004279 | Short palm | Very frequent (99-80%) |
 | HP:0007598 | Bilateral single transverse palmar creases | Frequent (79-30%) |
 | HP:0009773 | Symphalangism affecting the phalanges of the hand | Very frequent (99-80%) |
@@ -75,6 +75,6 @@ Multiple synostoses syndrome (MSS) is a rare developmental bone disorder charact
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=3237)
