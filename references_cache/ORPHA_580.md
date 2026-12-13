@@ -40,7 +40,7 @@ A lysosomal storage disease with multisystemic involvement leading to a massive 
 | 1-9 / 100 000 | Denmark | Point prevalence | PMID:18681890,EXPERT |
 | 1-9 / 1 000 000 | Denmark | Prevalence at birth | PMID:18681890,EXPERT |
 | 1-9 / 100 000 | Estonia | Prevalence at birth | PMID:22480138,EXPERT |
-| 1-9 / 1 000 000 | Europe | Point prevalence | INST |
+| 1-9 / 1 000 000 | Europe | Point prevalence | OTHER |
 | 1-9 / 1 000 000 | Europe | Prevalence at birth | ORPHANET |
 | 1-9 / 1 000 000 | Germany | Prevalence at birth | PMID:16435194,EXPERT |
 | 1-9 / 1 000 000 | Ireland | Prevalence at birth | PMID:9439667,EXPERT |
@@ -126,6 +126,7 @@ A lysosomal storage disease with multisystemic involvement leading to a massive 
 | HP:0008843 | Hip osteoarthritis | Occasional (29-5%) |
 | HP:0010535 | Sleep apnea | Frequent (79-30%) |
 | HP:0010656 | Abnormal epiphyseal ossification | Occasional (29-5%) |
+| HP:0011369 | Mongolian blue spot | Frequent (79-30%) |
 | HP:0011675 | Arrhythmia | Very rare (<4-1%) |
 | HP:0012185 | Constrictive median neuropathy | Occasional (29-5%) |
 | HP:0012471 | Thick vermilion border | Frequent (79-30%) |
@@ -154,6 +155,6 @@ A lysosomal storage disease with multisystemic involvement leading to a massive 
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=580)
