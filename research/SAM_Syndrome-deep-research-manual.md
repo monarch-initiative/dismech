@@ -185,14 +185,17 @@ starting in the early postnatal period (PMID:39644136). Additional features:
 - Allergy/immunology: multiple food allergies, markedly raised IgE (up to
   ~10,900 IU/ml), eosinophilia (PMID:23974871, PMID:26073755, PMID:36140582).
 - Gastrointestinal: eosinophilic oesophagitis, severe oesophageal reflux,
-  vomiting, diarrhoea, malabsorption, hypoalbuminaemia (PMID:23974871,
-  PMID:26073755, PMID:25041099).
+  vomiting, diarrhoea (PMID:23974871, PMID:26073755). Malabsorption and
+  hypoalbuminaemia are named only in a later report, as features of earlier
+  cases that its own patient lacked (PMID:25041099); no primary report
+  retrieved here documents them in a SAM patient, so they are not curated.
 - Infection: recurrent skin and respiratory infections, staphylococcal sepsis,
   severe herpes simplex in a DSP case (PMID:23974871, PMID:26073755,
   PMID:31037311).
 - Metabolic: perinatal hypernatraemia, metabolic wasting, low
   25-hydroxyvitamin D (PMID:23974871, PMID:36140582).
-- Other: developmental delay, microcephaly, minor cardiac defects (ventricular
+- Other: mild global developmental delay in the first DSP case
+  (PMID:26073755), microcephaly, minor cardiac defects (ventricular
   septal defect, pulmonary stenosis), brain lesions in a DSP case, dental and
   ophthalmic abnormalities (PMID:23974871, PMID:39644136, PMID:31037311,
   PMID:36140582); cardiomyopathy in DSP cases (PMID:31037311).
