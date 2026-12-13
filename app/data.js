@@ -223861,6 +223861,7 @@ window.searchData = [
       "Hemarthrosis",
       "Intramuscular Hematoma",
       "Persistent Bleeding After Trauma",
+      "Hemophilic Arthropathy",
       "Hypertension",
       "Intracranial hemorrhage",
       "Reduced bone mineral density"
@@ -223881,6 +223882,7 @@ window.searchData = [
       "HP:0005261",
       "HP:0012233",
       "HP:0001934",
+      "HP:0003040",
       "HP:0000822",
       "HP:0002170",
       "HP:0004349"
@@ -223901,7 +223903,7 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Hemophilia.yaml",
     "page_url": "../pages/disorders/Hemophilia.html",
-    "num_phenotypes": 6,
+    "num_phenotypes": 7,
     "num_pathophysiology": 6,
     "num_genes": 2,
     "num_treatments": 3,
@@ -308506,7 +308508,7 @@ window.searchData = [
     "num_pathophysiology": 14,
     "num_genes": 7,
     "num_treatments": 6,
-    "causal_graph_edges": "17",
+    "causal_graph_edges": "19",
     "causal_graph_longest_path": "4"
   },
   {
@@ -358051,7 +358053,8 @@ window.searchData = [
     ],
     "phenotypes": [
       "Total Leukonychia",
-      "Childhood Koilonychia"
+      "Childhood Koilonychia",
+      "Thin Nails"
     ],
     "phenotype_categories": [
       "Dermatologic"
@@ -358061,7 +358064,8 @@ window.searchData = [
     ],
     "phenotype_ids": [
       "HP:0001820",
-      "HP:0001598"
+      "HP:0001598",
+      "HP:0001816"
     ],
     "frequencies": [
       "VERY_FREQUENT"
@@ -358074,7 +358078,7 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Nonsyndromic_Congenital_Nail_Disorder_3.yaml",
     "page_url": "../pages/disorders/Nonsyndromic_Congenital_Nail_Disorder_3.html",
-    "num_phenotypes": 2,
+    "num_phenotypes": 3,
     "num_pathophysiology": 2,
     "num_genes": 1,
     "num_treatments": 0,
@@ -515621,8 +515625,8 @@ window.searchMetrics = {
   "total_disorder_pages": 4653,
   "total_subtypes": 5743,
   "total_disorders_and_subtypes": 10396,
-  "total_unique_evidence_sources": 71130,
-  "total_unique_publications": 66184,
+  "total_unique_evidence_sources": 71131,
+  "total_unique_publications": 66185,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 326,
   "total_pathographs": 4648,
