@@ -2,9 +2,9 @@
 provider: elicit
 model: Elicit Research Report
 cached: false
-start_time: '2026-12-12T19:02:23.644105'
-end_time: '2026-12-12T19:06:28.944306'
-duration_seconds: 245.3
+start_time: '2026-12-12T20:54:35.267504'
+end_time: '2026-12-12T21:02:43.857915'
+duration_seconds: 488.59
 template_file: templates/disease_pathophysiology_research_elicit.md
 template_sha: "bee10c0c4ca1a09cafc1fa7e9b94cd1af45dd93e"
 template_variables:
@@ -19,30 +19,34 @@ provider_config:
   max_retries: 3
   parameters:
     allowed_domains: []
-    max_search_papers: 50
-    max_extract_papers: 10
+    max_search_papers: 500
+    max_extract_papers: 40
+    map_pubmed_ids: true
     poll_interval: 30
     max_results: 20
     corpus: elicit
     search_mode: semantic
     type_tags: []
 provider_instance_url: https://elicit.com/api/v2
-provider_job_id: 5a46a71e-491a-4248-9626-e47de503be76
-provider_job_url: https://elicit.com/review/5a46a71e-491a-4248-9626-e47de503be76
+provider_job_id: 5acd4955-e373-4c2b-8a37-52af826c5b1a
+provider_job_url: https://elicit.com/review/5acd4955-e373-4c2b-8a37-52af826c5b1a
 run_metadata:
-  session_id: 5a46a71e-491a-4248-9626-e47de503be76
+  session_id: 5acd4955-e373-4c2b-8a37-52af826c5b1a
   title: Alcohol-Associated Liver Disease Mechanisms
-  max_search_papers: 50
-  max_extract_papers: 10
-citation_count: 10
+  max_search_papers: 500
+  max_extract_papers: 40
+  reference_count: 40
+  references_with_doi: 38
+  references_with_pmid: 36
+citation_count: 40
 reference_validation:
-  total_references: 8
-  verified: 8
+  total_references: 102
+  verified: 102
   not_found: 0
   unverifiable: 0
   confabulation_rate: 0.0
-  relevance_assessed: 8
-  on_topic: 0
+  relevance_assessed: 102
+  on_topic: 76
   validator_version: 0.8.0
 ---
 
@@ -55,100 +59,243 @@ What are the pathophysiological mechanisms of Alcohol-Associated Liver Disease (
 
 # Alcohol-Associated Liver Disease Mechanisms
 
-Alcohol-associated liver disease (ALD) arises from the hepatic metabolism of ethanol via alcohol dehydrogenase and CYP2E1, generating acetaldehyde and reactive oxygen species that directly injure hepatocytes through oxidative stress, endoplasmic reticulum stress, and mitochondrial dysfunction[L. Nagy et al., 2016; R. Teschke, 2019]. Ethanol simultaneously promotes hepatic steatosis — the earliest clinical manifestation — by inhibiting PPARα-mediated fat oxidation and activating SREBP-1-driven lipogenesis[Min You & D. Crabb, 2004; C. Surrenti & M. Galli, 2003]. Chronic alcohol use increases intestinal permeability, allowing gut-derived endotoxin (LPS) to reach the liver and activate Kupffer cells via TLR-4, triggering TNF-α release and amplifying innate immune-mediated inflammation[K. Nagata et al., 2007; L. N. Valenti et al., 2009; G. Szabo & J. Petrasek, 2017]. Additional immune contributions include complement activation, altered NK/NKT cell activity, inflammasome signaling, and adaptive immune responses[L. N. Valenti et al., 2009; G. Szabo & J. Petrasek, 2017]. Non-parenchymal cells — Kupffer cells, hepatic stellate cells, sinusoidal endothelial cells, and recruited macrophages — are activated by acetaldehyde, ROS, and endotoxins, driving fibrogenesis and progressive injury[R. Teschke, 2019; G. Szabo & J. Petrasek, 2017]. Disease progresses from steatosis through steatohepatitis, fibrosis, and cirrhosis to, in some cases, hepatocellular carcinoma, with progression influenced by duration and quantity of alcohol use, female sex, genetic polymorphisms in ethanol-metabolizing and immune-response genes, and preexisting liver disease[R. Teschke, 2019; C. Surrenti & M. Galli, 2003; J. Altamirano & R. Bataller, 2011].
+Alcohol-associated liver disease (ALD) arises from interconnected pathophysiological mechanisms spanning ethanol metabolism, lipid dysregulation, immune activation, epigenetic reprogramming, and multi-organ crosstalk. Ethanol oxidation by ADH and CYP2E1 generates toxic acetaldehyde and reactive oxygen species, while shifting the hepatic NAD+/NADH ratio to suppress SIRT1 and AMPK, thereby activating lipogenic programs including SREBP-1 and PPARγ–MGAT1[M. You & D. Crabb, 2004; J. Yu et al., 2016]. Steatosis is further driven by impaired PPARα-mediated fatty acid oxidation[Heng-Hong Li et al., 2014], brain insulin resistance increasing sympathetic-mediated adipose lipolysis[Chunxue Zhou et al., 2023], and gut-derived ammonia synergizing with ethanol to promote ATF4-dependent de novo lipogenesis[Qing Song et al., 2023]. Gut-derived LPS activates Kupffer cells via TLR4–NF-κB signaling to release proinflammatory cytokines[M. Neuman et al., 2015; K. Nagata et al., 2007], while infiltrating monocyte-derived macrophages are proinflammatory and profibrotic[Kyo Sasaki et al., 2024; Ao Ren et al., 2023], and genetically validated causal risk proteins TREML2 and MMP12 localize to these myeloid populations[Qing-Yi Zhou et al., 2025]. Adaptive immune changes include enrichment of tissue-resident GZMK+ CD4+ T cells in fibrotic zones[Chao Gao et al., 2024] and expansion of cholinergic T cells with an anergy-like phenotype[Alexander J. Knights et al., 2026]. Alcohol broadly remodels the epigenome through altered histone modifications, DNA methylation, and miRNA expression, with TGFβ1-driven HNF4α dysfunction impairing hepatocellular synthetic and metabolic capacity in alcoholic hepatitis[J. Argemí et al., 2019; N. Osna, 2018]. Cellular senescence increases with disease progression and is partially reversed upon resolution[Daniel Rodrigo-Torres et al., 2025], with the activin A–ActRII–p21 axis identified as a druggable senescence pathway neutralized by FSTL3[G. Álvarez-Sola et al., 2026]. Genetic susceptibility involves polymorphisms in ALDH2, ADH1B, PNPLA3, TM6SF2, CYP2E1, and other loci[R. Balakrishnan et al., 2022]. Hepatic stellate cells drive fibrosis through TGF-β signaling and ethanol-induced epigenomic remodeling[A. Page et al., 2014; M. Neuman et al., 2015].
 
-Despite extensive mechanistic understanding, effective targeted therapies remain limited[B. Gao & R. Bataller, 2011; J. Altamirano & R. Bataller, 2011]. Alcohol abstinence and corticosteroids are still the clinical mainstays[B. Gao & R. Bataller, 2011]. Single-target anti-inflammatory strategies such as anti-TNF therapy have failed, likely because inflammatory mediators also support hepatocyte regeneration and antimicrobial defense[Ming-Jiang Xu et al., 2017; L. Nagy et al., 2016]. Current and experimental approaches therefore target multiple mechanisms simultaneously, including gut-barrier restoration (probiotics, fecal microbiota transplantation), cytokine modulation (anakinra, recombinant IL-22), immune-cell mobilization (G-CSF), and PPARα agonism[Ming-Jiang Xu et al., 2017; Min You & D. Crabb, 2004; G. Szabo & J. Petrasek, 2017]. The emerging consensus favors a parallel multi-hit model of ALD pathogenesis rather than a simple sequential framework, which has direct implications for therapeutic design[G. Szabo & J. Petrasek, 2017; R. Teschke, 2019].
+Despite extensive mechanistic understanding, no targeted pharmacotherapy has reached clinical approval; standard treatment remains abstinence, nutritional support, and corticosteroids for severe disease[B. Gao & R. Bataller, 2011; B. Gao & R. Bataller, 2011]. Promising preclinical targets include ALDH2 activation[Wei Zhong et al., 2014], ALOX15 inhibition[Wen-Lian Zhang et al., 2017], ACSL4 inhibition via dronedarone[Ran Duan et al., 2026], ASK1 blockade[Miaomiao Wu et al., 2022], SIRT7 inhibition[Zhiqiang Wang et al., 2024], MAP3K1 inhibition[Sukanta Das et al., 2021], nicotinamide for senescence suppression[Naheemat Modupeola Gold et al., 2025], and repurposing of clinical-stage activin A–ActRII pathway therapeutics such as garetosmab, sotatercept, and bimagrumab[G. Álvarez-Sola et al., 2026]. The convergence of multiple pathways on steatosis and inflammation, the context-dependent roles of immune cell subsets, and the contribution of gut-liver and adipose-liver axes collectively explain why single-target interventions have shown limited clinical efficacy and support the rationale for combination therapeutic strategies[Ming-Jiang Xu et al., 2017].
 
 # Results
 
 ## Characteristics of Included Studies
 
-All ten sources are review articles summarizing the pathogenesis of alcohol-associated liver disease (ALD). None report primary interventional data with enrolled participants, though several catalogue ongoing or completed clinical trials. The table below summarizes key characteristics.
+Forty sources were included in this review, encompassing narrative and systematic reviews, preclinical animal and in vitro studies, translational studies combining human samples with experimental models, computational modeling, and multi-omics analyses. The table below summarizes their key characteristics.
 
-| Study | Full text retrieved? | Study Type | Focus |
+| Study | Full text retrieved? | Study Type | Focus Area |
 |----|----|----|----|
-| B. Gao & R. Bataller, 2011 | Yes | Review article | ALD pathogenesis and new therapeutic targets |
-| L. Nagy et al., 2016 | Yes | Narrative review | Linking pathogenic mechanisms to clinical phenotypes |
-| Min You & D. Crabb, 2004 | No | Not stated; minireview | Molecular mechanisms of alcoholic fatty liver |
-| Ming-Jiang Xu et al., 2017 | Yes | Review article | Targeting inflammation for ALD treatment |
-| K. Nagata et al., 2007 | Yes | Review article | Common mechanisms in alcoholic and non-alcoholic steatohepatitis |
-| R. Teschke, 2019 | Yes | Systematic literature review | Mechanistic aspects and clinical relevance of ALD |
-| J. Altamirano & R. Bataller, 2011 | No | Narrative review | ALD pathogenesis and new therapy targets |
-| G. Szabo & J. Petrasek, 2017 | Yes | Literature review (PubMed, 1980–2016) | Gut–liver axis and sterile signals in ALD |
-| L. N. Valenti et al., 2009 | No | Not stated | Immunopathogenesis of alcoholic and nonalcoholic steatohepatitis |
-| C. Surrenti & M. Galli, 2003 | No | Not stated | Molecular mechanisms of alcohol-induced liver injury |
+| B. Gao & R. Bataller, 2011 | Yes | Narrative review | ALD pathogenesis overview and therapeutic targets |
+| N. Osna, 2018 | No | Review | Epigenetic regulation in ALD |
+| Daniel Rodrigo-Torres et al., 2025 | No | Longitudinal clinical trial biopsy analysis with in vitro model | Cellular senescence in alcohol-associated hepatitis |
+| Wei Zhong et al., 2014 | No | Preclinical mouse and cell study | ALDH2 activation by Alda-1 in ALD |
+| J. Argemí et al., 2019 | Yes | Human translational study with in vitro and animal experiments | HNF4α-dependent gene expression and TGFβ1 in AH |
+| M. You & D. Crabb, 2004 | No | Experimental mechanistic study (cells and mice) | SREBP-1 and AMPK in alcoholic fatty liver |
+| Kyo Sasaki et al., 2024 | No | Experimental mouse study with scRNA-seq and KC ablation | Kupffer cell diversity and hepatocyte differentiation in ALD |
+| Wen-Lian Zhang et al., 2017 | Yes | Preclinical mouse and cell study | ALOX15/13-HODE pathway in ALD |
+| G. Álvarez-Sola et al., 2026 | No | Integrative translational study (human proteomics, mouse models, organoids) | FSTL3–activin A–ActRII axis in ALD |
+| Ran Duan et al., 2026 | Yes | Preclinical experimental study with public dataset analysis | ACSL4 and γ-GC–PTP4A1–MAPK–NF-κB in ALD |
+| Jing Ma et al., 2022 | Yes | Translational study (human liver samples and mouse model) | Neutrophil phenotypes and NCF1-dependent ROS in SAH |
+| Heng-Hong Li et al., 2014 | Yes | Controlled animal feeding experiment | PPARα and mitochondrial metabolism in ALD |
+| Chao Gao et al., 2024 | No | Comparative observational human scRNA-seq study | Intrahepatic immune cell profiling in ALD |
+| J. Colmenero et al., 2007 | No | Comparative observational study | Candidate gene expression and disease severity in AH |
+| J. Yu et al., 2016 | Yes | Controlled animal and cell experiments | SIRT1–PPARγ–MGAT1 axis in alcoholic steatosis |
+| A. Page et al., 2014 | No | Experimental mechanistic laboratory study | Epigenetic modifications in hepatic stellate cells |
+| Zhiqiang Wang et al., 2024 | No | Preclinical experimental study (knockout mice and cells) | SIRT7–NF-κB–CCL2 in myeloid cells in ALD |
+| Sukanta Das et al., 2021 | No | Preclinical experimental mouse study | Multiomics of ALD injury and resolution; Map3k1 |
+| Miaomiao Wu et al., 2022 | Yes | Preclinical study with human sample comparison | CREG1 and ASK1–JNK/p38 in ALD |
+| Chunxue Zhou et al., 2023 | No | Experimental animal study (multiple rodent models) | Brain–SNS–adipose tissue axis in alcoholic steatosis |
+| Qing Song et al., 2023 | No | Preclinical mouse and cell study with human blood samples | Gut-derived ammonia and ATF4-dependent lipogenesis |
+| Ligang Cao et al., 2023 | Yes | Randomized, controlled animal experiment with scRNA-seq | Single-cell transcriptome profiling of short-term ALD |
+| Alexander J. Knights et al., 2026 | Yes | Controlled in vivo mouse experiment with scRNA-seq | Cholinergic T cell signaling in alcohol-induced liver stress |
+| Qing-Yi Zhou et al., 2025 | Yes | Multi-stage MR, scRNA-seq, and mouse validation study | Causal protein drivers of ALD (TREML2, MMP12, PLA2R1, MAX) |
+| Ao Ren et al., 2023 | Yes | Single-center observational scRNA-seq study | Innate cell dysregulation in alcoholic liver cirrhosis |
+| Kai-Xuan Zhou et al., 2026 | Yes | Review of preclinical studies | Natural products targeting ALD pathways |
+| M. Neuman et al., 2015 | Yes | Narrative review | Cytokines and immune signaling in ALD |
+| R. Balakrishnan et al., 2022 | Yes | Systematic review | Genetic mutations associated with ALD |
+| Naheemat Modupeola Gold et al., 2025 | No | Preclinical mouse intervention study | Cellular senescence and senolytic/senomorphic therapy in ALD |
+| L. Ciuclan et al., 2008 | No | Experimental laboratory and transgenic mouse study | TGF-β effects on alcohol metabolism and hepatocyte injury |
+| P. Ramadori et al., 2023 | No | Controlled experimental mouse study | Cyclin E1 and alcohol metabolism |
+| Jichen Li et al., 2025 | No | Preclinical experimental study (mice and cells) | CCL11 in ALD pathogenesis |
+| Leila Shafaghati et al., 2017 | No | Computational modeling study | Systems biology of ALD: TLR4, NF-κB, MAPK, apoptosis |
+| L. Nagy et al., 2016 | Yes | Narrative review | ALD mechanisms and treatment implications |
+| Min You & D. Crabb, 2004 | No | Review (minireview) | Molecular mechanisms of alcoholic fatty liver |
+| Ming-Jiang Xu et al., 2017 | Yes | Narrative review | Inflammation-targeting therapies in ALD |
+| K. Nagata et al., 2007 | Yes | Narrative review | Innate immunity and oxidative stress in steatohepatitis |
+| P. Mandrekar, 2011 | Yes | Concise review | Epigenetic regulation in ALD |
+| Hui Gao et al., 2024 | Yes | Comprehensive review | Cell-to-cell and organ-to-organ crosstalk in ALD |
+| Hideto Kawaratani et al., 2017 | Yes | Narrative review | Inflammation and fibrosis in ALD: therapeutic strategies |
 
-All sources are narrative or non-systematic reviews, with the exception of Teschke (2019), which describes a systematic literature search[R. Teschke, 2019]. Four sources were available only as abstracts[Min You & D. Crabb, 2004; J. Altamirano & R. Bataller, 2011; L. N. Valenti et al., 2009; C. Surrenti & M. Galli, 2003]. No source reports a primary measured outcome or endpoint[B. Gao & R. Bataller, 2011; L. Nagy et al., 2016; K. Nagata et al., 2007; R. Teschke, 2019; J. Altamirano & R. Bataller, 2011; G. Szabo & J. Petrasek, 2017; L. N. Valenti et al., 2009; C. Surrenti & M. Galli, 2003], although Xu et al. (2017) catalogues primary outcomes from registered clinical trials, including MELD score change, survival at various time points, and circulating LPS levels[Ming-Jiang Xu et al., 2017].
+Of the 40 sources, 20 had full texts retrieved and 20 were available as abstracts only. Thirteen sources are narrative or systematic reviews synthesizing existing evidence on ALD pathogenesis and treatment. The remaining 27 are primary research or translational studies, the majority of which are preclinical (mouse models and cell-based experiments), with several incorporating human tissue analyses or multi-omics approaches. Only one source explicitly describes randomization in its animal protocol[Ligang Cao et al., 2023]. Study designs range from single-cell RNA sequencing and Mendelian randomization to computational network modeling and longitudinal clinical trial biopsy analyses.
 
 ## Thematic Analysis
 
-### Ethanol Metabolism, Oxidative Stress, and Redox Changes
+### Ethanol Metabolism, Aldehyde Toxicity, and Redox Perturbation
 
-A foundational mechanism described across sources is the hepatic metabolism of ethanol itself. Ethanol is oxidized to acetaldehyde via alcohol dehydrogenase (ADH) and the cytochrome P450 2E1 (CYP2E1) component of the microsomal ethanol-oxidizing system (MEOS)[R. Teschke, 2019]. The resulting shift in the hepatic NADH/NAD+ redox potential was traditionally considered the primary driver of impaired fatty acid oxidation and tricarboxylic acid cycle activity[Min You & D. Crabb, 2004]. CYP2E1 induction by ethanol is highlighted as a central source of reactive oxygen species (ROS) and lipid peroxidation[K. Nagata et al., 2007; R. Teschke, 2019]. In addition, acetaldehyde and other aldehydes generated during ethanol oxidation form protein adducts that activate intracellular signaling pathways modulating collagen synthesis and inflammatory responses[C. Surrenti & M. Galli, 2003]. Together, oxidative stress, ER stress, and mitochondrial dysfunction are described as key mechanisms of direct hepatocyte injury[L. Nagy et al., 2016; B. Gao & R. Bataller, 2011].
+A foundational mechanism of ALD is the metabolic processing of ethanol and the resulting generation of toxic intermediates and redox imbalance. Ethanol is oxidized primarily by alcohol dehydrogenase (ADH) and cytochrome P450 2E1 (CYP2E1) to acetaldehyde, which is further metabolized by aldehyde dehydrogenase (ALDH)[B. Gao & R. Bataller, 2011]. Chronic alcohol exposure leads to CYP2E1 induction, promoting reactive oxygen species (ROS) generation and oxidative stress[K. Nagata et al., 2007]. In a mouse model, 8 weeks of alcohol feeding caused hepatic ALDH2 dysfunction and aldehyde accumulation, while pharmacological activation of ALDH2 by Alda-1 accelerated acetaldehyde clearance, reversed steatosis, and attenuated ER stress and apoptosis[Wei Zhong et al., 2014]. Acetaldehyde and 4-hydroxynonenal directly inactivated transcription factors and induced ER stress and apoptosis in liver cells[Wei Zhong et al., 2014].
 
-### Lipid Accumulation and Steatosis
+Ethanol metabolism lowers the hepatic NAD+/NADH ratio, which traditionally was understood to inhibit fatty acid oxidation and tricarboxylic acid (TCA) cycle reactions[Min You & D. Crabb, 2004]. This redox perturbation also suppresses sirtuin family members, particularly SIRT1, increasing PPARγ acetylation and transcriptional activity, which drives lipogenic gene expression including MGAT1[J. Yu et al., 2016]. SIRT1-transgenic mice were protected from alcoholic steatosis, and hepatic MGAT1 knockdown reduced liver triglycerides by 42%[J. Yu et al., 2016]. In parallel, ethanol inhibits AMP-activated protein kinase (AMPK) activity and protein levels, contributing to SREBP-1 activation and increased lipogenic gene expression[M. You & D. Crabb, 2004; Min You & D. Crabb, 2004].
 
-Hepatic steatosis is consistently identified as the earliest stage of ALD[B. Gao & R. Bataller, 2011; R. Teschke, 2019; J. Altamirano & R. Bataller, 2011]. Beyond redox-driven inhibition of fatty acid oxidation[Min You & D. Crabb, 2004], ethanol impairs the DNA-binding and transcription-activating properties of peroxisome proliferator-activated receptor alpha (PPARα), thereby reducing fat oxidation[Min You & D. Crabb, 2004; C. Surrenti & M. Galli, 2003]. Simultaneously, ethanol activates sterol regulatory element binding protein 1 (SREBP-1), inducing lipogenic enzyme expression[Min You & D. Crabb, 2004; C. Surrenti & M. Galli, 2003]. Additional contributing factors include inhibition of AMP-dependent protein kinase, reduced plasma adiponectin, and increased hepatic TNF-α[Min You & D. Crabb, 2004]. These transcriptional and metabolic derangements collectively favor fat accumulation in hepatocytes.
+TGF-β further modulates ethanol metabolism by downregulating ADH1 expression through the ALK5/Smad pathway, potentially increasing the body burden of ethanol and favoring oxidative-stress-generating metabolic routes such as MEOS[L. Ciuclan et al., 2008]. CYP2E1 was found to be downregulated in AH livers[J. Colmenero et al., 2007], while Cyp21A1 (involved in glucocorticoid production and oxidative stress) was induced by TGF-β[L. Ciuclan et al., 2008].
 
-### Gut–Liver Axis: Endotoxin, Microbiome, and Barrier Dysfunction
+Cyclin E1, traditionally viewed as a cell-cycle regulator, was found to have an unexpected role in hepatocyte alcohol metabolism: its deficiency worsened ethanol-induced steatosis and liver damage and altered ADH and ALDH1/2 expression, independent of Cdk2 function[P. Ramadori et al., 2023]. This discovery broadens the set of genes implicated in alcohol-metabolism capacity beyond classic metabolic enzymes.
 
-A major theme across the literature is the role of the gut–liver axis. Chronic alcohol use increases intestinal permeability ("gut leakage"), allowing translocation of bacterial products, particularly lipopolysaccharide (LPS/endotoxin), into the portal circulation[R. Teschke, 2019; G. Szabo & J. Petrasek, 2017; K. Nagata et al., 2007]. Gut-derived endotoxin activates Kupffer cells through Toll-like receptor 4 (TLR-4), triggering release of TNF-α and other proinflammatory cytokines[K. Nagata et al., 2007; L. N. Valenti et al., 2009; B. Gao & R. Bataller, 2011]. Alcohol-related changes in the intestinal microbiome and metabolome further amplify this process[G. Szabo & J. Petrasek, 2017]. Szabo and Petrasek (2017) propose a multiple parallel-hit model in which gut-derived microbial signals synergize with liver-derived sterile signals (damage-associated molecular patterns) to drive hepatic inflammation[G. Szabo & J. Petrasek, 2017]. Valenti et al. (2009) add that LPS and fatty acids activate Kupffer cells via TLR-4 in both alcoholic and nonalcoholic steatohepatitis, suggesting shared immunopathogenic pathways[L. N. Valenti et al., 2009].
+Genetic polymorphisms in ALDH2, ADH1B, CYP2E1, and other metabolic genes have been identified as candidate risk factors for ALD susceptibility[R. Balakrishnan et al., 2022], underscoring that inter-individual variation in ethanol metabolism influences disease development.
 
-### Innate and Adaptive Immunity
+### Lipid Metabolism Dysregulation and Steatosis
 
-Activation of the innate immune system is a recurrent theme across nearly all sources. Kupffer cell activation by endotoxin and ROS leads to production of TNF-α and other proinflammatory mediators, which are central to disease progression[K. Nagata et al., 2007; B. Gao & R. Bataller, 2011; C. Surrenti & M. Galli, 2003]. The inflammasome has been identified as a key integrator of inflammatory signals in ALD[G. Szabo & J. Petrasek, 2017]. Complement activation further contributes to immune-mediated injury[L. N. Valenti et al., 2009]. Beyond innate immunity, alterations in natural killer (NK) and NKT cell number and activity, as well as activation of adaptive immune responses, are described[L. N. Valenti et al., 2009]. Inflammatory pathways can synergize; however, inflammation is not purely detrimental, as it also supports liver regeneration and antimicrobial defense. For example, neutrophils damage hepatocytes yet simultaneously aid regeneration and bacterial clearance, complicating therapeutic strategies based on broad immunosuppression[Ming-Jiang Xu et al., 2017].
+Hepatic steatosis is the earliest and most common response to heavy alcohol use[Min You & D. Crabb, 2004] and is considered a key initiating event in ALD pathogenesis[Chunxue Zhou et al., 2023]. Multiple converging mechanisms drive fat accumulation.
 
-### Cell Types and Tissues Involved
+Ethanol activates SREBP-1 and induces lipogenic enzymes, increasing hepatic triglyceride content[M. You & D. Crabb, 2004]. AMPK inhibition mediates at least part of this SREBP-regulated lipogenesis[M. You & D. Crabb, 2004; Jing Ma et al., 2022]. PPARα plays a protective role by enhancing mitochondrial fatty acid β-oxidation, TCA cycle function, and electron transport chain activity in response to alcohol; Ppara-null mice showed markedly worse steatosis, triglyceride and bile acid accumulation, and fibrogenesis[Heng-Hong Li et al., 2014]. PPARα agonism reversed fatty liver even during continued ethanol consumption[Min You & D. Crabb, 2004].
 
-ALD pathogenesis involves both parenchymal and non-parenchymal liver cells. Hepatocytes sustain direct metabolic injury from ethanol, acetaldehyde, ROS, and ER stress[L. Nagy et al., 2016; R. Teschke, 2019]. Non-parenchymal cells activated by acetaldehyde, ROS, and endotoxins include Kupffer cells (resident liver macrophages), hepatic stellate cells (HSCs), and liver sinusoidal endothelial cells (LSECs)[R. Teschke, 2019]. Infiltrating macrophages recruited from the circulation make contributions distinct from those of resident Kupffer cells[G. Szabo & J. Petrasek, 2017]. Stellate cell activation drives fibrogenesis, while Kupffer cell–derived cytokines propagate inflammation. The balance among autophagy, cellular stress responses, apoptosis, and necroptosis in hepatocytes determines the extent of liver injury[L. Nagy et al., 2016].
+A novel extra-hepatic axis contributes to steatosis: alcohol-induced brain insulin resistance through PTP1b upregulation increases sympathetic outflow and adipose tissue lipolysis, driving increased lipid flux to the liver[Chunxue Zhou et al., 2023]. Inhibiting PTP1b centrally, reducing sympathetic outflow, or blocking adipose lipolysis ameliorated steatosis, while β3-adrenergic stimulation or restraint stress worsened it[Chunxue Zhou et al., 2023].
 
-### Disease Progression and Clinical Phenotypes
+Gut-derived ammonia further promotes steatosis by enhancing ethanol catabolism and acetyl-CoA formation, synergizing with ethanol to increase hepatocyte fat accumulation through ER stress- and GCN2-dependent ATF4 activation of de novo lipogenesis[Qing Song et al., 2023]. Rifaximin ameliorated these pathological changes in mice[Qing Song et al., 2023].
 
-ALD encompasses a spectrum from simple steatosis through alcoholic steatohepatitis, alcoholic hepatitis, fibrosis, cirrhosis, and, in some cases, hepatocellular carcinoma (HCC)[B. Gao & R. Bataller, 2011; J. Altamirano & R. Bataller, 2011; R. Teschke, 2019]. These stages may overlap rather than occurring strictly sequentially[L. Nagy et al., 2016]. Teschke (2019) conceptualizes progression as a five-hit sequence linking initial lipid accumulation to steatohepatitis, hepatitis, fibrosis/cirrhosis, and rarely HCC, though the author cautions that many mechanistic proposals remain tentative for human disease[R. Teschke, 2019]. Nagata et al. (2007) frame progression from steatosis to steatohepatitis using a two-hit model, with oxidative stress (CYP2E1 induction) and TNF-α as leading second-hit candidates[K. Nagata et al., 2007]. Clinical risk factors for progression include prolonged daily alcohol use (typically more than a decade), female sex, genetic predisposition, and preexisting liver disease[R. Teschke, 2019]. Genetic factors contributing to susceptibility include polymorphisms in ethanol-metabolizing enzymes and in genes governing inflammatory and immune responses[C. Surrenti & M. Galli, 2003].
+The ALOX15/13-HODE circuit represents another lipotoxic pathway: chronic alcohol feeding upregulated ALOX15 through linoleic acid, increasing hepatic 13-HODE, which induced oxidative stress, ER stress, disrupted lipid metabolism, and apoptosis; ALOX15 knockout and pharmacological inhibition alleviated injury[Wen-Lian Zhang et al., 2017]. ACSL4 was identified as a pathogenic driver in alcohol consumption; hepatocyte Acsl4 ablation mitigated lipid accumulation and inflammation via elevated γ-GC-mediated antioxidant defense and suppression of PTP4A1–MAPK–NF-κB signaling[Ran Duan et al., 2026].
 
-### Epigenetic, MicroRNA, and Emerging Molecular Features
+Single-cell transcriptomic profiling confirmed that hepatocytes are among the most affected cell types in short-term alcohol exposure, with prominent changes in lipid metabolism, oxidative stress, and energy metabolism[Ligang Cao et al., 2023].
 
-More recent studies have implicated epigenetic modifications, microRNAs (miRNAs), and stem cell biology in ALD pathogenesis[B. Gao & R. Bataller, 2011]. MicroRNAs are also discussed in the context of inflammatory mediators and potential therapeutic targets[Ming-Jiang Xu et al., 2017]. These features add additional layers of regulation to the established metabolic, oxidative, and immune mechanisms.
+### Innate Immunity, Inflammation, and the Gut-Liver Axis
 
-### Therapeutic Targets and Current or Experimental Treatments
+Inflammation is a central driver of ALD progression from steatosis to steatohepatitis, fibrosis, and cirrhosis[Ming-Jiang Xu et al., 2017]. The gut-liver axis is a well-established upstream trigger: alcohol increases gut permeability, promoting translocation of bacterial lipopolysaccharide (LPS) and other microbial products into the portal circulation[M. Neuman et al., 2015; K. Nagata et al., 2007; Hui Gao et al., 2024]. LPS activates Kupffer cells through TLR4–MyD88–NF-κB signaling, promoting release of proinflammatory cytokines including TNF-α[M. Neuman et al., 2015; K. Nagata et al., 2007; Hideto Kawaratani et al., 2017]. Computational network modeling identified TLR4, NF-κB, MAPK, and apoptosis as four major crosstalking signaling pathways in ALD[Leila Shafaghati et al., 2017].
 
-| Therapeutic Category | Targets or Agents | Mechanistic Rationale | Source(s) |
+Kupffer cells exhibit functional heterogeneity. In a Western diet alcohol mouse model, Kupffer cells were predicted to be largely noninflammatory and antifibrotic, while infiltrating monocytes/macrophages were proinflammatory and profibrotic[Kyo Sasaki et al., 2024]. Selective Kupffer cell ablation during alcohol exposure produced a liver failure phenotype with loss of hepatocyte differentiation markers, underscoring their role in maintaining hepatocyte function[Kyo Sasaki et al., 2024]. In alcoholic cirrhosis, a fibrosis-associated M1 macrophage population differentiating from circulating monocytes was identified, alongside expanded mucosal-associated invariant T (MAIT) cells within the fibrotic niche[Ao Ren et al., 2023]. Expanded APOE+ macrophage and FCGR3B+ monocyte subsets were also observed in ALD[Chao Gao et al., 2024].
+
+Neutrophils are implicated in severe alcoholic hepatitis (SAH), but their role is nuanced. SAH livers displayed two immune-infiltration phenotypes: a neutrophil-high, CD8-low pattern associated with higher MELD scores and ALT but less fibrosis, and an inverse pattern[Jing Ma et al., 2022]. Myeloid-specific deletion of Ncf1, which controls neutrophilic ROS production, abolished ethanol-induced hepatic inflammation and steatosis by releasing inhibition of AMPK and miR-223[Jing Ma et al., 2022]. Inflammatory pathways can synergize, but inflammation also supports liver regeneration and antimicrobial defense; neutrophils can damage hepatocytes while simultaneously aiding repair, so broad suppression may be counterproductive[Ming-Jiang Xu et al., 2017].
+
+Several specific chemokines and cytokines have been implicated. SIRT7 promotes macrophage CCL2 secretion through NF-κB p65 activation, mediating monocyte recruitment; myeloid Sirt7 knockout or SIRT7 inhibition reduced alcohol-induced injury and inflammation[Zhiqiang Wang et al., 2024]. CCL11 was upregulated by ethanol in hepatocytes, and its knockout or receptor antagonism attenuated ALD[Jichen Li et al., 2025]. IL-6 and IL-10 are described as hepatoprotective cytokines, with IL-6 activating STAT3 and inducing protective gene expression[Hideto Kawaratani et al., 2017]. Higher levels of multiple inflammatory markers were associated with more advanced disease and distinguished compensated from decompensated cirrhosis[M. Neuman et al., 2015].
+
+Mendelian randomization and multi-omics validation identified TREML2 and MMP12, sourced principally from hepatic macrophages and monocytes, as causal risk-increasing proteins, while PLA2R1 (hepatocyte-derived) and MAX were protective; in ethanol-fed mice, hepatic expression changes recapitulated these predicted directions[Qing-Yi Zhou et al., 2025].
+
+### Adaptive Immune Responses
+
+ALD livers showed a significant accumulation of CD4+ T cells, exceeding CD8+ T-cell prevalence, in contrast to metabolic dysfunction-associated steatotic liver disease and healthy livers; NK and γδT cell infiltration was reduced[Chao Gao et al., 2024]. A tissue-resident, terminal-effector GZMK+ CD4+ T cell subset was enriched in ALD livers, confirmed in an independent cohort, and found mainly within fibrotic zones, suggesting a potential role in disease progression[Chao Gao et al., 2024].
+
+Alcohol feeding also expanded hepatic cholinergic immune cells, with T cells constituting a substantial fraction[Alexander J. Knights et al., 2026]. Cholinergic T cells showed increased acetylcholine signaling and an anergy-like transcriptional state; CD4 T cells specifically suppressed cholesterol biosynthesis in part through reduced Srebf2, while CD8 T cells adopted a cytotoxic activation program[Alexander J. Knights et al., 2026]. This cholinergic T cell response has been proposed as an adaptive mechanism restraining liver injury, though its protective role remains to be established[Alexander J. Knights et al., 2026].
+
+### Epigenetic Mechanisms
+
+Epigenetic dysregulation is increasingly recognized as a major contributor to ALD pathogenesis. Alcohol alters histone acetylation, phosphorylation, and methylation; DNA methylation; and miRNA expression[N. Osna, 2018; P. Mandrekar, 2011]. These modifications are induced in part by alcohol-generated oxidative stress and result in altered transcriptional machinery recruitment and abnormal gene expression[N. Osna, 2018; P. Mandrekar, 2011]. Chromatin and miRNA alterations contribute to immune cell dysfunction and inflammatory cytokine production, including NF-κB-dependent miRNA-155 induction, which increases TNF-α mRNA stability[P. Mandrekar, 2011; N. Osna, 2018].
+
+AH livers exhibit profound changes in DNA methylation and chromatin remodeling, particularly affecting HNF4α-dependent gene expression[J. Argemí et al., 2019]. TGFβ1 drives HNF4α P2 promoter use, resulting in defective metabolic and synthetic hepatocyte functions[J. Argemí et al., 2019]. Ethanol directly stimulates global chromatin changes in hepatic stellate cells (HSCs), inducing MLL1 (a H3K4 methyltransferase) and its active-chromatin mark H3K4me3 at profibrogenic gene promoters, with 41 gene loci showing enrichment of both MLL1 and H3K4me3[A. Page et al., 2014].
+
+Enzymes mediating histone acetylation (histone acetyltransferases, HDACs, and sirtuins) and DNA methylation (DNMTs) are themselves dysregulated by alcohol, amplifying the epigenetic cascade[N. Osna, 2018; P. Mandrekar, 2011].
+
+### Cellular Senescence
+
+Cellular senescence has emerged as a novel pathogenic mechanism in ALD. Senescence markers and pathways were increasingly expressed in hepatocytes as ALD progressed toward alcoholic hepatitis (AH); this was partially reversed following AH resolution[Daniel Rodrigo-Torres et al., 2025]. Two senescence-associated protein complexes — cytochrome c oxidase and the proteasome — were identified as potential senescence-induction mechanisms[Daniel Rodrigo-Torres et al., 2025]. Ethanol directly induced senescence in a metabolism-dependent manner in vitro[Daniel Rodrigo-Torres et al., 2025].
+
+Alcohol and its metabolite acetaldehyde induce senescence and the senescence-associated secretory phenotype (SASP), contributing to liver injury[Naheemat Modupeola Gold et al., 2025]. In ALD mice, the senomorphic NAD+ precursor nicotinamide (NAM) suppressed senescence and SASP and protected against injury, while the senolytic ABT263 cleared senescent cells and reduced liver triglyceride but raised plasma ALT and triglyceride[Naheemat Modupeola Gold et al., 2025]. NAM upregulated Sirt1 and downregulated DNA damage markers, potentially offering a safer therapeutic approach than senolytic clearance[Naheemat Modupeola Gold et al., 2025].
+
+The FSTL3–activin A–ActRII axis intersects with senescence: ethanol-stimulated hepatocyte activin A signals through ActRII to induce p21 (a senescence effector), and this pathway is neutralized by FSTL3 secreted from activated stellate cells[G. Álvarez-Sola et al., 2026].
+
+### Hepatocellular Dysfunction and Cell Death
+
+Hepatocyte injury and death are hallmarks of ALD. Ethanol damages hepatocytes through oxidative stress, ER stress, and mitochondrial dysfunction; the balance among autophagy, apoptosis, and necroptosis determines the extent of injury[L. Nagy et al., 2016]. ER stress and apoptosis are downstream consequences of aldehyde accumulation[Wei Zhong et al., 2014] and ALOX15/13-HODE pathway activation[Wen-Lian Zhang et al., 2017].
+
+Stress kinase signaling is a central mediator: CREG1 protects against ALD by inhibiting the ASK1–JNK/p38 pathway, and its hepatocyte-specific deletion exacerbated ethanol-induced injury, apoptosis, steatosis, and inflammation; ASK1 inhibition reversed these effects[Miaomiao Wu et al., 2022]. MAP3K1 was identified by multiomics integration as a key gene driving ALD pathogenesis; its inhibition protected mice from ALD[Sukanta Das et al., 2021].
+
+TGFβ1-driven use of the fetal HNF4α P2 promoter impairs hepatocellular metabolic and synthetic functions, contributing to the hepatocellular failure characteristic of AH[J. Argemí et al., 2019]. AH patients exhibited profound hepatocellular dysfunction, advanced fibrosis, and severe portal hypertension[J. Colmenero et al., 2007]. Genes encoding fibrogenesis mediators, inflammatory cytokines, apoptosis regulators, and NADPH oxidase components were upregulated in AH, with TIMP-1, growth-related oncogene alpha, and dual oxidases 1 and 2 correlating with histologic severity[J. Colmenero et al., 2007].
+
+### Fibrosis, Cirrhosis, and Hepatic Stellate Cell Activation
+
+Hepatic stellate cells (HSCs) are the primary source of fibrotic extracellular matrix (ECM) in ALD[M. Neuman et al., 2015; Hideto Kawaratani et al., 2017]. TGF-β from activated Kupffer and stellate cells drives stellate-cell activation and collagen deposition[M. Neuman et al., 2015]. Ethanol directly stimulated HSC transdifferentiation and increased expression of profibrogenic and ECM genes including elastin, through global epigenomic remodeling[A. Page et al., 2014]. Infiltrating monocytes/macrophages were predicted to be more profibrotic than resident Kupffer cells[Kyo Sasaki et al., 2024], and a fibrosis-associated M1 macrophage population expanding from circulating monocytes was identified in alcoholic cirrhosis[Ao Ren et al., 2023].
+
+HSC activation also intersects with angiogenesis: HSCs contribute to angiogenesis in fibrosis, and anti-angiogenic therapy was described as potentially effective in preventing fibrosis progression[Hideto Kawaratani et al., 2017].
+
+Activated HSCs were identified as the cellular source of FSTL3, which serves a protective, anti-senescence function by neutralizing the activin A–ActRII–p21 axis[G. Álvarez-Sola et al., 2026]. This highlights the dual role of stellate cells — as both fibrogenic effectors and sources of protective counterregulatory signals.
+
+### Organ-to-Organ Crosstalk
+
+Beyond the well-characterized gut-liver axis involving microbial LPS translocation[M. Neuman et al., 2015; K. Nagata et al., 2007; Hui Gao et al., 2024], additional inter-organ communication pathways have been identified. Gut dysbiosis and increased intestinal permeability promote microbial translocation, exacerbating hepatic inflammation[Hui Gao et al., 2024]. Gut-derived ammonia overproduction synergizes with ethanol to promote hepatic lipogenesis via the ATF4 pathway[Qing Song et al., 2023]. The bacterial genus Alistipes and the metabolite glycyl-L-leucine increased at peak ALD injury and decreased during resolution[Sukanta Das et al., 2021].
+
+The adipose-liver axis is also relevant: adipokines and free fatty acids from adipose tissue exacerbate hepatic steatosis and inflammation in the context of alcohol consumption[Hui Gao et al., 2024]. Brain insulin resistance driving sympathetic-mediated adipose lipolysis represents a brain–SNS–adipose tissue–liver axis contributing to steatosis[Chunxue Zhou et al., 2023].
+
+Extracellular vesicles (EVs) serve as mediators of intercellular communication both within and beyond the liver, transferring microRNAs and proteins that modulate immune responses, fibrogenesis, and lipid metabolism[Hui Gao et al., 2024].
+
+### Genetic Susceptibility
+
+A systematic review of candidate genetic variants identified polymorphisms in RASGRF2, ALDH2, NFE2L2, ADH1B, PNPLA3, DRD2, MTHFR, TM6SF2, IL1B, CYP2E1, and MBOAT7 as associated with ALD[R. Balakrishnan et al., 2022]. These genes implicate alcohol and acetaldehyde metabolism, antioxidant and inflammatory responses, and lipid handling in disease progression through steatosis, steatohepatitis, fibrosis, and cirrhosis[R. Balakrishnan et al., 2022]. Notably, polymorphisms in liver-enriched transcription factors including HNF4α were not associated with AH development, suggesting that epigenetic rather than genetic variation drives transcription-factor dysfunction in AH[J. Argemí et al., 2019].
+
+Mendelian randomization identified four genetically validated causal proteins: TREML2 and MMP12 as risk factors, and PLA2R1 and MAX as protective factors, with myeloid-cell inflammation and matrix remodeling balanced against hepatocyte homeostatic functions[Qing-Yi Zhou et al., 2025].
+
+### Therapeutic Targets and Experimental Interventions
+
+The table below summarizes molecular targets and experimental interventions identified across studies, organized by the pathophysiological mechanism they address.
+
+| Mechanism Targeted | Target / Intervention | Key Finding | Model |
 |----|----|----|----|
-| Alcohol cessation and supportive care | Abstinence; nutritional support (1.5 g protein/kg/day); rehabilitation referral | Removes the primary etiologic trigger | Gao & Bataller 2011; Altamirano & Bataller 2011; Teschke 2019 |
-| Corticosteroids | Prednisolone for severe AH, response assessed at 7 days | Anti-inflammatory | Gao & Bataller 2011; Xu et al. 2017 |
-| Pentoxifylline | Pentoxifylline for severe AH when corticosteroids are contraindicated | TNF-α inhibition | Gao & Bataller 2011 |
-| Anti-TNF agents | Studied but not recommended due to adverse effects | Direct TNF-α blockade | Gao & Bataller 2011; Nagy et al. 2016 |
-| Gut-barrier and microbiome | Lactobacillus rhamnosus GG; fecal microbiota transplantation; hyperimmune bovine colostrum with anti-LPS antibodies; rifaximin; probiotics; TLR4 antagonists | Reduce microbial translocation and endotoxin-driven inflammation | Xu et al. 2017; Gao & Bataller 2011; Szabo & Petrasek 2017 |
-| Antibiotics | Vancomycin, gentamycin, meropenem; ciprofloxacin; amoxicillin | Gut microbial decontamination and infection control | Xu et al. 2017 |
-| Cytokine and inflammasome modulators | Anakinra (IL-1 receptor antagonist); rilonacept; recombinant IL-22-Fc | IL-1 blockade; IL-22-mediated hepatocyte protection | Xu et al. 2017; Gao & Bataller 2011 |
-| Immune-cell mobilization | G-CSF (with or without NAC); mycophenolate mofetil | Hepatocyte regeneration; immunomodulation | Xu et al. 2017 |
-| PPARα agonists | Unspecified PPARα agonist reversed fatty liver in ethanol-fed mice | Restores fat-oxidation gene expression | You & Crabb 2004 |
-| CXC chemokines, osteopontin, TNFRSF12A | Identified as translational targets from patient samples | Inflammatory and fibrogenic signaling | Altamirano & Bataller 2011; Gao & Bataller 2011 |
-| Other agents studied | SAMe; N-acetylcysteine (combined with corticosteroids); silymarin; vitamin E; oxandrolone; propylthiouracil | Antioxidant, anti-inflammatory, or anabolic effects | Gao & Bataller 2011 |
-| Liver transplantation | For decompensated ALD; proposed rescue for severe AH nonresponders after 6-month abstinence | Replacement of irreversibly damaged organ | Gao & Bataller 2011 |
+| Aldehyde toxicity | ALDH2 activation (Alda-1) | Reversed steatosis, ER stress, and apoptosis | Mouse (8-week feeding) |
+| Lipogenesis (SREBP-1/AMPK) | AMPK pathway | Ethanol inhibited AMPK, activating SREBP-1 and lipogenic genes | Mouse and cells |
+| Lipogenesis (PPARγ/MGAT1) | MGAT1 knockdown | 42% reduction in liver triglycerides | Mouse (adenoviral) |
+| Lipogenesis (PPARγ/SIRT1) | SIRT1 overexpression | Protection from alcoholic steatosis | Transgenic mouse |
+| Fatty acid oxidation | PPARα agonism | Reversed fatty liver despite continued ethanol | Mouse |
+| Mitochondrial metabolism | PPARα | Induced β-oxidation, TCA, and ETC; Ppara-null mice had worse steatosis and fibrosis | Mouse (up to 6 months) |
+| Lipotoxicity (ALOX15) | ALOX15 KO / PD146176 | Prevented oxidative stress, ER stress, and liver damage | Mouse; inhibitor 10 mg/kg/day |
+| Lipid metabolism (ACSL4) | Hepatocyte Acsl4 ablation / dronedarone | Mitigated lipid accumulation and inflammation via γ-GC | Mouse (Gao-Binge); dronedarone 50–100 mg/kg |
+| Gut-derived ammonia | Rifaximin | Blunted ER stress, ATF4 activation, and lipogenesis | Mouse (5 weeks) |
+| Brain–SNS–adipose axis | PTP1b inhibitor (intracerebral) | Ameliorated steatosis | Rat |
+| Inflammation (NF-κB/CCL2) | Myeloid SIRT7 KO / inhibitor 40569 | Reduced liver injury and inflammation | Mouse |
+| Inflammation (CCL11) | CCL11 KO / CCR3 inhibitor | Attenuated ALD | Mouse |
+| Inflammation (NCF1-ROS) | Myeloid Ncf1 deletion | Abolished ethanol-induced inflammation and steatosis | Mouse (chronic-plus-binge) |
+| Stress kinases (ASK1) | ASK1 inhibitor (GS-4997) | Reversed exacerbated injury in CREG1-deficient mice | Mouse (Gao-binge); 3 mg/kg/day IP |
+| MAP3K1 signaling | MAP3K1 inhibition | Protected mice from ALD | Mouse |
+| Activin A–ActRII–p21 | FSTL3 / garetosmab / sotatercept / bimagrumab | Each phenocopied FSTL3's protective effect | Mouse and human organoids |
+| Cellular senescence | Nicotinamide (NAM) | Suppressed senescence and SASP; protected liver | Mouse |
+| Cellular senescence | ABT263 (senolytic) | Cleared senescent cells; reduced liver TG but raised plasma ALT | Mouse |
+| Causal proteins (MR-validated) | TREML2, MMP12 (risk); PLA2R1, MAX (protective) | Genetically validated with concordant mouse expression | Human genetics + mouse |
+| Multiple pathways | Natural products (quercetin, berberine, glycyrrhizic acid, others) | Preclinical efficacy targeting oxidative stress, inflammation, lipid metabolism, autophagy, gut microbiota | In vitro and in vivo (review) |
+| Inflammation (clinical) | Corticosteroids, pentoxifylline, anakinra, IL-22-Fc, G-CSF, FMT, antibiotics, others | Various clinical trials with survival endpoints | Human clinical trials |
 
-A consistent observation across reviews is that single-target anti-inflammatory strategies — particularly anti-TNF agents — have failed to show net clinical benefit, likely because inflammatory pathways also support hepatocyte regeneration and antimicrobial defense[Ming-Jiang Xu et al., 2017; L. Nagy et al., 2016]. Szabo and Petrasek (2017) explicitly argue that multiple pathobiological mechanisms may need to be targeted simultaneously, as no single dominant pathogenic pathway has been identified[G. Szabo & J. Petrasek, 2017]. Xu et al. (2017) similarly advocate combination treatment for severe ALD[Ming-Jiang Xu et al., 2017]. Despite advances in mechanistic understanding, corticosteroids and alcohol abstinence remain the clinical mainstays, essentially unchanged for decades[B. Gao & R. Bataller, 2011; J. Altamirano & R. Bataller, 2011].
+The most striking finding across these studies is that despite the identification of numerous promising preclinical targets, no targeted pharmacotherapy for ALD has reached clinical approval[B. Gao & R. Bataller, 2011; Ran Duan et al., 2026]. Current standard of care remains abstinence, nutritional support, and corticosteroids for severe AH[B. Gao & R. Bataller, 2011]. Anti-TNF agents were studied but are not recommended due to adverse effects[B. Gao & R. Bataller, 2011; L. Nagy et al., 2016], and single-cytokine blockade has generally not proved effective[L. Nagy et al., 2016]. Clinical trials testing G-CSF, IL-22-Fc, rilonacept, anakinra with pentoxifylline and zinc, FMT, and antibiotics have been registered or conducted, with primary endpoints including MELD score change, survival at various time points, and safety[Ming-Jiang Xu et al., 2017].
+
+The FSTL3–activin A–ActRII axis is notable for its potential for drug repurposing, as three clinical-stage therapeutics (garetosmab, sotatercept, bimagrumab) each reproduced FSTL3's protective effects[G. Álvarez-Sola et al., 2026]. Dronedarone was identified as a novel ACSL4-targeting compound with efficacy in the Gao-Binge model[Ran Duan et al., 2026].
 
 ## Synthesis
 
-The ten reviewed sources converge on a broadly consistent model of ALD pathogenesis in which ethanol metabolism generates toxic intermediates (acetaldehyde, ROS) that directly damage hepatocytes, while gut-derived endotoxin and altered microbiome composition activate innate immune responses — principally through TLR-4 signaling in Kupffer cells — to amplify hepatic inflammation[K. Nagata et al., 2007; R. Teschke, 2019; G. Szabo & J. Petrasek, 2017; L. N. Valenti et al., 2009]. Steatosis arises from both redox-driven impairment of fatty acid oxidation and transcriptional activation of lipogenesis via SREBP-1 and inhibition of PPARα[Min You & D. Crabb, 2004; C. Surrenti & M. Galli, 2003]. Disease progression from steatosis to steatohepatitis, fibrosis, and cirrhosis reflects cumulative injury involving oxidative stress, immune activation, stellate cell fibrogenesis, and hepatocyte death pathways[L. Nagy et al., 2016; R. Teschke, 2019].
+The pathophysiology of ALD is characterized by remarkable mechanistic complexity and multi-level interactions. Several apparent tensions in the literature can be resolved by recognizing context-dependent roles of specific cell types and pathways.
 
-One area of conceptual evolution across the literature is how progression is modeled. Earlier sources describe a two-hit framework — steatosis as the first hit and oxidative stress or TNF-α as the second[K. Nagata et al., 2007] — whereas more recent reviews favor multi-hit or parallel-hit models that accommodate overlapping stages and synergistic signals from both gut-derived microbial and liver-derived sterile danger signals[G. Szabo & J. Petrasek, 2017; R. Teschke, 2019]. This shift in framing has practical implications: it underscores why therapies targeting a single pathway (e.g., anti-TNF monotherapy) have been insufficient, and why combination strategies addressing gut barrier integrity, inflammation, and hepatocyte regeneration simultaneously are now being explored[Ming-Jiang Xu et al., 2017; G. Szabo & J. Petrasek, 2017].
+A key example is the dual role of macrophage populations. Resident Kupffer cells are largely anti-inflammatory and critical for maintaining hepatocyte differentiation; their ablation paradoxically worsened liver function during alcohol exposure[Kyo Sasaki et al., 2024]. In contrast, infiltrating monocyte-derived macrophages are proinflammatory and profibrotic[Kyo Sasaki et al., 2024; Ao Ren et al., 2023], and myeloid-derived TREML2 and MMP12 were genetically validated as causal risk factors[Qing-Yi Zhou et al., 2025]. This distinction has direct therapeutic implications: targeting infiltrating monocytes/macrophages rather than indiscriminately suppressing all macrophage function may be necessary. Similarly, neutrophilic inflammation can be pathogenic through NCF1-dependent ROS[Jing Ma et al., 2022], yet neutrophils also support antimicrobial defense and regeneration[Ming-Jiang Xu et al., 2017], which explains why broad anti-inflammatory strategies have shown limited clinical success.
 
-The lack of effective targeted therapies despite decades of mechanistic research[B. Gao & R. Bataller, 2011; J. Altamirano & R. Bataller, 2011] may partly reflect the dual role of inflammatory mediators: neutrophils and cytokines damage hepatocytes but also promote regeneration and infection clearance[Ming-Jiang Xu et al., 2017]. Additionally, most mechanistic evidence derives from animal models or in vitro systems that do not fully recapitulate human ALD[J. Altamirano & R. Bataller, 2011; R. Teschke, 2019], limiting translational confidence. Genetic susceptibility, including polymorphisms in ethanol-metabolizing and immune-response genes[C. Surrenti & M. Galli, 2003], and clinical modifiers such as sex and comorbid liver disease[R. Teschke, 2019], further contribute to inter-individual heterogeneity that complicates therapeutic development. The clinical trials currently catalogued target a range of these mechanisms — from fecal microbiota transplantation and IL-22 supplementation to G-CSF-mediated hepatocyte regeneration[Ming-Jiang Xu et al., 2017] — reflecting the field's move toward multi-target intervention informed by the parallel-hit model of ALD pathogenesis.
+The convergence of multiple pathways on common nodes helps explain why single-target interventions have not translated effectively. Steatosis, for instance, arises from SREBP-1 activation via AMPK inhibition[M. You & D. Crabb, 2004], PPARγ-driven MGAT1 induction[J. Yu et al., 2016], impaired PPARα-mediated fat oxidation[Heng-Hong Li et al., 2014], adipose lipolysis driven by brain–SNS signaling[Chunxue Zhou et al., 2023], and gut-derived ammonia enhancing de novo lipogenesis[Qing Song et al., 2023]. Addressing only one of these inputs may be insufficient if the others remain active, supporting the rationale for combination treatment approaches in severe ALD[Ming-Jiang Xu et al., 2017].
+
+Epigenetic mechanisms provide a unifying layer: alcohol-induced chromatin remodeling, histone modifications, DNA methylation changes, and miRNA dysregulation globally alter gene expression across hepatocytes, stellate cells, and immune cells[N. Osna, 2018; J. Argemí et al., 2019; A. Page et al., 2014; P. Mandrekar, 2011]. The finding that HNF4α dysfunction in AH is epigenetically rather than genetically driven[J. Argemí et al., 2019] suggests that epigenetic interventions could potentially restore hepatocellular function. Nicotinamide, through Sirt1 upregulation, represents one such approach bridging epigenetic regulation and senescence suppression[Naheemat Modupeola Gold et al., 2025].
+
+The temporal dimension of disease progression also reconciles apparently discrepant findings. Cellular senescence markers increase as ALD progresses toward AH and partially reverse upon resolution[Daniel Rodrigo-Torres et al., 2025], while inflammatory and senescence pathways decline and hepatocyte-marker expression increases following AH resolution[Daniel Rodrigo-Torres et al., 2025]. This temporal pattern indicates that early intervention targeting senescence may limit AH severity[Daniel Rodrigo-Torres et al., 2025], whereas at later stages, fibrosis-associated macrophage and MAIT cell expansion dominate[Ao Ren et al., 2023], requiring different therapeutic approaches.
+
+The gut-liver and adipose-liver axes introduce systemic contributors that can modulate hepatic injury regardless of local hepatic interventions. Gut-derived ammonia[Qing Song et al., 2023], LPS[M. Neuman et al., 2015; K. Nagata et al., 2007], and dysbiosis-associated metabolites[Sukanta Das et al., 2021] represent upstream amplifiers, while adipose-derived lipids and adipokines exacerbate steatosis and inflammation[Hui Gao et al., 2024; Chunxue Zhou et al., 2023]. This multi-organ involvement helps explain why liver-directed monotherapies have been insufficient and why interventions such as rifaximin[Qing Song et al., 2023], probiotics, or FMT[Ming-Jiang Xu et al., 2017] that modulate the gut-liver axis are under investigation.
+
+In sum, ALD pathophysiology operates through interacting tiers: ethanol metabolism and redox perturbation generate proximal hepatocyte injury; lipid metabolism dysregulation produces steatosis through multiple convergent pathways; innate and adaptive immune responses amplify inflammation and can either protect or damage depending on context; epigenetic reprogramming globally alters gene expression; cellular senescence contributes to hepatocellular failure; and organ-to-organ crosstalk sustains and exacerbates hepatic injury. The most promising therapeutic directions appear to involve targets at pathway convergence points (such as FSTL3–activin A–ActRII[G. Álvarez-Sola et al., 2026], ASK1[Miaomiao Wu et al., 2022], or ACSL4[Ran Duan et al., 2026]), combination approaches addressing multiple mechanistic tiers simultaneously[Ming-Jiang Xu et al., 2017], and drug repurposing of clinical-stage agents[G. Álvarez-Sola et al., 2026].
 
 ## References
 
-1. B. Gao, & R. Bataller. (2011). Alcoholic Liver Disease: Pathogenesis and New Therapeutic Targets. Gastroenterology. https://doi.org/10.1053/j.gastro.2011.09.002
-2. L. Nagy, Wen-Xing Ding, G. Cresci, Paramananda Saikia, & V. Shah. (2016). Linking Pathogenic Mechanisms of Alcoholic Liver Disease With Clinical Phenotypes. Gastroenterology. https://doi.org/10.1053/j.gastro.2016.02.035
-3. Min You, & D. Crabb. (2004). Recent Advances in Alcoholic Liver Disease.
-4. Ming-Jiang Xu, Zhou Zhou, R. Parker, & B. Gao. (2017). Targeting inflammation for the treatment of alcoholic liver disease,. Pharmacology and Therapeutics. https://doi.org/10.1016/j.pharmthera.2017.06.007
-5. K. Nagata, Hiroyuki Suzuki, & S. Sakaguchi. (2007). Common pathogenic mechanism in development progression of liver injury caused by non-alcoholic or alcoholic steatohepatitis.. Journal of Toxicological Sciences. https://doi.org/10.2131/JTS.32.453
-6. R. Teschke. (2019). Alcoholic Liver Disease: Current Mechanistic Aspects with Focus on Their Clinical Relevance. Biomedicines. https://doi.org/10.3390/biomedicines7030068
-7. J. Altamirano, & R. Bataller. (2011). Alcoholic liver disease: pathogenesis and new targets for therapy. Nature Reviews Gastroenterology &Hepatology. https://doi.org/10.1038/nrgastro.2011.134
-8. G. Szabo, & J. Petrasek. (2017). Gut–liver axis and sterile signals in the development of alcoholic liver disease. Alcohol and Alcoholism. https://doi.org/10.1093/alcalc/agx025
-9. L. N. Valenti, Anna Ludovica Fracanzani, & S. Fargion. (2009). The immunopathogenesis of alcoholic and nonalcoholic steatohepatitis: two triggers for one disease?. Seminars in Immunopathology. https://doi.org/10.1007/s00281-009-0152-9
-10. C. Surrenti, & M. Galli. (2003). Molecular mechanisms of alcohol-induced liver injury. An Update.. Minerva Gastroenterologica e Dietologica
+1. PMID:21920463 B. Gao, & R. Bataller. (2011). Alcoholic Liver Disease: Pathogenesis and New Therapeutic Targets. Gastroenterology. https://doi.org/10.1053/j.gastro.2011.09.002 PMCID:PMC3214974
+2. N. Osna. (2018). Epigenetic regulation in alcoholic liver disease.
+3. PMID:40122595 Daniel Rodrigo-Torres, A. M. Kilpatrick, Sofía Ferreira-González, R. Aird, Stephen R. Atkinson, Victoria L. Gadd, Tak Y. Man, L. Tyson, G. Dhondalay, N. Vergis, G. Arteel, M. Thursz, L. Martínez-Gili, & S. Forbes. (2025). Longitudinal paired liver biopsies and transcriptome profiling in alcohol-associated hepatitis reveal dynamic changes in cellular senescence. Gut. https://doi.org/10.1136/gutjnl-2024-334094 PMCID:PMC12331437
+4. PMID:25543082 Wei Zhong, Wen-Lian Zhang, Qiong Li, G. Xie, Qian Sun, Xiu-Hua Sun, Xiaobing Tan, Xin-Guo Sun, Wei Jia, & Zhan-Xiang Zhou. (2014). Pharmacological activation of aldehyde dehydrogenase 2 reverses alcohol-induced hepatic steatosis and cell death in mice. Journal of Hepatology. https://doi.org/10.1016/j.jhep.2014.12.022 PMCID:PMC7949737
+5. PMID:31311938 J. Argemí, M. Latasa, Stephen R. Atkinson, I. Blokhin, Veronica L. Massey, Joel P. Gue, J. Cabezas, J. Lozano, D. V. Van Booven, Aaron W. Bell, Sheng Cao, Lawrence A. Vernetti, J. Arab, M. Ventura-Cots, L. Edmunds, C. Fondevila, P. Stärkel, L. Dubuquoy, A. Louvet, Gemma Òdena, J. L. Gomez, T. Aragón, J. Altamirano, J. Caballería, M. Jurczak, D. Taylor, C. Berasain, C. Wahlestedt, S. Monga, M. Morgan, P. Sancho-Bru, P. Mathurin, S. Furuya, C. Lackner, I. Rusyn, Vijay H. Shah, M. Thursz, J. Mann, M. Ávila, & R. Bataller. (2019). Defective HNF4alpha-dependent gene expression as a driver of hepatocellular failure in alcoholic hepatitis. Nature Communications. https://doi.org/10.1038/s41467-019-11004-3 PMCID:PMC6635373
+6. PMID:15670664 M. You, & D. Crabb. (2004). Molecular mechanisms of alcoholic fatty liver: role of sterol regulatory element-binding proteins.. Alcohol. https://doi.org/10.1016/J.ALCOHOL.2004.07.004
+7. PMID:38687563 Kyo Sasaki, S. Rooge, S. Gunewardena, Janice Averilla Hintz, Priyanka Ghosh, Isabel Aranzazu Pulido Ruiz, Kyle M. Yuquimpo, Michael Schonfeld, Heer Meta, H. Stevenson, O. Saldarriaga, E. Arroyave, Irina Tikhanovich, Ann L. Wozniak, & S. Weinman. (2024). Kupffer cell diversity maintains liver function in alcohol-associated liver disease. Hepatology. https://doi.org/10.1097/HEP.0000000000000918 PMCID:PMC11616785
+8. PMID:28827690 Wen-Lian Zhang, Wei Zhong, Qian Sun, Xin-Guo Sun, & Zhan-Xiang Zhou. (2017). Hepatic overproduction of 13-HODE due to ALOX15 upregulation contributes to alcohol-induced liver injury in mice. Scientific Reports. https://doi.org/10.1038/s41598-017-02759-0 PMCID:PMC5567196
+9. PMID:43020651 G. Álvarez-Sola, N. Arghiani, Kai-Hua Liu, Angela R. Shih, Emma Butler, J. Luther, Esperance A. K. Schaefer, Melissa L. Brown, Wei Zhang, Zhao-Li Sun, A. Cameron, R. Chung, Sudha B. Biddinger, A. Mullen, & R. Goodman. (2026). The Alcohol-Induced Hepatic Secretome Identifies the FSTL3-Activin A-ActRII Axis as a Therapeutic Target in Alcohol-Related Liver Disease. Gut. https://doi.org/10.1136/gutjnl-2026-340224 PMCID:PMC13794085
+10. PMID:42072080 Ran Duan, Xin-Yi Wang, Xue Zhou, Jing Ding, Zhi-Sen Yang, Zhilin Li, Yue-Yue Wang, Jia-Xin Yu, & Jing-Jing Duan. (2026). Hepatic ACSL4 Loss Boosts Endogenous Gamma-Glutamylcysteine to Alleviate Alcoholic Liver Disease. Antioxidants. https://doi.org/10.3390/antiox15040438 PMCID:PMC13113857
+11. PMID:35838051 Jing Ma, A. Guillot, Zhi-Hong Yang, B. Mackowiak, Seonghwan Hwang, Ogyi Park, Brandon J. Peiffer, A. Ahmadi, Luma Melo, Praveen Kusumanchi, N. Huda, R. Saxena, Yong He, Yukun Guan, D. Feng, P. Sancho-Bru, Meng-Wei Zang, A. Cameron, R. Bataller, F. Tacke, Zhao-Li Sun, S. Liangpunsakul, & Bin Gao. (2022). Distinct histopathological phenotypes of severe alcoholic hepatitis suggest different mechanisms driving liver injury and failure. Journal of Clinical Investigation. https://doi.org/10.1172/JCI157780 PMCID:PMC9282929
+12. PMID:24773203 Heng-Hong Li, John B. Tyburski, Yi-Wen Wang, S. Strawn, Bo-Hyun Moon, B. Kallakury, F. Gonzalez, & A. Fornace. (2014). Modulation of fatty acid and bile acid metabolism by PPARα protects against alcoholic liver disease. Alcoholism: Clinical and Experimental Research. https://doi.org/10.1111/acer.12424 PMCID:PMC4047177
+13. PMID:39349248 Chao Gao, Shiguan Wang, Xiaoyu Xie, P. Ramadori, Xin-Ying Li, Xiao-Yu Liu, Xu Ding, Jin-Yuan Liang, Bowen Xu, Yawei Feng, Xueying Tan, Haoran Wang, Yan Zhang, Hai-Yan Zhang, Ting-Guo Zhang, Ping Mi, Shiyang Li, Cui-Juan Zhang, De-Tian Yuan, M. Heikenwalder, & Peng Zhang. (2024). Single-cell Profiling of Intrahepatic Immune Cells Reveals an Expansion of Tissue-resident Cytotoxic CD4+ T Lymphocyte Subset Associated With Pathogenesis of Alcoholic-associated Liver Diseases. Cellular and Molecular Gastroenterology and Hepatology. https://doi.org/10.1016/j.jcmgh.2024.101411 PMCID:PMC11719870
+14. PMID:17258719 J. Colmenero, R. Bataller, P. Sancho-Bru, P. Bellot, R. Miquel, M. Moreno, P. Jares, J. Bosch, V. Arroyo, J. Caballería, & P. Ginés. (2007). Hepatic expression of candidate genes in patients with alcoholic hepatitis: correlation with disease severity.. Gastroenterology. https://doi.org/10.1053/J.GASTRO.2006.12.036
+15. PMID:27404390 J. Yu, Su-Jin Song, A. Kim, Yoonjeong Choi, Jo Woon Seok, H. Kim, Y. Lee, K. Lee, & Jae-woo Kim. (2016). Suppression of PPARγ-mediated monoacylglycerol O-acyltransferase 1 expression ameliorates alcoholic hepatic steatosis. Scientific Reports. https://doi.org/10.1038/srep29352 PMCID:PMC4941543
+16. PMID:25457206 A. Page, Pier P. Paoli, S. Hill, R. Howarth, Raymond P. Wu, S. Kweon, J. French, S. White, H. Tsukamoto, D. Mann, & J. Mann. (2014). Alcohol Directly Stimulates Epigenetic Modifications in Hepatic Stellate Cells. Journal of Hepatology. https://doi.org/10.1016/j.jhep.2014.09.033 PMCID:PMC4629846
+17. PMID:39746506 Zhiqiang Wang, Gao-Shuang Liang, Jinying Peng, Yiying Gu, Xiangwen Zhang, Cong Ding, Tingzi Yu, & Zhuan Li. (2024). SIRT7 Promotes Alcohol Associated Liver Injury via Modulating Myeloid Cell CCL2 Secretion through NF-κB Signaling Pathway.. American Journal of Pathology. https://doi.org/10.1016/j.ajpath.2024.12.006
+18. PMID:34558855 Sukanta Das, Xiaodong Ge, Hui Han, Romain Désert, Zhuo-Lun Song, Dipti Athavale, Wei Chen, H. Gaskell, D. Lantvit, G. Guzman, & N. Nieto. (2021). The Integrated “Multiomics” Landscape at Peak Injury and Resolution From Alcohol‐Associated Liver Disease. Hepatology Communications. https://doi.org/10.1002/hep4.1793 PMCID:PMC8710802
+19. PMID:35280676 Miaomiao Wu, Fan Yin, Xiaoli Wei, Rui-Xue Ren, Chong-qing Chen, Meng-Min Liu, Ruyu Wang, Liu Yang, Ruiqian Xie, Shan-Yue Jiang, Ziming Wang, R. Liu, Wentao Xu, Xuefu Wang, Jing Li, & Hua Wang. (2022). Hepatocyte-specific deletion of cellular repressor of E1A-stimulated genes 1 exacerbates alcohol-induced liver injury by activating stress kinases. International Journal on Biological Sciences. https://doi.org/10.7150/ijbs.67852 PMCID:PMC8898367
+20. PMID:37777008 Chunxue Zhou, Henry H. Ruiz, Li Ling, Giulia Maurizi, Kenichi Sakamoto, Claudia G. Liberini, Ling Wang, Adrien T. Stanley, H. E. Eğritağ, Sofia M. Sanz, Claudia Lindtner, Mary A. Butera, & C. Buettner. (2023). Sympathetic overdrive and unrestrained adipose lipolysis drive alcohol-induced hepatic steatosis in rodents. Molecular Metabolism. https://doi.org/10.1016/j.molmet.2023.101813 PMCID:PMC10590866
+21. PMID:37995805 Qing Song, Chueh-Lung Hwang, Yanhui Li, Jun Wang, Jooman Park, S. M. Lee, Zhao-Li Sun, Jun Sun, Ying-Lin Xia, N. Nieto, J. Córdoba-Chacón, Yu-Wei Jiang, Xiao-Bing Dou, & Zhenyuan Song. (2023). Gut-derived ammonia contributes to alcohol-related fatty liver development via facilitating ethanol metabolism and provoking ATF4-dependent de novo lipogenesis activation. Metabolism: Clinical and Experimental. https://doi.org/10.1016/j.metabol.2023.155740 PMCID:PMC11905506
+22. PMID:36901774 Ligang Cao, Di Wu, Lin Qin, Dao-Peng Tan, Qingjie Fan, Xiaohuan Jia, Mengting Yang, Ting-Ting Zhou, Cheng-Cheng Feng, Yan-Liu Lu, & Yu-Qi He. (2023). Single-Cell RNA Transcriptome Profiling of Liver Cells of Short-Term Alcoholic Liver Injury in Mice. International Journal of Molecular Sciences. https://doi.org/10.3390/ijms24054344 PMCID:PMC10002329
+23. PMID:42817970 Alexander J. Knights, Shan-Shan Liu, Evan J. Kim, & Jun Wu. (2026). Hepatic cholinergic T cell signaling mediates an adaptive response to alcohol-induced liver stress. bioRxiv. https://doi.org/10.64898/2026.09.18.752097 PMCID:PMC13622091
+24. PMID:41497980 Qing-Yi Zhou, Xuan Ma, Qian-Qian Cui, Lei Zhang, Chao Yao, Zilu Zhang, Xiaoli Wang, & Liang Chu. (2025). A multi-omics approach combining causal inference and in vivo validation identifies key protein drivers of alcohol-associated liver disease. Frontiers in Immunology. https://doi.org/10.3389/fimmu.2025.1714502 PMCID:PMC12767219
+25. PMID:36845083 Ao Ren, Wen-Xing He, Jia-Wei Rao, D. Ye, Peng-Rui Cheng, Qian Jian, Zong-Li Fu, Xuzhi Zhang, R. Deng, Yifang Gao, & Yiying Ma. (2023). Dysregulation of innate cell types in the hepatic immune microenvironment of alcoholic liver cirrhosis. Frontiers in Immunology. https://doi.org/10.3389/fimmu.2023.1034356 PMCID:PMC9947838
+26. PMID:41900894 Kai-Xuan Zhou, Jincai Li, Menghua Wang, Ming-Jun Yu, & Jing Wang. (2026). Molecular Mechanistic Pathways Targeted by Natural Products in the Prevention and Treatment of Alcoholic Liver Disease. Life. https://doi.org/10.3390/life16030375 PMCID:PMC13027629
+27. PMID:26343741 M. Neuman, Yaakov Maor, R. Nanau, E. Melzer, H. Mell, Mihai Opris, L. Cohen, & S. Malnick. (2015). Alcoholic Liver Disease: Role of Cytokines. Biomolecules. https://doi.org/10.3390/biom5032023 PMCID:PMC4598786
+28. R. Balakrishnan, Vajagathali Mohammed, & R. Veerabathiran. (2022). The role of genetic mutation in alcoholic liver disease. Egyptian Liver Journal. https://doi.org/10.1186/s43066-022-00175-2
+29. PMID:39931736 Naheemat Modupeola Gold, Qin-Chao Ding, Yang Yang, Shaoyan Pu, Wenjing Cao, Xin-Xuan Ge, Pengyun Yang, M. N. Okeke, A. Nisar, Yongzhang Pan, Qiu-Ni Luo, Xia-Yan Wang, Han Xu, Rui Tian, Mei-Ting Zi, Xing-Jie Zhang, Song-Tao Li, & Yong-Han He. (2025). Therapeutic potential of nicotinamide and ABT263 in alcohol‐associated liver disease through targeting cellular senescence. MedComm. https://doi.org/10.1002/mco2.70086 PMCID:PMC11808045
+30. L. Ciuclan, S. Ehnert, C. Stump, H. Weng, H. Gaitantzi, E. Ueberham, H. Gaitanzi, K. Breitkopf, & S. Dooley. (2008). Mechanisms of alcohol-induced hepatic injury: implications of TGF-β. Zeitschrift Fur Gastroenterologie. https://doi.org/10.1055/S-2008-1037475
+31. PMID:36736843 P. Ramadori, M. Woitok, Olga Estévez-Vázquez, Raquel Benedé-Ubieto, Héctor Leal-Lassalle, A. Lamas-Paz, Fei-Fei Guo, Jeanne Fabre, Julia Otto, Anna Verwaayen, J. Reißing, T. Bruns, S. Erschfeld, Ute Haas, Daniela Paffen, L. J. Nelson, J. Vaquero, R. Bañares, C. Trautwein, F. Cubero, C. Liedtke, & Y. Nevzorova. (2023). Lack of Cyclin E1 in hepatocytes aggravates ethanol-induced liver injury and hepatic steatosis in experimental murine model of acute and chronic alcohol-associated liver disease.. Biochimica et Biophysica Acta - Molecular Basis of Disease. https://doi.org/10.1016/j.bbadis.2023.166646
+32. PMID:39842510 Jichen Li, Ben Wang, Shun-Jie Wang, Jie-Guo Wang, Anqi Zhou, Shan-Wen Gong, Yu Wang, Xiu-Lian Miao, Yan Guo, Hao Wang, & Hailong Ge. (2025). The CC motif chemokine ligand 11 contributes to alcoholic liver disease.. Life Science. https://doi.org/10.1016/j.lfs.2025.123409
+33. PMID:28849551 Leila Shafaghati, Zahra Razaghi-Moghadam, & J. Mohammadnejad. (2017). A Systems Biology Approach to Understanding Alcoholic Liver Disease Molecular Mechanism: The Development of Static and Dynamic Models. Bulletin of Mathematical Biology. https://doi.org/10.1007/s11538-017-0336-8
+34. PMID:26919968 L. Nagy, Wen-Xing Ding, G. Cresci, Paramananda Saikia, & V. Shah. (2016). Linking Pathogenic Mechanisms of Alcoholic Liver Disease With Clinical Phenotypes. Gastroenterology. https://doi.org/10.1053/j.gastro.2016.02.035 PMCID:PMC4887335
+35. Min You, & D. Crabb. (2004). Recent Advances in Alcoholic Liver Disease.
+36. PMID:28642119 Ming-Jiang Xu, Zhou Zhou, R. Parker, & B. Gao. (2017). Targeting inflammation for the treatment of alcoholic liver disease,. Pharmacology and Therapeutics. https://doi.org/10.1016/j.pharmthera.2017.06.007 PMCID:PMC5677537
+37. PMID:18198478 K. Nagata, Hiroyuki Suzuki, & S. Sakaguchi. (2007). Common pathogenic mechanism in development progression of liver injury caused by non-alcoholic or alcoholic steatohepatitis.. Journal of Toxicological Sciences. https://doi.org/10.2131/JTS.32.453
+38. PMID:21633650 P. Mandrekar. (2011). Epigenetic regulation in alcoholic liver disease.. World Journal of Gastroenterology. https://doi.org/10.3748/wjg.v17.i20.2456 PMCID:PMC3103803
+39. PMID:39735421 Hui Gao, Yanchao Jiang, G. Zeng, Nazmul Huda, T. Thoudam, Zhi-Hong Yang, S. Liangpunsakul, & Jing Ma. (2024). Cell-to-cell and organ-to-organ crosstalk in the pathogenesis of alcohol-associated liver disease. eGastroenterology. https://doi.org/10.1136/egastro-2024-100104 PMCID:PMC11674000
+40. PMID:28627645 Hideto Kawaratani, K. Moriya, T. Namisaki, Masakazu Uejima, M. Kitade, Kousuke Takeda, Yasushi Okura, K. Kaji, Hiroaki Takaya, N. Nishimura, Shinya Sato, Yasuhiko Sawada, Kenichiro Seki, T. Kubo, A. Mitoro, Junichi Yamao, & H. Yoshiji. (2017). Therapeutic strategies for alcoholic liver disease: Focusing on inflammation and fibrosis (Review).. International Journal of Molecular Medicine. https://doi.org/10.3892/ijmm.2017.3015
 
 
 ## Reference Validation
@@ -157,12 +304,12 @@ Checked with `linkml-reference-validator` 0.8.0.
 
 | Outcome | Count |
 | --- | --- |
-| References checked | 8 |
-| Resolved | 8 |
+| References checked | 102 |
+| Resolved | 102 |
 | Unresolved (possible confabulation) | 0 |
 | Unverifiable | 0 |
-| References weighed for topical relevance | 8 |
-| On topic | 0 |
+| References weighed for topical relevance | 102 |
+| On topic | 76 |
 | Off topic | 0 |
 
 All extracted references resolved successfully.
