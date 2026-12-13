@@ -14243,7 +14243,7 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 0,
     "num_treatments": 1,
-    "causal_graph_edges": "13",
+    "causal_graph_edges": "17",
     "causal_graph_longest_path": "6"
   },
   {
@@ -68388,6 +68388,122 @@ window.searchData = [
     "causal_graph_longest_path": "2"
   },
   {
+    "name": "Bolivian Hemorrhagic Fever",
+    "disease_id": "MONDO:0017875",
+    "category": "Infectious",
+    "parents": [
+      "Viral Hemorrhagic Fever"
+    ],
+    "creation_date": "2026-11-14T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Bolivian hemorrhagic fever is a focal rodent-borne New World arenavirus hemorrhagic fever of Bolivia caused by Machupo virus, the Mammarenavirus machupoense species. The virus is maintained in Calomys callosus rodents in Bolivia's Beni Department and spills into humans after exposure to infectious rodent excreta, secretions, contaminated food or mucous membranes, with occasional nosocomial secondary cases reported but not sustaining epidemics. Symptomatic disease begins as an acute febrile illness with headache, arthralgia and myalgia and can progress to leukopenia, thrombocytopenia, abnormal bleeding, tremor, seizures and coma. No vaccine or specific antiviral therapy is approved for human BHF, though immune plasma and intravenous ribavirin have been used in sparse human reports.",
+    "pathophysiology": [
+      "Alveolar Macrophage Machupo Virion Uptake",
+      "Machupo virus hTfR1-mediated entry",
+      "Systemic Machupo virus infection",
+      "Leukopenia and thrombocytopenia",
+      "Systemic Type I Interferon Induction",
+      "Hemorrhagic manifestations",
+      "Neurologic manifestations"
+    ],
+    "cell_types": [
+      "alveolar macrophage",
+      "vascular endothelial cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000583",
+      "CL:0000115"
+    ],
+    "biological_processes": [
+      "endocytosis involved in viral entry into host cell",
+      "type I interferon production",
+      "regulation of vascular permeability"
+    ],
+    "phenotypes": [
+      "Fever",
+      "Headache",
+      "Myalgia",
+      "Arthralgia",
+      "Leukopenia",
+      "Thrombocytopenia",
+      "Abnormal bleeding",
+      "Gingival bleeding",
+      "Petechiae",
+      "Hematemesis",
+      "Melena",
+      "Hematuria",
+      "Hypotension",
+      "Tremor",
+      "Seizure",
+      "Coma",
+      "Proteinuria",
+      "Alopecia"
+    ],
+    "phenotype_categories": [
+      "Constitutional",
+      "Neurological",
+      "Musculoskeletal",
+      "Hematologic",
+      "Integumentary",
+      "Gastrointestinal",
+      "Genitourinary",
+      "Cardiovascular",
+      "Renal"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Constitutional",
+      "Digestive",
+      "Genitourinary",
+      "Head and Neck",
+      "Immune",
+      "Integument",
+      "Metabolism",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001945",
+      "HP:0002315",
+      "HP:0003326",
+      "HP:0002829",
+      "HP:0001882",
+      "HP:0001873",
+      "HP:0001892",
+      "HP:0000225",
+      "HP:0000967",
+      "HP:0002248",
+      "HP:0002249",
+      "HP:0000790",
+      "HP:0002615",
+      "HP:0001337",
+      "HP:0001250",
+      "HP:0001259",
+      "HP:0000093",
+      "HP:0001596"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Supportive Care",
+      "Machupo immune plasma historical therapy",
+      "Intravenous ribavirin case-report therapy"
+    ],
+    "environmental": [
+      "Exposure to infected Calomys rodents"
+    ],
+    "biochemical": [],
+    "source_file": "Bolivian_Hemorrhagic_Fever.yaml",
+    "page_url": "../pages/disorders/Bolivian_Hemorrhagic_Fever.html",
+    "num_phenotypes": 18,
+    "num_pathophysiology": 7,
+    "num_genes": 0,
+    "num_treatments": 3,
+    "causal_graph_edges": "27",
+    "causal_graph_longest_path": "5"
+  },
+  {
     "name": "Bone Fragility With Contractures Arterial Rupture And Deafness",
     "disease_id": "MONDO:0012892",
     "category": "Mendelian",
@@ -96360,6 +96476,7 @@ window.searchData = [
     "phenotype_hpo_categories": [
       "Cardiovascular",
       "Digestive",
+      "Eye",
       "Immune",
       "Integument",
       "Metabolism",
@@ -96372,10 +96489,13 @@ window.searchData = [
       "HP:0001945",
       "HP:0001744",
       "HP:0002754",
+      "HP:0032118",
       "HP:0002383"
     ],
     "frequencies": [
-      "FREQUENT"
+      "FREQUENT",
+      "OCCASIONAL",
+      "RARE"
     ],
     "genes": [],
     "treatments": [
@@ -96390,8 +96510,8 @@ window.searchData = [
     "num_pathophysiology": 13,
     "num_genes": 0,
     "num_treatments": 2,
-    "causal_graph_edges": "12",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "27",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Catamenial Pneumothorax",
@@ -149169,7 +149289,7 @@ window.searchData = [
       "Loss of the WT1 Transcriptional Program in Podocytes",
       "Failure of Gonadal Somatic Cell Differentiation",
       "Mesangial Matrix Expansion and Glomerular Sclerosis",
-      "Biallelic WT1 Inactivation in Nephrogenic Rests"
+      "Biallelic WT1 Inactivation in Renal Progenitors"
     ],
     "cell_types": [
       "podocyte",
@@ -163595,7 +163715,8 @@ window.searchData = [
       "STXBP1",
       "HCN1",
       "CHD2",
-      "DEPDC5"
+      "DEPDC5",
+      "CACNA1A"
     ],
     "treatments": [
       "Antiepileptic Medications",
@@ -163622,7 +163743,7 @@ window.searchData = [
     "page_url": "../pages/disorders/Dravet_syndrome.html",
     "num_phenotypes": 50,
     "num_pathophysiology": 5,
-    "num_genes": 11,
+    "num_genes": 12,
     "num_treatments": 11,
     "causal_graph_edges": "53",
     "causal_graph_longest_path": "6"
@@ -277561,6 +277682,7 @@ window.searchData = [
       "KRT1 Dominant-Negative Mutations",
       "Tonofilament Clumping and Cytolysis",
       "Compensatory Epidermal Hyperproliferation",
+      "Biallelic KRT1 Null Alleles",
       "KRT1 V2 Tail Domain Frameshift"
     ],
     "cell_types": [
@@ -277597,13 +277719,17 @@ window.searchData = [
       "Severe Diffuse Palmoplantar Keratoderma",
       "Palmoplantar Fissures",
       "Bleeding With Minor Trauma",
-      "Striate Palmoplantar Keratoderma"
+      "Striate Palmoplantar Keratoderma",
+      "Transgrediens Diffuse Palmoplantar Keratoderma",
+      "Patchy Extensor Hyperkeratosis",
+      "Knuckle Pads"
     ],
     "phenotype_categories": [
       "Dermatologic",
       "Infectious",
       "Growth",
-      "Musculoskeletal"
+      "Musculoskeletal",
+      "Integumentary"
     ],
     "phenotype_hpo_categories": [
       "Blood",
@@ -277635,7 +277761,8 @@ window.searchData = [
       "HP:0007447",
       "HP:0031057",
       "HP:0011889",
-      "HP:0005588"
+      "HP:0005588",
+      "HP:0032541"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -277657,11 +277784,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "KRT1_Keratinopathies.yaml",
     "page_url": "../pages/disorders/KRT1_Keratinopathies.html",
-    "num_phenotypes": 22,
-    "num_pathophysiology": 4,
+    "num_phenotypes": 25,
+    "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 6,
-    "causal_graph_edges": "21",
+    "causal_graph_edges": "26",
     "causal_graph_longest_path": "4"
   },
   {
@@ -331012,7 +331139,9 @@ window.searchData = [
     ],
     "treatments": [
       "Supportive Care",
-      "Hematopoietic Stem Cell Transplantation"
+      "Hematopoietic Stem Cell Transplantation",
+      "Low-Impact Physical and Aqua Therapy",
+      "Gingivectomy for Gingival Overgrowth"
     ],
     "environmental": [],
     "biochemical": [],
@@ -331021,8 +331150,8 @@ window.searchData = [
     "num_phenotypes": 10,
     "num_pathophysiology": 5,
     "num_genes": 1,
-    "num_treatments": 2,
-    "causal_graph_edges": "18",
+    "num_treatments": 4,
+    "causal_graph_edges": "20",
     "causal_graph_longest_path": "4"
   },
   {
@@ -345474,22 +345603,30 @@ window.searchData = [
       "Podocyte Apoptosis with Notch Activation",
       "Disrupted Podocyte-to-Endothelial Angiogenic Signalling",
       "Mesangial Matrix Expansion and Diffuse Mesangial Sclerosis",
-      "Progressive Glomerulosclerosis"
+      "Progressive Glomerulosclerosis",
+      "Biallelic WT1 Inactivation in Renal Progenitors",
+      "Disrupted WT1 Program in Gonadal Somatic Cells"
     ],
     "cell_types": [
       "podocyte",
-      "glomerular mesangial cell"
+      "glomerular mesangial cell",
+      "metanephric mesenchyme stem cell",
+      "granulosa cell"
     ],
     "cell_type_ids": [
       "CL:0000653",
-      "CL:1000742"
+      "CL:1000742",
+      "CL:0000324",
+      "CL:0000501"
     ],
     "biological_processes": [
       "podocyte differentiation",
       "podocyte development",
       "podocyte apoptotic process",
       "Notch signaling pathway",
-      "glomerular filtration"
+      "glomerular filtration",
+      "mesenchymal to epithelial transition involved in metanephros morphogenesis",
+      "ovarian follicle development"
     ],
     "phenotypes": [
       "Steroid-resistant nephrotic syndrome",
@@ -345527,6 +345664,7 @@ window.searchData = [
     ],
     "treatments": [
       "Wilms Tumor Surveillance",
+      "Gonadal Function Surveillance",
       "Renin-Angiotensin-Aldosterone System Inhibition",
       "Glucocorticoid and Calcineurin Inhibitor Therapy",
       "Dialysis and Kidney Transplantation"
@@ -345536,10 +345674,10 @@ window.searchData = [
     "source_file": "Nephrotic_Syndrome_Type_4.yaml",
     "page_url": "../pages/disorders/Nephrotic_Syndrome_Type_4.html",
     "num_phenotypes": 8,
-    "num_pathophysiology": 8,
+    "num_pathophysiology": 10,
     "num_genes": 1,
-    "num_treatments": 4,
-    "causal_graph_edges": "20",
+    "num_treatments": 5,
+    "causal_graph_edges": "26",
     "causal_graph_longest_path": "7"
   },
   {
@@ -365976,7 +366114,7 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 0,
     "num_treatments": 1,
-    "causal_graph_edges": "20",
+    "causal_graph_edges": "25",
     "causal_graph_longest_path": "5"
   },
   {
@@ -414485,7 +414623,7 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "8",
+    "causal_graph_edges": "17",
     "causal_graph_longest_path": "5"
   },
   {
@@ -515622,19 +515760,19 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4653,
+  "total_disorder_pages": 4654,
   "total_subtypes": 5743,
-  "total_disorders_and_subtypes": 10396,
-  "total_unique_evidence_sources": 71146,
-  "total_unique_publications": 66200,
+  "total_disorders_and_subtypes": 10397,
+  "total_unique_evidence_sources": 71164,
+  "total_unique_publications": 66216,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 326,
-  "total_pathographs": 4648,
-  "total_unique_pathological_events": 30357,
+  "total_pathographs": 4649,
+  "total_unique_pathological_events": 30366,
   "total_modules": 247,
   "total_research_reports": 4752,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 248
+  "total_groupings": 249
 };
 window.dispatchEvent(new Event('searchDataReady'));
