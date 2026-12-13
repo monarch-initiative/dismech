@@ -288413,7 +288413,7 @@ window.searchData = [
     "num_pathophysiology": 23,
     "num_genes": 0,
     "num_treatments": 4,
-    "causal_graph_edges": "52",
+    "causal_graph_edges": "53",
     "causal_graph_longest_path": "7"
   },
   {
@@ -515625,8 +515625,8 @@ window.searchMetrics = {
   "total_disorder_pages": 4653,
   "total_subtypes": 5743,
   "total_disorders_and_subtypes": 10396,
-  "total_unique_evidence_sources": 71131,
-  "total_unique_publications": 66185,
+  "total_unique_evidence_sources": 71146,
+  "total_unique_publications": 66200,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 326,
   "total_pathographs": 4648,
