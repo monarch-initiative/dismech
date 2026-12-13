@@ -76,7 +76,7 @@ A rare systemic vasculitis of small vessels characterized by asthma, blood and t
 | HP:0001658 | Myocardial infarction | Occasional (29-5%) |
 | HP:0001697 | Abnormal pericardium morphology | Frequent (79-30%) |
 | HP:0001824 | Weight loss | Very frequent (99-80%) |
-| HP:0001880 | Eosinophilia | Very frequent (99-80%) |
+| HP:0001880 | Increased total eosinophil count | Very frequent (99-80%) |
 | HP:0001945 | Fever | Occasional (29-5%) |
 | HP:0001970 | Tubulointerstitial nephritis | Frequent (79-30%) |
 | HP:0002015 | Dysphagia | Frequent (79-30%) |
@@ -95,7 +95,7 @@ A rare systemic vasculitis of small vessels characterized by asthma, blood and t
 | HP:0002829 | Arthralgia | Frequent (79-30%) |
 | HP:0002923 | Rheumatoid factor positive | Frequent (79-30%) |
 | HP:0002960 | Autoimmunity | Very frequent (99-80%) |
-| HP:0003212 | Increased circulating IgE level | Frequent (79-30%) |
+| HP:0003212 | Increased circulating IgE concentration | Frequent (79-30%) |
 | HP:0003326 | Myalgia | Occasional (29-5%) |
 | HP:0004374 | Hemiplegia/hemiparesis | Occasional (29-5%) |
 | HP:0004936 | Venous thrombosis | Frequent (79-30%) |
@@ -138,6 +138,6 @@ A rare systemic vasculitis of small vessels characterized by asthma, blood and t
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=183)
