@@ -14243,7 +14243,7 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 0,
     "num_treatments": 1,
-    "causal_graph_edges": "13",
+    "causal_graph_edges": "17",
     "causal_graph_longest_path": "6"
   },
   {
@@ -163595,7 +163595,8 @@ window.searchData = [
       "STXBP1",
       "HCN1",
       "CHD2",
-      "DEPDC5"
+      "DEPDC5",
+      "CACNA1A"
     ],
     "treatments": [
       "Antiepileptic Medications",
@@ -163622,7 +163623,7 @@ window.searchData = [
     "page_url": "../pages/disorders/Dravet_syndrome.html",
     "num_phenotypes": 50,
     "num_pathophysiology": 5,
-    "num_genes": 11,
+    "num_genes": 12,
     "num_treatments": 11,
     "causal_graph_edges": "53",
     "causal_graph_longest_path": "6"
@@ -515625,8 +515626,8 @@ window.searchMetrics = {
   "total_disorder_pages": 4653,
   "total_subtypes": 5743,
   "total_disorders_and_subtypes": 10396,
-  "total_unique_evidence_sources": 71146,
-  "total_unique_publications": 66200,
+  "total_unique_evidence_sources": 71154,
+  "total_unique_publications": 66208,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 326,
   "total_pathographs": 4648,
