@@ -499161,7 +499161,9 @@ window.searchData = [
       "Pedal edema",
       "Abnormal facial shape",
       "Hearing impairment",
-      "Dysphagia"
+      "Dysphagia",
+      "Abnormal pons morphology",
+      "Abnormal cerebellum morphology"
     ],
     "phenotype_categories": [
       "Neurological",
@@ -499195,7 +499197,9 @@ window.searchData = [
       "HP:0010741",
       "HP:0001999",
       "HP:0000365",
-      "HP:0002015"
+      "HP:0002015",
+      "HP:0007361",
+      "HP:0001317"
     ],
     "frequencies": [],
     "genes": [
@@ -499206,12 +499210,12 @@ window.searchData = [
     "biochemical": [],
     "source_file": "VPS51-Related_Pontocerebellar_Hypoplasia-CDG.yaml",
     "page_url": "../pages/disorders/VPS51-Related_Pontocerebellar_Hypoplasia-CDG.html",
-    "num_phenotypes": 12,
+    "num_phenotypes": 14,
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 0,
-    "causal_graph_edges": "3",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "VPS53-Related Pontocerebellar Hypoplasia Type 2E",
