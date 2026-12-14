@@ -21477,8 +21477,8 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 4,
     "num_treatments": 4,
-    "causal_graph_edges": "13",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "17",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Adult Neuronal Ceroid Lipofuscinosis",
@@ -38665,8 +38665,8 @@ window.searchData = [
     "num_pathophysiology": 2,
     "num_genes": 1,
     "num_treatments": 0,
-    "causal_graph_edges": "2",
-    "causal_graph_longest_path": "1"
+    "causal_graph_edges": "4",
+    "causal_graph_longest_path": "2"
   },
   {
     "name": "Atelosteogenesis Type I",
@@ -60269,6 +60269,7 @@ window.searchData = [
       "Gastroesophageal Reflux",
       "Feeding Difficulties",
       "Broad Hallux",
+      "Duplication of the Hallux",
       "Ventricular Septal Defect",
       "Atrial Septal Defect",
       "Patent Ductus Arteriosus",
@@ -60369,6 +60370,7 @@ window.searchData = [
       "HP:0002020",
       "HP:0011968",
       "HP:0010055",
+      "HP:0001841",
       "HP:0001629",
       "HP:0001631",
       "HP:0001643",
@@ -60426,11 +60428,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Baraitser-Winter_Cerebrofrontofacial_Syndrome.yaml",
     "page_url": "../pages/disorders/Baraitser-Winter_Cerebrofrontofacial_Syndrome.html",
-    "num_phenotypes": 73,
+    "num_phenotypes": 74,
     "num_pathophysiology": 9,
     "num_genes": 2,
     "num_treatments": 14,
-    "causal_graph_edges": "114",
+    "causal_graph_edges": "115",
     "causal_graph_longest_path": "7"
   },
   {
@@ -64780,8 +64782,8 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "8",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "12",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Bilateral Microtia-Deafness-Cleft Palate Syndrome",
@@ -191052,7 +191054,7 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "19",
+    "causal_graph_edges": "21",
     "causal_graph_longest_path": "4"
   },
   {
@@ -228780,6 +228782,9 @@ window.searchData = [
       "Limb length discrepancy",
       "Genu valgum",
       "Ankle valgus deformity",
+      "Scoliosis",
+      "Coxa valga",
+      "Dislocated radial head",
       "Limitation of joint mobility",
       "Premature osteoarthritis",
       "Peripheral nerve compression",
@@ -228812,6 +228817,9 @@ window.searchData = [
       "HP:0002973",
       "HP:0100559",
       "HP:0002857",
+      "HP:0002650",
+      "HP:0002673",
+      "HP:0003083",
       "HP:0001376",
       "HP:0002758",
       "HP:0003406",
@@ -228845,11 +228853,11 @@ window.searchData = [
     ],
     "source_file": "Hereditary_Multiple_Osteochondromas.yaml",
     "page_url": "../pages/disorders/Hereditary_Multiple_Osteochondromas.html",
-    "num_phenotypes": 14,
+    "num_phenotypes": 17,
     "num_pathophysiology": 10,
     "num_genes": 2,
     "num_treatments": 6,
-    "causal_graph_edges": "41",
+    "causal_graph_edges": "43",
     "causal_graph_longest_path": "8"
   },
   {
@@ -236720,21 +236728,44 @@ window.searchData = [
     "phenotypes": [
       "Vaginal bleeding",
       "Elevated hCG",
-      "Severe nausea and vomiting"
+      "Severe nausea and vomiting",
+      "Uterine size greater than dates",
+      "Hyperthyroidism",
+      "Theca-lutein ovarian cysts",
+      "Preeclampsia",
+      "Anemia",
+      "Pelvic pain",
+      "Recurrent hydatidiform mole",
+      "Recurrent pregnancy loss"
     ],
     "phenotype_categories": [],
     "phenotype_hpo_categories": [
       "Blood",
-      "Digestive",
+      "Constitutional",
+      "Endocrine",
       "Genitourinary",
-      "Metabolism"
+      "Metabolism",
+      "Prenatal and Birth"
     ],
     "phenotype_ids": [
       "HP:0034263",
       "HP:6000485",
-      "HP:0002017"
+      "MONDO:0006791",
+      "HP:0100878",
+      "HP:0000836",
+      "HP:0000138",
+      "MONDO:0005081",
+      "HP:0001903",
+      "HP:0034267",
+      "HP:0032192",
+      "MONDO:0006774"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL",
+      "VERY_RARE"
+    ],
     "genes": [
       "NLRP7",
       "KHDC3L",
@@ -236745,17 +236776,18 @@ window.searchData = [
     ],
     "treatments": [
       "Uterine Evacuation",
-      "Hysterectomy"
+      "Hysterectomy",
+      "Oocyte Donation"
     ],
     "environmental": [],
     "biochemical": [],
     "source_file": "Hydatidiform_Mole.yaml",
     "page_url": "../pages/disorders/Hydatidiform_Mole.html",
-    "num_phenotypes": 3,
+    "num_phenotypes": 11,
     "num_pathophysiology": 4,
     "num_genes": 6,
-    "num_treatments": 2,
-    "causal_graph_edges": "13",
+    "num_treatments": 3,
+    "causal_graph_edges": "19",
     "causal_graph_longest_path": "4"
   },
   {
@@ -264173,8 +264205,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 0,
     "num_treatments": 4,
-    "causal_graph_edges": "8",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "19",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Inherited Aplastic Anemia",
@@ -282168,7 +282200,8 @@ window.searchData = [
       "BMP Ligand Signaling Defect at Developing Vertebral Boundaries",
       "MYO18B Loss of Function",
       "Sarcomeric Myosin Filament Disorganization",
-      "Cervical Vertebral Fusion"
+      "Cervical Vertebral Fusion",
+      "Adjacent-Segment Degeneration and Neural Compression"
     ],
     "cell_types": [
       "Presomitic (Paraxial) Mesoderm Cell",
@@ -282197,15 +282230,38 @@ window.searchData = [
       "Myopathy",
       "Ptosis",
       "Bulbous Nose",
-      "Short Stature"
+      "Short Stature",
+      "Limited Neck Range of Motion",
+      "Renal Anomaly",
+      "Hearing Impairment",
+      "Conductive Hearing Impairment",
+      "Sensorineural Hearing Impairment",
+      "Dysphagia",
+      "Bimanual Synkinesia",
+      "Congenital Heart Defect",
+      "Carpal Synostosis",
+      "Tarsal Synostosis",
+      "Spinal Canal Stenosis",
+      "Myelopathy",
+      "Neck Pain",
+      "Headache",
+      "Distal Arthrogryposis",
+      "Microcephaly"
     ],
     "phenotype_categories": [],
     "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Constitutional",
+      "Digestive",
+      "Ear",
       "Eye",
+      "Genitourinary",
       "Growth",
       "Head and Neck",
       "Integument",
-      "Musculoskeletal"
+      "Limbs",
+      "Musculoskeletal",
+      "Nervous System"
     ],
     "phenotype_ids": [
       "HP:0004632",
@@ -282216,9 +282272,28 @@ window.searchData = [
       "HP:0003198",
       "HP:0000508",
       "HP:0000414",
-      "HP:0004322"
+      "HP:0004322",
+      "HP:0000466",
+      "HP:0000077",
+      "HP:0000365",
+      "HP:0000405",
+      "HP:0000407",
+      "HP:0002015",
+      "HP:0001335",
+      "HP:0001627",
+      "HP:0005048",
+      "HP:0008368",
+      "HP:0003416",
+      "HP:0002196",
+      "HP:0030833",
+      "HP:0002315",
+      "HP:0005684",
+      "HP:0000252"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
     "genes": [
       "MEOX1",
       "GDF6",
@@ -282228,18 +282303,20 @@ window.searchData = [
     ],
     "treatments": [
       "Physical Therapy",
-      "Cervical Spine Surgical Stabilization"
+      "Cervical Spine Surgical Stabilization",
+      "Activity Modification",
+      "Tympanostomy Tube Placement"
     ],
     "environmental": [],
     "biochemical": [],
     "source_file": "Klippel-Feil_Syndrome.yaml",
     "page_url": "../pages/disorders/Klippel-Feil_Syndrome.html",
-    "num_phenotypes": 9,
-    "num_pathophysiology": 5,
+    "num_phenotypes": 25,
+    "num_pathophysiology": 6,
     "num_genes": 5,
-    "num_treatments": 2,
-    "causal_graph_edges": "16",
-    "causal_graph_longest_path": "3"
+    "num_treatments": 4,
+    "causal_graph_edges": "28",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Kniest Dysplasia",
@@ -290369,8 +290446,8 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 0,
     "num_treatments": 3,
-    "causal_graph_edges": "8",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Legius Syndrome",
@@ -405322,11 +405399,13 @@ window.searchData = [
     "updated_date": null,
     "subtypes": [
       "Type 1A",
-      "Type 1B"
+      "Type 1B",
+      "Type 2"
     ],
-    "description": "Progressive familial heart block (PFHB), also called hereditary progressive cardiac conduction disease (PCCD) or Len\u00e8gre-Lev disease, is an inherited disorder of the cardiac conduction system characterized by age-dependent, progressive impairment of impulse propagation through the atrioventricular node and the His-Purkinje system. Conduction slows over decades from first-degree atrioventricular delay and bundle-branch block toward complete atrioventricular block, manifesting as syncope, Stokes-Adams attacks, and sudden cardiac death. Unlike the ventricular repolarization channelopathies, the primary lesion is reduced or dysregulated conduction (depolarization and cell-to-cell propagation) accompanied, in the Len\u00e8gre form, by progressive fibrosis and degeneration of the His bundle and its branches. Two molecularly defined gene-axis forms are recognized: a loss-of-function SCN5A-associated form (type 1A; haploinsufficiency for the cardiac sodium channel NaV1.5) and a gain-of-function TRPM4-associated form (type 1B; increased cell-surface density of the Ca2+-activated cation channel TRPM4 in the His-Purkinje system). The entry treats the parent concept (MONDO:0019490, progressive familial heart block) as the disease root and the numbered loci as gene-axis subtypes, consistent with the dismech lumping convention for inherited-arrhythmia series.",
+    "description": "Progressive familial heart block (PFHB), also called hereditary progressive cardiac conduction disease (PCCD) or Len\u00e8gre-Lev disease, is an inherited disorder of the cardiac conduction system characterized by age-dependent, progressive impairment of impulse propagation through the atrioventricular node and the His-Purkinje system. Conduction slows over decades from first-degree atrioventricular delay and bundle-branch block toward complete atrioventricular block, manifesting as syncope, Stokes-Adams attacks, and sudden cardiac death. Unlike the ventricular repolarization channelopathies, the primary lesion is reduced or dysregulated conduction (depolarization and cell-to-cell propagation) accompanied, in the Len\u00e8gre form, by progressive fibrosis and degeneration of the His bundle and its branches. Two molecularly defined gene-axis forms are recognized: a loss-of-function SCN5A-associated form (type 1A; haploinsufficiency for the cardiac sodium channel NaV1.5) and a gain-of-function TRPM4-associated form (type 1B; increased cell-surface density of the Ca2+-activated cation channel TRPM4 in the His-Purkinje system). A third, type II form, described in a single South African family and linked to chromosome 1q32 without an identified gene, is an atrioventricular nodal disorder presenting with sinus bradycardia, first-degree atrioventricular block and left posterior hemiblock that can progress to complete heart block and dilated cardiomyopathy. The entry treats the parent concept (MONDO:0019490, progressive familial heart block, OMIM phenotypic series PS113900) as the disease root and the three numbered OMIM members as subtypes, consistent with the dismech lumping convention for inherited-arrhythmia series.",
     "pathophysiology": [
       "Inherited Conduction-System Ion-Channel Defect",
+      "Atrioventricular Nodal Conduction Disease of the 1q32 Locus",
       "Slowed His-Purkinje and Atrioventricular Conduction",
       "Progressive His-Purkinje Fibrosis and Degeneration",
       "Progressive Atrioventricular and Bundle-Branch Block",
@@ -405346,6 +405425,7 @@ window.searchData = [
     ],
     "biological_processes": [
       "membrane depolarization during action potential",
+      "atrioventricular nodal conduction",
       "cardiac conduction",
       "regulation of cardiac conduction",
       "extracellular matrix organization"
@@ -405357,7 +405437,14 @@ window.searchData = [
       "Right Bundle Branch Block",
       "Prolonged QRS complex",
       "Syncope",
-      "Sudden cardiac death"
+      "Sudden cardiac death",
+      "Prolonged PR interval",
+      "Left anterior fascicular block",
+      "Sinus bradycardia",
+      "Left posterior fascicular block",
+      "First degree atrioventricular block",
+      "Mobitz I atrioventricular block",
+      "Dilated cardiomyopathy"
     ],
     "phenotype_categories": [
       "Cardiovascular"
@@ -405374,7 +405461,14 @@ window.searchData = [
       "HP:0011712",
       "HP:0006677",
       "HP:0001279",
-      "HP:0001645"
+      "HP:0001645",
+      "HP:0012248",
+      "HP:0011711",
+      "HP:0001688",
+      "HP:0005172",
+      "HP:0011705",
+      "HP:0011707",
+      "HP:0001644"
     ],
     "frequencies": [],
     "genes": [
@@ -405388,11 +405482,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Progressive_Familial_Heart_Block.yaml",
     "page_url": "../pages/disorders/Progressive_Familial_Heart_Block.html",
-    "num_phenotypes": 7,
-    "num_pathophysiology": 5,
+    "num_phenotypes": 14,
+    "num_pathophysiology": 6,
     "num_genes": 2,
     "num_treatments": 1,
-    "causal_graph_edges": "15",
+    "causal_graph_edges": "20",
     "causal_graph_longest_path": "6"
   },
   {
@@ -467596,7 +467690,11 @@ window.searchData = [
       "Nyctalopia",
       "Photophobia",
       "Dark choroid",
-      "Photopsia"
+      "Photopsia",
+      "Eccentric Visual Fixation",
+      "Myopia",
+      "Posterior Pole Pigmentary Change",
+      "Subretinal Crystalline Deposits"
     ],
     "phenotype_categories": [
       "Ophthalmological"
@@ -467622,13 +467720,18 @@ window.searchData = [
       "HP:0000662",
       "HP:0000613",
       "HP:0025148",
-      "HP:0030786"
+      "HP:0030786",
+      "HP:0025549",
+      "HP:0000545",
+      "HP:0000580",
+      "HP:0031528"
     ],
     "frequencies": [
       "OBLIGATE",
       "VERY_FREQUENT",
       "FREQUENT",
-      "OCCASIONAL"
+      "OCCASIONAL",
+      "VERY_RARE"
     ],
     "genes": [
       "ABCA4",
@@ -467656,7 +467759,7 @@ window.searchData = [
     ],
     "source_file": "Stargardt_Disease.yaml",
     "page_url": "../pages/disorders/Stargardt_Disease.html",
-    "num_phenotypes": 17,
+    "num_phenotypes": 21,
     "num_pathophysiology": 9,
     "num_genes": 3,
     "num_treatments": 8,
@@ -477593,7 +477696,7 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "13",
+    "causal_graph_edges": "17",
     "causal_graph_longest_path": "5"
   },
   {
@@ -516362,14 +516465,14 @@ window.searchData = [
 ];
 window.searchMetrics = {
   "total_disorder_pages": 4657,
-  "total_subtypes": 5747,
-  "total_disorders_and_subtypes": 10404,
-  "total_unique_evidence_sources": 71317,
-  "total_unique_publications": 66360,
+  "total_subtypes": 5748,
+  "total_disorders_and_subtypes": 10405,
+  "total_unique_evidence_sources": 71348,
+  "total_unique_publications": 66391,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 326,
   "total_pathographs": 4652,
-  "total_unique_pathological_events": 30385,
+  "total_unique_pathological_events": 30387,
   "total_modules": 247,
   "total_research_reports": 4759,
   "total_classifications": 21,
