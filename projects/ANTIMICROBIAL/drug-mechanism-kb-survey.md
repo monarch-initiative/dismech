@@ -26,7 +26,7 @@ different way:
 2. **Drug → disease mechanism paths** (DrugMechDB; Hetionet and SPOKE as graphs).
    DrugMechDB is the closest analogue to `target_mechanisms`, and the schema
    already says so. It is per indication, has no shared or gating layer, no
-   resistance, and its bacterial paths carry identifier errors. Cross-reference
+   resistance, and some of its bacterial paths carry identifier errors. Cross-reference
    it, don't import it.
 3. **Resistance and stewardship knowledge** (CARD/ARO, EUCAST expected resistant
    phenotypes, WHO AWaRe, guideline tools). These cover the gating and
@@ -45,7 +45,7 @@ Recommendations are in §5.
   `bacterial_riboswitch_targeting`. (The project page's status table lists six; the
   riboswitch module was added later.)
 - 78 disorder files have a pathophysiology node that `conforms_to` one of these
-  modules (cell wall 28, protein synthesis 53, topoisomerase 5, RNA polymerase 5,
+  modules (cell wall 27, protein synthesis 53, topoisomerase 5, RNA polymerase 5,
   folate 4, intracellular persistence 39, riboswitch 1; many files conform to
   several).
 - A record is a **disease-anchored edge**: `Treatment` (agent as CHEBI) →
@@ -53,27 +53,35 @@ Recommendations are in §5.
   BYPASSES / RESTORES) → a named pathophysiology node, which carries GO bindings
   and verified evidence snippets and `conforms_to` a module node.
 - In those 78 files, 143 treatments have a CHEBI agent and `target_mechanisms`;
-  125 point at a module-conforming node. Most of the other 18 are adjuncts
-  (corticosteroids, thalidomide) as intended, but some are antibacterials whose
-  mechanism has no module yet (see §4).
+  125 point at a module-conforming node. Of the other 18, five are adjuncts
+  (corticosteroids, cyclosporin, thalidomide) that point at host nodes as
+  intended. Thirteen are antimicrobials or antiseptics. The nitroimidazoles,
+  mupirocin and dequalinium have no module yet (see §4). The rest (ceftriaxone
+  in Pelvic Inflammatory Disease, benzathine penicillin in Yaws, fosfomycin and
+  ceftazidime–avibactam in Klebsiella Pneumonia, the Cepacia Syndrome
+  combination) have a module but point at disease-specific nodes that do not
+  conform to it.
+- `kb/modules/filarial_wolbachia_endosymbiosis.yaml` (doxycycline against a
+  bacterial endosymbiont of filarial worms) is left out of scope here; the
+  module describes itself as distinct from the target-class modules.
 
 ## 2. Comparison table
 
 | Resource | What a record is | How mechanism is represented | Antibacterial coverage | Identifiers | License | Relation to dismech modules |
 |---|---|---|---|---|---|---|
-| **DrugMechDB** | One drug–indication path (YAML/JSON graph) | Directed path drug → protein/gene family → GO process → taxon → disease, Biolink-style predicates | Good breadth: 1,338 of 4,846 paths include an `OrganismTaxon` node; 307 of those name a common antibacterial | MeSH (drug, disease), DrugBank, UniProt, GO, NCBITaxon, InterPro/TIGR, Reactome | CC0-1.0 | Closest analogue to `target_mechanisms`. The GO-process step ≈ a module node. No shared layer, no gating, little resistance |
+| **DrugMechDB** | One drug–indication path (YAML/JSON graph) | Directed path drug → protein/gene family → GO process → taxon → disease, Biolink-style predicates | Good breadth: 1,338 of 4,846 paths include an `OrganismTaxon` node (all pathogen kinds, not only bacteria) | MeSH (drug, disease), DrugBank, CHEBI, UniProt, GO, NCBITaxon (`taxonomy:` prefix), InterPro/TIGR/Pfam, HP, UBERON, CL, Reactome | CC0-1.0 | Closest analogue to `target_mechanisms`. The GO-process step ≈ a module node. No shared layer, no gating, little resistance |
 | **ChEMBL** (`drug_mechanism`) | One drug–target mechanism statement | `mechanism_of_action` text, `action_type` (INHIBITOR, …), target with type and organism, binding site, references | Strong: antibacterials point at bacterial targets (PBP family, 70S ribosome, gyrase, topo IV, RNAP, DHPS, DHFR) | CHEMBL molecule and target IDs, UniProt via target components | CC BY-SA 3.0 | Maps almost one-to-one onto the target-class modules. Best source of target IDs and action vocabulary |
 | **DrugBank** | One drug, with targets/enzymes/carriers/transporters | Target list with actions (inhibitor, …) and free-text mechanism | Broad | DrugBank IDs, UniProt | Full data CC BY-NC 4.0 (academic only); only the vocabulary and structures are CC0 | Same layer as ChEMBL, but licensing makes it a poor reuse target |
 | **CARD / ARO** | Resistance determinant (gene/variant) with ontology terms | ARO: determinant → resistance mechanism → drug class / antibiotic; `participates_in`, `has_part` | Antibacterial resistance is its whole scope | ARO, NCBI accessions, CARD model IDs | ARO ontology CC BY 4.0 (academic and commercial); CARD data free for non-commercial use only, commercial needs a license | Fills the acquired-resistance nodes; does not model the drug's own mechanism of action |
-| **NCATS Inxight Drugs** | One substance | Targets section (19 fields incl. organism), curated mechanism text, target–condition links when causal | Present, not a focus | UNII/G-SRS, links to ChEMBL etc. | US government portal; terms not stated in the paper | Drug-centric look-up; not a mechanism model |
+| **NCATS Inxight Drugs** | One substance | Targets section (19 fields incl. organism), curated mechanism text, target–condition links when causal | Present, not a focus | UNII/G-SRS, links to ChEMBL etc. | US government (NCATS) portal; reuse terms not checked | Drug-centric look-up; not a mechanism model |
 | **Reactome** | Reaction/pathway | Drugs as chemical/protein drug entities acting in human reactions | Expected to be minimal for antibacterial targets (human-centric scope; not queried, see §6) | Reactome stable IDs, ChEBI, UniProt | CC0 | Little overlap; relevant only to host-side nodes |
 | **Hetionet** | Typed graph (11 node, 24 edge types) | Compound–binds–Gene, Compound–treats–Disease, Pharmacologic Class–includes–Compound | Weak: genes are human, so bacterial targets are absent | DrugBank, Entrez Gene, DOID, … | Original content CC0; per-source licenses vary | Treats edges only; no pathogen mechanism |
 | **SPOKE** | Large integrated graph | Compound–target and organism nodes from many sources | Some, inherited from its sources | Mixed | Mixed, access by request/API | Same as Hetionet, larger; useful for queries, not for curation |
-| **KEGG DRUG / PATHWAY** | Drug entry; pathway map | Drug targets with KO IDs; BRITE target-based classes; maps such as map01501 β-lactam resistance (drug targets + resistance: β-lactamases, altered PBPs, porins, efflux) and map00550 peptidoglycan biosynthesis | Good, including resistance maps | KEGG D/KO/map IDs | Free web use; bulk/FTP and commercial use need a license | Conceptually close to cell-wall module + resistance node; license blocks reuse |
+| **KEGG DRUG / PATHWAY** | Drug entry; pathway map | Drug targets with KO IDs; BRITE target-based classes; maps such as map01501 β-lactam resistance (drug targets + resistance: β-lactamases, altered PBPs, porins, efflux) and map00550 peptidoglycan biosynthesis | Good, including resistance maps | KEGG D/KO/map IDs | Free web use; bulk/FTP and commercial use need a license | Conceptually close to cell-wall module + resistance node; IDs can be cited as cross-references, but bulk reuse needs a license |
 | **MeSH Pharmacological Action** | Drug → class assertion | Class terms, e.g. Anti-Bacterial Agents (D000900), Protein Synthesis Inhibitors (D011500), Topoisomerase II Inhibitors (D059005), Folic Acid Antagonists (D005493) | Good at class level | MeSH | NLM, free | Class labels only; useful as a crosswalk because DrugMechDB keys drugs and diseases on MeSH |
 | **ChEBI roles** | Chemical entity with `has_role` | Roles such as antibacterial agent (CHEBI:33282), protein synthesis inhibitor (CHEBI:48001), DNA synthesis inhibitor (CHEBI:59517) | Good at class level | ChEBI | CC BY 4.0 | Already dismech's agent vocabulary; roles give a free consistency check (§5) |
 | **EUCAST expected resistant phenotypes** | Organism × agent table (v1.2, Jan 2023; replaced "intrinsic resistance") | A species is listed when ≥90% of isolates should be considered resistant | Antibacterial by design | Species and agent names | "All rights reserved EUCAST" | Evidence source for the intrinsic-resistance and gating nodes; cite, don't copy |
-| **Stewardship / guideline tools** (WHO AWaRe, IDSA guidelines, Sanford Guide, CLSI/EUCAST breakpoints, local antibiograms) | Recommendation or category per drug or drug–syndrome | Expert rules, not mechanism | Antibacterial by design | Mostly none | Mostly proprietary (AWaRe is a WHO publication) | Out of scope as data, per §0 "not a DSS"; dismech can be the mechanistic substrate they cite |
+| **Stewardship / guideline tools** (WHO AWaRe, IDSA guidelines, Sanford Guide, CLSI/EUCAST breakpoints, local antibiograms) | Recommendation or category per drug or drug–syndrome | Expert rules, not mechanism | Antibacterial by design | Mostly none | Mostly proprietary; AWaRe is a WHO publication with its own open terms (not checked here) | Out of scope as data, per §0 "not a DSS"; dismech can be the mechanistic substrate they cite |
 
 ## 3. Notes per resource
 
@@ -91,15 +99,17 @@ Checked against the repository itself (commit `aef2242`, 2026-06-02;
   biosynthesis/cell-wall biogenesis, DNA replication and topological change, and
   ergosterol biosynthesis: the same target classes as the dismech modules.
 - **Name-level overlap with dismech** (exact, case-insensitive names, so a lower
-  bound): 26 of the 78 conformer disease names appear in DrugMechDB; 45 of 62
-  distinct mechanism-linked drugs appear; 34 of 238 mechanism-linked
-  drug–disease pairs match exactly. Misses are mostly naming (rifampin vs
+  bound): 26 of the 78 conformer disease names appear in DrugMechDB. Counting
+  CHEBI agents on treatments that have `target_mechanisms`, 44 of 56 distinct
+  drugs appear, and 25 of 206 distinct drug–disease pairs match exactly. Misses are mostly naming (rifampin vs
   rifampicin, benzathine penicillin forms, MONDO vs MeSH disease names), so a
   MONDO↔MeSH and CHEBI↔MeSH crosswalk would raise these numbers.
 - **Quality issues seen in bacterial paths**, which is where dismech's verified
   evidence adds value:
   - levofloxacin → pyelonephritis uses `UniProt:P11388` labelled "DNA gyrase";
-    P11388 is human DNA topoisomerase 2-alpha (TOP2A), not *E. coli* GyrA.
+    P11388 is human DNA topoisomerase 2-alpha (TOP2A), not *E. coli* GyrA. (A
+    second levofloxacin path for the same indication correctly uses InterPro
+    gyrase/topo IV families.)
   - metronidazole → bacterial septicemia uses `GO:0003676`, which is
     *nucleic acid binding* (a molecular function), as a BiologicalProcess
     "bacterial nucleic acid synthesis", and the generic taxon "Bacteria".
@@ -124,13 +134,13 @@ Live API check on 2026-12-14 for agents used in the conformer files:
 | amoxicillin | Bacterial penicillin-binding protein inhibitor | CHEMBL2354204 (protein family, Bacteria) | cell wall: PBP cross-linking |
 | vancomycin | Peptidoglycan inhibitor | CHEMBL3041361 (macromolecule, Bacteria) | cell wall: precursor / lipid II |
 | doxycycline, linezolid, azithromycin | Bacterial 70S ribosome inhibitor | CHEMBL2363135 (protein–nucleic-acid complex) | protein synthesis: ribosomal translation |
-| ciprofloxacin | DNA gyrase inhibitor; topoisomerase IV inhibitor | CHEMBL2311224, CHEMBL2363076 (protein complexes) | topoisomerase |
+| ciprofloxacin | Bacterial DNA gyrase inhibitor; topoisomerase IV inhibitor | CHEMBL2311224, CHEMBL2363076 (protein complexes) | topoisomerase |
 | rifampin | Bacterial DNA-directed RNA polymerase inhibitor | CHEMBL2364672 (protein complex) | RNA polymerase |
-| sulfamethoxazole | Bacterial DHPS inhibitor | CHEMBL2364668 | folate: DHPS |
-| trimethoprim | Bacterial DHFR inhibitor | CHEMBL2364669 | folate: DHFR |
+| sulfamethoxazole | Bacterial DHPS inhibitor | CHEMBL2364668 (single protein, Bacteria) | folate: DHPS |
+| trimethoprim | Bacterial DHFR inhibitor | CHEMBL2364669 (single protein, Bacteria) | folate: DHFR |
 | dapsone | DHPS 1 inhibitor | CHEMBL2362993 (*M. leprae*) | folate: DHPS |
 | metronidazole | DNA inhibitor | CHEMBL2364041 (nucleic acid) | none yet |
-| mupirocin | Isoleucyl-tRNA synthetase inhibitor | CHEMBL1982 (*S. aureus*) | none (protein synthesis, but not the ribosome) |
+| mupirocin | Isoleucyl-tRNA synthetase inhibitor | CHEMBL1982 (*S. aureus*), CHEMBL2364671 (*S. pyogenes*) | none (protein synthesis, but not the ribosome) |
 
 ChEMBL also lists doxycycline's human MMP inhibition, which is the
 anti-inflammatory mechanism, a reminder that one agent can need two
@@ -166,7 +176,10 @@ already carries them); take mechanism content from ChEMBL instead.
   SSSOM ARO→GO mapping (23 mappings plus 9 recorded gaps) and reviewed 30 AMR
   determinants. Because dismech nodes bind GO terms, that bridge lets a dismech
   resistance node carry both a GO process and the matching ARO mechanism term
-  without new curation.
+  with little new curation. Two caveats: most of its mappings are to GO
+  molecular functions (only six ARO mechanisms map to GO processes), and
+  "validated" there means the terms resolve; the project itself treats its
+  propagated annotations as curator leads.
 
 ### Classification vocabularies (MeSH PA, ChEBI roles, KEGG BRITE, ATC)
 
@@ -206,17 +219,25 @@ Sanford are recommendation systems; §0's "not a DSS" position stands.
 
 **Gaps exposed by comparing with ChEMBL and DrugMechDB:**
 - No module for **nitroimidazoles** (metronidazole, tinidazole, secnidazole;
-  ChEMBL: DNA as target after reductive activation). This is also the
-  "anaerobe / O₂-dependent uptake" axis of §4 in the project page, and it is
-  why Bacterial Vaginosis treatments currently point at no module node.
+  ChEMBL lists DNA as the target; the literature describes reductive
+  activation in anaerobes). This is also the "anaerobe / O₂-dependent uptake"
+  axis of §4 in the project page, and it is why the Bacterial Vaginosis and
+  Pelvic Inflammatory Disease metronidazole treatments point at no module node.
+  (Metronidazole for giardiasis in Travelers' Diarrhea is antiprotozoal and is
+  not counted as an antibacterial gap.)
 - **Non-ribosomal protein-synthesis targets** (mupirocin → isoleucyl-tRNA
   synthetase) don't fit the ribosome-centred protein synthesis module; either
   widen that module's first node or add a sibling node.
 - **β-lactamase inhibitor combinations** (ceftazidime–avibactam in Klebsiella
   pneumonia) should point at the acquired-resistance node; this is where ARO
   terms (β-lactamase families, carbapenemases) would land.
-- `#Suppression of Toxin and Exoprotein Synthesis` still has no conformer (already
-  noted in §7).
+- **Module-covered drugs pointing at disease-specific nodes** (fosfomycin hits
+  MurA, which belongs to the cell-wall precursor node; ceftriaxone in Pelvic
+  Inflammatory Disease; benzathine penicillin in Yaws): these need their
+  disease nodes to `conforms_to` the existing module, not a new module.
+- The §7 item saying `#Suppression of Toxin and Exoprotein Synthesis` has no
+  conformer is out of date: Toxic Shock Syndrome, Scarlet Fever and
+  Staphylococcal Scalded Skin Syndrome now conform to it.
 
 ## 5. Recommendations
 
@@ -228,7 +249,8 @@ Sanford are recommendation systems; §0's "not a DSS" position stands.
 2. **Use ARO on resistance nodes.** Bind ARO mechanism and drug-class terms on
    the acquired-resistance node of the cell-wall module (PBP2a/MRSA, β-lactamases)
    and on the ribosomal-target-resistance node, reusing ai-gene-review's ARO→GO
-   SSSOM set. Link per-drug facts to AntibioticMech rather than duplicating them.
+   SSSOM set. The topoisomerase, folate and RNA polymerase modules have
+   resistance nodes that could take ARO terms the same way. Link per-drug facts to AntibioticMech rather than duplicating them.
 3. **Cross-reference DrugMechDB, don't import it.** Build a crosswalk
    (MONDO↔MeSH disease, CHEBI↔MeSH/DrugBank drug) and record matching
    DrugMechDB path IDs on treatments. Optionally export dismech
@@ -236,8 +258,9 @@ Sanford are recommendation systems; §0's "not a DSS" position stands.
    report the identifier errors found here upstream.
 4. **Add a consistency check.** For each treatment whose `target_mechanisms`
    points at a module node, check that the agent's ChEMBL mechanism target (or
-   ChEBI role) agrees with that module. The 18 currently unlinked CHEBI
-   treatments are the first test set.
+   ChEBI role) agrees with that module. The 125 module-linked CHEBI
+   treatments are the test set; the 13 unlinked antimicrobials (§1) are
+   candidates for linking once checked.
 5. **Cite EUCAST expected resistant phenotypes** as evidence on the intrinsic
    gating nodes (for example the cell-wall-deficient branch of the cell-wall
    module), without copying the table.
@@ -257,7 +280,7 @@ Sanford are recommendation systems; §0's "not a DSS" position stands.
 | ChEMBL mechanisms | ChEMBL REST API (`molecule`, `mechanism`, `target`), 2026-12-14 |
 | GO and ChEBI labels | EBI OLS API |
 | MeSH descriptor IDs | NLM MeSH lookup API |
-| P11388 = human TOP2A | DrugBank polypeptide and Human Protein Atlas pages for P11388 (UniProt itself was not reachable from the survey environment) |
+| P11388 = human TOP2A | EBI Proteins API (TOP2A_HUMAN); UniProt's own site was not reachable from the survey environment |
 | Licenses | DrugMechDB repository; CARD About page; DrugBank downloads page; Hetionet repository; EUCAST page footer |
 | ai-gene-review ARO→GO bridge | `projects/ANTIMICROBIAL_RESISTANCE.md` in ai4curation/ai-gene-review |
 | Reactome, SPOKE, Inxight, KEGG coverage | Documentation and pages only; Reactome's API was not reachable, so its antibacterial coverage is described from its documented scope, not queried |
