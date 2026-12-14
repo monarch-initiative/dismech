@@ -100,7 +100,40 @@ Report: [`results/B/report.md`](results/B/report.md). Tables: `results/B/tables/
 
 Report: [`results/C/report.md`](results/C/report.md). Claims: `inputs/C_claims.tsv`.
 
-PENDING
+Twelve claims from four entries were scored; the full table is in
+`results/C/tables/claim_scores.csv`.
+
+- **Coverage.** Census holds no cells labelled psoriasis or asthma. The three
+  asthma claims cannot be tested anywhere in CELLxGENE: no Discover dataset is
+  labelled asthma, and the Human Lung Cell Atlas that the Asthma entry cites
+  has no asthma donors. The psoriasis claims were tested in the one psoriasis
+  dataset on CELLxGENE Discover (`b796f27e`, 3 lesional and 3 healthy donors).
+  That dataset is not in Census, and the entry already cites its collection.
+- **Psoriasis.** Two claims are supported with complete donor separation:
+  IL36G is up in keratinocytes (log2 fold change +4.2) and MKI67-positive
+  keratinocytes rise from 1.8% to 9.4%. Keratinocyte SEMA4A is down weakly
+  (-0.72). IL17F appears in T cells only in psoriasis, but IL23A is not
+  raised in dendritic cells; the IL23A rise is in keratinocytes.
+- **Ulcerative colitis** (`19053a82`, gut metaplasia atlas). The colonocyte
+  butyrate-metabolism claim is partly supported. HMGCS2 falls about 20-fold in
+  inflamed samples, ACADS and SLC16A1 are lower, and CPT1A does not change.
+  Two claims are not supported. The transcriptional goblet share is not lower,
+  but that does not test the histological depletion phenotype. Mucosal P2RY14
+  is not raised and comes mostly from stromal and myeloid cells. No
+  eosinophils are annotated, so the eosinophil part of the P2RY14 claim
+  cannot be tested.
+- **Cystic fibrosis.** ENaC transcripts are not raised once the 10x v3
+  versus v2 chemistry offset is controlled. Neutrophil share cannot be tested
+  because neither airway dataset annotates neutrophils.
+- **Statistics.** Every disease arm has 3 donors, so no claim reaches q < 0.05
+  after Benjamini-Hochberg correction. The verdicts rest on effect size and
+  complete donor separation.
+- **Correction to the job's report.** The report's "paired within subject"
+  analyses (UC1 paired, OWN1) treat samples A1_healthy, A2_non_inflamed and
+  A3_inflamed as one person, inferred from the first letter of `donor_id`.
+  Census records them as three donors, so the pairing of the healthy sample is
+  not established. The group-level results stand; the curated statements use
+  only those.
 
 ## Caveats that apply throughout
 
@@ -117,8 +150,11 @@ PENDING
 
 ## How these results were used in dismech
 
-Findings that held up were recorded in `kb/disorders/Cystic_Fibrosis.yaml`.
-They appear as `findings` on CELLxGENE dataset records, with collection ids
-checked against the CELLxGENE Discover curation API, and as the
-`asl_volume_cell_of_origin` knowledge-gap discussion. The analyses here are not
-cited as publications.
+Findings that held up were recorded as `findings` on CELLxGENE dataset records,
+with collection ids checked against the CELLxGENE Discover curation API:
+`Cystic_Fibrosis.yaml` (five records, plus the `asl_volume_cell_of_origin`
+knowledge-gap discussion), `Psoriasis.yaml` (the existing `b1fd6a09` record)
+and `Ulcerative_Colitis.yaml` (new `f11cb29c` record). In `Asthma.yaml` the
+Human Lung Cell Atlas record wrongly listed asthma among its conditions, so
+that condition was removed and a note added. The analyses here are not cited as
+publications.
