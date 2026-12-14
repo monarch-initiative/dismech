@@ -70,6 +70,8 @@ class Unit:
     weight: float = 0.0
     #: The criterion keys merged into this unit (one per series).
     keys: list[GroupKey] = field(default_factory=list)
+    #: OMIM members of the unit's phenotypic series (``--by omimps`` only).
+    members: int = 0
 
 
 #: A criterion factory takes the corpus and returns ``entry -> keys``.
@@ -387,7 +389,13 @@ CRITERIA: dict[str, CriterionFactory] = {
 
 WEIGHTS: dict[str, WeightFunction] = {
     "entries": lambda unit: float(len(unit.entries)),
+    "omim-members": lambda unit: float(unit.members),
 }
+
+#: Unit sources that are not entry criteria: each unit is an OMIM phenotypic
+#: series, built in :func:`dismech.series_context.omimps_units` whether or not
+#: dismech has an entry for it. Default weight: OMIM members.
+UNIT_SOURCES = {"omimps": "omim-members"}
 
 
 def build_units(
@@ -517,16 +525,14 @@ def parse_people(spec: str) -> list[str]:
 
 
 def write_assignments(assignment: dict[str, list[Unit]], stream: IO[str]) -> int:
-    """Write one TSV row per entry; return the number of rows."""
+    """Write one TSV row per entry (one with no entry for an empty unit); return the row count."""
     writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
     writer.writerow(["person", "group_id", "group_label", "entry_name", "weight"])
     rows = 0
     for person, units in assignment.items():
         for unit in sorted(units, key=lambda u: (-u.weight, u.id)):
-            for entry in unit.entries:
-                writer.writerow(
-                    [person, unit.id, unit.label, entry.name, f"{unit.weight:g}"]
-                )
+            for name in [e.name for e in unit.entries] or [""]:
+                writer.writerow([person, unit.id, unit.label, name, f"{unit.weight:g}"])
                 rows += 1
     return rows
 
@@ -605,13 +611,13 @@ def session_prompt(series: str) -> str:
     )
 
 
-def session_link(series: str) -> str:
+def session_link(series: str, prompt: str | None = None) -> str:
     """A Claude Code on the web link that opens a session prefilled for ``series``.
 
     The format is the documented "Pre-fill sessions" URL: ``repositories``
     selects the repository and ``prompt`` is the URL-encoded first message
-    (:func:`session_prompt`). No environment is named, so the session uses the
-    user's default.
+    (``prompt``, or :func:`session_prompt` when none is given). No environment
+    is named, so the session uses the user's default.
 
     >>> session_link("Series A").startswith(
     ...     "https://claude.ai/code?repositories=monarch-initiative/dismech&prompt=Use%20the%20")
@@ -621,7 +627,7 @@ def session_link(series: str) -> str:
     """
     return (
         f"https://claude.ai/code?repositories={SESSION_REPOSITORY}"
-        f"&prompt={quote(session_prompt(series), safe='')}"
+        f"&prompt={quote(prompt or session_prompt(series), safe='')}"
     )
 
 
@@ -635,13 +641,17 @@ def _md_link_text(text: str) -> str:
 
 
 def write_series_lists(
-    assignment: dict[str, list[Unit]], directory: Path, *, links: bool = False
+    assignment: dict[str, list[Unit]],
+    directory: Path,
+    *,
+    links: bool = False,
+    link: Callable[[str], str] = session_link,
 ) -> list[Path]:
     """Write ``<participant>.txt`` per participant: one series name per line.
 
     With ``links``, also write ``<participant>.links.md``: one Markdown list
     item per series, linking to a Claude Code on the web session prefilled to
-    run the series skill on it (:func:`session_link`).
+    run the series skill on it (``link``, by default :func:`session_link`).
     """
     filenames = participant_filenames(list(assignment))
     directory.mkdir(parents=True, exist_ok=True)
@@ -654,10 +664,7 @@ def write_series_lists(
         if links:
             link_path = path.with_suffix(".links.md")
             link_path.write_text(
-                "".join(
-                    f"- [{_md_link_text(name)}]({session_link(name)})\n"
-                    for name in names
-                ),
+                "".join(f"- [{_md_link_text(name)}]({link(name)})\n" for name in names),
                 encoding="utf-8",
             )
             paths.append(link_path)
