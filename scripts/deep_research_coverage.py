@@ -27,6 +27,24 @@ RESEARCH_FILE_RE = re.compile(r"^(?P<disorder>.+)-deep-research-(?P<provider>.+)
 FRONTMATTER_DELIMITER = "---"
 TOP_LEVEL_FIELD_RE = re.compile(r"^(?P<key>name|category):\s*(?P<value>.*)$")
 
+#: What a research key that names no ``kb/disorders`` entry looks like, in the
+#: order :func:`classify_unmatched_key` tries them and the summary lists them
+#: (#16581). Coverage is built from the disorder side, so a report under any
+#: other key was counted nowhere and listed nowhere.
+#:
+#: ``ENTRY``     the key is another kb entry's file stem (a grouping, a
+#:               comorbidity, a module).
+#: ``SPELLING``  the key is a disorder slug once case and punctuation are
+#:               ignored (``ATR-X_Syndrome`` for ``ATRX_Syndrome``): very
+#:               likely that disorder's report, under a name nothing reads.
+#: ``TOPIC``     the key is a kb entry's stem followed by ``-<topic>``, a
+#:               focused pass on that entry (``Celiac_Disease-coverage-gap``).
+#: ``PAPER``     the key names a PMID or DOI, a review of one paper.
+#: ``STUB``      the key is a ``stubs/`` file: research ahead of curation.
+#: ``UNKNOWN``   none of these. A renamed or removed entry, or a typo.
+UNMATCHED_KINDS = ("ENTRY", "SPELLING", "TOPIC", "PAPER", "STUB", "UNKNOWN")
+PAPER_KEY_RE = re.compile(r"PMID_?\d|DOI_")
+
 
 @dataclass(frozen=True)
 class DisorderInfo:
@@ -87,6 +105,17 @@ class CoverageRow:
 
     def has_provider(self, provider: str) -> bool:
         return any(report.provider == provider for report in self.reports)
+
+
+@dataclass(frozen=True)
+class UnmatchedKey:
+    """Reports in ``research/`` filed under a key that is no disorder slug."""
+
+    key: str
+    kind: str
+    #: The file the key points at (an entry, a stub), or ``""``.
+    related: str
+    reports: tuple[ResearchReport, ...]
 
 
 @dataclass(frozen=True)
@@ -220,8 +249,13 @@ def collect_reports(research_dir: Path) -> dict[str, list[ResearchReport]]:
     return reports
 
 
-def build_coverage(kb_dir: Path, research_dir: Path) -> tuple[CoverageRow, ...]:
-    reports_by_disorder = collect_reports(research_dir)
+def build_coverage(
+    kb_dir: Path,
+    research_dir: Path,
+    reports_by_disorder: Mapping[str, list[ResearchReport]] | None = None,
+) -> tuple[CoverageRow, ...]:
+    if reports_by_disorder is None:
+        reports_by_disorder = collect_reports(research_dir)
     rows = []
     for disorder in list_disorders(kb_dir):
         found = reports_by_disorder.get(disorder.slug, [])
@@ -233,6 +267,94 @@ def build_coverage(kb_dir: Path, research_dir: Path) -> tuple[CoverageRow, ...]:
             )
         )
     return tuple(rows)
+
+
+def fold_slug(slug: str) -> str:
+    """*slug* without case or punctuation, so spellings of one name compare equal."""
+    return re.sub(r"[^0-9a-z]", "", slug.lower())
+
+
+def kb_entry_stems(kb_root: Path) -> dict[str, Path]:
+    """Every kb entry's file stem, mapped to its file, across ``kb/``'s directories."""
+    stems: dict[str, Path] = {}
+    if not kb_root.is_dir():
+        return stems
+    for directory in sorted(path for path in kb_root.iterdir() if path.is_dir()):
+        for path in sorted(directory.glob("*.yaml")):
+            stems.setdefault(path.stem, path)
+    return stems
+
+
+def classify_unmatched_key(
+    key: str,
+    *,
+    entries: Mapping[str, Path],
+    folded_disorders: Mapping[str, Path],
+    stubs: Mapping[str, Path],
+) -> tuple[str, str]:
+    """``(kind, related file)`` for a research key that is no disorder slug.
+
+    The kinds are :data:`UNMATCHED_KINDS`. A slug may itself contain a hyphen
+    (``Ehlers-Danlos``), so ``TOPIC`` takes the longest entry stem the key
+    starts with.
+    """
+    if key in entries:
+        return "ENTRY", str(entries[key])
+    folded = folded_disorders.get(fold_slug(key))
+    if folded is not None:
+        return "SPELLING", str(folded)
+    prefixes = [
+        key[: match.start()]
+        for match in re.finditer("-", key)
+        if key[: match.start()] in entries
+    ]
+    if prefixes:
+        return "TOPIC", str(entries[max(prefixes, key=len)])
+    if PAPER_KEY_RE.search(key):
+        return "PAPER", ""
+    if key in stubs:
+        return "STUB", str(stubs[key])
+    return "UNKNOWN", ""
+
+
+def find_unmatched_keys(
+    reports_by_disorder: Mapping[str, list[ResearchReport]],
+    rows: Sequence[CoverageRow],
+    *,
+    kb_root: Path,
+    stubs_dir: Path,
+) -> list[UnmatchedKey]:
+    """Research keys no coverage row read, each classified (#16581).
+
+    Coverage rows are built per disorder, so these reports are the ones the
+    table cannot show: the summary lists them instead of dropping them.
+    """
+    disorder_slugs = {row.disorder.slug for row in rows}
+    entries = kb_entry_stems(kb_root)
+    folded_disorders: dict[str, Path] = {}
+    for row in rows:
+        folded_disorders.setdefault(fold_slug(row.disorder.slug), row.disorder.path)
+    stubs = (
+        {path.stem: path for path in sorted(stubs_dir.glob("*.yaml"))}
+        if stubs_dir.is_dir()
+        else {}
+    )
+    unmatched = []
+    for key in sorted(set(reports_by_disorder) - disorder_slugs):
+        kind, related = classify_unmatched_key(
+            key, entries=entries, folded_disorders=folded_disorders, stubs=stubs
+        )
+        unmatched.append(
+            UnmatchedKey(
+                key=key,
+                kind=kind,
+                related=related,
+                reports=tuple(reports_by_disorder[key]),
+            )
+        )
+    return sorted(
+        unmatched, key=lambda item: (UNMATCHED_KINDS.index(item.kind), item.key)
+    )
 
 
 def tsv_value(value: object) -> str:
@@ -333,6 +455,7 @@ def write_status(
     missing_provider: str | None,
     out: TextIO,
     include_summary: bool,
+    unmatched: Sequence[UnmatchedKey] = (),
 ) -> None:
     writer = csv.writer(out, delimiter="\t", lineterminator="\n")
     writer.writerow(status_header(target_provider or missing_provider))
@@ -371,6 +494,18 @@ def write_status(
             f"{counts['citation_files']}",
             file=out,
         )
+    # Reports whose key is no disorder slug: no row above can show them (#16581).
+    print(f"# unmatched_research_keys\t{len(unmatched)}", file=out)
+    if unmatched:
+        print("# unmatched\tkind\tkey\trelated\treports", file=out)
+    for item in unmatched:
+        values = (
+            item.kind,
+            item.key,
+            item.related,
+            ",".join(str(report.path) for report in item.reports),
+        )
+        print("# unmatched\t" + "\t".join(tsv_value(v) for v in values), file=out)
 
 
 def build_research_command(
@@ -587,6 +722,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     add_common_args(status_parser)
     status_parser.add_argument(
+        "--stubs-dir",
+        default="stubs",
+        type=Path,
+        help="Curation queue, read to mark research keyed to a stub (default: stubs).",
+    )
+    status_parser.add_argument(
         "--provider",
         help="Add target-provider columns using this deep-research provider slug.",
     )
@@ -640,7 +781,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
-    rows = build_coverage(args.kb_dir, args.research_dir)
+    reports_by_disorder = collect_reports(args.research_dir)
+    rows = build_coverage(args.kb_dir, args.research_dir, reports_by_disorder)
 
     if args.command == "status":
         provider = normalize_provider(args.provider) if args.provider else None
@@ -660,6 +802,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             missing_provider=missing_provider,
             out=sys.stdout,
             include_summary=not args.no_summary,
+            unmatched=find_unmatched_keys(
+                reports_by_disorder,
+                rows,
+                kb_root=args.kb_dir.parent,
+                stubs_dir=args.stubs_dir,
+            ),
         )
         return 0
 

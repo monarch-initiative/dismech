@@ -152,6 +152,76 @@ treatments:
         assert "NCIT:C15986" not in res["resolved"]
 
 
+class TestProposedExperimentProbe:
+    """A perturbation's ``treatment_term`` is the same descriptor as a treatment's (#15184).
+
+    The drug goes in ``therapeutic_agent``, and ``treatment_term.term`` is only
+    the kind of therapy. The proposed-experiment probe read the action slot and
+    never the agent slot, so a drug curated in a proposed experiment would not
+    be found, and once ``preferred_term`` is read the action would be matched as
+    the drug. No proposed experiment binds a drug yet; these pin the fix before
+    one does.
+    """
+
+    KB = """
+name: Neuronopathy
+disease_term:
+  term: {id: "MONDO:0011142", label: Neuronopathy}
+discussions:
+- kind: KNOWLEDGE_GAP
+  prompt: Does restoring dopamine signalling slow the degeneration?
+  proposed_experiments:
+  - name: Dopaminergic rescue
+    perturbations:
+    - name: Dopamine precursor
+      treatment_term:
+        preferred_term: levodopa pharmacotherapy
+        term: {id: "NCIT:C15986", label: Pharmacotherapy}
+        therapeutic_agent:
+        - preferred_term: levodopa
+          term: {id: "CHEBI:15765", label: L-dopa}
+"""
+
+    def _collect(self, tmp_path: Path) -> dict:
+        (tmp_path / "kb" / "disorders").mkdir(parents=True)
+        (tmp_path / "kb" / "disorders" / "Neuronopathy.yaml").write_text(
+            self.KB, encoding="utf-8"
+        )
+        return collect(tmp_path, ["kb/disorders/*.yaml"], Query(["levodopa"], []))
+
+    def test_the_probe_mirrors_the_therapy_probe(self):
+        from drug_exposure_query import PROPOSED_PROBE
+
+        agent = "treatment_term.therapeutic_agent[].term"
+        assert agent in PROPOSED_PROBE["term_paths"]
+        assert agent in PROPOSED_PROBE["agent_paths"]
+        assert PROPOSED_PROBE["action_paths"] == ["treatment_term.term"]
+
+    def test_a_drug_in_a_proposed_experiment_is_found_at_the_agent_slot(self, tmp_path):
+        rows = self._collect(tmp_path)["proposed"]
+        assert [(r["curie"], r["matched_by"], r["is_agent_slot"]) for r in rows] == [
+            ("CHEBI:15765", "preferred_term", True)
+        ]
+
+    def test_the_action_is_not_matched_as_the_drug(self, tmp_path):
+        rows = self._collect(tmp_path)["proposed"]
+        assert "NCIT:C15986" not in {r["curie"] for r in rows}
+
+    def test_a_proposed_drug_is_reported_but_never_resolved(self, tmp_path):
+        """Proposed content is kept apart from asserted content."""
+        res = self._collect(tmp_path)
+        assert res["hits"] == []
+        assert res["resolved"] == {}
+
+    def test_the_markdown_report_shows_a_proposed_only_match(self, tmp_path):
+        from drug_exposure_query import render_md
+
+        text = render_md(self._collect(tmp_path))
+        assert "## Proposed only (discussions, not asserted)" in text
+        assert "`CHEBI:15765`" in text
+        assert "proposed experiments only" in text
+
+
 class TestRoleVocabulary:
     """The two scripts are documented as a pair, so one role name per block.
 
