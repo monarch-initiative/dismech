@@ -79876,7 +79876,9 @@ window.searchData = [
       "Fertilization Failure",
       "Embryo Developmental Arrest"
     ],
-    "phenotype_categories": [],
+    "phenotype_categories": [
+      "Reproductive"
+    ],
     "phenotype_hpo_categories": [
       "Genitourinary",
       "Prenatal and Birth"
@@ -121882,6 +121884,140 @@ window.searchData = [
     "num_treatments": 3,
     "causal_graph_edges": "26",
     "causal_graph_longest_path": "8"
+  },
+  {
+    "name": "Combined Oxidative Phosphorylation Deficiency 38",
+    "disease_id": "MONDO:0032712",
+    "category": "Mendelian",
+    "parents": [
+      "Combined Oxidative Phosphorylation Deficiency",
+      "Mitochondrial Disease"
+    ],
+    "creation_date": "2026-12-02T18:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "COXPD38 is the combined oxidative phosphorylation deficiency caused by biallelic variants in MRPS14. Three patients have been published, in three unrelated families, and two of them have a reported genotype.\nMRPS14 encodes uS14m, a protein of the small (28S) subunit of the mitochondrial ribosome. The mitoribosome makes the thirteen mtDNA-encoded polypeptides, every one of which is a subunit of complex I, III, IV or V, so a lesion in the mitoribosome removes subunits from several respiratory-chain complexes at once. That is what puts this entity in the COXPD series rather than among the isolated single-complex deficiencies, even though the measured deficit in the first patient was heaviest on complex IV.\nThe molecular lesion is not the one a mitoribosomal-protein disease is usually assumed to have. In the index patient, homozygous for c.322C>T p.Arg108Cys, the mutant uS14m was stable and small subunit assembly was unaffected; mitochondrial translation was nonetheless impaired, and was restored by ectopic wild-type MRPS14 cDNA. Structural modelling placed the substitution against the ribosomal mRNA channel, and the authors read the defect as acting on translation elongation or on recruitment of mitochondrial mRNA rather than on assembly. The second patient, compound heterozygous for p.Asp37Asn and p.Asn60Asp, had the opposite protein finding - MRPS14 itself was reduced on western blot - so the two reported genotypes reach the same translational deficit by different routes, one a stable dysfunctional protein and one an unstable one. COX2 was reduced in both.\nClinically the three patients share developmental delay and elevated lactate and little else. The index patient had perinatal hypertrophic cardiomyopathy with Wolff-Parkinson-White arrhythmia, growth restriction, hypotonia, dysmorphic features and intellectual disability, and then stabilised: ClinGen's curation records that her cardiomyopathy and development improved after age two. The second patient had no cardiac disease at all; he had spasticity, motor and language delay, and a brain MRI read as Leigh syndrome, which makes MRPS14 the third mitoribosomal-subunit gene after MRPL44 and MRPS34 to be reported with that imaging phenotype. The third patient, a 9-month-old with no dysmorphic features and a normal echocardiogram, presented in respiratory failure with lactic acidosis, hyperammonemia and hepatic dysfunction.\nThe entity is thinly evidenced and the entry is written to that. ClinGen's Mitochondrial Diseases expert panel classifies the MRPS14 gene-disease relationship as Limited. There is no GeneReviews chapter, no animal model, no natural-history series, no prevalence estimate, and no treatment evidence beyond cofactor supplementation given empirically to one patient. Whether the cardiomyopathy-versus-Leigh divergence is allele-driven is unresolved and is recorded here as a knowledge gap rather than explained.",
+    "pathophysiology": [
+      "Biallelic MRPS14 Missense Variants",
+      "Loss of Functional uS14m at the Mitoribosomal mRNA Channel",
+      "Impaired Mitochondrial Translation",
+      "Combined Deficiency of Respiratory Chain Complexes I and IV",
+      "Cellular ATP Shortfall and Anaerobic Glycolytic Shift",
+      "Tissue-Selective Energy Failure"
+    ],
+    "cell_types": [
+      "patient skin fibroblast",
+      "cardiac muscle cell"
+    ],
+    "cell_type_ids": [
+      "CL:0002620",
+      "CL:0000746"
+    ],
+    "biological_processes": [
+      "mitochondrial translational elongation",
+      "mitochondrial translation",
+      "oxidative phosphorylation",
+      "mitochondrial ATP synthesis coupled electron transport",
+      "lactate biosynthetic process",
+      "aerobic respiration"
+    ],
+    "phenotypes": [
+      "Global developmental delay",
+      "Delayed speech and language development",
+      "Intellectual disability",
+      "Bilateral basal ganglia lesions",
+      "Abnormal brain lactate level by MRS",
+      "Spasticity",
+      "Hypotonia",
+      "Hypertrophic cardiomyopathy",
+      "Increased circulating lactate concentration",
+      "Hyperalaninemia",
+      "Decreased activity of mitochondrial complex IV",
+      "Growth delay",
+      "Abnormal facial shape",
+      "Downslanted palpebral fissures",
+      "Prominent glabella",
+      "Respiratory failure",
+      "Elevated circulating hepatic transaminase concentration",
+      "Hepatic steatosis",
+      "Hyperammonemia",
+      "Steatorrhea",
+      "Hypochromic microcytic anemia",
+      "Premature birth"
+    ],
+    "phenotype_categories": [
+      "Neurologic",
+      "Cardiovascular",
+      "Laboratory",
+      "Growth",
+      "Craniofacial",
+      "Respiratory",
+      "Gastrointestinal",
+      "Hematologic",
+      "Prenatal"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Cellular",
+      "Digestive",
+      "Growth",
+      "Head and Neck",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System",
+      "Prenatal and Birth",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0001263",
+      "HP:0000750",
+      "HP:0001249",
+      "HP:0007146",
+      "HP:0025045",
+      "HP:0001257",
+      "HP:0001252",
+      "HP:0001639",
+      "HP:0002151",
+      "HP:0003348",
+      "HP:0008347",
+      "HP:0001510",
+      "HP:0001999",
+      "HP:0000494",
+      "HP:0002057",
+      "HP:0002878",
+      "HP:0002910",
+      "HP:0001397",
+      "HP:0001987",
+      "HP:0002570",
+      "HP:0004840",
+      "HP:0001622"
+    ],
+    "frequencies": [
+      "3/3",
+      "1/3",
+      "2/3"
+    ],
+    "genes": [
+      "MRPS14"
+    ],
+    "treatments": [
+      "Levocarnitine Supplementation",
+      "Riboflavin Supplementation",
+      "Sodium Bicarbonate for Metabolic Acidosis",
+      "Multidisciplinary Supportive Care",
+      "Multisystem Surveillance"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Combined_Oxidative_Phosphorylation_Deficiency_38.yaml",
+    "page_url": "../pages/disorders/Combined_Oxidative_Phosphorylation_Deficiency_38.html",
+    "num_phenotypes": 22,
+    "num_pathophysiology": 6,
+    "num_genes": 1,
+    "num_treatments": 5,
+    "causal_graph_edges": "23",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Combined oxidative phosphorylation deficiency 42",
@@ -178803,6 +178939,8 @@ window.searchData = [
     "updated_date": null,
     "subtypes": [
       "ETM1",
+      "ETM2",
+      "ETM3",
       "ETM4",
       "ETM5",
       "ETM6"
@@ -178873,6 +179011,7 @@ window.searchData = [
       "CA3",
       "CPLX1",
       "DRD3",
+      "HS1BP3",
       "TENM4",
       "NOTCH2NLC"
     ],
@@ -178893,7 +179032,7 @@ window.searchData = [
     "page_url": "../pages/disorders/Essential_Tremor.html",
     "num_phenotypes": 6,
     "num_pathophysiology": 8,
-    "num_genes": 8,
+    "num_genes": 9,
     "num_treatments": 6,
     "causal_graph_edges": "16",
     "causal_graph_longest_path": "5"
@@ -190280,7 +190419,7 @@ window.searchData = [
     "num_pathophysiology": 12,
     "num_genes": 5,
     "num_treatments": 6,
-    "causal_graph_edges": "41",
+    "causal_graph_edges": "42",
     "causal_graph_longest_path": "10"
   },
   {
@@ -215286,7 +215425,11 @@ window.searchData = [
       "Global developmental delay",
       "Seizures",
       "Intellectual disability",
-      "Abnormality of vision"
+      "Abnormality of vision",
+      "Nystagmus",
+      "Ataxia",
+      "Hypertonia",
+      "Iris hypopigmentation"
     ],
     "phenotype_categories": [
       "Dermatologic",
@@ -215307,7 +215450,11 @@ window.searchData = [
       "HP:0001263",
       "HP:0001250",
       "HP:0001249",
-      "HP:0000504"
+      "HP:0000504",
+      "HP:0000639",
+      "HP:0001251",
+      "HP:0001276",
+      "HP:0007730"
     ],
     "frequencies": [
       "VERY_FREQUENT"
@@ -215323,11 +215470,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Griscelli_Syndrome_Type_1.yaml",
     "page_url": "../pages/disorders/Griscelli_Syndrome_Type_1.html",
-    "num_phenotypes": 8,
+    "num_phenotypes": 12,
     "num_pathophysiology": 11,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "35",
+    "causal_graph_edges": "38",
     "causal_graph_longest_path": "8"
   },
   {
@@ -215374,22 +215521,37 @@ window.searchData = [
       "Fever",
       "Cytopenias",
       "Hepatosplenomegaly",
-      "Recurrent Infections"
+      "Recurrent Infections",
+      "Neutropenia",
+      "Lymphadenopathy",
+      "Hyperlipidemia",
+      "Jaundice",
+      "Seizures",
+      "Ataxia",
+      "Strabismus",
+      "Iris Hypopigmentation",
+      "Lymphoma"
     ],
     "phenotype_categories": [
       "Dermatologic",
       "Hematologic",
       "Neurologic",
       "Constitutional",
-      "Immunologic"
+      "Immunologic",
+      "Metabolic",
+      "Hepatic",
+      "Ophthalmologic",
+      "Neoplastic"
     ],
     "phenotype_hpo_categories": [
       "Blood",
       "Cardiovascular",
       "Digestive",
+      "Eye",
       "Immune",
       "Integument",
       "Metabolism",
+      "Neoplasm",
       "Nervous System"
     ],
     "phenotype_ids": [
@@ -215400,11 +215562,22 @@ window.searchData = [
       "HP:0001945",
       "HP:0001876",
       "HP:0001433",
-      "HP:0002719"
+      "HP:0002719",
+      "HP:0001875",
+      "HP:0002716",
+      "HP:0003077",
+      "HP:0000952",
+      "HP:0001250",
+      "HP:0001251",
+      "HP:0000486",
+      "HP:0007730",
+      "HP:0002665"
     ],
     "frequencies": [
       "VERY_FREQUENT",
-      "FREQUENT"
+      "FREQUENT",
+      "OCCASIONAL",
+      "VERY_RARE"
     ],
     "genes": [
       "RAB27A"
@@ -215418,11 +215591,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Griscelli_Syndrome_Type_2.yaml",
     "page_url": "../pages/disorders/Griscelli_Syndrome_Type_2.html",
-    "num_phenotypes": 8,
+    "num_phenotypes": 17,
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "20",
+    "causal_graph_edges": "26",
     "causal_graph_longest_path": "5"
   },
   {
@@ -215459,12 +215632,15 @@ window.searchData = [
       "Silver-gray hair",
       "Generalized skin hypopigmentation",
       "Large pigment clumps in the hair shaft",
-      "White eyelashes"
+      "White eyelashes",
+      "Iris hypopigmentation"
     ],
     "phenotype_categories": [
-      "Dermatologic"
+      "Dermatologic",
+      "Ophthalmologic"
     ],
     "phenotype_hpo_categories": [
+      "Eye",
       "Head and Neck",
       "Integument"
     ],
@@ -215472,10 +215648,12 @@ window.searchData = [
       "HP:0002218",
       "HP:0007513",
       "HP:0004527",
-      "HP:0002227"
+      "HP:0002227",
+      "HP:0007730"
     ],
     "frequencies": [
-      "VERY_FREQUENT"
+      "VERY_FREQUENT",
+      "OCCASIONAL"
     ],
     "genes": [
       "MLPH",
@@ -215488,7 +215666,7 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Griscelli_Syndrome_Type_3.yaml",
     "page_url": "../pages/disorders/Griscelli_Syndrome_Type_3.html",
-    "num_phenotypes": 4,
+    "num_phenotypes": 5,
     "num_pathophysiology": 4,
     "num_genes": 2,
     "num_treatments": 1,
@@ -227193,6 +227371,7 @@ window.searchData = [
     "subtypes": [
       "HHT1",
       "HHT2",
+      "HHT3",
       "HHT4",
       "SMAD4-associated juvenile polyposis/HHT overlap",
       "GDF2-related HHT-like disease"
@@ -227335,7 +227514,7 @@ window.searchData = [
     "num_pathophysiology": 9,
     "num_genes": 4,
     "num_treatments": 9,
-    "causal_graph_edges": "25",
+    "causal_graph_edges": "34",
     "causal_graph_longest_path": "6"
   },
   {
@@ -259948,8 +260127,8 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "12",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "27",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Immunodeficiency-Centromeric Instability-Facial Anomalies Syndrome",
@@ -333140,7 +333319,9 @@ window.searchData = [
       "Intestinal Ganglioneuromatosis",
       "Marfanoid Habitus",
       "Cutaneous lichen amyloidosis",
-      "Hirschsprung disease"
+      "Hirschsprung disease",
+      "Thyroid C Cell Hyperplasia",
+      "Prominent Corneal Nerve Fibers"
     ],
     "phenotype_categories": [
       "Neoplastic",
@@ -333148,11 +333329,13 @@ window.searchData = [
       "Neurologic",
       "Gastrointestinal",
       "Skeletal",
-      "Dermatologic"
+      "Dermatologic",
+      "Ophthalmologic"
     ],
     "phenotype_hpo_categories": [
       "Digestive",
       "Endocrine",
+      "Eye",
       "Growth",
       "Metabolism",
       "Neoplasm",
@@ -333166,7 +333349,9 @@ window.searchData = [
       "HP:0025151",
       "HP:0001519",
       "HP:0012309",
-      "HP:0002251"
+      "HP:0002251",
+      "HP:0011781",
+      "HP:0010726"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -333189,12 +333374,12 @@ window.searchData = [
     ],
     "source_file": "Multiple_Endocrine_Neoplasia_Type_2.yaml",
     "page_url": "../pages/disorders/Multiple_Endocrine_Neoplasia_Type_2.html",
-    "num_phenotypes": 8,
+    "num_phenotypes": 10,
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "5",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "7",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Multiple Endocrine Neoplasia Type 4",
@@ -343017,12 +343202,15 @@ window.searchData = [
     ],
     "creation_date": "2026-05-11T16:32:36Z",
     "updated_date": null,
-    "subtypes": [],
+    "subtypes": [
+      "NRCLP1"
+    ],
     "description": "Narcolepsy-cataplexy syndrome (narcolepsy type 1) is a chronic neurological sleep disorder caused by the selective loss of hypocretin (orexin)-producing neurons in the lateral hypothalamus, generally through an autoimmune-mediated process in genetically susceptible (HLA-DQB1*06:02-positive) individuals. The resulting hypocretin deficiency destabilizes the boundaries between wakefulness, non-REM sleep, and REM sleep, producing the characteristic tetrad of excessive daytime sleepiness, cataplexy (sudden, emotion-triggered loss of muscle tone), sleep paralysis, and hypnagogic hallucinations, frequently with disrupted nocturnal sleep. Diagnosis is supported by low cerebrospinal fluid hypocretin-1 levels and characteristic findings on polysomnography and the multiple sleep latency test.",
     "pathophysiology": [
       "Orexin Neuron Loss",
       "Immune-Mediated Orexin Neuron Injury",
-      "CD8 T-Cell-Mediated Orexin Neuron Killing"
+      "CD8 T-Cell-Mediated Orexin Neuron Killing",
+      "Defective Preprohypocretin Trafficking"
     ],
     "cell_types": [
       "hypocretin-secreting neuron",
@@ -343069,7 +343257,14 @@ window.searchData = [
     ],
     "genes": [
       "HLA-DQB1*06:02",
-      "Immune-Related GWAS Loci"
+      "Immune-Related GWAS Loci",
+      "HCRT",
+      "MOG",
+      "NRCLP2 linkage locus (4p13-q21)",
+      "NRCLP3 linkage locus (21q)",
+      "CPT1B-CHKB intergenic variant",
+      "TRA",
+      "P2RY11"
     ],
     "treatments": [
       "Sodium Oxybate",
@@ -343089,8 +343284,8 @@ window.searchData = [
     "source_file": "Narcolepsy-Cataplexy_Syndrome.yaml",
     "page_url": "../pages/disorders/Narcolepsy-Cataplexy_Syndrome.html",
     "num_phenotypes": 5,
-    "num_pathophysiology": 3,
-    "num_genes": 2,
+    "num_pathophysiology": 4,
+    "num_genes": 9,
     "num_treatments": 6,
     "causal_graph_edges": "5",
     "causal_graph_longest_path": "3"
@@ -371262,8 +371457,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "12",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "24",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "PAX1-Related Otofaciocervical Syndrome",
@@ -402265,8 +402460,8 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "12",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "24",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Primary Coenzyme Q10 Deficiency",
@@ -482198,7 +482393,7 @@ window.searchData = [
     "num_pathophysiology": 3,
     "num_genes": 0,
     "num_treatments": 6,
-    "causal_graph_edges": "7",
+    "causal_graph_edges": "9",
     "causal_graph_longest_path": "2"
   },
   {
@@ -501246,6 +501441,80 @@ window.searchData = [
     "causal_graph_longest_path": "7"
   },
   {
+    "name": "Visceral Heterotaxy 2",
+    "disease_id": "MONDO:0011546",
+    "category": "Mendelian",
+    "parents": [
+      "visceral heterotaxy"
+    ],
+    "creation_date": "2026-12-13T19:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Visceral heterotaxy 2 (HTX2) is the form of heterotaxy and related laterality heart disease attributed to variants in CFC1, which encodes CRYPTIC, an EGF-CFC co-receptor for Nodal signalling in left-right patterning. Heterozygous missense and frameshift variants were reported in patients with heterotaxy and in patients with transposition of the great arteries or double outlet right ventricle without visceral involvement, and duplications and deletions of 2q21.1 spanning CFC1 have been found in heterotaxy. Penetrance is incomplete: variants are transmitted from unaffected parents and several are common in some populations. CFC1 lies in a human-specific segmental duplication with CFC1B that standard short-read variant calling handles poorly, and a 2026 case-control re-analysis found loss-of-function variants in the general population and no clear excess of rare variants in heterotaxy, so the gene-disease relationship is disputed. In the mouse, loss of Cryptic randomizes visceral situs and cardiac looping and abolishes left-sided Nodal, Lefty2 and Pitx2 expression in the lateral plate mesoderm.",
+    "pathophysiology": [
+      "CRYPTIC Co-receptor Loss of Function",
+      "Loss of Left-Sided Nodal Signalling in the Lateral Plate Mesoderm",
+      "Randomized Left-Right Organ Arrangement",
+      "Abnormal Ventricular Looping and Great Artery Alignment"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "nodal signaling pathway",
+      "determination of left/right asymmetry in lateral mesoderm",
+      "determination of left/right symmetry",
+      "heart looping"
+    ],
+    "phenotypes": [
+      "Heterotaxy",
+      "Transposition of the great arteries",
+      "Double outlet right ventricle",
+      "Single ventricle",
+      "Common atrium",
+      "Polysplenia",
+      "Biliary atresia"
+    ],
+    "phenotype_categories": [
+      "Multisystem",
+      "Cardiovascular",
+      "Hematologic",
+      "Digestive"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Digestive",
+      "Growth",
+      "Immune"
+    ],
+    "phenotype_ids": [
+      "HP:0030853",
+      "HP:0001669",
+      "HP:0001719",
+      "HP:0001750",
+      "HP:0011565",
+      "HP:0001748",
+      "HP:0005912"
+    ],
+    "frequencies": [],
+    "genes": [
+      "CFC1"
+    ],
+    "treatments": [
+      "Congenital heart defect surgical palliation or repair",
+      "Genetic counseling"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Visceral_Heterotaxy_2.yaml",
+    "page_url": "../pages/disorders/Visceral_Heterotaxy_2.html",
+    "num_phenotypes": 7,
+    "num_pathophysiology": 4,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "15",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Visceral Heterotaxy 5",
     "disease_id": "MONDO:0700112",
     "category": "Mendelian",
@@ -515912,19 +516181,19 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4654,
-  "total_subtypes": 5743,
-  "total_disorders_and_subtypes": 10397,
-  "total_unique_evidence_sources": 71235,
-  "total_unique_publications": 66286,
+  "total_disorder_pages": 4656,
+  "total_subtypes": 5747,
+  "total_disorders_and_subtypes": 10403,
+  "total_unique_evidence_sources": 71266,
+  "total_unique_publications": 66314,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 326,
-  "total_pathographs": 4649,
-  "total_unique_pathological_events": 30372,
+  "total_pathographs": 4651,
+  "total_unique_pathological_events": 30380,
   "total_modules": 247,
-  "total_research_reports": 4756,
+  "total_research_reports": 4758,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 250
+  "total_groupings": 253
 };
 window.dispatchEvent(new Event('searchDataReady'));
