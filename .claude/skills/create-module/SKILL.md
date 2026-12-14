@@ -75,6 +75,17 @@ Do not hand-write `references_cache/*.md`. Discard any PMID whose real abstract
 does not contain your snippet (DR/LLM-suggested citations are frequently wrong —
 verify each one).
 
+For a toxicology module, a ToxIndex search for one of its conforming disorder
+entries can add leads beside the module's deep research:
+`just research-disorder toxindex <Slug>`, which searches ToxIndex for
+`<disease name> pathophysiology`. It returns ranked documents and matched
+passages, not a report, so each hit is a lead: cite the paper behind it through
+`just fetch-reference`, and never a regulatory opinion or agency bulletin itself
+(design decisions §6e). Needs `TOXINDEX_API_KEY`. `just research-module` has no
+ToxIndex template, so do not run it with `toxindex`: it would send the full
+module prompt to a search engine. See *ToxIndex* in the
+`initiate-new-disorder-creation` skill.
+
 ## Xogenesis anchor convention (pathological structure formation)
 
 A module whose terminal output is the **formation of a pathological material
