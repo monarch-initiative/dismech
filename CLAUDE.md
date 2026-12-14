@@ -5945,8 +5945,9 @@ just auto-merge-preview        # or: just auto-merge-preview 7  (age in days)
 
 ### Proposed ontology changes
 
-Record precise edits requested of MONDO or another ontology in
-`ontology_changes/<id>.yaml`, validated against the standalone
+Record precise edits requested of MONDO or another ontology, and requests for
+a new term (`NODE_CREATION`: no `about_node`, the proposed label in `new_value`,
+the parent in `edge_object`), in `ontology_changes/<id>.yaml`, validated against the standalone
 `src/dismech/schema/ontology_change.yaml`. See
 [`ontology_changes/README.md`](ontology_changes/README.md) for edit fields,
 source snapshots, curation confidence and request/adoption lifecycle rules.
