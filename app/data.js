@@ -129743,26 +129743,52 @@ window.searchData = [
       "Severe Watery Diarrhea",
       "Dehydration",
       "Hypercalcemia",
-      "Nephrocalcinosis"
+      "Nephrocalcinosis",
+      "Weight Loss",
+      "Failure to Thrive in Infancy",
+      "Metabolic Acidosis",
+      "Hypernatremia",
+      "Elevated Stool Reducing Substances",
+      "Decreased Fecal pH",
+      "Lactose Intolerance",
+      "Abdominal Distention",
+      "Hypercalciuria",
+      "Nephrolithiasis"
     ],
     "phenotype_categories": [
       "Gastrointestinal",
       "Systemic",
       "Metabolic",
-      "Renal"
+      "Renal",
+      "Growth"
     ],
     "phenotype_hpo_categories": [
       "Digestive",
       "Genitourinary",
+      "Growth",
       "Metabolism"
     ],
     "phenotype_ids": [
       "HP:0002014",
       "HP:0001944",
       "HP:0003072",
-      "HP:0000121"
+      "HP:0000121",
+      "HP:0001824",
+      "HP:0001531",
+      "HP:0001942",
+      "HP:0003228",
+      "HP:6001295",
+      "HP:0032490",
+      "HP:0004789",
+      "HP:0003270",
+      "HP:0002150",
+      "HP:0000787"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "OBLIGATE",
+      "VERY_FREQUENT",
+      "FREQUENT"
+    ],
     "genes": [
       "LCT loss-of-function variants"
     ],
@@ -129775,12 +129801,12 @@ window.searchData = [
     ],
     "source_file": "Congenital_Lactase_Deficiency.yaml",
     "page_url": "../pages/disorders/Congenital_Lactase_Deficiency.html",
-    "num_phenotypes": 4,
+    "num_phenotypes": 14,
     "num_pathophysiology": 3,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "11",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "17",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Congenital Laryngomalacia",
@@ -139148,15 +139174,30 @@ window.searchData = [
     "phenotypes": [
       "Neonatal Jaundice",
       "Unconjugated Hyperbilirubinaemia",
-      "Kernicterus"
+      "Kernicterus",
+      "Pigment Gallstones",
+      "Hepatic Fibrosis",
+      "Elevated Transaminases",
+      "Dystonia",
+      "Dysphagia",
+      "Mutism",
+      "Dysarthria",
+      "Seizure",
+      "Ataxia",
+      "Hearing Impairment",
+      "Neurodevelopmental Abnormality",
+      "Hepatic Iron Deposition"
     ],
     "phenotype_categories": [
       "Clinical",
       "Laboratory",
-      "Neurological"
+      "Neurological",
+      "Gastrointestinal",
+      "Hepatic"
     ],
     "phenotype_hpo_categories": [
       "Digestive",
+      "Ear",
       "Integument",
       "Metabolism",
       "Nervous System"
@@ -139164,9 +139205,25 @@ window.searchData = [
     "phenotype_ids": [
       "HP:0006579",
       "HP:0008282",
-      "HP:0001343"
+      "HP:0001343",
+      "HP:0011981",
+      "HP:0001395",
+      "HP:0002910",
+      "HP:0001332",
+      "HP:0002015",
+      "HP:0002300",
+      "HP:0001260",
+      "HP:0001250",
+      "HP:0001251",
+      "HP:0000365",
+      "HP:0012759",
+      "HP:0012465"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "OBLIGATE",
+      "OCCASIONAL",
+      "FREQUENT"
+    ],
     "genes": [
       "UGT1A1"
     ],
@@ -139182,11 +139239,11 @@ window.searchData = [
     ],
     "source_file": "Crigler-Najjar_Syndrome.yaml",
     "page_url": "../pages/disorders/Crigler-Najjar_Syndrome.html",
-    "num_phenotypes": 3,
+    "num_phenotypes": 15,
     "num_pathophysiology": 3,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "20",
+    "causal_graph_edges": "28",
     "causal_graph_longest_path": "5"
   },
   {
@@ -202057,7 +202114,7 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 2,
     "num_treatments": 3,
-    "causal_graph_edges": "14",
+    "causal_graph_edges": "13",
     "causal_graph_longest_path": "5"
   },
   {
@@ -516307,8 +516364,8 @@ window.searchMetrics = {
   "total_disorder_pages": 4657,
   "total_subtypes": 5747,
   "total_disorders_and_subtypes": 10404,
-  "total_unique_evidence_sources": 71299,
-  "total_unique_publications": 66344,
+  "total_unique_evidence_sources": 71317,
+  "total_unique_publications": 66360,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 326,
   "total_pathographs": 4652,
@@ -516317,6 +516374,6 @@ window.searchMetrics = {
   "total_research_reports": 4759,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 254
+  "total_groupings": 255
 };
 window.dispatchEvent(new Event('searchDataReady'));
