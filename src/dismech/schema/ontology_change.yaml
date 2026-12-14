@@ -2,7 +2,8 @@ id: https://w3id.org/monarch-initiative/dismech/ontology-change
 name: ontology_change
 title: Ontology change proposals
 description: >-
-  Standalone, evidence-backed requests to change existing ontology records.
+  Standalone, evidence-backed requests to change existing ontology records
+  or to have an ontology mint a new term.
   Adapted from ai-gene-review ProposedOntologyChange. Proposal lifecycle is
   separate from both solver results and adoption in the DisMech knowledge base.
 license: BSD-3-Clause
@@ -39,7 +40,10 @@ classes:
       about_node:
         range: ProposalTerm
         inlined: true
-        required: true
+        description: >-
+          Existing term the edit is about. Required for every change type except
+          NODE_CREATION, which forbids it: a term that has not been minted has no
+          identifier, and none is invented. The validator enforces this.
       mapping_target:
         range: ProposalTerm
         inlined: true
@@ -52,14 +56,29 @@ classes:
       old_value:
         description: Existing predicate, qualifier, label or definition, verbatim.
       new_value:
-        description: Proposed predicate, qualifier, label or definition, verbatim.
+        description: >-
+          Proposed predicate, qualifier, label or definition, verbatim. For
+          NODE_CREATION, the proposed label of the new term.
       edge_object:
         range: ProposalTerm
         inlined: true
-        description: Other end of an edge from about_node; required for edge edits.
+        description: >-
+          Other end of an edge from about_node; required for edge edits. For
+          NODE_CREATION, the intended parent of the new term.
       predicate:
         pattern: '^\S+:\S+$'
-        description: Relation from about_node to edge_object; required for edge edits.
+        description: >-
+          Relation from about_node to edge_object; required for edge edits. For
+          NODE_CREATION, the relation from the new term to its parent, normally
+          rdfs:subClassOf.
+      minted_term:
+        range: ProposalTerm
+        inlined: true
+        description: >-
+          Identifier and label the owning ontology assigned to the requested
+          term. Used only by NODE_CREATION. Absent while the request is pending;
+          required once request_status is ACCEPTED, so a placeholder record is
+          completed rather than replaced when the term is minted.
       origin:
         range: OntologyChangeOrigin
         required: true
@@ -363,6 +382,15 @@ enums:
     permissible_values:
       MAPPING_PREDICATE_CHANGE:
         meaning: kgcl:MappingPredicateChange
+      NODE_CREATION:
+        meaning: kgcl:NodeCreation
+        description: >-
+          A request that an external ontology mint a new term. The proposed
+          label is new_value and the intended parent is edge_object, reached by
+          predicate. There is no about_node; once the ontology assigns an
+          identifier it is recorded in minted_term. Further axioms of the
+          proposed logical definition are described in the justification. KGCL
+          ClassCreation is a subtype of NodeCreation; this one value covers it.
       MAPPING_CREATION:
         description: >-
           Add a mapping from about_node to mapping_target with new_value as
