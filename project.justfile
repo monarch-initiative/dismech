@@ -1167,7 +1167,7 @@ stub-obsolescence *args="":
 
 # Run all QC checks (cache contracts + validation + modules + deep-research report checks)
 [group('QC')]
-qc: validate-ontology-changes check-stubs check-skill-files check-explainers check-case-collisions check-unsuccessful-research check-reference-cache-nul-bytes check-reference-cache-welded-headings check-duplicate-keys check-block-scalar-comments check-enum-values check-hypothesis-links check-delivery-system check-model-mappings check-gene-namespaces check-entity-refs check-logical-rules check-causal-targets check-name-collisions check-shared-disease-terms compliance-connectivity check-gene-activity-grounding check-cancer-origin check-granularity check-knowledge-gap-targets check-qualifier-terms check-codelists check-coarse-phenotypes check-source-defect-claims check-snippet-boundaries check-reference-cache-frontmatter check-term-cache-integrity check-cache-order check-not4curation check-folded-hyphens check-folded-yaml check-snippet-length check-title-snippets check-reference-titles check-reference-titles-present check-snippet-grading check-retired-support-prose check-empty-snippets check-environmental-evidence validate-all validate-modules validate-module-collections validate-groupings validate-synthesis-all validate-phenotype-distributions validate-hypothesis-assessment-all validate-hypothesis-reconciliation-all qc-deep-research
+qc: validate-ontology-changes check-stubs check-skill-files check-explainers check-case-collisions check-unsuccessful-research check-reference-cache-nul-bytes check-reference-cache-welded-headings check-duplicate-keys check-block-scalar-comments check-enum-values check-hypothesis-links check-delivery-system check-model-mappings check-gene-namespaces check-entity-refs check-logical-rules check-causal-targets check-name-collisions check-shared-disease-terms compliance-connectivity check-gene-activity-grounding check-cancer-origin check-granularity check-knowledge-gap-targets check-qualifier-terms check-codelists check-coarse-phenotypes check-source-defect-claims check-snippet-boundaries check-reference-cache-frontmatter check-term-cache-integrity check-cache-order check-not4curation check-folded-hyphens check-folded-yaml check-snippet-length check-title-snippets check-reference-titles check-reference-titles-present check-snippet-grading check-retired-support-prose check-empty-snippets check-table-sign-cells check-environmental-evidence validate-all validate-modules validate-module-collections validate-groupings validate-synthesis-all validate-phenotype-distributions validate-hypothesis-assessment-all validate-hypothesis-reconciliation-all qc-deep-research
     @echo "All QC checks passed!"
 
 # Deep research QC: provider coverage + citation/reference coverage
@@ -2482,6 +2482,15 @@ update-reference-title-baseline:
 check-empty-snippets:
     uv run python scripts/check_empty_snippets.py
 
+# The snippet validator deletes `+` and `−`, so a quoted table row with its
+# patient values flipped verifies. This re-compares table-row snippets with
+# sign-only cells kept (#16120). Offline, ~20s, no baseline: the KB was clean
+# when it landed. Takes KB paths; with none it scans all of kb/.
+# Fail a quoted table row whose +/− cells differ from the cited source
+[group('QC')]
+check-table-sign-cells *ARGS:
+    uv run python scripts/check_table_sign_cells.py {{ARGS}}
+
 # List every empty snippet, including NO_EVIDENCE-exempt ones (triage view).
 [group('QC')]
 list-empty-snippets:
@@ -2682,6 +2691,17 @@ gen-discussions-data:
 gen-models-data:
     uv run python -m dismech.export.models_export
 
+# Generate the mechanism browser's data.js: modules, module nodes and every
+# disease pathophysiology node, with the models linked to each (#21191)
+[group('Browser')]
+gen-mechanisms-data *args:
+    uv run python -m dismech.export.mechanisms_export {{args}}
+
+# Same dead-link gate for the mechanism browser's index
+[group('Browser')]
+check-mechanisms-links:
+    uv run python scripts/check_browser_data_links.py --data app/mechanisms/data.js
+
 # Rewrite cache/pathograph_stats.json (KB-wide mean pathograph edge count) read by render
 [group('Browser')]
 gen-pathograph-stats *args:
@@ -2694,7 +2714,7 @@ gen-pathographs:
 
 # Serve the browser app locally
 [group('Browser')]
-serve-browser: gen-browser-data gen-discussions-data gen-models-data
+serve-browser: gen-browser-data gen-discussions-data gen-models-data gen-mechanisms-data
     @echo "Starting local server at http://localhost:8000/app/"
     uv run python -m http.server 8000
 
@@ -2856,7 +2876,7 @@ gen-schema-docs:
 
 # Generate all pages and browser data
 [group('Pages')]
-gen-all: gen-browser-data gen-pathographs gen-discussions-data gen-models-data gen-pages gen-grouping-pages gen-project-pages gen-nih-topics-page gen-schema-docs
+gen-all: gen-browser-data gen-pathographs gen-discussions-data gen-models-data gen-mechanisms-data gen-pages gen-grouping-pages gen-project-pages gen-nih-topics-page gen-schema-docs
     @echo "Generated browser data, pathographs, disorder/comorbidity/grouping/project pages, and schema docs"
 
 # ============== KGX Export ==============
@@ -3637,6 +3657,7 @@ discover-dbgap-immport *args="":
 #   just research-disorder perplexity Marfan_Syndrome
 #   just research-disorder asta Liver_Cirrhosis
 #   just research-disorder toxindex Arsenic_Poisoning  # chemical exposures only; needs TOXINDEX_API_KEY
+#   just research-disorder elicit Psoriatic_Arthritis  # Elicit report (~5 min, plan quota); needs ELICIT_API_KEY
 #   just research-disorder openai Huntingtons_Disease --model gpt-4o
 #   just research-disorder cborg Crohn_Disease
 #   just research-disorder claude_code Sarcoidosis   # no extra key; reuses Claude Code creds
@@ -3665,7 +3686,7 @@ research-disorder provider disorder *args="":
     staging_dir=$(mkdir -p {{dr_staging_dir}} && mktemp -d "{{dr_staging_dir}}/run.XXXXXX")
     staged_file="$staging_dir/$(basename "$output_file")"
     case "{{provider}}" in
-        asta|toxindex) template_file="{{templates_dir}}/disease_pathophysiology_research_{{provider}}.md" ;;
+        asta|toxindex|elicit) template_file="{{templates_dir}}/disease_pathophysiology_research_{{provider}}.md" ;;
         *) template_file="{{templates_dir}}/disease_pathophysiology_research.md" ;;
     esac
     echo "Researching: $disease_name [${mondo_id:-no MONDO ID}] ({{provider}}) -> $output_file"
@@ -3680,13 +3701,13 @@ research-disorder provider disorder *args="":
         --output "$staged_file" \
         --separate-citations "$staged_file.citations.md" \
         {{dr_validation}} \
-        $([[ "{{provider}}" == "toxindex" ]] || echo "{{dr_term_validation}}") \
+        $([[ "{{provider}}" == "toxindex" || "{{provider}}" == "elicit" ]] || echo "{{dr_term_validation}}") \
         {{dr_fallback}} \
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
         {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
-            -- {{dr_validation}} $([[ "{{provider}}" == "toxindex" ]] || echo "{{dr_term_validation}}") {{args}}
+            -- {{dr_validation}} $([[ "{{provider}}" == "toxindex" || "{{provider}}" == "elicit" ]] || echo "{{dr_term_validation}}") {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
