@@ -42324,8 +42324,8 @@ window.searchData = [
     "num_pathophysiology": 3,
     "num_genes": 3,
     "num_treatments": 0,
-    "causal_graph_edges": "4",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "26",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Autoimmune Pancreatitis",
@@ -56949,7 +56949,7 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "25",
+    "causal_graph_edges": "35",
     "causal_graph_longest_path": "5"
   },
   {
@@ -107471,8 +107471,8 @@ window.searchData = [
     "num_pathophysiology": 9,
     "num_genes": 0,
     "num_treatments": 5,
-    "causal_graph_edges": "19",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "21",
+    "causal_graph_longest_path": "9"
   },
   {
     "name": "Cholesteatoma",
@@ -216164,9 +216164,12 @@ window.searchData = [
     "description": "Diffuse midline glioma, H3 K27-altered, is a highly aggressive CNS tumor predominantly affecting children and young adults, arising in midline structures including the pons (diffuse intrinsic pontine glioma/DIPG), thalamus, and spinal cord. WHO 2021 classification defines this entity by the presence of H3 K27M mutation (in H3F3A or HIST1H3B/C) or H3 K27 trimethylation loss through other mechanisms (e.g., EZHIP overexpression). The H3 K27M mutation acts as a dominant negative, inhibiting PRC2-mediated H3K27 trimethylation and causing global epigenetic dysregulation. The tumor is universally WHO grade 4, and the infiltrative location typically precludes surgical resection. Prognosis is extremely poor with median survival of 9-11 months for DIPG.",
     "pathophysiology": [
       "H3 K27M Oncohistone Mutation",
+      "EZHIP Overexpression-Mediated PRC2 Inhibition",
       "PRC2 Complex Inhibition and H3K27me3 Loss",
       "Epigenetic Derepression and Aberrant Gene Activation",
       "Loss of Glial Differentiation",
+      "Diffuse Midline Infiltration",
+      "Peritumoral Edema and Raised Intracranial Pressure",
       "GD2 Surface Antigen Expression",
       "GD2-CAR T Cell-Mediated Tumour Cytotoxicity",
       "Anti-CAR Adaptive Immune Response",
@@ -216175,6 +216178,8 @@ window.searchData = [
     ],
     "cell_types": [
       "astrocyte",
+      "oligodendrocyte precursor cell",
+      "malignant glioma cell",
       "H3 K27M-mutant glioma cell",
       "GD2-CAR-engineered cytotoxic T cell",
       "cerebrospinal fluid B cell",
@@ -216183,6 +216188,7 @@ window.searchData = [
     ],
     "cell_type_ids": [
       "CL:0000127",
+      "CL:0002453",
       "CL:0001064",
       "CL:0000910",
       "CL:0000236",
@@ -216225,17 +216231,20 @@ window.searchData = [
       "FREQUENT"
     ],
     "genes": [
-      "H3F3A",
-      "HIST1H3B/HIST1H3C",
+      "H3-3A",
+      "H3C2",
+      "H3C3",
       "ACVR1",
       "TP53",
       "PPM1D",
       "PDGFRA",
-      "EZHIP"
+      "EZHIP",
+      "EGFR"
     ],
     "treatments": [
       "Radiation Therapy",
       "Corticosteroids",
+      "Bevacizumab",
       "ONC201 (DRD2 Antagonist)",
       "GD2-Directed CAR T Cell Therapy"
     ],
@@ -216244,11 +216253,11 @@ window.searchData = [
     "source_file": "H3_K27_Altered_Diffuse_Midline_Glioma.yaml",
     "page_url": "../pages/disorders/Diffuse_Midline_Glioma,_H3_K27-Altered.html",
     "num_phenotypes": 5,
-    "num_pathophysiology": 9,
-    "num_genes": 7,
-    "num_treatments": 4,
-    "causal_graph_edges": "9",
-    "causal_graph_longest_path": "7"
+    "num_pathophysiology": 12,
+    "num_genes": 9,
+    "num_treatments": 5,
+    "causal_graph_edges": "23",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "HAO1-Related Glycolate Oxidase Deficiency",
@@ -237459,7 +237468,7 @@ window.searchData = [
       "Volume Depletion and Electrolyte Derangement",
       "Reduced Oral Intake and Undernutrition",
       "Thiamine Depletion",
-      "Wernicke Encephalopathy",
+      "Thiamine-Deficient Diencephalic Injury",
       "hCG Agonism at the TSH Receptor",
       "Gestational Transient Thyrotoxicosis",
       "Care Access and Prescribing Failure",
@@ -237549,8 +237558,8 @@ window.searchData = [
     "num_pathophysiology": 14,
     "num_genes": 4,
     "num_treatments": 7,
-    "causal_graph_edges": "21",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "34",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Hypereosinophilic syndrome",
@@ -511088,23 +511097,51 @@ window.searchData = [
       "Retinoschisis",
       "Electronegative Electroretinogram",
       "Reduced Visual Acuity",
-      "Retinal Detachment"
+      "Retinal Detachment",
+      "Vitreous Hemorrhage",
+      "Macular Atrophy",
+      "Hypermetropia",
+      "Strabismus",
+      "Nystagmus",
+      "Nyctalopia",
+      "Amblyopia",
+      "Tapetal-like Fundal Reflex",
+      "Abnormal Fundus Autofluorescence",
+      "Abnormal Fundus Fluorescein Angiography",
+      "Abnormal Retinal Pigmentation",
+      "Blindness"
     ],
     "phenotype_categories": [
       "Ocular"
     ],
     "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
       "Eye"
     ],
     "phenotype_ids": [
       "HP:0012152",
       "HP:0030502",
-      "HP:0000512",
+      "HP:0007984",
       "HP:0007663",
-      "HP:0000541"
+      "HP:0000541",
+      "HP:0007902",
+      "HP:0007401",
+      "HP:0000540",
+      "HP:0000486",
+      "HP:0000639",
+      "HP:0000662",
+      "HP:0000646",
+      "HP:0025583",
+      "HP:0030602",
+      "HP:0030604",
+      "HP:0007703",
+      "HP:0000618"
     ],
     "frequencies": [
-      "VERY_FREQUENT"
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL"
     ],
     "genes": [
       "RS1"
@@ -511118,11 +511155,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "X-linked_Retinoschisis.yaml",
     "page_url": "../pages/disorders/X-linked_Retinoschisis.html",
-    "num_phenotypes": 5,
+    "num_phenotypes": 17,
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "15",
+    "causal_graph_edges": "18",
     "causal_graph_longest_path": "5"
   },
   {
@@ -515785,16 +515822,16 @@ window.searchMetrics = {
   "total_disorder_pages": 4654,
   "total_subtypes": 5743,
   "total_disorders_and_subtypes": 10397,
-  "total_unique_evidence_sources": 71176,
-  "total_unique_publications": 66228,
+  "total_unique_evidence_sources": 71191,
+  "total_unique_publications": 66242,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 326,
   "total_pathographs": 4649,
-  "total_unique_pathological_events": 30368,
+  "total_unique_pathological_events": 30371,
   "total_modules": 247,
   "total_research_reports": 4756,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 249
+  "total_groupings": 250
 };
 window.dispatchEvent(new Event('searchDataReady'));
