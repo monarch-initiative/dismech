@@ -11309,7 +11309,7 @@ window.searchData = [
       "Eczema",
       "Recurrent Respiratory Tract Infection",
       "Arthritis",
-      "Elevated IgA and IgE",
+      "Elevated Circulating IgE",
       "Growth Failure",
       "Inflammatory Bowel Disease-Like Colitis",
       "Asthma",
@@ -11382,8 +11382,8 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 7,
-    "causal_graph_edges": "10",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "25",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "X-Linked Lissencephaly With Abnormal Genitalia (ARX-Related)",
@@ -26475,14 +26475,18 @@ window.searchData = [
       "Macular Hole",
       "Cataract",
       "Thin Glomerular Basement Membrane",
-      "Aortic Aneurysm"
+      "Aortic Aneurysm",
+      "Hypercholesterolemia",
+      "Renal Cysts",
+      "Podocyte Foot Process Effacement"
     ],
     "phenotype_categories": [
       "Renal",
       "Hearing",
       "Ophthalmologic",
       "Cardiovascular",
-      "Gastrointestinal"
+      "Gastrointestinal",
+      "Metabolic"
     ],
     "phenotype_hpo_categories": [
       "Cardiovascular",
@@ -26510,7 +26514,10 @@ window.searchData = [
       "HP:0011508",
       "HP:0000518",
       "HP:0012577",
-      "HP:0004942"
+      "HP:0004942",
+      "HP:0003124",
+      "HP:0000107",
+      "HP:0031266"
     ],
     "frequencies": [
       "FREQUENT",
@@ -26539,11 +26546,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Alport_Syndrome.yaml",
     "page_url": "../pages/disorders/Alport_Syndrome.html",
-    "num_phenotypes": 18,
+    "num_phenotypes": 21,
     "num_pathophysiology": 8,
     "num_genes": 3,
     "num_treatments": 11,
-    "causal_graph_edges": "25",
+    "causal_graph_edges": "27",
     "causal_graph_longest_path": "6"
   },
   {
@@ -109334,8 +109341,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "4",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "27",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Choroiditis",
@@ -111469,7 +111476,12 @@ window.searchData = [
       "Septic arthritis",
       "Chorioretinitis",
       "Autoimmunity",
-      "Gastric outlet obstruction"
+      "Gastric outlet obstruction",
+      "Splenomegaly",
+      "Hepatomegaly",
+      "Anemia",
+      "Growth Delay",
+      "BCG-Associated Disease"
     ],
     "phenotype_categories": [
       "Immunologic",
@@ -111478,13 +111490,16 @@ window.searchData = [
       "Musculoskeletal",
       "Dermatologic",
       "Neurologic",
-      "Ophthalmologic"
+      "Ophthalmologic",
+      "Hematologic",
+      "Growth"
     ],
     "phenotype_hpo_categories": [
       "Blood",
       "Cardiovascular",
       "Digestive",
       "Eye",
+      "Growth",
       "Immune",
       "Integument",
       "Musculoskeletal",
@@ -111507,7 +111522,12 @@ window.searchData = [
       "HP:0003095",
       "HP:0012424",
       "HP:0002960",
-      "HP:0002021"
+      "HP:0002021",
+      "HP:0001744",
+      "HP:0002240",
+      "HP:0001903",
+      "HP:0001510",
+      "HP:5210408"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -111549,11 +111569,11 @@ window.searchData = [
     ],
     "source_file": "Chronic_Granulomatous_Disease.yaml",
     "page_url": "../pages/disorders/Chronic_Granulomatous_Disease.html",
-    "num_phenotypes": 16,
+    "num_phenotypes": 21,
     "num_pathophysiology": 8,
     "num_genes": 6,
     "num_treatments": 18,
-    "causal_graph_edges": "51",
+    "causal_graph_edges": "53",
     "causal_graph_longest_path": "6"
   },
   {
@@ -127724,8 +127744,8 @@ window.searchData = [
     "num_pathophysiology": 13,
     "num_genes": 8,
     "num_treatments": 5,
-    "causal_graph_edges": "29",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "42",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "Congenital Glutamine Synthetase Deficiency",
@@ -141398,6 +141418,7 @@ window.searchData = [
       "ENaC Hyperactivity and Sodium Hyperabsorption",
       "Airway Surface Liquid Depletion",
       "Airway Surface Liquid Acidification",
+      "Reduced Airway Surface Liquid Fluid Secretion",
       "Impaired Mucociliary Clearance",
       "Mucus Plugging",
       "Small-Airway Obstruction",
@@ -141427,6 +141448,8 @@ window.searchData = [
     "cell_types": [
       "Epithelial cell",
       "Bronchial epithelial cell",
+      "Pulmonary ionocyte",
+      "Club cell",
       "Monocyte-derived macrophage",
       "Neutrophil",
       "Pancreatic ductal cell",
@@ -141437,6 +141460,8 @@ window.searchData = [
     "cell_type_ids": [
       "CL:0000066",
       "CL:0002328",
+      "CL:0017000",
+      "CL:0000158",
       "CL:0000235",
       "CL:0000775",
       "CL:0002079",
@@ -141450,6 +141475,8 @@ window.searchData = [
       "sodium ion transport",
       "mucus secretion",
       "Antibacterial activity of airway surface liquid",
+      "transepithelial chloride transport",
+      "transepithelial water transport",
       "mucociliary clearance",
       "Defense response to bacterium",
       "phagocytosis",
@@ -141592,10 +141619,10 @@ window.searchData = [
     "source_file": "Cystic_Fibrosis.yaml",
     "page_url": "../pages/disorders/Cystic_Fibrosis.html",
     "num_phenotypes": 26,
-    "num_pathophysiology": 29,
+    "num_pathophysiology": 30,
     "num_genes": 4,
     "num_treatments": 15,
-    "causal_graph_edges": "85",
+    "causal_graph_edges": "92",
     "causal_graph_longest_path": "12"
   },
   {
@@ -187546,7 +187573,12 @@ window.searchData = [
       "Cutaneous Xanthomas",
       "Xanthelasma",
       "Corneal Arcus",
-      "Arthralgia"
+      "Arthralgia",
+      "Coronary Artery Calcification",
+      "Aortic Valve Calcification",
+      "Heart Failure",
+      "Atrial Fibrillation",
+      "Carotid Artery Stenosis"
     ],
     "phenotype_categories": [
       "Metabolic",
@@ -187583,7 +187615,12 @@ window.searchData = [
       "HP:0000991",
       "HP:0001114",
       "HP:0001084",
-      "HP:0002829"
+      "HP:0002829",
+      "HP:0001717",
+      "HP:0004380",
+      "HP:0001635",
+      "HP:0005110",
+      "HP:0100546"
     ],
     "frequencies": [
       "OBLIGATE",
@@ -187636,11 +187673,11 @@ window.searchData = [
     ],
     "source_file": "Familial_Hypercholesterolemia.yaml",
     "page_url": "../pages/disorders/Familial_Hypercholesterolemia.html",
-    "num_phenotypes": 18,
+    "num_phenotypes": 23,
     "num_pathophysiology": 19,
     "num_genes": 7,
     "num_treatments": 16,
-    "causal_graph_edges": "81",
+    "causal_graph_edges": "85",
     "causal_graph_longest_path": "13"
   },
   {
@@ -187860,16 +187897,21 @@ window.searchData = [
       "Calcimimetic Occupancy of Parathyroid Calcium-Sensing Receptors"
     ],
     "cell_types": [
+      "parathyroid chief cell",
+      "nephron tubule epithelial cell",
       "ameloblast",
-      "parathyroid chief cell"
+      "odontoblast"
     ],
     "cell_type_ids": [
+      "CL:0000446",
+      "CL:1000494",
       "CL:0000059",
-      "CL:0000446"
+      "CL:0000060"
     ],
     "biological_processes": [
       "enamel mineralization",
       "CaSR-Gq/11-phospholipase C signaling",
+      "calcium ion homeostasis",
       "parathyroid hormone secretion",
       "renal tubular calcium reabsorption"
     ],
@@ -296807,7 +296849,10 @@ window.searchData = [
       "Sudden Cardiac Death",
       "Sinus Bradycardia",
       "Abnormal T-Wave",
-      "Seizure"
+      "Seizure",
+      "Atrial Fibrillation",
+      "2:1 Atrioventricular Block",
+      "Premature Ventricular Contractions"
     ],
     "phenotype_categories": [
       "Cardiovascular",
@@ -296826,12 +296871,16 @@ window.searchData = [
       "HP:0001645",
       "HP:0001688",
       "HP:0005135",
-      "HP:0001250"
+      "HP:0001250",
+      "HP:0005110",
+      "HP:0034305",
+      "HP:0006682"
     ],
     "frequencies": [
       "OBLIGATE",
       "FREQUENT",
-      "OCCASIONAL"
+      "OCCASIONAL",
+      "VERY_RARE"
     ],
     "genes": [
       "KCNQ1",
@@ -296864,11 +296913,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Long_QT_Syndrome.yaml",
     "page_url": "../pages/disorders/Familial_Long_QT_Syndrome.html",
-    "num_phenotypes": 8,
+    "num_phenotypes": 11,
     "num_pathophysiology": 9,
     "num_genes": 18,
     "num_treatments": 5,
-    "causal_graph_edges": "35",
+    "causal_graph_edges": "36",
     "causal_graph_longest_path": "5"
   },
   {
@@ -299834,7 +299883,10 @@ window.searchData = [
       "Brain Tumor (Glioblastoma)",
       "Prostate Cancer",
       "Urinary Tract Cancer (Any Site)",
-      "Brain Cancer (Any Histology)"
+      "Brain Cancer (Any Histology)",
+      "Colorectal Adenoma",
+      "Sebaceous Carcinoma",
+      "Keratoacanthoma"
     ],
     "phenotype_categories": [
       "Gastrointestinal",
@@ -299845,6 +299897,7 @@ window.searchData = [
     ],
     "phenotype_hpo_categories": [
       "Digestive",
+      "Integument",
       "Neoplasm",
       "Nervous System"
     ],
@@ -299861,7 +299914,10 @@ window.searchData = [
       "HP:0009733",
       "MONDO:0008315",
       "MONDO:0006295",
-      "MONDO:0001657"
+      "MONDO:0001657",
+      "HP:0005266",
+      "HP:0030410",
+      "HP:0031525"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -299895,11 +299951,11 @@ window.searchData = [
     ],
     "source_file": "Lynch_Syndrome.yaml",
     "page_url": "../pages/disorders/Lynch_Syndrome.html",
-    "num_phenotypes": 13,
+    "num_phenotypes": 16,
     "num_pathophysiology": 6,
     "num_genes": 8,
     "num_treatments": 6,
-    "causal_graph_edges": "27",
+    "causal_graph_edges": "30",
     "causal_graph_longest_path": "6"
   },
   {
@@ -322859,8 +322915,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 2,
     "num_treatments": 2,
-    "causal_graph_edges": "8",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "32",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Middle East Respiratory Syndrome",
@@ -353480,7 +353536,12 @@ window.searchData = [
       "Pheochromocytoma",
       "Neuroblastoma",
       "Gastrointestinal Stromal Tumor",
-      "Breast Neoplasm"
+      "Breast Neoplasm",
+      "Autism",
+      "Short Stature",
+      "Hypertension",
+      "Cerebral Arteriopathy",
+      "Reduced Bone Mineral Density"
     ],
     "phenotype_categories": [
       "Dermatologic",
@@ -353491,9 +353552,11 @@ window.searchData = [
     ],
     "phenotype_hpo_categories": [
       "Breast",
+      "Cardiovascular",
       "Digestive",
       "Endocrine",
       "Eye",
+      "Growth",
       "Head and Neck",
       "Integument",
       "Limbs",
@@ -353519,7 +353582,12 @@ window.searchData = [
       "HP:0002666",
       "HP:0003006",
       "HP:0100723",
-      "HP:0100013"
+      "HP:0100013",
+      "HP:0000717",
+      "HP:0004322",
+      "HP:0000822",
+      "HP:0009145",
+      "HP:0004349"
     ],
     "frequencies": [
       "OBLIGATE",
@@ -353544,11 +353612,11 @@ window.searchData = [
     ],
     "source_file": "Neurofibromatosis_Type_1.yaml",
     "page_url": "../pages/disorders/Neurofibromatosis_Type_1.html",
-    "num_phenotypes": 18,
+    "num_phenotypes": 23,
     "num_pathophysiology": 12,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "27",
+    "causal_graph_edges": "28",
     "causal_graph_longest_path": "6"
   },
   {
@@ -354693,8 +354761,8 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "12",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "27",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "Neuronopathy, Distal Hereditary Motor, Autosomal Recessive 5",
@@ -356532,14 +356600,20 @@ window.searchData = [
       "Bone-Marrow Foam Cells",
       "Cognitive Impairment",
       "Dysphonia",
-      "Feeding Difficulties"
+      "Feeding Difficulties",
+      "Clumsiness",
+      "Learning Difficulties",
+      "Ascites",
+      "Neurodevelopmental Delay",
+      "Pulmonary Infiltrates"
     ],
     "phenotype_categories": [
       "Neurological",
       "Gastrointestinal",
       "Psychiatric",
       "Neuropathological",
-      "Hematologic"
+      "Hematologic",
+      "Respiratory"
     ],
     "phenotype_hpo_categories": [
       "Blood",
@@ -356550,6 +356624,7 @@ window.searchData = [
       "Immune",
       "Integument",
       "Nervous System",
+      "Respiratory",
       "Voice"
     ],
     "phenotype_ids": [
@@ -356574,7 +356649,12 @@ window.searchData = [
       "HP:0004333",
       "HP:0100543",
       "HP:0001618",
-      "HP:0011968"
+      "HP:0011968",
+      "HP:0002312",
+      "HP:0001328",
+      "HP:0001541",
+      "HP:0012758",
+      "HP:0002113"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -356603,11 +356683,11 @@ window.searchData = [
     ],
     "source_file": "Niemann_Pick_Disease_Type_C.yaml",
     "page_url": "../pages/disorders/Niemann-Pick_Disease_Type_C.html",
-    "num_phenotypes": 22,
+    "num_phenotypes": 27,
     "num_pathophysiology": 10,
     "num_genes": 2,
     "num_treatments": 6,
-    "causal_graph_edges": "46",
+    "causal_graph_edges": "50",
     "causal_graph_longest_path": "6"
   },
   {
@@ -375259,8 +375339,8 @@ window.searchData = [
     "num_pathophysiology": 14,
     "num_genes": 1,
     "num_treatments": 7,
-    "causal_graph_edges": "31",
-    "causal_graph_longest_path": "8"
+    "causal_graph_edges": "42",
+    "causal_graph_longest_path": "9"
   },
   {
     "name": "PRKN-Related Juvenile Parkinson Disease",
@@ -422281,16 +422361,23 @@ window.searchData = [
       "Autistic Behavior",
       "Bruxism",
       "Sleep Disturbance",
-      "Constipation"
+      "Constipation",
+      "Anxiety",
+      "Prolonged QT Interval",
+      "Gastroesophageal Reflux",
+      "Feeding Difficulties",
+      "Increased Susceptibility to Fractures"
     ],
     "phenotype_categories": [
       "Neurological",
       "Respiratory",
       "Musculoskeletal",
       "Behavioral",
-      "Gastrointestinal"
+      "Gastrointestinal",
+      "Cardiovascular"
     ],
     "phenotype_hpo_categories": [
+      "Cardiovascular",
       "Digestive",
       "Head and Neck",
       "Musculoskeletal",
@@ -422311,11 +422398,17 @@ window.searchData = [
       "HP:0000729",
       "HP:0003763",
       "HP:0002360",
-      "HP:0002019"
+      "HP:0002019",
+      "HP:0000739",
+      "HP:0001657",
+      "HP:0002020",
+      "HP:0011968",
+      "HP:0002659"
     ],
     "frequencies": [
       "VERY_FREQUENT",
-      "FREQUENT"
+      "FREQUENT",
+      "OCCASIONAL"
     ],
     "genes": [
       "MECP2",
@@ -422336,11 +422429,11 @@ window.searchData = [
     ],
     "source_file": "Rett_Syndrome.yaml",
     "page_url": "../pages/disorders/Rett_Syndrome.html",
-    "num_phenotypes": 14,
+    "num_phenotypes": 19,
     "num_pathophysiology": 10,
     "num_genes": 2,
     "num_treatments": 7,
-    "causal_graph_edges": "39",
+    "causal_graph_edges": "40",
     "causal_graph_longest_path": "8"
   },
   {
@@ -431450,8 +431543,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "2",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "SLC44A1-Related Childhood-Onset Neurodegeneration",
@@ -434751,8 +434844,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "8",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "16",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "STAR Syndrome",
@@ -515822,12 +515915,12 @@ window.searchMetrics = {
   "total_disorder_pages": 4654,
   "total_subtypes": 5743,
   "total_disorders_and_subtypes": 10397,
-  "total_unique_evidence_sources": 71191,
-  "total_unique_publications": 66242,
+  "total_unique_evidence_sources": 71235,
+  "total_unique_publications": 66286,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 326,
   "total_pathographs": 4649,
-  "total_unique_pathological_events": 30371,
+  "total_unique_pathological_events": 30372,
   "total_modules": 247,
   "total_research_reports": 4756,
   "total_classifications": 21,
