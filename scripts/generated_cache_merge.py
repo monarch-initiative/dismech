@@ -8,6 +8,12 @@ documented CSV shapes are deliberately unsupported.
 Every surviving row comes from an input, unchanged as parsed CSV fields.
 Deletions, edits (including timestamp edits), malformed input, and competing
 rows for one CURIE require the shepherd's judgement; none are auto-resolved.
+
+One competing case needs no judgement, and a caller may opt into it by naming
+the side that is the base branch: two tips that each added the same CURIE with
+the same label and differ only in ``retrieved_at``. That is two validation runs
+caching one term on the same day (#14333), and the row already on the base
+branch is kept, which is what rebasing the other tip by hand produces.
 """
 
 from __future__ import annotations
@@ -128,7 +134,26 @@ def _serialize(header: list[str], rows: list[tuple[str, ...]]) -> bytes:
     return "".join(output).encode("utf-8")
 
 
-def merge_cache_csv(path: str, base: bytes | None, ours: bytes, theirs: bytes) -> bytes:
+def _differ_only_in_timestamp(left: tuple[str, ...], right: tuple[str, ...]) -> bool:
+    """Whether two term rows agree on CURIE spelling and label exactly.
+
+    Enum rows have one field, so two differing enum rows never qualify.
+    """
+    return (
+        len(left) == len(right) == len(EXPECTED_HEADER)
+        and left[:-1] == right[:-1]
+        and left[-1] != right[-1]
+    )
+
+
+def merge_cache_csv(
+    path: str,
+    base: bytes | None,
+    ours: bytes,
+    theirs: bytes,
+    *,
+    base_branch_side: str | None = None,
+) -> bytes:
     """Return an additive union, or raise UnsafeMerge without side effects.
 
     ``base=None`` is allowed only for an add/add conflict whose ancestor has
@@ -136,11 +161,21 @@ def merge_cache_csv(path: str, base: bytes | None, ours: bytes, theirs: bytes) -
     unchanged on both tips, and shared CURIEs must have identical fields,
     including their original timestamp. Case variants of one CURIE collide.
 
+    ``base_branch_side`` (``"ours"`` or ``"theirs"``) relaxes exactly one of
+    those rules. A CURIE that both tips *added*, spelled identically and with
+    the same label, may differ in ``retrieved_at``; the named side's row is
+    kept. The choice is by side, never by earliest or latest timestamp, so the
+    result is the row the base branch already carries. Ancestor rows stay
+    strict: a timestamp change to a row both tips inherited is an edit. Enum
+    caches have no timestamp column and are unaffected.
+
     Output uses the repository's codepoint CURIE sort and LF record endings;
     CSV quoting may be normalized, while every field value is preserved.
     """
     if not is_supported_cache_path(path):
         raise UnsafeMerge(f"unsupported cache path: {path!r}")
+    if base_branch_side not in (None, "ours", "theirs"):
+        raise UnsafeMerge(f"unknown base_branch_side: {base_branch_side!r}")
     ancestor = {} if base is None else _parse(path, base, "base")
     left = _parse(path, ours, "ours")
     right = _parse(path, theirs, "theirs")
@@ -155,7 +190,12 @@ def merge_cache_csv(path: str, base: bytes | None, ours: bytes, theirs: bytes) -
     merged = left.copy()
     for key, row in right.items():
         if key in merged and merged[key] != row:
-            raise UnsafeMerge(f"{path}: competing rows for CURIE {row[0]!r}")
+            if not _differ_only_in_timestamp(merged[key], row) or (
+                base_branch_side is None
+            ):
+                raise UnsafeMerge(f"{path}: competing rows for CURIE {row[0]!r}")
+            if base_branch_side == "ours":
+                continue
         merged[key] = row
 
     header = (
