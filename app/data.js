@@ -6561,8 +6561,8 @@ window.searchData = [
     "num_pathophysiology": 9,
     "num_genes": 2,
     "num_treatments": 3,
-    "causal_graph_edges": "14",
-    "causal_graph_longest_path": "8"
+    "causal_graph_edges": "26",
+    "causal_graph_longest_path": "9"
   },
   {
     "name": "ACTL6A-related BAFopathy",
@@ -129743,26 +129743,52 @@ window.searchData = [
       "Severe Watery Diarrhea",
       "Dehydration",
       "Hypercalcemia",
-      "Nephrocalcinosis"
+      "Nephrocalcinosis",
+      "Weight Loss",
+      "Failure to Thrive in Infancy",
+      "Metabolic Acidosis",
+      "Hypernatremia",
+      "Elevated Stool Reducing Substances",
+      "Decreased Fecal pH",
+      "Lactose Intolerance",
+      "Abdominal Distention",
+      "Hypercalciuria",
+      "Nephrolithiasis"
     ],
     "phenotype_categories": [
       "Gastrointestinal",
       "Systemic",
       "Metabolic",
-      "Renal"
+      "Renal",
+      "Growth"
     ],
     "phenotype_hpo_categories": [
       "Digestive",
       "Genitourinary",
+      "Growth",
       "Metabolism"
     ],
     "phenotype_ids": [
       "HP:0002014",
       "HP:0001944",
       "HP:0003072",
-      "HP:0000121"
+      "HP:0000121",
+      "HP:0001824",
+      "HP:0001531",
+      "HP:0001942",
+      "HP:0003228",
+      "HP:6001295",
+      "HP:0032490",
+      "HP:0004789",
+      "HP:0003270",
+      "HP:0002150",
+      "HP:0000787"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "OBLIGATE",
+      "VERY_FREQUENT",
+      "FREQUENT"
+    ],
     "genes": [
       "LCT loss-of-function variants"
     ],
@@ -129775,12 +129801,12 @@ window.searchData = [
     ],
     "source_file": "Congenital_Lactase_Deficiency.yaml",
     "page_url": "../pages/disorders/Congenital_Lactase_Deficiency.html",
-    "num_phenotypes": 4,
+    "num_phenotypes": 14,
     "num_pathophysiology": 3,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "11",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "17",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Congenital Laryngomalacia",
@@ -139148,15 +139174,30 @@ window.searchData = [
     "phenotypes": [
       "Neonatal Jaundice",
       "Unconjugated Hyperbilirubinaemia",
-      "Kernicterus"
+      "Kernicterus",
+      "Pigment Gallstones",
+      "Hepatic Fibrosis",
+      "Elevated Transaminases",
+      "Dystonia",
+      "Dysphagia",
+      "Mutism",
+      "Dysarthria",
+      "Seizure",
+      "Ataxia",
+      "Hearing Impairment",
+      "Neurodevelopmental Abnormality",
+      "Hepatic Iron Deposition"
     ],
     "phenotype_categories": [
       "Clinical",
       "Laboratory",
-      "Neurological"
+      "Neurological",
+      "Gastrointestinal",
+      "Hepatic"
     ],
     "phenotype_hpo_categories": [
       "Digestive",
+      "Ear",
       "Integument",
       "Metabolism",
       "Nervous System"
@@ -139164,9 +139205,25 @@ window.searchData = [
     "phenotype_ids": [
       "HP:0006579",
       "HP:0008282",
-      "HP:0001343"
+      "HP:0001343",
+      "HP:0011981",
+      "HP:0001395",
+      "HP:0002910",
+      "HP:0001332",
+      "HP:0002015",
+      "HP:0002300",
+      "HP:0001260",
+      "HP:0001250",
+      "HP:0001251",
+      "HP:0000365",
+      "HP:0012759",
+      "HP:0012465"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "OBLIGATE",
+      "OCCASIONAL",
+      "FREQUENT"
+    ],
     "genes": [
       "UGT1A1"
     ],
@@ -139182,11 +139239,11 @@ window.searchData = [
     ],
     "source_file": "Crigler-Najjar_Syndrome.yaml",
     "page_url": "../pages/disorders/Crigler-Najjar_Syndrome.html",
-    "num_phenotypes": 3,
+    "num_phenotypes": 15,
     "num_pathophysiology": 3,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "20",
+    "causal_graph_edges": "28",
     "causal_graph_longest_path": "5"
   },
   {
@@ -165190,6 +165247,87 @@ window.searchData = [
     "num_treatments": 2,
     "causal_graph_edges": "13",
     "causal_graph_longest_path": "4"
+  },
+  {
+    "name": "Dyschromatosis Universalis Hereditaria 1",
+    "disease_id": "MONDO:0024524",
+    "category": "Mendelian",
+    "parents": [
+      "dyschromatosis universalis hereditaria"
+    ],
+    "creation_date": "2026-12-14T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Dyschromatosis universalis hereditaria 1 (DUH1) is an autosomal dominant pigmentary genodermatosis caused by heterozygous missense variants in SASH1, a scaffold protein of the SAM and SH3 domain family. Brown hyperpigmented macules appear in infancy or early childhood, often accentuated on sun-exposed skin, and sit on a background of patchy or homogeneous hypopigmentation; palms, soles and mucosa are usually spared. Compared with the ABCB6 form (DUH3), the SASH1 form looks more lentiginous, and the same gene causes a dominant inherited lentiginosis with the same histology, so the two presentations are treated here as one allelic spectrum. Mutant SASH1 binds Galpha-s and IQGAP1 more strongly, loses E-cadherin signalling at the melanocyte, increases melanocyte transepithelial migration, and drives a p53-POMC-MC1R-ERK-MITF melanogenic cascade, giving more melanocytes and more melanin under the dark macules. One family's variant also links the disease to premature hair graying through impaired melanocyte stem cell maintenance. How the hypopigmented macules arise is not known. The disease is cosmetic; laser treatment of the dark macules has been reported in single patients.",
+    "pathophysiology": [
+      "Heterozygous SASH1 Missense Variant",
+      "Increased Melanocyte Transepithelial Migration",
+      "Enhanced Melanogenic Signaling in Melanocytes",
+      "Increased Epidermal Melanocyte Density",
+      "Impaired Melanocyte Stem Cell Maintenance"
+    ],
+    "cell_types": [
+      "epidermal melanocyte",
+      "melanocyte"
+    ],
+    "cell_type_ids": [
+      "CL:1000458",
+      "CL:0000148"
+    ],
+    "biological_processes": [
+      "melanocyte migration",
+      "positive regulation of melanin biosynthesis",
+      "ERK1/2 cascade",
+      "melanocyte stem cell maintenance"
+    ],
+    "phenotypes": [
+      "Mottled pigmentation",
+      "Macular hyperpigmentation",
+      "Multiple lentigines",
+      "Hypopigmented macule",
+      "Premature graying of hair",
+      "Intra-oral hyperpigmentation"
+    ],
+    "phenotype_categories": [
+      "Dermatologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye",
+      "Head and Neck",
+      "Integument"
+    ],
+    "phenotype_ids": [
+      "HP:0001070",
+      "HP:0011509",
+      "HP:0001003",
+      "HP:0020073",
+      "HP:0002216",
+      "HP:0010284"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL",
+      "VERY_RARE"
+    ],
+    "genes": [
+      "SASH1",
+      "PER3"
+    ],
+    "treatments": [
+      "Picosecond Laser Therapy",
+      "Preimplantation Genetic Testing"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Dyschromatosis_Universalis_Hereditaria_1.yaml",
+    "page_url": "../pages/disorders/Dyschromatosis_Universalis_Hereditaria_1.html",
+    "num_phenotypes": 6,
+    "num_pathophysiology": 5,
+    "num_genes": 2,
+    "num_treatments": 2,
+    "causal_graph_edges": "20",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Dyschromatosis Universalis Hereditaria 3",
@@ -201976,7 +202114,7 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 2,
     "num_treatments": 3,
-    "causal_graph_edges": "14",
+    "causal_graph_edges": "13",
     "causal_graph_longest_path": "5"
   },
   {
@@ -293849,8 +293987,8 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 0,
     "num_treatments": 7,
-    "causal_graph_edges": "15",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "27",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Linear Skin Defects with Multiple Congenital Anomalies 1",
@@ -299499,8 +299637,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 6,
-    "causal_graph_edges": "20",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "33",
+    "causal_graph_longest_path": "9"
   },
   {
     "name": "Lymphedema-Distichiasis Syndrome",
@@ -317138,8 +317276,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 2,
     "num_treatments": 2,
-    "causal_graph_edges": "10",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "21",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Meningeal tuberculosis",
@@ -326159,8 +326297,8 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "10",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "20",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Mitochondrial Complex I Deficiency, Nuclear Type 32",
@@ -471342,8 +471480,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 2,
     "num_treatments": 5,
-    "causal_graph_edges": "6",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "17",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Sycosis Barbae",
@@ -483703,24 +483841,62 @@ window.searchData = [
       "Muscle stiffness",
       "Muscle weakness",
       "Muscle hypertrophy",
-      "Elevated circulating creatine kinase concentration"
+      "Elevated circulating creatine kinase concentration",
+      "Myotonia with warm-up phenomenon",
+      "Handgrip myotonia",
+      "Percussion myotonia",
+      "Myotonia of the lower limb",
+      "Myotonia of the upper limb",
+      "Myotonia of the face",
+      "Cold-sensitive myotonia",
+      "Myalgia",
+      "Muscle cramps",
+      "Fatigue",
+      "Difficulty climbing stairs",
+      "Difficulty running",
+      "Difficulty standing",
+      "EMG: myotonic runs",
+      "Hyporeflexia"
     ],
     "phenotype_categories": [
       "Musculoskeletal",
-      "Laboratory"
+      "Laboratory",
+      "Constitutional",
+      "Neuromuscular",
+      "Neurologic"
     ],
     "phenotype_hpo_categories": [
+      "Constitutional",
       "Metabolism",
-      "Musculoskeletal"
+      "Musculoskeletal",
+      "Nervous System"
     ],
     "phenotype_ids": [
       "HP:0002486",
       "HP:0003552",
       "HP:0001324",
       "HP:0003712",
-      "HP:0003236"
+      "HP:0003236",
+      "HP:0003740",
+      "HP:0012899",
+      "HP:0010548",
+      "HP:0012902",
+      "HP:0012903",
+      "HP:0012900",
+      "HP:0012904",
+      "HP:0003326",
+      "HP:0003394",
+      "HP:0012378",
+      "HP:0003551",
+      "HP:0009046",
+      "HP:0003698",
+      "HP:0003730",
+      "HP:0001265"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT"
+    ],
     "genes": [
       "CLCN1"
     ],
@@ -483738,11 +483914,11 @@ window.searchData = [
     ],
     "source_file": "Thomsen_and_Becker_disease.yaml",
     "page_url": "../pages/disorders/Thomsen_and_Becker_disease.html",
-    "num_phenotypes": 5,
+    "num_phenotypes": 20,
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 6,
-    "causal_graph_edges": "14",
+    "causal_graph_edges": "17",
     "causal_graph_longest_path": "4"
   },
   {
@@ -516185,19 +516361,19 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4656,
+  "total_disorder_pages": 4657,
   "total_subtypes": 5747,
-  "total_disorders_and_subtypes": 10403,
-  "total_unique_evidence_sources": 71266,
-  "total_unique_publications": 66314,
+  "total_disorders_and_subtypes": 10404,
+  "total_unique_evidence_sources": 71317,
+  "total_unique_publications": 66360,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 326,
-  "total_pathographs": 4651,
-  "total_unique_pathological_events": 30380,
+  "total_pathographs": 4652,
+  "total_unique_pathological_events": 30385,
   "total_modules": 247,
-  "total_research_reports": 4758,
+  "total_research_reports": 4759,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 253
+  "total_groupings": 255
 };
 window.dispatchEvent(new Event('searchDataReady'));
