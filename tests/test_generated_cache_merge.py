@@ -113,6 +113,79 @@ def test_competing_additions_never_choose_a_winner(changed):
         merge.merge_cache_csv(HP, HEADER + A, HEADER + A + B, HEADER + A + changed)
 
 
+LATER = "2026-09-17T12:34:56.123456"
+B_LATER = term("HP:0000002", "second", LATER)
+
+
+@pytest.mark.parametrize(
+    ("side", "ours", "theirs"),
+    [("theirs", B_LATER, B), ("ours", B, B_LATER)],
+)
+def test_timestamp_only_collision_keeps_the_base_branch_row(side, ours, theirs):
+    """#14333: the row already on the base branch wins, whichever is older."""
+    result = merge.merge_cache_csv(
+        HP,
+        HEADER + A,
+        HEADER + A + ours + C,
+        HEADER + A + theirs,
+        base_branch_side=side,
+    )
+    assert read(result) == read(HEADER + A + B + C)
+    # By side, not by earliest timestamp: with the later row on the base
+    # branch, the later row is the one kept.
+    swapped = merge.merge_cache_csv(
+        HP, HEADER + A, HEADER + A + theirs, HEADER + A + ours, base_branch_side=side
+    )
+    assert read(swapped) == read(HEADER + A + B_LATER)
+
+
+def test_timestamp_only_collision_with_no_ancestor_file():
+    assert read(
+        merge.merge_cache_csv(
+            HP, None, HEADER + B_LATER, HEADER + B, base_branch_side="theirs"
+        )
+    ) == read(HEADER + B)
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        term("HP:0000002", "different label"),
+        term("HP:0000002", "different label", LATER),
+        term("hp:0000002", "second", LATER),
+    ],
+)
+def test_naming_the_base_branch_still_refuses_other_competing_fields(changed):
+    for side in ("ours", "theirs"):
+        with pytest.raises(merge.UnsafeMerge, match="competing rows"):
+            merge.merge_cache_csv(
+                HP,
+                HEADER + A,
+                HEADER + A + B,
+                HEADER + A + changed,
+                base_branch_side=side,
+            )
+
+
+def test_naming_the_base_branch_still_refuses_an_ancestor_timestamp_edit():
+    restamped = term("HP:0000001", "first", LATER)
+    with pytest.raises(merge.UnsafeMerge, match="changed ancestor"):
+        merge.merge_cache_csv(
+            HP,
+            HEADER + A,
+            HEADER + restamped,
+            HEADER + A + B,
+            base_branch_side="theirs",
+        )
+
+
+def test_unknown_base_branch_side_is_refused():
+    with pytest.raises(merge.UnsafeMerge, match="base_branch_side"):
+        merge.merge_cache_csv(
+            HP, HEADER + A, HEADER + A, HEADER + A, base_branch_side="main"
+        )
+
+
 def test_enum_case_collision_across_tips_is_refused():
     with pytest.raises(merge.UnsafeMerge, match="competing rows"):
         merge.merge_cache_csv(
