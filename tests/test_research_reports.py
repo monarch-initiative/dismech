@@ -778,7 +778,16 @@ def test_every_align_call_passes_the_runs_validation_flags() -> None:
     ]
 
     assert len(calls) == len(client_runs) >= 11
+    # The one exception: research-disorder runs toxindex without term validation
+    # (see test_toxindex_runs_its_own_short_template_without_term_validation), so
+    # it tells the align step the same, or the step would warn about a check the
+    # run deliberately did not ask for.
+    toxindex_form = (
+        '-- {{dr_validation}} $([[ "{{provider}}" == "toxindex" ]] '
+        '|| echo "{{dr_term_validation}}") {{args}}'
+    )
     for call in calls:
         assert call.rstrip().endswith(
-            "-- {{dr_validation}} {{dr_term_validation}} {{args}}"
+            ("-- {{dr_validation}} {{dr_term_validation}} {{args}}", toxindex_form)
         ), call
+    assert sum(call.rstrip().endswith(toxindex_form) for call in calls) == 1
