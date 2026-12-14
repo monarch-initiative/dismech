@@ -568,15 +568,21 @@ def test_jump_to_card_canonicalises_both_sides_of_the_section_comparison(tmp_pat
     `phenotypes#X` written against a name that is also a pathophysiology node
     would jump to the wrong card, silently.
     """
-    for src, renderer in (
-        ("kb/disorders/Gorlin_Syndrome.yaml", render.render_disorder),
-        ("kb/modules/fibrotic_response.yaml", render.render_module),
+    for src, renderer, asset_name in (
+        ("kb/disorders/Gorlin_Syndrome.yaml", render.render_disorder, "pathograph.js"),
+        (
+            "kb/modules/fibrotic_response.yaml",
+            render.render_module,
+            "module_pathograph.js",
+        ),
     ):
         out = tmp_path / (pathlib.Path(src).stem + ".html")
         renderer(pathlib.Path(src), out)
         html = out.read_text()
+        assert f"assets/{asset_name}?v=" in html, f"{src}: {asset_name} not linked"
+        script = (tmp_path / "assets" / asset_name).read_text()
 
-        match = re.search(r"var KIND_ALIASES = (\{.*?\});", html, re.DOTALL)
+        match = re.search(r"var KIND_ALIASES = (\{.*?\});", script, re.DOTALL)
         assert match, f"{src}: alias map not rendered"
         aliases = json.loads(match.group(1))
         # Rendered from SECTION_KEYS, so it cannot drift from the resolver.
@@ -588,7 +594,7 @@ def test_jump_to_card_canonicalises_both_sides_of_the_section_comparison(tmp_pat
         # The section comparison must run both sides through it.
         assert (
             'canonicalKind(el.getAttribute("data-dismech-type"))'
-            " === canonicalKind(nodeType)" in html
+            " === canonicalKind(nodeType)" in script
         ), f"{src}: section comparison is not canonicalised"
 
         # A card's advertised type must canonicalise onto a real schema slot,
