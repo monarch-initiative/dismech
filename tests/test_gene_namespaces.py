@@ -126,6 +126,29 @@ def test_non_human_gene_outside_a_model_is_a_defect(gene: dict) -> None:
     assert "NON_HUMAN_OUTSIDE_MODEL" in _kinds(data)
 
 
+def test_model_mappings_carry_genotypes_not_genes() -> None:
+    """A `model_mappings` CURIE is exempt; a MOD CURIE elsewhere still is not.
+
+    MGI and RGD use one ID space for genes and for genotypes/strains, so an MGI
+    genotype in `animal_models[].model_mappings[]` is indistinguishable here
+    from a gene sitting outside a `genes` list (#15395). The record's type and
+    label are checked against cache/mod_models/genotypes.csv by
+    `just check-model-mappings`, which can tell the two apart; this gate cannot,
+    and applying its gene rules would demand an official gene symbol as a
+    genotype's label and fail every correct mapping.
+
+    The exemption is for the mapping's own `term` only -- not the whole
+    `animal_models` section, which would hide a real misplaced gene binding.
+    """
+    mapping = {"term": {"id": "MGI:3844352", "label": "Arx<tm1.1Kess>/Y"},
+               "mapping_predicate": "skos:exactMatch"}
+    data = _doc(animal_models=[{"name": "Arx conditional", "model_mappings": [mapping]}])
+    assert "NON_HUMAN_OUTSIDE_MODEL" not in _kinds(data)
+
+    stray = _doc(animal_models=[{"name": "Arx conditional", "phenotype_term": MOUSE_COCH}])
+    assert "NON_HUMAN_OUTSIDE_MODEL" in _kinds(stray)
+
+
 @pytest.mark.parametrize("curie", [
     "MGI:MGI:1278313",          # GO's GPAD/GPI local-ID form
     "XENBASE:XB-GENE-479154",   # wrong casing

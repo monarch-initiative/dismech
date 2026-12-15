@@ -62,19 +62,22 @@ def test_pathophysiology_evidence_renders_with_source_badge(tmp_path: Path) -> N
 
 def test_module_page_carries_the_shared_evidence_styles(tmp_path: Path) -> None:
     html = _render(tmp_path)
+    assert "../assets/module.css?v=" in html
+    css = (tmp_path / "pages" / "assets" / "module.css").read_text()
 
-    assert ".source-IN_VITRO" in html
-    assert ".evidence-snippet" in html
+    assert ".source-IN_VITRO" in css
+    assert ".evidence-snippet" in css
 
 
 def test_hypothesis_tally_styles_are_scoped(tmp_path: Path) -> None:
     """The tally reuses the evidence-support class names; unscoped, its pill
     rules would restyle the evidence-list badges (or the reverse)."""
-    html = _render(tmp_path)
+    _render(tmp_path)
+    css = (tmp_path / "pages" / "assets" / "module.css").read_text()
 
-    assert ".hypothesis-evidence-balance .evidence-support {" in html
+    assert ".hypothesis-evidence-balance .evidence-support {" in css
     assert (
-        re.search(r"^\s*\.support-SUPPORT \{ background: #d1fae5", html, re.MULTILINE)
+        re.search(r"^\s*\.support-SUPPORT \{ background: #d1fae5", css, re.MULTILINE)
         is None
     )
 
