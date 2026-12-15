@@ -1,6 +1,6 @@
 # Amoebiasis due to *Entamoeba histolytica* cached-source completeness pass
 
-This is a local literature sweep produced from the full-text PubMed references already cached for the pull request. No external deep-research provider was used.
+This is a local literature sweep produced from the full-text PubMed references already cached for the pull request; it used no external deep-research provider. A provider report was generated afterwards and is committed as `research/Amoebiasis_Due_To_Entamoeba_Histolytica-deep-research-falcon.md`; the entry's host-susceptibility, trogocytosis, liver-abscess drainage and nitazoxanide content comes from the completeness pass against that report.
 
 ## Source set
 
