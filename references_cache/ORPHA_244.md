@@ -87,7 +87,7 @@ A rare, genetically heterogeneous, primarily respiratory disorder characterized 
 | RSPH4A | radial spoke head component 4A | hgnc:21558 | Disease-causing germline mutation(s) in |
 | RSPH9 | radial spoke head component 9 | hgnc:21057 | Disease-causing germline mutation(s) in |
 | SPAG1 | sperm associated antigen 1 | hgnc:11212 | Disease-causing germline mutation(s) in |
-| SPEF2 | sperm flagellar 2 | hgnc:26293 | Disease-causing germline mutation(s) in |
+| SPEF2 | sperm flagellar and cilia associated 2 | hgnc:26293 | Disease-causing germline mutation(s) in |
 | STK36 | serine/threonine kinase 36 | hgnc:17209 | Disease-causing germline mutation(s) (loss of function) in |
 | TTC12 | tetratricopeptide repeat domain 12 | hgnc:23700 | Disease-causing germline mutation(s) (loss of function) in |
 | ZMYND10 | zinc finger MYND-type containing 10 | hgnc:19412 | Disease-causing germline mutation(s) (loss of function) in |
@@ -210,8 +210,15 @@ A rare, genetically heterogeneous, primarily respiratory disorder characterized 
 | OMIM:620642 | Broader |
 | UMLS:C4551720 | Exact |
 
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:98861 | Primary ciliary dyskinesia, Kartagener type | Moved to | ORPHA:244 | Primary ciliary dyskinesia |
+| ORPHA:91365 | OBSOLETE: Secondary ciliary dyskinesia | Referred to | ORPHA:244 | Primary ciliary dyskinesia |
+
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=244)
