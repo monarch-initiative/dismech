@@ -223557,6 +223557,109 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Hearing Loss Y-linked 1",
+    "disease_id": "MONDO:0010764",
+    "category": "Mendelian",
+    "parents": [
+      "Y-linked Hearing Loss"
+    ],
+    "creation_date": "2026-12-09T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "DFNY1 is a nonsyndromic, postlingual hearing loss transmitted from father to son through a single nine-generation Chinese family. It was the first Mendelian trait mapped to the human Y chromosome, and as of this entry that family is still the only one assigned to the locus. In the affected paternal lineage almost every male is affected; onset falls between 5 and 27 years of age, and severity ranges from mild to severe with sloping high-frequency, flat, and U-shaped audiograms.\nThe DFNY1 Y chromosome carries a complex rearrangement in the pericentric region of Yp: several noncontiguous Y segments are duplicated, and about 160 kb of DNA from chromosome 1 is inserted. The inserted segment lies wholly inside the autosomal dominant hearing loss locus DFNA49. The reporting authors propose that a third copy of one or more genes in that segment causes the hearing loss. That is a hypothesis: no gene in the segment has been shown to be overexpressed, and no functional study has tested any of them. The causal lesion is therefore the rearranged Y chromosome, and the step from that rearrangement to the hearing loss is recorded as a knowledge gap.",
+    "pathophysiology": [
+      "Complex Rearrangement of the DFNY1 Y Chromosome",
+      "Increased Dosage of DFNA49-Region Genes from Chromosome 1",
+      "Postlingual Auditory Dysfunction"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "sensory perception of sound"
+    ],
+    "phenotypes": [
+      "Hearing impairment",
+      "High-frequency hearing impairment"
+    ],
+    "phenotype_categories": [
+      "Auditory"
+    ],
+    "phenotype_hpo_categories": [
+      "Ear"
+    ],
+    "phenotype_ids": [
+      "HP:0000365",
+      "HP:0005101"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Hearing_Loss_Y-linked_1.yaml",
+    "page_url": "../pages/disorders/Hearing_Loss_Y-linked_1.html",
+    "num_phenotypes": 2,
+    "num_pathophysiology": 3,
+    "num_genes": 0,
+    "num_treatments": 0,
+    "causal_graph_edges": "4",
+    "causal_graph_longest_path": "3"
+  },
+  {
+    "name": "Hearing Loss Y-linked 2",
+    "disease_id": "MONDO:0027048",
+    "category": "Mendelian",
+    "parents": [
+      "Y-linked Hearing Loss"
+    ],
+    "creation_date": "2026-12-09T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "DFNY2 is hereditary hearing loss transmitted from father to son in a single Italian pedigree. In that family it occurs together with benign prostatic hyperplasia and an increased ratio of free to total prostate-specific antigen. Exome sequencing of the family found a missense variant, p.Asp69Val, in TBL1Y, the Y-chromosome homologue of TBL1X. TBL1X has itself been implicated in X-linked hearing loss through a partial deletion. In vitro, the TBL1Y variant protein was less stable because it misfolded. The founding report describes TBL1Y expression as restricted in adult human tissue, with the cochlea and the prostate, the two organs affected in the family, among the sites. An earlier RT-PCR survey instead detected TBL1Y in all 13 tissues it examined except leukocytes, so whether TBL1Y expression is specific to the affected organs is unresolved.\nThe evidence is a single family, and the entry should be read that way. The reporting authors present TBL1Y as a candidate gene. No second family, no animal model, and no measurement of TBL1Y function in the inner ear has been reported. The gene-disease relationship is therefore recorded as unreplicated rather than established. Mondo files DFNY2 under nonsyndromic Y-linked deafness, but the founding report calls the condition syndromic because of the prostate findings. This entry follows the founding report on that point.",
+    "pathophysiology": [
+      "TBL1Y p.Asp69Val Germline Missense Variant",
+      "Misfolding and Reduced Stability of TBL1Y Protein",
+      "Loss of TBL1Y Function in the Adult Cochlea",
+      "Loss of TBL1Y Function in the Prostate"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "sensory perception of sound"
+    ],
+    "phenotypes": [
+      "Hearing impairment",
+      "Benign prostatic hyperplasia"
+    ],
+    "phenotype_categories": [
+      "Auditory",
+      "Genitourinary"
+    ],
+    "phenotype_hpo_categories": [
+      "Ear",
+      "Genitourinary"
+    ],
+    "phenotype_ids": [
+      "HP:0000365",
+      "HP:0008711"
+    ],
+    "frequencies": [],
+    "genes": [
+      "TBL1Y"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Hearing_Loss_Y-linked_2.yaml",
+    "page_url": "../pages/disorders/Hearing_Loss_Y-linked_2.html",
+    "num_phenotypes": 2,
+    "num_pathophysiology": 4,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "5",
+    "causal_graph_longest_path": "3"
+  },
+  {
     "name": "Heart-Hand Syndrome, Slovenian Type",
     "disease_id": "MONDO:0012417",
     "category": "Mendelian",
@@ -232901,8 +233004,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 2,
     "num_treatments": 3,
-    "causal_graph_edges": "17",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "28",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "Hereditary von Willebrand Disease",
@@ -265667,6 +265770,176 @@ window.searchData = [
     "num_genes": 12,
     "num_treatments": 4,
     "causal_graph_edges": "29",
+    "causal_graph_longest_path": "5"
+  },
+  {
+    "name": "Inherited PD-1 Deficiency",
+    "disease_id": "MONDO:0975847",
+    "category": "Mendelian",
+    "parents": [
+      "hereditary disease",
+      "inborn error of immunity"
+    ],
+    "creation_date": "2026-12-14T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Inherited PD-1 deficiency is an autosomal recessive inborn error of immunity caused by biallelic loss-of-function variants in PDCD1, which encodes the coinhibitory checkpoint receptor programmed cell death protein 1 (PD-1). PD-1 is expressed most strongly on activated T and B lymphocytes and delivers an inhibitory signal when engaged by its ligands PD-L1 (CD274) and PD-L2 (PDCD1LG2), restraining prolonged lymphocyte activation and enforcing peripheral self-tolerance. In the single reported kindred, a homozygous frameshift variant abolished PD-1 protein, and the patient's leukocytes neither expressed PD-1 nor responded to PD-1-mediated suppression.\nLoss of the checkpoint produced two linked phenotypes. First, a lymphoproliferative autoimmunity closely resembling STAT3 gain-of-function disease: hepatosplenomegaly, an expansion of activated RORgammaT-positive CD4-CD8- double-negative alpha-beta T cells, excessive STAT3-activating IL-6 and IL-23, and multi-organ autoimmunity (type 1 diabetes, hypothyroidism, juvenile idiopathic arthritis, and fatal interstitial pneumonitis with alveolar hemorrhage). Second, a susceptibility to tuberculosis, because a combined depletion of Vdelta2+ gammadelta T, mucosal-associated invariant T and CD56bright natural killer lymphocytes left the patient producing only small amounts of interferon-gamma on mycobacterial stimulation, the same bottleneck that makes patients with inborn errors of IFN-gamma immunity vulnerable to mycobacteria. The disorder mirrors the adverse events seen with therapeutic PD-1 blockade and establishes an indispensable role for human PD-1 in both antimycobacterial immunity and self-tolerance. It is the receptor-side counterpart of inherited PD-L1 deficiency (ADMIO5, CD274), which is clinically and immunologically milder.",
+    "pathophysiology": [
+      "Biallelic PDCD1 Loss of Function",
+      "Loss of PD-1 Coinhibitory Checkpoint Signalling",
+      "Breakdown of Peripheral T-cell Tolerance",
+      "Impaired Mycobacterial Interferon-gamma Immunity",
+      "Impaired Memory B-cell Generation and Antibody Responses"
+    ],
+    "cell_types": [
+      "T cell",
+      "CD4-negative, CD8-negative (double-negative) alpha-beta T cell",
+      "monocyte",
+      "Vdelta2+ gammadelta T cell",
+      "mucosal-associated invariant T cell",
+      "CD56bright natural killer cell",
+      "memory B cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000084",
+      "CL:0000789",
+      "CL:0000576",
+      "CL:0000798",
+      "CL:0000940",
+      "CL:0000623",
+      "CL:0000787"
+    ],
+    "biological_processes": [
+      "negative regulation of T cell receptor signaling pathway (PD-1 coinhibitory signal)",
+      "negative regulation of T cell activation",
+      "peripheral T cell tolerance",
+      "interferon-gamma production on mycobacterial stimulation"
+    ],
+    "phenotypes": [
+      "Type 1 diabetes mellitus",
+      "Hypothyroidism",
+      "Juvenile idiopathic arthritis",
+      "Interstitial pneumonitis",
+      "Pulmonary hemorrhage",
+      "Hepatosplenomegaly",
+      "Extrapulmonary tuberculosis"
+    ],
+    "phenotype_categories": [
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Digestive",
+      "Endocrine",
+      "Immune",
+      "Metabolism",
+      "Musculoskeletal",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0100651",
+      "HP:0000821",
+      "HP:0005681",
+      "HP:0006515",
+      "HP:0040223",
+      "HP:0001433",
+      "HP:0032271"
+    ],
+    "frequencies": [],
+    "genes": [
+      "PDCD1"
+    ],
+    "treatments": [
+      "Antimycobacterial therapy",
+      "Immunosuppressive therapy",
+      "Therapeutic plasma exchange",
+      "Symptomatic therapy for juvenile idiopathic arthritis"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Inherited_PD-1_Deficiency.yaml",
+    "page_url": "../pages/disorders/Inherited_PD-1_Deficiency.html",
+    "num_phenotypes": 7,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 4,
+    "causal_graph_edges": "16",
+    "causal_graph_longest_path": "6"
+  },
+  {
+    "name": "Inherited PD-L1 Deficiency",
+    "disease_id": "MONDO:0979235",
+    "category": "Mendelian",
+    "parents": [
+      "hereditary disease",
+      "inborn error of immunity"
+    ],
+    "creation_date": "2026-12-14T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Inherited PD-L1 deficiency is an autosomal recessive inborn error of immunity caused by biallelic loss-of-function variants in CD274, which encodes programmed death ligand 1 (PD-L1), one of the two ligands of the coinhibitory checkpoint receptor PD-1 (the other being PD-L2, encoded by PDCD1LG2). In the single reported family, two siblings were homozygous for a private splice-donor variant that forces exclusive expression of an alternative, loss-of-function PD-L1 isoform, leaving reduced rather than absent PD-L1 on their leukocytes.\nThe siblings presented with neonatal-onset type 1 diabetes, diagnosed within the first day and the first weeks of life, with random C-peptide levels consistent with complete insulin deficiency and without detectable pancreatic islet autoantibodies. Unlike inherited PD-1 deficiency, which removes signalling from both ligands and causes a severe, multisystem, ultimately fatal lymphoproliferative autoimmunity, PD-L1 deficiency is clinically and immunologically milder: cytometric and single-cell transcriptomic profiling of blood leukocytes was largely normal, with no expansion of double-negative alpha-beta T cells, and the children have had no fatal autoimmunity. The intact PD-1:PD-L2 axis is the likely reason for the milder course. The siblings nonetheless show the shared innate-like-lymphocyte signature of the checkpoint defects (reduced Vdelta2+ gammadelta T, natural killer and mucosal-associated invariant T cells, impaired interferon-gamma expression) and the shared memory B-cell and antibody-response defect. The disorder establishes that PD-1:PD-L1 signalling, specifically, is indispensable for preventing early-onset type 1 diabetes. It is the ligand-side counterpart of inherited PD-1 deficiency (ADMIO4, PDCD1).",
+    "pathophysiology": [
+      "Biallelic CD274 (PD-L1) Loss of Function",
+      "Loss of PD-1:PD-L1 Coinhibitory Signalling",
+      "Loss of Pancreatic Islet Immune Tolerance",
+      "Reduced Innate-like Lymphocytes with Impaired Interferon-gamma",
+      "Impaired Memory B-cell Generation and Antibody Responses"
+    ],
+    "cell_types": [
+      "T cell",
+      "pancreatic beta cell",
+      "Vdelta2+ gammadelta T cell",
+      "natural killer cell",
+      "mucosal-associated invariant T cell",
+      "memory B cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000084",
+      "CL:0000169",
+      "CL:0000798",
+      "CL:0000623",
+      "CL:0000940",
+      "CL:0000787"
+    ],
+    "biological_processes": [
+      "negative regulation of T cell activation (PD-1:PD-L1 arm)",
+      "peripheral T cell tolerance (pancreatic islets)",
+      "interferon-gamma production"
+    ],
+    "phenotypes": [
+      "Neonatal insulin-dependent diabetes mellitus",
+      "Autoimmune hypothyroidism"
+    ],
+    "phenotype_categories": [
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Endocrine",
+      "Immune",
+      "Metabolism"
+    ],
+    "phenotype_ids": [
+      "HP:0000857",
+      "HP:0000872"
+    ],
+    "frequencies": [],
+    "genes": [
+      "CD274"
+    ],
+    "treatments": [
+      "Insulin replacement therapy",
+      "Thyroid hormone replacement"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Inherited_PD-L1_Deficiency.yaml",
+    "page_url": "../pages/disorders/Inherited_PD-L1_Deficiency.html",
+    "num_phenotypes": 2,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "10",
     "causal_graph_longest_path": "5"
   },
   {
@@ -333980,6 +334253,118 @@ window.searchData = [
     "num_treatments": 2,
     "causal_graph_edges": "18",
     "causal_graph_longest_path": "4"
+  },
+  {
+    "name": "Mucormycosis",
+    "disease_id": "MONDO:0019136",
+    "category": "Infectious Disease",
+    "parents": [
+      "Fungal infection"
+    ],
+    "creation_date": "2026-12-14T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [
+      "Rhino-orbito-cerebral",
+      "Pulmonary",
+      "Cutaneous",
+      "Gastrointestinal",
+      "Disseminated"
+    ],
+    "description": "Angioinvasive infection by environmental molds of the order Mucorales, acquired by inhaling sporangiospores, by direct inoculation into wounded skin, or by ingestion. The spores are ubiquitous and are inhaled by everyone, so the organism alone does not determine disease: whether an inhaled spore germinates is set by the host. Mononuclear phagocytes normally hold spores in the non-germinated state and neutrophils damage hyphae, and the clinical settings in which mucormycosis occurs are the ones that remove those defences \u2014 prolonged neutropenia, corticosteroid therapy, transplantation \u2014 or that add to the fungus's advantage, as uncontrolled diabetes with ketoacidosis does by raising the iron available to the fungus and the endothelial receptor it invades through. Once hyphae reach a vessel wall, the mechanism that follows is shared across every clinical form: CotH invasins engage endothelial GRP78, endocytosis and endothelial damage lead to intravascular thrombosis, and occlusion produces the ischaemic coagulative necrosis \u2014 black nasal or palatal eschar, pulmonary infarction, bowel necrosis \u2014 that the disease is recognised by. That same occlusion keeps leukocytes and antifungal drug out of infected tissue, which is why surgical debridement sits beside antifungal therapy rather than after it. This entry curates the shared root mechanism and carries the anatomical forms as subtypes.",
+    "pathophysiology": [
+      "Mucorales Spore Deposition on Respiratory Mucosa or Wounded Tissue",
+      "Failure of Phagocyte Containment of Germinating Spores",
+      "Elevated Available Serum Iron",
+      "Spore Germination and Hyphal Growth in Tissue",
+      "Endothelial GRP78 Surface Upregulation",
+      "CotH-GRP78 Mediated Endothelial Invasion",
+      "Angioinvasion with Intravascular Thrombosis",
+      "Ischemic Coagulative Tissue Necrosis"
+    ],
+    "cell_types": [
+      "respiratory tract epithelial cell",
+      "neutrophil",
+      "alveolar macrophage",
+      "endothelial cell"
+    ],
+    "cell_type_ids": [
+      "CL:0002368",
+      "CL:0000775",
+      "CL:0000583",
+      "CL:0000115"
+    ],
+    "biological_processes": [
+      "defense response to fungus",
+      "iron ion homeostasis",
+      "spore germination",
+      "hyphal growth",
+      "receptor-mediated endocytosis",
+      "blood coagulation",
+      "cell death"
+    ],
+    "phenotypes": [
+      "Sinusitis",
+      "Proptosis",
+      "Ophthalmoplegia",
+      "Visual loss",
+      "Cerebral infarct",
+      "Hemoptysis",
+      "Pulmonary infiltrates",
+      "Skin ulcer",
+      "Gastrointestinal hemorrhage",
+      "Abnormal thrombosis"
+    ],
+    "phenotype_categories": [
+      "Clinical",
+      "Laboratory"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Digestive",
+      "Eye",
+      "Head and Neck",
+      "Immune",
+      "Integument",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0000246",
+      "HP:0000520",
+      "HP:0000602",
+      "HP:0000572",
+      "HP:0025722",
+      "HP:0002105",
+      "HP:0002113",
+      "HP:0200042",
+      "HP:0002239",
+      "HP:0001977"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Liposomal Amphotericin B",
+      "Isavuconazole",
+      "Posaconazole",
+      "Surgical debridement",
+      "Correction of diabetic ketoacidosis"
+    ],
+    "environmental": [
+      "Diabetic ketoacidosis",
+      "Prolonged neutropenia",
+      "Corticosteroid therapy"
+    ],
+    "biochemical": [],
+    "source_file": "Mucormycosis.yaml",
+    "page_url": "../pages/disorders/Mucormycosis.html",
+    "num_phenotypes": 10,
+    "num_pathophysiology": 8,
+    "num_genes": 0,
+    "num_treatments": 5,
+    "causal_graph_edges": "30",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Mucous Membrane Pemphigoid",
@@ -518525,19 +518910,19 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4676,
-  "total_subtypes": 5764,
-  "total_disorders_and_subtypes": 10440,
-  "total_unique_evidence_sources": 71620,
-  "total_unique_publications": 66659,
+  "total_disorder_pages": 4681,
+  "total_subtypes": 5769,
+  "total_disorders_and_subtypes": 10450,
+  "total_unique_evidence_sources": 71638,
+  "total_unique_publications": 66677,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 326,
-  "total_pathographs": 4671,
-  "total_unique_pathological_events": 30487,
+  "total_pathographs": 4676,
+  "total_unique_pathological_events": 30511,
   "total_modules": 247,
-  "total_research_reports": 4778,
+  "total_research_reports": 4783,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 258
+  "total_groupings": 260
 };
 window.dispatchEvent(new Event('searchDataReady'));
