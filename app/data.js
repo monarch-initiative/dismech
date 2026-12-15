@@ -13108,6 +13108,90 @@ window.searchData = [
     "causal_graph_longest_path": "6"
   },
   {
+    "name": "Acanthocephaliasis",
+    "disease_id": "MONDO:0000295",
+    "category": "Infectious Disease",
+    "parents": [
+      "helminthiasis"
+    ],
+    "creation_date": "2026-11-14T09:32:31Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Acanthocephaliasis is a rare zoonotic intestinal helminthiasis caused by Acanthocephala, the thorny-headed worms, with most documented human cases due to Macracanthorhynchus hirudinaceus, Macracanthorhynchus ingens, or Moniliformis moniliformis. Acanthocephalans alternate between a vertebrate definitive host that sheds embryonated eggs in feces and an arthropod intermediate host in which larvae develop from acanthor to acanthella to the infective cystacanth. Humans become incidental definitive hosts after ingesting cystacanth-infected arthropods or, for some marine species, paratenic hosts. Liberated juveniles attach to the small-intestinal mucosa through a hooked eversible proboscis, mature into adult worms, and can cause asymptomatic worm passage, abdominal pain, diarrhea, nausea, anorexia, abdominal distension, vomiting, weight loss, eosinophilia, or rare ulceration, ileus, and perforation. Diagnosis usually rests on morphologic identification of a passed adult worm in stool; pyrantel pamoate has been used for mild infections, and individual case reports describe success with other anthelmintics, while invasive worms may need endoscopic or surgical removal.",
+    "pathophysiology": [
+      "Cystacanth-Infected Arthropod Ingestion",
+      "Small-Intestinal Proboscis Attachment",
+      "Proboscis-Associated Mucosal Ulceration"
+    ],
+    "cell_types": [
+      "neutrophil",
+      "eosinophil",
+      "lymphocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000775",
+      "CL:0000771",
+      "CL:0000542"
+    ],
+    "biological_processes": [
+      "inflammatory response"
+    ],
+    "phenotypes": [
+      "Adult Worm Passage in Stool",
+      "Abdominal Pain",
+      "Diarrhea",
+      "Nausea",
+      "Anorexia",
+      "Vomiting",
+      "Abdominal Distension",
+      "Weight Loss",
+      "Bloody Diarrhea",
+      "Ileus",
+      "Intestinal Perforation",
+      "Increased Eosinophil Count"
+    ],
+    "phenotype_categories": [],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Constitutional",
+      "Digestive",
+      "Growth",
+      "Immune",
+      "Metabolism"
+    ],
+    "phenotype_ids": [
+      "HP:6001038",
+      "HP:0002027",
+      "HP:0002014",
+      "HP:0002018",
+      "HP:0002039",
+      "HP:0002013",
+      "HP:0003270",
+      "HP:0001824",
+      "HP:0025085",
+      "HP:0002595",
+      "HP:0031368",
+      "HP:0001880"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Pyrantel Pamoate for Mild Adult-Worm Infection",
+      "Endoscopic or Surgical Removal for Invasive Intestinal Worms",
+      "Other Anthelmintics Reported in Case Reports"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Acanthocephaliasis.yaml",
+    "page_url": "../pages/disorders/Acanthocephaliasis.html",
+    "num_phenotypes": 12,
+    "num_pathophysiology": 3,
+    "num_genes": 0,
+    "num_treatments": 3,
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "3"
+  },
+  {
     "name": "Acantholytic Blistering of Oral and Laryngeal Mucosa",
     "disease_id": "MONDO:0030986",
     "category": "Mendelian",
@@ -72083,6 +72167,88 @@ window.searchData = [
     "num_treatments": 1,
     "causal_graph_edges": "18",
     "causal_graph_longest_path": "6"
+  },
+  {
+    "name": "Bradyopsia",
+    "disease_id": "MONDO:0012033",
+    "category": "Mendelian",
+    "parents": [
+      "Ophthalmological Disease",
+      "Inherited retinal dystrophy"
+    ],
+    "creation_date": "2026-12-07T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [
+      "PERRS1",
+      "PERRS2"
+    ],
+    "description": "Bradyopsia (\"slow vision\"), also called prolonged electroretinal response suppression (PERRS) or RGS9/R9AP-associated retinopathy, is an autosomal recessive, stationary photoreceptor signalling disorder caused by biallelic variants in RGS9 or in RGS9BP (R9AP), which encode the GTPase-activating protein that switches off the phototransduction G protein transducin and its disc-membrane anchor. Without the RGS9 GAP complex, rods and cones generate a normal light response but recover from it far too slowly. Patients have photophobia, difficulty adapting to sudden changes in illumination, severe difficulty seeing moving (especially low-contrast) objects, and mildly to moderately reduced acuity that improves with pinholes, with a normal fundus, normal colour vision and no nystagmus. The diagnostic signature is electrophysiological: light-adapted cone responses are severely reduced or flat, while dark-adapted bright-flash responses are reduced at the standard 20 second interstimulus interval and recover as the interval is lengthened. The photoreceptor mosaic is structurally preserved and the disorder does not progress over decades.",
+    "pathophysiology": [
+      "RGS9 GTPase-Activating Complex Deficiency",
+      "Slowed Transducin Deactivation and Photoresponse Recovery",
+      "Stationary Cone-Mediated Visual Dysfunction"
+    ],
+    "cell_types": [
+      "retinal cone cell",
+      "retinal rod cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000573",
+      "CL:0000604"
+    ],
+    "biological_processes": [
+      "phototransduction",
+      "termination of transducin signalling (cascade shutoff)",
+      "regulation of opsin-mediated signalling pathway",
+      "visual perception"
+    ],
+    "phenotypes": [
+      "Bradyopsia (difficulty seeing moving objects)",
+      "Photophobia",
+      "Reduced visual acuity",
+      "Difficulty adjusting from dark to light",
+      "Difficulty adjusting from light to dark",
+      "Prolonged dark-adapted bright-flash ERG suppression",
+      "Severely reduced light-adapted cone ERG"
+    ],
+    "phenotype_categories": [
+      "Ophthalmological"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0030511",
+      "HP:0000613",
+      "HP:0007663",
+      "HP:0030514",
+      "HP:0030513",
+      "HP:0030470",
+      "HP:0008275"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT"
+    ],
+    "genes": [
+      "RGS9",
+      "RGS9BP"
+    ],
+    "treatments": [
+      "Refractive correction and low-vision aids",
+      "Tinted lenses for photophobia",
+      "Genetic counselling"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Bradyopsia.yaml",
+    "page_url": "../pages/disorders/Bradyopsia.html",
+    "num_phenotypes": 7,
+    "num_pathophysiology": 3,
+    "num_genes": 2,
+    "num_treatments": 3,
+    "causal_graph_edges": "22",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Brain Abnormalities, Neurodegeneration, and Dysosteosclerosis",
@@ -155421,6 +155587,91 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Diencephalic-Mesencephalic Junction Dysplasia Syndrome 2",
+    "disease_id": "MONDO:0020762",
+    "category": "Mendelian",
+    "parents": [
+      "Neurodevelopmental Disorder",
+      "Brain Malformation"
+    ],
+    "creation_date": "2026-12-07T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Diencephalic-mesencephalic junction dysplasia syndrome 2 (DMJDS2) is an autosomal recessive brain malformation syndrome caused by biallelic variants in GSX2, a homeodomain transcription factor expressed in progenitors of the lateral and medial ganglionic eminences of the ventral telencephalon. Its defining imaging finding is agenesis or severe hypoplasia of the putamen and globus pallidus with a dysmorphic caudate nucleus, together with agenesis or hypoplasia of the olfactory bulbs, thalamic hypoplasia, hypothalamic-mesencephalic fusion at the diencephalic-mesencephalic junction and an abnormal dorsal course of the corticospinal tracts in the pons. Affected children appear normal at birth, then show developmental delay, feeding difficulties and axial hypotonia in the first weeks of life, and go on to spastic tetraparesis with severe generalized dystonia and intellectual disability without speech. Three families have been reported. Mouse knockouts and a knock-in of the patient homeodomain missense allele show that the ganglionic eminence, the source of the striatum, pallidum and olfactory bulb interneurons, fails to expand when GSX2 is lost, with ventral spread of the dorsal regulator PAX6. Treatment is supportive.",
+    "pathophysiology": [
+      "GSX2 Biallelic Loss of Function",
+      "Ventral Telencephalic Progenitor Misspecification",
+      "Ganglionic Eminence Hypoplasia"
+    ],
+    "cell_types": [
+      "lateral ganglionic eminence neural progenitor"
+    ],
+    "cell_type_ids": [
+      "CL:0011020"
+    ],
+    "biological_processes": [
+      "forebrain dorsal/ventral pattern formation",
+      "subpallium development"
+    ],
+    "phenotypes": [
+      "Agenesis of putamen",
+      "Agenesis of globus pallidus",
+      "Basal ganglia hypoplasia",
+      "Dysmorphic caudate nucleus",
+      "Thalamic hypoplasia",
+      "Olfactory bulb agenesis or hypoplasia",
+      "Hypothalamic-mesencephalic fusion",
+      "Abnormal course of the corticospinal tracts",
+      "Global developmental delay",
+      "Feeding difficulties in infancy",
+      "Axial hypotonia",
+      "Spastic tetraparesis",
+      "Generalized dystonia",
+      "Intellectual disability",
+      "Absent speech"
+    ],
+    "phenotype_categories": [
+      "Neurological"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0041052",
+      "HP:0002453",
+      "HP:0012697",
+      "HP:0002339",
+      "HP:0012695",
+      "HP:0040327",
+      "HP:0002418",
+      "HP:0002492",
+      "HP:0001263",
+      "HP:0008872",
+      "HP:0008936",
+      "HP:0001285",
+      "HP:0007325",
+      "HP:0001249",
+      "HP:0001344"
+    ],
+    "frequencies": [],
+    "genes": [
+      "GSX2"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Diencephalic-mesencephalic_Junction_Dysplasia_Syndrome_2.yaml",
+    "page_url": "../pages/disorders/Diencephalic-Mesencephalic_Junction_Dysplasia_Syndrome_2.html",
+    "num_phenotypes": 15,
+    "num_pathophysiology": 3,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "11",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Dientamoebiasis",
     "disease_id": "MONDO:0024608",
     "category": "Infectious Disease",
@@ -159478,8 +159729,8 @@ window.searchData = [
     "num_pathophysiology": 9,
     "num_genes": 1,
     "num_treatments": 6,
-    "causal_graph_edges": "19",
-    "causal_graph_longest_path": "8"
+    "causal_graph_edges": "26",
+    "causal_graph_longest_path": "10"
   },
   {
     "name": "Dilated Cardiomyopathy 2A",
@@ -175626,8 +175877,8 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 0,
     "num_treatments": 5,
-    "causal_graph_edges": "10",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "14",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Eosinophilic Fasciitis",
@@ -206813,8 +207064,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 5,
     "num_treatments": 8,
-    "causal_graph_edges": "3",
-    "causal_graph_longest_path": "1"
+    "causal_graph_edges": "8",
+    "causal_graph_longest_path": "2"
   },
   {
     "name": "Gastroesophageal Reflux Disease",
@@ -219069,6 +219320,149 @@ window.searchData = [
     "num_treatments": 4,
     "causal_graph_edges": "21",
     "causal_graph_longest_path": "7"
+  },
+  {
+    "name": "HNRNPH2-Related Neurodevelopmental Disorder",
+    "disease_id": "MONDO:0010512",
+    "category": "Mendelian",
+    "parents": [
+      "X-linked syndromic intellectual disability",
+      "Mendelian neurodevelopmental disorder",
+      "hereditary disease"
+    ],
+    "creation_date": "2026-12-09T12:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "HNRNPH2-related neurodevelopmental disorder (HNRNPH2-NDD), also called the Bain type of X-linked syndromic intellectual developmental disorder (MRXSB), is an X-linked disorder caused by pathogenic variants in HNRNPH2, which encodes the RNA-binding protein heterogeneous nuclear ribonucleoprotein H2. Most individuals present before age 12 months with developmental delay or intellectual disability, severe language impairment, hypotonia and motor problems, growth and musculoskeletal abnormalities, and a high rate of autistic and other neuropsychiatric features; minor features include dysmorphic facies, gastrointestinal disturbances, seizures and visual defects. It was first described in 2016 in six females with de novo missense variants in the protein's nuclear localization signal; affected males carrying hemizygous variants have since been reported, refuting the early hypothesis that such variants were embryonic lethal in males. Most pathogenic variants are missense changes within or adjacent to the nuclear localization signal, with p.Arg206Trp the recurrent hotspot. The clinical course is largely static rather than progressive through early adulthood.",
+    "pathophysiology": [
+      "HNRNPH2 Pathogenic Variant",
+      "Reduced hnRNPH2 Nuclear Import",
+      "Cytoplasmic Mislocalization of hnRNPH2",
+      "Dysregulated Alternative Pre-mRNA Splicing",
+      "Dysregulated Neurodevelopmental Gene Expression",
+      "Impaired Oligodendrocyte Differentiation",
+      "Myelination Deficit"
+    ],
+    "cell_types": [
+      "oligodendrocyte precursor cell",
+      "oligodendrocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0002453",
+      "CL:0000128"
+    ],
+    "biological_processes": [
+      "hnRNPH2 nuclear import via Karyopherin-beta2",
+      "alternative mRNA splicing",
+      "regulation of neurodevelopmental gene expression",
+      "oligodendrocyte differentiation",
+      "myelination"
+    ],
+    "phenotypes": [
+      "Intellectual disability",
+      "Delayed speech and language development",
+      "Hypotonia",
+      "Motor delay",
+      "Seizure",
+      "Autistic behavior",
+      "Anxiety",
+      "Developmental regression",
+      "Incoordination",
+      "Difficulty with balance",
+      "Gait disturbance",
+      "Apraxia",
+      "Muscle rigidity or spasticity",
+      "Tics",
+      "Hand stereotypies",
+      "Self-injurious behavior",
+      "Attention deficit hyperactivity disorder",
+      "Sleep disturbance",
+      "Microcephaly",
+      "Feeding difficulties",
+      "Constipation",
+      "Failure to thrive",
+      "Scoliosis",
+      "Hip dysplasia",
+      "Strabismus",
+      "Cerebral visual impairment",
+      "Hearing impairment",
+      "Micrognathia",
+      "Short philtrum"
+    ],
+    "phenotype_categories": [
+      "Neurologic",
+      "Gastrointestinal",
+      "Growth",
+      "Musculoskeletal",
+      "Ophthalmologic",
+      "Otologic",
+      "Craniofacial"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Ear",
+      "Eye",
+      "Growth",
+      "Head and Neck",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001249",
+      "HP:0000750",
+      "HP:0001252",
+      "HP:0001270",
+      "HP:0001250",
+      "HP:0000729",
+      "HP:0000739",
+      "HP:0002376",
+      "HP:0002311",
+      "HP:0002172",
+      "HP:0001288",
+      "HP:0002186",
+      "HP:0001276",
+      "HP:0100033",
+      "HP:0000733",
+      "HP:0100716",
+      "HP:0007018",
+      "HP:0002360",
+      "HP:0000252",
+      "HP:0011968",
+      "HP:0002019",
+      "HP:0001508",
+      "HP:0002650",
+      "HP:0001385",
+      "HP:0000486",
+      "HP:0100704",
+      "HP:0000365",
+      "HP:0000347",
+      "HP:0000322"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "HNRNPH2"
+    ],
+    "treatments": [
+      "Developmental and rehabilitative therapy",
+      "Antiseizure pharmacotherapy",
+      "Melatonin for sleep disturbance",
+      "Feeding therapy and gastrostomy for poor weight gain",
+      "Multidisciplinary surveillance"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "HNRNPH2-Related_Neurodevelopmental_Disorder.yaml",
+    "page_url": "../pages/disorders/HNRNPH2-Related_Neurodevelopmental_Disorder.html",
+    "num_phenotypes": 29,
+    "num_pathophysiology": 7,
+    "num_genes": 1,
+    "num_treatments": 5,
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "9"
   },
   {
     "name": "HNRNPU-Related Developmental and Epileptic Encephalopathy",
@@ -247324,6 +247718,101 @@ window.searchData = [
     "num_treatments": 5,
     "causal_graph_edges": "33",
     "causal_graph_longest_path": "9"
+  },
+  {
+    "name": "Hypospadias",
+    "disease_id": "MONDO:0005345",
+    "category": "Complex",
+    "parents": [
+      "congenital anomaly of the male genitalia",
+      "46,XY difference of sex development"
+    ],
+    "creation_date": "2026-12-07T03:30:00Z",
+    "updated_date": null,
+    "subtypes": [
+      "HYSP1",
+      "HYSP2",
+      "HYSP3",
+      "HYSP4"
+    ],
+    "description": "Hypospadias is a congenital malformation of the male external genitalia in which the urethral meatus opens on the ventral side of the penis, anywhere from the glans to the perineum, usually with ventral penile curvature (chordee) and a dorsally hooded, ventrally deficient foreskin. It results from incomplete fusion of the urethral folds over the urethral plate during the androgen-dependent phase of fetal genital development. Most cases are isolated and multifactorial, with a strong heritable component and contributions from placental insufficiency and possibly from endocrine-disrupting exposures. A minority of isolated cases carry variants in genes of androgen production or action. This entry covers isolated (nonsyndromic) hypospadias and the four loci of the OMIM hypospadias phenotypic series: AR-related (HYSP1), MAMLD1-related (HYSP2), an autosomal form with no identified gene (HYSP3), and an X-linked susceptibility locus (HYSP4). Hypospadias occurring as one feature of a syndrome or of a broader 46,XY difference of sex development is curated under those conditions.",
+    "pathophysiology": [
+      "Androgen Receptor Hypofunction",
+      "Fetal Leydig Cell Testosterone Insufficiency",
+      "Reduced Fetal Androgen Action on Urethral Development",
+      "DGKK-Associated Urethral Epithelial Differentiation Defect",
+      "Incomplete Urethral Fold Fusion"
+    ],
+    "cell_types": [
+      "fetal Leydig cell",
+      "urethral plate epithelial cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000178",
+      "CL:1000296"
+    ],
+    "biological_processes": [
+      "androgen receptor signaling pathway",
+      "testosterone biosynthetic process",
+      "urethra development"
+    ],
+    "phenotypes": [
+      "Hypospadias",
+      "Chordee",
+      "Ventral shortening of foreskin",
+      "Glanular hypospadias",
+      "Penoscrotal hypospadias",
+      "Cryptorchidism",
+      "Micropenis",
+      "Inguinal hernia",
+      "Hydrocele"
+    ],
+    "phenotype_categories": [
+      "Genitourinary"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Genitourinary",
+      "Musculoskeletal"
+    ],
+    "phenotype_ids": [
+      "HP:0000047",
+      "HP:0000041",
+      "HP:0012435",
+      "HP:0000807",
+      "HP:0000808",
+      "HP:0000028",
+      "HP:0000054",
+      "HP:0000023",
+      "HP:0000034"
+    ],
+    "frequencies": [
+      "OBLIGATE",
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "AR",
+      "MAMLD1",
+      "DGKK"
+    ],
+    "treatments": [
+      "Surgical hypospadias repair (urethroplasty)",
+      "Preoperative androgen stimulation"
+    ],
+    "environmental": [
+      "Placental insufficiency",
+      "Prenatal endocrine-disrupting chemical exposure"
+    ],
+    "biochemical": [],
+    "source_file": "Hypospadias.yaml",
+    "page_url": "../pages/disorders/Hypospadias.html",
+    "num_phenotypes": 9,
+    "num_pathophysiology": 5,
+    "num_genes": 3,
+    "num_treatments": 2,
+    "causal_graph_edges": "17",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Hypothalamic Hamartoma with Gelastic Seizures",
@@ -324166,6 +324655,122 @@ window.searchData = [
     "num_treatments": 6,
     "causal_graph_edges": "10",
     "causal_graph_longest_path": "6"
+  },
+  {
+    "name": "Microsporidiosis",
+    "disease_id": "MONDO:0005846",
+    "category": "Infectious Disease",
+    "parents": [
+      "opportunistic mycosis",
+      "parasitic infectious disease"
+    ],
+    "creation_date": "2026-12-08T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [
+      "E. bieneusi microsporidiosis",
+      "Encephalitozoonosis",
+      "Ocular microsporidiosis"
+    ],
+    "description": "Microsporidiosis is infection with microsporidia, obligate intracellular, spore-forming organisms related to the fungi. Environmentally resistant spores are acquired mainly by ingestion of contaminated food or water, zoonotically, or by direct contact with the eye. A spore everts its polar tube and injects its sporoplasm into a host cell, where the parasite proliferates by merogony and sporogony until the cell ruptures and releases new spores. Enterocytozoon bieneusi infects small-intestinal enterocytes and biliary epithelium and causes chronic diarrhea, malabsorption and wasting, mainly in people with advanced HIV infection or solid-organ transplants; Encephalitozoon species can also disseminate to the kidneys, sinuses, lungs, eyes and brain; and Vittaforma corneae and other genera cause keratoconjunctivitis or stromal keratitis. Albendazole treats Encephalitozoon infection, fumagillin is the proven treatment for E. bieneusi, and immune reconstitution can clear infection.",
+    "pathophysiology": [
+      "Spore germination and sporoplasm injection into host cell",
+      "Intracellular proliferation and host cell destruction",
+      "Deficient cell-mediated immune control of infection",
+      "Small-intestinal enterocyte infection with villous atrophy",
+      "Biliary epithelial infection",
+      "Corneal epithelial infection",
+      "Hematogenous dissemination to extraintestinal organs",
+      "Skeletal muscle infection"
+    ],
+    "cell_types": [
+      "CD8-positive T cell",
+      "enterocyte",
+      "cholangiocyte",
+      "corneal epithelial cell",
+      "skeletal muscle fiber"
+    ],
+    "cell_type_ids": [
+      "CL:0000625",
+      "CL:0019033",
+      "CL:1000488",
+      "CL:0000575",
+      "CL:0008002"
+    ],
+    "biological_processes": [
+      "symbiont entry into host cell via polar tube"
+    ],
+    "phenotypes": [
+      "Chronic diarrhea",
+      "Malabsorption",
+      "Villous atrophy",
+      "Weight loss",
+      "Cholangitis",
+      "Keratoconjunctivitis",
+      "Keratitis",
+      "Photophobia",
+      "Sinusitis",
+      "Infectious encephalitis",
+      "Myositis",
+      "Nephritis",
+      "Acute kidney injury"
+    ],
+    "phenotype_categories": [
+      "Gastrointestinal",
+      "Constitutional",
+      "Hepatobiliary",
+      "Ophthalmologic",
+      "Respiratory",
+      "Neurologic",
+      "Musculoskeletal",
+      "Renal"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Digestive",
+      "Eye",
+      "Genitourinary",
+      "Growth",
+      "Head and Neck",
+      "Immune",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0002028",
+      "HP:0002024",
+      "HP:0011473",
+      "HP:0001824",
+      "HP:0030151",
+      "HP:0001096",
+      "HP:0000491",
+      "HP:0000613",
+      "HP:0000246",
+      "HP:0002383",
+      "HP:0100614",
+      "HP:0000123",
+      "HP:0001919"
+    ],
+    "frequencies": [],
+    "genes": [],
+    "treatments": [
+      "Albendazole",
+      "Fumagillin",
+      "Combination antiretroviral therapy and immune reconstitution",
+      "Tapering of immunosuppression in transplant recipients",
+      "Epithelial debridement with topical fumagillin for keratoconjunctivitis",
+      "Therapeutic keratoplasty for stromal keratitis"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Microsporidiosis.yaml",
+    "page_url": "../pages/disorders/Microsporidiosis.html",
+    "num_phenotypes": 13,
+    "num_pathophysiology": 8,
+    "num_genes": 0,
+    "num_treatments": 6,
+    "causal_graph_edges": "27",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Microvillus Inclusion Disease",
@@ -420232,6 +420837,102 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Recurrent Pregnancy Loss",
+    "disease_id": "MONDO:0006774",
+    "category": "Complex",
+    "parents": [
+      "Pregnancy Disorder"
+    ],
+    "creation_date": "2026-12-05T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Recurrent pregnancy loss (RPL) is the loss of two or more clinically recognized pregnancies before viability. It is a clinical entity with several distinct causes that converge on pregnancy failure: chromosomal errors in the conceptus (most often maternal meiotic aneuploidy, and less often a balanced parental rearrangement), antiphospholipid-antibody-mediated placental injury, anatomical uterine defects, and endometrial dysfunction. Hereditary thrombophilias (factor V Leiden, prothrombin G20210A) and the ANXA5 promoter M2 haplotype are associated with an increased risk, but their causal role is not established, and heparin does not raise the live birth rate in women with inherited thrombophilia. Prognosis is estimated from the woman's age and her complete pregnancy history, especially the number of previous losses. Guideline-endorsed treatment is limited to aspirin plus heparin for antiphospholipid syndrome, progesterone in selected women, correction of overt thyroid dysfunction, genetic counselling after an abnormal karyotype, lifestyle measures and supportive care.",
+    "pathophysiology": [
+      "SYCP3 Synaptonemal Complex Disruption",
+      "Embryonic Chromosomal Aneuploidy",
+      "Antiphospholipid Antibody-Mediated Trophoblast Injury",
+      "Placental Hypercoagulability",
+      "Uterine Anatomical Defect",
+      "Endometrial Dysfunction",
+      "Pregnancy Failure Before Viability"
+    ],
+    "cell_types": [
+      "oocyte",
+      "trophoblast cell",
+      "endometrial stromal cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000025",
+      "CL:0000351",
+      "CL:0002255"
+    ],
+    "biological_processes": [
+      "synaptonemal complex assembly",
+      "meiotic chromosome segregation",
+      "blood coagulation",
+      "decidualization",
+      "decidual cell senescence"
+    ],
+    "phenotypes": [
+      "Recurrent Pregnancy Loss",
+      "Anxiety",
+      "Depression",
+      "Preterm Birth in Later Pregnancy",
+      "Fetal Growth Restriction in Later Pregnancy",
+      "Placental Abruption in Later Pregnancy",
+      "Stillbirth in Later Pregnancy"
+    ],
+    "phenotype_categories": [
+      "Physical",
+      "Psychiatric"
+    ],
+    "phenotype_hpo_categories": [
+      "Growth",
+      "Nervous System",
+      "Prenatal and Birth"
+    ],
+    "phenotype_ids": [
+      "HP:0000739",
+      "HP:0000716",
+      "HP:0001622",
+      "HP:0001511",
+      "HP:0011419"
+    ],
+    "frequencies": [],
+    "genes": [
+      "F5",
+      "F2",
+      "ANXA5",
+      "SYCP3",
+      "CDH11"
+    ],
+    "treatments": [
+      "Aspirin and Heparin for Antiphospholipid Syndrome",
+      "Antithrombotic Therapy Without Antiphospholipid Syndrome",
+      "Progesterone",
+      "Levothyroxine for Hypothyroidism",
+      "Intravenous Immunoglobulin",
+      "Hysteroscopic Septum Resection",
+      "Preimplantation Genetic Testing",
+      "Genetic Counselling",
+      "Smoking Cessation",
+      "Psychological Support"
+    ],
+    "environmental": [
+      "Maternal Obesity or Underweight",
+      "Cigarette Smoking"
+    ],
+    "biochemical": [],
+    "source_file": "Recurrent_Pregnancy_Loss.yaml",
+    "page_url": "../pages/disorders/Recurrent_Pregnancy_Loss.html",
+    "num_phenotypes": 7,
+    "num_pathophysiology": 7,
+    "num_genes": 5,
+    "num_treatments": 10,
+    "causal_graph_edges": "17",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Reelin Pathway Lissencephaly",
     "disease_id": "MONDO:0019450",
     "category": "Mendelian",
@@ -429122,6 +429823,110 @@ window.searchData = [
     "num_treatments": 3,
     "causal_graph_edges": "14",
     "causal_graph_longest_path": "6"
+  },
+  {
+    "name": "RyR2 Calcium Release Deficiency Syndrome",
+    "disease_id": "MONDO:0020745",
+    "category": "Genetic",
+    "parents": [
+      "Cardiac Arrhythmia",
+      "Channelopathy"
+    ],
+    "creation_date": "2026-12-12T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "RyR2 calcium release deficiency syndrome (CRDS) is an inherited arrhythmia syndrome of the cardiac ryanodine receptor, caused by damaging loss-of-function variants in RYR2. It is the mechanistic mirror image of RYR2-related catecholaminergic polymorphic ventricular tachycardia (CPVT): in CPVT a gain-of-function channel leaks calcium during diastole, whereas in CRDS the channel is hypoactive, its luminal calcium activation and store-overload-induced calcium release (SOICR) are suppressed, and the sarcoplasmic reticulum instead becomes progressively calcium overloaded. A burst of fast heart rate followed by a pause and a short-coupled beat then releases that store in one large systolic calcium transient, which lengthens repolarization through electrogenic sodium-calcium exchange and generates early afterdepolarizations, polymorphic ventricular tachycardia and ventricular fibrillation. Clinically this means sudden cardiac death or aborted cardiac arrest in a structurally normal heart, typically in a young adult, with a normal resting electrocardiogram and - unlike CPVT - an exercise stress test that shows no complex or bidirectional ventricular ectopy, so the phenotype is concealed by standard testing. It is diagnosed by the invasive long-burst, long-pause, short-coupled (LBLPS) ventricular extra-stimulus pacing protocol, by the non-invasive post-pause T-wave augmentation response, or by in vitro functional characterization of the RYR2 variant. Transmission is autosomal dominant for the missense variants that make up the large majority of cases. Flecainide and quinidine are the candidate therapies; beta-blockers, the mainstay of CPVT, appear to have limited effect.",
+    "pathophysiology": [
+      "RYR2 Loss-of-Function Variant",
+      "Reduced Luminal Calcium Activation of RyR2",
+      "Dominant-Negative Suppression of Wild-Type RyR2",
+      "Elevated Store-Overload-Induced Calcium Release Threshold",
+      "Reduced Sarcoplasmic Reticulum Calcium Release",
+      "Burst-Pause-Short-Coupled Beat Sequence",
+      "Sarcoplasmic Reticulum Calcium Overload",
+      "Large Post-Pause Systolic Calcium Transient",
+      "Cardiac Electrophysiological Remodeling",
+      "Sodium-Calcium Exchange Current and Early Afterdepolarizations",
+      "Post-Pause Repolarization Abnormality",
+      "Ventricular Tachyarrhythmia",
+      "Syncope and Sudden Cardiac Death"
+    ],
+    "cell_types": [
+      "cardiomyocyte",
+      "ventricular cardiomyocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000746",
+      "CL:2000046"
+    ],
+    "biological_processes": [
+      "release of sequestered calcium ion into cytosol by sarcoplasmic reticulum",
+      "calcium ion transport",
+      "intracellular calcium ion homeostasis",
+      "ventricular cardiac muscle cell action potential",
+      "cardiac muscle cell action potential",
+      "membrane repolarization during ventricular cardiac muscle cell action potential",
+      "cardiac conduction"
+    ],
+    "phenotypes": [
+      "Sudden Cardiac Death",
+      "Cardiac Arrest",
+      "Ventricular Fibrillation",
+      "Polymorphic Ventricular Tachycardia",
+      "Syncope",
+      "Premature Ventricular Contraction",
+      "Abnormal T-Wave",
+      "Supraventricular Tachycardia",
+      "Atrial Fibrillation",
+      "Seizure",
+      "Dilated Cardiomyopathy"
+    ],
+    "phenotype_categories": [
+      "Cardiovascular",
+      "Neurological"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Constitutional",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001645",
+      "HP:0001695",
+      "HP:0001663",
+      "HP:0031677",
+      "HP:0001279",
+      "HP:0006682",
+      "HP:0005135",
+      "HP:0004755",
+      "HP:0005110",
+      "HP:0001250",
+      "HP:0001644"
+    ],
+    "frequencies": [
+      "FREQUENT",
+      "OCCASIONAL",
+      "VERY_RARE"
+    ],
+    "genes": [
+      "RYR2"
+    ],
+    "treatments": [
+      "Flecainide",
+      "Quinidine",
+      "Beta-Blocker Therapy",
+      "Implantable Cardioverter-Defibrillator Placement"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "RyR2_Calcium_Release_Deficiency_Syndrome.yaml",
+    "page_url": "../pages/disorders/RyR2_Calcium_Release_Deficiency_Syndrome.html",
+    "num_phenotypes": 11,
+    "num_pathophysiology": 13,
+    "num_genes": 1,
+    "num_treatments": 4,
+    "causal_graph_edges": "44",
+    "causal_graph_longest_path": "11"
   },
   {
     "name": "SADDAN",
@@ -517720,19 +518525,19 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4668,
-  "total_subtypes": 5755,
-  "total_disorders_and_subtypes": 10423,
-  "total_unique_evidence_sources": 71503,
-  "total_unique_publications": 66545,
+  "total_disorder_pages": 4676,
+  "total_subtypes": 5764,
+  "total_disorders_and_subtypes": 10440,
+  "total_unique_evidence_sources": 71620,
+  "total_unique_publications": 66659,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 326,
-  "total_pathographs": 4663,
-  "total_unique_pathological_events": 30443,
+  "total_pathographs": 4671,
+  "total_unique_pathological_events": 30487,
   "total_modules": 247,
-  "total_research_reports": 4770,
+  "total_research_reports": 4778,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 257
+  "total_groupings": 258
 };
 window.dispatchEvent(new Event('searchDataReady'));
