@@ -6,7 +6,7 @@
     <title>Disorder Browser - dismech</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
-    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <style>
     /* Reader-facing AI-curation / not-medical-advice disclaimer.
        Mirrors src/dismech/templates/_disclaimer.css.j2 — keep the two in step.
@@ -869,7 +869,8 @@
         </header>
 
         <div class="search-container">
-            <input type="text" class="search-input" id="searchInput" placeholder="Search disorders, phenotypes, cell types, genes...">
+            <input type="text" class="search-input" id="searchInput" aria-label="Search disorders" aria-describedby="searchStatus" placeholder="Search disorders, phenotypes, cell types, genes...">
+            <div id="searchStatus" class="index-status" role="status"></div>
         </div>
 
         <div class="main-content">
@@ -885,27 +886,22 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/minisearch@7.1.1/dist/umd/index.min.js"></script>
     <script src="schema.js"></script>
-    <script src="data.js"></script>
+    <script src="first_page.js"></script>
+    <script src="disorder_search.js"></script>
+    <script src="disorder_index_client.js"></script>
     <script src="search_sort_state.js"></script>
     <script src="browse_pagination.js"></script>
     <script>
-        // Token separators for the search index. Apostrophes are included so
-        // "Parkinson's" indexes as "parkinson" and the query "Parkinson" is a
-        // full term hit rather than a downweighted prefix hit.
-        // Keep in sync with tests/js/search_ranking.test.mjs.
-        const SEARCH_TOKEN_SPLIT = /[\s\-_/,;:()'’]+/;
-
         class FacetedSearch {
             constructor() {
-                this.data = [];
-                this.schema = null;
+                this.data = null;
+                this.schema = window.searchSchema;
                 this.activeFilters = {};
                 this.searchQuery = '';
-                this.miniSearch = null;
+                this.matches = [];
                 this.facetCounts = {};
-                this.FACET_LIMIT = 8;
+                this.FACET_LIMIT = BrowsePagination.facetLimit;
                 // "Show more" reveals this many further facet values per click,
                 // rather than a checkbox for every one of ~11,000 treatments.
                 this.FACET_STEP = 50;
@@ -917,168 +913,101 @@
                 this.sortBy = 'name-asc';
                 // Only one page of cards is drawn at a time (#20893): drawing all
                 // ~4,500 put a quarter of a million elements on the page.
-                this.PAGE_SIZE = 25;
+                this.PAGE_SIZE = BrowsePagination.pageSize;
                 this.page = 1;
                 this.filtered = [];
                 this.sorted = [];
-                // The search index is built in slices after the first page is
-                // drawn. A query typed before it is ready waits here, outside
-                // searchQuery, so nothing sorts by a relevance it cannot compute.
                 this.indexReady = false;
                 this.indexFailed = false;
-                this.pendingQuery = null;
+                this.queryVersion = 0;
 
-                this.waitForData();
-            }
-
-            waitForData() {
-                let dataReady = false;
-                let schemaReady = false;
-
-                const checkReady = () => {
-                    if (dataReady && schemaReady) {
-                        this.init();
-                    }
-                };
-
-                if (window.searchData) {
-                    dataReady = true;
-                    this.data = window.searchData;
-                } else {
-                    window.addEventListener('searchDataReady', () => {
-                        dataReady = true;
-                        this.data = window.searchData;
-                        checkReady();
-                    });
-                }
-
-                if (window.searchSchema) {
-                    schemaReady = true;
-                    this.schema = window.searchSchema;
-                } else {
-                    window.addEventListener('searchSchemaReady', () => {
-                        schemaReady = true;
-                        this.schema = window.searchSchema;
-                        checkReady();
-                    });
-                }
-
-                checkReady();
-            }
-
-            init() {
-                this.render();
+                this.status = document.getElementById('searchStatus');
+                this.preview = window.disorderFirstPage;
+                delete window.disorderFirstPage;
                 this.bindEvents();
-                this.buildSearchIndex().then(() => {
-                    this.indexReady = true;
-                    document.getElementById('searchInput').dataset.searchIndex = 'ready';
-                    // Run a query typed while the index was loading. Otherwise
-                    // redraw nothing: the cards on screen are still right (the
-                    // loading notice only shows while a query is waiting), and a
-                    // redraw would replace them under the reader's finger.
-                    const pending = this.pendingQuery;
-                    this.pendingQuery = null;
-                    if (pending) {
-                        this.searchQuery = pending;
-                        this.render();
-                    }
-                }).catch((error) => {
-                    // Without this, a query typed early would show "still
-                    // loading" forever. Browsing and the filters still work.
-                    console.error('Building the search index failed', error);
-                    this.indexFailed = true;
+                this.init();
+            }
+
+            async init() {
+                this.status.textContent = 'Loading the full catalog…';
+                if (this.preview) {
+                    this.sorted = this.preview.records;
+                    this.facetCounts = this.preview.counts;
+                    this.renderFacets();
                     this.renderResults();
-                });
+                    // These controls need the whole catalog. The preview's links,
+                    // mobile filter toggle and search input are already usable.
+                    for (const control of document.querySelectorAll('#facetsSidebar input, #resultsContainer button, #sortSelect')) {
+                        control.disabled = true;
+                    }
+                }
+                try {
+                    await loadBrowserScript('data.js');
+                    if (!Array.isArray(window.searchData)) throw new Error('Missing disorder records in data.js');
+                    this.data = window.searchData;
+                } catch (error) {
+                    console.error(error);
+                    this.status.textContent = 'The full disorder catalog could not load. Reload to try again.';
+                    if (!this.preview) {
+                        document.getElementById('resultsContainer').replaceChildren();
+                        document.getElementById('facetsSidebar').replaceChildren();
+                    }
+                    document.getElementById('searchInput').disabled = true;
+                    return;
+                }
+                this.preview = null;
+                const input = document.getElementById('searchInput');
+                this.status.textContent = input.value ? 'Loading search…' : '';
+                this.render();
+
+                try {
+                    this.searchIndex = await buildDisorderIndex(this.data, this.schema, error => this.searchFailed(error));
+                    this.indexReady = true;
+                    input.dataset.searchIndex = 'ready';
+                    this.status.textContent = '';
+                    if (input.value) await this.setQuery(input.value);
+                } catch (error) {
+                    this.searchFailed(error);
+                }
             }
 
-            async buildSearchIndex() {
-                const searchableFields = this.schema.searchableFields || [];
-                const documents = this.data.map((record, idx) => {
-                    const doc = { _id: idx };
-                    searchableFields.forEach(field => {
-                        const value = record[field];
-                        if (Array.isArray(value)) {
-                            doc[field] = value.join(' ');
-                        } else {
-                            doc[field] = value || '';
-                        }
-                    });
-                    return doc;
-                });
-
-                this.miniSearch = new MiniSearch({
-                    fields: searchableFields,
-                    idField: '_id',
-                    storeFields: ['name'],
-                    tokenize: (text) => text.toLowerCase().split(SEARCH_TOKEN_SPLIT).filter(t => t.length > 1),
-                    searchOptions: {
-                        boost: this.schema.fieldBoosts || {},
-                        prefix: true,
-                        fuzzy: 0.2,
-                        combineWith: 'AND',
-                        weights: { fuzzy: 0.45, prefix: 0.75 },
-                    },
-                });
-
-                // One addAll() call over every disorder was a single task of
-                // tens of seconds on a phone. Adding in short slices lets the
-                // page keep answering taps and scrolling meanwhile.
-                await window.BrowsePagination.addInSlices(documents, (doc) => this.miniSearch.add(doc));
+            searchFailed(error) {
+                if (this.indexFailed) return;
+                console.error('Full-text search is unavailable', error);
+                this.indexReady = false;
+                this.indexFailed = true;
+                this.searchQuery = '';
+                this.matches = [];
+                const input = document.getElementById('searchInput');
+                input.dataset.searchIndex = 'failed';
+                input.disabled = true;
+                this.status.textContent = 'Full-text search is unavailable. You can still browse and filter disorders.';
+                this.render();
             }
 
-            computeFacetCounts(filteredData) {
-                const counts = {};
-                this.schema.facets.forEach(facet => {
-                    counts[facet.field] = {};
-                    filteredData.forEach(record => {
-                        const value = record[facet.field];
-                        if (Array.isArray(value)) {
-                            value.forEach(v => {
-                                if (v) counts[facet.field][v] = (counts[facet.field][v] || 0) + 1;
-                            });
-                        } else if (value) {
-                            counts[facet.field][value] = (counts[facet.field][value] || 0) + 1;
-                        }
-                    });
-                });
-                return counts;
+            async setQuery(query) {
+                const version = ++this.queryVersion;
+                if (!this.indexReady) {
+                    if (this.data && !this.indexFailed) this.status.textContent = query ? 'Loading search…' : '';
+                    return;
+                }
+                try {
+                    const matches = query ? await this.searchIndex(query) : [];
+                    if (version !== this.queryVersion) return;
+                    this.searchQuery = query;
+                    this.matches = matches;
+                    this.render();
+                } catch (error) {
+                    this.searchFailed(error);
+                }
             }
 
             filter() {
-                let results = this.data.map((r, i) => ({ ...r, _idx: i, _score: 0 }));
-
-                // Apply search query using MiniSearch with boostDocument
-                if (this.searchQuery) {
-                    const queryLower = this.searchQuery.toLowerCase().trim();
-                    const searchResults = this.miniSearch.search(this.searchQuery, {
-                        boostDocument: (_id, _term, storedFields) => {
-                            const nameLower = (storedFields?.name || '').toLowerCase();
-                            if (nameLower === queryLower) return 50;
-                            // Scale each tier by how much of the name the query
-                            // accounts for, so a short canonical name outranks a
-                            // long specific one that merely starts the same way
-                            // ("Parkinson" → Parkinson's Disease, not Parkinson
-                            // Disease, Mitochondrial). The floors keep the tiers
-                            // ordered by boost — a prefix match is always worth
-                            // at least 3, a substring match at most 3 — though
-                            // final rank is this boost times MiniSearch's own
-                            // relevance, so a richer substring match can still
-                            // come out ahead.
-                            const coverage = queryLower.length / nameLower.length;
-                            if (nameLower.startsWith(queryLower)) return Math.max(3, 30 * coverage);
-                            if (nameLower.includes(queryLower)) return 1 + 2 * coverage;
-                            return 1;
-                        },
-                    });
-                    const scoreMap = new Map(searchResults.map(r => [r.id, r.score]));
-                    const matchMap = new Map(searchResults.map(r => [r.id, r.match]));
-
-                    results = results.filter(r => scoreMap.has(r._idx));
-                    results.forEach(r => {
-                        r._score = scoreMap.get(r._idx);
-                        r._matchInfo = matchMap.get(r._idx);
-                    });
-                }
+                let results = this.searchQuery
+                    ? this.matches.map(({ id, score, match }) => ({
+                        ...this.data[id], _score: score, _matchInfo: match,
+                    }))
+                    : this.data;
 
                 // Apply facet filters
                 Object.entries(this.activeFilters).forEach(([field, values]) => {
@@ -1136,10 +1065,7 @@
             }
 
             compareNames(a, b) {
-                return (a.name || '').localeCompare(b.name || '', undefined, {
-                    sensitivity: 'base',
-                    numeric: true,
-                });
+                return BrowsePagination.compareDisorderNames(a, b);
             }
 
             parseIsoDate(value) {
@@ -1163,7 +1089,7 @@
                 window.SearchSortState.sync(this);
 
                 this.filtered = this.filter();
-                this.facetCounts = this.computeFacetCounts(this.filtered);
+                this.facetCounts = BrowsePagination.facetCounts(this.filtered, this.schema.facets);
                 this.renderFacets();
                 this.sorted = this.sortResults(this.filtered);
                 this.page = 1;
@@ -1269,7 +1195,7 @@
             renderResults() {
                 const container = document.getElementById('resultsContainer');
                 const results = this.sorted;
-                const total = results.length;
+                const total = this.preview?.total ?? results.length;
                 const slice = window.BrowsePagination.pageSlice(total, this.page, this.PAGE_SIZE);
                 this.page = slice.page;
                 const countText = total > this.PAGE_SIZE
@@ -1279,11 +1205,6 @@
                 const hasSearch = !!this.searchQuery;
                 let html = `<div class="results-header">
                     <span class="results-count">${countText}</span>`;
-                if (this.indexFailed) {
-                    html += `<span class="index-status">Search is unavailable: the search index failed to load. Browsing and filters still work.</span>`;
-                } else if (!this.indexReady && this.pendingQuery) {
-                    html += `<span class="index-status">Search index still loading; your search will run when it is ready</span>`;
-                }
                 html += `<div class="results-controls">
                         <label class="sort-control" for="sortSelect">
                             Sort by
@@ -1517,15 +1438,8 @@
                 let debounceTimer;
                 searchInput.addEventListener('input', (e) => {
                     clearTimeout(debounceTimer);
-                    debounceTimer = setTimeout(() => {
-                        if (!this.indexReady) {
-                            this.pendingQuery = e.target.value;
-                            this.renderResults();
-                            return;
-                        }
-                        this.searchQuery = e.target.value;
-                        this.render();
-                    }, 150);
+                    ++this.queryVersion;
+                    debounceTimer = setTimeout(() => this.setQuery(e.target.value), 150);
                 });
 
                 // Collapsible facets on narrow screens
@@ -1576,10 +1490,13 @@
                 // Clear filters
                 document.getElementById('resultsContainer').addEventListener('click', (e) => {
                     if (e.target.id === 'clearFilters') {
+                        clearTimeout(debounceTimer);
+                        ++this.queryVersion;
+                        this.matches = [];
+                        if (!this.indexFailed) this.status.textContent = '';
                         this.activeFilters = {};
                         window.SearchSortState.reset(this, 'name-asc');
                         document.getElementById('searchInput').value = '';
-                        this.pendingQuery = null;
                         this.facetShown = {};
                         this.facetQueries = {};
                         this.render();

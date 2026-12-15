@@ -9,6 +9,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { runInNewContext } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -177,7 +178,12 @@ for (const [rel, src] of BROWSERS) {
             assert.doesNotMatch(html, /results\.forEach\(record =>/);
         });
 
-        it('builds the search index in slices, not with one addAll call', () => {
+        it('keeps index construction off the foreground task', () => {
+            if (rel === 'index.html') {
+                assert.doesNotMatch(html, /<script src="data.js"/);
+                assert.match(html, /buildDisorderIndex\(this.data/);
+                return;
+            }
             assert.match(html, /BrowsePagination\.addInSlices\(documents/);
             assert.doesNotMatch(html, /miniSearch\.addAll\(/);
         });
@@ -187,6 +193,37 @@ for (const [rel, src] of BROWSERS) {
         });
     });
 }
+
+describe('asynchronous disorder search', () => {
+    const html = readFileSync(join(root, 'app/index.html'), 'utf8');
+    const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+        .map(match => match[1]).find(source => source.includes('class FacetedSearch'));
+    const Browser = runInNewContext(script + '\nFacetedSearch', { document: { addEventListener() {} } });
+
+    it('ignores an old worker reply after another query or a clear', async () => {
+        const pending = new Map();
+        const rendered = [];
+        const browser = Object.assign(Object.create(Browser.prototype), {
+            indexReady: true, queryVersion: 0,
+            searchIndex: query => new Promise(resolve => pending.set(query, resolve)),
+            render() { rendered.push(this.searchQuery); },
+        });
+        const first = browser.setQuery('diabetes');
+        const second = browser.setQuery('asthma');
+        pending.get('asthma')([{ id: 2 }]);
+        await second;
+        pending.get('diabetes')([{ id: 1 }]);
+        await first;
+        assert.deepEqual(browser.matches, [{ id: 2 }]);
+
+        const third = browser.setQuery('asth');
+        await browser.setQuery('');
+        pending.get('asth')([{ id: 2 }]);
+        await third;
+        assert.deepEqual(rendered, ['asthma', '']);
+        assert.equal(browser.matches.length, 0);
+    });
+});
 
 // The methods of the page's FacetedSearch class, keyed by name, with comment
 // lines dropped and each line trimmed, so only the code is compared.
@@ -210,11 +247,12 @@ function browserMethods(html) {
     return out;
 }
 
-describe('the three browsers share one copy of the browsing code', () => {
+describe('the three browsers share the browsing rules', () => {
     // compareNames and the card renderer differ on purpose: each page orders
     // and draws its own kind of entry. renderResults holds the paging, so it is
     // compared too, once each page's own sort options, entry noun and card
-    // function name are set aside. Every other method must match exactly.
+    // function name are set aside. The disorder browser also loads a preview
+    // and delegates searches to its worker.
     const PAGE_SPECIFIC = new Set(['compareNames']);
     const isCard = (name) => /^render[A-Z]\w*Card$/.test(name);
     const withoutLabels = (code) => code
@@ -228,18 +266,21 @@ describe('the three browsers share one copy of the browsing code', () => {
         methods.renderResults = withoutLabels(methods.renderResults || '');
         return [rel, methods];
     });
-    const shared = Object.keys(first[1]).filter((name) => !PAGE_SPECIFIC.has(name) && !isCard(name));
+    const shared = Object.keys(rest[0][1]).filter((name) => !PAGE_SPECIFIC.has(name) && !isCard(name));
+    const workerSpecific = new Set([
+        'constructor', 'init', 'waitForData', 'buildSearchIndex', 'computeFacetCounts',
+        'filter', 'render', 'renderResults', 'bindEvents',
+    ]);
 
-    it('finds the shared methods to compare', () => {
-        for (const name of ['render', 'renderResults', 'renderFacets', 'renderPager', 'bindEvents', 'buildSearchIndex']) {
-            assert.ok(shared.includes(name), `${name} not found in app/index.html`);
-        }
+    it('keeps the two in-page index browsers in sync', () => {
+        for (const name of shared) assert.equal(rest[0][1][name], rest[1][1][name], name);
     });
 
     for (const [rel, methods] of rest) {
-        it(`app/${rel} matches app/index.html outside its own cards, labels and ordering`, () => {
-            const drifted = shared.filter((name) => methods[name] !== first[1][name]);
-            assert.deepEqual(drifted, [], `app/${rel} differs from app/index.html in: ${drifted.join(', ')}`);
+        it(`app/${rel} matches the disorder browser outside its worker and preview integration`, () => {
+            for (const name of shared.filter(name => !workerSpecific.has(name))) {
+                assert.equal(methods[name], first[1][name], name);
+            }
         });
     }
 });
