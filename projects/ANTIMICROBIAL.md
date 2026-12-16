@@ -229,9 +229,10 @@ conserved-mechanism layer, no new top-level class needed.
       Scarlet), plus fluoroquinolone (Travelers' Diarrhea), rifamycin (Leprosy,
       Buruli), folate (Leprosy, Whipple), and a fixed cell-wall link on Whipple
       (its earlier node had no treatment edge — now corrected).
-- [ ] The `#Suppression of Toxin and Exoprotein Synthesis` node has no conformer
-      yet — needs a toxin-mediated entry (necrotizing fasciitis / strep or staph
-      toxic shock), which does not currently exist in `kb/disorders/`.
+- [x] The `#Suppression of Toxin and Exoprotein Synthesis` node now has
+      conformers: Toxic Shock Syndrome, Scarlet Fever and Staphylococcal Scalded
+      Skin Syndrome each have a `therapeutic_vulnerability` node that
+      `conforms_to` it.
 - [x] Short survey of existing drug-mechanism KBs / DSSs (DrugMechDB, stewardship
       tooling) — see §0; borrow vocabulary, sharpen the explanatory niche.
       Done in [`ANTIMICROBIAL/drug-mechanism-kb-survey.md`](ANTIMICROBIAL/drug-mechanism-kb-survey.md):
