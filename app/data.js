@@ -6578,7 +6578,7 @@ window.searchData = [
     "creation_date": "2026-11-07T00:00:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "Heterozygous ACTL6A variants reduce or impair BAF53A, the actin-related protein subunit of the SWI/SNF (BAF) complex. Patient cells show reduced ACTL6A protein and a loss-of-function/haploinsufficiency mechanism.",
+    "description": "ACTL6A-related BAFopathy is an ultra-rare autosomal dominant neurodevelopmental disorder within the SWI/SNF (BAF) chromatinopathy spectrum, caused by germline heterozygous variants in ACTL6A encoding the actin-related subunit BAF53a of the neural-progenitor npBAF chromatin-remodeling complex. Affected individuals present with global developmental delay, variable intellectual disability with prominent speech and language impairment, dysmorphic facial features, digital anomalies, and variable congenital cardiac, genitourinary, and abdominal wall defects.",
     "pathophysiology": [
       "ACTL6A Loss-of-Function",
       "BAF Complex Chromatin-Remodeling Dysfunction",
@@ -6586,10 +6586,12 @@ window.searchData = [
       "Impaired Neurogenesis"
     ],
     "cell_types": [
-      "neural progenitor cell"
+      "neural progenitor cell",
+      "neuron"
     ],
     "cell_type_ids": [
-      "CL:0011020"
+      "CL:0011020",
+      "CL:0000540"
     ],
     "biological_processes": [
       "chromatin remodeling",
@@ -6657,7 +6659,8 @@ window.searchData = [
       "ACTL6A"
     ],
     "treatments": [
-      "Speech and language therapy"
+      "Speech and language therapy",
+      "Surgical correction of congenital structural anomalies"
     ],
     "environmental": [],
     "biochemical": [],
@@ -6666,8 +6669,8 @@ window.searchData = [
     "num_phenotypes": 14,
     "num_pathophysiology": 4,
     "num_genes": 1,
-    "num_treatments": 1,
-    "causal_graph_edges": "10",
+    "num_treatments": 2,
+    "causal_graph_edges": "14",
     "causal_graph_longest_path": "5"
   },
   {
@@ -47430,8 +47433,8 @@ window.searchData = [
     "num_pathophysiology": 9,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "20",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "25",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Autosomal Dominant Nonsyndromic Hearing Loss 68",
@@ -112873,7 +112876,8 @@ window.searchData = [
     "pathophysiology": [
       "T Cell-Mediated Demyelination",
       "Antibody and Complement-Mediated Damage",
-      "Macrophage-Mediated Myelin Stripping"
+      "Macrophage-Mediated Myelin Stripping",
+      "Demyelination of Motor and Sensory Nerves"
     ],
     "cell_types": [
       "CD4+ T Cell",
@@ -112893,7 +112897,8 @@ window.searchData = [
       "Immunoglobulin Production",
       "Inflammatory Response",
       "myelination",
-      "axon ensheathment"
+      "axon ensheathment",
+      "Peripheral Nerve Myelin Maintenance"
     ],
     "phenotypes": [
       "Progressive Weakness",
@@ -112939,11 +112944,11 @@ window.searchData = [
     "source_file": "Chronic_Inflammatory_Demyelinating_Polyneuropathy.yaml",
     "page_url": "../pages/disorders/Chronic_Inflammatory_Demyelinating_Polyneuropathy.html",
     "num_phenotypes": 4,
-    "num_pathophysiology": 3,
+    "num_pathophysiology": 4,
     "num_genes": 0,
     "num_treatments": 5,
-    "causal_graph_edges": "7",
-    "causal_graph_longest_path": "1"
+    "causal_graph_edges": "14",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Chronic Insomnia Disorder",
@@ -113782,7 +113787,7 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 4,
     "num_treatments": 3,
-    "causal_graph_edges": "3",
+    "causal_graph_edges": "8",
     "causal_graph_longest_path": "2"
   },
   {
@@ -114659,8 +114664,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 2,
     "num_treatments": 0,
-    "causal_graph_edges": "8",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "12",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Chudley-McCullough Syndrome",
@@ -159775,7 +159780,7 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "8",
+    "causal_graph_edges": "11",
     "causal_graph_longest_path": "5"
   },
   {
@@ -180758,8 +180763,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 3,
     "num_treatments": 6,
-    "causal_graph_edges": "5",
-    "causal_graph_longest_path": "1"
+    "causal_graph_edges": "13",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Essential Thrombocythemia",
@@ -208437,8 +208442,8 @@ window.searchData = [
     "num_pathophysiology": 9,
     "num_genes": 2,
     "num_treatments": 7,
-    "causal_graph_edges": "6",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "12",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Gastrointestinal Defects and Immunodeficiency Syndrome 1",
@@ -208765,8 +208770,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 2,
     "num_treatments": 4,
-    "causal_graph_edges": "4",
-    "causal_graph_longest_path": "1"
+    "causal_graph_edges": "8",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Gastrointestinal Tularemia",
@@ -211854,8 +211859,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 4,
     "num_treatments": 8,
-    "causal_graph_edges": "1",
-    "causal_graph_longest_path": "1"
+    "causal_graph_edges": "8",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Glioblastoma, IDH-Wildtype",
@@ -222068,8 +222073,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 7,
-    "causal_graph_edges": "3",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "7",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Hairy Cell Leukemia",
@@ -257242,8 +257247,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 0,
     "num_treatments": 6,
-    "causal_graph_edges": "4",
-    "causal_graph_longest_path": "1"
+    "causal_graph_edges": "11",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Immunodeficiency 101 (Varicella Zoster Virus-Specific)",
@@ -273886,8 +273891,8 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "14",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Isolated Growth Hormone Deficiency",
@@ -279105,8 +279110,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "6",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "10",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "KDF1-Related Ectodermal Dysplasia",
@@ -284340,7 +284345,7 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 9,
     "num_treatments": 3,
-    "causal_graph_edges": "7",
+    "causal_graph_edges": "12",
     "causal_graph_longest_path": "4"
   },
   {
@@ -301903,8 +301908,8 @@ window.searchData = [
     "num_pathophysiology": 13,
     "num_genes": 0,
     "num_treatments": 10,
-    "causal_graph_edges": "16",
-    "causal_graph_longest_path": "11"
+    "causal_graph_edges": "21",
+    "causal_graph_longest_path": "13"
   },
   {
     "name": "Lupus Vulgaris",
@@ -303782,8 +303787,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 2,
     "num_treatments": 3,
-    "causal_graph_edges": "3",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "8",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "MAN1B1-Congenital Disorder of Glycosylation",
@@ -328728,8 +328733,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 0,
-    "causal_graph_edges": "7",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "12",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Mitochondrial Complex I Deficiency, Nuclear Type 13",
@@ -341720,8 +341725,8 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 4,
     "num_treatments": 5,
-    "causal_graph_edges": "0",
-    "causal_graph_longest_path": "0"
+    "causal_graph_edges": "5",
+    "causal_graph_longest_path": "2"
   },
   {
     "name": "Mycotic Endocarditis",
@@ -371477,7 +371482,7 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 0,
     "num_treatments": 2,
-    "causal_graph_edges": "8",
+    "causal_graph_edges": "18",
     "causal_graph_longest_path": "4"
   },
   {
@@ -382543,13 +382548,19 @@ window.searchData = [
       "Compensatory Epidermal Hyperproliferation and Barrier Dysregulation",
       "Plantar Nociceptive and Neuropathic Pain",
       "Focal Palmoplantar Keratoderma",
-      "Hypertrophic Nail Dystrophy"
+      "Hypertrophic Nail Dystrophy",
+      "Mucosal Epithelial Keratin Dysfunction",
+      "Pilosebaceous Unit Keratin Dysfunction"
     ],
     "cell_types": [
-      "keratinocyte"
+      "keratinocyte",
+      "hair follicular keratinocyte",
+      "sebocyte"
     ],
     "cell_type_ids": [
-      "CL:0000312"
+      "CL:0000312",
+      "CL:2000092",
+      "CL:0000317"
     ],
     "biological_processes": [
       "keratin intermediate filament assembly",
@@ -382571,22 +382582,33 @@ window.searchData = [
       "Natal Teeth",
       "Follicular Hyperkeratosis",
       "Palmoplantar Hyperhidrosis",
-      "Hoarseness"
+      "Hoarseness",
+      "Palmoplantar Blistering",
+      "Pruritus",
+      "Paronychia and Nail Infection",
+      "Splinter Hemorrhages",
+      "Hidradenitis Suppurativa",
+      "Upper Airway Obstruction",
+      "Feeding Difficulties in Infancy"
     ],
     "phenotype_categories": [
       "Dermatologic",
       "Neurologic",
       "Oral",
       "Dental",
-      "Respiratory"
+      "Respiratory",
+      "Gastrointestinal"
     ],
     "phenotype_hpo_categories": [
       "Constitutional",
+      "Digestive",
       "Head and Neck",
+      "Immune",
       "Integument",
       "Limbs",
       "Musculoskeletal",
       "Neoplasm",
+      "Respiratory",
       "Voice"
     ],
     "phenotype_ids": [
@@ -382599,7 +382621,14 @@ window.searchData = [
       "HP:0000695",
       "HP:0007502",
       "HP:0007410",
-      "HP:0001609"
+      "HP:0001609",
+      "HP:0007446",
+      "HP:0000989",
+      "HP:0001818",
+      "HP:6000139",
+      "HP:0040154",
+      "HP:0002781",
+      "HP:0011968"
     ],
     "frequencies": [],
     "genes": [
@@ -382626,11 +382655,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Pachyonychia_Congenita.yaml",
     "page_url": "../pages/disorders/Pachyonychia_Congenita.html",
-    "num_phenotypes": 10,
-    "num_pathophysiology": 9,
+    "num_phenotypes": 17,
+    "num_pathophysiology": 11,
     "num_genes": 5,
     "num_treatments": 11,
-    "causal_graph_edges": "33",
+    "causal_graph_edges": "44",
     "causal_graph_longest_path": "7"
   },
   {
@@ -389720,7 +389749,8 @@ window.searchData = [
       "Endothelial Dysfunction",
       "Advanced Atheroma with Necrotic Core and Fibrous Cap",
       "Thrombosis",
-      "Inflammation"
+      "Inflammation",
+      "Limb Ischemia"
     ],
     "cell_types": [
       "Endothelial Cell",
@@ -389799,10 +389829,10 @@ window.searchData = [
     "source_file": "Peripheral_Artery_Disease.yaml",
     "page_url": "../pages/disorders/Peripheral_Artery_Disease.html",
     "num_phenotypes": 4,
-    "num_pathophysiology": 7,
+    "num_pathophysiology": 8,
     "num_genes": 3,
     "num_treatments": 7,
-    "causal_graph_edges": "4",
+    "causal_graph_edges": "8",
     "causal_graph_longest_path": "4"
   },
   {
@@ -396260,8 +396290,8 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "12",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "17",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Photosensitive Occipital Lobe Epilepsy",
@@ -399525,7 +399555,7 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 0,
     "num_treatments": 2,
-    "causal_graph_edges": "5",
+    "causal_graph_edges": "9",
     "causal_graph_longest_path": "3"
   },
   {
@@ -403973,7 +404003,7 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 0,
-    "causal_graph_edges": "7",
+    "causal_graph_edges": "11",
     "causal_graph_longest_path": "5"
   },
   {
@@ -409382,8 +409412,8 @@ window.searchData = [
     "num_pathophysiology": 3,
     "num_genes": 2,
     "num_treatments": 4,
-    "causal_graph_edges": "0",
-    "causal_graph_longest_path": "0"
+    "causal_graph_edges": "5",
+    "causal_graph_longest_path": "2"
   },
   {
     "name": "Primary_Tonsillar_Lymphoma",
@@ -418106,8 +418136,8 @@ window.searchData = [
     "num_pathophysiology": 3,
     "num_genes": 1,
     "num_treatments": 0,
-    "causal_graph_edges": "3",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "7",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "RAD51C-Related Cancer Predisposition",
@@ -452493,7 +452523,7 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 5,
     "num_treatments": 5,
-    "causal_graph_edges": "13",
+    "causal_graph_edges": "17",
     "causal_graph_longest_path": "3"
   },
   {
@@ -472067,7 +472097,7 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 0,
     "num_treatments": 1,
-    "causal_graph_edges": "7",
+    "causal_graph_edges": "12",
     "causal_graph_longest_path": "4"
   },
   {
@@ -487844,8 +487874,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 3,
     "num_treatments": 6,
-    "causal_graph_edges": "4",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "7",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Testicular Sex Cord-Stromal Neoplasm",
@@ -489292,7 +489322,7 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "10",
+    "causal_graph_edges": "13",
     "causal_graph_longest_path": "7"
   },
   {
@@ -522313,12 +522343,12 @@ window.searchMetrics = {
   "total_disorder_pages": 4707,
   "total_subtypes": 5795,
   "total_disorders_and_subtypes": 10502,
-  "total_unique_evidence_sources": 72068,
-  "total_unique_publications": 67095,
+  "total_unique_evidence_sources": 72075,
+  "total_unique_publications": 67102,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 326,
   "total_pathographs": 4702,
-  "total_unique_pathological_events": 30680,
+  "total_unique_pathological_events": 30684,
   "total_modules": 247,
   "total_research_reports": 4807,
   "total_classifications": 21,
