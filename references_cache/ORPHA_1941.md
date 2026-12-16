@@ -65,12 +65,14 @@ Juvenile absence epilepsy (JAE) is a genetic epilepsy with onset occurring aroun
 | ICD-10:G40.3 | Narrower |
 | ICD-11:8A61.31 | Exact |
 | MONDO:0011876 | Exact |
+| MONDO:11876 | Exact |
+| MONDO:800453 | Exact |
 | MedDRA:10085031 | Exact |
 | OMIM:607631 | Exact |
 | UMLS:C4317339 | Exact |
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=1941)
