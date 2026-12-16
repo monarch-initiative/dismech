@@ -106,9 +106,15 @@ def test_page_has_no_duplicate_element_ids(tmp_path: Path) -> None:
 def test_jump_affordance_is_rendered(tmp_path: Path) -> None:
     """The pathograph offers a jump affordance wired to the card attributes."""
     html = _render(tmp_path, DISORDER)
-    assert 'class="tt-jump"' in html
-    assert "Jump to details" in html
-    assert "dismech-jump-flash" in html
+    assets_dir = tmp_path / "pages" / "assets"
+    pathograph_js = (assets_dir / "pathograph.js").read_text()
+    disorder_css = (assets_dir / "disorder.css").read_text()
+    assert "pathograph.js" in html
+    assert "disorder.css" in html
+    assert 'class="tt-jump"' in pathograph_js
+    assert "Jump to details" in pathograph_js
+    assert "dismech-jump-flash" in pathograph_js
+    assert "dismech-jump-flash" in disorder_css
     # The handler resolves cards through the attribute pair the cards emit.
     assert "data-dismech-node" in html
     assert "data-dismech-type" in html
@@ -127,6 +133,7 @@ def test_semantic_ref_nodes_fall_back_to_the_named_card(tmp_path: Path) -> None:
         }
     ]
     html = _render(tmp_path, disorder)
+    pathograph_js = (tmp_path / "pages" / "assets" / "pathograph.js").read_text()
 
     graph = build_causal_graph(disorder)
     payload = json.loads(graph_to_json(graph, disorder))
@@ -135,4 +142,4 @@ def test_semantic_ref_nodes_fall_back_to_the_named_card(tmp_path: Path) -> None:
 
     # The card the ref names is present, so the JS prefix fallback has a target.
     assert ("Pancreatic Insufficiency", "phenotype") in _cards(html)
-    assert 'var hash = nodeId.indexOf("#");' in html
+    assert 'var hash = nodeId.indexOf("#");' in pathograph_js
