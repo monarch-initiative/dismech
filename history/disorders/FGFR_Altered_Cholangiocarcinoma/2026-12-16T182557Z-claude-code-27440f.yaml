@@ -1,0 +1,97 @@
+history_version: 1
+target:
+  kind: disorder
+  slug: FGFR_Altered_Cholangiocarcinoma
+  path: kb/disorders/FGFR_Altered_Cholangiocarcinoma.yaml
+session:
+  id: 2026-12-16T182557Z-claude-code-27440f
+  timestamp: '2026-12-16T18:25:57Z'
+  actors:
+  - type: ai_agent
+    name: claude-code
+    model: claude-opus-5
+    agent_tool: claude-code
+links:
+  issues: []
+  prs: []
+  urls: []
+events:
+- type: EDIT
+  outcome: changed
+  sections:
+  - pathophysiology
+  - phenotypes
+  - evidence
+  - references
+  summary: Wire three phenotypes into the pathograph and repair three reference failures
+  details: |
+    Connectivity pass over FGFR_Altered_Cholangiocarcinoma. Before this change none
+    of the six phenotype rows was reached by any causal edge; after it three are.
+
+    Three edges were added to the Enhanced Cell Proliferation node, which is the
+    terminal pathophysiology node of the FGFR2 fusion cascade:
+
+      Enhanced Cell Proliferation -> Jaundice         INDIRECT_KNOWN_INTERMEDIATES
+      Enhanced Cell Proliferation -> Abdominal Pain   INDIRECT_KNOWN_INTERMEDIATES
+      Enhanced Cell Proliferation -> Weight Loss      INDIRECT_UNKNOWN_INTERMEDIATES
+
+    All three cite PMID:12901270, a Czech-language review of cholangiocarcinoma, for
+    the sentence "CC often causes symptoms by blocking the bile ducts, abdominal
+    pain, weight loss, signs of portal hypertension, rare ascites and
+    thrombophlebitis." The three phenotype rows already carried that quote, graded
+    HUMAN_CLINICAL with quote_role REVIEW_SYNTHESIS, and the edge evidence copies
+    that grading unchanged rather than re-grading it.
+
+    The link typing follows what the source will carry. Jaundice and Abdominal Pain
+    are typed INDIRECT_KNOWN_INTERMEDIATES because the sentence names the
+    intervening step explicitly: the tumour produces these symptoms by blocking the
+    bile ducts. Weight Loss is typed INDIRECT_UNKNOWN_INTERMEDIATES because the same
+    sentence lists it beside the obstructive symptoms without saying it arises the
+    same way, and cachexia rather than cholestasis is the usual explanation, so
+    naming biliary obstruction as its intermediate would assert more than the source
+    does.
+
+    Hepatomegaly, Fatigue and Nausea are left unconnected and their rows still carry
+    no evidence. This entry cites three references in total (PMID:12901270,
+    PMID:35871236, PMID:36535760), all cached abstract_only. Searching all three for
+    hepatomegaly, enlarged liver, fatigue, nausea and anorexia returns no sentence at
+    all, so there is nothing to quote for either an edge or an evidence item. Adding
+    an edge there would mean asserting a causal claim with no source behind it.
+
+    The edges start from a molecular node rather than from the tumour. The record
+    that names the tumour, Well Differentiated Cholangiocarcinoma, sits in
+    histopathology, and a histopathology record cannot carry downstream edges -- the
+    schema rejects the slot there. So the only node available upstream of these
+    symptoms is Enhanced Cell Proliferation, which is the wrong grain for jaundice
+    and abdominal pain: what produces them is a biliary mass and the obstruction it
+    causes, not proliferation as such. A node for the mass and its local obstructive
+    effects, sitting between proliferation and these symptoms, is the right next
+    change to this entry. That is recorded in the entry-level review_notes so the
+    next curator does not have to rediscover it. The same shape was found in
+    Glioblastoma_IDH_Wildtype and MSI_High_Colorectal_Cancer.
+
+    Three pre-existing reference-validation failures in this file were repaired in
+    the same change. All three were confirmed present on origin/main by stashing
+    this change and re-running just validate, so the file was red before it was
+    touched.
+
+    Two were deep-research findings blocks whose supporting_text was the cited
+    paper's own title, against caches whose content_type is unavailable:
+    DOI:10.1016/j.jhep.2023.10.041 and DOI:10.21873/anticanres.17046. A title is not
+    a finding and there is no body text to match it against, so both findings blocks
+    were removed; the reference entries themselves, with their titles and found_in
+    provenance, are untouched.
+
+    The third was a corrupted string. The findings statement and supporting_text for
+    DOI:10.3350/cmh.2024.0318 both began "s/The trends in mortality of
+    hepatocellular carcinoma", a stray sed replacement prefix, which made the quote
+    fail the whole-word boundary rule. The "s/" prefix was removed from both. The
+    sentence underneath is correct and the evidence item beside it already quotes it
+    in its true form, "Aims: The trends in mortality of hepatocellular carcinoma
+    (HCC) and biliary tract cancers stratified by sex and race/ethnicity in the US
+    continue to evolve."
+
+    Validation after the change: just validate reports no issues (0, from 3);
+    28 of 28 snippets verified against the cached references; no duplicate mapping
+    keys; list-disconnected-phenotypes reports 3 of 6 connected, up from 0 of 6.
+    The twenty-gate per-file and whole-tree battery was run over the changed file.
