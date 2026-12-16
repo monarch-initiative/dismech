@@ -97,6 +97,31 @@ gating validator does:
 just count-verified-snippets --unskip-prefix DOI kb/disorders/*.yaml
 ```
 
+### Whole-KB reference sweep
+
+The pull-request gate validates references only in the files a pull request
+changes. A quote can fail without its file changing: it may have been wrong when
+it was written, or its `references_cache/` file may have been regenerated with
+different text. The nightly workflow therefore runs the same validation over all
+of `kb/`:
+
+```bash
+just sweep-kb-references                           # whole KB, about 13 minutes
+just sweep-kb-references kb/disorders/Asthma.yaml  # selected files
+just sweep-kb-references --strict                  # exit 1 on any finding
+```
+
+It is report-only. Findings appear in the log and, per file, on the workflow
+run's summary page. Exit code 2 means the sweep did not check every file, for
+example because one could not be parsed; that does fail the nightly run.
+
+The sweep uses `linkml-reference-validator`, not `count-verified-snippets`. The
+faster tool accepts a quote that matches only once spaces are ignored, so it
+reports `ofTRIP11are` as verified against `of TRIP11 are`, and it does not read
+`references[].findings[].supporting_text`.
+
+To repair a finding, copy the correct text from the cache file by hand.
+
 ### Minimum evidence-snippet length
 
 `just check-snippet-length` (part of `just qc`) rejects **new** evidence snippets
