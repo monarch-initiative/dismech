@@ -234,15 +234,35 @@ def test_toxindex_runs_its_own_short_template_without_term_validation() -> None:
     returned twelve on-topic ones. A search result also carries no ontology
     terms to check.
     """
-    template = (ROOT / "templates" / "disease_pathophysiology_research_toxindex.md").read_text()
+    template = (
+        ROOT / "templates" / "disease_pathophysiology_research_toxindex.md"
+    ).read_text()
     assert template.strip() == "{disease_name} pathophysiology"
     assert "\n" not in template.strip() and not template.lstrip().startswith(("#", "-"))
 
     recipe = re.search(
-        r'(?ms)^research-disorder provider disorder.*?^    exit \$\{dr_status:-0\}$', JUSTFILE
+        r"(?ms)^research-disorder provider disorder.*?^    exit \$\{dr_status:-0\}$",
+        JUSTFILE,
     )
     assert recipe is not None, "research-disorder recipe not found"
     body = recipe.group(0)
-    assert "asta|toxindex) template_file=" in body
-    skipped = '$([[ "{{provider}}" == "toxindex" ]] || echo "{{dr_term_validation}}")'
+    assert "asta|toxindex|elicit) template_file=" in body
+    skipped = (
+        '$([[ "{{provider}}" == "toxindex" || "{{provider}}" == "elicit" ]] '
+        '|| echo "{{dr_term_validation}}")'
+    )
     assert body.count("{{dr_term_validation}}") == body.count(skipped) == 2
+
+
+def test_elicit_runs_a_one_paragraph_research_question() -> None:
+    """Elicit's report API takes a research question, not a long prompt.
+
+    The general template is ~26 KB of instructions; Elicit uses it verbatim as
+    its research question. Its reports carry no ontology terms, so it skips
+    the ontology section too (see the toxindex test above).
+    """
+    template = (
+        ROOT / "templates" / "disease_pathophysiology_research_elicit.md"
+    ).read_text()
+    assert "\n" not in template.strip()
+    assert "{disease_name}" in template and "{mondo_id}" in template
