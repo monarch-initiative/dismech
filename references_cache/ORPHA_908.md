@@ -100,8 +100,14 @@ A rare genetic disease associated with mild to severe intellectual deficit that 
 | OMIM:311360 | Narrower |
 | UMLS:C0016667 | Exact |
 
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:449291 | OBSOLETE: Symptomatic form of fragile X syndrome in female carriers | Referred to | ORPHA:908 | Fragile X syndrome |
+
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=908)
