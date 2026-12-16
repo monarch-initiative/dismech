@@ -786,10 +786,13 @@ already carry.
 
 **The ontology constraint points the same way.** Lead azide has no MONDO term (an OLS
 search scoped to `mondo` on 2026-11-25 returned 0 hits for each of `azide`, `hydrazoic`,
-`sodium azide` and `azide poisoning`), no ChEBI term and no ECTO term; the only identifier
-found for it was `mesh:C037372`. Both moieties bind cleanly: `MONDO:0018019` lead
-poisoning with `ECTO:9000945` exposure to lead, and `CHEBI:278547` sodium azide with
-`ECTO:9001253` exposure to sodium azide. Under §4 and *no term beats a bad one*, a
+`sodium azide` and `azide poisoning`), no ChEBI term and no ECTO term (an OLS search
+scoped to `chebi,ecto` on 2026-12-16 returned 0 hits for each of `lead azide`,
+`lead(II) azide` and `lead diazide`, while the same search for `sodium azide` returned
+`CHEBI:278547` and `ECTO:9001253`); the only identifier found for it was `mesh:C037372`.
+Both moieties bind cleanly: `MONDO:0018019` lead poisoning with `ECTO:9000945` exposure to
+lead, and `CHEBI:278547` sodium azide with `ECTO:9001253` exposure to sodium azide, all
+four of which are in the committed `cache/` term files. Under §4 and *no term beats a bad one*, a
 composite entry would have nothing correct to anchor on. Where a composite does earn an
 entry and MONDO lacks the term, the `Aconitine_Poisoning` precedent governs: no
 `disease_term`, an ONTOLOGY GAP `notes` field recording the exact searches run, and an
@@ -819,11 +822,10 @@ first, and gets no entry.
   retired through the normal queue rather than only in this register.
 - Whether azide's second mechanism — oxidation to nitric oxide, causing the hypotension
   that distinguishes azide from cyanide clinically — earns a module. No module currently
-  covers xenobiotic NO-mediated vasodilation, so `Sodium_Azide_Poisoning` carries that
-  chain entry-local.
+  covers xenobiotic NO-mediated vasodilation, so `Sodium_Azide_Poisoning` is where that
+  chain sits, entry-local.
 - Whether a `GROUPING` should collect moiety entries that share a composite exposure
   source. Nothing needs it yet; revisit if a second composite reaches the same shape.
-
 
 ## 4. Ontology constraints
 
