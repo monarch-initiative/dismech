@@ -85,7 +85,7 @@ prefixes:
   bioproject: https://www.ncbi.nlm.nih.gov/bioproject/
   dbgap: https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=
   pride: https://www.ebi.ac.uk/pride/archive/projects/
-  proteomexchange: https://www.ebi.ac.uk/pride/archive/projects/
+  proteomexchange: https://proteomecentral.proteomexchange.org/dataset/
   metabolights: https://www.ebi.ac.uk/metabolights/
   metabolomics_workbench: "https://www.metabolomicsworkbench.org/data/DRCCMetadata.php?Mode=Study&StudyID="
   ega: https://ega-archive.org/studies/
@@ -209,6 +209,27 @@ enums:
         title: Unknown
         description: Directness has not yet been assessed
 
+  FullTextRequestReason:
+    description: What a full-text request needs the full text for.
+    permissible_values:
+      VERIFY_SNIPPET_IN_CONTEXT:
+        description: Read the snippet in context, to confirm it says what the claim needs.
+      FIND_SUPPORT:
+        description: Find a quote that supports the claim, which the abstract lacks.
+      CHECK_FIGURES_TABLES:
+        description: Check a figure or table that the claim rests on.
+
+  FullTextRequestStatus:
+    description: >-
+      Where a full-text request stands. There is no RESOLVED: a request is
+      resolved when its snippet validates against cached full text or a
+      signed excerpt, which is worked out, not stored.
+    permissible_values:
+      OPEN:
+        description: Waiting for someone with the full text.
+      UNOBTAINABLE:
+        description: No one can get the full text. Not retried.
+
   QuoteRoleEnum:
     description: >-
       Where the quoted sentence sits in the cited publication's own argument:
@@ -321,6 +342,38 @@ enums:
         description: Case definition for surveillance or reporting
       OTHER:
         description: Other definition type
+  CriteriaSetLogicEnum:
+    description: How the criteria sets of a definition combine.
+    permissible_values:
+      ALL_OF:
+        description: A case must satisfy every criteria set (conjunction).
+      ANY_OF:
+        description: Satisfying any one criteria set suffices (disjunction).
+  CodeSystemEnum:
+    description: >-
+      Clinical code systems a CodeList can draw from. The value is also the
+      CURIE prefix of each code (`ICD10:D57.0`, `SNOMEDCT:127040003`).
+    permissible_values:
+      ICD9CM:
+        description: ICD-9-CM (US clinical modification of ICD-9)
+      ICD10:
+        description: >-
+          WHO ICD-10, as used in UK Hospital Episode Statistics. Not ICD-10-CM:
+          the same code can carry a different label in each.
+      ICD10CM:
+        description: ICD-10-CM (US clinical modification of ICD-10)
+      SNOMEDCT:
+        description: SNOMED CT concept identifiers
+      READ2:
+        description: Read codes version 2 (UK primary care, 5-byte)
+      CTV3:
+        description: Read codes version 3 / Clinical Terms Version 3
+      OPCS4:
+        description: OPCS-4 procedure codes (UK)
+      LOINC:
+        description: LOINC observation codes
+      RXNORM:
+        description: RxNorm drug concepts
   DefinitionDerivationBasisEnum:
     description: >-
       The epistemic grounding of a definition / phenotype algorithm, orthogonal
@@ -4011,13 +4064,28 @@ slots:
       - This is automatically validated by the linkml-reference-validator tool.
     implements:
       - linkml:excerpt
+  full_text_request:
+    range: FullTextRequest
+    inlined: true
+    description: >-
+      Set when the claim needs someone with the full text to check it. See
+      `just full-text-requests`.
   reference_title:
     description: The title of the referenced publication
     range: string
-    recommended: true
+    required: true
     implements:
       - dcterms:title
     comments:
+      - >-
+        Required. Copy the title from the `title:` frontmatter of the
+        reference's references_cache/ file, never from memory:
+        `uv run python scripts/backfill_reference_titles.py <file>` does it
+        verbatim. If the cache has no title, re-fetch with
+        `just fetch-reference <ID> --force`; typing a title by hand is how
+        invented citations get in. The slot was `recommended` until every
+        evidence item in kb/ carried one and
+        scripts/find_missing_reference_titles.py had gated new gaps in CI.
       - >-
         `dcterms:title` is what makes this slot machine-checked:
         linkml-reference-validator compares a declared title against the fetched
@@ -6267,6 +6335,17 @@ slots:
     multivalued: true
     range: NCITMapping
     inlined_as_list: true
+  model_mappings:
+    description: >-
+      The record for this same animal model in a model organism database: an
+      MGI genotype, a ZFIN fish, or an RGD strain, i.e. the record the database
+      attaches its own disease-model assertion to. One DisMech model can map to
+      several records (a line studied as hemizygous males and heterozygous
+      females is two MGI genotypes), so the slot is multivalued and each
+      mapping says which way the granularity runs. See issue #15395.
+    multivalued: true
+    range: AnimalModelMapping
+    inlined_as_list: true
   mapping_predicate:
     description: Relationship between this disease and the mapped term (e.g., skos:exactMatch)
     range: uriorcurie
@@ -6335,6 +6414,50 @@ slots:
   minimum_required:
     description: Minimum number of criteria required in this criteria set
     range: integer
+  criteria_set_logic:
+    description: >-
+      How a definition's criteria_sets combine: ALL_OF (a case must satisfy
+      every set) or ANY_OF (one set suffices). Within a set,
+      minimum_required already says how many items must hold. Omit when the
+      source does not say; prose in `description` is then the only record.
+    range: CriteriaSetLogicEnum
+  source_reference:
+    description: >-
+      A reference CURIE (resolving to a references_cache/ entry) for the
+      record an object was transcribed from.
+    range: uriorcurie
+  code_lists:
+    description: >-
+      Code lists whose codes satisfy this criterion; a record matches if it
+      carries any code from any list. The criterion's preferred_term names
+      what the codes stand for.
+    multivalued: true
+    range: CodeList
+    inlined_as_list: true
+  codes:
+    description: >-
+      The codes in a code list, each as a Term whose id is
+      `<code_system>:<code>` and whose label is the source's own description.
+    multivalued: true
+    range: Term
+    inlined_as_list: true
+  code_system_version:
+    description: Version or release of the code system or refset a code list was drawn from.
+    range: string
+  minimum_occurrences:
+    description: >-
+      Minimum number of distinct records (encounters, code instances, results)
+      that must satisfy the criterion, e.g. 3 for "3 or more counts of the SLE
+      ICD-9 code". Absent means one occurrence suffices.
+    range: integer
+    minimum_value: 1
+  minimum_interval_days:
+    description: >-
+      Minimum days between the first and last qualifying occurrence, e.g. 30
+      for "two outpatient visits at least 30 days apart". Only meaningful with
+      minimum_occurrences of 2 or more.
+    range: integer
+    minimum_value: 0
   consistency:
     description: Consistency assertions for this mapping against other sources
     multivalued: true
@@ -7404,6 +7527,7 @@ classes:
     slots:
       - accession
       - title
+      - source_url
       - description
       - organism
       - data_type
@@ -7418,6 +7542,10 @@ classes:
       - evidence
       - notes
     slot_usage:
+      source_url:
+        description: >-
+          Optional HTTPS landing page at the original hosting repository, when
+          the accession resolver does not lead directly to a usable record.
       description:
         description: >-
           A description of the dataset. This may typically be redundant with the `title` slot, but the
@@ -7919,6 +8047,37 @@ classes:
       - snippet
       - explanation
       - images
+      - full_text_request
+  FullTextRequest:
+    description: >-
+      A request for someone with the full text to check this evidence. Only
+      the request is stored. Whether the full text is available is never
+      written here: it is worked out from the reference's entry in
+      references_cache/ when pages render and when `just full-text-requests`
+      runs. A request is resolved when its snippet validates against cached
+      full text or a signed excerpt; that is worked out too, never stored, and
+      the request is then removed.
+    attributes:
+      reason:
+        range: FullTextRequestReason
+        required: true
+        description: What the full text is needed for.
+      note:
+        description: What to look for, in a sentence.
+      requested_by:
+        description: GitHub login of the person, or harness name of the agent, who asked.
+      claims_to_check:
+        multivalued: true
+        description: >-
+          Specific claims the curator or agent with the full text should check
+          against it, one per entry. Each is a target for an excerpt.
+        examples:
+          - value: Growth hormone deficiency affects about half of the children in the NCI cohort.
+      status:
+        range: FullTextRequestStatus
+        description: >-
+          OPEN, or UNOBTAINABLE once no one can get the full text, so it is not
+          retried. Absent means OPEN.
   CausalEdge:
     description: A reference to a downstream effect or consequence in a causal relationship
     slots:
@@ -8533,10 +8692,11 @@ classes:
         recommended: true
         description: >-
           Title of the referenced publication. Recommended so that
-          linkml-data-qc scores its absence, matching the `recommended: true`
-          already carried by the EvidenceItem `reference_title` twin. Set here
-          via slot_usage rather than on the shared `title` slot, which is also
-          used by Dataset and TrackedIssue.
+          linkml-data-qc scores its absence. Its EvidenceItem twin,
+          `reference_title`, is required; this slot stays recommended because
+          scripts/find_missing_reference_titles.py only reports its gaps.
+          Set here via slot_usage rather than on the shared `title` slot,
+          which is also used by Dataset and TrackedIssue.
   ExternalAssertion:
     description: >-
       An externally curated assertion or registry record relevant to a disease or
@@ -9053,6 +9213,7 @@ classes:
       - publication
       - associated_phenotypes
       - modeled_mechanisms
+      - model_mappings
       - evidence
       - notes
     attributes:
@@ -9650,6 +9811,8 @@ classes:
       - description
       - scope
       - attaches_to
+      - source_reference
+      - criteria_set_logic
       - criteria_sets
       - inclusion_criteria
       - exclusion_criteria
@@ -9660,6 +9823,12 @@ classes:
         required: true
       definition_type:
         required: true
+      source_reference:
+        description: >-
+          The phenotype-library record this definition is transcribed from, as
+          a citable reference CURIE (`PHEKB:615`, `HDRUK:PH304`). Fetch it with
+          `just fetch-reference` so its cached body can be quoted as evidence.
+          Leave absent for a definition composed from the literature.
       attaches_to:
         description: >-
           For a hypothesis-based definition, the pathophysiology node(s)/edge(s)
@@ -9712,6 +9881,39 @@ classes:
   CriteriaItem:
     is_a: Descriptor
     description: A criterion element (clinical feature, test result, imaging requirement)
+    slots:
+      - code_lists
+      - minimum_occurrences
+      - minimum_interval_days
+
+  CodeList:
+    description: >-
+      A set of clinical codes from one code system, any one of which satisfies
+      the criterion carrying the list. This is how a computable phenotype's
+      codelist (an HDR UK concept, a PheKB code table, an OHDSI concept set) is
+      recorded: each code is copied with the label its source gives it, so a
+      list transcribed from a phenotype library can be checked row by row
+      against that library's cached record (`just check-codelists`).
+    slots:
+      - name
+      - code_system
+      - code_system_version
+      - source_reference
+      - codes
+    slot_usage:
+      code_system:
+        range: CodeSystemEnum
+        required: true
+      code_system_version:
+        description: >-
+          The release or refset version the source names (e.g.
+          `nhsd-primary-care-domain-refsets/sickle_cod/20250912`). Omit when
+          the source names none.
+      source_reference:
+        description: >-
+          The reference CURIE the codes were copied from (`HDRUK:PH304`,
+          `PHEKB:615`). Must be a cached reference; `just check-codelists`
+          confirms each code appears in it.
 
   TermMapping:
     description: Mapping from this disease entry to an external term or code
@@ -9781,6 +9983,62 @@ classes:
             obligation_level: REQUIRED
       mapping_justification:
         required: true
+
+  ModelOrganismGenotypeTerm:
+    is_a: Term
+    description: >-
+      A Term whose id is a model organism database record for a whole-organism
+      model: an MGI genotype, a ZFIN fish (ZDB-FISH-...), or an RGD strain.
+      These are the records the Alliance of Genome Resources calls affected
+      genomic models. MGI and RGD use one ID space for genes and for
+      genotypes/strains, so the pattern cannot tell `MGI:1097716` (the Arx
+      gene) from `MGI:3844352` (an Arx genotype); `just check-model-mappings`
+      checks the record type against a committed cache instead.
+    slot_usage:
+      id:
+        pattern: "^(MGI:[0-9]+|ZFIN:ZDB-FISH-[0-9]{6}-[0-9]+|RGD:[0-9]+)$"
+
+  AnimalModelMapping:
+    is_a: TermMapping
+    description: >-
+      A curated link from a DisMech animal model to the record for the same
+      model, or a narrower or related one, in a model organism database.
+    comments:
+      - >-
+        mapping_predicate is skos:exactMatch when the DisMech model is that
+        genotype (same alleles, same zygosity); skos:narrowMatch when the
+        database record is one genotype of a broader DisMech model (a line
+        reported for both sexes, or across zygosities); skos:broadMatch when
+        the DisMech model is the narrower one; skos:relatedMatch when the two
+        share gene and disease but differ in allele or zygosity and the
+        curator still judges the link useful. closeMatch is not used.
+      - >-
+        Confirm a mapping by reading the database's allele and genotype record
+        against the DisMech model and its evidence. A candidate pair from
+        monarch-animal-models is a lead, not a mapping: it pairs records by
+        shared gene and disease, which also pairs different alleles.
+    slot_usage:
+      term:
+        range: ModelOrganismGenotypeTerm
+        description: >-
+          The database record, with its label normalized as
+          `just check-model-mappings` documents (markup reduced to angle
+          brackets, the background strain dropped).
+      mapping_predicate:
+        description: >-
+          skos:exactMatch, skos:narrowMatch, skos:broadMatch or
+          skos:relatedMatch, read as "<this DisMech model> <predicate>
+          <the database record>".
+      mapping_source:
+        description: >-
+          What establishes the correspondence: the publication both records
+          cite (PMID:...), or the database allele record whose description
+          names the same variant (e.g. MGI:7867540).
+      mapping_justification:
+        required: true
+        description: >-
+          What was compared and found to agree or differ: allele, zygosity,
+          sex, conditional driver, and the shared paper where there is one.
 
   MappingConsistency:
     description: Consistency assertion for a mapping relative to another source
