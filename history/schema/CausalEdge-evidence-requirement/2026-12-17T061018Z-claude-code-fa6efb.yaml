@@ -1,0 +1,37 @@
+history_version: 1
+target:
+  kind: schema
+  slug: CausalEdge-evidence-requirement
+  path: src/dismech/schema/dismech.yaml
+session:
+  id: 2026-12-17T061018Z-claude-code-fa6efb
+  timestamp: '2026-12-17T06:10:18Z'
+  actors:
+  - type: ai_agent
+    name: claude-code
+    model: claude-sonnet-5
+    agent_tool: claude-code
+links:
+  issues:
+  - https://github.com/monarch-initiative/dismech/issues/21833
+  prs: []
+  urls: []
+events:
+- type: EDIT
+  outcome: changed
+  sections:
+  - CausalEdge
+  - scripts/check_causal_edge_evidence.py
+  - tests/causal_edge_evidence_baseline.txt
+  summary: Document CausalEdge evidence requirement; add check-causal-edge-evidence
+    ratchet
+  details: |
+    Decided (dismech#21833, item 319) that every pathophysiology[].downstream[] CausalEdge must carry at least one edge-level evidence item going forward. A corpus-wide scan found 49.8% of 80,575 downstream edges carried zero edge-level evidence across 3,246 entries, rising in newer entries (12% in 2025 H1 vs 54% in 2026 H2).
+
+    Did NOT add a schema minimum_cardinality on CausalEdge.evidence: linkml-validate has no way to grandfather a pre-existing record, and 41,293 existing downstream edges across the corpus currently violate the rule, so a hard cardinality minimum would fail 'just validate' on most existing disorder files and 'just qc' on every PR regardless of what it touches.
+
+    Instead added a class-level 'comments:' note on CausalEdge documenting the intended invariant and why it is not schema-enforced, plus a new ungated whole-KB ratchet script (scripts/check_causal_edge_evidence.py, wired into 'just qc' and the 'Run whole-repo gates' CI step as 'Check pathograph downstream edges have evidence'), modeled closely on the existing check_causal_targets.py pattern for bare-name pathograph targets. The pre-existing 41,293-edge backlog (across kb/disorders, kb/modules, kb/comorbidities) is grandfathered in a new committed, shrink-only baseline file (tests/causal_edge_evidence_baseline.txt, one line per path+source-node+target key, regenerated only via 'just update-causal-edge-evidence-baseline'). A downstream edge not already recorded there -- including every edge in a brand-new disorder file -- fails the guard with no exemption, so the rule is hard going forward while leaving the legacy backlog to be shrunk through ordinary curation rather than a dedicated bulk-backfill project (explicitly out of scope).
+
+    Documented in CLAUDE.md (new 'Every Pathograph Downstream Edge Needs Its Own Evidence' section, and added to the curator-facing pre-PR fast-loop checklist) and in docs/explanation/design-decisions.md as a new sub-decision 6f, following the format of the adjacent 6e (OECD test guidelines) decision. Added tests/test_causal_edge_evidence.py (12 tests: finding logic for missing/empty evidence vs present evidence, baseline grandfathering of a real committed row, stale-row reporting, update-baseline path-scoping refusal, a brand-new uncited edge failing the gate, a brand-new cited edge passing, and the ci_step_twin gate test over the whole committed KB) mirroring tests/test_causal_targets.py's structure.
+
+    Does not touch the Jev evidence-claim-mismatch classifier or its audit pipeline, and does not backfill any evidence into existing entries, per explicit scope constraints. Spot-checked several already-in-flight phenotype-wiring commits on main (SADDAN, Gambling Disorder, Guillain-Barre Syndrome) and confirmed they already add edge-level evidence on new downstream edges as a matter of existing practice, so this rule should not disrupt that ongoing work; it only blocks a new edge that skips evidence entirely.

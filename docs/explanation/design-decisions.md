@@ -1448,6 +1448,57 @@ EpiSensA and Epi2SensA now cites `PMID:27965148`, which reports the P2X7-antagon
 and Nrf2-siRNA knockdowns that established it rather than asserting it — and the
 rest moved to `notes:`.
 
+### 6f. Every pathograph downstream edge requires its own evidence, enforced as a ratchet (2026-12-16)
+
+**Decision.** A `pathophysiology[].downstream[]` entry (a `CausalEdge`) must carry
+at least one edge-level `evidence` item of its own — not just the parent
+node's description or node-level evidence. The rule applies going forward,
+enforced by `scripts/check_causal_edge_evidence.py` (`just
+check-causal-edge-evidence`), not by a schema cardinality constraint.
+
+**Why a rule was needed.** A corpus-wide scan (dismech#21833, item 319) found
+that 49.8% of 80,575 downstream edges cited nothing at all, across 3,246
+entries (1,084 of them with not one cited edge), and the share was *rising* in
+newer entries — 12% in 2025 H1 curation versus 54% in 2026 H2. A causal edge is
+a specific mechanistic claim ("A causes B"), distinct from the claim that node
+A or node B individually exists; leaving it uncited was becoming the default
+rather than the exception.
+
+**Why it is a ratchet and not a schema constraint.** LinkML can express "at
+least one" on a multivalued slot with `minimum_cardinality: 1`, scoped to
+`CausalEdge.evidence` alone with no effect on any other class reusing
+`evidence` by name (`GenomicRegion.between_genes`, with
+`minimum_cardinality: 2` / `maximum_cardinality: 2`, is the existing precedent
+for a cardinality override scoped to one class). That part of the mechanism is
+clean. What is not clean is that `linkml-validate` has no notion of a
+grandfathered record: a hard cardinality minimum applies uniformly to every
+record, old and new alike, so it would fail `just validate` on most existing
+disorder files (half of all edges) and `just qc`'s whole-KB schema pass on
+every PR regardless of what it touches — the exact failure mode CLAUDE.md's
+"Retired Enum Values" note warns about for a schema narrowing applied with no
+exemption path. Turning a 40,000-edge backlog into an instant, everywhere, hard
+failure is not a rollout; it would only teach curators to work around the
+gate.
+
+So the rule is enforced the same way `check-causal-targets` enforces bare-name
+target resolution: an ungated, whole-KB, offline ratchet. The pre-existing
+backlog is grandfathered in `tests/causal_edge_evidence_baseline.txt`
+(shrink-only, regenerated with `just update-causal-edge-evidence-baseline`,
+never hand-edited); a downstream edge not already recorded there — including
+every edge in a brand-new disorder file — fails the guard with no exemption.
+
+**What this does not change.** The usual evidence-item rules — exact-quote
+`snippet`, a real resolvable `reference`, `evidence_source` classifying the
+cited study — are unchanged and unrelated; this only adds that a
+`CausalEdge`'s `evidence` list may not be empty. It does not ask for bulk
+backfilling of the legacy backlog: shrinking the baseline is ordinary curation
+(adding a missing edge citation while wiring or reviewing an entry, as the
+phenotype-wiring and series-curation work already in flight routinely does),
+not a dedicated project. It also does not touch the Jev evidence-claim-mismatch
+classifier, which is a separate quality layer assessing whether cited evidence
+actually supports its claim — this decision is only about whether an edge
+cites anything at all.
+
 
 ## 7. Curation process & governance
 
