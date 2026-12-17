@@ -97,6 +97,26 @@ def test_a_gene_with_reagents_but_no_fish_is_still_found(zfin: Path) -> None:
     assert not any(rec.genes & ids for rec in zfc.load_fish(zfin).values())
 
 
+def test_a_renamed_gene_and_a_pmid_narrow_together(zfin: Path) -> None:
+    """The elu8/elu3 shape: the paper's symbol is an alias, and the PMID still
+    has to do the narrowing. Each half is tested above; this is the combination
+    a curator actually runs, where a rename must not swallow the publication
+    filter or vice versa."""
+    ids, notes = zfc.resolve_symbol(zfin, "ankrd26")
+    by_pmid = zfc.load_pmid_to_fish(zfin)
+    fish = zfc.load_fish(zfin)
+
+    assert ids and notes                      # resolved, and said it was a rename
+    carrying = {f for f, rec in fish.items() if rec.genes & ids}
+    assert carrying == set()                  # aard has reagents but no fish
+
+    # The same combination on a gene that does have fish keeps both filters.
+    mymk_ids, _ = zfc.resolve_symbol(zfin, "mymk")
+    carrying = {f for f, rec in fish.items() if rec.genes & mymk_ids}
+    assert carrying & by_pmid["28681861"] == {"ZDB-FISH-170831-8", "ZDB-FISH-170831-13"}
+    assert "ZDB-FISH-990101-1" not in carrying
+
+
 def test_an_unknown_symbol_resolves_to_nothing(zfin: Path) -> None:
     ids, _ = zfc.resolve_symbol(zfin, "notagene")
     assert ids == set()

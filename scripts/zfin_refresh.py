@@ -17,7 +17,6 @@ and the manifest diff reviewed on its own.
 from __future__ import annotations
 
 import argparse
-import datetime as dt
 import hashlib
 import sys
 import urllib.request
@@ -26,6 +25,7 @@ from pathlib import Path
 import yaml
 
 from dismech.repo_root import repo_root
+from dismech.structured_sources.base import ChecksumChange, repin_manifest
 
 MANIFEST = "data/zfin/MANIFEST.yaml"
 TIMEOUT = 300
@@ -64,7 +64,7 @@ def main() -> int:
     data_dir = manifest_path.parent
     data_dir.mkdir(parents=True, exist_ok=True)
 
-    drifted: list[str] = []
+    drifted: list[ChecksumChange] = []
     for entry in manifest["bulk_files"]:
         name = entry["name"]
         dest = data_dir / name
@@ -80,12 +80,13 @@ def main() -> int:
             return 1
 
         actual = sha256(dest)
-        size = dest.stat().st_size
         if actual != entry["sha256"]:
-            drifted.append(name)
-            if args.repin:
-                entry["sha256"] = actual
-                entry["size_bytes"] = size
+            drifted.append(ChecksumChange(
+                name=name,
+                old_sha256=entry["sha256"],
+                new_sha256=actual,
+                size_bytes=dest.stat().st_size,
+            ))
 
     if not drifted:
         print(f"OK: {len(manifest['bulk_files'])} ZFIN table(s) match the pin "
@@ -94,17 +95,29 @@ def main() -> int:
 
     if not args.repin:
         print(f"\n{len(drifted)} ZFIN table(s) differ from the pin:", file=sys.stderr)
-        for name in drifted:
-            print(f"  {name}", file=sys.stderr)
+        for change in drifted:
+            print(f"  {change.name}", file=sys.stderr)
         print("\nZFIN publishes at unversioned URLs, so this is normally just a new release.",
               file=sys.stderr)
         print("Accept it with `just zfin-refresh --repin`, then commit the manifest change "
               "on its own.", file=sys.stderr)
         return 1
 
-    manifest["snapshot_date"] = dt.date.today().isoformat()
-    manifest_path.write_text(yaml.safe_dump(manifest, sort_keys=False, width=100))
-    print(f"\nRepinned {len(drifted)} table(s); snapshot_date is now {manifest['snapshot_date']}.")
+    # `repin_manifest` loads with ruamel round-trip, so the manifest's header --
+    # the lookup-not-citable note, the drift procedure, the ZFIN warranty link --
+    # survives, and the diff is the checksum lines and nothing else. It also
+    # refuses a file that has lost most of its bytes, which is a truncated
+    # download rather than a release. Writing this back with yaml.safe_dump
+    # would delete every comment on the first bump.
+    try:
+        notes = repin_manifest(manifest_path, drifted)
+    except RuntimeError as error:
+        print(f"\nERROR: {error}", file=sys.stderr)
+        return 1
+
+    print(f"\nRepinned {len(notes)} table(s):")
+    for note in notes:
+        print(f"  {note}")
     print("Review the manifest diff and commit it on its own.")
     return 0
 
