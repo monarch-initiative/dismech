@@ -3215,7 +3215,7 @@
   
   
   
-    <a href="../curation-notes/Cryptosporidiosis-literature-sweep-2026-11-14/" class="md-nav__link">
+    <a href="../curation-notes/Acanthocephaliasis-cached-source-pass-2026-11-14/" class="md-nav__link">
       
   
   
@@ -3442,7 +3442,7 @@ resolved. The check is advisory and never fails validation.</p>
 </tr>
 <tr>
 <td><code>refetch</code></td>
-<td>open access, but no full text cached</td>
+<td>open access, or never tried by the public fetch and not known to be closed, and no full text cached</td>
 <td>tier 1 fetches it again</td>
 </tr>
 <tr>
@@ -3486,12 +3486,17 @@ to, and ends by listing each tier it skipped and why.</p>
 <li><strong>claimstore write access plus a full-text source</strong>, only with <code>--deposit</code>.
    The full-text source is a Zotero library (<code>$ZOTERO_DIR</code> or <code>~/Zotero</code>); a
    PDF obtained through institutional access is added to Zotero first. The
-   The claimstore clone must be clean and fast-forward to its upstream, or the
+   claimstore clone must be clean and fast-forward to its upstream, or the
    tier is skipped with the reason. The target writes the open requests (reference id, claim, snippet, reason, note,
    <code>claims_to_check</code>, target file) to <code>tmp/</code> and runs claimstore's <code>just ingest-requests</code> on them.
-   That deposits each PDF and its Markdown into claimstore, adds each snippet
-   found in the full text as an excerpt carrying the request's claim, and writes
-   the rest to a worklist for a curator. The target then runs claimstore's
+   That deposits each PDF and its Markdown into claimstore. For a
+   <code>VERIFY_SNIPPET_IN_CONTEXT</code> request whose snippet is found in the full text,
+   it adds the snippet as an excerpt carrying the request's claim. Everything
+   else goes to a worklist for a curator: <code>FIND_SUPPORT</code> and
+   <code>CHECK_FIGURES_TABLES</code> requests (an abstract snippet turning up in the full
+   text answers neither), each <code>claims_to_check</code> entry, and any snippet that
+   starts mid-sentence, since <code>tests/test_signed_excerpts.py</code> rejects an
+   excerpt that does not begin a sentence or clause. The target then runs claimstore's
    <code>just validate</code>, commits and pushes claimstore, syncs the signed excerpts
    back, and opens a dismech pull request from a fresh worktree off
    <code>origin/main</code>, so the caller's checkout is never switched. Only the
@@ -3504,11 +3509,15 @@ separate machinery.</p>
 <code>signed_excerpts/</code>, whose fair-use caps are checked in claimstore and by
 <code>tests/test_signed_excerpts.py</code>.</p>
 <h2 id="requests-in-the-worklist">Requests in the worklist</h2>
-<p>claimstore cannot write an excerpt for a request with no snippet
-(<code>FIND_SUPPORT</code>), or whose snippet is not in the full text. Those go on the
-worklist with the reason. A curator with claimstore access reads the full text,
-writes an excerpt for the claim in <code>claimstore/excerpts/&lt;REF&gt;.yaml</code>, runs
-<code>just validate</code> there, and then <code>just full-text-requests</code> here picks it up.</p>
+<p>claimstore writes an excerpt by itself only for a <code>VERIFY_SNIPPET_IN_CONTEXT</code>
+request whose snippet is in the full text. The rest go on the worklist with the
+reason. A curator with claimstore access reads the full text,
+writes an excerpt for the claim in <code>claimstore/excerpts/&lt;REF&gt;.yaml</code> (and the
+identical <code>signed_excerpts/&lt;REF&gt;.yaml</code>), starting it at the beginning of a
+sentence or clause and avoiding words split across PDF line breaks, runs
+<code>just validate</code> there, and then <code>just full-text-requests</code> here picks it up. The
+curator then changes the entry's snippet to the excerpt text, which resolves the
+request, and removes the request.</p>
 <h2 id="migration-notes">Migration notes</h2>
 <p>The slot is new and optional, so no existing entry changes. <code>claims_to_check</code>
 was added to the shared contract after the first version of the slot. A request

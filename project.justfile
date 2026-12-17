@@ -2516,6 +2516,18 @@ validate-kb-references-all:
     echo "Validating references in ${#files[@]} disorder files (batched)..."
     {{ref_validator}} validate data "${files[@]}" --schema {{schema_path}} --target-class Disease --config {{ref_validator_config}}
 
+# The nightly half of the PR gate's snippet check: same validator, same options,
+# every disorder, module, comorbidity, grouping and module collection, without
+# the schema and term phases. Report-only (exit 0 on findings; `--strict` exits
+# 1), but exits 2 if any file went unchecked. About 13 minutes for the whole KB;
+# pass files to check a few. Unlike `validate-kb-references-all` it does not use
+# full text the gate would not, so its findings are the gate's findings (#13958).
+#
+# Report every KB quote the PR gate would reject today, including in unchanged files
+[group('QC')]
+sweep-kb-references *args:
+    uv run python scripts/sweep_reference_validation.py "$@"
+
 # Former name of `validate-kb-references-all` (#8841).
 alias validate-references-all := validate-kb-references-all
 
@@ -3657,6 +3669,7 @@ discover-dbgap-immport *args="":
 #   just research-disorder perplexity Marfan_Syndrome
 #   just research-disorder asta Liver_Cirrhosis
 #   just research-disorder toxindex Arsenic_Poisoning  # chemical exposures only; needs TOXINDEX_API_KEY
+#   just research-disorder elicit Psoriatic_Arthritis  # Elicit report (~5 min, plan quota); needs ELICIT_API_KEY
 #   just research-disorder openai Huntingtons_Disease --model gpt-4o
 #   just research-disorder cborg Crohn_Disease
 #   just research-disorder claude_code Sarcoidosis   # no extra key; reuses Claude Code creds
@@ -3685,7 +3698,7 @@ research-disorder provider disorder *args="":
     staging_dir=$(mkdir -p {{dr_staging_dir}} && mktemp -d "{{dr_staging_dir}}/run.XXXXXX")
     staged_file="$staging_dir/$(basename "$output_file")"
     case "{{provider}}" in
-        asta|toxindex) template_file="{{templates_dir}}/disease_pathophysiology_research_{{provider}}.md" ;;
+        asta|toxindex|elicit) template_file="{{templates_dir}}/disease_pathophysiology_research_{{provider}}.md" ;;
         *) template_file="{{templates_dir}}/disease_pathophysiology_research.md" ;;
     esac
     echo "Researching: $disease_name [${mondo_id:-no MONDO ID}] ({{provider}}) -> $output_file"
@@ -3700,13 +3713,13 @@ research-disorder provider disorder *args="":
         --output "$staged_file" \
         --separate-citations "$staged_file.citations.md" \
         {{dr_validation}} \
-        $([[ "{{provider}}" == "toxindex" ]] || echo "{{dr_term_validation}}") \
+        $([[ "{{provider}}" == "toxindex" || "{{provider}}" == "elicit" ]] || echo "{{dr_term_validation}}") \
         {{dr_fallback}} \
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
         {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
-            -- {{dr_validation}} $([[ "{{provider}}" == "toxindex" ]] || echo "{{dr_term_validation}}") {{args}}
+            -- {{dr_validation}} $([[ "{{provider}}" == "toxindex" || "{{provider}}" == "elicit" ]] || echo "{{dr_term_validation}}") {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}

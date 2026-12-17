@@ -4727,6 +4727,16 @@ content-only PR skipped, which is how two alias prefixes reached `main`
 `check-duplicate-keys` is. A nightly sweep (`.github/workflows/nightly-kb-sweep.yaml`)
 runs both pytest lanes against `main` as a backstop.
 
+**Quotes in files nobody is editing are checked only by that nightly sweep.**
+`just validate-disorders` sees changed files, so a quote that was wrong when
+written, or that stopped matching when its `references_cache/` file was
+regenerated, stays on `main` unseen (#13958). `just sweep-kb-references` runs the
+same reference validation over the whole KB (about 13 minutes; report-only,
+`--strict` to fail) and the nightly run lists its findings on its summary page.
+`just count-verified-snippets` is not a substitute: it accepts a quote whose
+words are joined (`ofTRIP11are`) and does not read `findings[].supporting_text`.
+After regenerating cache files, run the sweep on the entries that cite them.
+
 Before a PR, run the authoritative batched check once over every changed file:
 
 ```bash
@@ -5945,8 +5955,9 @@ just auto-merge-preview        # or: just auto-merge-preview 7  (age in days)
 
 ### Proposed ontology changes
 
-Record precise edits requested of MONDO or another ontology in
-`ontology_changes/<id>.yaml`, validated against the standalone
+Record precise edits requested of MONDO or another ontology, and requests for
+a new term (`NODE_CREATION`: no `about_node`, the proposed label in `new_value`,
+the parent in `edge_object`), in `ontology_changes/<id>.yaml`, validated against the standalone
 `src/dismech/schema/ontology_change.yaml`. See
 [`ontology_changes/README.md`](ontology_changes/README.md) for edit fields,
 source snapshots, curation confidence and request/adoption lifecycle rules.
