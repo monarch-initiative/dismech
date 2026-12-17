@@ -2134,8 +2134,11 @@ Four properties of the ZFIN data model decide most of the hard cases:
   alias.** A symbol straight out of a paper often resolves to nothing by
   current name: `fam65b` is `ripor2`, `bbs3` is `arl6`, `ankrd26` is `aard`,
   and the dkc1 paper's `elu8` allele is registered as `elu3`. The recipe
-  follows `aliases.txt` and says so when it does; by hand, a miss reads as
-  "ZFIN has no such gene" when the record is there under another name.
+  follows `aliases.txt` and says so when it does -- for an allele it prints the
+  former name beside the current one (`elu3 (Allele with one small deletion,
+  CRISPR; formerly elu8)`), since otherwise a candidate reads as a different
+  allele than the model's. By hand, a miss reads as "ZFIN has no such gene"
+  when the record is there under another name.
 - **A curated reagent is not a fish record.** ZFIN loads morpholinos and CRISPR
   guides well ahead of the fish built from them, so a gene can carry six guides
   from the model's own paper and still have nothing to map to. That is curation

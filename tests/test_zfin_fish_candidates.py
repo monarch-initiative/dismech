@@ -37,22 +37,39 @@ def zfin(tmp_path: Path) -> Path:
         ["ZDB-PUB-170831-1", "28681861", "ZDB-FISH-170831-13"],
         # PMID left blank here on purpose; it is recoverable from the translation table
         ["ZDB-PUB-990101-1", "", "ZDB-FISH-990101-1"],
+        # The dkc1 paper, whose allele the paper calls elu8 and ZFIN calls elu3.
+        ["ZDB-PUB-200620-13", "32554502", "ZDB-FISH-210219-1"],
     ])
     _write(tmp_path, zfc.PUB_PMID, [["ZDB-PUB-990101-1", "11111111"]])
     _write(tmp_path, zfc.COMPONENTS, [
         ["ZDB-FISH-170831-8", "mymk<sup>cl201/cl201</sup> (AB)",
-         "ZDB-GENE-040625-66", "mymk", "ZDB-ALT-170831-2", "cl201", "", "", "", "", ""],
+         "ZDB-GENE-040625-66", "mymk", "ZDB-ALT-170608-19", "cl201", "", "", "", "", ""],
         ["ZDB-FISH-170831-13", "AB + MO1-mymk",
-         "ZDB-GENE-040625-66", "mymk", "ZDB-ALT-170831-9", "MO1-mymk", "", "", "", "", ""],
+         "ZDB-GENE-040625-66", "mymk", "ZDB-MRPHLNO-150106-1", "MO1-mymk", "", "", "", "", ""],
         ["ZDB-FISH-990101-1", "other<sup>x1/x1</sup>",
          "ZDB-GENE-999999-1", "other", "ZDB-ALT-999999-1", "x1", "", "", "", "", ""],
+        ["ZDB-FISH-210219-1", "dkc1<sup>elu3/elu3</sup> (TU)",
+         "ZDB-GENE-031118-120", "dkc1", "ZDB-ALT-210217-10", "elu3", "", "",
+         "ZDB-GENO-990623-3", "TU", "ZDB-GENO-210219-1"],
     ])
     # ankrd26 is an alias of aard; aard itself has no fish record.
     _write(tmp_path, zfc.ALIASES, [
         ["ZDB-GENE-081104-135", "aard", "aard", "ankrd26", "SO:0000704"],
         ["ZDB-GENE-081104-135", "aard", "aard", "si:ch211-272n13.3", "SO:0000704"],
+        # An allele rename, which is a separate row type: the record is elu3 and
+        # elu8 is the published name kept as its alias.
+        ["ZDB-ALT-210217-10", "elu3", "elu3", "elu8", "SO:0000159"],
     ])
     _write(tmp_path, zfc.MORPHOLINOS, [])
+    _write(tmp_path, zfc.FEATURES, [
+        ["ZDB-ALT-170608-19", "SO:0000667", "cl201", "cl201",
+         "Allele with one insertion", "CRISPR", "embryos", "", "", "", "", "", ""],
+        ["ZDB-ALT-210217-10", "SO:0000159", "elu3", "elu3",
+         "Allele with one small deletion", "CRISPR", "embryos", "", "", "", "",
+         "ZDB-CRISPR-210216-2", "CRISPR2-dkc1"],
+        ["ZDB-ALT-999999-1", "SO:0001059", "x1", "x1", "Unknown", "not specified",
+         "not specified", "", "", "", "", "", ""],
+    ])
     _write(tmp_path, zfc.CRISPRS, [
         ["ZDB-GENE-081104-135", "SO:0001217", "aard", "ZDB-CRISPR-1", "SO:0001", "CRISPR1-aard", "ACGT", "", ""],
     ])
@@ -124,3 +141,35 @@ def test_an_unknown_symbol_resolves_to_nothing(zfin: Path) -> None:
 
 def test_missing_tables_are_reported_rather_than_guessed_at(tmp_path: Path) -> None:
     assert sorted(zfc._missing(tmp_path)) == sorted(zfc.REQUIRED)
+
+
+def test_the_allele_record_says_what_the_fish_name_does_not(zfin: Path) -> None:
+    """An insertion and a small deletion of one locus are different records, and
+    the fish name carries neither. `features.txt` is where that lives. These are
+    the real ZFIN values for cl201 and elu3."""
+    detail = zfc.load_allele_detail(zfin)
+    assert detail["cl201"] == ("Allele with one insertion", "CRISPR")
+    assert detail["elu3"] == ("Allele with one small deletion", "CRISPR")
+
+
+def test_an_allele_renamed_since_publication_is_shown_under_both_names(zfin: Path) -> None:
+    """The other half of the rename problem. `resolve_symbol` follows gene
+    renames; this follows allele renames, which are separate rows in the same
+    file. PMID:32554502 names its allele elu8 and ZFIN registers it as elu3, so
+    without the former name the one candidate the PMID selects reads as a
+    different allele than the model's."""
+    selected = zfc.load_pmid_to_fish(zfin)["32554502"]
+    gene_ids, _ = zfc.resolve_symbol(zfin, "dkc1")
+    fish = zfc.load_fish(zfin)
+    assert {f for f in selected if fish[f].genes & gene_ids} == {"ZDB-FISH-210219-1"}
+
+    described = zfc.describe_allele("elu3", zfc.load_allele_detail(zfin),
+                                    zfc.load_allele_aliases(zfin))
+    assert described == "elu3 (Allele with one small deletion, CRISPR; formerly elu8)"
+
+
+def test_an_allele_whose_type_zfin_does_not_know_is_not_dressed_up(zfin: Path) -> None:
+    """`Unknown` / `not specified` are ZFIN saying it has no answer, so printing
+    them would read as a fact about the allele."""
+    assert zfc.describe_allele("x1", zfc.load_allele_detail(zfin),
+                               zfc.load_allele_aliases(zfin)) == "x1"

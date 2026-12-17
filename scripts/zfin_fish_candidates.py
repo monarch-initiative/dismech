@@ -46,8 +46,9 @@ COMPONENTS = "fish_components_fish.txt"        # fish id, fish name, gene id, ge
 ALIASES = "aliases.txt"                        # record id, current name, current symbol, alias, SO term
 MORPHOLINOS = "Morpholinos.txt"                # gene id, SO, gene symbol, MO id, SO, MO name, sequence, pubs, note
 CRISPRS = "CRISPR.txt"                         # gene id, SO, gene symbol, crispr id, ...
+FEATURES = "features.txt"                      # alt id, SO, abbreviation, name, allele type, mutagen, mutagee, ...
 
-REQUIRED = (FISH_PUB, PUB_PMID, COMPONENTS, ALIASES, MORPHOLINOS, CRISPRS)
+REQUIRED = (FISH_PUB, PUB_PMID, COMPONENTS, ALIASES, MORPHOLINOS, CRISPRS, FEATURES)
 
 
 @dataclass
@@ -160,6 +161,69 @@ def resolve_symbol(base: Path, symbol: str) -> tuple[set[str], list[str]]:
     return ids, sorted(set(notes))
 
 
+def load_allele_detail(base: Path) -> dict[str, tuple[str, str]]:
+    """Allele abbreviation -> (allele type, mutagen), from `features.txt`.
+
+    What a candidate's allele *is* decides whether it is the model's allele: a
+    point mutation and a small deletion of the same locus are different records
+    and often different papers' fish. ZFIN keeps that in the feature record
+    rather than in the fish, so the fish name alone (`dkc1<sup>elu3/elu3</sup>`)
+    does not say it.
+    """
+    out: dict[str, tuple[str, str]] = {}
+    for row in _rows(base / FEATURES):
+        if len(row) < 6 or not row[0].startswith("ZDB-ALT-"):
+            continue
+        detail = (row[4].strip(), row[5].strip())
+        for key in (row[2].strip(), row[3].strip()):
+            if key:
+                out.setdefault(key, detail)
+    return out
+
+
+def load_allele_aliases(base: Path) -> dict[str, list[str]]:
+    """Allele abbreviation -> the former names ZFIN keeps for it.
+
+    The same rename problem `resolve_symbol` handles for genes applies to
+    alleles, and it bites here rather than at lookup time: the dkc1 paper names
+    its allele `elu8`, ZFIN registers that record as `elu3`, so the candidate
+    reads as a different allele than the model's until the alias is shown
+    beside it.
+    """
+    out: dict[str, list[str]] = defaultdict(list)
+    current: dict[str, str] = {}
+    aliases: list[tuple[str, str]] = []
+    for row in _rows(base / ALIASES):
+        if len(row) < 4 or not row[0].startswith("ZDB-ALT-"):
+            continue
+        name = (row[2] or row[1]).strip()
+        if name:
+            current[row[0]] = name
+        if row[3].strip():
+            aliases.append((row[0], row[3].strip()))
+    for alt_id, alias in aliases:
+        name = current.get(alt_id)
+        if name and alias != name:
+            out[name].append(alias)
+    return {k: sorted(set(v)) for k, v in out.items()}
+
+
+def describe_allele(allele: str, detail: dict[str, tuple[str, str]],
+                    aliases: dict[str, list[str]]) -> str:
+    """`elu3 (Allele with one small deletion, CRISPR; formerly elu8)`."""
+    parts = []
+    kind, mutagen = detail.get(allele, ("", ""))
+    # ZFIN writes "Unknown" and "not specified" where it has no answer, so
+    # printing them would read as a fact about the allele.
+    facts = [f for f in (kind, mutagen) if f and f.lower() not in {"unknown", "not specified"}]
+    if facts:
+        parts.append(", ".join(facts))
+    former = aliases.get(allele)
+    if former:
+        parts.append("formerly " + ", ".join(former))
+    return f"{allele} ({'; '.join(parts)})" if parts else allele
+
+
 def load_reagents(base: Path) -> dict[str, list[str]]:
     """Gene ID -> morpholinos and CRISPRs ZFIN has curated for it.
 
@@ -227,10 +291,18 @@ def main() -> int:
     records = sorted((fish[f] for f in sorted(selected or ())
                       if f in fish), key=lambda r: r.fish_id)
 
+    detail = load_allele_detail(base) if records else {}
+    allele_aliases = load_allele_aliases(base) if records else {}
+
     if args.format == "tsv":
-        print("curie\tname\tgenes\talleles")
+        print("curie\tname\tgenes\talleles\tallele_type\tmutagen\tformer_allele_names")
         for rec in records:
-            print(f"{rec.curie}\t{rec.name}\t{','.join(sorted(rec.symbols))}\t{','.join(sorted(rec.alleles))}")
+            alleles = sorted(rec.alleles)
+            kinds = [detail.get(a, ("", ""))[0] for a in alleles]
+            mutagens = [detail.get(a, ("", ""))[1] for a in alleles]
+            former = [n for a in alleles for n in allele_aliases.get(a, ())]
+            print(f"{rec.curie}\t{rec.name}\t{','.join(sorted(rec.symbols))}\t{','.join(alleles)}\t"
+                  f"{','.join(kinds)}\t{','.join(mutagens)}\t{','.join(former)}")
     else:
         if records:
             print(f"{len(records)} candidate fish record(s):\n")
@@ -240,7 +312,9 @@ def main() -> int:
                 if rec.symbols:
                     print(f"    genes   : {', '.join(sorted(rec.symbols))}")
                 if rec.alleles:
-                    print(f"    alleles : {', '.join(sorted(rec.alleles))}")
+                    described = [describe_allele(a, detail, allele_aliases)
+                                 for a in sorted(rec.alleles)]
+                    print(f"    alleles : {'; '.join(described)}")
                 print()
         else:
             print("No candidate fish record.\n")
