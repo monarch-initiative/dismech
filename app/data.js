@@ -120454,8 +120454,8 @@ window.searchData = [
     "num_pathophysiology": 3,
     "num_genes": 1,
     "num_treatments": 7,
-    "causal_graph_edges": "0",
-    "causal_graph_longest_path": "0"
+    "causal_graph_edges": "7",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Colobomatous Microphthalmia-Rhizomelic Dysplasia Syndrome",
@@ -120635,7 +120635,7 @@ window.searchData = [
     "num_pathophysiology": 13,
     "num_genes": 4,
     "num_treatments": 6,
-    "causal_graph_edges": "14",
+    "causal_graph_edges": "18",
     "causal_graph_longest_path": "5"
   },
   {
@@ -136502,8 +136502,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "17",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "24",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Congenital Total Pulmonary Venous Return Anomaly",
@@ -142501,8 +142501,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 0,
     "num_treatments": 3,
-    "causal_graph_edges": "0",
-    "causal_graph_longest_path": "0"
+    "causal_graph_edges": "9",
+    "causal_graph_longest_path": "2"
   },
   {
     "name": "Crouzon Syndrome",
@@ -147181,8 +147181,8 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "12",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "19",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "DGAT1 Deficiency",
@@ -151481,8 +151481,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 3,
     "num_treatments": 5,
-    "causal_graph_edges": "6",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "10",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Delpire-McNeill Syndrome",
@@ -185891,8 +185891,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 3,
     "num_treatments": 6,
-    "causal_graph_edges": "10",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "13",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "FGFR-Altered Urothelial Carcinoma",
@@ -211123,7 +211123,30 @@ window.searchData = [
       "Airway obstruction",
       "Asthma",
       "Elevated pulmonary artery pressure",
-      "Valvular pulmonary stenosis"
+      "Valvular pulmonary stenosis",
+      "Progressive cardiac valvular thickening",
+      "Mitral stenosis",
+      "Mitral regurgitation",
+      "Aortic valve stenosis",
+      "Atrioventricular canal defect",
+      "Tracheal stenosis",
+      "Laryngeal stenosis",
+      "Laryngomalacia",
+      "Tracheomalacia",
+      "Obstructive sleep apnea",
+      "Restrictive ventilatory defect",
+      "Abnormal pulmonary interstitial morphology",
+      "Respiratory insufficiency",
+      "Hepatomegaly",
+      "Hip dysplasia",
+      "Carpal tunnel syndrome",
+      "Tip-toe gait",
+      "Hypertelorism",
+      "Astigmatism",
+      "Hypermetropia",
+      "Myopia",
+      "Glaucoma",
+      "Hypothyroidism"
     ],
     "phenotype_categories": [
       "Growth",
@@ -211135,17 +211158,25 @@ window.searchData = [
       "Audiologic",
       "Respiratory",
       "Cardiopulmonary",
-      "Cardiovascular"
+      "Cardiovascular",
+      "Gastrointestinal",
+      "Neurological",
+      "Ophthalmological",
+      "Endocrine"
     ],
     "phenotype_hpo_categories": [
       "Cardiovascular",
+      "Digestive",
       "Ear",
+      "Endocrine",
+      "Eye",
       "Growth",
       "Head and Neck",
       "Immune",
       "Integument",
       "Limbs",
       "Musculoskeletal",
+      "Nervous System",
       "Prenatal and Birth",
       "Respiratory"
     ],
@@ -211174,11 +211205,36 @@ window.searchData = [
       "HP:0006536",
       "HP:0002099",
       "HP:0004890",
-      "HP:0034350"
+      "HP:0034350",
+      "HP:0001654",
+      "HP:0001718",
+      "HP:0001653",
+      "HP:0001650",
+      "HP:0006695",
+      "HP:0002777",
+      "HP:0001602",
+      "HP:0001601",
+      "HP:0002779",
+      "HP:0002870",
+      "HP:0002091",
+      "HP:0006530",
+      "HP:0002093",
+      "HP:0002240",
+      "HP:0001385",
+      "HP:0012185",
+      "HP:0030051",
+      "HP:0000316",
+      "HP:0000483",
+      "HP:0000540",
+      "HP:0000545",
+      "HP:0000501",
+      "HP:0000821"
     ],
     "frequencies": [
       "VERY_FREQUENT",
-      "FREQUENT"
+      "FREQUENT",
+      "OCCASIONAL",
+      "VERY_RARE"
     ],
     "genes": [
       "ADAMTSL2 disease-causing variants",
@@ -211196,12 +211252,12 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Geleophysic_Dysplasia.yaml",
     "page_url": "../pages/disorders/Geleophysic_Dysplasia.html",
-    "num_phenotypes": 25,
+    "num_phenotypes": 48,
     "num_pathophysiology": 7,
     "num_genes": 3,
     "num_treatments": 5,
-    "causal_graph_edges": "48",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "53",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Generalized Anxiety Disorder",
@@ -261574,8 +261630,8 @@ window.searchData = [
     "num_pathophysiology": 11,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "15",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "21",
+    "causal_graph_longest_path": "9"
   },
   {
     "name": "Immunodeficiency 15A",
@@ -313649,8 +313705,8 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 5,
     "num_treatments": 4,
-    "causal_graph_edges": "9",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "13",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "MSI-High Endometrial Cancer",
@@ -324745,8 +324801,8 @@ window.searchData = [
     "num_pathophysiology": 11,
     "num_genes": 2,
     "num_treatments": 7,
-    "causal_graph_edges": "34",
-    "causal_graph_longest_path": "8"
+    "causal_graph_edges": "40",
+    "causal_graph_longest_path": "9"
   },
   {
     "name": "Mendelian Susceptibility To Mycobacterial Diseases Due To Complete IL12B Deficiency",
@@ -405716,8 +405772,8 @@ window.searchData = [
     "num_pathophysiology": 12,
     "num_genes": 16,
     "num_treatments": 15,
-    "causal_graph_edges": "21",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "26",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Polycythemia Vera",
@@ -513278,6 +513334,75 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Visceral Heterotaxy 4",
+    "disease_id": "MONDO:0013403",
+    "category": "Mendelian",
+    "parents": [
+      "Visceral Heterotaxy"
+    ],
+    "creation_date": "2026-12-16T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Visceral heterotaxy 4 (HTX4) is a left-right patterning disorder attributed to heterozygous missense variants in ACVR2B, which encodes the activin type IIB receptor through which the left-sided NODAL signal acts. The locus was proposed after mice lacking the receptor were found to have right isomerism with complex heart defects and spleen hypoplasia, and a screen of 126 people with left-right axis malformations found two missense variants, one of them (p.Arg40His, in the ligand-binding extracellular domain) in two unrelated individuals. p.Arg40His was later found in two more unrelated patients with heterotaxy and atrioventricular septal defects, both of whom inherited it from an unaffected mother. Reported patients have complex congenital heart disease with abnormal systemic venous return. Fewer than ten carriers have been reported, penetrance is incomplete, and no functional study of a human ACVR2B variant has been published, so the disease rests largely on the mouse phenotype and the rarity of the variants.",
+    "pathophysiology": [
+      "ACVR2B Missense Variant",
+      "Reduced Nodal Signalling Through ActRIIB",
+      "Right Isomerism by Loss of Left Identity"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "nodal signaling pathway",
+      "determination of left/right symmetry"
+    ],
+    "phenotypes": [
+      "Heterotaxy",
+      "Atrioventricular Septal Defect",
+      "Pulmonary Atresia",
+      "Transposition of the Great Arteries",
+      "Common Atrium",
+      "Interrupted Inferior Vena Cava",
+      "Bilateral Superior Vena Cava"
+    ],
+    "phenotype_categories": [
+      "Cardiovascular"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Growth"
+    ],
+    "phenotype_ids": [
+      "HP:0030853",
+      "HP:0006695",
+      "HP:0010882",
+      "HP:0001669",
+      "HP:0011565",
+      "HP:0011671",
+      "HP:0005301"
+    ],
+    "frequencies": [
+      "2/2",
+      "1/2"
+    ],
+    "genes": [
+      "ACVR2B"
+    ],
+    "treatments": [
+      "Congenital heart defect surgical palliation or repair",
+      "Genetic counseling"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Visceral_Heterotaxy_4.yaml",
+    "page_url": "../pages/disorders/Visceral_Heterotaxy_4.html",
+    "num_phenotypes": 7,
+    "num_pathophysiology": 3,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "12",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Visceral Heterotaxy 5",
     "disease_id": "MONDO:0700112",
     "category": "Mendelian",
@@ -528316,15 +528441,15 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4728,
+  "total_disorder_pages": 4729,
   "total_subtypes": 5800,
-  "total_disorders_and_subtypes": 10528,
-  "total_unique_evidence_sources": 72317,
-  "total_unique_publications": 67324,
+  "total_disorders_and_subtypes": 10529,
+  "total_unique_evidence_sources": 72330,
+  "total_unique_publications": 67337,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 327,
-  "total_pathographs": 4723,
-  "total_unique_pathological_events": 30800,
+  "total_pathographs": 4724,
+  "total_unique_pathological_events": 30802,
   "total_modules": 247,
   "total_research_reports": 4828,
   "total_classifications": 21,
