@@ -2092,6 +2092,15 @@ disease-model assertion to (#15395, epic #15394).
   `cache/mod_models/genotypes.csv`; commit the row with the entry. The label is
   the record's name with `<sup>x</sup>` written `<x>`, other markup removed, and
   the `[background:]` part dropped.
+- **That background rule is an MGI convention, and does not generalize.** Only
+  MGI writes `[background:] ...`, so only MGI labels lose their background to
+  normalization. ZFIN puts the background in parentheses — `mymk<cl201/cl201>
+  (AB)` — which survives untouched. The consequence runs opposite to the mouse
+  case and is worth knowing in each: for an MGI genotype the label cannot tell
+  two backgrounds apart, so the comparison belongs in `mapping_justification`;
+  for a ZFIN fish the label *does* distinguish them, and has to, because ZFIN
+  holds three separate records for the same *gla* `huh1` homozygote differing
+  only in whether `(AB/TU)` is recorded.
 - **A gene ID here is the error to watch for.** MGI and RGD use one ID space
   for genes and genotypes, so `MGI:1097716` (the Arx gene) is well-formed in
   this slot. `just check-model-mappings` (offline, in `just qc` and CI) checks
@@ -2101,6 +2110,53 @@ disease-model assertion to (#15395, epic #15394).
 
 Worked examples: `ADNP-Related_Syndrome`, `ARX-Related_Lissencephaly_and_Interneuronopathy`,
 `Acromesomelic_Dysplasia_Maroteaux_Type`.
+
+#### Finding the candidate record (zebrafish)
+
+The Monarch KG holds about 56,000 zebrafish fish records, so a gene does not
+narrow them — it returns the whole allelic series of a locus. **The publication
+does.** ZFIN records which fish a paper used, so restricting candidates to the
+fish ZFIN attributes to the paper the model already cites usually leaves one to
+three, and the remaining choice is a curator reading alleles.
+
+```bash
+just zfin-refresh                                      # pinned tables, data/zfin/MANIFEST.yaml
+just zfin-fish-candidates --pmid 28681861 --gene mymk  # the useful call
+```
+
+That call cuts 56,000 records to five: the `mymk<cl201/cl201> (AB)` mutant and
+the same paper's four morpholino arms. Choosing between *those* five is the
+curation.
+
+Four properties of the ZFIN data model decide most of the hard cases:
+
+- **ZFIN renames genes and alleles, keeping the published name only as an
+  alias.** A symbol straight out of a paper often resolves to nothing by
+  current name: `fam65b` is `ripor2`, `bbs3` is `arl6`, `ankrd26` is `aard`,
+  and the dkc1 paper's `elu8` allele is registered as `elu3`. The recipe
+  follows `aliases.txt` and says so when it does; by hand, a miss reads as
+  "ZFIN has no such gene" when the record is there under another name.
+- **A curated reagent is not a fish record.** ZFIN loads morpholinos and CRISPR
+  guides well ahead of the fish built from them, so a gene can carry six guides
+  from the model's own paper and still have nothing to map to. That is curation
+  lag, not a wrong gene; leave the mapping out and revisit after a later ZFIN
+  load. The recipe reports the reagents in that case so the two are not
+  confused.
+- **Morphants and F0 crispants are ordinary fish records** (`AB + MO1-mymk`,
+  `WT + CRISPR1-grwd1`), so knockdown models are in scope rather than a gap.
+- **Sharing a gene and a paper is not enough.** A paper usually reports several
+  arms, and ZFIN registers only some of them. `Thrombocytopenia_6` cites
+  PMID:26936507, to which ZFIN attributes exactly one fish — `la2Tg + MO3-src`,
+  right gene, right reporter line, same paper. It is still the wrong record:
+  `MO3-src` is a splice-blocking morpholino, the paper's knockdown arm, while
+  the dismech model is wild type injected with E525K mutant mRNA. ZFIN does not
+  register mRNA injections as affectors, so the right record does not exist.
+  Mapping it would have asserted the opposite perturbation under a citation
+  that looked exact. **Check the direction, not just the identity.**
+
+`narrowMatch` is the common case here rather than the exception, because ZFIN
+routinely records a genotype more fully than dismech does — a trans-heterozygote
+where the entry says `-/-`, or a second mutated gene the entry does not mention.
 
 ### Linking Environmental Factors into the Pathograph
 
