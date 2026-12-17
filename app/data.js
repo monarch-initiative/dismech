@@ -29714,7 +29714,7 @@ window.searchData = [
     "num_pathophysiology": 23,
     "num_genes": 40,
     "num_treatments": 11,
-    "causal_graph_edges": "82",
+    "causal_graph_edges": "91",
     "causal_graph_longest_path": "7"
   },
   {
@@ -38881,6 +38881,117 @@ window.searchData = [
     "num_treatments": 1,
     "causal_graph_edges": "11",
     "causal_graph_longest_path": "4"
+  },
+  {
+    "name": "Ataxia-Telangiectasia-Like Disorder 1",
+    "disease_id": "MONDO:0024557",
+    "category": "Mendelian",
+    "parents": [
+      "DNA Repair Disorder",
+      "Autosomal Recessive Cerebellar Ataxia"
+    ],
+    "creation_date": "2026-12-17T12:15:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Ataxia-telangiectasia-like disorder 1 (ATLD1) is an autosomal recessive DNA double-strand break response disorder caused by biallelic hypomorphic variants in MRE11, the nuclease subunit of the MRE11-RAD50-NBS1 (MRN) complex. It presents in childhood with slowly progressive cerebellar ataxia, oculomotor apraxia and cerebellar atrophy, together with cellular hypersensitivity to ionising radiation. The clinical picture resembles ataxia-telangiectasia but with later onset and slower progression, and the extra-neurological hallmarks of A-T (telangiectasia, raised alpha-fetoprotein, immunodeficiency) are absent.\nThe resemblance to A-T has a mechanistic basis: functional MRN is required to activate the ATM kinase after a double-strand break, so most ATLD alleles reduce ATM signalling. The alleles must be hypomorphic because MRN is essential, yet one family homozygous for a splice-disrupting variant had no detectable MRE11, so how much residual function is required is not settled. Expression varies between families: some patients have microcephaly approaching the Nijmegen breakage syndrome picture, and two siblings carrying an MRE11 splice allele died of lung adenocarcinoma in childhood, while the large Saudi W210C cohort was tumour-free. Fewer than thirty patients are described.",
+    "pathophysiology": [
+      "Biallelic Hypomorphic MRE11 Variants",
+      "Reduced MRN Complex Integrity",
+      "Defective ATM Activation",
+      "Defective DNA Damage Checkpoint Signaling",
+      "Impaired Double-Strand Break Repair",
+      "Ionizing Radiation Hypersensitivity",
+      "Chromosomal Instability",
+      "Cerebellar Neurodegeneration"
+    ],
+    "cell_types": [
+      "cerebellar granule cell",
+      "Purkinje cell"
+    ],
+    "cell_type_ids": [
+      "CL:0001031",
+      "CL:0000121"
+    ],
+    "biological_processes": [
+      "signal transduction in response to DNA damage",
+      "DNA damage checkpoint signaling",
+      "double-strand break repair"
+    ],
+    "phenotypes": [
+      "Progressive cerebellar ataxia",
+      "Oculomotor apraxia",
+      "Cerebellar atrophy",
+      "Abnormal saccadic eye movements",
+      "Hypermetric saccades",
+      "Nystagmus",
+      "Dysarthria",
+      "Dystonia",
+      "Peripheral axonal neuropathy",
+      "Microcephaly",
+      "Intellectual disability",
+      "Myoclonus",
+      "Lung adenocarcinoma",
+      "Hypergonadotropic hypogonadism",
+      "Hypersegmentation of neutrophil nuclei"
+    ],
+    "phenotype_categories": [
+      "Neurological",
+      "Ocular",
+      "Neoplasm",
+      "Endocrine",
+      "Hematologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Endocrine",
+      "Eye",
+      "Genitourinary",
+      "Head and Neck",
+      "Immune",
+      "Musculoskeletal",
+      "Neoplasm",
+      "Nervous System",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0002073",
+      "HP:0000657",
+      "HP:0001272",
+      "HP:0000570",
+      "HP:0007338",
+      "HP:0000639",
+      "HP:0001260",
+      "HP:0001332",
+      "HP:0003477",
+      "HP:0000252",
+      "HP:0001249",
+      "HP:0001336",
+      "HP:0030078",
+      "HP:0000815",
+      "HP:0004821"
+    ],
+    "frequencies": [
+      "10/10",
+      "2/2",
+      "3/8",
+      "4/8",
+      "1 patient",
+      "2 patients (1 family)"
+    ],
+    "genes": [
+      "MRE11"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Ataxia-Telangiectasia-Like_Disorder_1.yaml",
+    "page_url": "../pages/disorders/Ataxia-Telangiectasia-Like_Disorder_1.html",
+    "num_phenotypes": 15,
+    "num_pathophysiology": 8,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "19",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Ataxia-Telangiectasia-Like Disorder 2",
@@ -105548,10 +105659,29 @@ window.searchData = [
       "HNPP"
     ],
     "description": "Charcot-Marie-Tooth disease (CMT) is the most common inherited disorder of the peripheral nervous system, with a prevalence of roughly 1 in 2,500. CMT is genetically and pathologically heterogeneous, with over 100 causative genes identified. This is the umbrella classification entry for the CMT family; the detailed pathophysiology is curated in two mechanism-coherent compartment entries that cleave the CMT pathograph at its natural seam \u2014 the primary cellular lesion. The demyelinating / Schwann-cell compartment (Charcot-Marie-Tooth disease type 1; PMP22, MPZ, GJB1) and the axonal / neuronal compartment (Charcot-Marie-Tooth disease type 2; MFN2, RAB7A, NEFL, GARS1, SORD) each hold gene-level mechanisms that converge on a single shared terminal node \u2014 length-dependent distal axonal degeneration \u2014 which produces the uniform clinical phenotype of slowly progressive distal weakness and atrophy, sensory loss, foot deformity (pes cavus, hammer toes), and depressed deep tendon reflexes regardless of the upstream gene. Inheritance can be autosomal dominant (most CMT1, CMT2), autosomal recessive (CMT4), or X-linked (CMTX). The single most common subtype is CMT1A, a 1.4 Mb duplication of chromosome 17p11.2 containing PMP22. Hereditary neuropathy with liability to pressure palsies (HNPP), allelic to CMT1A but caused by the reciprocal PMP22 deletion, is curated separately because its terminal node differs (focal, reversible, compression-sensitive conduction block rather than dying-back degeneration). The has_subtypes rows below are pointer subtypes: each names the entry that curates that branch in full (type 1, type 2, type 4, X-linked, intermediate, and HNPP), so the OMIM members of the series are reached through those entries' own subtype rows. Gene-defined numbered subtypes are curated as has_subtypes rows on the compartment entry whose primary lesion they share rather than on this umbrella, so that each gene reaches the demyelinating or axonal mechanism it acts through: FBLN5 (CMT1H) and ITPR3 (CMT1J) sit on the type 1 entry, and CADM3 (CMT2FF), JAG1 (CMT2HH), SLC12A6 (CMT2II), ARHGAP19 (CMT2KK), DARS2 (CMT2LL) and COX18 (CMT2MM) on the type 2 entry, alongside the MFN2 allelic and phenotypic variants CMT2A2B and HMSN VIA.",
-    "pathophysiology": [],
-    "cell_types": [],
-    "cell_type_ids": [],
-    "biological_processes": [],
+    "pathophysiology": [
+      "PMP22 Gene Dosage Imbalance",
+      "Schwann Cell Demyelination",
+      "MFN2 Mitofusin Dysfunction",
+      "Impaired Axonal Mitochondrial Transport",
+      "Length-Dependent Axonal Degeneration",
+      "Imbalance Between Antagonist Foot Muscles"
+    ],
+    "cell_types": [
+      "myelinating Schwann cell",
+      "peripheral sensory neuron",
+      "peripheral motor neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0000218",
+      "CL:0000101",
+      "CL:0000100"
+    ],
+    "biological_processes": [
+      "peripheral nerve myelination",
+      "mitochondrial fusion",
+      "axonal transport of mitochondria"
+    ],
     "phenotypes": [
       "Distal Muscle Weakness",
       "Pes Cavus",
@@ -105609,11 +105739,11 @@ window.searchData = [
     "source_file": "Charcot-Marie-Tooth_Disease.yaml",
     "page_url": "../pages/disorders/Charcot-Marie-Tooth_Disease.html",
     "num_phenotypes": 9,
-    "num_pathophysiology": 0,
+    "num_pathophysiology": 6,
     "num_genes": 4,
     "num_treatments": 7,
-    "causal_graph_edges": "0",
-    "causal_graph_longest_path": "0"
+    "causal_graph_edges": "12",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Charcot-Marie-Tooth Disease, Axonal, Autosomal Recessive, Type 2A2B",
@@ -149787,7 +149917,7 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "28",
+    "causal_graph_edges": "35",
     "causal_graph_longest_path": "7"
   },
   {
@@ -160257,7 +160387,7 @@ window.searchData = [
     "num_pathophysiology": 17,
     "num_genes": 2,
     "num_treatments": 11,
-    "causal_graph_edges": "42",
+    "causal_graph_edges": "55",
     "causal_graph_longest_path": "8"
   },
   {
@@ -208205,6 +208335,116 @@ window.searchData = [
     "causal_graph_longest_path": "7"
   },
   {
+    "name": "GRACILE Syndrome",
+    "disease_id": "MONDO:0011308",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-17T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "GRACILE syndrome (growth restriction, aminoaciduria, cholestasis, iron overload, lactic acidosis and early death) is an autosomal recessive neonatal mitochondrial disease of the Finnish disease heritage, caused in Finnish patients by homozygosity for the BCS1L founder missense variant c.232A>G (p.Ser78Gly). BCS1L is the inner-membrane chaperone that inserts the Rieske iron-sulfur protein into complex III. Affected infants are severely growth-restricted at birth, develop profound lactic acidosis within the first day, Fanconi-type aminoaciduria, cholestasis and iron overload with hepatic haemosiderosis, raised ferritin, low transferrin and raised transferrin saturation, and die in the neonatal period or within the first four months. Neurological signs and dysmorphism are characteristically absent. Complex III activity was normal in the first patients studied but is reduced in liver, kidney and heart. Rare non-Finnish infants with the same clinical picture carry other biallelic BCS1L variants. GRACILE is the severe end of the BCS1L spectrum; the milder allelic disorders are curated separately as BCS1L-related mitochondrial complex III deficiency and Bjornstad syndrome. There is no specific treatment.",
+    "pathophysiology": [
+      "BCS1L Loss of Function",
+      "Failed Rieske Iron-Sulfur Protein Incorporation into Complex III",
+      "Tissue-Selective Complex III Deficiency",
+      "Systemic Lactate Accumulation",
+      "Proximal Tubular Epithelial Dysfunction",
+      "Mitochondrial Hepatopathy",
+      "Hepatic and Systemic Iron Overload"
+    ],
+    "cell_types": [
+      "epithelial cell of proximal tubule",
+      "hepatocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0002306",
+      "CL:0000182"
+    ],
+    "biological_processes": [
+      "mitochondrial respiratory chain complex III assembly",
+      "mitochondrial electron transport, ubiquinol to cytochrome c"
+    ],
+    "phenotypes": [
+      "Fetal growth restriction",
+      "Lactic acidosis",
+      "Generalized aminoaciduria",
+      "Renal Fanconi syndrome",
+      "Failure to thrive",
+      "Cholestasis",
+      "Conjugated hyperbilirubinemia",
+      "Hypoglycemia",
+      "Cirrhosis",
+      "Elevated hepatic iron concentration",
+      "Hepatic reticuloendothelial system cell iron deposition",
+      "Increased circulating ferritin concentration",
+      "Elevated transferrin saturation",
+      "Decreased circulating transferrin concentration",
+      "Medullary nephrocalcinosis",
+      "Pancreatic fibrosis"
+    ],
+    "phenotype_categories": [
+      "Growth",
+      "Metabolism/Homeostasis",
+      "Genitourinary",
+      "Digestive",
+      "Laboratory"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Genitourinary",
+      "Growth",
+      "Metabolism"
+    ],
+    "phenotype_ids": [
+      "HP:0001511",
+      "HP:0003128",
+      "HP:0002909",
+      "HP:0001994",
+      "HP:0001508",
+      "HP:0001396",
+      "HP:0002908",
+      "HP:0001943",
+      "HP:0001394",
+      "HP:0012465",
+      "HP:6000713",
+      "HP:0003281",
+      "HP:0012463",
+      "HP:0032387",
+      "HP:0012408",
+      "HP:0100732"
+    ],
+    "frequencies": [
+      "17/17",
+      "17/17 autopsy livers",
+      "9/17 autopsies",
+      "4/4 tested",
+      "13/16 kidneys",
+      "13/14"
+    ],
+    "genes": [
+      "BCS1L"
+    ],
+    "treatments": [
+      "Supportive Care",
+      "Apotransferrin and Exchange Transfusion",
+      "Liver-Directed BCS1L Gene Replacement (preclinical)",
+      "Ketogenic Diet (preclinical)"
+    ],
+    "environmental": [],
+    "biochemical": [
+      "Blood lactate",
+      "Complex III enzyme activity"
+    ],
+    "source_file": "GRACILE_Syndrome.yaml",
+    "page_url": "../pages/disorders/GRACILE_Syndrome.html",
+    "num_phenotypes": 16,
+    "num_pathophysiology": 7,
+    "num_genes": 1,
+    "num_treatments": 4,
+    "causal_graph_edges": "26",
+    "causal_graph_longest_path": "6"
+  },
+  {
     "name": "GRHL3-related Orofacial Clefting",
     "disease_id": "MONDO:0100579",
     "category": "Mendelian",
@@ -226472,6 +226712,118 @@ window.searchData = [
     "num_treatments": 3,
     "causal_graph_edges": "24",
     "causal_graph_longest_path": "7"
+  },
+  {
+    "name": "Hawkinsinuria",
+    "disease_id": "MONDO:0007700",
+    "category": "Mendelian",
+    "parents": [
+      "Disorder of Tyrosine Metabolism",
+      "Inborn Error of Metabolism"
+    ],
+    "creation_date": "2026-12-17T11:20:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Hawkinsinuria is an ultra-rare autosomal dominant inborn error of tyrosine catabolism caused by particular heterozygous missense variants in HPD, the gene for 4-hydroxyphenylpyruvate dioxygenase (HPPD). It is named after hawkinsin, a cysteine-conjugated cyclohexenyl acetic acid that affected people excrete in urine throughout life. Infants are usually well while breast-fed and develop metabolic acidosis, failure to thrive, vomiting, diarrhoea and fine, sparse hair around weaning onto higher-protein feeds, with mild hypertyrosinaemia, tyrosyluria, quinolacetic aciduria and pyroglutamic (5-oxoprolin-)uria. The infantile illness resolves towards the end of the first year, while hawkinsin excretion persists, and older patients add 4-hydroxycyclohexylacetic acid to their urine. Most adults are asymptomatic; some are found only by newborn screening for raised tyrosine or by family testing.\nThe same gene causes autosomal recessive tyrosinemia type III, a separate disease with a different mechanism. In tyrosinemia type III, biallelic loss-of-function alleles abolish homogentisate formation. In hawkinsinuria a single altered allele gives an enzyme that still turns substrate over but fails to complete the rearrangement to homogentisate, releasing a reactive intermediate (quinolacetic acid or an epoxide-derived oxepinone) that is trapped by glutathione or cysteine to form hawkinsin. This has been shown for the p.Asn241Ser enzyme, which is highly active and uncoupled, which explains dominance. The commonest reported allele, p.Ala33Thr, destabilises the protein but still couples in vitro, and has been described as benign, so how it produces the disease is unsettled. Consumption of glutathione by the reactive intermediate is thought to drive the infantile illness: patients excrete large amounts of pyroglutamic acid, and N-acetyl-L-cysteine restored growth in affected twins. ClinGen rates the HPD to autosomal dominant hawkinsinuria relationship as Limited.",
+    "pathophysiology": [
+      "Heterozygous HPD Missense Variant",
+      "Uncoupled HPPD Turnover",
+      "Reduced Homogentisate Formation",
+      "Thiol Conjugation to Hawkinsin",
+      "Glutathione Depletion"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "tyrosine catabolism",
+      "glutathione metabolism"
+    ],
+    "phenotypes": [
+      "Hawkinsinuria",
+      "Metabolic acidosis",
+      "Renal tubular acidosis",
+      "Failure to thrive",
+      "Growth delay",
+      "Hypertyrosinemia",
+      "4-Hydroxyphenylpyruvic aciduria",
+      "Increased level of L-pyroglutamic acid in urine",
+      "Vomiting",
+      "Diarrhea",
+      "Fine hair",
+      "Sparse hair",
+      "Edema",
+      "Neurodevelopmental delay",
+      "Hypoglycemia",
+      "Hypophosphatemia",
+      "Hyperlipidemia",
+      "Anemia",
+      "Conjugated hyperbilirubinemia",
+      "Hepatomegaly",
+      "Pallor"
+    ],
+    "phenotype_categories": [
+      "Biochemical",
+      "Metabolic",
+      "Renal",
+      "Growth",
+      "Gastrointestinal",
+      "Integument",
+      "Cardiovascular",
+      "Neurological",
+      "Hematologic",
+      "Hepatic"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Digestive",
+      "Genitourinary",
+      "Growth",
+      "Integument",
+      "Metabolism",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0034457",
+      "HP:0001942",
+      "HP:0001947",
+      "HP:0001508",
+      "HP:0001510",
+      "HP:0003231",
+      "HP:0003161",
+      "HP:0410132",
+      "HP:0002013",
+      "HP:0002014",
+      "HP:0002213",
+      "HP:0008070",
+      "HP:0000969",
+      "HP:0012758",
+      "HP:0001943",
+      "HP:0002148",
+      "HP:0003077",
+      "HP:0001903",
+      "HP:0002908",
+      "HP:0002240",
+      "HP:0000980"
+    ],
+    "frequencies": [],
+    "genes": [
+      "HPD"
+    ],
+    "treatments": [
+      "Dietary tyrosine and phenylalanine restriction",
+      "Ascorbic acid supplementation",
+      "N-acetyl-L-cysteine"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Hawkinsinuria.yaml",
+    "page_url": "../pages/disorders/Hawkinsinuria.html",
+    "num_phenotypes": 21,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 3,
+    "causal_graph_edges": "12",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Hearing Loss Autosomal Dominant 34 With or Without Inflammation",
@@ -251849,8 +252201,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "38",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "41",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Hypophosphatemic Nephrolithiasis/Osteoporosis",
@@ -261640,7 +261992,8 @@ window.searchData = [
       "TNF"
     ],
     "treatments": [
-      "Standard Antituberculous Chemotherapy"
+      "Standard Antituberculous Chemotherapy",
+      "Targeted Antimicrobial Therapy for Listeriosis"
     ],
     "environmental": [
       "Exposure to Mycobacterium tuberculosis"
@@ -261651,9 +262004,9 @@ window.searchData = [
     "num_phenotypes": 2,
     "num_pathophysiology": 5,
     "num_genes": 1,
-    "num_treatments": 1,
-    "causal_graph_edges": "11",
-    "causal_graph_longest_path": "4"
+    "num_treatments": 2,
+    "causal_graph_edges": "13",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Immunodeficiency 128",
@@ -272846,8 +273199,8 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "27",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "34",
+    "causal_graph_longest_path": "9"
   },
   {
     "name": "MARK2-Related Intellectual Developmental Disorder",
@@ -303210,7 +303563,8 @@ window.searchData = [
       "Katanin p80 Deficiency in Dividing Neural Progenitors",
       "ARP2/3 De-repression from \u03b1N-Catenin Loss",
       "Neuronal Overmigration Across the Pial Boundary",
-      "ARX-Dependent Interneuron Tangential Migration Failure"
+      "ARX-Dependent Interneuron Tangential Migration Failure",
+      "Midline Commissural Axon Crossing Failure"
     ],
     "cell_types": [
       "migrating cortical neuron",
@@ -303239,7 +303593,8 @@ window.searchData = [
       "microtubule severing",
       "Arp2/3 complex-mediated actin nucleation",
       "actin filament branching",
-      "cerebral cortex radial glia-guided migration"
+      "cerebral cortex radial glia-guided migration",
+      "commissural axon midline crossing"
     ],
     "phenotypes": [
       "Lissencephaly",
@@ -303334,10 +303689,10 @@ window.searchData = [
     "source_file": "Lissencephaly_Spectrum_Disorders.yaml",
     "page_url": "../pages/disorders/Lissencephaly_Spectrum_Disorders.html",
     "num_phenotypes": 23,
-    "num_pathophysiology": 12,
+    "num_pathophysiology": 13,
     "num_genes": 12,
     "num_treatments": 6,
-    "causal_graph_edges": "29",
+    "causal_graph_edges": "36",
     "causal_graph_longest_path": "6"
   },
   {
@@ -352946,6 +353301,102 @@ window.searchData = [
     "num_treatments": 9,
     "causal_graph_edges": "30",
     "causal_graph_longest_path": "5"
+  },
+  {
+    "name": "Naegeli-Franceschetti-Jadassohn Syndrome",
+    "disease_id": "MONDO:0008059",
+    "category": "Mendelian",
+    "parents": [
+      "ectodermal dysplasia",
+      "autosomal dominant disease"
+    ],
+    "creation_date": "2026-12-17T12:10:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Naegeli-Franceschetti-Jadassohn syndrome (NFJS) is a very rare autosomal dominant ectodermal dysplasia marked by reticulate hyperpigmentation that appears in early childhood and fades after puberty, absent dermatoglyphics, hypohidrosis, palmoplantar keratoderma, nail dystrophy and dental enamel defects that lead to early tooth loss. It is caused by heterozygous nonsense or frameshift variants in the part of KRT14 that encodes the nonhelical head (E1/V1) domain, which act by keratin 14 haploinsufficiency rather than by the dominant-negative rod-domain mechanism of KRT14 epidermolysis bullosa simplex. Reduced keratin 14 increases keratinocyte susceptibility to TNF-alpha induced apoptosis in cell culture, and patient skin shows increased apoptosis in the basal layer. NFJS is allelic with dermatopathia pigmentosa reticularis, from which it is separated by fading pigmentation, dental involvement and the absence of alopecia.",
+    "pathophysiology": [
+      "KRT14 Head Domain Truncating Variant",
+      "Keratin 14 Haploinsufficiency",
+      "Increased Basal Keratinocyte Apoptosis",
+      "Basal Layer Degeneration and Pigment Incontinence",
+      "Defective Dermatoglyphic and Sweat Gland Ontogenesis"
+    ],
+    "cell_types": [
+      "basal cell of epidermis",
+      "melanophage"
+    ],
+    "cell_type_ids": [
+      "CL:0002187",
+      "CL:0002060"
+    ],
+    "biological_processes": [
+      "keratinocyte apoptotic process",
+      "cellular response to tumor necrosis factor",
+      "sweat gland development"
+    ],
+    "phenotypes": [
+      "Reticulate hyperpigmentation",
+      "Adermatoglyphia",
+      "Hypohidrosis",
+      "Heat intolerance",
+      "Palmoplantar keratoderma",
+      "Punctate palmoplantar hyperkeratosis",
+      "Nail dystrophy",
+      "Malalignment of the great toenail",
+      "Dental enamel defects",
+      "Carious teeth",
+      "Premature loss of permanent teeth",
+      "Neonatal skin blistering"
+    ],
+    "phenotype_categories": [
+      "Dermatologic",
+      "Constitutional",
+      "Dental"
+    ],
+    "phenotype_hpo_categories": [
+      "Head and Neck",
+      "Integument",
+      "Limbs",
+      "Metabolism",
+      "Musculoskeletal"
+    ],
+    "phenotype_ids": [
+      "HP:0007588",
+      "HP:0007455",
+      "HP:0000966",
+      "HP:0002046",
+      "HP:0000982",
+      "HP:0007530",
+      "HP:0008404",
+      "HP:0031282",
+      "HP:0000682",
+      "HP:0000670",
+      "HP:0006357",
+      "HP:0008066"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT"
+    ],
+    "genes": [
+      "KRT14"
+    ],
+    "treatments": [
+      "Heat avoidance and hydration",
+      "Dental care",
+      "Topical emollients",
+      "Doxycycline (proposed, untested)"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Naegeli-Franceschetti-Jadassohn_Syndrome.yaml",
+    "page_url": "../pages/disorders/Naegeli-Franceschetti-Jadassohn_Syndrome.html",
+    "num_phenotypes": 12,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 4,
+    "causal_graph_edges": "17",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Nager Acrofacial Dysostosis",
@@ -529707,17 +530158,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4741,
+  "total_disorder_pages": 4745,
   "total_subtypes": 5809,
-  "total_disorders_and_subtypes": 10550,
-  "total_unique_evidence_sources": 72465,
-  "total_unique_publications": 67468,
+  "total_disorders_and_subtypes": 10554,
+  "total_unique_evidence_sources": 72540,
+  "total_unique_publications": 67542,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 327,
-  "total_pathographs": 4736,
-  "total_unique_pathological_events": 30859,
+  "total_pathographs": 4741,
+  "total_unique_pathological_events": 30878,
   "total_modules": 247,
-  "total_research_reports": 4837,
+  "total_research_reports": 4841,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 275
