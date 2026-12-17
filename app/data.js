@@ -54431,6 +54431,102 @@ window.searchData = [
     "causal_graph_longest_path": "8"
   },
   {
+    "name": "Autosomal Recessive Persistent Hyperplastic Primary Vitreous",
+    "disease_id": "MONDO:0009097",
+    "category": "Mendelian",
+    "parents": [
+      "Persistent Fetal Vasculature"
+    ],
+    "creation_date": "2026-12-17T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Autosomal recessive persistent hyperplastic primary vitreous (PHPVAR), also described as nonsyndromic congenital retinal nonattachment (NCRNA), is a congenital blinding disorder caused by biallelic loss of ATOH7, the bHLH transcription factor that gives retinal progenitors competence to become retinal ganglion cells. Without ganglion cells there is no optic nerve, and without the ganglion-cell signals that pattern the intrinsic retinal vasculature the retina is not vascularized normally and the fetal hyaloid vessels fail to regress. Affected children are blind from birth with nystagmus, leukocoria from a retrolental fibrovascular mass, retinal detachment or nonattachment, microphthalmia, absent or hypoplastic optic nerves, and later corneal opacification. Causal alleles include coding variants in the bHLH domain and a deletion of a remote ATOH7 enhancer that is a founder allele in a Kurdish population in North Khorasan, Iran. ATOH7 disease overlaps clinically with severe familial exudative vitreoretinopathy.",
+    "pathophysiology": [
+      "ATOH7 Loss of Function",
+      "Retinal Ganglion Cell and Optic Nerve Agenesis",
+      "Failure of Retinal Vascularization and Hyaloid Regression"
+    ],
+    "cell_types": [
+      "retinal ganglion cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000740"
+    ],
+    "biological_processes": [
+      "optic nerve development",
+      "hyaloid vascular plexus regression",
+      "retinal blood vessel morphogenesis"
+    ],
+    "phenotypes": [
+      "Congenital blindness",
+      "Absent pupillary light reflex",
+      "Nystagmus",
+      "Leukocoria",
+      "Esotropia",
+      "Remnants of the hyaloid vascular system",
+      "Retinal nonattachment",
+      "Retinal fold",
+      "Familial exudative vitreoretinopathy-like peripheral vasculature",
+      "Optic nerve aplasia",
+      "Optic nerve hypoplasia",
+      "Hypoplasia of the fovea",
+      "Microphthalmia",
+      "Microcornea",
+      "Corneal opacity",
+      "Band keratopathy",
+      "Anterior chamber synechiae",
+      "Developmental cataract"
+    ],
+    "phenotype_categories": [
+      "Ophthalmologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Eye",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0007875",
+      "HP:0007695",
+      "HP:0012043",
+      "HP:0000555",
+      "HP:0000565",
+      "HP:0007968",
+      "HP:0007899",
+      "HP:0008052",
+      "HP:0008046",
+      "HP:0012521",
+      "HP:0000609",
+      "HP:0007750",
+      "HP:0000568",
+      "HP:0000482",
+      "HP:0007957",
+      "HP:0000585",
+      "HP:0011483",
+      "HP:0000519"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "ATOH7"
+    ],
+    "treatments": [
+      "Genetic Counseling"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Autosomal_Recessive_Persistent_Hyperplastic_Primary_Vitreous.yaml",
+    "page_url": "../pages/disorders/Autosomal_Recessive_Persistent_Hyperplastic_Primary_Vitreous.html",
+    "num_phenotypes": 18,
+    "num_pathophysiology": 3,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "15",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Autosomal Recessive Primary Microcephaly",
     "disease_id": "MONDO:0016660",
     "category": "Mendelian",
@@ -107097,7 +107193,8 @@ window.searchData = [
       "Physical and Occupational Therapy",
       "Orthotic Bracing",
       "Genetic Counseling",
-      "PXT3003"
+      "PXT3003",
+      "Allogeneic Wharton's jelly-derived mesenchymal stromal cells"
     ],
     "environmental": [],
     "biochemical": [],
@@ -107106,8 +107203,8 @@ window.searchData = [
     "num_phenotypes": 6,
     "num_pathophysiology": 9,
     "num_genes": 8,
-    "num_treatments": 4,
-    "causal_graph_edges": "23",
+    "num_treatments": 5,
+    "causal_graph_edges": "24",
     "causal_graph_longest_path": "3"
   },
   {
@@ -201034,7 +201131,9 @@ window.searchData = [
       "CL:0000653",
       "CL:0000540"
     ],
-    "biological_processes": [],
+    "biological_processes": [
+      "protein localization to nuclear body"
+    ],
     "phenotypes": [
       "Focal Segmental Glomerulosclerosis",
       "Diffuse Mesangial Sclerosis",
@@ -201095,7 +201194,7 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "18",
+    "causal_graph_edges": "21",
     "causal_graph_longest_path": "5"
   },
   {
@@ -269396,7 +269495,7 @@ window.searchData = [
     "num_pathophysiology": 3,
     "num_genes": 0,
     "num_treatments": 1,
-    "causal_graph_edges": "9",
+    "causal_graph_edges": "10",
     "causal_graph_longest_path": "3"
   },
   {
@@ -342580,6 +342679,9 @@ window.searchData = [
       "Left ventricular hypertrophy",
       "Facial triangularity",
       "Scaphocephaly",
+      "Retruded and short upper jaw",
+      "Mandibular retrognathia",
+      "Dental crowding",
       "Hepatomegaly",
       "Yellowish dots in ocular fundi",
       "Fibrous dysplasia of long bones",
@@ -342630,6 +342732,9 @@ window.searchData = [
       "HP:0001712",
       "HP:0000325",
       "HP:0000268",
+      "HP:0011800",
+      "HP:0000278",
+      "HP:0000678",
       "HP:0002240",
       "HP:0000610",
       "HP:0010734",
@@ -342664,11 +342769,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Mulibrey_Nanism.yaml",
     "page_url": "../pages/disorders/Mulibrey_Nanism.html",
-    "num_phenotypes": 21,
+    "num_phenotypes": 24,
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "25",
+    "causal_graph_edges": "27",
     "causal_graph_longest_path": "3"
   },
   {
@@ -401075,6 +401180,101 @@ window.searchData = [
     "num_treatments": 5,
     "causal_graph_edges": "66",
     "causal_graph_longest_path": "7"
+  },
+  {
+    "name": "Persistent Fetal Vasculature",
+    "disease_id": "MONDO:0019631",
+    "category": "Congenital",
+    "parents": [
+      "Ophthalmological Disease",
+      "Congenital eye malformation"
+    ],
+    "creation_date": "2026-12-17T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [
+      "Sporadic",
+      "Autosomal recessive",
+      "Autosomal dominant"
+    ],
+    "description": "Persistent fetal vasculature (PFV), previously called persistent hyperplastic primary vitreous (PHPV), is a congenital malformation of the eye in which the fetal hyaloid vascular system and primary vitreous fail to regress. A vascular stalk persists between the optic disc and the back of the lens, and a retrolental fibrovascular membrane can contract onto the lens, ciliary processes and retina. It is classified as anterior, posterior or combined by where the remnants lie. Most cases are sporadic and unilateral, and present in infancy with leukocoria, a small eye, cataract or strabismus; the complications are glaucoma, retinal detachment, hemorrhage and phthisis. Rare familial forms segregate as autosomal recessive (ATOH7) or autosomal dominant traits, and PFV also occurs in several syndromes and with Norrin-pathway genes. Treatment is surgical (lensectomy and vitrectomy) followed by amblyopia management.",
+    "pathophysiology": [
+      "Impaired Programmed Hyaloid Regression Signalling",
+      "Failure of Hyaloid Vascular Regression",
+      "Retrolental Fibrovascular Membrane Traction"
+    ],
+    "cell_types": [
+      "macrophage",
+      "hyaloid vascular endothelial cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000235",
+      "CL:0000115"
+    ],
+    "biological_processes": [
+      "endothelial cell apoptotic process",
+      "hyaloid vascular plexus regression"
+    ],
+    "phenotypes": [
+      "Remnants of the hyaloid vascular system",
+      "Leukocoria",
+      "Microphthalmia",
+      "Developmental cataract",
+      "Strabismus",
+      "Shallow anterior chamber",
+      "Glaucoma",
+      "Retinal fold",
+      "Tractional retinal detachment",
+      "Optic nerve hypoplasia",
+      "Vitreous hemorrhage",
+      "Phthisis bulbi",
+      "Amblyopia"
+    ],
+    "phenotype_categories": [
+      "Ophthalmologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Eye",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0007968",
+      "HP:0000555",
+      "HP:0000568",
+      "HP:0000519",
+      "HP:0000486",
+      "HP:0000594",
+      "HP:0000501",
+      "HP:0008052",
+      "HP:0007917",
+      "HP:0000609",
+      "HP:0007902",
+      "HP:0000667",
+      "HP:0000646"
+    ],
+    "frequencies": [
+      "OBLIGATE",
+      "FREQUENT",
+      "VERY_FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [],
+    "treatments": [
+      "Lensectomy and Vitrectomy",
+      "Intraocular Lens Implantation",
+      "Amblyopia Management"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Persistent_Fetal_Vasculature.yaml",
+    "page_url": "../pages/disorders/Persistent_Fetal_Vasculature.html",
+    "num_phenotypes": 13,
+    "num_pathophysiology": 3,
+    "num_genes": 0,
+    "num_treatments": 3,
+    "causal_graph_edges": "17",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Persistent Mullerian Duct Syndrome",
@@ -472067,7 +472267,7 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 2,
     "num_treatments": 2,
-    "causal_graph_edges": "9",
+    "causal_graph_edges": "13",
     "causal_graph_longest_path": "4"
   },
   {
@@ -530158,17 +530358,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4745,
-  "total_subtypes": 5809,
-  "total_disorders_and_subtypes": 10554,
-  "total_unique_evidence_sources": 72540,
-  "total_unique_publications": 67542,
+  "total_disorder_pages": 4747,
+  "total_subtypes": 5812,
+  "total_disorders_and_subtypes": 10559,
+  "total_unique_evidence_sources": 72568,
+  "total_unique_publications": 67570,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 327,
-  "total_pathographs": 4741,
-  "total_unique_pathological_events": 30878,
+  "total_pathographs": 4743,
+  "total_unique_pathological_events": 30884,
   "total_modules": 247,
-  "total_research_reports": 4841,
+  "total_research_reports": 4843,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 275
