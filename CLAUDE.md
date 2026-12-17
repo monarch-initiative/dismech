@@ -1155,6 +1155,46 @@ happen in the other four `BARE_TARGET_SLOTS` (`phenotypes[].sequelae`,
 `downstream`-only gate above and still surface only through
 `just check-causal-targets`' report.
 
+### Every Pathograph Downstream Edge Needs Its Own Evidence (dismech#21833)
+
+A `pathophysiology[].downstream[]` entry is a `CausalEdge` — a causal step
+from one mechanism node to another, or to a phenotype — and it must carry at
+least one edge-level `evidence` item, not just the parent node's description
+or node-level evidence. A corpus-wide scan (item 319) found 49.8% of 80,575
+downstream edges cited nothing at all, across 3,246 entries, and the share is
+*rising* in newer entries (12% in 2025 H1 vs. 54% in 2026 H2) — the KB was
+getting less evidenced over time, not more.
+
+```bash
+just check-causal-edge-evidence                      # gate (ungated, whole-KB, in `just qc`)
+just check-causal-edge-evidence kb/disorders/Asthma.yaml
+just list-causal-edge-evidence                        # full census, exit 0
+just update-causal-edge-evidence-baseline             # only ever to SHRINK
+```
+
+**Not a schema constraint, deliberately.** `evidence` could carry
+`minimum_cardinality: 1` scoped to `CausalEdge` alone with no effect on any
+other class reusing the slot (`between_genes` is the existing precedent for a
+cardinality override scoped to one class) — but `linkml-validate` has no
+notion of a grandfathered record, so that would fail `just validate` on most
+existing disorder files and `just qc`'s whole-KB schema pass on every PR
+regardless of what it touches. So the rule is enforced the same way
+`check-causal-targets` enforces bare-name target resolution: an ungated,
+whole-KB, offline ratchet. The pre-existing backlog is grandfathered in
+`tests/causal_edge_evidence_baseline.txt` (shrink-only); a downstream edge not
+already in that file, including every edge in a brand-new disorder file, fails
+the guard with no exemption.
+
+**This does not relax when evidence is required or what counts as it.** The
+usual evidence-item rules still apply in full — exact-quote `snippet`,
+`evidence_source` classifying the cited study, a real resolvable `reference`
+— this only adds that the `evidence` list on a `CausalEdge` may not be empty.
+Backfilling the grandfathered backlog is ordinary curation, not a special
+project: adding a missing edge citation while wiring or reviewing an entry
+(as the phenotype-wiring and series-curation work already in flight routinely
+does) shrinks the baseline as a side effect of the edit, the same way fixing a
+dangling target does for `check-causal-targets`.
+
 ### Two Rows With One Name Are One Node (dismech#15443)
 
 `dismech.graph` keys pathograph nodes on `name`, so two rows that share a name
@@ -4766,6 +4806,7 @@ just check-treatment-effects kb/disorders/MyDisease.yaml
 just check-entity-refs kb/disorders/MyDisease.yaml
 just check-logical-rules kb/disorders/MyDisease.yaml
 just check-causal-targets kb/disorders/MyDisease.yaml
+just check-causal-edge-evidence kb/disorders/MyDisease.yaml
 just check-shared-disease-terms
 just check-gene-activity-grounding
 just check-coarse-phenotypes kb/disorders/MyDisease.yaml
@@ -4796,12 +4837,14 @@ block scalars, enum values a schema change has retired, inconsistent
 references, broken bare-name pathograph targets, shared `disease_term`s that do
 not say how they are shared, genes landing on a node that names no molecular
 function, coarse HPO bindings with no stated basis, wrong qualifier ontology
-labels, one quoted sentence graded with two `evidence_source` values, and prose
-claims about defective sources that the cache contradicts. Ten of the gates in the list
+labels, one quoted sentence graded with two `evidence_source` values, broken
+`downstream` edges carrying no edge-level evidence, and prose
+claims about defective sources that the cache contradicts. Eleven of the gates in the list
 carry a committed baseline file grandfathering a pre-existing backlog:
 `check-snippet-length`, `check-title-snippets`, `check-reference-titles`,
 `check-retired-support-prose`, `check-block-scalar-comments` (shrink-only, see
-YAML Formatter Safety), `check-causal-targets`, `check-shared-disease-terms`,
+YAML Formatter Safety), `check-causal-targets`, `check-causal-edge-evidence`,
+`check-shared-disease-terms`,
 `check-gene-activity-grounding`, `check-coarse-phenotypes` and
 `check-snippet-grading`.
 Inspect `tests/*_baseline.txt` for the current set. Do not update a baseline
