@@ -4727,6 +4727,16 @@ content-only PR skipped, which is how two alias prefixes reached `main`
 `check-duplicate-keys` is. A nightly sweep (`.github/workflows/nightly-kb-sweep.yaml`)
 runs both pytest lanes against `main` as a backstop.
 
+**Quotes in files nobody is editing are checked only by that nightly sweep.**
+`just validate-disorders` sees changed files, so a quote that was wrong when
+written, or that stopped matching when its `references_cache/` file was
+regenerated, stays on `main` unseen (#13958). `just sweep-kb-references` runs the
+same reference validation over the whole KB (about 13 minutes; report-only,
+`--strict` to fail) and the nightly run lists its findings on its summary page.
+`just count-verified-snippets` is not a substitute: it accepts a quote whose
+words are joined (`ofTRIP11are`) and does not read `findings[].supporting_text`.
+After regenerating cache files, run the sweep on the entries that cite them.
+
 Before a PR, run the authoritative batched check once over every changed file:
 
 ```bash
