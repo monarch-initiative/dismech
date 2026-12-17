@@ -73385,6 +73385,194 @@ window.searchData = [
     "causal_graph_longest_path": "6"
   },
   {
+    "name": "Braddock-Carey Syndrome 1",
+    "disease_id": "MONDO:0859569",
+    "category": "Chromosomal",
+    "parents": [
+      "Braddock-Carey syndrome",
+      "Chromosomal deletion syndrome",
+      "Syndromic thrombocytopenia"
+    ],
+    "creation_date": "2026-12-16T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Braddock-Carey syndrome 1 (BRDCS1, OMIM 619980) is a contiguous gene deletion syndrome caused by a heterozygous, usually de novo, interstitial deletion of chromosome 21q22.11-q22.12 that includes RUNX1. It was described in 1994 in two unrelated girls with persistent neonatal-onset thrombocytopenia, Pierre Robin sequence, agenesis of the corpus callosum, a distinctive face, enamel hypoplasia, microcephaly, growth delay and severe developmental delay. Twenty years later the same two patients were shown to carry 21q22 deletions encompassing RUNX1, which unified the syndrome with a set of independently reported patients who had syndromic thrombocytopenia, developmental delay and dysmorphic features with overlapping 21q22.11-q22.12 microdeletions. The phenotype is the joint consequence of several haploinsufficient genes. Loss of one RUNX1 copy explains the thrombocytopenia and the predisposition to myeloid malignancy, which matches RUNX1 familial platelet disorder; a deletion inside the critical region that spares RUNX1 reproduced Pierre Robin sequence, heart defects and hypotonia without thrombocytopenia, so the craniofacial component maps to other genes in the interval; and haploinsufficiency of SON, also in the interval, has been proposed to account for the intellectual disability.",
+    "pathophysiology": [
+      "21q22.11-q22.12 Interstitial Deletion",
+      "RUNX1 Haploinsufficiency",
+      "Impaired Megakaryopoiesis",
+      "Myeloid Malignancy Predisposition",
+      "Haploinsufficiency of Non-RUNX1 Critical-Region Genes",
+      "SON Haploinsufficiency"
+    ],
+    "cell_types": [
+      "megakaryocyte",
+      "hematopoietic stem cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000556",
+      "CL:0000037"
+    ],
+    "biological_processes": [
+      "megakaryocyte differentiation",
+      "platelet formation"
+    ],
+    "phenotypes": [
+      "Congenital Thrombocytopenia",
+      "Reduced Bone Marrow Megakaryocytes",
+      "Platelet Function Defect",
+      "Anemia",
+      "Acute Myeloid Leukemia",
+      "Pierre-Robin Sequence",
+      "Cleft Palate",
+      "Distinctive Facial Features",
+      "Enamel Hypoplasia",
+      "Agenesis of the Corpus Callosum",
+      "Global Developmental Delay",
+      "Intellectual Disability",
+      "Microcephaly",
+      "Hypotonia",
+      "Behavioral Problems",
+      "Short Stature",
+      "Feeding Difficulties",
+      "Congenital Heart Defect",
+      "Tetralogy of Fallot",
+      "Thumb Anomalies",
+      "Strabismus",
+      "Hydronephrosis"
+    ],
+    "phenotype_categories": [
+      "Hematologic",
+      "Neoplasm",
+      "Craniofacial",
+      "Dental",
+      "Neurological",
+      "Behavioral",
+      "Growth",
+      "Cardiovascular",
+      "Skeletal",
+      "Ophthalmologic",
+      "Renal"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Digestive",
+      "Eye",
+      "Genitourinary",
+      "Growth",
+      "Head and Neck",
+      "Immune",
+      "Limbs",
+      "Musculoskeletal",
+      "Neoplasm",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001905",
+      "HP:0005548",
+      "HP:0003540",
+      "HP:0001903",
+      "HP:0004808",
+      "HP:0000201",
+      "HP:0000175",
+      "HP:0001999",
+      "HP:0006297",
+      "HP:0001274",
+      "HP:0001263",
+      "HP:0001249",
+      "HP:0000252",
+      "HP:0001252",
+      "HP:0000708",
+      "HP:0004322",
+      "HP:0011968",
+      "HP:0001627",
+      "HP:0001636",
+      "HP:0001172",
+      "HP:0000486",
+      "HP:0000126"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "OCCASIONAL",
+      "FREQUENT",
+      "VERY_RARE"
+    ],
+    "genes": [
+      "RUNX1",
+      "SON",
+      "ITSN1"
+    ],
+    "treatments": [
+      "Platelet Transfusion",
+      "Hematologic Malignancy Surveillance"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Braddock-Carey_Syndrome_1.yaml",
+    "page_url": "../pages/disorders/Braddock-Carey_Syndrome_1.html",
+    "num_phenotypes": 22,
+    "num_pathophysiology": 6,
+    "num_genes": 3,
+    "num_treatments": 2,
+    "causal_graph_edges": "21",
+    "causal_graph_longest_path": "4"
+  },
+  {
+    "name": "Braddock-Carey Syndrome 2",
+    "disease_id": "MONDO:0859570",
+    "category": "Mendelian",
+    "parents": [
+      "Braddock-Carey syndrome",
+      "Syndromic thrombocytopenia"
+    ],
+    "creation_date": "2026-12-16T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Braddock-Carey syndrome 2 (BRDCS2, OMIM 619981) is the KIF15-associated form of Braddock-Carey syndrome, reported in a consanguineous Saudi Arabian family as a genocopy of the 21q22.11 deletion syndrome. It combines congenital thrombocytopenia with Pierre Robin sequence and is caused by a loss-of-function KIF15 variant. KIF15 is a kinesin-12 microtubule motor that, with TPX2, slides antiparallel microtubules apart to separate centrosomes and maintain spindle bipolarity, a function it shares partly with Eg5 (kinesin-5). KIF15 was the first kinesin associated with congenital thrombocytopenia. How loss of a mitotic kinesin produces thrombocytopenia and Pierre Robin sequence has not been worked out.",
+    "pathophysiology": [
+      "KIF15 Loss-of-Function Variant",
+      "Loss of KIF15 Motor Activity",
+      "Impaired Mitotic Spindle Assembly"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "mitotic spindle assembly"
+    ],
+    "phenotypes": [
+      "Congenital Thrombocytopenia",
+      "Pierre-Robin Sequence"
+    ],
+    "phenotype_categories": [
+      "Hematologic",
+      "Craniofacial"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Head and Neck"
+    ],
+    "phenotype_ids": [
+      "HP:0001905",
+      "HP:0000201"
+    ],
+    "frequencies": [],
+    "genes": [
+      "KIF15"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Braddock-Carey_Syndrome_2.yaml",
+    "page_url": "../pages/disorders/Braddock-Carey_Syndrome_2.html",
+    "num_phenotypes": 2,
+    "num_pathophysiology": 3,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "6",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Bradyopsia",
     "disease_id": "MONDO:0012033",
     "category": "Mendelian",
@@ -137412,8 +137600,8 @@ window.searchData = [
     "num_pathophysiology": 12,
     "num_genes": 0,
     "num_treatments": 2,
-    "causal_graph_edges": "20",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "29",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "Congestive Splenomegaly",
@@ -315378,6 +315566,85 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "MUC1-Related Autosomal Dominant Tubulointerstitial Kidney Disease",
+    "disease_id": "MONDO:0020726",
+    "category": "Mendelian",
+    "parents": [
+      "Autosomal dominant tubulointerstitial kidney disease"
+    ],
+    "creation_date": "2026-12-16T23:47:20Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Autosomal dominant tubulointerstitial kidney disease caused by a heterozygous frameshift variant in the coding variable-number tandem repeat (VNTR) of MUC1, now named ADTKD-MUC1 and historically medullary cystic kidney disease type 1 (MCKD1). The common lesion is the insertion of a single cytosine into a stretch of seven cytosines within one GC-rich 60-base repeat unit, which shifts the reading frame and generates an abnormal protein, MUC1-fs. MUC1-fs is a toxic neoprotein: rather than reaching the apical membrane, it is trapped in TMED9 cargo-receptor-containing vesicles of the early secretory pathway of distal renal tubular cells, where it accumulates and activates the ATF6 branch of the unfolded protein response. The resulting tubular epithelial injury drives tubular atrophy and interstitial fibrosis and a slowly progressive chronic kidney disease with a bland urinary sediment and little or no proteinuria that reaches end-stage renal disease at a median age near 46 years, with wide variation within and between families. There are no extrarenal manifestations. Hypertension, anemia and gout appear as sequelae of chronic kidney disease; early gout is much less characteristic than in ADTKD-UMOD. Kidney transplantation is curative for the kidney disease. The disease is a gain of toxic function from the neoprotein, not simple loss of mucin-1, and the coding VNTR makes the variant difficult to detect by standard short-read sequencing.",
+    "pathophysiology": [
+      "Heterozygous MUC1 VNTR Frameshift Variant",
+      "Intracellular Accumulation of MUC1-fs Neoprotein",
+      "ATF6 Unfolded Protein Response Activation",
+      "Tubular Epithelial Cell Injury",
+      "Tubulointerstitial Fibrosis"
+    ],
+    "cell_types": [
+      "kidney distal convoluted tubule epithelial cell",
+      "kidney collecting duct epithelial cell"
+    ],
+    "cell_type_ids": [
+      "CL:1000849",
+      "CL:1000454"
+    ],
+    "biological_processes": [
+      "endoplasmic reticulum to Golgi anterograde transport of MUC1-fs",
+      "ATF6-mediated unfolded protein response"
+    ],
+    "phenotypes": [
+      "Chronic kidney disease",
+      "Stage 5 chronic kidney disease",
+      "Renal cyst",
+      "Hypertension",
+      "Anemia",
+      "Hyperuricemia",
+      "Gout"
+    ],
+    "phenotype_categories": [
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Genitourinary",
+      "Metabolism",
+      "Musculoskeletal"
+    ],
+    "phenotype_ids": [
+      "HP:0012622",
+      "HP:0003774",
+      "HP:0000107",
+      "HP:0000822",
+      "HP:0001903",
+      "HP:0002149",
+      "HP:0001997"
+    ],
+    "frequencies": [],
+    "genes": [
+      "MUC1"
+    ],
+    "treatments": [
+      "Kidney transplantation",
+      "Supportive chronic kidney disease care",
+      "Allopurinol for gout",
+      "Genetic counseling"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "MUC1-Related_Autosomal_Dominant_Tubulointerstitial_Kidney_Disease.yaml",
+    "page_url": "../pages/disorders/MUC1-Related_Autosomal_Dominant_Tubulointerstitial_Kidney_Disease.html",
+    "num_phenotypes": 7,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 4,
+    "causal_graph_edges": "15",
+    "causal_graph_longest_path": "9"
+  },
+  {
     "name": "MUTYH-Associated Polyposis",
     "disease_id": "MONDO:0012041",
     "category": "Mendelian",
@@ -389518,19 +389785,26 @@ window.searchData = [
       "mTOR Pathway Activation",
       "BEND2 Fusion-Driven Transcriptional Reprogramming",
       "NOTCH3-Mediated Tumor-Stromal Signaling",
-      "Immune Microenvironment and Checkpoint Upregulation"
+      "Immune Microenvironment and Checkpoint Upregulation",
+      "Insulin Hypersecretion by Insulinoma",
+      "Gastrin Hypersecretion by Gastrinoma",
+      "Gastric Acid Hypersecretion"
     ],
     "cell_types": [
       "pancreatic endocrine cell",
       "neuroendocrine cell",
       "myofibroblast cell",
-      "CD8-positive, alpha-beta T cell"
+      "CD8-positive, alpha-beta T cell",
+      "insulinoma cell (pancreatic beta cell)",
+      "gastrinoma cell (gastrin-secreting cell)"
     ],
     "cell_type_ids": [
       "CL:0008024",
       "CL:0000165",
       "CL:0000186",
-      "CL:0000625"
+      "CL:0000625",
+      "CL:0000169",
+      "CL:0000509"
     ],
     "biological_processes": [
       "chromatin organization",
@@ -389538,7 +389812,10 @@ window.searchData = [
       "telomere maintenance",
       "TORC1 signaling",
       "PI3K/AKT signaling",
-      "Notch signaling pathway"
+      "Notch signaling pathway",
+      "insulin secretion",
+      "peptide hormone (gastrin) secretion",
+      "gastric acid secretion"
     ],
     "phenotypes": [
       "Pancreatic Mass",
@@ -389591,11 +389868,11 @@ window.searchData = [
     "source_file": "Pancreatic_Neuroendocrine_Tumor.yaml",
     "page_url": "../pages/disorders/Pancreatic_Neuroendocrine_Tumor.html",
     "num_phenotypes": 7,
-    "num_pathophysiology": 6,
+    "num_pathophysiology": 9,
     "num_genes": 7,
     "num_treatments": 6,
-    "causal_graph_edges": "0",
-    "causal_graph_longest_path": "0"
+    "causal_graph_edges": "5",
+    "causal_graph_longest_path": "2"
   },
   {
     "name": "Pancytopenia-Developmental Delay Syndrome",
@@ -529430,19 +529707,19 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4738,
+  "total_disorder_pages": 4741,
   "total_subtypes": 5809,
-  "total_disorders_and_subtypes": 10547,
-  "total_unique_evidence_sources": 72435,
-  "total_unique_publications": 67439,
+  "total_disorders_and_subtypes": 10550,
+  "total_unique_evidence_sources": 72465,
+  "total_unique_publications": 67468,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 327,
-  "total_pathographs": 4733,
-  "total_unique_pathological_events": 30845,
+  "total_pathographs": 4736,
+  "total_unique_pathological_events": 30859,
   "total_modules": 247,
-  "total_research_reports": 4835,
+  "total_research_reports": 4837,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 274
+  "total_groupings": 275
 };
 window.dispatchEvent(new Event('searchDataReady'));
