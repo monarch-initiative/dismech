@@ -1,7 +1,7 @@
 ---
 title: Skeletal Dysplasias Curation Project
 status: IN_PROGRESS
-description: 'Comprehensive curation of skeletal dysplasias for the dismech knowledge base, prioritizing genetic skeletal disorders with defined molecular pathogenesis and clear genotype-phenotype correlations. This project focuses on disorders where: 1. Single-gene or well-defined genetic drivers are establis...'
+description: 'Comprehensive curation of skeletal dysplasias for the dismech knowledge base, prioritizing genetic skeletal disorders with defined molecular pathogenesis and clear genotype-phenotype correlations. This project focuses on disorders where: 1. Single-gene or well-defined genetic drivers are established.'
 diseases:
 - Ehlers-Danlos_Syndrome
 - Ehlers-Danlos_Syndrome_COL5A1-related
@@ -252,7 +252,7 @@ Disorders of increased bone density.
 ## Tier 8: Metabolic Bone (4/4) ✓
 - [x] Hypophosphatasia - Created 2026-02-09, 85.7% compliance
 - [x] X-Linked Hypophosphatemia - Created 2026-02-09, 96.3% compliance
-- [x] Mucopolysaccharidosis - Created 2026-02-09, 86.7% compliance
+- [x] Mucopolysaccharidosis - Created 2026-02-09, 86.7% compliance (umbrella entry retired 2026-12-17; the MPS family is now the `Mucopolysaccharidoses` grouping over the per-type entries)
 - [x] Gaucher Disease - Already in KB with skeletal coverage
 
 ## Tier 9: Limb Development (6/6) ✓
