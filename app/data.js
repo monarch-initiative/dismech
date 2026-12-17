@@ -34758,7 +34758,7 @@ window.searchData = [
     "num_pathophysiology": 13,
     "num_genes": 1,
     "num_treatments": 8,
-    "causal_graph_edges": "33",
+    "causal_graph_edges": "39",
     "causal_graph_longest_path": "10"
   },
   {
@@ -63756,7 +63756,7 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 16,
-    "causal_graph_edges": "27",
+    "causal_graph_edges": "31",
     "causal_graph_longest_path": "7"
   },
   {
@@ -64024,7 +64024,7 @@ window.searchData = [
     "num_pathophysiology": 10,
     "num_genes": 1,
     "num_treatments": 27,
-    "causal_graph_edges": "27",
+    "causal_graph_edges": "35",
     "causal_graph_longest_path": "5"
   },
   {
@@ -87574,6 +87574,130 @@ window.searchData = [
     "num_genes": 1,
     "num_treatments": 5,
     "causal_graph_edges": "39",
+    "causal_graph_longest_path": "6"
+  },
+  {
+    "name": "COG5-congenital disorder of glycosylation",
+    "disease_id": "MONDO:0013325",
+    "category": "Mendelian",
+    "parents": [
+      "congenital disorder of glycosylation type II",
+      "developmental anomaly of metabolic origin",
+      "defect in conserved oligomeric Golgi complex"
+    ],
+    "creation_date": "2026-12-16T23:47:20Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "COG5-congenital disorder of glycosylation (COG5-CDG) is a rare autosomal recessive disorder caused by biallelic variants in COG5, which encodes subunit 5 of the conserved oligomeric Golgi (COG) complex. Loss of COG5 destabilises the COG complex and impairs retrograde Golgi trafficking, so that glycosylation enzymes are mislocalised and glycoproteins are incompletely processed, producing a type II congenital disorder of glycosylation with hyposialylation. The clinical picture spans a broad spectrum from a mild/moderate neurological presentation to severe multisystem disease, and can include developmental and speech delay, hypotonia, truncal ataxia, microcephaly, short stature, liver involvement, sensorineural hearing loss, visual impairment with retinal degeneration, skeletal dysplasia and neurogenic bladder.",
+    "pathophysiology": [
+      "COG5 Deficiency Destabilizes the Conserved Oligomeric Golgi Complex",
+      "Mislocalized Golgi Glycosylation Machinery",
+      "Protein Hypoglycosylation with Hyposialylation",
+      "Multisystem Glycoprotein Dysfunction",
+      "PERK-mediated UPR Activation and DNA Damage",
+      "Cellular Copper Dysregulation",
+      "Mitochondrial Iron-Sulfur Cluster and Complex I Deficiency"
+    ],
+    "cell_types": [
+      "fibroblast"
+    ],
+    "cell_type_ids": [
+      "CL:0000057"
+    ],
+    "biological_processes": [
+      "Golgi vesicle transport",
+      "intra-Golgi vesicle-mediated transport",
+      "retrograde vesicle-mediated transport, Golgi to endoplasmic reticulum",
+      "N-glycan processing",
+      "protein O-linked glycosylation",
+      "protein sialylation",
+      "response to endoplasmic reticulum stress"
+    ],
+    "phenotypes": [
+      "Abnormal glycosylation",
+      "Global developmental delay",
+      "Delayed speech and language development",
+      "Truncal ataxia",
+      "Hypotonia",
+      "Microcephaly",
+      "Retinal degeneration",
+      "Skeletal dysplasia",
+      "Liver involvement",
+      "Hearing impairment",
+      "Neurogenic bladder",
+      "Intellectual disability",
+      "Delayed motor development",
+      "Short stature",
+      "Cerebellar atrophy",
+      "Seizures",
+      "Blindness"
+    ],
+    "phenotype_categories": [
+      "Biochemical",
+      "Neurological",
+      "Ophthalmologic",
+      "Skeletal",
+      "Hepatic",
+      "Hearing",
+      "Genitourinary"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Ear",
+      "Eye",
+      "Genitourinary",
+      "Growth",
+      "Head and Neck",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0012345",
+      "HP:0001263",
+      "HP:0000750",
+      "HP:0002078",
+      "HP:0001252",
+      "HP:0000252",
+      "HP:0000546",
+      "HP:0002652",
+      "HP:0001392",
+      "HP:0000365",
+      "HP:0000011",
+      "HP:0001249",
+      "HP:0001270",
+      "HP:0004322",
+      "HP:0001272",
+      "HP:0001250",
+      "HP:0000618"
+    ],
+    "frequencies": [
+      "Present in about 4 of the roughly 11 published COG5-CDG patients tabulated in Yin et al. Table II; an ascertainment-biased case series, not a population frequency.",
+      "Present in about 2 of the roughly 11 published COG5-CDG patients tabulated in Yin et al. Table II; an ascertainment-biased case series.",
+      "Reported in essentially all of the roughly 11 published COG5-CDG patients tabulated in Yin et al. Table II; an ascertainment-biased case series, not a population frequency.",
+      "Reported in essentially all of the roughly 11 published COG5-CDG patients tabulated in Yin et al. Table II; an ascertainment-biased case series.",
+      "Present in about 5 of the roughly 11 published COG5-CDG patients tabulated in Yin et al. Table II; an ascertainment-biased case series.",
+      "Cerebral and/or cerebellar atrophy in about 4 of the roughly 11 published COG5-CDG patients tabulated in Yin et al. Table II; an ascertainment-biased case series."
+    ],
+    "genes": [
+      "COG5"
+    ],
+    "treatments": [
+      "Physical therapy",
+      "Occupational therapy",
+      "Speech and language therapy",
+      "Supportive and symptomatic care",
+      "Genetic counseling"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "COG5-Congenital_Disorder_of_Glycosylation.yaml",
+    "page_url": "../pages/disorders/COG5-congenital_disorder_of_glycosylation.html",
+    "num_phenotypes": 17,
+    "num_pathophysiology": 7,
+    "num_genes": 1,
+    "num_treatments": 5,
+    "causal_graph_edges": "27",
     "causal_graph_longest_path": "6"
   },
   {
@@ -289458,7 +289582,15 @@ window.searchData = [
       "Congenital heart defects",
       "Obesity",
       "Hearing loss",
-      "Constipation"
+      "Constipation",
+      "Short stature",
+      "Psychiatric and behavioral problems",
+      "Post-pubertal apathy and catatonic-like features",
+      "Severe respiratory infections",
+      "Renal and urologic anomalies",
+      "Genital anomalies in males",
+      "Cerebral visual impairment",
+      "Decreased bone mineralization"
     ],
     "phenotype_categories": [
       "Neurological",
@@ -289467,17 +289599,23 @@ window.searchData = [
       "Cardiovascular",
       "Metabolic",
       "Otolaryngologic",
-      "Gastrointestinal"
+      "Gastrointestinal",
+      "Growth",
+      "Immunological",
+      "Genitourinary",
+      "Skeletal"
     ],
     "phenotype_hpo_categories": [
       "Cardiovascular",
       "Digestive",
       "Ear",
       "Eye",
+      "Genitourinary",
       "Growth",
       "Head and Neck",
       "Musculoskeletal",
-      "Nervous System"
+      "Nervous System",
+      "Respiratory"
     ],
     "phenotype_ids": [
       "HP:0001249",
@@ -289494,7 +289632,15 @@ window.searchData = [
       "HP:0001627",
       "HP:0001513",
       "HP:0000365",
-      "HP:0002019"
+      "HP:0002019",
+      "HP:0004322",
+      "HP:0000708",
+      "HP:0000741",
+      "HP:0011947",
+      "HP:0000079",
+      "HP:0010461",
+      "HP:0100704",
+      "HP:0004349"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -289504,23 +289650,25 @@ window.searchData = [
     "genes": [
       "EHMT1 haploinsufficiency (9q34.3 deletion)",
       "EHMT1 intragenic pathogenic variants",
-      "KMT2C loss-of-function variants"
+      "KMT2C loss-of-function variants",
+      "EHMT2 de novo loss-of-function variants"
     ],
     "treatments": [
       "Speech and Language Therapy",
       "Early Intervention and Rehabilitation",
       "Antiepileptic Drug Therapy",
-      "Behavioral Management"
+      "Behavioral Management",
+      "Antipsychotic Therapy for Sleep Disturbance and Regression"
     ],
     "environmental": [],
     "biochemical": [],
     "source_file": "Kleefstra_Syndrome.yaml",
     "page_url": "../pages/disorders/Kleefstra_Syndrome.html",
-    "num_phenotypes": 15,
+    "num_phenotypes": 23,
     "num_pathophysiology": 4,
-    "num_genes": 3,
-    "num_treatments": 4,
-    "causal_graph_edges": "12",
+    "num_genes": 4,
+    "num_treatments": 5,
+    "causal_graph_edges": "19",
     "causal_graph_longest_path": "3"
   },
   {
@@ -344565,8 +344713,8 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 3,
     "num_treatments": 6,
-    "causal_graph_edges": "7",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "12",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Multiple Sclerosis",
@@ -366974,7 +367122,7 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "14",
+    "causal_graph_edges": "26",
     "causal_graph_longest_path": "5"
   },
   {
@@ -529282,17 +529430,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4737,
+  "total_disorder_pages": 4738,
   "total_subtypes": 5809,
-  "total_disorders_and_subtypes": 10546,
-  "total_unique_evidence_sources": 72425,
-  "total_unique_publications": 67429,
+  "total_disorders_and_subtypes": 10547,
+  "total_unique_evidence_sources": 72435,
+  "total_unique_publications": 67439,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 327,
-  "total_pathographs": 4732,
-  "total_unique_pathological_events": 30840,
+  "total_pathographs": 4733,
+  "total_unique_pathological_events": 30845,
   "total_modules": 247,
-  "total_research_reports": 4834,
+  "total_research_reports": 4835,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 274
