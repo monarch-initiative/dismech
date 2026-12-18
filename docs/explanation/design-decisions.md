@@ -732,6 +732,101 @@ conformance from `Post-Traumatic_Epilepsy`. Its finite-element head model is the
 **Still open.** Whether injury entries need their own `check-granularity`-style audit,
 or §3e's checks are enough to copy. Decide after the pilot.
 
+### 3g. Composite and multi-moiety chemical granularity (2026-11-25)
+
+**Status: PROPOSED.** Awaiting maintainer sign-off. Two entries were curated alongside
+it as its first test cases — `Sodium_Azide_Poisoning`, and a firing-range exposure record
+on `Lead_Poisoning` — and both stand under the pre-existing rules, so revising this
+section would not invalidate them.
+
+**Problem.** §1 puts environmental and exposure-related disease in scope, and §3a, §3e
+and §3f give granularity ladders for cancer, infection and injury. None covers a chemical
+that is a *composite*: a salt whose cation and anion are separately toxic, a mixture, an
+adulterated product, or a substance whose toxicity is carried by a metabolite. Lead azide
+is the case that raised the question. It is used industrially as a detonator initiator;
+its cation is the subject of `Lead_Poisoning`, and its anion inhibits cytochrome c
+oxidase, which is the mechanism `xenobiotic_oxidative_phosphorylation_blockade` already
+models for cyanide and carbon monoxide. Exposure routes exist for the intact compound and
+for each moiety, and nothing recorded which of the three is an entry.
+
+**Rule: the entry sits on the toxic moiety unless the composite has a mechanism of its own.**
+
+| Situation | Represent as | Examples |
+|---|---|---|
+| The composite's toxicity is its moieties' toxicity, differing only in how much of each is absorbed | An entry per **moiety**; the composite is an `environmental:` record on each, linked with `influences_mechanisms` | lead azide (lead + azide), most inorganic salts |
+| A metabolite or breakdown product carries the toxicity | An entry for the **parent substance**, with the toxic species as a pathophysiology node | methanol (formate), diethylene glycol (diglycolic acid) |
+| The composite produces a syndrome neither moiety produces | An entry for the **composite** | toxic oil syndrome (aniline-adulterated rapeseed oil) |
+| A class of agents sharing one mechanism | An entry at the **class** level, or a `GROUPING` | nerve agent poisoning, organophosphate poisoning |
+| A chemical category with no single mechanism | An `OUT_OF_SCOPE` stub, or — where the composite has no MONDO term — a note in this register | *azide*, *heavy metal poisoning* as a class |
+
+**Why the moiety is the default.** Mechanism and treatment both follow it. Chelation
+treats the lead; hemodynamic support and the candidate azide antidotes treat the azide;
+nothing treats the intact compound. This is §3e's reasoning applied to chemistry — the
+level the field diagnoses and treats as a unit — and the literature sits at the same
+level. A PubMed search on 2026-11-25 for `"lead azide"[tiab]` paired with toxicity,
+poisoning, exposure, occupational and health terms returned 16 records: 14 are
+materials-chemistry papers on replacing the compound, one is an NTP sodium azide rodent
+study (PMID:12637970), and one is a 1986 blast-physics paper. No clinical case, cohort or
+occupational-health study describes poisoning by the intact compound. The substitution
+programme is itself driven by the lead content, which is the moiety-level reading of the
+hazard.
+
+**What the composite contributes is usually ADME, not mechanism.** Speciation, solubility,
+particle size and route decide how much of each moiety is absorbed and how fast. That is a
+property of an exposure, so it belongs in an `environmental:` record with `exposure_term`
+bound and `influences_mechanisms` naming the node the exposure initiates — not in a new
+entry, and not in a new slot. This rule needs no schema change.
+
+**Duplication across the moiety entries is expected, not a defect.** Two entries each
+carrying their own copy of a shared chain is what `conforms_to` is for, and conformance is
+explicitly not DRY. Where the moieties' chains converge — lead and azide both reach
+mitochondrial dysfunction and oxidative stress — the convergence is held once in a module
+that both entries conform to, so modelling the composite adds nothing the modules do not
+already carry.
+
+**The ontology constraint points the same way.** Lead azide has no MONDO term (an OLS
+search scoped to `mondo` on 2026-11-25 returned 0 hits for each of `azide`, `hydrazoic`,
+`sodium azide` and `azide poisoning`), no ChEBI term and no ECTO term (an OLS search
+scoped to `chebi,ecto` on 2026-12-16 returned 0 hits for each of `lead azide`,
+`lead(II) azide` and `lead diazide`, while the same search for `sodium azide` returned
+`CHEBI:278547` and `ECTO:9001253`); the only identifier found for it was `mesh:C037372`.
+Both moieties bind cleanly: `MONDO:0018019` lead poisoning with `ECTO:9000945` exposure to
+lead, and `CHEBI:278547` sodium azide with `ECTO:9001253` exposure to sodium azide, all
+four of which are in the committed `cache/` term files. Under §4 and *no term beats a bad one*, a
+composite entry would have nothing correct to anchor on. Where a composite does earn an
+entry and MONDO lacks the term, the `Aconitine_Poisoning` precedent governs: no
+`disease_term`, an ONTOLOGY GAP `notes` field recording the exact searches run, and an
+ICD-10-CM `broadMatch` where a billing-level container exists.
+
+**A composite with no MONDO term cannot be recorded as a stub.** `CurationStub.mondo_id`
+is required and patterned `^MONDO:[0-9]{7}$`, so the `OUT_OF_SCOPE` route that normally
+retires a concept and stops it being re-nominated is unavailable for precisely the
+composites this section rules out. Lead azide is therefore recorded here, in the register,
+rather than in `stubs/`.
+
+**Co-exposure is not a comorbidity.** One exposure delivering two toxicants is a single
+environmental record referenced from two entries, not a disease-disease association.
+`kb/comorbidities/` is for co-occurring diseases, and a composite source does not make the
+two moiety poisonings comorbid.
+
+**Test cases.** The rule was checked against the entries the KB already holds.
+`Toxic_Oil_Syndrome` keeps its entry: the syndrome is not aniline poisoning.
+`Methanol_Poisoning` and `Diethylene_Glycol_Poisoning` keep theirs: the toxic species is a
+metabolite with its own mechanism, which is the second row rather than the first.
+`Nerve_Agent_Poisoning` keeps its class-level entry. Lead azide fails every row but the
+first, and gets no entry.
+
+**Still open.**
+
+- Whether `stubs/` should admit a non-MONDO key so that a composite ruled out here can be
+  retired through the normal queue rather than only in this register.
+- Whether azide's second mechanism — oxidation to nitric oxide, causing the hypotension
+  that distinguishes azide from cyanide clinically — earns a module. No module currently
+  covers xenobiotic NO-mediated vasodilation, so `Sodium_Azide_Poisoning` is where that
+  chain sits, entry-local.
+- Whether a `GROUPING` should collect moiety entries that share a composite exposure
+  source. Nothing needs it yet; revisit if a second composite reaches the same shape.
+
 ## 4. Ontology constraints
 
 **Decision.** Term validation is restricted to an explicit, curated set of ontologies.
@@ -2635,3 +2730,85 @@ syndrome of menopause, sibling to `MONDO:0001410`, and a class for genitourinary
 syndrome of menopause as a parent of `MONDO:0001410` and a sibling of the lower urinary
 tract classes. And whether the free-text status strings above should move to a bound
 vocabulary (§12).
+
+## 20. Computable phenotypes live on the disorder, and their codes are transcribed, not bound (2026-11-22)
+
+**Decision.** A computable phenotype (an EHR case-finding algorithm from PheKB, the HDR
+UK Phenotype Library, OHDSI or a paper) is a `definitions[]` entry on the disorder it
+identifies, with `definition_type: PHENOTYPE_ALGORITHM`. It is not a separate knowledge
+base. Its codes go in `CriteriaItem.code_lists` as `CodeList` objects, its counts and
+time windows go in `minimum_occurrences` / `minimum_interval_days`, and the way its
+criteria sets combine goes in `Definition.criteria_set_logic`. The library record it was
+transcribed from is cited as a structured-source reference (`HDRUK:`, `PHEKB:`) through
+`source_reference`. See [`docs/computable-phenotypes.md`](../computable-phenotypes.md).
+
+**Why the codes are not ontology bindings.** The codes come from ICD-9-CM, WHO ICD-10,
+SNOMED CT, Read v2/CTV3 and OPCS-4, and none of these is in the §4 ontology set. SNOMED
+CT in particular stays "never bound", for the reasons §13 gives. A code in a `CodeList`
+does not say what a dismech node or phenotype *is*. It records a code that a cited
+algorithm uses, together with the label that algorithm gives it, in the same way that a
+snippet records a sentence. So `codes` is an unbound `Term` list, and
+`just check-codelists` checks it against the cited record instead of against a
+vocabulary. That check confirms the code was copied from the source; it does not show
+that the vocabulary still contains the code. For ICD-10-CM codes, the label is also
+compared with the committed term cache.
+
+**Licensing.** HDR UK records are CC BY-SA 4.0 for non-commercial use, or they carry
+their own notice in the definition text (OpenSAFELY codelists drawn from NHS Digital
+refsets are under the Open Government Licence). The cached records keep that text.
+PheKB states no licence, so its cache transcribes only the phenotype page and PDF
+algorithm documents, not journal articles.
+
+**Still open.** Whether SNOMED CT identifiers drawn from UK refsets can be
+redistributed this way at the scale of a bulk import. The pilot entries carry 109
+SNOMED codes. Also open: a vocabulary check for the code systems that have no adapter.
+WHO ICD-10 and SNOMED builds exist outside `conf/oak_config.yaml`.
+
+## 21. Proposed ontology edits have a separate registry (2026-11-25)
+
+An upstream mapping correction can be supported before an issue is filed.
+Disease mappings and `tracked_issues` express current bindings and ticket
+pointers; neither identifies a proposed external edit with its old and new
+values. Curation history records sessions rather than a request lifecycle.
+
+Store one independently reviewable edit in `ontology_changes/<id>.yaml`,
+using a standalone LinkML schema adapted from ai-gene-review's
+`ProposedOntologyChange`. This keeps proposals out of the asserted biological
+knowledge graph and avoids adding slots to every disease. `affected_records`
+provides links to diseases, groupings and analyses; queries supply the reverse
+links without duplicating status. Origin, outbound-request status and local
+adoption are separate axes. Source snapshots identify what was verified and
+when. Curator confidence is qualitative and never derived from solver scores.
+
+Mapping changes identify both endpoints and their source representation. For
+MONDO the requested edit may replace an xref qualifier; a Boomer subclass
+hypothesis representing that mapping is not the literal ontology patch.
+The first population is the anterior segment dysgenesis ICD-11 qualifier
+correction. The registry supports validation, JSON queries and a reviewable
+Markdown export; KGCL execution and automatic ticket filing are not implemented.
+See the [registry guide](../../ontology_changes/README.md).
+
+Coordinated mapping changes are recorded in `ontology_changes/change_sets/`,
+with a `changes` list referencing all atomic edit IDs. Membership is stored once;
+reverse links are derived. Each change-set YAML materializes the complete
+`before` and `after` lists of mapping assertions, with IDs and labels, so a GitHub reader
+can understand the move in one file. The atomic proposals remain authoritative:
+a deterministic refresh command populates the view and validation rejects any
+disagreement, including labels. A curated justification explains the complete move.
+The review view also materializes analysis/source links, affected paths and the
+individual member statuses with verification dates. These are checked projections
+of the atomic records, not independently maintained status or evidence. The
+justification is preserved by refresh and reviewed against the linked sources;
+it is not inferred from solver scores. Legacy context-free sets remain valid,
+while a populated context must be complete and match the members.
+`MAPPING_RESTRUCTURE` supports N-to-M mapping deltas using removals, creations
+and predicate changes. `MAPPING_MOVE` is a constrained special case with one
+removal and one creation, preserving target and qualifier while changing subject.
+The views include withdrawn/introduced assertions rather than unchanged context;
+empty sides are valid. Duplicate assertions and remove/add cancellation are
+rejected because the set describes one transition, not a sequential edit script.
+All atomic lifecycles remain authoritative, so partial upstream application is
+visible without an aggregate status. These sets group edits for review; they do
+not promise transactional execution or imply concept merges/splits. Those require
+explicit operations that this registry does not yet model. The legacy pairwise
+shape remains readable; refresh migrates it to the general representation.
