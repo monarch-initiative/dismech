@@ -4608,6 +4608,23 @@ icees-rebuild *args="":
 icees-list limit="20":
     uv run python -m dismech.structured_sources.cli list icees --limit {{limit}}
 
+# Download the ZFIN tables pinned in data/zfin/MANIFEST.yaml and verify them.
+# ZFIN serves unversioned URLs, so the pin WILL drift at the next ZFIN load;
+# --repin accepts the new one and rewrites the checksums. --offline verifies
+# what is already on disk.
+[group('Research')]
+zfin-refresh *ARGS:
+    uv run python scripts/zfin_refresh.py {{ARGS}}
+
+# Which ZFIN fish records could a dismech zebrafish animal model map to?
+# `model_mappings` wants one of ~56,000 fish; the publication the model already
+# cites is what narrows them, so pass --pmid, optionally with --gene.
+#   just zfin-fish-candidates --pmid 28681861 --gene mymk
+# Reports candidates only; a candidate is a lead, never a mapping.
+[group('Research')]
+zfin-fish-candidates *ARGS:
+    uv run python scripts/zfin_fish_candidates.py {{ARGS}}
+
 # Refresh the IMPC release reports (pinned by data/impc/MANIFEST.yaml).
 # --repin records new checksums after the manifest URLs move to a new release.
 [group('Research')]
