@@ -2366,6 +2366,19 @@ DEEP_RESEARCH_PROVIDERS: list[_ProviderEntry] = [
         "pill": {"border": "#fbcfe8", "background": "#fdf2f8", "color": "#9d174d"},
     },
     {
+        "key": "elicit",
+        "name": "Elicit",
+        "match_keys": ("elicit",),
+        "humanize": {"elicit": "Elicit"},
+        "url": "https://elicit.com/",
+        "prefix": "",
+        "description": (
+            "Elicit research report: a literature-grounded summary with study "
+            "tables, citing papers by DOI."
+        ),
+        "pill": {"border": "#a5f3fc", "background": "#ecfeff", "color": "#155e75"},
+    },
+    {
         "key": "fallback",
         "name": "Fallback",
         "match_keys": ("fallback",),

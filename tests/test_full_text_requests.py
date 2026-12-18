@@ -281,3 +281,92 @@ def test_unreadable_frontmatter_reads_as_uncached(tiny_repo: Path) -> None:
         "---\ntitle: a: b: c\n---\nText\n"
     )
     assert ftr.reference_availability("PMID:8") is None
+
+
+@pytest.mark.parametrize(
+    ("meta", "expected"),
+    [
+        # The public fetch never looked for full text: worth a fetch even with
+        # no OA status recorded (most abstract-only cache entries have none).
+        ({"content_type": "abstract_only"}, "refetch"),
+        ({"content_type": "abstract_only", "oa_status": "closed"}, "needs access"),
+        (
+            {"content_type": "abstract_only", "full_text_attempted": True},
+            "needs access",
+        ),
+        (
+            {
+                "content_type": "abstract_only",
+                "full_text_declined": "landing_page_only",
+            },
+            "needs access",
+        ),
+        (
+            {
+                "content_type": "abstract_only",
+                "full_text_attempted": True,
+                "oa_status": "gold",
+            },
+            "refetch",
+        ),
+    ],
+)
+def test_never_tried_reference_is_refetched(meta: dict, expected: str) -> None:
+    req = ftr.Request(
+        Path("x.yaml"),
+        "evidence[0]",
+        "PMID:1",
+        None,
+        "FIND_SUPPORT",
+        None,
+        "OPEN",
+        meta=meta,
+    )
+    assert ftr.state(req, lambda s, r: None) == expected
+
+
+def test_failed_pr_commit_leaves_no_worktree_or_branch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A pre-commit hook rejecting the sync commit must not strand a worktree."""
+    import subprocess
+
+    origin, root = tmp_path / "origin.git", tmp_path / "checkout"
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.org"]
+    subprocess.run(
+        ["git", "init", "-q", "--bare", "-b", "main", str(origin)], check=True
+    )
+    subprocess.run(["git", "clone", "-q", str(origin), str(root)], check=True)
+    (root / "justfile").write_text("")
+    (root / "kb").mkdir()
+    (root / "signed_excerpts").mkdir()
+    (root / "kb/.keep").write_text("")
+    (root / "signed_excerpts/PMID_1.yaml").write_text("excerpts: []\n")
+    subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+    subprocess.run([*git, "commit", "-qm", "init"], cwd=root, check=True)
+    subprocess.run(["git", "push", "-q", "origin", "main"], cwd=root, check=True)
+    hook = root / ".git/hooks/pre-commit"
+    hook.write_text("#!/bin/sh\nexit 1\n")
+    hook.chmod(0o755)
+    (root / "signed_excerpts/PMID_2.yaml").write_text("excerpts: []\n")
+    monkeypatch.setenv("DISMECH_ROOT", str(root))
+
+    with pytest.raises(subprocess.CalledProcessError):
+        ftr.open_signed_excerpts_pr([])
+
+    worktrees = subprocess.run(
+        ["git", "worktree", "list"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    branches = subprocess.run(
+        ["git", "branch", "--list", "full-text-requests/*"],
+        check=True,
+        cwd=root,
+        capture_output=True,
+        text=True,
+    ).stdout
+    assert worktrees.count("\n") == 1
+    assert branches == ""
