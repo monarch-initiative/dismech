@@ -192,6 +192,73 @@ def test_at_risk_detection_does_not_fire_on_a_longer_pmid(tmp_path: Path) -> Non
     assert [h[2] for h in hits] == ["PMID:11344308"]
 
 
+# --- end-to-end over controlled source fixtures ---------------------------
+
+
+@pytest.mark.parametrize(
+    "expected",
+    [
+        pytest.param(
+            [
+                ("PMID:2012", audit_mod.YEAR_SUSPECT),
+                ("PMID:0870684507", audit_mod.ISBN_SUSPECT),
+                ("ORPHANET_16928994[PMID", audit_mod.STRANDED_PMID),
+            ],
+            id="historical",
+        ),
+        pytest.param(
+            [("PMID:16928994", audit_mod.PMID_CANDIDATE)],
+            id="cleaned",
+        ),
+    ],
+)
+def test_audit_classifies_fixture_sources(
+    tmp_path: Path, expected: list[tuple[str, str]]
+) -> None:
+    """Recognize historical tokens without requiring current KB defects."""
+    # Historical token provenance is recorded in test_classify_token above.
+    # PR #19920 normalized the stranded token to PMID:16928994. These table
+    # rows and records are synthetic scaffolding, not disease assertions.
+    kb_dir = tmp_path / "kb" / "disorders"
+    kb_dir.mkdir(parents=True)
+    cache_dir = tmp_path / "references_cache"
+    cache_dir.mkdir()
+    cache_lines = [
+        "# ORPHA:1 Synthetic audit fixture",
+        "",
+        "## Epidemiology",
+        "",
+        "| Class | Region | Type | Source |",
+        "|---|---|---|---|",
+    ]
+    kb_lines = ["name: Example", "prevalence:"]
+    for index, (token, _) in enumerate(expected):
+        row = f"Unknown | Fixture region {index} | Point prevalence | {token}"
+        cache_lines.append(f"| {row} |")
+        kb_lines.extend(
+            [
+                f"- population: Fixture region {index}",
+                "  evidence:",
+                "  - reference: ORPHA:1",
+                f'    snippet: "{row}"',
+            ]
+        )
+    (kb_dir / "Example.yaml").write_text("\n".join(kb_lines) + "\n", encoding="utf-8")
+    (cache_dir / "ORPHA_1.md").write_text("\n".join(cache_lines) + "\n", encoding="utf-8")
+
+    result = audit_mod.audit(tmp_path)
+
+    assert sorted(
+        (finding.token, finding.classification, finding.match_status)
+        for finding in result.findings
+    ) == sorted((token, classification, "MATCHED") for token, classification in expected)
+    assert result.orpha_evidence_items == len(expected)
+    assert result.records_with_orpha_evidence == len(expected)
+    assert result.unresolved_snippets == []
+    assert result.needs_review == []
+    assert result.missing_cache_files == []
+
+
 # --- end-to-end over the real repository ----------------------------------
 
 
@@ -210,14 +277,6 @@ def test_audit_resolves_every_orpha_snippet(real_audit) -> None:
     """
     assert real_audit.needs_review == []
     assert real_audit.missing_cache_files == []
-
-
-def test_audit_finds_the_known_bad_tokens(real_audit) -> None:
-    """The tokens #7518 was filed about are still present and still flagged."""
-    by_token = {f.token: f.classification for f in real_audit.findings}
-    assert by_token.get("PMID:2012") == audit_mod.YEAR_SUSPECT
-    assert by_token.get("PMID:0870684507") == audit_mod.ISBN_SUSPECT
-    assert by_token.get("ORPHANET_16928994[PMID") == audit_mod.STRANDED_PMID
 
 
 def test_no_flagged_token_is_ever_cached_as_a_reference(real_audit) -> None:

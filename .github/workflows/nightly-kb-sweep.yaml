@@ -49,7 +49,7 @@ jobs:
 
     steps:
       - name: Free disk space
-        uses: jlumbroso/free-disk-space@v1.3.1
+        uses: jlumbroso/free-disk-space@v2.0.0
         with:
           tool-cache: false
           large-packages: false
@@ -128,3 +128,17 @@ jobs:
         if: always()
         continue-on-error: true
         run: just genes-verify --strict
+
+      # Exact-quote validation over every entry (#13958). The PR gate compares
+      # a quote with references_cache/ only when its file changes, so a quote
+      # that was wrong when written, or that stopped matching when its cache
+      # file was regenerated, is otherwise never looked at again.
+      #
+      # Report-only: the recipe exits 0 on findings and lists them on the run's
+      # summary page, because `main` carries a backlog (332 findings in 92
+      # entries when this was added). Once that is cleared, pass `--strict`.
+      # There is deliberately no `continue-on-error`: the recipe's only other
+      # failure is a sweep that did not check every file, which should be red.
+      - name: Whole-KB reference validation
+        if: always()
+        run: just sweep-kb-references
