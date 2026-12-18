@@ -1723,6 +1723,14 @@ check-skill-files:
 check-explainers:
     uv run python scripts/check_explainers.py
 
+# Rebuild the disease trading cards in docs/explainers/cards/ from their
+# entries. A card quotes its entry, so the build stops when the entry no longer
+# contains a quoted phrase. Offline; run `just check-explainers` afterwards.
+# Rebuild the disease cards (docs/explainers/cards/) from their kb entries
+[group('Pages')]
+gen-disease-cards:
+    uv run python scripts/make_disease_cards.py
+
 # Rewrite the shared site header into the hand-written pages (index.html,
 # app/, details/) from src/dismech/templates/_site_nav.html.j2, which every
 # Jinja template includes. Run after editing the partial; --check reports only.
