@@ -8750,17 +8750,22 @@ window.searchData = [
       "Growth hormone excess",
       "Hyperprolactinemia",
       "Headache",
-      "Visual field defect"
+      "Visual field defect",
+      "Pituitary gigantism",
+      "Somatotroph adenoma",
+      "Prolactinoma"
     ],
     "phenotype_categories": [
       "Neoplastic",
       "Endocrine",
       "Neurological",
-      "Ophthalmologic"
+      "Ophthalmologic",
+      "Growth"
     ],
     "phenotype_hpo_categories": [
       "Endocrine",
       "Eye",
+      "Growth",
       "Neoplasm",
       "Nervous System"
     ],
@@ -8770,9 +8775,15 @@ window.searchData = [
       "HP:0000845",
       "HP:0000870",
       "HP:0002315",
-      "HP:0001123"
+      "HP:0001123",
+      "HP:0000098",
+      "HP:0011760",
+      "HP:0006767"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
     "genes": [
       "AIP"
     ],
@@ -8783,14 +8794,16 @@ window.searchData = [
       "Radiotherapy for residual or recurrent tumor control"
     ],
     "environmental": [],
-    "biochemical": [],
+    "biochemical": [
+      "Insulin-like growth factor 1 (IGF-1)"
+    ],
     "source_file": "AIP-related_pituitary_adenoma_predisposition.yaml",
     "page_url": "../pages/disorders/AIP-related_pituitary_adenoma_predisposition.html",
-    "num_phenotypes": 6,
+    "num_phenotypes": 9,
     "num_pathophysiology": 14,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "43",
+    "causal_graph_edges": "45",
     "causal_graph_longest_path": "8"
   },
   {
@@ -25811,7 +25824,11 @@ window.searchData = [
       "Oil-drop brown pigmentation of the corneal limbus",
       "Arthritis",
       "Aortic valve stenosis",
-      "Abnormal heart valve morphology"
+      "Abnormal heart valve morphology",
+      "Increased susceptibility to fractures",
+      "Kyphosis",
+      "Scoliosis",
+      "Cataract"
     ],
     "phenotype_categories": [],
     "phenotype_hpo_categories": [
@@ -25857,7 +25874,11 @@ window.searchData = [
       "HP:6000027",
       "HP:0001369",
       "HP:0001650",
-      "HP:0001654"
+      "HP:0001654",
+      "HP:0002659",
+      "HP:0002808",
+      "HP:0002650",
+      "HP:0000518"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -25882,7 +25903,7 @@ window.searchData = [
     ],
     "source_file": "Alkaptonuria.yaml",
     "page_url": "../pages/disorders/Alkaptonuria.html",
-    "num_phenotypes": 30,
+    "num_phenotypes": 34,
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 6,
@@ -83076,7 +83097,9 @@ window.searchData = [
     "genes": [
       "CDH23"
     ],
-    "treatments": [],
+    "treatments": [
+      "Cabergoline for CDH23-associated prolactinoma"
+    ],
     "environmental": [],
     "biochemical": [],
     "source_file": "CDH23-associated_pituitary_adenoma_5.yaml",
@@ -83084,8 +83107,8 @@ window.searchData = [
     "num_phenotypes": 8,
     "num_pathophysiology": 3,
     "num_genes": 1,
-    "num_treatments": 0,
-    "causal_graph_edges": "12",
+    "num_treatments": 1,
+    "causal_graph_edges": "14",
     "causal_graph_longest_path": "5"
   },
   {
@@ -145967,7 +145990,12 @@ window.searchData = [
       "Aciduria",
       "Abnormality of endocrine pancreas physiology",
       "Fatigue",
-      "Type I diabetes mellitus"
+      "Type I diabetes mellitus",
+      "Vascular calcification",
+      "Restrictive ventilatory defect",
+      "Scoliosis",
+      "Increased susceptibility to fractures",
+      "Osteopenia"
     ],
     "phenotype_categories": [
       "Reproductive",
@@ -145981,7 +146009,9 @@ window.searchData = [
       "Gastrointestinal",
       "Metabolic",
       "Systemic",
-      "Skeletal"
+      "Skeletal",
+      "Cardiovascular",
+      "Respiratory"
     ],
     "phenotype_hpo_categories": [
       "Cardiovascular",
@@ -145995,7 +146025,8 @@ window.searchData = [
       "Immune",
       "Metabolism",
       "Musculoskeletal",
-      "Nervous System"
+      "Nervous System",
+      "Respiratory"
     ],
     "phenotype_ids": [
       "HP:0000027",
@@ -146054,7 +146085,12 @@ window.searchData = [
       "HP:0012072",
       "HP:0012093",
       "HP:0012378",
-      "HP:0100651"
+      "HP:0100651",
+      "HP:0004934",
+      "HP:0002091",
+      "HP:0002650",
+      "HP:0002659",
+      "HP:0000938"
     ],
     "frequencies": [
       "OCCASIONAL",
@@ -146080,11 +146116,11 @@ window.searchData = [
     ],
     "source_file": "Cystinosis.yaml",
     "page_url": "../pages/disorders/Cystinosis.html",
-    "num_phenotypes": 57,
+    "num_phenotypes": 62,
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 7,
-    "causal_graph_edges": "89",
+    "causal_graph_edges": "90",
     "causal_graph_longest_path": "6"
   },
   {
@@ -207070,7 +207106,7 @@ window.searchData = [
     "causal_graph_longest_path": "5"
   },
   {
-    "name": "GJB2-GJB6 Digenic Nonsyndromic Hearing Loss",
+    "name": "GJB2-Related Autosomal Recessive Nonsyndromic Hearing Loss",
     "disease_id": "MONDO:0009076",
     "category": "Mendelian",
     "parents": [
@@ -207131,7 +207167,7 @@ window.searchData = [
     "environmental": [],
     "biochemical": [],
     "source_file": "GJB2-GJB6_Digenic_Nonsyndromic_Hearing_Loss.yaml",
-    "page_url": "../pages/disorders/GJB2-GJB6_Digenic_Nonsyndromic_Hearing_Loss.html",
+    "page_url": "../pages/disorders/GJB2-Related_Autosomal_Recessive_Nonsyndromic_Hearing_Loss.html",
     "num_phenotypes": 4,
     "num_pathophysiology": 4,
     "num_genes": 2,
@@ -207851,19 +207887,24 @@ window.searchData = [
     "phenotypes": [
       "Growth hormone excess",
       "Pituitary adenoma",
-      "Acral overgrowth"
+      "Acral overgrowth",
+      "Coarse facial features",
+      "Elevated IGF-1"
     ],
     "phenotype_categories": [],
     "phenotype_hpo_categories": [
       "Endocrine",
       "Growth",
+      "Head and Neck",
       "Neoplasm",
       "Nervous System"
     ],
     "phenotype_ids": [
       "HP:0000845",
-      "HP:0002893",
-      "HP:0033794"
+      "HP:0011760",
+      "HP:0033794",
+      "HP:0000280",
+      "HP:0030269"
     ],
     "frequencies": [],
     "genes": [
@@ -207874,15 +207915,17 @@ window.searchData = [
       "First-generation somatostatin receptor ligand therapy"
     ],
     "environmental": [],
-    "biochemical": [],
+    "biochemical": [
+      "Insulin-like growth factor 1 (IGF-1)"
+    ],
     "source_file": "GNAS-related_pituitary_adenoma_3.yaml",
     "page_url": "../pages/disorders/GNAS-related_pituitary_adenoma_3.html",
-    "num_phenotypes": 3,
+    "num_phenotypes": 5,
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "10",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "15",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "GNAT2-Related Retinopathy",
@@ -208575,7 +208618,7 @@ window.searchData = [
     "creation_date": "2026-06-03T00:00:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "GPR101-related pituitary adenoma 2 is a growth hormone excess pituitary adenoma or hyperplasia syndrome primarily driven by GPR101 copy-number gain. A reported recurrent GPR101 p.E308D variant is kept as a provisional extension rather than the main causal model. The mechanism is distinct from AIP two-hit tumor suppression: GPR101 acts as a dosage-driven GPCR entry point into the somatotroph cAMP/PKA overactivation module.",
+    "description": "GPR101-related pituitary adenoma 2 is a growth hormone excess pituitary adenoma or hyperplasia syndrome primarily driven by GPR101 copy-number gain. A reported recurrent GPR101 p.E308D variant is kept as a provisional extension rather than the main causal model. The mechanism is distinct from AIP two-hit tumor suppression: GPR101 acts as a dosage-driven GPCR entry point into the somatotroph cAMP/PKA overactivation module. Clinically it is X-linked acrogigantism: growth hormone excess begins in early childhood, usually in the first two years of life, most patients are female, and most have hyperprolactinemia from a mixed GH- and prolactin-secreting lesion.",
     "pathophysiology": [
       "GPR101 copy-number gain",
       "Reported GPR101 p.E308D variant association",
@@ -208602,12 +208645,20 @@ window.searchData = [
       "Growth hormone excess",
       "Hyperprolactinemia",
       "Pituitary macroadenoma or hyperplasia",
-      "Acral overgrowth and coarse facial features"
+      "Acral overgrowth",
+      "Coarse facial features",
+      "Pituitary gigantism",
+      "Elevated IGF-1",
+      "Increased appetite",
+      "Macrocephaly",
+      "Increased body weight"
     ],
     "phenotype_categories": [],
     "phenotype_hpo_categories": [
       "Endocrine",
       "Growth",
+      "Head and Neck",
+      "Musculoskeletal",
       "Neoplasm",
       "Nervous System"
     ],
@@ -208615,7 +208666,13 @@ window.searchData = [
       "HP:0000845",
       "HP:0000870",
       "HP:0025693",
-      "HP:0033794"
+      "HP:0033794",
+      "HP:0000280",
+      "HP:0000098",
+      "HP:0030269",
+      "HP:0002591",
+      "HP:0000256",
+      "HP:0004324"
     ],
     "frequencies": [],
     "genes": [
@@ -208624,18 +208681,21 @@ window.searchData = [
     "treatments": [
       "Extensive pituitary surgery for local control",
       "Somatostatin analog therapy with limited control",
-      "Pegvisomant-based GH receptor blockade"
+      "Pegvisomant-based GH receptor blockade",
+      "Dopamine agonist therapy for hyperprolactinemia"
     ],
     "environmental": [],
-    "biochemical": [],
+    "biochemical": [
+      "Insulin-like growth factor 1 (IGF-1)"
+    ],
     "source_file": "GPR101-related_pituitary_adenoma_2.yaml",
     "page_url": "../pages/disorders/GPR101-related_pituitary_adenoma_2.html",
-    "num_phenotypes": 4,
+    "num_phenotypes": 10,
     "num_pathophysiology": 6,
     "num_genes": 1,
-    "num_treatments": 3,
-    "causal_graph_edges": "12",
-    "causal_graph_longest_path": "4"
+    "num_treatments": 4,
+    "causal_graph_edges": "20",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "GPR161-related medulloblastoma predisposition",
@@ -252514,7 +252574,11 @@ window.searchData = [
       "Feeding difficulties in infancy",
       "Bowing of the long bones",
       "Narrow chest",
-      "Irritability"
+      "Irritability",
+      "Headache",
+      "Sleep Disturbance",
+      "Gait Disturbance",
+      "Premature Loss of Permanent Teeth"
     ],
     "phenotype_categories": [
       "Metabolic",
@@ -252522,7 +252586,9 @@ window.searchData = [
       "Growth",
       "Skeletal",
       "Respiratory",
-      "Behavioral"
+      "Behavioral",
+      "Musculoskeletal",
+      "Dental"
     ],
     "phenotype_hpo_categories": [
       "Constitutional",
@@ -252555,7 +252621,11 @@ window.searchData = [
       "HP:0008872",
       "HP:0006487",
       "HP:0000774",
-      "HP:0000737"
+      "HP:0000737",
+      "HP:0002315",
+      "HP:0002360",
+      "HP:0001288",
+      "HP:0006357"
     ],
     "frequencies": [
       "FREQUENT",
@@ -252578,11 +252648,11 @@ window.searchData = [
     ],
     "source_file": "Hypophosphatasia.yaml",
     "page_url": "../pages/disorders/Hypophosphatasia.html",
-    "num_phenotypes": 20,
+    "num_phenotypes": 24,
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "41",
+    "causal_graph_edges": "42",
     "causal_graph_longest_path": "5"
   },
   {
@@ -316788,7 +316858,6 @@ window.searchData = [
     "biological_processes": [
       "Stereocilium maintenance",
       "Actin cytoskeleton organization",
-      "Endocytosis",
       "Cell death",
       "Exocytosis"
     ],
@@ -341039,7 +341108,12 @@ window.searchData = [
       "Upper airway obstruction",
       "Corneal opacity",
       "Hearing abnormality",
-      "Abnormal heart valve morphology"
+      "Abnormal heart valve morphology",
+      "Kyphosis",
+      "Gait disturbance",
+      "Hip dysplasia",
+      "Obstructive sleep apnea",
+      "Pain"
     ],
     "phenotype_categories": [
       "Skeletal",
@@ -341048,10 +341122,12 @@ window.searchData = [
       "Respiratory",
       "Ophthalmic",
       "Otolaryngologic",
-      "Cardiac"
+      "Cardiac",
+      "Musculoskeletal"
     ],
     "phenotype_hpo_categories": [
       "Cardiovascular",
+      "Constitutional",
       "Ear",
       "Eye",
       "Growth",
@@ -341071,9 +341147,17 @@ window.searchData = [
       "HP:0002781",
       "HP:0007957",
       "HP:0000364",
-      "HP:0001654"
+      "HP:0001654",
+      "HP:0002808",
+      "HP:0001288",
+      "HP:0001385",
+      "HP:0002870",
+      "HP:0012531"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT"
+    ],
     "genes": [
       "GALNS",
       "GLB1"
@@ -341091,11 +341175,11 @@ window.searchData = [
     ],
     "source_file": "Morquio_syndrome.yaml",
     "page_url": "../pages/disorders/Morquio_syndrome.html",
-    "num_phenotypes": 11,
+    "num_phenotypes": 16,
     "num_pathophysiology": 10,
     "num_genes": 2,
     "num_treatments": 4,
-    "causal_graph_edges": "28",
+    "causal_graph_edges": "32",
     "causal_graph_longest_path": "7"
   },
   {
@@ -350335,7 +350419,11 @@ window.searchData = [
       "Sleep-Related Breathing Disorder",
       "Restless Legs",
       "Primary Testicular Failure",
-      "Hypogammaglobulinemia"
+      "Hypogammaglobulinemia",
+      "Constipation",
+      "Dysphagia",
+      "Chronic Low Back Pain",
+      "Polyneuropathy"
     ],
     "phenotype_categories": [
       "Musculoskeletal",
@@ -350346,13 +350434,15 @@ window.searchData = [
       "Metabolic",
       "Laboratory",
       "Immunological",
-      "Otolaryngological"
+      "Otolaryngological",
+      "Gastrointestinal"
     ],
     "phenotype_hpo_categories": [
       "Blood",
       "Cardiovascular",
       "Cellular",
       "Constitutional",
+      "Digestive",
       "Ear",
       "Endocrine",
       "Eye",
@@ -350390,7 +350480,11 @@ window.searchData = [
       "HP:5200283",
       "HP:0012452",
       "HP:0008720",
-      "HP:0004313"
+      "HP:0004313",
+      "HP:0002019",
+      "HP:0002015",
+      "HP:0003419",
+      "HP:0001271"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -350414,7 +350508,7 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Myotonic_Dystrophy_Type_2.yaml",
     "page_url": "../pages/disorders/Myotonic_Dystrophy_Type_2.html",
-    "num_phenotypes": 27,
+    "num_phenotypes": 31,
     "num_pathophysiology": 11,
     "num_genes": 2,
     "num_treatments": 7,
@@ -377541,13 +377635,18 @@ window.searchData = [
       "Behavioral abnormalities",
       "Rapid and shallow breathing",
       "Headache",
-      "Abdominal pain"
+      "Abdominal pain",
+      "Intellectual disability",
+      "Growth delay",
+      "Prolonged prothrombin time"
     ],
     "phenotype_categories": [],
     "phenotype_hpo_categories": [
+      "Blood",
       "Constitutional",
       "Digestive",
       "Genitourinary",
+      "Growth",
       "Metabolism",
       "Nervous System",
       "Respiratory"
@@ -377568,7 +377667,10 @@ window.searchData = [
       "HP:0000708",
       "HP:0002789",
       "HP:0002315",
-      "HP:0002027"
+      "HP:0002027",
+      "HP:0001249",
+      "HP:0001510",
+      "HP:0008151"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -377597,11 +377699,11 @@ window.searchData = [
     ],
     "source_file": "Ornithine_Carbamoyltransferase_Deficiency.yaml",
     "page_url": "../pages/disorders/Ornithine_Carbamoyltransferase_Deficiency.html",
-    "num_phenotypes": 16,
+    "num_phenotypes": 19,
     "num_pathophysiology": 6,
     "num_genes": 2,
     "num_treatments": 6,
-    "causal_graph_edges": "42",
+    "causal_graph_edges": "44",
     "causal_graph_longest_path": "6"
   },
   {
@@ -390624,6 +390726,8 @@ window.searchData = [
       "BEND2 Fusion-Driven Transcriptional Reprogramming",
       "NOTCH3-Mediated Tumor-Stromal Signaling",
       "Immune Microenvironment and Checkpoint Upregulation",
+      "Neoplastic Islet-Cell Proliferation and Tumor Growth",
+      "Vascular Invasion and Hepatic Metastatic Colonization",
       "Insulin Hypersecretion by Insulinoma",
       "Gastrin Hypersecretion by Gastrinoma",
       "Gastric Acid Hypersecretion"
@@ -390706,11 +390810,11 @@ window.searchData = [
     "source_file": "Pancreatic_Neuroendocrine_Tumor.yaml",
     "page_url": "../pages/disorders/Pancreatic_Neuroendocrine_Tumor.html",
     "num_phenotypes": 7,
-    "num_pathophysiology": 9,
+    "num_pathophysiology": 11,
     "num_genes": 7,
     "num_treatments": 6,
-    "causal_graph_edges": "5",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "9",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Pancytopenia-Developmental Delay Syndrome",
@@ -465835,19 +465939,31 @@ window.searchData = [
       "2-3 toe syndactyly",
       "Cleft palate",
       "Postaxial polydactyly",
-      "Underdeveloped external genitalia in males"
+      "Underdeveloped external genitalia in males",
+      "Autism spectrum disorder",
+      "Self-injurious behavior",
+      "Congenital heart defects",
+      "Cutaneous photosensitivity",
+      "Hearing impairment"
     ],
     "phenotype_categories": [
       "Neurologic",
       "Growth",
       "Skeletal",
       "Craniofacial",
-      "Genitourinary"
+      "Genitourinary",
+      "Behavioral",
+      "Cardiovascular",
+      "Dermatologic",
+      "Auditory"
     ],
     "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Ear",
       "Genitourinary",
       "Growth",
       "Head and Neck",
+      "Integument",
       "Limbs",
       "Musculoskeletal",
       "Nervous System"
@@ -465860,9 +465976,17 @@ window.searchData = [
       "HP:0004691",
       "HP:0000175",
       "HP:0100259",
-      "HP:0000032"
+      "HP:0000032",
+      "HP:0000729",
+      "HP:0100716",
+      "HP:0001627",
+      "HP:0000992",
+      "HP:0000365"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "FREQUENT",
+      "VERY_FREQUENT"
+    ],
     "genes": [
       "DHCR7",
       "ABCA1"
@@ -465880,11 +466004,11 @@ window.searchData = [
     ],
     "source_file": "Smith-Lemli-Opitz_syndrome.yaml",
     "page_url": "../pages/disorders/Smith-Lemli-Opitz_syndrome.html",
-    "num_phenotypes": 8,
+    "num_phenotypes": 13,
     "num_pathophysiology": 8,
     "num_genes": 2,
     "num_treatments": 4,
-    "causal_graph_edges": "25",
+    "causal_graph_edges": "27",
     "causal_graph_longest_path": "5"
   },
   {
@@ -509037,12 +509161,18 @@ window.searchData = [
       "Hypercortisolism",
       "Striae distensae",
       "Hypertension",
-      "Glucose intolerance"
+      "Glucose intolerance",
+      "Pituitary microadenoma",
+      "Truncal obesity",
+      "Weight gain",
+      "Recurrent infections"
     ],
     "phenotype_categories": [],
     "phenotype_hpo_categories": [
       "Cardiovascular",
       "Endocrine",
+      "Growth",
+      "Immune",
       "Integument",
       "Metabolism",
       "Neoplasm",
@@ -509054,7 +509184,11 @@ window.searchData = [
       "HP:0011744",
       "HP:0001065",
       "HP:0000822",
-      "HP:0001952"
+      "HP:0001952",
+      "HP:0025694",
+      "HP:0001956",
+      "HP:0004324",
+      "HP:0002719"
     ],
     "frequencies": [],
     "genes": [
@@ -509066,15 +509200,17 @@ window.searchData = [
       "EGFR pathway inhibition as investigational mechanism-directed therapy"
     ],
     "environmental": [],
-    "biochemical": [],
+    "biochemical": [
+      "24-hour urinary free cortisol"
+    ],
     "source_file": "USP8-related_pituitary_adenoma_4.yaml",
     "page_url": "../pages/disorders/USP8-related_pituitary_adenoma_4.html",
-    "num_phenotypes": 6,
+    "num_phenotypes": 10,
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "11",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "19",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "USP9X Female-Restricted Syndromic Intellectual Disability",
@@ -522579,7 +522715,8 @@ window.searchData = [
       "Decreased serum IgM",
       "Increased serum IgA",
       "Increased serum IgE",
-      "Impaired polysaccharide antibody response"
+      "Impaired polysaccharide antibody response",
+      "Pneumonia"
     ],
     "phenotype_categories": [
       "Clinical",
@@ -522646,7 +522783,8 @@ window.searchData = [
       "HP:0002850",
       "HP:0003261",
       "HP:0003212",
-      "HP:0002848"
+      "HP:0002848",
+      "HP:0002090"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -522668,11 +522806,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Wiskott_Aldrich_Syndrome.yaml",
     "page_url": "../pages/disorders/Wiskott-Aldrich_syndrome.html",
-    "num_phenotypes": 42,
+    "num_phenotypes": 43,
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "51",
+    "causal_graph_edges": "52",
     "causal_graph_longest_path": "4"
   },
   {
@@ -530658,16 +530796,16 @@ window.searchMetrics = {
   "total_disorder_pages": 4750,
   "total_subtypes": 5816,
   "total_disorders_and_subtypes": 10566,
-  "total_unique_evidence_sources": 72595,
-  "total_unique_publications": 67594,
+  "total_unique_evidence_sources": 72662,
+  "total_unique_publications": 67661,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 327,
   "total_pathographs": 4746,
-  "total_unique_pathological_events": 30902,
+  "total_unique_pathological_events": 30904,
   "total_modules": 247,
   "total_research_reports": 4846,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 275
+  "total_groupings": 276
 };
 window.dispatchEvent(new Event('searchDataReady'));
