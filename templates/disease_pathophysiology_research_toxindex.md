@@ -1,0 +1,1 @@
+{disease_name} pathophysiology
