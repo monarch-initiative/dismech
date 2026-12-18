@@ -90,7 +90,10 @@ does not fit them. Each series is therefore classified
   single-gene cause: a Mendelian mode of inheritance (a term from
   `MENDELIAN_INHERITANCE`, or, for an inheritance block with no term, a name
   such as "Autosomal dominant" or "X-linked"), a causative gene of germline or
-  de novo origin, or a ClinGen/GenCC gene-disease validity tier.
+  de novo origin, or a ClinGen/GenCC gene-disease validity tier of
+  `SUPPORTIVE` or stronger (`LIMITED`, `DISPUTED`, `REFUTED` and
+  `NO_KNOWN_DISEASE_RELATIONSHIP` do not count). A tie (one of two entries)
+  is not a majority, so it comes out thematic.
 - Otherwise **thematic**.
 
 Somatic mosaicism, imprinting and "typically de novo" count as single-gene
@@ -123,6 +126,35 @@ just partition-entries --people 12 --by dismech-series \
     --series-dir tmp/series -o tmp/assignments.tsv
 ```
 
+### `omimps`: one unit per OMIM phenotypic series
+
+The unit is an OMIM phenotypic series itself, taken from
+`cache/omimps/series_members.tsv`, **including series with no dismech entry at
+all**. Every series in the file is one unit, so nothing is excluded and no
+series is split. The default weight is `omim-members`, the number of OMIM
+members in the series, since that is the curation work; a unit's `entries` are
+the disorder entries modelling the series (often none).
+
+A dismech entry or grouping *models* a series when it, or one of its subtype
+rows, carries the series in `omimps_mappings`, or when its own MONDO id
+(`disease_term` or an `exactMatch` mapping) is `exactMatch` to the series in
+Mondo. The series list names each series as `<OMIM label> (OMIMPS:nnnnnn)`.
+
+```bash
+just partition-entries --people tmp/team.txt --by omimps \
+    --series-dir tmp/omimps --links -o tmp/assignments.tsv
+```
+
+With `--links` it also writes `<series-dir>/_sheet.tsv`, one row per series:
+`name` (the participant), `omimps`, `series` (the OMIM label),
+`omim_members`, `covered`, `existing_elsewhere`, `truly_missing` (the three
+member states below), `prompt` and `url`. The multi-line prompt is quoted, so
+the file imports into a spreadsheet as one row per series.
+
+A very large series (developmental and epileptic encephalopathy, retinitis
+pigmentosa, spastic paraplegia, each with around a hundred members) stays one
+unit, so it can make up most of one participant's load.
+
 ### Series context (`just series-context`)
 
 `just series-context "<Series name>"` prints the table a curator starts
@@ -139,7 +171,15 @@ rows matching no OMIM member. Each member gets one of three states:
   to `members`;
 - **no entry**: nothing in `kb/disorders/` names it.
 
-A line above the table gives the count of each. Within the series, a member is matched on MONDO ids (an entry's
+A line above the table gives the count of each.
+
+The argument can also be an OMIM phenotypic series: an `OMIMPS:` id, its OMIM
+label, or the `<label> (OMIMPS:nnnnnn)` form a `--by omimps` list uses. The
+report then names the dismech entries and groupings modelling the series (or
+says there are none), and a member is *in series* when an entry or subtype row
+at or below one of those covers it. An `OMIMPS:` id is always read as the OMIM
+series; a bare name is looked up as a dismech series first and as an OMIM label
+second. Within the series, a member is matched on MONDO ids (an entry's
 `disease_term`, a subtype row's `subtype_term`, and `exactMatch` or
 `narrowMatch` MONDO mappings on either). When no MONDO id matches, it falls
 back to the member's causal gene against a subtype row's `genes` (or, for an
@@ -159,6 +199,14 @@ just build-omimps-series-members
 
 and commit the result. The file header records both build versions.
 
+The OMIM side is only as current as Mondo's OMIM ingest, which can lag the
+Mondo release by months (the committed file records both dates). A phenotypic
+series OMIM added since then is absent, and a series whose root MONDO class is
+not `exactMatch` to its `OMIMPS:` id is not found through Mondo. Record an
+`omimps_mappings` on the series entry in that case. A member shown with gene
+`-` has no causal gene (`RO:0004003`) in Mondo's ingest, which does not mean
+no gene is known, and such a row can never take the gene-match fallback.
+
 ### Session links (`--links`)
 
 Add `--links` (with `--series-dir`) to write, next to each `<participant>.txt`,
@@ -170,15 +218,38 @@ first message already filled in:
 https://claude.ai/code?repositories=monarch-initiative/dismech&prompt=<encoded prompt>
 ```
 
-where the prompt, URL-encoded, is
+where the prompt, URL-encoded, names the skill and the series. With `--by
+dismech-series` or `--by omimps` it also carries the series context, so the
+session can start without running anything (with `--by omimps` the prompt says
+"on the OMIM phenotypic series: <label> (OMIMPS:nnnnnn)" and the command is
+`just series-context "OMIMPS:nnnnnn"`):
 
 ```
-Use the comprehensively-curate-phenotypic-series skill on the series: <Series name>. Start by running `just series-context "<Series name>"`, which lists every OMIM member of the series and the dismech entry covering it.
+Use the comprehensively-curate-phenotypic-series skill on the series: <Series name>. Its series context, the output of `just series-context "<Series name>"` when this link was made, is below; rerun that command if you need the current state.
+
+<series context>
 ```
 
-The member table itself is not in the prompt: it can run to dozens of rows,
-and it should reflect the KB when the session starts, not when the links were
-written.
+The context is fitted to `--max-link-length` (default 8,000 characters of
+URL), trying three forms in turn and keeping the first that fits
+(`dismech.series_context.fit_link`):
+
+1. **full**: the whole `just series-context` table;
+2. **compact**: OMIM id, title, and the dismech entry or `none` per member,
+   then the dismech items matching no member;
+3. **truncated**: the compact table cut to as many rows as fit, ending with
+   `N more rows not shown: run just series-context "<Series name>" for the rest`.
+
+If not even the header fits, the link carries the plain prompt that tells the
+agent to run `just series-context`. The cap is well under what browsers
+accept; it is there because some link shorteners, chat clients and proxies cut
+long URLs off. Each series' form and link length is written to
+`<series-dir>/_links.tsv`, and the summary reports how many links took each
+form and the spread of lengths. The table in a link is a snapshot from when the
+links were written; the prompt says so.
+
+With `--by omim-ps` the prompt carries no table, only the instruction to run
+`just series-context`.
 
 `repositories` and `prompt` are the documented pre-fill parameters
 ([Claude Code on the web quickstart, "Pre-fill sessions"](https://code.claude.com/docs/en/web-quickstart.md)).
@@ -194,6 +265,9 @@ just partition-entries --people tmp/team.txt --by dismech-series \
 ## Weights (`--weight`)
 
 `entries` (default): the number of entries in the group.
+
+`omim-members` (default for `--by omimps`): the number of OMIM members in the
+series.
 
 ## Balancing
 
