@@ -1,0 +1,81 @@
+history_version: 1
+target:
+  kind: disorder
+  slug: Hyperemesis_Gravidarum
+  path: kb/disorders/Hyperemesis_Gravidarum.yaml
+session:
+  id: 2026-12-13T222527Z-claude-code-dfdc55
+  timestamp: '2026-12-13T22:25:27Z'
+  actors:
+  - type: ai_agent
+    name: claude-code
+    model: claude-opus-5
+    agent_tool: claude-code
+links:
+  issues: []
+  prs: []
+  urls: []
+events:
+- type: EDIT
+  outcome: changed
+  sections:
+  - phenotypes
+  - pathophysiology
+  - evidence
+  summary: Wire all 13 phenotypes into the pathograph; resolve case-only node collision
+  details: |
+    Wired every phenotype in this entry into the pathograph. Before this pass all
+    thirteen phenotype rows were causally disconnected: the entry carried fourteen
+    pathophysiology nodes and a full clinical picture, but no causal edge reached a
+    phenotype, so the pathograph stopped at the mechanism layer and the phenotypes
+    rendered as a separate island. Thirteen edges were added across seven nodes, and
+    all thirteen phenotypes are now connected.
+
+    Node renamed, and why. The pathophysiology node `Wernicke Encephalopathy` and
+    the phenotype row `Wernicke encephalopathy` differed only in letter case. The
+    pathograph keys nodes on `name`, and `check-name-collisions` reports that pair
+    as a CROSS_SECTION collision: an edge between them would have collapsed into a
+    self-loop. CLAUDE.md's remedy is to give one of the two a distinct name, so the
+    pathophysiology node became `Thiamine-Deficient Diencephalic Injury`, which
+    names the lesion rather than the clinical syndrome and so reads correctly as the
+    upstream node. Only two lines referenced the old name (the node's own `name:`
+    and a single `- target:` inside the `Thiamine Depletion` node's `downstream`);
+    no `attaches_to`, `target_mechanisms` or `conforms_to` named it. The node's
+    `biological_scale`, its `UBERON:0001896` binding and its evidence were left
+    untouched. The rename was not requested by a reviewer; it is a change to
+    pre-existing content and is recorded here for that reason.
+
+    Edges added, by node:
+
+      Intractable Nausea, Vomiting and Food Aversion -> Vomiting, Nausea (DIRECT)
+      Reduced Oral Intake and Undernutrition -> Weight loss, Ketonuria (DIRECT)
+      Volume Depletion and Electrolyte Derangement -> Dehydration, Hypokalemia
+        (DIRECT), Hypokalemic hypochloremic metabolic alkalosis
+        (INDIRECT_KNOWN_INTERMEDIATES)
+      Gestational Transient Thyrotoxicosis -> Hyperthyroidism (DIRECT)
+      Thiamine-Deficient Diencephalic Injury -> Wernicke encephalopathy (DIRECT)
+      Psychological Morbidity -> Depression, Anxiety (DIRECT)
+      Adverse Perinatal Outcomes -> Premature birth, Low birth weight
+        (INDIRECT_UNKNOWN_INTERMEDIATES)
+
+    Evidence. No new reference was fetched and no new ontology term was bound; the
+    diff adds no CURIE. Every snippet is a sentence already present in this entry's
+    own cached references, re-cited on the edge it bears on, and each carries the
+    `evidence_source` that sentence already holds elsewhere in the entry. Two
+    gradings are worth naming. The Ketonuria edge carries the Green-top Guideline
+    sentence that ketonuria is not an indicator of dehydration and should not be
+    used to assess severity, graded `directness: INDIRECT`, because it bounds what
+    the edge may claim rather than asserting it. The perinatal-outcome edges carry
+    the source's own statement that it was unable to investigate underlying
+    mechanisms, graded `NO_EVIDENCE`, which is why both of those edges are
+    `INDIRECT_UNKNOWN_INTERMEDIATES` rather than direct: the association is
+    reported, the route is not.
+
+    Validation. 89/89 snippets verified against the cached references.
+    `list-disconnected-phenotypes` reports 13/13 connected, up from 0/13.
+    21 of 23 gates pass. `just validate` and `just validate-terms` both exit 75,
+    `ontology service unavailable`: this environment's egress proxy refuses
+    www.ebi.ac.uk, so the OLS lookup for `MONDO:0006791` cannot run. That is an
+    environment failure, not a data error. The unmodified file from `origin/main`
+    fails identically, and the diff introduces no CURIE for term validation to
+    check. The schema half of `just validate` reports `No issues found`.
