@@ -96502,6 +96502,114 @@ window.searchData = [
     "causal_graph_longest_path": "5"
   },
   {
+    "name": "PRKACB-Related Cardioacrofacial Dysplasia",
+    "disease_id": "MONDO:0030877",
+    "category": "Mendelian",
+    "parents": [
+      "cardioacrofacial dysplasia"
+    ],
+    "creation_date": "2026-12-18T12:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Autosomal dominant multiple congenital malformation syndrome caused by heterozygous, usually de novo or mosaic, missense variants in PRKACB, which encodes the catalytic subunit beta (C-beta) of cAMP-dependent protein kinase (PKA). The variants make the PKA holoenzyme more sensitive to activation by cAMP, and the resulting excess PKA activity inhibits Hedgehog signaling, as in the paralogous PRKACA disorder (cardioacrofacial dysplasia 1). The shared core is a congenital atrial or atrioventricular septal defect (common atrium in most reported patients) with postaxial polydactyly of the hands and usually the feet, an Ellis-van Creveld-like presentation. Mitral valve malformation, short limbs and digits, dental and nail anomalies and multiple oral frenula are reported, and, unlike CAFD1, several patients have intellectual disability, one with epilepsy. Fewer than a dozen patients have been described.",
+    "pathophysiology": [
+      "PRKACB Gain-of-Function",
+      "Inhibition of Hedgehog Signaling",
+      "Disrupted Endocardial Cushion and Atrial Septation",
+      "Impaired Hedgehog-Dependent Skeletal and Limb Patterning",
+      "Disrupted Craniofacial and Ectodermal Appendage Patterning"
+    ],
+    "cell_types": [
+      "endocardial cushion cell",
+      "chondrocyte",
+      "ectodermal cell"
+    ],
+    "cell_type_ids": [
+      "CL:0008022",
+      "CL:0000138",
+      "CL:0000221"
+    ],
+    "biological_processes": [
+      "Hedgehog (smoothened) signaling pathway",
+      "endocardial cushion development",
+      "atrial septum development",
+      "chondrocyte differentiation",
+      "odontogenesis",
+      "nail development"
+    ],
+    "phenotypes": [
+      "Common atrium",
+      "Atrioventricular septal defect",
+      "Mitral valve malformation",
+      "Persistent left superior vena cava",
+      "Postaxial polydactyly",
+      "Short limbs",
+      "Brachydactyly",
+      "Genu valgum",
+      "Dental anomalies",
+      "Nail anomalies",
+      "Multiple oral frenula",
+      "Intellectual disability",
+      "Epilepsy",
+      "Dyslexia",
+      "Anxiety",
+      "Myopia",
+      "Intrauterine growth restriction"
+    ],
+    "phenotype_categories": [
+      "Clinical"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Eye",
+      "Growth",
+      "Head and Neck",
+      "Integument",
+      "Limbs",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0011565",
+      "HP:0006695",
+      "HP:0001633",
+      "HP:0005301",
+      "HP:0100259",
+      "HP:0009826",
+      "HP:0001156",
+      "HP:0002857",
+      "HP:0000164",
+      "HP:0001597",
+      "HP:0000191",
+      "HP:0001249",
+      "HP:0001250",
+      "HP:0010522",
+      "HP:0000739",
+      "HP:0000545",
+      "HP:0001511"
+    ],
+    "frequencies": [],
+    "genes": [
+      "PRKACB"
+    ],
+    "treatments": [
+      "Surgical repair of the congenital heart defect",
+      "Surgical removal of supernumerary digits",
+      "Orthopedic correction of genu valgum",
+      "Orthodontic and surgical dental treatment"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Cardioacrofacial_Dysplasia_2.yaml",
+    "page_url": "../pages/disorders/PRKACB-Related_Cardioacrofacial_Dysplasia.html",
+    "num_phenotypes": 17,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 4,
+    "causal_graph_edges": "30",
+    "causal_graph_longest_path": "5"
+  },
+  {
     "name": "Cardiofaciocutaneous Syndrome",
     "disease_id": "MONDO:0015280",
     "category": "Mendelian",
@@ -286831,7 +286939,7 @@ window.searchData = [
       "HP:0000962",
       "HP:0008064",
       "HP:0000982",
-      "HP:0001019",
+      "HP:0025528",
       "HP:0200041",
       "HP:0000989",
       "HP:0012531",
@@ -531078,19 +531186,19 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4752,
+  "total_disorder_pages": 4753,
   "total_subtypes": 5816,
-  "total_disorders_and_subtypes": 10568,
-  "total_unique_evidence_sources": 72717,
-  "total_unique_publications": 67715,
+  "total_disorders_and_subtypes": 10569,
+  "total_unique_evidence_sources": 72720,
+  "total_unique_publications": 67718,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 327,
-  "total_pathographs": 4748,
-  "total_unique_pathological_events": 30919,
+  "total_pathographs": 4749,
+  "total_unique_pathological_events": 30920,
   "total_modules": 247,
   "total_research_reports": 4849,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 277
+  "total_groupings": 279
 };
 window.dispatchEvent(new Event('searchDataReady'));
