@@ -243,8 +243,98 @@ just compliance-all                        # whole KB, text report
 just compliance-report                     # JSON  -> compliance_report.json
 just compliance-csv                        # CSV   -> compliance_report.csv
 just compliance-weighted                   # apply qc_config weights + thresholds
-just gen-dashboard                          # dashboard/index.html, priority targets
+just gen-dashboard                          # the curation dashboard (all report pages)
+just gen-compliance-dashboard               # its front page only; --limit N to preview
 ```
+
+### The curation dashboard
+
+`dashboard/index.html`, served at
+[dismech.monarchinitiative.org/dashboard/](https://dismech.monarchinitiative.org/dashboard/),
+is the place to look for entries that need more work. It is written by
+`src/dismech/compliance_dashboard.py` from the same analyzer the commands above
+run, plus the three computed metrics of Layer 2.
+
+The page works in **checks**. A check is one recommended slot at one normalized
+path, such as `pathophysiology[].downstream[].evidence`. The schema marks only a
+handful of slot *names* as recommended (`term`, `evidence`, `datasets`,
+`creation_date`), so a chart of slot names cannot say which part of an entry is
+thin; the path can.
+
+- **Where the gaps are** pools each check over the whole KB and lists the ones
+  with values missing, most missing first. A check every entry satisfies is not
+  drawn; those are named in a collapsed list under the chart. Selecting a
+  check's "entries affected" count lists the entries behind it.
+- **Entries to work on** lists every entry, 25 to a page, with search and a
+  choice of ranking. The default is the priority score described below; each
+  of its seven measures is also a ranking of its own. Each row shows the
+  entry's three largest gaps, and its details list the seven parts of its
+  score, every gap, and the sections it lacks.
+
+#### The priority score
+
+The priority score runs from 0 to 100, and a higher score means an entry is
+more in need of curation. It combines seven measures, weighted in this order:
+
+| Measure | An entry stands highest with the | Weight | Share of score |
+|---|---|---|---|
+| Largest single gap | most values missing in any one check | 7 | 25.0% |
+| Checks below threshold | most checks under their configured minimum | 6 | 21.4% |
+| Weighted score | lowest weighted compliance score | 5 | 17.9% |
+| Open gaps | most recommended values missing in all | 4 | 14.3% |
+| Sections present | fewest top-level sections with content | 3 | 10.7% |
+| Last curation pass | longest since a substantive curation pass | 2 | 7.1% |
+| References cited | fewest distinct references cited | 1 | 3.6% |
+
+For each measure an entry gets a **standing**: the share of all other entries
+that are better off than it on that measure. Entries that tie share a standing.
+The score is the weighted average of the seven standings, times 100. The
+weights are `PRIORITY_COMPONENTS` in `src/dismech/compliance_dashboard.py`; the
+order is fixed by design and the numbers are a plain descending ladder, so
+changing one there changes the page, this table's counterpart on the page, and
+`reports.json` together.
+
+- **The score is relative.** It says where an entry sits among the entries
+  scored with it, and it moves when other entries are curated. Use the weighted
+  score, not this one, to say how complete an entry is.
+- **A standing is a rank, not a scaled count.** The counts are heavy-tailed (a
+  few entries have several hundred open gaps), so dividing by the largest value
+  would leave almost every entry near zero on the most heavily weighted
+  measures.
+- **Most entries have no check below threshold**, so that measure works nearly
+  as a yes or no: any entry with one stands above the large majority with none.
+- **The last curation pass comes from `history/`, not from git.** It is the
+  newest record that changed the entry and was not part of a sweep over many
+  entries, as `just last-pass-report` reads it (see
+  [the last-pass report](last-pass-report.md)). An entry with no such record
+  counts as the longest uncurated, and a real pass whose pull request added no
+  history record reads as stale.
+- **References cited counts distinct `reference` values** anywhere in the
+  entry, however many evidence items quote each one.
+- **This is not the ranking issue #8969 retired.** That one scored MONDO terms
+  nobody had curated on ontology features such as child count, which track
+  whether a term is a grouping. This one scores existing entries on their own
+  content. The curation stub queue still has no score.
+
+Two more things to know when reading the page:
+
+- **An absent section is not a defect** (issue #7519). A check only counts
+  items that exist, so an entry with no `prevalence` section raises no gap for
+  it. The Sections column and the "sections not present" list report that
+  separately. Not every section applies to every disease, which is why the
+  section count carries a low weight in the priority score.
+- **A computed metric never flags an entry as below threshold.** The floor on
+  `phenotypes[].causal_inlink` is a KB-wide ratchet (see the comment in
+  `conf/qc_config.yaml`), so on this page a disconnected phenotype is an open
+  gap that lowers the weighted score, and nothing more.
+
+`dashboard/reports.json` carries the same data, one entry per line: the six
+keys it has always had (`file`, `global_compliance`, `weighted_compliance`,
+`total_checks`, `total_populated`, `violations`), plus `name`, `page`,
+`open_gaps`, `gaps`, `present_sections`, `absent_sections`, `priority_score`,
+`priority_components` (the entry's standing on each measure, 0 to 1),
+`references_cited` and `last_pass`. `weighted_compliance` now includes the
+computed metrics; the other five keep their recommended-slot meaning.
 
 ## Layer 2: computed QC metrics (the plugin mechanism)
 
