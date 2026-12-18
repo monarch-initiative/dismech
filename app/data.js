@@ -185026,7 +185026,7 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 11,
     "num_treatments": 4,
-    "causal_graph_edges": "11",
+    "causal_graph_edges": "12",
     "causal_graph_longest_path": "5"
   },
   {
@@ -205968,7 +205968,7 @@ window.searchData = [
       "Growth Hormone Hypersecretion",
       "White Matter Myelin Injury",
       "Impaired Mitochondrial dNTP Supply",
-      "Mitochondrial DNA Depletion"
+      "Reduced Mitochondrial DNA Copy Number"
     ],
     "cell_types": [
       "astrocyte",
@@ -205984,6 +205984,7 @@ window.searchData = [
     ],
     "biological_processes": [
       "GABA catabolic process",
+      "GABA shunt",
       "gamma-aminobutyric acid signaling pathway",
       "positive regulation of growth hormone secretion",
       "central nervous system myelination",
@@ -227465,8 +227466,8 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "16",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "17",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Hearing Loss Autosomal Dominant 72",
@@ -531189,8 +531190,8 @@ window.searchMetrics = {
   "total_disorder_pages": 4753,
   "total_subtypes": 5816,
   "total_disorders_and_subtypes": 10569,
-  "total_unique_evidence_sources": 72720,
-  "total_unique_publications": 67718,
+  "total_unique_evidence_sources": 72721,
+  "total_unique_publications": 67719,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 327,
   "total_pathographs": 4749,
