@@ -53,6 +53,19 @@ def billing_markers() -> tuple[str, ...]:
     return _marker_tuple("BILLING_MARKERS")
 
 
+@pytest.fixture(scope="module")
+def limit_patterns() -> tuple[str, ...]:
+    return _marker_tuple("LIMIT_PATTERNS")
+
+
+def _is_limit(message: str, markers, patterns) -> bool:
+    """The usage-limit branch's own condition: a marker or a pattern."""
+    lowered = message.lower()
+    return any(m in lowered for m in markers) or any(
+        re.search(p, lowered) for p in patterns
+    )
+
+
 def test_verify_step_python_is_valid():
     compile(_verify_step_source(), "verify-step", "exec")
 
@@ -76,16 +89,49 @@ def test_subscription_cap_wordings_are_detected(message, limit_markers):
 @pytest.mark.parametrize(
     "message",
     [
+        # Real messages that the fixed markers missed after dismech#7731,
+        # because the window's name sits between "your" and "limit".
+        "You've hit your session limit · resets 12:20am (UTC)",  # dismech#7461
+        "You've hit your 5-hour limit · resets 9:40pm (UTC)",  # dismech#19455
+        # Wordings not seen yet, which the patterns are there to catch.
+        "You've hit your weekly Opus limit · resets Dec 5, 8pm (UTC)",
+        "Daily limit exceeded · resets 3am (UTC)",
+    ],
+)
+def test_reworded_subscription_caps_are_detected(
+    message, limit_markers, limit_patterns
+):
+    assert not any(m in message.lower() for m in limit_markers), (
+        f"{message!r} is already covered by a marker; it does not test a pattern"
+    )
+    assert _is_limit(message, limit_markers, limit_patterns), (
+        f"{message!r} would be reported as a generic agent error"
+    )
+
+
+def test_the_usage_limit_branch_uses_the_patterns():
+    """The patterns only help if the branch's condition consults them."""
+    source = _verify_step_source()
+    assert "import json, os, re, sys" in source
+    assert "re.search(p, haystack) for p in LIMIT_PATTERNS" in source
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
         "model: claude-opus-4-6 does not exist",
         "aborted by user",
         "tool execution failed",
+        "context limit: the prompt is too long",
+        "the session resets when the runner restarts",
     ],
 )
 def test_unrelated_errors_are_not_misread_as_quota(
-    message, limit_markers, billing_markers
+    message, limit_markers, billing_markers, limit_patterns
 ):
     lowered = message.lower()
-    assert not any(m in lowered for m in limit_markers + billing_markers)
+    assert not any(m in lowered for m in billing_markers)
+    assert not _is_limit(message, limit_markers, limit_patterns)
 
 
 @pytest.mark.parametrize(
@@ -96,14 +142,14 @@ def test_unrelated_errors_are_not_misread_as_quota(
     ],
 )
 def test_billing_failures_are_classified_separately(
-    message, billing_markers, limit_markers
+    message, billing_markers, limit_markers, limit_patterns
 ):
     """Billing errors come from the API-key path and must not be reported as a
     subscription cap — the remedies are opposites (top up the account vs. set
     the API key / unstale the base branch)."""
     lowered = message.lower()
     assert any(m in lowered for m in billing_markers)
-    assert not any(m in lowered for m in limit_markers)
+    assert not _is_limit(message, limit_markers, limit_patterns)
 
 
 def _branch_positions() -> dict[str, int]:
@@ -168,3 +214,30 @@ def test_background_tasks_are_disabled_for_the_review_agent():
     steps = safe_load_path(WORKFLOW)["jobs"]["claude-review"]["steps"]
     agent = next(s for s in steps if s.get("name") == "Run Claude Code Review")
     assert agent["env"]["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] == "1"
+
+
+def test_reruns_get_a_sound_prior_review_summary_and_must_end_in_a_verdict():
+    """A rebased PR must still be reviewed (dismech#18298).
+
+    GitHub reports a review's ``commit_id`` as the PR's current head, so an
+    agent comparing it with the head always concludes it has already reviewed
+    the head, declines, and leaves a red verdict check no event can re-run.
+    The workflow hands the agent a ``submitted_at`` vs committer-date summary
+    before it runs, and the prompt forbids ending without a verdict.
+    """
+    steps = safe_load_path(WORKFLOW)["jobs"]["claude-review"]["steps"]
+    names = [s.get("name", "") for s in steps]
+    summary = names.index("Summarise prior reviews against the head commit")
+    agent = names.index("Run Claude Code Review")
+    assert summary < agent
+
+    run = steps[summary]["run"]
+    assert "commit.committer.date" in run
+    assert "submitted_at <" in run
+    # Fails open rather than failing the job.
+    assert "|| summary=" in run
+
+    prompt = steps[agent]["with"]["prompt"]
+    assert "${{ steps.prior-reviews.outputs.text }}" in prompt
+    assert "EVERY RUN MUST END IN A SUBMITTED REVIEW" in prompt
+    assert "commit_id" in prompt

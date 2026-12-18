@@ -97,6 +97,31 @@ gating validator does:
 just count-verified-snippets --unskip-prefix DOI kb/disorders/*.yaml
 ```
 
+### Whole-KB reference sweep
+
+The pull-request gate validates references only in the files a pull request
+changes. A quote can fail without its file changing: it may have been wrong when
+it was written, or its `references_cache/` file may have been regenerated with
+different text. The nightly workflow therefore runs the same validation over all
+of `kb/`:
+
+```bash
+just sweep-kb-references                           # whole KB, about 13 minutes
+just sweep-kb-references kb/disorders/Asthma.yaml  # selected files
+just sweep-kb-references --strict                  # exit 1 on any finding
+```
+
+It is report-only. Findings appear in the log and, per file, on the workflow
+run's summary page. Exit code 2 means the sweep did not check every file, for
+example because one could not be parsed; that does fail the nightly run.
+
+The sweep uses `linkml-reference-validator`, not `count-verified-snippets`. The
+faster tool accepts a quote that matches only once spaces are ignored, so it
+reports `ofTRIP11are` as verified against `of TRIP11 are`, and it does not read
+`references[].findings[].supporting_text`.
+
+To repair a finding, copy the correct text from the cache file by hand.
+
 ### Minimum evidence-snippet length
 
 `just check-snippet-length` (part of `just qc`) rejects **new** evidence snippets
@@ -410,13 +435,13 @@ just check-granularity --scope all              # cross-entry classes over every
 | `MISSING_AGENT`, `UNBOUND_AGENT`, `MISSING_TRANSMISSION` | R25 — every microbial entry names a NCBITaxon-bound agent and a transmission route | yes |
 | `ROOT_AS_ENTRY` | R2 — anchored to *infectious disease* or one of its four kingdom-level children | yes |
 | `DOUBLE_MODELLED`, `DANGLING_POINTER` | R20 — a subtype that is also another entry carries `curated_in`, and the pointer resolves | yes |
-| `DUPLICATE_ANCHOR` | R18/R28 — two entries on one `disease_term` with no `skos:broadMatch` (or legacy `skos:narrowMatch`) | yes |
+| `DUPLICATE_ANCHOR` | R18/R28 — an entry shares its `disease_term` without recording how, by the `check-shared-disease-terms` rule below: `skos:exactMatch` for the one entry that is the class, `skos:broadMatch` (or legacy `skos:narrowMatch`) for the others | yes |
 | `PATHOTYPE_COLLAPSE` | R15 — two agents bound to the same taxon | yes |
 | `TAXON_LUMP` → `LUMP_RECORDED` | R7–R9 — three or more agents, no subtypes, and no `Deliberately lumped.` paragraph in `review_notes` | no |
 | `UNBOUND_SUBTYPE`, `UNBOUND_AGENT_STRATUM` | R12 — may have no honest term to bind | no |
 | `NO_PROGRESSION` | R21 — only matters where the disease has phases | no |
 | `MISSING_LIFECYCLE` | R26 — heuristic: transmission text names a vector or reservoir | no |
-| `POINTER_TERM_MISMATCH` | R20 — a pointer resolves, but its `subtype_term` disagrees with the target's `disease_term` | no |
+| `POINTER_TERM_MISMATCH` | R20 — a pointer resolves, but its `subtype_term` matches neither the target's `disease_term` nor the term of one of the target's own (non-pointer) `has_subtypes` rows | no |
 | `POINTER` | informational — a pointer subtype, working as designed | no |
 
 **Report-only, and the advisory half is not a number to drive up.** An
@@ -478,8 +503,10 @@ a mechanical fix: some need a `skos:broadMatch` row, some need a parent entry
 created, and some are two entries that should be one. The issue thread sorts
 the current groups into those cases.
 
-`just check-granularity` reports a weaker form of this as `DUPLICATE_ANCHOR`.
-That class is report-only and limited to infectious entries unless run with
+`just check-granularity` reports the same findings as `DUPLICATE_ANCHOR`: it
+calls this check's rule rather than restating it, so the entry that holds the
+`skos:exactMatch` is not reported there either (#16620). That class has no
+baseline, is report-only, and covers infectious entries unless run with
 `--scope all`.
 
 ## Adding a new computed metric
