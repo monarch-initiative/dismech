@@ -480318,7 +480318,8 @@ window.searchData = [
     "subtypes": [],
     "description": "Staphylococcus discitis is a pyogenic bacterial infection of the intervertebral disc and adjacent vertebral endplates in which Staphylococcus aureus or another staphylococcus seeds the discovertebral unit, expands across poorly vascularized disc-endplate tissue, activates osteoblast inflammatory and resorptive signaling, and can extend into vertebral bone, paraspinal soft tissue, or the epidural space.",
     "pathophysiology": [
-      "Hematogenous Staphylococcal Discovertebral Seeding",
+      "Staphylococcal Bacteremia",
+      "Staphylococcal Discovertebral Seeding",
       "Disc-Endplate Bacterial Expansion",
       "Protein A-TNFR1 Osteoblast Inflammatory Signaling",
       "Staphylococcal RANKL Induction",
@@ -480344,7 +480345,14 @@ window.searchData = [
       "Endocarditis",
       "Elevated C-reactive protein"
     ],
-    "phenotype_categories": [],
+    "phenotype_categories": [
+      "Musculoskeletal",
+      "Systemic",
+      "Infectious",
+      "Neurological",
+      "Cardiovascular",
+      "Laboratory"
+    ],
     "phenotype_hpo_categories": [
       "Cardiovascular",
       "Constitutional",
@@ -480366,16 +480374,18 @@ window.searchData = [
       "Six-Week Pathogen-Directed Antibiotic Therapy",
       "Spinal Surgical Source Control"
     ],
-    "environmental": [],
+    "environmental": [
+      "Previous spinal surgery"
+    ],
     "biochemical": [],
     "source_file": "Staphylococcus_Discitis.yaml",
     "page_url": "../pages/disorders/Staphylococcus_Discitis.html",
     "num_phenotypes": 7,
-    "num_pathophysiology": 6,
+    "num_pathophysiology": 7,
     "num_genes": 0,
     "num_treatments": 2,
-    "causal_graph_edges": "14",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "25",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Staphyloenterotoxemia",
@@ -530361,12 +530371,12 @@ window.searchMetrics = {
   "total_disorder_pages": 4747,
   "total_subtypes": 5812,
   "total_disorders_and_subtypes": 10559,
-  "total_unique_evidence_sources": 72568,
-  "total_unique_publications": 67570,
+  "total_unique_evidence_sources": 72571,
+  "total_unique_publications": 67571,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 327,
   "total_pathographs": 4743,
-  "total_unique_pathological_events": 30884,
+  "total_unique_pathological_events": 30885,
   "total_modules": 247,
   "total_research_reports": 4843,
   "total_classifications": 21,
