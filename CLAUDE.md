@@ -2057,6 +2057,110 @@ injected mouse cochlin both on `MGI:1278313`, human minigene cells on `hgnc:`),
 `Severe_Combined_Immunodeficiency_Due_To_CORO1A_Deficiency`,
 `BBSome-Related_Retinitis_Pigmentosa` (a mouse dataset's gene on `MGI:`).
 
+### Animal Models in Model Organism Databases (`model_mappings`)
+
+When an animal model is also curated in MGI, ZFIN or RGD, `model_mappings`
+records which database record it is: an MGI genotype, a ZFIN fish
+(`ZFIN:ZDB-FISH-…`) or an RGD strain, the record the database attaches its own
+disease-model assertion to (#15395, epic #15394).
+
+```yaml
+- species: Mouse (Mus musculus)
+  genotype: Arx conditional loss in Dlx5/6-lineage ganglionic-eminence neurons
+  model_mappings:
+  - term:
+      id: MGI:3844352
+      label: "Arx<tm1Gldn>/Y Tg(mI56i-cre,-EGFP)1Kc/0"
+    mapping_predicate: skos:narrowMatch
+    mapping_source: "PMID:19439424"
+    mapping_justification: >-
+      Same line and paper; MGI records the hemizygous males as one genotype.
+```
+
+- **Read as "this DisMech model *predicate* that record".** `exactMatch`: same
+  alleles and zygosity. `narrowMatch`: the record is one genotype of a broader
+  DisMech model (a line reported in both sexes is two MGI genotypes, so two
+  mappings). `broadMatch`: the reverse. `relatedMatch`: same gene and disease,
+  different allele or zygosity. Not `closeMatch`.
+- **Confirm by reading the allele record, not by matching gene and disease.**
+  A candidate pair from monarch-animal-models is a lead. On its first worked
+  examples it paired an Adnp knockout with two point-mutant knock-ins and the
+  `Npr2(cn/cn)` mouse with the `slw` allele; the right mappings went to other
+  DisMech records, or nowhere.
+- **The label is generated, never typed.** `just check-model-mappings-online`
+  fetches each new record from the Monarch KG into
+  `cache/mod_models/genotypes.csv`; commit the row with the entry. The label is
+  the record's name with `<sup>x</sup>` written `<x>`, other markup removed, and
+  the `[background:]` part dropped.
+- **That background rule is an MGI convention, and does not generalize.** Only
+  MGI writes `[background:] ...`, so only MGI labels lose their background to
+  normalization. ZFIN puts the background in parentheses — `mymk<cl201/cl201>
+  (AB)` — which survives untouched. The consequence runs opposite to the mouse
+  case and is worth knowing in each: for an MGI genotype the label cannot tell
+  two backgrounds apart, so the comparison belongs in `mapping_justification`;
+  for a ZFIN fish the label *does* distinguish them, and has to, because ZFIN
+  holds three separate records for the same *gla* `huh1` homozygote differing
+  only in whether `(AB/TU)` is recorded.
+- **A gene ID here is the error to watch for.** MGI and RGD use one ID space
+  for genes and genotypes, so `MGI:1097716` (the Arx gene) is well-formed in
+  this slot. `just check-model-mappings` (offline, in `just qc` and CI) checks
+  the cached record type, and fails it as `NOT_A_GENOTYPE`.
+- A disagreement over *which disease* the model is for is not recorded here;
+  it is derivable from the database's own assertion.
+
+Worked examples: `ADNP-Related_Syndrome`, `ARX-Related_Lissencephaly_and_Interneuronopathy`,
+`Acromesomelic_Dysplasia_Maroteaux_Type`.
+
+#### Finding the candidate record (zebrafish)
+
+The Monarch KG holds about 56,000 zebrafish fish records, so a gene does not
+narrow them — it returns the whole allelic series of a locus. **The publication
+does.** ZFIN records which fish a paper used, so restricting candidates to the
+fish ZFIN attributes to the paper the model already cites usually leaves one to
+three, and the remaining choice is a curator reading alleles.
+
+```bash
+just zfin-refresh                                      # pinned tables, data/zfin/MANIFEST.yaml
+just zfin-fish-candidates --pmid 28681861 --gene mymk  # the useful call
+```
+
+That call cuts 56,000 records to five: the `mymk<cl201/cl201> (AB)` mutant and
+the same paper's four morpholino arms. Choosing between *those* five is the
+curation.
+
+Four properties of the ZFIN data model decide most of the hard cases:
+
+- **ZFIN renames genes and alleles, keeping the published name only as an
+  alias.** A symbol straight out of a paper often resolves to nothing by
+  current name: `fam65b` is `ripor2`, `bbs3` is `arl6`, `ankrd26` is `aard`,
+  and the dkc1 paper's `elu8` allele is registered as `elu3`. The recipe
+  follows `aliases.txt` and says so when it does -- for an allele it prints the
+  former name beside the current one (`elu3 (Allele with one small deletion,
+  CRISPR; formerly elu8)`), since otherwise a candidate reads as a different
+  allele than the model's. By hand, a miss reads as "ZFIN has no such gene"
+  when the record is there under another name.
+- **A curated reagent is not a fish record.** ZFIN loads morpholinos and CRISPR
+  guides well ahead of the fish built from them, so a gene can carry six guides
+  from the model's own paper and still have nothing to map to. That is curation
+  lag, not a wrong gene; leave the mapping out and revisit after a later ZFIN
+  load. The recipe reports the reagents in that case so the two are not
+  confused.
+- **Morphants and F0 crispants are ordinary fish records** (`AB + MO1-mymk`,
+  `WT + CRISPR1-grwd1`), so knockdown models are in scope rather than a gap.
+- **Sharing a gene and a paper is not enough.** A paper usually reports several
+  arms, and ZFIN registers only some of them. `Thrombocytopenia_6` cites
+  PMID:26936507, to which ZFIN attributes exactly one fish — `la2Tg + MO3-src`,
+  right gene, right reporter line, same paper. It is still the wrong record:
+  `MO3-src` is a splice-blocking morpholino, the paper's knockdown arm, while
+  the dismech model is wild type injected with E525K mutant mRNA. ZFIN does not
+  register mRNA injections as affectors, so the right record does not exist.
+  Mapping it would have asserted the opposite perturbation under a citation
+  that looked exact. **Check the direction, not just the identity.**
+
+`narrowMatch` is the common case here rather than the exception, because ZFIN
+routinely records a genotype more fully than dismech does — a trans-heterozygote
+where the entry says `-/-`, or a second mutated gene the entry does not mention.
+
 ### Linking Environmental Factors into the Pathograph
 
 An `environmental:` entry only appears in the pathograph if it declares which
@@ -4494,6 +4598,15 @@ or `−` printed as a minus, a Lancet middle-dot decimal (`57·4` is `57.4`), an
 `+/–`. A match must also start and end on whole words, so `activates` does not
 match `inactivates`.
 
+**A cell holding only a sign is still deleted, so `just check-table-sign-cells`
+compares it.** In a quoted table row such as `Rest tremor | ++ | − | +`, the
+validator reads the `+` and `−` cells as spaces, so the row with every
+patient's value flipped verified too (#16120). The check re-compares each
+table-row snippet that the cache verifies with its sign-only cells kept as
+words; any dash spelling of "absent" counts as one minus. It is offline, in
+`just qc`, and an ungated CI step with no baseline. A finding means re-copying
+the row from the cached reference cell by cell.
+
 **Greek letters are transliterated, so both spellings verify.** `normalize_text`
 maps them through `greek_map` on both sides: `α3β3` becomes `alpha3beta3`, `γ`
 becomes `gamma`, and `NF-κB` becomes `nf kappab`. A snippet reading `α3β3` and
@@ -4556,6 +4669,7 @@ just check-folded-yaml
 just check-snippet-length
 just check-title-snippets
 just check-snippet-grading kb/disorders/MyDisease.yaml
+just check-table-sign-cells kb/disorders/MyDisease.yaml
 just check-reference-titles
 just check-retired-support-prose
 just check-environmental-evidence
@@ -4672,6 +4786,16 @@ content-only PR skipped, which is how two alias prefixes reached `main`
 `check-duplicate-keys` is. A nightly sweep (`.github/workflows/nightly-kb-sweep.yaml`)
 runs both pytest lanes against `main` as a backstop.
 
+**Quotes in files nobody is editing are checked only by that nightly sweep.**
+`just validate-disorders` sees changed files, so a quote that was wrong when
+written, or that stopped matching when its `references_cache/` file was
+regenerated, stays on `main` unseen (#13958). `just sweep-kb-references` runs the
+same reference validation over the whole KB (about 13 minutes; report-only,
+`--strict` to fail) and the nightly run lists its findings on its summary page.
+`just count-verified-snippets` is not a substitute: it accepts a quote whose
+words are joined (`ofTRIP11are`) and does not read `findings[].supporting_text`.
+After regenerating cache files, run the sweep on the entries that cite them.
+
 Before a PR, run the authoritative batched check once over every changed file:
 
 ```bash
@@ -4682,6 +4806,36 @@ The snippet counter is fast and advisory; `validate-disorders` is the gate.
 Never claim a check that did not finish. If evidence cannot be verified, use an
 exact quote from a better source, move the claim to notes where appropriate, or
 remove the evidence.
+
+### Full-Text Requests (`full_text_request`, `just full-text-requests`)
+
+When a claim needs someone with the full text — to read an abstract snippet in
+context, to find support the abstract lacks, or to check a figure or table —
+add a `full_text_request` to the evidence item (`reason`:
+`VERIFY_SNIPPET_IN_CONTEXT` / `FIND_SUPPORT` / `CHECK_FIGURES_TABLES`, plus
+`note`, optional `requested_by`, and optional `claims_to_check`: a list of the
+specific claims to check against the full text, each a target for an excerpt). The shape is shared with mechmaker
+(mechmaker#122).
+
+- **Never record availability.** Whether full text is cached or open access is
+  read from the reference's cache entry (`content_type`, `full_text_attempted`,
+  `full_text_declined`, `oa_status`, `license`); pages show it as a badge.
+- **Never record resolution.** A request is resolved when its snippet exactly
+  matches a signed excerpt, or, for `VERIFY_SNIPPET_IN_CONTEXT` only, validates
+  against cached full text (a cached full text holds the abstract too, so it
+  cannot answer `FIND_SUPPORT` or `CHECK_FIGURES_TABLES`; those stay `read`
+  until someone reads it). `just validate` and `just validate-disorders` say so,
+  and you then remove the request. `status` is only `OPEN` (default) or
+  `UNOBTAINABLE` (stop retrying).
+- `just full-text-requests` triages every request and runs the tiers your access
+  allows: (1) refetch open-access references with no cached full text; (2) with a
+  claimstore clone or `gh` read access, `just sync-signed-excerpts` and report
+  which references claimstore holds; (3) with claimstore write access, a Zotero
+  library and `--deposit`, run claimstore's `just ingest-requests`, push
+  claimstore, and open a dismech PR with the synced `signed_excerpts/`. It says
+  which tiers it skipped and why. Full texts never enter this repository.
+
+See [`docs/full-text-requests.md`](docs/full-text-requests.md).
 
 ### GeneReviews and StatPearls Baseline (`just check-genereviews`)
 
@@ -5527,6 +5681,7 @@ content.
 | `docs/` HTML output | NO | Derived — regenerated by CI |
 | `exports/sedml/*.omex` | NO | Derived — a byte-for-byte zip of the committed `exports/sedml/<model_id>/` directory; rebuild with `just sedml-export --omex` |
 | `app/models/data.js` | NO | Derived — the computational-models browser index, rebuilt from every `computational_models` block in `kb/` by `just gen-models-data`. **Never commit it from a curation PR**: it is regenerated wholesale, so two model PRs that both commit it conflict on it and nothing else (#9804) |
+| `app/mechanisms/data.js` | NO | Derived — the mechanism browser's index (modules, module nodes, disease pathophysiology nodes and the models linked to them), rebuilt from `kb/` by `just gen-mechanisms-data` in the page build. See [`docs/mechanism-browser.md`](docs/mechanism-browser.md) |
 | `app/hpo_category_cache.json` | NO | Derived — the HP-term-to-broad-category map, written by `just gen-browser-data` beside `app/data.js` and committed by the same workflow (#11299). Both `render` and `browser_export` read it |
 | `cache/pathograph_stats.json` | NO | Derived — the KB-wide mean pathograph edge count a disorder page compares against to decide whether to open grouped (#14539). Written by `just gen-pathograph-stats` in the page build and read by `render`, so a single-file render does not build every causal graph |
 | `cache/dataset_accessions.json` | **NEVER** | Deleted and ignored. Superseded by `references_cache/GEO_*.md`; keep it deleted when resolving old PRs |
@@ -5535,6 +5690,7 @@ content.
 these paths alongside a curation or code change. The derived artifacts do live in
 git, but only the `generate-pages` workflow writes them, in its own
 `auto/generate-pages` PR (`pages/`, `app/data.js`, `app/models/data.js`,
+`app/mechanisms/data.js`,
 `app/hpo_category_cache.json`, `cache/pathograph_stats.json`, `pathographs/`,
 `dashboard/`, `elements/`).
 Such a bot PR is not a policy violation. See
@@ -5858,8 +6014,9 @@ just auto-merge-preview        # or: just auto-merge-preview 7  (age in days)
 
 ### Proposed ontology changes
 
-Record precise edits requested of MONDO or another ontology in
-`ontology_changes/<id>.yaml`, validated against the standalone
+Record precise edits requested of MONDO or another ontology, and requests for
+a new term (`NODE_CREATION`: no `about_node`, the proposed label in `new_value`,
+the parent in `edge_object`), in `ontology_changes/<id>.yaml`, validated against the standalone
 `src/dismech/schema/ontology_change.yaml`. See
 [`ontology_changes/README.md`](ontology_changes/README.md) for edit fields,
 source snapshots, curation confidence and request/adoption lifecycle rules.
