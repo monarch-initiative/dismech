@@ -5148,6 +5148,119 @@ window.searchData = [
     "causal_graph_longest_path": "5"
   },
   {
+    "name": "AARS2-Related Disorder",
+    "disease_id": "MONDO:1060240",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-17T18:41:06Z",
+    "updated_date": null,
+    "subtypes": [
+      "Infantile Cardiomyopathy",
+      "Neurodegeneration With or Without Leukoencephalopathy"
+    ],
+    "description": "Biallelic AARS2 variants reduce the abundance or stability of mitochondrial alanyl-tRNA synthetase (mt-AlaRS), or disrupt its tRNA-recognition and editing activity; the precise defect is allele-dependent.",
+    "pathophysiology": [
+      "Mitochondrial Alanyl-tRNA Synthetase Deficiency",
+      "Impaired Mitochondrial tRNA-Ala Aminoacylation",
+      "Defective Mitochondrial Translation",
+      "Combined Oxidative Phosphorylation Deficiency",
+      "Cardiac and Skeletal Muscle Respiratory Failure",
+      "Central Nervous System White Matter and Neuronal Degeneration",
+      "Ovarian Insufficiency"
+    ],
+    "cell_types": [
+      "cardiac muscle cell",
+      "skeletal muscle fiber",
+      "oligodendrocyte",
+      "neuron",
+      "granulosa cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000746",
+      "CL:0008002",
+      "CL:0000128",
+      "CL:0000540",
+      "CL:0000501"
+    ],
+    "biological_processes": [
+      "mitochondrial alanyl-tRNA aminoacylation",
+      "mitochondrial translation",
+      "oxidative phosphorylation"
+    ],
+    "phenotypes": [
+      "Hypertrophic cardiomyopathy",
+      "Hypotonia",
+      "Skeletal myopathy",
+      "Pulmonary hypoplasia",
+      "Nonimmune hydrops fetalis",
+      "Lactic acidosis",
+      "Leukoencephalopathy",
+      "Cerebellar atrophy",
+      "Cognitive impairment",
+      "Ataxia",
+      "Spasticity",
+      "Parkinsonism",
+      "Seizure",
+      "Atypical behavior",
+      "Premature ovarian insufficiency"
+    ],
+    "phenotype_categories": [
+      "Cardiovascular",
+      "Neurologic",
+      "Musculoskeletal",
+      "Respiratory",
+      "Prenatal",
+      "Metabolic",
+      "Reproductive"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Genitourinary",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System",
+      "Prenatal and Birth",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0001639",
+      "HP:0001252",
+      "HP:0003756",
+      "HP:0002089",
+      "HP:0001790",
+      "HP:0003128",
+      "HP:0002352",
+      "HP:0001272",
+      "HP:0100543",
+      "HP:0001251",
+      "HP:0001257",
+      "HP:0001300",
+      "HP:0001250",
+      "HP:0000708",
+      "HP:0008209"
+    ],
+    "frequencies": [],
+    "genes": [
+      "AARS2"
+    ],
+    "treatments": [
+      "Supportive and multidisciplinary care",
+      "Dopaminergic therapy for parkinsonism",
+      "Rehabilitation and physical/occupational therapy",
+      "Hormone treatment for premature ovarian insufficiency"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "AARS2-Related_Disorder.yaml",
+    "page_url": "../pages/disorders/AARS2-Related_Disorder.html",
+    "num_phenotypes": 15,
+    "num_pathophysiology": 7,
+    "num_genes": 1,
+    "num_treatments": 4,
+    "causal_graph_edges": "25",
+    "causal_graph_longest_path": "6"
+  },
+  {
     "name": "AA Amyloidosis",
     "disease_id": "MONDO:0019439",
     "category": "Complex",
@@ -6104,6 +6217,83 @@ window.searchData = [
     "num_treatments": 0,
     "causal_graph_edges": "15",
     "causal_graph_longest_path": "4"
+  },
+  {
+    "name": "ACO2-Related Optic Atrophy",
+    "disease_id": "MONDO:1060120",
+    "category": "Mendelian",
+    "parents": [],
+    "creation_date": "2026-12-17T18:41:06Z",
+    "updated_date": null,
+    "subtypes": [
+      "Optic Atrophy 9",
+      "Infantile Cerebellar-Retinal Degeneration"
+    ],
+    "description": "Pathogenic ACO2 variants reduce the abundance and catalytic activity of mitochondrial aconitase, the Krebs-cycle enzyme that converts citrate to isocitrate.",
+    "pathophysiology": [
+      "Mitochondrial Aconitase Deficiency",
+      "Impaired TCA Cycle Flux",
+      "Mitochondrial Respiratory Dysfunction",
+      "Reduced Mitochondrial DNA Abundance",
+      "Increased Susceptibility to Oxidative-Stress-Induced Cell Death",
+      "Retinal Ganglion Cell Degeneration",
+      "Retinal Photoreceptor Involvement"
+    ],
+    "cell_types": [
+      "retinal ganglion cell",
+      "photoreceptor cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000740",
+      "CL:0000210"
+    ],
+    "biological_processes": [
+      "tricarboxylic acid cycle",
+      "cellular respiration",
+      "mitochondrial DNA metabolic process",
+      "cellular response to oxidative stress"
+    ],
+    "phenotypes": [
+      "Optic atrophy",
+      "Retinal dystrophy",
+      "Esotropia",
+      "Spastic paraplegia",
+      "Reduced visual acuity"
+    ],
+    "phenotype_categories": [
+      "Ophthalmologic",
+      "Neurologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0000648",
+      "HP:0000556",
+      "HP:0000565",
+      "HP:0001258",
+      "HP:0007663"
+    ],
+    "frequencies": [],
+    "genes": [
+      "ACO2"
+    ],
+    "treatments": [
+      "Supportive and symptom-directed care",
+      "Investigational anaplerotic therapy (triheptanoin)"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "ACO2-Related_Optic_Atrophy.yaml",
+    "page_url": "../pages/disorders/ACO2-Related_Optic_Atrophy.html",
+    "num_phenotypes": 5,
+    "num_pathophysiology": 7,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "18",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "ACSL5 Deficiency",
@@ -65762,6 +65952,74 @@ window.searchData = [
     "num_treatments": 7,
     "causal_graph_edges": "45",
     "causal_graph_longest_path": "7"
+  },
+  {
+    "name": "Beta-Ureidopropionase Deficiency",
+    "disease_id": "MONDO:0013164",
+    "category": "Mendelian",
+    "parents": [
+      "Inborn Error of Pyrimidine Metabolism"
+    ],
+    "creation_date": "2026-12-17T21:30:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Autosomal recessive inborn error of pyrimidine catabolism caused by biallelic UPB1 variants that reduce or abolish beta-ureidopropionase, the third and final enzyme of the pathway that breaks down uracil and thymine. The enzyme hydrolyses N-carbamyl-beta-alanine and N-carbamyl-beta-aminoisobutyric acid to beta-alanine and beta-aminoisobutyric acid, so its loss makes the two N-carbamyl-beta-amino acids accumulate and spill into the urine. That biochemical signature, detectable by urine GC-MS, is the one established and reproducible consequence of the deficiency.\nWhether the deficiency causes clinical disease is genuinely unsettled. Reported individuals range from seizures, developmental delay, intellectual disability, autistic features and microcephaly at one end to completely asymptomatic at the other, and biallelic individuals are frequently found incidentally. The recurrent p.R326Q variant is common in East Asian populations, with far more homozygotes predicted than neurological disease could account for, and some symptomatic patients carry a second diagnosis that better explains their features. This entry records the enzyme deficiency and the metabolite accumulation as established, and the neurological phenotype as an inferred branch whose causal link to the deficiency has not been demonstrated.\nThere is no disease-modifying therapy; care is symptomatic. Because the affected step is shared with 5-fluorouracil catabolism, a fluoropyrimidine-toxicity risk has been proposed by analogy with the upstream DPYD and DPYS enzymes, but it is not validated for UPB1 and is recorded only in notes.",
+    "pathophysiology": [
+      "Beta-Ureidopropionase Enzyme Deficiency",
+      "Block of the Final Step of Pyrimidine Catabolism",
+      "Accumulation of N-carbamyl-beta-amino Acids"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "pyrimidine nucleobase catabolic process"
+    ],
+    "phenotypes": [
+      "Elevated urinary N-carbamoyl-beta-alanine level",
+      "Seizure",
+      "Global developmental delay",
+      "Intellectual disability",
+      "Autistic behavior",
+      "Microcephaly",
+      "Abnormal cerebral white matter morphology"
+    ],
+    "phenotype_categories": [
+      "Laboratory",
+      "Neurologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Genitourinary",
+      "Head and Neck",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:6000279",
+      "HP:0001250",
+      "HP:0001263",
+      "HP:0001249",
+      "HP:0000729",
+      "HP:0000252",
+      "HP:0002500"
+    ],
+    "frequencies": [],
+    "genes": [
+      "UPB1 variants"
+    ],
+    "treatments": [
+      "Symptomatic and supportive care"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Beta-Ureidopropionase_Deficiency.yaml",
+    "page_url": "../pages/disorders/Beta-Ureidopropionase_Deficiency.html",
+    "num_phenotypes": 7,
+    "num_pathophysiology": 3,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "11",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Beta Mannosidosis",
@@ -184563,10 +184821,11 @@ window.searchData = [
     "creation_date": "2026-12-08T19:10:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "A rare soft tissue sarcoma defined by a fusion of NR4A3 with one of several partner genes. Its name is historical: it was described in 1972 as a sarcoma of primitive chondroid cells, and sources here call it a neoplasm of uncertain histogenesis rather than a cartilaginous tumour. MONDO places it under soft tissue sarcoma, not under chondrosarcoma. It accounts for between 2.5% and 3% of soft tissue sarcomas and arises most often in the proximal lower limb. The sources here describe its patients as older adult males and as middle-aged adults; both wordings are theirs. It recurs locally and spreads to the lung in a large minority of patients.",
+    "description": "A rare soft tissue sarcoma defined by a fusion of NR4A3 with one of several partner genes, of which EWSR1 accounts for most and TAF15 for the clear second; a single reported tumour puts NR4A2 where NR4A3 normally sits and carries no canonical NR4A3 fusion. Its name is historical: it was described in 1972 as a sarcoma of primitive chondroid cells, and sources here call it a neoplasm of uncertain histogenesis rather than a cartilaginous tumour. MONDO places it under soft tissue sarcoma, not under chondrosarcoma. It accounts for between 2.5% and 3% of soft tissue sarcomas and arises most often in the proximal lower limb. The sources here describe its patients as older adult males and as middle-aged adults; both wordings are theirs. It recurs locally and spreads to the lung in a large minority of patients.",
     "pathophysiology": [
       "NR4A3 Gene Fusion",
       "Fusion-Driven Transcriptional Activation",
+      "PPARG Promoter Transactivation",
       "Myxoid Sarcomatous Growth",
       "Local Recurrence After Resection",
       "Pulmonary Metastasis"
@@ -184574,6 +184833,7 @@ window.searchData = [
     "cell_types": [],
     "cell_type_ids": [],
     "biological_processes": [
+      "positive regulation of PPARG expression by the fusion protein",
       "outgrowth of the metastatic deposit"
     ],
     "phenotypes": [
@@ -184598,6 +184858,11 @@ window.searchData = [
       "TAF15",
       "TCF12",
       "FUS",
+      "TFG",
+      "LSM14A",
+      "HSPA8",
+      "SMARCA2",
+      "NR4A2",
       "TP53"
     ],
     "treatments": [
@@ -184611,10 +184876,10 @@ window.searchData = [
     "source_file": "Extraskeletal_Myxoid_Chondrosarcoma.yaml",
     "page_url": "../pages/disorders/Extraskeletal_Myxoid_Chondrosarcoma.html",
     "num_phenotypes": 2,
-    "num_pathophysiology": 5,
-    "num_genes": 6,
+    "num_pathophysiology": 6,
+    "num_genes": 11,
     "num_treatments": 4,
-    "causal_graph_edges": "10",
+    "causal_graph_edges": "11",
     "causal_graph_longest_path": "5"
   },
   {
@@ -224917,27 +225182,44 @@ window.searchData = [
       "interleukin-13 production"
     ],
     "phenotypes": [
-      "Flexural Vesicles and Erosions",
+      "Flexural Vesicles",
+      "Flexural Erosions",
       "Vegetative Plaques",
-      "Pruritus, Burning and Pain",
+      "Pruritus",
+      "Cutaneous Pain and Burning",
+      "Longitudinal Leukonychia",
+      "Skin Fissures",
+      "Maceration",
+      "Recurrent Skin Infections",
+      "Malodour of Affected Skin",
       "Suprabasal Acantholysis"
     ],
     "phenotype_categories": [
       "Dermatologic",
+      "Infectious",
       "Histopathologic"
     ],
     "phenotype_hpo_categories": [
+      "Constitutional",
+      "Immune",
       "Integument"
     ],
     "phenotype_ids": [
+      "HP:0200037",
       "HP:0200041",
       "HP:0200035",
       "HP:0000989",
+      "HP:0012531",
+      "HP:0001820",
+      "HP:0031057",
+      "HP:0032007",
+      "HP:0001581",
+      "HP:0500001",
       "HP:0100792"
     ],
     "frequencies": [
-      "Very frequent",
-      "Frequent"
+      "VERY_FREQUENT",
+      "FREQUENT"
     ],
     "genes": [
       "ATP2C1"
@@ -224955,12 +225237,12 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Hailey-Hailey_Disease.yaml",
     "page_url": "../pages/disorders/Hailey-Hailey_Disease.html",
-    "num_phenotypes": 4,
+    "num_phenotypes": 11,
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 7,
-    "causal_graph_edges": "7",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "11",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Hairy Cell Leukemia",
@@ -441732,12 +442014,17 @@ window.searchData = [
     "description": "A gastrointestinal stromal tumour defined by loss of the succinate dehydrogenase complex rather than by an activating KIT or PDGFRA mutation. It accounts for a fifth to two fifths of the gastrointestinal stromal tumours that are KIT and PDGFRA wild-type, and arises mainly from inactivation of one of the four SDH subunits. In place of the constitutive KIT or PDGFRA activity that drives most of the disease, these tumours carry a distinct expression programme: hypoxia, glycolysis, hedgehog signalling and epithelial-to-mesenchymal transition are raised relative to KIT-mutant tumours - the pseudohypoxic state the cited series describes, on an account of dysregulated tricarboxylic acid metabolism it takes from earlier work. Fibroblast growth factor receptor signalling is enriched as well, but through raised FGF ligands rather than through the receptors, which that series found no more expressed here than in KIT-mutant tumours. The diagnosis rests on loss of SDHB staining, which is what the name reports.",
     "pathophysiology": [
       "Succinate Dehydrogenase Complex Deficiency",
-      "Pseudohypoxic Transcriptional Program"
+      "Pseudohypoxic Transcriptional Program",
+      "Neural-Like Expression Programme",
+      "FGFR Signalling Activation",
+      "Depleted Immune and Inflammation Signatures"
     ],
     "cell_types": [],
     "cell_type_ids": [],
     "biological_processes": [
-      "hypoxia-response transcriptional programme without hypoxia"
+      "hypoxia-response transcriptional programme without hypoxia",
+      "fibroblast growth factor receptor signalling raised in these tumours",
+      "inflammatory and immune gene signatures depleted in these tumours"
     ],
     "phenotypes": [
       "Gastric Primary Site",
@@ -441771,7 +442058,7 @@ window.searchData = [
     "source_file": "SDH-Deficient_Gastrointestinal_Stromal_Tumor.yaml",
     "page_url": "../pages/disorders/SDH-Deficient_Gastrointestinal_Stromal_Tumor.html",
     "num_phenotypes": 4,
-    "num_pathophysiology": 2,
+    "num_pathophysiology": 5,
     "num_genes": 4,
     "num_treatments": 0,
     "causal_graph_edges": "6",
@@ -530368,17 +530655,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4747,
-  "total_subtypes": 5812,
-  "total_disorders_and_subtypes": 10559,
-  "total_unique_evidence_sources": 72571,
-  "total_unique_publications": 67571,
+  "total_disorder_pages": 4750,
+  "total_subtypes": 5816,
+  "total_disorders_and_subtypes": 10566,
+  "total_unique_evidence_sources": 72595,
+  "total_unique_publications": 67594,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 327,
-  "total_pathographs": 4743,
-  "total_unique_pathological_events": 30885,
+  "total_pathographs": 4746,
+  "total_unique_pathological_events": 30902,
   "total_modules": 247,
-  "total_research_reports": 4843,
+  "total_research_reports": 4846,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 275
