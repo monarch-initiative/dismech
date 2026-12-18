@@ -55,10 +55,10 @@ Turning it on for a single run you are watching is the case it is built for.
 
 With a bare `--fallback`, the client tries the other providers in the order it
 registers them, skipping any that are not available and any that do not write
-real reports (the mock provider). As of 0.2.18 that order is:
+real reports (the mock provider). As of 0.2.19 that order is:
 
-openai, falcon, asta, perplexity, consensus, openscientist, cyberian, biomni,
-tooluniverse, claude_code, antigravity, rss_agent, toxindex
+openai, falcon, asta, perplexity, openrouter, consensus, openscientist,
+cyberian, biomni, tooluniverse, claude_code, antigravity, rss_agent, toxindex
 
 so on a machine with only the local CLI providers, `claude_code` is chosen
 before `antigravity`. `rss_agent` registers only when its local checkout is
@@ -77,6 +77,19 @@ under the entry's name. On a machine where the key is set, name the order with
 through `just research-disorder toxindex <Slug>`, which sends it a one-line
 template, instead (see the
 `initiate-new-disorder-creation` skill).
+
+**`openrouter` can be chosen by a bare `--fallback` from 0.2.19.** It is a new
+provider that sends the question to any model OpenRouter serves, by default
+`perplexity/sonar-deep-research`, and it sits right after `perplexity` in the
+order. It registers only when `OPENROUTER_API_KEY` is set. No workflow in this
+repository sets that key, so scheduled runs are unaffected. On a machine that
+has it, a bare `--fallback` reaches it after `openai`, `falcon`, `asta` and
+`perplexity`, whichever of those are available, and what it then runs is the
+same Sonar model `perplexity` runs. Its request is one streamed call held open for
+the whole run. The async-job transport that `scripts/run_deep_research_client.sh`
+installs for `perplexity` (dismech#9357) does not apply to it, so behind a proxy
+that drops idle connections it can fail the way `perplexity` used to. No recipe
+here names `openrouter`, and no report from it is committed yet.
 
 `claude_managed` (Claude Managed Agents, new in 0.2.15) is **never** chosen by a
 bare `--fallback`, even though it registers whenever `ANTHROPIC_API_KEY` is set,
