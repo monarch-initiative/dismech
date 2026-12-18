@@ -125,7 +125,9 @@ def test_tracked_page_is_not_flagged_even_if_a_pattern_matches(tmp_path):
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     data_path = _write_data_js(tmp_path, ["Asthma"])
     _render_pages(tmp_path, ["Asthma"])
-    (tmp_path / ".gitignore").write_text("pages/disorders/Asthma.html\n", encoding="utf-8")
+    (tmp_path / ".gitignore").write_text(
+        "pages/disorders/Asthma.html\n", encoding="utf-8"
+    )
     subprocess.run(["git", "add", "-f", "pages/"], cwd=tmp_path, check=True)
     broken, _ = find_broken_links(data_path)
     assert broken == []
@@ -185,6 +187,52 @@ def test_fragment_bearing_page_url_resolves_to_the_page_file(tmp_path):
     assert [(name, reason) for name, _, reason in broken] == [
         ("Missing Disease", "missing")
     ]
+
+
+def test_mechanism_data_links_are_derived_from_slugs_and_module_stems(tmp_path):
+    """app/mechanisms/data.js holds slugs and stems, not page_url values."""
+    app_dir = tmp_path / "app" / "mechanisms"
+    app_dir.mkdir(parents=True)
+    (tmp_path / "pages" / "disorders").mkdir(parents=True)
+    (tmp_path / "pages" / "modules").mkdir(parents=True)
+    (tmp_path / "pages" / "disorders" / "Liver_Cirrhosis.html").write_text("x")
+    (tmp_path / "pages" / "modules" / "fibrotic_response.html").write_text("x")
+    payload = {
+        "diseases": [["Liver Cirrhosis", "Liver_Cirrhosis"], ["Gone", "Gone"]],
+        "mechanisms": [
+            {
+                "id": "fibrotic_response",
+                "label": "Fibrosis",
+                "module": "fibrotic_response",
+            },
+            {
+                "id": "fibrotic_response#A",
+                "label": "A",
+                "module": "fibrotic_response",
+                "module_name": "Fibrosis",
+            },
+            {"id": "lost#B", "label": "B", "module": "lost", "module_name": "Lost"},
+        ],
+    }
+    data_path = app_dir / "data.js"
+    data_path.write_text(
+        "// Generated\n"
+        f"window.mechanismData = {json.dumps(payload, separators=(',', ':'))};\n"
+        "window.dispatchEvent(new Event('mechanismDataReady'));\n"
+    )
+    broken, total = find_broken_links(data_path)
+    assert total == 4
+    assert sorted((name, reason) for name, _, reason in broken) == [
+        ("Gone", "missing"),
+        ("Lost", "missing"),
+    ]
+
+
+def test_malformed_mechanism_data_is_an_error_not_a_clean_run(tmp_path):
+    data_path = tmp_path / "data.js"
+    data_path.write_text('window.mechanismData = {"diseases": 3};\n')
+    with pytest.raises(BrowserDataError):
+        find_broken_links(data_path)
 
 
 def test_parse_search_data_rejects_missing_assignment():
