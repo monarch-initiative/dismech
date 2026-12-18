@@ -135695,6 +135695,7 @@ window.searchData = [
       "Impaired Intraluminal Triglyceride Digestion",
       "Reduced Intestinal Fat Absorption",
       "Reduced Absorption of Fat-Soluble Vitamins and Cholesterol",
+      "Reduced Absorption of Dietary Retinyl Esters",
       "Acinar Cell Endoplasmic Reticulum Stress",
       "Acinar Cell Injury with Wider Exocrine Insufficiency"
     ],
@@ -135710,6 +135711,7 @@ window.searchData = [
       "protein secretion",
       "protein folding in endoplasmic reticulum",
       "lipid digestion",
+      "triglyceride catabolic process",
       "intestinal lipid absorption",
       "response to endoplasmic reticulum stress",
       "endoplasmic reticulum unfolded protein response"
@@ -135770,10 +135772,10 @@ window.searchData = [
     "source_file": "Congenital_Pancreatic_Lipase_Deficiency.yaml",
     "page_url": "../pages/disorders/Congenital_Pancreatic_Lipase_Deficiency.html",
     "num_phenotypes": 11,
-    "num_pathophysiology": 8,
+    "num_pathophysiology": 9,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "33",
+    "causal_graph_edges": "35",
     "causal_graph_longest_path": "7"
   },
   {
@@ -140436,7 +140438,7 @@ window.searchData = [
     "num_pathophysiology": 10,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "35",
+    "causal_graph_edges": "41",
     "causal_graph_longest_path": "7"
   },
   {
@@ -146984,14 +146986,14 @@ window.searchData = [
     "creation_date": "2026-11-26T19:10:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "D-lactate dehydrogenase deficiency is an autosomal recessive inborn error of metabolism caused by biallelic loss-of-function variants in LDHD. LDHD encodes the mitochondrial FAD-dependent D-lactate dehydrogenase, which oxidises D-lactate and other hydrophobic D-2-hydroxyacids to the corresponding 2-oxoacids. D-lactate is made in small amounts by the glyoxalase pathway that detoxifies methylglyoxal, and is also taken up from the diet and from gut bacteria; LDHD is the route by which it is cleared. Without the enzyme, D-lactate rises in plasma and is excreted in very large amounts in urine, together with D-2-hydroxyisovaleric and D-2-hydroxyisocaproic acids, while L-lactate stays normal. Two clinical presentations have been reported in about twenty patients. In several families the only clinical feature is hyperuricemia with juvenile- or early-onset gout, attributed to renal urate retention coupled to D-lactate excretion. In other patients the disorder was found during the work-up of developmental delay, hypotonia, ataxia or metabolic acidosis, but three of those patients carried a second diagnosis that could explain the neurological picture, so whether LDHD deficiency itself harms the nervous system is unresolved. All reported pathogenic variants reduce or abolish enzyme activity; there is no evidence for a gain-of-function or dominant-negative mechanism, and heterozygous carriers are unaffected.",
+    "description": "D-lactate dehydrogenase deficiency is an autosomal recessive inborn error of metabolism caused by biallelic loss-of-function variants in LDHD. LDHD encodes the mitochondrial FAD-dependent D-lactate dehydrogenase, which oxidises D-lactate and other hydrophobic D-2-hydroxyacids to the corresponding 2-oxoacids. D-lactate is made in small amounts by the glyoxalase pathway that detoxifies methylglyoxal, and is also taken up from the diet and from gut bacteria; LDHD is the only enzyme known to break it down, and the only other way out is excretion in urine. Without the enzyme, D-lactate rises in plasma and is excreted in very large amounts in urine, together with D-2-hydroxyisovaleric and D-2-hydroxyisocaproic acids, while L-lactate stays normal. Two clinical presentations have been reported in about twenty patients. In several families the only clinical feature is hyperuricemia with juvenile- or early-onset gout, attributed to renal urate retention coupled to D-lactate excretion. In other patients the disorder was found during the work-up of developmental delay, hypotonia, ataxia or metabolic acidosis, but three of those patients carried a second diagnosis that could explain the neurological picture, so whether LDHD deficiency itself harms the nervous system is unresolved. All reported pathogenic variants reduce or abolish enzyme activity; there is no evidence for a gain-of-function or dominant-negative mechanism, and heterozygous carriers are unaffected.",
     "pathophysiology": [
       "Methylglyoxal-Derived and Gut Bacterial D-Lactate Load",
       "Loss of Mitochondrial D-Lactate Dehydrogenase Activity",
       "Systemic D-Lactate Accumulation",
       "Accumulation of Branched-Chain D-2-Hydroxyacids",
       "Renal Urate Retention Coupled to D-Lactate Excretion",
-      "Putative Neurodevelopmental Toxicity of Accumulated D-2-Hydroxyacids"
+      "Putative Neurodevelopmental Toxicity of Accumulated D-Lactate and D-2-Hydroxyacids"
     ],
     "cell_types": [
       "renal proximal tubule epithelial cell"
@@ -147001,6 +147003,7 @@ window.searchData = [
     ],
     "biological_processes": [
       "methylglyoxal detoxification to D-lactate by the glyoxalase system",
+      "D-lactate catabolism by oxidation to pyruvate",
       "renal urate reabsorption"
     ],
     "phenotypes": [
@@ -217108,6 +217111,7 @@ window.searchData = [
       "Hyperuricemia",
       "Nephromegaly",
       "Short stature",
+      "Overweight",
       "Hepatocellular adenoma",
       "Hyperlipidemia",
       "Epistaxis",
@@ -217184,6 +217188,7 @@ window.searchData = [
       "HP:0002149",
       "HP:0000105",
       "HP:0004322",
+      "HP:0025502",
       "HP:0012028",
       "HP:0003077",
       "HP:0000421",
@@ -217254,7 +217259,7 @@ window.searchData = [
     ],
     "source_file": "Glycogen_Storage_Disease_Type_I.yaml",
     "page_url": "../pages/disorders/Glycogen_Storage_Disease_Type_I.html",
-    "num_phenotypes": 43,
+    "num_phenotypes": 44,
     "num_pathophysiology": 5,
     "num_genes": 2,
     "num_treatments": 11,
@@ -231100,6 +231105,88 @@ window.searchData = [
     "num_treatments": 2,
     "causal_graph_edges": "14",
     "causal_graph_longest_path": "7"
+  },
+  {
+    "name": "Hepatic Lipase Deficiency",
+    "disease_id": "MONDO:0013533",
+    "category": "Mendelian",
+    "parents": [
+      "Dyslipidemia",
+      "Inherited Lipid Metabolism Disorder"
+    ],
+    "creation_date": "2026-12-18T00:56:05Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Hepatic lipase deficiency is a very rare autosomal recessive disorder of plasma lipoprotein metabolism caused by biallelic loss-of-function variants in LIPC. The gene encodes hepatic lipase, an enzyme made by hepatocytes and held on the cell surface in the liver, where it hydrolyses the triglyceride and phospholipid of circulating lipoproteins. Its main jobs are to convert intermediate-density lipoprotein to low-density lipoprotein and to turn large triglyceride-rich high-density lipoprotein back into smaller particles. When the enzyme is inactive or is not secreted, remnant lipoproteins and cholesterol-rich beta-VLDL build up in plasma, LDL and HDL carry far more triglyceride than normal, and HDL collects as large particles. Affected adults have raised plasma triglyceride and total cholesterol, with HDL cholesterol that is normal or high. Several of the reported families had premature atherosclerosis, but others did not, and whether the lipoprotein pattern itself raises cardiovascular risk is unsettled. The lipid abnormalities respond to fenofibrate and to a statin.",
+    "pathophysiology": [
+      "Biallelic LIPC Loss-of-Function Variants",
+      "Inactive or Non-Secreted Mutant Hepatic Lipase",
+      "Loss of Hepatic Lipase Activity at the Liver Surface",
+      "Impaired Conversion of Small VLDL and IDL to LDL",
+      "Accumulation of Beta-VLDL and IDL Remnants",
+      "Impaired HDL Remodeling with Large Triglyceride-Rich HDL",
+      "Impaired Chylomicron Remnant Clearance",
+      "Macrophage Cholesteryl Ester Loading by Beta-VLDL"
+    ],
+    "cell_types": [
+      "hepatocyte",
+      "macrophage"
+    ],
+    "cell_type_ids": [
+      "CL:0000182",
+      "CL:0000235"
+    ],
+    "biological_processes": [
+      "protein secretion",
+      "intermediate-density lipoprotein particle remodeling",
+      "very-low-density lipoprotein particle remodeling",
+      "high-density lipoprotein particle remodeling",
+      "chylomicron remnant clearance",
+      "cholesterol storage"
+    ],
+    "phenotypes": [
+      "Hypertriglyceridemia",
+      "Hypercholesterolemia",
+      "Elevated HDL cholesterol",
+      "Premature atherosclerosis"
+    ],
+    "phenotype_categories": [
+      "Laboratory",
+      "Cardiovascular"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Metabolism"
+    ],
+    "phenotype_ids": [
+      "HP:0002155",
+      "HP:0003124",
+      "HP:0012184",
+      "HP:0004416"
+    ],
+    "frequencies": [],
+    "genes": [
+      "LIPC"
+    ],
+    "treatments": [
+      "Fenofibrate",
+      "Statin Therapy"
+    ],
+    "environmental": [],
+    "biochemical": [
+      "Postheparin plasma hepatic lipase activity",
+      "LDL triglyceride content",
+      "HDL triglyceride content",
+      "Beta-VLDL"
+    ],
+    "source_file": "Hepatic_Lipase_Deficiency.yaml",
+    "page_url": "../pages/disorders/Hepatic_Lipase_Deficiency.html",
+    "num_phenotypes": 4,
+    "num_pathophysiology": 8,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "26",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "Hepatic Tuberculosis",
@@ -250123,8 +250210,9 @@ window.searchData = [
       "CL:0000501"
     ],
     "biological_processes": [
-      "protein folding",
+      "folding of the nascent receptor in the endoplasmic reticulum",
       "protein localization to plasma membrane",
+      "cellular response to gonadotropin-releasing hormone",
       "GnRH receptor signalling through Gq/11 and phospholipase C",
       "luteinizing hormone secretion",
       "follicle-stimulating hormone secretion",
@@ -289009,6 +289097,7 @@ window.searchData = [
       "membrane depolarization",
       "slow inhibitory postsynaptic potential",
       "membrane hyperpolarization",
+      "potassium efflux through GIRK channels",
       "regulation of membrane potential"
     ],
     "phenotypes": [
@@ -309953,6 +310042,8 @@ window.searchData = [
       "Hypotonia",
       "Seizure",
       "Aggressive behavior",
+      "Autistic behavior",
+      "Hyperphagia",
       "Drooling",
       "Truncal obesity",
       "Macrocephaly",
@@ -309968,6 +310059,7 @@ window.searchData = [
       "Wide intermamillary distance",
       "Elevated circulating hepatic transaminase concentration",
       "Abnormality of coagulation",
+      "Abnormal aortic morphology",
       "Type II transferrin isoform profile"
     ],
     "phenotype_categories": [
@@ -309980,11 +310072,13 @@ window.searchData = [
       "Integument",
       "Hepatic",
       "Hematologic",
+      "Cardiovascular",
       "Laboratory"
     ],
     "phenotype_hpo_categories": [
       "Blood",
       "Breast",
+      "Cardiovascular",
       "Ear",
       "Eye",
       "Growth",
@@ -310001,6 +310095,8 @@ window.searchData = [
       "HP:0001252",
       "HP:0001250",
       "HP:0000718",
+      "HP:0000729",
+      "HP:0002591",
       "HP:0002307",
       "HP:0001956",
       "HP:0000256",
@@ -310016,12 +310112,13 @@ window.searchData = [
       "HP:0006610",
       "HP:0002910",
       "HP:0001928",
+      "HP:0001679",
       "HP:0012301"
     ],
     "frequencies": [
       "VERY_FREQUENT",
-      "OCCASIONAL",
-      "FREQUENT"
+      "FREQUENT",
+      "OCCASIONAL"
     ],
     "genes": [
       "MAN1B1"
@@ -310036,11 +310133,12 @@ window.searchData = [
     "environmental": [],
     "biochemical": [
       "Serum transferrin isoform profile",
-      "Hybrid-type glycan on transferrin Asn432"
+      "Hybrid-type glycan on transferrin Asn432",
+      "Fractionated plasma N-glycan profile"
     ],
     "source_file": "MAN1B1-Congenital_Disorder_of_Glycosylation.yaml",
     "page_url": "../pages/disorders/MAN1B1-Congenital_Disorder_of_Glycosylation.html",
-    "num_phenotypes": 22,
+    "num_phenotypes": 25,
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 5,
@@ -319230,8 +319328,12 @@ window.searchData = [
       "Regional skull-base soft-tissue and bone extension",
       "Cranial nerve foraminal involvement"
     ],
-    "cell_types": [],
-    "cell_type_ids": [],
+    "cell_types": [
+      "external auditory canal epithelial cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000066"
+    ],
     "biological_processes": [],
     "phenotypes": [
       "Ear pain",
@@ -319242,18 +319344,24 @@ window.searchData = [
       "Facial palsy",
       "Cranial nerve paralysis"
     ],
-    "phenotype_categories": [],
+    "phenotype_categories": [
+      "Otolaryngological",
+      "Musculoskeletal",
+      "Neurological"
+    ],
     "phenotype_hpo_categories": [
       "Constitutional",
       "Ear",
       "Head and Neck",
       "Immune",
       "Integument",
+      "Metabolism",
       "Musculoskeletal",
       "Nervous System"
     ],
     "phenotype_ids": [
       "HP:0030766",
+      "HP:0000969",
       "HP:6000956",
       "HP:0002754",
       "HP:0010628",
@@ -350060,7 +350168,14 @@ window.searchData = [
       "Scoliosis",
       "Kyphosis",
       "Delayed puberty",
-      "EMG abnormality"
+      "EMG abnormality",
+      "Failure to thrive",
+      "Chronic diarrhea",
+      "Global developmental delay",
+      "Sensorineural hearing impairment",
+      "Seizure",
+      "Agenesis of corpus callosum",
+      "Stroke-like episode"
     ],
     "phenotype_categories": [
       "Neuromuscular",
@@ -350073,12 +350188,17 @@ window.searchData = [
       "Craniofacial",
       "Skeletal",
       "Endocrine",
-      "Diagnostic"
+      "Diagnostic",
+      "Growth",
+      "Gastrointestinal",
+      "Hearing"
     ],
     "phenotype_hpo_categories": [
       "Blood",
       "Cardiovascular",
       "Constitutional",
+      "Digestive",
+      "Ear",
       "Endocrine",
       "Eye",
       "Growth",
@@ -350111,12 +350231,18 @@ window.searchData = [
       "HP:0002650",
       "HP:0002808",
       "HP:0000823",
-      "HP:0003457"
+      "HP:0003457",
+      "HP:0001508",
+      "HP:0002028",
+      "HP:0001263",
+      "HP:0000407",
+      "HP:0001250",
+      "HP:0001274",
+      "HP:0002401"
     ],
     "frequencies": [
       "VERY_FREQUENT",
-      "FREQUENT",
-      "OCCASIONAL"
+      "FREQUENT"
     ],
     "genes": [
       "PUS1 pathogenic variants",
@@ -350139,11 +350265,11 @@ window.searchData = [
     ],
     "source_file": "Myopathy_Lactic_Acidosis_and_Sideroblastic_Anemia.yaml",
     "page_url": "../pages/disorders/Myopathy,_Lactic_Acidosis,_and_Sideroblastic_Anemia.html",
-    "num_phenotypes": 22,
+    "num_phenotypes": 29,
     "num_pathophysiology": 5,
     "num_genes": 3,
     "num_treatments": 4,
-    "causal_graph_edges": "50",
+    "causal_graph_edges": "55",
     "causal_graph_longest_path": "5"
   },
   {
@@ -385894,9 +386020,9 @@ window.searchData = [
     "creation_date": "2026-11-26T19:30:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "PLPBP deficiency is an autosomal recessive, treatable vitamin B6-dependent epilepsy caused by biallelic loss-of-function variants in PLPBP (formerly PROSC), which encodes the pyridoxal 5'-phosphate homeostasis protein (PLPHP). PLPHP is a small, non-catalytic TIM-barrel protein that carries pyridoxal 5'-phosphate (PLP, the active form of vitamin B6) as a Schiff base on Lys47. It has no known enzymatic activity; its loss disturbs the cellular B6 vitamer pool, lowers the PLP available to PLP-dependent enzymes in brain, and so reduces GABA and monoamine synthesis. Seizures usually begin in the first days of life, resist antiseizure medication and respond to pyridoxine or PLP, which must be continued for life. Raised lactate and glycine at presentation mimic mitochondrial disease and glycine encephalopathy and have delayed the vitamin B6 trial in fatal cases. More than half of affected individuals have developmental impairment, and severity tracks genotype: biallelic truncating variants give the most severe disease, hypomorphic missense variants the mildest.",
+    "description": "PLPBP deficiency is an autosomal recessive, treatable vitamin B6-dependent epilepsy caused by biallelic loss-of-function variants in PLPBP (formerly PROSC), which encodes the pyridoxal 5'-phosphate homeostasis protein (PLPHP). PLPHP is a small, non-catalytic TIM-barrel protein that carries pyridoxal 5'-phosphate (PLP, the active form of vitamin B6) as a Schiff base on Lys47. It has no known enzymatic activity, and PLP binding is the only molecular function established for it; how it keeps the PLP pool in balance is unresolved. Its loss disturbs the cellular B6 vitamer pool, lowers the PLP available to PLP-dependent enzymes in brain, and so reduces GABA and monoamine synthesis. Those enzyme deficits are consequences of the cofactor shortage, not functions of PLPHP. Seizures usually begin in the first days of life, resist antiseizure medication and respond to pyridoxine or PLP, which must be continued for life. Raised lactate and glycine at presentation mimic mitochondrial disease and glycine encephalopathy and have delayed the vitamin B6 trial in fatal cases. More than half of affected individuals have developmental impairment, and severity tracks genotype: biallelic truncating variants give the most severe disease, hypomorphic missense variants the mildest.",
     "pathophysiology": [
-      "Loss of PLPHP Pyridoxal Phosphate Binding",
+      "Loss of Functional PLPHP",
       "Disturbed Cellular Vitamin B6 Vitamer Pool",
       "Brain Pyridoxal Phosphate Deficiency",
       "Reduced Glutamate Decarboxylase Activity",
@@ -442115,7 +442241,7 @@ window.searchData = [
     "creation_date": "2026-12-12T23:05:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "A gastrointestinal stromal tumour defined by loss of the succinate dehydrogenase complex rather than by an activating KIT or PDGFRA mutation. It accounts for a fifth to two fifths of the gastrointestinal stromal tumours that are KIT and PDGFRA wild-type, and arises mainly from inactivation of one of the four SDH subunits. In place of the constitutive KIT or PDGFRA activity that drives most of the disease, these tumours carry a distinct expression programme: hypoxia, glycolysis, hedgehog signalling and epithelial-to-mesenchymal transition are raised relative to KIT-mutant tumours - the pseudohypoxic state the cited series describes, on an account of dysregulated tricarboxylic acid metabolism it takes from earlier work. Fibroblast growth factor receptor signalling is enriched as well, but through raised FGF ligands rather than through the receptors, which that series found no more expressed here than in KIT-mutant tumours. The diagnosis rests on loss of SDHB staining, which is what the name reports.",
+    "description": "A gastrointestinal stromal tumour defined by loss of the succinate dehydrogenase complex rather than by an activating KIT or PDGFRA mutation. It accounts for a fifth to two fifths of the gastrointestinal stromal tumours that are KIT and PDGFRA wild-type, and arises mainly from inactivation of one of the four SDH subunits. In place of the constitutive KIT or PDGFRA activity that drives most of the disease, these tumours carry a distinct expression programme: hypoxia, glycolysis, hedgehog signalling and epithelial-to-mesenchymal transition are raised relative to KIT-mutant tumours - the pseudohypoxic state the cited series describes, on an account of dysregulated tricarboxylic acid metabolism it takes from earlier work. Fibroblast growth factor receptor signalling is enriched as well, through raised FGF ligands; that series found the receptors no more expressed here than in KIT-mutant tumours, while one of the reviews cited on the regorafenib row reports FGFR1 and FGFR2 as highly expressed in these tumours. The entry records both readings rather than choosing between them. The diagnosis rests on loss of SDHB staining, which is what the name reports.",
     "pathophysiology": [
       "Succinate Dehydrogenase Complex Deficiency",
       "Pseudohypoxic Transcriptional Program",
@@ -442156,7 +442282,12 @@ window.searchData = [
       "SDHC",
       "SDHD"
     ],
-    "treatments": [],
+    "treatments": [
+      "Surgical Resection",
+      "Imatinib",
+      "Sunitinib",
+      "Regorafenib"
+    ],
     "environmental": [],
     "biochemical": [],
     "source_file": "SDH-Deficient_Gastrointestinal_Stromal_Tumor.yaml",
@@ -442164,8 +442295,8 @@ window.searchData = [
     "num_phenotypes": 4,
     "num_pathophysiology": 5,
     "num_genes": 4,
-    "num_treatments": 0,
-    "causal_graph_edges": "6",
+    "num_treatments": 4,
+    "causal_graph_edges": "7",
     "causal_graph_longest_path": "3"
   },
   {
@@ -452873,7 +453004,7 @@ window.searchData = [
       "BCOR-CCNB3",
       "BCOR-ITD"
     ],
-    "description": "Sarcoma with BCOR genetic alterations is one of the four entities of the undifferentiated small round cell sarcoma category introduced in the 2020 fifth edition of the World Health Organization classification of bone and soft tissue tumours, alongside Ewing sarcoma, CIC-rearranged sarcoma and sarcoma with EWSR1-non-ETS fusion genes. What the alterations have in common is not a single fusion but a shared consequence: BCOR, the BCL6 corepressor, ends up overexpressed.\nTwo alterations account for most cases and define the clinical poles of the entity. BCOR::CCNB3 arises from a paracentric inversion on the X chromosome that joins BCOR to the testis-specific cyclin CCNB3 about 10 Mb away; it occurs mainly in male adolescents, slightly more often in bone than soft tissue. A BCOR internal tandem duplication in the last exon instead occurs in infants, preferentially in the somatic soft tissue of trunk, abdomen and head and neck. BCOR::MAML3 and ZC3H7B::BCOR fusions are rarer members. By unsupervised clustering of RNA sequencing data the BCOR-altered tumours form one tight genomic group, distinct from both Ewing sarcoma and CIC-rearranged sarcoma, which is the evidence for treating them as a single entity.\nThe practical point of separating them from Ewing sarcoma is the opposite of the point for CIC-rearranged sarcoma. BCOR-altered sarcomas do about as well as Ewing sarcoma and much better than CIC-rearranged sarcoma: in one cohort five-year overall survival was 72 per cent against 79 per cent for Ewing sarcoma and 43 per cent for CIC-DUX4 sarcoma, and in a 148-patient multicentre series three-year overall survival was 92.2 per cent for BCOR::CCNB3 against 39.6 per cent for CIC-rearranged cases. Most patients are treated on Ewing sarcoma protocols, and histological response to them is usually good.",
+    "description": "Sarcoma with BCOR genetic alterations is one of the four entities of the undifferentiated small round cell sarcoma category introduced in the 2020 fifth edition of the World Health Organization classification of bone and soft tissue tumours, alongside Ewing sarcoma, CIC-rearranged sarcoma and sarcoma with EWSR1-non-ETS fusion genes. What the alterations have in common is not a single fusion but a shared consequence: BCOR, the BCL6 corepressor, ends up overexpressed.\nTwo alterations account for most cases and define the clinical poles of the entity. BCOR::CCNB3 arises from a paracentric inversion on the X chromosome that joins BCOR to the testis-specific cyclin CCNB3 about 10 Mb away; it occurs mainly in male adolescents, slightly more often in bone than soft tissue. A BCOR internal tandem duplication in the last exon instead occurs in infants, preferentially in the somatic soft tissue of trunk, abdomen and head and neck. BCOR::MAML3 and ZC3H7B::BCOR fusions are rarer members. By unsupervised clustering of RNA sequencing data the BCOR-altered tumours form one tight genomic group, distinct from both Ewing sarcoma and CIC-rearranged sarcoma, which is the evidence for treating them as a single entity.\nThe practical point of separating them from Ewing sarcoma is the opposite of the point for CIC-rearranged sarcoma. BCOR::CCNB3 sarcomas do about as well as Ewing sarcoma and much better than CIC-rearranged sarcoma: in one cohort five-year overall survival was 72 per cent against 79 per cent for Ewing sarcoma and 43 per cent for CIC-DUX4 sarcoma, and in a 148-patient multicentre series three-year overall survival was 92.2 per cent for BCOR::CCNB3 against 39.6 per cent for CIC-rearranged cases. Most patients are treated on Ewing sarcoma protocols, and histological response to them is usually good.",
     "pathophysiology": [
       "BCOR Genetic Alteration",
       "BCOR Overexpression",
@@ -526476,6 +526607,160 @@ window.searchData = [
     "causal_graph_longest_path": "7"
   },
   {
+    "name": "XYLT1-Related Desbuquois Dysplasia",
+    "disease_id": "MONDO:0014343",
+    "category": "Mendelian",
+    "parents": [
+      "osteochondrodysplasia",
+      "dysplasia with multiple joint dislocations",
+      "linkeropathy"
+    ],
+    "creation_date": "2026-12-18T12:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "XYLT1-related Desbuquois dysplasia (OMIM Desbuquois dysplasia 2, DBQD2; also called Baratela-Scott syndrome) is an autosomal recessive skeletal dysplasia of the multiple-dislocation group caused by biallelic loss of xylosyltransferase 1 (XT-I), the Golgi enzyme that transfers xylose to a serine of a proteoglycan core protein and so starts every glycosaminoglycan chain. Loss of XT-I reduces cellular proteoglycan content, and in model organisms the depleted cartilage matrix lets growth-plate chondrocytes mature prematurely, shortening the long bones. Patients have prenatal-onset short stature with short, mainly rhizomelic limbs, joint laxity with dislocations (chronic patellar dislocation is the most consistent), brachymetacarpia, a Desbuquois-like pelvis and proximal femur, advanced bone age, a flat midface with depressed nasal bridge, cleft palate or bifid uvula, and developmental delay or intellectual disability, without the accessory hand ossification centres of the CANT1-related form. About half of disease alleles are a GGC repeat expansion in the XYLT1 promoter that silences the allele by hypermethylation, so sequencing alone misses many patients.",
+    "pathophysiology": [
+      "XYLT1 Promoter GGC Repeat Expansion and Hypermethylation",
+      "Missense XYLT1 Mislocalization from the Golgi",
+      "XYLT1 Loss of Function",
+      "Impaired Glycosaminoglycan Chain Initiation and Proteoglycan Deficiency",
+      "Premature Growth-Plate Chondrocyte Maturation",
+      "Shortened Endochondral Bone Growth"
+    ],
+    "cell_types": [
+      "chondrocyte",
+      "fibroblast",
+      "growth plate chondrocyte",
+      "hypertrophic chondrocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000138",
+      "CL:0000057",
+      "CL:0000743"
+    ],
+    "biological_processes": [
+      "negative regulation of gene expression via CpG island methylation",
+      "glycosaminoglycan biosynthetic process",
+      "chondroitin sulfate proteoglycan biosynthetic process",
+      "heparan sulfate proteoglycan biosynthetic process",
+      "chondrocyte differentiation",
+      "growth plate cartilage development",
+      "endochondral ossification"
+    ],
+    "phenotypes": [
+      "Short stature",
+      "Intrauterine growth retardation",
+      "Short long bones",
+      "Rhizomelic limb shortening",
+      "Generalized joint laxity",
+      "Dislocation of large joints",
+      "Patellar dislocation",
+      "Monkey-wrench proximal femur",
+      "Short femoral neck",
+      "Flat acetabular roof",
+      "Thickened ribs",
+      "Platyspondyly",
+      "Short metacarpals",
+      "Short thumb",
+      "Cutaneous syndactyly",
+      "Advanced bone age",
+      "Thoracic hypoplasia",
+      "Pectus carinatum",
+      "Genu valgum",
+      "Midface retrusion",
+      "Flat face",
+      "Proptosis",
+      "Depressed nasal bridge",
+      "Cleft palate",
+      "Bifid uvula",
+      "Synophrys",
+      "Microcephaly",
+      "Global developmental delay",
+      "Intellectual disability",
+      "Delayed speech and language development",
+      "Truncal obesity",
+      "Growth hormone deficiency"
+    ],
+    "phenotype_categories": [
+      "Growth",
+      "Prenatal",
+      "Skeletal",
+      "Musculoskeletal",
+      "Craniofacial",
+      "Neurologic",
+      "Metabolic",
+      "Endocrine"
+    ],
+    "phenotype_hpo_categories": [
+      "Endocrine",
+      "Eye",
+      "Growth",
+      "Head and Neck",
+      "Integument",
+      "Limbs",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0004322",
+      "HP:0001511",
+      "HP:0003026",
+      "HP:0008905",
+      "HP:0002761",
+      "HP:0001373",
+      "HP:0002999",
+      "HP:0033102",
+      "HP:0100864",
+      "HP:0003180",
+      "HP:0000900",
+      "HP:0000926",
+      "HP:0010049",
+      "HP:0009778",
+      "HP:0012725",
+      "HP:0005616",
+      "HP:0005257",
+      "HP:0000768",
+      "HP:0002857",
+      "HP:0011800",
+      "HP:0012368",
+      "HP:0000520",
+      "HP:0005280",
+      "HP:0000175",
+      "HP:0000193",
+      "HP:0000664",
+      "HP:0000252",
+      "HP:0001263",
+      "HP:0001249",
+      "HP:0000750",
+      "HP:0001956",
+      "HP:0000824"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL",
+      "VERY_RARE"
+    ],
+    "genes": [
+      "XYLT1"
+    ],
+    "treatments": [
+      "Patellar realignment surgery",
+      "Cleft palate repair",
+      "Speech therapy and special education"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "XYLT1-Related_Desbuquois_Dysplasia.yaml",
+    "page_url": "../pages/disorders/XYLT1-Related_Desbuquois_Dysplasia.html",
+    "num_phenotypes": 32,
+    "num_pathophysiology": 6,
+    "num_genes": 1,
+    "num_treatments": 3,
+    "causal_graph_edges": "25",
+    "causal_graph_longest_path": "7"
+  },
+  {
     "name": "Xanthogranulomatous Pyelonephritis",
     "disease_id": "MONDO:0007022",
     "category": "Infectious Disease",
@@ -530793,19 +531078,19 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4750,
+  "total_disorder_pages": 4752,
   "total_subtypes": 5816,
-  "total_disorders_and_subtypes": 10566,
-  "total_unique_evidence_sources": 72662,
-  "total_unique_publications": 67661,
+  "total_disorders_and_subtypes": 10568,
+  "total_unique_evidence_sources": 72717,
+  "total_unique_publications": 67715,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 327,
-  "total_pathographs": 4746,
-  "total_unique_pathological_events": 30904,
+  "total_pathographs": 4748,
+  "total_unique_pathological_events": 30919,
   "total_modules": 247,
-  "total_research_reports": 4846,
+  "total_research_reports": 4849,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 276
+  "total_groupings": 277
 };
 window.dispatchEvent(new Event('searchDataReady'));
