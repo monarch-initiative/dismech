@@ -1,0 +1,79 @@
+history_version: 1
+target:
+  kind: disorder
+  slug: Bile_Duct_Cyst
+  path: kb/disorders/Bile_Duct_Cyst.yaml
+session:
+  id: 2026-12-09T202620Z-claude-code-cfb58a
+  timestamp: '2026-12-09T20:26:20Z'
+  actors:
+  - type: ai_agent
+    name: claude-code
+    model: claude-opus-5
+    agent_tool: claude-code
+links:
+  issues: []
+  prs:
+  - https://github.com/monarch-initiative/dismech/pull/20892
+  urls: []
+events:
+- type: REVIEW
+  outcome: changed
+  sections:
+  - pathophysiology
+  - evidence
+  summary: 'Review round 1: restore an explanation split by the edge insertion, and
+    drop an unsourced clause'
+  details: |
+    Review round 1 on PR #20892.
+
+    Finding 1, critical and correct. The Pancreatitis edge was inserted into the
+    middle of a pre-existing plain-scalar explanation on the
+    Pancreaticobiliary Maljunction to Pancreatobiliary Reflux evidence item
+    (PMID:24604978), splitting it in two. Parsed, the pre-existing explanation was
+    truncated to "Directly relates common channel length to intracystic pressure,
+    the measured" and its orphaned continuation, "link between the maljunction
+    anatomy and the cyst.", was absorbed into the end of a new explanation in the
+    block below. The continuation is restored and the Pancreatitis block now sits
+    after the end of that evidence item.
+
+    The reviewer's point that no gate catches this is right and worth recording,
+    because the cause is reusable. Both halves are valid free text, so schema
+    validation, snippet verification and term validation all pass on the corrupted
+    file. The cause was an off-by-one in the insertion helper this pass used: a
+    for-else loop whose index variable was initialised to len(lines) before the
+    loop and then overwritten by the loop variable, so when no line triggered the
+    break the insertion point landed before the final line instead of after it.
+    That fires only when the node's downstream block is the last content in the
+    node and its last field is a multi-line plain scalar, which is why it affected
+    one node and not the other six.
+
+    The same helper generated the two other wiring passes in flight, so both were
+    audited the same way the reviewer found this: parse the branch and the merge
+    base, collect every string scalar over 25 characters, and diff the sets.
+    Hemimegalencephaly loses five and Pseudomyxoma Peritonei two, and all seven are
+    deliberate rewordings made in those passes, so neither carries this defect. The
+    check is cheap and belongs in the loop for any pass that splices text into an
+    existing entry.
+
+    Finding 2, accepted. The Abdominal Mass edge said the mass "is also the least
+    often present, particularly in adults, and the cited comparison is where that
+    comes from". The cited series reports the triad as a composite and never breaks
+    it into its three elements, so nothing cited says how often the mass
+    specifically is present or whether it is the element most often absent in
+    adults. The clause is removed, the description now states plainly that the two
+    items establish the triad's age gradient and nothing more, and both
+    explanations say the figures are for the triad as a unit rather than for the
+    mass alone.
+
+    Suggestion 1, accepted. The PMID:25123318 frequency item (pancreatitis in 16%)
+    is dropped from the Pancreatitis edge; a frequency belongs on the phenotype
+    row, not on a causal edge.
+
+    Suggestion 2, accepted. Two double blank lines introduced by the generator are
+    collapsed. Verified as exactly two removals, both at sites this pass
+    introduced.
+
+    Phenotype causal connectivity is unchanged at 7/8. Schema validation, the
+    eleven per-file gates, the six whole-tree gates and snippet verification all
+    pass, and the scalar diff against the merge base is now empty.
