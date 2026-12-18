@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 import pytest
+import yaml
 from linkml_data_qc.analyzer import ComplianceAnalyzer
 from linkml_data_qc.config import QCConfig
 
@@ -192,6 +193,33 @@ def test_graph_metrics_are_gaps_but_never_threshold_flags(
     assert pooled["phenotypes[].causal_inlink"].computed
 
 
+def test_a_recommended_slot_violation_is_flagged_on_its_check(kb_dir: Path) -> None:
+    """The analyzer's violation paths and the dashboard's check keys must agree.
+
+    The flag is matched by string, so a change to how the analyzer spells a
+    violation's path would turn every flag off without failing anything else.
+    """
+    config = QCConfig.from_yaml(CONFIG)
+    path = kb_dir / "Sparse_Disease.yaml"
+    report = ComplianceAnalyzer(str(SCHEMA), config).analyze_file(str(path), "Disease")
+    violating = {violation.path for violation in report.threshold_violations}
+    assert "pathophysiology[].evidence" in violating
+    slots_only = report.weighted_compliance
+
+    entry = cd.build_entry_report(
+        report, yaml.safe_load(path.read_text(encoding="utf-8")), config
+    )
+    assert {check.key for check in entry.checks if check.below_threshold} == violating
+    assert entry.violations == len(violating)
+    # The analyzer's own weighted score is kept beside the one the graph
+    # metrics have been folded into.
+    assert entry.slot_weighted_compliance == slots_only
+    assert entry.weighted_compliance != slots_only
+    row = cd.build_reports_rows([entry])[0]
+    assert row["weighted_compliance_slots_only"] == slots_only
+    assert row["weighted_compliance"] == entry.weighted_compliance
+
+
 def test_graph_metrics_can_be_left_out(kb_dir: Path) -> None:
     entries = cd.analyze_entries(
         discover_disorder_files(kb_dir), SCHEMA, CONFIG, plugins=()
@@ -360,7 +388,31 @@ def test_main_writes_the_dashboard(kb_dir: Path, tmp_path: Path, capsys) -> None
     )
     assert code == 0
     assert (dashboard / "index.html").is_file()
-    assert "2 entries" in capsys.readouterr().out
+    captured = capsys.readouterr()
+    assert "2 entries" in captured.out
+    assert "--limit" not in captured.err
+
+    # A limited run says, on stderr, that what it wrote is partial.
+    code = cd.main(
+        [
+            "--kb-dir",
+            str(kb_dir),
+            "--dashboard-dir",
+            str(tmp_path / "partial"),
+            "--schema",
+            str(SCHEMA),
+            "--config",
+            str(CONFIG),
+            "--history-dir",
+            str(tmp_path / "history"),
+            "--limit",
+            "1",
+        ]
+    )
+    captured = capsys.readouterr()
+    assert code == 0
+    assert "1 entries" in captured.out
+    assert "partial dashboard covering 1 of 2 entries" in captured.err
 
 
 def _entry(file: str, **overrides) -> cd.EntryReport:

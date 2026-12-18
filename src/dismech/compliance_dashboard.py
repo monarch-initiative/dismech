@@ -31,7 +31,9 @@ Outputs, all under the dashboard directory:
     One row per entry. The six keys the old file carried are unchanged; ``name``,
     ``page``, ``open_gaps``, ``gaps``, ``present_sections`` and ``absent_sections``
     are new (the section inventory is issue #7519), as are ``priority_score``,
-    ``priority_components``, ``references_cited`` and ``last_pass``.
+    ``priority_components``, ``references_cited``, ``last_pass`` and
+    ``weighted_compliance_slots_only`` (the weighted score before the graph
+    metrics, which is what ``just compliance-weighted`` prints).
 
 The legacy ``comparison.png`` and ``detail_N.png`` charts are deleted when found.
 """
@@ -42,6 +44,7 @@ import argparse
 import bisect
 import json
 import re
+import sys
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -196,6 +199,9 @@ class EntryReport:
     checks: list[Check] = field(default_factory=list)
     present_sections: list[str] = field(default_factory=list)
     absent_sections: list[str] = field(default_factory=list)
+    #: Weighted compliance over recommended slots alone, as the analyzer and
+    #: ``just compliance-weighted`` report it, before the graph metrics.
+    slot_weighted_compliance: float | None = None
     #: Distinct ``reference`` values cited anywhere in the entry.
     references_cited: int = 0
     #: Timestamp of the newest substantive ``history/`` record, if there is one.
@@ -387,6 +393,7 @@ def build_entry_report(
 
     violating = {violation.path for violation in report.threshold_violations}
     violation_count = len(report.threshold_violations)
+    slot_weighted = report.weighted_compliance
 
     base_score_count = len(report.aggregated_scores)
     computed: set[str] = set()
@@ -423,6 +430,7 @@ def build_entry_report(
         checks=checks,
         present_sections=present,
         absent_sections=absent,
+        slot_weighted_compliance=slot_weighted,
         references_cited=count_references(data),
     )
 
@@ -603,6 +611,7 @@ def build_reports_rows(entries: Iterable[EntryReport]) -> list[dict[str, Any]]:
             },
             "references_cited": entry.references_cited,
             "last_pass": entry.last_pass,
+            "weighted_compliance_slots_only": entry.slot_weighted_compliance,
         }
         for entry in ordered
     ]
@@ -884,7 +893,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--limit",
         type=int,
         default=None,
-        help="Analyze only the first N entries (for a quick local preview).",
+        help=(
+            "Analyze only the first N entries, for a quick local preview. The "
+            "output then covers those entries alone, so point --dashboard-dir "
+            "somewhere other than the real dashboard."
+        ),
     )
     args = parser.parse_args(argv)
 
@@ -895,6 +908,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not files:
         parser.error(f"no disorder YAML files found in {args.kb_dir}")
     if args.limit is not None:
+        print(
+            f"--limit {args.limit}: {args.dashboard_dir} will hold a partial "
+            f"dashboard covering {min(args.limit, len(files))} of {len(files)} "
+            "entries, with scores relative to those entries only.",
+            file=sys.stderr,
+        )
         files = files[: args.limit]
 
     result = generate_compliance_dashboard(

@@ -333,8 +333,12 @@ keys it has always had (`file`, `global_compliance`, `weighted_compliance`,
 `total_checks`, `total_populated`, `violations`), plus `name`, `page`,
 `open_gaps`, `gaps`, `present_sections`, `absent_sections`, `priority_score`,
 `priority_components` (the entry's standing on each measure, 0 to 1),
-`references_cited` and `last_pass`. `weighted_compliance` now includes the
-computed metrics; the other five keep their recommended-slot meaning.
+`references_cited`, `last_pass` and `weighted_compliance_slots_only`.
+`weighted_compliance` now includes the computed metrics; the other five keep
+their recommended-slot meaning. `weighted_compliance_slots_only` is the weighted
+score without the computed metrics, the figure `just compliance-weighted`
+prints. The capability metrics page averages `weighted_compliance`, so its
+"average weighted compliance" includes the computed metrics too.
 
 ## Layer 2: computed QC metrics (the plugin mechanism)
 
