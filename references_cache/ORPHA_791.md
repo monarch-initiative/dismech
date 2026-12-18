@@ -55,10 +55,11 @@ Retinitis pigmentosa (RP) is an inherited retinal dystrophy leading to progressi
 | BBS1 | Bardet-Biedl syndrome 1 | hgnc:966 | Disease-causing germline mutation(s) in |
 | BBS2 | Bardet-Biedl syndrome 2 | hgnc:967 | Disease-causing germline mutation(s) in |
 | BEST1 | bestrophin 1 | hgnc:12703 | Disease-causing germline mutation(s) in |
-| CA4 | carbonic anhydrase 4 | hgnc:1375 | Disease-causing germline mutation(s) in |
+| CA4 | carbonic anhydrase 4 | hgnc:1375 | Candidate gene tested in |
 | CC2D2A | coiled-coil and C2 domain containing 2A | hgnc:29253 | Disease-causing germline mutation(s) in |
 | CDHR1 | cadherin related family member 1 | hgnc:14550 | Disease-causing germline mutation(s) in |
 | CERKL | CERK like autophagy regulator | hgnc:21699 | Disease-causing germline mutation(s) in |
+| CFAP20 | cilia and flagella associated protein 20 | hgnc:29523 | Disease-causing germline mutation(s) in |
 | CFAP418 | cilia and flagella associated protein 418 | hgnc:27232 | Disease-causing germline mutation(s) in |
 | CLRN1 | clarin 1 | hgnc:12605 | Disease-causing germline mutation(s) in |
 | CNGA1 | cyclic nucleotide gated channel subunit alpha 1 | hgnc:2148 | Disease-causing germline mutation(s) in |
@@ -71,8 +72,10 @@ Retinitis pigmentosa (RP) is an inherited retinal dystrophy leading to progressi
 | EYS | EGF-like photoreceptor maintenance factor | hgnc:21555 | Disease-causing germline mutation(s) in |
 | FAM161A | FAM161 centrosomal protein A | hgnc:25808 | Disease-causing germline mutation(s) in |
 | FSCN2 | fascin actin-bundling protein 2, retinal | hgnc:3960 | Disease-causing germline mutation(s) in |
+| FSD1L | fibronectin type III and SPRY domain containing 1 like | hgnc:13753 | Disease-causing germline mutation(s) in |
 | GUCA1B | guanylate cyclase activator 1B | hgnc:4679 | Disease-causing germline mutation(s) in |
 | HGSNAT | heparan-alpha-glucosaminide N-acetyltransferase | hgnc:26527 | Disease-causing germline mutation(s) in |
+| HKDC1 | hexokinase domain containing 1 | hgnc:23302 | Disease-causing germline mutation(s) in |
 | IDH3A | isocitrate dehydrogenase (NAD(+)) 3 catalytic subunit alpha | hgnc:5384 | Candidate gene tested in |
 | IDH3B | isocitrate dehydrogenase (NAD(+)) 3 non-catalytic subunit beta | hgnc:5385 | Disease-causing germline mutation(s) in |
 | IFT140 | intraflagellar transport 140 | hgnc:29077 | Disease-causing germline mutation(s) in |
@@ -111,6 +114,11 @@ Retinitis pigmentosa (RP) is an inherited retinal dystrophy leading to progressi
 | RGR | retinal G protein coupled receptor | hgnc:9990 | Disease-causing germline mutation(s) in |
 | RHO | rhodopsin | hgnc:10012 | Disease-causing germline mutation(s) in |
 | RLBP1 | retinaldehyde binding protein 1 | hgnc:10024 | Disease-causing germline mutation(s) in |
+| RNU4-2 | RNA, U4 small nuclear 2 | hgnc:10193 | Disease-causing germline mutation(s) in |
+| RNU6-1 | RNA, U6 small nuclear 1 | hgnc:10227 | Disease-causing germline mutation(s) in |
+| RNU6-2 | RNA, U6 small nuclear 2 | hgnc:34270 | Disease-causing germline mutation(s) in |
+| RNU6-8 | RNA, U6 small nuclear 8 | hgnc:34285 | Disease-causing germline mutation(s) in |
+| RNU6-9 | RNA, U6 small nuclear 9 | hgnc:34269 | Disease-causing germline mutation(s) in |
 | ROM1 | retinal outer segment membrane protein 1 | hgnc:10254 | Disease-causing germline mutation(s) in |
 | RP1 | RP1 axonemal microtubule associated | hgnc:10263 | Disease-causing germline mutation(s) in |
 | RP1L1 | RP1 like 1 | hgnc:15946 | Disease-causing germline mutation(s) in |
@@ -119,6 +127,7 @@ Retinitis pigmentosa (RP) is an inherited retinal dystrophy leading to progressi
 | RPE65 | retinoid isomerohydrolase RPE65 | hgnc:10294 | Disease-causing germline mutation(s) in |
 | RPGR | retinitis pigmentosa GTPase regulator | hgnc:10295 | Disease-causing germline mutation(s) in |
 | SAG | S-antigen visual arrestin | hgnc:10521 | Disease-causing germline mutation(s) in |
+| SAXO6 | stabilizer of axonemal microtubules 6 | hgnc:29917 | Disease-causing germline mutation(s) in |
 | SCAPER | S-phase cyclin A associated protein in the ER | hgnc:13081 | Disease-causing germline mutation(s) in |
 | SEMA4A | semaphorin 4A | hgnc:10729 | Disease-causing germline mutation(s) in |
 | SLC7A14 | solute carrier family 7 member 14 | hgnc:29326 | Disease-causing germline mutation(s) in |
@@ -179,6 +188,7 @@ Retinitis pigmentosa (RP) is an inherited retinal dystrophy leading to progressi
 | MONDO:0019200 | Exact |
 | MeSH:D012174 | Exact |
 | MedDRA:10038914 | Exact |
+| OMIM:153870 | Broader |
 | OMIM:180100 | Broader |
 | OMIM:180104 | Broader |
 | OMIM:180105 | Broader |
@@ -273,13 +283,26 @@ Retinitis pigmentosa (RP) is an inherited retinal dystrophy leading to progressi
 | OMIM:618826 | Broader |
 | OMIM:618955 | Not yet decided |
 | OMIM:619007 | Not yet decided |
+| OMIM:619614 | Broader |
 | OMIM:619845 | Broader |
 | OMIM:620102 | Broader |
 | OMIM:620228 | Broader |
+| OMIM:621560 | Broader |
+| OMIM:621561 | Broader |
+| OMIM:621562 | Broader |
+| OMIM:621563 | Broader |
+| OMIM:621564 | Broader |
+| OMIM:621587 | Broader |
 | UMLS:C0035334 | Exact |
+
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:251287 | Benign concentric annular macular dystrophy | Moved to | ORPHA:791 | Retinitis pigmentosa |
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=791)
