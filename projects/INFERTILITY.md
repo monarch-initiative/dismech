@@ -32,11 +32,17 @@ diseases:
 - HFM1-related_gametogenic_failure
 - HROB-related_gametogenic_failure
 - Hydatidiform_Mole
+- Hypogonadotropic_Hypogonadism_10_With_Or_Without_Anosmia
+- Hypogonadotropic_Hypogonadism_11_With_Or_Without_Anosmia
+- Hypogonadotropic_Hypogonadism_12_With_Or_Without_Anosmia
+- Hypogonadotropic_Hypogonadism_13_With_Or_Without_Anosmia
 - Hypogonadotropic_Hypogonadism_18_With_Or_Without_Anosmia
 - Hypogonadotropic_Hypogonadism_23_With_Or_Without_Anosmia
 - Hypogonadotropic_Hypogonadism_24_Without_Anosmia
 - Hypogonadotropic_Hypogonadism_26_With_Or_Without_Anosmia
+- Hypogonadotropic_Hypogonadism_27_Without_Anosmia
 - Hypogonadotropic_Hypogonadism_7_With_Or_Without_Anosmia
+- Hypogonadotropic_Hypogonadism_8_With_Or_Without_Anosmia
 - KPNA7-related_Preimplantation_Embryonic_Arrest
 - Kallmann_Syndrome
 - Klinefelter_Syndrome
@@ -51,9 +57,24 @@ diseases:
 - Perrault_Syndrome
 - Persistent_Mullerian_Duct_Syndrome
 - Polycystic_Ovary_Syndrome
+- Premature_Ovarian_Failure_11
+- Premature_Ovarian_Failure_13
+- Premature_Ovarian_Failure_14
+- Premature_Ovarian_Failure_15
+- Premature_Ovarian_Failure_16
+- Premature_Ovarian_Failure_17
+- Premature_Ovarian_Failure_18
 - Premature_Ovarian_Failure_19
 - Premature_Ovarian_Failure_20
+- Premature_Ovarian_Failure_22
+- Premature_Ovarian_Failure_23
 - Premature_Ovarian_Failure_24
+- Premature_Ovarian_Failure_26
+- Premature_Ovarian_Failure_2A
+- Premature_Ovarian_Failure_2B
+- Premature_Ovarian_Failure_3
+- Premature_Ovarian_Failure_5
+- Premature_Ovarian_Failure_6
 - Primary_Ciliary_Dyskinesia
 - Primary_Ciliary_Dyskinesia_3
 - Primary_Ciliary_Dyskinesia_30
@@ -79,6 +100,7 @@ diseases:
 - Spermatogenic_Failure_28
 - Spermatogenic_Failure_32
 - Spermatogenic_Failure_33
+- Spermatogenic_Failure_37
 - Spermatogenic_Failure_38
 - Spermatogenic_Failure_39
 - Spermatogenic_Failure_40
@@ -128,8 +150,10 @@ groupings:
 - Spermatogenic_Failure
 - Meiotic_Gametogenic_Failure
 - Primary_Ovarian_Insufficiency
+- Premature_Ovarian_Failure_Disorders
 - Oocyte_Zygote_Embryo_Maturation_Arrest
 - Congenital_and_Syndromic_Hypogonadotropic_Hypogonadism
+- Congenital_Hypogonadotropic_Hypogonadism
 ---
 
 # Infertility Disorders
@@ -143,14 +167,20 @@ disease entry asserts.
 ## Scope
 
 The core set is 106 disorder entries whose primary clinical consequence is
-reduced fertility, listed in the frontmatter. They fall into seven areas:
+reduced fertility. A further 22 entries in the same scope were curated
+separately while this review was open: 15 premature ovarian failure entries
+(2A, 2B, 3, 5, 6, 11, 13 to 18, 22, 23, 26), six hypogonadotropic hypogonadism
+entries (8, 10 to 13, 27) and Spermatogenic_Failure_37. All 128 are listed in
+the frontmatter and are members of the groupings below; the before-and-after
+counts on this page cover the 106 reviewed here. The entries fall into seven
+areas:
 
 | Area | Entries | Shared mechanism module |
 |---|---|---|
 | Spermatogenic failure: meiotic arrest | SYCP2, SYCP3, TEX11, M1AP, KASH5, TEX14, FANCM and the gametogenic failure entries (HFM1, MCM8, MCM9, SPATA22, STAG3, SYCE1, HROB) | `meiotic_prophase_failure` |
 | Spermatogenic failure: sperm structure and motility | the numbered flagellar, head-tail and acrosome entries (Spermatogenic_Failure_16 to _100) | `sperm_flagellum_assembly_failure`, `sperm_head_tail_coupling_failure` |
 | Male structural and chromosomal | Klinefelter_Syndrome, 47_XYY_Syndrome, Congenital_Bilateral_Absence_of_Vas_Deferens, Young_Syndrome, Tuberculous_Epididymitis, Testicular_Dysgenesis_Syndrome, Persistent_Mullerian_Duct_Syndrome, Androgen_Insensitivity_Syndrome | `excurrent_duct_obstruction_azoospermia` |
-| Primary ovarian insufficiency | Premature_Ovarian_Failure_19, _20, _24, Fragile_X-Associated_Primary_Ovarian_Insufficiency, 46_XX_Gonadal_Dysgenesis, Perrault_Syndrome, Turner_Syndrome, Galactosemia, the blepharophimosis entries | `ovarian_follicle_depletion` |
+| Primary ovarian insufficiency | the numbered Premature_Ovarian_Failure entries, Fragile_X-Associated_Primary_Ovarian_Insufficiency, 46_XX_Gonadal_Dysgenesis, Perrault_Syndrome, Turner_Syndrome, Galactosemia, the blepharophimosis entries | `ovarian_follicle_depletion` |
 | Oocyte, zygote and embryo arrest | TUBB8, CDC20, MOS, ZFP36L2, KPNA7, TUBA1C entries, Female_Infertility_Due_To_Zona_Pellucida_Defect | `oocyte_meiotic_maturation_arrest` |
 | Central (hypogonadotropic) hypogonadism | Kallmann_Syndrome, FGFR1_Hypogonadotropic_Hypogonadism, the numbered HH entries, Cerebellar_Ataxia-Hypogonadism_Syndrome, Familial_Hyperprolactinemia | `gnrh_deficiency_central_hypogonadism` |
 | Acquired and structural female | Polycystic_Ovary_Syndrome, Endometriosis, Adenomyosis, Pelvic_Inflammatory_Disease, Tuberculous_Salpingitis, Ectopic_Pregnancy, Asherman_Syndrome, Ovarian_Hyperstimulation_Syndrome, Mayer-Rokitansky-Kuster-Hauser_Syndrome | `tubal_factor_infertility` |
@@ -165,11 +195,13 @@ the groupings below but are not part of the core set.
 |---|---|---|---|
 | Male_Infertility | Spermatogenic_Failure (nested) and 20 diseases | necessary: Decreased fertility (HP:0000144) | MONDO:0005372 closeMatch; ICD-10-CM N46 closeMatch |
 | Female_Infertility | Primary_Ovarian_Insufficiency and Oocyte_Zygote_Embryo_Maturation_Arrest (nested) and 16 diseases | necessary: Decreased fertility or Premature ovarian insufficiency (HP:0008209) | MONDO:0021124 closeMatch; ICD-10-CM N97 closeMatch |
-| Spermatogenic_Failure | 40 | necessary: Male infertility (HP:0003251) | OMIMPS:258150 exactMatch; MONDO:0004983 exactMatch |
-| Meiotic_Gametogenic_Failure | 13 | necessary and sufficient: conforms to an arrest node of `meiotic_prophase_failure` | none (MONDO splits by sex) |
-| Primary_Ovarian_Insufficiency | 17 | necessary: Premature ovarian insufficiency | OMIMPS:311360 relatedMatch; MONDO:0005387 closeMatch; ICD-10-CM E28.3 closeMatch |
-| Oocyte_Zygote_Embryo_Maturation_Arrest | 7 | see grouping | OMIMPS:615774 exactMatch; MONDO:0014769 exactMatch |
-| Congenital_and_Syndromic_Hypogonadotropic_Hypogonadism | 11 | see grouping | OMIMPS:147950 narrowMatch |
+| Spermatogenic_Failure | 41 | necessary: Male infertility (HP:0003251) | OMIMPS:258150 exactMatch; MONDO:0004983 exactMatch |
+| Meiotic_Gametogenic_Failure | 19 | necessary and sufficient: conforms to a prophase I or arrest node of `meiotic_prophase_failure` | none (MONDO splits by sex) |
+| Primary_Ovarian_Insufficiency | Premature_Ovarian_Failure_Disorders (nested) and 8 diseases | necessary: Premature ovarian insufficiency (HP:0008209) | MONDO:0005387 closeMatch; ICD-10-CM E28.3 closeMatch |
+| Premature_Ovarian_Failure_Disorders | 26 | necessary: Premature ovarian insufficiency (HP:0008209) | OMIMPS:311360 exactMatch; MONDO:0005387 broadMatch |
+| Oocyte_Zygote_Embryo_Maturation_Arrest | 7 | necessary: see grouping | OMIMPS:615774 exactMatch; MONDO:0014769 exactMatch |
+| Congenital_and_Syndromic_Hypogonadotropic_Hypogonadism | Congenital_Hypogonadotropic_Hypogonadism (nested) and 4 diseases | necessary: see grouping | MONDO:0018555 relatedMatch |
+| Congenital_Hypogonadotropic_Hypogonadism | 13 | necessary: see grouping | OMIMPS:147950 exactMatch; MONDO:0015770 closeMatch |
 
 Male_Infertility and Female_Infertility are unions by clinical outcome, not by
 mechanism. Their rationale fields say which diseases were left out and why:
@@ -177,20 +209,27 @@ hydatidiform mole and ectopic pregnancy are pregnancy outcomes, ovarian
 hyperstimulation is a treatment complication, and the single-organism
 infections are reached through pelvic inflammatory disease.
 
-Meiotic_Gametogenic_Failure no longer lists MCM9-related_gametogenic_failure.
+Meiotic_Gametogenic_Failure does not list MCM9-related_gametogenic_failure.
 In the mouse, meiotic recombination is defective without Mcm8 but not without
 Mcm9, and Mcm9 mutants lose germ cells before meiosis (PMID:42085144,
-PMID:21987787), so the MCM9 entry now conforms to the meiotic module only at its
-outcome nodes.
+PMID:21987787), so the MCM9 entry conforms to the meiotic module only at its
+outcome nodes. Premature_Ovarian_Failure_24 (SYCP2L) is left out for a similar
+reason: it conforms to `ovarian_follicle_depletion`, not to a meiotic node.
+
+Primary_Ovarian_Insufficiency and Premature_Ovarian_Failure_Disorders are two
+levels of one tree. The second follows the OMIM series member for member. The
+first nests it and adds the diseases OMIM files elsewhere: the syndromic,
+chromosomal and metabolic causes, the 46,XX gonadal dysgenesis spectrum, and
+the MCM9 and HROB loci.
 
 ## Coverage of the OMIM phenotypic series
 
 | Series | Members | Curated as an entry or subtype | Not yet curated |
 |---|---|---|---|
-| OMIMPS:258150 spermatogenic failure | 113 | 40 | 73 |
+| OMIMPS:258150 spermatogenic failure | 113 | 41 | 72 |
 | OMIMPS:615774 oocyte/zygote/embryo maturation arrest | 24 | 7 | 17 |
-| OMIMPS:311360 premature ovarian failure | 27 | 10 | 17 |
-| OMIMPS:147950 hypogonadotropic hypogonadism | 27 | 21 | 6 |
+| OMIMPS:311360 premature ovarian failure | 27 | 26 | 1 |
+| OMIMPS:147950 hypogonadotropic hypogonadism | 27 | 27 | 0 |
 
 Every uncurated member with a live MONDO term has a stub in `stubs/`. The
 largest gaps, by mechanism:
@@ -201,16 +240,22 @@ largest gaps, by mechanism:
 - **Sperm ion channels:** CATSPER1 (SPGF7), KCNU1 (SPGF79), SLC26A8 (SPGF3).
 - **Oocyte activation failure after ICSI:** PLCZ1 (SPGF17), ACTL9 (SPGF53),
   ACTL7A (SPGF86), IQCN (SPGF78).
-- **Meiotic arrest:** MSH4 (SPGF2), MEIOB (SPGF22), TEX15 (SPGF25), SHOC1
-  (SPGF75), MSH5 (SPGF74), TERB1, TERB2, RNF212, ZSWIM7 and others would
-  conform to `meiotic_prophase_failure` directly.
+- **Meiotic arrest (male series members):** MSH4 (SPGF2), MEIOB (SPGF22),
+  TEX15 (SPGF25), XRCC2 (SPGF50), C14orf39 (SPGF52), TERB2 (SPGF59), TERB1
+  (SPGF60), RNF212 (SPGF62), ZSWIM7 (SPGF71), MSH5 (SPGF74) and SHOC1 (SPGF75)
+  would conform to `meiotic_prophase_failure` directly. For five of these genes
+  the female presentation already has an entry (MSH4 in
+  Premature_Ovarian_Failure_20, MSH5 in _13, XRCC2 in _17, C14orf39 in _18,
+  MEIOB in _23), so the first decision for each is whether the male
+  presentation is a subtype of that entry or an entry of its own.
 - **Zona pellucida and the subcortical maternal complex:** ZP2, ZP3, PATL2,
   WEE2, PANX1, BTG4, TRIP13, TLE6, PADI6, NLRP2, NLRP5.
-- **Ovarian follicle formation:** NOBOX (POF5), FIGLA (POF6), GDF9 (POF14),
-  NR5A1 (POF7).
-- **GnRH pulse generation:** KISS1R (HH8), TAC3 (HH10), TACR3 (HH11), GNRH1
-  (HH12), KISS1 (HH13). No dismech module covers the kisspeptin-neurokinin B
-  pulse generator; ai-gene-review has one (`kndy_gnrh_pulse_generator`).
+- **Premature ovarian failure 21 (TP63):** the one member of that series
+  without an entry.
+- **GnRH pulse generation:** the KISS1R (HH8), TAC3 (HH10), TACR3 (HH11), GNRH1
+  (HH12) and KISS1 (HH13) entries now exist, but none conforms to a module. No
+  dismech module covers the kisspeptin-neurokinin B pulse generator;
+  ai-gene-review has one (`kndy_gnrh_pulse_generator`).
 - **No entry at all:** varicocele (stub added), Y-chromosome AZF
   microdeletions (stubs exist).
 
@@ -236,16 +281,19 @@ they should share a node is undecided.
 
 ## Phenotypes and pathograph
 
-Across the 106 core entries (before and after this review):
+Across the 106 core entries, before this review and now. The second column
+includes edits other curation made to the same entries in the meantime, mainly
+phenotype wiring on the ciliary dyskinesia entries and new phenotypes on
+Kallmann_Syndrome and Hydatidiform_Mole:
 
-| | Before | After |
+| | Before | Now |
 |---|---|---|
-| Phenotypes | 1084 | 1158 |
-| Pathophysiology nodes | 664 | 698 |
-| Module conformance links | 112 | 245 |
-| Phenotypes no causal edge reaches | 280 | 137 |
-| Entries with no phenotype connected | 8 | 1 |
-| Discussions (knowledge gaps, controversies, model mismatches) | 104 | 142 |
+| Phenotypes | 1084 | 1216 |
+| Pathophysiology nodes | 664 | 700 |
+| Module conformance links | 112 | 254 |
+| Phenotypes no causal edge reaches | 280 | 161 |
+| Entries with no phenotype connected | 8 | 0 |
+| Discussions (knowledge gaps, controversies, model mismatches) | 104 | 146 |
 
 Phenotypes were added only where a fetched source supported them, mostly the
 laboratory and histology findings that define an infertility phenotype (semen
@@ -257,14 +305,15 @@ knowledge gaps in the entry.
 Four core entries were not reviewed: 17_Alpha_Hydroxylase_17_20_Lyase_Deficiency
 and Aromatase_Deficiency (neither has a model recorded), and the two
 blepharophimosis-intellectual disability entries, which reached this set
-through a genital annotation and have almost no phenotype connected (0 of 6
-and 1 of 34).
+through a genital annotation. One of them,
+Blepharophimosis_Intellectual_Disability_Syndrome_MKB_Type, has 1 of its 34
+phenotypes connected.
 
 ## Model systems
 
-| | Before | After |
+| | Before | Now |
 |---|---|---|
-| Animal models | 126 | 174 |
+| Animal models | 126 | 176 |
 | Non-animal models (cell lines, organoids, primary cultures) | 30 | 49 |
 | Computational models | 1 | 2 |
 | Entries with any model | 77 | 94 |
@@ -303,7 +352,8 @@ mislabelled. Three points need a decision or an upstream report:
 - **Young_Syndrome and Hypogonadotropic_Hypogonadism_18:** MONDO records a
   causal gene (CFAP221, IL17RD) that the entry does not type as causative.
 - **Hydatidiform_Mole:** MONDO marks OMIMPS:231090 (recurrent mole) equivalent
-  to hydatidiform mole in general; the entry maps it as narrower.
+  to hydatidiform mole in general; the entry maps it with relatedMatch, because
+  it also covers sporadic moles.
 
 NCIT, ICD-10-CM and OMIM phenotypic series mappings were added to 20 entries
 where MONDO records a cross-reference. Predicates follow the scope of the
