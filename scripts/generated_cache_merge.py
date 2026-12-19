@@ -62,8 +62,14 @@ EXPECTED_GENOTYPE_HEADER = [
 # strain. A further MOD needs a deliberate one-line addition here, and until it
 # gets one the job refuses the conflict rather than reconciling a shape nobody
 # has checked.
-_MOD_PREFIXES = frozenset({"mgi", "rgd", "zfin"})
-_GENOTYPE_TAXON_PREFIX = "ncbitaxon"
+# Exact case, unlike the term caches' prefix check. There the comparison target
+# is the cache directory name and the canonical spelling genuinely varies
+# (`hgnc:` lowercase, `NCBITaxon:` mixed), so it folds case. Here the set is
+# three fixed prefixes whose spelling CLAUDE.md prescribes exactly ("spell
+# prefixes as Biolink does": `Xenbase:` not `XENBASE:`), so a mis-cased row is
+# itself a defect to fix by hand rather than something to reconcile silently.
+_MOD_PREFIXES = frozenset({"MGI", "RGD", "ZFIN"})
+_GENOTYPE_TAXON_PREFIX = "NCBITaxon"
 
 
 class UnsafeMerge(ValueError):
@@ -111,7 +117,7 @@ def _check_genotype_row(row: list[str]) -> list[str]:
 
     if not _CURIE_RE.match(curie):
         reasons.append(f"curie {curie!r} is not a PREFIX:LOCALID CURIE")
-    elif curie.split(":", 1)[0].casefold() not in _MOD_PREFIXES:
+    elif curie.split(":", 1)[0] not in _MOD_PREFIXES:
         reasons.append(
             f"curie {curie!r} has prefix {curie.split(':', 1)[0]!r}, expected one "
             "of MGI, RGD, ZFIN (this cache holds model-organism database records, "
@@ -132,7 +138,7 @@ def _check_genotype_row(row: list[str]) -> list[str]:
         reasons.append("taxon is empty")
     elif not _CURIE_RE.match(taxon):
         reasons.append(f"taxon {taxon!r} is not a PREFIX:LOCALID CURIE")
-    elif taxon.split(":", 1)[0].casefold() != _GENOTYPE_TAXON_PREFIX:
+    elif taxon.split(":", 1)[0] != _GENOTYPE_TAXON_PREFIX:
         reasons.append(
             f"taxon {taxon!r} has prefix {taxon.split(':', 1)[0]!r}, expected "
             "'NCBITaxon'"

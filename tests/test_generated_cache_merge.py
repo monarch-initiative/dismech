@@ -454,6 +454,17 @@ def test_genotype_ancestor_edits_are_refused():
             genotype("HP:0000001", "not a model organism record"),
             "expected one of MGI, RGD, ZFIN",
         ),
+        # Exact case: the canonical spelling is prescribed, so a mis-cased row
+        # is a defect to fix by hand rather than a conflict to reconcile.
+        (
+            genotype("mgi:3844352", "lower-cased prefix"),
+            "expected one of MGI, RGD, ZFIN",
+        ),
+        (
+            genotype("Zfin:ZDB-FISH-1", "mis-cased prefix"),
+            "expected one of MGI, RGD, ZFIN",
+        ),
+        (genotype("MGI:1", "x", taxon="ncbitaxon:10090"), "expected 'NCBITaxon'"),
         (genotype("notacurie", "x"), "not a PREFIX:LOCALID CURIE"),
         (genotype("MGI:1", "x", taxon="biolink:Genotype"), "expected 'NCBITaxon'"),
         (genotype("MGI:1", "x", taxon="10090"), "not a PREFIX:LOCALID CURIE"),
