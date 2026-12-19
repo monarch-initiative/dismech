@@ -45,6 +45,12 @@ A rare intestinal polyposis syndrome characterized by the development of up to h
 | 1-5 / 10 000 | United Kingdom | Prevalence at birth | PMID:20082463 |
 | 1-9 / 100 000 | Worldwide | Point prevalence | ORPHANET |
 
+## Genes
+
+| Symbol | Name | HGNC | Association |
+|---|---|---|---|
+| APC | APC regulator of Wnt signaling pathway | hgnc:583 | Disease-causing germline mutation(s) in |
+
 ## Phenotypes
 
 | HPO ID | Phenotype | Frequency |
@@ -111,8 +117,15 @@ A rare intestinal polyposis syndrome characterized by the development of up to h
 | OMIM:617100 | Broader |
 | UMLS:C0032580 | Exact |
 
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:79665 | Gardner syndrome | Moved to | ORPHA:733 | Familial adenomatous polyposis |
+| ORPHA:99818 | Turcot syndrome with polyposis | Moved to | ORPHA:733 | Familial adenomatous polyposis |
+
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=733)

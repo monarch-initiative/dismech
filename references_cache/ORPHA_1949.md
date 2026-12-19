@@ -57,7 +57,7 @@ A rare genetic epilepsy syndrome characterized by seizures onset typically in th
 | HP:0010818 | Generalized tonic seizure | Frequent (79-30%) |
 | HP:0011154 | Focal autonomic seizure | Frequent (79-30%) |
 | HP:0011167 | Focal tonic seizure | Very frequent (99-80%) |
-| HP:0011171 | Simple febrile seizures | Occasional (29-5%) |
+| HP:0011171 | Simple febrile seizure | Occasional (29-5%) |
 | HP:0011188 | Focal EEG discharges with secondary generalization | Very frequent (99-80%) |
 | HP:0011468 | Facial tics | Occasional (29-5%) |
 | HP:0031535 | Increased theta frequency activity in EEG | Very rare (<4-1%) |
@@ -81,8 +81,14 @@ A rare genetic epilepsy syndrome characterized by seizures onset typically in th
 | OMIM:608217 | Broader |
 | UMLS:C0220669 | Exact |
 
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:64545 | Benign idiopathic neonatal seizures | Moved to | ORPHA:1949 | Self-limited neonatal epilepsy |
+
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=1949)
