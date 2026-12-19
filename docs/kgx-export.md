@@ -247,9 +247,32 @@ when a value is added to `GeneDiseaseRelationshipEnum` without a decision here.
 Every `has_subtypes[]` row with a bound `subtype_term` becomes a
 `biolink:Disease` node, linked to the entry's own `disease_term` by
 `biolink:subclass_of`. A `genetic[]`, `phenotypes[]`, `biochemical[]` or
-`histopathology[]` item whose `subtype:` key names such a row is exported
-against the subtype's term rather than the parent's. An item keyed to a subtype
-with no bound term, or carrying no `subtype:` key, stays on the parent.
+`histopathology[]` item whose `subtype:` or `subtypes:` names such a row is
+exported against the subtype's term rather than the parent's, with one edge per
+subtype named. An item with neither key stays on the parent.
+
+A frequency is only exported for the group it was recorded for:
+
+| The item names | Edge subject | `frequency_qualifier` |
+|---|---|---|
+| no subtype | the disease | as curated |
+| one subtype with a term | that subtype | as curated |
+| several subtypes, at least one with a term | each of those with a term | only if `OBLIGATE` |
+| only subtypes with no term of their own | the disease | none |
+
+In the last row there is no node to carry the subtype. The edge is kept because
+a feature of one subtype is a feature of some cases of the disease, but its
+frequency is left off: agitation in most patients with the behavioral variant is
+not agitation in most patients with Alzheimer disease. An item saying the
+feature is absent from such a subtype (`EXCLUDED`) gets no edge, since without
+the frequency it would read as present. A subtype bound to the disease's own
+term counts as having no term of its own.
+
+The rules live in `src/dismech/export/subtype_scope.py`, shared with the
+synthetic-patient and tabular exporters.
+
+Subtype notes inside `phenotype_contexts[]` are not exported, so a frequency
+given only there appears on no edge.
 
 The `subclass_of` edge carries the `has_subtypes[]` row's own `evidence:` as its
 publications and supporting text; two subtypes bound to one term are written as
