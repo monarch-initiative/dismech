@@ -91,18 +91,29 @@ DEFAULT_SUBPROCESS_TIMEOUT_SECONDS = 7800
 # `references_cache/`, so it does not need the reference-cache handling that
 # `scripts/run_deep_research_client.sh` routes through.
 #
-# Note what is still missing here, since it is the asymmetry a reader will hit:
-# this script does NOT reference-validate (no `--validate-references`), unlike
-# every justfile research recipe. That gap predates term validation. Closing it
-# means moving this script onto `scripts/run_deep_research_client.sh` first --
-# the reference path reads and writes `references_cache/` and must not run
-# unpatched.
+# Reference validation is deliberately left off here, and since
+# deep-research-client 0.2.15 that has to be said: the client now validates
+# references by default (deep-research-client#106), into its own
+# `~/.deep_research_cache/references` rather than this repo's
+# `references_cache/`. `NO_REFERENCE_VALIDATION_ARGS` keeps these runs as they
+# were before the upgrade. This is the one research path that does not
+# reference-validate, unlike every justfile research recipe; the old reason (an
+# unpatched validator writing `references_cache/`) no longer applies, since the
+# patch is gone (dismech#11849), so closing the gap now means choosing the cache
+# directory and accepting the network lookups, not moving onto the wrapper.
+# Pass `-- --validate-references --validation-cache-dir references_cache
+# --validation-trust-cache` to validate a single run; the last flag keeps the
+# run from rewriting committed cache files (deep-research-client >= 0.2.16).
+NO_REFERENCE_VALIDATION_ARGS = ["--no-validate-references"]
+
+# Same defaults as `dr_term_validation` in project.justfile: the ontology config
+# names the ontologies the prompt asks for and how each is checked (HGNC named but
+# not checked), and implies --validate-terms (deep-research-client >= 0.2.17).
 TERM_VALIDATION_ARGS = [
-    "--validate-terms",
+    "--ontology-config",
+    "conf/dr_ontologies.yaml",
     "--term-cache-dir",
     "terms_cache",
-    "--term-skip-prefix",
-    "HGNC",
 ]
 
 
@@ -396,6 +407,7 @@ def build_command(
         command.extend(["--var", f"{key}={value}"])
     command.extend(build_provider_args(normalized))
     command.extend(provider_default_params(normalized, extra_args))
+    command.extend(reference_validation_args(extra_args))
     if validate_terms:
         command.extend(term_validation_args(extra_args))
     command.extend(
@@ -410,17 +422,41 @@ def build_command(
     return command
 
 
+def reference_validation_args(extra_args: Sequence[str]) -> list[str]:
+    """Return ``--no-validate-references`` unless the caller chose for themselves.
+
+    deep-research-client 0.2.15 turned reference validation on by default. Any
+    ``--validate-references``, ``--no-validate-references`` or ``--validation-*``
+    argument passed after ``--`` means the caller is steering it, so the default
+    steps aside rather than contradicting them on the same command line.
+
+    Args:
+        extra_args: Arguments the caller passed through after ``--``.
+
+    Returns:
+        The default flag, or an empty list when the caller supplied their own.
+    """
+    if any(
+        str(arg) in {"--validate-references", "--no-validate-references"}
+        or str(arg).startswith("--validation-")
+        for arg in extra_args
+    ):
+        return []
+    return list(NO_REFERENCE_VALIDATION_ARGS)
+
+
 def term_validation_args(extra_args: Sequence[str]) -> list[str]:
     """Return the default term-validation flags, unless the caller set their own.
 
-    Any explicit ``--validate-terms`` or ``--term-*`` argument passed after ``--``
-    means the caller is steering term validation themselves, so the defaults step
-    aside rather than appearing twice on the command line.
+    Any explicit ``--validate-terms``, ``--ontology-config`` or ``--term-*``
+    argument passed after ``--`` means the caller is steering term validation
+    themselves, so the defaults step aside rather than appearing twice on the
+    command line (a second ``--ontology-config`` would otherwise be added).
 
     ``--no-term-labels`` is the one ``--term-``-prefixed spelling this does not
     match, since it begins ``--no-term-``. That is the behaviour we want -- the
     caller is turning label comparison off, not taking over the cache directory
-    or the skipped prefixes -- so the defaults still apply and the run validates
+    or the ontology config -- so the defaults still apply and the run validates
     terms with labels off.
 
     Args:
@@ -430,7 +466,7 @@ def term_validation_args(extra_args: Sequence[str]) -> list[str]:
         The default flags, or an empty list when the caller supplied their own.
     """
     if any(
-        str(arg).startswith("--validate-terms") or str(arg).startswith("--term-")
+        str(arg).startswith(("--validate-terms", "--ontology-config", "--term-"))
         for arg in extra_args
     ):
         return []
