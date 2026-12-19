@@ -1,5 +1,5 @@
 # Auto generated from dismech.yaml by pythongen.py version: 0.0.1
-# Generation date: 2026-11-24T15:38:18
+# Generation date: 2026-12-19T13:52:15
 # Schema: dismech
 #
 # id: https://w3id.org/monarch-initiative/dismech
@@ -127,7 +127,7 @@ NAMO = CurieNamespace('namo', 'https://w3id.org/monarch-initiative/namo/')
 OSDR = CurieNamespace('osdr', 'https://osdr.nasa.gov/bio/repo/data/studies/')
 PHENOPACKET_STORE = CurieNamespace('phenopacket-store', 'https://github.com/monarch-initiative/phenopacket-store/tree/main/notebooks/')
 PRIDE = CurieNamespace('pride', 'https://www.ebi.ac.uk/pride/archive/projects/')
-PROTEOMEXCHANGE = CurieNamespace('proteomexchange', 'https://www.ebi.ac.uk/pride/archive/projects/')
+PROTEOMEXCHANGE = CurieNamespace('proteomexchange', 'https://proteomecentral.proteomexchange.org/dataset/')
 SCEA = CurieNamespace('scea', 'https://www.ebi.ac.uk/gxa/sc/experiments/')
 SEPIO = CurieNamespace('sepio', 'https://w3id.org/sepio-model/')
 SKOS = CurieNamespace('skos', 'http://www.w3.org/2004/02/skos/core#')
@@ -339,6 +339,10 @@ class CriteriaSetName(extended_str):
 
 
 class CodeListName(extended_str):
+    pass
+
+
+class ModelOrganismGenotypeTermId(TermId):
     pass
 
 
@@ -1636,6 +1640,7 @@ class Dataset(YAMLRoot):
 
     accession: Union[str, DatasetAccession] = None
     title: Optional[str] = None
+    source_url: Optional[Union[str, URI]] = None
     description: Optional[str] = None
     organism: Optional[Union[dict, OrganismDescriptor]] = None
     data_type: Optional[Union[str, "DatasetTypeEnum"]] = None
@@ -1658,6 +1663,9 @@ class Dataset(YAMLRoot):
 
         if self.title is not None and not isinstance(self.title, str):
             self.title = str(self.title)
+
+        if self.source_url is not None and not isinstance(self.source_url, URI):
+            self.source_url = URI(self.source_url)
 
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
@@ -2523,6 +2531,7 @@ class EvidenceItem(YAMLRoot):
     snippet: Optional[str] = None
     explanation: Optional[str] = None
     images: Optional[Union[str, list[str]]] = empty_list()
+    full_text_request: Optional[Union[dict, "FullTextRequest"]] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
         if self._is_empty(self.reference_title):
@@ -2554,6 +2563,52 @@ class EvidenceItem(YAMLRoot):
         if not isinstance(self.images, list):
             self.images = [self.images] if self.images is not None else []
         self.images = [v if isinstance(v, str) else str(v) for v in self.images]
+
+        if self.full_text_request is not None and not isinstance(self.full_text_request, FullTextRequest):
+            self.full_text_request = FullTextRequest(**as_dict(self.full_text_request))
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
+class FullTextRequest(YAMLRoot):
+    """
+    A request for someone with the full text to check this evidence. Only the request is stored. Whether the full text
+    is available is never written here: it is worked out from the reference's entry in references_cache/ when pages
+    render and when `just full-text-requests` runs. A request is resolved when its snippet validates against cached
+    full text or a signed excerpt; that is worked out too, never stored, and the request is then removed.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = DISMECH["FullTextRequest"]
+    class_class_curie: ClassVar[str] = "dismech:FullTextRequest"
+    class_name: ClassVar[str] = "FullTextRequest"
+    class_model_uri: ClassVar[URIRef] = DISMECH.FullTextRequest
+
+    reason: Union[str, "FullTextRequestReason"] = None
+    note: Optional[str] = None
+    requested_by: Optional[str] = None
+    claims_to_check: Optional[Union[str, list[str]]] = empty_list()
+    status: Optional[Union[str, "FullTextRequestStatus"]] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self._is_empty(self.reason):
+            self.MissingRequiredField("reason")
+        if not isinstance(self.reason, FullTextRequestReason):
+            self.reason = FullTextRequestReason(self.reason)
+
+        if self.note is not None and not isinstance(self.note, str):
+            self.note = str(self.note)
+
+        if self.requested_by is not None and not isinstance(self.requested_by, str):
+            self.requested_by = str(self.requested_by)
+
+        if not isinstance(self.claims_to_check, list):
+            self.claims_to_check = [self.claims_to_check] if self.claims_to_check is not None else []
+        self.claims_to_check = [v if isinstance(v, str) else str(v) for v in self.claims_to_check]
+
+        if self.status is not None and not isinstance(self.status, FullTextRequestStatus):
+            self.status = FullTextRequestStatus(self.status)
 
         super().__post_init__(**kwargs)
 
@@ -4760,6 +4815,7 @@ class AnimalModel(YAMLRoot):
     publication: Optional[str] = None
     associated_phenotypes: Optional[Union[str, list[str]]] = empty_list()
     modeled_mechanisms: Optional[Union[Union[dict, ModelMechanismLink], list[Union[dict, ModelMechanismLink]]]] = empty_list()
+    model_mappings: Optional[Union[Union[dict, "AnimalModelMapping"], list[Union[dict, "AnimalModelMapping"]]]] = empty_list()
     evidence: Optional[Union[Union[dict, EvidenceItem], list[Union[dict, EvidenceItem]]]] = empty_list()
     notes: Optional[str] = None
     name: Optional[str] = None
@@ -4794,6 +4850,8 @@ class AnimalModel(YAMLRoot):
         self.associated_phenotypes = [v if isinstance(v, str) else str(v) for v in self.associated_phenotypes]
 
         self._normalize_inlined_as_list(slot_name="modeled_mechanisms", slot_type=ModelMechanismLink, key_name="target", keyed=False)
+
+        self._normalize_inlined_as_list(slot_name="model_mappings", slot_type=AnimalModelMapping, key_name="mapping_predicate", keyed=False)
 
         self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
@@ -6531,6 +6589,73 @@ class OMIMPSMapping(TermMapping):
 
 
 @dataclass(repr=False)
+class ModelOrganismGenotypeTerm(Term):
+    """
+    A Term whose id is a model organism database record for a whole-organism model: an MGI genotype, a ZFIN fish
+    (ZDB-FISH-...), or an RGD strain. These are the records the Alliance of Genome Resources calls affected genomic
+    models. MGI and RGD use one ID space for genes and for genotypes/strains, so the pattern cannot tell `MGI:1097716`
+    (the Arx gene) from `MGI:3844352` (an Arx genotype); `just check-model-mappings` checks the record type against a
+    committed cache instead.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = DISMECH["ModelOrganismGenotypeTerm"]
+    class_class_curie: ClassVar[str] = "dismech:ModelOrganismGenotypeTerm"
+    class_name: ClassVar[str] = "ModelOrganismGenotypeTerm"
+    class_model_uri: ClassVar[URIRef] = DISMECH.ModelOrganismGenotypeTerm
+
+    id: Union[str, ModelOrganismGenotypeTermId] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self._is_empty(self.id):
+            self.MissingRequiredField("id")
+        if not isinstance(self.id, ModelOrganismGenotypeTermId):
+            self.id = ModelOrganismGenotypeTermId(self.id)
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
+class AnimalModelMapping(TermMapping):
+    """
+    A curated link from a DisMech animal model to the record for the same model, or a narrower or related one, in a
+    model organism database.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = DISMECH["AnimalModelMapping"]
+    class_class_curie: ClassVar[str] = "dismech:AnimalModelMapping"
+    class_name: ClassVar[str] = "AnimalModelMapping"
+    class_model_uri: ClassVar[URIRef] = DISMECH.AnimalModelMapping
+
+    term: Union[dict, ModelOrganismGenotypeTerm] = None
+    mapping_predicate: Union[str, URIorCURIE] = None
+    mapping_justification: str = None
+    mapping_source: Optional[str] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self._is_empty(self.term):
+            self.MissingRequiredField("term")
+        if not isinstance(self.term, ModelOrganismGenotypeTerm):
+            self.term = ModelOrganismGenotypeTerm(**as_dict(self.term))
+
+        if self._is_empty(self.mapping_predicate):
+            self.MissingRequiredField("mapping_predicate")
+        if not isinstance(self.mapping_predicate, URIorCURIE):
+            self.mapping_predicate = URIorCURIE(self.mapping_predicate)
+
+        if self._is_empty(self.mapping_justification):
+            self.MissingRequiredField("mapping_justification")
+        if not isinstance(self.mapping_justification, str):
+            self.mapping_justification = str(self.mapping_justification)
+
+        if self.mapping_source is not None and not isinstance(self.mapping_source, str):
+            self.mapping_source = str(self.mapping_source)
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
 class MappingConsistency(YAMLRoot):
     """
     Consistency assertion for a mapping relative to another source
@@ -7632,6 +7757,42 @@ class DirectnessEnum(EnumDefinitionImpl):
     _defn = EnumDefinition(
         name="DirectnessEnum",
         description="""How directly the quoted evidence bears on the claim it is attached to. The evidential counterpart of CausalLinkTypeEnum, which records the same notion of directness for a causal edge.""",
+    )
+
+class FullTextRequestReason(EnumDefinitionImpl):
+    """
+    What a full-text request needs the full text for.
+    """
+    VERIFY_SNIPPET_IN_CONTEXT = PermissibleValue(
+        text="VERIFY_SNIPPET_IN_CONTEXT",
+        description="Read the snippet in context, to confirm it says what the claim needs.")
+    FIND_SUPPORT = PermissibleValue(
+        text="FIND_SUPPORT",
+        description="Find a quote that supports the claim, which the abstract lacks.")
+    CHECK_FIGURES_TABLES = PermissibleValue(
+        text="CHECK_FIGURES_TABLES",
+        description="Check a figure or table that the claim rests on.")
+
+    _defn = EnumDefinition(
+        name="FullTextRequestReason",
+        description="What a full-text request needs the full text for.",
+    )
+
+class FullTextRequestStatus(EnumDefinitionImpl):
+    """
+    Where a full-text request stands. There is no RESOLVED: a request is resolved when its snippet validates against
+    cached full text or a signed excerpt, which is worked out, not stored.
+    """
+    OPEN = PermissibleValue(
+        text="OPEN",
+        description="Waiting for someone with the full text.")
+    UNOBTAINABLE = PermissibleValue(
+        text="UNOBTAINABLE",
+        description="No one can get the full text. Not retried.")
+
+    _defn = EnumDefinition(
+        name="FullTextRequestStatus",
+        description="""Where a full-text request stands. There is no RESOLVED: a request is resolved when its snippet validates against cached full text or a signed excerpt, which is worked out, not stored.""",
     )
 
 class QuoteRoleEnum(EnumDefinitionImpl):
@@ -14731,6 +14892,9 @@ slots.evidence_source = Slot(uri=DISMECH.evidence_source, name="evidence_source"
 slots.snippet = Slot(uri=DISMECH.snippet, name="snippet", curie=DISMECH.curie('snippet'),
                    model_uri=DISMECH.snippet, domain=None, range=Optional[str])
 
+slots.full_text_request = Slot(uri=DISMECH.full_text_request, name="full_text_request", curie=DISMECH.curie('full_text_request'),
+                   model_uri=DISMECH.full_text_request, domain=None, range=Optional[Union[dict, FullTextRequest]])
+
 slots.reference_title = Slot(uri=DISMECH.reference_title, name="reference_title", curie=DISMECH.curie('reference_title'),
                    model_uri=DISMECH.reference_title, domain=None, range=str)
 
@@ -15826,6 +15990,9 @@ slots.omimps_mappings = Slot(uri=DISMECH.omimps_mappings, name="omimps_mappings"
 slots.ncit_mappings = Slot(uri=DISMECH.ncit_mappings, name="ncit_mappings", curie=DISMECH.curie('ncit_mappings'),
                    model_uri=DISMECH.ncit_mappings, domain=None, range=Optional[Union[Union[dict, NCITMapping], list[Union[dict, NCITMapping]]]])
 
+slots.model_mappings = Slot(uri=DISMECH.model_mappings, name="model_mappings", curie=DISMECH.curie('model_mappings'),
+                   model_uri=DISMECH.model_mappings, domain=None, range=Optional[Union[Union[dict, AnimalModelMapping], list[Union[dict, AnimalModelMapping]]]])
+
 slots.mapping_predicate = Slot(uri=DISMECH.mapping_predicate, name="mapping_predicate", curie=DISMECH.curie('mapping_predicate'),
                    model_uri=DISMECH.mapping_predicate, domain=None, range=Optional[Union[str, URIorCURIE]])
 
@@ -16144,6 +16311,21 @@ slots.geneSetAssociation__relationship = Slot(uri=DISMECH.relationship, name="ge
 slots.geneSetAssociation__note = Slot(uri=DISMECH.note, name="geneSetAssociation__note", curie=DISMECH.curie('note'),
                    model_uri=DISMECH.geneSetAssociation__note, domain=None, range=Optional[str])
 
+slots.fullTextRequest__reason = Slot(uri=DISMECH.reason, name="fullTextRequest__reason", curie=DISMECH.curie('reason'),
+                   model_uri=DISMECH.fullTextRequest__reason, domain=None, range=Union[str, "FullTextRequestReason"])
+
+slots.fullTextRequest__note = Slot(uri=DISMECH.note, name="fullTextRequest__note", curie=DISMECH.curie('note'),
+                   model_uri=DISMECH.fullTextRequest__note, domain=None, range=Optional[str])
+
+slots.fullTextRequest__requested_by = Slot(uri=DISMECH.requested_by, name="fullTextRequest__requested_by", curie=DISMECH.curie('requested_by'),
+                   model_uri=DISMECH.fullTextRequest__requested_by, domain=None, range=Optional[str])
+
+slots.fullTextRequest__claims_to_check = Slot(uri=DISMECH.claims_to_check, name="fullTextRequest__claims_to_check", curie=DISMECH.curie('claims_to_check'),
+                   model_uri=DISMECH.fullTextRequest__claims_to_check, domain=None, range=Optional[Union[str, list[str]]])
+
+slots.fullTextRequest__status = Slot(uri=DISMECH.status, name="fullTextRequest__status", curie=DISMECH.curie('status'),
+                   model_uri=DISMECH.fullTextRequest__status, domain=None, range=Optional[Union[str, "FullTextRequestStatus"]])
+
 slots.geneClassification__values = Slot(uri=DISMECH.values, name="geneClassification__values", curie=DISMECH.curie('values'),
                    model_uri=DISMECH.geneClassification__values, domain=None, range=Union[str, list[str]])
 
@@ -16298,6 +16480,9 @@ slots.PhenotypeContext_sex = Slot(uri=DISMECH.sex, name="PhenotypeContext_sex", 
 
 slots.PhenotypeContext_evidence = Slot(uri=DISMECH.evidence, name="PhenotypeContext_evidence", curie=DISMECH.curie('evidence'),
                    model_uri=DISMECH.PhenotypeContext_evidence, domain=PhenotypeContext, range=Optional[Union[Union[dict, "EvidenceItem"], list[Union[dict, "EvidenceItem"]]]])
+
+slots.Dataset_source_url = Slot(uri=DISMECH.source_url, name="Dataset_source_url", curie=DISMECH.curie('source_url'),
+                   model_uri=DISMECH.Dataset_source_url, domain=Dataset, range=Optional[Union[str, URI]])
 
 slots.Dataset_description = Slot(uri=DISMECH.description, name="Dataset_description", curie=DISMECH.curie('description'),
                    model_uri=DISMECH.Dataset_description, domain=Dataset, range=Optional[str])
@@ -16840,6 +17025,22 @@ slots.OMIMPSMapping_term = Slot(uri=DISMECH.term, name="OMIMPSMapping_term", cur
 
 slots.OMIMPSMapping_mapping_justification = Slot(uri=DISMECH.mapping_justification, name="OMIMPSMapping_mapping_justification", curie=DISMECH.curie('mapping_justification'),
                    model_uri=DISMECH.OMIMPSMapping_mapping_justification, domain=OMIMPSMapping, range=str)
+
+slots.ModelOrganismGenotypeTerm_id = Slot(uri=DISMECH.id, name="ModelOrganismGenotypeTerm_id", curie=DISMECH.curie('id'),
+                   model_uri=DISMECH.ModelOrganismGenotypeTerm_id, domain=ModelOrganismGenotypeTerm, range=Union[str, ModelOrganismGenotypeTermId],
+                   pattern=re.compile(r'^(MGI:[0-9]+|ZFIN:ZDB-FISH-[0-9]{6}-[0-9]+|RGD:[0-9]+)$'))
+
+slots.AnimalModelMapping_term = Slot(uri=DISMECH.term, name="AnimalModelMapping_term", curie=DISMECH.curie('term'),
+                   model_uri=DISMECH.AnimalModelMapping_term, domain=AnimalModelMapping, range=Union[dict, ModelOrganismGenotypeTerm])
+
+slots.AnimalModelMapping_mapping_predicate = Slot(uri=DISMECH.mapping_predicate, name="AnimalModelMapping_mapping_predicate", curie=DISMECH.curie('mapping_predicate'),
+                   model_uri=DISMECH.AnimalModelMapping_mapping_predicate, domain=AnimalModelMapping, range=Union[str, URIorCURIE])
+
+slots.AnimalModelMapping_mapping_source = Slot(uri=DISMECH.mapping_source, name="AnimalModelMapping_mapping_source", curie=DISMECH.curie('mapping_source'),
+                   model_uri=DISMECH.AnimalModelMapping_mapping_source, domain=AnimalModelMapping, range=Optional[str])
+
+slots.AnimalModelMapping_mapping_justification = Slot(uri=DISMECH.mapping_justification, name="AnimalModelMapping_mapping_justification", curie=DISMECH.curie('mapping_justification'),
+                   model_uri=DISMECH.AnimalModelMapping_mapping_justification, domain=AnimalModelMapping, range=str)
 
 slots.MappingConsistency_reference = Slot(uri=DISMECH.reference, name="MappingConsistency_reference", curie=DISMECH.curie('reference'),
                    model_uri=DISMECH.MappingConsistency_reference, domain=MappingConsistency, range=str)

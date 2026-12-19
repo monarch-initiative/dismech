@@ -118,7 +118,7 @@ def test_cx2_keeps_the_evidence_on_a_negative_edge():
     assert edge["target_arrow_shape"] == "tee"
 
 
-@pytest.mark.parametrize("template", ["disorder.html.j2", "module.html.j2"])
+@pytest.mark.parametrize("template", ["_pathograph.js.j2", "_module_pathograph.js.j2"])
 def test_page_styles_match_cx2(template):
     text = (ROOT / "src/dismech/templates" / template).read_text()
     for predicate in NEGATIVE_TREATMENT_EFFECT_PREDICATES.values():
