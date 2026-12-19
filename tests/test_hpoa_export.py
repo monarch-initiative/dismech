@@ -1116,3 +1116,183 @@ def test_mixed_subtype_evidence_is_not_inherited_by_its_children(tmp_path):
     # A1 inherits only the clean absence, not A's mixed evidence.
     a1 = [(r["hpo_id"], r["qualifier"]) for r in rows if r["database_id"] == "MONDO:0000003"]
     assert a1 == [("HP:0000002", "NOT")]
+
+
+# --- phenotypes scoped to several subtypes (`subtypes:`) ----------------------
+
+
+def _three_subtypes():
+    return [
+        {"name": n, "subtype_term": {"term": {"id": f"MONDO:000010{i}", "label": n.lower()}}}
+        for i, n in enumerate("ABC", start=1)
+    ]
+
+
+A, B, C = "MONDO:0000101", "MONDO:0000102", "MONDO:0000103"
+PARENT = "MONDO:0000001"
+
+
+def _cataract(**extra):
+    return {
+        "name": "Cataract",
+        "phenotype_term": {"term": {"id": "HP:0000518", "label": "Cataract"}},
+        "evidence": _ev(),
+        **extra,
+    }
+
+
+def _plural_rows(tmp_path, phenotypes, subtypes=None):
+    path = _write(
+        tmp_path / "d.yaml", _subtyped_entry(phenotypes, subtypes or _three_subtypes())
+    )
+    return _by_disease(hpoa_rows_for_disorder(path)[0])
+
+
+def test_plural_scope_goes_to_the_named_subtypes_and_parent_only(tmp_path):
+    by = _plural_rows(tmp_path, [_cataract(subtypes=["A", "B"])])
+    assert set(by) == {PARENT, A, B}
+    for rows in by.values():
+        (row,) = rows
+        assert (row["inherited_from"], row["reference"]) == ("", "PMID:1")
+
+
+def test_plural_scope_does_not_share_a_pooled_frequency(tmp_path):
+    by = _plural_rows(
+        tmp_path,
+        [_cataract(subtypes=["A", "B"], frequency="FREQUENT", description="Seen in 40%.")],
+    )
+    assert by[PARENT][0]["frequency"] == "40%"
+    assert [by[s][0]["frequency"] for s in (A, B)] == ["", ""]
+
+
+def test_plural_scope_keeps_obligate_slot_but_not_a_percentage_from_prose(tmp_path):
+    by = _plural_rows(tmp_path, [_cataract(subtypes=["A", "B"], frequency="OBLIGATE")])
+    assert [by[s][0]["frequency"] for s in (A, B)] == ["HP:0040280"] * 2
+    by = _plural_rows(
+        tmp_path, [_cataract(subtypes=["A", "B"], description="100% of A and 40% of B.")]
+    )
+    assert [by[s][0]["frequency"] for s in (A, B)] == ["", ""]
+
+
+@pytest.mark.parametrize("scope", [{"subtypes": ["A"]}, {"subtype": "A", "subtypes": ["A"]}])
+def test_plural_scope_naming_one_subtype_matches_the_scalar_form(tmp_path, scope):
+    extra = {"description": "Seen in 40%.", "evidence": _ev() + _ev("PMID:2", "REFUTE")}
+    scalar = _plural_rows(tmp_path, [_cataract(subtype="A", **extra)])
+    assert _plural_rows(tmp_path, [_cataract(**scope, **extra)]) == scalar
+    assert [r["frequency"] for r in scalar[A]] == ["40%", "40%"]
+
+
+def test_scalar_and_plural_scopes_are_combined(tmp_path):
+    by = _plural_rows(
+        tmp_path, [_cataract(subtype="A", subtypes=["B"], description="Seen in 40%.")]
+    )
+    assert set(by) == {PARENT, A, B}
+    assert by[A][0]["frequency"] == ""
+
+
+def test_plural_scope_shadows_the_parent_statement(tmp_path):
+    by = _plural_rows(
+        tmp_path,
+        [_cataract(), _cataract(subtypes=["A", "B"], frequency="EXCLUDED", evidence=_ev("PMID:2"))],
+    )
+    for sub in (A, B):
+        assert [(r["qualifier"], r["reference"]) for r in by[sub]] == [("NOT", "PMID:2")]
+    assert [(r["qualifier"], r["inherited_from"]) for r in by[C]] == [("", PARENT)]
+
+
+def test_plural_scope_reaches_children_of_bound_and_unbound_subtypes(tmp_path):
+    subtypes = [
+        {**_three_subtypes()[0], "children": ["B"]},
+        _three_subtypes()[1],
+        _three_subtypes()[2],
+        {"name": "Group", "children": ["C"]},
+    ]
+    by = _plural_rows(tmp_path, [_cataract(subtypes=["A", "Group"])], subtypes)
+    assert {k: [r["inherited_from"] for r in v] for k, v in by.items()} == {
+        PARENT: [""],
+        A: [""],
+        B: [A],
+        C: [PARENT],
+    }
+    # A child named beside its parent is stated directly, not also inherited.
+    by = _plural_rows(tmp_path, [_cataract(subtypes=["A", "B"])], subtypes)
+    assert [r["inherited_from"] for r in by[B]] == [""]
+
+
+def test_refutation_of_a_plural_scope_stays_on_the_parent(tmp_path):
+    subtypes = _three_subtypes()
+    subtypes[0]["children"] = ["C"]
+    mixed = _cataract(subtypes=["A", "B"], evidence=_ev() + _ev("PMID:2", "REFUTE"))
+    by = _plural_rows(tmp_path, [mixed], subtypes)
+    assert [r["qualifier"] for r in by[PARENT]] == ["", "NOT"]
+    assert [[r["qualifier"] for r in by[s]] for s in (A, B)] == [[""], [""]]
+    # Mixed evidence is still not inherited by A's child.
+    assert C not in by
+
+    refuted = _cataract(subtypes=["A", "B"], evidence=_ev("PMID:2", "REFUTE"))
+    by = _plural_rows(tmp_path, [_cataract(), refuted], subtypes)
+    # The named subtypes, and A's child, do not fall back to the parent's row.
+    assert set(by) == {PARENT}
+
+
+def test_mixed_evidence_split_across_scalar_and_plural_rows_is_not_inherited(tmp_path):
+    subtypes = _three_subtypes()
+    subtypes[0]["children"] = ["C"]
+    by = _plural_rows(
+        tmp_path,
+        [
+            _cataract(subtypes=["A", "B"]),
+            _cataract(subtype="A", evidence=_ev("PMID:2", "REFUTE")),
+        ],
+        subtypes,
+    )
+    assert [r["qualifier"] for r in by[A]] == ["", "NOT"]
+    assert C not in by
+
+
+def test_plural_scope_skips_pointers_and_undeclared_names(tmp_path):
+    subtypes = _three_subtypes()
+    subtypes[1]["curated_in"] = "Other_Entry"
+    by = _plural_rows(tmp_path, [_cataract(subtypes=["A", "B"])], subtypes)
+    assert set(by) == {PARENT, A}
+    # A scope that names nothing known is still a scope, not "every subtype".
+    assert set(_plural_rows(tmp_path, [_cataract(subtypes=["Typo"])])) == {PARENT}
+
+
+def test_plural_scope_with_own_entry_and_omim_keying(tmp_path):
+    kb = tmp_path / "kb"
+    kb.mkdir()
+    _write(
+        kb / "Parent.yaml",
+        _subtyped_entry([_cataract(subtypes=["A", "B"], evidence=[])], _three_subtypes()),
+    )
+    _write(kb / "A.yaml", {"disease_term": {"term": {"id": A, "label": "a"}}, "phenotypes": []})
+    sssom = _sssom(
+        tmp_path / "s.tsv",
+        [
+            (A, "a", "skos:exactMatch", "OMIM:300001", "A SYNDROME"),
+            (B, "b", "skos:exactMatch", "OMIM:300002", "B SYNDROME"),
+        ],
+    )
+    out = tmp_path / "out"
+    export(kb, out, key="omim", sssom_path=sssom)
+    rows = _read_tsv(out / "phenotype.dismech.omim.hpoa")
+    # Both are direct statements, so A's having its own entry does not drop it.
+    assert [(r["database_id"], r["mondo_id"], r["inherited_from"]) for r in rows] == [
+        ("OMIM:300001", A, ""),
+        ("OMIM:300002", B, ""),
+    ]
+
+
+def test_context_subtype_does_not_restrict_a_phenotype(tmp_path):
+    by = _plural_rows(
+        tmp_path,
+        [_cataract(phenotype_contexts=[{"subtype": "A", "frequency": "OBLIGATE"}])],
+    )
+    assert {k: v[0]["inherited_from"] for k, v in by.items()} == {
+        PARENT: "",
+        A: PARENT,
+        B: PARENT,
+        C: PARENT,
+    }
+    assert by[A][0]["frequency"] == ""
