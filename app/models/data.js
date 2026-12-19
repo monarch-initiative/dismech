@@ -2099,6 +2099,48 @@ window.searchData = [
     "source_file": "kb/disorders/Melioidosis.yaml"
   },
   {
+    "model_key": "Sarcoidosis--computational-model-hao-crouser-friedman-mathematical-model-of-pulmonary-sarcoidosis--0",
+    "name": "Hao-Crouser-Friedman mathematical model of pulmonary sarcoidosis",
+    "description": "A mathematical model of granuloma dynamics in the lung, validated against patient lung tissue data and used to explore candidate treatments. It was presented as the first model of the disease.",
+    "model_type": "Unclassified",
+    "model_type_raw": "",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:25349384",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Sarcoidosis",
+    "disease_id": "MONDO:0019338",
+    "category": "Immune",
+    "parents": [
+      "Granulomatous Disease",
+      "Immune-Mediated Disease"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [],
+    "num_mechanisms": 0,
+    "findings": [],
+    "num_findings": 0,
+    "evidence_refs": [
+      "PMID:25349384"
+    ],
+    "num_evidence": 1,
+    "notes": "`model_type` is left unset. `KINETIC`, the nearest-looking value, is defined in the schema as an \"ODE-based kinetic model with rate equations\", and the cached abstract does not state the formulation, so the value would assert something unsourced. The cached record is the abstract only, so no repository URL or model identifier is recorded. A later review (PMID:37511027) describes a previously developed model, built on clinical cytokine levels in normal and sarcoid lung tissue, that studied the effect of infliximab, anti-IL-12, anti-IFN-gamma and TGF-beta on granuloma radius; its reference marker for that model is not resolvable from the cached review, so the description is recorded as a lead rather than cited here as this model's.",
+    "creation_date": "2026-01-13T07:11:10Z",
+    "page_url": "../../pages/disorders/Sarcoidosis.html#computational-model-hao-crouser-friedman-mathematical-model-of-pulmonary-sarcoidosis",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Sarcoidosis.yaml"
+  },
+  {
     "model_key": "Phenylketonuria--computational-model-harvey-whole-body-pku-model--2",
     "name": "Harvey Whole-Body PKU Model",
     "description": "Sex-specific whole-body model for organ-resolved IEM biomarker prediction.",
@@ -5783,6 +5825,48 @@ window.searchData = [
     "source_file": "kb/modules/drug_induced_phospholipidosis.yaml"
   },
   {
+    "model_key": "Sarcoidosis--computational-model-sarcoidsim-in-silico-model--1",
+    "name": "SarcoidSim in silico model",
+    "description": "A two-component in silico simulation of sarcoidosis, built on stochastic Petri nets, simulating the mTOR and MAPK signalling pathways in macrophages, and intended to evaluate the interaction of drugs and immune cells. It is still under development.",
+    "model_type": "Unclassified",
+    "model_type_raw": "",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Sarcoidosis",
+    "disease_id": "MONDO:0019338",
+    "category": "Immune",
+    "parents": [
+      "Granulomatous Disease",
+      "Immune-Mediated Disease"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [],
+    "num_mechanisms": 0,
+    "findings": [],
+    "num_findings": 0,
+    "evidence_refs": [
+      "PMID:37511027"
+    ],
+    "num_evidence": 1,
+    "notes": "The one source describing this model describes it twice and not identically: its abstract calls it a multiscale computational model developed using transcriptomics and flow cytometry of human sarcoid biopsies, while its body calls it the Petri-net simulation of mTOR and MAPK recorded in the description. Both are quoted in the evidence; the discrepancy is not resolved. `publication` is left unset because the review's own reference marker for the model is not resolvable from the cached record, so no primary publication can be named, and no `model_type`, repository or software is recorded for the same reason. The same review states that no accurate and validated model of the clinical and pathohistological manifestations of sarcoidosis exists, which bounds what can be claimed for either computational model.",
+    "creation_date": "2026-01-13T07:11:10Z",
+    "page_url": "../../pages/disorders/Sarcoidosis.html#computational-model-sarcoidsim-in-silico-model",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Sarcoidosis.yaml"
+  },
+  {
     "model_key": "KEAP1-NRF2-ARE_Signaling_Module--computational-model-semi-mechanistic-nrf2-srxn1-dynamic-model--0",
     "name": "Semi-mechanistic NRF2-SRXN1 dynamic model",
     "description": "A semi-mechanistic mathematical model, fitted with a nonlinear mixed-effect approach with partially hierarchical parameters, of NRF2 and SRXN1 protein expression over time in HepG2 cells exposed, singly or repeatedly, to the NRF2-activating soft electrophiles sulforaphane, andrographolide, ethacrynic acid and CDDO-methyl across a wide concentration range. It reproduces the observed dynamics and concludes that NRF2 abundance alone does not set its transcription-factor activity \u2014 a cofactor or post-translational modification is required, in a time-, compound- and exposure-specific way.",
@@ -7809,8 +7893,8 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_models": 162,
-  "total_source_entries": 73,
+  "total_models": 164,
+  "total_source_entries": 74,
   "total_model_types": 11,
   "total_runnable": 4,
   "total_with_repository": 58
