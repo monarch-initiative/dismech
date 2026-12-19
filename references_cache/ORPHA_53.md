@@ -38,7 +38,7 @@ A sclerosing disorder of the skeleton characterized by increased bone density th
 
 | Symbol | Name | HGNC | Association |
 |---|---|---|---|
-| CLCN7 | chloride voltage-gated channel 7 | hgnc:2025 | Disease-causing germline mutation(s) in |
+| CLCN7 | Cl-/H+ antiporter 7 | hgnc:2025 | Disease-causing germline mutation(s) in |
 
 ## Phenotypes
 
@@ -94,6 +94,6 @@ A sclerosing disorder of the skeleton characterized by increased bone density th
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=53)

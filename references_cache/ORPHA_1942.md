@@ -21,7 +21,7 @@ content_type: "structured_record"
 
 ## Definition
 
-A rare, childhood onset epilepsy syndrome characterized by multiple seizure types including myoclonic-atonic (MA) seizures that occur usually in previously healthy children.
+A rare, childhood-onset epilepsy syndrome characterized by multiple seizure types including myoclonic-atonic (MA) seizures that occur usually in previously healthy children.
 
 ## Inheritance
 
@@ -87,7 +87,7 @@ A rare, childhood onset epilepsy syndrome characterized by multiple seizure type
 | HP:0010845 | EEG with generalized slow activity | Occasional (29-5%) |
 | HP:0011097 | Epileptic spasm | Excluded (0%) |
 | HP:0011170 | Myoclonic atonic seizures | Very frequent (99-80%) |
-| HP:0011171 | Simple febrile seizures | Occasional (29-5%) |
+| HP:0011171 | Simple febrile seizure | Occasional (29-5%) |
 | HP:0011182 | Interictal epileptiform activity | Occasional (29-5%) |
 | HP:0011197 | EEG with focal spike waves | Very frequent (99-80%) |
 | HP:0011220 | Prominent forehead | Very rare (<4-1%) |
@@ -106,6 +106,8 @@ A rare, childhood onset epilepsy syndrome characterized by multiple seizure type
 | ICD-10:G40.4 | Narrower |
 | ICD-11:8A61.22 | Exact |
 | MONDO:0016025 | Exact |
+| MONDO:14633 | Exact |
+| MONDO:16025 | Exact |
 | MedDRA:10081179 | Exact |
 | OMIM:615369 | Broader |
 | OMIM:616421 | Broader |
@@ -114,6 +116,6 @@ A rare, childhood onset epilepsy syndrome characterized by multiple seizure type
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=1942)
