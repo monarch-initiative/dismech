@@ -1,9 +1,14 @@
-"""Lossless, additive reconciliation of conflicted term and enum CSV blobs.
+"""Lossless, additive reconciliation of conflicted generated CSV blobs.
 
 This module never fetches, reads, or writes a cache file. Its caller supplies
 Git blobs and remains responsible for validating Git paths, modes, merge state,
-and the final tree before publishing anything. Generated files outside the two
+and the final tree before publishing anything. Generated files outside the three
 documented CSV shapes are deliberately unsupported.
+
+The three shapes are ``cache/<prefix>/terms.csv``, ``cache/enums/*.csv``, and
+``cache/mod_models/genotypes.csv``. The last carries six columns rather than
+three, and its CURIE prefix names a model-organism database (``MGI:``, ``ZFIN:``)
+rather than the cache directory it sits in, so it needs its own row check.
 
 Every surviving row comes from an input, unchanged as parsed CSV fields.
 Deletions, edits (including timestamp edits), malformed input, and competing
@@ -22,12 +27,15 @@ import csv
 import io
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 # Reuse the repository's structural contract without installing the project or
 # its ontology dependencies. This module and term_cache_integrity are stdlib-only.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from dismech.term_cache_integrity import (
+    _CURIE_RE,
+    _TIMESTAMP_RE,
     EXPECTED_ENUM_HEADER,
     EXPECTED_HEADER,
     _check_enum_row,
@@ -36,6 +44,26 @@ from dismech.term_cache_integrity import (
 
 _TERM_PATH = re.compile(r"cache/([A-Za-z][A-Za-z0-9._]*)/terms\.csv")
 _ENUM_PATH = re.compile(r"cache/enums/[A-Za-z0-9][A-Za-z0-9_.-]*\.csv")
+# Exactly one file, not a directory glob: a sibling added later would have to be
+# shown to share this contract before it could be reconciled (#15395).
+_GENOTYPE_PATH = re.compile(r"cache/mod_models/genotypes\.csv")
+
+EXPECTED_GENOTYPE_HEADER = [
+    "curie",
+    "label",
+    "category",
+    "taxon",
+    "source_label",
+    "retrieved_at",
+]
+# The model-organism databases this cache records a record from. `check-model-
+# mappings` keeps no allowlist of its own, so this one is sourced from the
+# documented scope of `model_mappings`: an MGI genotype, a ZFIN fish, or an RGD
+# strain. A further MOD needs a deliberate one-line addition here, and until it
+# gets one the job refuses the conflict rather than reconciling a shape nobody
+# has checked.
+_MOD_PREFIXES = frozenset({"mgi", "rgd", "zfin"})
+_GENOTYPE_TAXON_PREFIX = "ncbitaxon"
 
 
 class UnsafeMerge(ValueError):
@@ -49,7 +77,109 @@ def is_supported_cache_path(path: str) -> bool:
     No normalization is performed: traversal, absolute paths, and backslashes
     must never become a supported path through normalization.
     """
-    return bool(_ENUM_PATH.fullmatch(path) or _TERM_PATH.fullmatch(path))
+    return bool(
+        _ENUM_PATH.fullmatch(path)
+        or _TERM_PATH.fullmatch(path)
+        or _GENOTYPE_PATH.fullmatch(path)
+    )
+
+
+def _check_genotype_row(row: list[str]) -> list[str]:
+    """Return structural problems with one model-organism genotype row.
+
+    Deliberately says nothing about whether the record *is* a genotype.
+    `category` is cached precisely so `check-model-mappings` can report a gene
+    identifier used in a genotype slot as NOT_A_GENOTYPE; requiring
+    `biolink:Genotype` here would make this job refuse to reconcile the very
+    rows that gate exists to surface.
+    """
+    if len(row) > len(EXPECTED_GENOTYPE_HEADER):
+        # Same signature as #7682 in the term caches: an unquoted comma in the
+        # label truncates it and shifts its tail along the remaining columns.
+        return [
+            (
+                f"row parses to {len(row)} fields, expected 6 "
+                "(unquoted comma in a label truncates it — see #7682); "
+                f"fields: {row!r}"
+            )
+        ]
+    if len(row) < len(EXPECTED_GENOTYPE_HEADER):
+        return [f"row parses to {len(row)} fields, expected 6; fields: {row!r}"]
+
+    curie, label, category, taxon, source_label, retrieved_at = row
+    reasons: list[str] = []
+
+    if not _CURIE_RE.match(curie):
+        reasons.append(f"curie {curie!r} is not a PREFIX:LOCALID CURIE")
+    elif curie.split(":", 1)[0].casefold() not in _MOD_PREFIXES:
+        reasons.append(
+            f"curie {curie!r} has prefix {curie.split(':', 1)[0]!r}, expected one "
+            "of MGI, RGD, ZFIN (this cache holds model-organism database records, "
+            "so its prefix is not the cache directory name)"
+        )
+    for name, value in (
+        ("label", label),
+        ("category", category),
+        ("source_label", source_label),
+    ):
+        if not value.strip():
+            reasons.append(f"{name} is empty")
+
+    # Pinned rather than merely required to be a CURIE: a field shift that keeps
+    # the arity at six would otherwise slide `category` into this column, and
+    # `biolink:Genotype` is itself a well-formed CURIE.
+    if not taxon.strip():
+        reasons.append("taxon is empty")
+    elif not _CURIE_RE.match(taxon):
+        reasons.append(f"taxon {taxon!r} is not a PREFIX:LOCALID CURIE")
+    elif taxon.split(":", 1)[0].casefold() != _GENOTYPE_TAXON_PREFIX:
+        reasons.append(
+            f"taxon {taxon!r} has prefix {taxon.split(':', 1)[0]!r}, expected "
+            "'NCBITaxon'"
+        )
+
+    if not retrieved_at.strip():
+        reasons.append("retrieved_at is empty")
+    else:
+        try:
+            datetime.fromisoformat(retrieved_at)
+        except ValueError:
+            reasons.append(
+                f"retrieved_at {retrieved_at!r} is not a parseable ISO-8601 timestamp"
+            )
+        else:
+            if not _TIMESTAMP_RE.match(retrieved_at):
+                reasons.append(
+                    f"retrieved_at {retrieved_at!r} is missing its time component "
+                    "(the cache writer always emits an ISO-8601 date and time)"
+                )
+
+    return reasons
+
+
+def _shape(path: str) -> str:
+    """Which of the three supported CSV shapes an exact path carries."""
+    if _ENUM_PATH.fullmatch(path):
+        return "enum"
+    if _GENOTYPE_PATH.fullmatch(path):
+        return "genotype"
+    return "term"
+
+
+def _expected_header(shape: str) -> list[str]:
+    if shape == "enum":
+        return EXPECTED_ENUM_HEADER
+    if shape == "genotype":
+        return EXPECTED_GENOTYPE_HEADER
+    return EXPECTED_HEADER
+
+
+def _check_shape_row(shape: str, path: str, row: list[str]) -> list[str]:
+    if shape == "enum":
+        return _check_enum_row(row)
+    if shape == "genotype":
+        return _check_genotype_row(row)
+    return _check_row(row, path.split("/")[1])
 
 
 def _check_quoting(text: str) -> None:
@@ -84,8 +214,8 @@ def _check_quoting(text: str) -> None:
 
 def _parse(path: str, blob: bytes, side: str) -> dict[str, tuple[str, ...]]:
     """Validate an entire blob before permitting any reconciliation."""
-    enum = path.startswith("cache/enums/")
-    expected_header = EXPECTED_ENUM_HEADER if enum else EXPECTED_HEADER
+    shape = _shape(path)
+    expected_header = _expected_header(shape)
     try:
         text = blob.decode("utf-8", errors="strict")
         if "\x00" in text:
@@ -97,9 +227,7 @@ def _parse(path: str, blob: bytes, side: str) -> dict[str, tuple[str, ...]]:
             raise UnsafeMerge(f"expected header {expected_header!r}, got {header!r}")
         rows: dict[str, tuple[str, ...]] = {}
         for row in reader:
-            problems = (
-                _check_enum_row(row) if enum else _check_row(row, path.split("/")[1])
-            )
+            problems = _check_shape_row(shape, path, row)
             # The shared check uses a regex ending in $, which also matches
             # before a final newline. Identifiers themselves must have no
             # whitespace, even inside an otherwise legal quoted CSV field.
@@ -134,13 +262,18 @@ def _serialize(header: list[str], rows: list[tuple[str, ...]]) -> bytes:
     return "".join(output).encode("utf-8")
 
 
-def _differ_only_in_timestamp(left: tuple[str, ...], right: tuple[str, ...]) -> bool:
-    """Whether two term rows agree on CURIE spelling and label exactly.
+def _differ_only_in_timestamp(
+    left: tuple[str, ...], right: tuple[str, ...], width: int
+) -> bool:
+    """Whether two rows agree on every field but their trailing timestamp.
 
-    Enum rows have one field, so two differing enum rows never qualify.
+    ``width`` is the shape's column count. Enum rows have one field, so two
+    differing enum rows never qualify. The term and genotype shapes both carry
+    ``retrieved_at`` last, so the same comparison serves them unchanged.
     """
     return (
-        len(left) == len(right) == len(EXPECTED_HEADER)
+        width > 1
+        and len(left) == len(right) == width
         and left[:-1] == right[:-1]
         and left[-1] != right[-1]
     )
@@ -166,8 +299,10 @@ def merge_cache_csv(
     the same label, may differ in ``retrieved_at``; the named side's row is
     kept. The choice is by side, never by earliest or latest timestamp, so the
     result is the row the base branch already carries. Ancestor rows stay
-    strict: a timestamp change to a row both tips inherited is an edit. Enum
-    caches have no timestamp column and are unaffected.
+    strict: a timestamp change to a row both tips inherited is an edit. This
+    applies to the term and genotype shapes alike, since both carry
+    ``retrieved_at`` last; enum caches have no timestamp column and are
+    unaffected.
 
     Output uses the repository's codepoint CURIE sort and LF record endings;
     CSV quoting may be normalized, while every field value is preserved.
@@ -190,17 +325,15 @@ def merge_cache_csv(
     merged = left.copy()
     for key, row in right.items():
         if key in merged and merged[key] != row:
-            if not _differ_only_in_timestamp(merged[key], row) or (
-                base_branch_side is None
-            ):
+            if not _differ_only_in_timestamp(
+                merged[key], row, len(_expected_header(_shape(path)))
+            ) or (base_branch_side is None):
                 raise UnsafeMerge(f"{path}: competing rows for CURIE {row[0]!r}")
             if base_branch_side == "ours":
                 continue
         merged[key] = row
 
-    header = (
-        EXPECTED_ENUM_HEADER if path.startswith("cache/enums/") else EXPECTED_HEADER
-    )
+    header = _expected_header(_shape(path))
     output = _serialize(header, sorted(merged.values(), key=lambda row: row[0]))
     # Guard the serialization boundary as well as the union: no source field
     # may disappear or change even for unusual but valid CSV quoting.
