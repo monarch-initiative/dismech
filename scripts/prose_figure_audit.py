@@ -119,7 +119,7 @@ _DEFAULT_KEYS = ("description", "notes")
 #: rather than prose. A figure "missing" from a GEO accession record means
 #: nothing, so these are not counted as searchable sources.
 _NON_PROSE_PREFIXES = (
-    "clinicaltrials:", "nct", "ictrp:",
+    "clinicaltrials:", "nct", "ictrp:", "gcst:",
     "url:", "http:", "https:",
     "geo:", "sra:", "bioproject:", "dbgap:", "gtex:",
     "metabolights:", "mtbls", "mgnify:", "mgys",
