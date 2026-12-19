@@ -12,10 +12,16 @@ caches.
 
 Sibling module: ``dismech.term_cache_integrity`` owns the *structural* half of
 ``cache/**`` — CSV field counts, CURIE shape, label/timestamp well-formedness,
-duplicate CURIEs — for ``cache/<ontology>/terms.csv``,
-``cache/enums/*.csv`` and ``cache/mod_models/genotypes.csv``. This module owns the *semantic* half (membership,
+duplicate CURIEs — for both ``cache/<ontology>/terms.csv`` and
+``cache/enums/*.csv``. This module owns the *semantic* half (membership,
 reachability) plus ordering. Keep new cache checks in whichever of the two
 fits rather than adding a third scanner.
+
+``cache/mod_models/genotypes.csv`` is covered here for **ordering only**. No
+gate checks its structure: ``term_cache_integrity`` globs ``*/terms.csv`` and
+``enums/*.csv``, so it never sees that file. ``scripts/generated_cache_merge.py``
+validates the shape, but only on the blobs it is reconciling during a conflict
+repair, which is not a check over the committed file.
 """
 
 from __future__ import annotations
