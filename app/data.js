@@ -28545,6 +28545,7 @@ window.searchData = [
     "updated_date": null,
     "subtypes": [
       "Early-Onset Alzheimer's Disease",
+      "Early-Onset Autosomal Dominant",
       "Late-Onset Alzheimer's Disease",
       "Amnestic",
       "Language variant",
@@ -28714,7 +28715,21 @@ window.searchData = [
       "Sleep Disturbance",
       "Irritability",
       "Delusions",
-      "Hallucinations"
+      "Hallucinations",
+      "Disinhibition",
+      "Logopenic Aphasia",
+      "Anomia",
+      "Phonological Short-Term Memory Deficit",
+      "Visuospatial and Constructional Impairment",
+      "Simultanagnosia",
+      "Acalculia",
+      "Finger Agnosia",
+      "Oculomotor Apraxia",
+      "Prosopagnosia",
+      "Loss of Empathy",
+      "Compulsive Behaviors",
+      "Hyperorality",
+      "Impaired Cognitive Flexibility"
     ],
     "phenotype_categories": [
       "Cognitive",
@@ -28723,6 +28738,7 @@ window.searchData = [
       "Sleep"
     ],
     "phenotype_hpo_categories": [
+      "Eye",
       "Nervous System"
     ],
     "phenotype_ids": [
@@ -28740,12 +28756,26 @@ window.searchData = [
       "HP:0002360",
       "HP:0000737",
       "HP:0000746",
-      "HP:0000738"
+      "HP:0000738",
+      "HP:0000734",
+      "HP:0030784",
+      "HP:0002549",
+      "HP:0010794",
+      "HP:0030222",
+      "HP:0002442",
+      "HP:0010525",
+      "HP:0000657",
+      "HP:0010528",
+      "HP:5200037",
+      "HP:0000722",
+      "HP:0000710",
+      "HP:0033360"
     ],
     "frequencies": [
       "VERY_FREQUENT",
       "FREQUENT",
-      "OCCASIONAL"
+      "OCCASIONAL",
+      "OBLIGATE"
     ],
     "genes": [
       "APP",
@@ -28800,7 +28830,7 @@ window.searchData = [
     ],
     "source_file": "Alzheimer_Disease.yaml",
     "page_url": "../pages/disorders/Alzheimer_Disease.html",
-    "num_phenotypes": 15,
+    "num_phenotypes": 29,
     "num_pathophysiology": 35,
     "num_genes": 20,
     "num_treatments": 12,
@@ -79199,6 +79229,7 @@ window.searchData = [
       "Skin entry of Mycobacterium ulcerans",
       "Mycolactone Sec61 Translocon Inhibition",
       "Mycolactone AT2R Inhibition",
+      "Mycolactone-Driven Immunosuppression",
       "Mycolactone-mediated tissue destruction"
     ],
     "cell_types": [],
@@ -79241,11 +79272,11 @@ window.searchData = [
     "source_file": "Buruli_Ulcer.yaml",
     "page_url": "../pages/disorders/Buruli_ulcer.html",
     "num_phenotypes": 3,
-    "num_pathophysiology": 5,
+    "num_pathophysiology": 6,
     "num_genes": 0,
     "num_treatments": 3,
-    "causal_graph_edges": "6",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "8",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Buschke-Ollendorff Syndrome",
@@ -89527,7 +89558,7 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "17",
+    "causal_graph_edges": "18",
     "causal_graph_longest_path": "3"
   },
   {
@@ -175969,14 +176000,25 @@ window.searchData = [
       "Pyramidal Signs",
       "Extrapyramidal Signs",
       "Cerebellar Signs",
-      "Atypical Non-Amnestic Cognitive Presentation"
+      "Atypical Non-Amnestic Cognitive Presentation",
+      "Cerebral Hemorrhage",
+      "Psychosis",
+      "Lewy Bodies in the Amygdala",
+      "Executive Dysfunction",
+      "Aggression",
+      "Disorientation",
+      "Apraxia"
     ],
     "phenotype_categories": [
       "Neurologic",
       "Neuroimaging",
-      "Neuropathologic"
+      "Neuropathologic",
+      "Psychiatric",
+      "Cognitive"
     ],
     "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
       "Metabolism",
       "Musculoskeletal",
       "Nervous System"
@@ -175993,12 +176035,20 @@ window.searchData = [
       "HP:0007256",
       "HP:0002071",
       "HP:0001251",
-      "HP:0000708"
+      "HP:0000708",
+      "HP:0001342",
+      "HP:0000709",
+      "HP:0100315",
+      "HP:0033051",
+      "HP:0000718",
+      "HP:0001289",
+      "HP:0002186"
     ],
     "frequencies": [
       "OBLIGATE",
       "VERY_FREQUENT",
-      "OCCASIONAL"
+      "OCCASIONAL",
+      "FREQUENT"
     ],
     "genes": [
       "PSEN1",
@@ -176025,11 +176075,11 @@ window.searchData = [
     ],
     "source_file": "Early-Onset_Autosomal_Dominant_Alzheimer_Disease.yaml",
     "page_url": "../pages/disorders/Early-Onset_Autosomal_Dominant_Alzheimer_Disease.html",
-    "num_phenotypes": 12,
+    "num_phenotypes": 19,
     "num_pathophysiology": 15,
     "num_genes": 4,
     "num_treatments": 5,
-    "causal_graph_edges": "24",
+    "causal_graph_edges": "25",
     "causal_graph_longest_path": "10"
   },
   {
@@ -244528,6 +244578,67 @@ window.searchData = [
     "causal_graph_longest_path": "7"
   },
   {
+    "name": "Hydroxyacyl Glutathione Hydrolase Deficiency",
+    "disease_id": "MONDO:0013535",
+    "category": "Mendelian",
+    "parents": [
+      "Inborn Error of Metabolism",
+      "disorder of glutathione metabolism"
+    ],
+    "creation_date": "2026-12-18T20:05:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Hydroxyacyl glutathione hydrolase deficiency is an inherited deficiency of glyoxalase II (GLO2, EC 3.1.2.6), the second enzyme of the glyoxalase system, encoded by HAGH at 16p13.3. Glyoxalase 1 conjugates the reactive glycolytic by-product methylglyoxal to glutathione as S-D-lactoylglutathione, and glyoxalase II hydrolyses that intermediate back to reduced glutathione plus D-lactate; the gene gives rise to both a cytosolic and a mitochondrial form of the enzyme. The only human description is a single three-generation kindred reported in 1970, in which erythrocyte glyoxalase II activity was markedly reduced and no clinical or haematological consequence was found; a hereditary elliptocytosis segregating in the same family was explicitly reported as an independent trait. No causal HAGH variant has been reported in any patient, and no external gene-disease validity classification exists, so whether reduced glyoxalase II activity constitutes a disease at all is the open question of this entry rather than a detail of it. What the loss does at the cell level is better described than its clinical consequence: in GLO2-null human cells and glo2-null zebrafish the substrate S-D-lactoylglutathione accumulates without any rise in methylglyoxal, and the accumulated thioester transfers its lactyl group non-enzymatically to protein lysine residues, which in cells reduces phosphoglycerate dehydrogenase activity and de novo serine synthesis. Against any disease reading, knockout mice develop normally with unchanged liver methylglyoxal, glyoxal and glutathione, knockout zebrafish stay euglycaemic with no organ damage, and a naturally deficient horse had no described phenotype. There is no treatment and none is indicated.",
+    "pathophysiology": [
+      "Glycolytic Methylglyoxal Formation",
+      "Glyoxalase 1 Conjugation of Methylglyoxal to S-D-Lactoylglutathione",
+      "Loss of Glyoxalase II Hydrolase Activity",
+      "S-D-Lactoylglutathione Accumulation",
+      "Nonenzymatic Lysine Lactoylation of Cytosolic Proteins",
+      "Reduced De Novo Serine Biosynthesis"
+    ],
+    "cell_types": [
+      "erythrocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000232"
+    ],
+    "biological_processes": [
+      "methylglyoxal metabolism",
+      "methylglyoxal catabolism to D-lactate",
+      "glutathione recycling from the thioester intermediate",
+      "nonenzymatic lactoylation of peptidyl lysine",
+      "de novo L-serine biosynthesis"
+    ],
+    "phenotypes": [
+      "Reduced Erythrocyte Glyoxalase II Activity"
+    ],
+    "phenotype_categories": [
+      "Laboratory"
+    ],
+    "phenotype_hpo_categories": [
+      "Metabolism"
+    ],
+    "phenotype_ids": [
+      "HP:0003258"
+    ],
+    "frequencies": [],
+    "genes": [
+      "HAGH"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Hydroxyacyl_Glutathione_Hydrolase_Deficiency.yaml",
+    "page_url": "../pages/disorders/Hydroxyacyl_Glutathione_Hydrolase_Deficiency.html",
+    "num_phenotypes": 1,
+    "num_pathophysiology": 6,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "9",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Hymenolepiasis",
     "disease_id": "MONDO:0005802",
     "category": "Infectious Disease",
@@ -301844,19 +301955,24 @@ window.searchData = [
       "Short attention span",
       "Hypotonia",
       "Opisthotonus",
-      "Sudden death"
+      "Sudden death",
+      "Increased mean corpuscular volume",
+      "Abnormal saccadic eye movements",
+      "Crystalluria"
     ],
     "phenotype_categories": [
       "Neurological",
       "Metabolic",
       "Renal",
       "Hematologic",
-      "Constitutional"
+      "Constitutional",
+      "Ophthalmologic"
     ],
     "phenotype_hpo_categories": [
       "Blood",
       "Constitutional",
       "Digestive",
+      "Eye",
       "Genitourinary",
       "Integument",
       "Metabolism",
@@ -301886,7 +302002,10 @@ window.searchData = [
       "HP:0000736",
       "HP:0001252",
       "HP:0002179",
-      "HP:0001699"
+      "HP:0001699",
+      "HP:0005518",
+      "HP:0000570",
+      "HP:0020074"
     ],
     "frequencies": [
       "OBLIGATE",
@@ -301916,7 +302035,7 @@ window.searchData = [
     ],
     "source_file": "Lesch-Nyhan_Syndrome.yaml",
     "page_url": "../pages/disorders/Lesch-Nyhan_Syndrome.html",
-    "num_phenotypes": 23,
+    "num_phenotypes": 26,
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 9,
@@ -359182,7 +359301,7 @@ window.searchData = [
     "num_pathophysiology": 9,
     "num_genes": 1,
     "num_treatments": 9,
-    "causal_graph_edges": "30",
+    "causal_graph_edges": "35",
     "causal_graph_longest_path": "9"
   },
   {
@@ -405655,21 +405774,43 @@ window.searchData = [
     "phenotypes": [
       "White Forelock",
       "Congenital Depigmented Patches",
-      "Poliosis"
+      "Poliosis",
+      "Cafe-au-lait Macules",
+      "Axillary Freckling",
+      "Inguinal Freckling",
+      "Hyperpigmented Macules Within Leukoderma",
+      "White Eyebrows",
+      "Heterochromia Iridis",
+      "Sensorineural Hearing Impairment"
     ],
     "phenotype_categories": [
-      "Dermatologic"
+      "Dermatologic",
+      "Ophthalmologic",
+      "Otolaryngologic"
     ],
     "phenotype_hpo_categories": [
+      "Ear",
+      "Eye",
+      "Head and Neck",
       "Integument"
     ],
     "phenotype_ids": [
       "HP:0002211",
       "HP:0001053",
-      "HP:0002290"
+      "HP:0002290",
+      "HP:0000957",
+      "HP:0000997",
+      "HP:0030052",
+      "HP:0001034",
+      "HP:0002226",
+      "HP:0001100",
+      "HP:0000407"
     ],
     "frequencies": [
-      "VERY_FREQUENT"
+      "VERY_FREQUENT",
+      "OCCASIONAL",
+      "FREQUENT",
+      "VERY_RARE"
     ],
     "genes": [
       "KIT",
@@ -405684,11 +405825,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Piebaldism.yaml",
     "page_url": "../pages/disorders/Piebaldism.html",
-    "num_phenotypes": 3,
+    "num_phenotypes": 10,
     "num_pathophysiology": 3,
     "num_genes": 2,
     "num_treatments": 3,
-    "causal_graph_edges": "7",
+    "causal_graph_edges": "8",
     "causal_graph_longest_path": "4"
   },
   {
@@ -468376,21 +468517,36 @@ window.searchData = [
       "Seizure",
       "Gastroesophageal reflux",
       "Hypercholesterolemia",
-      "Hypothyroidism"
+      "Hypothyroidism",
+      "Short stature",
+      "Hyperacusis",
+      "Pneumonia",
+      "Decreased circulating immunoglobulin concentration",
+      "Abnormal renal morphology"
     ],
-    "phenotype_categories": [],
+    "phenotype_categories": [
+      "Growth",
+      "Auditory",
+      "Respiratory",
+      "Immunologic",
+      "Renal"
+    ],
     "phenotype_hpo_categories": [
+      "Blood",
       "Cardiovascular",
+      "Cellular",
       "Digestive",
       "Ear",
       "Endocrine",
       "Eye",
+      "Genitourinary",
       "Growth",
       "Head and Neck",
       "Immune",
       "Metabolism",
       "Musculoskeletal",
-      "Nervous System"
+      "Nervous System",
+      "Respiratory"
     ],
     "phenotype_ids": [
       "HP:0001249",
@@ -468421,7 +468577,12 @@ window.searchData = [
       "HP:0001250",
       "HP:0002020",
       "HP:0003124",
-      "HP:0000821"
+      "HP:0000821",
+      "HP:0004322",
+      "HP:0010780",
+      "HP:0002090",
+      "HP:0004313",
+      "HP:0012210"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -468440,7 +468601,7 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Smith-Magenis_Syndrome.yaml",
     "page_url": "../pages/disorders/Smith-Magenis_Syndrome.html",
-    "num_phenotypes": 29,
+    "num_phenotypes": 34,
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 3,
@@ -484228,7 +484389,7 @@ window.searchData = [
     "num_pathophysiology": 9,
     "num_genes": 1,
     "num_treatments": 8,
-    "causal_graph_edges": "29",
+    "causal_graph_edges": "28",
     "causal_graph_longest_path": "5"
   },
   {
@@ -525584,7 +525745,11 @@ window.searchData = [
       "Depression",
       "Anxiety",
       "Obstructive Sleep Apnea",
-      "Testicular Atrophy"
+      "Testicular Atrophy",
+      "Color Vision Defect",
+      "Hypogonadism",
+      "Drooling",
+      "Obsessive-Compulsive Trait"
     ],
     "phenotype_categories": [
       "Endocrine",
@@ -525641,7 +525806,11 @@ window.searchData = [
       "HP:0000716",
       "HP:0000739",
       "HP:0002870",
-      "HP:0000029"
+      "HP:0000029",
+      "HP:0000551",
+      "HP:0000135",
+      "HP:0002307",
+      "HP:0008770"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -525667,7 +525836,7 @@ window.searchData = [
     ],
     "source_file": "Wolfram_Syndrome.yaml",
     "page_url": "../pages/disorders/Wolfram_Syndrome.html",
-    "num_phenotypes": 29,
+    "num_phenotypes": 33,
     "num_pathophysiology": 14,
     "num_genes": 2,
     "num_treatments": 7,
@@ -532339,7 +532508,11 @@ window.searchData = [
       "Cognitive impairment",
       "Visual loss",
       "Progressive myelopathy",
-      "Peripheral neuropathy"
+      "Peripheral neuropathy",
+      "Seizure",
+      "Erectile dysfunction",
+      "Restless legs",
+      "Chronic pain"
     ],
     "phenotype_categories": [
       "Neurological",
@@ -532376,9 +532549,16 @@ window.searchData = [
       "HP:0100543",
       "HP:0000572",
       "HP:0002196",
-      "HP:0009830"
+      "HP:0009830",
+      "HP:0001250",
+      "HP:0100639",
+      "HP:0012452",
+      "HP:0012532"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "OCCASIONAL",
+      "FREQUENT"
+    ],
     "genes": [
       "ABCD1"
     ],
@@ -532398,7 +532578,7 @@ window.searchData = [
     ],
     "source_file": "adrenoleukodystrophy.yaml",
     "page_url": "../pages/disorders/adrenoleukodystrophy.html",
-    "num_phenotypes": 15,
+    "num_phenotypes": 19,
     "num_pathophysiology": 10,
     "num_genes": 1,
     "num_treatments": 3,
@@ -533245,17 +533425,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4769,
-  "total_subtypes": 5821,
-  "total_disorders_and_subtypes": 10590,
-  "total_unique_evidence_sources": 72967,
-  "total_unique_publications": 67950,
+  "total_disorder_pages": 4770,
+  "total_subtypes": 5822,
+  "total_disorders_and_subtypes": 10592,
+  "total_unique_evidence_sources": 73039,
+  "total_unique_publications": 68022,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 327,
-  "total_pathographs": 4765,
-  "total_unique_pathological_events": 30991,
+  "total_pathographs": 4766,
+  "total_unique_pathological_events": 30998,
   "total_modules": 247,
-  "total_research_reports": 4864,
+  "total_research_reports": 4865,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 284
