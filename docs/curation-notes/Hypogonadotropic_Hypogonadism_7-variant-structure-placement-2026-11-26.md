@@ -6,8 +6,9 @@ The variant descriptions in that entry give distances and contacts for individua
 residues. This note records how those numbers were obtained, the full table they
 were taken from, and what the structures cannot show.
 
-**Main result.** The 49 variants examined fall into five groups by position, and
-the groups match the functional classes reported from cell assays:
+**Main result.** Of the 49 variants examined, 29 fall into five groups by position,
+and those groups match the functional classes reported from cell assays. The remaining
+20 are not assigned to a group; the last row says what is known about them:
 
 | Group | Variants | Structural reason for loss of function |
 |---|---|---|
@@ -16,10 +17,16 @@ the groups match the functional classes reported from cell assays:
 | Buried core of the helix bundle | L83V, E90K, E90D, A129D, M131T, V134G, A163D, A171T, A171V, L266R, T269M, C279Y, P282L, P320L | Relative solvent accessibility below 0.1 for most; a charge, a larger side chain, or loss of a helix-kinking proline in a packed position |
 | Arginine inside the membrane | S168R, S217R | A serine on a transmembrane helix whose hydroxyl bonds back to the helix backbone is replaced by a charged residue |
 | N-terminus | N10K, Q11K | Not resolved in either experimental structure and low confidence in the model; no structural statement can be made |
+| Not assigned | 20 variants, among them the pathogenic or likely pathogenic L117R, L137P, L166P, C200Y and T281I | No single reason covers them. V94A and A127V are as buried as the core group (relative solvent accessibility 0.06 and 0.00); Q25K is 3.6 Å from elagolix and N152S 3.7 Å from Gαq; the rest sit at surface or interface positions with nothing within 4 Å and accessibility from 0.16 to 0.81. The five groups were drawn where position gave a clear reading, and these were left out rather than forced into one. C200Y is discussed under limits |
 
 Two of the three commonest alleles in gnomAD that ClinVar lists as pathogenic,
 Q106R and R262Q, are on the edge of a functional site and not inside it, which
 fits their partial loss of function in assays.
+
+Every figure below describes the **wild-type residue**, so a row applies to any
+substitution at that position: the HH7 entry's distance for Pro282Arg is the P282L
+row, and a nonsense allele such as R38Ter needs no structural row at all. The table
+lists one substitution per position rather than every reported allele.
 
 ## Data
 
@@ -136,8 +143,11 @@ modelled in that structure. Polar partners are side-chain N, O or S atoms within
 ## Script
 
 Run with the UniProt JSON, the GPCRdb residue JSON, the two mmCIF files, the
-AlphaFold mmCIF and a two-column `variants.tsv` (variant, source) in one
-directory, passed as the only argument. Needs Biopython.
+AlphaFold mmCIF and a two-column `variants.tsv` (variant, source, with a header row,
+which the script skips) in one directory, passed as the only argument. Needs
+Biopython. It prints two columns the table above drops: `n_CA_8A_7BR3`, the count of
+CA atoms within 8 Å of the residue's CB in 7BR3, which is the packing measure behind
+the buried-core group, and `pig_residue`.
 
 ```python
 """Place GNRHR variants on the receptor: UniProt topology, GPCRdb generic numbers,
@@ -165,9 +175,6 @@ P = MMCIFParser(QUIET=True)
 af = P.get_structure('af', D+'/AF.cif')[0]['A']
 plddt = {r.id[1]: r['CA'].get_bfactor() for r in af}
 afm = P.get_structure('af2', D+'/AF.cif')[0]; sr = ShrakeRupley(); sr.compute(afm, level='A')
-def sc_rsa(res):
-    sc = [a for a in res if a.get_id() not in ('N','C','O','CA')] or [res['CA']]
-    return sum(a.sasa for a in sc)
 af_rsa = {r.id[1]: sum(a.sasa for a in r)/MAXSASA[one(r)] for r in afm['A']}
 # 7BR3
 x = P.get_structure('x', D+'/7BR3.cif')[0]['A']
