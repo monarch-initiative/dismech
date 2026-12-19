@@ -281,8 +281,77 @@ def test_mergeability_lost_before_publication_defers_with_the_same_reason(
     assert git(remote, "rev-parse", "refs/heads/repair-me") == head
 
 
-def test_waiting_for_mergeability_never_blocks_a_sweep_for_long():
-    """Five tries over about thirty seconds, so an hourly sweep still ends."""
+def test_the_whole_sweep_waits_less_than_the_job_timeout_allows(monkeypatch):
+    """The per-PR bound says nothing about a sweep over hundreds of candidates.
+
+    Measured on job 155654668769, a sweep leaves about 91 seconds of headroom
+    inside the 20-minute job timeout: 14m55s of it goes to the full-history
+    checkout and 3m29s to the candidate pass. Waiting per PR rather than per
+    sweep would overrun that on the second candidate.
+    """
+    slept = []
+    monkeypatch.setattr(repair.time, "sleep", slept.append)
+    monkeypatch.setattr(
+        repair,
+        "gh",
+        lambda *_: [
+            eligible("a" * 40, number=n, mergeable="UNKNOWN") for n in range(200)
+        ],
+    )
+    monkeypatch.setattr(
+        repair,
+        "current_pr",
+        lambda _repo, n: eligible("a" * 40, number=n, mergeable="UNKNOWN"),
+    )
+    monkeypatch.setattr(
+        repair, "main_sha", lambda _: pytest.fail("no merge is planned")
+    )
+    assert repair.main(["--repo", "owner/repo", "--dry-run"]) == 0
+    assert sum(slept) <= repair.SWEEP_WAIT_BUDGET
+    assert repair.SWEEP_WAIT_BUDGET < 91, "must fit the measured sweep headroom"
+
+
+def test_a_spent_wait_allowance_still_examines_every_candidate(monkeypatch):
+    """Running out of allowance must defer, never stop the sweep early."""
+    seen = []
+    monkeypatch.setattr(repair.time, "sleep", lambda _: None)
+    monkeypatch.setattr(
+        repair,
+        "gh",
+        lambda *_: [
+            eligible("a" * 40, number=n, mergeable="UNKNOWN") for n in range(25)
+        ],
+    )
+
+    def current(_repo, number):
+        seen.append(number)
+        return eligible("a" * 40, number=number, mergeable="UNKNOWN")
+
+    monkeypatch.setattr(repair, "current_pr", current)
+    assert (
+        repair.main(["--repo", "owner/repo", "--dry-run", "--max-wait-seconds", "0"])
+        == 0
+    )
+    assert sorted(set(seen)) == list(range(25))
+    assert len(seen) == 25, "with no allowance each candidate is read once and deferred"
+
+
+def test_waiting_is_never_spent_on_a_PR_refused_on_other_grounds(monkeypatch):
+    """A PR that is assigned or on a fork head should not cost 30 seconds."""
+    monkeypatch.setattr(repair.time, "sleep", lambda _: pytest.fail("waited anyway"))
+    for refusal in (
+        {"assignees": [{"login": "maintainer"}]},
+        {"isCrossRepository": True},
+    ):
+        pr = eligible("a" * 40, mergeable="UNKNOWN", **refusal)
+        monkeypatch.setattr(repair, "current_pr", lambda *_, pr=pr: pr)
+        with pytest.raises(repair.UnsafeMerge) as raised:
+            repair.settled_pr("owner/repo", 12, repair.WaitBudget(30))
+        assert str(raised.value) != repair.UNRESOLVED_MERGEABILITY
+
+
+def test_per_pr_wait_stays_within_its_own_try_limit():
+    """Five tries over about thirty seconds, bounded independently of the sweep."""
     assert repair.MERGEABILITY_TRIES == len(repair.MERGEABILITY_BACKOFF) + 1
     assert sum(repair.MERGEABILITY_BACKOFF) <= 30
 
