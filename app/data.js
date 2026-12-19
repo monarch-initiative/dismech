@@ -226686,13 +226686,27 @@ window.searchData = [
     "creation_date": "2026-08-27T04:30:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "Hallermann-Streiff syndrome is defined by seven cardinal findings - congenital cataracts, microphthalmia, a recognizable facial gestalt, sparse hair with hypotrichosis, skin atrophy, dental anomalies and short stature. It is the outlier of its nosology group in a specific and important way: it is the only ISDS group-21 row with neither an inheritance mode nor a gene printed. About 200 patients have been reported and almost all cases are sporadic, but no genetic test or biomarker exists, and the etiology of almost all cases remains unknown. Non-recurrent deleterious variants in GJA1, CHD6 and ZMPSTE24 have been noted in individuals diagnosed with HSS, none of them recurrent enough to constitute a molecular diagnosis.\nThis entry is therefore deliberately mechanism-light. The pathophysiology section is a single node recording that the mechanism is unknown, and the entry does not import a candidate gene as if it were causal. A 2026 review makes the further point that the original reports probably described patients with heterogeneous conditions - so the diagnostic category may not correspond to a single disease at all. The differential includes osteocraniostenosis, which shares skull and long-bone anomalies but is usually lethal and adds the OCS facies and splenic hypoplasia that HSS lacks.",
+    "description": "Hallermann-Streiff syndrome is defined by seven cardinal findings - congenital cataracts, microphthalmia, a recognizable facial gestalt, sparse hair with hypotrichosis, skin atrophy, dental anomalies and short stature. It is the outlier of its nosology group in a specific and important way: it is the only ISDS group-21 row with neither an inheritance mode nor a gene printed. About 200 patients have been reported and almost all cases are sporadic, but no genetic test or biomarker exists, and the etiology of almost all cases remains unknown. Non-recurrent deleterious variants in GJA1, CHD6, ZMPSTE24 and TRPM7 have been noted in individuals diagnosed with HSS, none of them recurrent enough to constitute a molecular diagnosis, and each is graded in the genetic section by what its own evidence supports: GJA1 and ZMPSTE24 are refuted as causes of HSS, and CHD6 and TRPM7 rest on single unreplicated reports.\nThe entry stays conservative about mechanism, and the unresolved etiology node still carries the clinical picture. Beside it sits a second, explicitly hypothetical arm for CHD6: one patient with a de novo p.Ile1600Met variant whose cellular consequences - lost BAF/PBAF co-remodeler recruitment, deregulated autophagy flux, residual DNA damage and a senescence-like state - were characterised in patient-derived and CRISPR-edited isogenic iPSC lines, with the co-remodeler result itself coming from separate overexpression lines. No causal edge in that chain reaches a clinical feature, because the index patient's phenotype was never published and no second CHD6 patient has been reported; two model links do attach to the facial gestalt, and each records why it cannot carry it. A second hypothesis states the field's otherwise unexamined assumption that HSS is a disorder of cranial neural crest and surface ectoderm development, with what it explains and what it does not. A 2026 review makes the further point that the original reports probably described patients with heterogeneous conditions - so the diagnostic category may not correspond to a single disease at all. The differential includes osteocraniostenosis, which shares skull and long-bone anomalies but is usually lethal and adds the OCS facies and splenic hypoplasia that HSS lacks.",
     "pathophysiology": [
-      "Unresolved Etiology"
+      "Unresolved Etiology",
+      "Candidate De Novo CHD6 p.Ile1600Met Variant",
+      "Impaired BAF/PBAF Co-Remodeler Recruitment at CHD6 Target Promoters",
+      "Deregulated Autophagy Flux",
+      "Accumulation of Unrepaired DNA Damage",
+      "Senescence-Like Cellular Phenotype"
     ],
-    "cell_types": [],
-    "cell_type_ids": [],
-    "biological_processes": [],
+    "cell_types": [
+      "induced pluripotent stem cell"
+    ],
+    "cell_type_ids": [
+      "CL:0002248"
+    ],
+    "biological_processes": [
+      "autophagic flux",
+      "DNA damage response",
+      "DNA repair",
+      "cellular senescence"
+    ],
     "phenotypes": [
       "Congenital cataracts",
       "Microphthalmia",
@@ -226747,7 +226761,12 @@ window.searchData = [
       "FREQUENT",
       "OCCASIONAL"
     ],
-    "genes": [],
+    "genes": [
+      "CHD6",
+      "GJA1",
+      "ZMPSTE24",
+      "TRPM7"
+    ],
     "treatments": [
       "Non-Invasive Ventilation for Obstructive Sleep Apnoea",
       "Anaesthetic Airway Precautions",
@@ -226758,11 +226777,11 @@ window.searchData = [
     "source_file": "Hallermann-Streiff_Syndrome.yaml",
     "page_url": "../pages/disorders/Hallermann-Streiff_Syndrome.html",
     "num_phenotypes": 13,
-    "num_pathophysiology": 1,
-    "num_genes": 0,
+    "num_pathophysiology": 6,
+    "num_genes": 4,
     "num_treatments": 3,
-    "causal_graph_edges": "16",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "27",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Hand-Foot-Genital Syndrome",
@@ -507126,6 +507145,7 @@ window.searchData = [
     "creation_date": "2025-12-04T16:57:31Z",
     "updated_date": null,
     "subtypes": [
+      "Rifampicin-resistant TB",
       "Multidrug-resistant TB"
     ],
     "description": "Tuberculosis is a contagious bacterial infection caused by Mycobacterium tuberculosis that primarily affects the lungs but can involve any organ. It spreads through airborne transmission and can exist in latent or active forms, with the active form causing characteristic symptoms including chronic cough, fever, night sweats, and weight loss.",
@@ -533426,14 +533446,14 @@ window.searchData = [
 ];
 window.searchMetrics = {
   "total_disorder_pages": 4770,
-  "total_subtypes": 5822,
-  "total_disorders_and_subtypes": 10592,
-  "total_unique_evidence_sources": 73039,
-  "total_unique_publications": 68022,
+  "total_subtypes": 5823,
+  "total_disorders_and_subtypes": 10593,
+  "total_unique_evidence_sources": 73045,
+  "total_unique_publications": 68028,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 327,
   "total_pathographs": 4766,
-  "total_unique_pathological_events": 30998,
+  "total_unique_pathological_events": 31003,
   "total_modules": 247,
   "total_research_reports": 4865,
   "total_classifications": 21,
