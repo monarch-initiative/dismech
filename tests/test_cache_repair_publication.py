@@ -289,7 +289,7 @@ def test_the_whole_sweep_waits_less_than_the_job_timeout_allows(monkeypatch):
     checkout and 3m29s to the candidate pass. Waiting per PR rather than per
     sweep would overrun that on the second candidate.
     """
-    slept = []
+    slept, reads = [], []
     monkeypatch.setattr(repair.time, "sleep", slept.append)
     monkeypatch.setattr(
         repair,
@@ -298,17 +298,22 @@ def test_the_whole_sweep_waits_less_than_the_job_timeout_allows(monkeypatch):
             eligible("a" * 40, number=n, mergeable="UNKNOWN") for n in range(200)
         ],
     )
-    monkeypatch.setattr(
-        repair,
-        "current_pr",
-        lambda _repo, n: eligible("a" * 40, number=n, mergeable="UNKNOWN"),
-    )
+
+    def current(_repo, n):
+        reads.append(n)
+        return eligible("a" * 40, number=n, mergeable="UNKNOWN")
+
+    monkeypatch.setattr(repair, "current_pr", current)
     monkeypatch.setattr(
         repair, "main_sha", lambda _: pytest.fail("no merge is planned")
     )
     assert repair.main(["--repo", "owner/repo", "--dry-run"]) == 0
     assert sum(slept) <= repair.SWEEP_WAIT_BUDGET
     assert repair.SWEEP_WAIT_BUDGET < 91, "must fit the measured sweep headroom"
+    # Sleeping is not the only cost the allowance buys: a candidate that keeps
+    # the budget alive is read MERGEABILITY_TRIES times rather than once, and
+    # each read costs about a second against the same headroom.
+    assert len(reads) <= 200 + 2 * repair.MERGEABILITY_TRIES
 
 
 def test_a_spent_wait_allowance_still_examines_every_candidate(monkeypatch):

@@ -46,6 +46,12 @@ UNRESOLVED_MERGEABILITY = "mergeability not yet computed; will retry next sweep"
 # per PR; candidates past the cap defer immediately with the same reason and are
 # reconsidered next sweep. A second priming pass would cost more than it saves,
 # because the per-PR read, not the sleep, is the dominant cost.
+#
+# The allowance buys reads as well as sleep: a candidate that keeps the budget
+# alive is read up to MERGEABILITY_TRIES times instead of once. At the default
+# that is 45s of sleep plus about 8 extra reads, roughly 53s of the 91s. Reduce
+# this before anything else if the job ever runs close to its timeout, since
+# checkout time varies between runs.
 SWEEP_WAIT_BUDGET = 45.0
 
 
