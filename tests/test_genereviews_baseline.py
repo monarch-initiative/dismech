@@ -23,6 +23,7 @@ import pytest
 from dismech.bookshelf import (
     DEFAULT_INDEX_DIR,
     MATCH_KINDS,
+    SINGLE_TOKEN_CONTAINS_MIN_LENGTH,
     SOURCE_TAGS,
     BookshelfIndex,
     Chapter,
@@ -182,9 +183,11 @@ def test_gene_related_forms_must_name_the_same_gene(index):
     ] == ["EXACT"]
 
 
-def test_single_token_and_stopword_only_names_never_contain_match(index):
+def test_short_single_token_and_stopword_only_names_never_contain_match(index):
     assert index.match("Syndrome") == []
-    assert index.match("Marfan") == []  # one token: exact only, and no exact title
+    # One short token: exact only, and there is no exact title. A long one-word
+    # name can contain-match; see the #12684 section below.
+    assert index.match("Marfan") == []
 
 
 def test_retired_chapter_is_flagged(index):
@@ -628,14 +631,23 @@ def test_online_hit_missing_from_index_returns_a_verdict(
 
 
 class _RecordingNcbiClient:
-    """Records each esearch ``term`` and answers with a canned ``esearchresult``."""
+    """Records each esearch ``term`` and answers with a canned ``esearchresult``.
 
-    def __init__(self, esearch: dict):
+    ``esummary`` is answered only when a canned record set is supplied; without
+    one, being asked for a summary means the search was not discarded when the
+    test expected it to be.
+    """
+
+    def __init__(self, esearch: dict, esummary: dict | None = None):
         self.esearch = esearch
+        self.esummary = esummary
         self.terms: list[str] = []
 
     def call(self, endpoint: str, **params: str) -> dict:
-        assert endpoint == "esearch.fcgi", "no hit, so esummary is never called"
+        if endpoint == "esummary.fcgi":
+            assert self.esummary is not None, "no hit, so esummary is never called"
+            return self.esummary
+        assert endpoint == "esearch.fcgi"
         self.terms.append(params["term"])
         return {"esearchresult": self.esearch}
 
@@ -666,6 +678,77 @@ def test_online_search_skips_a_rewritten_query(index, capsys):
     )
     assert _online(index, client).search(["mesiodens-cataract syndrome"]) == []
     assert "PubMed rewrote" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("phrase", "translation"),
+    [
+        # The case from #17228: PubMed drops the comma inside the quotes.
+        (
+            "platyspondylic skeletal dysplasia, Torrance type",
+            (
+                '"platyspondylic skeletal dysplasia torrance type"[Title] '
+                'AND "genereviews"[Book]'
+            ),
+        ),
+        # The other shapes a MONDO label takes.
+        (
+            "spastic paraplegia 4, autosomal dominant",
+            '"spastic paraplegia 4 autosomal dominant"[Title]',
+        ),
+        # A hyphen folds to a space on both sides, as it does in the index.
+        ("Alpha-Thalassemia", '"alpha thalassemia"[Title]'),
+        # No punctuation at all: unchanged behaviour.
+        ("Usher Syndrome", '"usher syndrome"[Title] AND "genereviews"[Book]'),
+    ],
+)
+def test_phrase_searched_verbatim_accepts_pubmeds_punctuation_folding(
+    phrase, translation
+):
+    """PubMed ignores punctuation inside a quoted phrase; that is not a rewrite."""
+    assert cgb.phrase_searched_verbatim(phrase, translation)
+
+
+@pytest.mark.parametrize(
+    ("phrase", "translation"),
+    [
+        # The #14213 rewrite the guard exists for: quotes gone, phrase split.
+        (
+            "mesiodens-cataract syndrome",
+            '"syndrome"[Title] AND "genereviews"[Book]',
+        ),
+        ("mesiodens-cataract syndrome", "mesiodens[All Fields] AND cataract[All Fields]"),
+        # A longer quoted phrase is not the phrase that was asked for.
+        ("Usher Syndrome", '"usher syndrome type 2"[Title]'),
+        # Nor is a shorter one.
+        ("Usher Syndrome Type 2", '"usher syndrome"[Title]'),
+    ],
+)
+def test_phrase_searched_verbatim_still_rejects_a_real_rewrite(phrase, translation):
+    assert not cgb.phrase_searched_verbatim(phrase, translation)
+
+
+def test_online_search_keeps_a_comma_bearing_name(index):
+    """A comma alone must not discard the search (#17228)."""
+    client = _RecordingNcbiClient(
+        {
+            "idlist": ["99999997"],
+            "querytranslation": '"mesiodens cataract syndrome type 2"[Title] '
+            'AND "genereviews"[Book]',
+        },
+        esummary={
+            "result": {
+                "99999997": {
+                    "title": "Mesiodens-Cataract Syndrome, Type 2.",
+                    "articleids": [
+                        {"idtype": "bookaccession", "value": "NBK999997"}
+                    ],
+                }
+            }
+        },
+    )
+    found = _online(index, client).search(["mesiodens-cataract syndrome, type 2"])
+    assert [(m.chapter.pmid, m.kind) for m in found] == [("99999997", "ONLINE")]
 
 
 def test_online_hit_ranks_after_index_title_matches(tmp_path, index):
@@ -842,6 +925,96 @@ def test_committed_index_reads_the_gene_suffix_titles():
         assert suffixed.get(pmid) == gene
     # "Udd Distal Myopathy – Tibial Muscular Dystrophy" carries no gene.
     assert "20301498" not in suffixed
+
+
+# -- one-word names, and a disease word before -Related (#12684) ---------------
+
+
+@pytest.fixture
+def related_index() -> BookshelfIndex:
+    idx = BookshelfIndex()
+    for chapter in [
+        _chapter(
+            "genereviews",
+            "27336129",
+            "NBK368475",
+            "Nephronophthisis-Related Ciliopathies.",
+        ),
+        _chapter("genereviews", "20301380", "NBK1201", "NF2-Related Schwannomatosis."),
+        _chapter(
+            "genereviews",
+            "20301706",
+            "NBK1534",
+            "6q24-Related Transient Neonatal Diabetes Mellitus.",
+        ),
+        _chapter("genereviews", "20301578", "NBK1404", "Hemophilia A."),
+        _chapter("genereviews", "20301562", "NBK1388", "Familial Hemiplegic Migraine."),
+        _chapter(
+            "statpearls",
+            "30855843",
+            "NBK538255",
+            "Infection-Related Glomerulonephritis.",
+        ),
+    ]:
+        idx.add(chapter)
+    idx.snapshot_date = "2026-09-10"
+    return idx
+
+
+def test_long_one_word_name_is_a_containment_candidate(related_index):
+    # Before #12684 a one-word name could only ever match exactly, so the
+    # Nephronophthisis entry got NO_CHAPTER although its chapter is indexed.
+    assert [
+        (m.kind, m.chapter.pmid) for m in related_index.match("Nephronophthisis")
+    ] == [("CONTAINS", "27336129")]
+    assert [(m.kind, m.chapter.pmid) for m in related_index.match("Hemophilia")] == [
+        ("CONTAINS", "20301578")
+    ]
+
+
+def test_short_one_word_name_still_does_not_contain_match(related_index):
+    assert len("Migraine") < SINGLE_TOKEN_CONTAINS_MIN_LENGTH
+    assert related_index.match("Migraine") == []
+
+
+def test_disease_word_before_related_is_kept(related_index):
+    # Dropping "Nephronophthisis" would index the chapter as the exact title of
+    # an entry named "Ciliopathies", and so gate it as UNTAGGED_CHAPTER.
+    assert [m.kind for m in related_index.match("Ciliopathies")] == ["CONTAINS"]
+    assert [
+        m.kind
+        for m in related_index.match("Glomerulonephritis", sources=["statpearls"])
+    ] == ["CONTAINS"]
+
+
+def test_gene_or_band_before_related_is_still_dropped(related_index):
+    assert [m.kind for m in related_index.match("Schwannomatosis")] == ["EXACT"]
+    assert [
+        m.kind for m in related_index.match("Transient Neonatal Diabetes Mellitus")
+    ] == ["EXACT"]
+
+
+def test_one_word_entry_gets_a_candidate_not_a_gap(tmp_path, related_index):
+    report = _assess(tmp_path, related_index, _entry("Nephronophthisis"))
+    gr = report.sources["genereviews"]
+    assert gr.verdict == "CANDIDATE_CHAPTER"
+    assert [(r.pmid, r.kind) for r in gr.chapters] == [("27336129", "CONTAINS")]
+    assert not report.gating
+
+
+def test_broader_entry_is_not_gated_by_a_disease_scoped_chapter(
+    tmp_path, related_index
+):
+    report = _assess(tmp_path, related_index, _entry("Ciliopathies"))
+    assert report.sources["genereviews"].verdict == "CANDIDATE_CHAPTER"
+    assert not report.gating
+
+
+def test_committed_index_finds_the_nephronophthisis_chapter():
+    idx = BookshelfIndex.load(DEFAULT_INDEX_DIR, sources=["genereviews"])
+    hits = {m.chapter.pmid: m.kind for m in idx.match("Nephronophthisis")}
+    assert hits.get("27336129") == "CONTAINS"
+    assert "EXACT" not in {m.kind for m in idx.match("Ciliopathies")}
 
 
 # -- entries with no synonyms (#12075) ----------------------------------------

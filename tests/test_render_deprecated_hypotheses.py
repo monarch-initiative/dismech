@@ -97,8 +97,9 @@ def test_live_hypothesis_has_no_overturned_callout(tmp_path: Path) -> None:
     """The callout must be scoped to DEPRECATED, not shown on every hypothesis."""
     html = _render(tmp_path)
 
-    # One occurrence is the CSS rule; the callout itself adds exactly one more.
-    assert html.count("hypothesis-overturned-title") == 2
+    # Styles live in the shared external stylesheet, so only the DEPRECATED
+    # callout itself renders the class in the HTML.
+    assert html.count("hypothesis-overturned-title") == 1
 
 
 def test_hypothesis_evidence_balance_is_rendered(tmp_path: Path) -> None:
