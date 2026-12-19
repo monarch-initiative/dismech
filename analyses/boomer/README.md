@@ -15,6 +15,11 @@ source corrections, the pending TPMT correction, explicitly qualified FOXE3
 grounding, and Waldenström susceptibility-series scope. They separate applied
 curation, corrected source mappings, and sensitivity experiments.
 
+[Mapping follow-up to merged phenotype curation](phenotype-series-mapping/README.md)
+checks SCID, Alport and D-2-HGA across six resources. It corrects SCID series
+scope, records a stale IL7R/CD45 definition, and distinguishes Alport concept
+ambiguity from the consistent D-2-HGA control.
+
 dismech grounds its entries in MONDO, and separately asserts its own hierarchy
 through `has_subtypes` and `kb/groupings/`. Those are independent claims, and
 they can disagree. Nothing in the validation stack checks that they don't:
@@ -535,3 +540,9 @@ tracks the applied Gorlin and PRAAS mapping moves, the acknowledged but unapplie
 TPMT qualifier request, and the unfiled anterior-segment ICD-11 proposal.
 Records include current source checks and separate request/adoption states;
 historical solver artifacts retain their original inputs and probabilities.
+
+The [three PS boundary cases](omimps-boundaries/README.md) compare Li-Fraumeni,
+infantile hypercalcemia and fetal/neonatal alloimmune thrombocytopenia across
+MONDO, OMIM, DOID, Orphanet, ICD-10-CM and ICD-11 Foundation. They distinguish
+missing disease curation from missing subtype bindings and stale crosswalks,
+and record unfiled CHEK2-mapping and FNAIT-inheritance proposals.

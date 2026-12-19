@@ -23,6 +23,7 @@ diseases:
   - Fanconi_Anemia
   - Intellectual_Disability_X-linked_102
   - Li-Fraumeni_Syndrome
+  - Megalencephaly-polydactyly_Syndrome
   - Neurofibromatosis_Type_1
   - Noonan_Syndrome
   - Simpson-Golabi-Behmel_Syndrome_Type_1
@@ -77,7 +78,7 @@ phenotypes:
 
 ## Overview
 
-This project tracks the curation of `Neuroblastoma` and the 21 entries around
+This project tracks the curation of `Neuroblastoma` and the 22 entries around
 it. It is the neuroblastoma part of the childhood-cancer work in
 [`CHILDHOOD_CANCER.md`](CHILDHOOD_CANCER.md) and of the Tier 4 and Tier 13
 rows of [`CANCER.md`](CANCER.md). Individual changes are tracked in
@@ -93,7 +94,7 @@ The family follows the cancer granularity ladder in design decisions §3a
 | Histologic entity | Neuroblastoma (the Schwannian stroma-poor category of the International Neuroblastoma Pathology Classification), ganglioneuroblastoma, ganglioneuroma | Three entries, `Neuroblastoma` (`MONDO:0005072`), `Ganglioneuroblastoma` (`MONDO:0005035`) and `Ganglioneuroma` (`MONDO:0005033`), collected in `Peripheral_Neuroblastic_Tumors` |
 | Biomarker or risk stratum | MYCN-amplified and high-risk neuroblastoma | `has_subtypes` on `Neuroblastoma`, beside the adrenal gland subclass (`MONDO:0006076`) |
 | Stage | INRGSS L1, L2, M and MS | `stages:` on `Neuroblastoma`; relapsed or refractory disease is a `progression:` phase, not an entry |
-| Germline predisposition | ALK- and PHOX2B-related susceptibility, and twelve syndromes with a raised neuroblastoma risk | Separate entries, collected in `Neuroblastoma_Predisposition_Syndromes` |
+| Germline predisposition | ALK- and PHOX2B-related susceptibility, and thirteen syndromes that predispose to neuroblastic tumours | Separate entries, collected in `Neuroblastoma_Predisposition_Syndromes` |
 | Mechanism | Proliferative signalling, evasion of growth suppressors, replicative immortality, invasion and metastasis | `conforms_to` from `Neuroblastoma` nodes to the four hallmark modules of those names; no mechanism is an entry |
 
 `Neuroblastoma`'s MONDO and NCIT classes also contain tumours the entry does not
@@ -106,7 +107,7 @@ carry the full scope statement.
 | Group | Entries | How the KB links them |
 |---|---|---|
 | Peripheral neuroblastic tumours | `Neuroblastoma`, `Ganglioneuroblastoma`, `Ganglioneuroma` | `Peripheral_Neuroblastic_Tumors` |
-| Germline predisposition | `ALK-Related_Neuroblastic_Tumor_Susceptibility` (`MONDO:0013083`), `PHOX2B-Related_Neuroblastic_Tumor_Susceptibility` (`MONDO:0700041`), `BARD1-related_Cancer_Predisposition`, `Beckwith-Wiedemann_Syndrome`, `Congenital_Central_Hypoventilation_Syndrome`, `Costello_Syndrome`, `Fanconi_Anemia`, `Intellectual_Disability_X-linked_102`, `Li-Fraumeni_Syndrome`, `Neurofibromatosis_Type_1`, `Noonan_Syndrome`, `Simpson-Golabi-Behmel_Syndrome_Type_1`, `Sotos_Syndrome`, `Weaver_Syndrome` | `Neuroblastoma_Predisposition_Syndromes` |
+| Germline predisposition | `ALK-Related_Neuroblastic_Tumor_Susceptibility` (`MONDO:0013083`), `PHOX2B-Related_Neuroblastic_Tumor_Susceptibility` (`MONDO:0700041`), `BARD1-related_Cancer_Predisposition`, `Beckwith-Wiedemann_Syndrome`, `Congenital_Central_Hypoventilation_Syndrome`, `Costello_Syndrome`, `Fanconi_Anemia`, `Intellectual_Disability_X-linked_102`, `Li-Fraumeni_Syndrome`, `Megalencephaly-polydactyly_Syndrome`, `Neurofibromatosis_Type_1`, `Noonan_Syndrome`, `Simpson-Golabi-Behmel_Syndrome_Type_1`, `Sotos_Syndrome`, `Weaver_Syndrome` | `Neuroblastoma_Predisposition_Syndromes` |
 | Paraneoplastic | `Opsoclonus_Myoclonus_Syndrome`, `Paraneoplastic_Neurological_Syndromes` | `Paraneoplastic_Neurological_Syndromes` carries a pointer subtype with `curated_in: Opsoclonus_Myoclonus_Syndrome`; `Neuroblastoma` has an opsoclonus-myoclonus phenotype |
 | Same name, different tumour | `Olfactory_Neuroblastoma`, `CNS_Neuroblastoma_FOXR2-Activated` | Each carries a `Neuroblastoma` differential-diagnosis row, and `Neuroblastoma`'s scope note excludes both |
 | Shared lineage | `Pheochromocytoma_Paraganglioma` | Composite pheochromocytoma and paraganglioma subtypes, whose second component is usually a ganglioneuroma, and a differential-diagnosis row in each direction with `Neuroblastoma` |
@@ -132,6 +133,7 @@ and can be found by its id.
 | `ALK-Related_Neuroblastic_Tumor_Susceptibility` | `alk_nbts_surveillance_upper_age_bound` | Knowledge gap | Does a germline carrier's risk of a new tumour end in late childhood, as the surveillance protocol assumes, or continue into adult life? |
 | `ALK-Related_Neuroblastic_Tumor_Susceptibility` | `alk_nbts_models_engineer_away_penetrance` | Human-model mismatch | Animal models reach far higher penetrance than the human carrier state: do they say anything about risk, as opposed to tumour formation after a second hit? |
 | `BARD1-related_Cancer_Predisposition` | `bard1_neuroblastoma_common_vs_rare` | Knowledge gap | How large is a heterozygous carrier's neuroblastoma risk, and should carriers be surveilled? |
+| `Megalencephaly-polydactyly_Syndrome` | `mps_neuroblastoma_risk` | Knowledge gap | What is the neuroblastoma risk with a germline stabilizing MYCN variant, and should affected infants receive tumor surveillance? |
 | `Weaver_Syndrome` | `weaver_neuroblastoma_mechanistic_bridge` | Knowledge gap | By what mechanism does a germline EZH2 variant raise neuroblastoma frequency? |
 | `Opsoclonus_Myoclonus_Syndrome` | `oms_antigen_unknown` | Knowledge gap | What is the antigen of the intrathecal humoral response, and is the driving process humoral at all? |
 | `Paraneoplastic_Neurological_Syndromes` | `pns_omas_humoral_versus_t_cell_effector` | Knowledge gap | In neuroblastoma-associated opsoclonus-myoclonus-ataxia, is the injuring arm humoral or T-cell mediated? |
@@ -158,7 +160,8 @@ and can be found by its id.
 ## What the audits say
 
 Measured on 2026-11-05 at `199eb7af890`. Re-run the commands below rather than
-trusting these figures once the entries change.
+trusting these figures once the entries change. `Megalencephaly-polydactyly_Syndrome`
+joined the project after this measurement and is not in these figures.
 
 - **Phenotypes wired to a mechanism.** 386 of the 503 phenotype nodes across
   the 22 entries have a causal in-edge, counted the way

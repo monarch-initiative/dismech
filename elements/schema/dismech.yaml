@@ -610,6 +610,36 @@ enums:
         text: UNKNOWN
         description: Directness has not yet been assessed
         title: Unknown
+  FullTextRequestReason:
+    name: FullTextRequestReason
+    definition_uri: https://w3id.org/monarch-initiative/dismech/FullTextRequestReason
+    description: What a full-text request needs the full text for.
+    from_schema: https://w3id.org/monarch-initiative/dismech
+    permissible_values:
+      VERIFY_SNIPPET_IN_CONTEXT:
+        text: VERIFY_SNIPPET_IN_CONTEXT
+        description: Read the snippet in context, to confirm it says what the claim
+          needs.
+      FIND_SUPPORT:
+        text: FIND_SUPPORT
+        description: Find a quote that supports the claim, which the abstract lacks.
+      CHECK_FIGURES_TABLES:
+        text: CHECK_FIGURES_TABLES
+        description: Check a figure or table that the claim rests on.
+  FullTextRequestStatus:
+    name: FullTextRequestStatus
+    definition_uri: https://w3id.org/monarch-initiative/dismech/FullTextRequestStatus
+    description: 'Where a full-text request stands. There is no RESOLVED: a request
+      is resolved when its snippet validates against cached full text or a signed
+      excerpt, which is worked out, not stored.'
+    from_schema: https://w3id.org/monarch-initiative/dismech
+    permissible_values:
+      OPEN:
+        text: OPEN
+        description: Waiting for someone with the full text.
+      UNOBTAINABLE:
+        text: UNOBTAINABLE
+        description: No one can get the full text. Not retried.
   QuoteRoleEnum:
     name: QuoteRoleEnum
     definition_uri: https://w3id.org/monarch-initiative/dismech/QuoteRoleEnum
@@ -10494,6 +10524,19 @@ slots:
     domain_of:
     - EvidenceItem
     range: string
+  full_text_request:
+    name: full_text_request
+    definition_uri: https://w3id.org/monarch-initiative/dismech/full_text_request
+    description: Set when the claim needs someone with the full text to check it.
+      See `just full-text-requests`.
+    from_schema: https://w3id.org/monarch-initiative/dismech
+    slot_uri: dismech:full_text_request
+    owner: EvidenceItem
+    domain_of:
+    - EvidenceItem
+    range: FullTextRequest
+    inlined: true
+    inlined_as_list: true
   reference_title:
     name: reference_title
     definition_uri: https://w3id.org/monarch-initiative/dismech/reference_title
@@ -15593,6 +15636,24 @@ slots:
     multivalued: true
     inlined: true
     inlined_as_list: true
+  model_mappings:
+    name: model_mappings
+    definition_uri: https://w3id.org/monarch-initiative/dismech/model_mappings
+    description: 'The record for this same animal model in a model organism database:
+      an MGI genotype, a ZFIN fish, or an RGD strain, i.e. the record the database
+      attaches its own disease-model assertion to. One DisMech model can map to several
+      records (a line studied as hemizygous males and heterozygous females is two
+      MGI genotypes), so the slot is multivalued and each mapping says which way the
+      granularity runs. See issue #15395.'
+    from_schema: https://w3id.org/monarch-initiative/dismech
+    slot_uri: dismech:model_mappings
+    owner: AnimalModel
+    domain_of:
+    - AnimalModel
+    range: AnimalModelMapping
+    multivalued: true
+    inlined: true
+    inlined_as_list: true
   mapping_predicate:
     name: mapping_predicate
     definition_uri: https://w3id.org/monarch-initiative/dismech/mapping_predicate
@@ -16865,6 +16926,63 @@ slots:
     domain_of:
     - GeneSetAssociation
     range: string
+  fullTextRequest__reason:
+    name: fullTextRequest__reason
+    description: What the full text is needed for.
+    from_schema: https://w3id.org/monarch-initiative/dismech
+    slot_uri: dismech:reason
+    alias: reason
+    owner: FullTextRequest
+    domain_of:
+    - FullTextRequest
+    range: FullTextRequestReason
+    required: true
+  fullTextRequest__note:
+    name: fullTextRequest__note
+    description: What to look for, in a sentence.
+    from_schema: https://w3id.org/monarch-initiative/dismech
+    slot_uri: dismech:note
+    alias: note
+    owner: FullTextRequest
+    domain_of:
+    - FullTextRequest
+    range: string
+  fullTextRequest__requested_by:
+    name: fullTextRequest__requested_by
+    description: GitHub login of the person, or harness name of the agent, who asked.
+    from_schema: https://w3id.org/monarch-initiative/dismech
+    slot_uri: dismech:requested_by
+    alias: requested_by
+    owner: FullTextRequest
+    domain_of:
+    - FullTextRequest
+    range: string
+  fullTextRequest__claims_to_check:
+    name: fullTextRequest__claims_to_check
+    description: Specific claims the curator or agent with the full text should check
+      against it, one per entry. Each is a target for an excerpt.
+    examples:
+    - value: Growth hormone deficiency affects about half of the children in the NCI
+        cohort.
+    from_schema: https://w3id.org/monarch-initiative/dismech
+    slot_uri: dismech:claims_to_check
+    alias: claims_to_check
+    owner: FullTextRequest
+    domain_of:
+    - FullTextRequest
+    range: string
+    multivalued: true
+  fullTextRequest__status:
+    name: fullTextRequest__status
+    description: OPEN, or UNOBTAINABLE once no one can get the full text, so it is
+      not retried. Absent means OPEN.
+    from_schema: https://w3id.org/monarch-initiative/dismech
+    slot_uri: dismech:status
+    alias: status
+    owner: FullTextRequest
+    domain_of:
+    - FullTextRequest
+    range: FullTextRequestStatus
   geneClassification__values:
     name: geneClassification__values
     description: Classification values this gene carries in the collection's system,
@@ -21210,6 +21328,95 @@ slots:
     usage_slot_name: mapping_justification
     range: string
     required: true
+  ModelOrganismGenotypeTerm_id:
+    name: ModelOrganismGenotypeTerm_id
+    definition_uri: https://w3id.org/monarch-initiative/dismech/id
+    description: Ontology term identifier (CURIE)
+    from_schema: https://w3id.org/monarch-initiative/dismech
+    is_a: id
+    domain: ModelOrganismGenotypeTerm
+    slot_uri: dismech:id
+    identifier: true
+    alias: id
+    owner: ModelOrganismGenotypeTerm
+    domain_of:
+    - ModelOrganismGenotypeTerm
+    is_usage_slot: true
+    usage_slot_name: id
+    range: uriorcurie
+    required: true
+    pattern: ^(MGI:[0-9]+|ZFIN:ZDB-FISH-[0-9]{6}-[0-9]+|RGD:[0-9]+)$
+  AnimalModelMapping_term:
+    name: AnimalModelMapping_term
+    definition_uri: https://w3id.org/monarch-initiative/dismech/term
+    description: The database record, with its label normalized as `just check-model-mappings`
+      documents (markup reduced to angle brackets, the background strain dropped).
+    from_schema: https://w3id.org/monarch-initiative/dismech
+    is_a: TermMapping_term
+    domain: AnimalModelMapping
+    slot_uri: dismech:term
+    alias: term
+    owner: AnimalModelMapping
+    domain_of:
+    - AnimalModelMapping
+    is_usage_slot: true
+    usage_slot_name: term
+    range: ModelOrganismGenotypeTerm
+    required: true
+    recommended: true
+    inlined: true
+    inlined_as_list: false
+  AnimalModelMapping_mapping_predicate:
+    name: AnimalModelMapping_mapping_predicate
+    definition_uri: https://w3id.org/monarch-initiative/dismech/mapping_predicate
+    description: skos:exactMatch, skos:narrowMatch, skos:broadMatch or skos:relatedMatch,
+      read as "<this DisMech model> <predicate> <the database record>".
+    from_schema: https://w3id.org/monarch-initiative/dismech
+    is_a: TermMapping_mapping_predicate
+    domain: AnimalModelMapping
+    slot_uri: dismech:mapping_predicate
+    alias: mapping_predicate
+    owner: AnimalModelMapping
+    domain_of:
+    - AnimalModelMapping
+    is_usage_slot: true
+    usage_slot_name: mapping_predicate
+    range: uriorcurie
+    required: true
+  AnimalModelMapping_mapping_source:
+    name: AnimalModelMapping_mapping_source
+    definition_uri: https://w3id.org/monarch-initiative/dismech/mapping_source
+    description: 'What establishes the correspondence: the publication both records
+      cite (PMID:...), or the database allele record whose description names the same
+      variant (e.g. MGI:7867540).'
+    from_schema: https://w3id.org/monarch-initiative/dismech
+    is_a: mapping_source
+    domain: AnimalModelMapping
+    slot_uri: dismech:mapping_source
+    alias: mapping_source
+    owner: AnimalModelMapping
+    domain_of:
+    - AnimalModelMapping
+    is_usage_slot: true
+    usage_slot_name: mapping_source
+    range: string
+  AnimalModelMapping_mapping_justification:
+    name: AnimalModelMapping_mapping_justification
+    definition_uri: https://w3id.org/monarch-initiative/dismech/mapping_justification
+    description: 'What was compared and found to agree or differ: allele, zygosity,
+      sex, conditional driver, and the shared paper where there is one.'
+    from_schema: https://w3id.org/monarch-initiative/dismech
+    is_a: mapping_justification
+    domain: AnimalModelMapping
+    slot_uri: dismech:mapping_justification
+    alias: mapping_justification
+    owner: AnimalModelMapping
+    domain_of:
+    - AnimalModelMapping
+    is_usage_slot: true
+    usage_slot_name: mapping_justification
+    range: string
+    required: true
   MappingConsistency_reference:
     name: MappingConsistency_reference
     definition_uri: https://w3id.org/monarch-initiative/dismech/reference
@@ -23596,7 +23803,51 @@ classes:
     - snippet
     - explanation
     - images
+    - full_text_request
     class_uri: dismech:EvidenceItem
+  FullTextRequest:
+    name: FullTextRequest
+    definition_uri: https://w3id.org/monarch-initiative/dismech/FullTextRequest
+    description: 'A request for someone with the full text to check this evidence.
+      Only the request is stored. Whether the full text is available is never written
+      here: it is worked out from the reference''s entry in references_cache/ when
+      pages render and when `just full-text-requests` runs. A request is resolved
+      when its snippet validates against cached full text or a signed excerpt; that
+      is worked out too, never stored, and the request is then removed.'
+    from_schema: https://w3id.org/monarch-initiative/dismech
+    slots:
+    - fullTextRequest__reason
+    - fullTextRequest__note
+    - fullTextRequest__requested_by
+    - fullTextRequest__claims_to_check
+    - fullTextRequest__status
+    attributes:
+      reason:
+        name: reason
+        description: What the full text is needed for.
+        range: FullTextRequestReason
+        required: true
+      note:
+        name: note
+        description: What to look for, in a sentence.
+      requested_by:
+        name: requested_by
+        description: GitHub login of the person, or harness name of the agent, who
+          asked.
+      claims_to_check:
+        name: claims_to_check
+        description: Specific claims the curator or agent with the full text should
+          check against it, one per entry. Each is a target for an excerpt.
+        examples:
+        - value: Growth hormone deficiency affects about half of the children in the
+            NCI cohort.
+        multivalued: true
+      status:
+        name: status
+        description: OPEN, or UNOBTAINABLE once no one can get the full text, so it
+          is not retried. Absent means OPEN.
+        range: FullTextRequestStatus
+    class_uri: dismech:FullTextRequest
   CausalEdge:
     name: CausalEdge
     definition_uri: https://w3id.org/monarch-initiative/dismech/CausalEdge
@@ -24923,6 +25174,7 @@ classes:
     - AnimalModel_publication
     - associated_phenotypes
     - AnimalModel_modeled_mechanisms
+    - model_mappings
     - evidence
     - notes
     - animalModel__name
@@ -25953,6 +26205,73 @@ classes:
         name: mapping_justification
         required: true
     class_uri: dismech:OMIMPSMapping
+  ModelOrganismGenotypeTerm:
+    name: ModelOrganismGenotypeTerm
+    definition_uri: https://w3id.org/monarch-initiative/dismech/ModelOrganismGenotypeTerm
+    description: 'A Term whose id is a model organism database record for a whole-organism
+      model: an MGI genotype, a ZFIN fish (ZDB-FISH-...), or an RGD strain. These
+      are the records the Alliance of Genome Resources calls affected genomic models.
+      MGI and RGD use one ID space for genes and for genotypes/strains, so the pattern
+      cannot tell `MGI:1097716` (the Arx gene) from `MGI:3844352` (an Arx genotype);
+      `just check-model-mappings` checks the record type against a committed cache
+      instead.'
+    from_schema: https://w3id.org/monarch-initiative/dismech
+    is_a: Term
+    slots:
+    - label
+    - ModelOrganismGenotypeTerm_id
+    slot_usage:
+      id:
+        name: id
+        pattern: ^(MGI:[0-9]+|ZFIN:ZDB-FISH-[0-9]{6}-[0-9]+|RGD:[0-9]+)$
+    class_uri: dismech:ModelOrganismGenotypeTerm
+  AnimalModelMapping:
+    name: AnimalModelMapping
+    definition_uri: https://w3id.org/monarch-initiative/dismech/AnimalModelMapping
+    description: A curated link from a DisMech animal model to the record for the
+      same model, or a narrower or related one, in a model organism database.
+    comments:
+    - mapping_predicate is skos:exactMatch when the DisMech model is that genotype
+      (same alleles, same zygosity); skos:narrowMatch when the database record is
+      one genotype of a broader DisMech model (a line reported for both sexes, or
+      across zygosities); skos:broadMatch when the DisMech model is the narrower one;
+      skos:relatedMatch when the two share gene and disease but differ in allele or
+      zygosity and the curator still judges the link useful. closeMatch is not used.
+    - 'Confirm a mapping by reading the database''s allele and genotype record against
+      the DisMech model and its evidence. A candidate pair from monarch-animal-models
+      is a lead, not a mapping: it pairs records by shared gene and disease, which
+      also pairs different alleles.'
+    from_schema: https://w3id.org/monarch-initiative/dismech
+    is_a: TermMapping
+    slots:
+    - consistency
+    - tracked_issues
+    - notes
+    - AnimalModelMapping_term
+    - AnimalModelMapping_mapping_predicate
+    - AnimalModelMapping_mapping_source
+    - AnimalModelMapping_mapping_justification
+    slot_usage:
+      term:
+        name: term
+        description: The database record, with its label normalized as `just check-model-mappings`
+          documents (markup reduced to angle brackets, the background strain dropped).
+        range: ModelOrganismGenotypeTerm
+      mapping_predicate:
+        name: mapping_predicate
+        description: skos:exactMatch, skos:narrowMatch, skos:broadMatch or skos:relatedMatch,
+          read as "<this DisMech model> <predicate> <the database record>".
+      mapping_source:
+        name: mapping_source
+        description: 'What establishes the correspondence: the publication both records
+          cite (PMID:...), or the database allele record whose description names the
+          same variant (e.g. MGI:7867540).'
+      mapping_justification:
+        name: mapping_justification
+        description: 'What was compared and found to agree or differ: allele, zygosity,
+          sex, conditional driver, and the shared paper where there is one.'
+        required: true
+    class_uri: dismech:AnimalModelMapping
   MappingConsistency:
     name: MappingConsistency
     definition_uri: https://w3id.org/monarch-initiative/dismech/MappingConsistency
@@ -26451,6 +26770,6 @@ classes:
 metamodel_version: 1.7.0
 source_file: dismech.yaml
 source_file_date: '2025-01-01T00:00:00'
-source_file_size: 425972
+source_file_size: 431760
 generation_date: '2025-01-01T00:00:00'
 
