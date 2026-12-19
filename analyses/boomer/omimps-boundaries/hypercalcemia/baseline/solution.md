@@ -1,0 +1,18 @@
+
+ ## OMIMPS:143880 baseline
+ * 705 combinations
+ * 320 satisfiable combinations
+ * 1.0 proportion of combinations explored
+ * 0.9 confidence
+ * 0.535881988266 prior probability
+ * 0.650144966049 posterior probability
+Grounding:
+ * True dismech:Infantile_Hypercalcemia (Infantile Hypercalcemia) ≡ MONDO:0000212 (hypercalcemia, infantile) :: prior: 0.9 posterior: 0.988171064604
+ * True dismech:Infantile_Hypercalcemia#CYP24A1-associated infantile hypercalcemia (CYP24A1-associated infantile hypercalcemia) ≡ MONDO:0020739 (hypercalcemia, infantile, 1) :: prior: 0.9 posterior: 0.9
+ * True dismech:Infantile_Hypercalcemia#SLC34A1-associated infantile hypercalcemia (SLC34A1-associated infantile hypercalcemia) ≡ MONDO:0014851 (hypercalcemia, infantile, 2) :: prior: 0.9 posterior: 0.9
+ * True dismech:Infantile_Hypercalcemia (Infantile Hypercalcemia) ≡ OMIMPS:143880 (Hypercalcemia, infantile) :: prior: 0.95 posterior: 0.991204124962
+ * True MONDO:0000212 (hypercalcemia, infantile) ≡ OMIMPS:143880 (Hypercalcemia, infantile) :: prior: 0.95 posterior: 0.991204124962
+ * True MONDO:0014851 (hypercalcemia, infantile, 2) ≡ OMIM:616963 (hypercalcemia, infantile, 2) :: prior: 0.95 posterior: 0.95
+ * True MONDO:0020739 (hypercalcemia, infantile, 1) ≡ OMIM:143880 (hypercalcemia, infantile, 1) :: prior: 0.95 posterior: 0.95
+ * True MONDO:0020739 (hypercalcemia, infantile, 1) ≡ DOID:0061136 (infantile hypercalcemia 1) :: prior: 0.95 posterior: 0.95
+ * True MONDO:0014851 (hypercalcemia, infantile, 2) ≡ DOID:0061135 (infantile hypercalcemia 2) :: prior: 0.95 posterior: 0.95

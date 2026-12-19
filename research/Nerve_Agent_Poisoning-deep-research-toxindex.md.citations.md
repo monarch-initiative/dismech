@@ -1,0 +1,23 @@
+# Citations for Research Query
+
+**Query:** Nerve Agent Poisoning pathophysiology
+**Provider:** toxindex
+**Generated:** 2026-12-10T15:39:12.486234
+
+1. Peter Ray Chai (2017). Toxic chemical weapons of assassination and warfare: nerve agents VX and sarin. Toxicology Communications. PMID:29974075 | PMCID:PMC6027656 | DOI:10.1080/24734306.2017.1373503 | OpenAlex:W2750614352 | https://doi.org/10.1080/24734306.2017.1373503
+2. Giuseppe Magro (2026). Seizure and Status Epilepticus in Human Organophosphate Poisoning: A Narrative Review. Neurology International. PMID:42042752 | PMCID:PMC13118794 | DOI:10.3390/neurolint18040065 | OpenAlex:W7143438469 | https://doi.org/10.3390/neurolint18040065
+3. Pradeepa Jayawardane (2012). Electrophysiological correlates of respiratory failure in acute organophosphate poisoning: Evidence for differential roles of muscarinic and nicotinic stimulation. Clinical Toxicology. PMID:22455356 | PMCID:PMC3357897 | DOI:10.3109/15563650.2012.670875 | OpenAlex:W2143486809 | https://doi.org/10.3109/15563650.2012.670875
+4. Pirthvi Raj Giyanwani (2017). Respiratory Failure Following Organophosphate Poisoning: A Literature Review. Cureus. PMID:29142799 | PMCID:PMC5669523 | DOI:10.7759/cureus.1651 | OpenAlex:W2750630051 | https://doi.org/10.7759/cureus.1651
+5. Arik Eisenkraft (2016). The possible role of intravenous lipid emulsion in the treatment of chemical warfare agent poisoning. Toxicology Reports. PMID:28959540 | PMCID:PMC5615427 | DOI:10.1016/j.toxrep.2015.12.007 | OpenAlex:W2293724941 | https://doi.org/10.1016/j.toxrep.2015.12.007
+6. Lekhansh Shukla (2019). Poisoning with Drugs of Abuse: Identification and Management. Indian Journal of Critical Care Medicine. PMID:32021008 | PMCID:PMC6996663 | DOI:10.5005/jp-journals-10071-23309 | OpenAlex:W3001598748 | https://doi.org/10.5005/jp-journals-10071-23309
+7. Manikanta Nelakuditi (2024). A Narrative Review on Magnesium Sulfate as a Game Changer in Reducing ICU Stays in Organophosphate Poisoning Cases. Cureus. PMID:39188488 | PMCID:PMC11345587 | DOI:10.7759/cureus.65481 | OpenAlex:W4401052063 | https://doi.org/10.7759/cureus.65481
+8. Phillip R. Pittman (2012). Advances in Development of Countermeasures for Potential Biothreat Agents. Advances in Preventive Medicine. PMID:22844604 | PMCID:PMC3403516 | DOI:10.1155/2012/570246 | OpenAlex:W1981161073 | https://doi.org/10.1155/2012/570246
+9. J. Hernandez-Vaquero (2025). Hemoadsorption: a new tool in neurotoxic poisoning. Frontiers in Nephrology. PMID:41211333 | PMCID:PMC12588860 | DOI:10.3389/fneph.2025.1647025 | OpenAlex:W4415455337 | https://doi.org/10.3389/fneph.2025.1647025
+10. Nancy B. Munro (1994). Toxicity of the Organophosphate Chemical Warfare Agents GA, GB, and VX: Implications for Public Protection. Environmental Health Perspectives. PMID:9719666 | PMCID:PMC1567233 | DOI:10.1289/ehp.9410218 | OpenAlex:W1996768706 | https://doi.org/10.1289/ehp.9410218
+11. Heather McLellan (2023). ENC(C) Review Questions - Spring 2023. Canadian Journal of Emergency Nursing. DOI:10.29173/cjen213 | OpenAlex:W4384154517 | https://doi.org/10.29173/cjen213
+12. Syed M. Nurulain (2013). Antioxidants in Organophosphorus Compounds Poisoning. Archives of Industrial Hygiene and Toxicology. PMID:23740557 | DOI:10.2478/10004-1254-64-2013-2294 | OpenAlex:W2001920193 | https://doi.org/10.2478/10004-1254-64-2013-2294
+13. Jiřı́ Kassa (2000). Long Term Alteration of Immune Functions Following Low Level Exposure to Sarin in Rats. Acta Medica (Hradec Kralove Czech Republic). PMID:11089276 | DOI:10.14712/18059694.2019.119 | OpenAlex:W2299062023 | https://doi.org/10.14712/18059694.2019.119
+14. Ehab Said Aki (2025). Toxicology in Emergency Medicine. IntechOpen eBooks. DOI:10.5772/intechopen.1010983 | OpenAlex:W4412202337 | https://doi.org/10.5772/intechopen.1010983
+15. Niko Amend (2020). A case report of cholinesterase inhibitor poisoning: cholinesterase activities and analytical methods for diagnosis and clinical decision making. Archives of Toxicology. PMID:32303803 | PMCID:PMC7303096 | DOI:10.1007/s00204-020-02741-2 | OpenAlex:W3016477484 | https://doi.org/10.1007/s00204-020-02741-2
+16. Utkarsh Pradeep (2024). The Role of Neutrophil-to-Lymphocyte Ratio in Predicting Outcomes of Acute Organophosphorus Poisoning: A Comprehensive Review. Cureus. PMID:38910647 | PMCID:PMC11191379 | DOI:10.7759/cureus.60854 | OpenAlex:W4398223125 | https://doi.org/10.7759/cureus.60854
+17. Maria Safdar (2021). Suicide by poisoning in Pakistan: review of regional trends, toxicity and management of commonly used agents in the past three decades. BJPsych Open. PMID:34134811 | PMCID:PMC8240123 | DOI:10.1192/bjo.2021.923 | OpenAlex:W3170813126 | https://doi.org/10.1192/bjo.2021.923

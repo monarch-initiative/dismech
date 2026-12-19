@@ -70,8 +70,14 @@ A rare autosomal recessive acromesomelic dysplasia characterized by severe dwarf
 | OMIM:602875 | Exact |
 | UMLS:C1864356 | Exact |
 
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:953 | OBSOLETE: Acromesomelic dysplasia, Brahimi-Bacha type | Referred to | ORPHA:40 | Acromesomelic dysplasia, Maroteaux type |
+
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=40)
