@@ -17,7 +17,7 @@ snippet in the entry was checked against its cache before the entry was written.
 | 29027595 | 2018 | J Inherit Metab Dis, review | abstract_only | CNDP1 as the gene; the unconfirmed genetic basis; "may be a non-disease" |
 | 7375183 | 1980 | Pediatr Res, case report | abstract_only | The high-residual-activity variant; the authors' own doubt about causality; profound intellectual disability with spastic quadriparesis |
 | 7266778 | 1981 | Neuropediatrics, case report | abstract_only | Carnosinuria persisting on a meat-free diet |
-| 2358806 | 1990 | J Neural Transm Suppl, review | abstract_only | "Serum carnosinase deficiency alone is not the cause"; 23 children reported; the asymptomatic mother |
+| 2358806 | 1990 | J Neural Transm Suppl, review | abstract_only | "Serum carnosinase deficiency alone is not the cause"; 23 children reported; the asymptomatic mother of the **homocarnosinosis** family, later attributed to SPG11 |
 
 ## Found, not cited
 

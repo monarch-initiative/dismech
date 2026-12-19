@@ -55,7 +55,12 @@ the causal step is unproven:
   strinking neurologic findings that have been reported rather than causally related".
 - Gjessing et al. 1990 (PMID:2358806) state flatly that "serum carnosinase deficiency
   alone is not the cause of the neurological symptoms", having compared affected children
-  with a biochemically affected but asymptomatic mother.
+  with a biochemically affected but asymptomatic mother. Note that the family in this
+  abstract is the homocarnosinosis family, not a carnosinemia family: its four adults also
+  had elevated homocarnosine in CSF and brain, Sjaastad is an author, and the spastic
+  paraparesis with retinitis pigmentosa is the phenotype PMID:43200046 says later genetic
+  work attributed to SPG11. Treat it as evidence about the sibling disease, which happens
+  to cut the same way, and not as a second carnosinemia pedigree.
 - Peters, Zschocke and Schmitt 2018 (PMID:29027595) write that carnosinemia due to CN1
   deficiency "may be a non-disease", and that the genetic basis has not been formally
   confirmed to be due to CNDP1 variants.
@@ -65,7 +70,8 @@ ascertainment bias, because most cases were found while neurological symptoms we
 investigated; consanguinity in several reported families, which leaves room for a second
 recessive disorder; and intrafamilial discordance, most sharply in Murphey's family,
 where a neurologically normal sister shared her two affected brothers' biochemistry, and
-again in Gjessing's family with the asymptomatic mother.
+again in the homocarnosinosis family Gjessing reports, though that family's neurology
+was later attributed to SPG11, so it is a precedent rather than a carnosinemia pedigree.
 
 **Genetics.** No pathogenic CNDP1 genotype has been formally confirmed. The only
 cytogenetic finding in the literature is a de novo terminal 18q deletion in a single
@@ -98,7 +104,8 @@ paraphrased:
 - PMID:7375183 (Fleisher 1980) - the causality doubt in the original authors' words, and
   the high-residual-activity variant.
 - PMID:2358806 (Gjessing 1990) - the flat statement that the enzyme defect alone is not
-  the cause, the count of 23 children reported by then, and a second discordant family.
+  the cause, and the count of 23 children reported by then. Its four-adult family is the
+  homocarnosinosis family, not a second carnosinemia one.
 - PMID:7266778 (Wisniewski 1981) - carnosinuria persisting on a meat-free diet, and
   progressive neurological disease with sensory polyneuropathy.
 
