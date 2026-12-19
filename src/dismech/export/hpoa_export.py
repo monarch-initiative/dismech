@@ -121,6 +121,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from dismech.export.subtype_scope import for_one_subtype, subtype_scopes
 from dismech.export.utils import (
     pathophysiology_node_names,
     phenotype_is_upstream_risk_state,
@@ -320,22 +321,6 @@ def _descendants(name: str, subtypes: dict[str, dict[str, Any]]) -> list[str]:
     return seen
 
 
-def phenotype_scopes(phenotype: dict[str, Any]) -> list[str]:
-    """Subtype names a phenotype is scoped to, from ``subtype`` and ``subtypes``.
-
-    Distinct names in the order given; empty for an unscoped phenotype.
-
-    >>> phenotype_scopes({"subtype": "A", "subtypes": ["B", "A"]})
-    ['A', 'B']
-    >>> phenotype_scopes({})
-    []
-    """
-    plural = phenotype.get("subtypes") or []
-    if isinstance(plural, str):
-        plural = [plural]
-    return list(dict.fromkeys(name for name in [phenotype.get("subtype"), *plural] if name))
-
-
 def _subtype_targets(
     scope: str | None,
     subtypes: dict[str, dict[str, Any]],
@@ -449,15 +434,15 @@ def project_disorder(
                 {"reference": disease_id, "code": "IEA", "supports": None}
             ]
 
-        scopes = phenotype_scopes(phenotype)
+        scopes = subtype_scopes(phenotype)
         stated.update((scope, hpo_id) for scope in scopes if scope in subtypes)
         pooled = len(scopes) > 1
         subtype_frequency = frequency
         if pooled:
             # Measured across the named subtypes together, so true of each one
             # only when the curated slot itself says "always".
-            slot_only = parse_frequency({"frequency": phenotype.get("frequency")})
-            subtype_frequency = slot_only if slot_only in OBLIGATE_FREQUENCIES else ""
+            shared = parse_frequency(for_one_subtype(phenotype))
+            subtype_frequency = shared if shared in OBLIGATE_FREQUENCIES else ""
 
         for ev in evidence_items:
             row = {
