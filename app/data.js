@@ -1734,7 +1734,10 @@ window.searchData = [
     ],
     "creation_date": "2026-05-03T00:00:00Z",
     "updated_date": null,
-    "subtypes": [],
+    "subtypes": [
+      "MCC1D",
+      "MCC2D"
+    ],
     "description": "3-methylcrotonyl-CoA carboxylase deficiency (3-MCCD) is an autosomal recessive disorder of leucine catabolism caused by biallelic pathogenic variants in MCCC1 or MCCC2, which encode the alpha and beta subunits of the mitochondrial, biotin-dependent methylcrotonyl-CoA carboxylase complex. Reduced enzyme activity impairs conversion of 3-methylcrotonyl-CoA to 3-methylglutaconyl-CoA and produces elevated C5OH acylcarnitine and urinary 3-hydroxyisovaleric acid and 3-methylcrotonylglycine. Clinical penetrance is low: most newborn-screening-identified individuals remain asymptomatic, while a minority can develop acute organic-aciduria-like decompensation during intercurrent illness or other catabolic stress. C5OH concentration, biochemical severity, and genotype do not reliably predict outcome, and chronic nonspecific neurologic findings require evaluation for alternative causes.\n",
     "pathophysiology": [
       "MCCC1/MCCC2-dependent methylcrotonyl-CoA carboxylase deficiency",
@@ -1763,13 +1766,60 @@ window.searchData = [
       "Hyperammonemia",
       "Vomiting",
       "Seizures",
-      "Coma"
+      "Coma",
+      "3-hydroxyisovaleric aciduria",
+      "Elevated urinary 3-methylcrotonylglycine level",
+      "Elevated circulating 3-hydroxyisovalerylcarnitine concentration",
+      "Decreased circulating carnitine concentration",
+      "Reduced 3-methylcrotonyl-CoA carboxylase activity in cultured fibroblasts",
+      "Ketoacidosis",
+      "Encephalopathy",
+      "Lactic acidosis",
+      "Apnea",
+      "Opisthotonus",
+      "Involuntary movements",
+      "Cerebral edema",
+      "Stroke-like episode",
+      "Hemiparesis",
+      "Reye syndrome-like episodes",
+      "Rhabdomyolysis",
+      "Respiratory insufficiency",
+      "Hypotonia",
+      "Developmental delay",
+      "Intellectual disability",
+      "Delayed speech and language development",
+      "Failure to thrive",
+      "Muscle weakness",
+      "Myalgia",
+      "Muscle cramps",
+      "Exercise intolerance",
+      "Spasticity",
+      "Attention deficit hyperactivity disorder",
+      "Fatigue",
+      "Lethargy",
+      "Irritability",
+      "Feeding difficulties"
     ],
-    "phenotype_categories": [],
-    "phenotype_hpo_categories": [
-      "Digestive",
+    "phenotype_categories": [
       "Metabolism",
-      "Nervous System"
+      "Digestive",
+      "Nervous System",
+      "Respiratory",
+      "Musculoskeletal",
+      "Growth",
+      "Constitutional"
+    ],
+    "phenotype_hpo_categories": [
+      "Cardiovascular",
+      "Cellular",
+      "Constitutional",
+      "Digestive",
+      "Genitourinary",
+      "Growth",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory"
     ],
     "phenotype_ids": [
       "HP:0001942",
@@ -1777,7 +1827,39 @@ window.searchData = [
       "HP:0001987",
       "HP:0002013",
       "HP:0001250",
-      "HP:0001259"
+      "HP:0001259",
+      "HP:0033111",
+      "HP:0033596",
+      "HP:0035028",
+      "HP:0003234",
+      "HP:4000206",
+      "HP:0001993",
+      "HP:0001298",
+      "HP:0003128",
+      "HP:0002104",
+      "HP:0002179",
+      "HP:0004305",
+      "HP:0002181",
+      "HP:0002401",
+      "HP:0001269",
+      "HP:0006582",
+      "HP:0003201",
+      "HP:0002093",
+      "HP:0001252",
+      "HP:0012758",
+      "HP:0001249",
+      "HP:0000750",
+      "HP:0001508",
+      "HP:0001324",
+      "HP:0003326",
+      "HP:0003394",
+      "HP:0003546",
+      "HP:0001257",
+      "HP:0007018",
+      "HP:0012378",
+      "HP:0001254",
+      "HP:0000737",
+      "HP:0011968"
     ],
     "frequencies": [],
     "genes": [
@@ -1799,11 +1881,11 @@ window.searchData = [
     ],
     "source_file": "3-Methylcrotonyl-CoA_Carboxylase_Deficiency.yaml",
     "page_url": "../pages/disorders/3-Methylcrotonyl-CoA_Carboxylase_Deficiency.html",
-    "num_phenotypes": 6,
+    "num_phenotypes": 38,
     "num_pathophysiology": 5,
     "num_genes": 2,
     "num_treatments": 3,
-    "causal_graph_edges": "20",
+    "causal_graph_edges": "36",
     "causal_graph_longest_path": "4"
   },
   {
@@ -120577,6 +120659,205 @@ window.searchData = [
     "causal_graph_longest_path": "7"
   },
   {
+    "name": "Coats Plus Syndrome",
+    "disease_id": "MONDO:0012815",
+    "category": "Mendelian",
+    "parents": [
+      "Telomere Biology Disorder",
+      "Inherited Bone Marrow Failure Syndrome"
+    ],
+    "creation_date": "2026-12-04T12:05:17Z",
+    "updated_date": null,
+    "subtypes": [
+      "CRMCC1",
+      "CRMCC2",
+      "CRMCC3"
+    ],
+    "description": "An autosomal recessive telomere biology disorder in which an obliterative small-vessel microangiopathy damages the brain, retina and gut. The defining combination is bilateral retinal telangiectasia with exudates (Coats-like retinopathy) and a characteristic pattern of intracranial calcification with leukoencephalopathy and parenchymal brain cysts. Most patients are small at birth, and many go on to osteopenia with fractures that heal poorly, bone marrow failure, and life-threatening gastrointestinal bleeding from vascular ectasias of the stomach, small bowel and liver, with non-cirrhotic portal hypertension. Onset is usually in childhood; milder adult-onset cases have been described.\nThree genes are recognised, and they define the three numbered forms of the OMIM series. CTC1 (CRMCC1) and STN1 (CRMCC2) encode two of the three subunits of CST, the single-stranded telomeric DNA binding complex that recruits DNA polymerase alpha-primase to fill in the C-rich telomeric strand after replication; POT1 (CRMCC3, one family) is the shelterin protein that recruits CST to the telomere. The leading account is that CST/POT1-dependent C-strand fill-in fails, telomeres are truncated stochastically, and cells arrest. Unlike classical dyskeratosis congenita, average telomere length is often normal, because the same lesions also release CST's restraint on telomerase. How the telomere defect produces the vascular disease that dominates the clinical picture is not known.\nThe same CTC1 alleles can also present as classical dyskeratosis congenita, and ClinGen has lumped CTC1 disease into a single CTC1-related telomere biology disorder. This entry curates the Coats plus series as one disease with the three genes as subtypes; the dyskeratosis congenita presentation of CST and POT1 variants is curated on the Dyskeratosis Congenita entry.",
+    "pathophysiology": [
+      "CTC1 Biallelic Hypomorphic Variants",
+      "STN1 Biallelic Loss-of-Function Variants",
+      "POT1 S322L Separation-of-Function Allele",
+      "Defective Telomeric C-Strand Fill-In",
+      "Loss of CST-Mediated Telomerase Restraint",
+      "Replication Stress and Genome Instability",
+      "Stochastic Telomere Truncation",
+      "Telomere-Initiated DNA Damage Response and Proliferative Arrest",
+      "Hematopoietic Stem Cell Exhaustion",
+      "Obliterative Small-Vessel Microangiopathy",
+      "Cerebral Dystrophic Calcification and Cyst Formation",
+      "Retinal Vasculopathy",
+      "Gastrointestinal and Hepatic Vascular Ectasia",
+      "Low-Turnover Osteoporosis"
+    ],
+    "cell_types": [
+      "fibroblast",
+      "hematopoietic stem cell",
+      "osteoblast",
+      "osteoclast"
+    ],
+    "cell_type_ids": [
+      "CL:0000057",
+      "CL:0000037",
+      "CL:0000062",
+      "CL:0000092"
+    ],
+    "biological_processes": [
+      "telomeric C-strand fill-in synthesis",
+      "telomeric 3' overhang formation",
+      "negative regulation of telomere maintenance via telomerase",
+      "replication fork processing",
+      "telomere maintenance",
+      "DNA damage response",
+      "replicative senescence",
+      "stem cell population maintenance",
+      "ossification",
+      "bone mineralization"
+    ],
+    "phenotypes": [
+      "Retinal Telangiectasia",
+      "Retinal Exudates",
+      "Peripheral Retinal Avascularity",
+      "Retinal Neovascularization",
+      "Vitreous Hemorrhage",
+      "Retinal Detachment",
+      "Cystoid Macular Edema",
+      "Intracranial Calcification",
+      "Leukoencephalopathy",
+      "Intracranial Cysts",
+      "Seizures",
+      "Spasticity",
+      "Dystonia",
+      "Ataxia",
+      "Progressive Cognitive Decline",
+      "Developmental Delay",
+      "Microcephaly",
+      "Intrauterine Growth Restriction",
+      "Postnatal Growth Failure",
+      "Osteopenia",
+      "Pathological Fractures",
+      "Delayed Fracture Healing",
+      "Genu Valgum",
+      "Gastrointestinal Angiodysplasia",
+      "Gastrointestinal Hemorrhage",
+      "Portal Hypertension",
+      "Esophageal Varices",
+      "Hepatic Fibrosis",
+      "Hepatic Failure",
+      "Anemia",
+      "Thrombocytopenia",
+      "Pancytopenia",
+      "Hypocellular Bone Marrow",
+      "Sparse Hair",
+      "Premature Graying of Hair",
+      "Nail Dystrophy",
+      "Oral Leukoplakia",
+      "Primary Ovarian Insufficiency",
+      "Subcutaneous Calcification"
+    ],
+    "phenotype_categories": [
+      "Ophthalmologic",
+      "Neurological",
+      "Growth",
+      "Skeletal",
+      "Gastrointestinal",
+      "Hepatic",
+      "Hematologic",
+      "Integument",
+      "Endocrine"
+    ],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
+      "Digestive",
+      "Eye",
+      "Genitourinary",
+      "Growth",
+      "Head and Neck",
+      "Integument",
+      "Limbs",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0007763",
+      "HP:0001147",
+      "HP:0007685",
+      "HP:0030666",
+      "HP:0007902",
+      "HP:0000541",
+      "HP:0011505",
+      "HP:0002514",
+      "HP:0002352",
+      "HP:0010576",
+      "HP:0001250",
+      "HP:0001257",
+      "HP:0001332",
+      "HP:0001251",
+      "HP:0001268",
+      "HP:0001263",
+      "HP:0000252",
+      "HP:0001511",
+      "HP:0008897",
+      "HP:0000938",
+      "HP:0002756",
+      "HP:0032537",
+      "HP:0002857",
+      "HP:0000471",
+      "HP:0002239",
+      "HP:0001409",
+      "HP:0002040",
+      "HP:0001395",
+      "HP:0001399",
+      "HP:0001903",
+      "HP:0001873",
+      "HP:0001876",
+      "HP:0005528",
+      "HP:0008070",
+      "HP:0002216",
+      "HP:0008404",
+      "HP:0002745",
+      "HP:0008209",
+      "HP:0007618"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "VERY_RARE",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "CTC1",
+      "STN1",
+      "POT1",
+      "POLA2"
+    ],
+    "treatments": [
+      "Estrogen-Progestin Hormonal Therapy",
+      "Thalidomide",
+      "Bevacizumab",
+      "Octreotide",
+      "Blood Transfusion",
+      "Retinal Laser Photocoagulation",
+      "Vitrectomy",
+      "Liver Transplantation",
+      "Hematopoietic Cell Transplantation",
+      "Androgen Therapy"
+    ],
+    "environmental": [],
+    "biochemical": [
+      "Leukocyte Telomere Length"
+    ],
+    "source_file": "Coats_Plus_Syndrome.yaml",
+    "page_url": "../pages/disorders/Coats_Plus_Syndrome.html",
+    "num_phenotypes": 39,
+    "num_pathophysiology": 14,
+    "num_genes": 4,
+    "num_treatments": 10,
+    "causal_graph_edges": "79",
+    "causal_graph_longest_path": "10"
+  },
+  {
     "name": "Cocaine Dependence",
     "disease_id": "MONDO:0005186",
     "category": "Psychiatric",
@@ -142510,7 +142791,7 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 0,
-    "causal_graph_edges": "11",
+    "causal_graph_edges": "13",
     "causal_graph_longest_path": "3"
   },
   {
@@ -244112,20 +244393,95 @@ window.searchData = [
       "Alopecia",
       "Sclerodermatous skin",
       "Joint contractures",
-      "Accelerated coronary atherosclerosis"
+      "Accelerated coronary atherosclerosis",
+      "Absence of subcutaneous fat",
+      "Prominent superficial blood vessels",
+      "Premature skin wrinkling",
+      "Lack of skin elasticity",
+      "Alopecia totalis",
+      "Dystrophic fingernails",
+      "Relative macrocephaly",
+      "Craniofacial disproportion",
+      "Micrognathia",
+      "Retrognathia",
+      "Narrow mouth",
+      "Thin vermilion border",
+      "Narrow nasal ridge",
+      "Narrow nasal tip",
+      "Shallow orbits",
+      "Prominent ear helix",
+      "Delayed eruption of teeth",
+      "Persistence of primary teeth",
+      "Dental crowding",
+      "Ankyloglossia",
+      "Conductive hearing impairment",
+      "Nocturnal lagophthalmos",
+      "Keratoconjunctivitis sicca",
+      "Corneal opacity",
+      "Atherosclerosis",
+      "Myocardial infarction",
+      "Stroke",
+      "Hypertension",
+      "Aortic valve stenosis",
+      "Left ventricular diastolic dysfunction",
+      "Angina pectoris",
+      "Coxa valga",
+      "Hip dislocation",
+      "Limitation of joint mobility",
+      "Reduced bone mineral density",
+      "Progressive clavicular acroosteolysis",
+      "Avascular necrosis",
+      "Abnormally high-pitched voice",
+      "Prominent umbilicus",
+      "Insulin resistance",
+      "Decreased serum leptin",
+      "Delayed menarche",
+      "Ectopic calcification",
+      "Shuffling gait",
+      "Raynaud phenomenon",
+      "Exertional dyspnea",
+      "Hip pain",
+      "Narrow chest",
+      "Congestive heart failure",
+      "Hyperlipidemia",
+      "Headache",
+      "Thrombocytosis",
+      "Prolonged prothrombin time",
+      "Hyperphosphatemia"
     ],
     "phenotype_categories": [
       "Constitutional",
       "Growth",
       "Dermatologic",
       "Musculoskeletal",
-      "Cardiovascular"
+      "Cardiovascular",
+      "Craniofacial",
+      "Dental",
+      "Otologic",
+      "Ophthalmologic",
+      "Neurologic",
+      "Metabolic",
+      "Endocrine",
+      "Hematologic"
     ],
     "phenotype_hpo_categories": [
+      "Blood",
       "Cardiovascular",
+      "Constitutional",
+      "Digestive",
+      "Ear",
+      "Endocrine",
+      "Eye",
+      "Genitourinary",
       "Growth",
+      "Head and Neck",
+      "Immune",
       "Integument",
-      "Musculoskeletal"
+      "Limbs",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory"
     ],
     "phenotype_ids": [
       "HP:0007495",
@@ -244133,10 +244489,67 @@ window.searchData = [
       "HP:0001596",
       "HP:0100324",
       "HP:0034392",
-      "HP:0001677"
+      "HP:0001677",
+      "HP:0007485",
+      "HP:0007394",
+      "HP:0100678",
+      "HP:0100679",
+      "HP:0007418",
+      "HP:0008391",
+      "HP:0004482",
+      "HP:0005461",
+      "HP:0000347",
+      "HP:0000278",
+      "HP:0000160",
+      "HP:0000233",
+      "HP:0000418",
+      "HP:0011832",
+      "HP:0000586",
+      "HP:0009904",
+      "HP:0000684",
+      "HP:0006335",
+      "HP:0000678",
+      "HP:0010296",
+      "HP:0000405",
+      "HP:0030002",
+      "HP:0001097",
+      "HP:0007957",
+      "HP:0002621",
+      "HP:0001658",
+      "HP:0001297",
+      "HP:0000822",
+      "HP:0001650",
+      "HP:0025168",
+      "HP:0001681",
+      "HP:0002673",
+      "HP:0002827",
+      "HP:0001376",
+      "HP:0004349",
+      "HP:0000905",
+      "HP:0010885",
+      "HP:0001620",
+      "HP:0001544",
+      "HP:0000855",
+      "HP:0003292",
+      "HP:0012569",
+      "HP:0010766",
+      "HP:0002362",
+      "HP:0030880",
+      "HP:0002875",
+      "HP:0030838",
+      "HP:0000774",
+      "HP:0001635",
+      "HP:0003077",
+      "HP:0002315",
+      "HP:0001894",
+      "HP:0008151",
+      "HP:0002905"
     ],
     "frequencies": [
-      "VERY_FREQUENT"
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL",
+      "VERY_RARE"
     ],
     "genes": [
       "LMNA"
@@ -244144,18 +244557,22 @@ window.searchData = [
     "treatments": [
       "Lonafarnib",
       "Adenine Base Editing (LMNA c.1824C>T Correction)",
-      "Rapamycin"
+      "Rapamycin",
+      "Low-Dose Aspirin",
+      "Statin Therapy for Hyperlipidaemia",
+      "Physical Therapy and Bracing for Hip Dislocation",
+      "Avoidance of Calcium Supplementation and Cardiovascular Stressors"
     ],
     "environmental": [],
     "biochemical": [],
     "source_file": "Hutchinson-Gilford_Progeria_Syndrome.yaml",
     "page_url": "../pages/disorders/Hutchinson-Gilford_Progeria_Syndrome.html",
-    "num_phenotypes": 6,
+    "num_phenotypes": 60,
     "num_pathophysiology": 8,
     "num_genes": 1,
-    "num_treatments": 3,
-    "causal_graph_edges": "16",
-    "causal_graph_longest_path": "4"
+    "num_treatments": 7,
+    "causal_graph_edges": "44",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Hyaline Fibromatosis Syndrome",
@@ -252795,6 +253212,101 @@ window.searchData = [
     "causal_graph_longest_path": "6"
   },
   {
+    "name": "Hypomyelinating Leukodystrophy 16",
+    "disease_id": "MONDO:0054791",
+    "category": "Mendelian",
+    "parents": [
+      "leukodystrophy"
+    ],
+    "creation_date": "2026-12-03T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Hypomyelinating leukodystrophy 16 (HLD16) is an autosomal dominant hypomyelinating leukodystrophy caused by a single recurrent heterozygous missense variant in TMEM106B, c.754G>A p.(Asp252Asn), which has arisen de novo in almost every reported patient. TMEM106B is a type II transmembrane protein of late endosomes and lysosomes, highly expressed in oligodendrocyte lineage cells, and better known as a risk modifier of frontotemporal lobar degeneration. Most patients present in the neonatal period with congenital nystagmus, hypotonia and mild motor delay, with diffuse hypomyelination on MRI and a remarkably benign course compared with Pelizaeus-Merzbacher disease; a minority have severe early epilepsy, hyperkinetic movements and secondary microcephaly. Patient fibroblasts show impaired lysosomal acidification, and in oligodendroglial cells the mutant protein fails to reach the lysosome, lowers lysosomal mTOR signalling and blocks morphological differentiation, pointing to lysosome dysfunction in the oligodendrocyte as the route to the myelin deficit.",
+    "pathophysiology": [
+      "Heterozygous TMEM106B p.Asp252Asn",
+      "Oligodendroglial Lysosome Dysfunction",
+      "Reduced Lysosomal mTOR Signalling",
+      "Oligodendrocyte Differentiation Failure",
+      "Insufficient CNS Myelination"
+    ],
+    "cell_types": [
+      "Oligodendrocyte",
+      "Oligodendrocyte precursor cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000128",
+      "CL:0002453"
+    ],
+    "biological_processes": [
+      "lysosomal lumen acidification",
+      "oligodendrocyte differentiation",
+      "myelination"
+    ],
+    "phenotypes": [
+      "CNS Hypomyelination",
+      "Congenital Nystagmus",
+      "Motor Delay",
+      "Hypotonia",
+      "Thin Corpus Callosum",
+      "Delayed Speech and Language Development",
+      "Mild Intellectual Disability",
+      "Gait Ataxia",
+      "Intention Tremor",
+      "Hyperreflexia",
+      "Abnormal Auditory Evoked Potentials",
+      "Focal-Onset Seizures",
+      "Hyperkinetic Movements",
+      "Microcephaly",
+      "Failure to Thrive"
+    ],
+    "phenotype_categories": [
+      "Neurological",
+      "Ophthalmological",
+      "Growth"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye",
+      "Growth",
+      "Head and Neck",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0003429",
+      "HP:0006934",
+      "HP:0001270",
+      "HP:0001252",
+      "HP:0033725",
+      "HP:0000750",
+      "HP:0001256",
+      "HP:0002066",
+      "HP:0002080",
+      "HP:0001347",
+      "HP:0006958",
+      "HP:0007359",
+      "HP:0002487",
+      "HP:0000252",
+      "HP:0001508"
+    ],
+    "frequencies": [],
+    "genes": [
+      "TMEM106B"
+    ],
+    "treatments": [
+      "Symptomatic and Supportive Care"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Hypomyelinating_Leukodystrophy_16.yaml",
+    "page_url": "../pages/disorders/Hypomyelinating_Leukodystrophy_16.html",
+    "num_phenotypes": 15,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "10",
+    "causal_graph_longest_path": "7"
+  },
+  {
     "name": "Hypomyelinating Leukodystrophy 17",
     "disease_id": "MONDO:0054817",
     "category": "Mendelian",
@@ -252910,6 +253422,99 @@ window.searchData = [
     "num_treatments": 1,
     "causal_graph_edges": "36",
     "causal_graph_longest_path": "8"
+  },
+  {
+    "name": "Hypomyelinating Leukodystrophy 19",
+    "disease_id": "MONDO:0032871",
+    "category": "Mendelian",
+    "parents": [
+      "leukodystrophy"
+    ],
+    "creation_date": "2026-12-03T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Hypomyelinating leukodystrophy 19, transient infantile (HLD19), also called infantile-onset transient hypomyelination, is an autosomal dominant disorder caused by heterozygous variants in TMEM63A, which encodes a mechanically activated cation channel highly expressed in oligodendrocytes. Most variants are de novo missense changes in the pore-forming domain, but dominant transmission through several generations is reported. Infants present with congenital nystagmus, hypotonia and motor delay, and serial MRI shows diffuse hypomyelination that, unusually, largely resolves over the first years of life, with a favourable clinical course. The spectrum is wider than that: some patients have persistent hypomyelination, spinal cord involvement, severe developmental delay and seizures. Patient variants attenuate stretch-activated currents and block trafficking of the channel to the plasma membrane, and Tmem63a loss in mouse and zebrafish delays oligodendrocyte differentiation and causes a transient myelin deficit, mirroring the human course.",
+    "pathophysiology": [
+      "Heterozygous TMEM63A Loss-of-Function Variants",
+      "Failed TMEM63A Plasma Membrane Trafficking",
+      "Loss of Oligodendroglial Mechanosensitive Ca2+ Signalling",
+      "Delayed Oligodendrocyte Differentiation",
+      "Abnormal Myelin Sheath Geometry",
+      "Transient CNS Hypomyelination"
+    ],
+    "cell_types": [
+      "Oligodendrocyte",
+      "Oligodendrocyte precursor cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000128",
+      "CL:0002453"
+    ],
+    "biological_processes": [
+      "oligodendrocyte differentiation",
+      "myelination"
+    ],
+    "phenotypes": [
+      "CNS Hypomyelination",
+      "Delayed CNS Myelination",
+      "Congenital Nystagmus",
+      "Head Titubation",
+      "Esotropia",
+      "Myopia",
+      "Optic Atrophy",
+      "Motor Delay",
+      "Hypotonia",
+      "Ataxia",
+      "Dysphagia",
+      "Global Developmental Delay",
+      "Absent Speech",
+      "Focal Autonomic Seizures",
+      "Abnormal Spinal Cord White Matter"
+    ],
+    "phenotype_categories": [
+      "Neurological",
+      "Ophthalmological"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Eye",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0003429",
+      "HP:0002188",
+      "HP:0006934",
+      "HP:0002599",
+      "HP:0000565",
+      "HP:0000545",
+      "HP:0000648",
+      "HP:0001270",
+      "HP:0001252",
+      "HP:0001251",
+      "HP:0002015",
+      "HP:0001263",
+      "HP:0001344",
+      "HP:0011154",
+      "HP:0020029"
+    ],
+    "frequencies": [],
+    "genes": [
+      "TMEM63A"
+    ],
+    "treatments": [
+      "Physical and Occupational Therapy"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Hypomyelinating_Leukodystrophy_19.yaml",
+    "page_url": "../pages/disorders/Hypomyelinating_Leukodystrophy_19.html",
+    "num_phenotypes": 15,
+    "num_pathophysiology": 6,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "11",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Hypomyelinating Leukodystrophy 2",
@@ -253036,6 +253641,164 @@ window.searchData = [
     "causal_graph_longest_path": "7"
   },
   {
+    "name": "Hypomyelinating Leukodystrophy 20",
+    "disease_id": "MONDO:0033657",
+    "category": "Mendelian",
+    "parents": [
+      "leukodystrophy"
+    ],
+    "creation_date": "2026-12-03T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Hypomyelinating leukodystrophy 20 (HLD20, MIM 619071) is an ultra-rare autosomal recessive leukodystrophy caused by biallelic variants in CNP, which encodes 2',3'-cyclic nucleotide 3'-phosphodiesterase, a major myelin protein whose central nervous system expression is restricted to myelin-forming oligodendrocytes. It was delineated in 2020 from a multiplex consanguineous Omani family in which affected members showed a consistent course of neuroregression with profound loss of brain white matter, and a homozygous CNP missense variant that behaves as a null allele in patient fibroblasts. A second report (2025) described a Saudi child homozygous for a CNP nonsense variant, p.(Glu99*), with delayed motor milestones, seizures and abnormal facial features, and reduced CNP mRNA.\nThe mechanism by which loss of CNP produces human hypomyelination is not established. The well-studied Cnp-null mouse is the informative contrast: it assembles compact myelin of normal ultrastructure, but develops axonal swellings and widespread neurodegeneration and dies prematurely, which identified CNP as an oligodendroglial factor for axonal support rather than for myelin assembly. Whether the human disease reflects a myelination role that the mouse does not reveal, the same axon-support failure expressed as white matter loss, or both, is an open question recorded below. Patient fibroblasts also show abnormal F-actin organization, whose relevance to the oligodendrocyte is unexamined. There is no disease-modifying therapy.",
+    "pathophysiology": [
+      "Biallelic CNP Loss of Function",
+      "Abnormal F-Actin Organization",
+      "Loss of Oligodendroglial Axonal Support",
+      "Deficient CNS Myelination"
+    ],
+    "cell_types": [
+      "oligodendrocyte",
+      "fibroblast"
+    ],
+    "cell_type_ids": [
+      "CL:0000128",
+      "CL:0000057"
+    ],
+    "biological_processes": [
+      "actin cytoskeleton organization",
+      "central nervous system myelination"
+    ],
+    "phenotypes": [
+      "CNS hypomyelination",
+      "Reduced cerebral white matter volume",
+      "Developmental regression",
+      "Motor delay",
+      "Seizure"
+    ],
+    "phenotype_categories": [
+      "Neuroimaging",
+      "Neurologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0003429",
+      "HP:0034295",
+      "HP:0002376",
+      "HP:0001270",
+      "HP:0001250"
+    ],
+    "frequencies": [],
+    "genes": [
+      "CNP"
+    ],
+    "treatments": [
+      "Multidisciplinary supportive care"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Hypomyelinating_Leukodystrophy_20.yaml",
+    "page_url": "../pages/disorders/Hypomyelinating_Leukodystrophy_20.html",
+    "num_phenotypes": 5,
+    "num_pathophysiology": 4,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "11",
+    "causal_graph_longest_path": "3"
+  },
+  {
+    "name": "Hypomyelinating Leukodystrophy 22",
+    "disease_id": "MONDO:0025701",
+    "category": "Mendelian",
+    "parents": [
+      "leukodystrophy"
+    ],
+    "creation_date": "2026-12-03T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Hypomyelinating leukodystrophy 22 (HLD22, MIM 619328) is an ultra-rare leukodystrophy caused by variants in CLDN11, which encodes claudin-11, the tight-junction protein that forms the radial component of CNS myelin and is the third most abundant myelin protein. It was delineated in 2020 from three unrelated individuals carrying de novo heterozygous stop-loss variants at the same codon (c.622T>C and c.622T>G), who presented with an early-onset spastic movement disorder, an expressive speech disorder and eye abnormalities including hypermetropia, with nystagmus and drooling; brain MRI showed a myelin deficit with a T1/T2 discrepancy and some progress of myelination over time. In 2026 a child homozygous for a CLDN11 start-loss variant was reported with developmental delay, hypotonia with limb hypertonia, esotropia, stable diffuse supratentorial hypomyelination and more pronounced cognitive impairment, suggesting an autosomal recessive loss-of-function form alongside the dominant stop-loss form.\nThe stop-loss transcripts escape nonsense-mediated decay and are predicted to be translated into claudin-11 extended by 39 residues. In an oligodendroglial progenitor cell line the extended protein, but not wild-type claudin-11, accumulates in punctate structures partly in the endoplasmic reticulum, activates ER-stress kinases and blocks morphological differentiation, a toxic gain-of-function route to hypomyelination. Complete loss of claudin-11 in the knockout mouse removes the tight-junction strands of CNS myelin and slows conduction but does not grossly alter myelin thickness or compaction, which is part of why the stop-loss mechanism is thought to differ from simple loss of function. There is no disease-modifying therapy.",
+    "pathophysiology": [
+      "CLDN11 Stop-Loss Extended Claudin-11",
+      "Endoplasmic Reticulum Stress in Oligodendroglial Cells",
+      "Oligodendroglial Differentiation Failure",
+      "Biallelic CLDN11 Loss of Function",
+      "Deficient CNS Myelination"
+    ],
+    "cell_types": [
+      "oligodendrocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000128"
+    ],
+    "biological_processes": [
+      "response to endoplasmic reticulum stress",
+      "oligodendrocyte differentiation",
+      "bicellular tight junction assembly",
+      "central nervous system myelination"
+    ],
+    "phenotypes": [
+      "CNS hypomyelination",
+      "Spasticity",
+      "Expressive language delay",
+      "Hypermetropia",
+      "Nystagmus",
+      "Drooling",
+      "Gait disturbance",
+      "Difficulty climbing stairs",
+      "Global developmental delay",
+      "Hypotonia",
+      "Limb hypertonia",
+      "Esotropia",
+      "Cognitive impairment"
+    ],
+    "phenotype_categories": [
+      "Neuroimaging",
+      "Neurologic",
+      "Ophthalmologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye",
+      "Head and Neck",
+      "Limbs",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0003429",
+      "HP:0001257",
+      "HP:0002474",
+      "HP:0000540",
+      "HP:0000639",
+      "HP:0002307",
+      "HP:0001288",
+      "HP:0003551",
+      "HP:0001263",
+      "HP:0001252",
+      "HP:0002509",
+      "HP:0000565",
+      "HP:0100543"
+    ],
+    "frequencies": [],
+    "genes": [
+      "CLDN11"
+    ],
+    "treatments": [
+      "Multidisciplinary supportive care"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Hypomyelinating_Leukodystrophy_22.yaml",
+    "page_url": "../pages/disorders/Hypomyelinating_Leukodystrophy_22.html",
+    "num_phenotypes": 13,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "13",
+    "causal_graph_longest_path": "5"
+  },
+  {
     "name": "Hypomyelinating Leukodystrophy 23",
     "disease_id": "MONDO:0030514",
     "category": "Mendelian",
@@ -253127,6 +253890,233 @@ window.searchData = [
     "causal_graph_longest_path": "6"
   },
   {
+    "name": "Hypomyelinating Leukodystrophy 24",
+    "disease_id": "MONDO:0859242",
+    "category": "Mendelian",
+    "parents": [
+      "leukodystrophy"
+    ],
+    "creation_date": "2026-12-03T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Hypomyelinating leukodystrophy 24 (HLD24, MIM 619851) is an ultra-rare autosomal dominant neurological disorder caused by de novo heterozygous missense variants in ATP11A, which encodes a plasma-membrane P4-ATPase flippase that moves phosphatidylserine and phosphatidylethanolamine, but not phosphatidylcholine, from the outer to the inner leaflet. It was delineated in 2021 from a patient with developmental delay and neurological deterioration carrying p.Gln84Glu (Q84E). In 2024 three further patients with de novo p.Glu114Gly or p.Ser399Leu were reported: after normal early development they developed toe walking and progressive lower-limb spasticity in childhood, two showed bilateral hypomyelination on brain MRI (one detected only at 19 years after earlier normal scans, later with ventriculomegaly and atrophy), one had mild intellectual disability and seizures, and two had a peripheral axonal neuropathy. A 2025 study added two patients with refractory focal epilepsy and noted that all known patients worsened progressively.\nThe variants are neomorphic. Q84E at the phospholipid entry site, and E114G and S399L near the exit site, all let ATP11A flip phosphatidylcholine. This depletes phosphatidylcholine from the outer leaflet and raises outer-leaflet sphingomyelin, partly through up-regulation of sphingomyelin synthase 1, altering cell growth, cholesterol homeostasis and sensitivity to sphingomyelinase. Q84E knock-in mouse embryos have markedly raised brain sphingomyelin and the mice die perinatally of neurological disease. How this membrane lipid change produces hypomyelination, and in which cell type, is not known. There is no disease-modifying therapy.",
+    "pathophysiology": [
+      "ATP11A Neomorphic Phosphatidylcholine Flipping",
+      "Altered Plasma Membrane Phospholipid Distribution",
+      "Deficient CNS Myelination"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "phospholipid translocation",
+      "central nervous system myelination"
+    ],
+    "phenotypes": [
+      "CNS hypomyelination",
+      "Global developmental delay",
+      "Progressive neurologic deterioration",
+      "Lower limb spasticity",
+      "Tip-toe gait",
+      "Mild intellectual disability",
+      "Seizure",
+      "Focal-onset seizure",
+      "Ventriculomegaly",
+      "Cerebral atrophy",
+      "Peripheral axonal neuropathy"
+    ],
+    "phenotype_categories": [
+      "Neuroimaging",
+      "Neurologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0003429",
+      "HP:0001263",
+      "HP:0002344",
+      "HP:0002061",
+      "HP:0030051",
+      "HP:0001256",
+      "HP:0001250",
+      "HP:0007359",
+      "HP:0002119",
+      "HP:0002059",
+      "HP:0003477"
+    ],
+    "frequencies": [],
+    "genes": [
+      "ATP11A"
+    ],
+    "treatments": [
+      "Multidisciplinary supportive care"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Hypomyelinating_Leukodystrophy_24.yaml",
+    "page_url": "../pages/disorders/Hypomyelinating_Leukodystrophy_24.html",
+    "num_phenotypes": 11,
+    "num_pathophysiology": 3,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "7",
+    "causal_graph_longest_path": "4"
+  },
+  {
+    "name": "Hypomyelinating Leukodystrophy 25",
+    "disease_id": "MONDO:0859378",
+    "category": "Mendelian",
+    "parents": [
+      "Hypomyelinating leukodystrophy",
+      "Autosomal dominant disease"
+    ],
+    "creation_date": "2026-12-03T13:30:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Hypomyelinating leukodystrophy 25 (HLD25) is an autosomal dominant hypomyelinating leukodystrophy caused by heterozygous, usually de novo, missense variants in TMEM163, a zinc efflux transporter of the cation diffusion facilitator family (proposed name ZNT11) that is highly expressed in newly myelinating oligodendrocytes. Affected infants present like Pelizaeus-Merzbacher disease, with congenital nystagmus, hypotonia, delayed global development and diffuse hypomyelination on MRI. Six families are reported across two 2022 papers, and every variant lies in the cytoplasmic N-terminal region of the protein.\nThe clinical course is not uniformly that of a progressive leukodystrophy. In the two Chinese patients the nystagmus resolved in infancy, both walked independently, and one had near-normalization of neurological signs by seven years; whether the MRI hypomyelination also resolves has not been followed.\nThe mechanism is only outlined. Patient variants disturb cellular zinc efflux, and in an oligodendroglial cell line mutant protein reduced myelin-gene expression and branching and increased cell death, but how a change in zinc handling produces oligodendrocyte failure is not known, and the two variants at residue Leu76 shift zinc efflux in opposite directions.",
+    "pathophysiology": [
+      "Heterozygous TMEM163 Cytoplasmic-Domain Missense Variants",
+      "Disrupted Cellular Zinc Efflux",
+      "Oligodendrocyte Myelin-Gene Downregulation and Death",
+      "Deficient CNS Myelination"
+    ],
+    "cell_types": [
+      "oligodendrocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000128"
+    ],
+    "biological_processes": [
+      "intracellular zinc ion homeostasis",
+      "oligodendrocyte differentiation",
+      "apoptotic process",
+      "central nervous system myelination"
+    ],
+    "phenotypes": [
+      "CNS hypomyelination",
+      "Congenital nystagmus",
+      "Hypotonia",
+      "Global developmental delay",
+      "Motor delay",
+      "Delayed ability to walk",
+      "Delayed speech and language development"
+    ],
+    "phenotype_categories": [
+      "Neurologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0003429",
+      "HP:0006934",
+      "HP:0001252",
+      "HP:0001263",
+      "HP:0001270",
+      "HP:0031936",
+      "HP:0000750"
+    ],
+    "frequencies": [],
+    "genes": [
+      "TMEM163"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Hypomyelinating_Leukodystrophy_25.yaml",
+    "page_url": "../pages/disorders/Hypomyelinating_Leukodystrophy_25.html",
+    "num_phenotypes": 7,
+    "num_pathophysiology": 4,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "8",
+    "causal_graph_longest_path": "5"
+  },
+  {
+    "name": "Hypomyelinating Leukodystrophy 26 With Chondrodysplasia",
+    "disease_id": "MONDO:0859518",
+    "category": "Mendelian",
+    "parents": [
+      "Hypomyelinating leukodystrophy",
+      "Chondrodysplasia",
+      "Autosomal recessive disease"
+    ],
+    "creation_date": "2026-12-03T13:30:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Hypomyelinating leukodystrophy 26 with chondrodysplasia (HLD26) is an autosomal recessive skeletal-and-brain disorder caused by biallelic variants in SLC35B2, which encodes PAPST1, the Golgi transporter that imports the universal sulfate donor 3'-phosphoadenosine 5'-phosphosulfate (PAPS) into the Golgi lumen, where proteoglycans and other molecules are sulfated. It is known from two patients, both homozygous for small deletions at the 3' end of the coding sequence, who had pre- and postnatal growth retardation, a chondrodysplasia with scoliosis, severe motor and intellectual disability, and hypomyelinating leukodystrophy.\nThe skeletal half of the disease has a coherent mechanism: patient cells and serum show impaired proteoglycan sulfation, and the zebrafish slc35b2 mutant (pinscher) has defective glycan sulfation with disrupted cartilage morphogenesis and chondrocyte maturation. The brain half does not. How a Golgi sulfation defect leads to deficient CNS myelination has not been studied, and the entry records that step as a knowledge gap rather than supplying a mechanism.",
+    "pathophysiology": [
+      "Biallelic SLC35B2 3-prime Coding Deletions",
+      "Impaired Golgi PAPS Transport",
+      "Proteoglycan Undersulfation",
+      "Defective Cartilage Development and Chondrocyte Maturation",
+      "Deficient CNS Myelination"
+    ],
+    "cell_types": [
+      "chondrocyte",
+      "hypertrophic chondrocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000138",
+      "CL:0000743"
+    ],
+    "biological_processes": [
+      "sulfation",
+      "proteoglycan biosynthetic process",
+      "cartilage development",
+      "endochondral ossification",
+      "central nervous system myelination"
+    ],
+    "phenotypes": [
+      "CNS hypomyelination",
+      "Chondrodysplasia",
+      "Scoliosis",
+      "Intrauterine growth retardation",
+      "Postnatal growth retardation",
+      "Severe intellectual disability",
+      "Severe motor disability"
+    ],
+    "phenotype_categories": [
+      "Neurologic",
+      "Skeletal",
+      "Growth"
+    ],
+    "phenotype_hpo_categories": [
+      "Growth",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0003429",
+      "HP:0002652",
+      "HP:0002650",
+      "HP:0001511",
+      "HP:0008897",
+      "HP:0010864",
+      "HP:0100022"
+    ],
+    "frequencies": [],
+    "genes": [
+      "SLC35B2"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [
+      "Proteoglycan undersulfation in fibroblasts and serum"
+    ],
+    "source_file": "Hypomyelinating_Leukodystrophy_26_With_Chondrodysplasia.yaml",
+    "page_url": "../pages/disorders/Hypomyelinating_Leukodystrophy_26_With_Chondrodysplasia.html",
+    "num_phenotypes": 7,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "10",
+    "causal_graph_longest_path": "5"
+  },
+  {
     "name": "Hypomyelinating Leukodystrophy 27",
     "disease_id": "MONDO:0958018",
     "category": "Mendelian",
@@ -253212,6 +254202,182 @@ window.searchData = [
     "num_treatments": 2,
     "causal_graph_edges": "13",
     "causal_graph_longest_path": "7"
+  },
+  {
+    "name": "Hypomyelinating Leukodystrophy 28",
+    "disease_id": "MONDO:0975833",
+    "category": "Mendelian",
+    "parents": [
+      "Hypomyelinating leukodystrophy",
+      "Autosomal recessive disease"
+    ],
+    "creation_date": "2026-12-03T13:30:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Hypomyelinating leukodystrophy 28 (HLD28) is an autosomal recessive leukodystrophy resembling Pelizaeus-Merzbacher disease, caused by a homozygous missense variant, p.(Ala109Asp), in MAL. MAL (myelin and lymphocyte protein) is a four-transmembrane raft-associated proteolipid of compact myelin that binds PLP1 and redirects it towards the membrane where myelin forms. The disease is known from one consanguineous family of Pakistani origin: two brothers with developmental delay and nystagmus in infancy, learning disability, progressive motor deterioration with ataxia, intention tremor and lower-limb hypertonia in the first decade, and epilepsy in the elder. MRI showed patchy subcortical dysmyelination with cerebellar volume loss, a pattern the authors distinguish from the diffuse periventricular hypomyelination typical of Pelizaeus-Merzbacher disease.\nIn cell models the mutant protein misfolds and is retained in the endoplasmic reticulum, binds PLP1 less well, and leaves PLP1 on the wrong membrane domain. A chemical chaperone, 4-phenylbutyrate, partly releases the mutant protein from the ER in vitro; it has not been tried in patients. The Mal knockout mouse does not reproduce the human disease: it lives a normal life span and shows paranodal and myelin-protein defects rather than hypomyelination.",
+    "pathophysiology": [
+      "Homozygous MAL p.Ala109Asp Missense Variant",
+      "Mutant MAL Misfolding and ER Retention",
+      "Loss of MAL-PLP1 Interaction and PLP1 Mistrafficking",
+      "Disrupted CNS Paranodal Axon-Glia Junctions",
+      "Deficient CNS Myelination"
+    ],
+    "cell_types": [
+      "oligodendrocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000128"
+    ],
+    "biological_processes": [
+      "protein localization to plasma membrane",
+      "central nervous system myelin maintenance",
+      "central nervous system myelination"
+    ],
+    "phenotypes": [
+      "CNS hypomyelination",
+      "Cerebellar atrophy",
+      "Thin corpus callosum",
+      "Global developmental delay",
+      "Nystagmus",
+      "Intellectual disability",
+      "Motor deterioration",
+      "Falls",
+      "Ataxia",
+      "Intention tremor",
+      "Dysmetria",
+      "Lower limb hypertonia",
+      "Hyperreflexia",
+      "Seizure"
+    ],
+    "phenotype_categories": [
+      "Neurologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye",
+      "Limbs",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0003429",
+      "HP:0001272",
+      "HP:0033725",
+      "HP:0001263",
+      "HP:0000639",
+      "HP:0001249",
+      "HP:0002333",
+      "HP:0002527",
+      "HP:0001251",
+      "HP:0002080",
+      "HP:0001310",
+      "HP:0006895",
+      "HP:0001347",
+      "HP:0001250"
+    ],
+    "frequencies": [],
+    "genes": [
+      "MAL"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Hypomyelinating_Leukodystrophy_28.yaml",
+    "page_url": "../pages/disorders/Hypomyelinating_Leukodystrophy_28.html",
+    "num_phenotypes": 14,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "9",
+    "causal_graph_longest_path": "5"
+  },
+  {
+    "name": "Hypomyelinating Leukodystrophy 3",
+    "disease_id": "MONDO:0009843",
+    "category": "Mendelian",
+    "parents": [
+      "leukodystrophy"
+    ],
+    "creation_date": "2026-12-03T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Hypomyelinating leukodystrophy 3 (HLD3) is an autosomal recessive, early-onset neurodegenerative disorder caused by biallelic variants in AIMP1, which encodes ARS-interacting multifunctional protein 1 (p43), a non-catalytic component of the multi-tRNA synthetase complex. It was first described as a Pelizaeus-Merzbacher-like disease in a consanguineous Israeli Bedouin kindred. Affected children have profound global developmental delay, progressive microcephaly, refractory epilepsy, spasticity, axial hypotonia and failure to thrive, with hypomyelination, callosal and progressive cerebral atrophy on MRI; peripheral nerve involvement has been documented. Unlike most hypomyelinating leukodystrophies, the gene product is expressed mainly in neurons, where it organizes the neurofilament network, and HLD3 is increasingly regarded as a primarily neuronal disease in which the myelin deficit may be secondary. How AIMP1 loss produces the hypomyelination is not established.",
+    "pathophysiology": [
+      "Biallelic AIMP1 Variants",
+      "Neurofilament Network Disorganization",
+      "Axonal Degeneration",
+      "Lysosomal Aggregation of Mutant AIMP1",
+      "Progressive Neurodegeneration",
+      "Insufficient CNS Myelination"
+    ],
+    "cell_types": [
+      "Neuron",
+      "Motor neuron"
+    ],
+    "cell_type_ids": [
+      "CL:0000540",
+      "CL:0000100"
+    ],
+    "biological_processes": [
+      "neurofilament cytoskeleton organization",
+      "myelination"
+    ],
+    "phenotypes": [
+      "CNS Hypomyelination",
+      "Progressive Microcephaly",
+      "Seizures",
+      "Epileptic Spasms",
+      "Opisthotonus",
+      "Reduced Brain N-Acetylaspartate on MRS",
+      "Global Developmental Delay",
+      "Spasticity",
+      "Axial Hypotonia",
+      "Failure to Thrive",
+      "Cerebral Atrophy",
+      "Corpus Callosum Atrophy",
+      "Peripheral Neuropathy"
+    ],
+    "phenotype_categories": [
+      "Neurological",
+      "Growth"
+    ],
+    "phenotype_hpo_categories": [
+      "Growth",
+      "Head and Neck",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0003429",
+      "HP:0000253",
+      "HP:0001250",
+      "HP:0011097",
+      "HP:0002179",
+      "HP:0012708",
+      "HP:0001263",
+      "HP:0001257",
+      "HP:0008936",
+      "HP:0001508",
+      "HP:0002059",
+      "HP:0007371",
+      "HP:0009830"
+    ],
+    "frequencies": [],
+    "genes": [
+      "AIMP1"
+    ],
+    "treatments": [
+      "Symptomatic and Supportive Care"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Hypomyelinating_Leukodystrophy_3.yaml",
+    "page_url": "../pages/disorders/Hypomyelinating_Leukodystrophy_3.html",
+    "num_phenotypes": 13,
+    "num_pathophysiology": 6,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "16",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Hypomyelinating Leukodystrophy 4",
@@ -345736,7 +346902,8 @@ window.searchData = [
       "RET Oncogene Activation",
       "Downstream Signaling Cascade Activation",
       "Neuroendocrine Cell Transformation",
-      "Tumor Development"
+      "Tumor Development",
+      "Reduced RET Cell-Surface Expression"
     ],
     "cell_types": [
       "parafollicular cell",
@@ -345750,7 +346917,8 @@ window.searchData = [
       "transmembrane receptor protein tyrosine kinase signaling pathway",
       "MAPK cascade",
       "phosphatidylinositol 3-kinase signaling",
-      "cell population proliferation"
+      "cell population proliferation",
+      "RET transport to the plasma membrane"
     ],
     "phenotypes": [
       "Medullary Thyroid Carcinoma",
@@ -345816,10 +346984,10 @@ window.searchData = [
     "source_file": "Multiple_Endocrine_Neoplasia_Type_2.yaml",
     "page_url": "../pages/disorders/Multiple_Endocrine_Neoplasia_Type_2.html",
     "num_phenotypes": 10,
-    "num_pathophysiology": 4,
+    "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "12",
+    "causal_graph_edges": "14",
     "causal_graph_longest_path": "5"
   },
   {
@@ -439668,8 +440836,8 @@ window.searchData = [
       "CL:1000217"
     ],
     "biological_processes": [
-      "protein import into peroxisome matrix",
       "protein targeting to peroxisome",
+      "protein import into peroxisome matrix",
       "ether lipid biosynthesis",
       "fatty acid alpha-oxidation",
       "endochondral ossification"
@@ -439742,7 +440910,7 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "16",
+    "causal_graph_edges": "17",
     "causal_graph_longest_path": "5"
   },
   {
@@ -457122,9 +458290,19 @@ window.searchData = [
       "Urogenital inflammation and scarring",
       "Chronic bladder mucosal injury"
     ],
-    "cell_types": [],
-    "cell_type_ids": [],
-    "biological_processes": [],
+    "cell_types": [
+      "macrophage",
+      "eosinophil",
+      "hepatic stellate cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000235",
+      "CL:0000771",
+      "CL:0000632"
+    ],
+    "biological_processes": [
+      "granuloma formation"
+    ],
     "phenotypes": [
       "Anemia",
       "Hepatosplenomegaly",
@@ -533661,19 +534839,19 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4770,
-  "total_subtypes": 5823,
-  "total_disorders_and_subtypes": 10593,
-  "total_unique_evidence_sources": 73085,
-  "total_unique_publications": 68068,
+  "total_disorder_pages": 4780,
+  "total_subtypes": 5828,
+  "total_disorders_and_subtypes": 10608,
+  "total_unique_evidence_sources": 73199,
+  "total_unique_publications": 68176,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 327,
-  "total_pathographs": 4766,
-  "total_unique_pathological_events": 31003,
+  "total_pathographs": 4776,
+  "total_unique_pathological_events": 31048,
   "total_modules": 247,
-  "total_research_reports": 4865,
+  "total_research_reports": 4875,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 284
+  "total_groupings": 286
 };
 window.dispatchEvent(new Event('searchDataReady'));
