@@ -217,7 +217,7 @@ linkml_meta = LinkMLMeta({'default_prefix': 'dismech',
                   'pride': {'prefix_prefix': 'pride',
                             'prefix_reference': 'https://www.ebi.ac.uk/pride/archive/projects/'},
                   'proteomexchange': {'prefix_prefix': 'proteomexchange',
-                                      'prefix_reference': 'https://www.ebi.ac.uk/pride/archive/projects/'},
+                                      'prefix_reference': 'https://proteomecentral.proteomexchange.org/dataset/'},
                   'scea': {'prefix_prefix': 'scea',
                            'prefix_reference': 'https://www.ebi.ac.uk/gxa/sc/experiments/'},
                   'sepio': {'prefix_prefix': 'sepio',
@@ -3629,6 +3629,38 @@ class DirectnessEnum(str, Enum):
     Unknown = "UNKNOWN"
     """
     Directness has not yet been assessed
+    """
+
+
+class FullTextRequestReason(str, Enum):
+    """
+    What a full-text request needs the full text for.
+    """
+    VERIFY_SNIPPET_IN_CONTEXT = "VERIFY_SNIPPET_IN_CONTEXT"
+    """
+    Read the snippet in context, to confirm it says what the claim needs.
+    """
+    FIND_SUPPORT = "FIND_SUPPORT"
+    """
+    Find a quote that supports the claim, which the abstract lacks.
+    """
+    CHECK_FIGURES_TABLES = "CHECK_FIGURES_TABLES"
+    """
+    Check a figure or table that the claim rests on.
+    """
+
+
+class FullTextRequestStatus(str, Enum):
+    """
+    Where a full-text request stands. There is no RESOLVED: a request is resolved when its snippet validates against cached full text or a signed excerpt, which is worked out, not stored.
+    """
+    OPEN = "OPEN"
+    """
+    Waiting for someone with the full text.
+    """
+    UNOBTAINABLE = "UNOBTAINABLE"
+    """
+    No one can get the full text. Not retried.
     """
 
 
@@ -8184,7 +8216,7 @@ class GeneSetAssociation(ConfiguredBaseModel):
                        'ModelMechanismLink',
                        'BiomarkerReadout',
                        'PhenotypeReadout']} })
-    note: Optional[str] = Field(default=None, description="""Free-text curator note on the link (e.g. which arms overlap).""", json_schema_extra = { "linkml_meta": {'domain_of': ['GeneSetAssociation']} })
+    note: Optional[str] = Field(default=None, description="""Free-text curator note on the link (e.g. which arms overlap).""", json_schema_extra = { "linkml_meta": {'domain_of': ['GeneSetAssociation', 'FullTextRequest']} })
 
 
 class AssayDescriptor(Descriptor):
@@ -11279,7 +11311,13 @@ class Dataset(ConfiguredBaseModel):
                                                  'one exists, otherwise NCBIGene:.',
                                   'inlined_as_list': True,
                                   'name': 'genes',
-                                  'range': 'GeneOrProductDescriptor'}}})
+                                  'range': 'GeneOrProductDescriptor'},
+                        'source_url': {'description': 'Optional HTTPS landing page at '
+                                                      'the original hosting '
+                                                      'repository, when the accession '
+                                                      'resolver does not lead directly '
+                                                      'to a usable record.',
+                                       'name': 'source_url'}}})
 
     accession: str = Field(default=..., description="""Dataset accession identifier as a CURIE (e.g., geo:GSE67472)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Dataset'], 'implements': ['linkml:authoritative_reference']} })
     title: Optional[str] = Field(default=None, description="""Title of the publication""", json_schema_extra = { "linkml_meta": {'comments': ['The `linkml:title` annotation is INERT for '
@@ -11302,6 +11340,10 @@ class Dataset(ConfiguredBaseModel):
                       'the other two classes would then be asserting.'],
          'domain_of': ['Dataset', 'PublicationReference', 'TrackedIssue'],
          'implements': ['linkml:title']} })
+    source_url: Optional[str] = Field(default=None, description="""Optional HTTPS landing page at the original hosting repository, when the accession resolver does not lead directly to a usable record.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Dataset',
+                       'SurrogateEndpoint',
+                       'SurrogateEndpointCollection',
+                       'GeneClassificationCollection']} })
     description: Optional[str] = Field(default=None, description="""A description of the dataset. This may typically be redundant with the `title` slot, but the description is more human-readable and may be used to communicate nuances not captured by the rigid standardization of the title slot.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor',
                        'DietaryModification',
                        'GenomicRegion',
@@ -13518,6 +13560,7 @@ class ClinicalTrial(ConfiguredBaseModel):
                       {'value': 'NOT_APPLICABLE'}],
          'recommended': True} })
     status: Optional[ClinicalTrialStatusEnum] = Field(default=None, description="""Recruitment or trial status. Enum-bound: use RECRUITING, NOT_RECRUITING, ACTIVE_NOT_RECRUITING, COMPLETED, ENROLLING_BY_INVITATION, SUSPENDED, TERMINATED, WITHDRAWN, or UNKNOWN, not the prose spellings (\"Completed\").""", json_schema_extra = { "linkml_meta": {'domain_of': ['ClinicalTrial',
+                       'FullTextRequest',
                        'AlgorithmValidationStatus',
                        'MechanisticHypothesis',
                        'Discussion'],
@@ -15058,7 +15101,16 @@ class EvidenceItem(ConfiguredBaseModel):
     reference: Optional[str] = Field(default=None, description="""The authoritative reference (publication) for this evidence item""", json_schema_extra = { "linkml_meta": {'domain_of': ['EvidenceItem', 'PublicationReference', 'MappingConsistency'],
          'examples': [{'value': 'PMID:35533128'}],
          'implements': ['linkml:authoritative_reference']} })
-    reference_title: Optional[str] = Field(default=None, description="""The title of the referenced publication""", json_schema_extra = { "linkml_meta": {'comments': ['`dcterms:title` is what makes this slot machine-checked: '
+    reference_title: str = Field(default=..., description="""The title of the referenced publication""", json_schema_extra = { "linkml_meta": {'comments': ['Required. Copy the title from the `title:` frontmatter of the '
+                      "reference's references_cache/ file, never from memory: `uv run "
+                      'python scripts/backfill_reference_titles.py <file>` does it '
+                      'verbatim. If the cache has no title, re-fetch with `just '
+                      'fetch-reference <ID> --force`; typing a title by hand is how '
+                      'invented citations get in. The slot was `recommended` until '
+                      'every evidence item in kb/ carried one and '
+                      'scripts/find_missing_reference_titles.py had gated new gaps in '
+                      'CI.',
+                      '`dcterms:title` is what makes this slot machine-checked: '
                       'linkml-reference-validator compares a declared title against '
                       'the fetched publication and errors on a mismatch, and its '
                       'TitleURIs matches only "dcterms:title" / "dc/terms/title". '
@@ -15078,8 +15130,7 @@ class EvidenceItem(ConfiguredBaseModel):
                       'check starts failing in bulk; a single failure is far more '
                       'likely to be a genuinely wrong citation, which is the point.'],
          'domain_of': ['EvidenceItem'],
-         'implements': ['dcterms:title'],
-         'recommended': True} })
+         'implements': ['dcterms:title']} })
     supports: Optional[EvidenceItemSupportEnum] = Field(default=None, description="""Which way the cited evidence cuts relative to the claim. Direction only -- use `directness` for how directly the quote bears on it.""", json_schema_extra = { "linkml_meta": {'comments': ['Maps to EvidenceLine.directionOfEvidenceProvided in the draft '
                       'SEPIO LinkML model. The NO_EVIDENCE value has no SEPIO '
                       'counterpart; see EvidenceItemSupportEnum.'],
@@ -15113,6 +15164,26 @@ class EvidenceItem(ConfiguredBaseModel):
                                 'applied to manage associated complications.'}]} })
     images: Optional[list[str]] = Field(default=None, description="""Relative paths to image files (figures, charts, micrographs) sourced from deep-research artifacts that directly support this specific evidence claim. Paths are relative to the research/ directory and must correspond to an artifact file committed to the repository. Only include images that are directly relevant to the claim being evidenced — do not include images for general illustrative purposes.""", json_schema_extra = { "linkml_meta": {'domain_of': ['EvidenceItem'],
          'examples': [{'value': 'Feingold_Syndrome-deep-research-falcon_artifacts/image-1.png'}]} })
+    full_text_request: Optional[FullTextRequest] = Field(default=None, description="""Set when the claim needs someone with the full text to check it. See `just full-text-requests`.""", json_schema_extra = { "linkml_meta": {'domain_of': ['EvidenceItem']} })
+
+
+class FullTextRequest(ConfiguredBaseModel):
+    """
+    A request for someone with the full text to check this evidence. Only the request is stored. Whether the full text is available is never written here: it is worked out from the reference's entry in references_cache/ when pages render and when `just full-text-requests` runs. A request is resolved when its snippet validates against cached full text or a signed excerpt; that is worked out too, never stored, and the request is then removed.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/monarch-initiative/dismech'})
+
+    reason: FullTextRequestReason = Field(default=..., description="""What the full text is needed for.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FullTextRequest']} })
+    note: Optional[str] = Field(default=None, description="""What to look for, in a sentence.""", json_schema_extra = { "linkml_meta": {'domain_of': ['GeneSetAssociation', 'FullTextRequest']} })
+    requested_by: Optional[str] = Field(default=None, description="""GitHub login of the person, or harness name of the agent, who asked.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FullTextRequest']} })
+    claims_to_check: Optional[list[str]] = Field(default=None, description="""Specific claims the curator or agent with the full text should check against it, one per entry. Each is a target for an excerpt.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FullTextRequest'],
+         'examples': [{'value': 'Growth hormone deficiency affects about half of the '
+                                'children in the NCI cohort.'}]} })
+    status: Optional[FullTextRequestStatus] = Field(default=None, description="""OPEN, or UNOBTAINABLE once no one can get the full text, so it is not retried. Absent means OPEN.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ClinicalTrial',
+                       'FullTextRequest',
+                       'AlgorithmValidationStatus',
+                       'MechanisticHypothesis',
+                       'Discussion']} })
 
 
 class CausalEdge(ConfiguredBaseModel):
@@ -16910,7 +16981,8 @@ class SurrogateEndpoint(ConfiguredBaseModel):
     mapped_diseases: Optional[list[str]] = Field(default=None, description="""Names of dismech disease entries mapped or candidate-mapped to this FDA row""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint']} })
     mapped_disease_files: Optional[list[str]] = Field(default=None, description="""Relative paths of dismech disease YAML files mapped or candidate-mapped to this FDA row""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint']} })
     mapping_notes: Optional[str] = Field(default=None, description="""Notes on code-to-concept mapping decisions for this signal""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint', 'AssociationSignal']} })
-    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint',
+    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['Dataset',
+                       'SurrogateEndpoint',
                        'SurrogateEndpointCollection',
                        'GeneClassificationCollection']} })
     source_workbook_url: Optional[str] = Field(default=None, description="""URL of the source workbook or downloadable data file""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint', 'SurrogateEndpointCollection']} })
@@ -17173,7 +17245,8 @@ class SurrogateEndpointCollection(ConfiguredBaseModel):
                        'DifferentiatingMechanism',
                        'ModuleCollection',
                        'ModuleCollectionMember']} })
-    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint',
+    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['Dataset',
+                       'SurrogateEndpoint',
                        'SurrogateEndpointCollection',
                        'GeneClassificationCollection']} })
     source_workbook_url: Optional[str] = Field(default=None, description="""URL of the source workbook or downloadable data file""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint', 'SurrogateEndpointCollection']} })
@@ -17459,7 +17532,8 @@ class GeneClassificationCollection(ConfiguredBaseModel):
                        'DifferentiatingMechanism',
                        'ModuleCollection',
                        'ModuleCollectionMember']} })
-    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint',
+    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['Dataset',
+                       'SurrogateEndpoint',
                        'SurrogateEndpointCollection',
                        'GeneClassificationCollection']} })
     source_content_current_as_of: Optional[date] = Field(default=None, description="""Date shown by the source as the content-current-as-of date""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint',
@@ -17642,10 +17716,12 @@ class PublicationReference(ConfiguredBaseModel):
                                       'required': True},
                         'title': {'description': 'Title of the referenced publication. '
                                                  'Recommended so that linkml-data-qc '
-                                                 'scores its absence, matching the '
-                                                 '`recommended: true` already carried '
-                                                 'by the EvidenceItem '
-                                                 '`reference_title` twin. Set here via '
+                                                 'scores its absence. Its EvidenceItem '
+                                                 'twin, `reference_title`, is '
+                                                 'required; this slot stays '
+                                                 'recommended because '
+                                                 'scripts/find_missing_reference_titles.py '
+                                                 'only reports its gaps. Set here via '
                                                  'slot_usage rather than on the shared '
                                                  '`title` slot, which is also used by '
                                                  'Dataset and TrackedIssue.',
@@ -17655,7 +17731,7 @@ class PublicationReference(ConfiguredBaseModel):
     reference: str = Field(default=..., description="""The authoritative reference (publication) for this evidence item""", json_schema_extra = { "linkml_meta": {'domain_of': ['EvidenceItem', 'PublicationReference', 'MappingConsistency'],
          'examples': [{'value': 'PMID:35533128'}],
          'implements': ['linkml:authoritative_reference']} })
-    title: Optional[str] = Field(default=None, description="""Title of the referenced publication. Recommended so that linkml-data-qc scores its absence, matching the `recommended: true` already carried by the EvidenceItem `reference_title` twin. Set here via slot_usage rather than on the shared `title` slot, which is also used by Dataset and TrackedIssue.""", json_schema_extra = { "linkml_meta": {'comments': ['The `linkml:title` annotation is INERT for '
+    title: Optional[str] = Field(default=None, description="""Title of the referenced publication. Recommended so that linkml-data-qc scores its absence. Its EvidenceItem twin, `reference_title`, is required; this slot stays recommended because scripts/find_missing_reference_titles.py only reports its gaps. Set here via slot_usage rather than on the shared `title` slot, which is also used by Dataset and TrackedIssue.""", json_schema_extra = { "linkml_meta": {'comments': ['The `linkml:title` annotation is INERT for '
                       "linkml-reference-validator detection — lrv's TitleURIs matches "
                       'only "dcterms:title" / "dc/terms/title". Where this slot IS '
                       "title-checked (on PublicationReference) that happens via lrv's "
@@ -28883,6 +28959,7 @@ class AlgorithmValidationStatus(ConfiguredBaseModel):
                                    'required': True}}})
 
     status: AlgorithmValidationStatusEnum = Field(default=..., description="""Status or state of a clinical trial or other process""", json_schema_extra = { "linkml_meta": {'domain_of': ['ClinicalTrial',
+                       'FullTextRequest',
                        'AlgorithmValidationStatus',
                        'MechanisticHypothesis',
                        'Discussion'],
@@ -31105,6 +31182,7 @@ class MechanisticHypothesis(ConfiguredBaseModel):
     hypothesis_group_id: str = Field(default=..., description="""Stable identifier for a disease-level mechanistic hypothesis grouping""", json_schema_extra = { "linkml_meta": {'domain_of': ['MechanisticHypothesis']} })
     hypothesis_label: Optional[str] = Field(default=None, description="""Human-readable label/title for a mechanistic hypothesis""", json_schema_extra = { "linkml_meta": {'domain_of': ['MechanisticHypothesis']} })
     status: Optional[MechanisticHypothesisStatusEnum] = Field(default=None, description="""Status or state of a clinical trial or other process""", json_schema_extra = { "linkml_meta": {'domain_of': ['ClinicalTrial',
+                       'FullTextRequest',
                        'AlgorithmValidationStatus',
                        'MechanisticHypothesis',
                        'Discussion'],
@@ -31324,6 +31402,7 @@ class Discussion(ConfiguredBaseModel):
     prompt: str = Field(default=..., description="""The unresolved question, controversy, or todo articulated by a Discussion""", json_schema_extra = { "linkml_meta": {'domain_of': ['Discussion']} })
     kind: Optional[DiscussionKindEnum] = Field(default=None, description="""Categorical type of a Discussion (narrowed via slot_usage to DiscussionKindEnum)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Discussion']} })
     status: Optional[DiscussionStatusEnum] = Field(default=None, description="""Status or state of a clinical trial or other process""", json_schema_extra = { "linkml_meta": {'domain_of': ['ClinicalTrial',
+                       'FullTextRequest',
                        'AlgorithmValidationStatus',
                        'MechanisticHypothesis',
                        'Discussion'],
@@ -31590,7 +31669,8 @@ class FDASurrogateEndpointCollection(SurrogateEndpointCollection):
                        'DifferentiatingMechanism',
                        'ModuleCollection',
                        'ModuleCollectionMember']} })
-    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint',
+    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['Dataset',
+                       'SurrogateEndpoint',
                        'SurrogateEndpointCollection',
                        'GeneClassificationCollection']} })
     source_workbook_url: Optional[str] = Field(default=None, description="""URL of the source workbook or downloadable data file""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint', 'SurrogateEndpointCollection']} })
@@ -33145,6 +33225,7 @@ DifferentialDiagnosis.model_rebuild()
 Subtype.model_rebuild()
 AgentSubtype.model_rebuild()
 EvidenceItem.model_rebuild()
+FullTextRequest.model_rebuild()
 CausalEdge.model_rebuild()
 TreatmentMechanismTarget.model_rebuild()
 EnvironmentalMechanismTarget.model_rebuild()
