@@ -45,6 +45,7 @@ TYPE_FIELDS = {
     "NODE_TEXT_DEFINITION_CHANGE": {"old_value", "new_value"},
     "EDGE_CREATION": {"edge_object", "predicate"},
     "EDGE_DELETION": {"edge_object", "predicate"},
+    "NODE_CREATION": {"new_value", "edge_object", "predicate"},
 }
 EDIT_FIELDS = set().union(*TYPE_FIELDS.values())
 REVIEW_FIELDS = {
@@ -136,6 +137,18 @@ def validate_record(record: dict, root: Path | None = None) -> list[str]:
         errors.append(f"{data['change_type']} requires {field}")
     for field in (EDIT_FIELDS - required) & data.keys():
         errors.append(f"{data['change_type']} does not use {field}")
+    if data["change_type"] == "NODE_CREATION":
+        if "about_node" in data:
+            errors.append(
+                "NODE_CREATION does not use about_node; the requested term has no identifier yet"
+            )
+        if data.get("request_status") == "ACCEPTED" and "minted_term" not in data:
+            errors.append("an ACCEPTED NODE_CREATION requires minted_term")
+    else:
+        if "about_node" not in data:
+            errors.append(f"{data['change_type']} requires about_node")
+        if "minted_term" in data:
+            errors.append(f"{data['change_type']} does not use minted_term")
     if "new_value" in data and data.get("old_value") == data["new_value"]:
         errors.append("old_value and new_value must differ")
     if "mapping_target" in required:
@@ -143,9 +156,9 @@ def validate_record(record: dict, root: Path | None = None) -> list[str]:
             if field in data and not CURIE.fullmatch(data[field]):
                 errors.append(f"{field} must be a predicate or qualifier CURIE")
         if data.get("mapping_representation") == "MONDO_XREF_QUALIFIER":
-            if data["ontology"] != "MONDO" or not data["about_node"]["id"].startswith(
-                "MONDO:"
-            ):
+            if data["ontology"] != "MONDO" or not data.get("about_node", {}).get(
+                "id", ""
+            ).startswith("MONDO:"):
                 errors.append(
                     "MONDO_XREF_QUALIFIER requires a MONDO ontology and about_node"
                 )
