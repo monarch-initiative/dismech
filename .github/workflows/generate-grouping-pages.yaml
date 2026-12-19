@@ -101,12 +101,13 @@ jobs:
       - name: Check for changes
         id: check-changes
         run: |
-          if git diff --quiet pages/groupings/; then
+          if git diff --quiet pages/groupings/ pages/assets/ && [ -z "$(git ls-files --others --exclude-standard pages/groupings/ pages/assets/)" ]; then
             echo "has_changes=false" >> $GITHUB_OUTPUT
           else
             echo "has_changes=true" >> $GITHUB_OUTPUT
             echo "Changed files:"
-            git diff --stat pages/groupings/
+            git diff --stat pages/groupings/ pages/assets/
+            git ls-files --others --exclude-standard pages/groupings/ pages/assets/
           fi
 
       - name: Generate ai4c-agent auto-lane token
@@ -134,7 +135,10 @@ jobs:
           BRANCH_NAME="auto/generate-grouping-pages"
           git checkout -B "$BRANCH_NAME"
 
-          git add pages/groupings/
+          # The page renderer writes each template's CSS/JS into the shared
+          # pages/assets/ directory, so it must be staged alongside the pages
+          # or the deployed pages link stylesheets that do not exist (#21514).
+          git add pages/groupings/ pages/assets/
 
           GROUPING_PAGE_COUNT=$(ls -1 pages/groupings/*.html 2>/dev/null | wc -l | tr -d ' ')
           GROUPING_COUNT=$(ls -1 kb/groupings/*.yaml 2>/dev/null | wc -l | tr -d ' ')
