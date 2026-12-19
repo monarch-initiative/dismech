@@ -15,6 +15,7 @@ import os
 import re
 import subprocess
 import tempfile
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -29,6 +30,15 @@ FIELDS = (
     "number,assignees,baseRefName,headRefName,headRefOid,"
     "isCrossRepository,state,mergeable,updatedAt"
 )
+# GitHub computes mergeability lazily and answers UNKNOWN until it has finished,
+# so a PR can be listed as a candidate and examined without ever having been
+# answered. Asking is itself what starts the computation, which is why a single
+# read so often returns UNKNOWN. Wait briefly before deciding, and never let an
+# unanswered PR be reported as merge-clean: that reading made the job inert
+# across 212 candidates in one sweep without saying so.
+MERGEABILITY_TRIES = 5
+MERGEABILITY_BACKOFF = (2.0, 4.0, 8.0, 16.0)
+UNRESOLVED_MERGEABILITY = "mergeability not yet computed; will retry next sweep"
 
 
 def process_env(*, write: bool = False) -> dict[str, str]:
@@ -230,6 +240,23 @@ def current_pr(repo: str, number: int) -> dict:
     )
 
 
+def settled_pr(repo: str, number: int) -> dict:
+    """Read a PR, waiting briefly for GitHub to finish computing mergeability.
+
+    Raises rather than returning an UNKNOWN PR, so an unanswered candidate is
+    left for a later sweep instead of being mistaken for one that merges
+    cleanly. The wait is bounded; mergeability can stay UNKNOWN for far longer
+    than this, so exhausting the tries is an ordinary outcome and not an error.
+    """
+    for attempt in range(MERGEABILITY_TRIES):
+        pr = current_pr(repo, number)
+        if pr.get("mergeable") != "UNKNOWN":
+            return pr
+        if attempt + 1 < MERGEABILITY_TRIES:
+            time.sleep(MERGEABILITY_BACKOFF[attempt])
+    raise UnsafeMerge(UNRESOLVED_MERGEABILITY)
+
+
 def repair_guard(pr: dict) -> None:
     decision = agent_candidate_decision(pr)
     if not decision.eligible:
@@ -238,6 +265,8 @@ def repair_guard(pr: dict) -> None:
         raise UnsafeMerge("head must belong to this repository")
     if pr.get("headRefName") == "main" or not OID.fullmatch(pr.get("headRefOid", "")):
         raise UnsafeMerge("invalid head branch or SHA")
+    if pr.get("mergeable") == "UNKNOWN":
+        raise UnsafeMerge(UNRESOLVED_MERGEABILITY)
     if pr.get("mergeable") != "CONFLICTING":
         raise UnsafeMerge("PR is not currently conflicting")
     if not isinstance(pr.get("statusCheckRollup"), list):
@@ -260,7 +289,7 @@ def main_sha(repo: str) -> str:
 
 
 def repair_one(local: GitRepo, repo: str, number: int, *, dry_run: bool) -> str:
-    pr = current_pr(repo, number)
+    pr = settled_pr(repo, number)
     repair_guard(pr)
     head, branch, base = pr["headRefOid"], pr["headRefName"], main_sha(repo)
     ref = f"refs/heads/{branch}"

@@ -199,6 +199,94 @@ def test_rechecks_mutation_guards_before_publishing(
     assert git(remote, "rev-parse", "refs/heads/repair-me") == head
 
 
+def test_unanswered_mergeability_defers_without_publishing(publication, monkeypatch):
+    """An UNKNOWN PR is left for a later sweep, not called merge-clean."""
+    repo, remote, head, *_ = publication
+    calls = 0
+
+    def never_answers(*_):
+        nonlocal calls
+        calls += 1
+        return eligible(head, mergeable="UNKNOWN")
+
+    monkeypatch.setattr(repair, "current_pr", never_answers)
+    monkeypatch.setattr(repair.time, "sleep", lambda _: None)
+    with pytest.raises(repair.UnsafeMerge) as raised:
+        repair.repair_one(repo, "owner/repo", 12, dry_run=False)
+    assert str(raised.value) == repair.UNRESOLVED_MERGEABILITY
+    assert calls == repair.MERGEABILITY_TRIES, "the wait must be bounded"
+    assert repo.pushes == 0
+    assert git(remote, "rev-parse", "refs/heads/repair-me") == head
+
+
+def test_unanswered_mergeability_is_not_reported_as_not_conflicting():
+    """The two states have different causes and must read differently.
+
+    Reporting UNKNOWN as "not currently conflicting" is what let one sweep
+    defer 145 candidates while appearing to have found nothing to do.
+    """
+    unanswered = eligible("a" * 40, mergeable="UNKNOWN")
+    with pytest.raises(repair.UnsafeMerge) as unknown:
+        repair.repair_guard(unanswered)
+    merge_clean = eligible("a" * 40, mergeable="MERGEABLE")
+    with pytest.raises(repair.UnsafeMerge) as clean:
+        repair.repair_guard(merge_clean)
+    assert str(unknown.value) == repair.UNRESOLVED_MERGEABILITY
+    assert str(clean.value) == "PR is not currently conflicting"
+    assert str(unknown.value) != str(clean.value)
+
+
+def test_mergeability_answered_on_a_later_try_is_still_repaired(
+    publication, monkeypatch
+):
+    """Polling exists to catch the answer that arrives a few seconds late."""
+    repo, _remote, head, *_ = publication
+    calls = 0
+
+    def answers_late(*_):
+        nonlocal calls
+        calls += 1
+        if calls < 3:
+            return eligible(head, mergeable="UNKNOWN")
+        return eligible(head)
+
+    monkeypatch.setattr(repair, "current_pr", answers_late)
+    monkeypatch.setattr(repair.time, "sleep", lambda _: None)
+    assert repair.repair_one(repo, "owner/repo", 12, dry_run=True).startswith(
+        "WOULD REPAIR"
+    )
+    assert calls == 3, "two unanswered reads, then the answer the guard accepts"
+
+
+def test_mergeability_lost_before_publication_defers_with_the_same_reason(
+    publication, monkeypatch
+):
+    """A push to main between the guard and the recheck resets mergeability."""
+    repo, remote, head, *_ = publication
+    calls = 0
+
+    def forgets(*_):
+        nonlocal calls
+        calls += 1
+        if calls > 1:
+            return eligible(head, mergeable="UNKNOWN")
+        return eligible(head)
+
+    monkeypatch.setattr(repair, "current_pr", forgets)
+    monkeypatch.setattr(repair.time, "sleep", lambda _: None)
+    with pytest.raises(repair.UnsafeMerge) as raised:
+        repair.repair_one(repo, "owner/repo", 12, dry_run=False)
+    assert str(raised.value) == repair.UNRESOLVED_MERGEABILITY
+    assert repo.pushes == 0
+    assert git(remote, "rev-parse", "refs/heads/repair-me") == head
+
+
+def test_waiting_for_mergeability_never_blocks_a_sweep_for_long():
+    """Five tries over about thirty seconds, so an hourly sweep still ends."""
+    assert repair.MERGEABILITY_TRIES == len(repair.MERGEABILITY_BACKOFF) + 1
+    assert sum(repair.MERGEABILITY_BACKOFF) <= 30
+
+
 @pytest.mark.parametrize("author", ACTIVE_AUTHORS)
 def test_dry_run_never_needs_writer_or_publishes(publication, monkeypatch, author):
     repo, remote, head, *_ = publication
