@@ -45,6 +45,9 @@ Claude Code skills are available in `.claude/skills/`:
   curation need warrants a schema change at all.
 - **coarse-phenotype-bindings**: Use when choosing, reviewing, or repairing a
   `coarse_binding_basis` on a phenotype bound to a coarse HPO term.
+- **immune-process-bindings**: Use when binding a cytokine, chemokine or other
+  inflammatory-mediator process: a GO production term with `modifier`, a
+  regulation-of-production term, or both.
 - **entry-naming**: Use when choosing, reviewing, or changing an entry's `name`,
   including when creating an entry from a stub.
 - **[comprehensively-curate-phenotypic-series](.claude/skills/comprehensively-curate-phenotypic-series/SKILL.md)**: Use when
@@ -3292,6 +3295,15 @@ Do **not** migrate an existing `INCREASED`/`DECREASED` annotation to
 `GAIN_OF_FUNCTION`/`LOSS_OF_FUNCTION` without that qualitative justification. "The pathway
 is very active" is `INCREASED`; "the pathway is no longer under host regulatory control"
 is `GAIN_OF_FUNCTION`.
+
+### Cytokine and Inflammatory-Mediator Bindings (dismech#18229)
+
+"This disease runs elevated IL-6" has been bound three ways in the KB: a GO
+production term with `modifier`, the same term with no `modifier`, or a
+`regulation of … production` term. In GO a regulation term is not `is_a` the
+process it regulates, so those forms cannot see each other through an `is_a`
+walk. Use the `immune-process-bindings` skill when binding or reviewing any
+cytokine, chemokine or other inflammatory-mediator process.
 
 ### Treatment Terms (NCIT)
 Treatments are annotated with NCI Thesaurus (NCIT) clinical-intervention terms, all
