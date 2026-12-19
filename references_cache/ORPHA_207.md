@@ -40,7 +40,6 @@ Crouzon disease is characterized by craniosynostosis and facial hypoplasia.
 
 | Symbol | Name | HGNC | Association |
 |---|---|---|---|
-| ERF | ETS2 repressor factor | hgnc:3444 | Disease-causing germline mutation(s) (loss of function) in |
 | FGFR2 | fibroblast growth factor receptor 2 | hgnc:3689 | Disease-causing germline mutation(s) (gain of function) in |
 
 ## Phenotypes
@@ -94,6 +93,6 @@ Crouzon disease is characterized by craniosynostosis and facial hypoplasia.
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=207)

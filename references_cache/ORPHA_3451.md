@@ -9,6 +9,12 @@ content_type: "structured_record"
 
 **ORPHA:3451** — West syndrome (Clinical syndrome, Disorder)
 
+**Status:** Deprecated entity; Inactive
+
+## Synonyms
+
+- Intellectual disability-hysarrhytmia syndrome
+
 ## Cross-references
 
 | Reference | Mapping |
@@ -20,8 +26,14 @@ content_type: "structured_record"
 | MedDRA:10021750 | Exact |
 | UMLS:C0037769 | Exact |
 
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:3451 | West syndrome | Moved to | ORPHA:697160 | Infantile epileptic spasms syndrome |
+
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=3451)

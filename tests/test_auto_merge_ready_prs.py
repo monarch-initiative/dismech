@@ -1777,43 +1777,86 @@ ACTIVE_QUEUE = json.dumps(
 )
 
 
-def _files(*rows):
+def _files(*patches):
     """Render the `gh api .../files --jq` output this module parses."""
-    return "".join(f"{path}\t+{line}\n" for path, line in rows)
+    return "".join(json.dumps([path, patch]) + "\n" for path, patch in patches)
 
 
-def test_cache_rows_added_keys_by_file_and_curie(monkeypatch):
+def _insert(path, after, added, before, *, header=False):
+    """A one-hunk unified diff inserting ``added`` between two existing rows."""
+    lines = (["@@ -1,3 +1,4 @@", " curie,label,retrieved_at"] if header
+             else ["@@ -10,2 +10,3 @@"])
+    lines += [f" {after}"] if after else []
+    lines += [f"+{row}" for row in added]
+    lines += [f" {before}"] if before else []
+    return path, _diff(*lines)
+
+
+def _diff(*lines):
+    return "\n".join(lines)
+
+
+OMIMPS = "cache/omimps/terms.csv"
+ENUM = "cache/enums/diseaseterm_b84b03ef2175.csv"
+
+
+def _claim(*patches):
+    return auto_merge.RowClaim(frozenset(
+        change
+        for path, patch in patches
+        for change in auto_merge.parse_cache_patch(path, patch)
+    ))
+
+
+def _holds(first, second):
+    """Whether ``second`` is held back after ``first`` was enqueued."""
+    claimed = [(c, 41) for c in _claim(*first).changes]
+    return auto_merge.describe_collision(42, _claim(*second), claimed) != ""
+
+
+def test_parse_cache_patch_brackets_each_run_with_its_neighbours():
+    patch = _diff(
+        "@@ -1,4 +1,5 @@",
+        " curie,label,retrieved_at",
+        "+A:0,new,t",
+        " A:1,a,t",
+        " A:2,b,t",
+        " A:3,c,t",
+        "@@ -40,3 +41,3 @@",
+        " A:40,x,t",
+        "-A:41,old,t",
+        "+A:41,new,t",
+        " A:42,y,t",
+        "@@ -90,2 +91,3 @@",
+        " A:90,z,t",
+        " A:91,w,t",
+        "+A:92,new,t",
+    )
+    changes = auto_merge.parse_cache_patch("cache/a/terms.csv", patch)
+    assert [(c.after, c.removed, c.added, c.before) for c in changes] == [
+        (None, (), ("A:0,new,t",), "A:1,a,t"),
+        ("A:40,x,t", ("A:41,old,t",), ("A:41,new,t",), "A:42,y,t"),
+        ("A:91,w,t", (), ("A:92,new,t",), None),
+    ]
+
+
+def test_parse_cache_patch_ignores_a_new_files_header():
+    patch = "@@ -0,0 +1,2 @@\n+curie,label,retrieved_at\n+A:1,a,t"
+    [change] = auto_merge.parse_cache_patch("cache/a/terms.csv", patch)
+    assert change.added == ("A:1,a,t",)
+
+
+def test_cache_rows_added_reads_cache_csv_patches_only(monkeypatch):
     payload = _files(
-        ("cache/hgnc/terms.csv", "hgnc:10006,RHAG,2026-08-16T20:37:11"),
-        ("cache/mondo/terms.csv", "MONDO:0011582,something,2026-08-16T20:37:11"),
+        _insert(OMIMPS, "OMIMPS:157000,a,t", ["OMIMPS:157300,b,t"],
+                "OMIMPS:158000,c,t"),
+        ("kb/disorders/Asthma.yaml", "@@ -1 +1 @@\n-x: 1\n+x: 2"),
+        ("references_cache/PMID_1.md", "@@ -1 +1 @@\n-a\n+b:c"),
     )
     monkeypatch.setattr(auto_merge, "_gh", lambda args, token=None: payload)
     claim = auto_merge.cache_rows_added("o/r", 7)
     assert claim.readable is True
-    assert claim.keys == frozenset({
-        "cache/hgnc/terms.csv:hgnc:10006",
-        "cache/mondo/terms.csv:MONDO:0011582",
-    })
-
-
-def test_cache_rows_added_ignores_headers_and_non_cache_paths(monkeypatch):
-    """The CSV header re-appears as an addition when a cache file is created.
-
-    A bare-CURIE enum row is identical bytes in both PRs, so git merges it
-    cleanly and it must not hold anything back; the timestamped terms.csv row
-    written alongside it is what conflicts.
-    """
-    payload = _files(
-        ("cache/hgnc/terms.csv", "curie,label,retrieved_at"),
-        ("cache/bookshelf/genereviews.csv", "pmid,nbk,retired,pubdate,title"),
-        ("cache/enums/exposureterm.csv", "ECTO:0080000"),
-        ("cache/ecto/terms.csv", "ECTO:0080000,exposure to arsenic,2026-08-16"),
-        ("kb/disorders/Asthma.yaml", "name: Asthma"),
-        ("references_cache/PMID_1.md", "some text"),
-    )
-    monkeypatch.setattr(auto_merge, "_gh", lambda args, token=None: payload)
-    claim = auto_merge.cache_rows_added("o/r", 7)
-    assert claim.keys == frozenset({"cache/ecto/terms.csv:ECTO:0080000"})
+    assert [c.label() for c in claim.changes] == [f"{OMIMPS}:OMIMPS:157300"]
 
 
 def test_cache_rows_added_fails_open(monkeypatch):
@@ -1824,24 +1867,114 @@ def test_cache_rows_added_fails_open(monkeypatch):
     monkeypatch.setattr(auto_merge, "_gh", boom)
     claim = auto_merge.cache_rows_added("o/r", 7)
     assert claim.readable is False
-    assert claim.keys == frozenset()
-    assert auto_merge.describe_collision(7, claim, {"any:row": 1}) == ""
+    assert claim.changes == frozenset()
+    other = _claim(_insert(OMIMPS, "OMIMPS:1,a,t", ["OMIMPS:2,b,t"], None))
+    assert auto_merge.describe_collision(
+        7, claim, [(c, 1) for c in other.changes]
+    ) == ""
+
+
+def test_different_curies_inserted_into_the_same_gap_are_held():
+    """The case behind 24 of 29 reproduced queue conflicts (#20589)."""
+    gap = ("OMIMPS:157000,a,t", "OMIMPS:158000,c,t")
+    assert _holds(
+        [_insert(OMIMPS, gap[0], ["OMIMPS:157300,x,t"], gap[1])],
+        [_insert(OMIMPS, gap[0], ["OMIMPS:157600,y,t"], gap[1])],
+    )
+
+
+def test_the_same_curie_with_different_bytes_is_still_held():
+    """The #11288/#11289 case: one CURIE, two timestamps."""
+    gap = ("hgnc:10005,A,t", "hgnc:10007,C,t")
+    assert _holds(
+        [_insert("cache/hgnc/terms.csv", gap[0], ["hgnc:10006,RHAG,t1"], gap[1])],
+        [_insert("cache/hgnc/terms.csv", gap[0], ["hgnc:10006,RHAG,t2"], gap[1])],
+    )
+
+
+def test_an_insert_beside_a_rewritten_row_is_held():
+    rewrite = (OMIMPS, _diff(
+        "@@ -5,3 +5,3 @@", " OMIMPS:1,a,t", "-OMIMPS:2,old,t",
+        "+OMIMPS:2,new,t", " OMIMPS:3,c,t",
+    ))
+    assert _holds(
+        [rewrite], [_insert(OMIMPS, "OMIMPS:2,old,t", ["OMIMPS:25,x,t"],
+                            "OMIMPS:3,c,t")],
+    )
+
+
+def test_inserts_in_adjacent_gaps_are_let_through():
+    """Git merges inserts one unchanged row apart cleanly, so no hold."""
+    assert not _holds(
+        [_insert(OMIMPS, "OMIMPS:1,a,t", ["OMIMPS:15,x,t"], "OMIMPS:2,b,t")],
+        [_insert(OMIMPS, "OMIMPS:2,b,t", ["OMIMPS:25,y,t"], "OMIMPS:3,c,t")],
+    )
+
+
+def test_distant_rows_in_the_same_file_are_let_through():
+    assert not _holds(
+        [_insert(OMIMPS, "OMIMPS:100,a,t", ["OMIMPS:150,x,t"], "OMIMPS:200,b,t")],
+        [_insert(OMIMPS, "OMIMPS:800,c,t", ["OMIMPS:850,y,t"], "OMIMPS:900,d,t")],
+    )
+
+
+def test_inserts_against_different_bases_compare_by_key():
+    """Bracketing rows are compared in sort order, not for equality.
+
+    The second PR's base already has OMIMPS:155 in the gap, so its bracket
+    differs; its insert still lands inside the first PR's gap.
+    """
+    assert _holds(
+        [_insert(OMIMPS, "OMIMPS:100,a,t", ["OMIMPS:120,x,t"], "OMIMPS:200,b,t")],
+        [_insert(OMIMPS, "OMIMPS:155,n,t", ["OMIMPS:170,y,t"], "OMIMPS:200,b,t")],
+    )
+
+
+def test_different_bare_enum_rows_in_the_same_gap_are_held():
+    assert _holds(
+        [_insert(ENUM, "MONDO:0000001", ["MONDO:0000002"], "MONDO:0000009")],
+        [_insert(ENUM, "MONDO:0000001", ["MONDO:0000003"], "MONDO:0000009")],
+    )
+
+
+def test_an_identical_bare_enum_row_is_let_through():
+    """Both PRs add the same bytes at the same place, which git merges."""
+    same = _insert(ENUM, "MONDO:0000001", ["MONDO:0000002"], "MONDO:0000009")
+    assert not _holds([same], [same])
+
+
+def test_inserts_at_the_start_of_two_files_do_not_collide():
+    assert not _holds(
+        [_insert("cache/a/terms.csv", None, ["A:1,a,t"], "A:2,b,t", header=True)],
+        [_insert("cache/b/terms.csv", None, ["B:1,a,t"], "B:2,b,t", header=True)],
+    )
+    assert _holds(
+        [_insert("cache/a/terms.csv", None, ["A:1,a,t"], "A:5,b,t", header=True)],
+        [_insert("cache/a/terms.csv", None, ["A:2,a,t"], "A:5,b,t", header=True)],
+    )
 
 
 def test_describe_collision_names_the_holder_and_the_rows():
-    claim = auto_merge.RowClaim(frozenset({"cache/hgnc/terms.csv:hgnc:10006"}))
+    first = _claim(_insert(OMIMPS, "OMIMPS:1,a,t", ["OMIMPS:2,x,t"], "OMIMPS:9,b,t"))
+    second = _claim(_insert(OMIMPS, "OMIMPS:1,a,t", ["OMIMPS:3,y,t"], "OMIMPS:9,b,t"))
     reason = auto_merge.describe_collision(
-        99, claim, {"cache/hgnc/terms.csv:hgnc:10006": 88}
+        99, second, [(c, 88) for c in first.changes]
     )
     assert "#88" in reason
-    assert "cache/hgnc/terms.csv:hgnc:10006" in reason
+    assert f"{OMIMPS}:OMIMPS:3" in reason
 
 
-def test_describe_collision_is_silent_on_disjoint_rows():
-    claim = auto_merge.RowClaim(frozenset({"cache/hgnc/terms.csv:hgnc:1"}))
-    assert auto_merge.describe_collision(
-        99, claim, {"cache/hgnc/terms.csv:hgnc:2": 88}
-    ) == ""
+def test_describe_collision_names_every_holder():
+    gap = ("OMIMPS:1,a,t", "OMIMPS:9,b,t")
+    claimed = [
+        (c, holder)
+        for holder, row in ((87, "OMIMPS:2,x,t"), (88, "OMIMPS:4,y,t"))
+        for c in _claim(_insert(OMIMPS, gap[0], [row], gap[1])).changes
+    ]
+    second = _claim(_insert(OMIMPS, gap[0], ["OMIMPS:3,z,t"], gap[1]))
+    assert "claimed by #87, #88 this run" in auto_merge.describe_collision(
+        99, second, claimed
+    )
 
 
 def test_queue_mode_holds_the_second_writer_of_a_contended_row(
@@ -1859,11 +1992,17 @@ def test_queue_mode_holds_the_second_writer_of_a_contended_row(
         make_pr(number=42, headRefOid="head42"),
         make_pr(number=42, headRefOid="head42"),
     ]
-    shared = _files(("cache/hgnc/terms.csv", "hgnc:10006,RHAG,2026-08-16"))
+    shared = {
+        pr: _files(_insert(
+            "cache/hgnc/terms.csv", "hgnc:10005,A,t",
+            [f"hgnc:10006,RHAG,2026-08-16T00:00:{pr}"], "hgnc:10007,C,t",
+        ))
+        for pr in (41, 42)
+    }
     code, calls = _run_main(
         monkeypatch, tmp_path, view=views, listed=listed,
         queue_payload=ACTIVE_QUEUE,
-        files_payloads={41: shared, 42: shared},
+        files_payloads=shared,
     )
     assert code == 0
     assert [int(c[2]) for c in calls if c[:2] == ["pr", "merge"]] == [41], (
@@ -1874,7 +2013,7 @@ def test_queue_mode_holds_the_second_writer_of_a_contended_row(
 
 
 def test_queue_mode_enqueues_prs_touching_disjoint_rows(monkeypatch, tmp_path):
-    """Only a *shared* row holds a PR back; adjacent inserts merge fine."""
+    """Inserts into different gaps of one file merge fine, so both go in."""
     listed = [make_pr(number=41), make_pr(number=42)]
     views = [
         make_pr(number=41, headRefOid="head41"),
@@ -1886,8 +2025,10 @@ def test_queue_mode_enqueues_prs_touching_disjoint_rows(monkeypatch, tmp_path):
         monkeypatch, tmp_path, view=views, listed=listed,
         queue_payload=ACTIVE_QUEUE,
         files_payloads={
-            41: _files(("cache/hgnc/terms.csv", "hgnc:1,A,2026-08-16")),
-            42: _files(("cache/hgnc/terms.csv", "hgnc:2,B,2026-08-16")),
+            41: _files(_insert("cache/hgnc/terms.csv", "hgnc:1,A,t",
+                               ["hgnc:15,X,t"], "hgnc:2,B,t")),
+            42: _files(_insert("cache/hgnc/terms.csv", "hgnc:2,B,t",
+                               ["hgnc:25,Y,t"], "hgnc:3,C,t")),
         },
     )
     assert code == 0
@@ -1910,16 +2051,22 @@ def test_dry_run_reports_the_same_conflict_hold_as_the_real_sweep(
         make_pr(number=42, headRefOid="head42"),
         make_pr(number=42, headRefOid="head42"),
     ]
-    shared = _files(("cache/hgnc/terms.csv", "hgnc:10006,RHAG,2026-08-16"))
+    shared = {
+        pr: _files(_insert(
+            "cache/hgnc/terms.csv", "hgnc:10005,A,t",
+            [f"hgnc:10006,RHAG,2026-08-16T00:00:{pr}"], "hgnc:10007,C,t",
+        ))
+        for pr in (41, 42)
+    }
     code, calls = _run_main(
         monkeypatch, tmp_path, view=views, listed=listed,
         queue_payload=ACTIVE_QUEUE, extra_args=["--dry-run"],
-        files_payloads={41: shared, 42: shared},
+        files_payloads=shared,
     )
     assert code == 0
     assert not [c for c in calls if c[:2] == ["pr", "merge"]]
     summary = (tmp_path / "summary.md").read_text()
-    assert "already claimed by #41" in summary
+    assert "already claimed by #41 this run" in summary
 
 
 def test_no_conflict_batching_flag_restores_the_old_behavior(
@@ -1932,11 +2079,17 @@ def test_no_conflict_batching_flag_restores_the_old_behavior(
         make_pr(number=42, headRefOid="head42"),
         make_pr(number=42, headRefOid="head42"),
     ]
-    shared = _files(("cache/hgnc/terms.csv", "hgnc:10006,RHAG,2026-08-16"))
+    shared = {
+        pr: _files(_insert(
+            "cache/hgnc/terms.csv", "hgnc:10005,A,t",
+            [f"hgnc:10006,RHAG,2026-08-16T00:00:{pr}"], "hgnc:10007,C,t",
+        ))
+        for pr in (41, 42)
+    }
     code, calls = _run_main(
         monkeypatch, tmp_path, view=views, listed=listed,
         queue_payload=ACTIVE_QUEUE, extra_args=["--no-conflict-batching"],
-        files_payloads={41: shared, 42: shared},
+        files_payloads=shared,
     )
     assert code == 0
     assert [int(c[2]) for c in calls if c[:2] == ["pr", "merge"]] == [41, 42]

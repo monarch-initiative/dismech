@@ -89,6 +89,9 @@ Always check the deep research markdown file. Occasionally agents will cheat and
 with metadata about the run, and after some rote repetition of the original prompt, should have dense narrative results, with citations.
 
 For NEW dismech entries, there MUST be at least one deep research entry in the PR. A dismech entry that lacks this will likely be highly incomplete.
+A `research/*-deep-research-toxindex.md` file does not count: ToxIndex is a
+document search that returns ranked passages and writes no report, so it can
+only sit beside a real deep-research report.
 
 ### Content-Completeness Checklist
 
