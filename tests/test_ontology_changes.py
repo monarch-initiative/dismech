@@ -245,6 +245,102 @@ def test_supported_change_shapes(proposal, tmp_path, kind, fields):
         assert validate_record(proposal, tmp_path)
 
 
+@pytest.fixture
+def node_creation(proposal):
+    """A request that an ontology mint a term that has no identifier yet."""
+    for field in (
+        "about_node",
+        "mapping_target",
+        "mapping_representation",
+        "old_value",
+        "new_value",
+    ):
+        del proposal[field]
+    proposal.update(
+        change_type="NODE_CREATION",
+        new_value="gill ionocyte",
+        predicate="rdfs:subClassOf",
+        edge_object={"id": "CL:0005006", "label": "ionocyte"},
+    )
+    return proposal
+
+
+def test_node_creation_needs_no_invented_identifier(node_creation, tmp_path):
+    assert "about_node" not in node_creation
+    assert not validate_record(node_creation, tmp_path)
+
+
+@pytest.mark.parametrize(
+    "mutation,message",
+    [
+        ("about_node", "does not use about_node"),
+        ("no_label", "requires new_value"),
+        ("no_parent", "requires edge_object"),
+        ("no_predicate", "requires predicate"),
+        ("old_value", "does not use old_value"),
+        ("accepted_unminted", "requires minted_term"),
+    ],
+)
+def test_node_creation_shape(node_creation, tmp_path, mutation, message):
+    if mutation == "about_node":
+        node_creation["about_node"] = {"id": "CL:9999999", "label": "placeholder"}
+    elif mutation == "no_label":
+        del node_creation["new_value"]
+    elif mutation == "no_parent":
+        del node_creation["edge_object"]
+    elif mutation == "no_predicate":
+        del node_creation["predicate"]
+    elif mutation == "old_value":
+        node_creation["old_value"] = "something"
+    else:
+        node_creation.update(
+            request_status="ACCEPTED",
+            upstream_tracker_issue="https://example.org/issues/1",
+        )
+    errors = validate_record(node_creation, tmp_path)
+    assert any(message in e for e in errors), errors
+
+
+def test_accepted_node_creation_records_the_minted_term(node_creation, tmp_path):
+    node_creation.update(
+        request_status="ACCEPTED",
+        upstream_tracker_issue="https://example.org/issues/1",
+        minted_term={"id": "CL:9999999", "label": "gill ionocyte"},
+    )
+    assert not validate_record(node_creation, tmp_path)
+
+
+def test_other_types_still_require_about_node_and_forbid_minted_term(
+    proposal, tmp_path
+):
+    minted = copy.deepcopy(proposal)
+    minted["minted_term"] = {"id": "MONDO:9999999", "label": "new"}
+    assert any(
+        "does not use minted_term" in e for e in validate_record(minted, tmp_path)
+    )
+    del proposal["about_node"]
+    assert any("requires about_node" in e for e in validate_record(proposal, tmp_path))
+
+
+def test_committed_cl_ionocyte_requests():
+    records, errors = load_registry()
+    assert not errors
+    requests = {
+        r["new_value"]: r for r in records if r["change_type"] == "NODE_CREATION"
+    }
+    for label, part_of, issue in [
+        ("gill ionocyte", "UBERON:0002535", 3950),
+        ("epidermal ionocyte", "UBERON:0001003", 3951),
+    ]:
+        record = requests[label]
+        assert record["ontology"] == "CL"
+        assert "about_node" not in record
+        assert record["edge_object"]["id"] == "CL:0005006"
+        assert part_of in record["justification"]
+        assert record["upstream_tracker_issue"].endswith(f"/issues/{issue}")
+        assert "kb/disorders/Cystic_Fibrosis.yaml" in record["affected_records"]
+
+
 @pytest.mark.parametrize(
     "mutation",
     [

@@ -567,3 +567,77 @@ def test_cache_order_is_gated_in_qc_and_ci() -> None:
         r"--check-order --strict-order$",
         workflow,
     )
+
+
+def test_cache_order_audit_covers_the_model_organism_genotype_cache(
+    tmp_path: Path,
+) -> None:
+    """#15395: genotypes.csv is not named terms.csv, so the glob missed it."""
+    cache_dir = tmp_path / "cache"
+    genotype_dir = cache_dir / "mod_models"
+    genotype_dir.mkdir(parents=True)
+    path = genotype_dir / "genotypes.csv"
+    path.write_text(
+        "curie,label,category,taxon,source_label,retrieved_at\n"
+        "MGI:2,two,biolink:Genotype,NCBITaxon:10090,two,2026-01-01T00:00:00\n"
+        "MGI:1,one,biolink:Genotype,NCBITaxon:10090,one,2026-01-01T00:00:00\n",
+        encoding="utf-8",
+    )
+
+    findings = scan_cache_order(cache_dir)
+    assert [f.path for f in findings] == [path]
+    assert findings[0].sorted_through == 1
+    assert findings[0].tail_size == 1
+    assert main(["--cache-dir", str(cache_dir), "--check-order"]) == 0
+    assert main(["--cache-dir", str(cache_dir), "--check-order", "--strict-order"]) == 1
+
+
+def test_a_sorted_genotype_cache_reports_nothing(tmp_path: Path) -> None:
+    cache_dir = tmp_path / "cache"
+    genotype_dir = cache_dir / "mod_models"
+    genotype_dir.mkdir(parents=True)
+    (genotype_dir / "genotypes.csv").write_text(
+        "curie,label,category,taxon,source_label,retrieved_at\n"
+        "MGI:1,one,biolink:Genotype,NCBITaxon:10090,one,2026-01-01T00:00:00\n"
+        "MGI:2,two,biolink:Genotype,NCBITaxon:10090,two,2026-01-01T00:00:00\n"
+        "ZFIN:ZDB-FISH-1,fish,biolink:Genotype,NCBITaxon:7955,fish,"
+        "2026-01-01T00:00:00\n",
+        encoding="utf-8",
+    )
+
+    assert scan_cache_order(cache_dir) == []
+    assert main(["--cache-dir", str(cache_dir), "--check-order", "--strict-order"]) == 0
+
+
+def test_genotype_order_failure_does_not_point_at_normalize_cache_alone(
+    tmp_path: Path, capsys
+) -> None:
+    """`just normalize-cache` cannot re-sort this file, so saying only that
+    would send a reader to a command that does nothing (#15395)."""
+    cache_dir = tmp_path / "cache"
+    genotype_dir = cache_dir / "mod_models"
+    genotype_dir.mkdir(parents=True)
+    (genotype_dir / "genotypes.csv").write_text(
+        "curie,label,category,taxon,source_label,retrieved_at\n"
+        "MGI:2,two,biolink:Genotype,NCBITaxon:10090,two,2026-01-01T00:00:00\n"
+        "MGI:1,one,biolink:Genotype,NCBITaxon:10090,one,2026-01-01T00:00:00\n",
+        encoding="utf-8",
+    )
+
+    assert main(["--cache-dir", str(cache_dir), "--check-order"]) == 0
+    message = capsys.readouterr().err
+    assert "does not cover cache/mod_models/genotypes.csv" in message
+    assert "check_model_mappings.py" in message
+
+    # A term-cache-only failure keeps the original advice and nothing extra.
+    term_dir = cache_dir / "mondo"
+    term_dir.mkdir()
+    (genotype_dir / "genotypes.csv").unlink()
+    (term_dir / "terms.csv").write_text(
+        "curie,label,retrieved_at\nTEST:2,two,2026-01-01\nTEST:1,one,2026-01-01\n",
+        encoding="utf-8",
+    )
+    assert main(["--cache-dir", str(cache_dir), "--check-order"]) == 0
+    term_message = capsys.readouterr().err
+    assert "just normalize-cache" in term_message
+    assert "genotypes.csv" not in term_message
