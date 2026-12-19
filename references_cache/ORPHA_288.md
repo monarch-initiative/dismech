@@ -85,8 +85,17 @@ Hereditary elliptocytosis (HE) is a rare clinically and genetically heterogeneou
 | OMIM:617948 | Broader |
 | UMLS:C0013902 | Exact |
 
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:98864 | Common hereditary elliptocytosis | Moved to | ORPHA:288 | Hereditary elliptocytosis |
+| ORPHA:98865 | Homozygous hereditary elliptocytosis | Moved to | ORPHA:288 | Hereditary elliptocytosis |
+| ORPHA:98867 | Hereditary pyropoikilocytosis | Moved to | ORPHA:288 | Hereditary elliptocytosis |
+| ORPHA:98866 | OBSOLETE: Spherocytic elliptocytosis | Referred to | ORPHA:288 | Hereditary elliptocytosis |
+
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=288)

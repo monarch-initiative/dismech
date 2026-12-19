@@ -396,6 +396,7 @@ def render_gene_pages(
     ingest_dir: Path = INGEST_DIR,
     curated_dir: Path = CURATED_DIR,
 ) -> list[Path]:
+    from dismech.page_assets import render_page_to_file
     from dismech.render import _get_shared_env
 
     pages, rows = build_gene_contexts(
@@ -412,7 +413,7 @@ def render_gene_pages(
     page_template = env.get_template("gene.html.j2")
     for context in pages:
         path = output_dir / gene_page_name(context["hgnc_id"])
-        path.write_text(page_template.render(gene=context), encoding="utf-8")
+        render_page_to_file(page_template, path, gene=context)
         written.append(path)
     if only is None:
         expected = {gene_page_name(p["hgnc_id"]) for p in pages}
@@ -420,15 +421,14 @@ def render_gene_pages(
             if stale.name not in expected:
                 stale.unlink()
     index_path = output_dir / "index.html"
-    index_path.write_text(
-        env.get_template("gene_index.html.j2").render(
-            genes=rows,
-            min_disorders=min_disorders,
-            page_count=sum(r["has_page"] for r in rows),
-            summary_count=sum(r["has_summary"] for r in rows),
-            function_count=sum(r["has_function"] for r in rows),
-        ),
-        encoding="utf-8",
+    render_page_to_file(
+        env.get_template("gene_index.html.j2"),
+        index_path,
+        genes=rows,
+        min_disorders=min_disorders,
+        page_count=sum(r["has_page"] for r in rows),
+        summary_count=sum(r["has_summary"] for r in rows),
+        function_count=sum(r["has_function"] for r in rows),
     )
     written.append(index_path)
     logger.info("wrote %d gene pages", len(written) - 1)
