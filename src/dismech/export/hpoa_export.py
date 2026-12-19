@@ -239,6 +239,22 @@ def normalize_frequency_enum(value: Any) -> str | None:
     return key if key in FREQUENCY_TO_HP else None
 
 
+def _plain_number(text: str) -> str:
+    """``text`` as written, without trailing zeros and with a leading zero.
+
+    Works on the text, not on a float, so no digit is rounded and a small value
+    is never written as ``1e-05``.
+
+    >>> [_plain_number(v) for v in ("100.0", "25.80", ".5", "0.00001", "10")]
+    ['100', '25.8', '0.5', '0.00001', '10']
+    """
+    if "." not in text:
+        return text
+    whole, fraction = text.split(".")
+    fraction = fraction.rstrip("0")
+    return f"{whole or '0'}.{fraction}" if fraction else whole or "0"
+
+
 def _literal_frequency(text: str) -> str | None:
     """The frequency written in ``text``: ``"X%"``, ``"X-Y%"``, ``"X/N"`` or ``None``.
 
@@ -258,10 +274,9 @@ def _literal_frequency(text: str) -> str | None:
     for pattern in (_PERCENT_RANGE, _PERCENT_SINGLE):
         m = pattern.search(text)
         if m:
-            values = [float(v) for v in m.groups()]
-            if max(values) > 100:
+            if any(float(v) > 100 for v in m.groups()):
                 return None
-            return "-".join(f"{v:g}" for v in values) + "%"
+            return "-".join(_plain_number(v) for v in m.groups()) + "%"
     m = _RATIO.search(text)
     if m:
         affected, total = (int(v.replace(",", "")) for v in m.groups())

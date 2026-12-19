@@ -58,6 +58,9 @@ def test_parse_frequency_ratio():
         ("in .5% of patients", "0.5%"),
         ("in 100.0% of patients", "100%"),
         ("in 66.5 % of patients", "66.5%"),
+        # The digits written, neither rounded nor in scientific notation.
+        ("in 12.345678% of patients", "12.345678%"),
+        ("in 0.00001% of patients", "0.00001%"),
         # A decimal at either end of a range, or both.
         ("in 2.5-10% of patients", "2.5-10%"),
         ("in 10-12.5% of patients", "10-12.5%"),
