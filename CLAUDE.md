@@ -5882,11 +5882,22 @@ cutoff for repair. Python is in scope. Unresolved review feedback comes first;
 an approved clean branch is the merge controller's work,
 even when it is behind main. Do not refresh a branch merely for freshness.
 
-The separate `repair-caches` job handles additive conflicts in term and enum
-CSVs only. It preserves every source row, rejects competing fields and
+The separate `repair-caches` job handles additive conflicts in three generated
+CSV shapes only: `cache/<prefix>/terms.csv`, `cache/enums/*.csv`, and
+`cache/mod_models/genotypes.csv`. That last one is named exactly, not by a
+directory glob, and it is the one shape whose CURIE prefix is **not** the cache
+directory it sits in — it holds model-organism database records, so a row's
+prefix is `MGI:`, `RGD:` or `ZFIN:` while the directory is `mod_models`. Its
+rows carry six columns rather than three, and its `category` is deliberately
+unconstrained, because caching that column is what lets
+`just check-model-mappings` report a gene identifier in a genotype slot as
+`NOT_A_GENOTYPE`. Every other generated cache under `cache/` — the hierarchy,
+closure, rule-closure, bookshelf and LOINC tables — has its own distinct shape
+and is **not** covered, so a conflict there is still the shepherd's work.
+It preserves every source row, rejects competing fields and
 deletions, and never checks out PR code. The one competing field it resolves is
-`retrieved_at` on a term that both the PR and `main` added with the same CURIE
-and label: it keeps `main`'s row (#14333). A timestamp change to a row both
+`retrieved_at` on a row that both the PR and `main` added with the same CURIE
+and other fields: it keeps `main`'s row (#14333). A timestamp change to a row both
 sides inherited is still an edit and is refused. A private index changes
 only verified conflicting CSV blobs in Git's ordinary merge result. Publication
 must fast-forward the exact inspected PR head; an explicit expected-head lease
