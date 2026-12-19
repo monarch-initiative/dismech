@@ -28481,6 +28481,7 @@ window.searchData = [
       "LRP1",
       "ADAM10",
       "SORL1",
+      "ABCA1",
       "ABCA7",
       "CLU",
       "PICALM",
@@ -28523,7 +28524,7 @@ window.searchData = [
     "page_url": "../pages/disorders/Alzheimer_Disease.html",
     "num_phenotypes": 15,
     "num_pathophysiology": 31,
-    "num_genes": 19,
+    "num_genes": 20,
     "num_treatments": 12,
     "causal_graph_edges": "93",
     "causal_graph_longest_path": "11"
@@ -126790,7 +126791,8 @@ window.searchData = [
     "updated_date": null,
     "subtypes": [
       "CPHD3",
-      "CPHD4"
+      "CPHD4",
+      "CPHD6"
     ],
     "description": "Combined pituitary hormone deficiencies, genetic form is congenital hypopituitarism in which germline defects affecting pituitary organogenesis, midline patterning, or anterior pituitary lineage specification cause deficiency of growth hormone plus at least one additional pituitary hormone. The phenotype is genetically heterogeneous and may include GH, TSH, ACTH, gonadotropin, prolactin, and posterior pituitary hormone involvement, with severity and progression varying by gene and structural pituitary findings.",
     "pathophysiology": [
@@ -189995,20 +189997,29 @@ window.searchData = [
       "Congenital Hypertrophy of the Retinal Pigment Epithelium (CHRPE)",
       "Fundic gland polyposis",
       "Gastric adenocarcinoma",
-      "Thyroid carcinoma"
+      "Thyroid carcinoma",
+      "Medulloblastoma",
+      "Hepatoblastoma",
+      "Epidermoid cysts",
+      "Dental anomalies"
     ],
     "phenotype_categories": [
       "Gastrointestinal",
       "Neoplastic",
       "Musculoskeletal",
-      "Ophthalmologic"
+      "Ophthalmologic",
+      "Dermatologic",
+      "Craniofacial"
     ],
     "phenotype_hpo_categories": [
       "Digestive",
       "Endocrine",
       "Eye",
+      "Head and Neck",
+      "Integument",
       "Musculoskeletal",
-      "Neoplasm"
+      "Neoplasm",
+      "Nervous System"
     ],
     "phenotype_ids": [
       "HP:0030255",
@@ -190019,7 +190030,11 @@ window.searchData = [
       "HP:0007703",
       "HP:0033769",
       "HP:0033770",
-      "HP:0002890"
+      "HP:0002890",
+      "HP:0002885",
+      "HP:0002884",
+      "HP:0200040",
+      "HP:0000164"
     ],
     "frequencies": [
       "OBLIGATE",
@@ -190042,11 +190057,11 @@ window.searchData = [
     ],
     "source_file": "Familial_Adenomatous_Polyposis.yaml",
     "page_url": "../pages/disorders/Familial_Adenomatous_Polyposis.html",
-    "num_phenotypes": 9,
+    "num_phenotypes": 13,
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "11",
+    "causal_graph_edges": "14",
     "causal_graph_longest_path": "5"
   },
   {
@@ -242644,7 +242659,7 @@ window.searchData = [
     "num_pathophysiology": 21,
     "num_genes": 15,
     "num_treatments": 16,
-    "causal_graph_edges": "109",
+    "causal_graph_edges": "106",
     "causal_graph_longest_path": "9"
   },
   {
@@ -531188,10 +531203,10 @@ window.searchData = [
 ];
 window.searchMetrics = {
   "total_disorder_pages": 4753,
-  "total_subtypes": 5816,
-  "total_disorders_and_subtypes": 10569,
-  "total_unique_evidence_sources": 72721,
-  "total_unique_publications": 67719,
+  "total_subtypes": 5817,
+  "total_disorders_and_subtypes": 10570,
+  "total_unique_evidence_sources": 72727,
+  "total_unique_publications": 67725,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 327,
   "total_pathographs": 4749,
@@ -531200,6 +531215,6 @@ window.searchMetrics = {
   "total_research_reports": 4849,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 279
+  "total_groupings": 280
 };
 window.dispatchEvent(new Event('searchDataReady'));
