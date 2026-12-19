@@ -40,7 +40,7 @@ A severe form of sickle cell disease (SCD) characterized by homozygosity for the
 | >1 / 1000 | Martinique | Prevalence at birth | PMID:2015 |
 | 1-5 / 10 000 | Reunion | Prevalence at birth | PMID:2015 |
 | 1-5 / 10 000 | United Kingdom | Prevalence at birth | PMID:2008 |
-| 1-5 / 10 000 | United States | Point prevalence | PMID:20331952,INST |
+| 1-5 / 10 000 | United States | Point prevalence | PMID:20331952,OTHER |
 | 1-5 / 10 000 | United States | Prevalence at birth | PMID:17183567 |
 
 ## Genes
@@ -66,7 +66,7 @@ A severe form of sickle cell disease (SCD) characterized by homozygosity for the
 | HP:0001923 | Reticulocytosis | Frequent (79-30%) |
 | HP:0001931 | Hypochromic anemia | Very rare (<4-1%) |
 | HP:0001935 | Microcytic anemia | Very rare (<4-1%) |
-| HP:0001974 | Leukocytosis | Frequent (79-30%) |
+| HP:0001974 | Increased total leukocyte count | Frequent (79-30%) |
 | HP:0002092 | Pulmonary arterial hypertension | Occasional (29-5%) |
 | HP:0002140 | Ischemic stroke | Occasional (29-5%) |
 | HP:0002597 | Abnormality of the vasculature | Occasional (29-5%) |
@@ -109,6 +109,6 @@ A severe form of sickle cell disease (SCD) characterized by homozygosity for the
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=232)

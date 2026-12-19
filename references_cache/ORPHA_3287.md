@@ -39,7 +39,7 @@ A rare predominantly large-vessel vasculitis that is characterized by affected a
 | 1-9 / 1 000 000 | Lithuania | Annual incidence | PMID:15647446 |
 | 1-9 / 1 000 000 | Norway | Annual incidence | PMID:27159262 |
 | 1-9 / 100 000 | Norway | Point prevalence | PMID:27159262 |
-| <1 / 1 000 000 | Poland | Annual incidence | 30260188[PMID |
+| <1 / 1 000 000 | Poland | Annual incidence | PMID:30260188 |
 | 1-9 / 1 000 000 | Poland | Point prevalence | PMID:30260188 |
 | 1-9 / 1 000 000 | Sweden | Annual incidence | PMID:6133485,PMID:25774057 |
 | 1-9 / 1 000 000 | Sweden | Point prevalence | PMID:6133485,PMID:25774057 |
@@ -93,7 +93,7 @@ A rare predominantly large-vessel vasculitis that is characterized by affected a
 | HP:0003326 | Myalgia | Frequent (79-30%) |
 | HP:0003565 | Elevated erythrocyte sedimentation rate | Frequent (79-30%) |
 | HP:0004306 | Abnormality of the endocardium | Occasional (29-5%) |
-| HP:0004372 | Reduced consciousness/confusion | Occasional (29-5%) |
+| HP:0004372 | Reduced consciousness | Occasional (29-5%) |
 | HP:0004417 | Intermittent claudication | Frequent (79-30%) |
 | HP:0004970 | Ascending tubular aorta aneurysm | Frequent (79-30%) |
 | HP:0005244 | Gastrointestinal infarctions | Occasional (29-5%) |
@@ -130,6 +130,6 @@ A rare predominantly large-vessel vasculitis that is characterized by affected a
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=3287)

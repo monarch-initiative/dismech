@@ -50,7 +50,7 @@ A rare red cell disorder classified principally into two clinical phenotypes: au
 | HP:0001272 | Cerebellar atrophy | Occasional (29-5%) |
 | HP:0001276 | Hypertonia | Very rare (<4-1%) |
 | HP:0001518 | Small for gestational age | Very rare (<4-1%) |
-| HP:0001597 | Abnormality of the nail | Frequent (79-30%) |
+| HP:0001597 | Abnormal nail morphology | Frequent (79-30%) |
 | HP:0002283 | Global brain atrophy | Occasional (29-5%) |
 | HP:0002305 | Athetosis | Occasional (29-5%) |
 | HP:0002451 | Limb dystonia | Occasional (29-5%) |
@@ -80,8 +80,15 @@ A rare red cell disorder classified principally into two clinical phenotypes: au
 | OMIM:250800 | Broader |
 | UMLS:C0272087 | Exact |
 
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:139373 | OBSOLETE: Recessive hereditary methemoglobinemia type 1 | Referred to | ORPHA:621 | Autosomal recessive methemoglobinemia |
+| ORPHA:139380 | OBSOLETE: Recessive hereditary methemoglobinemia type 2 | Referred to | ORPHA:621 | Autosomal recessive methemoglobinemia |
+
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=621)

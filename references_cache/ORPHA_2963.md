@@ -57,7 +57,7 @@ Progeroid syndrome, Petty type is a rare premature aging syndrome characterized 
 | HP:0001537 | Umbilical hernia | Very frequent (99-80%) |
 | HP:0001582 | Redundant skin | Very frequent (99-80%) |
 | HP:0001595 | Abnormality of the hair | Very frequent (99-80%) |
-| HP:0001597 | Abnormality of the nail | Very frequent (99-80%) |
+| HP:0001597 | Abnormal nail morphology | Very frequent (99-80%) |
 | HP:0002230 | Generalized hirsutism | Very frequent (99-80%) |
 | HP:0002299 | Brittle hair | Very frequent (99-80%) |
 | HP:0003758 | Reduced subcutaneous adipose tissue | Very frequent (99-80%) |
@@ -85,6 +85,6 @@ Progeroid syndrome, Petty type is a rare premature aging syndrome characterized 
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=2963)
