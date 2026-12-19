@@ -5765,6 +5765,14 @@ class TreatmentEffectEnum(str, Enum):
     """
     Restores normal function of a disrupted mechanism (e.g., gene therapy, enzyme replacement)
     """
+    No_effect = "NO_EFFECT"
+    """
+    The treatment was given or tested for this mechanism or phenotype and did not improve it (e.g., anti-inflammatory drugs for the noninflammatory cartilage loss of progressive pseudorheumatoid arthropathy). A negative claim: the pathograph does not draw it as a treatment that works.
+    """
+    Exacerbates = "EXACERBATES"
+    """
+    The treatment worsens or adds to the mechanism or phenotype (e.g., beta blockade potentiating cocaine-induced coronary vasoconstriction). Includes a treatment given for one node that worsens another, which carries one link per node. A negative claim, distinct from MODULATES (no clear unidirectional effect) and from ACTIVATES (promotes a mechanism, as in restoring a deficient pathway).
+    """
 
 
 class EnvironmentalEffectEnum(str, Enum):
@@ -15388,7 +15396,11 @@ class TreatmentMechanismTarget(ConfiguredBaseModel):
                        'ModelMechanismLink',
                        'BiomarkerReadout',
                        'PhenotypeReadout']} })
-    treatment_effect: Optional[TreatmentEffectEnum] = Field(default=None, description="""How the treatment affects the targeted mechanism""", json_schema_extra = { "linkml_meta": {'domain_of': ['TreatmentMechanismTarget']} })
+    treatment_effect: Optional[TreatmentEffectEnum] = Field(default=None, description="""How the treatment affects the targeted mechanism""", json_schema_extra = { "linkml_meta": {'comments': ['NO_EFFECT and EXACERBATES are negative claims and require link '
+                      'evidence (`just check-treatment-effects`); the pathograph gives '
+                      'each its own predicate so a failed or harmful treatment is not '
+                      'drawn as one that works.'],
+         'domain_of': ['TreatmentMechanismTarget']} })
     description: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor',
                        'DietaryModification',
                        'GenomicRegion',
@@ -22779,6 +22791,7 @@ class AnimalModel(ConfiguredBaseModel):
                       'Applies to experimental (NAM), animal, and computational models '
                       'alike'],
          'domain_of': ['ExperimentalModel', 'ComputationalModel', 'AnimalModel']} })
+    model_mappings: Optional[list[AnimalModelMapping]] = Field(default=None, description="""The record for this same animal model in a model organism database: an MGI genotype, a ZFIN fish, or an RGD strain, i.e. the record the database attaches its own disease-model assertion to. One DisMech model can map to several records (a line studied as hemizygous males and heterozygous females is two MGI genotypes), so the slot is multivalued and each mapping says which way the granularity runs. See issue #15395.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnimalModel']} })
     evidence: Optional[list[EvidenceItem]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['PhenotypeContext',
                        'Dataset',
                        'ExperimentalModel',
@@ -30016,6 +30029,164 @@ class OMIMPSMapping(TermMapping):
                                 'bacteria can be spread to others.'}]} })
 
 
+class ModelOrganismGenotypeTerm(Term):
+    """
+    A Term whose id is a model organism database record for a whole-organism model: an MGI genotype, a ZFIN fish (ZDB-FISH-...), or an RGD strain. These are the records the Alliance of Genome Resources calls affected genomic models. MGI and RGD use one ID space for genes and for genotypes/strains, so the pattern cannot tell `MGI:1097716` (the Arx gene) from `MGI:3844352` (an Arx genotype); `just check-model-mappings` checks the record type against a committed cache instead.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/monarch-initiative/dismech',
+         'slot_usage': {'id': {'name': 'id',
+                               'pattern': '^(MGI:[0-9]+|ZFIN:ZDB-FISH-[0-9]{6}-[0-9]+|RGD:[0-9]+)$'}}})
+
+    id: str = Field(default=..., description="""Ontology term identifier (CURIE)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Term']} })
+    label: Optional[str] = Field(default=None, description="""Human-readable label for the ontology term""", json_schema_extra = { "linkml_meta": {'comments': ['This is automatically validated by the linkml-term-validator '
+                      'tool.'],
+         'domain_of': ['Term']} })
+
+    @field_validator('id')
+    def pattern_id(cls, v):
+        pattern=re.compile(r"^(MGI:[0-9]+|ZFIN:ZDB-FISH-[0-9]{6}-[0-9]+|RGD:[0-9]+)$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.match(element):
+                    err_msg = f"Invalid id format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.match(v):
+            err_msg = f"Invalid id format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+
+class AnimalModelMapping(TermMapping):
+    """
+    A curated link from a DisMech animal model to the record for the same model, or a narrower or related one, in a model organism database.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'comments': ['mapping_predicate is skos:exactMatch when the DisMech model is '
+                      'that genotype (same alleles, same zygosity); skos:narrowMatch '
+                      'when the database record is one genotype of a broader DisMech '
+                      'model (a line reported for both sexes, or across zygosities); '
+                      'skos:broadMatch when the DisMech model is the narrower one; '
+                      'skos:relatedMatch when the two share gene and disease but '
+                      'differ in allele or zygosity and the curator still judges the '
+                      'link useful. closeMatch is not used.',
+                      "Confirm a mapping by reading the database's allele and genotype "
+                      'record against the DisMech model and its evidence. A candidate '
+                      'pair from monarch-animal-models is a lead, not a mapping: it '
+                      'pairs records by shared gene and disease, which also pairs '
+                      'different alleles.'],
+         'from_schema': 'https://w3id.org/monarch-initiative/dismech',
+         'slot_usage': {'mapping_justification': {'description': 'What was compared '
+                                                                 'and found to agree '
+                                                                 'or differ: allele, '
+                                                                 'zygosity, sex, '
+                                                                 'conditional driver, '
+                                                                 'and the shared paper '
+                                                                 'where there is one.',
+                                                  'name': 'mapping_justification',
+                                                  'required': True},
+                        'mapping_predicate': {'description': 'skos:exactMatch, '
+                                                             'skos:narrowMatch, '
+                                                             'skos:broadMatch or '
+                                                             'skos:relatedMatch, read '
+                                                             'as "<this DisMech model> '
+                                                             '<predicate> <the '
+                                                             'database record>".',
+                                              'name': 'mapping_predicate'},
+                        'mapping_source': {'description': 'What establishes the '
+                                                          'correspondence: the '
+                                                          'publication both records '
+                                                          'cite (PMID:...), or the '
+                                                          'database allele record '
+                                                          'whose description names the '
+                                                          'same variant (e.g. '
+                                                          'MGI:7867540).',
+                                           'name': 'mapping_source'},
+                        'term': {'description': 'The database record, with its label '
+                                                'normalized as `just '
+                                                'check-model-mappings` documents '
+                                                '(markup reduced to angle brackets, '
+                                                'the background strain dropped).',
+                                 'name': 'term',
+                                 'range': 'ModelOrganismGenotypeTerm'}}})
+
+    term: ModelOrganismGenotypeTerm = Field(default=..., description="""The database record, with its label normalized as `just check-model-mappings` documents (markup reduced to angle brackets, the background strain dropped).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor',
+                       'TermMapping',
+                       'ConditionDescriptor',
+                       'GOEnrichmentTerm'],
+         'recommended': True} })
+    mapping_predicate: str = Field(default=..., description="""skos:exactMatch, skos:narrowMatch, skos:broadMatch or skos:relatedMatch, read as \"<this DisMech model> <predicate> <the database record>\".""", json_schema_extra = { "linkml_meta": {'domain_of': ['TermMapping']} })
+    mapping_source: Optional[str] = Field(default=None, description="""What establishes the correspondence: the publication both records cite (PMID:...), or the database allele record whose description names the same variant (e.g. MGI:7867540).""", json_schema_extra = { "linkml_meta": {'domain_of': ['TermMapping']} })
+    mapping_justification: str = Field(default=..., description="""What was compared and found to agree or differ: allele, zygosity, sex, conditional driver, and the shared paper where there is one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TermMapping']} })
+    consistency: Optional[list[MappingConsistency]] = Field(default=None, description="""Consistency assertions for this mapping against other sources""", json_schema_extra = { "linkml_meta": {'domain_of': ['TermMapping']} })
+    tracked_issues: Optional[list[TrackedIssue]] = Field(default=None, description="""Structured pointers to external tracker issues (e.g., GitHub ontology term requests, schema follow-ups) that provide curation provenance for this entry or nested object. Use this in preference to stashing issue URLs inside free-text `notes` fields so they can be validated, rendered, and queried consistently.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpointCollection',
+                       'GeneClassificationCollection',
+                       'Disease',
+                       'TermMapping']} })
+    notes: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['GeneticContext',
+                       'OnsetDescriptor',
+                       'PhenotypeContext',
+                       'Dataset',
+                       'ExperimentalModel',
+                       'Experiment',
+                       'ExperimentalPerturbation',
+                       'ExperimentalReadout',
+                       'ExperimentalControl',
+                       'ExecutableProtocol',
+                       'ClinicalTrial',
+                       'ComputationalModel',
+                       'ModelVariable',
+                       'DifferentialDiagnosis',
+                       'ReferenceRange',
+                       'SurrogateEndpoint',
+                       'SurrogateEndpointCollection',
+                       'GeneClassification',
+                       'GeneClassificationCollection',
+                       'ExternalAssertion',
+                       'TrackedIssue',
+                       'Prevalence',
+                       'GeneCaseFraction',
+                       'GeneDiseaseValidityAssertion',
+                       'ProgressionInfo',
+                       'ClinicalBurden',
+                       'EpidemiologyInfo',
+                       'Pathophysiology',
+                       'Phenotype',
+                       'Biochemical',
+                       'HistopathologyFinding',
+                       'ImagingFinding',
+                       'Genetic',
+                       'Environmental',
+                       'Disease',
+                       'Stage',
+                       'AgentLifeCycle',
+                       'AgentLifeCycleStage',
+                       'AnimalModel',
+                       'Treatment',
+                       'TreatmentEffectModifier',
+                       'DeliverySystem',
+                       'Transmission',
+                       'Diagnosis',
+                       'VariantPopulationEffect',
+                       'ClassificationAssignment',
+                       'Definition',
+                       'CriteriaSet',
+                       'TermMapping',
+                       'MappingConsistency',
+                       'ComorbidityAssociation',
+                       'AssociationSignal',
+                       'AssociationMetric',
+                       'AssociationStatistics',
+                       'MechanisticHypothesis',
+                       'Discussion',
+                       'Grouping',
+                       'GroupingCriteria',
+                       'GroupingMember',
+                       'DifferentiatingMechanism',
+                       'ModuleCollection',
+                       'ModuleCollectionMember'],
+         'examples': [{'value': 'Contagious stage where symptoms appear and the '
+                                'bacteria can be spread to others.'}]} })
+
+
 class MappingConsistency(ConfiguredBaseModel):
     """
     Consistency assertion for a mapping relative to another source
@@ -33308,6 +33479,8 @@ ICD11FMapping.model_rebuild()
 MondoMapping.model_rebuild()
 NCITMapping.model_rebuild()
 OMIMPSMapping.model_rebuild()
+ModelOrganismGenotypeTerm.model_rebuild()
+AnimalModelMapping.model_rebuild()
 MappingConsistency.model_rebuild()
 DiseaseMappings.model_rebuild()
 ConditionDescriptor.model_rebuild()
