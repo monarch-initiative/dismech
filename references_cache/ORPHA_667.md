@@ -37,7 +37,8 @@ A rare congenital disorder of bone resorption characterized by generalized skele
 
 | Symbol | Name | HGNC | Association |
 |---|---|---|---|
-| CLCN7 | chloride voltage-gated channel 7 | hgnc:2025 | Disease-causing germline mutation(s) in |
+| CLCN7 | Cl-/H+ antiporter 7 | hgnc:2025 | Disease-causing germline mutation(s) in |
+| OSTM1 | osteoclastogenesis associated transmembrane protein 1 | hgnc:21652 | Disease-causing germline mutation(s) in |
 | SNX10 | sorting nexin 10 | hgnc:14974 | Disease-causing germline mutation(s) in |
 | TCIRG1 | T cell immune regulator 1, ATPase H+ transporting V0 subunit a3 | hgnc:11647 | Disease-causing germline mutation(s) (loss of function) in |
 | TNFSF11 | TNF superfamily member 11 | hgnc:11926 | Disease-causing germline mutation(s) in |
@@ -99,12 +100,13 @@ A rare congenital disorder of bone resorption characterized by generalized skele
 | MONDO:0019026 | Exact |
 | OMIM:259700 | Broader |
 | OMIM:259710 | Broader |
+| OMIM:259720 | Broader |
 | OMIM:611490 | Broader |
 | OMIM:615085 | Broader |
 | UMLS:C1318518 | Exact |
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=667)

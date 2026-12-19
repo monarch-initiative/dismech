@@ -22,6 +22,87 @@ content_type: "structured_record"
 
 A rare, hereditary nephrotic syndrome characterized by proteinuria, hypoalbuminemia, edema, and hyperlipidemia, with an absence of response to an initial trial of corticosteroids (i.e. steroid-resistant nephrotic syndrome; SRNS) and a generally complicated course.
 
+## Inheritance
+
+- Autosomal dominant
+- Autosomal recessive
+
+## Natural history
+
+- Age of onset: Adolescent
+- Age of onset: Adult
+- Age of onset: Antenatal
+- Age of onset: Childhood
+- Age of onset: Infancy
+- Age of onset: Neonatal
+
+## Epidemiology
+
+| Class | Region | Type | Source |
+|---|---|---|---|
+| Unknown | Worldwide | Point prevalence | ORPHANET |
+
+## Genes
+
+| Symbol | Name | HGNC | Association |
+|---|---|---|---|
+| ACTN4 | actinin alpha 4 | hgnc:166 | Disease-causing germline mutation(s) in |
+| ANKFY1 | ankyrin repeat and FYVE domain containing 1 | hgnc:20763 | Disease-causing germline mutation(s) in |
+| ANLN | anillin, actin binding protein | hgnc:14082 | Disease-causing germline mutation(s) in |
+| APOL1 | apolipoprotein L1 | hgnc:618 | Major susceptibility factor in |
+| ARHGAP24 | Rho GTPase activating protein 24 | hgnc:25361 | Disease-causing germline mutation(s) (loss of function) in |
+| ARHGDIA | Rho GDP dissociation inhibitor alpha | hgnc:678 | Disease-causing germline mutation(s) (loss of function) in |
+| AVIL | advillin | hgnc:14188 | Disease-causing germline mutation(s) in |
+| CD2AP | CD2 associated protein | hgnc:14258 | Disease-causing germline mutation(s) in |
+| COL4A3 | collagen type IV alpha 3 chain | hgnc:2204 | Modifying germline mutation in |
+| COQ8B | coenzyme Q8B | hgnc:19041 | Disease-causing germline mutation(s) (loss of function) in |
+| CRB2 | crumbs cell polarity complex component 2 | hgnc:18688 | Disease-causing germline mutation(s) (loss of function) in |
+| DAAM2 | dishevelled associated activator of morphogenesis 2 | hgnc:18143 | Disease-causing germline mutation(s) in |
+| EMP2 | epithelial membrane protein 2 | hgnc:3334 | Disease-causing germline mutation(s) (loss of function) in |
+| GAPVD1 | GTPase activating protein and VPS9 domains 1 | hgnc:23375 | Disease-causing germline mutation(s) in |
+| INF2 | inverted formin, FH2 and WH2 domain containing | hgnc:23791 | Disease-causing germline mutation(s) in |
+| KANK2 | KN motif and ankyrin repeat domains 2 | hgnc:29300 | Disease-causing germline mutation(s) in |
+| LAMA5 | laminin subunit alpha 5 | hgnc:6485 | Disease-causing germline mutation(s) in |
+| MAGI2 | membrane associated guanylate kinase, WW and PDZ domain containing 2 | hgnc:18957 | Disease-causing germline mutation(s) in |
+| MYO1E | myosin IE | hgnc:7599 | Disease-causing germline mutation(s) in |
+| NPHS1 | NPHS1 adhesion molecule, nephrin | hgnc:7908 | Disease-causing germline mutation(s) in |
+| NPHS2 | NPHS2 stomatin family member, podocin | hgnc:13394 | Disease-causing germline mutation(s) in |
+| NUP107 | nucleoporin 107 | hgnc:29914 | Disease-causing germline mutation(s) in |
+| NUP133 | nucleoporin 133 | hgnc:18016 | Disease-causing germline mutation(s) in |
+| NUP160 | nucleoporin 160 | hgnc:18017 | Disease-causing germline mutation(s) in |
+| NUP205 | nucleoporin 205 | hgnc:18658 | Disease-causing germline mutation(s) in |
+| NUP37 | nucleoporin 37 | hgnc:29929 | Disease-causing germline mutation(s) in |
+| NUP85 | nucleoporin 85 | hgnc:8734 | Disease-causing germline mutation(s) in |
+| NUP93 | nucleoporin 93 | hgnc:28958 | Disease-causing germline mutation(s) (loss of function) in |
+| PAX2 | paired box 2 | hgnc:8616 | Disease-causing germline mutation(s) (loss of function) in |
+| PLCE1 | phospholipase C epsilon 1 | hgnc:17175 | Disease-causing germline mutation(s) in |
+| PTPRO | protein tyrosine phosphatase receptor type O | hgnc:9678 | Disease-causing germline mutation(s) in |
+| TBC1D8B | TBC1 domain family member 8B | hgnc:24715 | Disease-causing germline mutation(s) (loss of function) in |
+| TRPC6 | transient receptor potential cation channel subfamily C member 6 | hgnc:12338 | Disease-causing germline mutation(s) (gain of function) in |
+| WT1 | WT1 transcription factor | hgnc:12796 | Disease-causing germline mutation(s) in |
+
+## Phenotypes
+
+| HPO ID | Phenotype | Frequency |
+|---|---|---|
+| HP:0000093 | Proteinuria | Obligate (100%) |
+| HP:0000097 | Focal segmental glomerulosclerosis | Frequent (79-30%) |
+| HP:0000707 | Abnormality of the nervous system | Very rare (<4-1%) |
+| HP:0000737 | Irritability | Occasional (29-5%) |
+| HP:0000969 | Edema | Very frequent (99-80%) |
+| HP:0001945 | Fever | Occasional (29-5%) |
+| HP:0001967 | Diffuse mesangial sclerosis | Occasional (29-5%) |
+| HP:0002027 | Abdominal pain | Occasional (29-5%) |
+| HP:0002315 | Headache | Occasional (29-5%) |
+| HP:0002586 | Peritonitis | Very rare (<4-1%) |
+| HP:0003073 | Hypoalbuminemia | Occasional (29-5%) |
+| HP:0003774 | Stage 5 chronic kidney disease | Frequent (79-30%) |
+| HP:0011947 | Respiratory tract infection | Occasional (29-5%) |
+| HP:0012579 | Minimal change glomerulonephritis | Occasional (29-5%) |
+| HP:0012622 | Chronic kidney disease | Frequent (79-30%) |
+| HP:0031504 | Foamy urine | Occasional (29-5%) |
+| HP:0100539 | Periorbital edema | Frequent (79-30%) |
+
 ## Cross-references
 
 | Reference | Mapping |
@@ -81,6 +162,6 @@ A rare, hereditary nephrotic syndrome characterized by proteinuria, hypoalbumine
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=656)
