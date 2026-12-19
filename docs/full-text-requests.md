@@ -67,7 +67,7 @@ resolved. The check is advisory and never fails validation.
 |---|---|---|
 | `resolved` | the snippet matches a signed excerpt, or (for `VERIFY_SNIPPET_IN_CONTEXT`) validates against cached full text | remove the request |
 | `read` | full text is cached, and the request still needs someone to read it | read the cached full text; fix the snippet; remove the request |
-| `refetch` | open access, but no full text cached | tier 1 fetches it again |
+| `refetch` | open access, or never tried by the public fetch and not known to be closed, and no full text cached | tier 1 fetches it again |
 | `needs access` | closed or unknown | tiers 2 and 3 |
 | `not cached` | the reference is not in `references_cache/` | `just fetch-reference <ID>` |
 | `unobtainable` | marked so | nothing; not retried |
@@ -99,12 +99,17 @@ to, and ends by listing each tier it skipped and why.
 3. **claimstore write access plus a full-text source**, only with `--deposit`.
    The full-text source is a Zotero library (`$ZOTERO_DIR` or `~/Zotero`); a
    PDF obtained through institutional access is added to Zotero first. The
-   The claimstore clone must be clean and fast-forward to its upstream, or the
+   claimstore clone must be clean and fast-forward to its upstream, or the
    tier is skipped with the reason. The target writes the open requests (reference id, claim, snippet, reason, note,
    `claims_to_check`, target file) to `tmp/` and runs claimstore's `just ingest-requests` on them.
-   That deposits each PDF and its Markdown into claimstore, adds each snippet
-   found in the full text as an excerpt carrying the request's claim, and writes
-   the rest to a worklist for a curator. The target then runs claimstore's
+   That deposits each PDF and its Markdown into claimstore. For a
+   `VERIFY_SNIPPET_IN_CONTEXT` request whose snippet is found in the full text,
+   it adds the snippet as an excerpt carrying the request's claim. Everything
+   else goes to a worklist for a curator: `FIND_SUPPORT` and
+   `CHECK_FIGURES_TABLES` requests (an abstract snippet turning up in the full
+   text answers neither), each `claims_to_check` entry, and any snippet that
+   starts mid-sentence, since `tests/test_signed_excerpts.py` rejects an
+   excerpt that does not begin a sentence or clause. The target then runs claimstore's
    `just validate`, commits and pushes claimstore, syncs the signed excerpts
    back, and opens a dismech pull request from a fresh worktree off
    `origin/main`, so the caller's checkout is never switched. Only the
@@ -120,11 +125,15 @@ separate machinery.
 
 ## Requests in the worklist
 
-claimstore cannot write an excerpt for a request with no snippet
-(`FIND_SUPPORT`), or whose snippet is not in the full text. Those go on the
-worklist with the reason. A curator with claimstore access reads the full text,
-writes an excerpt for the claim in `claimstore/excerpts/<REF>.yaml`, runs
-`just validate` there, and then `just full-text-requests` here picks it up.
+claimstore writes an excerpt by itself only for a `VERIFY_SNIPPET_IN_CONTEXT`
+request whose snippet is in the full text. The rest go on the worklist with the
+reason. A curator with claimstore access reads the full text,
+writes an excerpt for the claim in `claimstore/excerpts/<REF>.yaml` (and the
+identical `signed_excerpts/<REF>.yaml`), starting it at the beginning of a
+sentence or clause and avoiding words split across PDF line breaks, runs
+`just validate` there, and then `just full-text-requests` here picks it up. The
+curator then changes the entry's snippet to the excerpt text, which resolves the
+request, and removes the request.
 
 ## Migration notes
 

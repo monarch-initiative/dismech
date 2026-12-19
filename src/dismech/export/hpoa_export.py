@@ -38,8 +38,10 @@ Rules
 * Untyped phenotypes (no ``phenotype_term.term.id``) get a synthetic
   ``DISMECH:<entry-slug>#<phen-slug>`` CURIE in column 4.
 * Frequency is extracted from the phenotype description when a literal ``X%``,
-  ``X-Y%`` or ``X/N`` is present; otherwise the dismech frequency enum is
-  mapped to an HPO Frequency term. Enum lookup tolerates case/separator
+  ``X-Y%`` or ``X/N`` is present (decimals included); otherwise the dismech
+  frequency enum is mapped to an HPO Frequency term. A literal that cannot be a
+  share of patients (``120%``, ``160/110``) is not used and not capped: the
+  enum applies if there is one, and the column is empty if not. Enum lookup tolerates case/separator
   variants (``Frequent``, ``very frequent``) and already-resolved HP frequency
   terms (``HP:0040282`` / ``HP_0040282``); genuinely ambiguous free text
   (``Common``, ``Variable``, …) is left unmapped rather than guessed.
@@ -53,14 +55,29 @@ Every ``has_subtypes[]`` row bound to its own MONDO term (and not a
 is emitted as a disease in its own right, so OMIM-level subtypes get their own
 rows:
 
-* A phenotype with no ``subtype:`` is asserted of the disease as a whole, and is
-  propagated **down** to every such subtype. Its rows on the subtype carry the
-  parent's MONDO id in ``inherited_from``, so they can be told apart from what
-  the curator stated of the subtype directly.
+* A phenotype with no ``subtype:`` or ``subtypes:`` is asserted of the disease
+  as a whole, and is propagated **down** to every such subtype. Its rows on the
+  subtype carry the parent's MONDO id in ``inherited_from``, so they can be told
+  apart from what the curator stated of the subtype directly.
 * A phenotype scoped with ``subtype: X`` is emitted on X directly (empty
   ``inherited_from``), and on X's ``children`` subtypes as inherited from X. It
   is also kept on the parent, as before: a feature of a subtype is a feature
   of some cases of the parent.
+* A phenotype scoped with the plural ``subtypes: [X, Y]`` is stated of each
+  named subtype, and of no other: every rule here applies to X and to Y as if
+  each had been named with ``subtype:``. Two things are held back when more than
+  one subtype is named, because they were recorded for the group and cannot be
+  assigned to one member. The frequency is dropped from the rows on X and Y
+  unless the ``frequency`` slot is obligate (a percentage read out of the
+  description is not enough, since it may describe only one of them). A ``NOT``
+  that comes from ``REFUTE`` evidence stays on the parent, since it contradicts
+  the claim about the group without saying which member lacks the feature; an
+  ``EXCLUDED`` frequency does say so, and is emitted on each. ``subtypes: [X]``
+  names one subtype and is the same as ``subtype: X``.
+* ``phenotype_contexts[].subtype`` is not read. A context may refine a phenotype
+  that holds for the whole disease, so it does not restrict which subtypes the
+  phenotype applies to. ``subtype_frequency`` is the subtype's share of the
+  parent's cases, not a phenotype frequency, and has no place in HPOA.
 * The nearest statement wins. When a phenotype is scoped to a subtype, the
   same HP term is not inherited from above onto that subtype or onto any of its
   ``children``, so a subtype-level ``NOT`` is never contradicted by a positive
@@ -185,11 +202,16 @@ COMORBIDITY_COLUMNS = [
     "biocuration",
 ]
 
-_PERCENT_RANGE = re.compile(r"\b(\d+)\s*[-–]\s*(\d+)\s*%")
-_PERCENT_SINGLE = re.compile(
-    r"(?:~|approximately\s+|about\s+)?\b(\d+)\s*%"
+# Where a number may start: not inside a word, and not partway through a longer
+# number ("18.5", "1,234"), which would turn its tail into a number of its own.
+_NUMBER_START = r"(?<![\w.])(?<!\d[,·])"
+_PERCENT_VALUE = r"(\d+(?:\.\d+)?|\.\d+)"
+_COUNT = r"(\d{1,3}(?:,\d{3})+|\d+)"
+_PERCENT_RANGE = re.compile(
+    rf"{_NUMBER_START}{_PERCENT_VALUE}\s*[-–]\s*{_PERCENT_VALUE}\s*%"
 )
-_RATIO = re.compile(r"\b(\d+)\s*/\s*(\d+)\b")
+_PERCENT_SINGLE = re.compile(rf"{_NUMBER_START}{_PERCENT_VALUE}\s*%")
+_RATIO = re.compile(rf"{_NUMBER_START}{_COUNT}\s*/\s*{_COUNT}\b(?![.,]\d)")
 
 
 def slugify(text: str) -> str:
@@ -217,25 +239,63 @@ def normalize_frequency_enum(value: Any) -> str | None:
     return key if key in FREQUENCY_TO_HP else None
 
 
+def _plain_number(text: str) -> str:
+    """``text`` as written, without trailing zeros and with a leading zero.
+
+    Works on the text, not on a float, so no digit is rounded and a small value
+    is never written as ``1e-05``.
+
+    >>> [_plain_number(v) for v in ("100.0", "25.80", ".5", "0.00001", "10")]
+    ['100', '25.8', '0.5', '0.00001', '10']
+    """
+    if "." not in text:
+        return text
+    whole, fraction = text.split(".")
+    fraction = fraction.rstrip("0")
+    return f"{whole or '0'}.{fraction}" if fraction else whole or "0"
+
+
+def _literal_frequency(text: str) -> str | None:
+    """The frequency written in ``text``: ``"X%"``, ``"X-Y%"``, ``"X/N"`` or ``None``.
+
+    Order: percent range, single percent, ratio. The first one found is the
+    answer. If it cannot be a share of patients (above 100%, or more affected
+    than examined) the answer is ``None``: such a number is a measurement, a
+    blood pressure or a typo, and neither capping it nor looking further along
+    for a likelier one would give a frequency the text states.
+
+    >>> _literal_frequency("in 9.677% of patients"), _literal_frequency("2.5-10%")
+    ('9.677%', '2.5-10%')
+    >>> _literal_frequency("409/2,813 patients")
+    '409/2813'
+    >>> _literal_frequency("weight above 120% of normal") is None
+    True
+    """
+    for pattern in (_PERCENT_RANGE, _PERCENT_SINGLE):
+        m = pattern.search(text)
+        if m:
+            if any(float(v) > 100 for v in m.groups()):
+                return None
+            return "-".join(_plain_number(v) for v in m.groups()) + "%"
+    m = _RATIO.search(text)
+    if m:
+        affected, total = (int(v.replace(",", "")) for v in m.groups())
+        if affected <= total and total > 0:
+            return f"{affected}/{total}"
+    return None
+
+
 def parse_frequency(phenotype: dict[str, Any]) -> str | None:
     """Pick a frequency value for the HPOA frequency column.
 
-    Order: literal percent range, literal single percent, literal ratio, an
-    already-resolved HP Frequency term (``HP:0040282`` / ``HP_0040282``), then
-    the dismech enum mapped to an HPO Frequency term. Returns ``None`` only
-    when no source is available.
+    Order: a frequency written in the description (:func:`_literal_frequency`),
+    an already-resolved HP Frequency term (``HP:0040282`` / ``HP_0040282``), then
+    the dismech enum mapped to an HPO Frequency term. Returns ``None`` when no
+    source gives a usable frequency.
     """
-    desc = (phenotype.get("description") or "").strip()
-    if desc:
-        m = _PERCENT_RANGE.search(desc)
-        if m:
-            return f"{m.group(1)}-{m.group(2)}%"
-        m = _PERCENT_SINGLE.search(desc)
-        if m:
-            return f"{m.group(1)}%"
-        m = _RATIO.search(desc)
-        if m:
-            return f"{m.group(1)}/{m.group(2)}"
+    literal = _literal_frequency((phenotype.get("description") or "").strip())
+    if literal:
+        return literal
 
     raw = phenotype.get("frequency")
     if raw:
@@ -305,6 +365,22 @@ def _descendants(name: str, subtypes: dict[str, dict[str, Any]]) -> list[str]:
     return seen
 
 
+def phenotype_scopes(phenotype: dict[str, Any]) -> list[str]:
+    """Subtype names a phenotype is scoped to, from ``subtype`` and ``subtypes``.
+
+    Distinct names in the order given; empty for an unscoped phenotype.
+
+    >>> phenotype_scopes({"subtype": "A", "subtypes": ["B", "A"]})
+    ['A', 'B']
+    >>> phenotype_scopes({})
+    []
+    """
+    plural = phenotype.get("subtypes") or []
+    if isinstance(plural, str):
+        plural = [plural]
+    return list(dict.fromkeys(name for name in [phenotype.get("subtype"), *plural] if name))
+
+
 def _subtype_targets(
     scope: str | None,
     subtypes: dict[str, dict[str, Any]],
@@ -366,7 +442,9 @@ def project_disorder(
     # (subtype name, hpo_id) pairs the curator stated of a subtype directly;
     # these are never also inherited onto that subtype from above.
     stated: set[tuple[str, str]] = set()
-    pending: list[tuple[dict[str, str], str | None]] = []
+    # (row, scope, withheld); a withheld row counts as evidence about its scope
+    # but is not emitted on any subtype.
+    pending: list[tuple[dict[str, str], str | None, bool]] = []
 
     for phenotype in data.get("phenotypes") or []:
         term = ((phenotype.get("phenotype_term") or {}).get("term") or {})
@@ -416,9 +494,15 @@ def project_disorder(
                 {"reference": disease_id, "code": "IEA", "supports": None}
             ]
 
-        scope = phenotype.get("subtype")
-        if scope in subtypes:
-            stated.add((scope, hpo_id))
+        scopes = phenotype_scopes(phenotype)
+        stated.update((scope, hpo_id) for scope in scopes if scope in subtypes)
+        pooled = len(scopes) > 1
+        subtype_frequency = frequency
+        if pooled:
+            # Measured across the named subtypes together, so true of each one
+            # only when the curated slot itself says "always".
+            slot_only = parse_frequency({"frequency": phenotype.get("frequency")})
+            subtype_frequency = slot_only if slot_only in OBLIGATE_FREQUENCIES else ""
 
         for ev in evidence_items:
             row = {
@@ -441,7 +525,9 @@ def project_disorder(
             }
             hpoa_rows.append(row)
             if subtypes:
-                pending.append((row, scope))
+                withheld = pooled and row["qualifier"] == "NOT" and not excluded
+                subtype_row = {**row, "frequency": subtype_frequency}
+                pending.extend((subtype_row, scope, withheld) for scope in scopes or [None])
 
     hpoa_rows.extend(_subtype_rows(pending, subtypes, stated, disease_id))
     return hpoa_rows, comorb_rows
@@ -471,7 +557,7 @@ def _shadowed(
 
 
 def _subtype_rows(
-    pending: list[tuple[dict[str, str], str | None]],
+    pending: list[tuple[dict[str, str], str | None, bool]],
     subtypes: dict[str, dict[str, Any]],
     stated: set[tuple[str, str]],
     parent_id: str,
@@ -479,7 +565,8 @@ def _subtype_rows(
     """Copy parent-level rows onto the subtypes they apply to.
 
     Run after every phenotype has been read, so ``stated`` is complete whatever
-    order the phenotypes appear in. Duplicates (two subtype names bound to one
+    order the phenotypes appear in. A phenotype scoped to several subtypes is
+    pending once per subtype. Duplicates (two subtype names bound to one
     MONDO term) are emitted once.
 
     An HP term whose rows at one source (the parent's unscoped rows, or the
@@ -489,13 +576,15 @@ def _subtype_rows(
     one lacks the feature. The source's own rows are still emitted.
     """
     qualifiers: dict[tuple[str | None, str], set[str]] = {}
-    for base, scope in pending:
+    for base, scope, _ in pending:
         qualifiers.setdefault((scope, base["hpo_id"]), set()).add(base["qualifier"])
     mixed = {key for key, quals in qualifiers.items() if len(quals) > 1}
 
     rows: list[dict[str, str]] = []
     seen: set[tuple[str, ...]] = set()
-    for base, scope in pending:
+    for base, scope, withheld in pending:
+        if withheld:
+            continue
         hpo_id = base["hpo_id"]
         for name, inherited_from in _subtype_targets(scope, subtypes, parent_id):
             if inherited_from:
@@ -630,7 +719,9 @@ def export(
             "MONDO-typed entries routed to disease_comorbidity.tsv"
             + (
                 "; unscoped phenotypes propagated to MONDO-bound subtypes "
-                "(inherited_from = source disease; frequency dropped unless obligate)"
+                "(inherited_from = source disease; frequency dropped unless obligate); "
+                "phenotypes scoped to several subtypes emitted on each "
+                "(frequency dropped unless obligate, REFUTE kept on the parent only)"
                 if propagate_subtypes
                 else ""
             )

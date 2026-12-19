@@ -121,6 +121,7 @@ def test_render_research_index_exposes_fixed_provider_filters(tmp_path: Path) ->
         "antigravity",
         "unsloth-studio",
         "toxindex",
+        "elicit",
         "fallback",
         "openscientist",
         "other",

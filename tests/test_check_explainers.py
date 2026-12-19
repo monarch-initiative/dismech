@@ -130,6 +130,31 @@ def test_dangling_index_link_fails(tmp_path):
     assert any("gone.html" in f for f in findings)
 
 
+def test_explainer_in_a_subfolder_is_checked_and_must_be_linked(tmp_path):
+    root = _tree(tmp_path)
+    cards = root / "docs" / "explainers" / "cards"
+    cards.mkdir()
+    (cards / "c.html").write_text("<title>C</title><p>Hi</p>")
+    findings = check_explainers.check_tree(root)
+    assert any("cards/c.html" in f and "doctype" in f for f in findings)
+    assert any("cards/c.html: not linked" in f for f in findings)
+
+
+def test_subfolder_explainer_is_linked_by_its_relative_path(tmp_path):
+    root = _tree(tmp_path, index=INDEX + "- [C](cards/c.html): a card.\n")
+    cards = root / "docs" / "explainers" / "cards"
+    cards.mkdir()
+    (cards / "c.html").write_text(VALID)
+    assert check_explainers.check_tree(root) == []
+    # A bare file name does not link a file that lives in a subfolder.
+    (root / "docs" / "explainers" / "index.md").write_text(
+        INDEX + "- [C](c.html): a card.\n"
+    )
+    findings = check_explainers.check_tree(root)
+    assert any("cards/c.html: not linked" in f for f in findings)
+    assert any("links to c.html" in f for f in findings)
+
+
 def test_committed_explainers_are_clean():
     assert check_explainers.check_tree(ROOT) == []
 
