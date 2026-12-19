@@ -1,13 +1,13 @@
 ---
 reference_id: "ORPHA:289"
-title: "Ellis Van Creveld syndrome"
+title: "Ellis-Van Creveld syndrome"
 database: "Orphanet"
 content_type: "structured_record"
 ---
 
-# ORPHA:289  Ellis Van Creveld syndrome
+# ORPHA:289  Ellis-Van Creveld syndrome
 
-**ORPHA:289** — Ellis Van Creveld syndrome (Malformation syndrome, Disorder)
+**ORPHA:289** — Ellis-Van Creveld syndrome (Malformation syndrome, Disorder)
 
 ## Synonyms
 
@@ -74,7 +74,7 @@ A rare chondral and ectodermal dysplasia characterized by short ribs, polydactyl
 | HP:0001508 | Failure to thrive | Very frequent (99-80%) |
 | HP:0001511 | Intrauterine growth retardation | Frequent (79-30%) |
 | HP:0001595 | Abnormality of the hair | Very frequent (99-80%) |
-| HP:0001597 | Abnormality of the nail | Very frequent (99-80%) |
+| HP:0001597 | Abnormal nail morphology | Very frequent (99-80%) |
 | HP:0001629 | Ventricular septal defect | Frequent (79-30%) |
 | HP:0001631 | Atrial septal defect | Frequent (79-30%) |
 | HP:0001651 | Dextrocardia | Frequent (79-30%) |
@@ -122,6 +122,6 @@ A rare chondral and ectodermal dysplasia characterized by short ribs, polydactyl
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=289)

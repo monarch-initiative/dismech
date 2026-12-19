@@ -39,12 +39,6 @@ A rare group of genetic connective tissue disorders characterized by ophthalmic,
 | 1-9 / 1 000 000 | France | Prevalence at birth | PMID:22925539 |
 | 1-5 / 10 000 | Worldwide | Prevalence at birth | PMID:20301479 |
 
-## Genes
-
-| Symbol | Name | HGNC | Association |
-|---|---|---|---|
-| BMP4 | bone morphogenetic protein 4 | hgnc:1071 | Disease-causing germline mutation(s) in |
-
 ## Phenotypes
 
 | HPO ID | Phenotype | Frequency |
@@ -143,8 +137,14 @@ A rare group of genetic connective tissue disorders characterized by ophthalmic,
 | OMIM:614284 | Broader |
 | UMLS:C0265253 | Exact |
 
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:166011 | Multiple epiphyseal dysplasia, Beighton type | Moved to | ORPHA:828 | Stickler syndrome |
+
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=828)

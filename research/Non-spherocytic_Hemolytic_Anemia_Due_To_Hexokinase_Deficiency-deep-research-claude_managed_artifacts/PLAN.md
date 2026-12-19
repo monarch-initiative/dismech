@@ -1,0 +1,16 @@
+# PLAN — Non-spherocytic hemolytic anemia due to hexokinase deficiency (HK1; MONDO:0009340; OMIM:235700)
+
+## Interpretation
+The target is the autosomal recessive red-cell enzymopathy caused by biallelic HK1 variants that reduce erythrocyte hexokinase (HK-R / HK1 isoform) activity, producing congenital non-spherocytic hemolytic anemia (CNSHA). It must be kept separate from other HK1-linked disorders (Charcot-Marie-Tooth 4G / HMSN-Russe, autosomal dominant retinitis pigmentosa 79, dominant de novo HK1 neurodevelopmental disorder), and from other CNSHA enzymopathies (PKLR, GPI, G6PD, TPI1, PGK1). Those are covered only as differential diagnosis or as context for HK1 gene biology. The report follows the 15-section template in the research question. Where the literature is silent (e.g., epigenetics, infectious agents, single-cell data), the report says so.
+
+## Sub-questions and likely sources
+1. **Identity, identifiers, synonyms, overview.** OMIM 235700, Orphanet (ORPHA:90031?), ICD-10 D55.2, ICD-11, MeSH, MONDO, MedGen, GARD; reviews of red cell enzymopathies (e.g., van Wijk & van Solinge Blood 2005; Koralkova 2014).
+2. **HK1 gene and protein; pathogenic variants.** NCBI Gene 3098, HGNC:4922, UniProt P19367, the red-cell-specific HK-R promoter/exon 1R (Murakami et al.; van Wijk 2003 promoter mutation), ClinVar, published patient variants (e.g., Bianchi & Magnani, Kanno, Rijksen, de Vooght), functional and structural studies.
+3. **Clinical phenotype and natural history.** Case reports and series (Valentine 1967 first description; Necheles; Paglia; Kanno 2020s; Jamwal 2017?), HPO annotations: anemia severity, neonatal jaundice, hydrops, splenomegaly, gallstones, transfusion dependence, extra-hematologic features.
+4. **Biochemistry and pathophysiology.** Hexokinase as rate-limiting step of RBC glycolysis; decline of HK with cell age; low 2,3-DPG and increased oxygen affinity; ATP; hexose monophosphate shunt; thermolability; enzyme kinetics of mutants.
+5. **Diagnosis and differential.** Enzyme assays (ICSH recommendations), reticulocyte/age correction, NGS CNSHA panels (Roy 2016; Agarwal 2016; Russo 2018; Kedar), differential vs PK/GPI deficiency, hereditary spherocytosis.
+6. **Treatment, outcomes and prognosis.** Transfusion, splenectomy outcomes, iron overload/chelation, cholecystectomy, HSCT, folic acid; any experimental therapy (PK activators are not indicated); mortality/hydrops.
+7. **Inheritance and epidemiology.** Autosomal recessive; number of reported families; consanguinity; geographic origin; carrier frequency (gnomAD); prevalence estimates (Orphanet <1/1,000,000).
+8. **Other HK1 phenotypes, modifiers, population genetics.** HK1 GWAS hits for HbA1c and red-cell traits, HK1 variants in CMT4G (Roma founder), RP79, neurodevelopmental disorder; modifier genes (UGT1A1 co-inheritance); protective factors.
+9. **Animal models and other species.** Downeast anemia (dea) mouse Hk1 mutation (Peters et al. 2001), Hk1 knockout mice, any natural HK deficiency in animals (OMIA), orthologs; model limitations.
+10. **Environmental and triggering factors; gene-environment.** Infection- or drug-triggered hemolytic crises in enzymopathies, pregnancy, oxidant exposure; prevention and genetic counselling/prenatal diagnosis for HK deficiency.
