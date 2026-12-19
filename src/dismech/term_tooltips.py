@@ -85,6 +85,7 @@ ONTOLOGY_NAMES: dict[str, Ontology] = {
     "OBI": Ontology("OBI", "Ontology for Biomedical Investigations"),
     "OPL": Ontology("OPL", "Ontology for Parasite Lifecycle"),
     "PATO": Ontology("PATO", "Phenotype And Trait Ontology"),
+    "POMBASE": Ontology("PomBase", "PomBase", definite=False),
     "PR": Ontology("PR", "Protein Ontology"),
     "RGD": Ontology("RGD", "Rat Genome Database"),
     "RO": Ontology("RO", "Relation Ontology"),
