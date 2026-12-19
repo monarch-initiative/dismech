@@ -47,6 +47,70 @@ def test_parse_frequency_ratio():
     assert parse_frequency({"description": "observed in 12/45 patients"}) == "12/45"
 
 
+@pytest.mark.parametrize(
+    ("description", "expected"),
+    [
+        # The four reported cases, which exported 5%, 2%, 5% and 677%.
+        ("seen in 0.5% of patients", "0.5%"),
+        ("seen in about 7.2% of patients", "7.2%"),
+        ("seen in 18.5% of patients", "18.5%"),
+        ("6 of 62 patients (9.677%)", "9.677%"),
+        ("in .5% of patients", "0.5%"),
+        ("in 100.0% of patients", "100%"),
+        ("in 66.5 % of patients", "66.5%"),
+        # A decimal at either end of a range, or both.
+        ("in 2.5-10% of patients", "2.5-10%"),
+        ("in 10-12.5% of patients", "10-12.5%"),
+        ("in 1.5–3.5% of patients", "1.5-3.5%"),
+        # Orphanet bands are written high to low.
+        ("frequent (79-30%)", "79-30%"),
+        # A thousands separator splits a count the same way.
+        ("in 409/2,813 patients", "409/2813"),
+        ("in 1,234/5,678 patients", "1234/5678"),
+        # A decimal comma is not guessed at, and its tail is not a number.
+        ("in 18,5% of patients", None),
+        ("score 3/4.5", None),
+    ],
+)
+def test_parse_frequency_reads_whole_numbers_and_decimals(description, expected):
+    assert parse_frequency({"description": description}) == expected
+
+
+@pytest.mark.parametrize(
+    "description",
+    [
+        "weight above 120% of normal",
+        "activity 80-120% of normal",
+        "pressure 160/110 mmHg",
+        "0/0 patients",
+    ],
+)
+def test_parse_frequency_refuses_impossible_values(description):
+    """Neither capped at 100% nor exported: the curated slot applies, or nothing."""
+    assert parse_frequency({"description": description}) is None
+    assert (
+        parse_frequency({"description": description, "frequency": "FREQUENT"}) == "HP:0040282"
+    )
+
+
+def test_impossible_frequency_keeps_the_row_and_blanks_the_column(tmp_path):
+    path = _write(
+        tmp_path / "d.yaml",
+        {
+            "disease_term": {"term": {"id": "MONDO:0000001", "label": "d"}},
+            "phenotypes": [
+                {
+                    "name": "Placentomegaly",
+                    "description": "Placental weight above 120% of normal.",
+                    "phenotype_term": {"term": {"id": "HP:0006267", "label": "Large placenta"}},
+                }
+            ],
+        },
+    )
+    (row,) = hpoa_rows_for_disorder(path)[0]
+    assert (row["hpo_id"], row["frequency"]) == ("HP:0006267", "")
+
+
 def test_parse_frequency_falls_back_to_enum():
     assert parse_frequency({"description": "no number here", "frequency": "FREQUENT"}) == "HP:0040282"
     assert parse_frequency({"frequency": "VERY_RARE"}) == "HP:0040284"

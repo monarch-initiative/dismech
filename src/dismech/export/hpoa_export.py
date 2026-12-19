@@ -38,8 +38,10 @@ Rules
 * Untyped phenotypes (no ``phenotype_term.term.id``) get a synthetic
   ``DISMECH:<entry-slug>#<phen-slug>`` CURIE in column 4.
 * Frequency is extracted from the phenotype description when a literal ``X%``,
-  ``X-Y%`` or ``X/N`` is present; otherwise the dismech frequency enum is
-  mapped to an HPO Frequency term. Enum lookup tolerates case/separator
+  ``X-Y%`` or ``X/N`` is present (decimals included); otherwise the dismech
+  frequency enum is mapped to an HPO Frequency term. A literal that cannot be a
+  share of patients (``120%``, ``160/110``) is not used and not capped: the
+  enum applies if there is one, and the column is empty if not. Enum lookup tolerates case/separator
   variants (``Frequent``, ``very frequent``) and already-resolved HP frequency
   terms (``HP:0040282`` / ``HP_0040282``); genuinely ambiguous free text
   (``Common``, ``Variable``, …) is left unmapped rather than guessed.
@@ -200,11 +202,16 @@ COMORBIDITY_COLUMNS = [
     "biocuration",
 ]
 
-_PERCENT_RANGE = re.compile(r"\b(\d+)\s*[-–]\s*(\d+)\s*%")
-_PERCENT_SINGLE = re.compile(
-    r"(?:~|approximately\s+|about\s+)?\b(\d+)\s*%"
+# Where a number may start: not inside a word, and not partway through a longer
+# number ("18.5", "1,234"), which would turn its tail into a number of its own.
+_NUMBER_START = r"(?<![\w.])(?<!\d[,·])"
+_PERCENT_VALUE = r"(\d+(?:\.\d+)?|\.\d+)"
+_COUNT = r"(\d{1,3}(?:,\d{3})+|\d+)"
+_PERCENT_RANGE = re.compile(
+    rf"{_NUMBER_START}{_PERCENT_VALUE}\s*[-–]\s*{_PERCENT_VALUE}\s*%"
 )
-_RATIO = re.compile(r"\b(\d+)\s*/\s*(\d+)\b")
+_PERCENT_SINGLE = re.compile(rf"{_NUMBER_START}{_PERCENT_VALUE}\s*%")
+_RATIO = re.compile(rf"{_NUMBER_START}{_COUNT}\s*/\s*{_COUNT}\b(?![.,]\d)")
 
 
 def slugify(text: str) -> str:
@@ -232,25 +239,48 @@ def normalize_frequency_enum(value: Any) -> str | None:
     return key if key in FREQUENCY_TO_HP else None
 
 
+def _literal_frequency(text: str) -> str | None:
+    """The frequency written in ``text``: ``"X%"``, ``"X-Y%"``, ``"X/N"`` or ``None``.
+
+    Order: percent range, single percent, ratio. The first one found is the
+    answer. If it cannot be a share of patients (above 100%, or more affected
+    than examined) the answer is ``None``: such a number is a measurement, a
+    blood pressure or a typo, and neither capping it nor looking further along
+    for a likelier one would give a frequency the text states.
+
+    >>> _literal_frequency("in 9.677% of patients"), _literal_frequency("2.5-10%")
+    ('9.677%', '2.5-10%')
+    >>> _literal_frequency("409/2,813 patients")
+    '409/2813'
+    >>> _literal_frequency("weight above 120% of normal") is None
+    True
+    """
+    for pattern in (_PERCENT_RANGE, _PERCENT_SINGLE):
+        m = pattern.search(text)
+        if m:
+            values = [float(v) for v in m.groups()]
+            if max(values) > 100:
+                return None
+            return "-".join(f"{v:g}" for v in values) + "%"
+    m = _RATIO.search(text)
+    if m:
+        affected, total = (int(v.replace(",", "")) for v in m.groups())
+        if affected <= total and total > 0:
+            return f"{affected}/{total}"
+    return None
+
+
 def parse_frequency(phenotype: dict[str, Any]) -> str | None:
     """Pick a frequency value for the HPOA frequency column.
 
-    Order: literal percent range, literal single percent, literal ratio, an
-    already-resolved HP Frequency term (``HP:0040282`` / ``HP_0040282``), then
-    the dismech enum mapped to an HPO Frequency term. Returns ``None`` only
-    when no source is available.
+    Order: a frequency written in the description (:func:`_literal_frequency`),
+    an already-resolved HP Frequency term (``HP:0040282`` / ``HP_0040282``), then
+    the dismech enum mapped to an HPO Frequency term. Returns ``None`` when no
+    source gives a usable frequency.
     """
-    desc = (phenotype.get("description") or "").strip()
-    if desc:
-        m = _PERCENT_RANGE.search(desc)
-        if m:
-            return f"{m.group(1)}-{m.group(2)}%"
-        m = _PERCENT_SINGLE.search(desc)
-        if m:
-            return f"{m.group(1)}%"
-        m = _RATIO.search(desc)
-        if m:
-            return f"{m.group(1)}/{m.group(2)}"
+    literal = _literal_frequency((phenotype.get("description") or "").strip())
+    if literal:
+        return literal
 
     raw = phenotype.get("frequency")
     if raw:
