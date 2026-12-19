@@ -90,12 +90,13 @@ jobs:
       - name: Check for changes
         id: check-changes
         run: |
-          if git diff --quiet pages/projects/; then
+          if git diff --quiet pages/projects/ pages/assets/ && [ -z "$(git ls-files --others --exclude-standard pages/projects/ pages/assets/)" ]; then
             echo "has_changes=false" >> $GITHUB_OUTPUT
           else
             echo "has_changes=true" >> $GITHUB_OUTPUT
             echo "Changed files:"
-            git diff --stat pages/projects/
+            git diff --stat pages/projects/ pages/assets/
+            git ls-files --others --exclude-standard pages/projects/ pages/assets/
           fi
 
       - name: Generate ai4c-agent auto-lane token
@@ -123,7 +124,10 @@ jobs:
           BRANCH_NAME="auto/generate-project-pages"
           git checkout -B "$BRANCH_NAME"
 
-          git add pages/projects/
+          # The page renderer writes each template's CSS/JS into the shared
+          # pages/assets/ directory, so it must be staged alongside the pages
+          # or the deployed pages link stylesheets that do not exist (#21514).
+          git add pages/projects/ pages/assets/
 
           PROJECT_PAGE_COUNT=$(ls -1 pages/projects/*.html 2>/dev/null | wc -l | tr -d ' ')
           PROJECT_COUNT=$(ls -1 projects/*.md 2>/dev/null | wc -l | tr -d ' ')
@@ -137,7 +141,19 @@ jobs:
           EOF
           )"
 
-          git push --force-with-lease origin "$BRANCH_NAME"
+          # The previous run's PR may already be in the merge queue, and GitHub
+          # refuses any update to a queued branch (GH006). The queued PR still
+          # merges and the next run regenerates whatever this one would have
+          # added, so skip with a warning instead of failing (#18314).
+          if ! push_output="$(git push --force-with-lease origin "$BRANCH_NAME" 2>&1)"; then
+            echo "$push_output"
+            if grep -q "queued for merging" <<<"$push_output"; then
+              echo "::warning::$BRANCH_NAME is in the merge queue; skipping this run's update. The next run will pick up anything it missed."
+              exit 0
+            fi
+            exit 1
+          fi
+          echo "$push_output"
 
           enable_auto_merge() {
             local pr_number="$1"
