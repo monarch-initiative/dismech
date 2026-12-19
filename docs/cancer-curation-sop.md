@@ -12,33 +12,77 @@ live in `.claude/skills/cancer-curator/SKILL.md`. **This document covers only
 the modeling-decision questions that recur across oncology entries**: when to
 split, when to anchor, when to ground subtypes in NCIT.
 
-## Curation unit: one entry per mechanism graph
+## Which level gets its own entry: follow §3a
 
-> A dismech entry is a curation unit centered on one coherent mechanism graph.
-> Ontology classes are not themselves the unit of curation.
+Whether a cancer concept becomes its own entry, a subtype, a stage, a grouping or
+a module is decided by the **cancer granularity ladder** in
+[design decisions §3a](explanation/design-decisions.md#3a-cancer-granularity-ladder-2026-08-28).
+That section is the ratified policy. This SOP does not restate it with
+different wording, and where anything below seems to disagree with it, §3a wins.
+The short version:
 
-A cancer ontology subclass should become a separate dismech entry only when its
-**causal program is genuinely distinct** — different cell of origin, different
-primary driver, different signaling cascade.
+| You are looking at | It becomes | Examples |
+|---|---|---|
+| An organ or system pool (L1) | A lean umbrella entry or a `Grouping`, never the place mechanism content is curated | lung cancer, lymphoma |
+| A histologic entity (L2) | A `Disease` entry. **This is the default for a new cancer entry** | PDAC, SCLC, DLBCL, osteosarcoma |
+| An entity WHO or ICC defines molecularly (L3) | A `Disease` entry | IDH-wildtype glioblastoma, APL with PML::RARA, `Medulloblastoma_SHH_Activated` |
+| A biomarker or therapy stratum (L4) | A `has_subtypes` row on its L2/L3 parent, unless it passes the promotion test below | EGFR-mutant NSCLC, MSI-H CRC, TNBC |
+| A variant tier (L5) | A `has_subtypes` row inside the stratum entry, unless therapy is specific to the variant | exon 19 del vs L858R; KRAS G12C *is* a stratum |
+| A stage, or metastatic disease | `stages:` on the parent plus `conforms_to` on the `invasion_and_metastasis` module. **Never an entry** | — |
+| An etiologic stratum | Decided with the L4 promotion test | HPV+ oropharyngeal SCC passes; EBV-associated gastric cancer does not |
+| A tissue-agnostic biomarker indication | One entry per biomarker, categorized `Tumor-Agnostic Indication` | NTRK fusion-positive cancer |
+| A pathway or hallmark | A module in `kb/modules/`, never an entry | MAPK signalling, the Hanahan–Weinberg hallmarks |
+| A germline predisposition syndrome | A Mendelian entry under the general rules, separate from the cancer it predisposes to | Lynch syndrome, Li-Fraumeni syndrome |
 
-**Split into separate entries** when:
-- different driver class or cell of origin (`Alveolar_Rhabdomyosarcoma` PAX3/7-FOXO1 fusion vs. `Embryonal_Rhabdomyosarcoma`)
-- distinct pathway-defined groups (`Medulloblastoma_SHH_Activated` vs. `Medulloblastoma_WNT_Activated`)
-- distinct molecular contexts that drive different therapy programs (`IDH_Mutant_Astrocytoma` vs. `IDH_Mutant_Oligodendroglioma`)
+**Promoting an L4 stratum to its own entry.** It needs **both** of:
 
-**Do not split** — keep as a faceted subtype within one entry — when the
-difference is:
-- histologic grade or pattern within the same mechanism (Favorable Histology vs. Anaplastic Wilms — same nephroblastoma program; anaplasia adds TP53 loss as a modifier, not a new cell-of-origin program)
-- anatomic facet of the same disease (Bilateral vs. Unilateral Wilms)
-- stage, age qualifier, or laterality alone
+- at least two pathophysiology nodes that are not true of the sibling strata, and
+- a distinct first-line therapy or diagnostic pathway.
 
-If you are unsure: prefer one entry with multiple subtype axes over fragmenting
-the mechanism graph across files.
+A different therapy alone is not enough. When a stratum is promoted:
+
+1. File a MONDO new-term request. Until it is granted, anchor `disease_term` to
+   the parent's term and record that term in `mappings.mondo_mappings` with
+   `mapping_predicate: skos:broadMatch` and a justification. The stratum is the
+   subject of the mapping and the parent is broader, so it is `broadMatch`, not
+   `narrowMatch`. Never reuse the parent term as if it were an exact match.
+2. Record overlap with sibling strata that are not disjoint (FLT3 × NPM1 in
+   AML, MSI-H × BRAF V600E in CRC) in `notes` and in the covering grouping's
+   `differentiating_mechanisms`.
+3. Add the entry to a covering `Grouping`. `Molecularly_Defined_NSCLC_Subtypes`
+   is the precedent.
+4. Leave a pointer subtype on the parent, with `curated_in: <file stem>`,
+   instead of a second copy of the content.
+
+**Splits the ladder already makes.** The existing worked examples sit on the
+ladder like this:
+
+- `Alveolar_Rhabdomyosarcoma` (PAX3/7::FOXO1 fusion) and
+  `Embryonal_Rhabdomyosarcoma` are separate histologic and molecular entities
+  (L2/L3).
+- `Medulloblastoma_SHH_Activated` and `Medulloblastoma_WNT_Activated` are
+  WHO-defined molecular entities (L3).
+- `IDH_Mutant_Astrocytoma` and `IDH_Mutant_Oligodendroglioma` are WHO-defined
+  molecular entities (L3).
+
+**Differences that stay inside one entry** as subtype facets:
+
+- histologic grade or pattern within the same mechanism (favourable histology
+  vs anaplastic Wilms tumour: anaplasia adds TP53 loss as a modifier, not a new
+  cell-of-origin program);
+- an anatomic facet of the same disease (bilateral vs unilateral Wilms tumour);
+- age group or laterality alone.
+
+Stage is different: it is not a subtype either, but goes in `stages:`.
+
+If you are still unsure, prefer one entry with several subtype axes to spreading
+one mechanism graph across files.
 
 ### Say which node the disease starts at
 
-"Different cell of origin" is the first split criterion above, so record it in a
-form the split can actually be checked against. There is **no `cell_of_origin:`
+Cell of origin is one of the clearest signals of where an entity sits on the
+ladder, so record it in a form that can be checked
+([design decisions §3d](explanation/design-decisions.md#3d-cell-of-origin-is-derived-from-the-pathograph-not-stored-in-a-slot-2026-09-02)). There is **no `cell_of_origin:`
 slot**: put a `genetic_context` with `variant_origin: SOMATIC` on the
 pathophysiology node carrying the initiating lesion, and the cell of origin
 derives from that node's `cell_types`.
@@ -58,8 +102,7 @@ derives from that node's `cell_types`.
 Then read the derivation back with `just check-cancer-origin`. Deriving **more
 than one** cell of origin is the signal to revisit the lump/split call: it is
 usually a grouping, sometimes cell-of-origin subtypes, occasionally an unsettled
-origin. See [cancer-cell-of-origin.md](cancer-cell-of-origin.md) and design
-decisions Sec 3d.
+origin. See [cancer-cell-of-origin.md](cancer-cell-of-origin.md).
 
 ## `disease_term`: MONDO-first
 
@@ -75,7 +118,9 @@ disease_term:
 
 - When MONDO has only a broad parent and NCIT has the precise oncology concept:
   keep MONDO as `disease_term` and add NCIT to `mappings` (see next section).
-- When no MONDO disease term exists at all: follow the
+- When the entry is a promoted L4 stratum with no MONDO term of its own: anchor
+  to the parent's term and record it as `skos:broadMatch`, as described above.
+- When no MONDO disease term exists at all for any other reason: follow the
   [#795](https://github.com/monarch-initiative/dismech/issues/795) SOP
   (`skos:closeMatch` to the closest MONDO term + Mondo NTR).
 
@@ -112,10 +157,11 @@ available.
 
 ## Subtypes: flat axes, not a lattice
 
-Multi-dimensional cancer classification (histology × stage × laterality ×
-predisposition × age) should be modeled as **flat `has_subtypes` entries with
-explicit `classification` axes**, not as nested hierarchies and not as separate
-disease files.
+Multi-dimensional cancer classification (histology × laterality × predisposition
+× age) should be modeled as **flat `has_subtypes` entries with explicit
+`classification` axes**, not as nested hierarchies and not as separate disease
+files. Stage is the exception: it goes in `stages:`, not `has_subtypes`
+(§3a).
 
 Use `classification` to label the axis that the subtype belongs to. The Wilms
 tumor entry is the canonical worked example:
@@ -128,8 +174,8 @@ tumor entry is the canonical worked example:
 | `predisposition_context`   | Hereditary Predisposition-Associated, Sporadic                  |
 | `age_group`                | Childhood, Adult                                                |
 
-Other axes seen across cancer entries: `molecular_driver`, `stage`,
-`anatomic_site`, `treatment_associated`, `mutation_class`.
+Other axes seen across cancer entries: `molecular_driver`, `anatomic_site`,
+`treatment_associated`, `mutation_class`.
 
 When you introduce a new axis, prefer reusing an existing axis name. Axis
 vocabulary is open but should converge over time. Keep axes **as close to
@@ -211,6 +257,8 @@ When in doubt about a new cancer entry, mirror Wilms tumor's structure.
 
 ## Related documents
 
+- [Design decisions §3a](explanation/design-decisions.md#3a-cancer-granularity-ladder-2026-08-28) — the cancer granularity ladder this SOP follows
+- [Lump or split?](lump-split-guide.md) — the same question for every kind of disease
 - `CLAUDE.md` — repo-wide curation conventions (treatment terms, NCIT/CHEBI patterns)
 - `.claude/skills/cancer-curator/SKILL.md` — mechanics of cancer pathophysiology, histopathology, and therapeutic agent curation
 - `.claude/skills/disease-classification/SKILL.md` — deeper guidance on classification axes and the `classifications` block
