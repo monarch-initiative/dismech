@@ -7023,6 +7023,47 @@ window.searchData = [
     "source_file": "kb/disorders/Multiple_Sclerosis.yaml"
   },
   {
+    "model_key": "Juvenile_Idiopathic_Arthritis--computational-model-upadacitinib-paediatric-population-pharmacokinetic-and-exposure-response-extrapolation--0",
+    "name": "Upadacitinib paediatric population-pharmacokinetic and exposure-response extrapolation",
+    "description": "A population pharmacokinetic model of upadacitinib in children, built from two phase I paediatric studies, combined with exposure-response models previously fitted in adults with rheumatoid and psoriatic arthritis and with real-world patient profiles, to predict paediatric efficacy without a paediatric efficacy trial. Predicted exposures under the proposed weight-based regimen fell within 20% of adult exposures, and the simulated response was non-inferior to adults.",
+    "model_type": "Kinetic",
+    "model_type_raw": "KINETIC",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:39344158",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Juvenile Idiopathic Arthritis",
+    "disease_id": "MONDO:0011429",
+    "category": "",
+    "parents": [],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [],
+    "num_mechanisms": 0,
+    "findings": [
+      "Model-predicted median plasma exposures in children were within 20% of adult exposures on the approved adult regimen, and simulated efficacy in polyarticular-course JIA and juvenile psoriatic arthritis was predicted to be non-inferior to that in adult rheumatoid and psoriatic arthritis."
+    ],
+    "num_findings": 1,
+    "evidence_refs": [
+      "PMID:39344158"
+    ],
+    "num_evidence": 1,
+    "notes": "modeled_mechanisms is deliberately empty, so this model is not drawn in the pathograph. Its state variables are drug plasma concentration and the probability of an ACR-response endpoint; neither is any of this entry's four mechanism nodes, and linking it to Cytokine-Mediated Articular Damage would assert that the model represents that node when it represents a clinical response rate instead. It is recorded because a dose chosen by simulation rather than by trial is a fact about how this disease is treated.",
+    "creation_date": "2026-05-12T00:00:00Z",
+    "page_url": "../../pages/disorders/Juvenile_Idiopathic_Arthritis.html#computational-model-upadacitinib-paediatric-population-pharmacokinetic-and-exposure-response-extrapolation",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Juvenile_Idiopathic_Arthritis.yaml"
+  },
+  {
     "model_key": "Diabetes_mellitus--computational-model-uva-padova-type-1-diabetes-simulator--4",
     "name": "UVA/Padova Type 1 Diabetes Simulator",
     "description": "Simulator of glucose-insulin dynamics with a population of in silico subjects with type 1 diabetes, built on the Dalla Man meal model of the glucose-insulin system. The 2013 version (S2013) adds nonlinear insulin-dependent glucose utilization in hypoglycemia and glucagon kinetics, secretion and action. It is used for in silico trials of glucose sensors, insulin dosing and closed-loop (artificial pancreas) controllers, and its developers report that FDA accepted it in 2008 as a substitute for animal trials in pre-clinical testing of insulin treatment strategies; no FDA document recording that decision is cited here. It describes the type 1 diabetes subtype only, not the other forms this umbrella entry covers.",
@@ -7935,8 +7976,8 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_models": 165,
-  "total_source_entries": 75,
+  "total_models": 166,
+  "total_source_entries": 76,
   "total_model_types": 11,
   "total_runnable": 4,
   "total_with_repository": 58

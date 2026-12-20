@@ -99990,6 +99990,69 @@ window.searchData = [
     "causal_graph_longest_path": "5"
   },
   {
+    "name": "Carnosinemia",
+    "disease_id": "MONDO:0008921",
+    "category": "Mendelian",
+    "parents": [
+      "Inborn Error of Metabolism"
+    ],
+    "creation_date": null,
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Carnosinemia is an ultra-rare biochemical phenotype in which serum carnosinase (CN1, encoded by CNDP1) activity is reduced or absent and the histidine-containing dipeptide carnosine accumulates in plasma, cerebrospinal fluid and urine. Whether it is a disease at all is unsettled. It was described in the 1960s in children with severe intellectual disability and myoclonic seizures, and later reports added developmental delay, hypotonia, seizures and ataxia; but other individuals with the same biochemical abnormality are neurologically normal, including a sister of two affected brothers, and most reported cases were found while investigating neurological symptoms, which biases the apparent association. No pathogenic CNDP1 genotype has been formally confirmed, no genotype-phenotype correlation is established, and reduced serum carnosinase activity also occurs secondary to hypothyroidism, chronic liver disease and urea cycle disorders. This entry therefore records a biochemical phenotype whose defining laboratory signature is consistent and whose clinical consequence is not established, rather than a neurodevelopmental disease.",
+    "pathophysiology": [
+      "Reduced or Absent Serum Carnosinase (CN1) Activity",
+      "Impaired Degradation of Histidine-Containing Dipeptides",
+      "Unresolved Link to Neurological Disease"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [],
+    "phenotypes": [
+      "Carnosinuria",
+      "Global developmental delay",
+      "Intellectual disability",
+      "Hypotonia",
+      "Seizure",
+      "Ataxia"
+    ],
+    "phenotype_categories": [
+      "Laboratory",
+      "Neurologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Genitourinary",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0003167",
+      "HP:0001263",
+      "HP:0001249",
+      "HP:0001252",
+      "HP:0001250",
+      "HP:0001251"
+    ],
+    "frequencies": [
+      "OBLIGATE"
+    ],
+    "genes": [],
+    "treatments": [
+      "Dietary restriction of carnosine-rich foods"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Carnosinemia.yaml",
+    "page_url": "../pages/disorders/Carnosinemia.html",
+    "num_phenotypes": 6,
+    "num_pathophysiology": 3,
+    "num_genes": 0,
+    "num_treatments": 1,
+    "causal_graph_edges": "4",
+    "causal_graph_longest_path": "2"
+  },
+  {
     "name": "Caroli disease",
     "disease_id": "MONDO:0010913",
     "category": "Mendelian",
@@ -101839,6 +101902,64 @@ window.searchData = [
     "num_treatments": 2,
     "causal_graph_edges": "15",
     "causal_graph_longest_path": "6"
+  },
+  {
+    "name": "Cataract 42",
+    "disease_id": "MONDO:0007283",
+    "category": "Mendelian",
+    "parents": [
+      "Early-onset non-syndromic cataract"
+    ],
+    "creation_date": "2026-12-16T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Cataract 42 (CTRCT42) is an autosomal dominant non-syndromic cataract caused by heterozygous missense variants in CRYBA2, which encodes betaA2-crystallin, a structural protein of the beta/gamma-crystallin superfamily expressed in lens epithelial and fiber cells. The disease was defined by a four-generation Uruguayan family in which p.(Val50Met), at an invariant valine in the first Greek key motif, segregated with congenital cataract showing incomplete penetrance; some affected members also had myopia or glaucoma, and two were not diagnosed until ages 9 and 34. Further heterozygous missense variants have since been reported in a few families, with onset ranging from congenital bilateral cataract to presenile cataract in the third decade. A mouse Cryba2 p.Ser47Pro mutant, three residues from the human founding variant, has small lenses and develops cortical cataract only in adulthood. The gene-disease relationship rests on a handful of families: a 2026 curation using ClinGen methods rated CRYBA2 as having limited support for autosomal dominant pediatric cataract.",
+    "pathophysiology": [
+      "CRYBA2 Missense Variant",
+      "BetaA2-Crystallin Destabilization",
+      "Loss of Lens Transparency"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [],
+    "phenotypes": [
+      "Congenital Cataract",
+      "Presenile Cataract",
+      "Myopia",
+      "Glaucoma",
+      "Eccentric Pupil"
+    ],
+    "phenotype_categories": [
+      "Ophthalmologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Eye"
+    ],
+    "phenotype_ids": [
+      "HP:0000519",
+      "HP:0007819",
+      "HP:0000545",
+      "HP:0000501",
+      "HP:0009918"
+    ],
+    "frequencies": [],
+    "genes": [
+      "CRYBA2"
+    ],
+    "treatments": [
+      "Cataract Surgery",
+      "Genetic Counseling"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Cataract_42.yaml",
+    "page_url": "../pages/disorders/Cataract_42.html",
+    "num_phenotypes": 5,
+    "num_pathophysiology": 3,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "8",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Cataract 48",
@@ -128865,7 +128986,8 @@ window.searchData = [
       "SPPRS",
       "AP-4-HSP",
       "SPG45",
-      "SPG61"
+      "SPG61",
+      "SPG35"
     ],
     "description": "Complex (also \"complicated\") hereditary spastic paraplegia (HSP) is the clinical-genetic category of HSP in which the core corticospinal-tract syndrome of progressive lower-limb spasticity and weakness is accompanied by additional neurologic or systemic abnormalities \u2014 such as thin corpus callosum, cognitive impairment or intellectual disability, peripheral neuropathy, cerebellar ataxia, distal amyotrophy, epilepsy, optic atrophy, pigmentary retinopathy, or dysarthria. It is defined in contrast to \"pure\" (uncomplicated) HSP, in which lower-limb spasticity with subtle dorsal-column impairment and urinary urgency are the only features. Complex HSP is not a single disease but a syndromic grouping (MONDO:0015150) spanning many spastic paraplegia (SPG) genetic loci, and it is stratified by inheritance into autosomal dominant (MONDO:0015087), autosomal recessive, and X-linked complex forms. The shared substrate is the same length-dependent, distal-predominant degeneration of the longest corticospinal-tract upper motor neuron axons (maximal in the thoracic spinal cord) and dorsal-column sensory fibers seen in pure HSP; the \"complex\" features arise because many of the mutated SPG proteins have pleiotropic housekeeping roles (endoplasmic reticulum morphogenesis, axonal transport, mitochondrial quality control, myelination, endolysosomal and autophagic trafficking, lipid metabolism) whose loss injures additional neuronal and glial populations beyond the corticospinal tract. Correlation between the clinical pure-versus-complex split and the underlying genetic type is imperfect: several loci can present as either form. Autosomal recessive complex forms (e.g., SPG11/spatacsin, SPG15/ZFYVE26/spastizin) are classically associated with thin corpus callosum and cognitive decline; X-linked complex forms include SPG1 (L1CAM) and SPG2 (PLP1). Individual gene-defined complex forms are carried as `has_subtypes` rows bound to their own MONDO classes beneath the three inheritance-stratified rows; see `notes` for the rule that routes a given SPG form here rather than to the pure HSP entry.\n",
     "pathophysiology": [
@@ -141650,7 +141772,7 @@ window.searchData = [
     "creation_date": "2026-11-26T18:30:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "Corticosteroid-binding globulin (CBG, transcortin) deficiency is an inherited loss of the plasma carrier protein for cortisol, caused by variants in SERPINA6 (phenotype OMIM 611489). CBG is a liver-secreted glycoprotein of the serpin family that carries 80-90% of circulating cortisol but does not inhibit proteases; neutrophil elastase cleaves its reactive centre loop and thereby releases the bound steroid. Every disease allele described so far reduces function, in one of three ways: no protein is made (stop and frameshift alleles in or shortly after the signal-peptide region), the protein is made but poorly secreted (buried-core missense alleles), or the protein is secreted but binds cortisol weakly or not at all (missense alleles in or next to the steroid pocket). No gain-of-function or dominant-negative disease allele is known; two natural variants resist protease cleavage in vitro, with no known clinical effect. The biochemical trait is semidominant: heterozygotes for a null allele have about half the normal CBG concentration and homozygotes have none. The constant laboratory finding is a low total serum cortisol with normal free cortisol and normal ACTH, which is why affected people are easily misdiagnosed with adrenal or pituitary insufficiency. Chronic fatigue, chronic pain and low blood pressure have been reported in several kindreds, but penetrance is incomplete, carriers of common alleles are often symptom-free, and how symptoms could arise when free cortisol is normal is not established.",
+    "description": "Corticosteroid-binding globulin (CBG, transcortin) deficiency is an inherited loss of the plasma carrier protein for cortisol, caused by variants in SERPINA6 (phenotype OMIM 611489). CBG is a liver-secreted glycoprotein of the serpin family that carries 80-90% of circulating cortisol but does not inhibit proteases; neutrophil elastase cleaves its reactive centre loop and thereby releases the bound steroid. Every disease allele described so far reduces function, in one of three ways: no protein is made (stop and frameshift alleles in or shortly after the signal-peptide region), the protein is made but poorly secreted (buried-core missense alleles), or the protein is secreted but binds cortisol weakly or not at all (missense alleles in or next to the steroid pocket). No gain-of-function or dominant-negative disease allele is known; two natural variants resist protease cleavage in vitro, with no known clinical effect. The biochemical trait is semidominant: heterozygotes for a null allele have about half the normal CBG concentration and homozygotes have none. The constant laboratory finding is a low total serum cortisol with normal free cortisol and an ACTH that is normal or at most slightly raised, which is why affected people are easily misdiagnosed with adrenal or pituitary insufficiency. Chronic fatigue, chronic pain and low blood pressure have been reported in several kindreds, but penetrance is incomplete, carriers of common alleles are often symptom-free, and how symptoms could arise when free cortisol is normal is not established.",
     "pathophysiology": [
       "SERPINA6 Null and Truncating Alleles",
       "SERPINA6 Secretion-Defective Missense Alleles",
@@ -165542,7 +165664,7 @@ window.searchData = [
     "num_pathophysiology": 17,
     "num_genes": 0,
     "num_treatments": 5,
-    "causal_graph_edges": "38",
+    "causal_graph_edges": "39",
     "causal_graph_longest_path": "10"
   },
   {
@@ -180608,7 +180730,7 @@ window.searchData = [
     "num_pathophysiology": 15,
     "num_genes": 18,
     "num_treatments": 10,
-    "causal_graph_edges": "26",
+    "causal_graph_edges": "31",
     "causal_graph_longest_path": "6"
   },
   {
@@ -194532,6 +194654,71 @@ window.searchData = [
     "causal_graph_longest_path": "5"
   },
   {
+    "name": "Familial Hypertryptophanemia",
+    "disease_id": "MONDO:0010907",
+    "category": "Mendelian",
+    "parents": [
+      "Inborn disorder of tryptophan metabolism"
+    ],
+    "creation_date": "2026-12-16T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Familial hypertryptophanemia is an autosomal recessive inborn error of tryptophan catabolism caused by biallelic loss-of-function variants in TDO2, which encodes the liver enzyme tryptophan 2,3-dioxygenase. TDO catalyzes the first, rate-limiting step of the kynurenine pathway, through which about 95% of tryptophan is degraded. Its deficiency causes a lifelong several-fold rise in plasma tryptophan and a rise in blood serotonin. The molecular diagnosis was first made in a woman found on newborn screening, compound heterozygous for a null allele and a destabilized hypomorphic allele, who remained healthy into adulthood; a newborn-screening program likewise found persistently raised tryptophan to be benign. Earlier case reports of hypertryptophanemia with intellectual disability and behavioral disturbance were ascertained through those symptoms and had no molecular diagnosis, and the authors of the TDO2 report attribute the association to ascertainment bias. The condition is therefore best regarded as a biochemical trait without established clinical consequences.",
+    "pathophysiology": [
+      "TDO2 Biallelic Loss of Function",
+      "Reduced Hepatic Tryptophan Oxidation",
+      "Increased Tryptophan Flux to Serotonin"
+    ],
+    "cell_types": [
+      "hepatocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000182"
+    ],
+    "biological_processes": [
+      "L-tryptophan catabolic process",
+      "serotonin biosynthetic process"
+    ],
+    "phenotypes": [
+      "Hypertryptophanemia",
+      "Hyperserotoninemia",
+      "Tryptophanuria",
+      "Increased CSF Tryptophan"
+    ],
+    "phenotype_categories": [
+      "Metabolic"
+    ],
+    "phenotype_hpo_categories": [
+      "Endocrine",
+      "Genitourinary",
+      "Metabolism",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0500134",
+      "HP:0003144",
+      "HP:0003361",
+      "HP:0500222"
+    ],
+    "frequencies": [],
+    "genes": [
+      "TDO2"
+    ],
+    "treatments": [
+      "Dietary protein restriction"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Familial_Hypertryptophanemia.yaml",
+    "page_url": "../pages/disorders/Familial_Hypertryptophanemia.html",
+    "num_phenotypes": 4,
+    "num_pathophysiology": 3,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "9",
+    "causal_graph_longest_path": "4"
+  },
+  {
     "name": "Familial Hypocalciuric Hypercalcemia 1",
     "disease_id": "MONDO:0007791",
     "category": "Mendelian",
@@ -199006,6 +199193,131 @@ window.searchData = [
     "num_treatments": 4,
     "causal_graph_edges": "27",
     "causal_graph_longest_path": "7"
+  },
+  {
+    "name": "Fatty Acid Hydroxylase-Associated Neurodegeneration",
+    "disease_id": "MONDO:0017999",
+    "category": "Genetic",
+    "parents": [
+      "neurodegeneration with brain iron accumulation",
+      "complex hereditary spastic paraplegia",
+      "leukodystrophy"
+    ],
+    "creation_date": "2026-12-12T17:58:44Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Fatty acid hydroxylase-associated neurodegeneration (FAHN) is an autosomal recessive neurodegenerative disorder caused by biallelic FA2H variants. FA2H makes the 2-hydroxylated fatty acids that are built into myelin galactosylceramide and sulfatide. The disorder begins in childhood with gait disturbance and progressive spastic paraparesis that spreads to the arms, together with ataxia, dystonia, dysarthria, dysphagia, exotropia and optic atrophy; cognitive decline and seizures come later, and walking is usually lost after a median of seven years from onset. Brain MRI shows white matter changes, pontocerebellar atrophy, a thin corpus callosum and, in some patients, iron deposition in the globus pallidus. The same disease has been reported under three names, as a form of neurodegeneration with brain iron accumulation (FAHN), as hereditary spastic paraplegia 35 (SPG35), and as a leukodystrophy with spastic paraparesis and dystonia.",
+    "pathophysiology": [
+      "FA2H Loss of Function",
+      "Loss of 2-Hydroxylated Myelin Galactolipids",
+      "Impaired Myelin Maintenance",
+      "Central Demyelination and Axon Loss",
+      "Altered Sebum Lipid Composition",
+      "Impaired Autophagosome-Lysosome Fusion",
+      "Abnormal Mitochondrial Dynamics",
+      "FA2H Deficiency Outside Myelinating Glia"
+    ],
+    "cell_types": [
+      "oligodendrocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000128"
+    ],
+    "biological_processes": [
+      "galactosylceramide biosynthetic process",
+      "central nervous system myelin maintenance",
+      "sphingolipid biosynthetic process",
+      "autophagosome-lysosome fusion",
+      "mitochondrion organization"
+    ],
+    "phenotypes": [
+      "Spastic Paraplegia",
+      "Spastic Tetraplegia",
+      "Dystonia",
+      "Ataxia",
+      "Dysarthria",
+      "Dysphagia",
+      "Cognitive Impairment",
+      "Seizures",
+      "Optic Atrophy",
+      "Exotropia",
+      "Nystagmus",
+      "Loss of Ambulation",
+      "Peripheral Neuropathy",
+      "Leukodystrophy",
+      "Brain Iron Accumulation",
+      "Pontocerebellar Atrophy",
+      "Thin Corpus Callosum",
+      "Spinal Cord Atrophy",
+      "Supranuclear Gaze Palsy",
+      "Scoliosis",
+      "Abnormal Hair Shaft Morphology",
+      "Dry Skin"
+    ],
+    "phenotype_categories": [
+      "Neurological",
+      "Digestive",
+      "Ophthalmological",
+      "Skeletal",
+      "Integument"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Eye",
+      "Integument",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001258",
+      "HP:0002510",
+      "HP:0001332",
+      "HP:0002073",
+      "HP:0001260",
+      "HP:0002015",
+      "HP:0100543",
+      "HP:0001250",
+      "HP:0000648",
+      "HP:0000577",
+      "HP:0000639",
+      "HP:0002505",
+      "HP:0009830",
+      "HP:0002415",
+      "HP:0012675",
+      "HP:0006879",
+      "HP:0033725",
+      "HP:0006827",
+      "HP:0000605",
+      "HP:0002650",
+      "HP:0034542",
+      "HP:0000958"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "FA2H"
+    ],
+    "treatments": [
+      "Oral antispasticity and antidystonic medication",
+      "Botulinum toxin injection",
+      "Ablative pallidotomy or thalamotomy",
+      "Nutritional and feeding support",
+      "Mobility and communication aids",
+      "Genetic counseling"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Fatty_Acid_Hydroxylase-Associated_Neurodegeneration.yaml",
+    "page_url": "../pages/disorders/Fatty_Acid_Hydroxylase-Associated_Neurodegeneration.html",
+    "num_phenotypes": 22,
+    "num_pathophysiology": 8,
+    "num_genes": 1,
+    "num_treatments": 6,
+    "causal_graph_edges": "28",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Febrile Infection-Related Epilepsy Syndrome",
@@ -231382,6 +231694,7 @@ window.searchData = [
       "CL:0000540"
     ],
     "biological_processes": [
+      "adenine nucleotide interconversion",
       "AMP phosphorylation to ADP",
       "ADP formation from AMP and ATP",
       "erythrocyte clearance",
@@ -272308,17 +272621,27 @@ window.searchData = [
       "Global developmental delay",
       "Encephalopathy",
       "Failure to thrive",
-      "Renal thrombotic microangiopathy"
+      "Renal thrombotic microangiopathy",
+      "Hydrocephalus",
+      "Retinal degeneration",
+      "Atypical behavior",
+      "Hypothyroidism",
+      "Multicystic kidney dysplasia"
     ],
     "phenotype_categories": [
       "Laboratory",
       "Hematologic",
       "Neurologic",
       "Constitutional",
-      "Renal"
+      "Renal",
+      "Ophthalmologic",
+      "Behavioral",
+      "Endocrine"
     ],
     "phenotype_hpo_categories": [
       "Blood",
+      "Endocrine",
+      "Eye",
       "Genitourinary",
       "Growth",
       "Metabolism",
@@ -272337,9 +272660,16 @@ window.searchData = [
       "HP:0001263",
       "HP:0001298",
       "HP:0001508",
-      "HP:0005575"
+      "HP:0005575",
+      "HP:0000238",
+      "HP:0000546",
+      "HP:0000708",
+      "HP:0000821",
+      "HP:0000003"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "VERY_RARE"
+    ],
     "genes": [
       "MMACHC (cblC)",
       "HCFC1 (cblX)",
@@ -272357,11 +272687,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Inborn_Disorder_of_Cobalamin_Metabolism_and_Transport.yaml",
     "page_url": "../pages/disorders/Inborn_Disorder_of_Cobalamin_Metabolism_and_Transport.html",
-    "num_phenotypes": 12,
+    "num_phenotypes": 17,
     "num_pathophysiology": 6,
     "num_genes": 4,
     "num_treatments": 5,
-    "causal_graph_edges": "28",
+    "causal_graph_edges": "31",
     "causal_graph_longest_path": "5"
   },
   {
@@ -286281,16 +286611,23 @@ window.searchData = [
       "Methotrexate (conventional DMARD)",
       "TNF, IL-1, and IL-6 Inhibitor Biologics"
     ],
-    "environmental": [],
-    "biochemical": [],
+    "environmental": [
+      "Early-childhood antibiotic exposure"
+    ],
+    "biochemical": [
+      "Serum ferritin",
+      "Serum interleukin-18",
+      "Circulating S100A8/A9 (calprotectin)",
+      "Antinuclear antibody"
+    ],
     "source_file": "Juvenile_Idiopathic_Arthritis.yaml",
     "page_url": "../pages/disorders/Juvenile_Idiopathic_Arthritis.html",
     "num_phenotypes": 35,
     "num_pathophysiology": 4,
     "num_genes": 5,
     "num_treatments": 4,
-    "causal_graph_edges": "6",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "19",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Juvenile Myelomonocytic Leukemia",
@@ -362057,7 +362394,13 @@ window.searchData = [
       "Aceruloplasminemia",
       "Neuroferritinopathy",
       "CoPAN",
-      "NBIA9"
+      "NBIA9",
+      "Woodhouse-Sakati syndrome",
+      "Kufor-Rakeb syndrome",
+      "NBIA8",
+      "FAHN",
+      "NBIA7",
+      "TBCE-related encephalopathy"
     ],
     "description": "Neurodegeneration with brain iron accumulation (NBIA) is a genetically heterogeneous group of rare inherited neurodegenerative disorders unified by progressive neurologic decline and abnormal iron deposition in the globus pallidus, substantia nigra, and other basal ganglia structures.",
     "pathophysiology": [
@@ -362149,6 +362492,74 @@ window.searchData = [
     "num_treatments": 3,
     "causal_graph_edges": "22",
     "causal_graph_longest_path": "5"
+  },
+  {
+    "name": "Neurodegeneration With Brain Iron Accumulation 7",
+    "disease_id": "MONDO:0054763",
+    "category": "Genetic",
+    "parents": [
+      "neurodegeneration with brain iron accumulation"
+    ],
+    "creation_date": "2026-12-12T18:20:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Neurodegeneration with brain iron accumulation 7 (NBIA7) is an ultra-rare autosomal recessive neurodegenerative disorder caused by biallelic variants in REPS1, which encodes an EH domain adaptor of the endocytic and recycling machinery that binds the Ral effector RalBP1. It has been reported in two families. In the first, described with truncal hypotonia, progressive cerebellar ataxia, pyramidal signs, cerebellar and cerebral atrophy, and iron deposition in the globus pallidus and peduncles, patient fibroblasts showed iron overload attributed to abnormal recycling and reduced palmitoylation of the transferrin receptor TfR1.",
+    "pathophysiology": [
+      "REPS1 Deficiency",
+      "Reduced Transferrin Receptor Palmitoylation",
+      "Abnormal Transferrin Receptor Recycling",
+      "Cellular Iron Overload"
+    ],
+    "cell_types": [
+      "fibroblast"
+    ],
+    "cell_type_ids": [
+      "CL:0000057"
+    ],
+    "biological_processes": [
+      "protein palmitoylation",
+      "transferrin receptor recycling",
+      "intracellular iron ion homeostasis"
+    ],
+    "phenotypes": [
+      "Globus Pallidus Iron Accumulation",
+      "Peduncle Iron Accumulation",
+      "Truncal Hypotonia",
+      "Progressive Cerebellar Ataxia",
+      "Pyramidal Signs",
+      "Cerebellar Atrophy",
+      "Cerebral Atrophy"
+    ],
+    "phenotype_categories": [
+      "Neurological"
+    ],
+    "phenotype_hpo_categories": [
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0012675",
+      "HP:0008936",
+      "HP:0002073",
+      "HP:0007256",
+      "HP:0001272",
+      "HP:0002059"
+    ],
+    "frequencies": [],
+    "genes": [
+      "REPS1"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Neurodegeneration_With_Brain_Iron_Accumulation_7.yaml",
+    "page_url": "../pages/disorders/Neurodegeneration_With_Brain_Iron_Accumulation_7.html",
+    "num_phenotypes": 7,
+    "num_pathophysiology": 4,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "7",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Neurodegeneration With Brain Iron Accumulation 8",
@@ -394805,7 +395216,8 @@ window.searchData = [
     "updated_date": null,
     "subtypes": [
       "Classic PKAN",
-      "Atypical PKAN"
+      "Atypical PKAN",
+      "HARP syndrome"
     ],
     "description": "Pantothenate kinase-associated neurodegeneration is the most common form of neurodegeneration with brain iron accumulation, caused by pathogenic PANK2 variants and characterized by progressive dystonia, dysarthria, spasticity, cognitive decline, retinal degeneration, and basal ganglia iron deposition.",
     "pathophysiology": [
@@ -394834,16 +395246,22 @@ window.searchData = [
       "Cognitive impairment",
       "Retinal degeneration",
       "Visual loss",
+      "Acanthocytosis",
+      "Hypoprebetalipoproteinemia",
       "Global developmental delay"
     ],
     "phenotype_categories": [
       "Neurologic",
       "Neuropsychiatric",
-      "Ophthalmologic"
+      "Ophthalmologic",
+      "Hematologic",
+      "Metabolic"
     ],
     "phenotype_hpo_categories": [
+      "Blood",
       "Digestive",
       "Eye",
+      "Metabolism",
       "Musculoskeletal",
       "Nervous System"
     ],
@@ -394856,6 +395274,8 @@ window.searchData = [
       "HP:0100543",
       "HP:0000546",
       "HP:0000572",
+      "HP:0001927",
+      "HP:0010981",
       "HP:0001263"
     ],
     "frequencies": [],
@@ -394873,7 +395293,7 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Pantothenate_Kinase-Associated_Neurodegeneration.yaml",
     "page_url": "../pages/disorders/pantothenate_kinase-associated_neurodegeneration.html",
-    "num_phenotypes": 9,
+    "num_phenotypes": 11,
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 5,
@@ -473683,6 +474103,78 @@ window.searchData = [
     "causal_graph_longest_path": "4"
   },
   {
+    "name": "Spermatogenic Failure 2",
+    "disease_id": "MONDO:0007161",
+    "category": "Mendelian",
+    "parents": [
+      "Spermatogenic Failure",
+      "Male infertility",
+      "Genetic Disease"
+    ],
+    "creation_date": "2026-12-19T19:53:34Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Spermatogenic failure 2 (SPGF2) is autosomal recessive male infertility with non-obstructive azoospermia caused by biallelic variants in MSH4. MSH4 is a meiosis-specific MutS homolog. With MSH5 it forms the MutS-gamma heterodimer, which binds Holliday junctions and is thought to stabilize the recombination intermediates that link homologous chromosomes in prophase I. Men with two truncating MSH4 alleles have spermatocytes that stop at a zygotene-like stage of prophase I: the testis contains spermatogonia and a reduced number of spermatocytes but no spermatids or sperm. One man homozygous for a missense variant in the ATPase domain formed no XY bodies, yet some of his spermatocytes reached metaphase I and died there. Msh4-null mice are sterile, with failed homolog pairing and synapsis and no germ cells beyond zygonema. Testicular volume and reproductive hormone levels were normal in the men in whom they were reported, and testicular sperm extraction has not recovered sperm in any reported man.",
+    "pathophysiology": [
+      "MSH4 Loss of Function",
+      "Loss of MutS-gamma Stabilization of Meiotic Recombination Intermediates",
+      "Failed Homologous Chromosome Pairing and Synapsis",
+      "Spermatocyte Arrest in Early Prophase I and Germ Cell Apoptosis",
+      "Metaphase I Arrest of Spermatocytes That Pass Prophase I",
+      "Spermatogenic Arrest and Non-Obstructive Azoospermia"
+    ],
+    "cell_types": [
+      "Primary spermatocyte",
+      "Spermatocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000656",
+      "CL:0000017"
+    ],
+    "biological_processes": [
+      "Reciprocal meiotic recombination",
+      "Double-strand break repair via homologous recombination",
+      "Homologous chromosome pairing at meiosis",
+      "Synaptonemal complex assembly",
+      "Apoptotic process",
+      "Male meiosis I",
+      "Male gamete generation"
+    ],
+    "phenotypes": [
+      "Male infertility",
+      "Non-obstructive azoospermia",
+      "Spermatocyte maturation arrest"
+    ],
+    "phenotype_categories": [
+      "Reproductive"
+    ],
+    "phenotype_hpo_categories": [
+      "Genitourinary"
+    ],
+    "phenotype_ids": [
+      "HP:0003251",
+      "HP:0011961",
+      "HP:0031039"
+    ],
+    "frequencies": [],
+    "genes": [
+      "MSH4"
+    ],
+    "treatments": [
+      "Testicular sperm extraction, unsuccessful in reported men"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Spermatogenic_Failure_2.yaml",
+    "page_url": "../pages/disorders/Spermatogenic_Failure_2.html",
+    "num_phenotypes": 3,
+    "num_pathophysiology": 6,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "16",
+    "causal_graph_longest_path": "6"
+  },
+  {
     "name": "Spermatogenic Failure 20",
     "disease_id": "MONDO:0054724",
     "category": "Mendelian",
@@ -473759,6 +474251,82 @@ window.searchData = [
     "num_treatments": 2,
     "causal_graph_edges": "19",
     "causal_graph_longest_path": "5"
+  },
+  {
+    "name": "Spermatogenic Failure 22",
+    "disease_id": "MONDO:0054726",
+    "category": "Mendelian",
+    "parents": [
+      "Spermatogenic Failure",
+      "Male infertility",
+      "Genetic Disease"
+    ],
+    "creation_date": "2026-12-19T19:52:48Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Spermatogenic failure 22 (SPGF22) is autosomal recessive male infertility with non-obstructive azoospermia caused by biallelic variants in MEIOB. MEIOB is a meiosis-specific single-stranded DNA-binding protein related to RPA1. With its obligate partner SPATA22 it binds the resected ends of programmed meiotic DNA double-strand breaks, where the complex is needed to keep recombination going after the recombinases have loaded. The human alleles are frameshift, nonsense, splice-site and partial-deletion variants that remove or truncate the protein or stop it binding SPATA22, plus two missense variants that lower protein abundance. Without the complex, spermatocytes cannot finish repairing their meiotic breaks, crossovers do not form, and the cells die in prophase I or arrest at metaphase I, so no spermatids or sperm are made. Testicular histology shows spermatocyte arrest, and testicular sperm extraction has failed in every reported man. Meiob-null mice are sterile with the same recombination failure.",
+    "pathophysiology": [
+      "MEIOB Loss of Function",
+      "Loss of the MEIOB-SPATA22 Complex from Meiotic Chromosomes",
+      "Failed Repair of Meiotic DNA Double-Strand Breaks",
+      "Incomplete Homologous Chromosome Synapsis",
+      "Pachytene Checkpoint Arrest of Spermatocytes",
+      "Spermatocyte Apoptosis",
+      "Crossover Failure and Metaphase I Arrest",
+      "Spermatogenic Arrest and Absence of Post-Meiotic Germ Cells"
+    ],
+    "cell_types": [
+      "primary spermatocyte",
+      "spermatocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000656",
+      "CL:0000017"
+    ],
+    "biological_processes": [
+      "double-strand break repair involved in meiotic recombination",
+      "double-strand break repair via homologous recombination",
+      "reciprocal meiotic recombination",
+      "synaptonemal complex assembly",
+      "meiotic recombination checkpoint signaling",
+      "apoptotic process",
+      "chiasma assembly",
+      "male gamete generation"
+    ],
+    "phenotypes": [
+      "Male infertility",
+      "Non-obstructive azoospermia",
+      "Spermatocyte maturation arrest"
+    ],
+    "phenotype_categories": [
+      "Reproductive"
+    ],
+    "phenotype_hpo_categories": [
+      "Genitourinary"
+    ],
+    "phenotype_ids": [
+      "HP:0003251",
+      "HP:0011961",
+      "HP:0031039"
+    ],
+    "frequencies": [],
+    "genes": [
+      "MEIOB"
+    ],
+    "treatments": [
+      "Testicular Sperm Extraction",
+      "In Vitro Fertilization with Donor Sperm"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Spermatogenic_Failure_22.yaml",
+    "page_url": "../pages/disorders/Spermatogenic_Failure_22.html",
+    "num_phenotypes": 3,
+    "num_pathophysiology": 8,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "24",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "Spermatogenic Failure 23",
@@ -473919,6 +474487,89 @@ window.searchData = [
     "num_treatments": 2,
     "causal_graph_edges": "20",
     "causal_graph_longest_path": "6"
+  },
+  {
+    "name": "Spermatogenic Failure 25",
+    "disease_id": "MONDO:0054729",
+    "category": "Mendelian",
+    "parents": [
+      "Spermatogenic Failure",
+      "Male infertility",
+      "Genetic Disease"
+    ],
+    "creation_date": "2026-12-19T21:20:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Spermatogenic failure 25 (SPGF25) is autosomal recessive male infertility caused by biallelic variants in TEX15, presenting as non-obstructive azoospermia or as cryptozoospermia. TEX15 is a large germ cell protein that is needed in the mouse for two things. In spermatocytes it is required for the recombinases RAD51 and DMC1 to assemble at programmed meiotic DNA double-strand breaks, and without it the breaks stay unrepaired, homologous chromosomes do not synapse, and the cells arrest before mid-pachytene and die. It also associates with the PIWI proteins MILI and MIWI2, and in fetal male germ cells it is required for piRNA-directed DNA methylation and silencing of transposable elements. Tex15-null male mice are sterile with small testes and female mice are fertile. In men the disease is known from homozygous or compound heterozygous truncating variants in four families (seven men), a homozygous missense variant in one man, and six further men with two or three unphased variants. Where testicular tissue was staged it showed meiotic arrest. Unlike the null mouse, some men still have a few sperm in the ejaculate, and in one family the sperm count was reported to fall over time.",
+    "pathophysiology": [
+      "TEX15 Loss of Function",
+      "Failed piRNA-Directed Transposon DNA Methylation in Male Germ Cells",
+      "Failed Recombinase Loading at Meiotic DNA Double-Strand Breaks",
+      "Failed Homologous Chromosome Synapsis",
+      "Meiotic Prophase I Arrest of Spermatocytes",
+      "Spermatocyte Apoptosis",
+      "Spermatogenic Failure with Azoospermia or Cryptozoospermia"
+    ],
+    "cell_types": [
+      "Male gonocyte",
+      "Primary spermatocyte",
+      "Spermatocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0002238",
+      "CL:0000656",
+      "CL:0000017"
+    ],
+    "biological_processes": [
+      "Transposable element silencing by piRNA-mediated DNA methylation",
+      "Double-strand break repair via homologous recombination",
+      "Synaptonemal complex assembly",
+      "Meiotic recombination checkpoint signaling",
+      "Apoptotic process",
+      "Male gamete generation"
+    ],
+    "phenotypes": [
+      "Male infertility",
+      "Non-obstructive azoospermia",
+      "Cryptozoospermia",
+      "Spermatocyte maturation arrest",
+      "Decreased testicular size",
+      "Elevated circulating follicle stimulating hormone level",
+      "Elevated circulating luteinizing hormone level"
+    ],
+    "phenotype_categories": [
+      "Reproductive",
+      "Endocrine"
+    ],
+    "phenotype_hpo_categories": [
+      "Endocrine",
+      "Genitourinary",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0003251",
+      "HP:0011961",
+      "HP:0030974",
+      "HP:0031039",
+      "HP:0008734",
+      "HP:0008232",
+      "HP:0011969"
+    ],
+    "frequencies": [],
+    "genes": [
+      "TEX15"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Spermatogenic_Failure_25.yaml",
+    "page_url": "../pages/disorders/Spermatogenic_Failure_25.html",
+    "num_phenotypes": 7,
+    "num_pathophysiology": 7,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "37",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "Spermatogenic Failure 26",
@@ -475099,6 +475750,72 @@ window.searchData = [
     "causal_graph_longest_path": "5"
   },
   {
+    "name": "Spermatogenic Failure 50",
+    "disease_id": "MONDO:0030869",
+    "category": "Mendelian",
+    "parents": [
+      "Spermatogenic Failure",
+      "Male infertility",
+      "Genetic Disease"
+    ],
+    "creation_date": "2026-12-19T12:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Spermatogenic failure 50 (SPGF50) is autosomal recessive male infertility with non-obstructive azoospermia and meiotic arrest caused by a homozygous missense variant in XRCC2, c.41T>C (p.Leu14Pro). XRCC2 is a RAD51 paralogue and a subunit of the BCDX2 complex (RAD51B-RAD51C-RAD51D-XRCC2), which binds single-stranded DNA and promotes nucleation and extension of RAD51 filaments for homologous recombination. The variant lies in the linker region of XRCC2 and partly disrupts splicing of exon 2, but full-length protein is still made. Affected men have small testes from childhood, azoospermia, and a testicular biopsy without sperm in which germ cells stop in prophase I at the zygotene stage. They have no Fanconi anaemia features and their lymphocytes are not hypersensitive to crosslinking agents, unlike a child with a truncating XRCC2 variant, so the allele appears to spare somatic recombination and impair a meiotic function. Knock-in mice homozygous for the same substitution are viable; males are sterile with small testes, spermatocytes arrested at zygotene and pachytene, and increased apoptosis. Two brothers of one consanguineous Chinese family and the brother of a woman with ovarian insufficiency in a second Chinese family are the reported cases.",
+    "pathophysiology": [
+      "XRCC2 Linker Region Dysfunction",
+      "Impaired Meiotic Homologous Recombination",
+      "Meiotic Prophase I Arrest",
+      "Spermatocyte Apoptosis",
+      "Spermatogenic Arrest and Non-Obstructive Azoospermia"
+    ],
+    "cell_types": [
+      "Primary spermatocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000656"
+    ],
+    "biological_processes": [
+      "Double-strand break repair via homologous recombination",
+      "Meiotic cell cycle",
+      "Apoptotic process",
+      "Male gamete generation"
+    ],
+    "phenotypes": [
+      "Male infertility",
+      "Non-obstructive azoospermia",
+      "Spermatocyte maturation arrest",
+      "Decreased testicular size"
+    ],
+    "phenotype_categories": [
+      "Reproductive"
+    ],
+    "phenotype_hpo_categories": [
+      "Genitourinary"
+    ],
+    "phenotype_ids": [
+      "HP:0003251",
+      "HP:0011961",
+      "HP:0031039",
+      "HP:0008734"
+    ],
+    "frequencies": [],
+    "genes": [
+      "XRCC2"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Spermatogenic_Failure_50.yaml",
+    "page_url": "../pages/disorders/Spermatogenic_Failure_50.html",
+    "num_phenotypes": 4,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "16",
+    "causal_graph_longest_path": "7"
+  },
+  {
     "name": "Spermatogenic Failure 51",
     "disease_id": "MONDO:0030926",
     "category": "Mendelian",
@@ -475165,6 +475882,75 @@ window.searchData = [
     "num_treatments": 2,
     "causal_graph_edges": "11",
     "causal_graph_longest_path": "5"
+  },
+  {
+    "name": "Spermatogenic Failure 52",
+    "disease_id": "MONDO:0030938",
+    "category": "Mendelian",
+    "parents": [
+      "Spermatogenic Failure",
+      "Male infertility",
+      "Genetic Disease"
+    ],
+    "creation_date": "2026-12-19T20:18:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Spermatogenic failure 52 (SPGF52) is autosomal recessive male infertility with non-obstructive azoospermia caused by biallelic variants in C14orf39, the gene for the synaptonemal complex protein SIX6OS1. SIX6OS1 is a central-element component that binds SYCE1 and is needed to assemble the synaptonemal complex between paired homologous chromosomes in meiotic prophase I. In affected men the chromosome axes form and align but do not synapse, or synapse only in short stretches, depending on how much of the protein the allele leaves. Meiotic DNA breaks stay marked on the autosomes, no sex body forms, and spermatocytes stop at a pachytene-like stage, so the testis contains spermatogonia and spermatocytes but no post-meiotic cells. Semen volume, karyotype, testosterone and gonadotropins were normal in the two brothers in whom they were reported. Six6os1 knockout mice and mice carrying a truncation like the human alleles show the same synapsis failure and arrest.",
+    "pathophysiology": [
+      "SIX6OS1 Loss of Function",
+      "Defective Synaptonemal Complex Assembly and Homolog Asynapsis",
+      "Persistent Unrepaired Meiotic DNA Double-Strand Breaks",
+      "Pachytene-Like Meiotic Arrest",
+      "Spermatocyte Apoptosis",
+      "Spermatogenic Arrest and Absence of Post-Meiotic Germ Cells"
+    ],
+    "cell_types": [
+      "primary spermatocyte",
+      "spermatocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000656",
+      "CL:0000017"
+    ],
+    "biological_processes": [
+      "synaptonemal complex assembly",
+      "double-strand break repair via homologous recombination",
+      "reciprocal meiotic recombination",
+      "meiotic recombination checkpoint signaling",
+      "apoptotic process",
+      "male gamete generation"
+    ],
+    "phenotypes": [
+      "Male infertility",
+      "Non-obstructive azoospermia",
+      "Spermatocyte maturation arrest"
+    ],
+    "phenotype_categories": [
+      "Reproductive"
+    ],
+    "phenotype_hpo_categories": [
+      "Genitourinary"
+    ],
+    "phenotype_ids": [
+      "HP:0003251",
+      "HP:0011961",
+      "HP:0031039"
+    ],
+    "frequencies": [],
+    "genes": [
+      "C14orf39"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Spermatogenic_Failure_52.yaml",
+    "page_url": "../pages/disorders/Spermatogenic_Failure_52.html",
+    "num_phenotypes": 3,
+    "num_pathophysiology": 6,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "21",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Spermatogenic Failure 56",
@@ -475244,6 +476030,221 @@ window.searchData = [
     "num_treatments": 2,
     "causal_graph_edges": "16",
     "causal_graph_longest_path": "5"
+  },
+  {
+    "name": "Spermatogenic Failure 59",
+    "disease_id": "MONDO:0030492",
+    "category": "Mendelian",
+    "parents": [
+      "Spermatogenic Failure",
+      "Male infertility",
+      "Genetic Disease"
+    ],
+    "creation_date": "2026-12-19T20:40:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Spermatogenic failure 59 (SPGF59) is autosomal recessive male infertility with non-obstructive azoospermia caused by biallelic variants in TERB2. TERB2 is a meiosis-specific protein and the middle subunit of the TERB1-TERB2-MAJIN meiotic telomere complex: its N-terminal domain binds TERB1, which holds the telomere through TRF1, and its C-terminal region binds MAJIN in the inner nuclear membrane. The complex attaches telomeres to the nuclear envelope in prophase I so that they can be moved along it, which brings homologous chromosomes together. In mice carrying Terb2 point mutations that break either interaction, telomeres stay detached from the envelope, homologs pair and synapse aberrantly, meiotic DNA breaks persist, spermatocytes arrest at a pachytene-like stage and die, and both sexes are infertile. The human disease is known from four men in two families: three azoospermic brothers compound heterozygous for two frameshift variants, and one man compound heterozygous for an early truncating variant and a synonymous variant that causes exon skipping. Where testicular tissue was examined it showed maturation arrest, reported in the second family as meiotic prophase I arrest with no post-meiotic germ cells.",
+    "pathophysiology": [
+      "TERB2 Loss of Function",
+      "Failed Meiotic Telomere Attachment to the Nuclear Envelope",
+      "Failed Homologous Chromosome Pairing and Synapsis",
+      "Persistent Unrepaired Meiotic DNA Double-Strand Breaks",
+      "Meiotic Prophase I Arrest of Spermatocytes",
+      "Spermatocyte Apoptosis",
+      "Spermatogenic Arrest and Non-Obstructive Azoospermia"
+    ],
+    "cell_types": [
+      "Primary spermatocyte",
+      "Spermatocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000656",
+      "CL:0000017"
+    ],
+    "biological_processes": [
+      "Meiotic attachment of telomere to nuclear envelope",
+      "Meiotic telomere clustering",
+      "Homologous chromosome pairing at meiosis",
+      "Synaptonemal complex assembly",
+      "Double-strand break repair via homologous recombination",
+      "Meiotic recombination checkpoint signaling",
+      "Apoptotic process",
+      "Male gamete generation"
+    ],
+    "phenotypes": [
+      "Male infertility",
+      "Non-obstructive azoospermia",
+      "Spermatocyte maturation arrest"
+    ],
+    "phenotype_categories": [
+      "Reproductive"
+    ],
+    "phenotype_hpo_categories": [
+      "Genitourinary"
+    ],
+    "phenotype_ids": [
+      "HP:0003251",
+      "HP:0011961",
+      "HP:0031039"
+    ],
+    "frequencies": [],
+    "genes": [
+      "TERB2"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Spermatogenic_Failure_59.yaml",
+    "page_url": "../pages/disorders/Spermatogenic_Failure_59.html",
+    "num_phenotypes": 3,
+    "num_pathophysiology": 7,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "25",
+    "causal_graph_longest_path": "9"
+  },
+  {
+    "name": "Spermatogenic Failure 60",
+    "disease_id": "MONDO:0030493",
+    "category": "Mendelian",
+    "parents": [
+      "Spermatogenic Failure",
+      "Male infertility",
+      "Genetic Disease"
+    ],
+    "creation_date": "2026-12-19T19:55:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Spermatogenic failure 60 (SPGF60) is autosomal recessive male infertility with non-obstructive azoospermia caused by biallelic variants in TERB1 (formerly CCDC79). TERB1 is a meiosis-specific telomere protein. It binds the shelterin subunit TRF1 at chromosome ends and, with TERB2 and the inner nuclear membrane protein MAJIN, forms the meiotic telomere complex that attaches telomeres to the nuclear envelope in prophase I. Attached telomeres are then moved along the envelope, which brings homologous chromosomes together. In Terb1-deficient mice telomeres stay detached, chromosome movement stops, homologs fail to pair and synapse, and meiosis arrests in prophase I. In the one family studied by meiotic immunostaining, the spermatocytes of the affected man formed no XY body and carried unrepaired meiotic DNA double-strand breaks. Testicular biopsy shows maturation arrest at the spermatocyte stage with no post-meiotic germ cells, and no sperm were recovered by testicular sperm extraction in any man for whom the outcome is reported. Reported alleles are frameshift and nonsense variants and a few missense variants, homozygous in consanguineous families or compound heterozygous.",
+    "pathophysiology": [
+      "TERB1 Loss of Function",
+      "Failed Meiotic Telomere Attachment to the Nuclear Envelope",
+      "Failed Homologous Chromosome Pairing and Synapsis",
+      "Persistent Unrepaired Meiotic DNA Double-Strand Breaks",
+      "Meiotic Prophase I Arrest of Spermatocytes",
+      "Spermatocyte Apoptosis",
+      "Spermatogenic Arrest and Non-Obstructive Azoospermia"
+    ],
+    "cell_types": [
+      "Primary spermatocyte",
+      "Spermatocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000656",
+      "CL:0000017"
+    ],
+    "biological_processes": [
+      "Meiotic attachment of telomere to nuclear envelope",
+      "Meiotic telomere clustering",
+      "Homologous chromosome pairing at meiosis",
+      "Synaptonemal complex assembly",
+      "Double-strand break repair via homologous recombination",
+      "Meiotic recombination checkpoint signaling",
+      "Apoptotic process",
+      "Male gamete generation"
+    ],
+    "phenotypes": [
+      "Male infertility",
+      "Non-obstructive azoospermia",
+      "Spermatocyte maturation arrest"
+    ],
+    "phenotype_categories": [
+      "Reproductive"
+    ],
+    "phenotype_hpo_categories": [
+      "Genitourinary"
+    ],
+    "phenotype_ids": [
+      "HP:0003251",
+      "HP:0011961",
+      "HP:0031039"
+    ],
+    "frequencies": [],
+    "genes": [
+      "TERB1"
+    ],
+    "treatments": [
+      "Testicular sperm extraction, unsuccessful in reported cases"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Spermatogenic_Failure_60.yaml",
+    "page_url": "../pages/disorders/Spermatogenic_Failure_60.html",
+    "num_phenotypes": 3,
+    "num_pathophysiology": 7,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "24",
+    "causal_graph_longest_path": "9"
+  },
+  {
+    "name": "Spermatogenic Failure 62",
+    "disease_id": "MONDO:0030508",
+    "category": "Mendelian",
+    "parents": [
+      "Spermatogenic Failure",
+      "Male infertility",
+      "Genetic Disease"
+    ],
+    "creation_date": "2026-12-19T19:53:34Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Spermatogenic failure 62 (SPGF62) is autosomal recessive male infertility with non-obstructive azoospermia caused by biallelic loss-of-function variants in RNF212. RNF212 is a meiosis-specific RING-domain protein, described as a SUMO ligase, that sits on synapsed chromosomes and marks the minority of recombination sites that will become crossovers. In mice it keeps the MutS-gamma complex (MSH4-MSH5) at those sites, and without it the crossover-specific MutL-gamma complex is not assembled. The disease is known from one consanguineous family: two brothers homozygous for the frameshift variant c.111dupT. In their testis tissue spermatocytes entered meiosis, formed XY bodies and synapsed their chromosomes normally and reached pachytene. MLH1 foci were absent in the one brother whose tissue could be stained, univalent chromosomes were frequent at the first division in both, and the cells died at metaphase or anaphase I, which the authors classed as complete metaphase arrest. No spermatids were found on histology. The arrest is therefore later than in disorders of synapsis or of double-strand break repair. Rnf212-null and Rnf212 nonsense-allele mice of both sexes are sterile, with normal synapsis, loss of most crossovers, univalents and death of spermatocytes at the first meiotic division.",
+    "pathophysiology": [
+      "RNF212 Loss of Function",
+      "Loss of MutS-gamma Stabilization at Crossover-Designated Sites",
+      "Crossover Deficiency with Univalent Chromosomes",
+      "Metaphase I Arrest and Apoptosis of Spermatocytes",
+      "Spermatogenic Arrest and Non-Obstructive Azoospermia"
+    ],
+    "cell_types": [
+      "Primary spermatocyte",
+      "Spermatocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000656",
+      "CL:0000017"
+    ],
+    "biological_processes": [
+      "Reciprocal meiotic recombination",
+      "Chiasma assembly",
+      "Male meiosis I",
+      "Apoptotic process",
+      "Male gamete generation"
+    ],
+    "phenotypes": [
+      "Male infertility",
+      "Non-obstructive azoospermia",
+      "Spermatocyte maturation arrest"
+    ],
+    "phenotype_categories": [
+      "Reproductive"
+    ],
+    "phenotype_hpo_categories": [
+      "Genitourinary"
+    ],
+    "phenotype_ids": [
+      "HP:0003251",
+      "HP:0011961",
+      "HP:0031039"
+    ],
+    "frequencies": [],
+    "genes": [
+      "RNF212"
+    ],
+    "treatments": [
+      "Testicular sperm extraction"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Spermatogenic_Failure_62.yaml",
+    "page_url": "../pages/disorders/Spermatogenic_Failure_62.html",
+    "num_phenotypes": 3,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "16",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Spermatogenic Failure 64",
@@ -475441,6 +476442,73 @@ window.searchData = [
     "causal_graph_longest_path": "6"
   },
   {
+    "name": "Spermatogenic Failure 71",
+    "disease_id": "MONDO:0030787",
+    "category": "Mendelian",
+    "parents": [
+      "Spermatogenic Failure",
+      "Male infertility",
+      "Genetic Disease"
+    ],
+    "creation_date": "2026-12-19T12:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Spermatogenic failure 71 (SPGF71) is autosomal recessive male infertility with non-obstructive azoospermia caused by biallelic variants in ZSWIM7. ZSWIM7 encodes SWS1, a SWIM-domain protein of the Shu2/SWS1 family that pairs with SWSAP1 to form the Shu complex. The complex binds single-stranded DNA and RAD51 and promotes stable assembly of the strand-exchange proteins RAD51 and DMC1 on early meiotic recombination intermediates. In the men studied, spermatocytes arrest at a pachytene-like stage with incomplete synapsis and decreased meiotic recombination, testes are small, and biopsy shows spermatocyte maturation arrest. Mice lacking the orthologue, and mice carrying a mutation like the recurrent human frameshift, are azoospermic with the same meiotic defects. The reported alleles are a recurrent homozygous frameshift (c.231_232del) in two unrelated Chinese men and a homozygous missense variant (p.Ser59Leu) in a Pakistani family in which affected women had primary ovarian insufficiency.",
+    "pathophysiology": [
+      "ZSWIM7 Loss of Function",
+      "Reduced RAD51 and DMC1 Assembly on Meiotic Recombination Intermediates",
+      "Incomplete Homolog Synapsis",
+      "Pachytene-Like Meiotic Arrest",
+      "Spermatogenic Arrest and Non-Obstructive Azoospermia"
+    ],
+    "cell_types": [
+      "Primary spermatocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000656"
+    ],
+    "biological_processes": [
+      "Meiotic DNA recombinase assembly",
+      "Double-strand break repair via homologous recombination",
+      "Synaptonemal complex assembly",
+      "Meiotic cell cycle",
+      "Male gamete generation"
+    ],
+    "phenotypes": [
+      "Male infertility",
+      "Non-obstructive azoospermia",
+      "Spermatocyte maturation arrest",
+      "Decreased testicular size"
+    ],
+    "phenotype_categories": [
+      "Reproductive"
+    ],
+    "phenotype_hpo_categories": [
+      "Genitourinary"
+    ],
+    "phenotype_ids": [
+      "HP:0003251",
+      "HP:0011961",
+      "HP:0031039",
+      "HP:0008734"
+    ],
+    "frequencies": [],
+    "genes": [
+      "ZSWIM7"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Spermatogenic_Failure_71.yaml",
+    "page_url": "../pages/disorders/Spermatogenic_Failure_71.html",
+    "num_phenotypes": 4,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "19",
+    "causal_graph_longest_path": "7"
+  },
+  {
     "name": "Spermatogenic Failure 72",
     "disease_id": "MONDO:0030809",
     "category": "Mendelian",
@@ -475505,6 +476573,159 @@ window.searchData = [
     "num_treatments": 1,
     "causal_graph_edges": "11",
     "causal_graph_longest_path": "5"
+  },
+  {
+    "name": "Spermatogenic Failure 74",
+    "disease_id": "MONDO:0030972",
+    "category": "Mendelian",
+    "parents": [
+      "Spermatogenic Failure",
+      "Male infertility",
+      "Genetic Disease"
+    ],
+    "creation_date": "2026-12-19T19:53:34Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Spermatogenic failure 74 (SPGF74) is autosomal recessive male infertility with non-obstructive azoospermia caused by biallelic variants in MSH5. MSH5 is a meiosis-specific MutS homolog. With MSH4 it forms the MutS-gamma heterodimer, which binds Holliday junctions and loads onto the axes of meiotic chromosomes in prophase I. In the one man studied on chromosome spreads, who was homozygous for a frameshift variant, neither MSH5 nor MSH4 was on the chromosome axes, DNA double-strand breaks stayed unrepaired, homologs did not synapse, and no spermatocyte reached pachytene: more than 80% of cells were at a zygotene or zygotene-like stage. An exome cohort also placed the arrest in early prophase I. The testis contains spermatogonia and spermatocytes but no post-meiotic germ cells. Msh5-null mice are sterile with the same zygotene arrest followed by apoptosis. Mice carrying Msh5 missense alleles, one of them the counterpart of a variant found in patients, get further into prophase I and form no crossovers; the stage of arrest in men with missense alleles has not been reported. Testis size was normal or near normal in the men in whom it was described, and follicle-stimulating hormone was raised in two brothers and near normal in three other men.",
+    "pathophysiology": [
+      "MSH5 Loss of Function",
+      "Loss of MutS-gamma Loading on Meiotic Chromosome Axes",
+      "Failed Repair of Meiotic DNA Double-Strand Breaks",
+      "Failed Homologous Chromosome Synapsis",
+      "Spermatocyte Arrest at a Zygotene-Like Stage and Germ Cell Apoptosis",
+      "Crossover Failure in Spermatocytes That Pass Zygonema",
+      "Spermatogenic Arrest and Non-Obstructive Azoospermia"
+    ],
+    "cell_types": [
+      "Primary spermatocyte",
+      "Spermatocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000656",
+      "CL:0000017"
+    ],
+    "biological_processes": [
+      "Double-strand break repair via homologous recombination",
+      "Reciprocal meiotic recombination",
+      "Synaptonemal complex assembly",
+      "Homologous chromosome pairing at meiosis",
+      "Apoptotic process",
+      "Male meiosis I",
+      "Chiasma assembly",
+      "Male gamete generation"
+    ],
+    "phenotypes": [
+      "Male infertility",
+      "Non-obstructive azoospermia",
+      "Spermatocyte maturation arrest",
+      "Elevated circulating follicle stimulating hormone level"
+    ],
+    "phenotype_categories": [
+      "Reproductive",
+      "Endocrine"
+    ],
+    "phenotype_hpo_categories": [
+      "Endocrine",
+      "Genitourinary",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0003251",
+      "HP:0011961",
+      "HP:0031039",
+      "HP:0008232"
+    ],
+    "frequencies": [],
+    "genes": [
+      "MSH5"
+    ],
+    "treatments": [
+      "Testicular sperm extraction, no sperm recovery reported"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Spermatogenic_Failure_74.yaml",
+    "page_url": "../pages/disorders/Spermatogenic_Failure_74.html",
+    "num_phenotypes": 4,
+    "num_pathophysiology": 7,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "23",
+    "causal_graph_longest_path": "6"
+  },
+  {
+    "name": "Spermatogenic Failure 75",
+    "disease_id": "MONDO:0030984",
+    "category": "Mendelian",
+    "parents": [
+      "Spermatogenic Failure",
+      "Male infertility",
+      "Genetic Disease"
+    ],
+    "creation_date": "2026-12-19T12:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Spermatogenic failure 75 (SPGF75) is autosomal recessive male infertility with non-obstructive azoospermia caused by biallelic variants in SHOC1 (shortage in chiasmata 1, also published as MZIP2 and C9orf84). SHOC1 is the mammalian orthologue of yeast Zip2, an XPF-like protein that binds branched DNA. With SPO16 and TEX11 it forms the ZZS complex, which binds recombination intermediates after strand invasion and stabilises them so that they can mature into crossovers. In testicular tissue of men with biallelic loss-of-function variants, TEX11 is reduced and disorganised on the chromosome axes, MSH5 foci are almost absent, meiotic DNA double-strand breaks persist, homologous chromosomes fail to synapse and no XY body forms. Spermatocytes arrest at a zygotene to early pachytene-like stage and are lost by apoptosis, with a minority reaching an aberrant metaphase I, so no haploid germ cells or sperm are produced. About fifteen men from thirteen families are described in the reports cited here; almost all carry frameshift, nonsense or canonical splice-site alleles. Mouse Shoc1-null males arrest at a zygotene-like stage, and hypomorphic or knock-in alleles arrest at metaphase I.",
+    "pathophysiology": [
+      "SHOC1 Loss of Function",
+      "Failed ZZS Complex Function at Recombination Intermediates",
+      "Persistent Unrepaired Meiotic DNA Double-Strand Breaks",
+      "Failed Homolog Synapsis",
+      "Zygotene-to-Pachytene Arrest and Spermatocyte Apoptosis",
+      "Crossover Failure with Aberrant Metaphase I Cells",
+      "Spermatogenic Arrest and Non-Obstructive Azoospermia"
+    ],
+    "cell_types": [
+      "Primary spermatocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000656"
+    ],
+    "biological_processes": [
+      "Reciprocal meiotic recombination",
+      "Double-strand break repair via homologous recombination",
+      "Synaptonemal complex assembly",
+      "Apoptotic process",
+      "Chiasma assembly",
+      "Male gamete generation"
+    ],
+    "phenotypes": [
+      "Male infertility",
+      "Non-obstructive azoospermia",
+      "Spermatocyte maturation arrest",
+      "Decreased testicular size"
+    ],
+    "phenotype_categories": [
+      "Reproductive"
+    ],
+    "phenotype_hpo_categories": [
+      "Genitourinary"
+    ],
+    "phenotype_ids": [
+      "HP:0003251",
+      "HP:0011961",
+      "HP:0031039",
+      "HP:0008734"
+    ],
+    "frequencies": [],
+    "genes": [
+      "SHOC1"
+    ],
+    "treatments": [
+      "Testicular sperm extraction"
+    ],
+    "environmental": [],
+    "biochemical": [
+      "Serum follicle-stimulating hormone"
+    ],
+    "source_file": "Spermatogenic_Failure_75.yaml",
+    "page_url": "../pages/disorders/Spermatogenic_Failure_75.html",
+    "num_phenotypes": 4,
+    "num_pathophysiology": 7,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "27",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Spermatogenic Failure 84",
@@ -535424,17 +536645,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4782,
-  "total_subtypes": 5829,
-  "total_disorders_and_subtypes": 10611,
-  "total_unique_evidence_sources": 73387,
-  "total_unique_publications": 68361,
+  "total_disorder_pages": 4798,
+  "total_subtypes": 5837,
+  "total_disorders_and_subtypes": 10635,
+  "total_unique_evidence_sources": 73538,
+  "total_unique_publications": 68483,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 327,
-  "total_pathographs": 4778,
-  "total_unique_pathological_events": 31097,
-  "total_modules": 253,
-  "total_research_reports": 4878,
+  "total_pathographs": 4794,
+  "total_unique_pathological_events": 31149,
+  "total_modules": 258,
+  "total_research_reports": 4883,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 290
