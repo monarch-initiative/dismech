@@ -140,8 +140,17 @@ Neurofibromatosis type 1 (NF1) is a clinically heterogeneous, neurocutaneous gen
 | OMIM:613675 | Broader |
 | UMLS:C0027831 | Exact |
 
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:2029 | Multiple non-ossifying fibromatosis | Moved to | ORPHA:636 | Neurofibromatosis type 1 |
+| ORPHA:3444 | Watson syndrome | Moved to | ORPHA:636 | Neurofibromatosis type 1 |
+| ORPHA:79428 | OBSOLETE: Familial segmental neurofibromatosis | Referred to | ORPHA:636 | Neurofibromatosis type 1 |
+| ORPHA:79429 | OBSOLETE: Familial spinal neurofibromatosis | Referred to | ORPHA:636 | Neurofibromatosis type 1 |
+
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=636)
