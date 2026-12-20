@@ -20231,7 +20231,25 @@ window.searchData = [
       "Skeletal muscle atrophy",
       "Memory impairment",
       "Posttraumatic stress symptoms",
-      "Crackles"
+      "Crackles",
+      "Cognitive impairment",
+      "Delirium",
+      "Anxiety",
+      "Depression",
+      "Weight loss",
+      "Decreased DLCO",
+      "Acute cor pulmonale",
+      "Thrombocytopenia",
+      "Acute kidney injury",
+      "Unilateral or bilateral pulmonary opacities",
+      "Elevated pulmonary artery pressure",
+      "Right ventricular systolic dysfunction",
+      "Left ventricular systolic dysfunction",
+      "Pneumothorax",
+      "Pulmonary hemorrhage",
+      "Restrictive ventilatory defect",
+      "Shock",
+      "Metabolic acidosis"
     ],
     "phenotype_categories": [
       "Respiratory",
@@ -20239,11 +20257,18 @@ window.searchData = [
       "Cardiovascular",
       "Musculoskeletal",
       "Neurologic",
-      "Psychiatric"
+      "Psychiatric",
+      "Constitutional",
+      "Hematologic",
+      "Renal",
+      "Metabolic"
     ],
     "phenotype_hpo_categories": [
+      "Blood",
       "Cardiovascular",
       "Constitutional",
+      "Genitourinary",
+      "Growth",
       "Integument",
       "Metabolism",
       "Musculoskeletal",
@@ -20267,9 +20292,29 @@ window.searchData = [
       "HP:0003202",
       "HP:0002354",
       "HP:0033676",
-      "HP:0030830"
+      "HP:0030830",
+      "HP:0100543",
+      "HP:0031258",
+      "HP:0000739",
+      "HP:0000716",
+      "HP:0001824",
+      "HP:0045051",
+      "HP:0033118",
+      "HP:0001873",
+      "HP:0001919",
+      "HP:0004890",
+      "HP:0025169",
+      "HP:0002107",
+      "HP:0040223",
+      "HP:0002091",
+      "HP:0031273",
+      "HP:0001942"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "FREQUENT",
+      "OCCASIONAL",
+      "OBLIGATE"
+    ],
     "genes": [
       "12p13.2 susceptibility locus (rs7967111)"
     ],
@@ -20306,11 +20351,11 @@ window.searchData = [
     ],
     "source_file": "Acute_Respiratory_Distress_Syndrome.yaml",
     "page_url": "../pages/disorders/Acute_Respiratory_Distress_Syndrome.html",
-    "num_phenotypes": 17,
+    "num_phenotypes": 35,
     "num_pathophysiology": 21,
     "num_genes": 1,
     "num_treatments": 21,
-    "causal_graph_edges": "64",
+    "causal_graph_edges": "67",
     "causal_graph_longest_path": "12"
   },
   {
@@ -86667,6 +86712,7 @@ window.searchData = [
     "disease_id": "MONDO:0956989",
     "category": "",
     "parents": [
+      "undifferentiated spindle and round cell sarcomas",
       "undifferentiated small round cell sarcoma"
     ],
     "creation_date": "2026-10-30T15:00:00Z",
@@ -86694,7 +86740,8 @@ window.searchData = [
     ],
     "phenotypes": [
       "Deep Soft Tissue Sarcoma",
-      "Metastatic Dissemination"
+      "Metastatic Dissemination",
+      "Age Distribution and Disputed Sex Ratio"
     ],
     "phenotype_categories": [
       "Neoplastic"
@@ -86718,7 +86765,7 @@ window.searchData = [
     "biochemical": [],
     "source_file": "CIC-Rearranged_Sarcoma.yaml",
     "page_url": "../pages/disorders/CIC-Rearranged_Sarcoma.html",
-    "num_phenotypes": 2,
+    "num_phenotypes": 3,
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 3,
@@ -209614,16 +209661,25 @@ window.searchData = [
     "subtypes": [],
     "description": "GM1 gangliosidosis type 3 (adult/chronic GM1 gangliosidosis) is the mildest end of the GLB1-related lysosomal beta-galactosidase deficiency spectrum, with the highest residual enzyme activity. Reduced beta-galactosidase activity leads to slow, regionally selective GM1 ganglioside accumulation predominantly in the basal ganglia, producing an adult-onset extrapyramidal movement disorder (notably dystonia, sometimes parkinsonism) and dysarthria, with minimal visceral involvement, skeletal involvement in many patients, and survival into adulthood.",
     "pathophysiology": [
-      "Partial Beta-Galactosidase Deficiency with Basal Ganglia GM1 Accumulation"
+      "Partial Beta-Galactosidase Deficiency with Basal Ganglia GM1 Accumulation",
+      "Striatal Neuronal GM1 Storage and Neuron Loss",
+      "Somatic Lysosomal Glycoconjugate Storage"
     ],
     "cell_types": [
-      "neuron"
+      "neuron",
+      "medium spiny neuron",
+      "macrophage"
     ],
     "cell_type_ids": [
-      "CL:0000540"
+      "CL:0000540",
+      "CL:1001474",
+      "CL:0000235"
     ],
     "biological_processes": [
-      "ganglioside catabolic process"
+      "ganglioside catabolic process",
+      "cell death",
+      "keratan sulfate proteoglycan catabolic process",
+      "oligosaccharide catabolic process"
     ],
     "phenotypes": [
       "Dystonia",
@@ -209708,11 +209764,11 @@ window.searchData = [
     "source_file": "GM1_Gangliosidosis_Type_3.yaml",
     "page_url": "../pages/disorders/GM1_Gangliosidosis_Type_3.html",
     "num_phenotypes": 21,
-    "num_pathophysiology": 1,
+    "num_pathophysiology": 3,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "5",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "12",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "GM3 synthase deficiency",
@@ -337085,7 +337141,7 @@ window.searchData = [
       "Prenatal and Birth"
     ],
     "phenotype_ids": [
-      "HP:0002014",
+      "HP:0002041",
       "HP:0011473",
       "HP:0001944",
       "HP:0001508",
@@ -392923,6 +392979,7 @@ window.searchData = [
     "pathophysiology": [
       "PTEN loss and PI3K AKT mTOR activation",
       "Hamartomatous tissue overgrowth",
+      "Mosaic second-hit PTEN loss in segmental lesions",
       "Benign thyroid pathology",
       "Multiorgan cancer predisposition",
       "Neurodevelopmental overgrowth and dysregulation"
@@ -392943,6 +393000,10 @@ window.searchData = [
       "Multiple lipomas",
       "Hashimoto thyroiditis",
       "Vascular malformations",
+      "Lower limb overgrowth",
+      "Arteriovenous malformation",
+      "Lymphatic malformation",
+      "Epidermal nevus",
       "Global developmental delay",
       "Autism",
       "Breast carcinoma",
@@ -392968,9 +393029,11 @@ window.searchData = [
       "Digestive",
       "Endocrine",
       "Genitourinary",
+      "Growth",
       "Head and Neck",
       "Immune",
       "Integument",
+      "Limbs",
       "Musculoskeletal",
       "Neoplasm",
       "Nervous System"
@@ -392978,11 +393041,15 @@ window.searchData = [
     "phenotype_ids": [
       "HP:0000256",
       "HP:0010566",
-      "HP:0007482",
+      "HP:0012740",
       "HP:0004390",
       "HP:0001012",
       "HP:0000872",
       "HP:0033353",
+      "HP:0100553",
+      "HP:0100026",
+      "HP:0100764",
+      "HP:0010816",
       "HP:0001263",
       "HP:0000717",
       "HP:0003002",
@@ -393005,11 +393072,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "PTEN_Hamartoma_Tumor_Syndrome.yaml",
     "page_url": "../pages/disorders/PTEN_Hamartoma_Tumor_Syndrome.html",
-    "num_phenotypes": 15,
-    "num_pathophysiology": 5,
+    "num_phenotypes": 19,
+    "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "28",
+    "causal_graph_edges": "34",
     "causal_graph_longest_path": "3"
   },
   {
@@ -426401,7 +426468,22 @@ window.searchData = [
       "Transient Ischemic Attack",
       "Decreased HDL Cholesterol",
       "Optic Disc Drusen",
-      "Crystalline Bodies"
+      "Crystalline Bodies",
+      "Retinal Hemorrhage",
+      "Decreased DLCO",
+      "Fragmented Dermal Elastic Fibers",
+      "Left Ventricular Diastolic Dysfunction",
+      "Abdominal Organ Calcification",
+      "Abdominal Organ Calcification in Carriers",
+      "Testicular Microlithiasis",
+      "Testicular Microlithiasis in Carriers",
+      "Angioid Streaks in Carriers",
+      "Choroidal Neovascularization in Carriers",
+      "Retinal Atrophy in Carriers",
+      "Reticular Pseudodrusen in Carriers",
+      "Comet-Like Retinal Lesions in Carriers",
+      "Peripheral Artery Disease in Carriers",
+      "Ischemic Stroke in Carriers"
     ],
     "phenotype_categories": [
       "Ophthalmologic",
@@ -426410,7 +426492,10 @@ window.searchData = [
       "Gastrointestinal",
       "Neurologic",
       "Renal",
-      "Metabolic"
+      "Metabolic",
+      "Respiratory",
+      "Abdominal",
+      "Genitourinary"
     ],
     "phenotype_hpo_categories": [
       "Blood",
@@ -426421,7 +426506,8 @@ window.searchData = [
       "Integument",
       "Metabolism",
       "Musculoskeletal",
-      "Nervous System"
+      "Nervous System",
+      "Respiratory"
     ],
     "phenotype_ids": [
       "HP:0001102",
@@ -426443,7 +426529,18 @@ window.searchData = [
       "HP:0002326",
       "HP:0003233",
       "HP:0012426",
-      "HP:0030507"
+      "HP:0030507",
+      "HP:0000573",
+      "HP:0045051",
+      "HP:0025167",
+      "HP:0025168",
+      "HP:0010766",
+      "HP:0012215",
+      "HP:0001105",
+      "HP:0031528",
+      "HP:0000479",
+      "HP:0004950",
+      "HP:0002140"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -426479,11 +426576,11 @@ window.searchData = [
     ],
     "source_file": "Pseudoxanthoma_Elasticum.yaml",
     "page_url": "../pages/disorders/Pseudoxanthoma_Elasticum.html",
-    "num_phenotypes": 20,
+    "num_phenotypes": 35,
     "num_pathophysiology": 13,
     "num_genes": 1,
     "num_treatments": 15,
-    "causal_graph_edges": "61",
+    "causal_graph_edges": "76",
     "causal_graph_longest_path": "8"
   },
   {
@@ -444808,6 +444905,7 @@ window.searchData = [
     "frequencies": [],
     "genes": [
       "NFATC2",
+      "FUS",
       "PATZ1"
     ],
     "treatments": [
@@ -444819,7 +444917,7 @@ window.searchData = [
     "page_url": "../pages/disorders/NFATC2-Rearranged_Sarcoma.html",
     "num_phenotypes": 1,
     "num_pathophysiology": 5,
-    "num_genes": 2,
+    "num_genes": 3,
     "num_treatments": 1,
     "causal_graph_edges": "8",
     "causal_graph_longest_path": "5"
@@ -457642,6 +457740,7 @@ window.searchData = [
     "disease_id": "MONDO:0958159",
     "category": "",
     "parents": [
+      "undifferentiated spindle and round cell sarcomas",
       "undifferentiated small round cell sarcoma"
     ],
     "creation_date": "2026-10-30T15:30:00Z",
@@ -457650,7 +457749,7 @@ window.searchData = [
       "BCOR-CCNB3",
       "BCOR-ITD"
     ],
-    "description": "Sarcoma with BCOR genetic alterations is one of the four entities of the undifferentiated small round cell sarcoma category introduced in the 2020 fifth edition of the World Health Organization classification of bone and soft tissue tumours, alongside Ewing sarcoma, CIC-rearranged sarcoma and sarcoma with EWSR1-non-ETS fusion genes. What the alterations have in common is not a single fusion but a shared consequence: BCOR, the BCL6 corepressor, ends up overexpressed.\nTwo alterations account for most cases and define the clinical poles of the entity. BCOR::CCNB3 arises from a paracentric inversion on the X chromosome that joins BCOR to the testis-specific cyclin CCNB3 about 10 Mb away; it occurs mainly in male adolescents, slightly more often in bone than soft tissue. A BCOR internal tandem duplication in the last exon instead occurs in infants, preferentially in the somatic soft tissue of trunk, abdomen and head and neck. BCOR::MAML3 and ZC3H7B::BCOR fusions are rarer members. By unsupervised clustering of RNA sequencing data the BCOR-altered tumours form one tight genomic group, distinct from both Ewing sarcoma and CIC-rearranged sarcoma, which is the evidence for treating them as a single entity.\nThe practical point of separating them from Ewing sarcoma is the opposite of the point for CIC-rearranged sarcoma. BCOR::CCNB3 sarcomas do about as well as Ewing sarcoma and much better than CIC-rearranged sarcoma: in one cohort five-year overall survival was 72 per cent against 79 per cent for Ewing sarcoma and 43 per cent for CIC-DUX4 sarcoma, and in a 148-patient multicentre series three-year overall survival was 92.2 per cent for BCOR::CCNB3 against 39.6 per cent for CIC-rearranged cases. Most patients are treated on Ewing sarcoma protocols, and histological response to them is usually good.",
+    "description": "Sarcoma with BCOR genetic alterations is one of the four entities of the undifferentiated small round cell sarcoma category introduced in the 2020 fifth edition of the World Health Organization classification of bone and soft tissue tumours, alongside Ewing sarcoma, CIC-rearranged sarcoma and sarcoma with EWSR1-non-ETS fusion genes. What the alterations have in common is not a single fusion but a shared consequence: BCOR, the BCL6 corepressor, ends up overexpressed. That holds for the duplication and for the fusions in which BCOR supplies the 5' end; ZC3H7B::BCOR, in which it supplies the 3' end, is the exception, and the diagnosis section records what that costs the BCOR stain.\nTwo alterations account for most cases and define the clinical poles of the entity. BCOR::CCNB3 arises from a paracentric inversion on the X chromosome that joins BCOR to the testis-specific cyclin CCNB3 about 10 Mb away; it occurs mainly in male adolescents, slightly more often in bone than soft tissue. A BCOR internal tandem duplication in the last exon instead occurs in infants, preferentially in the somatic soft tissue of trunk, abdomen and head and neck. BCOR::MAML3 and ZC3H7B::BCOR fusions are rarer members. By unsupervised clustering of RNA sequencing data the BCOR-altered tumours form one tight genomic group, distinct from both Ewing sarcoma and CIC-rearranged sarcoma, which is the evidence for treating them as a single entity.\nThe practical point of separating them from Ewing sarcoma is the opposite of the point for CIC-rearranged sarcoma. BCOR::CCNB3 sarcomas do about as well as Ewing sarcoma and much better than CIC-rearranged sarcoma: in one cohort five-year overall survival was 72 per cent against 79 per cent for Ewing sarcoma and 43 per cent for CIC-DUX4 sarcoma, and in a 148-patient multicentre series three-year overall survival was 92.2 per cent for BCOR::CCNB3 against 39.6 per cent for CIC-rearranged cases. Most patients are treated on Ewing sarcoma protocols, and histological response to them is usually good.",
     "pathophysiology": [
       "BCOR Genetic Alteration",
       "BCOR Overexpression",
@@ -460359,6 +460458,7 @@ window.searchData = [
       "Bile Acid Signaling Dysregulation",
       "Cholangiocyte Primary Cilium Loss",
       "Cholangiocyte Tight-Junction Failure",
+      "Ectodermal Tight-Junction Failure",
       "Bile Duct Inflammation",
       "Cholangiocyte Senescence-Associated Fibrogenesis",
       "Bile Duct Fibrostenosis",
@@ -460370,6 +460470,7 @@ window.searchData = [
       "CD4-positive T cell",
       "Th17 cell",
       "regulatory T cell",
+      "Keratinocyte",
       "Hepatic stellate cell"
     ],
     "cell_type_ids": [
@@ -460378,6 +460479,7 @@ window.searchData = [
       "CL:0000624",
       "CL:0000899",
       "CL:0000815",
+      "CL:0000312",
       "CL:0000632"
     ],
     "biological_processes": [
@@ -460400,21 +460502,80 @@ window.searchData = [
       "Elevated alkaline phosphatase",
       "Elevated gamma-glutamyl transferase",
       "Hepatic fibrosis",
-      "Cirrhosis"
+      "Cirrhosis",
+      "Ichthyosis",
+      "Scalp hypotrichosis",
+      "Scarring alopecia",
+      "Sparse eyebrows",
+      "Curly hair",
+      "Oligodontia",
+      "Hypodontia",
+      "Enamel hypoplasia",
+      "Vacuolated eosinophils",
+      "Hepatomegaly",
+      "Hepatomegaly",
+      "Splenomegaly",
+      "Splenomegaly",
+      "Portal hypertension",
+      "Portal hypertension",
+      "Bile duct proliferation",
+      "Bile duct proliferation",
+      "Reduced number of intrahepatic bile ducts",
+      "Reduced number of intrahepatic bile ducts",
+      "End-stage liver disease",
+      "End-stage liver disease",
+      "Conjugated hyperbilirubinemia",
+      "Conjugated hyperbilirubinemia",
+      "Elevated alanine aminotransferase",
+      "Elevated alanine aminotransferase",
+      "Intellectual disability",
+      "Cholelithiasis",
+      "Acholic stools",
+      "Gastrointestinal bleeding",
+      "Esophageal varices",
+      "Ascites",
+      "Coagulopathy",
+      "Biliary cirrhosis",
+      "Ductal plate malformation",
+      "Ductal bile plugs",
+      "Intrahepatic bile duct dilatation",
+      "Nephronophthisis",
+      "Renal insufficiency",
+      "Vesicoureteral reflux",
+      "Global developmental delay",
+      "Axial hypotonia",
+      "Microcephaly",
+      "Intellectual disability",
+      "Cerebral artery aneurysm",
+      "Carotid artery aneurysm",
+      "Recurrent respiratory infections"
     ],
     "phenotype_categories": [
       "Hepatobiliary",
       "Dermatological",
       "Systemic",
       "Gastrointestinal",
-      "Laboratory"
+      "Laboratory",
+      "Dental",
+      "Hematologic",
+      "Neurological",
+      "Renal",
+      "Cardiovascular",
+      "Respiratory"
     ],
     "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
       "Constitutional",
       "Digestive",
+      "Genitourinary",
+      "Head and Neck",
       "Immune",
       "Integument",
-      "Metabolism"
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory"
     ],
     "phenotype_ids": [
       "HP:0030991",
@@ -460426,9 +460587,50 @@ window.searchData = [
       "HP:0003155",
       "HP:0030948",
       "HP:0001395",
-      "HP:0001394"
+      "HP:0001394",
+      "HP:0008064",
+      "HP:0002209",
+      "HP:0004552",
+      "HP:0045075",
+      "HP:0002212",
+      "HP:0000677",
+      "HP:0000668",
+      "HP:0006297",
+      "HP:0001879",
+      "HP:0002240",
+      "HP:0001744",
+      "HP:0001409",
+      "HP:0001408",
+      "HP:0006571",
+      "HP:0100626",
+      "HP:0002908",
+      "HP:0031964",
+      "HP:0001249",
+      "HP:0001081",
+      "HP:0011985",
+      "HP:0002239",
+      "HP:0002040",
+      "HP:0001541",
+      "HP:0003256",
+      "HP:0002613",
+      "HP:0006563",
+      "HP:0034294",
+      "HP:0033149",
+      "HP:0000090",
+      "HP:0000083",
+      "HP:0000076",
+      "HP:0001263",
+      "HP:0008936",
+      "HP:0000252",
+      "HP:0004944",
+      "HP:0012163",
+      "HP:0002205"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "OBLIGATE",
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
     "genes": [
       "DCDC2",
       "CLDN1"
@@ -460450,11 +460652,11 @@ window.searchData = [
     ],
     "source_file": "Sclerosing_Cholangitis.yaml",
     "page_url": "../pages/disorders/Sclerosing_Cholangitis.html",
-    "num_phenotypes": 10,
-    "num_pathophysiology": 10,
+    "num_phenotypes": 56,
+    "num_pathophysiology": 11,
     "num_genes": 2,
     "num_treatments": 5,
-    "causal_graph_edges": "20",
+    "causal_graph_edges": "24",
     "causal_graph_longest_path": "6"
   },
   {
@@ -518390,15 +518592,18 @@ window.searchData = [
       "Lysosomal Lipid Homeostasis Failure",
       "mtDNA-Dependent cGAS-STING Innate Immune Activation",
       "Nigrostriatal Dopaminergic Neurodegeneration",
-      "Striatal Dopamine Deficiency and Basal Ganglia Circuit Dysfunction"
+      "Striatal Dopamine Deficiency and Basal Ganglia Circuit Dysfunction",
+      "Diffuse Neocortical and Limbic Lewy Pathology"
     ],
     "cell_types": [
       "substantia nigra dopaminergic neuron",
-      "dopaminergic neuron"
+      "dopaminergic neuron",
+      "neuron"
     ],
     "cell_type_ids": [
       "CL:4042025",
-      "CL:0000700"
+      "CL:0000700",
+      "CL:0000540"
     ],
     "biological_processes": [
       "mitochondrial fission",
@@ -518406,7 +518611,8 @@ window.searchData = [
       "phospholipid homeostasis",
       "cGAS/STING signaling pathway",
       "neuron apoptotic process",
-      "dopamine secretion"
+      "dopamine secretion",
+      "inclusion body assembly"
     ],
     "phenotypes": [
       "Parkinsonism",
@@ -518479,11 +518685,11 @@ window.searchData = [
     "source_file": "VPS13C-Related_Parkinson_Disease.yaml",
     "page_url": "../pages/disorders/VPS13C-Related_Parkinson_Disease.html",
     "num_phenotypes": 18,
-    "num_pathophysiology": 7,
+    "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "13",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "24",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "VPS35-Related Parkinson Disease",
@@ -536648,12 +536854,12 @@ window.searchMetrics = {
   "total_disorder_pages": 4798,
   "total_subtypes": 5837,
   "total_disorders_and_subtypes": 10635,
-  "total_unique_evidence_sources": 73538,
-  "total_unique_publications": 68483,
+  "total_unique_evidence_sources": 73595,
+  "total_unique_publications": 68539,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 327,
   "total_pathographs": 4794,
-  "total_unique_pathological_events": 31149,
+  "total_unique_pathological_events": 31154,
   "total_modules": 258,
   "total_research_reports": 4883,
   "total_classifications": 21,
