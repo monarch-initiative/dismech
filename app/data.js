@@ -44179,6 +44179,7 @@ window.searchData = [
       "Cold agglutinin disease",
       "Secondary cold agglutinin syndrome",
       "Mixed AIHA",
+      "Drug-induced AIHA",
       "Paroxysmal cold hemoglobinuria"
     ],
     "description": "An acquired immune hemolytic disorder in which autoantibodies shorten red-cell survival through Fc-receptor-mediated phagocytosis and/or complement activation. Warm AIHA, cold agglutinin disease or secondary cold agglutinin syndrome, mixed AIHA and paroxysmal cold hemoglobinuria differ in antibody properties, sites of destruction and treatment response. Disease severity also depends on marrow compensation. A positive direct antiglobulin test requires accompanying evidence of hemolysis; a negative standard test does not exclude AIHA. The disorder may be primary or associated with another disease.",
@@ -44243,7 +44244,22 @@ window.searchData = [
       "Spherocytosis",
       "Hemoglobinuria",
       "Reticulocytopenia",
-      "Thromboembolism"
+      "Thromboembolism",
+      "Anemia in Mixed AIHA",
+      "Reticulocytopenia in Mixed AIHA",
+      "Jaundice in Mixed AIHA",
+      "Dark urine in Mixed AIHA",
+      "Asthenia in Mixed AIHA",
+      "Dyspnea in Mixed AIHA",
+      "Pallor in Mixed AIHA",
+      "Palpitations in Mixed AIHA",
+      "Thromboembolism in Mixed AIHA",
+      "Anemia in Drug-Induced AIHA",
+      "Fatigue in Drug-Induced AIHA",
+      "Dyspnea in Drug-Induced AIHA",
+      "Pallor in Drug-Induced AIHA",
+      "Jaundice in Drug-Induced AIHA",
+      "Reticulocytopenia in Drug-Induced AIHA"
     ],
     "phenotype_categories": [
       "Hematological",
@@ -44275,9 +44291,15 @@ window.searchData = [
       "HP:0004444",
       "HP:0003641",
       "HP:0001896",
-      "HP:0001907"
+      "HP:0001907",
+      "HP:0040319",
+      "HP:0025406",
+      "HP:0001962"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
     "genes": [],
     "treatments": [
       "Corticosteroids",
@@ -44322,11 +44344,11 @@ window.searchData = [
     ],
     "source_file": "Autoimmune_Hemolytic_Anemia.yaml",
     "page_url": "../pages/disorders/Autoimmune_Hemolytic_Anemia.html",
-    "num_phenotypes": 12,
+    "num_phenotypes": 27,
     "num_pathophysiology": 21,
     "num_genes": 0,
     "num_treatments": 31,
-    "causal_graph_edges": "71",
+    "causal_graph_edges": "86",
     "causal_graph_longest_path": "12"
   },
   {
@@ -74674,6 +74696,9 @@ window.searchData = [
     "subtypes": [
       "AD-TRPV4",
       "AR-PAPSS2",
+      "Hobaek Type",
+      "Toledo Type",
+      "Maroteaux Type",
       "LTBP3"
     ],
     "description": "Brachyolmia (Greek: 'short trunk') is a clinically and genetically heterogeneous group of skeletal dysplasias characterized by disproportionate short-trunk short stature, generalized platyspondyly, and relatively minor long-bone abnormalities. At least three genetic forms are recognized: autosomal dominant brachyolmia caused by gain-of-function mutations in TRPV4, autosomal recessive brachyolmia caused by loss-of-function mutations in PAPSS2, and brachyolmia with amelogenesis imperfecta caused by LTBP3 mutations. The TRPV4 form results from constitutive activation of a mechanosensitive calcium-permeable cation channel expressed in growth plate chondrocytes. The PAPSS2 form disrupts 3'-phosphoadenosine 5'-phosphosulfate biosynthesis, impairing glycosaminoglycan sulfation essential for cartilage extracellular matrix integrity. The LTBP3 form disrupts TGF-beta signaling required for both skeletal and dental development. All forms share the hallmark of platyspondyly with predominantly axial skeletal involvement, though the severity and extra-skeletal features vary by genotype.\n",
@@ -74726,13 +74751,34 @@ window.searchData = [
       "Short metacarpals",
       "Chronic back pain",
       "Paresthesias",
+      "Metaphyseal striations in AD-TRPV4 Brachyolmia",
       "Amelogenesis imperfecta",
       "Hypodontia",
       "Maxillary hypoplasia",
       "Thoracic aortic aneurysm",
       "Aortic dissection",
       "Osteopenia",
-      "Pes planus"
+      "Pes planus",
+      "Disproportionate short-trunk short stature in Hobaek Type",
+      "Platyspondyly in Hobaek Type",
+      "Irregular vertebral endplates in Hobaek Type",
+      "Intervertebral space narrowing in Hobaek Type",
+      "Scoliosis in Hobaek Type",
+      "Short femoral neck in Hobaek Type",
+      "Flat acetabular roof in Hobaek Type",
+      "Metaphyseal striations in Hobaek Type",
+      "Spinal canal stenosis in Hobaek Type",
+      "Back pain in Hobaek Type",
+      "Peripheral corneal opacities in Toledo Type",
+      "Precocious costochondral ossification in Toledo Type",
+      "Short-trunk short stature in Toledo Type",
+      "Short neck in Toledo Type",
+      "Platyspondyly in Toledo Type",
+      "Intervertebral space narrowing in Toledo Type",
+      "Ovoid vertebral bodies in Maroteaux Type",
+      "Platyspondyly in Maroteaux Type",
+      "Calcification of the falx cerebri in Maroteaux Type",
+      "Minor facial anomalies in Maroteaux Type"
     ],
     "phenotype_categories": [
       "Skeletal",
@@ -74740,11 +74786,13 @@ window.searchData = [
       "Dental",
       "Craniofacial",
       "Cardiovascular",
-      "Musculoskeletal"
+      "Musculoskeletal",
+      "Ophthalmologic"
     ],
     "phenotype_hpo_categories": [
       "Cardiovascular",
       "Constitutional",
+      "Eye",
       "Growth",
       "Head and Neck",
       "Limbs",
@@ -74764,13 +74812,21 @@ window.searchData = [
       "HP:0010049",
       "HP:0003418",
       "HP:0003401",
+      "HP:0031367",
       "HP:0000705",
       "HP:0000668",
       "HP:0000327",
       "HP:0012727",
       "HP:0002647",
       "HP:0000938",
-      "HP:0001763"
+      "HP:0001763",
+      "HP:0003180",
+      "HP:0003416",
+      "HP:0008011",
+      "HP:0000470",
+      "HP:0003300",
+      "HP:0005462",
+      "HP:0000271"
     ],
     "frequencies": [],
     "genes": [
@@ -74795,11 +74851,11 @@ window.searchData = [
     ],
     "source_file": "Brachyolmia.yaml",
     "page_url": "../pages/disorders/Brachyolmia.html",
-    "num_phenotypes": 19,
+    "num_phenotypes": 40,
     "num_pathophysiology": 14,
     "num_genes": 3,
     "num_treatments": 9,
-    "causal_graph_edges": "36",
+    "causal_graph_edges": "46",
     "causal_graph_longest_path": "4"
   },
   {
@@ -214984,13 +215040,15 @@ window.searchData = [
     "creation_date": "2026-08-27T05:16:42Z",
     "updated_date": null,
     "subtypes": [
-      "RTH-beta"
+      "AD RTH-beta",
+      "AR RTH-beta"
     ],
-    "description": "Generalized resistance to thyroid hormone (MONDO:0009043) is the classic, autosomal dominant form of resistance to thyroid hormone beta (RTH-beta), caused by dominant-negative mutations in the thyroid hormone receptor beta (THRB) gene. It produces a paradoxical biochemical signature \u2014 elevated circulating free T4 and/or free T3 together with a non-suppressed (normal or inappropriately elevated) TSH \u2014 because the pituitary thyrotroph itself is hormone-resistant and fails to shut off TSH secretion despite high circulating hormone. The mutant receptor's mutations cluster in the ligand-binding domain: it retains its DNA-binding and heterodimerization functions but fails to release corepressor and recruit coactivators normally triggered by T3 binding, so it silences T3-target genes even in the presence of the co-expressed wild-type receptor. RTH-beta is further described by three overlapping clinical categories depending on which tissues manifest resistance \u2014 \"generalized\" (pituitary and peripheral tissues both resistant, the category MONDO:0009043 models), \"pituitary\" (hyperthyroid-range biochemistry with inappropriate TSH secretion), and \"peripheral\" (hypothyroid-range signs despite normal TSH) \u2014 though in practice the clinical spectrum is a continuum rather than three discrete entities, even among relatives sharing the same THRB mutation. This is the pathophysiological mirror image of thyroid hormone *deficiency* (see the `hypothyroidism_thyroid_hormone_deficiency` module and `Congenital_Hypothyroidism`): here, circulating hormone is normal-to-high but target tissues cannot use it, rather than hormone being insufficiently produced.",
+    "description": "Generalized resistance to thyroid hormone (MONDO:0009043) is the classic form of resistance to thyroid hormone beta (RTH-beta). It is nearly always autosomal dominant, caused by dominant-negative mutations in the thyroid hormone receptor beta (THRB) gene; a very rare recessive form results from loss of both THRB alleles. It produces a paradoxical biochemical signature \u2014 elevated circulating free T4 and/or free T3 together with a non-suppressed (normal or inappropriately elevated) TSH \u2014 because the pituitary thyrotroph itself is hormone-resistant and fails to shut off TSH secretion despite high circulating hormone. The mutant receptor's mutations cluster in the ligand-binding domain: it retains its DNA-binding and heterodimerization functions but fails to release corepressor and recruit coactivators normally triggered by T3 binding, so it silences T3-target genes even in the presence of the co-expressed wild-type receptor. RTH-beta is further described by three overlapping clinical categories depending on which tissues manifest resistance \u2014 \"generalized\" (pituitary and peripheral tissues both resistant, the category MONDO:0009043 models), \"pituitary\" (hyperthyroid-range biochemistry with inappropriate TSH secretion), and \"peripheral\" (hypothyroid-range signs despite normal TSH) \u2014 though in practice the clinical spectrum is a continuum rather than three discrete entities, even among relatives sharing the same THRB mutation. This is the pathophysiological mirror image of thyroid hormone *deficiency* (see the `hypothyroidism_thyroid_hormone_deficiency` module and `Congenital_Hypothyroidism`): here, circulating hormone is normal-to-high but target tissues cannot use it, rather than hormone being insufficiently produced.",
     "pathophysiology": [
       "THRB Dominant-Negative Receptor Formation",
       "Impaired Corepressor Release at Thyroid Hormone Response Elements",
       "Dominant-Negative Inhibition of Wild-Type Receptor Transcription",
+      "Complete Absence of Thyroid Hormone Receptor Beta",
       "Pituitary Thyrotroph Resistance to Feedback",
       "Tissue-Selective Peripheral Resistance",
       "Elevated Thyroid Hormone with Non-Suppressed TSH",
@@ -215009,26 +215067,105 @@ window.searchData = [
       "Goiter",
       "Resting Tachycardia",
       "Attention Deficit Hyperactivity Disorder",
-      "Thyroid Nodules"
+      "Thyroid Nodules",
+      "Elevated Circulating Free T4",
+      "Elevated Circulating Free T3",
+      "Non-Suppressed TSH",
+      "Atrial Fibrillation",
+      "Palpitations",
+      "Hearing Loss",
+      "Impaired Color Discrimination",
+      "Reduced Cone and Rod Electroretinogram Responses",
+      "Recurrent Ear, Nose and Throat Infections",
+      "Short Stature",
+      "Low Weight-for-Height in Childhood",
+      "Reduced Intellectual Performance",
+      "Speech Impediment",
+      "Thyroid Autoantibodies",
+      "Hyperlipidemia",
+      "Increased Intrahepatic Lipid",
+      "Profound Sensorineural Deafness",
+      "Hearing Loss in Recessive RTH-beta",
+      "Absent Speech",
+      "Color Blindness",
+      "Stippled Epiphyses",
+      "Bird-Like Facies",
+      "Pectus Carinatum",
+      "Winged Scapulae",
+      "Childhood Growth Delay",
+      "Goiter in Recessive RTH-beta",
+      "Tachycardia in Recessive RTH-beta",
+      "Hyperactivity",
+      "Recurrent Upper Respiratory Infections in Recessive RTH-beta",
+      "Severe Intellectual Disability",
+      "Strabismus",
+      "Nystagmus"
     ],
     "phenotype_categories": [
       "Endocrine",
       "Cardiovascular",
-      "Neurologic"
+      "Neurologic",
+      "Laboratory",
+      "Ear",
+      "Eye",
+      "Immunologic",
+      "Growth",
+      "Metabolic",
+      "Hepatic",
+      "Skeletal",
+      "Craniofacial"
     ],
     "phenotype_hpo_categories": [
       "Cardiovascular",
+      "Digestive",
+      "Ear",
       "Endocrine",
-      "Nervous System"
+      "Eye",
+      "Growth",
+      "Head and Neck",
+      "Immune",
+      "Limbs",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System",
+      "Respiratory"
     ],
     "phenotype_ids": [
       "HP:0000853",
       "HP:0001649",
       "HP:0007018",
-      "HP:0025388"
+      "HP:0025388",
+      "HP:0033077",
+      "HP:0011788",
+      "HP:0033075",
+      "HP:0005110",
+      "HP:0001962",
+      "HP:0000365",
+      "HP:0000551",
+      "HP:0008323",
+      "HP:0002788",
+      "HP:0004322",
+      "HP:0004325",
+      "HP:0100543",
+      "HP:0002167",
+      "HP:0430050",
+      "HP:0003077",
+      "HP:0006561",
+      "HP:0011476",
+      "HP:0001344",
+      "HP:0010655",
+      "HP:0000320",
+      "HP:0000768",
+      "HP:0003691",
+      "HP:0001510",
+      "HP:0000752",
+      "HP:0010864",
+      "HP:0000486",
+      "HP:0000639"
     ],
     "frequencies": [
-      "FREQUENT"
+      "FREQUENT",
+      "OCCASIONAL"
     ],
     "genes": [
       "THRB"
@@ -215046,11 +215183,11 @@ window.searchData = [
     ],
     "source_file": "Generalized_Resistance_to_Thyroid_Hormone.yaml",
     "page_url": "../pages/disorders/Generalized_Resistance_to_Thyroid_Hormone.html",
-    "num_phenotypes": 4,
-    "num_pathophysiology": 7,
+    "num_phenotypes": 36,
+    "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "15",
+    "causal_graph_edges": "29",
     "causal_graph_longest_path": "7"
   },
   {
@@ -232601,7 +232738,8 @@ window.searchData = [
     "subtypes": [
       "Severe Hemophilia A",
       "Moderate Hemophilia A",
-      "Mild Hemophilia A"
+      "Mild Hemophilia A",
+      "Symptomatic Female Carriers"
     ],
     "description": "Hemophilia A is an X-linked inherited coagulation disorder caused by pathogenic F8 variants that reduce functional factor VIII, impair intrinsic tenase activity, limit thrombin generation and fibrin clot stability, and produce trauma-related or spontaneous bleeding.",
     "pathophysiology": [
@@ -232629,20 +232767,44 @@ window.searchData = [
     ],
     "phenotypes": [
       "Hemarthrosis",
+      "Hemarthrosis",
+      "Hemarthrosis",
+      "Hemarthrosis",
+      "Hemophilic Arthropathy",
+      "Hemophilic Arthropathy",
       "Hemophilic Arthropathy",
       "Prolonged Bleeding",
+      "Persistent Bleeding After Trauma",
+      "Persistent Bleeding After Trauma",
+      "Persistent Bleeding After Trauma",
       "Easy Bruising",
+      "Easy Bruising in Female Carriers",
       "Muscle Hematomas",
+      "Muscle Hematomas",
+      "Spontaneous Hematomas",
+      "FVIII Inhibitor Development",
+      "FVIII Inhibitor Development",
       "FVIII Inhibitor Development",
       "Prolonged aPTT",
+      "Reduced Factor VIII Activity",
       "Prolonged Bleeding After Dental Extraction",
+      "Prolonged Bleeding After Dental Extraction in Female Carriers",
       "Prolonged Bleeding After Surgery",
+      "Prolonged Bleeding After Surgery in Female Carriers",
       "Oral Cavity Bleeding",
+      "Gingival Bleeding",
+      "Intracranial Hemorrhage",
       "Intracranial Hemorrhage",
       "Epistaxis",
+      "Epistaxis in Female Carriers",
       "Menorrhagia",
       "Post-partum Hemorrhage",
       "Gastrointestinal Hemorrhage",
+      "Gastrointestinal Hemorrhage in Severe Disease",
+      "Hemothorax",
+      "Hemoperitoneum",
+      "Macroscopic Hematuria",
+      "Macroscopic Hematuria",
       "Reduced Bone Mineral Density",
       "Increased Susceptibility to Fractures",
       "Hypercalciuria"
@@ -232653,7 +232815,9 @@ window.searchData = [
       "Dermatological",
       "Laboratory",
       "Neurological",
-      "Reproductive"
+      "Reproductive",
+      "Respiratory",
+      "Genitourinary"
     ],
     "phenotype_hpo_categories": [
       "Blood",
@@ -232665,31 +232829,41 @@ window.searchData = [
       "Integument",
       "Metabolism",
       "Musculoskeletal",
-      "Nervous System"
+      "Nervous System",
+      "Respiratory"
     ],
     "phenotype_ids": [
       "HP:0005261",
       "HP:0003040",
       "HP:0001892",
+      "HP:0001934",
       "HP:0000978",
       "HP:0012233",
+      "HP:0007420",
       "HP:6000494",
       "HP:0003645",
+      "HP:0003125",
       "HP:0006298",
       "HP:0004846",
       "HP:0030140",
+      "HP:0000225",
       "HP:0002170",
       "HP:0000421",
       "HP:0000132",
       "HP:0011891",
       "HP:0002239",
+      "HP:0012151",
+      "HP:0011854",
+      "HP:0012587",
       "HP:0004349",
       "HP:0002659",
       "HP:0002150"
     ],
     "frequencies": [
       "VERY_FREQUENT",
-      "FREQUENT"
+      "FREQUENT",
+      "OCCASIONAL",
+      "VERY_RARE"
     ],
     "genes": [
       "F8 pathogenic variants"
@@ -232711,11 +232885,11 @@ window.searchData = [
     ],
     "source_file": "Hemophilia_A.yaml",
     "page_url": "../pages/disorders/Hemophilia_A.html",
-    "num_phenotypes": 18,
+    "num_phenotypes": 42,
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 7,
-    "causal_graph_edges": "29",
+    "causal_graph_edges": "41",
     "causal_graph_longest_path": "8"
   },
   {
@@ -346605,98 +346779,6 @@ window.searchData = [
     "causal_graph_longest_path": "6"
   },
   {
-    "name": "Mucopolysaccharidosis",
-    "disease_id": "MONDO:0019249",
-    "category": "Mendelian",
-    "parents": [
-      "Metabolic Bone Disorders",
-      "Lysosomal Storage Disorders"
-    ],
-    "creation_date": "2026-02-13T00:31:42Z",
-    "updated_date": null,
-    "subtypes": [],
-    "description": "The mucopolysaccharidoses (MPS) are a group of lysosomal storage disorders caused by deficiency of enzymes required for degradation of glycosaminoglycans (GAGs). Undegraded GAGs accumulate in lysosomes and extracellular matrix, causing progressive multisystem disease. Skeletal manifestations (dysostosis multiplex) are a unifying feature across all MPS types, including vertebral abnormalities, joint contractures, short stature, and characteristic radiographic changes. Enzyme replacement therapy and hematopoietic stem cell transplantation are available for several subtypes.\n",
-    "pathophysiology": [
-      "Lysosomal GAG Accumulation",
-      "Secondary Inflammatory Response",
-      "Skeletal and connective-tissue storage pathology",
-      "Visceral and cardiorespiratory storage burden",
-      "CNS storage and neuroinflammation"
-    ],
-    "cell_types": [
-      "Chondrocyte"
-    ],
-    "cell_type_ids": [
-      "CL:0000138"
-    ],
-    "biological_processes": [
-      "Glycosaminoglycan Catabolism",
-      "Lysosomal Transport",
-      "Inflammatory Response",
-      "Endochondral ossification"
-    ],
-    "phenotypes": [
-      "Dysostosis Multiplex",
-      "Short Stature",
-      "Joint Contractures",
-      "Coarse Facial Features",
-      "Hepatosplenomegaly",
-      "Cardiac Valve Disease",
-      "Corneal Clouding",
-      "Intellectual Disability"
-    ],
-    "phenotype_categories": [],
-    "phenotype_hpo_categories": [
-      "Cardiovascular",
-      "Digestive",
-      "Eye",
-      "Growth",
-      "Head and Neck",
-      "Immune",
-      "Musculoskeletal",
-      "Nervous System"
-    ],
-    "phenotype_ids": [
-      "HP:0000943",
-      "HP:0004322",
-      "HP:0001387",
-      "HP:0000280",
-      "HP:0001433",
-      "HP:0001654",
-      "HP:0007957",
-      "HP:0001249"
-    ],
-    "frequencies": [],
-    "genes": [
-      "MPS I (IDUA Mutations)",
-      "MPS II (IDS Mutations)",
-      "MPS IIIA (SGSH Mutations)",
-      "MPS IIIB (NAGLU Mutations)",
-      "MPS IIIC (HGSNAT Mutations)",
-      "MPS IIID (GNS Mutations)",
-      "MPS IVA (GALNS Mutations)",
-      "MPS IVB (GLB1 Mutations)",
-      "MPS VI (ARSB Mutations)",
-      "MPS VII (GUSB Mutations)",
-      "MPS IX (HYAL1 Mutations)"
-    ],
-    "treatments": [
-      "Enzyme Replacement Therapy",
-      "Hematopoietic Stem Cell Transplantation",
-      "Supportive Orthopedic Care"
-    ],
-    "environmental": [],
-    "biochemical": [],
-    "source_file": "Mucopolysaccharidosis.yaml",
-    "page_url": "../pages/disorders/Mucopolysaccharidosis.html",
-    "num_phenotypes": 8,
-    "num_pathophysiology": 5,
-    "num_genes": 11,
-    "num_treatments": 3,
-    "causal_graph_edges": "28",
-    "causal_graph_longest_path": "4"
-  },
-  {
     "name": "Mucopolysaccharidosis type IX",
     "disease_id": "MONDO:0011093",
     "category": "Mendelian",
@@ -377067,23 +377149,86 @@ window.searchData = [
     ],
     "phenotypes": [
       "Hyperphagia",
+      "Hyperphagia",
+      "Hyperphagia",
+      "Hyperphagia",
+      "Hyperphagia",
+      "Hyperphagia",
+      "Hyperphagia",
       "Obesity",
+      "Early-onset obesity",
+      "Early-onset obesity",
+      "Early-onset obesity",
+      "Early-onset obesity",
       "Hypogonadotropic hypogonadism",
       "Delayed puberty",
       "Recurrent respiratory infections",
-      "Insulin resistance"
+      "Recurrent respiratory infections",
+      "Insulin resistance",
+      "ACTH-deficient adrenal insufficiency",
+      "Neonatal hypoglycemia",
+      "Neonatal hyperbilirubinemia",
+      "Cholestasis",
+      "Red hair",
+      "Fair skin",
+      "Central hypothyroidism",
+      "Growth hormone deficiency",
+      "Central hypogonadism",
+      "Type 1 diabetes",
+      "Malabsorptive diarrhea",
+      "Generalized malabsorption",
+      "Failure to thrive in infancy",
+      "Polyuria",
+      "Polydipsia",
+      "Central diabetes insipidus",
+      "Central adrenal insufficiency",
+      "Central hypothyroidism",
+      "Growth hormone deficiency",
+      "Central hypogonadism",
+      "Postprandial hypoglycemia",
+      "Micropenis",
+      "Elevated circulating proinsulin",
+      "Hyperinsulinemia",
+      "Tall stature in childhood",
+      "Macrocephaly",
+      "Increased bone mineral density",
+      "Advanced bone age",
+      "Hyperinsulinemia",
+      "Autonomic dysfunction",
+      "Cognitive impairment",
+      "Impaired concentration",
+      "Memory impairment",
+      "Emotional lability",
+      "Autistic behavior",
+      "Developmental delay"
     ],
     "phenotype_categories": [
       "Metabolic",
       "Endocrine",
-      "Respiratory"
+      "Respiratory",
+      "Hepatic",
+      "Dermatologic",
+      "Reproductive",
+      "Gastrointestinal",
+      "Growth",
+      "Renal",
+      "Genitourinary",
+      "Laboratory",
+      "Skeletal",
+      "Neurological",
+      "Behavioral",
+      "Neurodevelopmental"
     ],
     "phenotype_hpo_categories": [
+      "Digestive",
       "Endocrine",
       "Genitourinary",
       "Growth",
+      "Head and Neck",
       "Immune",
+      "Integument",
       "Metabolism",
+      "Musculoskeletal",
       "Nervous System",
       "Respiratory"
     ],
@@ -377093,11 +377238,44 @@ window.searchData = [
       "HP:0000044",
       "HP:0000823",
       "HP:0002205",
-      "HP:0000855"
+      "HP:0000855",
+      "HP:0011735",
+      "HP:0001998",
+      "HP:0003265",
+      "HP:0001396",
+      "HP:0002297",
+      "HP:0001010",
+      "HP:0011787",
+      "HP:0000824",
+      "HP:0100651",
+      "HP:0002028",
+      "HP:0002024",
+      "HP:0001531",
+      "HP:0000103",
+      "HP:0001959",
+      "HP:0000863",
+      "HP:0011734",
+      "HP:0012051",
+      "HP:0000054",
+      "HP:6000419",
+      "HP:0000842",
+      "HP:0000098",
+      "HP:0000256",
+      "HP:0011001",
+      "HP:0005616",
+      "HP:0012332",
+      "HP:0100543",
+      "HP:0031987",
+      "HP:0002354",
+      "HP:0000712",
+      "HP:0000729",
+      "HP:0012758"
     ],
     "frequencies": [
+      "FREQUENT",
       "VERY_FREQUENT",
-      "FREQUENT"
+      "OBLIGATE",
+      "OCCASIONAL"
     ],
     "genes": [
       "LEP",
@@ -377119,7 +377297,7 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Obesity_Due_to_MC4R_Pathway_Disruption.yaml",
     "page_url": "../pages/disorders/Obesity_Due_to_MC4R_Pathway_Disruption.html",
-    "num_phenotypes": 6,
+    "num_phenotypes": 53,
     "num_pathophysiology": 4,
     "num_genes": 8,
     "num_treatments": 4,
@@ -383222,9 +383400,13 @@ window.searchData = [
       "Kohler Disease",
       "Freiberg Infraction",
       "Scheuermann Kyphosis",
-      "Osteochondritis Dissecans"
+      "Osteochondritis Dissecans",
+      "Panner Disease",
+      "Kienbock Disease",
+      "Thiemann Disease",
+      "Sinding-Larsen-Johansson Disease"
     ],
-    "description": "Osteochondrosis is a group of disorders of growing bone in which disturbance of endochondral ossification at an epiphysis or apophysis leads to necrosis, fragmentation, and subsequent repair/remodeling. MONDO places the term as a child of osteonecrosis (osteochondrosis \"not specified as adult or juvenile, of unspecified site\"), but the classical (Siffert) nosology in fact splits the family into three mechanistically distinct groups, which this entry models as three separate pathophysiology chains rather than one lumped cascade: (1) an articular/epiphyseal group in which cartilage-canal vessel failure causes true ischemic chondronecrosis (Legg-Calve-Perthes disease, Kohler disease, Freiberg infraction, and osteochondritis dissecans); (2) a non-articular apophyseal group driven by repetitive tensile traction at a tendon insertion, not primary ischemia (Osgood-Schlatter disease, Sever disease); and (3) a physeal/endplate group driven by compressive growth-cartilage failure at the vertebral ring apophysis (Scheuermann kyphosis). Only the first group is truly ischemic/necrotic; the apophyseal and physeal groups are grouped with osteochondrosis by clinical convention (shared growing-bone, self-limited-then-remodeling phenotype) rather than by a shared vascular mechanism. Kohler disease is already curated as its own dismech entry (kb/disorders/Osteochondritis_of_Tarsal_Metatarsal_Bone.yaml, MONDO:0016086) and is cross-referenced here by name rather than duplicated.\n",
+    "description": "Osteochondrosis is a group of disorders of growing bone in which disturbance of endochondral ossification at an epiphysis or apophysis leads to necrosis, fragmentation, and subsequent repair/remodeling. MONDO places the term as a child of osteonecrosis (osteochondrosis \"not specified as adult or juvenile, of unspecified site\"), but the classical (Siffert) nosology in fact splits the family into three mechanistically distinct groups, which this entry models as separate pathophysiology chains rather than one lumped cascade: (1) an articular/epiphyseal group in which cartilage-canal vessel failure causes true ischemic chondronecrosis (Legg-Calve-Perthes disease, Kohler disease, Freiberg infraction, and osteochondritis dissecans); (2) a non-articular apophyseal group driven by repetitive tensile traction at a tendon insertion, not primary ischemia (Osgood-Schlatter disease, Sever disease, Sinding-Larsen-Johansson disease); and (3) a physeal/endplate group driven by compressive growth-cartilage failure at the vertebral ring apophysis (Scheuermann kyphosis). Of these three, only the first is truly ischemic/necrotic; the apophyseal and physeal groups are grouped with osteochondrosis by clinical convention (shared growing-bone, self-limited-then-remodeling phenotype) rather than by a shared vascular mechanism. Three further forms are included as subtypes. Panner disease (humeral capitellum) is placed on the ossification step of the first group. Kienbock disease (carpal lunate) is mainly an adult osteonecrosis and has its own chain. Thiemann disease (phalangeal epiphyses) is considered a form of avascular necrosis, but its mechanism is not modeled here. Kohler disease is already curated as its own dismech entry (kb/disorders/Osteochondritis_of_Tarsal_Metatarsal_Bone.yaml, MONDO:0016086) and is cross-referenced here by name rather than duplicated.\n",
     "pathophysiology": [
       "Cartilage-Canal Ischemic Chondronecrosis",
       "Delayed Endochondral Ossification and Necrotic Fragmentation",
@@ -383232,6 +383414,7 @@ window.searchData = [
       "Aggrecan G3-Domain Defect in Familial Osteochondritis Dissecans",
       "Repetitive Traction Apophysitis",
       "Apophyseal Pain, Prominence, and Fragmentation",
+      "Vascular Compromise and Osteonecrosis of the Lunate",
       "Compressive Vertebral Endplate Growth Failure",
       "Anterior Vertebral Wedging and Kyphotic Deformity"
     ],
@@ -383254,6 +383437,7 @@ window.searchData = [
       "extracellular matrix organization",
       "Response to mechanical stimulus (tendon traction)",
       "Endochondral ossification (secondary ossification center)",
+      "Cell death in the lunate",
       "Growth plate cartilage development (vertebral endplate)",
       "Response to mechanical stimulus (compressive loading)"
     ],
@@ -383264,7 +383448,30 @@ window.searchData = [
       "Thoracic Hyperkyphosis with Vertebral Wedging",
       "Osteochondritis Dissecans Lesion",
       "Fragmented and Flattened Epiphysis",
-      "Premature Secondary Osteoarthritis"
+      "Premature Secondary Osteoarthritis",
+      "Elbow Pain",
+      "Limited Elbow Extension",
+      "Elbow Swelling",
+      "Irregular Capitellar Epiphysis",
+      "Wrist Pain",
+      "Limited Wrist Motion",
+      "Reduced Grip Strength",
+      "Wrist Swelling",
+      "Avascular Necrosis of the Lunate",
+      "Sclerosis and Collapse of the Lunate",
+      "Wrist Osteoarthritis",
+      "Swelling of the Proximal Interphalangeal Joints",
+      "Finger Joint Pain",
+      "Limited Interphalangeal Movement",
+      "Irregular Phalangeal Epiphyses",
+      "Fragmented Phalangeal Epiphyses",
+      "Premature Fusion of Phalangeal Epiphyses",
+      "Short Finger Phalanges",
+      "Broad Phalanges",
+      "Anterior Knee Pain at the Inferior Patellar Pole",
+      "Swelling at the Inferior Patellar Pole",
+      "Irregular Inferior Pole of the Patella",
+      "Calcification at the Proximal Patellar Tendon Attachment"
     ],
     "phenotype_categories": [
       "Clinical",
@@ -383272,6 +383479,8 @@ window.searchData = [
     ],
     "phenotype_hpo_categories": [
       "Constitutional",
+      "Limbs",
+      "Metabolism",
       "Musculoskeletal"
     ],
     "phenotype_ids": [
@@ -383280,9 +383489,34 @@ window.searchData = [
       "HP:0002808",
       "HP:0010886",
       "HP:0005063",
-      "HP:0003088"
+      "HP:0003088",
+      "HP:0030835",
+      "HP:0001377",
+      "HP:0001386",
+      "HP:0010599",
+      "HP:0030836",
+      "HP:0006248",
+      "HP:0033466",
+      "HP:0001225",
+      "HP:0010885",
+      "HP:0004248",
+      "HP:0002758",
+      "HP:0006253",
+      "HP:0030837",
+      "HP:0006064",
+      "HP:0010233",
+      "HP:0010232",
+      "HP:0006140",
+      "HP:0009803",
+      "HP:0006009",
+      "HP:6001144",
+      "HP:0006369",
+      "HP:0010766"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
     "genes": [
       "ACAN"
     ],
@@ -383298,11 +383532,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Osteochondrosis.yaml",
     "page_url": "../pages/disorders/Osteochondrosis.html",
-    "num_phenotypes": 7,
-    "num_pathophysiology": 8,
+    "num_phenotypes": 30,
+    "num_pathophysiology": 9,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "12",
+    "causal_graph_edges": "21",
     "causal_graph_longest_path": "3"
   },
   {
@@ -395801,14 +396035,16 @@ window.searchData = [
     "updated_date": "2026-10-16T22:55:00Z",
     "subtypes": [
       "Noninfectious panuveitis",
-      "Infectious panuveitis"
+      "Infectious panuveitis",
+      "Sympathetic Ophthalmia"
     ],
     "description": "Panuveitis is an anatomic class of uveitis in which inflammation involves all uveal layers rather than remaining restricted to anterior, intermediate, or posterior compartments. It may be infectious, idiopathic, or associated with a systemic inflammatory disease, and is managed as a high-risk form of uveitis because uncontrolled inflammation can cause macular edema, retinal detachment, cataract, glaucoma, optic nerve damage, and permanent vision loss.",
     "pathophysiology": [
       "Pan-uveal intraocular inflammation",
       "Leukocyte trafficking across ocular barriers",
       "Infectious and systemic inflammatory triggers",
-      "Immunogenetic susceptibility"
+      "Immunogenetic susceptibility",
+      "Autoimmune reaction to ocular antigens exposed by injury"
     ],
     "cell_types": [
       "lymphocyte",
@@ -395838,15 +396074,43 @@ window.searchData = [
       "Retinal detachment",
       "Cataract",
       "Glaucoma",
-      "Optic nerve damage"
+      "Optic nerve damage",
+      "Granulomatous uveitis",
+      "Dalen-Fuchs nodules",
+      "Serous retinal detachment",
+      "Choroid thickening",
+      "Sunset glow fundus in sympathetic ophthalmia",
+      "Keratic precipitates",
+      "Anterior chamber cells",
+      "Vitritis",
+      "Optic disc edema",
+      "Blurred vision in sympathetic ophthalmia",
+      "Reduced visual acuity",
+      "Ocular pain in sympathetic ophthalmia",
+      "Floaters in sympathetic ophthalmia",
+      "Photophobia in sympathetic ophthalmia",
+      "Red eye",
+      "Cataract in sympathetic ophthalmia",
+      "Glaucoma in sympathetic ophthalmia",
+      "Posterior synechiae",
+      "CSF lymphocytic pleocytosis",
+      "Sensorineural hearing loss",
+      "Alopecia"
     ],
     "phenotype_categories": [
-      "Ophthalmologic"
+      "Ophthalmologic",
+      "Neurologic",
+      "Otologic",
+      "Integumentary"
     ],
     "phenotype_hpo_categories": [
+      "Blood",
+      "Cardiovascular",
       "Constitutional",
+      "Ear",
       "Eye",
       "Immune",
+      "Integument",
       "Nervous System"
     ],
     "phenotype_ids": [
@@ -395859,9 +396123,28 @@ window.searchData = [
       "HP:0000541",
       "HP:0000518",
       "HP:0000501",
-      "HP:0000587"
+      "HP:0000587",
+      "HP:5210345",
+      "HP:6000710",
+      "HP:0012231",
+      "HP:6001181",
+      "HP:0007894",
+      "HP:0025341",
+      "HP:0025560",
+      "HP:0011531",
+      "HP:0001085",
+      "HP:0007663",
+      "HP:0025337",
+      "HP:0011484",
+      "HP:0200149",
+      "HP:0000407",
+      "HP:0001596"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "OCCASIONAL",
+      "FREQUENT"
+    ],
     "genes": [
       "HLA-B",
       "IL23R",
@@ -395883,11 +396166,11 @@ window.searchData = [
     ],
     "source_file": "Panuveitis.yaml",
     "page_url": "../pages/disorders/Panuveitis.html",
-    "num_phenotypes": 10,
-    "num_pathophysiology": 4,
+    "num_phenotypes": 31,
+    "num_pathophysiology": 5,
     "num_genes": 3,
     "num_treatments": 7,
-    "causal_graph_edges": "23",
+    "causal_graph_edges": "42",
     "causal_graph_longest_path": "4"
   },
   {
@@ -421412,6 +421695,17 @@ window.searchData = [
       "Surface Dyslexia",
       "Impaired Sentence Repetition",
       "Speech Apraxia",
+      "Dysarthria",
+      "Orofacial Apraxia",
+      "Limb Apraxia",
+      "Dysphagia",
+      "Parkinsonism",
+      "Bradykinesia",
+      "Mutism",
+      "Apathy",
+      "Depression",
+      "Agitation",
+      "Left Inferior Frontal and Insular Atrophy",
       "Atypical Behavior"
     ],
     "phenotype_categories": [
@@ -421419,6 +421713,7 @@ window.searchData = [
       "Neuropsychiatric"
     ],
     "phenotype_hpo_categories": [
+      "Digestive",
       "Nervous System"
     ],
     "phenotype_ids": [
@@ -421428,11 +421723,22 @@ window.searchData = [
       "HP:0010522",
       "HP:0002463",
       "HP:0011098",
+      "HP:0001260",
+      "HP:0007301",
+      "HP:0030217",
+      "HP:0002015",
+      "HP:0001300",
+      "HP:0002067",
+      "HP:0002300",
+      "HP:0000741",
+      "HP:0000716",
+      "HP:0000713",
+      "HP:0006913",
       "HP:0000708"
     ],
     "frequencies": [
       "VERY_FREQUENT",
-      "OCCASIONAL"
+      "FREQUENT"
     ],
     "genes": [
       "MAPT",
@@ -421446,11 +421752,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Primary_Progressive_Aphasia.yaml",
     "page_url": "../pages/disorders/Primary_Progressive_Aphasia.html",
-    "num_phenotypes": 8,
+    "num_phenotypes": 19,
     "num_pathophysiology": 4,
     "num_genes": 3,
     "num_treatments": 1,
-    "causal_graph_edges": "13",
+    "causal_graph_edges": "17",
     "causal_graph_longest_path": "4"
   },
   {
@@ -432724,7 +433030,8 @@ window.searchData = [
     "subtypes": [
       "Bothnia Dystrophy",
       "Newfoundland Rod-Cone Dystrophy",
-      "Retinitis Punctata Albescens"
+      "Retinitis Punctata Albescens",
+      "Fundus Albipunctatus"
     ],
     "description": "RLBP1-related retinopathy is an autosomal recessive inherited retinal disease caused by biallelic pathogenic variants in RLBP1, encoding cellular retinaldehyde-binding protein (CRALBP), a retinoid-carrier chaperone (not an enzyme) expressed in both the retinal pigment epithelium (RPE) and Muller glial cells of the neuroretina. CRALBP binds and shuttles 11-cis-retinol and 11-cis-retinal within the visual (retinoid) cycle; its loss slows regeneration of the chromophore for rod and cone opsins in both cell compartments. This dual-cell involvement -- Muller-cell CRALBP is specifically required for cone dark adaptation -- distinguishes RLBP1 disease mechanistically from RDH5-related retinopathy, an RPE-only enzymatic block in the same pathway. Disease severity forms an allelic continuum: null (splice-junction or truncating) alleles produce the most severe, earliest-onset course (historically termed Newfoundland rod-cone dystrophy), the recurrent missense founder variant p.Arg234Trp produces a well-characterized intermediate course in Scandinavian populations (Bothnia dystrophy), and rare hypomorphic missense alleles can produce near-normal function. Most patients progress from childhood night blindness through retinitis punctata albescens to macular degeneration and legal blindness in early adulthood, materially more consistently progressive than RDH5-related disease. An active AAV8-RLBP1 (CPK850) gene therapy program has reported favorable phase 1/2 interim safety and efficacy data.",
     "pathophysiology": [
@@ -432749,31 +433056,91 @@ window.searchData = [
     "biological_processes": [],
     "phenotypes": [
       "Nyctalopia",
+      "Nyctalopia",
+      "Nyctalopia",
+      "Nyctalopia",
+      "Retinal flecks",
+      "Retinal flecks",
+      "Retinal flecks",
       "Retinal flecks",
       "Abnormal dark-adapted electroretinogram",
-      "Cone dystrophy",
+      "Abnormal dark-adapted electroretinogram",
+      "Abnormal dark-adapted electroretinogram",
+      "Abnormal dark-adapted electroretinogram",
+      "Abnormal light-adapted electroretinogram",
+      "Abnormal light-adapted electroretinogram",
+      "Undetectable light- and dark-adapted electroretinogram",
+      "Rod-cone dystrophy",
       "Macular atrophy",
+      "Macular atrophy",
+      "Macular atrophy",
+      "Retinal thinning on OCT",
+      "Retinal thinning on OCT",
+      "Retinal thinning on OCT",
       "Reduced visual acuity",
-      "Progressive visual loss"
+      "Reduced visual acuity",
+      "Reduced visual acuity",
+      "Reduced contrast sensitivity",
+      "Progressive visual loss",
+      "Progressive visual loss",
+      "Progressive visual loss",
+      "Blindness",
+      "Blindness",
+      "Central scotoma",
+      "Central scotoma",
+      "Paracentral scotoma",
+      "Ring scotoma",
+      "Ring scotoma",
+      "Peripheral visual field loss",
+      "Peripheral visual field loss",
+      "Color vision defect",
+      "Red-green dyschromatopsia",
+      "Peripheral retinal degeneration",
+      "Retinal pigment epithelial atrophy",
+      "Attenuation of retinal blood vessels",
+      "Optic disc pallor",
+      "Photophobia",
+      "Cystoid macular edema"
     ],
     "phenotype_categories": [
       "Ophthalmological"
     ],
     "phenotype_hpo_categories": [
-      "Eye"
+      "Cardiovascular",
+      "Eye",
+      "Nervous System"
     ],
     "phenotype_ids": [
       "HP:0000662",
       "HP:0012045",
       "HP:0030469",
-      "HP:0008020",
+      "HP:0008275",
+      "HP:0007688",
+      "HP:0000510",
       "HP:0007401",
+      "HP:0030329",
       "HP:0007663",
-      "HP:0000529"
+      "HP:0032036",
+      "HP:0000529",
+      "HP:0000618",
+      "HP:0000603",
+      "HP:0030528",
+      "HP:0030529",
+      "HP:0007994",
+      "HP:0000551",
+      "HP:0000642",
+      "HP:0007769",
+      "HP:0007722",
+      "HP:0007843",
+      "HP:0000543",
+      "HP:0000613",
+      "HP:0011505"
     ],
     "frequencies": [
-      "VERY_FREQUENT",
-      "FREQUENT"
+      "4/8",
+      "8/8",
+      "FREQUENT",
+      "20/20"
     ],
     "genes": [
       "RLBP1 pathogenic variants"
@@ -432787,11 +433154,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "RLBP1-Related_Retinopathy.yaml",
     "page_url": "../pages/disorders/RLBP1-Related_Retinopathy.html",
-    "num_phenotypes": 7,
+    "num_phenotypes": 46,
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "17",
+    "causal_graph_edges": "23",
     "causal_graph_longest_path": "5"
   },
   {
@@ -537442,19 +537809,19 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4798,
-  "total_subtypes": 5852,
-  "total_disorders_and_subtypes": 10650,
-  "total_unique_evidence_sources": 73714,
-  "total_unique_publications": 68658,
+  "total_disorder_pages": 4797,
+  "total_subtypes": 5864,
+  "total_disorders_and_subtypes": 10661,
+  "total_unique_evidence_sources": 73823,
+  "total_unique_publications": 68767,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 328,
-  "total_pathographs": 4794,
-  "total_unique_pathological_events": 31159,
+  "total_pathographs": 4793,
+  "total_unique_pathological_events": 31157,
   "total_modules": 258,
   "total_research_reports": 4883,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 290
+  "total_groupings": 291
 };
 window.dispatchEvent(new Event('searchDataReady'));
