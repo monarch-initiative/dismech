@@ -3467,6 +3467,7 @@ window.searchData = [
       "germ cell development",
       "nucleocytoplasmic transport",
       "mitochondrial translation",
+      "oogenesis",
       "estrogen biosynthetic process",
       "gonadotropin secretion"
     ],
@@ -3479,18 +3480,23 @@ window.searchData = [
       "Secondary amenorrhea",
       "Hypoplasia of the uterus",
       "Female infertility",
-      "Reduced bone mineral density"
+      "Reduced bone mineral density",
+      "Elevated serum FSH",
+      "Elevated serum LH",
+      "Decreased circulating anti-Mullerian hormone"
     ],
     "phenotype_categories": [
       "Reproductive",
       "Endocrine",
-      "Skeletal"
+      "Skeletal",
+      "Laboratory"
     ],
     "phenotype_hpo_categories": [
       "Endocrine",
       "Genitourinary",
       "Growth",
-      "Musculoskeletal"
+      "Musculoskeletal",
+      "Nervous System"
     ],
     "phenotype_ids": [
       "HP:0000133",
@@ -3501,7 +3507,10 @@ window.searchData = [
       "HP:0000869",
       "HP:0000013",
       "HP:0008222",
-      "HP:0004349"
+      "HP:0004349",
+      "HP:0008232",
+      "HP:0011969",
+      "HP:0031103"
     ],
     "frequencies": [],
     "genes": [
@@ -3532,7 +3541,7 @@ window.searchData = [
     ],
     "source_file": "46_XX_Gonadal_Dysgenesis.yaml",
     "page_url": "../pages/disorders/46,XX_Gonadal_Dysgenesis.html",
-    "num_phenotypes": 9,
+    "num_phenotypes": 12,
     "num_pathophysiology": 10,
     "num_genes": 11,
     "num_treatments": 6,
@@ -4396,13 +4405,23 @@ window.searchData = [
       "SHOX Dosage Contribution to Linear Growth",
       "Y-Linked Gene Overexpression",
       "UTY-Dependent KDM6A Upregulation",
-      "Cell-Type-Specific Transcriptional Dysregulation"
+      "Cell-Type-Specific Transcriptional Dysregulation",
+      "NLGN4Y Overexpression",
+      "Persistence of XYY Germ Cells into Meiosis",
+      "Sex-Chromosome Synapsis Failure and Spermatocyte Loss"
     ],
-    "cell_types": [],
-    "cell_type_ids": [],
+    "cell_types": [
+      "spermatogonium",
+      "spermatocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000020",
+      "CL:0000017"
+    ],
     "biological_processes": [
       "gene expression",
-      "regulation of DNA-templated transcription"
+      "regulation of DNA-templated transcription",
+      "homologous chromosome pairing at meiosis"
     ],
     "phenotypes": [
       "Macrocephaly",
@@ -4411,6 +4430,7 @@ window.searchData = [
       "Hypertelorism",
       "Tall Stature",
       "Macroorchidism",
+      "Motor Delay",
       "Delayed Speech and Language Development",
       "Specific Learning Disability",
       "Attention Deficit Hyperactivity Disorder",
@@ -4438,6 +4458,7 @@ window.searchData = [
       "Musculoskeletal",
       "Growth",
       "Reproductive",
+      "Neurodevelopmental",
       "Developmental",
       "Behavioral",
       "Neurologic",
@@ -4471,6 +4492,7 @@ window.searchData = [
       "HP:0000316",
       "HP:0000098",
       "HP:0000053",
+      "HP:0001270",
       "HP:0000750",
       "HP:0001328",
       "HP:0007018",
@@ -4493,7 +4515,9 @@ window.searchData = [
       "HP:0001513",
       "HP:0010535"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "20%"
+    ],
     "genes": [
       "47,XYY chromosome complement",
       "SHOX",
@@ -4513,12 +4537,12 @@ window.searchData = [
     "biochemical": [],
     "source_file": "47_XYY_Syndrome.yaml",
     "page_url": "../pages/disorders/47,XYY_Syndrome.html",
-    "num_phenotypes": 27,
-    "num_pathophysiology": 6,
+    "num_phenotypes": 28,
+    "num_pathophysiology": 9,
     "num_genes": 4,
     "num_treatments": 7,
-    "causal_graph_edges": "20",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "30",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "5-Fluorouracil Poisoning",
@@ -21179,8 +21203,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 2,
     "num_treatments": 10,
-    "causal_graph_edges": "19",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "24",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Adenosine Kinase Deficiency",
@@ -29803,6 +29827,90 @@ window.searchData = [
     "causal_graph_longest_path": "10"
   },
   {
+    "name": "Amoebiasis due to Entamoeba histolytica",
+    "disease_id": "MONDO:0019028",
+    "category": "Infectious Disease",
+    "parents": [
+      "parasitic infectious disease"
+    ],
+    "creation_date": "2026-11-14T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Amoebiasis due to Entamoeba histolytica is a fecal-orally transmitted protozoal infection in which environmentally resistant cysts are ingested from fecally contaminated food, water, hands, or fecal sexual exposure, excyst into trophozoites in the intestine, and either remain as asymptomatic luminal carriage or invade the colonic mucosa. Invasive trophozoites adhere to and lyse colonic epithelial cells, release cysteine proteases and induce inflammatory injury that produces amoebic colitis with bloody diarrhea, and can enter the portal circulation to seed extraintestinal amoebic liver abscesses.",
+    "pathophysiology": [
+      "Luminal cyst carriage",
+      "Colonic epithelial adhesion and cytolysis",
+      "Trogocytosis of living host cells",
+      "Cysteine-protease inflammatory invasion",
+      "Amoebic colitis",
+      "Portal dissemination to the liver",
+      "Amoebic liver abscess formation",
+      "Fulminant amoebic colitis"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [
+      "inflammatory response"
+    ],
+    "phenotypes": [
+      "Bloody Diarrhea",
+      "Colitis",
+      "Abdominal pain",
+      "Weight loss",
+      "Fever",
+      "Liver Abscess",
+      "Hepatomegaly",
+      "Toxic megacolon",
+      "Intestinal perforation"
+    ],
+    "phenotype_categories": [
+      "Gastrointestinal",
+      "Constitutional",
+      "Hepatic"
+    ],
+    "phenotype_hpo_categories": [
+      "Constitutional",
+      "Digestive",
+      "Growth",
+      "Immune",
+      "Metabolism"
+    ],
+    "phenotype_ids": [
+      "HP:0025085",
+      "HP:0002583",
+      "HP:0002027",
+      "HP:0001824",
+      "HP:0001945",
+      "HP:0100523",
+      "HP:0002240",
+      "HP:6000852",
+      "HP:0031368"
+    ],
+    "frequencies": [],
+    "genes": [
+      "LEPR",
+      "CREM"
+    ],
+    "treatments": [
+      "Nitroimidazole tissue amoebicide therapy",
+      "Luminal amoebicide therapy",
+      "Nitazoxanide",
+      "Percutaneous drainage of amoebic liver abscess"
+    ],
+    "environmental": [
+      "Corticosteroid or immunosuppressive therapy"
+    ],
+    "biochemical": [],
+    "source_file": "Amoebiasis_Due_To_Entamoeba_Histolytica.yaml",
+    "page_url": "../pages/disorders/Amoebiasis_due_to_Entamoeba_histolytica.html",
+    "num_phenotypes": 9,
+    "num_pathophysiology": 8,
+    "num_genes": 2,
+    "num_treatments": 4,
+    "causal_graph_edges": "26",
+    "causal_graph_longest_path": "7"
+  },
+  {
     "name": "Amyloidosis",
     "disease_id": "MONDO:0019065",
     "category": "Complex",
@@ -31532,7 +31640,9 @@ window.searchData = [
       "Urogenital sinus anomaly",
       "Decreased bone mineral density",
       "Inguinal hernia",
-      "Gynecomastia in mild AIS"
+      "Gynecomastia in mild AIS",
+      "Isolated male infertility in mild AIS",
+      "Azoospermia in mild AIS"
     ],
     "phenotype_categories": [
       "Genitourinary",
@@ -31634,7 +31744,7 @@ window.searchData = [
     ],
     "source_file": "Androgen_Insensitivity_Syndrome.yaml",
     "page_url": "../pages/disorders/Androgen_Insensitivity_Syndrome.html",
-    "num_phenotypes": 54,
+    "num_phenotypes": 56,
     "num_pathophysiology": 18,
     "num_genes": 1,
     "num_treatments": 12,
@@ -64436,6 +64546,98 @@ window.searchData = [
     "causal_graph_longest_path": "5"
   },
   {
+    "name": "Baylisascariasis",
+    "disease_id": "MONDO:0000297",
+    "category": "Infectious Disease",
+    "parents": [
+      "Ascaridida infectious disease"
+    ],
+    "creation_date": "2026-11-14T09:01:04Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "Baylisascariasis is a zoonotic Ascaridida nematode infection caused by the raccoon roundworm Baylisascaris procyonis. Raccoons are the definitive host and shed thick-shelled eggs in feces, often at latrines; eggs embryonate in the environment and remain viable for years. Humans are accidental paratenic hosts after ingesting embryonated eggs from raccoon feces or fecally contaminated soil. Larvae hatch, penetrate the intestinal wall, and migrate hematogenously through tissues; accidental entry into the central nervous system or eye causes severe neural larva migrans with eosinophilic meningoencephalitis or ocular larva migrans, often presenting as diffuse unilateral subacute neuroretinitis.",
+    "pathophysiology": [
+      "Ingestion of Embryonated Baylisascaris Eggs",
+      "Larval Hatching and Intestinal Wall Penetration",
+      "Hematogenous Somatic Larval Migration",
+      "CNS Larval Invasion",
+      "Eosinophilic Meningoencephalitis",
+      "Retinal Larva Localization",
+      "Diffuse Unilateral Subacute Neuroretinitis"
+    ],
+    "cell_types": [
+      "eosinophil"
+    ],
+    "cell_type_ids": [
+      "CL:0000771"
+    ],
+    "biological_processes": [
+      "eosinophil migration"
+    ],
+    "phenotypes": [
+      "Meningitis",
+      "Peripheral Eosinophilia",
+      "CSF Eosinophilia",
+      "Encephalopathy",
+      "Lethargy",
+      "Irritability",
+      "Fever",
+      "Ataxia",
+      "Unsteady Gait",
+      "Gaze or Eye-Tracking Abnormalities",
+      "Headache",
+      "Seizure",
+      "Motor Impairment",
+      "Diffuse White Matter Abnormalities",
+      "Visual Impairment"
+    ],
+    "phenotype_categories": [],
+    "phenotype_hpo_categories": [
+      "Blood",
+      "Eye",
+      "Immune",
+      "Metabolism",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001287",
+      "HP:0001880",
+      "HP:0012229",
+      "HP:0001298",
+      "HP:0001254",
+      "HP:0000737",
+      "HP:0001945",
+      "HP:0001251",
+      "HP:0002317",
+      "HP:0000496",
+      "HP:0002315",
+      "HP:0001250",
+      "HP:0011442",
+      "HP:0007204",
+      "HP:0000505"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [],
+    "treatments": [
+      "Albendazole with corticosteroids",
+      "Laser photocoagulation of intraocular larvae"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Baylisascariasis.yaml",
+    "page_url": "../pages/disorders/Baylisascariasis.html",
+    "num_phenotypes": 15,
+    "num_pathophysiology": 7,
+    "num_genes": 0,
+    "num_treatments": 2,
+    "causal_graph_edges": "25",
+    "causal_graph_longest_path": "5"
+  },
+  {
     "name": "Bazex-Dupre-Christol Syndrome",
     "disease_id": "MONDO:0010535",
     "category": "Mendelian",
@@ -70296,20 +70498,28 @@ window.searchData = [
     "pathophysiology": [
       "FOXL2-dependent eyelid developmental dysregulation",
       "FOXL2 dysfunction in ovarian reserve maintenance",
+      "Premature follicle activation and follicle pool depletion",
+      "Loss of ovarian feedback with gonadotropin elevation",
       "Variant-class-dependent subtype severity",
       "Polyalanine expansion and FOXL2 protein mislocalization"
     ],
     "cell_types": [
-      "granulosa cell"
+      "granulosa cell",
+      "oocyte",
+      "pituitary gonadotrope"
     ],
     "cell_type_ids": [
-      "CL:0000501"
+      "CL:0000501",
+      "CL:0000023",
+      "CL:0000437"
     ],
     "biological_processes": [
       "eyelid development in camera-type eye",
       "regulation of transcription by RNA polymerase II",
       "ovarian follicle development",
-      "negative regulation of transcription by RNA polymerase II"
+      "negative regulation of transcription by RNA polymerase II",
+      "ovarian follicle atresia",
+      "follicle-stimulating hormone secretion"
     ],
     "phenotypes": [
       "Blepharophimosis",
@@ -70321,17 +70531,23 @@ window.searchData = [
       "Strabismus",
       "Amblyopia",
       "Refractive Errors",
-      "Lacrimal Duct Anomalies"
+      "Lacrimal Duct Anomalies",
+      "Elevated serum FSH",
+      "Decreased circulating anti-Mullerian hormone",
+      "Reduced antral follicle count"
     ],
     "phenotype_categories": [
       "Craniofacial",
       "Ocular",
-      "Reproductive"
+      "Reproductive",
+      "Laboratory"
     ],
     "phenotype_hpo_categories": [
+      "Endocrine",
       "Eye",
       "Genitourinary",
-      "Head and Neck"
+      "Head and Neck",
+      "Nervous System"
     ],
     "phenotype_ids": [
       "HP:0000581",
@@ -70343,7 +70559,10 @@ window.searchData = [
       "HP:0000486",
       "HP:0000646",
       "HP:0000539",
-      "HP:0011481"
+      "HP:0011481",
+      "HP:0008232",
+      "HP:0031103",
+      "HP:0033085"
     ],
     "frequencies": [],
     "genes": [
@@ -70362,12 +70581,12 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Blepharophimosis_Ptosis_and_Epicanthus_Inversus_Syndrome.yaml",
     "page_url": "../pages/disorders/Blepharophimosis,_Ptosis,_and_Epicanthus_Inversus_Syndrome.html",
-    "num_phenotypes": 10,
-    "num_pathophysiology": 4,
+    "num_phenotypes": 13,
+    "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 7,
-    "causal_graph_edges": "25",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "33",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Bloom syndrome",
@@ -79368,6 +79587,7 @@ window.searchData = [
     "description": "Buruli ulcer is an indolent necrotizing disease of the skin and subcutaneous tissues caused by Mycobacterium ulcerans, leading to deep ulcerations and disability.",
     "pathophysiology": [
       "Mycobacterial RNA Polymerase (Rifampicin Target)",
+      "Mycolactone Production by Mycobacterium ulcerans",
       "Skin entry of Mycobacterium ulcerans",
       "Mycolactone Sec61 Translocon Inhibition",
       "Mycolactone AT2R Inhibition",
@@ -79414,10 +79634,10 @@ window.searchData = [
     "source_file": "Buruli_Ulcer.yaml",
     "page_url": "../pages/disorders/Buruli_ulcer.html",
     "num_phenotypes": 3,
-    "num_pathophysiology": 6,
+    "num_pathophysiology": 7,
     "num_genes": 0,
     "num_treatments": 3,
-    "causal_graph_edges": "8",
+    "causal_graph_edges": "9",
     "causal_graph_longest_path": "3"
   },
   {
@@ -83556,7 +83776,7 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "24",
+    "causal_graph_edges": "25",
     "causal_graph_longest_path": "7"
   },
   {
@@ -104410,15 +104630,19 @@ window.searchData = [
     "cell_types": [
       "Purkinje cell",
       "hypothalamic gonadotropin-releasing hormone neuron",
+      "pituitary gonadotrope",
       "microglial cell"
     ],
     "cell_type_ids": [
       "CL:0000121",
       "CL:0011111",
+      "CL:0000437",
       "CL:0000129"
     ],
     "biological_processes": [
-      "protein K63-linked ubiquitination"
+      "protein K63-linked ubiquitination",
+      "luteinizing hormone secretion",
+      "follicle-stimulating hormone secretion"
     ],
     "phenotypes": [
       "Cerebellar ataxia",
@@ -104527,7 +104751,7 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 4,
     "num_treatments": 15,
-    "causal_graph_edges": "36",
+    "causal_graph_edges": "51",
     "causal_graph_longest_path": "3"
   },
   {
@@ -130404,18 +130628,25 @@ window.searchData = [
     ],
     "cell_types": [
       "genital tract epithelial cell",
-      "epididymal epithelial cell"
+      "epididymal epithelial cell",
+      "excurrent duct epithelial cell",
+      "sperm",
+      "male germ cell"
     ],
     "cell_type_ids": [
       "CL:0000066",
-      "CL:0000068"
+      "CL:0000068",
+      "CL:0000019",
+      "CL:0000015"
     ],
     "biological_processes": [
       "chloride transmembrane transport",
       "bicarbonate transport",
       "G protein-coupled receptor signaling pathway",
       "efferent duct fluid reabsorption",
-      "mesonephric duct development"
+      "mesonephric duct development",
+      "delivery of sperm into the ejaculate",
+      "spermatogenesis (preserved)"
     ],
     "phenotypes": [
       "Obstructive Azoospermia",
@@ -130426,10 +130657,12 @@ window.searchData = [
       "Seminal Vesicle Agenesis",
       "Low Semen Volume",
       "Dilated Intra-abdominal Vas Deferens",
-      "Hypospermatogenesis"
+      "Hypospermatogenesis",
+      "Unilateral Renal Agenesis"
     ],
     "phenotype_categories": [
-      "Reproductive"
+      "Reproductive",
+      "Genitourinary"
     ],
     "phenotype_hpo_categories": [
       "Genitourinary"
@@ -130443,13 +130676,15 @@ window.searchData = [
       "HP:0430121",
       "HP:6000135",
       "HP:0034478",
-      "HP:0034813"
+      "HP:0034813",
+      "HP:0000122"
     ],
     "frequencies": [
       "VERY_FREQUENT",
       "FREQUENT",
       "38/47",
-      "44/47"
+      "44/47",
+      "11%"
     ],
     "genes": [
       "CFTR",
@@ -130468,11 +130703,11 @@ window.searchData = [
     ],
     "source_file": "Congenital_Bilateral_Absence_of_Vas_Deferens.yaml",
     "page_url": "../pages/disorders/Congenital_Bilateral_Absence_of_Vas_Deferens.html",
-    "num_phenotypes": 9,
+    "num_phenotypes": 10,
     "num_pathophysiology": 5,
     "num_genes": 3,
     "num_treatments": 4,
-    "causal_graph_edges": "25",
+    "causal_graph_edges": "28",
     "causal_graph_longest_path": "6"
   },
   {
@@ -165307,7 +165542,7 @@ window.searchData = [
     "num_pathophysiology": 17,
     "num_genes": 0,
     "num_treatments": 5,
-    "causal_graph_edges": "36",
+    "causal_graph_edges": "38",
     "causal_graph_longest_path": "10"
   },
   {
@@ -176450,7 +176685,7 @@ window.searchData = [
     "num_pathophysiology": 15,
     "num_genes": 4,
     "num_treatments": 5,
-    "causal_graph_edges": "25",
+    "causal_graph_edges": "43",
     "causal_graph_longest_path": "10"
   },
   {
@@ -177942,7 +178177,7 @@ window.searchData = [
       "Tubal Implantation Without Decidual Investment",
       "Unrestrained Trophoblast Invasion of the Tubal Wall",
       "Tubal Rupture and Haemoperitoneum",
-      "Hypovolaemic Shock"
+      "Haemorrhagic Circulatory Collapse"
     ],
     "cell_types": [
       "fallopian tube multiciliated epithelial cell",
@@ -178034,8 +178269,8 @@ window.searchData = [
     "num_pathophysiology": 11,
     "num_genes": 2,
     "num_treatments": 6,
-    "causal_graph_edges": "19",
-    "causal_graph_longest_path": "8"
+    "causal_graph_edges": "28",
+    "causal_graph_longest_path": "9"
   },
   {
     "name": "Ehlers-Danlos Syndrome",
@@ -180287,6 +180522,7 @@ window.searchData = [
       "Response to Hypoxia",
       "Angiogenesis",
       "Aerobic Glycolysis (Warburg Effect)",
+      "extracellular matrix organization",
       "Extracellular Matrix Disassembly",
       "Neurogenesis",
       "Sensory perception of pain"
@@ -180372,7 +180608,7 @@ window.searchData = [
     "num_pathophysiology": 15,
     "num_genes": 18,
     "num_treatments": 10,
-    "causal_graph_edges": "16",
+    "causal_graph_edges": "26",
     "causal_graph_longest_path": "6"
   },
   {
@@ -188067,19 +188303,44 @@ window.searchData = [
     "description": "Hypogonadotropic hypogonadism 2 with or without anosmia (Kallmann syndrome 2) is caused by loss-of-function mutations in FGFR1. It is characterized by isolated gonadotropin-releasing hormone (GnRH) deficiency leading to absent or incomplete puberty, low sex steroid levels, and infertility. Approximately 60% of individuals have anosmia (Kallmann syndrome) and 40% have a normal sense of smell (normosmic IGD). Infant boys may present with micropenis and cryptorchidism. Extra-reproductive findings can include cleft lip/palate, tooth agenesis, skeletal or digital anomalies, and other variable FGF-pathway features. FGFR1 signaling is required for GnRH neuron development and migration from the olfactory placode to the hypothalamus during embryonic development.",
     "pathophysiology": [
       "Impaired GnRH neuron migration",
-      "GnRH deficiency and hypogonadism"
+      "Deficient GnRH drive to the pituitary gonadotrope",
+      "Deficient LH and FSH secretion",
+      "Deficient gonadal sex steroid production",
+      "Failure of spermatogenesis and folliculogenesis",
+      "Impaired olfactory bulb development",
+      "Reduced FGFR1 signaling in craniofacial and skeletal morphogenesis"
     ],
     "cell_types": [
-      "Hypothalamic GnRH neuron"
+      "Hypothalamic GnRH neuron",
+      "Pituitary gonadotrope",
+      "Leydig cell",
+      "Theca cell",
+      "Granulosa cell",
+      "Sertoli cell"
     ],
     "cell_type_ids": [
-      "CL:0011111"
+      "CL:0011111",
+      "CL:0000437",
+      "CL:0000178",
+      "CL:0000503",
+      "CL:0000501",
+      "CL:0000216"
     ],
     "biological_processes": [
+      "GnRH neuron migration to the hypothalamus",
       "Neuron migration",
       "Fibroblast growth factor receptor signaling pathway",
       "Olfactory bulb development",
-      "Gonadotropin secretion"
+      "Gonadotropin secretion",
+      "Cellular response to GnRH",
+      "Luteinizing hormone secretion",
+      "Follicle-stimulating hormone secretion",
+      "Testosterone biosynthesis",
+      "Estrogen biosynthesis",
+      "Spermatogenesis",
+      "Ovarian follicle development",
+      "Palate development",
+      "Embryonic limb morphogenesis"
     ],
     "phenotypes": [
       "Delayed puberty",
@@ -188131,7 +188392,7 @@ window.searchData = [
       "HP:0000786",
       "HP:0004349",
       "HP:0000789",
-      "HP:0001507",
+      "HP:0031087",
       "HP:0000202",
       "HP:0009804",
       "HP:0012165",
@@ -188172,11 +188433,11 @@ window.searchData = [
     "source_file": "FGFR1_Hypogonadotropic_Hypogonadism.yaml",
     "page_url": "../pages/disorders/FGFR1-Related_Hypogonadotropic_Hypogonadism.html",
     "num_phenotypes": 26,
-    "num_pathophysiology": 2,
+    "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 6,
-    "causal_graph_edges": "13",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "30",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "FGFR2-Related Acinar Dysplasia",
@@ -194200,7 +194461,7 @@ window.searchData = [
     "creation_date": "2026-10-25T00:00:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "Familial hyperprolactinemia is a rare inherited form of persistent hyperprolactinemia without a pituitary tumour, caused by germline loss-of-function variants in the prolactin receptor gene PRLR. The defective receptor fails to activate JAK2-STAT5 signalling, so target tissues are insensitive to prolactin and the feedback by which prolactin restrains its own secretion is weakened. Circulating prolactin rises after puberty. A heterozygous extracellular-domain variant (His188Arg) segregated with hyperprolactinemia, oligomenorrhea and infertility in one kindred, and a compound heterozygous woman with complete prolactin resistance had hyperprolactinemia with absent lactation after delivery.",
+    "description": "Familial hyperprolactinemia is a rare inherited form of persistent hyperprolactinemia without a pituitary tumour, caused by germline loss-of-function variants in the prolactin receptor gene PRLR. The defective receptor fails to activate JAK2-STAT5 signalling, so target tissues are insensitive to prolactin. The raised prolactin is attributed to loss of the feedback by which prolactin restrains its own secretion; that step is shown in mice lacking the receptor and has not been measured in a patient. Circulating prolactin rises after puberty. A heterozygous extracellular-domain variant (His188Arg) segregated with hyperprolactinemia, oligomenorrhea and infertility in one kindred, and a compound heterozygous woman with complete prolactin resistance had hyperprolactinemia with absent lactation after delivery.",
     "pathophysiology": [
       "PRLR Loss of Function",
       "Impaired JAK2-STAT5 Prolactin Signaling",
@@ -199046,7 +199307,7 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "31",
+    "causal_graph_edges": "33",
     "causal_graph_longest_path": "7"
   },
   {
@@ -204374,23 +204635,30 @@ window.searchData = [
       "RAN translation and FMRpolyG production",
       "Granulosa cell dysfunction and death",
       "Accelerated ovarian follicle depletion",
-      "Hypergonadotropic hypogonadism",
+      "Loss of granulosa-cell estradiol, inhibin and AMH output",
+      "Loss of ovarian negative feedback with gonadotropin elevation",
       "Chronic estrogen deficiency",
       "Estrogen-deficiency bone remodeling imbalance"
     ],
     "cell_types": [
       "granulosa cell",
-      "oocyte"
+      "oocyte",
+      "pituitary gonadotrope"
     ],
     "cell_type_ids": [
       "CL:0000501",
-      "CL:0000023"
+      "CL:0000023",
+      "CL:0000437"
     ],
     "biological_processes": [
       "gene expression",
       "regulation of translation",
       "apoptotic process",
-      "ovarian follicle development"
+      "ovarian follicle development",
+      "estrogen biosynthetic process",
+      "hormone secretion",
+      "negative regulation of gonadotropin secretion",
+      "follicle-stimulating hormone secretion"
     ],
     "phenotypes": [
       "Premature ovarian insufficiency",
@@ -204400,7 +204668,7 @@ window.searchData = [
       "Delayed puberty",
       "Oligomenorrhea",
       "Female infertility",
-      "Abnormal anti-Mullerian hormone concentration",
+      "Decreased circulating anti-Mullerian hormone",
       "Hot flashes",
       "Reduced bone mineral density",
       "Osteoporosis"
@@ -204428,7 +204696,7 @@ window.searchData = [
       "HP:0000823",
       "HP:0000876",
       "HP:0008222",
-      "HP:0031101",
+      "HP:0031103",
       "HP:0031217",
       "HP:0004349",
       "HP:0000939"
@@ -204457,11 +204725,11 @@ window.searchData = [
     "source_file": "Fragile_X-Associated_Primary_Ovarian_Insufficiency.yaml",
     "page_url": "../pages/disorders/Fragile_X-Associated_Primary_Ovarian_Insufficiency.html",
     "num_phenotypes": 11,
-    "num_pathophysiology": 8,
+    "num_pathophysiology": 9,
     "num_genes": 1,
     "num_treatments": 6,
-    "causal_graph_edges": "14",
-    "causal_graph_longest_path": "8"
+    "causal_graph_edges": "35",
+    "causal_graph_longest_path": "10"
   },
   {
     "name": "Fragile X-Associated Tremor Ataxia Syndrome",
@@ -211230,6 +211498,7 @@ window.searchData = [
       "Galactose-1-phosphate accumulation",
       "UDP-hexose depletion",
       "Impaired Glycosylation",
+      "Ovarian follicle depletion",
       "Galactitol accumulation",
       "Endoplasmic Reticulum Stress",
       "Altered Signaling Pathways",
@@ -211237,12 +211506,20 @@ window.searchData = [
       "Acute Hepatocellular Dysfunction",
       "Chronic brain dysfunction"
     ],
-    "cell_types": [],
-    "cell_type_ids": [],
+    "cell_types": [
+      "oocyte",
+      "granulosa cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000023",
+      "CL:0000501"
+    ],
     "biological_processes": [
       "galactose catabolic process",
       "galactose metabolic process",
       "glycoprotein metabolic process",
+      "ovarian follicle development",
+      "ovarian follicle atresia",
       "response to endoplasmic reticulum stress",
       "response to oxidative stress"
     ],
@@ -211357,11 +211634,11 @@ window.searchData = [
     "source_file": "Galactosemia.yaml",
     "page_url": "../pages/disorders/Galactosemia.html",
     "num_phenotypes": 29,
-    "num_pathophysiology": 14,
+    "num_pathophysiology": 15,
     "num_genes": 4,
     "num_treatments": 5,
-    "causal_graph_edges": "55",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "59",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Galactosialidosis",
@@ -214077,8 +214354,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 4,
     "num_treatments": 8,
-    "causal_graph_edges": "5",
-    "causal_graph_longest_path": "1"
+    "causal_graph_edges": "11",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Generalized Epilepsy with Febrile Seizures Plus",
@@ -220495,6 +220772,7 @@ window.searchData = [
       "symbiont entry into host",
       "complement activation",
       "neutrophil degranulation",
+      "inflammatory response",
       "peptidoglycan-based cell wall biogenesis",
       "response to antibiotic",
       "translation"
@@ -224222,7 +224500,7 @@ window.searchData = [
     "creation_date": "2026-06-23T14:00:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "HFM1-related gametogenic failure is a recessive disorder of meiotic crossover formation caused by biallelic loss-of-function variants in HFM1 (helicase for meiosis 1). HFM1 encodes an evolutionarily conserved ATP-dependent DExH-box helicase that is essential for crossover formation and completion of meiotic prophase I. It acts in concert with the MutS\u03b3 complex (MSH4-MSH5) to process recombination intermediates and designate class I crossovers. Biallelic HFM1 loss impairs synapsis and crossover formation, leading to germ-cell arrest at meiotic metaphase I and subsequent apoptosis. The reported human spectrum is bisexual: 46,XX individuals present with primary ovarian insufficiency (premature ovarian failure 9, OMIM:615724) including poor ovarian response and recurrent implantation failure, while 46,XY individuals present with non-obstructive azoospermia (NOA) with spermatogenic arrest at metaphase I. The shared mechanistic theme is failed HFM1-dependent crossover resolution during meiosis, analogous to the related SYCE1-, STAG3-, MCM8-, and MCM9-linked gametogenic failure syndromes.",
+    "description": "HFM1-related gametogenic failure is a recessive disorder of meiotic crossover formation caused by biallelic loss-of-function variants in HFM1 (helicase for meiosis 1). HFM1 is the mammalian ortholog of budding yeast Mer3, a DExH-box DNA helicase of the ZMM group of crossover-promoting proteins. In the mouse it is required for most, though not all, crossovers and for completion of synapsis, and knockout spermatocytes accumulate fewer MSH4 foci. Helicase activity of the mammalian protein is predicted from its sequence motifs; the enzymology has been done on yeast Mer3. Biallelic HFM1 loss impairs synapsis and crossover formation, leading to germ-cell arrest at meiotic metaphase I and subsequent apoptosis. The reported human spectrum is bisexual: 46,XX individuals present with primary ovarian insufficiency (premature ovarian failure 9, OMIM:615724) including poor ovarian response and recurrent implantation failure, while 46,XY individuals present with non-obstructive azoospermia (NOA) with spermatogenic arrest at metaphase I. The shared mechanistic theme is failed HFM1-dependent crossover formation during meiosis, as in the related SYCE1- and STAG3-linked gametogenic failure syndromes.",
     "pathophysiology": [
       "Impaired crossover formation at meiotic recombination intermediates",
       "Meiotic arrest and germ cell depletion",
@@ -224230,39 +224508,48 @@ window.searchData = [
       "Spermatogenic arrest and non-obstructive azoospermia"
     ],
     "cell_types": [
-      "germ cell",
+      "primary spermatocyte",
+      "primary oocyte",
       "oocyte",
       "spermatocyte"
     ],
     "cell_type_ids": [
-      "CL:0000586",
+      "CL:0000656",
+      "CL:0000654",
       "CL:0000023",
       "CL:0000017"
     ],
     "biological_processes": [
-      "meiotic DNA repair synthesis",
       "reciprocal meiotic recombination",
       "apoptotic process",
+      "chiasma assembly",
       "female gamete generation",
       "male gamete generation"
     ],
     "phenotypes": [
       "Premature ovarian insufficiency",
       "Non-obstructive azoospermia",
-      "Male infertility"
+      "Spermatocyte maturation arrest",
+      "Male infertility",
+      "Repeated implantation failure"
     ],
     "phenotype_categories": [
       "Reproductive"
     ],
     "phenotype_hpo_categories": [
-      "Genitourinary"
+      "Genitourinary",
+      "Prenatal and Birth"
     ],
     "phenotype_ids": [
       "HP:0008209",
       "HP:0011961",
-      "HP:0003251"
+      "HP:0031039",
+      "HP:0003251",
+      "HP:0033712"
     ],
-    "frequencies": [],
+    "frequencies": [
+      "VERY_RARE"
+    ],
     "genes": [
       "HFM1"
     ],
@@ -224274,11 +224561,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "HFM1-related_gametogenic_failure.yaml",
     "page_url": "../pages/disorders/HFM1-related_gametogenic_failure.html",
-    "num_phenotypes": 3,
+    "num_phenotypes": 5,
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "6",
+    "causal_graph_edges": "13",
     "causal_graph_longest_path": "4"
   },
   {
@@ -227091,7 +227378,10 @@ window.searchData = [
       "Midface hypoplasia",
       "Progeroid features",
       "Natal teeth",
-      "Cor pulmonale"
+      "Cor pulmonale",
+      "Beaked nose",
+      "Microstomia",
+      "Glossoptosis"
     ],
     "phenotype_categories": [
       "Ocular",
@@ -227125,7 +227415,10 @@ window.searchData = [
       "HP:0011800",
       "HP:0007495",
       "HP:0000695",
-      "HP:0001648"
+      "HP:0001648",
+      "HP:0000444",
+      "HP:0000160",
+      "HP:0000162"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -227140,6 +227433,7 @@ window.searchData = [
     ],
     "treatments": [
       "Non-Invasive Ventilation for Obstructive Sleep Apnoea",
+      "Tracheotomy for Severe Upper Airway Obstruction",
       "Anaesthetic Airway Precautions",
       "Multidisciplinary Craniofacial and Dental Reconstruction"
     ],
@@ -227147,11 +227441,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Hallermann-Streiff_Syndrome.yaml",
     "page_url": "../pages/disorders/Hallermann-Streiff_Syndrome.html",
-    "num_phenotypes": 13,
+    "num_phenotypes": 16,
     "num_pathophysiology": 6,
     "num_genes": 4,
-    "num_treatments": 3,
-    "causal_graph_edges": "27",
+    "num_treatments": 4,
+    "causal_graph_edges": "34",
     "causal_graph_longest_path": "4"
   },
   {
@@ -243144,7 +243438,9 @@ window.searchData = [
     "description": "Human African trypanosomiasis (sleeping sickness) is a tsetse fly\u2013borne infection caused by Trypanosoma brucei subspecies, characterized by an early hemolymphatic stage and a later meningoencephalitic stage with sleep-wake disturbances.",
     "pathophysiology": [
       "VSG Antigenic Variation and Immune Evasion",
-      "Central nervous system infection after BBB traversal"
+      "Hemolymphatic stage extracellular parasitemia",
+      "Central nervous system infection after BBB traversal",
+      "Neuroinflammation"
     ],
     "cell_types": [],
     "cell_type_ids": [],
@@ -243180,11 +243476,11 @@ window.searchData = [
     "source_file": "Human_African_Trypanosomiasis.yaml",
     "page_url": "../pages/disorders/Human_African_trypanosomiasis.html",
     "num_phenotypes": 1,
-    "num_pathophysiology": 2,
+    "num_pathophysiology": 4,
     "num_genes": 0,
     "num_treatments": 6,
-    "causal_graph_edges": "5",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "12",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Human Granulocytic Anaplasmosis",
@@ -244714,26 +245010,40 @@ window.searchData = [
       "HYDM3",
       "HYDM4"
     ],
-    "description": "Hydatidiform mole is the benign, premalignant end of the gestational trophoblastic disease spectrum: an abnormal pregnancy characterized by hydropic swelling of the chorionic villi and proliferation of villous trophoblast. It arises from aberrant fertilization that produces an imbalance of parental genomes. Complete hydatidiform mole is typically diploid and androgenetic (entirely paternal genome, most often from duplication of a single sperm in an ovum lacking maternal chromosomes), with no fetal tissue and diffuse villous hydrops; partial hydatidiform mole is typically triploid and diandric (two paternal genome complements plus one maternal), with focal villous hydrops and a non-viable fetus. The androgenetic/diandric excess of paternally expressed genes and loss of maternally imprinted CDKN1C/p57 drive trophoblastic hyperplasia. Rare recurrent forms are maternal-effect diseases, in which the causative genotype is the mother's rather than the conceptus's, and they divide into two mechanisms. Biallelic variants in the oocyte subcortical maternal complex genes NLRP7 and KHDC3L leave maternally methylated regions unmethylated, so a diploid biparental conceptus behaves epigenetically as an androgenetic one; PADI6 is a further component of the same complex implicated in recurrent mole, without a reported methylation measurement. Biallelic variants in the meiotic double-strand-break genes MEI1, TOP6BL and REC114 instead leave the oocyte without maternal chromosomes, so the conceptus really is androgenetic - a route demonstrated for Mei1 in mice, where the whole first-division spindle is extruded into the polar body. Hydatidiform mole presents with first-trimester bleeding and markedly elevated hCG, is treated by uterine evacuation, and confers a risk of progression to gestational trophoblastic neoplasia, requiring serial hCG surveillance.",
+    "description": "Hydatidiform mole is the benign, premalignant end of the gestational trophoblastic disease spectrum: an abnormal pregnancy characterized by hydropic swelling of the chorionic villi and proliferation of villous trophoblast. It arises from aberrant fertilization that produces an imbalance of parental genomes. Complete hydatidiform mole is typically diploid and androgenetic (entirely paternal genome, most often from duplication of a single sperm in an ovum lacking maternal chromosomes), with no fetal tissue and diffuse villous hydrops; partial hydatidiform mole is typically triploid and diandric (two paternal genome complements plus one maternal), with focal villous hydrops and a non-viable fetus. The androgenetic/diandric excess of paternally expressed genes and, in the complete mole, loss of the maternally expressed CDKN1C/p57 drive trophoblastic hyperplasia. Rare recurrent forms are maternal-effect diseases, in which the causative genotype is the mother's rather than the conceptus's, and they divide into two mechanisms. Biallelic variants in the oocyte subcortical maternal complex genes NLRP7 and KHDC3L leave maternally methylated regions unmethylated, so a diploid biparental conceptus behaves epigenetically as an androgenetic one; PADI6 is a further component of the same complex implicated in recurrent mole, without a reported methylation measurement. Biallelic variants in the meiotic double-strand-break genes MEI1, TOP6BL and REC114 instead leave the oocyte without maternal chromosomes, so the conceptus really is androgenetic - a route demonstrated for Mei1 in mice, where the whole first-division spindle is extruded into the polar body. Hydatidiform mole presents with first-trimester bleeding and markedly elevated hCG, is treated by uterine evacuation, and confers a risk of progression to gestational trophoblastic neoplasia, requiring serial hCG surveillance.",
     "pathophysiology": [
-      "Aberrant Fertilization and Parental Genome Imbalance",
+      "Failure of Meiotic Double-Strand Break Formation in the Oocyte",
+      "Oocyte Extrusion of All Maternal Chromosomes at Meiosis I",
+      "Androgenetic Diploid Conception",
+      "Diandric Triploid Conception",
+      "Failure of Maternal Imprint Establishment in the Oocyte",
       "Loss of Genomic Imprinting and p57 Silencing",
       "Trophoblastic Hyperplasia and Villous Hydrops",
       "Risk of Gestational Trophoblastic Neoplasia"
     ],
     "cell_types": [
-      "trophoblast cell",
-      "mononuclear cytotrophoblast cell"
+      "oocyte",
+      "zygote",
+      "mononuclear cytotrophoblast cell",
+      "trophoblast cell"
     ],
     "cell_type_ids": [
-      "CL:0000351",
-      "CL:0000523"
+      "CL:0000023",
+      "CL:0010017",
+      "CL:0000523",
+      "CL:0000351"
     ],
     "biological_processes": [
+      "meiotic DNA double-strand break formation",
+      "female meiosis I",
+      "polar body extrusion after meiotic divisions",
+      "fertilization",
       "genomic imprinting",
+      "contact inhibition",
       "cell population proliferation"
     ],
     "phenotypes": [
+      "Molar pregnancy",
       "Vaginal bleeding",
       "Elevated hCG",
       "Severe nausea and vomiting",
@@ -244742,6 +245052,7 @@ window.searchData = [
       "Theca-lutein ovarian cysts",
       "Preeclampsia",
       "Anemia",
+      "Female infertility",
       "Pelvic pain",
       "Recurrent hydatidiform mole",
       "Recurrent pregnancy loss"
@@ -244756,6 +245067,7 @@ window.searchData = [
       "Prenatal and Birth"
     ],
     "phenotype_ids": [
+      "HP:0032192",
       "HP:0034263",
       "HP:6000485",
       "MONDO:0006791",
@@ -244764,8 +245076,8 @@ window.searchData = [
       "HP:0000138",
       "MONDO:0005081",
       "HP:0001903",
+      "HP:0008222",
       "HP:0034267",
-      "HP:0032192",
       "MONDO:0006774"
     ],
     "frequencies": [
@@ -244785,18 +245097,19 @@ window.searchData = [
     "treatments": [
       "Uterine Evacuation",
       "Hysterectomy",
+      "Serial hCG Surveillance After Evacuation",
       "Oocyte Donation"
     ],
     "environmental": [],
     "biochemical": [],
     "source_file": "Hydatidiform_Mole.yaml",
     "page_url": "../pages/disorders/Hydatidiform_Mole.html",
-    "num_phenotypes": 11,
-    "num_pathophysiology": 4,
+    "num_phenotypes": 13,
+    "num_pathophysiology": 8,
     "num_genes": 6,
-    "num_treatments": 3,
-    "causal_graph_edges": "19",
-    "causal_graph_longest_path": "4"
+    "num_treatments": 4,
+    "causal_graph_edges": "39",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Hydrolethalus Syndrome 1",
@@ -251449,13 +251762,16 @@ window.searchData = [
     ],
     "cell_type_ids": [
       "CL:0011111",
-      "CL:0000438"
+      "CL:0000437"
     ],
     "biological_processes": [
       "Sef-mediated negative feedback on FGF receptor signalling",
       "FGF8-FGFR1 signalling in the olfactory-GnRH axis",
       "downstream ERK activation",
-      "GnRH neuron migration"
+      "GnRH neuron migration to the hypothalamus",
+      "GnRH neuron migration",
+      "luteinizing hormone secretion",
+      "follicle-stimulating hormone secretion"
     ],
     "phenotypes": [
       "Hypogonadotropic Hypogonadism",
@@ -251517,7 +251833,7 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "16",
+    "causal_graph_edges": "18",
     "causal_graph_longest_path": "6"
   },
   {
@@ -251531,7 +251847,7 @@ window.searchData = [
     "creation_date": "2026-10-16T00:00:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "An autosomal recessive form of hypogonadism caused by biallelic inactivating variants in LHB, the gene for the hormone-specific beta subunit of luteinizing hormone (LH). Because only the LH beta chain is affected, the defect is selective: the pituitary still makes FSH, and the common alpha subunit shared with FSH, TSH and hCG is intact. Reported variants act at different steps (failed heterodimerization with the alpha subunit, intracellular retention of the hormone, aberrant splicing, premature termination), but the common end point is the absence of biologically active LH in the circulation. Some patients have immunoreactive LH that is bioinactive, so an assay result in the normal range does not exclude the diagnosis.\nThe consequences depend on sex. Males are born with normal male genitalia and descended testes, because fetal Leydig cells are driven by placental hCG rather than by pituitary LH, and present in adolescence or adulthood with absent or delayed puberty, low testosterone, small testes with immature Leydig cells, eunuchoid proportions and azoospermia. Females go through spontaneous breast development and menarche, because early follicle growth and enough estradiol for puberty are FSH-dependent, and then present with oligomenorrhea or secondary amenorrhea and infertility from anovulation. FSH is normal or raised in both sexes.\nThe condition is very rare: a 2023 systematic review counted 11 published males and 3 females. LH is the missing signal and its target cells are intact, so the disorder responds to hCG, which acts on the same receptor. hCG restores testosterone and can induce spermatogenesis in men, and LH followed by hCG has achieved ovulation and a live birth in a woman.",
+    "description": "An autosomal recessive form of hypogonadism caused by biallelic inactivating variants in LHB, the gene for the hormone-specific beta subunit of luteinizing hormone (LH). Because only the LH beta chain is affected, the defect is selective: the pituitary still makes FSH, and the common alpha subunit shared with FSH, TSH and hCG is intact. Reported variants act at different steps (failed heterodimerization with the alpha subunit, intracellular retention of the hormone, aberrant splicing, premature termination, or a secreted hormone that cannot bind its receptor), but the common end point is the absence of biologically active LH in the circulation. Some patients have immunoreactive LH that is bioinactive, so an assay result in the normal range does not exclude the diagnosis.\nThe consequences depend on sex. Males are born with normal male genitalia and descended testes, because fetal Leydig cells are driven by placental hCG rather than by pituitary LH, and present in adolescence or adulthood with absent or delayed puberty, low testosterone, small testes with immature Leydig cells, eunuchoid proportions and azoospermia. Females go through spontaneous breast development and menarche, because early follicle growth and enough estradiol for puberty are FSH-dependent, and then present with oligomenorrhea or secondary amenorrhea and infertility from anovulation. FSH is normal or raised in both sexes.\nThe condition is very rare: a 2023 systematic review counted 11 published males and 3 females. LH is the missing signal and its target cells are intact, so the disorder responds to hCG, which acts on the same receptor. hCG restores testosterone and can induce spermatogenesis in men, and LH followed by hCG has achieved ovulation and a live birth in a woman.",
     "pathophysiology": [
       "Biallelic LHB Inactivating Variants",
       "Loss of Bioactive LH Secretion",
@@ -251765,12 +252081,14 @@ window.searchData = [
     ],
     "cell_type_ids": [
       "CL:0011111",
-      "CL:0000438"
+      "CL:0000437"
     ],
     "biological_processes": [
       "TCF12-dependent transcription of GnRH-network genes",
       "GnRH neuron migration",
-      "olfactory bulb development"
+      "olfactory bulb development",
+      "luteinizing hormone secretion",
+      "follicle-stimulating hormone secretion"
     ],
     "phenotypes": [
       "Hypogonadotropic Hypogonadism",
@@ -251997,6 +252315,8 @@ window.searchData = [
       "Decreased Serum Estradiol",
       "Primary Amenorrhea",
       "Micropenis",
+      "Sparse pubic hair",
+      "Sparse axillary hair",
       "Cryptorchidism",
       "Decreased Testicular Size",
       "Azoospermia",
@@ -252012,6 +252332,7 @@ window.searchData = [
     "phenotype_categories": [
       "Endocrine",
       "Genitourinary",
+      "Integument",
       "Musculoskeletal",
       "Dermatologic"
     ],
@@ -252032,6 +252353,8 @@ window.searchData = [
       "HP:0008214",
       "HP:0000786",
       "HP:0000054",
+      "HP:0002225",
+      "HP:0002215",
       "HP:0000028",
       "HP:0008734",
       "HP:0000027",
@@ -252040,9 +252363,7 @@ window.searchData = [
       "HP:0003187",
       "HP:0000013",
       "HP:0002750",
-      "HP:0004349",
-      "HP:0002225",
-      "HP:0002215"
+      "HP:0004349"
     ],
     "frequencies": [
       "OBLIGATE",
@@ -252064,11 +252385,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Hypogonadotropic_Hypogonadism_7_With_Or_Without_Anosmia.yaml",
     "page_url": "../pages/disorders/Hypogonadotropic_Hypogonadism_7_With_or_Without_Anosmia.html",
-    "num_phenotypes": 19,
+    "num_phenotypes": 21,
     "num_pathophysiology": 11,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "65",
+    "causal_graph_edges": "67",
     "causal_graph_longest_path": "9"
   },
   {
@@ -284209,8 +284530,8 @@ window.searchData = [
     "num_pathophysiology": 3,
     "num_genes": 9,
     "num_treatments": 6,
-    "causal_graph_edges": "1",
-    "causal_graph_longest_path": "1"
+    "causal_graph_edges": "3",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Jeffries-Lakhani Neurodevelopmental Syndrome",
@@ -290408,20 +290729,48 @@ window.searchData = [
     "description": "Kallmann syndrome is the anosmic form of congenital isolated gonadotropin-releasing hormone (GnRH) deficiency, characterized by hypogonadotropic hypogonadism (absent or incomplete puberty, low sex steroids, infertility) combined with an impaired sense of smell (anosmia or hyposmia). It arises from defective embryonic co-migration of GnRH neurons and olfactory axons from the olfactory placode to the forebrain, with associated failure of olfactory bulb morphogenesis. Kallmann syndrome is genetically heterogeneous and can be inherited in X-linked recessive, autosomal dominant, autosomal recessive, or oligogenic patterns. Causal genes include ANOS1/KAL1 (X-linked), FGFR1/KAL2, FGF8, PROKR2, PROK2, and CHD7, among others. Anosmia distinguishes Kallmann syndrome from normosmic isolated GnRH deficiency, with which it shares a reproductive phenotype.",
     "pathophysiology": [
       "Defective GnRH neuron and olfactory axon migration",
-      "GnRH deficiency and hypogonadotropic hypogonadism",
-      "Impaired olfactory bulb development"
+      "Altered modulation of FGF8-FGFR1 signalling by FGF-pathway contributor genes",
+      "Deficient GnRH drive to the pituitary gonadotrope",
+      "Deficient LH and FSH secretion",
+      "Deficient gonadal sex steroid production",
+      "Failure of spermatogenesis and folliculogenesis",
+      "Impaired olfactory bulb development",
+      "Loss of anosmin-1 in ureteric bud and collecting duct development",
+      "Abnormal corticospinal tract development",
+      "Reduced FGFR1 signaling in craniofacial morphogenesis"
     ],
     "cell_types": [
-      "Hypothalamic GnRH neuron"
+      "Hypothalamic GnRH neuron",
+      "Pituitary gonadotrope",
+      "Leydig cell",
+      "Theca cell",
+      "Granulosa cell",
+      "Sertoli cell"
     ],
     "cell_type_ids": [
-      "CL:0011111"
+      "CL:0011111",
+      "CL:0000437",
+      "CL:0000178",
+      "CL:0000503",
+      "CL:0000501",
+      "CL:0000216"
     ],
     "biological_processes": [
+      "GnRH neuron migration to the hypothalamus",
       "Neuron migration",
       "Fibroblast growth factor receptor signaling pathway",
-      "Gonadotropin secretion",
-      "Olfactory bulb development"
+      "Regulation of FGFR signalling",
+      "Cellular response to GnRH",
+      "Luteinizing hormone secretion",
+      "Follicle-stimulating hormone secretion",
+      "Testosterone biosynthesis",
+      "Estrogen biosynthesis",
+      "Spermatogenesis",
+      "Ovarian follicle development",
+      "Olfactory bulb development",
+      "Ureteric bud development",
+      "Corticospinal tract morphogenesis",
+      "Palate development"
     ],
     "phenotypes": [
       "Hypogonadotropic hypogonadism",
@@ -290446,7 +290795,11 @@ window.searchData = [
       "Congenital ptosis",
       "Abnormal eye movements",
       "Breast hypoplasia",
+      "Delayed skeletal maturation",
+      "Absent pubertal growth spurt",
       "Decreased testicular size",
+      "Erectile dysfunction",
+      "Decreased libido",
       "Decreased circulating luteinizing hormone level",
       "Decreased circulating follicle stimulating hormone concentration",
       "Decreased serum testosterone concentration",
@@ -290465,6 +290818,7 @@ window.searchData = [
       "Growth",
       "Head and Neck",
       "Limbs",
+      "Musculoskeletal",
       "Nervous System"
     ],
     "phenotype_ids": [
@@ -290490,7 +290844,11 @@ window.searchData = [
       "HP:0007970",
       "HP:0000496",
       "HP:0003187",
+      "HP:0002750",
+      "HP:0031087",
       "HP:0008734",
+      "HP:0100639",
+      "HP:0046504",
       "HP:0030344",
       "HP:0030341",
       "HP:0040171",
@@ -290531,12 +290889,12 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Kallmann_Syndrome.yaml",
     "page_url": "../pages/disorders/Kallmann_Syndrome.html",
-    "num_phenotypes": 30,
-    "num_pathophysiology": 3,
+    "num_phenotypes": 34,
+    "num_pathophysiology": 10,
     "num_genes": 16,
     "num_treatments": 2,
-    "causal_graph_edges": "23",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "62",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Kanzaki Disease",
@@ -291785,7 +292143,8 @@ window.searchData = [
       "Skeletal muscle as a primary site of toxicity",
       "Disrupted muscle energy metabolism",
       "LSD1/PRMT6 co-regulator amplification of AR toxicity",
-      "Motor neuron degeneration"
+      "Motor neuron degeneration",
+      "Partial androgen insensitivity from reduced AR transactivation"
     ],
     "cell_types": [
       "Lower motor neuron",
@@ -291803,7 +292162,8 @@ window.searchData = [
       "Ubiquitin-dependent protein catabolic process",
       "Skeletal muscle fiber type switching",
       "NAD biosynthetic process",
-      "Apoptotic process"
+      "Apoptotic process",
+      "androgen receptor signaling pathway"
     ],
     "phenotypes": [
       "Lower motor neuron degeneration",
@@ -291880,10 +292240,10 @@ window.searchData = [
     "source_file": "Kennedy_Disease.yaml",
     "page_url": "../pages/disorders/Kennedy_Disease.html",
     "num_phenotypes": 20,
-    "num_pathophysiology": 6,
+    "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "22",
+    "causal_graph_edges": "27",
     "causal_graph_longest_path": "5"
   },
   {
@@ -293665,25 +294025,33 @@ window.searchData = [
     "pathophysiology": [
       "Presence of Extra X Chromosome",
       "X-chromosome Inactivation Escape / Gene Dosage Imbalance",
+      "Sertoli Cell XIST Loss and X-Linked Gene Overexpression",
+      "Impaired Fetal Gonocyte Differentiation",
       "Testicular Microenvironment Dysfunction",
       "Progressive Germ Cell Loss",
+      "Seminiferous Tubule Hyalinization",
+      "Focal Residual Spermatogenesis",
       "Hypergonadotropic Hypogonadism"
     ],
     "cell_types": [
       "Sertoli Cell",
+      "Gonocyte",
       "Leydig Cell",
       "Macrophage",
       "Endothelial Cell",
-      "Spermatocyte"
+      "Spermatogonium"
     ],
     "cell_type_ids": [
       "CL:0000216",
+      "CL:0002238",
       "CL:0000178",
       "CL:0000235",
       "CL:0000115",
-      "CL:0000017"
+      "CL:0000020"
     ],
     "biological_processes": [
+      "X chromosome inactivation",
+      "Germ cell development",
       "Spermatogenesis",
       "Angiogenesis",
       "Inflammatory Response",
@@ -293706,7 +294074,13 @@ window.searchData = [
       "Gynecomastia",
       "Insulin Resistance",
       "Osteopenia",
-      "Increased Cardiovascular Risk"
+      "Increased Cardiovascular Risk",
+      "Male Infertility",
+      "Elevated Circulating FSH",
+      "Elevated Circulating LH",
+      "Decreased Serum Testosterone",
+      "Decreased Circulating Inhibin B",
+      "Testicular Fibrosis"
     ],
     "phenotype_categories": [
       "Reproductive",
@@ -293742,7 +294116,13 @@ window.searchData = [
       "HP:0000771",
       "HP:0000855",
       "HP:0000938",
-      "HP:0001626"
+      "HP:0001626",
+      "HP:0003251",
+      "HP:0008232",
+      "HP:0011969",
+      "HP:0040171",
+      "HP:0031100",
+      "HP:0012860"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -293774,12 +294154,12 @@ window.searchData = [
     ],
     "source_file": "Klinefelter_Syndrome.yaml",
     "page_url": "../pages/disorders/Klinefelter_Syndrome.html",
-    "num_phenotypes": 14,
-    "num_pathophysiology": 5,
+    "num_phenotypes": 20,
+    "num_pathophysiology": 9,
     "num_genes": 9,
     "num_treatments": 5,
-    "causal_graph_edges": "15",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "43",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Klippel-Feil Syndrome",
@@ -313930,20 +314310,27 @@ window.searchData = [
     "creation_date": "2026-06-07T12:00:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "MCM8-related gametogenic failure is a recessive meiotic DNA-repair disorder caused by biallelic loss-of-function variants in MCM8. MCM8 partners with MCM9 (and the loader HROB/MCM8IP) as a helicase that promotes RAD51-dependent homologous-recombination repair of DNA double-strand breaks, including the programmed breaks of meiotic prophase I. The reported human spectrum is bisexual: 46,XX individuals present with primary ovarian insufficiency / ovarian dysgenesis, primary amenorrhea, and hypergonadotropic hypogonadism (premature ovarian failure 10, OMIM:612885), while 46,XY individuals present with small testes, non-obstructive azoospermia, and Sertoli cell-only histology. A chromosomal-instability state is demonstrable as impaired repair of induced chromosome breaks, and biallelic carriers show an emerging predisposition to early-onset germ cell tumors. The shared mechanistic theme is failed MCM8-MCM9-dependent homologous recombination during meiosis with germ-cell loss, paralleling the related MCM9- and HROB-related disorders.",
+    "description": "MCM8-related gametogenic failure is a recessive DNA-repair disorder caused by biallelic loss-of-function variants in MCM8. MCM8 partners with MCM9 (and the loader HROB/MCM8IP) as a helicase required for homologous-recombination repair of DNA double-strand breaks and interstrand crosslinks. Where in the pathway it acts is not settled: an early study placed it upstream of RAD51 recruitment, and later work places it after RAD51 loading, in recombination-associated DNA synthesis. The reported human spectrum is bisexual: 46,XX individuals present with primary ovarian insufficiency / ovarian dysgenesis, primary amenorrhea, and hypergonadotropic hypogonadism (premature ovarian failure 10, OMIM:612885), while 46,XY individuals present with small testes, non-obstructive azoospermia, and Sertoli cell-only histology. A chromosomal-instability state is demonstrable as impaired repair of induced chromosome breaks, and biallelic carriers show an emerging predisposition to early-onset germ cell tumors. Germ cells are lost, but at which stage is contested. Mcm8-null mice show both a prophase I meiotic arrest and a severe loss of primordial germ cells before meiosis, and a helicase-dead knock-in mouse that completes meiotic prophase normally still loses its ovarian reserve, which points to the pre-meiotic loss as the main cause of ovarian insufficiency in the mouse. Both routes are curated here as competing hypotheses.",
     "pathophysiology": [
       "Impaired homologous recombination",
       "Meiotic arrest and germ cell depletion",
+      "Primordial germ cell depletion before meiosis",
       "Ovarian follicle depletion and primary ovarian insufficiency",
       "Spermatogenic arrest and non-obstructive azoospermia",
       "Somatic genome instability and germ cell tumor predisposition"
     ],
     "cell_types": [
+      "primordial germ cell",
+      "primary spermatocyte",
+      "primary oocyte",
       "germ cell",
       "oocyte",
       "spermatocyte"
     ],
     "cell_type_ids": [
+      "CL:0000670",
+      "CL:0000656",
+      "CL:0000654",
       "CL:0000586",
       "CL:0000023",
       "CL:0000017"
@@ -313951,6 +314338,7 @@ window.searchData = [
     "biological_processes": [
       "double-strand break repair via homologous recombination",
       "apoptotic process",
+      "germ cell proliferation",
       "female gamete generation",
       "male gamete generation"
     ],
@@ -313960,9 +314348,14 @@ window.searchData = [
       "Hypergonadotropic hypogonadism",
       "Hypothyroidism",
       "Chromosome breakage",
-      "Azoospermia",
-      "Sertoli cell-only syndrome",
-      "Germ cell tumor"
+      "Non-obstructive azoospermia",
+      "Sertoli cell-only phenotype",
+      "Germ cell tumor",
+      "Male infertility",
+      "Decreased testicular size",
+      "Delayed puberty",
+      "Hypoplasia of the uterus",
+      "Hypoplasia of the ovary"
     ],
     "phenotype_categories": [
       "Reproductive",
@@ -313974,6 +314367,7 @@ window.searchData = [
       "Cellular",
       "Endocrine",
       "Genitourinary",
+      "Growth",
       "Metabolism",
       "Neoplasm"
     ],
@@ -313983,9 +314377,14 @@ window.searchData = [
       "HP:0000815",
       "HP:0000821",
       "HP:0040012",
-      "HP:0000027",
+      "HP:0011961",
+      "HP:0034299",
+      "HP:0100728",
       "HP:0003251",
-      "HP:0100728"
+      "HP:0008734",
+      "HP:0000823",
+      "HP:0000013",
+      "HP:0008724"
     ],
     "frequencies": [],
     "genes": [
@@ -314001,11 +314400,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "MCM8-related_gametogenic_failure.yaml",
     "page_url": "../pages/disorders/MCM8-related_gametogenic_failure.html",
-    "num_phenotypes": 8,
-    "num_pathophysiology": 5,
+    "num_phenotypes": 13,
+    "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "8",
+    "causal_graph_edges": "27",
     "causal_graph_longest_path": "4"
   },
   {
@@ -314025,24 +314424,42 @@ window.searchData = [
     "pathophysiology": [
       "Impaired homologous recombination",
       "Impaired mismatch repair",
+      "Primordial germ cell depletion before meiosis",
       "Germ cell depletion and gonadal failure",
       "Somatic genome instability with polyposis and cancer predisposition"
     ],
-    "cell_types": [],
-    "cell_type_ids": [],
+    "cell_types": [
+      "spermatogonium",
+      "primordial germ cell",
+      "oocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000020",
+      "CL:0000670",
+      "CL:0000023"
+    ],
     "biological_processes": [
       "double-strand break repair via homologous recombination",
-      "mismatch repair"
+      "mismatch repair",
+      "germ cell proliferation",
+      "female gamete generation",
+      "male gamete generation",
+      "male germ-line stem cell population maintenance"
     ],
     "phenotypes": [
       "Premature ovarian insufficiency",
       "Hypergonadotropic hypogonadism",
       "Short stature",
       "Chromosome breakage",
-      "Azoospermia",
-      "Sertoli cell-only syndrome",
+      "Non-obstructive azoospermia",
+      "Sertoli cell-only phenotype",
       "Intestinal polyposis",
-      "Neoplasm"
+      "Colon cancer",
+      "Stomach cancer",
+      "Germ cell tumor",
+      "Primary amenorrhea",
+      "Male infertility",
+      "Delayed puberty"
     ],
     "phenotype_categories": [
       "Reproductive",
@@ -314065,10 +314482,15 @@ window.searchData = [
       "HP:0000815",
       "HP:0004322",
       "HP:0040012",
-      "HP:0000027",
-      "HP:0003251",
+      "HP:0011961",
+      "HP:0034299",
       "HP:0200008",
-      "HP:0002664"
+      "HP:0003003",
+      "HP:0012126",
+      "HP:0100728",
+      "HP:0000786",
+      "HP:0003251",
+      "HP:0000823"
     ],
     "frequencies": [],
     "genes": [
@@ -314085,12 +314507,12 @@ window.searchData = [
     "biochemical": [],
     "source_file": "MCM9-related_gametogenic_failure.yaml",
     "page_url": "../pages/disorders/MCM9-related_gametogenic_failure.html",
-    "num_phenotypes": 8,
-    "num_pathophysiology": 4,
+    "num_phenotypes": 13,
+    "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "8",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "25",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "MECP2 Duplication Syndrome",
@@ -317683,7 +318105,7 @@ window.searchData = [
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 0,
-    "causal_graph_edges": "21",
+    "causal_graph_edges": "23",
     "causal_graph_longest_path": "7"
   },
   {
@@ -326401,8 +326823,8 @@ window.searchData = [
     "num_pathophysiology": 1,
     "num_genes": 0,
     "num_treatments": 2,
-    "causal_graph_edges": "0",
-    "causal_graph_longest_path": "0"
+    "causal_graph_edges": "6",
+    "causal_graph_longest_path": "2"
   },
   {
     "name": "Meckel Syndrome",
@@ -342961,8 +343383,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "0",
-    "causal_graph_longest_path": "0"
+    "causal_graph_edges": "3",
+    "causal_graph_longest_path": "1"
   },
   {
     "name": "Mixed Germ Cell Tumor",
@@ -343861,8 +344283,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 9,
     "num_treatments": 6,
-    "causal_graph_edges": "4",
-    "causal_graph_longest_path": "1"
+    "causal_graph_edges": "10",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Monoclonal Mast Cell Activation Syndrome",
@@ -346371,16 +346793,22 @@ window.searchData = [
       "Heterozygous WNT4 Loss of Function",
       "Failed Mullerian Duct Formation",
       "Derepressed Ovarian Androgen Biosynthesis",
-      "Impaired Nephron Tubulogenesis"
+      "Impaired Nephron Tubulogenesis",
+      "Reduced Ovarian Follicle Maintenance"
     ],
-    "cell_types": [],
-    "cell_type_ids": [],
+    "cell_types": [
+      "oocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000023"
+    ],
     "biological_processes": [
       "Wnt signaling pathway",
       "paramesonephric duct development",
       "negative regulation of androgen biosynthetic process",
       "androgen biosynthetic process",
-      "mesenchymal to epithelial transition involved in metanephros morphogenesis"
+      "mesenchymal to epithelial transition involved in metanephros morphogenesis",
+      "oogenesis"
     ],
     "phenotypes": [
       "Aplasia of the Uterus",
@@ -346390,13 +346818,16 @@ window.searchData = [
       "Increased Serum Testosterone",
       "Hirsutism",
       "Acne",
-      "Unilateral Renal Agenesis"
+      "Unilateral Renal Agenesis",
+      "Female infertility",
+      "Ovarian Follicle Depletion"
     ],
     "phenotype_categories": [
       "Genitourinary",
       "Endocrine",
       "Dermatologic",
-      "Renal"
+      "Renal",
+      "Reproductive"
     ],
     "phenotype_hpo_categories": [
       "Endocrine",
@@ -346412,7 +346843,9 @@ window.searchData = [
       "HP:0030088",
       "HP:0001007",
       "HP:0001061",
-      "HP:0000122"
+      "HP:0000122",
+      "HP:0008222",
+      "HP:0031065"
     ],
     "frequencies": [],
     "genes": [
@@ -346426,11 +346859,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Mullerian_Aplasia_and_Hyperandrogenism.yaml",
     "page_url": "../pages/disorders/Mullerian_Aplasia_and_Hyperandrogenism.html",
-    "num_phenotypes": 8,
-    "num_pathophysiology": 4,
+    "num_phenotypes": 10,
+    "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "19",
+    "causal_graph_edges": "23",
     "causal_graph_longest_path": "3"
   },
   {
@@ -350323,7 +350756,7 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "27",
+    "causal_graph_edges": "39",
     "causal_graph_longest_path": "8"
   },
   {
@@ -385776,7 +386209,7 @@ window.searchData = [
     "num_pathophysiology": 17,
     "num_genes": 1,
     "num_treatments": 14,
-    "causal_graph_edges": "53",
+    "causal_graph_edges": "58",
     "causal_graph_longest_path": "10"
   },
   {
@@ -394165,7 +394598,7 @@ window.searchData = [
     "num_pathophysiology": 11,
     "num_genes": 7,
     "num_treatments": 6,
-    "causal_graph_edges": "11",
+    "causal_graph_edges": "16",
     "causal_graph_longest_path": "3"
   },
   {
@@ -398701,7 +399134,7 @@ window.searchData = [
     "num_pathophysiology": 15,
     "num_genes": 0,
     "num_treatments": 7,
-    "causal_graph_edges": "32",
+    "causal_graph_edges": "39",
     "causal_graph_longest_path": "7"
   },
   {
@@ -404916,7 +405349,7 @@ window.searchData = [
     "num_pathophysiology": 13,
     "num_genes": 13,
     "num_treatments": 5,
-    "causal_graph_edges": "66",
+    "causal_graph_edges": "68",
     "causal_graph_longest_path": "7"
   },
   {
@@ -405129,7 +405562,7 @@ window.searchData = [
     "num_pathophysiology": 10,
     "num_genes": 4,
     "num_treatments": 9,
-    "causal_graph_edges": "31",
+    "causal_graph_edges": "33",
     "causal_graph_longest_path": "6"
   },
   {
@@ -411416,7 +411849,7 @@ window.searchData = [
       "Granulosa Cell Ferroptosis-Autophagy Crosstalk",
       "Circadian Disruption and Epigenetic Reprogramming in Granulosa Cells",
       "Granulosa Cell Apoptosis via PCSK9-Lipid Dysregulation",
-      "Population-Specific Metabolic vs. Inflammatory Dysregulation"
+      "Ancestry-Stratified Metabolic vs. Immune Pathway Enrichment"
     ],
     "cell_types": [
       "granulosa cell",
@@ -411448,7 +411881,12 @@ window.searchData = [
       "Acne",
       "Obesity",
       "Infertility",
-      "Alopecia"
+      "Alopecia",
+      "Acanthosis Nigricans",
+      "Polycystic Ovarian Morphology",
+      "Insulin Resistance",
+      "Miscarriage",
+      "Endometrial Hyperplasia"
     ],
     "phenotype_categories": [
       "Reproductive",
@@ -411459,7 +411897,8 @@ window.searchData = [
       "Genitourinary",
       "Growth",
       "Immune",
-      "Integument"
+      "Integument",
+      "Metabolism"
     ],
     "phenotype_ids": [
       "HP:0000858",
@@ -411467,7 +411906,11 @@ window.searchData = [
       "HP:0001061",
       "HP:0001513",
       "HP:0000789",
-      "HP:0001596"
+      "HP:0001596",
+      "HP:0000956",
+      "HP:0000147",
+      "HP:0000855",
+      "HP:0040298"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -411525,12 +411968,12 @@ window.searchData = [
     ],
     "source_file": "Polycystic_Ovary_Syndrome.yaml",
     "page_url": "../pages/disorders/Polycystic_Ovary_Syndrome.html",
-    "num_phenotypes": 6,
+    "num_phenotypes": 11,
     "num_pathophysiology": 12,
     "num_genes": 16,
     "num_treatments": 15,
-    "causal_graph_edges": "26",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "40",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Polycythemia Vera",
@@ -415585,7 +416028,7 @@ window.searchData = [
     "creation_date": "2026-10-20T23:40:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "Premature ovarian failure 19 (POF19) is an autosomal recessive form of primary ovarian insufficiency caused by biallelic variants in HSF2BP (heat shock transcription factor 2 binding protein, also called MEILB2). HSF2BP is a germline protein that binds BRCA2 and, with its partner BRME1, is needed to load the recombinases RAD51 and DMC1 onto programmed DNA double-strand breaks in meiotic prophase I. Three homozygous missense alleles have been reported: p.Ser167Leu in a consanguineous family with three affected sisters, and p.Cys128Arg and p.Leu186Pro in two unrelated women from a cohort of 1,030 sporadic POI cases. Affected women have a spontaneous menarche, irregular menses, and loss of menses between their late teens and mid-twenties, with high FSH and LH; the two sporadic patients had atrophic ovaries without follicles on ultrasound. In mice, loss of Hsf2bp reduces recombinase loading and crossovers in oocytes and depletes the follicle pool; the p.Ser167Leu allele behaves as a hypomorph. No affected men have been reported, although Hsf2bp loss blocks spermatogenesis in mice.",
+    "description": "Premature ovarian failure 19 (POF19) is an autosomal recessive form of primary ovarian insufficiency caused by biallelic variants in HSF2BP (heat shock transcription factor 2 binding protein, also called MEILB2). HSF2BP is a germline protein that binds BRCA2 and, with its partner BRME1, is needed for the recombinases RAD51 and DMC1 to accumulate normally at programmed DNA double-strand breaks in meiotic prophase I. How it does this is not settled: it was proposed to bring BRCA2 to the breaks, but mice whose BRCA2 lacks the high-affinity HSF2BP-binding motif are fertile, with near-normal recombinase foci in spermatocytes. Three homozygous missense alleles have been reported: p.Ser167Leu in a consanguineous family with three affected sisters, and p.Cys128Arg and p.Leu186Pro in two unrelated women from a cohort of 1,030 sporadic POI cases. Affected women have a spontaneous menarche, irregular menses, and loss of menses between their late teens and mid-twenties, with high FSH and LH; the two sporadic patients had atrophic ovaries without follicles on ultrasound. In mice, loss of Hsf2bp reduces recombinase loading and crossovers in oocytes and depletes the follicle pool; the p.Ser167Leu allele behaves as a hypomorph. No affected men have been reported, although Hsf2bp loss blocks spermatogenesis in mice.",
     "pathophysiology": [
       "HSF2BP Partial Loss of Function",
       "Impaired Recombinase Loading and Crossover Formation in Oocytes",
@@ -415602,7 +416045,8 @@ window.searchData = [
       "DNA recombinase assembly",
       "double-strand break repair via homologous recombination",
       "reciprocal meiotic recombination",
-      "female gamete generation"
+      "female gamete generation",
+      "ovarian follicle development"
     ],
     "phenotypes": [
       "Premature ovarian insufficiency",
@@ -415647,7 +416091,7 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "23",
+    "causal_graph_edges": "24",
     "causal_graph_longest_path": "6"
   },
   {
@@ -415681,7 +416125,8 @@ window.searchData = [
       "synaptonemal complex assembly",
       "reciprocal meiotic recombination",
       "apoptotic process",
-      "female gamete generation"
+      "female gamete generation",
+      "ovarian follicle development"
     ],
     "phenotypes": [
       "Premature ovarian insufficiency",
@@ -415719,7 +416164,7 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "16",
+    "causal_graph_edges": "17",
     "causal_graph_longest_path": "6"
   },
   {
@@ -415904,7 +416349,8 @@ window.searchData = [
       "CL:0000023"
     ],
     "biological_processes": [
-      "female gamete generation"
+      "female gamete generation",
+      "ovarian follicle development"
     ],
     "phenotypes": [
       "Premature ovarian insufficiency",
@@ -415914,6 +416360,7 @@ window.searchData = [
       "Elevated circulating luteinizing hormone level",
       "Decreased circulating anti-Mullerian hormone",
       "Decreased serum estradiol",
+      "Reduced antral follicle count",
       "Female infertility"
     ],
     "phenotype_categories": [
@@ -415933,6 +416380,7 @@ window.searchData = [
       "HP:0011969",
       "HP:0031103",
       "HP:0008214",
+      "HP:0033085",
       "HP:0008222"
     ],
     "frequencies": [],
@@ -415946,11 +416394,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Premature_Ovarian_Failure_24.yaml",
     "page_url": "../pages/disorders/Premature_Ovarian_Failure_24.html",
-    "num_phenotypes": 8,
+    "num_phenotypes": 9,
     "num_pathophysiology": 3,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "18",
+    "causal_graph_edges": "20",
     "causal_graph_longest_path": "5"
   },
   {
@@ -417826,28 +418274,44 @@ window.searchData = [
     "creation_date": "2026-08-28T00:00:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "Primary ciliary dyskinesia 30 (CILD30) is the form of PCD caused by biallelic loss-of-function variants in ODAD3, the gene formerly called CCDC151. The protein is a subunit of the outer dynein arm docking complex - the structure that anchors preassembled outer dynein arms onto the axonemal microtubules. Losing it does not damage the dynein motors themselves; it removes the place they attach. The result is a fully built cilium with nothing to power it.\nThe lesion is unusually legible in the cell. In patients' respiratory cilia, ODAD3 is absent from the axoneme, and so are the two other docking-complex members ODAD1 (CCDC114) and ODAD2 (ARMC4) and the outer-arm heavy chain DNAH5, while inner dynein arms remain in place. That selective picture - outer arms gone, inner arms present - is what transmission electron microscopy reports as isolated outer dynein arm loss, and it is why the docking complex, rather than dynein assembly, is the level at which this disease acts. ODAD3 co-immunoprecipitates ODAD1, so the docking complex is understood to fail as a unit.\nClinically this produces conventional PCD: lifelong wet cough, recurrent upper and lower airway infection, chronic rhinosinusitis, otitis media, bronchiectasis, and - because the same axonemal machinery drives the embryonic node's motile monocilia - laterality defects, which the defining series reports in its patients without giving a fraction in its abstract. Fewer than a dozen patients have been reported.\nTwo things make this entity worth curating separately rather than as one more gene on the umbrella PCD entry, and both concern what happens outside the airway. The mouse null is perinatally lethal with communicating hydrocephalus, a phenotype that human ODAD3 patients do not have; and mouse work has followed the gene into spermatogenesis far enough to find a heterozygote effect - a gene-dosage claim with counselling implications that no human study has examined. Both are curated here with their translational limits stated explicitly rather than transferred to patients.",
+    "description": "Primary ciliary dyskinesia 30 (CILD30) is the form of PCD caused by biallelic loss-of-function variants in ODAD3, the gene formerly called CCDC151. The protein is a subunit of the outer dynein arm docking complex - the structure that anchors preassembled outer dynein arms onto the axonemal microtubules. Losing it does not damage the dynein motors themselves; it removes the place they attach. The result is a fully built cilium with nothing to power it.\nThe lesion is unusually legible in the cell. In patients' respiratory cilia, ODAD3 is absent from the axoneme, and so are the two other docking-complex members ODAD1 (CCDC114) and ODAD2 (ARMC4) and the outer-arm heavy chain DNAH5, while inner dynein arms remain in place. That selective picture - outer arms gone, inner arms present - is what transmission electron microscopy reports as isolated outer dynein arm loss, and it is why the docking complex, rather than dynein assembly, is the level at which this disease acts. ODAD3 co-immunoprecipitates ODAD1, so the docking complex is understood to fail as a unit.\nClinically this produces conventional PCD: lifelong wet cough, recurrent upper and lower airway infection, chronic rhinosinusitis, otitis media, bronchiectasis, and - because the same axonemal machinery drives the embryonic node's motile monocilia - laterality defects, present in four of the five patients of the defining series. Fewer than twenty families have been reported.\nFertility in patients rests on two case reports. A woman was infertile after ten years of marriage, and a man had azoospermia on semen analysis; he declined testicular imaging and hormone testing, so whether sperm were not made or not transported is not known. No patient's sperm motility or sperm ultrastructure has been described.\nTwo things make this entity worth curating separately rather than as one more gene on the umbrella PCD entry, and both concern what happens outside the airway. The mouse null is perinatally lethal with communicating hydrocephalus, a phenotype that human ODAD3 patients do not have; and mouse work has followed the gene into spermatogenesis far enough to find a heterozygote effect - a gene-dosage claim with counselling implications that no human study has examined. Both are curated here with their translational limits stated explicitly rather than transferred to patients.",
     "pathophysiology": [
       "Biallelic ODAD3 Loss of Function",
       "Outer Dynein Arm Docking Complex Assembly Failure",
       "Absence of Outer Dynein Arms from the Axoneme",
-      "Motile Ciliary Beat Failure",
+      "Airway Ciliary Beat Failure",
       "Mucociliary Clearance Failure",
       "Chronic Airway Infection and Neutrophilic Inflammation",
       "Bronchiectasis and Airway Wall Destruction",
-      "Randomised Left-Right Body Asymmetry"
+      "Nodal Ciliary Immotility",
+      "Randomised Left-Right Body Asymmetry",
+      "Spermatid Flagellar Assembly Failure",
+      "Efferent Ductule Ciliary Immotility",
+      "Fallopian Tube Ciliary Immotility"
     ],
     "cell_types": [
-      "multiciliated respiratory epithelial cell"
+      "multiciliated respiratory epithelial cell",
+      "airway multiciliated cell",
+      "monociliated cell of the embryonic node",
+      "spermatid",
+      "multiciliated cell of the efferent ductule",
+      "fallopian tube multiciliated cell"
     ],
     "cell_type_ids": [
-      "CL:0005012"
+      "CL:0005012",
+      "CL:0002145",
+      "CL:0000064",
+      "CL:0000018",
+      "CL:4030007"
     ],
     "biological_processes": [
       "axonemal dynein complex assembly",
       "cilium movement",
+      "mucociliary clearance",
+      "nodal cilium movement",
       "determination of left/right symmetry",
-      "mucociliary clearance"
+      "sperm flagellum assembly",
+      "ciliary movement driving luminal fluid mixing"
     ],
     "phenotypes": [
       "Absent Outer Dynein Arms",
@@ -417862,9 +418326,10 @@ window.searchData = [
       "Situs Inversus",
       "Recurrent Otitis Media",
       "Nasal Polyposis",
+      "Nasal Congestion",
       "Neonatal Respiratory Distress",
+      "Azoospermia",
       "Male Infertility",
-      "Abnormal Sperm Motility",
       "Female Infertility"
     ],
     "phenotype_categories": [
@@ -417896,9 +418361,10 @@ window.searchData = [
       "HP:0001696",
       "HP:0000403",
       "HP:0100582",
+      "HP:0001742",
       "HP:0002643",
+      "HP:0000027",
       "HP:0003251",
-      "HP:0012206",
       "HP:0008222"
     ],
     "frequencies": [
@@ -417915,11 +418381,11 @@ window.searchData = [
     ],
     "source_file": "Primary_Ciliary_Dyskinesia_30.yaml",
     "page_url": "../pages/disorders/Primary_Ciliary_Dyskinesia_30.html",
-    "num_phenotypes": 16,
-    "num_pathophysiology": 8,
+    "num_phenotypes": 17,
+    "num_pathophysiology": 12,
     "num_genes": 1,
     "num_treatments": 0,
-    "causal_graph_edges": "28",
+    "causal_graph_edges": "43",
     "causal_graph_longest_path": "8"
   },
   {
@@ -417956,6 +418422,7 @@ window.searchData = [
       "Cilium movement",
       "Mucociliary clearance",
       "Nodal cilium movement in left-right asymmetry",
+      "Sperm axoneme assembly",
       "Flagellated sperm motility"
     ],
     "phenotypes": [
@@ -417967,6 +418434,7 @@ window.searchData = [
       "Conductive hearing impairment",
       "Situs inversus totalis",
       "Dextrocardia",
+      "Right aortic arch",
       "Female infertility",
       "Male infertility",
       "Reduced sperm motility"
@@ -417995,6 +418463,7 @@ window.searchData = [
       "HP:0000405",
       "HP:0001696",
       "HP:0001651",
+      "HP:0012020",
       "HP:0008222",
       "HP:0003251",
       "HP:0012207"
@@ -418012,11 +418481,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Primary_Ciliary_Dyskinesia_37.yaml",
     "page_url": "../pages/disorders/Primary_Ciliary_Dyskinesia_37.html",
-    "num_phenotypes": 11,
+    "num_phenotypes": 12,
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "24",
+    "causal_graph_edges": "25",
     "causal_graph_longest_path": "4"
   },
   {
@@ -418206,7 +418675,7 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "18",
+    "causal_graph_edges": "20",
     "causal_graph_longest_path": "5"
   },
   {
@@ -418241,6 +418710,7 @@ window.searchData = [
     ],
     "biological_processes": [
       "Inner dynein arm assembly",
+      "Sperm axoneme assembly",
       "Flagellated sperm motility",
       "Cilium movement",
       "Mucociliary clearance"
@@ -418250,6 +418720,7 @@ window.searchData = [
       "Reduced sperm motility",
       "Absent inner dynein arms in sperm flagella",
       "Multiple morphological abnormalities of the sperm flagella",
+      "Abnormal sperm mitochondrial sheath",
       "Chronic sinusitis",
       "Chronic bronchitis",
       "Bronchiectasis"
@@ -418270,6 +418741,7 @@ window.searchData = [
       "HP:0012207",
       "HP:0033524",
       "HP:0012868",
+      "HP:0012867",
       "HP:0011109",
       "HP:0004469",
       "HP:0002110"
@@ -418286,11 +418758,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Primary_Ciliary_Dyskinesia_50.yaml",
     "page_url": "../pages/disorders/Primary_Ciliary_Dyskinesia_50.html",
-    "num_phenotypes": 7,
+    "num_phenotypes": 8,
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "14",
+    "causal_graph_edges": "15",
     "causal_graph_longest_path": "5"
   },
   {
@@ -418307,18 +418779,22 @@ window.searchData = [
     "description": "Primary ciliary dyskinesia 7 (CILD7) is the form of primary ciliary dyskinesia (PCD) caused by biallelic loss-of-function variants in DNAH11. DNAH11 encodes a beta-type heavy chain of the axonemal outer dynein arm. In human respiratory cilia it is found only in the proximal part of the axoneme, where it defines the proximal (type 1) outer dynein arm; its paralogue DNAH9 occupies the distal part.\nThe hallmark of CILD7 is a ciliary ultrastructure that looks normal on standard transmission electron microscopy. Electron tomography and immunofluorescence show the real lesion: loss of DNAH11 and a partial reduction of outer dynein arm volume confined to the proximal cilium. The cilia are not immotile. They beat with a stiff, non-flexible, reduced-amplitude and often hyperkinetic (fast) pattern, and some patients have immotile cilia. Clearance fails all the same, giving chronic oto-sino-pulmonary disease and bronchiectasis. Neonatal respiratory distress is less common than in outer dynein arm defect PCD. The mouse orthologue is left-right dynein, mutated in the inversus viscerum (iv) mouse, and about half of patients have situs inversus.\nBecause standard electron microscopy is normal, diagnosis depends on nasal nitric oxide, high-speed video microscopy, immunofluorescence and genetic testing. DNAH11 is one of the most common PCD genes in patients of European ancestry.",
     "pathophysiology": [
       "Biallelic DNAH11 Loss of Function",
+      "Sperm Flagellar Outer Dynein Arm Loss and Axonemal Disorganization",
       "Proximal Outer Dynein Arm Defect with Normal Standard Ultrastructure",
       "Stiff Hyperkinetic Ciliary Beating with Reduced Bending",
       "Impaired Mucociliary Clearance",
       "Randomization of Left-Right Body Asymmetry"
     ],
     "cell_types": [
+      "sperm",
       "multiciliated respiratory epithelial cell"
     ],
     "cell_type_ids": [
+      "CL:0000019",
       "CL:0005012"
     ],
     "biological_processes": [
+      "sperm axoneme assembly",
       "cilium movement",
       "mucociliary clearance",
       "determination of left/right symmetry"
@@ -418334,17 +418810,23 @@ window.searchData = [
       "Bronchiectasis",
       "Decreased nasal nitric oxide",
       "Situs inversus totalis",
-      "Situs ambiguus"
+      "Situs ambiguus",
+      "Male infertility",
+      "Reduced progressive sperm motility",
+      "Coiled sperm flagella",
+      "Short sperm flagella"
     ],
     "phenotype_categories": [
       "Cellular",
       "Respiratory",
       "Otologic",
-      "Cardiovascular"
+      "Cardiovascular",
+      "Reproductive"
     ],
     "phenotype_hpo_categories": [
       "Cardiovascular",
       "Ear",
+      "Genitourinary",
       "Growth",
       "Head and Neck",
       "Immune",
@@ -418362,7 +418844,11 @@ window.searchData = [
       "HP:0002110",
       "HP:0033036",
       "HP:0001696",
-      "HP:0030853"
+      "HP:0030853",
+      "HP:0003251",
+      "HP:0034011",
+      "HP:0032560",
+      "HP:0032559"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -418373,17 +418859,18 @@ window.searchData = [
       "DNAH11"
     ],
     "treatments": [
+      "Intracytoplasmic Sperm Injection",
       "Airway Clearance and Chronic Infection Management"
     ],
     "environmental": [],
     "biochemical": [],
     "source_file": "Primary_Ciliary_Dyskinesia_7.yaml",
     "page_url": "../pages/disorders/Primary_Ciliary_Dyskinesia_7.html",
-    "num_phenotypes": 11,
-    "num_pathophysiology": 5,
+    "num_phenotypes": 15,
+    "num_pathophysiology": 6,
     "num_genes": 1,
-    "num_treatments": 1,
-    "causal_graph_edges": "20",
+    "num_treatments": 2,
+    "causal_graph_edges": "27",
     "causal_graph_longest_path": "5"
   },
   {
@@ -418397,34 +418884,44 @@ window.searchData = [
     "creation_date": "2026-08-29T06:00:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "Primary ciliary dyskinesia 9 (CILD9) is the form of PCD caused by biallelic loss-of-function variants in DNAI2, which encodes an intermediate chain of the axonemal outer dynein arm - the human counterpart of Chlamydomonas IC69. The outer dynein arms generate most of the sliding force between axonemal doublets, so losing an intermediate chain that the complex needs in order to assemble leaves a structurally complete cilium with no motor on it.\nTwo things about this gene distinguish it from its neighbours in the same pathway, and both come from the study that identified it. First, DNAI2 loss removes the outer-arm heavy chains DNAH5 *and* DNAH9 from the axoneme, so the defect covers the whole length of the cilium: outer dynein arms exist as proximal and distal complexes with different heavy-chain composition, and DNAI2 - like DNAH5, and unlike DNAI1 - is required for both. Second, DNAI2 is itself lost or mislocalised in patients with DNAH5 and DNAI1 mutations, which is what places it inside the assembly hierarchy rather than beside it.\nClinically this is ordinary PCD: neonatal respiratory distress, lifelong wet cough and nasal congestion, recurrent otitis and sinusitis, bronchiectasis, laterality defects in about half, and reduced male fertility. DNAI2 is a rare cause - the defining screen found mutations in only two of 105 further unrelated PCD families - and the entity has no published natural-history series of its own, so the prognostic statements here are borrowed from the outer-dynein-arm defect class and are labelled as such.",
+    "description": "Primary ciliary dyskinesia 9 (CILD9) is the form of PCD caused by biallelic loss-of-function variants in DNAI2, which encodes an intermediate chain of the axonemal outer dynein arm - the human counterpart of Chlamydomonas IC69. The outer dynein arms generate most of the sliding force between axonemal doublets, so losing an intermediate chain that the complex needs in order to assemble leaves a structurally complete cilium with no motor on it.\nTwo things about this gene distinguish it from its neighbours in the same pathway, and both come from the study that identified it. First, DNAI2 loss removes the outer-arm heavy chains DNAH5 *and* DNAH9 from the axoneme, so the defect covers the whole length of the cilium: outer dynein arms exist as proximal and distal complexes with different heavy-chain composition, and DNAI2 - like DNAH5, and unlike DNAI1 - is required for both. Second, DNAI2 is itself lost or mislocalised in patients with DNAH5 and DNAI1 mutations, which is what places it inside the assembly hierarchy rather than beside it.\nClinically this is ordinary PCD: neonatal respiratory distress, lifelong wet cough and nasal congestion, recurrent otitis and sinusitis, bronchiectasis and laterality defects. Fertility is the least documented part of the picture: infertility is reported in genotyped men, but no semen analysis, sperm ultrastructure or female fertility outcome has been published for a DNAI2 patient. DNAI2 is a rare cause - the defining screen found mutations in only two of 105 further unrelated PCD families - and the entity has no published natural-history series of its own, so the prognostic statements here are borrowed from the outer-dynein-arm defect class and are labelled as such.",
     "pathophysiology": [
       "Biallelic DNAI2 Loss of Function",
       "Outer Dynein Arm Assembly Failure",
       "Absence of Outer Dynein Arms from the Axoneme",
-      "Motile Ciliary Beat Failure",
+      "Airway Ciliary Beat Failure",
       "Mucociliary Clearance Failure",
       "Chronic Airway Infection and Progressive Airway Damage",
+      "Nodal Ciliary Immotility",
       "Randomised Left-Right Body Asymmetry",
       "Impaired Sperm Flagellar Propulsion"
     ],
     "cell_types": [
-      "multiciliated respiratory epithelial cell"
+      "multiciliated respiratory epithelial cell",
+      "airway multiciliated cell",
+      "monociliated cell of the embryonic node",
+      "spermatozoon"
     ],
     "cell_type_ids": [
-      "CL:0005012"
+      "CL:0005012",
+      "CL:0002145",
+      "CL:0000064",
+      "CL:0000019"
     ],
     "biological_processes": [
       "axonemal dynein complex assembly",
       "cilium movement",
       "mucociliary clearance",
       "inflammatory response",
-      "determination of left/right symmetry"
+      "nodal cilium movement",
+      "determination of left/right symmetry",
+      "flagellated sperm motility"
     ],
     "phenotypes": [
       "Absent Outer Dynein Arms",
       "Neonatal Respiratory Distress",
       "Chronic Productive Cough",
+      "Recurrent Pneumonia",
       "Bronchiectasis",
       "Recurrent Respiratory Infections",
       "Chronic Sinusitis",
@@ -418458,6 +418955,7 @@ window.searchData = [
       "HP:0012256",
       "HP:0002643",
       "HP:0031245",
+      "HP:0006532",
       "HP:0002110",
       "HP:0002205",
       "HP:0011109",
@@ -418484,11 +418982,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Primary_Ciliary_Dyskinesia_9.yaml",
     "page_url": "../pages/disorders/Primary_Ciliary_Dyskinesia_9.html",
-    "num_phenotypes": 12,
-    "num_pathophysiology": 8,
+    "num_phenotypes": 13,
+    "num_pathophysiology": 9,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "24",
+    "causal_graph_edges": "29",
     "causal_graph_longest_path": "7"
   },
   {
@@ -450744,16 +451242,21 @@ window.searchData = [
       "Spermatogenic arrest"
     ],
     "cell_types": [
+      "primary spermatocyte",
+      "primary oocyte",
       "germ cell",
       "oocyte",
       "spermatocyte"
     ],
     "cell_type_ids": [
+      "CL:0000656",
+      "CL:0000654",
       "CL:0000586",
       "CL:0000023",
       "CL:0000017"
     ],
     "biological_processes": [
+      "double-strand break repair via homologous recombination",
       "reciprocal meiotic recombination",
       "homologous chromosome pairing at meiosis",
       "meiotic cell cycle",
@@ -450770,7 +451273,8 @@ window.searchData = [
       "Secondary amenorrhea",
       "Elevated follicle-stimulating hormone",
       "Decreased anti-Mullerian hormone",
-      "Infertility"
+      "Female infertility",
+      "Male infertility"
     ],
     "phenotype_categories": [
       "Reproductive",
@@ -450790,7 +451294,8 @@ window.searchData = [
       "HP:0000869",
       "HP:0008232",
       "HP:0031103",
-      "HP:0000789"
+      "HP:0008222",
+      "HP:0003251"
     ],
     "frequencies": [],
     "genes": [
@@ -450807,11 +451312,11 @@ window.searchData = [
     ],
     "source_file": "SPATA22-related_gametogenic_failure.yaml",
     "page_url": "../pages/disorders/SPATA22-related_gametogenic_failure.html",
-    "num_phenotypes": 9,
+    "num_phenotypes": 10,
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "19",
+    "causal_graph_edges": "24",
     "causal_graph_longest_path": "6"
   },
   {
@@ -451963,6 +452468,7 @@ window.searchData = [
     "creation_date": "2026-06-07T00:00:00Z",
     "updated_date": null,
     "subtypes": [
+      "POF8",
       "SPGF61"
     ],
     "description": "STAG3-related gametogenic failure is a recessive meiotic disorder caused by biallelic loss-of-function variants in STAG3, the meiosis-specific stromal antigen (STAG) subunit of the cohesin ring. STAG3 is the only meiosis-specific cohesin subunit shared by all four meiosis-specific cohesin complexes, and its loss destabilizes the other meiotic cohesins, disrupting chromosome-axis formation, synaptonemal complex assembly between homologous chromosomes, and meiotic DNA repair. Germ cells consequently arrest in early meiotic prophase I and are eliminated by apoptosis, depleting the gamete pool in both sexes. The human spectrum is dyadic: biallelic STAG3 variants cause primary / premature ovarian insufficiency (premature ovarian failure 8) in 46,XX individuals and non-obstructive azoospermia from spermatogenic (meiotic) arrest in 46,XY individuals, including a single family in which a homozygous missense variant segregated with POI in a proband and NOA in her brother. The shared mechanistic theme is meiotic cohesin instability with prophase I arrest and germ-cell depletion.",
@@ -451973,11 +452479,15 @@ window.searchData = [
       "Spermatogenic arrest and non-obstructive azoospermia"
     ],
     "cell_types": [
+      "primary spermatocyte",
+      "primary oocyte",
       "germ cell",
       "oocyte",
       "spermatocyte"
     ],
     "cell_type_ids": [
+      "CL:0000656",
+      "CL:0000654",
       "CL:0000586",
       "CL:0000023",
       "CL:0000017"
@@ -451993,7 +452503,9 @@ window.searchData = [
       "Premature ovarian insufficiency",
       "Primary amenorrhea",
       "Non-obstructive azoospermia",
-      "Male infertility"
+      "Male infertility",
+      "Spermatocyte maturation arrest",
+      "Female infertility"
     ],
     "phenotype_categories": [
       "Reproductive"
@@ -452004,8 +452516,10 @@ window.searchData = [
     "phenotype_ids": [
       "HP:0008209",
       "HP:0000786",
-      "HP:0000027",
-      "HP:0003251"
+      "HP:0011961",
+      "HP:0003251",
+      "HP:0031039",
+      "HP:0008222"
     ],
     "frequencies": [],
     "genes": [
@@ -452019,11 +452533,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "STAG3-related_gametogenic_failure.yaml",
     "page_url": "../pages/disorders/STAG3-related_gametogenic_failure.html",
-    "num_phenotypes": 4,
+    "num_phenotypes": 6,
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "16",
+    "causal_graph_edges": "23",
     "causal_graph_longest_path": "5"
   },
   {
@@ -454240,7 +454754,7 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "19",
+    "causal_graph_edges": "21",
     "causal_graph_longest_path": "6"
   },
   {
@@ -454279,10 +454793,10 @@ window.searchData = [
     ],
     "phenotypes": [
       "Male Infertility",
-      "Azoospermia",
+      "Non-obstructive azoospermia",
       "Oligozoospermia",
       "Reduced Sperm Motility",
-      "Abnormal Spermatogenesis"
+      "Spermatocyte maturation arrest"
     ],
     "phenotype_categories": [
       "Reproductive"
@@ -454292,10 +454806,10 @@ window.searchData = [
     ],
     "phenotype_ids": [
       "HP:0003251",
-      "HP:0000027",
+      "HP:0011961",
       "HP:0000798",
       "HP:0012207",
-      "HP:0008669"
+      "HP:0031039"
     ],
     "frequencies": [],
     "genes": [
@@ -454332,7 +454846,7 @@ window.searchData = [
       "Synaptonemal complex axial/lateral element assembly failure",
       "Homologous chromosome synapsis failure",
       "Pachytene-stage meiotic arrest and germ-cell apoptosis",
-      "Non-obstructive azoospermia",
+      "Spermatogenic arrest and absent sperm output",
       "Female meiotic chromosome missegregation and oocyte aneuploidy (contested)"
     ],
     "cell_types": [
@@ -454355,9 +454869,9 @@ window.searchData = [
       "meiosis I"
     ],
     "phenotypes": [
-      "Azoospermia",
+      "Non-obstructive azoospermia",
       "Male infertility",
-      "Abnormal spermatogenesis"
+      "Spermatogenesis maturation arrest"
     ],
     "phenotype_categories": [
       "Reproductive"
@@ -454366,15 +454880,16 @@ window.searchData = [
       "Genitourinary"
     ],
     "phenotype_ids": [
-      "HP:0000027",
+      "HP:0011961",
       "HP:0003251",
-      "HP:0008669"
+      "HP:0031038"
     ],
     "frequencies": [
       "VERY_FREQUENT"
     ],
     "genes": [
-      "SYCP3"
+      "SYCP3",
+      "SYCP3 (recurrent pregnancy loss in women)"
     ],
     "treatments": [
       "Microdissection testicular sperm extraction (micro-TESE)",
@@ -454388,9 +454903,9 @@ window.searchData = [
     "page_url": "../pages/disorders/SYCP3-related_spermatogenic_failure.html",
     "num_phenotypes": 3,
     "num_pathophysiology": 5,
-    "num_genes": 1,
+    "num_genes": 2,
     "num_treatments": 2,
-    "causal_graph_edges": "13",
+    "causal_graph_edges": "12",
     "causal_graph_longest_path": "5"
   },
   {
@@ -472862,16 +473377,19 @@ window.searchData = [
       "Defective Manchette Organization During Spermiogenesis"
     ],
     "cell_types": [
+      "spermatid",
       "Sperm",
       "Spermatid"
     ],
     "cell_type_ids": [
-      "CL:0000019",
-      "CL:0000018"
+      "CL:0000018",
+      "CL:0000019"
     ],
     "biological_processes": [
       "Inner dynein arm assembly",
-      "Sperm axoneme assembly"
+      "sperm axoneme assembly",
+      "Sperm axoneme assembly",
+      "sperm flagellum assembly"
     ],
     "phenotypes": [
       "Male infertility",
@@ -472881,6 +473399,7 @@ window.searchData = [
       "Short sperm flagella",
       "Coiled sperm flagella",
       "Bent sperm flagella",
+      "Irregularly shaped sperm tail",
       "Abnormal sperm head morphology"
     ],
     "phenotype_categories": [
@@ -472897,6 +473416,7 @@ window.searchData = [
       "HP:0032559",
       "HP:0032560",
       "HP:0034811",
+      "HP:0033393",
       "HP:0012865"
     ],
     "frequencies": [],
@@ -472910,11 +473430,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Spermatogenic_Failure_100.yaml",
     "page_url": "../pages/disorders/Spermatogenic_Failure_100.html",
-    "num_phenotypes": 8,
+    "num_phenotypes": 9,
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "15",
+    "causal_graph_edges": "17",
     "causal_graph_longest_path": "5"
   },
   {
@@ -473010,15 +473530,18 @@ window.searchData = [
       "Multiple Morphological Abnormalities of the Sperm Flagella"
     ],
     "cell_types": [
+      "spermatid",
       "Sperm"
     ],
     "cell_type_ids": [
+      "CL:0000018",
       "CL:0000019"
     ],
     "biological_processes": [
       "inner dynein arm assembly",
-      "axoneme assembly",
-      "Sperm axoneme assembly"
+      "sperm axoneme assembly",
+      "Sperm axoneme assembly",
+      "sperm flagellum assembly"
     ],
     "phenotypes": [
       "Male infertility",
@@ -473026,7 +473549,8 @@ window.searchData = [
       "Coiled sperm flagella",
       "Absent sperm flagella",
       "Short sperm flagella",
-      "Bent sperm flagella"
+      "Bent sperm flagella",
+      "Irregularly shaped sperm tail"
     ],
     "phenotype_categories": [
       "Reproductive"
@@ -473040,7 +473564,8 @@ window.searchData = [
       "HP:0032560",
       "HP:0032558",
       "HP:0032559",
-      "HP:0034811"
+      "HP:0034811",
+      "HP:0033393"
     ],
     "frequencies": [],
     "genes": [
@@ -473053,11 +473578,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Spermatogenic_Failure_18.yaml",
     "page_url": "../pages/disorders/Spermatogenic_Failure_18.html",
-    "num_phenotypes": 6,
+    "num_phenotypes": 7,
     "num_pathophysiology": 3,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "12",
+    "causal_graph_edges": "13",
     "causal_graph_longest_path": "4"
   },
   {
@@ -473082,6 +473607,7 @@ window.searchData = [
       "Airway Motile Cilia Dysfunction"
     ],
     "cell_types": [
+      "spermatid",
       "Spermatid",
       "Sperm"
     ],
@@ -473174,9 +473700,11 @@ window.searchData = [
       "Multiple Morphological Abnormalities of the Sperm Flagella"
     ],
     "cell_types": [
+      "spermatid",
       "Sperm"
     ],
     "cell_type_ids": [
+      "CL:0000018",
       "CL:0000019"
     ],
     "biological_processes": [
@@ -473335,7 +473863,9 @@ window.searchData = [
     ],
     "biological_processes": [
       "Sperm flagellum assembly",
-      "Flagellated sperm motility"
+      "sperm axoneme assembly",
+      "Flagellated sperm motility",
+      "sperm flagellum assembly"
     ],
     "phenotypes": [
       "Male infertility",
@@ -473417,6 +473947,7 @@ window.searchData = [
     ],
     "biological_processes": [
       "sperm flagellum assembly",
+      "spermatid development",
       "sperm mitochondrial sheath assembly"
     ],
     "phenotypes": [
@@ -473645,6 +474176,7 @@ window.searchData = [
       "Multiple Morphological Abnormalities of the Sperm Flagella"
     ],
     "cell_types": [
+      "spermatid",
       "Spermatid",
       "Sperm"
     ],
@@ -473656,6 +474188,7 @@ window.searchData = [
       "Radial spoke assembly",
       "Axoneme assembly",
       "Sperm mitochondrial sheath assembly",
+      "sperm axoneme assembly",
       "Sperm flagellum assembly",
       "Flagellated sperm motility"
     ],
@@ -473794,9 +474327,11 @@ window.searchData = [
       "Airway Motile Cilia Dysfunction"
     ],
     "cell_types": [
+      "spermatid",
       "sperm"
     ],
     "cell_type_ids": [
+      "CL:0000018",
       "CL:0000019"
     ],
     "biological_processes": [
@@ -473889,7 +474424,7 @@ window.searchData = [
     "creation_date": "2026-10-14T00:00:00Z",
     "updated_date": null,
     "subtypes": [],
-    "description": "Spermatogenic failure 39 (SPGF39) is autosomal recessive male infertility caused by biallelic variants in DNAH17, which encodes a beta-type heavy chain of the axonemal outer dynein arm (ODA). DNAH17 is a sperm-specific ODA heavy chain: with DNAH8 it forms the ODA of the sperm flagellum, whereas respiratory cilia use DNAH5 with DNAH9 or DNAH11 and contain no DNAH17. Loss of DNAH17 therefore removes the ODA, and DNAH8 with it, from sperm while sparing motile cilia, and affected men have no respiratory disease.\nMost patients, especially those with truncating alleles, have asthenoteratozoospermia with multiple morphological abnormalities of the sperm flagella (MMAF): short, coiled, absent and irregular-caliber flagella, often with mitochondrial sheath and sperm head defects. Electron microscopy shows missing ODAs, frequent loss of peripheral microtubule doublets 4-7 and, with null alleles, a completely disorganized axoneme. A homozygous missense variant in one family caused asthenozoospermia with normal sperm morphology instead, through loss of doublets 4-7 during epididymal storage. Fertility can be achieved by intracytoplasmic sperm injection (ICSI), but fertilization failure is common, and ICSI combined with assisted oocyte activation has given better results.",
+    "description": "Spermatogenic failure 39 (SPGF39) is autosomal recessive male infertility caused by biallelic variants in DNAH17, which encodes a beta-type heavy chain of the axonemal outer dynein arm (ODA). DNAH17 is a sperm-specific ODA heavy chain: with DNAH8 it forms the ODA of the sperm flagellum, whereas respiratory cilia use DNAH5 with DNAH9 or DNAH11 and contain no DNAH17. Loss of DNAH17 therefore removes the ODA, and DNAH8 with it, from sperm while sparing motile cilia. Reported men had no symptoms of primary ciliary dyskinesia; the absence rests on clinical history, and airway cilia were examined only in healthy controls.\nMost patients, especially those with truncating alleles, have asthenoteratozoospermia with multiple morphological abnormalities of the sperm flagella (MMAF): short, coiled, absent and irregular-caliber flagella, often with mitochondrial sheath and sperm head defects. Electron microscopy shows missing ODAs, frequent loss of peripheral microtubule doublets 4-7 and, with null alleles, a completely disorganized axoneme. A homozygous missense variant in one family caused asthenozoospermia with normal sperm morphology instead, through loss of doublets 4-7 during epididymal storage. Fertility can be achieved by intracytoplasmic sperm injection (ICSI), but fertilization failure is common, and ICSI combined with assisted oocyte activation has given better results.",
     "pathophysiology": [
       "Loss of the DNAH17 Outer-Arm Dynein Heavy Chain",
       "Hypomorphic DNAH17 p.C1803Y Missense Allele",
@@ -473899,12 +474434,13 @@ window.searchData = [
       "Multiple Morphological Abnormalities of the Sperm Flagella"
     ],
     "cell_types": [
+      "spermatid",
       "Sperm",
       "Spermatid"
     ],
     "cell_type_ids": [
-      "CL:0000019",
-      "CL:0000018"
+      "CL:0000018",
+      "CL:0000019"
     ],
     "biological_processes": [
       "Outer dynein arm assembly",
@@ -473976,18 +474512,21 @@ window.searchData = [
       "Multiple Morphological Abnormalities of the Sperm Flagella"
     ],
     "cell_types": [
+      "spermatid",
       "Sperm",
       "Spermatid"
     ],
     "cell_type_ids": [
-      "CL:0000019",
-      "CL:0000018"
+      "CL:0000018",
+      "CL:0000019"
     ],
     "biological_processes": [
       "Axonemal central apparatus assembly",
       "Sperm flagellum assembly",
       "Sperm mitochondrial sheath assembly",
-      "Acrosome assembly"
+      "sperm axoneme assembly",
+      "Acrosome assembly",
+      "sperm flagellum assembly"
     ],
     "phenotypes": [
       "Male infertility",
@@ -474044,7 +474583,7 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "21",
+    "causal_graph_edges": "22",
     "causal_graph_longest_path": "5"
   },
   {
@@ -474074,7 +474613,8 @@ window.searchData = [
     ],
     "biological_processes": [
       "Sperm flagellum assembly",
-      "flagellated sperm motility"
+      "flagellated sperm motility",
+      "sperm flagellum assembly"
     ],
     "phenotypes": [
       "Male infertility",
@@ -474132,8 +474672,7 @@ window.searchData = [
       "SPEF2 Loss of Function",
       "Impaired Manchette and Intraflagellar Cargo Transport",
       "Sperm Flagellar Central Pair Apparatus Failure",
-      "Multiple Morphological Abnormalities of the Sperm Flagella",
-      "Male Infertility"
+      "Multiple Morphological Abnormalities of the Sperm Flagella"
     ],
     "cell_types": [
       "spermatid",
@@ -474146,7 +474685,8 @@ window.searchData = [
     "biological_processes": [
       "intraciliary transport",
       "sperm axoneme assembly",
-      "cilium movement"
+      "cilium movement",
+      "sperm flagellum assembly"
     ],
     "phenotypes": [
       "Male Infertility",
@@ -474181,7 +474721,7 @@ window.searchData = [
     "source_file": "Spermatogenic_Failure_43.yaml",
     "page_url": "../pages/disorders/Spermatogenic_failure_43.html",
     "num_phenotypes": 5,
-    "num_pathophysiology": 5,
+    "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 2,
     "causal_graph_edges": "13",
@@ -474218,8 +474758,10 @@ window.searchData = [
     ],
     "biological_processes": [
       "Inner dynein arm assembly",
+      "sperm axoneme assembly",
       "Spermatid development",
-      "Sperm axoneme assembly"
+      "Sperm axoneme assembly",
+      "sperm flagellum assembly"
     ],
     "phenotypes": [
       "Male infertility",
@@ -474284,13 +474826,16 @@ window.searchData = [
     ],
     "cell_types": [
       "sperm",
+      "spermatid",
       "Sperm"
     ],
     "cell_type_ids": [
-      "CL:0000019"
+      "CL:0000019",
+      "CL:0000018"
     ],
     "biological_processes": [
       "Outer dynein arm assembly",
+      "sperm axoneme assembly",
       "Sperm flagellum assembly",
       "flagellated sperm motility"
     ],
@@ -474510,6 +475055,7 @@ window.searchData = [
     "biological_processes": [
       "sperm flagellum assembly",
       "Sperm flagellum assembly",
+      "sperm axoneme assembly",
       "Sperm mitochondrial sheath assembly",
       "flagellated sperm motility"
     ],
@@ -474571,13 +475117,16 @@ window.searchData = [
       "Multiple Morphological Abnormalities of the Sperm Flagella"
     ],
     "cell_types": [
+      "spermatid",
       "Sperm"
     ],
     "cell_type_ids": [
+      "CL:0000018",
       "CL:0000019"
     ],
     "biological_processes": [
       "Radial spoke assembly",
+      "sperm axoneme assembly",
       "Sperm flagellum assembly"
     ],
     "phenotypes": [
@@ -474648,8 +475197,10 @@ window.searchData = [
     ],
     "biological_processes": [
       "Inner dynein arm assembly",
+      "sperm axoneme assembly",
       "Intramanchette transport",
-      "Sperm axoneme assembly"
+      "Sperm axoneme assembly",
+      "sperm flagellum assembly"
     ],
     "phenotypes": [
       "Male infertility",
@@ -474730,7 +475281,8 @@ window.searchData = [
       "Macrozoospermia",
       "Reduced progressive sperm motility",
       "Decreased testicular size",
-      "Teratozoospermia"
+      "Teratozoospermia",
+      "Male infertility"
     ],
     "phenotype_categories": [
       "Reproductive"
@@ -474744,7 +475296,8 @@ window.searchData = [
       "HP:0025437",
       "HP:0034011",
       "HP:0008734",
-      "HP:0012864"
+      "HP:0012864",
+      "HP:0003251"
     ],
     "frequencies": [],
     "genes": [
@@ -474758,12 +475311,12 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Spermatogenic_Failure_64.yaml",
     "page_url": "../pages/disorders/Spermatogenic_Failure_64.html",
-    "num_phenotypes": 6,
+    "num_phenotypes": 7,
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "9",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "14",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Spermatogenic Failure 67",
@@ -474914,7 +475467,8 @@ window.searchData = [
     ],
     "biological_processes": [
       "intraciliary retrograde transport",
-      "sperm flagellum assembly"
+      "sperm flagellum assembly",
+      "sperm axoneme assembly"
     ],
     "phenotypes": [
       "Male infertility",
@@ -474980,6 +475534,7 @@ window.searchData = [
     ],
     "biological_processes": [
       "Radial spoke assembly",
+      "sperm axoneme assembly",
       "Sperm flagellum assembly"
     ],
     "phenotypes": [
@@ -475122,10 +475677,12 @@ window.searchData = [
     ],
     "cell_types": [
       "sperm",
+      "spermatid",
       "Sperm"
     ],
     "cell_type_ids": [
-      "CL:0000019"
+      "CL:0000019",
+      "CL:0000018"
     ],
     "biological_processes": [
       "Inner dynein arm assembly",
@@ -475194,18 +475751,20 @@ window.searchData = [
     "pathophysiology": [
       "CFAP54 Loss of Function",
       "Flagellar Axoneme Disorganisation and Assembly Protein Depletion",
-      "Multiple Morphological Abnormalities of the Sperm Flagella",
-      "Male Infertility"
+      "Multiple Morphological Abnormalities of the Sperm Flagella"
     ],
     "cell_types": [
+      "spermatid",
       "Sperm"
     ],
     "cell_type_ids": [
+      "CL:0000018",
       "CL:0000019"
     ],
     "biological_processes": [
       "sperm axoneme assembly",
-      "cilium movement"
+      "cilium movement",
+      "sperm flagellum assembly"
     ],
     "phenotypes": [
       "Male Infertility",
@@ -475239,7 +475798,7 @@ window.searchData = [
     "source_file": "Spermatogenic_Failure_98.yaml",
     "page_url": "../pages/disorders/Spermatogenic_failure_98.html",
     "num_phenotypes": 5,
-    "num_pathophysiology": 4,
+    "num_pathophysiology": 3,
     "num_genes": 1,
     "num_treatments": 1,
     "causal_graph_edges": "12",
@@ -475264,10 +475823,12 @@ window.searchData = [
       "Multiple Morphological Abnormalities of the Sperm Flagella"
     ],
     "cell_types": [
-      "Sperm"
+      "Sperm",
+      "spermatid"
     ],
     "cell_type_ids": [
-      "CL:0000019"
+      "CL:0000019",
+      "CL:0000018"
     ],
     "biological_processes": [
       "Axonemal central apparatus assembly",
@@ -475281,7 +475842,8 @@ window.searchData = [
       "Coiled sperm flagella",
       "Irregularly shaped sperm tail",
       "Abnormal sperm axoneme morphology",
-      "Abnormal sperm head morphology"
+      "Abnormal sperm head morphology",
+      "Oligozoospermia"
     ],
     "phenotype_categories": [
       "Reproductive"
@@ -475297,7 +475859,8 @@ window.searchData = [
       "HP:0032560",
       "HP:0033393",
       "HP:0033524",
-      "HP:0012865"
+      "HP:0012865",
+      "HP:0000798"
     ],
     "frequencies": [],
     "genes": [
@@ -475311,11 +475874,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Spermatogenic_Failure_X-linked_3.yaml",
     "page_url": "../pages/disorders/Spermatogenic_Failure_X-linked_3.html",
-    "num_phenotypes": 8,
+    "num_phenotypes": 9,
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "17",
+    "causal_graph_edges": "18",
     "causal_graph_longest_path": "4"
   },
   {
@@ -475419,7 +475982,8 @@ window.searchData = [
       "Non-Obstructive Azoospermia",
       "Decreased Testicular Size",
       "Elevated Follicle-Stimulating Hormone",
-      "Leydig Cell Neoplasm"
+      "Leydig Cell Neoplasm",
+      "Spermatogonial maturation arrest"
     ],
     "phenotype_categories": [
       "Reproductive",
@@ -475437,7 +476001,8 @@ window.searchData = [
       "HP:0011961",
       "HP:0008734",
       "HP:0008232",
-      "HP:0100618"
+      "HP:0100618",
+      "HP:4000187"
     ],
     "frequencies": [],
     "genes": [
@@ -475450,11 +476015,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Spermatogenic_Failure_X-linked_9.yaml",
     "page_url": "../pages/disorders/RBBP7-Related_X-linked_Spermatogenic_Maturation_Arrest.html",
-    "num_phenotypes": 5,
+    "num_phenotypes": 6,
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "15",
+    "causal_graph_edges": "16",
     "causal_graph_longest_path": "7"
   },
   {
@@ -491481,10 +492046,12 @@ window.searchData = [
       "Spermatogenic Arrest at Meiosis I"
     ],
     "cell_types": [
-      "spermatocyte"
+      "spermatocyte",
+      "primary spermatocyte"
     ],
     "cell_type_ids": [
-      "CL:0000017"
+      "CL:0000017",
+      "CL:0000656"
     ],
     "biological_processes": [
       "synapsis",
@@ -491506,7 +492073,7 @@ window.searchData = [
       "Genitourinary"
     ],
     "phenotype_ids": [
-      "HP:0000027",
+      "HP:0011961",
       "HP:0003251",
       "HP:0031038"
     ],
@@ -491526,7 +492093,7 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "12",
+    "causal_graph_edges": "13",
     "causal_graph_longest_path": "7"
   },
   {
@@ -495873,7 +496440,7 @@ window.searchData = [
     "num_pathophysiology": 10,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "42",
+    "causal_graph_edges": "43",
     "causal_graph_longest_path": "6"
   },
   {
@@ -496538,7 +497105,9 @@ window.searchData = [
       "Th1 and Th17 Effector T Cell Expansion",
       "Granulomatous Vascular Inflammation",
       "Cytotoxic Lymphocyte-Mediated Vascular Cell Injury",
+      "ETS2-Driven Inflammatory Macrophage Programme",
       "Interleukin-6 Overproduction and Receptor Signaling",
+      "IL-6-Driven Vascular Smooth Muscle Cell Senescence",
       "Systemic Acute-Phase Response",
       "Adventitial Fibroblast Activation and Fibrosis",
       "Vascular Remodeling and Stenosis"
@@ -496557,6 +497126,7 @@ window.searchData = [
       "Gamma-delta T cell",
       "Natural killer cell",
       "Cytotoxic T cell",
+      "Aortic smooth muscle cell",
       "Aortic adventitial fibroblast",
       "Myofibroblast"
     ],
@@ -496574,6 +497144,7 @@ window.searchData = [
       "CL:0000798",
       "CL:0000623",
       "CL:0000910",
+      "CL:0002539",
       "CL:0002547",
       "CL:0000186"
     ],
@@ -496593,6 +497164,7 @@ window.searchData = [
       "NK cell mediated cytotoxicity",
       "Interleukin-6 production",
       "Interleukin-6 signaling",
+      "Cellular senescence",
       "Acute-phase response",
       "Fibroblast activation",
       "Collagen biosynthesis",
@@ -496742,7 +497314,8 @@ window.searchData = [
       "HLA-B*52:01 Susceptibility Allele",
       "IL12B Susceptibility Locus",
       "MLX Susceptibility Locus",
-      "IL6 Susceptibility Locus"
+      "IL6 Susceptibility Locus",
+      "chr21q22 Susceptibility Locus (ETS2)"
     ],
     "treatments": [
       "Glucocorticoids",
@@ -496773,10 +497346,10 @@ window.searchData = [
     "source_file": "Takayasu_Arteritis.yaml",
     "page_url": "../pages/disorders/Takayasu_Arteritis.html",
     "num_phenotypes": 52,
-    "num_pathophysiology": 13,
-    "num_genes": 4,
+    "num_pathophysiology": 15,
+    "num_genes": 5,
     "num_treatments": 15,
-    "causal_graph_edges": "61",
+    "causal_graph_edges": "62",
     "causal_graph_longest_path": "9"
   },
   {
@@ -499508,6 +500081,7 @@ window.searchData = [
       "Cryptorchidism",
       "Hypospadias",
       "Oligozoospermia",
+      "Azoospermia",
       "Male infertility",
       "Testicular neoplasm"
     ],
@@ -499520,6 +500094,7 @@ window.searchData = [
       "HP:0000028",
       "HP:0000047",
       "HP:0000798",
+      "HP:0000027",
       "HP:0003251",
       "HP:0010788"
     ],
@@ -499528,7 +500103,9 @@ window.searchData = [
       "AR partial loss-of-function variant",
       "Common testicular germ cell tumour risk variants"
     ],
-    "treatments": [],
+    "treatments": [
+      "Orchidopexy"
+    ],
     "environmental": [
       "Prenatal phthalate exposure",
       "Maternal paracetamol and mild analgesic use",
@@ -499537,11 +500114,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Testicular_Dysgenesis_Syndrome.yaml",
     "page_url": "../pages/disorders/Testicular_Dysgenesis_Syndrome.html",
-    "num_phenotypes": 5,
+    "num_phenotypes": 6,
     "num_pathophysiology": 11,
     "num_genes": 2,
-    "num_treatments": 0,
-    "causal_graph_edges": "25",
+    "num_treatments": 1,
+    "causal_graph_edges": "32",
     "causal_graph_longest_path": "5"
   },
   {
@@ -508805,15 +509382,18 @@ window.searchData = [
     "cell_types": [
       "epithelioid macrophage",
       "Langhans giant cell",
-      "lymphocyte"
+      "lymphocyte",
+      "sperm"
     ],
     "cell_type_ids": [
       "CL:0002150",
       "CL:0000647",
-      "CL:0000542"
+      "CL:0000542",
+      "CL:0000019"
     ],
     "biological_processes": [
-      "granuloma formation"
+      "granuloma formation",
+      "sperm transport through the excurrent ducts"
     ],
     "phenotypes": [
       "Epididymitis",
@@ -509604,6 +510184,7 @@ window.searchData = [
       "Cubitus Valgus",
       "Madelung Deformity",
       "Gonadal Dysgenesis with Streak Ovaries",
+      "Premature ovarian insufficiency",
       "Hypergonadotropic Hypogonadism and Delayed Puberty",
       "Infertility",
       "Webbed Neck",
@@ -509650,6 +510231,7 @@ window.searchData = [
       "HP:0002967",
       "HP:0003067",
       "HP:0000133",
+      "HP:0008209",
       "HP:0000815",
       "HP:0000789",
       "HP:0000465",
@@ -509693,11 +510275,11 @@ window.searchData = [
     ],
     "source_file": "Turner_Syndrome.yaml",
     "page_url": "../pages/disorders/Turner_Syndrome.html",
-    "num_phenotypes": 20,
+    "num_phenotypes": 21,
     "num_pathophysiology": 16,
     "num_genes": 1,
     "num_treatments": 8,
-    "causal_graph_edges": "45",
+    "causal_graph_edges": "46",
     "causal_graph_longest_path": "7"
   },
   {
@@ -527473,7 +528055,7 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 7,
-    "causal_graph_edges": "23",
+    "causal_graph_edges": "24",
     "causal_graph_longest_path": "4"
   },
   {
@@ -531741,16 +532323,19 @@ window.searchData = [
     ],
     "cell_types": [
       "respiratory tract multiciliated cell",
-      "epididymis secretory cell"
+      "epididymis secretory cell",
+      "sperm"
     ],
     "cell_type_ids": [
       "CL:4030034",
-      "CL:1001590"
+      "CL:1001590",
+      "CL:0000019"
     ],
     "biological_processes": [
       "cilium movement",
       "mucus secretion",
-      "mucociliary clearance"
+      "mucociliary clearance",
+      "sperm transport through the excurrent ducts"
     ],
     "phenotypes": [
       "Obstructive azoospermia",
@@ -531806,7 +532391,7 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 2,
     "num_treatments": 4,
-    "causal_graph_edges": "17",
+    "causal_graph_edges": "22",
     "causal_graph_longest_path": "4"
   },
   {
@@ -532380,7 +532965,7 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 0,
-    "causal_graph_edges": "17",
+    "causal_graph_edges": "19",
     "causal_graph_longest_path": "7"
   },
   {
@@ -534839,19 +535424,19 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4780,
-  "total_subtypes": 5828,
-  "total_disorders_and_subtypes": 10608,
-  "total_unique_evidence_sources": 73199,
-  "total_unique_publications": 68176,
+  "total_disorder_pages": 4782,
+  "total_subtypes": 5829,
+  "total_disorders_and_subtypes": 10611,
+  "total_unique_evidence_sources": 73387,
+  "total_unique_publications": 68361,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 327,
-  "total_pathographs": 4776,
-  "total_unique_pathological_events": 31048,
-  "total_modules": 247,
-  "total_research_reports": 4875,
+  "total_pathographs": 4778,
+  "total_unique_pathological_events": 31097,
+  "total_modules": 253,
+  "total_research_reports": 4878,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 286
+  "total_groupings": 290
 };
 window.dispatchEvent(new Event('searchDataReady'));
