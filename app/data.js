@@ -565,6 +565,87 @@ window.searchData = [
     "causal_graph_longest_path": "7"
   },
   {
+    "name": "17q11.2 Microduplication Syndrome",
+    "disease_id": "MONDO:0015350",
+    "category": "Genetic",
+    "parents": [
+      "hereditary disease",
+      "chromosomal disorder"
+    ],
+    "creation_date": "2026-12-20T00:00:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "A copy-number gain at 17q11.2 spanning NF1 and its flanking genes, reciprocal to the well-characterized NF1 microdeletion. The only systematic synthesis of the literature concludes that it does not define a distinct syndrome and is best read as a moderate-penetrance susceptibility variant for neurodevelopmental disorders. Developmental delay, intellectual disability or learning difficulties and autism spectrum disorder are the features reported most often, with growth findings that partly mirror the deletion phenotype and dysmorphic features that are variable rather than recognizable. The classic NF1 tumour and skin features are largely absent. Clinically unaffected carriers are documented, and published penetrance estimates for neurodevelopmental disorders disagree by a factor of two to three.",
+    "pathophysiology": [
+      "Increased Dosage of the 17q11.2 Region"
+    ],
+    "cell_types": [],
+    "cell_type_ids": [],
+    "biological_processes": [],
+    "phenotypes": [
+      "Global developmental delay",
+      "Intellectual disability",
+      "Autism",
+      "Seizure",
+      "Short stature",
+      "Tall stature",
+      "Microcephaly",
+      "Macrocephaly",
+      "Obesity",
+      "Abnormal facial shape",
+      "Alopecia of scalp",
+      "Enamel hypoplasia"
+    ],
+    "phenotype_categories": [
+      "Neurologic",
+      "Cognitive",
+      "Behavioral",
+      "Growth",
+      "Craniofacial",
+      "Integument"
+    ],
+    "phenotype_hpo_categories": [
+      "Growth",
+      "Head and Neck",
+      "Integument",
+      "Musculoskeletal",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0001263",
+      "HP:0001249",
+      "HP:0000717",
+      "HP:0001250",
+      "HP:0004322",
+      "HP:0000098",
+      "HP:0000252",
+      "HP:0000256",
+      "HP:0001513",
+      "HP:0001999",
+      "HP:0002293",
+      "HP:0006297"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL"
+    ],
+    "genes": [
+      "17q11.2 duplication encompassing NF1 and flanking genes"
+    ],
+    "treatments": [],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "17q11.2_Microduplication_Syndrome.yaml",
+    "page_url": "../pages/disorders/17q11.2_Microduplication_Syndrome.html",
+    "num_phenotypes": 12,
+    "num_pathophysiology": 1,
+    "num_genes": 1,
+    "num_treatments": 0,
+    "causal_graph_edges": "3",
+    "causal_graph_longest_path": "1"
+  },
+  {
     "name": "2-Aminoadipic 2-Oxoadipic Aciduria",
     "disease_id": "MONDO:0008774",
     "category": "Mendelian",
@@ -218893,6 +218974,9 @@ window.searchData = [
       "Hepatic protein hyperglutarylation",
       "Glutarylation-dependent CPS1 inhibition",
       "Brain accumulation of GA1 catabolites",
+      "Cerebral protein hyperglutarylation",
+      "Glutarylation-dependent glutamate dehydrogenase inhibition",
+      "Ferroptotic lipid peroxidation",
       "Astrocyte oxidative stress",
       "Impaired cerebral energy metabolism",
       "Neuroinflammatory activation",
@@ -218915,6 +218999,9 @@ window.searchData = [
       "cellular amino acid catabolic process",
       "proteinogenic amino acid catabolic process",
       "protein glutarylation",
+      "glutamate metabolic process",
+      "ferroptosis",
+      "lipid oxidation",
       "response to oxidative stress",
       "inflammatory response"
     ],
@@ -218986,11 +219073,11 @@ window.searchData = [
     "source_file": "Glutaryl-CoA_Dehydrogenase_Deficiency.yaml",
     "page_url": "../pages/disorders/Glutaryl-CoA_Dehydrogenase_Deficiency.html",
     "num_phenotypes": 13,
-    "num_pathophysiology": 17,
+    "num_pathophysiology": 20,
     "num_genes": 1,
     "num_treatments": 10,
-    "causal_graph_edges": "63",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "67",
+    "causal_graph_longest_path": "9"
   },
   {
     "name": "Glutathione Reductase Deficiency",
@@ -538505,17 +538592,17 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4797,
+  "total_disorder_pages": 4798,
   "total_subtypes": 5874,
-  "total_disorders_and_subtypes": 10671,
-  "total_unique_evidence_sources": 73974,
-  "total_unique_publications": 68917,
+  "total_disorders_and_subtypes": 10672,
+  "total_unique_evidence_sources": 73980,
+  "total_unique_publications": 68923,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 328,
-  "total_pathographs": 4793,
-  "total_unique_pathological_events": 31159,
+  "total_pathographs": 4794,
+  "total_unique_pathological_events": 31163,
   "total_modules": 258,
-  "total_research_reports": 4883,
+  "total_research_reports": 4884,
   "total_classifications": 21,
   "total_comorbidities": 58,
   "total_groupings": 291
