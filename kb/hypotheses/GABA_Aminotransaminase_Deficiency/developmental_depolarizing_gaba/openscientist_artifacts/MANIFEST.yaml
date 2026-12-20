@@ -1,0 +1,328 @@
+# OpenScientist provider artifact bundle
+schema_version: 1
+bundle_id: openscientist/GABA_Aminotransaminase_Deficiency/developmental_depolarizing_gaba
+generated: 2026-11-28
+generator: OpenScientist autonomous discovery agent, 5-iteration mechanistic hypothesis search
+
+target:
+  disease: GABA Aminotransaminase Deficiency
+  disease_category: Mendelian
+  gene: ABAT
+  omim: 613163
+  hypothesis_group_id: developmental_depolarizing_gaba
+  hypothesis_label: Depolarizing GABA in the Immature Brain
+  status_in_kb: ALTERNATIVE
+
+status_flags:
+  data_source_accessed: true
+  analysis_executed: true
+  fallback_occurred: true
+  fallback_detail: >
+    The first-choice developmental transcriptome, EBI Expression Atlas E-MTAB-6814, returned HTTP 404
+    on both its TPM and experiment-design endpoints on 2026-11-28. The run fell back to the BrainSpan
+    Atlas. The fallback is reported, not silent; see inputs/external_inputs.yaml and
+    code/02_failed_source_emtab6814_and_brainspan_fetch.py.
+  disease_tissue_analysed: false
+  disease_tissue_detail: >
+    No ABAT-deficient human or animal tissue was available in any accessed source. Every computed claim
+    rests on neurotypical control brain and is therefore a test of the hypothesis's preconditions and
+    of ABAT's normal developmental and module context, never a direct measurement of the disease state.
+  controlled_or_patient_level_data_included: false
+  credentials_or_signed_urls_included: false
+  large_raw_downloads_included: false
+  replay_verified: true
+  prior_negative_corrected: true
+  prior_negative_detail: >
+    Analysis A6 reported a literature-level negative for an Abat-null animal model. A7 queried IMPC
+    directly on 2026-11-28 and found the line. The earlier claim is superseded, not quietly dropped.
+  replay_scope: partial
+
+external_inputs_not_bundled:
+  manifest: inputs/external_inputs.yaml
+  entries:
+  - id: brainspan_rnaseq_gencode_v10_rpkm
+    uri: https://www.brainspan.org/api/v2/well_known_file_download/267666525
+    retrieval_date: 2026-11-28
+    bytes: 62218535
+    md5: a35f79af580e4bde5bdfa00e6482885f
+    sha256: c0e7293bcffde300272b56643ac17706268f4d4617eb5975f3fe8e2dd38b3b66
+    reason_excluded: large recoverable raw download
+    extracted_member_expression_matrix_sha256: e8d98aa02874f6b12fe7e071f4f88435b88256b6e5c4ba1d799e7b82aad28ee2
+
+analyses:
+  - id: A1_developmental_trajectories
+    question: Does the prenatal window the hypothesis requires exist, and is ABAT expressed in it?
+    input: brainspan_rnaseq_gencode_v10_rpkm (524 samples, 42 donors, 8 pcw to 40 yrs)
+    method: >
+      log2(RPKM+1); prenatal defined as post-conceptional days < 280; Mann-Whitney U with Cohen's d,
+      and Spearman correlation against log10 post-conceptional days.
+    code: code/04_developmental_trajectories.py
+    outputs: [tables/brainspan_neocortex_by_age.csv, figures/fig1_developmental_trajectories.png]
+    outcome: succeeded
+    headline: >
+      ABAT exceeds 10 RPKM in 99.1 percent of prenatal samples. Neocortex 27.19 prenatal vs 52.39
+      postnatal RPKM, p=2.88e-41, d=+1.99, rho=+0.708 vs age. SLC12A5/KCC2 rises 9.37-fold
+      (p=5.49e-46), NKCC1/KCC2 ratio falls from 0.80 to 0.33 (rho=-0.609), GABRA2/GABRA1 falls from
+      12.58 at 9 pcw to 0.08 in adult (rho=-0.868, p=1.00e-111).
+    limitation: >
+      Transcript abundance is a poor proxy for KCC2 transport capacity. The mRNA ratio crosses 1 at
+      12 pcw, far earlier than any functional chloride switch, so this analysis establishes that the
+      transcriptional substrate exists and cannot date the functional switch.
+
+  - id: A2_spatial_prediction_test
+    question: Do brain regions with the least mature chloride handling also carry the greatest GABA load?
+    input: same
+    method: age-adjusted partial Spearman (OLS residualisation on log10 post-conceptional days)
+    code: code/06_spatial_prediction_test.py
+    outputs: [tables/brainspan_regional_summary.csv, tables/prenatal_regional_mismatch.csv, figures/fig2_regional_prenatal_mismatch.png]
+    outcome: succeeded
+    headline: >
+      ABAT vs NKCC1/KCC2 rho=+0.048, p=0.47, no association. GABA-load index (GAD1+GAD2)/ABAT vs
+      NKCC1/KCC2 rho=-0.214, p=1.06e-03, opposite in sign to the hypothesis's prediction. Prenatal
+      regional NKCC1/KCC2: hippocampus 0.851, neocortex 0.446, amygdala 0.385, cerebellum 0.276,
+      striatum 0.168, thalamus 0.151, so the regions injured on MRI in ABAT deficiency and under
+      high-dose vigabatrin are the most chloride-mature, not the least.
+    limitation: regional n=6 (rho=-0.600, p=0.208) is suggestive only; the sample-level test carries the result.
+
+  - id: A3_celltype_coexpression_panels
+    question: Which cell class and functional module does ABAT track?
+    input: same
+    method: age-adjusted partial Spearman against 31 curated markers, Benjamini-Hochberg FDR
+    code: code/07_celltype_coexpression_panels.py
+    outputs: [tables/abat_celltype_coexpression.csv, figures/fig3_celltype_coexpression_panels.png]
+    outcome: succeeded
+    headline: >
+      Panel means: GABA transporters 0.504, GABAergic neuron 0.423, astrocyte 0.384, oligodendrocyte
+      0.329, extrasynaptic GABA-A 0.319, mitochondrial salvage 0.136, excitatory/pan-neuronal 0.047
+      with every excitatory marker non-significant (SLC17A7 p=0.38, RBFOX3 p=0.67).
+    limitation: candidate-gene design; superseded and confirmed by A4.
+
+  - id: A4_genomewide_coexpression
+    question: Is ABAT's GABA-module membership specific, or an artifact of bulk-tissue correlation structure?
+    input: same, full matrix filtered to 19,520 genes above 1 RPKM in at least 10 percent of samples
+    method: >
+      vectorised OLS residualisation on log10 post-conceptional days, rank transform, Pearson on ranks,
+      empirical null across all 19,520 genes, then one-sided asymptotic Mann-Whitney of panel ranks
+      against all other genes with Benjamini-Hochberg across 6 panels.
+    code: code/08_genomewide_coexpression.py
+    outputs:
+      - tables/abat_genomewide_coexpr_top200.csv
+      - tables/abat_genomewide_coexpr_bottom100.csv
+      - tables/abat_genomewide_rho_null_summary.csv
+      - tables/abat_panel_rank_enrichment.csv
+      - figures/fig4_genomewide_null_and_enrichment.png
+    outcome: succeeded
+    headline: >
+      Null: mean rho 0.095, SD 0.208, 99.9th percentile 0.643. ALDH5A1, the next enzyme of the GABA
+      shunt, ranks 23 of 19,520 (rho +0.641) and SLC6A1/GAT-1 ranks 8 (+0.670), an unbiased recovery
+      of the GABA clearance module with no prior gene list. Panel enrichment: GABA shunt median
+      percentile 1.41 q=9.8e-05, astrocyte 9.41 q=3.9e-04, extrasynaptic GABA-A 12.13 q=1.6e-02,
+      chloride transport 17.69 q=2.6e-02, mitochondrial salvage 44.31 q=0.56 ns,
+      excitatory/pan-neuronal 58.61 q=0.32 ns. KCC2 ranks in the top 9.6 percent, NKCC1 at the 40th.
+    limitation: >
+      Bulk tissue co-expression indexes shared developmental regulation and cannot assign ABAT to a
+      cell type. Single-nucleus data would be required and none was accessed in this run.
+      Absence of mitochondrial-salvage enrichment does not refute ABAT moonlighting, because a
+      moonlighting activity need not be transcriptionally co-regulated.
+
+  - id: A5_source_absence_queries
+    question: Does trial, variant or model-organism evidence exist for this disease and hypothesis?
+    input_sources:
+      - NCBI E-utilities esearch, databases clinvar and medgen
+      - ClinicalTrials.gov API v2
+      - JAX HPO ontology API
+    code: code/05_database_query_log_clinvar_medgen_trials.py
+    outputs: [logs/db_query_log.json]
+    outcome: succeeded
+    headline: >
+      ClinicalTrials.gov v2 on 2026-11-28 returned totalCount=0 for "GABA transaminase deficiency"
+      and 0 for "ABAT deficiency", against 5 for SSADH deficiency. ClinVar ABAT[gene] returned 926
+      records: 96 pathogenic/likely pathogenic (26 missense, 14 nonsense, 6 frameshift), 547 VUS,
+      560 benign/likely benign.
+    limitation: >
+      GenCC could not be verified: https://search.thegencc.org/api/submissions?q=ABAT returned HTTP 404
+      with an HTML error page on 2026-11-28, so no GenCC claim is made in either direction.
+
+  - id: A6_abat_null_animal_model_search
+    question: Does an Abat-null animal model exist in which the chloride switch could be measured?
+    method: PubMed searches across iterations 1 to 4
+    outcome: searched_no_usable_result
+    superseded_by: A7_impc_model_organism_query
+    limitation: >
+      This literature-level negative was CORRECTED by A7. No publication describes an Abat-null animal,
+      but the line exists and is phenotyped in IMPC. A literature-only absence was the wrong instrument.
+
+  - id: A7_impc_model_organism_query
+    question: Does an Abat-null mouse exist at database level, and can it reach the prenatal window?
+    input_sources:
+      - IMPC SOLR genotype-phenotype core, https://www.ebi.ac.uk/mi/impc/solr/genotype-phenotype/select
+      - IMPC SOLR statistical-result core, https://www.ebi.ac.uk/mi/impc/solr/statistical-result/select
+      - Alliance of Genome Resources search API, https://www.alliancegenome.org/api/search
+    retrieval_date: 2026-11-28
+    code: code/09_impc_model_organism_queries.py
+    outputs: [logs/model_organism_query_log.json, figures/fig5_abat_null_mouse_window.png]
+    outcome: succeeded
+    headline: >
+      Abat<em2(IMPC)Bay>, allele MGI:6257435, marker MGI:2443582, phenotyped at BCM. Four
+      genotype-phenotype calls, all MP:0011100 preweaning lethality complete penetrance in
+      homozygotes, p_value 0.0, effect_size 1.0. 467 statistical results across 60 procedures.
+      Homozygous embryos recovered and phenotyped at E12.5 and E18.5, so lethality is perinatal to
+      preweaning, not embryonic. No electrophysiology, EEG, seizure or chloride-imaging procedure
+      was run on this allele. Controls confirm the endpoint discriminates: Slc12a5 numFound=22,
+      Aldh5a1 numFound=0. Corpus denominators on the same date: 3,985 preweaning-lethal records of
+      83,166 total.
+    limitation: >
+      IMPC viability calls rest on homozygote recovery at weaning and do not report cause of death.
+      Background strain and full allele construct were not retrieved. The Alliance search API
+      returned an empty result list for q=Abat and is recorded as could-not-verify, not as absence.
+
+replay_verification:
+  log: logs/replay_verification.txt
+  scope: partial
+  replayed: [A4_genomewide_coexpression]
+  result: >
+    PASS. Re-executed end to end from bs/expression_matrix.csv in 9.3 s. 19,520 genes in both runs,
+    gene ordering identical, maximum absolute difference in rho 2.964e-08, ALDH5A1 rank 23 and
+    SLC6A1 rank 8 reproduced exactly.
+  not_replayed: [A1, A2, A3, A5, A6]
+  not_replayed_reason: >
+    A1 to A3 are deterministic and their outputs are checksummed below. A5 issues live queries against
+    ClinVar, MedGen and ClinicalTrials.gov, which change over time, so its counts are date-stamped
+    rather than reproducible.
+  determinism: >
+    No random seeds are required. Every analysis is deterministic: rank correlation, OLS residualisation
+    and Mann-Whitney, with no sampling or stochastic fitting.
+
+environment:
+  record: env/environment.txt
+
+execution_log:
+  sanitized_cells: logs/executed_cells.jsonl
+  note: >
+    19 executed code cells captured verbatim from iterations 1 to 3 with their descriptions. The
+    iteration-4 cells are transcribed into code/08_genomewide_coexpression.py; the harness writes
+    iter4_transcript.json after the iteration closes, so it is external to this bundle.
+
+claim_to_artifact_links:
+  - claim: ABAT is expressed throughout the prenatal window the hypothesis requires
+    input: brainspan_rnaseq_gencode_v10_rpkm
+    method: A1
+    output: tables/brainspan_neocortex_by_age.csv, figures/fig1_developmental_trajectories.png
+  - claim: GABA load and chloride immaturity are spatially uncoupled, and mismatched in sign
+    input: brainspan_rnaseq_gencode_v10_rpkm
+    method: A2
+    output: tables/prenatal_regional_mismatch.csv, figures/fig2_regional_prenatal_mismatch.png
+  - claim: ABAT belongs to the GABA clearance and astrocyte modules and not the excitatory module
+    input: brainspan_rnaseq_gencode_v10_rpkm
+    method: A3 then A4
+    output: tables/abat_panel_rank_enrichment.csv, tables/abat_genomewide_coexpr_top200.csv, figures/fig4_genomewide_null_and_enrichment.png
+  - claim: no interventional trial exists for this disease as of 2026-11-28
+    input: ClinicalTrials.gov API v2
+    method: A5
+    output: logs/db_query_log.json
+
+missing_or_external_artifacts:
+  - id: single_nucleus_human_brain
+    state: not_produced
+    detail: No single-nucleus dataset was accessed, so the cell-type assignment of ABAT remains unresolved.
+  - id: abat_deficient_human_tissue
+    state: missing
+    detail: No ABAT-deficient human tissue or iPSC line was located in any source accessed.
+  - id: abat_null_mouse_neurophenotyping
+    state: missing
+    detail: >
+      The Abat<em2(IMPC)Bay> line exists (MGI:6257435) but no electrophysiology, EEG, seizure
+      susceptibility or chloride-imaging data exists for it in IMPC. The discriminating experiment
+      is feasible in an existing line and has not been performed.
+  - id: iter4_transcript.json
+    state: external
+    detail: Written by the harness to the job provenance folder after this iteration closes.
+  - id: raw_brainspan_download
+    state: external
+    detail: Recorded by URI and checksum in inputs/external_inputs.yaml, deliberately not bundled.
+
+artifacts:
+  - path: code/01_preflight_environment_and_apis.py
+    bytes: 2742
+    sha256: f9d9e51e8d3260fe0c11da184f883d65b9e351df99cdd15a1d8297395f1bb669
+  - path: code/02_failed_source_emtab6814_and_brainspan_fetch.py
+    bytes: 5527
+    sha256: 275f884c8efbe0f3fd7e903b797c2b7ed079d1783fbe1528c25dab53a58d3c84
+  - path: code/03_extract_target_gene_rows.py
+    bytes: 1275
+    sha256: a73d28fef58e173edfdc2ec6b0164a5e662423bd484029f996f2c5df3d3f7ffc
+  - path: code/04_developmental_trajectories.py
+    bytes: 12359
+    sha256: 74b984cc7f7523f7450ed404b15addff4eea6e997352451c3b2911f70409177d
+  - path: code/05_database_query_log_clinvar_medgen_trials.py
+    bytes: 7138
+    sha256: fb3a6db88f4a02f3f5a17b80408fb0293be4a84bb7f699b97ab66e784e1910f1
+  - path: code/06_spatial_prediction_test.py
+    bytes: 4664
+    sha256: 969a1d9d173ca58006ca2174e7f0d6505ed41a06d57704f3ce1de0ab8f0f5137
+  - path: code/07_celltype_coexpression_panels.py
+    bytes: 4465
+    sha256: e726ee47775f888cc70253c431561a573e5c23b9872dac4da1e7857e5fc780f2
+  - path: code/08_genomewide_coexpression.py
+    bytes: 2899
+    sha256: bd6c3459fa5741d6566f0c25a072250cef1858db494b994a91e9beb8c02bbf0b
+  - path: code/09_impc_model_organism_queries.py
+    bytes: 2895
+    sha256: 6748e7630175509133b1cc6c9a16281722d12ee83c7542f2b4c0231347955a07
+  - path: env/environment.txt
+    bytes: 669
+    sha256: 50706498324de448897be6477ca31b1bdad22d8461c37ff53cefd52e4ea6f84b
+  - path: figures/fig1_developmental_trajectories.png
+    bytes: 291616
+    sha256: 040a0e87527309ee4c92fee6fdb4a72842a1c9e49f1b935fee8ae13d91e81f9e
+  - path: figures/fig2_regional_prenatal_mismatch.png
+    bytes: 134720
+    sha256: c6822e5389cf65eda0044a54b8c30aceaf7e9cabab5cfef913297529b19f3efb
+  - path: figures/fig3_celltype_coexpression_panels.png
+    bytes: 98797
+    sha256: 4a56e290b533531aa2c138d2026ca20da13e23f2710f5dbb5abd129ecd3d8398
+  - path: figures/fig4_genomewide_null_and_enrichment.png
+    bytes: 148934
+    sha256: 7e9785e36c121a66699d542613386ccb41c4f7067f76fc696393803aeebc05aa
+  - path: figures/fig5_abat_null_mouse_window.png
+    bytes: 89219
+    sha256: afd28e42f00fe83befb0aecc9fb2fdf7f5b9e7ac6ea9005d2799394e7ea5f37c
+  - path: inputs/external_inputs.yaml
+    bytes: 2605
+    sha256: 03fb2d1324eede8c2c4c7362b6692cc3ba6d2a5c1719d3f62f493ee3a24a4140
+  - path: logs/db_query_log.json
+    bytes: 4709
+    sha256: e6244adc658be59777eca7d5bac08246d6945d5cf7b1923a50ea748f6dc55f4c
+  - path: logs/executed_cells.jsonl
+    bytes: 44912
+    sha256: c9c6c2e91458f1bf74f2b04b24f20e60b1e893640b21642251cf8d75a12713e5
+  - path: logs/model_organism_query_log.json
+    bytes: 13380
+    sha256: 5667d99febe632b593636ffc15a97b87e40bcb2143a094dade0fbe7407b01e95
+  - path: logs/replay_verification.txt
+    bytes: 704
+    sha256: 7a62870a844e48924348d69f1d1a740186be4c18c2786845568607e5b3fd2873
+  - path: tables/abat_celltype_coexpression.csv
+    bytes: 2741
+    sha256: c43fbd25d7be805afcff3fea37e6ae2685dc6f2693c3f3cf63c542222b51dbde
+  - path: tables/abat_genomewide_coexpr_bottom100.csv
+    bytes: 4764
+    sha256: 1d261c656ea3d89fcf1261e7787ed7ab4396f7349105b362b64d0b5b309358cf
+  - path: tables/abat_genomewide_coexpr_top200.csv
+    bytes: 8644
+    sha256: c93365af880be2d3f63f1ac176f61fa70b42eb528752f594b32b8fb0dd6bb623
+  - path: tables/abat_genomewide_rho_null_summary.csv
+    bytes: 250
+    sha256: b09ae39853e1a83a6d12f23258e508b5ae3848725bbf2637daee36cc3d980d19
+  - path: tables/abat_panel_rank_enrichment.csv
+    bytes: 745
+    sha256: 6b8195259941b0b790aa991026522c22e3bb9c3ca57a6c1f63ed6ac6b287b7e6
+  - path: tables/brainspan_neocortex_by_age.csv
+    bytes: 2604
+    sha256: 4245e76048ceb8723879a98f7d6ab03156521b73779640d88e10d27cf213a268
+  - path: tables/brainspan_regional_summary.csv
+    bytes: 753
+    sha256: 627267ad3316dfce6304b4ee80450afef5ea23c23fd32e249df00398c0339e65
+  - path: tables/prenatal_regional_mismatch.csv
+    bytes: 306
+    sha256: 81b712a225072074f54190180a7d57f899e4b4b8add5b261c26bda8d1223f8b5

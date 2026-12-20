@@ -352,6 +352,48 @@ window.searchData = [
     "source_file": "kb/disorders/Parkinsons_Disease.yaml"
   },
   {
+    "model_key": "Polycystic_Ovary_Syndrome--computational-model-androgen-coupled-hypothalamic-pituitary-ovarian-axis-ode-model--0",
+    "name": "Androgen-coupled hypothalamic-pituitary-ovarian axis ODE model",
+    "description": "A system of 16 ordinary differential equations modelling hormonal regulation of the menstrual cycle with testosterone feedback on follicular development and pituitary LH synthesis. Bifurcation analysis yields a normal ovulatory cycle and a coexisting anovulatory, hyperandrogenic state, showing in silico how perturbing pituitary T-sensitivity and follicular T production reproduces the anovulation and preantral follicle \"stockpiling\" characteristic of PCOS.",
+    "model_type": "Kinetic",
+    "model_type_raw": "KINETIC",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:25079709",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Polycystic Ovary Syndrome",
+    "disease_id": "MONDO:0008487",
+    "category": "Complex",
+    "parents": [
+      "Endocrine Disease",
+      "Reproductive Disease"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "Ovulatory Dysfunction"
+    ],
+    "num_mechanisms": 1,
+    "findings": [],
+    "num_findings": 0,
+    "evidence_refs": [],
+    "num_evidence": 0,
+    "notes": "",
+    "creation_date": "2025-12-18T17:01:35Z",
+    "page_url": "../../pages/disorders/Polycystic_Ovary_Syndrome.html#computational-model-androgen-coupled-hypothalamic-pituitary-ovarian-axis-ode-model",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Polycystic_Ovary_Syndrome.yaml"
+  },
+  {
     "model_key": "CATSHL_Syndrome--computational-model-arg621his-kinase-domain-homology-model--0",
     "name": "Arg621His kinase-domain homology model",
     "description": "The FGFR1 kinase crystal structure was used to infer the catalytic-loop role of the homologous FGFR3 Arg621 residue and model a histidine side chain.",
@@ -2097,6 +2139,48 @@ window.searchData = [
     "page_url": "../../pages/disorders/Melioidosis.html#computational-model-global-environmental-suitability-and-burden-model-of-burkholderia-pseudomallei",
     "model_page_url": "",
     "source_file": "kb/disorders/Melioidosis.yaml"
+  },
+  {
+    "model_key": "Sarcoidosis--computational-model-hao-crouser-friedman-mathematical-model-of-pulmonary-sarcoidosis--0",
+    "name": "Hao-Crouser-Friedman mathematical model of pulmonary sarcoidosis",
+    "description": "A mathematical model of granuloma dynamics in the lung, validated against patient lung tissue data and used to explore candidate treatments. It was presented as the first model of the disease.",
+    "model_type": "Unclassified",
+    "model_type_raw": "",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:25349384",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Sarcoidosis",
+    "disease_id": "MONDO:0019338",
+    "category": "Immune",
+    "parents": [
+      "Granulomatous Disease",
+      "Immune-Mediated Disease"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [],
+    "num_mechanisms": 0,
+    "findings": [],
+    "num_findings": 0,
+    "evidence_refs": [
+      "PMID:25349384"
+    ],
+    "num_evidence": 1,
+    "notes": "`model_type` is left unset. `KINETIC`, the nearest-looking value, is defined in the schema as an \"ODE-based kinetic model with rate equations\", and the cached abstract does not state the formulation, so the value would assert something unsourced. The cached record is the abstract only, so no repository URL or model identifier is recorded. A later review (PMID:37511027) describes a previously developed model, built on clinical cytokine levels in normal and sarcoid lung tissue, that studied the effect of infliximab, anti-IL-12, anti-IFN-gamma and TGF-beta on granuloma radius; its reference marker for that model is not resolvable from the cached review, so the description is recorded as a lead rather than cited here as this model's.",
+    "creation_date": "2026-01-13T07:11:10Z",
+    "page_url": "../../pages/disorders/Sarcoidosis.html#computational-model-hao-crouser-friedman-mathematical-model-of-pulmonary-sarcoidosis",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Sarcoidosis.yaml"
   },
   {
     "model_key": "Phenylketonuria--computational-model-harvey-whole-body-pku-model--2",
@@ -5783,6 +5867,48 @@ window.searchData = [
     "source_file": "kb/modules/drug_induced_phospholipidosis.yaml"
   },
   {
+    "model_key": "Sarcoidosis--computational-model-sarcoidsim-in-silico-model--1",
+    "name": "SarcoidSim in silico model",
+    "description": "A two-component in silico simulation of sarcoidosis, built on stochastic Petri nets, simulating the mTOR and MAPK signalling pathways in macrophages, and intended to evaluate the interaction of drugs and immune cells. It is still under development.",
+    "model_type": "Unclassified",
+    "model_type_raw": "",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Sarcoidosis",
+    "disease_id": "MONDO:0019338",
+    "category": "Immune",
+    "parents": [
+      "Granulomatous Disease",
+      "Immune-Mediated Disease"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [],
+    "num_mechanisms": 0,
+    "findings": [],
+    "num_findings": 0,
+    "evidence_refs": [
+      "PMID:37511027"
+    ],
+    "num_evidence": 1,
+    "notes": "The one source describing this model describes it twice and not identically: its abstract calls it a multiscale computational model developed using transcriptomics and flow cytometry of human sarcoid biopsies, while its body calls it the Petri-net simulation of mTOR and MAPK recorded in the description. Both are quoted in the evidence; the discrepancy is not resolved. `publication` is left unset because the review's own reference marker for the model is not resolvable from the cached record, so no primary publication can be named, and no `model_type`, repository or software is recorded for the same reason. The same review states that no accurate and validated model of the clinical and pathohistological manifestations of sarcoidosis exists, which bounds what can be claimed for either computational model.",
+    "creation_date": "2026-01-13T07:11:10Z",
+    "page_url": "../../pages/disorders/Sarcoidosis.html#computational-model-sarcoidsim-in-silico-model",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Sarcoidosis.yaml"
+  },
+  {
     "model_key": "KEAP1-NRF2-ARE_Signaling_Module--computational-model-semi-mechanistic-nrf2-srxn1-dynamic-model--0",
     "name": "Semi-mechanistic NRF2-SRXN1 dynamic model",
     "description": "A semi-mechanistic mathematical model, fitted with a nonlinear mixed-effect approach with partially hierarchical parameters, of NRF2 and SRXN1 protein expression over time in HepG2 cells exposed, singly or repeatedly, to the NRF2-activating soft electrophiles sulforaphane, andrographolide, ethacrynic acid and CDDO-methyl across a wide concentration range. It reproduces the observed dynamics and concludes that NRF2 abundance alone does not set its transcription-factor activity \u2014 a cofactor or post-translational modification is required, in a time-, compound- and exposure-specific way.",
@@ -6897,6 +7023,47 @@ window.searchData = [
     "source_file": "kb/disorders/Multiple_Sclerosis.yaml"
   },
   {
+    "model_key": "Juvenile_Idiopathic_Arthritis--computational-model-upadacitinib-paediatric-population-pharmacokinetic-and-exposure-response-extrapolation--0",
+    "name": "Upadacitinib paediatric population-pharmacokinetic and exposure-response extrapolation",
+    "description": "A population pharmacokinetic model of upadacitinib in children, built from two phase I paediatric studies, combined with exposure-response models previously fitted in adults with rheumatoid and psoriatic arthritis and with real-world patient profiles, to predict paediatric efficacy without a paediatric efficacy trial. Predicted exposures under the proposed weight-based regimen fell within 20% of adult exposures, and the simulated response was non-inferior to adults.",
+    "model_type": "Kinetic",
+    "model_type_raw": "KINETIC",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:39344158",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Juvenile Idiopathic Arthritis",
+    "disease_id": "MONDO:0011429",
+    "category": "",
+    "parents": [],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [],
+    "num_mechanisms": 0,
+    "findings": [
+      "Model-predicted median plasma exposures in children were within 20% of adult exposures on the approved adult regimen, and simulated efficacy in polyarticular-course JIA and juvenile psoriatic arthritis was predicted to be non-inferior to that in adult rheumatoid and psoriatic arthritis."
+    ],
+    "num_findings": 1,
+    "evidence_refs": [
+      "PMID:39344158"
+    ],
+    "num_evidence": 1,
+    "notes": "modeled_mechanisms is deliberately empty, so this model is not drawn in the pathograph. Its state variables are drug plasma concentration and the probability of an ACR-response endpoint; neither is any of this entry's four mechanism nodes, and linking it to Cytokine-Mediated Articular Damage would assert that the model represents that node when it represents a clinical response rate instead. It is recorded because a dose chosen by simulation rather than by trial is a fact about how this disease is treated.",
+    "creation_date": "2026-05-12T00:00:00Z",
+    "page_url": "../../pages/disorders/Juvenile_Idiopathic_Arthritis.html#computational-model-upadacitinib-paediatric-population-pharmacokinetic-and-exposure-response-extrapolation",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Juvenile_Idiopathic_Arthritis.yaml"
+  },
+  {
     "model_key": "Diabetes_mellitus--computational-model-uva-padova-type-1-diabetes-simulator--4",
     "name": "UVA/Padova Type 1 Diabetes Simulator",
     "description": "Simulator of glucose-insulin dynamics with a population of in silico subjects with type 1 diabetes, built on the Dalla Man meal model of the glucose-insulin system. The 2013 version (S2013) adds nonlinear insulin-dependent glucose utilization in hypoglycemia and glucagon kinetics, secretion and action. It is used for in silico trials of glucose sensors, insulin dosing and closed-loop (artificial pancreas) controllers, and its developers report that FDA accepted it in 2008 as a substitute for animal trials in pre-clinical testing of insulin treatment strategies; no FDA document recording that decision is cited here. It describes the type 1 diabetes subtype only, not the other forms this umbrella entry covers.",
@@ -7809,8 +7976,8 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_models": 162,
-  "total_source_entries": 73,
+  "total_models": 166,
+  "total_source_entries": 76,
   "total_model_types": 11,
   "total_runnable": 4,
   "total_with_repository": 58
