@@ -352,6 +352,48 @@ window.searchData = [
     "source_file": "kb/disorders/Parkinsons_Disease.yaml"
   },
   {
+    "model_key": "Polycystic_Ovary_Syndrome--computational-model-androgen-coupled-hypothalamic-pituitary-ovarian-axis-ode-model--0",
+    "name": "Androgen-coupled hypothalamic-pituitary-ovarian axis ODE model",
+    "description": "A system of 16 ordinary differential equations modelling hormonal regulation of the menstrual cycle with testosterone feedback on follicular development and pituitary LH synthesis. Bifurcation analysis yields a normal ovulatory cycle and a coexisting anovulatory, hyperandrogenic state, showing in silico how perturbing pituitary T-sensitivity and follicular T production reproduces the anovulation and preantral follicle \"stockpiling\" characteristic of PCOS.",
+    "model_type": "Kinetic",
+    "model_type_raw": "KINETIC",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:25079709",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Polycystic Ovary Syndrome",
+    "disease_id": "MONDO:0008487",
+    "category": "Complex",
+    "parents": [
+      "Endocrine Disease",
+      "Reproductive Disease"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "Ovulatory Dysfunction"
+    ],
+    "num_mechanisms": 1,
+    "findings": [],
+    "num_findings": 0,
+    "evidence_refs": [],
+    "num_evidence": 0,
+    "notes": "",
+    "creation_date": "2025-12-18T17:01:35Z",
+    "page_url": "../../pages/disorders/Polycystic_Ovary_Syndrome.html#computational-model-androgen-coupled-hypothalamic-pituitary-ovarian-axis-ode-model",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Polycystic_Ovary_Syndrome.yaml"
+  },
+  {
     "model_key": "CATSHL_Syndrome--computational-model-arg621his-kinase-domain-homology-model--0",
     "name": "Arg621His kinase-domain homology model",
     "description": "The FGFR1 kinase crystal structure was used to infer the catalytic-loop role of the homologous FGFR3 Arg621 residue and model a histidine side chain.",
@@ -7893,8 +7935,8 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_models": 164,
-  "total_source_entries": 74,
+  "total_models": 165,
+  "total_source_entries": 75,
   "total_model_types": 11,
   "total_runnable": 4,
   "total_with_repository": 58
