@@ -1,5 +1,5 @@
 # Auto generated from dismech.yaml by pythongen.py version: 0.0.1
-# Generation date: 2026-12-10T08:56:05
+# Generation date: 2026-12-19T13:52:15
 # Schema: dismech
 #
 # id: https://w3id.org/monarch-initiative/dismech
@@ -339,6 +339,10 @@ class CriteriaSetName(extended_str):
 
 
 class CodeListName(extended_str):
+    pass
+
+
+class ModelOrganismGenotypeTermId(TermId):
     pass
 
 
@@ -4811,6 +4815,7 @@ class AnimalModel(YAMLRoot):
     publication: Optional[str] = None
     associated_phenotypes: Optional[Union[str, list[str]]] = empty_list()
     modeled_mechanisms: Optional[Union[Union[dict, ModelMechanismLink], list[Union[dict, ModelMechanismLink]]]] = empty_list()
+    model_mappings: Optional[Union[Union[dict, "AnimalModelMapping"], list[Union[dict, "AnimalModelMapping"]]]] = empty_list()
     evidence: Optional[Union[Union[dict, EvidenceItem], list[Union[dict, EvidenceItem]]]] = empty_list()
     notes: Optional[str] = None
     name: Optional[str] = None
@@ -4845,6 +4850,8 @@ class AnimalModel(YAMLRoot):
         self.associated_phenotypes = [v if isinstance(v, str) else str(v) for v in self.associated_phenotypes]
 
         self._normalize_inlined_as_list(slot_name="modeled_mechanisms", slot_type=ModelMechanismLink, key_name="target", keyed=False)
+
+        self._normalize_inlined_as_list(slot_name="model_mappings", slot_type=AnimalModelMapping, key_name="mapping_predicate", keyed=False)
 
         self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
@@ -6577,6 +6584,73 @@ class OMIMPSMapping(TermMapping):
             self.MissingRequiredField("mapping_justification")
         if not isinstance(self.mapping_justification, str):
             self.mapping_justification = str(self.mapping_justification)
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
+class ModelOrganismGenotypeTerm(Term):
+    """
+    A Term whose id is a model organism database record for a whole-organism model: an MGI genotype, a ZFIN fish
+    (ZDB-FISH-...), or an RGD strain. These are the records the Alliance of Genome Resources calls affected genomic
+    models. MGI and RGD use one ID space for genes and for genotypes/strains, so the pattern cannot tell `MGI:1097716`
+    (the Arx gene) from `MGI:3844352` (an Arx genotype); `just check-model-mappings` checks the record type against a
+    committed cache instead.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = DISMECH["ModelOrganismGenotypeTerm"]
+    class_class_curie: ClassVar[str] = "dismech:ModelOrganismGenotypeTerm"
+    class_name: ClassVar[str] = "ModelOrganismGenotypeTerm"
+    class_model_uri: ClassVar[URIRef] = DISMECH.ModelOrganismGenotypeTerm
+
+    id: Union[str, ModelOrganismGenotypeTermId] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self._is_empty(self.id):
+            self.MissingRequiredField("id")
+        if not isinstance(self.id, ModelOrganismGenotypeTermId):
+            self.id = ModelOrganismGenotypeTermId(self.id)
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
+class AnimalModelMapping(TermMapping):
+    """
+    A curated link from a DisMech animal model to the record for the same model, or a narrower or related one, in a
+    model organism database.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = DISMECH["AnimalModelMapping"]
+    class_class_curie: ClassVar[str] = "dismech:AnimalModelMapping"
+    class_name: ClassVar[str] = "AnimalModelMapping"
+    class_model_uri: ClassVar[URIRef] = DISMECH.AnimalModelMapping
+
+    term: Union[dict, ModelOrganismGenotypeTerm] = None
+    mapping_predicate: Union[str, URIorCURIE] = None
+    mapping_justification: str = None
+    mapping_source: Optional[str] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self._is_empty(self.term):
+            self.MissingRequiredField("term")
+        if not isinstance(self.term, ModelOrganismGenotypeTerm):
+            self.term = ModelOrganismGenotypeTerm(**as_dict(self.term))
+
+        if self._is_empty(self.mapping_predicate):
+            self.MissingRequiredField("mapping_predicate")
+        if not isinstance(self.mapping_predicate, URIorCURIE):
+            self.mapping_predicate = URIorCURIE(self.mapping_predicate)
+
+        if self._is_empty(self.mapping_justification):
+            self.MissingRequiredField("mapping_justification")
+        if not isinstance(self.mapping_justification, str):
+            self.mapping_justification = str(self.mapping_justification)
+
+        if self.mapping_source is not None and not isinstance(self.mapping_source, str):
+            self.mapping_source = str(self.mapping_source)
 
         super().__post_init__(**kwargs)
 
@@ -10205,6 +10279,14 @@ class TreatmentEffectEnum(EnumDefinitionImpl):
     RESTORES = PermissibleValue(
         text="RESTORES",
         description="Restores normal function of a disrupted mechanism (e.g., gene therapy, enzyme replacement)")
+    NO_EFFECT = PermissibleValue(
+        text="NO_EFFECT",
+        title="No effect",
+        description="""The treatment was given or tested for this mechanism or phenotype and did not improve it (e.g., anti-inflammatory drugs for the noninflammatory cartilage loss of progressive pseudorheumatoid arthropathy). A negative claim: the pathograph does not draw it as a treatment that works.""")
+    EXACERBATES = PermissibleValue(
+        text="EXACERBATES",
+        title="Exacerbates",
+        description="""The treatment worsens or adds to the mechanism or phenotype (e.g., beta blockade potentiating cocaine-induced coronary vasoconstriction). Includes a treatment given for one node that worsens another, which carries one link per node. A negative claim, distinct from MODULATES (no clear unidirectional effect) and from ACTIVATES (promotes a mechanism, as in restoring a deficient pathway).""")
 
     _defn = EnumDefinition(
         name="TreatmentEffectEnum",
@@ -15908,6 +15990,9 @@ slots.omimps_mappings = Slot(uri=DISMECH.omimps_mappings, name="omimps_mappings"
 slots.ncit_mappings = Slot(uri=DISMECH.ncit_mappings, name="ncit_mappings", curie=DISMECH.curie('ncit_mappings'),
                    model_uri=DISMECH.ncit_mappings, domain=None, range=Optional[Union[Union[dict, NCITMapping], list[Union[dict, NCITMapping]]]])
 
+slots.model_mappings = Slot(uri=DISMECH.model_mappings, name="model_mappings", curie=DISMECH.curie('model_mappings'),
+                   model_uri=DISMECH.model_mappings, domain=None, range=Optional[Union[Union[dict, AnimalModelMapping], list[Union[dict, AnimalModelMapping]]]])
+
 slots.mapping_predicate = Slot(uri=DISMECH.mapping_predicate, name="mapping_predicate", curie=DISMECH.curie('mapping_predicate'),
                    model_uri=DISMECH.mapping_predicate, domain=None, range=Optional[Union[str, URIorCURIE]])
 
@@ -16940,6 +17025,22 @@ slots.OMIMPSMapping_term = Slot(uri=DISMECH.term, name="OMIMPSMapping_term", cur
 
 slots.OMIMPSMapping_mapping_justification = Slot(uri=DISMECH.mapping_justification, name="OMIMPSMapping_mapping_justification", curie=DISMECH.curie('mapping_justification'),
                    model_uri=DISMECH.OMIMPSMapping_mapping_justification, domain=OMIMPSMapping, range=str)
+
+slots.ModelOrganismGenotypeTerm_id = Slot(uri=DISMECH.id, name="ModelOrganismGenotypeTerm_id", curie=DISMECH.curie('id'),
+                   model_uri=DISMECH.ModelOrganismGenotypeTerm_id, domain=ModelOrganismGenotypeTerm, range=Union[str, ModelOrganismGenotypeTermId],
+                   pattern=re.compile(r'^(MGI:[0-9]+|ZFIN:ZDB-FISH-[0-9]{6}-[0-9]+|RGD:[0-9]+)$'))
+
+slots.AnimalModelMapping_term = Slot(uri=DISMECH.term, name="AnimalModelMapping_term", curie=DISMECH.curie('term'),
+                   model_uri=DISMECH.AnimalModelMapping_term, domain=AnimalModelMapping, range=Union[dict, ModelOrganismGenotypeTerm])
+
+slots.AnimalModelMapping_mapping_predicate = Slot(uri=DISMECH.mapping_predicate, name="AnimalModelMapping_mapping_predicate", curie=DISMECH.curie('mapping_predicate'),
+                   model_uri=DISMECH.AnimalModelMapping_mapping_predicate, domain=AnimalModelMapping, range=Union[str, URIorCURIE])
+
+slots.AnimalModelMapping_mapping_source = Slot(uri=DISMECH.mapping_source, name="AnimalModelMapping_mapping_source", curie=DISMECH.curie('mapping_source'),
+                   model_uri=DISMECH.AnimalModelMapping_mapping_source, domain=AnimalModelMapping, range=Optional[str])
+
+slots.AnimalModelMapping_mapping_justification = Slot(uri=DISMECH.mapping_justification, name="AnimalModelMapping_mapping_justification", curie=DISMECH.curie('mapping_justification'),
+                   model_uri=DISMECH.AnimalModelMapping_mapping_justification, domain=AnimalModelMapping, range=str)
 
 slots.MappingConsistency_reference = Slot(uri=DISMECH.reference, name="MappingConsistency_reference", curie=DISMECH.curie('reference'),
                    model_uri=DISMECH.MappingConsistency_reference, domain=MappingConsistency, range=str)
