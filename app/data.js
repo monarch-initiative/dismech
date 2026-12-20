@@ -86667,6 +86667,7 @@ window.searchData = [
     "disease_id": "MONDO:0956989",
     "category": "",
     "parents": [
+      "undifferentiated spindle and round cell sarcomas",
       "undifferentiated small round cell sarcoma"
     ],
     "creation_date": "2026-10-30T15:00:00Z",
@@ -86694,7 +86695,8 @@ window.searchData = [
     ],
     "phenotypes": [
       "Deep Soft Tissue Sarcoma",
-      "Metastatic Dissemination"
+      "Metastatic Dissemination",
+      "Age Distribution and Disputed Sex Ratio"
     ],
     "phenotype_categories": [
       "Neoplastic"
@@ -86718,7 +86720,7 @@ window.searchData = [
     "biochemical": [],
     "source_file": "CIC-Rearranged_Sarcoma.yaml",
     "page_url": "../pages/disorders/CIC-Rearranged_Sarcoma.html",
-    "num_phenotypes": 2,
+    "num_phenotypes": 3,
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 3,
@@ -209614,16 +209616,25 @@ window.searchData = [
     "subtypes": [],
     "description": "GM1 gangliosidosis type 3 (adult/chronic GM1 gangliosidosis) is the mildest end of the GLB1-related lysosomal beta-galactosidase deficiency spectrum, with the highest residual enzyme activity. Reduced beta-galactosidase activity leads to slow, regionally selective GM1 ganglioside accumulation predominantly in the basal ganglia, producing an adult-onset extrapyramidal movement disorder (notably dystonia, sometimes parkinsonism) and dysarthria, with minimal visceral involvement, skeletal involvement in many patients, and survival into adulthood.",
     "pathophysiology": [
-      "Partial Beta-Galactosidase Deficiency with Basal Ganglia GM1 Accumulation"
+      "Partial Beta-Galactosidase Deficiency with Basal Ganglia GM1 Accumulation",
+      "Striatal Neuronal GM1 Storage and Neuron Loss",
+      "Somatic Lysosomal Glycoconjugate Storage"
     ],
     "cell_types": [
-      "neuron"
+      "neuron",
+      "medium spiny neuron",
+      "macrophage"
     ],
     "cell_type_ids": [
-      "CL:0000540"
+      "CL:0000540",
+      "CL:1001474",
+      "CL:0000235"
     ],
     "biological_processes": [
-      "ganglioside catabolic process"
+      "ganglioside catabolic process",
+      "cell death",
+      "keratan sulfate proteoglycan catabolic process",
+      "oligosaccharide catabolic process"
     ],
     "phenotypes": [
       "Dystonia",
@@ -209708,11 +209719,11 @@ window.searchData = [
     "source_file": "GM1_Gangliosidosis_Type_3.yaml",
     "page_url": "../pages/disorders/GM1_Gangliosidosis_Type_3.html",
     "num_phenotypes": 21,
-    "num_pathophysiology": 1,
+    "num_pathophysiology": 3,
     "num_genes": 1,
     "num_treatments": 1,
-    "causal_graph_edges": "5",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "12",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "GM3 synthase deficiency",
@@ -337085,7 +337096,7 @@ window.searchData = [
       "Prenatal and Birth"
     ],
     "phenotype_ids": [
-      "HP:0002014",
+      "HP:0002041",
       "HP:0011473",
       "HP:0001944",
       "HP:0001508",
@@ -457642,6 +457653,7 @@ window.searchData = [
     "disease_id": "MONDO:0958159",
     "category": "",
     "parents": [
+      "undifferentiated spindle and round cell sarcomas",
       "undifferentiated small round cell sarcoma"
     ],
     "creation_date": "2026-10-30T15:30:00Z",
@@ -457650,7 +457662,7 @@ window.searchData = [
       "BCOR-CCNB3",
       "BCOR-ITD"
     ],
-    "description": "Sarcoma with BCOR genetic alterations is one of the four entities of the undifferentiated small round cell sarcoma category introduced in the 2020 fifth edition of the World Health Organization classification of bone and soft tissue tumours, alongside Ewing sarcoma, CIC-rearranged sarcoma and sarcoma with EWSR1-non-ETS fusion genes. What the alterations have in common is not a single fusion but a shared consequence: BCOR, the BCL6 corepressor, ends up overexpressed.\nTwo alterations account for most cases and define the clinical poles of the entity. BCOR::CCNB3 arises from a paracentric inversion on the X chromosome that joins BCOR to the testis-specific cyclin CCNB3 about 10 Mb away; it occurs mainly in male adolescents, slightly more often in bone than soft tissue. A BCOR internal tandem duplication in the last exon instead occurs in infants, preferentially in the somatic soft tissue of trunk, abdomen and head and neck. BCOR::MAML3 and ZC3H7B::BCOR fusions are rarer members. By unsupervised clustering of RNA sequencing data the BCOR-altered tumours form one tight genomic group, distinct from both Ewing sarcoma and CIC-rearranged sarcoma, which is the evidence for treating them as a single entity.\nThe practical point of separating them from Ewing sarcoma is the opposite of the point for CIC-rearranged sarcoma. BCOR::CCNB3 sarcomas do about as well as Ewing sarcoma and much better than CIC-rearranged sarcoma: in one cohort five-year overall survival was 72 per cent against 79 per cent for Ewing sarcoma and 43 per cent for CIC-DUX4 sarcoma, and in a 148-patient multicentre series three-year overall survival was 92.2 per cent for BCOR::CCNB3 against 39.6 per cent for CIC-rearranged cases. Most patients are treated on Ewing sarcoma protocols, and histological response to them is usually good.",
+    "description": "Sarcoma with BCOR genetic alterations is one of the four entities of the undifferentiated small round cell sarcoma category introduced in the 2020 fifth edition of the World Health Organization classification of bone and soft tissue tumours, alongside Ewing sarcoma, CIC-rearranged sarcoma and sarcoma with EWSR1-non-ETS fusion genes. What the alterations have in common is not a single fusion but a shared consequence: BCOR, the BCL6 corepressor, ends up overexpressed. That holds for the duplication and for the fusions in which BCOR supplies the 5' end; ZC3H7B::BCOR, in which it supplies the 3' end, is the exception, and the diagnosis section records what that costs the BCOR stain.\nTwo alterations account for most cases and define the clinical poles of the entity. BCOR::CCNB3 arises from a paracentric inversion on the X chromosome that joins BCOR to the testis-specific cyclin CCNB3 about 10 Mb away; it occurs mainly in male adolescents, slightly more often in bone than soft tissue. A BCOR internal tandem duplication in the last exon instead occurs in infants, preferentially in the somatic soft tissue of trunk, abdomen and head and neck. BCOR::MAML3 and ZC3H7B::BCOR fusions are rarer members. By unsupervised clustering of RNA sequencing data the BCOR-altered tumours form one tight genomic group, distinct from both Ewing sarcoma and CIC-rearranged sarcoma, which is the evidence for treating them as a single entity.\nThe practical point of separating them from Ewing sarcoma is the opposite of the point for CIC-rearranged sarcoma. BCOR::CCNB3 sarcomas do about as well as Ewing sarcoma and much better than CIC-rearranged sarcoma: in one cohort five-year overall survival was 72 per cent against 79 per cent for Ewing sarcoma and 43 per cent for CIC-DUX4 sarcoma, and in a 148-patient multicentre series three-year overall survival was 92.2 per cent for BCOR::CCNB3 against 39.6 per cent for CIC-rearranged cases. Most patients are treated on Ewing sarcoma protocols, and histological response to them is usually good.",
     "pathophysiology": [
       "BCOR Genetic Alteration",
       "BCOR Overexpression",
@@ -518390,15 +518402,18 @@ window.searchData = [
       "Lysosomal Lipid Homeostasis Failure",
       "mtDNA-Dependent cGAS-STING Innate Immune Activation",
       "Nigrostriatal Dopaminergic Neurodegeneration",
-      "Striatal Dopamine Deficiency and Basal Ganglia Circuit Dysfunction"
+      "Striatal Dopamine Deficiency and Basal Ganglia Circuit Dysfunction",
+      "Diffuse Neocortical and Limbic Lewy Pathology"
     ],
     "cell_types": [
       "substantia nigra dopaminergic neuron",
-      "dopaminergic neuron"
+      "dopaminergic neuron",
+      "neuron"
     ],
     "cell_type_ids": [
       "CL:4042025",
-      "CL:0000700"
+      "CL:0000700",
+      "CL:0000540"
     ],
     "biological_processes": [
       "mitochondrial fission",
@@ -518406,7 +518421,8 @@ window.searchData = [
       "phospholipid homeostasis",
       "cGAS/STING signaling pathway",
       "neuron apoptotic process",
-      "dopamine secretion"
+      "dopamine secretion",
+      "inclusion body assembly"
     ],
     "phenotypes": [
       "Parkinsonism",
@@ -518479,11 +518495,11 @@ window.searchData = [
     "source_file": "VPS13C-Related_Parkinson_Disease.yaml",
     "page_url": "../pages/disorders/VPS13C-Related_Parkinson_Disease.html",
     "num_phenotypes": 18,
-    "num_pathophysiology": 7,
+    "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "13",
-    "causal_graph_longest_path": "7"
+    "causal_graph_edges": "24",
+    "causal_graph_longest_path": "8"
   },
   {
     "name": "VPS35-Related Parkinson Disease",
@@ -536648,12 +536664,12 @@ window.searchMetrics = {
   "total_disorder_pages": 4798,
   "total_subtypes": 5837,
   "total_disorders_and_subtypes": 10635,
-  "total_unique_evidence_sources": 73538,
-  "total_unique_publications": 68483,
+  "total_unique_evidence_sources": 73544,
+  "total_unique_publications": 68489,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 327,
   "total_pathographs": 4794,
-  "total_unique_pathological_events": 31149,
+  "total_unique_pathological_events": 31152,
   "total_modules": 258,
   "total_research_reports": 4883,
   "total_classifications": 21,
