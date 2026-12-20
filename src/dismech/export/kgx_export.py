@@ -50,6 +50,11 @@ from koza import KozaTransform
 
 from dismech.clinical_trial_status import _resolve_nct_id
 from dismech.export import sepio_export
+from dismech.export.subtype_scope import (
+    for_one_subtype,
+    for_whole_disease,
+    subtype_scopes,
+)
 from dismech.export.utils import (
     pathophysiology_node_names,
     phenotype_is_upstream_risk_state,
@@ -1456,8 +1461,9 @@ def subtype_disease_ids(record: dict[str, Any]) -> dict[str, tuple[str, str | No
     """Map each `has_subtypes[].name` to its bound `subtype_term` (#12316).
 
     Only subtypes carrying a `subtype_term.term.id` appear; a subtype without
-    one has no identifier to anchor an edge to, so items pointing at it keep
-    the parent disease. The value is `(term id, term label)`.
+    one has no identifier to anchor an edge to, so items pointing only at such
+    subtypes fall back to the parent disease (see `_edge_subjects`). The value
+    is `(term id, term label)`.
     """
     out: dict[str, tuple[str, str | None]] = {}
     for subtype in record.get("has_subtypes") or []:
@@ -1470,20 +1476,30 @@ def subtype_disease_ids(record: dict[str, Any]) -> dict[str, tuple[str, str | No
     return out
 
 
-def _edge_disease_id(
+def _edge_subjects(
     item: dict[str, Any], disease_id: str, subtypes: dict[str, tuple[str, str | None]]
-) -> str:
-    """The disease an item's edge should point at.
+) -> list[tuple[str, dict[str, Any]]]:
+    """The diseases an item's edges should name, each with the item as it holds there.
 
-    An item whose `subtype:` foreign key names a subtype with a bound term is
-    a claim about that subtype, so its edge goes to the subtype's term rather
-    than the parent's (#12316). Anything else, including a key naming a
-    subtype with no term, falls back to the parent `disease_term`.
+    An item scoped with `subtype:` or `subtypes:` is a claim about those
+    subtypes, so it gets one edge per subtype term and none on the parent
+    (#12316); the `subclass_of` edges already connect them. When it names
+    several, the frequency is not known for any one of them and is left off.
+
+    When no named subtype has a term of its own (unbound, undeclared, or bound
+    to the parent's own term), the edge falls back to the parent `disease_term`
+    without its frequency, which was measured in the subtype.
     """
-    key = item.get("subtype") if isinstance(item, dict) else None
-    if isinstance(key, str) and key in subtypes:
-        return subtypes[key][0]
-    return disease_id
+    names = subtype_scopes(item)
+    if not names:
+        return [(disease_id, item)]
+    targets = dict.fromkeys(subtypes[n][0] for n in names if n in subtypes)
+    targets.pop(disease_id, None)
+    if targets:
+        scoped = for_one_subtype(item)
+        return [(target, scoped) for target in targets]
+    whole = for_whole_disease(item)
+    return [(disease_id, whole)] if whole is not None else []
 
 
 def subtype_evidence(record: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
@@ -1973,7 +1989,7 @@ def iter_edges_with_evidence(record: dict[str, Any]) -> Iterator[EdgeWithEvidenc
         return
 
     # Subtypes (#12316). Each bound subtype is linked to the parent, and any item
-    # whose `subtype:` key names one is exported against the subtype's term.
+    # whose `subtype:`/`subtypes:` names one is exported against the subtype's term.
     subtypes = subtype_disease_ids(record)
     # Two subtypes may share one term; link each term to the parent once,
     # carrying the subtypes' own `evidence:` as the edge's provenance.
@@ -1988,12 +2004,12 @@ def iter_edges_with_evidence(record: dict[str, Any]) -> Iterator[EdgeWithEvidenc
     # a direction-neutral associated_with rather than has_phenotype.
     patho_names = pathophysiology_node_names(record)
     for phenotype in record.get("phenotypes") or []:
-        target_id = _edge_disease_id(phenotype, disease_id, subtypes)
-        edge = phenotype_to_edge(
-            target_id, phenotype, patho_names
-        ) or disease_comorbidity_to_edge(target_id, phenotype)
-        if edge:
-            yield EdgeWithEvidence(edge, phenotype.get("evidence"), "phenotypes")
+        for target_id, scoped in _edge_subjects(phenotype, disease_id, subtypes):
+            edge = phenotype_to_edge(
+                target_id, scoped, patho_names
+            ) or disease_comorbidity_to_edge(target_id, scoped)
+            if edge:
+                yield EdgeWithEvidence(edge, phenotype.get("evidence"), "phenotypes")
 
     # Extract edges from pathophysiology
     for patho in record.get("pathophysiology") or []:
@@ -2097,9 +2113,10 @@ def iter_edges_with_evidence(record: dict[str, Any]) -> Iterator[EdgeWithEvidenc
 
     # Extract gene association edges
     for gene in record.get("genetic") or []:
-        edge = gene_to_edge(_edge_disease_id(gene, disease_id, subtypes), gene)
-        if edge:
-            yield EdgeWithEvidence(edge, gene.get("evidence"), "genetic")
+        for target_id, scoped in _edge_subjects(gene, disease_id, subtypes):
+            edge = gene_to_edge(target_id, scoped)
+            if edge:
+                yield EdgeWithEvidence(edge, gene.get("evidence"), "genetic")
 
     # Extract environmental exposure edges
     for environmental in record.get("environmental") or []:
@@ -2121,15 +2138,17 @@ def iter_edges_with_evidence(record: dict[str, Any]) -> Iterator[EdgeWithEvidenc
 
     # Extract histopathology edges
     for finding in record.get("histopathology") or []:
-        edge = histopathology_to_edge(_edge_disease_id(finding, disease_id, subtypes), finding)
-        if edge:
-            yield EdgeWithEvidence(edge, finding.get("evidence"), "histopathology")
+        for target_id, scoped in _edge_subjects(finding, disease_id, subtypes):
+            edge = histopathology_to_edge(target_id, scoped)
+            if edge:
+                yield EdgeWithEvidence(edge, finding.get("evidence"), "histopathology")
 
     # Extract biochemical/biomarker edges
     for biochemical in record.get("biochemical") or []:
-        edge = biomarker_to_edge(_edge_disease_id(biochemical, disease_id, subtypes), biochemical)
-        if edge:
-            yield EdgeWithEvidence(edge, biochemical.get("evidence"), "biochemical")
+        for target_id, scoped in _edge_subjects(biochemical, disease_id, subtypes):
+            edge = biomarker_to_edge(target_id, scoped)
+            if edge:
+                yield EdgeWithEvidence(edge, biochemical.get("evidence"), "biochemical")
 
     # Extract differential diagnosis edges (#2100)
     for differential in record.get("differential_diagnoses") or []:

@@ -2092,6 +2092,15 @@ disease-model assertion to (#15395, epic #15394).
   `cache/mod_models/genotypes.csv`; commit the row with the entry. The label is
   the record's name with `<sup>x</sup>` written `<x>`, other markup removed, and
   the `[background:]` part dropped.
+- **That background rule is an MGI convention, and does not generalize.** Only
+  MGI writes `[background:] ...`, so only MGI labels lose their background to
+  normalization. ZFIN puts the background in parentheses — `mymk<cl201/cl201>
+  (AB)` — which survives untouched. The consequence runs opposite to the mouse
+  case and is worth knowing in each: for an MGI genotype the label cannot tell
+  two backgrounds apart, so the comparison belongs in `mapping_justification`;
+  for a ZFIN fish the label *does* distinguish them, and has to, because ZFIN
+  holds three separate records for the same *gla* `huh1` homozygote differing
+  only in whether `(AB/TU)` is recorded.
 - **A gene ID here is the error to watch for.** MGI and RGD use one ID space
   for genes and genotypes, so `MGI:1097716` (the Arx gene) is well-formed in
   this slot. `just check-model-mappings` (offline, in `just qc` and CI) checks
@@ -2101,6 +2110,56 @@ disease-model assertion to (#15395, epic #15394).
 
 Worked examples: `ADNP-Related_Syndrome`, `ARX-Related_Lissencephaly_and_Interneuronopathy`,
 `Acromesomelic_Dysplasia_Maroteaux_Type`.
+
+#### Finding the candidate record (zebrafish)
+
+The Monarch KG holds about 56,000 zebrafish fish records, so a gene does not
+narrow them — it returns the whole allelic series of a locus. **The publication
+does.** ZFIN records which fish a paper used, so restricting candidates to the
+fish ZFIN attributes to the paper the model already cites usually leaves one to
+three, and the remaining choice is a curator reading alleles.
+
+```bash
+just zfin-refresh                                      # pinned tables, data/zfin/MANIFEST.yaml
+just zfin-fish-candidates --pmid 28681861 --gene mymk  # the useful call
+```
+
+That call cuts 56,000 records to five: the `mymk<cl201/cl201> (AB)` mutant and
+the same paper's four morpholino arms. Choosing between *those* five is the
+curation.
+
+Four properties of the ZFIN data model decide most of the hard cases:
+
+- **ZFIN renames genes and alleles, keeping the published name only as an
+  alias.** A symbol straight out of a paper often resolves to nothing by
+  current name: `fam65b` is `ripor2`, `bbs3` is `arl6`, `ankrd26` is `aard`,
+  and the dkc1 paper's `elu8` allele is registered as `elu3`. The recipe
+  follows `aliases.txt` and says so when it does -- for an allele it prints the
+  former name beside the current one (`elu3 (Allele with one small deletion,
+  CRISPR; formerly elu8)`), since otherwise a candidate reads as a different
+  allele than the model's. By hand, a miss reads as "ZFIN has no such gene"
+  when the record is there under another name.
+- **A curated reagent is not a fish record.** ZFIN loads morpholinos and CRISPR
+  guides well ahead of the fish built from them, so a gene can carry six guides
+  from the model's own paper and still have nothing to map to. That is curation
+  lag, not a wrong gene; leave the mapping out and revisit after a later ZFIN
+  load. The recipe reports the reagents in that case so the two are not
+  confused.
+- **Morphants and F0 crispants are ordinary fish records** (`AB + MO1-mymk`,
+  `WT + CRISPR1-grwd1`), so knockdown models are in scope rather than a gap.
+- **Sharing a gene and a paper is not enough.** A paper usually reports several
+  arms, and ZFIN registers only some of them. `Thrombocytopenia_6` cites
+  PMID:26936507, to which ZFIN attributes exactly one fish — `la2Tg + MO3-src`,
+  right gene, right reporter line, same paper. It is still the wrong record:
+  `MO3-src` is a splice-blocking morpholino, the paper's knockdown arm, while
+  the dismech model is wild type injected with E525K mutant mRNA. ZFIN does not
+  register mRNA injections as affectors, so the right record does not exist.
+  Mapping it would have asserted the opposite perturbation under a citation
+  that looked exact. **Check the direction, not just the identity.**
+
+`narrowMatch` is the common case here rather than the exception, because ZFIN
+routinely records a genotype more fully than dismech does — a trans-heterozygote
+where the entry says `-/-`, or a second mutated gene the entry does not mention.
 
 ### Linking Environmental Factors into the Pathograph
 
@@ -3865,6 +3924,48 @@ grip and lean-mass benefit in women and none in men, but from separate
 within-sex results with no interaction test and for a multicomponent programme,
 so that result sits in the treatment's `evidence`, not in `effect_modifiers`.
 
+### Treatments That Failed or Did Harm (`NO_EFFECT`, `EXACERBATES`)
+
+A `target_mechanisms` link draws an arrow, and only its `treatment_effect` tells
+the graph what kind. Prose does not travel with it, so a link typed `MODULATES`
+whose description says "does not work" renders as a treatment that works. Type
+the negative result instead (design decisions §22, dismech#10151):
+
+```yaml
+  target_mechanisms:
+  - target: Progressive Noninflammatory Articular Cartilage Loss
+    treatment_effect: NO_EFFECT
+    evidence:
+    - reference: PMID:22791401
+      supports: SUPPORT      # the source says it does not help, which is the claim
+      ...
+```
+
+- **`NO_EFFECT`** means the treatment was given or tested for this node and did
+  not improve it, and a source says so. Untested, partial or inconsistent
+  response, and a result seen only in a model system are none of them
+  `NO_EFFECT`.
+- **`EXACERBATES`** means it worsens the node, including a drug given for one
+  node that worsens another (one link each). It records an effect, not a
+  prescribing rule; there is no `CONTRAINDICATED` value.
+- **Both need evidence on the link**, graded against the link as typed. A paper
+  reporting the failure is `SUPPORT`; a trial that found a benefit is `REFUTE`.
+  Change the grade and its `explanation` when you change the effect.
+  Evidence on the treatment itself is graded against the treatment's own
+  `description`, as before; this rule does not reach it.
+- **If nobody expected the treatment to act on the node, the link is wrong**, not
+  negative. A pacemaker does not target Z-disc aggregates; link the arrhythmia.
+  Substituting for a lost function is `BYPASSES`.
+
+```bash
+just check-treatment-effects    # gate: a negative effect needs link evidence (in `just qc` and CI)
+just list-treatment-effects     # leads: links whose prose or evidence denies their effect
+```
+
+The leads never fail and are not a number to drive to zero: a description can
+negate something other than its link. Retype the effect, move the link, or leave
+it (dismech#10048).
+
 ### Entry Names
 
 The `disease_term` binding fixes what an entry is; the `name` is dismech's own
@@ -4618,6 +4719,7 @@ just check-duplicate-keys kb/disorders/MyDisease.yaml
 just check-block-scalar-comments kb/disorders/MyDisease.yaml
 just check-enum-values kb/disorders/MyDisease.yaml
 just check-delivery-system kb/disorders/MyDisease.yaml
+just check-treatment-effects kb/disorders/MyDisease.yaml
 just check-entity-refs kb/disorders/MyDisease.yaml
 just check-logical-rules kb/disorders/MyDisease.yaml
 just check-causal-targets kb/disorders/MyDisease.yaml
@@ -4726,6 +4828,16 @@ content-only PR skipped, which is how two alias prefixes reached `main`
 (#9473). `just check-entity-refs` is ungated and whole-KB for the same reason
 `check-duplicate-keys` is. A nightly sweep (`.github/workflows/nightly-kb-sweep.yaml`)
 runs both pytest lanes against `main` as a backstop.
+
+**Quotes in files nobody is editing are checked only by that nightly sweep.**
+`just validate-disorders` sees changed files, so a quote that was wrong when
+written, or that stopped matching when its `references_cache/` file was
+regenerated, stays on `main` unseen (#13958). `just sweep-kb-references` runs the
+same reference validation over the whole KB (about 13 minutes; report-only,
+`--strict` to fail) and the nightly run lists its findings on its summary page.
+`just count-verified-snippets` is not a substitute: it accepts a quote whose
+words are joined (`ofTRIP11are`) and does not read `findings[].supporting_text`.
+After regenerating cache files, run the sweep on the entries that cite them.
 
 Before a PR, run the authoritative batched check once over every changed file:
 
@@ -5813,11 +5925,22 @@ cutoff for repair. Python is in scope. Unresolved review feedback comes first;
 an approved clean branch is the merge controller's work,
 even when it is behind main. Do not refresh a branch merely for freshness.
 
-The separate `repair-caches` job handles additive conflicts in term and enum
-CSVs only. It preserves every source row, rejects competing fields and
+The separate `repair-caches` job handles additive conflicts in three generated
+CSV shapes only: `cache/<prefix>/terms.csv`, `cache/enums/*.csv`, and
+`cache/mod_models/genotypes.csv`. That last one is named exactly, not by a
+directory glob, and it is the one shape whose CURIE prefix is **not** the cache
+directory it sits in — it holds model-organism database records, so a row's
+prefix is `MGI:`, `RGD:` or `ZFIN:` while the directory is `mod_models`. Its
+rows carry six columns rather than three, and its `category` is deliberately
+unconstrained, because caching that column is what lets
+`just check-model-mappings` report a gene identifier in a genotype slot as
+`NOT_A_GENOTYPE`. Every other generated cache under `cache/` — the hierarchy,
+closure, rule-closure, bookshelf and LOINC tables — has its own distinct shape
+and is **not** covered, so a conflict there is still the shepherd's work.
+It preserves every source row, rejects competing fields and
 deletions, and never checks out PR code. The one competing field it resolves is
-`retrieved_at` on a term that both the PR and `main` added with the same CURIE
-and label: it keeps `main`'s row (#14333). A timestamp change to a row both
+`retrieved_at` on a row that both the PR and `main` added with the same CURIE
+and other fields: it keeps `main`'s row (#14333). A timestamp change to a row both
 sides inherited is still an edit and is refused. A private index changes
 only verified conflicting CSV blobs in Git's ordinary merge result. Publication
 must fast-forward the exact inspected PR head; an explicit expected-head lease
