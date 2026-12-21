@@ -52334,7 +52334,7 @@ window.searchData = [
     "num_pathophysiology": 14,
     "num_genes": 1,
     "num_treatments": 6,
-    "causal_graph_edges": "41",
+    "causal_graph_edges": "79",
     "causal_graph_longest_path": "8"
   },
   {
@@ -56412,7 +56412,7 @@ window.searchData = [
     "num_pathophysiology": 10,
     "num_genes": 1,
     "num_treatments": 10,
-    "causal_graph_edges": "80",
+    "causal_graph_edges": "118",
     "causal_graph_longest_path": "8"
   },
   {
@@ -61316,7 +61316,7 @@ window.searchData = [
     "num_pathophysiology": 19,
     "num_genes": 1,
     "num_treatments": 9,
-    "causal_graph_edges": "86",
+    "causal_graph_edges": "145",
     "causal_graph_longest_path": "11"
   },
   {
@@ -292105,7 +292105,7 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 2,
     "num_treatments": 14,
-    "causal_graph_edges": "54",
+    "causal_graph_edges": "74",
     "causal_graph_longest_path": "4"
   },
   {
@@ -539232,8 +539232,8 @@ window.searchMetrics = {
   "total_disorder_pages": 4801,
   "total_subtypes": 5874,
   "total_disorders_and_subtypes": 10675,
-  "total_unique_evidence_sources": 74233,
-  "total_unique_publications": 69176,
+  "total_unique_evidence_sources": 74235,
+  "total_unique_publications": 69178,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 328,
   "total_pathographs": 4797,
