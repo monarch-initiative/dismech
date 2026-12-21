@@ -241,6 +241,15 @@ the normal rules apply without exception: `just fetch-reference PMID:...`, an
 exact-substring `snippet`, `evidence_source` classifying the cited study, and
 `just count-verified-snippets` in the loop. See `dismech-references`.
 
+When the edge is about a chemical stressor, a ToxIndex search of toxicology
+literature and regulatory documents for the disorder entry can add leads:
+`just research-disorder toxindex <Slug>`,
+which searches ToxIndex for `<disease name> pathophysiology`. It returns ranked
+documents and matched passages, not a report, so each hit is a lead: cite the
+paper behind it through `just fetch-reference`, and never a regulatory opinion
+or agency bulletin itself (design decisions §6e). Needs `TOXINDEX_API_KEY`. See
+*ToxIndex* in the `initiate-new-disorder-creation` skill.
+
 An AOP author's causal assertion is a hypothesis about a chain. It tells you
 where to look. It never tells you what you found.
 
