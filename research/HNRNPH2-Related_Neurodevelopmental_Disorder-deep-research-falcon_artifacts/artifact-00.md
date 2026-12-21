@@ -1,0 +1,21 @@
+| Primary cohort | Phenotype or outcome | Frequency / result | Denominator and caveat | DOI / evidence |
+|---|---|---:|---|---|
+| Bain et al., 2021 | Developmental delay or intellectual disability | 100% | 33-person cohort; detailed medical-history summary available for 32 | [10.1212/NXG.0000000000000551](https://doi.org/10.1212/NXG.0000000000000551) (pqac-00000014, pqac-00000017) |
+| Bain et al., 2021 | Hypotonia | 97% | Cohort-reported frequency | [10.1212/NXG.0000000000000551](https://doi.org/10.1212/NXG.0000000000000551) (pqac-00000017) |
+| Bain et al., 2021 | Nonverbal or minimally verbal | 76% | Cohort-reported frequency | [10.1212/NXG.0000000000000551](https://doi.org/10.1212/NXG.0000000000000551) (pqac-00000017) |
+| Bain et al., 2021 | Clinical seizures | 42% | Seizure semiology varied; three additional participants had abnormal EEGs without clinical seizures | [10.1212/NXG.0000000000000551](https://doi.org/10.1212/NXG.0000000000000551) (pqac-00000017) |
+| Bain et al., 2021 | Any feeding concern | 97% | Cohort-reported frequency | [10.1212/NXG.0000000000000551](https://doi.org/10.1212/NXG.0000000000000551) (pqac-00000018) |
+| Bain et al., 2021 | Chronic constipation | 60% | Cohort-reported frequency | [10.1212/NXG.0000000000000551](https://doi.org/10.1212/NXG.0000000000000551) (pqac-00000018) |
+| Bain et al., 2021 | Any orthopedic issue | 75% | Included scoliosis, hip dysplasia and other abnormalities | [10.1212/NXG.0000000000000551](https://doi.org/10.1212/NXG.0000000000000551) (pqac-00000018) |
+| Bain et al., 2021 | Scoliosis | 33% | Cohort-reported frequency | [10.1212/NXG.0000000000000551](https://doi.org/10.1212/NXG.0000000000000551) (pqac-00000018) |
+| Bain et al., 2021 | Clinical autism-spectrum disorder diagnosis | 34% | Broader category encompassing ASD, PDD, atypical Rett syndrome and related diagnoses totaled 47% | [10.1212/NXG.0000000000000551](https://doi.org/10.1212/NXG.0000000000000551) (pqac-00000018) |
+| Bain et al., 2021 | Microcephaly | 30% | Defined as occipitofrontal circumference more than 2 SD below the mean; mostly acquired | [10.1212/NXG.0000000000000551](https://doi.org/10.1212/NXG.0000000000000551) (pqac-00000017) |
+| Davis et al., 2024 | Adaptive function below the 5th percentile | 91% | PEDI-CAT cohort, n=35; VABS-III completed by 25. Verbal and ambulatory participants scored significantly higher across PEDI-CAT domains, but verbal/ambulatory proportions were not reported in the verified extract | [10.1007/s41252-023-00346-1](https://doi.org/10.1007/s41252-023-00346-1) (pqac-00000012) |
+| Gonzalez et al., 2023 | Gait abnormalities | 21/26 (81%) | Caregiver survey of 26 individuals | [10.3390/genes14061154](https://doi.org/10.3390/genes14061154) (pqac-00000022) |
+| Gonzalez et al., 2023 | Hand stereotypies | 18/26 (69%) | Caregiver survey | [10.3390/genes14061154](https://doi.org/10.3390/genes14061154) (pqac-00000022) |
+| Gonzalez et al., 2023 | Regression followed by recovery or stabilization | 17/26 (65%) | Caregiver-reported; the three participants previously diagnosed clinically with atypical Rett syndrome did not report regression | [10.3390/genes14061154](https://doi.org/10.3390/genes14061154) (pqac-00000033) |
+| Gonzalez et al., 2023 | Comorbid seizures | 14/26 (54%) | Caregiver-reported | [10.3390/genes14061154](https://doi.org/10.3390/genes14061154) (pqac-00000033) |
+| Gonzalez et al., 2023 | Met survey-defined criteria for potential atypical Rett syndrome | 12/26 (46%) | Four had ≥3 major plus ≥5 supportive criteria and eight had ≥2 major plus ≥5 supportive criteria; interpretation requires caution because regression is required clinically and was absent in the three previously diagnosed participants | [10.3390/genes14061154](https://doi.org/10.3390/genes14061154) (pqac-00000022, pqac-00000033) |
+
+
+*Table: Verified phenotype frequencies from three primary HNRNPH2-related neurodevelopmental disorder cohorts. Denominators and the important limitation surrounding survey-derived atypical Rett classification are shown explicitly.*
