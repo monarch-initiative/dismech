@@ -160,6 +160,8 @@ publisher PDFs.
 
 **Scheduled housekeeping** — `weekly-compliance` opens a periodic
 compliance-fix PR, which enters the ordinary review and PR-shepherd closing path;
+`weekly-report` posts a weekly activity summary issue that replaces the previous
+week's and may file up to three `weekly-report-lead` issues;
 `sync-epic-checkboxes` reconciles a tracking issue against the KB.
 
 **Releases** — `kgx-release`, `mondo-emc-release`, `pypi-publish`, triggered by
@@ -195,7 +197,9 @@ Agentic CI has a threat model ordinary CI does not: **PR content is model
 input**. A title, body, comment, or diff can carry text crafted to redirect an
 agent that reads it (prompt injection). Three mechanisms address this:
 
-1. **No fork PRs.** `close-fork-prs` closes them at the door. Two reasons, per
+1. **No fork PRs.** `close-fork-prs` closes them in a sweep every 15 minutes (it
+   is not a `pull_request_target` workflow, which GitHub blocks by default in public
+   repositories since 2026-12-02). Two reasons, per
    its header comment: fork-authored content is the injection entry point, and
    fork-triggered workflows don't receive repo secrets, so they can't be
    AI-reviewed anyway. Contributors push branches to `origin` instead — see
@@ -237,6 +241,31 @@ generating tool.
 
 ---
 
+## Requesting a review with `/review`
+
+An `OWNER`, `MEMBER` or `COLLABORATOR` can comment exactly `/review` on a PR to
+run `claude-code-review.yml` on demand. Since #18311 the request gets a status
+comment, edited in place as the run moves on:
+
+| Status | Meaning |
+|---|---|
+| 🕐 Review queued | The request was accepted; the run is waiting for a runner |
+| ⏳ Review running | The review job has started |
+| ✅ / ❌ / ⚪ / ⚠️ | Verdict published / no verdict / cancelled or superseded / diff too large |
+| 🚫 Review not started | The commenter is not allowed to request a review |
+
+The status comment is posted by a small `acknowledge` job, so it still waits for
+a free runner. When CI is busy it appears sooner than the review starts, but not
+instantly. The review job can occasionally reach a runner first, in which case
+the comment opens at "running".
+
+Two limits are worth knowing. A newer `/review` on the same PR cancels the older
+one, and the older status comment is marked superseded. Other comments do not
+cancel a review: they run in a concurrency group of their own. And a `/review`
+run executes `main`'s copy of the workflow and records its check on `main`'s
+commit, so it cannot turn a failing `claude-review` check on the PR's own commit
+green. Re-run the failed job from the PR's Checks tab for that.
+
 ## Recovering failed review Actions
 
 `pr-shepherd` runs `scripts/retry_failed_reviews.py` in an independent
@@ -251,9 +280,13 @@ It also checks the review checks attached to open PRs' current head commits.
 If a failed run is absent from the Actions census, that second lookup recovers
 it after verifying the workflow, PR association, and head commit. Recovered
 runs pass the same retry guards and budget; the summary lists them separately
-and reports how many distinct runs the Actions census returned. Errors reading
-current checks are reported and make the job fail rather than silently claiming
-a complete sweep. A specific-PR request limits this cross-check to that PR.
+and reports how many distinct runs the Actions census returned. A failed read of
+one PR's checks is retried once, then reported under **Warnings** with the
+`gh` error text; it does not fail the job, and that PR can still be retried,
+because the reads just before each rerun are what rule out a duplicate review.
+When at least three PRs, and more than half of those inspected, cannot be read,
+the cross-check is treated as an API outage and the job fails. A specific-PR
+request limits this cross-check to that PR, so its one failed read fails the job.
 It never creates a replacement dispatch, changes a branch, or alters a review.
 Cancelled and intentionally skipped runs, missing reviews with no existing run,
 and successful workflows that forgot to post a verdict are separate recovery
@@ -281,8 +314,14 @@ automatically repair credentials or detect an account-wide quota reset.
 
 Review run names include the PR number. Older manual runs without that metadata
 are resolved from the existing guard/environment log output. Unresolvable
-failed runs are reported and deferred; an unresolvable active run defers the
-sweep to avoid duplicating a review already underway. Every retry/defer/skip
+failed runs are reported and deferred. An unresolvable active run is listed by
+run id, event, branch and age, and what it holds back depends on what it could
+be: a manual or comment-triggered run could be reviewing any PR, so it defers the
+whole sweep, under **Warnings** and as a run annotation; a `pull_request` run
+holds back only PRs on its own branch; and a run with no activity for 24 hours
+is treated as abandoned and holds back nothing, since runs that never leave the
+queue have been seen sitting there for weeks (#18787). The same 24-hour rule
+applies to an active run that does belong to the PR being retried. Every retry/defer/skip
 appears in the Actions summary, without PR comment spam. API errors do not
 authorize retries. Discovery subdivides time ranges above the Actions API's
 1000-result limit rather than silently dropping older failures.
@@ -426,8 +465,7 @@ head-branch prefix, draft status, and exact ancestry with current `main` are not
 eligibility criteria. A known bot/agent assignee is routing metadata rather than
 a human hold.
 
-That last criterion is the **ejection hold**, and it is the one criterion with no
-trace on the PR page. A queue ejection is otherwise invisible to eligibility: the
+That last criterion is the **ejection hold**. A queue ejection is otherwise invisible to eligibility: the
 PR stays open and approved, so the next sweep re-enqueues it, it fails again, and
 the loop repeats — #9852 went round three times in fifteen hours, failing every
 speculative stack behind it each time (#10988). A *single* ejection is
@@ -435,16 +473,23 @@ deliberately not a hold, because ejection does not imply fault: a PR ahead in th
 stack can poison it, and a third-party outage can fail it. What triggers the hold
 is repetition against unchanged content. The count is keyed on the head commit's
 `committedDate`, so any push resets it to zero, and a lookup failure fails open.
+The first sweep that holds a given head posts one comment on the PR naming the
+strike count and how to clear it, deduplicated by a hidden marker keyed on the
+head SHA. It is a comment rather than a `CHANGES_REQUESTED` review because a
+review would outlive the push that clears the hold.
 
-A second hold with no trace on the PR page is the **cache-row hold**. When a
-merge queue is active, a candidate that adds a row to a `cache/<prefix>/*.csv`
-term cache already added by a PR enqueued *earlier in the same sweep* is skipped
-for that sweep, because the two would conflict in the queue and the second
-would be ejected. Only multi-field rows (`curie,label,retrieved_at`) count; a
-bare-CURIE enum-cache row is identical in both PRs and merges cleanly. The hold
+A hold with no trace on the PR page is the **cache-row hold**. When a
+merge queue is active, a candidate that changes rows in the same gap of a
+sorted `cache/<prefix>/*.csv` file as a PR enqueued *earlier in the same sweep*
+is skipped for that sweep, because the two would conflict in the queue and the
+second would be ejected. A gap is the space between two unchanged rows; two
+inserts there conflict even when their CURIEs differ, as does an insert right
+beside a row the other PR rewrites. Inserts one unchanged row apart merge
+cleanly and are let through, as is an identical change in both PRs. Enum caches
+are included (#20589). The hold
 is within-run and lasts exactly one sweep; it does not apply in direct-merge
 mode, and `--no-conflict-batching` disables it. Its only trace is a `SKIP` line
-naming the PR that holds the row. A failed changed-files lookup fails open.
+naming the PR that holds the gap. A failed changed-files lookup fails open.
 
 Draft state is metadata, not a hold. An otherwise eligible draft is marked
 ready immediately before a complete re-read of the merge guards. If the attempt
@@ -556,7 +601,10 @@ The first supported formats are exactly `cache/<prefix>/terms.csv` and
 `cache/enums/*.csv`. A generated directory name alone is not authorization to
 discard content. The job only unions **unchanged source rows plus additions**:
 every ancestor row must remain identical on both branches, and a CURIE present
-on both sides must have identical fields, including timestamps. The existing
+on both sides must have identical fields, including timestamps. One exception
+needs no judgement: a term that both the PR and `main` *added*, with the same
+CURIE spelling and label and a different `retrieved_at`, keeps `main`'s row,
+which is what rebasing the PR by hand gives (#14333). The existing
 structural validator checks the CSVs, then serialization is checked by parsing
 it back. Labels, timestamps and memberships are never invented. Reference
 markdown, hierarchy caches, other generated artifacts, competing values,
@@ -724,12 +772,13 @@ that opportunity rather than as an arbitrary cooling-off period.
 
 There are two more holds, which nobody chooses: the **ejection hold** and the
 **cache-row hold** above. Unlike assignment and `CHANGES_REQUESTED`, they leave
-no label, review, or assignee. Their only trace is a `SKIP` line, inside the run
-summary's collapsed `Skipped N near-miss PR(s)` block, naming the strike count
-or the PR holding the contended cache row. So an approved, green, days-old PR
-that is not merging and has neither a human assignee nor a requested-changes
-review has one of these two explanations, and the run summary is where to look
-for it. A push clears the ejection hold; the cache-row hold clears itself on the
+no label, review, or assignee. The ejection hold announces itself with one
+`🐑 PR Shepherd` comment on the PR per held head; the cache-row hold's only trace
+is a `SKIP` line, inside the run summary's collapsed `Skipped N near-miss PR(s)`
+block, naming the PR holding the contended cache row. So an approved, green,
+days-old PR that is not merging and has neither a human assignee nor a
+requested-changes review has one of these two explanations: look for the hold
+comment first, then the run summary. A push clears the ejection hold; the cache-row hold clears itself on the
 next sweep.
 
 Preview what the next sweep would do, read-only: `just auto-merge-preview`.
@@ -810,6 +859,32 @@ gives that issue an assignee, so it simultaneously **removes the issue from
 `curation-scanner`'s queue**. That is usually the outcome you want — two agents
 should not work the same issue — but nothing announces it, and it is the reason
 the distinction on this page matters in practice rather than only in theory.
+
+### An open PR that closes an issue also takes it out of the queue
+
+An issue can have no assignee and still be in progress, because a scanner run
+already opened a PR for it. Nothing on the issue records that, so later runs
+used to pick it again: #4990 and #5105 record clusters of two to four PRs
+against one issue, and #12842 got two that both merged.
+
+Before the agent starts, `curation-scanner` now runs
+`.github/scripts/open_pr_issue_index.py`, which reads the open-PR list and
+returns every issue an open PR says it `Closes`, `Fixes`, `Resolves` or
+`Addresses`. The agent is told never to select those issues. It also runs the
+script's `--check <issue>` mode immediately before `gh pr create`, which catches
+a PR opened while it was working.
+
+Two consequences for anyone writing a PR body:
+
+- **`Refs #N` does not take the issue out of the queue; `Closes #N` does.** A PR
+  that does one part of an umbrella issue (one subtype of a 15-subtype split)
+  should say `Refs`, so the issue stays available for its other parts.
+- **Closing such a PR unmerged puts the issue back** on the next run. Nothing
+  has to be removed by hand, which is why this is computed from live PR state
+  and not recorded as a label or an assignee on the issue.
+
+Run it yourself with
+`python3 .github/scripts/open_pr_issue_index.py --repo monarch-initiative/dismech --check <issue>`.
 
 Finally, two automations need no prompting at all: `claude-issue-triage` and
 `claude-issue-summarize` both fire on `issues: [opened]`. If a bot commented on

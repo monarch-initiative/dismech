@@ -45,6 +45,19 @@ Claude Code skills are available in `.claude/skills/`:
   curation need warrants a schema change at all.
 - **coarse-phenotype-bindings**: Use when choosing, reviewing, or repairing a
   `coarse_binding_basis` on a phenotype bound to a coarse HPO term.
+- **entry-naming**: Use when choosing, reviewing, or changing an entry's `name`,
+  including when creating an entry from a stub.
+- **[comprehensively-curate-phenotypic-series](.claude/skills/comprehensively-curate-phenotypic-series/SKILL.md)**: Use when
+  curating one dismech series (a subtyped entry or a series-like grouping) by
+  name, or one OMIM phenotypic series by `OMIMPS:` id, e.g. one assigned by
+  `just partition-entries --by omimps` or `--by dismech-series`:
+  OMIM phenotypic-series alignment, missing members, phenotypes, subtypes.
+  It starts from `just series-context "<Series name or OMIMPS id>"`, an offline table of the
+  series' OMIM members and the dismech entry covering each.
+- **[browse-issues](.claude/skills/browse-issues/SKILL.md)**: Use when browsing,
+  searching or cleaning up the open issues that already exist, of any kind, or
+  opening one named issue as its own interactive session. Its selector
+  (`just select-issues`) is also what `curate-next` shortlists with.
 
 **A skill file that is misnamed or missing its frontmatter is not an error — it
 is a skill that never loads.** Claude Code discovers a skill by looking for
@@ -103,6 +116,10 @@ just pytest-all
 # Run a single test
 uv run pytest tests/test_data.py -k "test_name" -v
 
+# Lint Python with the pinned ruff, exactly as CI does (version pinned in
+# pyproject.toml; bump it there, in uv.lock and in .pre-commit-config.yaml together)
+just lint-python
+
 # Generate HTML pages for all disorders
 uv run python -m dismech.render --all
 
@@ -153,6 +170,12 @@ Maps ontology prefixes to OAK adapters for term validation:
   also records the precondition for migrating a further prefix)
 - HGNC (and lowercase `hgnc`), GENO, ECTO (and `ExO`, which is bundled with
   ECTO), XCO, OPL, ICD10CM, icd11f → `sqlite:obo:<name>`
+- **NCBIGene and the Alliance MOD prefixes (MGI, RGD, ZFIN, Xenbase, FB, WB,
+  SGD), admitted only on a model's or dataset's `genes`, are not routed**: no
+  OAK adapter serves them reliably, so `just check-gene-namespaces` checks them
+  against `cache/<prefix>/terms.csv` instead (see *Naming Genes in a Model's
+  Own Species* below). A gene-product (`UniProtKB:`) accession is not an
+  accepted namespace for now; a follow-up issue tracks adding it
 
 Note this governs **automated term validation** only. Several modules build an
 adapter directly and ignore this file — notably
@@ -223,7 +246,7 @@ the parity test fails until they agree. See `models/README.md`.
 ### Scheduled-Workflow Cron Profiles (`.github/cron-profiles.yaml`)
 The cron cadence of the scheduled "agent" workflows (curation-scanner,
 pr-shepherd, discussion-scanner, literature-scan, knowledge-gap-scan,
-preprint-scan, weekly-compliance, post-review-agent) is centralized in
+preprint-scan, weekly-compliance, weekly-report, post-review-agent) is centralized in
 `.github/cron-profiles.yaml` as named profiles (`slow`/`medium`/`fast`/`fast-weekend`).
 Switch with `just cron-profile <name>` (preview with `just cron-profile-preview <name>`,
 list with `just cron-profiles`), which rewrites the `on.schedule` cron lines in
@@ -234,7 +257,7 @@ config instead. Page/build crons are intentionally unmanaged. See
 ### Agent Model Config (`.github/agent-config.yaml`)
 The Claude **model** backing each agentic workflow (curation-scanner,
 discussion-scanner, claude-dedupe-issues, knowledge-gap-scan, literature-scan, preprint-scan,
-post-review-agent, pr-shepherd, weekly-compliance, claude-code-review, claude)
+post-review-agent, pr-shepherd, weekly-compliance, weekly-report, claude-code-review, claude)
 is centralized in `.github/agent-config.yaml` — one source of truth instead of a
 `--model` hardcoded per workflow. For single-model workflows, the `Resolve agent
 config` step (the `.github/actions/resolve-agent-config` composite action) reads
@@ -332,7 +355,13 @@ correlates with being a grouping rather than with being worth curating
 (`already_curated`, `obsolete_term`), so the pool never offers a disease the KB
 already holds by MONDO ID; `--include-stale` puts them back. Other `check-stubs`
 advisories, such as `possible_kb_duplicate`, keep the stub in the pool and are
-printed beside it, and in `--json` as `advisories`. The check needs every KB
+printed beside it, and in `--json` as `advisories`. An advisory about a MONDO
+merge names the successor beside its kind (`obsolete_term_replaced ->
+MONDO:0980711`) and as `successor` in `--json`. `successor_already_stubbed`
+marks a stub whose successor already has its own stub: fold the two by hand
+rather than repointing, which would only make a duplicate ID (#15853). Both
+read the committed enrichment markers, so they are only as fresh as the last
+`just enrich-stubs`. The check needs every KB
 entry's MONDO IDs and labels; parsing them takes about half a minute, so the
 derived index persists in the gitignored `tmp/stub_coverage_index.json` and a
 warm run takes about a second and a half (#11616, #15116). Bump
@@ -467,6 +496,12 @@ Rules:
   `docs/reports/` for analysis reports, `docs/research/` for research provenance,
   `docs/curation-notes/` for per-disease curation notes). Everything under `docs/`
   should also be surfaced in the `mkdocs.yml` nav.
+- **A standalone HTML explainer goes in `docs/explainers/<slug>.html`**, only
+  when the layout carries meaning Markdown cannot (a flow board, a diagram);
+  text, tables and code stay Markdown. It must be one self-contained full
+  document under 300 KB (wrap a claude.ai artifact: doctype, charset,
+  viewport, `<title>`), with an entry on `docs/explainers/index.md`.
+  `just check-explainers` gates it; the conventions are on that index page.
 - **Everything under `docs/` is written for a human reader, never for another
   agent or a future session of yourself.** This holds even in
   `docs/superpowers/`, whose *subject* is agent investigations — the audience
@@ -721,6 +756,9 @@ See [`docs/dataset-curation.md`](docs/dataset-curation.md).
   Knowledge Graph (RENCI/UNC; the MONDO/HP-coded EHR sibling of COHD) so curators
   can cite `ICEES:<A>__<B>` and quote a per-cohort chi-square row in a comorbidity
   entry's `association_signals`
+- `GWASCatalogSource` — fetches one GWAS Catalog study per `GCST` accession
+  on demand so curators can cite `GCST:<accession>` and quote an association
+  row (variant, p-value, effect, reported and mapped genes)
 - See "Structured-Database Reference Sources" below
 
 ### Phenotype Profiles (`kb/phenotype_distributions/`)
@@ -814,7 +852,7 @@ pathophysiology:
 - **Consistency checking**: If a node declares `conforms_to`, it should include the expected biological processes and causal edges from the module
 - **Reference format**: `"module_name#Node Name"` — module name matches the filename in `kb/modules/` (without `.yaml`), node name matches a pathophysiology `name` in that module
 - **More than one module**: a node that is a genuine instance of two module nodes lists both — `conforms_to:` followed by a YAML list of references — instead of picking one (dismech#13923). The plain-string form stays valid and needs no migration. In code, read the slot through `dismech.conformance.iter_conforms_to`, which returns a list for either spelling; an `isinstance(value, str)` check silently drops the list form
-- **Validated exactly like a disorder**: `just validate-module-batch <files>` (what CI runs on changed modules) and `just validate-modules` (all modules, in `just qc`) apply the `validate-disorders` gate, including abstract-only `--no-full-text` snippet matching; the pytest sweep runs every disorder structural check on modules too. What is *not* checked is conformance content: `conforms_to` must resolve to a real module node, but nothing compares the conforming node's processes or edges against it
+- **Validated exactly like a disorder**: `just validate-module-batch <files>` (what CI runs on changed modules) and `just validate-modules` (all modules, in `just qc`) apply the `validate-disorders` gate, including abstract-only `--no-full-text` snippet matching; the pytest sweep runs every disorder structural check on modules too. Conformance content is **reported but not gated**: `conforms_to` must resolve to a real module node, and `just check-conformance-content` then compares the conforming node's terms and edges against that node (see below)
 
 **Creating a module?** Use the `create-module` skill — it covers the module
 schema shape, the trigger→consequence node chain, the treatment
@@ -841,6 +879,36 @@ rg -n "conforms_to:.*fibrotic_response#" kb/disorders kb/comorbidities kb/module
 
 Inspect likely matches before creating a new module — a mechanism is often
 already covered by a module under a name you did not guess.
+
+**Is a conformance link honoured?** The anchor resolving is a foreign-key
+check; it says nothing about the node. The contract above — a conforming node
+*should* carry the module node's processes and causal edges — is **reported,
+never gated**:
+
+```bash
+just check-conformance-content                             # summary + per-module ranking
+just check-conformance-content kb/disorders/MyDisease.yaml
+just list-conformance-content --kind edges_absent          # one line per finding
+```
+
+Four classes, kept apart because they have different causes: `process_absent`
+(the module node binds a GO term the conformer does not), `anchor_no_process`
+(the module node binds none, so there is nothing to compare — never read as
+agreement), `cell_type_absent` (the conformer binds no cell type where the
+module does, skipping the organ-specific substitution conformance exists for),
+and `edges_absent` (the conformer took the node and dropped the chain). The
+first two partition the links; the last two are orthogonal to them.
+
+**A `process_absent` finding is a lead, not a defect.** The common benign case
+is exactly what the primer asks for: the module binds a generic process and the
+conformer binds the specific one its disease runs. Separating that from a
+mis-picked anchor needs a GO closure walk, which would mean the 200 MB `go.db`
+build `conf/oak_config.yaml` routes around — so the check stays offline and
+declines to guess. Extending `cache/closure/` to cover module-node terms is the
+right way to make it stricter. Read the per-module ranking rather than the
+corpus total: a module where almost no conformer shares its terms is anchored
+too generically or being cited as a label, which is a different job from one
+with a single divergent conformer.
 
 A module's own `description` is the authoritative statement of its scope,
 complementarity with sibling modules, worked conformers, and key conformance
@@ -1087,6 +1155,36 @@ happen in the other four `BARE_TARGET_SLOTS` (`phenotypes[].sequelae`,
 `downstream`-only gate above and still surface only through
 `just check-causal-targets`' report.
 
+### Two Rows With One Name Are One Node (dismech#15443)
+
+`dismech.graph` keys pathograph nodes on `name`, so two rows that share a name
+render as **one** node, and every row but the last drops out of the graph. It
+validates, renders, and passes `check-causal-targets`, because a target naming
+two rows still resolves. The sections involved are the eight node sections plus
+animal models and variants.
+
+```bash
+just check-name-collisions                      # gate (in `just qc` and CI)
+just list-name-collisions                       # census of all three classes
+just list-name-collisions --format tsv
+```
+
+- **`UNSTRATIFIED` is gated.** Two rows in one section not told apart by
+  distinct `subtype:` values (one has none, or both have the same one) are
+  almost always an accident. Merge them, or rename one and update any bare
+  `target:` that named it. The backlog is grandfathered in
+  `tests/name_collision_baseline.txt`, which only shrinks.
+- **`STRATIFIED` is reported, not a defect.** The same phenotype for CAIS and
+  for PAIS, each row with its own `subtype:`, is what *Subtype Naming
+  Conventions* asks for. Do not rename those rows to make the report go away:
+  `name` is the foreign-key and bare-target key, and the graph's inability to
+  show stratified rows separately is a graph limitation, still undecided.
+- **`CROSS_SECTION` is reported.** A pathophysiology node and a phenotype with
+  the same name are one node, and an edge between them becomes a self-loop
+  (the case the `downstream` self-loop gate above catches). When you add a
+  phenotype with the same name as a mechanism node, give one of them a
+  distinct name.
+
 ### Phenotypes Nothing Points At (dismech#11935)
 
 `check-causal-targets` asks which declared edges name a target that resolves to
@@ -1179,18 +1277,58 @@ sufficient condition over the node's ontology-bound slots
 `src/dismech/node_class_definitions.py`); judgement classes (DISPOSITION,
 OUTCOME, STILL UNPLACED …) deliberately carry none. A companion
 `pathograph_node_class_go_seed.tsv` maps GO biological-process terms to
-classes. There is **no schema slot yet**: no disorder entry names a class, and
-the scanner applies the vocabulary read-only. Edit the tree by PR like any
-other `kb/` content.
+classes. Edit the tree by PR like any other `kb/` content.
+
+**The tree is versioned, and its classes are the values of a slot.** Since
+tree v1.0 (2026-11-04) the classes under the nine cascade tiers and DISPOSITION
+are the permissible values of an optional `Pathophysiology.node_class`
+(`PathographNodeClassEnum`, generated into
+`src/dismech/schema/pathograph_node_class.yaml`). ALSO CLASSES, DEBUNDLE
+TARGETS and STILL UNPLACED are not values. A change to a class or a gloss is
+therefore a schema change: run `just gen-node-class-enum` and bump the tree's
+`# VERSION` line by the rules in its header, in the same PR
+(`just node-classes --check-enum`, an ungated CI step, compares the tree with
+the enum). No entry was backfilled; nothing has to carry the slot.
+
+Assigning `node_class`:
+
+- **The most specific class whose gloss fits the node's own claim**, judged
+  against the worked examples under it. A tier is fine when no leaf fits;
+  leave the slot absent when nothing does.
+- **One value.** A node that needs two classes is making two claims; split it.
+- **Classify the claim, not the gene.** A lesion node is often bound to the
+  wild-type molecular function of its gene; whether it is a GENOMIC class (the
+  allele) or a MOLECULAR ACTIVITY one (the lost activity) depends on what the
+  node asserts, not on that term.
+- **The scanner's class is a hint.** It reads a curated `node_class` first; its
+  term-based suggestions are tier-level only. Its GO molecular-function rule is
+  MEDIUM confidence because on `conforms_to` pairs it disagrees with the module
+  side more often than not, for the reason above.
+- **It is not `biological_scale`.** Set both where both apply;
+  `--format scale` lists nodes whose class tier and scale disagree
+  (report-only), which usually means one of the two is wrong or the node is
+  bundling two claims.
+
+When a curation PR renames a node the tree cites, `--verify-kb` fails (an
+ungated CI step) and the example needs re-pointing. When it **splits** one,
+file each half under its own class with `:split_from <old node name>` instead
+of deleting the example; `--verify-kb` checks the old node is really gone.
 
 ```bash
 just node-classes --verify-kb              # grammar + every cited leaf resolves in kb/
+just node-classes --format summary         # version, counts, recorded splits
 just node-classes --check-definitions      # definition labels vs the term caches (--online: OLS)
-just node-classes --evaluate               # each definition vs its examples and the KB (needs GO sqlite)
+just node-classes --evaluate --go-obo go-basic.obo   # each definition vs its examples and the KB
+just gen-node-class-enum                   # regenerate the node_class enum from the tree
 just node-class-scan                       # apply the seed table across kb/: coverage
 just node-class-scan --format debundle     # nodes whose own GO terms span two classes
+just node-class-scan --format conformance-gates  # conforms_to agreement at each confidence level
+just node-class-scan --format scale        # node_class tier vs biological_scale (report-only)
 just node-role-audit                       # the free-text `role` slot against the edges
 ```
+
+`--evaluate` without `--go-obo` uses the local `sqlite:obo:go` build and exits
+with a message, rather than downloading it, when the build is absent.
 
 Design record: `docs/superpowers/specs/2026-08-16-pathograph-node-classification-brainstorm.md`.
 
@@ -1222,6 +1360,59 @@ The sibling metric `genetic[].mechanism_outlink` (causal genes wired to a
 mechanism, currently 48.9%) is deliberately still advisory — same recipe,
 `--genes-fail-under` to check it ad hoc.
 
+### Logical Rules: A Node's Annotations Must Agree With Each Other
+
+Every other gate validates one binding at a time. `CL:0000057 fibroblast` is a
+real term, `GO:0001837 epithelial to mesenchymal transition` is a real term, and
+a pathophysiology node asserting both passes LinkML validation, term validation,
+reference validation and every test in `tests/`. It is still incoherent: a
+fibroblast is not epithelium, so it is not the cell that undergoes EMT.
+
+```bash
+just check-logical-rules                            # whole KB, report-only
+just check-logical-rules kb/disorders/Asthma.yaml
+just check-logical-rules --strict                   # exit 1 on findings
+just refresh-logical-rule-closures                  # only after editing the rules
+```
+
+Rules live in `conf/logical_rules.yaml`; each names a process and the cell
+classes that **disqualify** a node's cell annotation from being that process's
+substrate, and fires only when *every* annotated cell type is disqualifying.
+Both halves of that are load-bearing:
+
+- **Disqualifying, not required.** "EMT requires an epithelial cell" reports
+  `CL:0000646 basal cell` and `CL:0008036 extravillous trophoblast` — textbook
+  EMT substrates that CL does not assert under `CL:0000066` — as defects. Stating
+  what the cells *are* makes an ontology gap cost a missed finding rather than a
+  false accusation.
+- **Every, not any.** A node annotating both ends of a transition (the alveolar
+  epithelial cell that starts it, the myofibroblast it becomes) is good curation.
+
+**Report-only, like `check-source-defect-claims`.** A finding is a question, and
+it gets answered one of two ways: repair the annotation (`GO:0036446`
+myofibroblast differentiation, `GO:0140074` cardiac EndMT — in the heart
+only, since GO has no general EndMT term — and `GO:0098609` decreased
+cell-cell adhesion are the usual right answers), **or** record why the
+pairing is correct in `review_notes` on the node:
+
+```yaml
+review_notes: >-
+  Logical rule waived: emt-without-epithelial-substrate. <at least 20 words
+  saying which biology or which ontology gap makes this pairing correct here.>
+```
+
+The sentinel must lead `review_notes`, name the rule id, and carry 20+ words —
+the same floor `check-environmental-evidence` uses, and for the same reason.
+`notes:` is disease content and cannot waive; a waiver naming another rule does
+not transfer. This is deliberately not a baseline file: a baseline records that a
+finding was seen, `review_notes` records why a curator decided it was fine, where
+the next curator reads it.
+
+Closures (`cache/rule_closure/*.csv`) are committed and regenerated through
+`conf/oak_config.yaml` adapters, so the check is offline and deterministic; do
+not hand-edit them, and re-run the refresher after changing a rule's roots. See
+[`docs/logical-rules.md`](docs/logical-rules.md) before adding a rule.
+
 ### Cancer Entry Granularity
 
 Somatic cancer entries follow the **granularity ladder** ratified in design
@@ -1236,9 +1427,12 @@ creating any new cancer/neoplasm entry. The short version:
   `has_subtypes` on the parent; promote to a separate entry only with ≥2
   stratum-specific pathophysiology nodes **and** a distinct first-line therapy
   or diagnostic pathway. A promoted stratum without its own MONDO term anchors
-  to the parent term with `mapping_predicate: skos:narrowMatch` in
+  to the parent term with `mapping_predicate: skos:broadMatch` in
   `mappings.mondo_mappings` (never bare parent-term reuse), records overlap
-  with non-disjoint sibling strata, and is covered by a `Grouping`.
+  with non-disjoint sibling strata, and is covered by a `Grouping`. SKOS
+  predicates read subject to object with the entry as the subject, so the
+  stratum records its broader parent as `broadMatch`, not `narrowMatch` — see
+  *Shared `disease_term` anchors read subject to object* below.
 - **Variant tiers** (exon 19 del vs L858R) are `has_subtypes` inside the
   stratum entry — unless therapy is variant-specific (KRAS G12C).
 - **Stage is never an entry.** Metastatic/advanced disease is `stages:` on the
@@ -1403,6 +1597,29 @@ ladder's own rules and are counted, not assessed. Over-broad anchoring
 stays a manual audit.
 
 ### Disease Groupings
+
+**OMIM phenotypic series:** use `mappings.omimps_mappings` on a Disease,
+Subtype, or Grouping, with `OMIMPS:<six digits>` and the canonical series label
+from `sqlite:obo:omim`. `OMIMPS:209900` is a series; `OMIM:209900` is an
+individual member record and is not interchangeable. Normal term validation
+checks series labels and existence; schema validation rejects individual OMIM
+identifiers in this field. Each mapping requires a `mapping_justification`.
+Validation is cache-first. An uncached series can trigger a download of the
+whole OMIM build from `https://semanticsql.berkeleybop.io/omim.db.gz`;
+availability was verified on 2026-11-18 (about 44 MB compressed and 244 MB
+for the inspected local database). The committed `cache/omimps/terms.csv`
+rows support offline validation of the pilot; adding a new series requires
+online validation once to populate its cache row.
+Choose the predicate after reviewing the series scope and members, rather than
+copying MONDO's predicate automatically. Use `skos:exactMatch` for the same
+disease-family concept (Bardet-Biedl Syndrome) or explicit union (Tyrosinemias).
+For susceptibility-locus series linked to a complex Disease, use
+`skos:relatedMatch` when equating the clinical disease with the locus collection
+would overstate the alignment (Celiac Disease). State that scope distinction
+and any disagreement with MONDO. A mapping does not assert complete member
+curation or Mendelian inheritance. Use a Grouping only for independently
+curated diseases, explain why they belong together and remain separate, and
+audit any post-hoc logical criterion before claiming sufficiency.
 
 Groupings under `kb/groupings/` are explicit curated unions of existing diseases,
 named disease subtypes, or nested disease groupings. They validate against
@@ -1619,14 +1836,35 @@ Rules for using it:
   existing links' caveats. A typed divergence now satisfies the caveat requirement on a
   `FAILS_TO_RECAPITULATE` or upward-extrapolating link wherever `limitations` did.
 
-Populated on computational models, plus one non-computational system: the cell-free
-expression panel in `Prolidase_Deficiency`, which carries two `BOUNDARY_OMISSION`
-divergences on a model system declared inside a *proposed* experiment. The taxonomy was
+**Most divergences are now on animal models, not computational ones.** The taxonomy was
+derived from the 50 computational-model `limitations` strings, and the corpus has since
+moved: a count over `kb/` through `dismech.model_links.iter_model_links` gives 603
+divergence entries on `animal_models`, 243 on `experimental_models`, 82 on
+`computational_models` and 12 inside proposed experiments, across 275 files. Those
+figures move with every curation PR, so run the walk rather than trusting them. The
+first non-computational case was the cell-free expression panel in
+`Prolidase_Deficiency`, which carries two `BOUNDARY_OMISSION` divergences on a model
+system declared inside a *proposed* experiment. The taxonomy was
 chosen to extend to NAM and animal models unchanged — `BOUNDARY_OMISSION`,
 `PROXY_QUANTITY`, `CALIBRATION_PROVENANCE`, `POPULATION_MISMATCH` and `SPECIES_MISMATCH`
 all apply — and that first case needed no new value, which is some evidence the choice
-was right. Extending it further would likely add `SUPRAPHYSIOLOGICAL_EXPRESSION` and
-`INCOMPLETE_PHENOTYPE`, both already evidenced in the animal set.
+was right. `INCOMPLETE_PHENOTYPE` was the first of the two predicted additions to be
+made (#11743), once the animal set it was predicted from had become the dominant
+population. `SUPRAPHYSIOLOGICAL_EXPRESSION` is still predicted and has not been added.
+
+- **`SPECIES_MISMATCH` vs `INCOMPLETE_PHENOTYPE`** is the distinction to get right on an
+  animal model, and it is the one `SPECIES_MISMATCH` was being stretched to cover.
+  `SPECIES_MISMATCH` asserts that the organism structurally cannot express the node (no
+  IgG4 subclass, no thalamus, growth plates that never close). `INCOMPLETE_PHENOTYPE`
+  says the organism could and the model does not: a mouse can have seizures, so a model
+  that lacks them is incomplete rather than species-mismatched. Reaching for
+  `SPECIES_MISMATCH` there puts a cause in a typed field that is not in evidence, and
+  hides the difference that matters to a reader, since a species-structural gap never
+  closes in that organism while an incomplete phenotype may be strain, age at assay, or
+  penetrance. One model often needs both, against different features;
+  `GALNT2-Congenital_Disorder_of_Glycosylation` is the worked example, where the absent
+  murine counterpart for language is a species mismatch and the unreported epilepsy and
+  insomnia are an incomplete phenotype.
 
 **A model system inside a `proposed_experiments` entry takes the same link object**, so
 a proposal can state its own translational limits before anybody runs it. Such a link
@@ -1637,7 +1875,8 @@ present a hypothetical as curated evidence.
 
 **A link has four homes, and `dismech.model_links.iter_model_links` is the single
 walk over them** — the three top-level model sections plus a proposed experiment's
-`model_systems` (and its `controls[].model_systems`). Route a new consumer through it
+model lists, which mirror them: `model_systems`, `animal_models` and
+`computational_models` (and `controls[].model_systems`). Route a new consumer through it
 rather than looping over the sections yourself. Both `tests/test_data.py` and
 `scripts/model_scale_audit.py` used to walk only the top-level three, so every check
 on this object — divergence typing, scale agreement, readout targets, the caveat
@@ -1731,6 +1970,196 @@ model, which is `PARTIALLY_RECAPITULATES` against `Motor Neuron Degeneration`
 (lower motor neurons only, so it misses the defining combined UMN/LMN degeneration)
 while `RECAPITULATES` `Oxidative Stress`, with a `RESTORED` readout for the
 vitamin-E rescue arm.
+
+### Naming Genes in a Model's Own Species (MOD first, then `NCBIGene:`)
+
+HGNC names human genes only. That is right for `genetic:` and for
+pathophysiology nodes, and wrong for a model system: a Coch knock-in mouse
+carries mouse *Coch*, not `hgnc:2180`, and a zebrafish morphant knocks down
+`tmem165`, which HGNC has no record of. So the `genes` of `animal_models[]`,
+`experimental_models[]` and `datasets[]` take a `GeneOrProductDescriptor`, which
+admits a gene in its own species:
+
+```yaml
+animal_models:
+- name: Coch G88E knock-in mouse
+  species: Mouse
+  genes:
+  - preferred_term: Coch
+    term:
+      id: MGI:1278313
+      label: Coch
+```
+
+**Pick the namespace in this order:**
+
+| Species | Prefix | Label |
+|---|---|---|
+| human (including a human transgene, a human cell line) | `hgnc:` | HGNC symbol |
+| mouse / rat / zebrafish / *Xenopus* / *Drosophila* / *C. elegans* / *S. cerevisiae* | `MGI:` / `RGD:` / `ZFIN:ZDB-GENE-…` / `Xenbase:XB-GENE-…` / `FB:FBgn…` / `WB:WBGene…` / `SGD:S…` | the MOD's official symbol |
+| anything else (pig, dog, macaque) | `NCBIGene:` | NCBI official symbol |
+
+A gene-product (`UniProtKB:`) accession is **not** an accepted namespace for
+now — a non-MOD species' gene, whether the model acts on the gene or its
+product, takes its `NCBIGene:` identifier, with the protein name in
+`preferred_term`. A follow-up issue tracks adding `UniProtKB:` support.
+
+- **A model organism always takes its MOD**, whether the model acts on the gene
+  (knockout, knockdown, a carried variant) or on its product (an injected
+  protein): injected mouse cochlin is `MGI:1278313`, not a UniProtKB accession.
+  This is the Monarch KG's convention — the MOD ID is the gene node there, and
+  NCBI Gene is ingested only for species without one. It is deliberately **not**
+  Biolink's `id_prefixes` order or Translator node normalization, which lead
+  with NCBIGene; do not "fix" a MOD binding to match them.
+- **Spell prefixes as Biolink does** (also the Monarch KG's and GO's forms):
+  `FB:` not `FlyBase:`, `WB:` not `WormBase:`, `Xenbase:` not `XENBASE:`, and
+  `MGI:1278313`, never GO's `MGI:MGI:1278313`.
+- **MGI's official symbol can differ from the name the paper uses.** Bbs8 is
+  `MGI:1923510` *Ttc8*: put the paper's name in `preferred_term` and MGI's
+  symbol in `label`.
+- **Orthology goes in `description` or `notes`** for now. Rebinding a mouse
+  gene off `hgnc:` takes the model off the human gene's page in the gene index,
+  which keys on HGNC; a structured orthology link is the planned follow-up.
+- **Nowhere else.** Every other gene slot stays HGNC-only, and the gate below
+  enforces that; the schema itself does not restrict prefixes.
+
+Look identifiers up at the source (the Alliance gene page or API, NCBI Gene,
+UniProt), never from memory. **The term validator does not check MOD or
+`NCBIGene:` labels**: none of those prefixes is routed in
+`conf/oak_config.yaml`, and a prefix with no adapter passes `just
+validate-terms` with any label at all. That gap is not theoretical: three
+`MGI:` bindings reached `main` carrying the right symbol on another gene's ID
+(`MGI:107573` labelled *Blm* is *Ott*).
+
+```bash
+just check-gene-namespaces                      # gate (offline, in `just qc`, ungated in CI)
+just check-gene-namespaces-online               # resolve new MOD/NCBIGene IDs into the caches, then gate
+just check-gene-namespaces --format list        # also the advisory worklist
+```
+
+The gate fails on a non-human binding outside a model's or dataset's `genes`; a
+misspelled or malformed MOD ID; a MOD or `NCBIGene:` ID that is uncached or
+whose label is not the official symbol; and an `NCBIGene:` binding
+on a record whose `organism` has a MOD. The online mode resolves MOD IDs through
+the Alliance API and NCBIGene through E-utilities, and also rejects retired
+records, human genes, and fallback-prefix records whose own taxon has a MOD —
+which is what covers animal models, whose `species` is free text. Run it after
+adding a binding and commit the `cache/<prefix>/terms.csv` rows with it.
+`--format list` also reports `hgnc:` genes on a record whose `organism` has a
+MOD (`HGNC_IN_MOD_ORGANISM`): usually the human ortholog standing in for the
+model's own gene, sometimes a genuine human transgene, so it is a worklist and
+never gates.
+
+Worked examples: `TMEM165-Congenital_Disorder_of_Glycosylation` (mouse
+knockouts on `MGI:`, a zebrafish morphant on `ZFIN:`, a human HEK293 knockout on
+`hgnc:`), `Autosomal_Dominant_Nonsyndromic_Hearing_Loss_9` (Coch knock-in and
+injected mouse cochlin both on `MGI:1278313`, human minigene cells on `hgnc:`),
+`Severe_Combined_Immunodeficiency_Due_To_CORO1A_Deficiency`,
+`BBSome-Related_Retinitis_Pigmentosa` (a mouse dataset's gene on `MGI:`).
+
+### Animal Models in Model Organism Databases (`model_mappings`)
+
+When an animal model is also curated in MGI, ZFIN or RGD, `model_mappings`
+records which database record it is: an MGI genotype, a ZFIN fish
+(`ZFIN:ZDB-FISH-…`) or an RGD strain, the record the database attaches its own
+disease-model assertion to (#15395, epic #15394).
+
+```yaml
+- species: Mouse (Mus musculus)
+  genotype: Arx conditional loss in Dlx5/6-lineage ganglionic-eminence neurons
+  model_mappings:
+  - term:
+      id: MGI:3844352
+      label: "Arx<tm1Gldn>/Y Tg(mI56i-cre,-EGFP)1Kc/0"
+    mapping_predicate: skos:narrowMatch
+    mapping_source: "PMID:19439424"
+    mapping_justification: >-
+      Same line and paper; MGI records the hemizygous males as one genotype.
+```
+
+- **Read as "this DisMech model *predicate* that record".** `exactMatch`: same
+  alleles and zygosity. `narrowMatch`: the record is one genotype of a broader
+  DisMech model (a line reported in both sexes is two MGI genotypes, so two
+  mappings). `broadMatch`: the reverse. `relatedMatch`: same gene and disease,
+  different allele or zygosity. Not `closeMatch`.
+- **Confirm by reading the allele record, not by matching gene and disease.**
+  A candidate pair from monarch-animal-models is a lead. On its first worked
+  examples it paired an Adnp knockout with two point-mutant knock-ins and the
+  `Npr2(cn/cn)` mouse with the `slw` allele; the right mappings went to other
+  DisMech records, or nowhere.
+- **The label is generated, never typed.** `just check-model-mappings-online`
+  fetches each new record from the Monarch KG into
+  `cache/mod_models/genotypes.csv`; commit the row with the entry. The label is
+  the record's name with `<sup>x</sup>` written `<x>`, other markup removed, and
+  the `[background:]` part dropped.
+- **That background rule is an MGI convention, and does not generalize.** Only
+  MGI writes `[background:] ...`, so only MGI labels lose their background to
+  normalization. ZFIN puts the background in parentheses — `mymk<cl201/cl201>
+  (AB)` — which survives untouched. The consequence runs opposite to the mouse
+  case and is worth knowing in each: for an MGI genotype the label cannot tell
+  two backgrounds apart, so the comparison belongs in `mapping_justification`;
+  for a ZFIN fish the label *does* distinguish them, and has to, because ZFIN
+  holds three separate records for the same *gla* `huh1` homozygote differing
+  only in whether `(AB/TU)` is recorded.
+- **A gene ID here is the error to watch for.** MGI and RGD use one ID space
+  for genes and genotypes, so `MGI:1097716` (the Arx gene) is well-formed in
+  this slot. `just check-model-mappings` (offline, in `just qc` and CI) checks
+  the cached record type, and fails it as `NOT_A_GENOTYPE`.
+- A disagreement over *which disease* the model is for is not recorded here;
+  it is derivable from the database's own assertion.
+
+Worked examples: `ADNP-Related_Syndrome`, `ARX-Related_Lissencephaly_and_Interneuronopathy`,
+`Acromesomelic_Dysplasia_Maroteaux_Type`.
+
+#### Finding the candidate record (zebrafish)
+
+The Monarch KG holds about 56,000 zebrafish fish records, so a gene does not
+narrow them — it returns the whole allelic series of a locus. **The publication
+does.** ZFIN records which fish a paper used, so restricting candidates to the
+fish ZFIN attributes to the paper the model already cites usually leaves one to
+three, and the remaining choice is a curator reading alleles.
+
+```bash
+just zfin-refresh                                      # pinned tables, data/zfin/MANIFEST.yaml
+just zfin-fish-candidates --pmid 28681861 --gene mymk  # the useful call
+```
+
+That call cuts 56,000 records to five: the `mymk<cl201/cl201> (AB)` mutant and
+the same paper's four morpholino arms. Choosing between *those* five is the
+curation.
+
+Four properties of the ZFIN data model decide most of the hard cases:
+
+- **ZFIN renames genes and alleles, keeping the published name only as an
+  alias.** A symbol straight out of a paper often resolves to nothing by
+  current name: `fam65b` is `ripor2`, `bbs3` is `arl6`, `ankrd26` is `aard`,
+  and the dkc1 paper's `elu8` allele is registered as `elu3`. The recipe
+  follows `aliases.txt` and says so when it does -- for an allele it prints the
+  former name beside the current one (`elu3 (Allele with one small deletion,
+  CRISPR; formerly elu8)`), since otherwise a candidate reads as a different
+  allele than the model's. By hand, a miss reads as "ZFIN has no such gene"
+  when the record is there under another name.
+- **A curated reagent is not a fish record.** ZFIN loads morpholinos and CRISPR
+  guides well ahead of the fish built from them, so a gene can carry six guides
+  from the model's own paper and still have nothing to map to. That is curation
+  lag, not a wrong gene; leave the mapping out and revisit after a later ZFIN
+  load. The recipe reports the reagents in that case so the two are not
+  confused.
+- **Morphants and F0 crispants are ordinary fish records** (`AB + MO1-mymk`,
+  `WT + CRISPR1-grwd1`), so knockdown models are in scope rather than a gap.
+- **Sharing a gene and a paper is not enough.** A paper usually reports several
+  arms, and ZFIN registers only some of them. `Thrombocytopenia_6` cites
+  PMID:26936507, to which ZFIN attributes exactly one fish — `la2Tg + MO3-src`,
+  right gene, right reporter line, same paper. It is still the wrong record:
+  `MO3-src` is a splice-blocking morpholino, the paper's knockdown arm, while
+  the dismech model is wild type injected with E525K mutant mRNA. ZFIN does not
+  register mRNA injections as affectors, so the right record does not exist.
+  Mapping it would have asserted the opposite perturbation under a citation
+  that looked exact. **Check the direction, not just the identity.**
+
+`narrowMatch` is the common case here rather than the exception, because ZFIN
+routinely records a genotype more fully than dismech does — a trans-heterozygote
+where the entry says `-/-`, or a second mutated gene the entry does not mention.
 
 ### Linking Environmental Factors into the Pathograph
 
@@ -1961,6 +2390,30 @@ mode of inheritance, like a digenic one: an `inheritance` block bound to
 for the tiers, the cases that must not be bound (X-inactivation, parental
 mosaicism), and the `Somatic_Mosaic_Disorders` grouping.
 
+### Computable Phenotypes (PheKB, HDR UK)
+
+A computable phenotype is a `definitions[]` entry with `definition_type:
+PHENOTYPE_ALGORITHM`. Its codes go in `CriteriaItem.code_lists` (a `CodeList`
+with `code_system`, `codes` as `{id, label}` and `source_reference`), and counts
+and windows go in `minimum_occurrences` / `minimum_interval_days`. How the
+criteria sets combine goes in `Definition.criteria_set_logic` (`ALL_OF` /
+`ANY_OF`). The library record is cited as `HDRUK:PH<n>` or `PHEKB:<node>`
+(`just fetch-reference`), and `just hdruk-definition PH304` drafts a fragment.
+
+- **Copy each code and label from the cited record.** `just check-codelists`
+  (in `just qc`, ungated in CI) fails a code or label that is not in it, because
+  `codes` is not enum-bound and `validate-terms` never sees them.
+- **`ICD10` is WHO ICD-10 (UK records), not `ICD10CM`.**
+- **Bulk imports exclude SNOMED CT** (`--exclude-code-system SNOMEDCT`) until
+  design decision §20's redistribution question is settled; the omission is
+  recorded in each definition's `notes` and in its cached record.
+  `--disorder <file>` appends to an entry and is idempotent.
+- **A count, interval or set-logic value goes in its slot only when the source
+  states it.** A library record with no validation section gets no
+  `validation_status`.
+
+See [`docs/computable-phenotypes.md`](docs/computable-phenotypes.md).
+
 ### Hypothesis-Based Phenotype Algorithms
 
 A `definitions[]` entry with `definition_type: PHENOTYPE_ALGORITHM` may be a
@@ -2007,6 +2460,27 @@ evidence:
     snippet: "Quoted text from the paper"
     explanation: "Why this evidence supports/refutes the claim"
 ```
+
+#### A regulatory test guideline is a lead, never an evidence reference
+
+An OECD Test Guideline, and any comparable regulatory consensus document, must
+not appear in an evidence `reference:`. `OECDTG:` is deliberately absent from
+`ALLOWED_REFERENCE_PREFIXES` in `tests/test_data.py`, as `AOP:` always has been,
+and `check_evidence_items_have_references` fails on it.
+
+A guideline describes an assay in the **key-event** terms of an Adverse Outcome
+Pathway — TG 442D is titled for the AOP key event on keratinocyte activation. A
+key event is not a pathograph node, and nothing here records the correspondence
+between any particular pair. So a guideline citation on a `modeled_mechanisms`
+link asserts that step silently, under a citation that does not make it.
+
+Cache it, read it, and source the claim from the primary literature its reference
+list names — which is often better evidence rather than a weaker substitute. A
+fact with no primary source (a method's Validated Reference Method standing, the
+guideline's own judgement about a result) goes in `notes:`, attributed to the
+guideline and marked as a lead. `Contact_Dermatitis` is the worked example; see
+design decisions §6e, which records what was removed from it and what each
+removal was re-sourced to, and the `extract-tg-method` skill.
 
 #### `supports` is direction; `directness` is a separate axis
 
@@ -2105,6 +2579,18 @@ item lands on `OTHER`, now distinguished as `BACKGROUND` and
 A quoted **aim** statement ("the aim of the present study was to…") has no value
 in this enum; it is neither the paper's finding nor somebody else's fact. Leave
 `quote_role` off; `just list-background-citations` reports those separately.
+
+**Keep study limitations visible without turning them into direction labels.**
+A small sample or a call for future work can coexist with `SUPPORT` for a finding
+accurately scoped to the study. Include the authors' caveat in the exact `snippet`
+when it is part of the same passage, and record our interpretation in `explanation`.
+Do not splice disconnected quotations. A caveat from another section can be quoted
+with attribution in `explanation`, but that prose is not automatically quote-validated
+or passed to the evaluator. Narrow an overstated assertion itself; its explanation
+cannot repair it. See [Recording caveats](docs/explanation/evidence-model.md#recording-caveats-with-the-existing-fields)
+for an example and the distinction between evidence direction, claim coverage and
+study strength. Jev’s `MATCH` / `PARTIAL` / `MISMATCH` are classifier outputs;
+they are separate from the retired `supports: PARTIAL` value discussed below.
 
 **`PARTIAL` and `WRONG_STATEMENT` were removed** (issue #7439). If you are
 tempted to reach for the old `PARTIAL`, one of these is what you mean:
@@ -2383,13 +2869,18 @@ For MONDO coverage and epic-checklist synchronization, an entry's primary
 `relatedMatch` are cross-references and must not retire the mapped concept from
 the curation queue.
 
-**Two disorder entries may share a `disease_term` only if both say how.** Each
-records that CURIE in `mappings.mondo_mappings` as `skos:exactMatch` (at most
-one entry: the one that is the class) or `skos:narrowMatch` (a narrower entry,
-such as a promoted cancer stratum under design decisions §3a). If your new entry
-lands on a term another entry already holds and is not narrower than it, it is
-probably a duplicate. `just check-shared-disease-terms` gates this (in `just qc`,
-ungated in CI) and `just list-shared-disease-terms` is the worklist for the
+**Shared `disease_term` anchors read subject to object.** Two disorder entries
+may share a `disease_term` only if both say how. Each records that CURIE in
+`mappings.mondo_mappings` as `skos:exactMatch` (at most one entry: the one that
+is the class) or `skos:broadMatch` (a narrower entry anchoring to its broader
+parent, such as a promoted cancer stratum under design decisions §3a — the
+stratum is the subject, so the parent it maps to is `broadMatch`, not
+`narrowMatch`). If your new entry lands on a term another entry already holds
+and is not narrower than it, it is probably a duplicate.
+`just check-shared-disease-terms` gates this (in `just qc`, ungated in CI) and
+accepts the legacy `skos:narrowMatch` spelling on existing entries while that
+backlog is migrated (dismech#10165, dismech#16243); write `broadMatch` in new
+curation. `just list-shared-disease-terms` is the worklist for the
 grandfathered groups (#10113). See `docs/quality-control.md`.
 
 ### Coarse Phenotype Bindings Must Say Why
@@ -2485,7 +2976,7 @@ responsible-looking thing to do with a CURIE copied out of a deep-research
 report — converts a caught error into a silent one.
 
 The path is short, because the two lanes give different guarantees. The research
-lane skips the prefix entirely (`--term-skip-prefix HGNC`, because the uppercase
+lane skips the prefix entirely (HGNC is listed with `""` in `conf/dr_ontologies.yaml`, because the uppercase
 form misresolves through both adapters), so a gene CURIE is **unchecked where it
 is emitted**; the KB lane checks the CURIE against its label and nothing else, so
 it is **half-checked where it lands**. #10948 reports an OpenScientist run
@@ -2596,6 +3087,21 @@ Rules for filling it:
   only when its MONDO term is the entry's `disease_term`, a `has_subtypes`
   term, or an `exactMatch` MONDO mapping. A broader ClinGen lumping (generic
   hypertrophic cardiomyopathy cited from an ALPK3 entry) is a different pair.
+- **The hearing-loss panel is the exception to that.** The ClinGen Hearing
+  Loss expert panel files most genes under a generic term (`MONDO:0019497`
+  nonsyndromic genetic hearing loss, `MONDO:0019587`, `MONDO:0019588`) and
+  tells loci apart by gene and mode of inheritance, where dismech has one
+  entry per locus. Its KCNQ4 / autosomal dominant record is DFNA2A's
+  classification under a different filing convention. Record it on the locus
+  entry when the entry (a) maps the generic term in `mappings.mondo_mappings`
+  with `skos:broadMatch` and (b) binds the same mode of inheritance in its own
+  `inheritance` block. `just list-gene-validity` applies both conditions, so a
+  recessive record is not offered to a dominant locus of the same gene (TECTA,
+  COL11A2). A gene with two loci of one inheritance mode, or a record under a
+  wider class such as `MONDO:0005365` hearing loss disorder, is still a
+  curator's call. The terms are listed in `PANEL_LUMPED_DISEASES` in
+  `scripts/check_gene_validity.py`; extending that list to another panel is a
+  policy change, not a per-entry fix.
 - **Orphanet submits everything to GenCC as `SUPPORTIVE`.** That is its whole
   scale, not a weak rating.
 - **Record it on the claim ClinGen classified.** An entry can carry a
@@ -2603,6 +3109,30 @@ Rules for filling it:
   Definitive AR tier belongs on the causative one only. The audit attributes
   an assertion to the record whose own evidence cites it.
 - **Quote the source row as evidence**, as with any structured-source citation.
+
+**A locus that should not be a subtype is a `genetic:` row, graded `DISPUTED`
+or `REFUTED`.** `relationship_type` is the curator's own reading of the
+gene-disease claim, and it is where a contested or retracted locus is recorded
+so the concept is not re-nominated. The two values are different claims, and
+they mirror the ClinGen/GenCC split that `gene_disease_validity` already
+carries:
+
+| The literature says | `relationship_type` |
+|---|---|
+| The claim is open: conflicting evidence, or a single report nobody has replicated or contradicted | `DISPUTED` |
+| The claim is closed against: the refuting evidence significantly outweighs the original report | `REFUTED` |
+
+A `REFUTED` row must cite the refutation in its `evidence`, not only the paper
+that made the claim. Where ClinGen or a GenCC submitter has graded the pair,
+copy that tier into `gene_disease_validity` as well; the two slots then say the
+same thing from two sources, and `just check-gene-validity` can see the second.
+Never write a `has_subtypes` row for such a locus: a subtype row asserts the
+subtype exists, and a `REFUTE` evidence item hanging off it does not undo
+that. Neither grade reaches the knowledge graph: the KGX exporter emits no
+gene-to-disease edge for a `DISPUTED` or `REFUTED` row, since a
+`contributes_to` edge citing the refutation would assert the opposite of
+what the row says. `Hereditary_Spastic_Paraplegia` (ZFYVE27, `DISPUTED`, with the
+ClinGen Disputed record quoted) is the worked example for the open case.
 
 ```bash
 just check-gene-validity                              # gate: recorded ClinGen tier vs its CGGV: record
@@ -3413,6 +3943,70 @@ grip and lean-mass benefit in women and none in men, but from separate
 within-sex results with no interaction test and for a multicomponent programme,
 so that result sits in the treatment's `evidence`, not in `effect_modifiers`.
 
+### Treatments That Failed or Did Harm (`NO_EFFECT`, `EXACERBATES`)
+
+A `target_mechanisms` link draws an arrow, and only its `treatment_effect` tells
+the graph what kind. Prose does not travel with it, so a link typed `MODULATES`
+whose description says "does not work" renders as a treatment that works. Type
+the negative result instead (design decisions §22, dismech#10151):
+
+```yaml
+  target_mechanisms:
+  - target: Progressive Noninflammatory Articular Cartilage Loss
+    treatment_effect: NO_EFFECT
+    evidence:
+    - reference: PMID:22791401
+      supports: SUPPORT      # the source says it does not help, which is the claim
+      ...
+```
+
+- **`NO_EFFECT`** means the treatment was given or tested for this node and did
+  not improve it, and a source says so. Untested, partial or inconsistent
+  response, and a result seen only in a model system are none of them
+  `NO_EFFECT`.
+- **`EXACERBATES`** means it worsens the node, including a drug given for one
+  node that worsens another (one link each). It records an effect, not a
+  prescribing rule; there is no `CONTRAINDICATED` value.
+- **Both need evidence on the link**, graded against the link as typed. A paper
+  reporting the failure is `SUPPORT`; a trial that found a benefit is `REFUTE`.
+  Change the grade and its `explanation` when you change the effect.
+  Evidence on the treatment itself is graded against the treatment's own
+  `description`, as before; this rule does not reach it.
+- **If nobody expected the treatment to act on the node, the link is wrong**, not
+  negative. A pacemaker does not target Z-disc aggregates; link the arrhythmia.
+  Substituting for a lost function is `BYPASSES`.
+
+```bash
+just check-treatment-effects    # gate: a negative effect needs link evidence (in `just qc` and CI)
+just list-treatment-effects     # leads: links whose prose or evidence denies their effect
+```
+
+The leads never fail and are not a number to drive to zero: a description can
+negate something other than its link. Retype the effect, move the link, or leave
+it (dismech#10048).
+
+### Entry Names
+
+The `disease_term` binding fixes what an entry is; the `name` is dismech's own
+choice, and a stub's `label` (the MONDO label) is a queue key, not the entry
+name. Two rules, recorded in design decisions §18:
+
+- **The name covers exactly what the entry covers.** If a patient could have
+  the named condition without the entry's defining cause, the name is too
+  broad. An entry bound to a single-gene term but named after a phenotype
+  (`Cryptorchidism`, `Trichotillomania`) fails this; the fix is a rename or a
+  rebind, depending on what the entry is about.
+- **A single-gene Mendelian entry is named `<GENE>-Related <Phenotype>` when
+  that name is established** (MONDO label or EXACT synonym, ClinGen-preferred
+  label, GeneReviews title, OMIM title, or recurring literature use). Never use
+  an umbrella like `POLG-Related Disorders` for one point on the spectrum, and
+  never coin a dyad nobody uses. Keep prior names in `synonyms`.
+
+Use the `entry-naming` skill. MONDO labels can themselves be too broad or
+miscased (monarch-initiative/mondo#10836); report those upstream rather than
+copying them. Renames change `name` and `synonyms` only until dismech#15894
+decides how file slugs follow.
+
 ### Subtype Naming Conventions
 
 The `name` field on `Subtype` (in `has_subtypes`) serves as the **foreign key target** — other sections
@@ -3902,9 +4496,18 @@ cited paper. Worked examples: `Progressive_Supranuclear_Palsy` (ChiCTR),
 
 **Key fields:**
 - `name`: NCT identifier (e.g., NCT05813288)
-- `phase` (`ClinicalTrialPhaseEnum`): `PHASE_I`, `PHASE_II`, `PHASE_III`, `PHASE_IV`, or
-  `NOT_APPLICABLE` (observational or device studies that do not follow the standard FDA
-  phase classification)
+- `phase` (`ClinicalTrialPhaseEnum`): `EARLY_PHASE_I`, `PHASE_I`, `PHASE_I_II`,
+  `PHASE_II`, `PHASE_II_III`, `PHASE_III`, `PHASE_IV`, or `NOT_APPLICABLE`
+  (observational or device studies that do not follow the standard FDA phase
+  classification). **A combined-phase trial takes the combined value, not either
+  component.** ClinicalTrials.gov registers these designs as `PHASE1|PHASE2` and
+  `PHASE2|PHASE3`, and they are common in rare-disease gene therapy and early
+  oncology work; rounding one to a single phase makes a query for "phase III
+  trials in X" include some phase 2/3 trials and silently exclude others
+  (#15385). Entries curated before these values existed still carry a rounded
+  value and a `notes:` sentence explaining it, and `just
+  clinicaltrials-status-audit` deliberately does not report those as drift,
+  because migrating one means re-reading its registry phase
 - `status` (`ClinicalTrialStatusEnum`): `RECRUITING`, `NOT_RECRUITING`,
   `ACTIVE_NOT_RECRUITING`, `COMPLETED`, `ENROLLING_BY_INVITATION`, `SUSPENDED`,
   `TERMINATED`, `WITHDRAWN`, or `UNKNOWN`
@@ -4007,6 +4610,21 @@ Non-negotiable rules:
   on an HGNC identifier written beside the wrong gene (#9845).
 - Never create or hand-edit `references_cache/*.md`; generate or regenerate an
   entry with `just fetch-reference <ID>`.
+- Never create or hand-edit `signed_excerpts/*.yaml`; those bundles are verified
+  against full-text PDFs in the private `monarch-initiative/claimstore`
+  repository and synced from there with `just sync-signed-excerpts`, which needs
+  claimstore read access (design decisions §6d).
+- A `file:` reference (a committed supplement, cited by a repo-relative path
+  such as `file:data/literature_supplements/<name>.md`) is read from disk on
+  every run and, since linkml-reference-validator 0.8.0, never cached. Do not
+  commit a `references_cache/file_*.md` entry for one.
+- Validation is read-only for committed caches. `just validate`,
+  `validate-kb-references` and `validate-disorders` may *create* a cache file
+  for a newly cited reference (commit it), but they never rewrite a tracked one:
+  the validator serves committed entries as-is (`trust_cached_entries`), and
+  `fix-references-cache` trims whitespace only on untracked files. A tracked
+  `references_cache/` file modified after a validation run is a bug to report
+  (#9963), not a change to commit.
 - A reference first cached as an abstract stays `abstract_only` on later plain
   fetches. To upgrade it, `just fetch-reference <ID> --force` (any `-`-prefixed
   argument is passed to the validator rather than read as an ID, #13185). Use it
@@ -4024,12 +4642,31 @@ Non-negotiable rules:
   prose describing repository state is content, and it rots.
 
 **Publisher typography folds — a snippet need not be byte-identical.** Both
-sides of the comparison are normalized (`normalize_text` maps every non-word
-non-space character to a space, then collapses whitespace with `\s+`, which in
-Python matches Unicode whitespace). So an ordinary space matches the U+2009 thin
-spaces Nature journals put around `=`, and a hyphen matches an en dash or
-unicode minus in a range: `"AUC = 0.933"` typed normally matches the source. In
-the #9308 tranche 8 of 15 snippets were not byte-exact and all 15 verified.
+sides of the comparison are normalized (`normalize_text` maps punctuation to a
+space, then collapses whitespace with `\s+`, which in Python matches Unicode
+whitespace). So an ordinary space matches the U+2009 thin spaces Nature
+journals put around `=`, and a hyphen matches an en dash in a range:
+`"AUC = 0.933"` typed normally matches the source. In the #9308 tranche 8 of 15
+snippets were not byte-exact and all 15 verified.
+
+**Signs, comparisons and numbers are not punctuation (linkml-reference-validator
+0.5.0).** `<` `>` `≤` `≥` (and MEDLINE's `>/=` `</=`) become `lt` `gt` `le`
+`ge`, `±` and `+/-` become `pm`, a minus sign stays on its number, and a point
+or comma between digits stays in it. So a snippet that drops or flips one no
+longer verifies: `ratios 3:1` fails against `ratios ≥3:1`, and `0.8, 7.3` fails
+against `0.8,7.3`. Publisher spellings of the same thing still match: an en dash
+or `−` printed as a minus, a Lancet middle-dot decimal (`57·4` is `57.4`), and
+`+/–`. A match must also start and end on whole words, so `activates` does not
+match `inactivates`.
+
+**A cell holding only a sign is still deleted, so `just check-table-sign-cells`
+compares it.** In a quoted table row such as `Rest tremor | ++ | − | +`, the
+validator reads the `+` and `−` cells as spaces, so the row with every
+patient's value flipped verified too (#16120). The check re-compares each
+table-row snippet that the cache verifies with its sign-only cells kept as
+words; any dash spelling of "absent" counts as one minus. It is offline, in
+`just qc`, and an ungated CI step with no baseline. A finding means re-copying
+the row from the cached reference cell by cell.
 
 **Greek letters are transliterated, so both spellings verify.** `normalize_text`
 maps them through `greek_map` on both sides: `α3β3` becomes `alpha3beta3`, `γ`
@@ -4050,8 +4687,9 @@ than any typography.
 Prefer plain ASCII for characters that are **invisible or lookalikes** — those
 are a trap for the next curator, and they buy nothing. Existing snippets that copied
 the source's thin spaces and en dashes verbatim are equally valid and need no
-repair. The characters that do **not** fold are `x` typed for `×`, mid-word soft
-hyphens and zero-width spaces, `ﬁ`-style ligatures, and the U+00B5 micro sign.
+repair. The characters that do **not** fold are `x` typed for `×`, and mid-word
+soft hyphens and zero-width spaces. (`ﬁ`-style ligatures and the U+00B5 micro
+sign now do: `µ` matches `μ`.)
 Full detail, including why this matters, in `.claude/skills/dismech-references`.
 
 To check how a candidate will compare, call the real normalizer rather than a
@@ -4091,6 +4729,8 @@ just check-folded-hyphens
 just check-folded-yaml
 just check-snippet-length
 just check-title-snippets
+just check-snippet-grading kb/disorders/MyDisease.yaml
+just check-table-sign-cells kb/disorders/MyDisease.yaml
 just check-reference-titles
 just check-retired-support-prose
 just check-environmental-evidence
@@ -4098,8 +4738,10 @@ just check-duplicate-keys kb/disorders/MyDisease.yaml
 just check-block-scalar-comments kb/disorders/MyDisease.yaml
 just check-enum-values kb/disorders/MyDisease.yaml
 just check-delivery-system kb/disorders/MyDisease.yaml
+just check-treatment-effects kb/disorders/MyDisease.yaml
 just check-entity-refs kb/disorders/MyDisease.yaml
 just check-non-therapeutic-actions kb/disorders/MyDisease.yaml
+just check-logical-rules kb/disorders/MyDisease.yaml
 just check-causal-targets kb/disorders/MyDisease.yaml
 just check-shared-disease-terms
 just check-gene-activity-grounding
@@ -4114,16 +4756,11 @@ step also runs three that do not (`check-skill-files`, `check-case-collisions`,
 scripts, such as `compliance-connectivity`; the step itself is the
 authoritative list.
 
-**`just check-snippet-grading` is not in that list, because CI does not run it
-on a `kb/`-only PR.** It has no step of its own: it runs as
-`tests/test_snippet_grading.py` inside the `Run Python code/logic tests` step,
-which fires only when the `python` path filter matches (`src/`, `tests/`,
-workflows, the justfiles and a handful of named scripts, but no `kb/` path) or
-in the merge queue. A curation PR touches none of those paths, so
-a re-graded quote passes every check on the PR and is first caught when the
-merge queue runs the full suite and ejects it. This is the hazard described
-under *Why the entity-ref check is a CI step and not just a test* below. Run
-`just check-snippet-grading` yourself before pushing a curation PR.
+`check-snippet-grading` takes file paths but still indexes the whole corpus,
+because its cross-file half compares one sentence against every other entry,
+and the file that is wrong may be one this change never opened. Only findings
+touching the named paths are reported and gated; with no paths it scans
+everything, as CI does.
 
 They catch folded-scalar word corruption, evidence items swallowed into a
 block scalar, non-propositional short snippets,
@@ -4136,14 +4773,14 @@ block scalars, enum values a schema change has retired, inconsistent
 references, broken bare-name pathograph targets, shared `disease_term`s that do
 not say how they are shared, genes landing on a node that names no molecular
 function, coarse HPO bindings with no stated basis, wrong qualifier ontology
-labels, and prose claims about
-defective sources that the cache contradicts. Nine of the gates in the list
+labels, one quoted sentence graded with two `evidence_source` values, and prose
+claims about defective sources that the cache contradicts. Ten of the gates in the list
 carry a committed baseline file grandfathering a pre-existing backlog:
 `check-snippet-length`, `check-title-snippets`, `check-reference-titles`,
 `check-retired-support-prose`, `check-block-scalar-comments` (shrink-only, see
 YAML Formatter Safety), `check-causal-targets`, `check-shared-disease-terms`,
-`check-gene-activity-grounding` and `check-coarse-phenotypes`.
-`check-snippet-grading` has one too.
+`check-gene-activity-grounding`, `check-coarse-phenotypes` and
+`check-snippet-grading`.
 Inspect `tests/*_baseline.txt` for the current set. Do not update a baseline
 to admit a defect introduced by the current change.
 
@@ -4212,6 +4849,16 @@ content-only PR skipped, which is how two alias prefixes reached `main`
 `check-duplicate-keys` is. A nightly sweep (`.github/workflows/nightly-kb-sweep.yaml`)
 runs both pytest lanes against `main` as a backstop.
 
+**Quotes in files nobody is editing are checked only by that nightly sweep.**
+`just validate-disorders` sees changed files, so a quote that was wrong when
+written, or that stopped matching when its `references_cache/` file was
+regenerated, stays on `main` unseen (#13958). `just sweep-kb-references` runs the
+same reference validation over the whole KB (about 13 minutes; report-only,
+`--strict` to fail) and the nightly run lists its findings on its summary page.
+`just count-verified-snippets` is not a substitute: it accepts a quote whose
+words are joined (`ofTRIP11are`) and does not read `findings[].supporting_text`.
+After regenerating cache files, run the sweep on the entries that cite them.
+
 Before a PR, run the authoritative batched check once over every changed file:
 
 ```bash
@@ -4222,6 +4869,36 @@ The snippet counter is fast and advisory; `validate-disorders` is the gate.
 Never claim a check that did not finish. If evidence cannot be verified, use an
 exact quote from a better source, move the claim to notes where appropriate, or
 remove the evidence.
+
+### Full-Text Requests (`full_text_request`, `just full-text-requests`)
+
+When a claim needs someone with the full text — to read an abstract snippet in
+context, to find support the abstract lacks, or to check a figure or table —
+add a `full_text_request` to the evidence item (`reason`:
+`VERIFY_SNIPPET_IN_CONTEXT` / `FIND_SUPPORT` / `CHECK_FIGURES_TABLES`, plus
+`note`, optional `requested_by`, and optional `claims_to_check`: a list of the
+specific claims to check against the full text, each a target for an excerpt). The shape is shared with mechmaker
+(mechmaker#122).
+
+- **Never record availability.** Whether full text is cached or open access is
+  read from the reference's cache entry (`content_type`, `full_text_attempted`,
+  `full_text_declined`, `oa_status`, `license`); pages show it as a badge.
+- **Never record resolution.** A request is resolved when its snippet exactly
+  matches a signed excerpt, or, for `VERIFY_SNIPPET_IN_CONTEXT` only, validates
+  against cached full text (a cached full text holds the abstract too, so it
+  cannot answer `FIND_SUPPORT` or `CHECK_FIGURES_TABLES`; those stay `read`
+  until someone reads it). `just validate` and `just validate-disorders` say so,
+  and you then remove the request. `status` is only `OPEN` (default) or
+  `UNOBTAINABLE` (stop retrying).
+- `just full-text-requests` triages every request and runs the tiers your access
+  allows: (1) refetch open-access references with no cached full text; (2) with a
+  claimstore clone or `gh` read access, `just sync-signed-excerpts` and report
+  which references claimstore holds; (3) with claimstore write access, a Zotero
+  library and `--deposit`, run claimstore's `just ingest-requests`, push
+  claimstore, and open a dismech PR with the synced `signed_excerpts/`. It says
+  which tiers it skipped and why. Full texts never enter this repository.
+
+See [`docs/full-text-requests.md`](docs/full-text-requests.md).
 
 ### GeneReviews and StatPearls Baseline (`just check-genereviews`)
 
@@ -4248,7 +4925,21 @@ chapter), `CITED_UNTAGGED` (a chapter PMID or NBK URL cited but not tagged in
 of the entry's names). Partial title matches are `CANDIDATE_CHAPTER` and are
 listed for a person to read -- `Alpha Thalassemia` inside *Alpha-Thalassemia
 X-Linked Intellectual Disability Syndrome* is not that disease's chapter, and
-no string rule settles that. Nothing gates on StatPearls: it is a point-of-care
+no string rule settles that. So are `GENE_SCOPED` rows, a `<GENE>-Related …`
+chapter for one of the entry's causal genes (somatic ones only in a disorder
+bound to `HP:0001442`), found from the gene side
+because GeneReviews often covers a disease inside a gene's spectrum chapter
+(SED Maroteaux type in *Autosomal Dominant TRPV4-Related Disorders*, #9694).
+Searching PubMed by hand, use `genereviews[book]`, never `GeneReviews[TI]`,
+which matches nothing. An entry whose only tagged chapters are retired ones
+reports `TAGGED_RETIRED`, never gating: the tag is correct (a retired chapter is
+still GeneReviews), but the baseline is withdrawn content (#16018). An entry
+whose current tagged chapters all cache as an Overview-format statement of
+purpose ("The purpose of this overview is to: …", no `CLINICAL
+CHARACTERISTICS` section) reports `TAGGED_OVERVIEW`, also never gating: the
+cache holds no phenotype baseline to mine, so the entry takes its phenotypes
+from elsewhere and says so in `notes:` (#11848). `just fetch-reference` warns
+on both kinds of chapter when it caches one. Nothing gates on StatPearls: it is a point-of-care
 reference across all of medicine with a light editorial process, citable for
 orientation (and taggable as `StatPearls`) but never a baseline, and its absence
 is never a gap. `just tag-references` now decides chapter membership from the
@@ -4264,6 +4955,12 @@ Treat committed CSVs under `cache/` as derived, authority-backed artifacts:
 - `cache/<prefix>/terms.csv` caches CURIE existence and canonical labels.
 - `cache/enums/*.csv` caches membership in schema dynamic enums. Presence in
   the label cache does not establish enum membership.
+- `cache/rule_closure/*.csv` caches the `is_a` closure of the roots named in
+  `conf/logical_rules.yaml`, so `just check-logical-rules` runs offline.
+  Regenerate with `just refresh-logical-rule-closures`, never by hand. This is
+  **not** `cache/closure/`, the grouping membership closure cache described
+  under *Disease Groupings*: different schema, different builder, deliberately
+  a different directory.
 - `cache/<prefix>/hierarchy.csv` caches the **ancestor path** the renderer draws
   as a mapping breadcrumb, for the strict-hierarchy prefixes only (ICD10CM,
   NCIT). It answers a different question from `terms.csv`: not "does this CURIE
@@ -4273,8 +4970,17 @@ Treat committed CSVs under `cache/` as derived, authority-backed artifacts:
 - Never hand-write, append, or reorder cache rows. Populate term caches through
   `just validate-terms` or `just validate`, then use `just normalize-cache` for
   canonical CURIE ordering.
-- Use `just check-term-cache-integrity` for structural validation and
-  `just check-cache-order` for a read-only ordering report.
+- **Committed caches must be in canonical order, and that is gated.**
+  `just check-cache-order` (in `just qc`, and an ungated whole-tree CI step)
+  fails on any `cache/enums/*.csv` or `cache/*/terms.csv` row out of the
+  codepoint CURIE order `just normalize-cache` writes. Do not keep rows
+  appended at end-of-file to avoid a reorder diff: that puts every concurrent
+  PR's cache change in the same final hunk and hands the re-sort to whoever
+  validates next (#7753). If your branch fails it — usually after merging
+  `main` or resolving a cache conflict — run `just normalize-cache` and commit
+  the result; the diff is the misplaced rows moving, nothing else. Never
+  resolve a cache conflict by taking one side wholesale.
+- Use `just check-term-cache-integrity` for structural validation.
 
 ```bash
 just validate-terms kb/disorders/YourFile.yaml
@@ -4374,6 +5080,16 @@ up from ones you do. That half is irreducibly a descendant query and still
 needs the local build. Before reaching for the build, ask which direction the
 question actually runs in.
 
+Facts about a single term need no closure at all, and OLS serves them too: its
+v2 entity endpoint returns a term's `RO:0004003` restrictions, `hasDbXref`
+values and exact synonyms in one request. `dismech.mondo_ols` reads them, so
+`just preflight-dr` and `dismech.research_anchors` use the local build when it
+is present and OLS otherwise, and the preflight names its source in a
+`MONDO source` line (#15436). The reverse question, which MONDO diseases a gene
+causes, is a per-gene query OLS cannot answer: over OLS the preflight reports
+that lookup as not run, so a never-named canonical gene with a matching OMIM
+citation stays `WARN` rather than being raised to `FAIL`.
+
 **Not everything that opens a build is a bug, so check before adding a guard.**
 `compare/mondo_export._materialize_default_mondo_db` opens `sqlite:obo:mondo` to
 download it on purpose — that is a CLI whose job is to export MONDO, and its own
@@ -4386,8 +5102,11 @@ ontology.
 `preflight_dr.open_mondo_adapter` (`just preflight-dr`) reads MONDO's
 `RO:0004003` causal gene and OMIM xrefs, which *are* the check, so there is no
 degradation path: an empty record would read as "MONDO records no causal gene"
-and come out as `SKIP`. With no local `mondo.db` it exits 2 naming
-`just fetch-ontology-dbs mondo`, before the HGNC lexicon is built (#12687).
+and come out as `SKIP`. With no local `mondo.db` and OLS unreachable as well, it
+exits 2 naming `just fetch-ontology-dbs mondo`, before the HGNC lexicon is built
+(#12687). HGNC only sharpens the check, so it degrades instead: without
+`hgnc.db` the lexicon and alias lookups are skipped as with `--no-hgnc`, with a
+note naming `just fetch-ontology-dbs hgnc`.
 
 **The `phenoagent` one is the case that shows why the two-guard rule exists.**
 Its tests are what actually pulled `hp.db` in the fast lane, and 21 of them
@@ -4609,6 +5328,17 @@ as evidence `snippet:` values.
 | `ICEES:` | ICEES Knowledge Graph (KGX, RENCI/UNC) | One record per disease/phenotype comorbidity pair (MONDO/HP both sides), with per-cohort chi-square rows | ICEES terms |
 | `NCIT:` | NCI Thesaurus selected predicate edges (via OAK `sqlite:obo:ncit`) | One record per subject carrying a selected predicate; currently `NCIT:P302` (Accepted_Therapeutic_Use_For), 796 drug→indication assertions | NCIT terms |
 | `ICTRP:` | WHO International Clinical Trials Registry Platform search portal | One record per trial, fetched per identifier on demand (no bulk file) | WHO ICTRP terms |
+| `IMPC:` | IMPC per-release reports (significant calls, phenotyping coverage, viability), pinned by `data/impc/MANIFEST.yaml` | One record per mouse gene (`IMPC:MGI:<n>`), built on demand for cited genes | CC BY 4.0 |
+| `GCST:` | NHGRI-EBI GWAS Catalog REST API v2 | One record per study, fetched per accession on demand (no bulk file); stamped with the Catalog data release | CC0 for recent studies; EMBL-EBI terms otherwise |
+| `OECDTG:` | OECD Test Guideline PDFs, pinned by sha256 in `data/oecd_tg/MANIFEST.yaml` | One record per guideline; currently TG 442D, 51 paragraphs — the General Introduction plus each appendix's `Initial Considerations` and `Principle of the Test` | CC BY 4.0 |
+
+**`OECDTG:` is the one prefix in this table that is cache-only.** Unlike every
+other row, it may *not* appear in an evidence `reference:` — it is absent from
+`ALLOWED_REFERENCE_PREFIXES` and `check_evidence_items_have_references` rejects
+it. A Test Guideline describes an assay in the key-event terms of an Adverse
+Outcome Pathway, and a key event is not a pathograph node, so citing one asserts
+a correspondence nothing here records. The cache is for reading the guideline
+and for auditing the method extraction against it. See design decisions §6e.
 
 **Citing an NCIT P302 (Accepted_Therapeutic_Use_For) treatment indication:**
 
@@ -4655,6 +5385,74 @@ just ncit-p302-audit --format summary   # advisory treatment-coverage audit
 See `projects/NCIT_TREATMENT_INDICATIONS.md` for the completeness project. The
 coded molecular-target relation `NCIT:A7` (`Has_Target`) is a natural follow-on
 predicate for the same source but is not yet ingested.
+
+**Citing an IMPC knockout record (`IMPC:MGI:<n>`):**
+
+An IMPC record holds what the International Mouse Phenotyping Consortium found
+for one mouse gene's knockout lines in the pinned data release, in three
+tables: viability, **phenotyping coverage** (the procedures each colony went
+through, the top-level MP systems tested, and which of them gave a significant
+call), and every
+significant call (`| MP term | MP name | Procedure | Parameter | Zygosity | Sex
+| p-value | Effect size | Centre | Allele | Resource |`). Build it with
+`just fetch-reference IMPC:MGI:<n>` (or `just impc-rebuild --id ...`); only
+cited genes are committed.
+
+```yaml
+animal_models:
+- name: Arhgef1 tm1a(EUCOMM)Wtsi knockout mouse (IMPC)
+  species: Mouse
+  genes:
+  - preferred_term: Arhgef1
+    term: {id: MGI:1353510, label: Arhgef1}
+  modeled_mechanisms:
+  - target: <pathophysiology node>
+    relationship: PARTIALLY_RECAPITULATES
+    model_scale: CELLULAR
+    evidence:
+    - reference: IMPC:MGI:1353510
+      reference_title: "IMPC knockout phenotyping of Arhgef1 (MGI:1353510)"
+      supports: SUPPORT
+      evidence_source: MODEL_ORGANISM
+      snippet: "MP:0003131 | increased erythrocyte cell number | Hematology | Red blood cell count | homozygote"
+```
+
+Rules specific to this source:
+
+- **It is model-organism evidence about a null allele**, so it belongs on an
+  `animal_models` record (`evidence_source: MODEL_ORGANISM`), never as the only
+  support for a human phenotype, and its `limitations` should say what the
+  allele and zygosity are relative to the patients' variants.
+- **A significant call is a finding; an absent one is not, unless the system
+  was tested.** Quote a `## Phenotyping coverage` row to show a system was
+  tested without a call before writing `FAILS_TO_RECAPITULATE`.
+- **Set `model_scale` from what the procedure measured** (blood counts are
+  `CELLULAR`, organ weights and histology `TISSUE`, behaviour and survival
+  `ORGANISM`), not from the node it is cited for.
+
+**Citing a GWAS Catalog study (`GCST:`):**
+
+`just gwas-catalog-fetch GCST004549` (or `just fetch-reference
+GCST:GCST004549`) writes `references_cache/GCST_GCST004549.md`: a study table
+and one row per association, split at p ≤ 5×10⁻⁸. Quote a row from its start:
+
+```yaml
+  - reference: GCST:GCST004549
+    supports: SUPPORT
+    evidence_source: HUMAN_CLINICAL
+    snippet: "rs760794-T | 2e-10 | OR 1.09 | 1.06–1.12 | 0.43 | ID4 | LNC-LBCS"
+```
+
+**A row places an association signal at or near a gene; it does not make the
+gene causal.** Each row has two gene columns that are different claims:
+*reported* gene(s) are the authors' candidate for the locus, *mapped* gene(s)
+are the Catalog's positional assignment and change with the gene build (the
+2023 endometriosis study's WNT4-region signal is mapped to `CDC42`). Cite a row whose reported gene
+matches the `genetic:` row where one exists; a causal-gene claim still needs
+fine-mapping, colocalization or functional evidence. One paper often deposits
+several studies (ancestries, sub-phenotypes), so cite the accession the claim
+is about. The legacy v1 API is retired (`410 Gone`); the source uses v2. See
+[`docs/gwas-catalog.md`](docs/gwas-catalog.md).
 
 **Citing an Orphanet entry:**
 
@@ -4946,6 +5744,7 @@ content.
 | `docs/` HTML output | NO | Derived — regenerated by CI |
 | `exports/sedml/*.omex` | NO | Derived — a byte-for-byte zip of the committed `exports/sedml/<model_id>/` directory; rebuild with `just sedml-export --omex` |
 | `app/models/data.js` | NO | Derived — the computational-models browser index, rebuilt from every `computational_models` block in `kb/` by `just gen-models-data`. **Never commit it from a curation PR**: it is regenerated wholesale, so two model PRs that both commit it conflict on it and nothing else (#9804) |
+| `app/mechanisms/data.js` | NO | Derived — the mechanism browser's index (modules, module nodes, disease pathophysiology nodes and the models linked to them), rebuilt from `kb/` by `just gen-mechanisms-data` in the page build. See [`docs/mechanism-browser.md`](docs/mechanism-browser.md) |
 | `app/hpo_category_cache.json` | NO | Derived — the HP-term-to-broad-category map, written by `just gen-browser-data` beside `app/data.js` and committed by the same workflow (#11299). Both `render` and `browser_export` read it |
 | `cache/pathograph_stats.json` | NO | Derived — the KB-wide mean pathograph edge count a disorder page compares against to decide whether to open grouped (#14539). Written by `just gen-pathograph-stats` in the page build and read by `render`, so a single-file render does not build every causal graph |
 | `cache/dataset_accessions.json` | **NEVER** | Deleted and ignored. Superseded by `references_cache/GEO_*.md`; keep it deleted when resolving old PRs |
@@ -4954,6 +5753,7 @@ content.
 these paths alongside a curation or code change. The derived artifacts do live in
 git, but only the `generate-pages` workflow writes them, in its own
 `auto/generate-pages` PR (`pages/`, `app/data.js`, `app/models/data.js`,
+`app/mechanisms/data.js`,
 `app/hpo_category_cache.json`, `cache/pathograph_stats.json`, `pathographs/`,
 `dashboard/`, `elements/`).
 Such a bot PR is not a policy violation. See
@@ -5145,9 +5945,23 @@ cutoff for repair. Python is in scope. Unresolved review feedback comes first;
 an approved clean branch is the merge controller's work,
 even when it is behind main. Do not refresh a branch merely for freshness.
 
-The separate `repair-caches` job handles additive conflicts in term and enum
-CSVs only. It preserves every source row, rejects competing fields (including
-timestamps) and deletions, and never checks out PR code. A private index changes
+The separate `repair-caches` job handles additive conflicts in three generated
+CSV shapes only: `cache/<prefix>/terms.csv`, `cache/enums/*.csv`, and
+`cache/mod_models/genotypes.csv`. That last one is named exactly, not by a
+directory glob, and it is the one shape whose CURIE prefix is **not** the cache
+directory it sits in — it holds model-organism database records, so a row's
+prefix is `MGI:`, `RGD:` or `ZFIN:` while the directory is `mod_models`. Its
+rows carry six columns rather than three, and its `category` is deliberately
+unconstrained, because caching that column is what lets
+`just check-model-mappings` report a gene identifier in a genotype slot as
+`NOT_A_GENOTYPE`. Every other generated cache under `cache/` — the hierarchy,
+closure, rule-closure, bookshelf and LOINC tables — has its own distinct shape
+and is **not** covered, so a conflict there is still the shepherd's work.
+It preserves every source row, rejects competing fields and
+deletions, and never checks out PR code. The one competing field it resolves is
+`retrieved_at` on a row that both the PR and `main` added with the same CURIE
+and other fields: it keeps `main`'s row (#14333). A timestamp change to a row both
+sides inherited is still an edit and is refused. A private index changes
 only verified conflicting CSV blobs in Git's ordinary merge result. Publication
 must fast-forward the exact inspected PR head; an explicit expected-head lease
 also rejects concurrent rewinds or branch deletion. This cannot rewrite history.
@@ -5211,7 +6025,7 @@ Draft status is not a hold: anything opened as a PR is in the review queue. The
 controller marks an eligible draft ready, re-reads every guard, and restores
 draft state if that merge attempt aborts.
 
-**A third hold exists and is not visible from the PR page.** The controller
+**A third hold is announced on the PR, not set on it.** The controller
 also holds a PR back once it has failed the merge queue
 `--ejection-strike-limit` times (default 2) with no push in between. This
 exists because a queue ejection is otherwise invisible to eligibility: an
@@ -5226,19 +6040,26 @@ is keyed on the head commit's `committedDate`, so rewriting the head — a push,
 amend, rebase, or merge of the base branch — resets it to zero.
 
 Unlike assignment or a CHANGES_REQUESTED review, this hold leaves no label,
-review, or assignee: its only trace is a `SKIP` line in the run summary naming
-the strike count. Until #10988's tier 2 posts a comment on the PR, that summary
-and this paragraph are the only places it is recorded.
+review, or assignee. Instead, the first sweep that holds a head posts one
+templated `🐑 PR Shepherd` comment on the PR saying why and how to clear it,
+deduplicated by a hidden marker keyed on the head SHA, so hourly sweeps do not
+repeat it. It is a comment and not a review on purpose: a review would outlive
+the push that clears the hold. Dry runs do not post, and a failed post is
+logged without failing the run, so the `SKIP` line in the run summary
+(suffixed with the notice outcome) stays the record of last resort.
 
-**A fourth hold is also invisible, and lasts one sweep.** When a merge queue is
-active, a candidate that adds a `cache/<prefix>/*.csv` term-cache row already
-added by a PR enqueued earlier in the *same* sweep is skipped, because the two
-would conflict in the queue and the second would be ejected. Only multi-field
-rows (`curie,label,retrieved_at`) count — a bare-CURIE enum row is identical
-bytes in both PRs and merges cleanly. The hold is within-run and queue-mode
+**A fourth hold is invisible from the PR page, and lasts one sweep.** When a merge queue is
+active, a candidate that changes rows in the same gap of a sorted
+`cache/<prefix>/*.csv` file as a PR enqueued earlier in the *same* sweep is
+skipped, because the two would conflict in the queue and the second would be
+ejected. "Same gap" is git's own conflict rule: inserts between the same two
+unchanged rows, or an insert right beside a row the other PR rewrites. Inserts
+one unchanged row apart merge cleanly and are let through, and so is an
+identical change in both PRs (the same bare enum row). Enum caches count
+(#20589). The hold is within-run and queue-mode
 only, clears itself on the next sweep, and is disabled by
-`--no-conflict-batching`. Like the ejection hold, its only trace is a `SKIP`
-line in the run summary, which names the PR holding the contended row;
+`--no-conflict-batching`. Unlike the ejection hold, it posts nothing on the PR:
+its only trace is a `SKIP` line in the run summary, which names the PR holding the contended gap;
 `just auto-merge-preview` reports it too.
 
 Immediately before each action, the controller re-reads every PR guard and pins
@@ -5264,3 +6085,30 @@ Preview what the next sweep would do (read-only):
 ```bash
 just auto-merge-preview        # or: just auto-merge-preview 7  (age in days)
 ```
+
+### Proposed ontology changes
+
+Record precise edits requested of MONDO or another ontology, and requests for
+a new term (`NODE_CREATION`: no `about_node`, the proposed label in `new_value`,
+the parent in `edge_object`), in `ontology_changes/<id>.yaml`, validated against the standalone
+`src/dismech/schema/ontology_change.yaml`. See
+[`ontology_changes/README.md`](ontology_changes/README.md) for edit fields,
+source snapshots, curation confidence and request/adoption lifecycle rules.
+`just validate-ontology-changes` runs in QC and on every PR; `just
+ontology-changes list` queries pending requests and `export <id>` emits a
+reviewable Markdown request without publishing it. Link affected diseases,
+groupings and analyses through `affected_records`; use existing `tracked_issues`
+for filed tickets. Keep solver probabilities in the linked analysis artifacts.
+For coordinated mapping changes, list all atomic IDs under `changes` in
+`ontology_changes/change_sets/<id>.yaml`. `MAPPING_RESTRUCTURE` permits N-to-M
+mapping deltas; `MAPPING_MOVE` requires exactly one removal and one creation
+with a shared target/qualifier and distinct subjects. Exporting any member
+shows the whole set. `before`/`after` are assertion lists, including empty lists
+for pure additions/removals, checked against the members. They describe changed
+assertions, not unchanged context or implicit concept merges. Legacy pairwise
+files remain readable and are migrated by refresh. Populate or update
+these with `just ontology-changes refresh-change-set-views`; stale views fail
+validation. Include a curated `justification` explaining source scope, the analysis
+finding, the chosen correction and remaining limitations. Refresh preserves that
+prose and derives analysis/source links, upstream requests, affected paths and
+dated per-edit statuses. Per-edit lifecycles remain independent.

@@ -50,6 +50,7 @@ class Ontology:
 #: schema binds terms from, plus a handful of OBO prefixes that turn up in prose
 #: and mappings.
 ONTOLOGY_NAMES: dict[str, Ontology] = {
+    "ARO": Ontology("ARO", "Antibiotic Resistance Ontology"),
     "BFO": Ontology("BFO", "Basic Formal Ontology"),
     "CHEBI": Ontology(
         "CHEBI", "Chemical Entities of Biological Interest", definite=False
@@ -62,6 +63,7 @@ ONTOLOGY_NAMES: dict[str, Ontology] = {
     ),
     "ENVO": Ontology("ENVO", "Environment Ontology"),
     "EXO": Ontology("ExO", "Exposure Ontology"),
+    "FB": Ontology("FB", "FlyBase", definite=False),
     "FOODON": Ontology("FOODON", "FoodOn Food Ontology"),
     "GENO": Ontology("GENO", "Genotype Ontology"),
     "GO": Ontology("GO", "Gene Ontology"),
@@ -76,6 +78,8 @@ ONTOLOGY_NAMES: dict[str, Ontology] = {
     "MGI": Ontology("MGI", "Mouse Genome Informatics", definite=False),
     "MONDO": Ontology("MONDO", "Mondo Disease Ontology"),
     "MP": Ontology("MP", "Mammalian Phenotype Ontology"),
+    "MRO": Ontology("MRO", "MHC Restriction Ontology"),
+    "NCBIGENE": Ontology("NCBIGene", "NCBI Gene", definite=False),
     "NCBITAXON": Ontology("NCBITaxon", "NCBI Taxonomy"),
     "NCIT": Ontology("NCIT", "NCI Thesaurus"),
     "OBA": Ontology("OBA", "Ontology of Biological Attributes"),
@@ -83,11 +87,16 @@ ONTOLOGY_NAMES: dict[str, Ontology] = {
     "OPL": Ontology("OPL", "Ontology for Parasite Lifecycle"),
     "PATO": Ontology("PATO", "Phenotype And Trait Ontology"),
     "PR": Ontology("PR", "Protein Ontology"),
+    "RGD": Ontology("RGD", "Rat Genome Database"),
     "RO": Ontology("RO", "Relation Ontology"),
+    "SGD": Ontology("SGD", "Saccharomyces Genome Database"),
     "SO": Ontology("SO", "Sequence Ontology"),
     "UBERON": Ontology("UBERON", "Uberon multi-species anatomy ontology"),
     "UPHENO": Ontology("UPHENO", "Unified Phenotype Ontology"),
+    "WB": Ontology("WB", "WormBase", definite=False),
     "XCO": Ontology("XCO", "Experimental Conditions Ontology"),
+    "XENBASE": Ontology("Xenbase", "Xenbase", definite=False),
+    "ZFIN": Ontology("ZFIN", "Zebrafish Information Network"),
 }
 
 
@@ -125,6 +134,9 @@ TERM_ROLES: dict[str, TermRole] = {
     ),
     "pathophysiology.molecular_functions": TermRole(
         "This pathophysiological event", "involves", "molecular function"
+    ),
+    "pathophysiology.resistance_mechanisms": TermRole(
+        "This pathophysiological event", "involves", "antibiotic resistance mechanism"
     ),
     "pathophysiology.cellular_components": TermRole(
         "This pathophysiological event", "involves", "cellular component"
@@ -231,6 +243,16 @@ TERM_ROLES: dict[str, TermRole] = {
         "This population-specific finding", "was reported in", "population"
     ),
     "gene.gene_term": TermRole("This disease-associated gene", "is", "gene"),
+    "gene.mhc_term": TermRole(
+        "This disease-associated genetic factor",
+        "has",
+        "major histocompatibility complex restriction",
+    ),
+    "effect_modifier.mhc_term": TermRole(
+        "This treatment subgroup",
+        "is defined by",
+        "major histocompatibility complex restriction",
+    ),
     "trial.target_phenotypes": TermRole("This clinical trial", "targets", "phenotype"),
     # Comorbidities
     "comorbidity.phenotypes": TermRole("This comorbidity", "shares", "phenotype"),

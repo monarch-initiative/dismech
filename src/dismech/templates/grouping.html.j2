@@ -11,7 +11,7 @@
         </ul>
     {%- else -%}
         <span class="predicate">{% if node.negated %}<span class="negate">NOT</span> {% endif %}{{ node.predicate.replace('_', ' ') }}</span>
-        {% if node.min_frequency %}<span class="freq">&ge; {{ node.min_frequency.replace('_', ' ') | title }}</span>{% endif %}
+        {% if node.min_frequency %}<span class="freq">&ge; {{ node.min_frequency | enum_label('FrequencyEnum') }}</span>{% endif %}
         {% if node.module %}<a class="chip chip-module" href="{{ node.module.href }}">module: {{ node.module.stem }}{% if node.module.node %} &middot; {{ node.module.node }}{% endif %}</a>{% endif %}
         {% for t in node.terms %}<a class="chip chip-term" href="{{ t.url }}">{{ t.label }} <span class="chip-id">{{ t.id }}</span></a>{% endfor %}
         {% if node.description %}<div class="node-desc">{{ node.description }}</div>{% endif %}
@@ -25,119 +25,7 @@
     <title>{{ grouping.display_name or grouping.name }} - dismech Grouping</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
     <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-        {% include '_palette.css.j2' %}
-        {% include '_disclaimer.css.j2' %}
-
-        body { font-family: var(--font); color: var(--gray-800); line-height: 1.7; background: linear-gradient(180deg, #fff 0%, var(--gray-50) 100%); }
-        a { color: var(--teal); text-decoration: none; }
-        a:hover { text-decoration: underline; }
-        .hero-bg { background: var(--teal-50); border-bottom: 1px solid var(--gray-200); }
-        .hero { max-width: var(--max-width); margin: 0 auto; padding: 3.5rem 1.5rem 2.25rem; }
-        .hero h1 { font-size: 2.1rem; font-weight: 700; color: var(--teal); line-height: 1.14; margin-bottom: 0.5rem; letter-spacing: -0.02em; }
-        .hero p { color: var(--gray-700); max-width: 780px; }
-        .basis-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 0.75rem 0 0.25rem; }
-        .badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
-        .badge-basis { background: #eef2ff; color: #4338ca; }
-        .badge-map { background: #ecfeff; color: #0369a1; }
-        .main { max-width: var(--max-width); margin: 0 auto; padding: 2rem 1.5rem 4rem; }
-        .breadcrumb { margin-bottom: 1.5rem; font-size: 0.9rem; color: var(--gray-600); }
-        section.block { background: #fff; border: 1px solid var(--gray-200); border-radius: 12px; padding: 22px 24px; margin-bottom: 22px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-        section.block h2 { font-size: 1.2rem; color: var(--gray-800); margin-bottom: 12px; }
-        .rationale { color: var(--gray-700); font-size: 0.97rem; }
-        .sem-badge { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em; }
-        .sem-NECESSARY { background: #fef3c7; color: #92400e; }
-        .sem-SUFFICIENT { background: #dbeafe; color: #1e40af; }
-        .sem-NECESSARY_AND_SUFFICIENT { background: #dcfce7; color: #166534; }
-        .crit-desc { color: var(--gray-700); margin: 8px 0 12px; }
-        ul.logic-list { list-style: none; margin-left: 1.1rem; border-left: 2px solid var(--gray-200); padding-left: 1rem; }
-        ul.logic-root { margin-left: 0; border-left: none; padding-left: 0; }
-        li.logic-node { margin: 6px 0; }
-        .op { display: inline-block; font-weight: 700; font-size: 0.72rem; padding: 2px 8px; border-radius: 5px; }
-        .op-and { background: #e0e7ff; color: #3730a3; }
-        .op-or { background: #fae8ff; color: #86198f; }
-        .op-not { background: #fee2e2; color: #991b1b; }
-        .predicate { font-weight: 600; font-size: 0.85rem; color: var(--gray-700); }
-        .negate { color: #b91c1c; font-weight: 700; }
-        .freq { font-size: 0.75rem; color: var(--gray-600); margin-left: 6px; }
-        .chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; margin: 2px 4px 2px 0; border-radius: 999px; font-size: 0.76rem; font-weight: 500; border: 1px solid var(--teal-light); background: var(--teal-50); color: var(--teal); }
-        .chip-module { background: #f5f3ff; border-color: #ddd6fe; color: #5b21b6; }
-        .chip-id { font-family: ui-monospace, monospace; font-size: 0.68rem; opacity: 0.7; }
-        .node-desc { color: var(--gray-600); font-size: 0.85rem; margin-top: 2px; }
-        .coverage-summary { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
-        .coverage-stat { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: var(--teal-50); color: var(--teal); border: 1px solid var(--teal-light); }
-        .coverage-note { color: var(--gray-600); font-size: 0.86rem; margin: 8px 0 12px; }
-        .kg-item { border: 1px solid var(--gray-200); border-left: 3px solid #c7d2fe; border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; background: #fbfbff; }
-        .kg-kind { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
-        .kg-id { font-family: ui-monospace, monospace; font-size: 0.68rem; color: var(--gray-600); margin-left: 6px; }
-        .kg-prompt { font-weight: 600; color: var(--gray-800); margin: 8px 0 6px; }
-        .kg-rationale { color: var(--gray-700); font-size: 0.88rem; line-height: 1.55; }
-        .kg-sub { margin-top: 10px; font-size: 0.82rem; color: var(--gray-700); }
-        .kg-sub h4 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--gray-600); margin-bottom: 4px; }
-        .kg-sub ul { margin: 0; padding-left: 18px; }
-        .kg-sub li { margin-bottom: 4px; }
-        .kg-ref { font-family: ui-monospace, monospace; font-size: 0.72rem; }
-        .coverage-wrap { overflow-x: auto; border: 1px solid var(--gray-200); border-radius: 8px; }
-        table.coverage { width: 100%; min-width: 1080px; border-collapse: collapse; font-size: 0.82rem; line-height: 1.45; }
-        .coverage th, .coverage td { border-bottom: 1px solid var(--gray-200); padding: 9px 10px; text-align: left; vertical-align: top; }
-        .coverage th { background: var(--gray-50); color: var(--gray-700); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; }
-        .coverage tbody tr:last-child td { border-bottom: 0; }
-        .coverage .col-status { width: 130px; }
-        .coverage .col-dismech { min-width: 245px; }
-        .coverage .col-mondo { min-width: 245px; }
-        .coverage .col-presence { width: 92px; }
-        .coverage .col-scope { width: 126px; }
-        .coverage .col-state { width: 130px; }
-        .coverage .col-criterion { min-width: 150px; max-width: 190px; white-space: normal; }
-        .criterion-title { display: block; color: var(--gray-800); font-size: 0.72rem; line-height: 1.35; text-transform: none; letter-spacing: 0; margin-top: 2px; white-space: normal; }
-        .criterion-ids { display: block; color: var(--gray-500); font-family: ui-monospace, monospace; font-size: 0.64rem; line-height: 1.35; margin-top: 2px; text-transform: none; letter-spacing: 0; white-space: normal; }
-        .status { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 6px; font-size: 0.68rem; font-weight: 800; }
-        .status-mapped { background: #dcfce7; color: #166534; }
-        .status-candidate, .status-not_listed { background: #fff7ed; color: #9a3412; }
-        .status-mondo_gap { background: #fee2e2; color: #991b1b; }
-        .status-dismech_only, .status-outside_scope { background: #fef3c7; color: #92400e; }
-        .leaf-gap { display: inline-flex; margin-top: 5px; padding: 2px 7px; border-radius: 999px; background: #fee2e2; color: #991b1b; font-size: 0.64rem; font-weight: 700; }
-        .entity { margin-bottom: 8px; }
-        .entity:last-child { margin-bottom: 0; }
-        .entity-name { font-weight: 700; color: var(--gray-800); }
-        .entity-id { color: var(--gray-600); font-family: ui-monospace, monospace; font-size: 0.75rem; margin-top: 2px; }
-        .empty { color: var(--gray-500); font-style: italic; }
-        .mtype { font-size: 0.68rem; font-weight: 600; padding: 2px 7px; border-radius: 5px; background: var(--gray-100); color: var(--gray-600); }
-        .state { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 5px; font-size: 0.68rem; font-weight: 700; margin: 2px 4px 2px 0; }
-        .state-listed { background: #dcfce7; color: #166534; }
-        .state-candidate { background: #fff7ed; color: #9a3412; }
-        .state-not_listed { background: #fee2e2; color: #991b1b; }
-        .state-nested { background: #e0f2fe; color: #075985; }
-        .state-nested a { color: #075985; text-decoration: underline; }
-        .hier-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
-        .hier-label { font-size: 0.78rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase; letter-spacing: 0.04em; margin-right: 4px; }
-        .chip-grouping { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #c7d2fe; background: #eef2ff; color: #4338ca; border-radius: 999px; padding: 3px 10px; font-size: 0.82rem; font-weight: 600; }
-        .chip-grouping .chip-id { color: #6366f1; font-weight: 500; font-size: 0.72rem; }
-        .hier-note { color: var(--gray-600); font-size: 0.9rem; margin-top: 4px; }
-        .presence { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 800; }
-        .presence.yes { background: #dcfce7; color: #166534; }
-        .presence.no { background: #fee2e2; color: #991b1b; }
-        .presence.na { background: var(--gray-100); color: var(--gray-600); }
-        .audit { font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 5px; }
-        .audit-SATISFIED { background: #dcfce7; color: #166534; }
-        .audit-NOT_SATISFIED { background: #fee2e2; color: #991b1b; }
-        .audit-UNKNOWN { background: var(--gray-100); color: var(--gray-600); }
-        .audit-CONTRADICTION { background: #991b1b; color: #fff; text-transform: uppercase; letter-spacing: 0.02em; }
-        /* Advisory, deliberately not red: the verdict stands, the criterion's
-           #Node anchor just is not the node the member conforms at (#9403). */
-        .audit-ANCHOR { background: #fef3c7; color: #92400e; font-weight: 600; margin-left: 4px; }
-        .audit-empty { background: transparent; color: var(--gray-500); padding: 0; }
-        .coverage-stat.stat-contradiction { background: #991b1b; color: #fff; }
-        .mech { color: var(--gray-700); font-size: 0.92rem; margin: 4px 0; }
-        details.mech-details { margin-top: 4px; color: var(--gray-700); }
-        details.mech-details summary { cursor: pointer; color: var(--gray-600); font-size: 0.75rem; font-weight: 700; }
-        .unmet { font-size: 0.78rem; color: #991b1b; margin-top: 4px; }
-        details.yaml { margin-top: 10px; }
-        details.yaml pre { background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: 8px; padding: 14px; overflow-x: auto; font-size: 0.8rem; }
-        .source-link { font-size: 0.85rem; }
-    </style>
+    <link rel="stylesheet" href="{{ assets_href }}/grouping.css?v={{ asset_versions.grouping_css }}">
 </head>
 <body>
     {% include '_disclaimer.html.j2' %}
@@ -149,7 +37,7 @@
             {% if grouping.description %}<p>{{ grouping.description }}</p>{% endif %}
             <div class="basis-row">
                 {% for basis in grouping.grouping_basis or [] %}
-                <span class="badge badge-basis">{{ basis.replace('_', ' ') | title }}</span>
+                <span class="badge badge-basis">{{ basis | enum_label('GroupingBasisEnum') }}</span>
                 {% endfor %}
                 {% for m in (grouping.mappings.mondo_mappings if grouping.mappings else []) or [] %}
                 <a class="badge badge-map" href="{{ m.term.id | curie_to_url }}">{{ m.mapping_predicate }} {{ m.term.id }} &middot; {{ m.term.label }}</a>
@@ -213,6 +101,15 @@
                 {% endfor %}
             </div>
             {% endfor %}
+        </section>
+        {% endif %}
+
+        {% if grouping.mappings and grouping.mappings.omimps_mappings %}
+        <section class="block">
+            <h2>OMIM phenotypic series alignment &amp; provenance</h2>
+            {% with omimps_mappings = grouping.mappings.omimps_mappings %}
+            {% include "_omimps_mappings.html.j2" %}
+            {% endwith %}
         </section>
         {% endif %}
 
@@ -412,11 +309,12 @@
         <section class="block">
             <h2>Source</h2>
             <a class="source-link" href="{{ source_file }}">View YAML on GitHub</a>
-            <details class="yaml">
+            <details class="yaml" data-yaml-url="{{ yaml_url }}" data-yaml-fallback-url="{{ yaml_raw_url }}" data-source-url="{{ source_file }}">
                 <summary>Raw YAML</summary>
-                <pre>{{ yaml_content }}</pre>
+                <pre>Expand to load source YAML.</pre>
             </details>
         </section>
     </main>
+    <script src="{{ assets_href }}/grouping.js?v={{ asset_versions.grouping_js }}"></script>
 </body>
 </html>

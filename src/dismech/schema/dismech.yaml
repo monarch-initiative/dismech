@@ -23,6 +23,7 @@ imports:
   - classifications/ilo_occupational_diseases
   - classifications/eu_occupational_schedule
   - classifications/exposure_classification
+  - pathograph_node_class
 
 prefixes:
   linkml: https://w3id.org/linkml/
@@ -35,6 +36,7 @@ prefixes:
   UBERON: http://purl.obolibrary.org/obo/UBERON_
   CL: http://purl.obolibrary.org/obo/CL_
   MONDO: http://purl.obolibrary.org/obo/MONDO_
+  OMIMPS: https://omim.org/phenotypicSeries/PS
   ICD10CM: http://purl.obolibrary.org/obo/ICD10CM_
   icd11f: http://purl.obolibrary.org/obo/icd11f_
   NCIT: http://purl.obolibrary.org/obo/NCIT_
@@ -43,11 +45,30 @@ prefixes:
   SO: http://purl.obolibrary.org/obo/SO_
   PATO: http://purl.obolibrary.org/obo/PATO_
   HANCESTRO: http://purl.obolibrary.org/obo/HANCESTRO_
+  MRO: http://purl.obolibrary.org/obo/MRO_
   ECTO: http://purl.obolibrary.org/obo/ECTO_
   ExO: http://purl.obolibrary.org/obo/ExO_
   ENVO: http://purl.obolibrary.org/obo/ENVO_
   XCO: http://purl.obolibrary.org/obo/XCO_
   FOODON: http://purl.obolibrary.org/obo/FOODON_
+  # CARD Antibiotic Resistance Ontology (CC BY 4.0). Bound only through
+  # AntibioticResistanceMechanismTerm on Pathophysiology.resistance_mechanisms.
+  ARO: http://purl.obolibrary.org/obo/ARO_
+  # Non-human gene identifiers, admitted only on the genes of a
+  # model or dataset (AnimalModel, ExperimentalModel, Dataset) via
+  # GeneOrProductTerm. The Alliance of Genome Resources members come first; the
+  # spellings are Biolink's (biolink_model_prefix_map.json), which are also the
+  # forms the Monarch KG and GO use. The expansions are Biolink's too, except
+  # Xenbase: Biolink's is a query-string page URL, so we use identifiers.org
+  # like the other MODs (see biolink/biolink-model#1855).
+  MGI: http://identifiers.org/mgi/
+  RGD: http://identifiers.org/rgd/
+  ZFIN: http://identifiers.org/zfin/
+  Xenbase: http://identifiers.org/xenbase/
+  FB: http://identifiers.org/fb/
+  WB: http://identifiers.org/wb/
+  SGD: http://identifiers.org/sgd/
+  NCBIGene: http://identifiers.org/ncbigene/
   skos: http://www.w3.org/2004/02/skos/core#
   # Draft SEPIO LinkML model (sepio-framework/sepio-linkml). Its own
   # default_prefix is still the placeholder https://example.org/sepio-model/,
@@ -67,7 +88,7 @@ prefixes:
   bioproject: https://www.ncbi.nlm.nih.gov/bioproject/
   dbgap: https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=
   pride: https://www.ebi.ac.uk/pride/archive/projects/
-  proteomexchange: https://www.ebi.ac.uk/pride/archive/projects/
+  proteomexchange: https://proteomecentral.proteomexchange.org/dataset/
   metabolights: https://www.ebi.ac.uk/metabolights/
   metabolomics_workbench: "https://www.metabolomicsworkbench.org/data/DRCCMetadata.php?Mode=Study&StudyID="
   ega: https://ega-archive.org/studies/
@@ -191,6 +212,27 @@ enums:
         title: Unknown
         description: Directness has not yet been assessed
 
+  FullTextRequestReason:
+    description: What a full-text request needs the full text for.
+    permissible_values:
+      VERIFY_SNIPPET_IN_CONTEXT:
+        description: Read the snippet in context, to confirm it says what the claim needs.
+      FIND_SUPPORT:
+        description: Find a quote that supports the claim, which the abstract lacks.
+      CHECK_FIGURES_TABLES:
+        description: Check a figure or table that the claim rests on.
+
+  FullTextRequestStatus:
+    description: >-
+      Where a full-text request stands. There is no RESOLVED: a request is
+      resolved when its snippet validates against cached full text or a
+      signed excerpt, which is worked out, not stored.
+    permissible_values:
+      OPEN:
+        description: Waiting for someone with the full text.
+      UNOBTAINABLE:
+        description: No one can get the full text. Not retried.
+
   QuoteRoleEnum:
     description: >-
       Where the quoted sentence sits in the cited publication's own argument:
@@ -303,6 +345,38 @@ enums:
         description: Case definition for surveillance or reporting
       OTHER:
         description: Other definition type
+  CriteriaSetLogicEnum:
+    description: How the criteria sets of a definition combine.
+    permissible_values:
+      ALL_OF:
+        description: A case must satisfy every criteria set (conjunction).
+      ANY_OF:
+        description: Satisfying any one criteria set suffices (disjunction).
+  CodeSystemEnum:
+    description: >-
+      Clinical code systems a CodeList can draw from. The value is also the
+      CURIE prefix of each code (`ICD10:D57.0`, `SNOMEDCT:127040003`).
+    permissible_values:
+      ICD9CM:
+        description: ICD-9-CM (US clinical modification of ICD-9)
+      ICD10:
+        description: >-
+          WHO ICD-10, as used in UK Hospital Episode Statistics. Not ICD-10-CM:
+          the same code can carry a different label in each.
+      ICD10CM:
+        description: ICD-10-CM (US clinical modification of ICD-10)
+      SNOMEDCT:
+        description: SNOMED CT concept identifiers
+      READ2:
+        description: Read codes version 2 (UK primary care, 5-byte)
+      CTV3:
+        description: Read codes version 3 / Clinical Terms Version 3
+      OPCS4:
+        description: OPCS-4 procedure codes (UK)
+      LOINC:
+        description: LOINC observation codes
+      RXNORM:
+        description: RxNorm drug concepts
   DefinitionDerivationBasisEnum:
     description: >-
       The epistemic grounding of a definition / phenotype algorithm, orthogonal
@@ -934,8 +1008,24 @@ enums:
       DISPUTED:
         title: Disputed
         description: >-
-          Reported gene-disease association whose validity is contested
-          (corresponds to ClinGen "Disputed" or "Refuted").
+          A reported gene-disease relationship whose validity is contested:
+          the evidence for and against it conflicts, or the original report
+          has not been replicated, and the question is open (corresponds to
+          ClinGen/GenCC "Disputed"). Use this, not a subtype row, for a
+          locus whose claim to cause the disease is unsettled. When an
+          external body has graded the pair, copy its tier into
+          `gene_disease_validity` as well; `relationship_type` is the
+          curator's reading, `gene_disease_validity` is the source's.
+      REFUTED:
+        title: Refuted
+        description: >-
+          A reported gene-disease relationship that the evidence now
+          contradicts: the refuting evidence significantly outweighs the
+          original report, so the gene is recorded to stop the claim being
+          re-made, not because it contributes to the disease (corresponds to
+          ClinGen/GenCC "Refuted"). Distinct from DISPUTED, where the
+          question is still open. Requires `evidence` citing the refutation,
+          not only the original claim.
       UNKNOWN:
         title: Unknown
         description: >-
@@ -1462,11 +1552,45 @@ enums:
         - rdfs:subClassOf
   TriggerTerm:
     description: A trigger
+  GeneOrProductTerm:
+    description: >-
+      A gene or gene product in a model system or dataset, named in its own
+      species. In priority order: HGNC for a human gene; the species' Alliance
+      of Genome Resources member database where one exists (MGI mouse, RGD rat,
+      ZFIN zebrafish, Xenbase Xenopus, FB Drosophila, WB C. elegans, SGD
+      S. cerevisiae); otherwise NCBI Gene. No
+      hierarchy constraint. The schema does not restrict the prefix: where each
+      prefix may appear, and the priority, are enforced by
+      scripts/check_gene_namespaces.py.
+    comments:
+      - >-
+        HGNC uses the lowercase `hgnc:` prefix, as everywhere in this
+        repository, and is checked by the term validator.
+      - >-
+        A model-organism gene takes its MOD identifier, whether the model acts
+        on the gene or on its product: mouse Coch is MGI:1278313, zebrafish
+        tmem165 is ZFIN:ZDB-GENE-030131-3222. This follows the Monarch KG,
+        where the MOD identifier is the gene node and NCBI Gene is ingested
+        only for other species. It deliberately differs from Biolink's
+        id_prefixes order and Translator node normalization, which put NCBIGene
+        first. The label is the MOD's official symbol, checked against
+        cache/<prefix>/terms.csv, filled from the Alliance API.
+      - >-
+        NCBI Gene (`NCBIGene:`) is the fallback for a species with no MOD
+        (pig, dog, macaque). Its label is the official symbol, checked against
+        cache/ncbigene/terms.csv: OAK's NCBI Gene adapter returns no labels.
+        A gene-product (UniProtKB) accession is not accepted for now; a
+        follow-up issue tracks adding it.
   GeneTerm:
     description: A gene term from HGNC
     comments:
       - Uses HGNC gene nomenclature committee identifiers
       - Validation requires exact label match with HGNC database
+  OMIMPSTerm:
+    description: >-
+      An OMIM phenotypic series. Validates identifier existence and the canonical
+      label through the OMIM OAK adapter, without a disease-hierarchy constraint.
+      A series may describe a Mendelian disease family or susceptibility loci.
   LoincTerm:
     description: >-
       A LOINC code for a clinical measurement, panel, or LOINC Part. No
@@ -1818,6 +1942,30 @@ enums:
       is_direct: false
       relationship_types:
         - rdfs:subClassOf
+  MHCTerm:
+    description: >-
+      An MHC restriction term from MRO (MHC Restriction Ontology, the IEDB
+      native ontology for MHC/HLA restriction): an MHC presenting protein
+      complex (e.g. `MRO:0001284` HLA-DRB1*03:01 protein complex, `MRO:0001620`
+      HLA protein complex with DQ2 serotype), an MHC class I or class II chain
+      allele, an MHC serotype (e.g. `MRO:0000283` HLA-DQ2 serotype, `MRO:0000217`
+      HLA-B27 serotype), or an MHC haplotype.
+    comments:
+      - >-
+        MRO protein complexes sit under `GO:0042611` (MHC protein complex) ->
+        `GO:0032991` (protein-containing complex), so they can also be bound
+        directly in `Pathophysiology.protein_complexes` to represent the
+        physical antigen-presenting heterodimer on a pathophysiology node.
+    reachable_from:
+      source_nodes:
+        - GO:0042611  ## MHC protein complex
+        - MRO:0000775  ## MHC class I chain
+        - MRO:0000776  ## MHC class II chain
+        - MRO:0000007  ## MHC serotype
+        - MRO:0000005  ## MHC haplotype
+      is_direct: false
+      relationship_types:
+        - rdfs:subClassOf
   ExposureTerm:
     description: A term representing an exposure event (from ECTO or XCO)
     comments:
@@ -1852,6 +2000,26 @@ enums:
       source_nodes:
         - FOODON:00001002  ## food product
         - CHEBI:33284  ## nutrient
+      is_direct: false
+      relationship_types:
+        - rdfs:subClassOf
+  AntibioticResistanceMechanismTerm:
+    description: >-
+      A mechanism of antibiotic resistance from CARD's Antibiotic Resistance
+      Ontology (ARO): how a bacterium escapes a drug, such as antibiotic
+      inactivation (`ARO:0001004`), antibiotic target alteration
+      (`ARO:0001001`), target replacement (`ARO:0001002`), target protection
+      (`ARO:0001003`), antibiotic efflux (`ARO:0010000`) or reduced
+      permeability to antibiotic (`ARO:3000244`).
+    comments:
+      - >-
+        Restricted to the mechanism branch of ARO. Resistance determinants
+        (gene families such as beta-lactamases or Erm methyltransferases) and
+        drug classes are other ARO branches and are not admitted here; drugs
+        are bound in ChEBI on treatments.
+    reachable_from:
+      source_nodes:
+        - ARO:1000002  ## mechanism of antibiotic resistance
       is_direct: false
       relationship_types:
         - rdfs:subClassOf
@@ -1908,6 +2076,12 @@ enums:
         aliases:
           - Puerpural onset
         meaning: HP:4000040
+      PERIMENOPAUSAL:
+        description: Perimenopausal onset
+        meaning: HP:6000314
+      POSTMENOPAUSAL:
+        description: Postmenopausal onset
+        meaning: HP:6000315
   ZygosityEnum:
     description: Zygosity categories from GENO
     permissible_values:
@@ -1987,6 +2161,88 @@ enums:
         description: Host-microbe or multi-cell-type coculture system
       OTHER:
         description: Other experimental model type not covered above
+  ExperimentDesignEnum:
+    description: >-
+      Broad design family of an experiment, proposed or carried out. This is the
+      coarse, always-fillable classification of *how* a question is addressed,
+      and is deliberately small and closed so it can be populated on every
+      experiment; finer detail belongs in `experiment_type`, which takes an
+      ontology-backed Descriptor.
+    permissible_values:
+      PERTURBATION_SCREEN:
+        title: Perturbation screen
+        description: >-
+          A systematic screen applying a compound, genetic, or degrader library
+          across one or more model systems with a common readout, typically
+          triaged against a counter-screen.
+      TARGETED_PERTURBATION:
+        title: Targeted perturbation
+        description: >-
+          A hypothesis-directed perturbation of one or a few named targets,
+          including isogenic knock-in or knockout comparisons and rescue arms,
+          rather than an unbiased library screen.
+      HUMAN_OBSERVATIONAL:
+        title: Human observational study
+        description: >-
+          A cohort, registry, case-control, or natural-history study in humans
+          with no intervention assigned by the investigator.
+      INTERVENTIONAL_TRIAL:
+        title: Interventional trial
+        description: >-
+          A trial assigning an intervention to human participants, randomized or
+          otherwise.
+      DESCRIPTIVE_PROFILING:
+        title: Descriptive profiling
+        description: >-
+          Measurement or mapping without a deliberate perturbation, such as
+          single-cell atlasing, spatial profiling, or postmortem tissue
+          characterization.
+      IN_SILICO:
+        title: In-silico study
+        description: >-
+          A computational study whose primary object is a model or dataset
+          rather than a bench or clinical measurement, including simulation,
+          structural modeling, and machine-learning prediction.
+      METHOD_DEVELOPMENT:
+        title: Method or assay development
+        description: >-
+          Work whose primary aim is to establish or validate an assay, model
+          system, or measurement, rather than to test a disease-mechanism claim
+          directly.
+      MIXED:
+        title: Mixed design
+        description: >-
+          An experiment with arms spanning more than one design family, where no
+          single value is the primary design. Prefer a specific value where one
+          dominates.
+  ExperimentExecutabilityEnum:
+    description: >-
+      How far an experiment has been specified, independent of whether anyone
+      intends to run it. This records the honest state of a proposal rather than
+      implying readiness: a `CONCEPTUAL` proposal may still be an excellent
+      experiment, and most curated proposals are `CONCEPTUAL`.
+    permissible_values:
+      CONCEPTUAL:
+        title: Conceptual
+        description: >-
+          A design sketch in prose. The result would be interpretable, but the
+          experiment is not specified in enough detail to hand to anyone.
+      SPECIFIED:
+        title: Specified
+        description: >-
+          Model system, perturbation, readout, and comparator are named as
+          structured objects, so a domain expert could write the protocol.
+      PARAMETERIZED:
+        title: Parameterized
+        description: >-
+          Bound to a named external protocol, with the scientific parameters
+          supplied. Mechanical parameters still come from the protocol itself.
+      EXECUTABLE:
+        title: Executable
+        description: >-
+          The bound protocol is machine-runnable and its parameters are
+          complete, so it could be submitted to an automation core or cloud lab
+          subject to the usual review and biosafety gates.
   ModelMechanismRelationshipEnum:
     description: >-
       Controlled relationship between an experimental, animal, or computational
@@ -2063,9 +2319,10 @@ enums:
       to establish which kinds are shared -- see
       docs/superpowers/specs/2026-09-02-model-divergence-taxonomy.md. A single
       link usually carries more than one, which is why `divergences` is
-      multivalued. The set is deliberately computational-model-first; extending
-      it to animal models would add supraphysiological expression and incomplete
-      phenotype, each already evidenced in that set.
+      multivalued. The set was deliberately computational-model-first;
+      INCOMPLETE_PHENOTYPE was added when the animal set it was predicted from
+      became the dominant population (#11743). SUPRAPHYSIOLOGICAL_EXPRESSION
+      remains the other predicted addition and has not been added.
     see_also:
       - PMID:32993675
     permissible_values:
@@ -2131,7 +2388,27 @@ enums:
         description: >-
           The model, or the data behind it, derives from a non-human system.
           Marginal among computational models and dominant among animal models,
-          where it is the principal translational caveat.
+          where it is the principal translational caveat. Use it when the
+          organism structurally cannot express the node -- a mouse has no IgG4
+          subclass, Drosophila has no thalamus. Contrast INCOMPLETE_PHENOTYPE,
+          where the organism could express it and the model does not.
+      INCOMPLETE_PHENOTYPE:
+        title: Incomplete phenotype
+        description: >-
+          The model reproduces part of the disease phenotype and not the rest,
+          and nothing about the organism explains the missing part. A mouse can
+          have seizures; a model that does not show them is incomplete rather
+          than species-mismatched. It also covers a feature the model's reports
+          are simply silent on, which is the commoner case: "not shown" and "not
+          looked for" are rarely separable from a publication, and both leave the
+          phenotype incomplete. The distinction from SPECIES_MISMATCH carries a
+          consequence for a reader deciding what the model is worth: a
+          species-structural gap will never close in that organism, while an
+          incomplete phenotype may be a matter of background strain, age at
+          assay, penetrance, or an assay nobody ran. Both can
+          apply to one model for different features, which is why `divergences`
+          is multivalued -- record each against the feature it concerns rather
+          than choosing between them.
       POPULATION_MISMATCH:
         title: Population mismatch
         description: >-
@@ -2223,12 +2500,23 @@ enums:
         description: File modification
 
   ClinicalTrialPhaseEnum:
-    description: Clinical trial phase categories per FDA/NIH standards
+    description: >-
+      Clinical trial phase categories per FDA/NIH standards, plus the
+      combined-phase designs ClinicalTrials.gov registers in its own
+      vocabulary. A combined-phase trial takes the combined value rather than
+      either component: rounding it to one phase makes a query for "phase III
+      trials in X" include some phase 2/3 trials and silently exclude others.
     permissible_values:
+      EARLY_PHASE_I:
+        description: Early Phase I - exploratory first-in-human or pharmacodynamic study (ClinicalTrials.gov EARLY_PHASE1, formerly Phase 0)
       PHASE_I:
         description: Phase I - Initial safety and dosage assessment in small group (20-100 participants)
+      PHASE_I_II:
+        description: Combined Phase I/II design, registered by ClinicalTrials.gov as PHASE1|PHASE2
       PHASE_II:
         description: Phase II - Efficacy and side effects assessment in larger group (100-500 participants)
+      PHASE_II_III:
+        description: Combined Phase II/III design, registered by ClinicalTrials.gov as PHASE2|PHASE3
       PHASE_III:
         description: Phase III - Efficacy confirmation and monitoring in large population (1000-5000 participants)
       PHASE_IV:
@@ -2344,6 +2632,46 @@ enums:
         description: Works around the disrupted mechanism via an alternative pathway
       RESTORES:
         description: Restores normal function of a disrupted mechanism (e.g., gene therapy, enzyme replacement)
+      NO_EFFECT:
+        title: No effect
+        description: >-
+          The treatment was given or tested for this mechanism or phenotype and
+          did not improve it (e.g., anti-inflammatory drugs for the
+          noninflammatory cartilage loss of progressive pseudorheumatoid
+          arthropathy). A negative claim: the pathograph does not draw it as a
+          treatment that works.
+        comments:
+          - >-
+            Needs a source reporting the failure. An untested treatment, a
+            partial or inconsistent response, or a result seen only in a model
+            system is not NO_EFFECT; use the value the evidence supports, or
+            omit the slot, and state the limit in the description.
+          - >-
+            Not a home for a link that should not exist. A treatment that helps
+            the patient without acting on this node, and that nobody expected to
+            act on it, belongs on the node or phenotype it does act on, or in
+            target_phenotypes.
+          - >-
+            Link evidence is required, and `supports` is graded against the link
+            as typed: a source reporting that the treatment failed is SUPPORT for
+            a NO_EFFECT link, and a trial that found a benefit is REFUTE.
+      EXACERBATES:
+        title: Exacerbates
+        description: >-
+          The treatment worsens or adds to the mechanism or phenotype (e.g., beta
+          blockade potentiating cocaine-induced coronary vasoconstriction).
+          Includes a treatment given for one node that worsens another, which
+          carries one link per node. A negative claim, distinct from MODULATES
+          (no clear unidirectional effect) and from ACTIVATES (promotes a
+          mechanism, as in restoring a deficient pathway).
+        comments:
+          - >-
+            Records the observed or directly measured effect on this node, not a
+            prescribing rule. That a drug is contraindicated is a claim about the
+            treatment record and has no value here.
+          - >-
+            Link evidence is required, and `supports` is graded against the link
+            as typed: a source reporting the worsening is SUPPORT.
 
   EnvironmentalEffectEnum:
     description: >-
@@ -3799,13 +4127,28 @@ slots:
       - This is automatically validated by the linkml-reference-validator tool.
     implements:
       - linkml:excerpt
+  full_text_request:
+    range: FullTextRequest
+    inlined: true
+    description: >-
+      Set when the claim needs someone with the full text to check it. See
+      `just full-text-requests`.
   reference_title:
     description: The title of the referenced publication
     range: string
-    recommended: true
+    required: true
     implements:
       - dcterms:title
     comments:
+      - >-
+        Required. Copy the title from the `title:` frontmatter of the
+        reference's references_cache/ file, never from memory:
+        `uv run python scripts/backfill_reference_titles.py <file>` does it
+        verbatim. If the cache has no title, re-fetch with
+        `just fetch-reference <ID> --force`; typing a title by hand is how
+        invented citations get in. The slot was `recommended` until every
+        evidence item in kb/ carried one and
+        scripts/find_missing_reference_titles.py had gated new gaps in CI.
       - >-
         `dcterms:title` is what makes this slot machine-checked:
         linkml-reference-validator compares a declared title against the fetched
@@ -4092,6 +4435,20 @@ slots:
     multivalued: true
     range: BiologicalProcessDescriptor
     inlined_as_list: true
+  resistance_mechanisms:
+    description: >-
+      Mechanisms of antibiotic resistance that this node represents, bound to
+      the mechanism branch of CARD's Antibiotic Resistance Ontology (ARO). Use
+      on a node that models how bacteria escape an antibacterial drug, such as
+      the acquired-resistance nodes of the antibacterial drug-mechanism
+      modules. Name each mechanism the node's description covers, at the level
+      the description states it; keep the node's GO process (usually
+      `GO:0046677` response to antibiotic) in biological_processes.
+    examples:
+      - value: '[{preferred_term: antibiotic inactivation, term: {id: ARO:0001004, label: antibiotic inactivation}}]'
+    multivalued: true
+    range: AntibioticResistanceMechanismDescriptor
+    inlined_as_list: true
   molecular_functions:
     examples:
       - value: '[{preferred_term: Kinase Activity}]'
@@ -4113,11 +4470,15 @@ slots:
     description: >-
       Free-text role of this item within its section (e.g. a pathophysiology
       node's place in the cascade, or a host's role in a parasite life cycle).
-      Deliberately unconstrained: the KB carries ~90 distinct values on
-      pathophysiology nodes alone, many of them descriptive rather than
-      categorical, so narrowing this to an enum would retire legitimate content
-      and invalidate in-flight curation (cf. the retired-enum-value hazard,
-      dismech#10061).
+      Deliberately unconstrained: the KB carries well over a hundred distinct
+      values on pathophysiology nodes alone (`just node-role-audit` for the
+      current census), many of them descriptive rather than categorical, so
+      narrowing this to an enum would retire legitimate content and invalidate
+      in-flight curation (cf. the retired-enum-value hazard, dismech#10061). On
+      a pathophysiology node, a role saying what kind of thing the node is
+      (`mechanism`, `driver`, `organ_dysfunction`) belongs in node_class
+      instead, and a node's position in the cascade (`trigger`, `consequence`)
+      can be read from its downstream edges.
     comments:
       - >-
         `role` is never read as a claim. For neoplasms in particular, an
@@ -4269,8 +4630,16 @@ slots:
     range: TriggerDescriptor
     inlined_as_list: true
   assays:
+    description: >-
+      Assays used to measure or observe the thing this slot sits on: the
+      technique, such as an imaging modality, a sequencing method, an
+      electrophysiological recording or a laboratory test. An assay is how
+      something is measured, never the result. A finding such as an elevated
+      analyte belongs in biochemical (with readouts linking it to a
+      pathophysiology node) or in phenotypes, not here. Bind OBI terms where
+      one fits.
     examples:
-      - value: '[{preferred_term: Elevated Blood Glucose}]'
+      - value: '[{preferred_term: patch-clamp electrophysiology}]'
     multivalued: true
     range: AssayDescriptor
     inlined_as_list: true
@@ -4304,6 +4673,18 @@ slots:
   gene_term:
     description: The HGNC term for this gene
     range: GeneDescriptor
+    inlined: true
+  mhc_term:
+    description: >-
+      Optional MRO (MHC Restriction Ontology) term for an HLA/MHC allele,
+      serotype, haplotype, or presenting protein complex. On a Genetic entry,
+      complements `gene_term` (which binds the locus in HGNC, e.g. HLA-DQA1 or
+      HLA-B) with the allele, serotype, haplotype, or heterodimer specificity
+      (e.g. `MRO:0000283` HLA-DQ2 serotype, `MRO:0001284` HLA-DRB1*03:01 protein
+      complex). On a TreatmentEffectModifier with `effect_modifier_type: GENOTYPE`,
+      grounds an HLA-restricted vaccine or immunotherapy responder/non-responder
+      stratum.
+    range: MHCDescriptor
     inlined: true
   treatment_term:
     description: The NCIT term for this treatment/medical action
@@ -5179,10 +5560,25 @@ slots:
       `assays` slot.
     range: Descriptor
     inlined: true
+  experiment_design:
+    description: >-
+      Broad design family of the experiment. Small, closed, and intended to be
+      fillable on every experiment, in contrast to `experiment_type`, which
+      takes an ontology-backed Descriptor for finer detail.
+    range: ExperimentDesignEnum
+  executability:
+    description: >-
+      How far this experiment has been specified, from a prose sketch through to
+      a machine-runnable protocol. Records the state of the proposal; it is not
+      a quality or priority judgement.
+    range: ExperimentExecutabilityEnum
   model_systems:
     description: >-
-      Experimental model systems used or proposed for an experiment, using the
-      ExperimentalModel pattern and optional NAMO alignment.
+      Non-animal experimental model systems used or proposed for an experiment,
+      using the ExperimentalModel pattern and optional NAMO alignment. A
+      whole-organism animal model belongs in the sibling `animal_models` slot
+      and an in-silico model in `computational_models`; do not route either here
+      via `experimental_model_type: OTHER`.
     multivalued: true
     range: ExperimentalModel
     inlined_as_list: true
@@ -5438,6 +5834,11 @@ slots:
   treatment_effect:
     description: How the treatment affects the targeted mechanism
     range: TreatmentEffectEnum
+    comments:
+      - >-
+        NO_EFFECT and EXACERBATES are negative claims and require link evidence
+        (`just check-treatment-effects`); the pathograph gives each its own
+        predicate so a failed or harmful treatment is not drawn as one that works.
   pdb_structures:
     description: >-
       Experimental or predicted 3D protein structures relevant to this treatment's
@@ -5625,6 +6026,35 @@ slots:
     examples:
       - value: MOLECULAR
       - value: TISSUE
+  node_class:
+    description: >-
+      The kind of causal claim this pathophysiology node makes: a genomic
+      lesion, an exposure, a broken molecular activity, a molecule in the wrong
+      amount or form, a pathway running wrongly, a cellular, tissue/organ or
+      systemic effect, an outcome, or a standing disposition. Optional. Values
+      come from the pathograph node-class tree
+      (kb/node_classes/pathograph_node_classes.txt), whose glosses and worked
+      examples are the guide to assigning one. Assign the most specific class
+      that fits the node's own claim; a tier is acceptable when no leaf fits.
+      Leave the slot absent when no class fits. Single-valued: a node that
+      needs two classes is making two claims and should be split instead.
+      Distinct from biological_scale, the scale of the node's substrate;
+      `just node-class-scan --format scale` reports nodes whose class tier and
+      scale disagree.
+    comments:
+      - >-
+        Classify the node's claim, not what its gene normally does. A lesion
+        node is often bound to the wild-type molecular function of the affected
+        gene (Germline PTEN Loss of Function carries the PTEN phosphatase
+        activity); its class follows what the node asserts, the allele (a
+        GENOMIC class such as PATHOGENIC_SEQUENCE_VARIANT) or the lost activity
+        (a MOLECULAR ACTIVITY class), not the term. `just node-class-scan`
+        suggests a class from a node's ontology terms; it is a hint, and it is
+        least reliable in exactly this case.
+    range: PathographNodeClassEnum
+    examples:
+      - value: CELL_DEATH
+      - value: METABOLITE_ACCUMULATION
   # Dataset-related slots
   accession:
     description: Dataset accession identifier as a CURIE (e.g., geo:GSE67472)
@@ -5972,10 +6402,31 @@ slots:
     multivalued: true
     range: MondoMapping
     inlined_as_list: true
+  omimps_mappings:
+    description: >-
+      Mappings to OMIM phenotypic series, with an explicit scope relationship.
+      Use exactMatch only for the same disease or disease-family concept;
+      use relatedMatch when a series of susceptibility loci concerns this
+      disease but is not a union of its disease subtypes. A mapping does not
+      assert complete member coverage or Mendelian inheritance.
+    multivalued: true
+    range: OMIMPSMapping
+    inlined_as_list: true
   ncit_mappings:
     description: NCIT disease, subtype, or disease/finding mappings
     multivalued: true
     range: NCITMapping
+    inlined_as_list: true
+  model_mappings:
+    description: >-
+      The record for this same animal model in a model organism database: an
+      MGI genotype, a ZFIN fish, or an RGD strain, i.e. the record the database
+      attaches its own disease-model assertion to. One DisMech model can map to
+      several records (a line studied as hemizygous males and heterozygous
+      females is two MGI genotypes), so the slot is multivalued and each
+      mapping says which way the granularity runs. See issue #15395.
+    multivalued: true
+    range: AnimalModelMapping
     inlined_as_list: true
   mapping_predicate:
     description: Relationship between this disease and the mapped term (e.g., skos:exactMatch)
@@ -6045,6 +6496,50 @@ slots:
   minimum_required:
     description: Minimum number of criteria required in this criteria set
     range: integer
+  criteria_set_logic:
+    description: >-
+      How a definition's criteria_sets combine: ALL_OF (a case must satisfy
+      every set) or ANY_OF (one set suffices). Within a set,
+      minimum_required already says how many items must hold. Omit when the
+      source does not say; prose in `description` is then the only record.
+    range: CriteriaSetLogicEnum
+  source_reference:
+    description: >-
+      A reference CURIE (resolving to a references_cache/ entry) for the
+      record an object was transcribed from.
+    range: uriorcurie
+  code_lists:
+    description: >-
+      Code lists whose codes satisfy this criterion; a record matches if it
+      carries any code from any list. The criterion's preferred_term names
+      what the codes stand for.
+    multivalued: true
+    range: CodeList
+    inlined_as_list: true
+  codes:
+    description: >-
+      The codes in a code list, each as a Term whose id is
+      `<code_system>:<code>` and whose label is the source's own description.
+    multivalued: true
+    range: Term
+    inlined_as_list: true
+  code_system_version:
+    description: Version or release of the code system or refset a code list was drawn from.
+    range: string
+  minimum_occurrences:
+    description: >-
+      Minimum number of distinct records (encounters, code instances, results)
+      that must satisfy the criterion, e.g. 3 for "3 or more counts of the SLE
+      ICD-9 code". Absent means one occurrence suffices.
+    range: integer
+    minimum_value: 1
+  minimum_interval_days:
+    description: >-
+      Minimum days between the first and last qualifying occurrence, e.g. 30
+      for "two outpatient visits at least 30 days apart". Only meaningful with
+      minimum_occurrences of 2 or more.
+    range: integer
+    minimum_value: 0
   consistency:
     description: Consistency assertions for this mapping against other sources
     multivalued: true
@@ -6482,6 +6977,15 @@ classes:
       id:
         pattern: "^LOINC:(LP|LG)?[0-9]+-[0-9]$"
 
+  OMIMPSCode:
+    is_a: Term
+    description: >-
+      An OMIM phenotypic-series identifier, distinct from an individual OMIM
+      phenotype or gene record even when their six-digit numbers coincide.
+    slot_usage:
+      id:
+        pattern: "^OMIMPS:[0-9]{6}$"
+
   # Base descriptor class for structured term references
   Descriptor:
     abstract: true
@@ -6591,6 +7095,23 @@ classes:
         bindings:
           - binds_value_of: id
             range: ChemicalEntityTerm
+            obligation_level: REQUIRED
+
+  GeneOrProductDescriptor:
+    is_a: Descriptor
+    description: >-
+      A descriptor for a gene or gene product in a model system or dataset,
+      bindable to HGNC for a human gene, to the species' Alliance MOD (MGI,
+      RGD, ZFIN, Xenbase, FB, WB, SGD) for a model-organism gene, or to NCBI
+      Gene for a species with no MOD.
+    slot_usage:
+      term:
+        description: >-
+          hgnc:, an Alliance MOD prefix (MGI:, RGD:, ZFIN:, Xenbase:, FB:, WB:,
+          SGD:) or NCBIGene: term reference
+        bindings:
+          - binds_value_of: id
+            range: GeneOrProductTerm
             obligation_level: REQUIRED
 
   GeneDescriptor:
@@ -6885,6 +7406,19 @@ classes:
             range: AncestryTerm
             obligation_level: REQUIRED
 
+  MHCDescriptor:
+    is_a: Descriptor
+    description: >-
+      A descriptor for an MHC/HLA allele, serotype, haplotype, or presenting
+      protein complex, bindable to MRO (MHC Restriction Ontology).
+    slot_usage:
+      term:
+        description: Optional MRO term reference
+        bindings:
+          - binds_value_of: id
+            range: MHCTerm
+            obligation_level: REQUIRED
+
   ExposureDescriptor:
     is_a: Descriptor
     description: A descriptor for exposure events, bindable to ECTO or XCO
@@ -6924,6 +7458,19 @@ classes:
         bindings:
           - binds_value_of: id
             range: FoodTerm
+            obligation_level: REQUIRED
+
+  AntibioticResistanceMechanismDescriptor:
+    is_a: Descriptor
+    description: >-
+      A descriptor for a mechanism of antibiotic resistance, bindable to the
+      mechanism branch of CARD's Antibiotic Resistance Ontology (ARO).
+    slot_usage:
+      term:
+        description: Optional ARO resistance-mechanism term reference
+        bindings:
+          - binds_value_of: id
+            range: AntibioticResistanceMechanismTerm
             obligation_level: REQUIRED
 
   OrganismDescriptor:
@@ -7075,6 +7622,7 @@ classes:
     slots:
       - accession
       - title
+      - source_url
       - description
       - organism
       - data_type
@@ -7089,12 +7637,24 @@ classes:
       - evidence
       - notes
     slot_usage:
+      source_url:
+        description: >-
+          Optional HTTPS landing page at the original hosting repository, when
+          the accession resolver does not lead directly to a usable record.
       description:
         description: >-
           A description of the dataset. This may typically be redundant with the `title` slot, but the
           description is more human-readable and may be used to communicate nuances not captured by the
           rigid standardization of the title slot.
         recommended: true
+      genes:
+        description: >-
+          Genes perturbed or profiled in the dataset, named in the dataset's
+          organism: hgnc: for a human gene, the species' Alliance MOD
+          identifier (MGI: for a mouse knockout) where one exists, otherwise
+          NCBIGene:.
+        range: GeneOrProductDescriptor
+        inlined_as_list: true
 
   ExperimentalModel:
     description: >-
@@ -7119,6 +7679,7 @@ classes:
       - organism
       - tissue_term
       - cell_types
+      - genes
       - conditions
       - cell_source
       - culture_system
@@ -7127,6 +7688,17 @@ classes:
       - findings
       - evidence
       - notes
+    slot_usage:
+      genes:
+        description: >-
+          Genes or gene products perturbed, expressed, or carried as a variant
+          in this system, named in the organism the cells came from: hgnc: for
+          a human gene, the species' Alliance MOD identifier where one exists
+          (a mouse cell line's knockout is MGI:, not its human ortholog),
+          otherwise NCBIGene:. Orthology to the human disease
+          gene goes in description or notes.
+        range: GeneOrProductDescriptor
+        inlined_as_list: true
 
   Experiment:
     description: >-
@@ -7144,12 +7716,30 @@ classes:
         Use `model_systems` for NAMO-aligned models, `perturbations` for
         pathograph/gene/chemical/exposure manipulations, and `readouts` for
         ontology-backed outcome or mechanism measurements.
+      - >-
+        Model systems are split three ways, mirroring the disease-level
+        `experimental_models` / `animal_models` / `computational_models`
+        sections and reusing the same classes: `model_systems` takes non-animal
+        ExperimentalModel entries, `animal_models` whole-organism AnimalModel
+        entries, and `computational_models` in-silico ComputationalModel
+        entries. Before this split, an animal or in-silico proposal could only
+        reach the pathograph through `experimental_model_type: OTHER`, which
+        ExperimentalModel's own comment forbids.
+      - >-
+        `experiment_design` is the coarse, always-fillable design family and
+        `executability` records how far the proposal has been specified. Both
+        are optional so that existing prose-level proposals validate unchanged,
+        but a new experiment should carry at least `experiment_design`.
     slots:
       - experiment_id
       - name
       - description
+      - experiment_design
       - experiment_type
+      - executability
       - model_systems
+      - animal_models
+      - computational_models
       - perturbations
       - assays
       - readouts
@@ -7373,10 +7963,14 @@ classes:
       phase:
         range: ClinicalTrialPhaseEnum
         description: >-
-          Trial phase. Enum-bound: use PHASE_I, PHASE_II, PHASE_III, PHASE_IV, or
-          NOT_APPLICABLE, not the prose spellings ("Phase III").
+          Trial phase. Enum-bound: use EARLY_PHASE_I, PHASE_I, PHASE_I_II,
+          PHASE_II, PHASE_II_III, PHASE_III, PHASE_IV or NOT_APPLICABLE, not
+          the prose spellings ("Phase III"). A trial the registry records as
+          PHASE1|PHASE2 or PHASE2|PHASE3 takes the combined value, not either
+          component.
         examples:
           - value: PHASE_III
+          - value: PHASE_II_III
           - value: NOT_APPLICABLE
         recommended: true
       status:
@@ -7548,6 +8142,37 @@ classes:
       - snippet
       - explanation
       - images
+      - full_text_request
+  FullTextRequest:
+    description: >-
+      A request for someone with the full text to check this evidence. Only
+      the request is stored. Whether the full text is available is never
+      written here: it is worked out from the reference's entry in
+      references_cache/ when pages render and when `just full-text-requests`
+      runs. A request is resolved when its snippet validates against cached
+      full text or a signed excerpt; that is worked out too, never stored, and
+      the request is then removed.
+    attributes:
+      reason:
+        range: FullTextRequestReason
+        required: true
+        description: What the full text is needed for.
+      note:
+        description: What to look for, in a sentence.
+      requested_by:
+        description: GitHub login of the person, or harness name of the agent, who asked.
+      claims_to_check:
+        multivalued: true
+        description: >-
+          Specific claims the curator or agent with the full text should check
+          against it, one per entry. Each is a target for an excerpt.
+        examples:
+          - value: Growth hormone deficiency affects about half of the children in the NCI cohort.
+      status:
+        range: FullTextRequestStatus
+        description: >-
+          OPEN, or UNOBTAINABLE once no one can get the full text, so it is not
+          retried. Absent means OPEN.
   CausalEdge:
     description: A reference to a downstream effect or consequence in a causal relationship
     slots:
@@ -8162,10 +8787,11 @@ classes:
         recommended: true
         description: >-
           Title of the referenced publication. Recommended so that
-          linkml-data-qc scores its absence, matching the `recommended: true`
-          already carried by the EvidenceItem `reference_title` twin. Set here
-          via slot_usage rather than on the shared `title` slot, which is also
-          used by Dataset and TrackedIssue.
+          linkml-data-qc scores its absence. Its EvidenceItem twin,
+          `reference_title`, is required; this slot stays recommended because
+          scripts/find_missing_reference_titles.py only reports its gaps.
+          Set here via slot_usage rather than on the shared `title` slot,
+          which is also used by Dataset and TrackedIssue.
   ExternalAssertion:
     description: >-
       An externally curated assertion or registry record relevant to a disease or
@@ -8275,8 +8901,12 @@ classes:
           entry's subtypes are classified separately (ATP7A: Menkes disease
           and X-linked distal SMA).
   ProgressionInfo:
+    description: >-
+      One phase of a disease's natural history: what happens during it, how
+      long it lasts, and the age or incubation interval at which it occurs.
     slots:
       - phase
+      - description
       - subtype
       - age_range
       - evidence
@@ -8286,6 +8916,16 @@ classes:
       - notes
       - duration_days
       - duration
+    slot_usage:
+      description:
+        description: >-
+          What happens during this phase. This is the phase's own account of
+          the disease and belongs here rather than in `notes`, which is for
+          the caveats and qualifications that account needs.
+        examples:
+          - value: >-
+              Fetal thrombocytopenia can begin in the second trimester and is
+              detectable on cordocentesis before any clinical bleeding.
   ClinicalBurden:
     description: >-
       Disease-level assessment of the typical clinical burden imposed by a
@@ -8330,6 +8970,7 @@ classes:
       - evidence
       - biological_processes
       - molecular_functions
+      - resistance_mechanisms
       - locations
       - examples
       - role
@@ -8350,11 +8991,13 @@ classes:
       - assays
       - mechanisms
       - notes
+      - review_notes
       - frequency
       - genetic_context
       - pdb_structures
       - mechanism_confidence
       - biological_scale
+      - node_class
       - regulatory_category
     slot_usage:
       regulatory_category:
@@ -8486,6 +9129,7 @@ classes:
     slots:
       - name
       - gene_term
+      - mhc_term
       - affected_regions
       - presence
       - evidence
@@ -8665,6 +9309,7 @@ classes:
       - publication
       - associated_phenotypes
       - modeled_mechanisms
+      - model_mappings
       - evidence
       - notes
     attributes:
@@ -8687,6 +9332,16 @@ classes:
         description: >-
           Pathophysiology mechanism nodes this animal model recapitulates,
           perturbs, measures, rescues, or fails to recapitulate.
+      genes:
+        description: >-
+          Genes or gene products perturbed, expressed, or carried as a variant
+          in the model, named in the model's own species: the Alliance MOD
+          identifier for a model organism (a mouse knockout of Coch is
+          MGI:1278313, not hgnc:2180), NCBIGene: for a species
+          with no MOD, hgnc: for a human transgene. Orthology to the human
+          disease gene goes in description or notes.
+        range: GeneOrProductDescriptor
+        inlined_as_list: true
   Treatment:
     slots:
       - name
@@ -8760,6 +9415,7 @@ classes:
     slots:
       - effect_modifier_type
       - stratum
+      - mhc_term
       - comparator_stratum
       - modified_outcome
       - effect_in_stratum
@@ -9251,6 +9907,8 @@ classes:
       - description
       - scope
       - attaches_to
+      - source_reference
+      - criteria_set_logic
       - criteria_sets
       - inclusion_criteria
       - exclusion_criteria
@@ -9261,6 +9919,12 @@ classes:
         required: true
       definition_type:
         required: true
+      source_reference:
+        description: >-
+          The phenotype-library record this definition is transcribed from, as
+          a citable reference CURIE (`PHEKB:615`, `HDRUK:PH304`). Fetch it with
+          `just fetch-reference` so its cached body can be quoted as evidence.
+          Leave absent for a definition composed from the literature.
       attaches_to:
         description: >-
           For a hypothesis-based definition, the pathophysiology node(s)/edge(s)
@@ -9313,6 +9977,39 @@ classes:
   CriteriaItem:
     is_a: Descriptor
     description: A criterion element (clinical feature, test result, imaging requirement)
+    slots:
+      - code_lists
+      - minimum_occurrences
+      - minimum_interval_days
+
+  CodeList:
+    description: >-
+      A set of clinical codes from one code system, any one of which satisfies
+      the criterion carrying the list. This is how a computable phenotype's
+      codelist (an HDR UK concept, a PheKB code table, an OHDSI concept set) is
+      recorded: each code is copied with the label its source gives it, so a
+      list transcribed from a phenotype library can be checked row by row
+      against that library's cached record (`just check-codelists`).
+    slots:
+      - name
+      - code_system
+      - code_system_version
+      - source_reference
+      - codes
+    slot_usage:
+      code_system:
+        range: CodeSystemEnum
+        required: true
+      code_system_version:
+        description: >-
+          The release or refset version the source names (e.g.
+          `nhsd-primary-care-domain-refsets/sickle_cod/20250912`). Omit when
+          the source names none.
+      source_reference:
+        description: >-
+          The reference CURIE the codes were copied from (`HDRUK:PH304`,
+          `PHEKB:615`). Must be a cached reference; `just check-codelists`
+          confirms each code appears in it.
 
   TermMapping:
     description: Mapping from this disease entry to an external term or code
@@ -9370,6 +10067,75 @@ classes:
             range: NCITDiseaseOrFindingTerm
             obligation_level: REQUIRED
 
+  OMIMPSMapping:
+    is_a: TermMapping
+    description: Mapping to an OMIM phenotypic series, not an individual OMIM record
+    slot_usage:
+      term:
+        range: OMIMPSCode
+        bindings:
+          - binds_value_of: id
+            range: OMIMPSTerm
+            obligation_level: REQUIRED
+      mapping_justification:
+        required: true
+
+  ModelOrganismGenotypeTerm:
+    is_a: Term
+    description: >-
+      A Term whose id is a model organism database record for a whole-organism
+      model: an MGI genotype, a ZFIN fish (ZDB-FISH-...), or an RGD strain.
+      These are the records the Alliance of Genome Resources calls affected
+      genomic models. MGI and RGD use one ID space for genes and for
+      genotypes/strains, so the pattern cannot tell `MGI:1097716` (the Arx
+      gene) from `MGI:3844352` (an Arx genotype); `just check-model-mappings`
+      checks the record type against a committed cache instead.
+    slot_usage:
+      id:
+        pattern: "^(MGI:[0-9]+|ZFIN:ZDB-FISH-[0-9]{6}-[0-9]+|RGD:[0-9]+)$"
+
+  AnimalModelMapping:
+    is_a: TermMapping
+    description: >-
+      A curated link from a DisMech animal model to the record for the same
+      model, or a narrower or related one, in a model organism database.
+    comments:
+      - >-
+        mapping_predicate is skos:exactMatch when the DisMech model is that
+        genotype (same alleles, same zygosity); skos:narrowMatch when the
+        database record is one genotype of a broader DisMech model (a line
+        reported for both sexes, or across zygosities); skos:broadMatch when
+        the DisMech model is the narrower one; skos:relatedMatch when the two
+        share gene and disease but differ in allele or zygosity and the
+        curator still judges the link useful. closeMatch is not used.
+      - >-
+        Confirm a mapping by reading the database's allele and genotype record
+        against the DisMech model and its evidence. A candidate pair from
+        monarch-animal-models is a lead, not a mapping: it pairs records by
+        shared gene and disease, which also pairs different alleles.
+    slot_usage:
+      term:
+        range: ModelOrganismGenotypeTerm
+        description: >-
+          The database record, with its label normalized as
+          `just check-model-mappings` documents (markup reduced to angle
+          brackets, the background strain dropped).
+      mapping_predicate:
+        description: >-
+          skos:exactMatch, skos:narrowMatch, skos:broadMatch or
+          skos:relatedMatch, read as "<this DisMech model> <predicate>
+          <the database record>".
+      mapping_source:
+        description: >-
+          What establishes the correspondence: the publication both records
+          cite (PMID:...), or the database allele record whose description
+          names the same variant (e.g. MGI:7867540).
+      mapping_justification:
+        required: true
+        description: >-
+          What was compared and found to agree or differ: allele, zygosity,
+          sex, conditional driver, and the shared paper where there is one.
+
   MappingConsistency:
     description: Consistency assertion for a mapping relative to another source
     slots:
@@ -9390,6 +10156,7 @@ classes:
       - icd10cm_mappings
       - icd11f_mappings
       - mondo_mappings
+      - omimps_mappings
       - ncit_mappings
 
   ConditionDescriptor:

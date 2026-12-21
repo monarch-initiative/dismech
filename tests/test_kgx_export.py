@@ -1,6 +1,7 @@
 """Tests for KGX edge and node exporter."""
 
 from pathlib import Path
+from typing import Any, ClassVar
 
 import pytest
 
@@ -14,6 +15,7 @@ from biolink_model.datamodel.pydanticmodel_v2 import (
     CellularComponent,
     ChemicalEntity,
     ChemicalOrDrugOrTreatmentToDiseaseOrPhenotypicFeatureAssociation,
+    CorrelatedGeneToDiseaseAssociation,
     Disease,
     DiseaseOrPhenotypicFeatureToGeneticInheritanceAssociation,
     DiseaseOrPhenotypicFeatureToLocationAssociation,
@@ -46,11 +48,13 @@ from dismech.export.kgx_export import (
     histopathology_to_edge,
     infectious_agent_to_edge,
     inheritance_to_edge,
+    iter_edges_with_evidence,
     location_to_edge,
     molecular_function_to_edge,
     pathway_to_edge,
     phenotype_to_edge,
     protein_complex_to_edge,
+    subtype_disease_ids,
     therapeutic_agent_to_edge,
     transform,
     treatment_target_phenotype_to_edge,
@@ -338,6 +342,70 @@ class TestGeneToEdge:
     def test_none_gene(self):
         """Test with None gene."""
         assert gene_to_edge("MONDO:0004979", None) is None
+
+    def test_refuted_and_disputed_rows_emit_no_edge(self):
+        """A DISPUTED or REFUTED row records a claim the KB does not assert,
+        so no `contributes_to` edge may carry it into the graph (#16952)."""
+        for relationship in ("REFUTED", "DISPUTED"):
+            gene = {
+                "name": "GIGYF2",
+                "gene_term": {"term": {"id": "hgnc:11960", "label": "GIGYF2"}},
+                "relationship_type": relationship,
+                "evidence": [{"reference": "PMID:18923002", "supports": "SUPPORT"}],
+            }
+            assert gene_to_edge("MONDO:0005180", gene) is None, relationship
+
+    @pytest.mark.parametrize(
+        ("relationship", "predicate", "association_class"),
+        [
+            (None, "biolink:contributes_to", GeneToDiseaseAssociation),
+            ("CAUSATIVE", "biolink:contributes_to", GeneToDiseaseAssociation),
+            ("SOMATIC_DRIVER", "biolink:contributes_to", GeneToDiseaseAssociation),
+            ("COOPERATING", "biolink:contributes_to", GeneToDiseaseAssociation),
+            ("PROTECTIVE", "biolink:associated_with_decreased_likelihood_of", Association),
+            ("RISK_FACTOR", "biolink:associated_with_increased_likelihood_of", Association),
+            ("SUSCEPTIBILITY", "biolink:associated_with_increased_likelihood_of", Association),
+            ("MODIFIER", "biolink:affects", GeneToDiseaseAssociation),
+            ("BIOMARKER", "biolink:biomarker_for", CorrelatedGeneToDiseaseAssociation),
+            ("UNKNOWN", "biolink:associated_with", GeneToDiseaseAssociation),
+        ],
+    )
+    def test_relationship_type_sets_the_predicate(self, relationship, predicate, association_class):
+        """Each asserted grade exports with its own predicate, so a protective
+        or susceptibility gene is not read as a contribution claim (#12320)."""
+        gene = {
+            "name": "LRRK2",
+            "gene_term": {"term": {"id": "hgnc:18618", "label": "LRRK2"}},
+        }
+        if relationship:
+            gene["relationship_type"] = relationship
+        edge = gene_to_edge("MONDO:0005180", gene)
+        assert type(edge) is association_class
+        assert edge.predicate == predicate
+        assert edge.subject == "hgnc:18618"
+        assert edge.object == "MONDO:0005180"
+        assert edge.subject_category == "biolink:Gene"
+        assert edge.object_category == "biolink:Disease"
+
+    def test_every_relationship_type_in_the_schema_is_handled(self):
+        """A value added to the enum must be placed deliberately: either
+        unasserted, mapped, or knowingly left on the contributes_to default."""
+        import yaml
+
+        from dismech.export.kgx_export import (
+            _RELATIONSHIP_TYPE_EDGES,
+            _UNASSERTED_RELATIONSHIP_TYPES,
+        )
+
+        schema = Path(__file__).parent.parent / "src" / "dismech" / "schema" / "dismech.yaml"
+        values = set(
+            yaml.safe_load(schema.read_text())["enums"]["GeneDiseaseRelationshipEnum"][
+                "permissible_values"
+            ]
+        )
+        default = {"CAUSATIVE", "SOMATIC_DRIVER", "COOPERATING"}
+        handled = set(_RELATIONSHIP_TYPE_EDGES) | _UNASSERTED_RELATIONSHIP_TYPES | default
+        assert values == handled
 
 
 class TestModifierCurieMap:
@@ -1176,8 +1244,9 @@ class TestTransform:
         # 1 cell_component + 1 chemical + 1 pathway + 1 protein_complex +
         # 1 treatment + 1 therapeutic_agent + 1 target_phenotype +
         # 1 gene + 1 inheritance + 1 infectious_agent +
-        # 1 histopathology + 1 biomarker = 18
-        assert len(edges) == 18
+        # 1 histopathology + 1 biomarker +
+        # 1 disease_has_basis_in for the pathophysiology node = 19
+        assert len(edges) == 19
 
         # All edges should be Association instances
         for edge in edges:
@@ -1198,6 +1267,7 @@ class TestTransform:
         assert predicates.count("biolink:has_mode_of_inheritance") == 1
         assert predicates.count("biolink:causes") == 1
         assert predicates.count("biolink:has_biomarker") == 1
+        assert predicates.count("biolink:disease_has_basis_in") == 1
 
     def test_transform_missing_disease_term(self):
         """Test that transform returns nothing if disease_term is missing."""
@@ -1367,8 +1437,9 @@ class TestExtractNodes:
         # 1 mol_function + 1 cell_component + 1 chemical + 1 pathway +
         # 1 protein_complex + 1 treatment + 1 therapeutic_agent +
         # 1 target_phenotype + 1 gene + 1 exposure + 1 inheritance +
-        # 1 infectious_agent + 1 histopathology + 1 biomarker = 20
-        assert len(nodes) == 20
+        # 1 infectious_agent + 1 histopathology + 1 biomarker +
+        # 1 pathophysiology node = 21
+        assert len(nodes) == 21
 
     def test_node_types(self, sample_disorder):
         """Test that nodes have correct biolink types."""
@@ -1526,3 +1597,428 @@ class TestExtractNodes:
         assert "hgnc:3690" in node_by_id
         assert "HGNC.SYMBOL:FGFR3" not in node_by_id
         assert isinstance(node_by_id["hgnc:3690"], Gene)
+
+
+class TestDifferentialAndDiagnosisEdges:
+    """differential_diagnoses and diagnosis (#2100)."""
+
+    def test_differential_is_similar_to(self):
+        from dismech.export.kgx_export import differential_diagnosis_to_edge
+
+        edge = differential_diagnosis_to_edge(
+            "MONDO:0018484",
+            {
+                "name": "Meniere Disease",
+                "disease_term": {"term": {"id": "MONDO:0007972", "label": "Meniere disease"}},
+                "evidence": [{"reference": "PMID:1", "supports": "SUPPORT", "snippet": "s"}],
+            },
+        )
+        assert edge.predicate == "biolink:similar_to"
+        assert (edge.subject, edge.object) == ("MONDO:0018484", "MONDO:0007972")
+        assert edge.object_category == "biolink:Disease"
+        assert edge.publications == ["PMID:1"]
+
+    def test_unbound_or_self_differential_is_skipped(self):
+        from dismech.export.kgx_export import differential_diagnosis_to_edge
+
+        assert differential_diagnosis_to_edge("MONDO:1", {"name": "Free text"}) is None
+        assert (
+            differential_diagnosis_to_edge("MONDO:1", {"disease_term": {"term": {"id": "MONDO:1"}}})
+            is None
+        )
+
+    def test_diagnosis_is_diagnosed_by_a_procedure(self):
+        from dismech.export.kgx_export import diagnosis_to_edge
+
+        edge = diagnosis_to_edge(
+            "MONDO:0018484",
+            {"name": "CT", "diagnosis_term": {"term": {"id": "NCIT:C17204", "label": "Computed Tomography"}}},
+        )
+        assert edge.predicate == "biolink:is_diagnosed_by"
+        assert edge.object == "NCIT:C17204"
+        assert edge.object_category == "biolink:Procedure"
+        assert diagnosis_to_edge("MONDO:0018484", {"name": "VEMP"}) is None
+
+
+class TestDatasetAndTrialEdges:
+    """datasets and clinical_trials (#2103)."""
+
+    def test_dataset_mentions_disease(self):
+        from dismech.export.kgx_export import dataset_to_edge
+
+        edge = dataset_to_edge(
+            "MONDO:1", {"accession": "geo:GSE1", "title": "T", "publication": "PMID:9"}
+        )
+        assert (edge.subject, edge.predicate, edge.object) == ("geo:GSE1", "biolink:mentions", "MONDO:1")
+        assert edge.subject_category == "biolink:Dataset"
+        assert edge.publications == ["PMID:9"]
+
+    def test_non_curie_accession_is_skipped(self):
+        from dismech.export.kgx_export import dataset_to_edge
+
+        assert dataset_to_edge("MONDO:1", {"accession": "GSE1"}) is None
+        assert dataset_to_edge("MONDO:1", {"accession": "not a curie: x"}) is None
+
+    @pytest.mark.parametrize(
+        "accession",
+        [
+            "PMID:34908184",
+            "DOI:10.1111/liv.15963",
+            "doi:10.1111/liv.15963",
+            "https://data.ghga.de/dataset/GHGAD98802067102801",
+            "clinicaltrials:NCT01238250",
+            "geo:",
+        ],
+    )
+    def test_publication_url_and_trial_accessions_are_not_datasets(self, accession):
+        from dismech.export.kgx_export import dataset_id
+
+        assert dataset_id({"accession": accession}) is None
+
+    def test_accession_prefix_is_lowercased(self):
+        from dismech.export.kgx_export import dataset_id
+
+        assert dataset_id({"accession": "GEO:GSE225435"}) == "geo:GSE225435"
+        assert dataset_id({"accession": "SRA:SRR18749879"}) == "sra:SRR18749879"
+        assert dataset_id({"accession": "ega:EGAS50000000217"}) == "ega:EGAS50000000217"
+
+    @pytest.mark.parametrize(
+        ("trial", "expected"),
+        [
+            ({"name": "NCT05813288"}, "clinicaltrials:NCT05813288"),
+            ({"name": "NCT05813288 — extension"}, "clinicaltrials:NCT05813288"),
+            ({"name": "clinicaltrials:NCT05813288"}, "clinicaltrials:NCT05813288"),
+            (
+                {"name": "EMERALD", "evidence": [{"reference": "clinicaltrials:NCT01234567"}]},
+                "clinicaltrials:NCT01234567",
+            ),
+            (
+                {
+                    "name": "ISRCTN92192408",
+                    "evidence": [
+                        {"reference": "ICTRP:ISRCTN54540667"},
+                        {"reference": "ICTRP:ISRCTN92192408"},
+                    ],
+                },
+                "ICTRP:ISRCTN92192408",
+            ),
+            ({"name": "TURING trial", "evidence": [{"reference": "ICTRP:KCT0004756"}]}, "ICTRP:KCT0004756"),
+            # No identifier is ever derived from free text.
+            ({"name": "DRKS00003136", "evidence": [{"reference": "PMID:1"}]}, None),
+            ({"name": "TURING trial"}, None),
+        ],
+    )
+    def test_clinical_trial_id(self, trial, expected):
+        from dismech.export.kgx_export import clinical_trial_id
+
+        assert clinical_trial_id(trial) == expected
+
+    def test_trial_edges_include_target_phenotypes(self):
+        record = {
+            "name": "X",
+            "disease_term": {"term": {"id": "MONDO:1"}},
+            "clinical_trials": [
+                {
+                    "name": "NCT05813288",
+                    "target_phenotypes": [{"term": {"id": "HP:0030828", "label": "Wheezing"}}, {"preferred_term": "unbound"}],
+                },
+                {"name": "acronym only"},
+            ],
+        }
+        edges = [(e.subject, e.object) for e in transform(record)]
+        assert edges == [
+            ("clinicaltrials:NCT05813288", "MONDO:1"),
+            ("clinicaltrials:NCT05813288", "HP:0030828"),
+        ]
+        categories = {n.id: n.category for n in extract_nodes(record)}
+        assert categories["clinicaltrials:NCT05813288"] == ["biolink:ClinicalTrial"]
+
+    def test_mondo_trial_target_is_a_disease(self):
+        from dismech.export.kgx_export import clinical_trial_target_phenotype_to_edge
+
+        edge = clinical_trial_target_phenotype_to_edge(
+            "clinicaltrials:NCT05813288", {"term": {"id": "MONDO:0005148"}}
+        )
+        assert edge.object_category == "biolink:Disease"
+
+
+class TestPathophysiologyLayer:
+    """The causal graph: pathophysiology nodes, downstream and sequelae (#2101)."""
+
+    RECORD: ClassVar[dict[str, Any]] = {
+        "name": "Test Disorder",
+        "disease_term": {"term": {"id": "MONDO:0000001"}},
+        "phenotypes": [
+            {
+                "name": "Vertigo",
+                "phenotype_term": {"term": {"id": "HP:0002321"}},
+                "sequelae": [{"target": "Disequilibrium"}, {"target": "Nothing by this name"}],
+            },
+            {"name": "Disequilibrium", "phenotype_term": {"term": {"id": "HP:0002141"}}},
+            {"name": "Unbound phenotype"},
+        ],
+        "pathophysiology": [
+            {
+                "name": "Bony Dehiscence",
+                "downstream": [
+                    {"target": "Third Window Effect", "causal_link_type": "DIRECT"},
+                    {"target": "Unbound phenotype"},
+                ],
+            },
+            {"name": "Third Window Effect", "downstream": [{"target": "Vertigo"}]},
+        ],
+    }
+
+    def _edges(self):
+        return [(e.subject, e.predicate, e.object) for e in transform(self.RECORD)]
+
+    def test_nodes_hang_off_the_disease(self):
+        edges = self._edges()
+        assert ("MONDO:0000001", "biolink:disease_has_basis_in", "dismech:Test_Disorder#Bony_Dehiscence") in edges
+        assert ("MONDO:0000001", "biolink:disease_has_basis_in", "dismech:Test_Disorder#Third_Window_Effect") in edges
+
+    def test_downstream_resolves_to_nodes_and_phenotype_terms(self):
+        edges = self._edges()
+        assert (
+            "dismech:Test_Disorder#Bony_Dehiscence",
+            "biolink:causes",
+            "dismech:Test_Disorder#Third_Window_Effect",
+        ) in edges
+        assert ("dismech:Test_Disorder#Third_Window_Effect", "biolink:causes", "HP:0002321") in edges
+
+    def test_sequelae_carry_disease_context(self):
+        sequelae = [e for e in transform(self.RECORD) if e.subject == "HP:0002321"]
+        assert len(sequelae) == 1
+        assert sequelae[0].object == "HP:0002141"
+        assert sequelae[0].disease_context_qualifier == "MONDO:0000001"
+
+    def test_unresolvable_targets_are_skipped_not_invented(self):
+        objects = {e.object for e in transform(self.RECORD)}
+        assert not any("Unbound" in o or "Nothing" in o for o in objects)
+
+    def test_causal_link_type_is_a_qualifier(self):
+        edge = next(
+            e for e in transform(self.RECORD)
+            if e.object == "dismech:Test_Disorder#Third_Window_Effect" and e.predicate == "biolink:causes"
+        )
+        assert edge.qualifiers == ["dismech:CausalLinkTypeEnum#DIRECT"]
+
+    def test_mechanism_edges_reuse_stable_sepio_ids(self):
+        """Same id every walk, and the same id the SEPIO statement carries."""
+        from dismech.export.sepio_export import pathophysiology_statement_id
+
+        def mechanism_ids():
+            return [
+                e.id
+                for e in transform(self.RECORD)
+                if e.predicate == "biolink:disease_has_basis_in" or e.subject.startswith("dismech:")
+            ]
+
+        assert mechanism_ids() == mechanism_ids()
+        assert pathophysiology_statement_id("Test Disorder", "Bony Dehiscence") in mechanism_ids()
+
+    def test_pathophysiology_nodes_are_pathological_processes(self):
+        categories = {n.id: n.category for n in extract_nodes(self.RECORD)}
+        assert categories["dismech:Test_Disorder#Bony_Dehiscence"] == ["biolink:PathologicalProcess"]
+
+    def test_sepio_sidecar_does_not_double_emit(self):
+        """statements_for_edges leaves the mechanism layer to pathophysiology_statements."""
+        from dismech.export.sepio_export import statements_from_record
+
+        evidence = [{"reference": "PMID:1", "supports": "SUPPORT", "snippet": "s"}]
+        record = {
+            "name": "Test Disorder",
+            "disease_term": {"term": {"id": "MONDO:0000001"}},
+            "pathophysiology": [
+                {"name": "A", "evidence": evidence, "downstream": [{"target": "B", "evidence": evidence}]},
+                {"name": "B"},
+            ],
+        }
+        statements = list(statements_from_record(record))
+        ids = [s.id for s in statements]
+        assert len(ids) == len(set(ids)) == 2
+        kgx_ids = {e.id for e in transform(record)}
+        assert set(ids) <= kgx_ids
+
+
+def test_semicircular_canal_dehiscence_reproductions():
+    """The reproduction every one of #2100, #2101 and #2103 was filed against."""
+    from dismech.yaml_io import safe_load_path
+
+    path = Path(__file__).resolve().parents[1] / "kb/disorders/Semicircular_Canal_Dehiscence_Syndrome.yaml"
+    record = safe_load_path(path)
+    edges = {(e.subject, e.predicate, e.object) for e in transform(record)}
+    scds = "MONDO:0018484"
+    node = "dismech:Semicircular_Canal_Dehiscence_Syndrome#{}".format
+
+    for differential in ("MONDO:0007972", "MONDO:0006530", "MONDO:0005349", "MONDO:8000018"):
+        assert (scds, "biolink:similar_to", differential) in edges
+    for procedure in ("NCIT:C17204", "NCIT:C38036"):
+        assert (scds, "biolink:is_diagnosed_by", procedure) in edges
+    # SCDS's two `datasets:` are cohorts identified only by their publication's
+    # PMID, which is not exported as a Dataset node (it is already the id of the
+    # publication other edges cite).
+    for dataset in ("PMID:16222184", "PMID:36742050"):
+        assert (dataset, "biolink:mentions", scds) not in edges
+    assert (node("Developmental_Otic_Capsule_Bone_Deficiency"), "biolink:causes", node("Bony_Dehiscence_of_Semicircular_Canal")) in edges
+    assert (node("Bony_Dehiscence_of_Semicircular_Canal"), "biolink:causes", node("Third_Window_Effect")) in edges
+    assert ("HP:0002321", "biolink:causes", "HP:0002141") in edges  # Vertigo -> Chronic Disequilibrium
+
+
+class TestSubtypeRouting:
+    """Subtype-scoped items export against the subtype's term (#12316)."""
+
+    PARENT = "MONDO:0000001"
+    SUB_A = "MONDO:0000002"
+    RECORD: ClassVar[dict[str, Any]] = {
+        "name": "Example Disease",
+        "disease_term": {"term": {"id": PARENT, "label": "example disease"}},
+        "has_subtypes": [
+            {
+                "name": "Type A",
+                "subtype_term": {"term": {"id": SUB_A, "label": "example disease type A"}},
+            },
+            {"name": "Type B"},  # no term: items pointing here stay on the parent
+        ],
+        "genetic": [
+            {
+                "name": "GENEA",
+                "subtype": "Type A",
+                "gene_term": {"term": {"id": "hgnc:1", "label": "GENEA"}},
+            },
+            {
+                "name": "GENEB",
+                "subtype": "Type B",
+                "gene_term": {"term": {"id": "hgnc:2", "label": "GENEB"}},
+            },
+            {"name": "GENEC", "gene_term": {"term": {"id": "hgnc:3", "label": "GENEC"}}},
+            {
+                "name": "GENED",
+                "subtype": "No Such Subtype",
+                "gene_term": {"term": {"id": "hgnc:4", "label": "GENED"}},
+            },
+        ],
+        "phenotypes": [
+            {
+                "name": "Seizure",
+                "subtype": "Type A",
+                "phenotype_term": {"term": {"id": "HP:0001250", "label": "Seizure"}},
+            },
+        ],
+        "biochemical": [
+            {
+                "name": "Marker",
+                "subtype": "Type A",
+                "biomarker_term": {"term": {"id": "CHEBI:1", "label": "marker"}},
+            },
+        ],
+    }
+
+    def _edges(self):
+        return [e.association for e in iter_edges_with_evidence(self.RECORD)]
+
+    def test_lookup_only_holds_bound_subtypes(self):
+        assert subtype_disease_ids(self.RECORD) == {
+            "Type A": (self.SUB_A, "example disease type A")
+        }
+
+    def test_subtype_is_emitted_as_a_disease_node(self):
+        nodes = {n.id: n for n in extract_nodes(self.RECORD)}
+        assert isinstance(nodes[self.SUB_A], Disease)
+        assert nodes[self.SUB_A].name == "example disease type A"
+
+    def test_subtype_is_linked_to_its_parent(self):
+        links = [e for e in self._edges() if e.predicate == "biolink:subclass_of"]
+        assert [(e.subject, e.object) for e in links] == [(self.SUB_A, self.PARENT)]
+
+    def test_gene_routes_to_subtype_and_falls_back_to_parent(self):
+        objects = {
+            e.subject: e.object for e in self._edges() if e.subject.startswith("hgnc:")
+        }
+        assert objects == {
+            "hgnc:1": self.SUB_A,  # bound subtype
+            "hgnc:2": self.PARENT,  # subtype has no term
+            "hgnc:3": self.PARENT,  # no subtype key
+            "hgnc:4": self.PARENT,  # key names no subtype
+        }
+
+    def test_phenotype_and_biomarker_route_to_subtype(self):
+        by_object = {e.object: e.subject for e in self._edges()}
+        assert by_object["HP:0001250"] == self.SUB_A
+        assert by_object["CHEBI:1"] == self.SUB_A
+
+    def test_subtype_bound_to_parent_term_emits_no_self_loop(self):
+        record = {
+            "disease_term": {"term": {"id": self.PARENT, "label": "x"}},
+            "has_subtypes": [
+                {"name": "Same", "subtype_term": {"term": {"id": self.PARENT, "label": "x"}}}
+            ],
+        }
+        edges = [e.association for e in iter_edges_with_evidence(record)]
+        assert not [e for e in edges if e.predicate == "biolink:subclass_of"]
+
+    def test_subtypes_sharing_a_term_link_to_the_parent_once(self):
+        record = {
+            "disease_term": {"term": {"id": self.PARENT, "label": "x"}},
+            "has_subtypes": [
+                {"name": n, "subtype_term": {"term": {"id": self.SUB_A, "label": "a"}}}
+                for n in ("One", "Two")
+            ],
+        }
+        edges = [e.association for e in iter_edges_with_evidence(record)]
+        assert len([e for e in edges if e.predicate == "biolink:subclass_of"]) == 1
+
+    def test_subclass_edge_carries_the_subtypes_evidence(self):
+        def ev(pmid):
+            return {"reference": pmid, "supports": "SUPPORT", "snippet": f"quote {pmid}"}
+
+        record = {
+            "disease_term": {"term": {"id": self.PARENT, "label": "x"}},
+            "has_subtypes": [
+                {
+                    "name": "One",
+                    "subtype_term": {"term": {"id": self.SUB_A, "label": "a"}},
+                    "evidence": [ev("PMID:1")],
+                },
+                {
+                    "name": "Two",
+                    "subtype_term": {"term": {"id": self.SUB_A, "label": "a"}},
+                    "evidence": [ev("PMID:2")],
+                },
+            ],
+        }
+        (link,) = [
+            e for e in iter_edges_with_evidence(record)
+            if e.association.predicate == "biolink:subclass_of"
+        ]
+        assert link.association.publications == ["PMID:1", "PMID:2"]
+        assert [e["reference"] for e in link.evidence] == ["PMID:1", "PMID:2"]
+
+    def test_subclass_edge_without_evidence_has_no_publications(self):
+        (link,) = [
+            e for e in iter_edges_with_evidence(self.RECORD)
+            if e.association.predicate == "biolink:subclass_of"
+        ]
+        assert link.association.publications is None
+        assert link.evidence is None
+
+    def test_infectious_agent_subtypes_are_not_diseases(self):
+        record = {
+            "disease_term": {"term": {"id": self.PARENT, "label": "x"}},
+            "infectious_agents": [
+                {
+                    "name": "Agent",
+                    "has_subtypes": [
+                        {
+                            "name": "Strain",
+                            "subtype_term": {
+                                "term": {"id": "NCBITaxon:1", "label": "root"}
+                            },
+                        }
+                    ],
+                }
+            ],
+        }
+        assert subtype_disease_ids(record) == {}
+        edges = [e.association for e in iter_edges_with_evidence(record)]
+        assert not [e for e in edges if e.predicate == "biolink:subclass_of"]

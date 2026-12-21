@@ -666,6 +666,9 @@ class EjectionMemory:
     blocked: bool
     strikes: int = 0
     reason: str = ""
+    # The head the strikes were counted against. A held PR is told once per
+    # head (see notify_ejection_hold), so this is the key for that notice.
+    head_oid: str = ""
 
 
 def ejection_memory(
@@ -677,7 +680,7 @@ def ejection_memory(
         "query($owner:String!,$name:String!,$number:Int!){"
         "repository(owner:$owner,name:$name){"
         "pullRequest(number:$number){"
-        "commits(last:1){nodes{commit{committedDate}}} "
+        "commits(last:1){nodes{commit{oid committedDate}}} "
         "timelineItems(last:20,itemTypes:[REMOVED_FROM_MERGE_QUEUE_EVENT])"
         "{nodes{... on RemovedFromMergeQueueEvent{createdAt reason}}}}}}"
     )
@@ -702,8 +705,11 @@ def ejection_memory(
     pr = ((data.get("data") or {}).get("repository") or {}).get("pullRequest") or {}
     commits = ((pr.get("commits") or {}).get("nodes")) or []
     head_written = ""
+    head_oid = ""
     if commits and isinstance(commits[0], dict):
-        head_written = str((commits[0].get("commit") or {}).get("committedDate") or "")
+        head_commit = commits[0].get("commit") or {}
+        head_written = str(head_commit.get("committedDate") or "")
+        head_oid = str(head_commit.get("oid") or "")
     if not head_written:
         # Without the head's write time a strike cannot be attributed to the
         # current content, so fail open rather than hold on a guess.
@@ -740,19 +746,121 @@ def ejection_memory(
         strikes += 1
         latest = max(latest, when)
     if strike_limit <= 0 or strikes < strike_limit:
-        return EjectionMemory(False, strikes)
+        return EjectionMemory(False, strikes, head_oid=head_oid)
     return EjectionMemory(
         True,
         strikes,
         f"failed the merge queue {strikes} times since its head commit was "
         f"last written (most recently {latest}); push a fix to retry",
+        head_oid=head_oid,
     )
 
 
+# Hidden in the rendered comment; keyed on the held head so each held head is
+# announced exactly once, however many hourly sweeps keep it held.
+EJECTION_HOLD_MARKER = "<!-- pr-shepherd:ejection-hold:{head} -->"
+
+EJECTION_HOLD_COMMENT = (
+    "{marker}\n"
+    "🐑 **PR Shepherd** (deterministic sweep) — Not re-adding this PR to the "
+    "merge queue. It has failed the queue's checks {strikes} times since its "
+    "head commit (`{short}`) was written, so another attempt on the same "
+    "content would most likely fail the same way, and fail every PR queued "
+    "behind it.\n\n"
+    "The queue runs the full test suite, including tests a PR's own checks "
+    "skip when it only touches `kb/`, so a PR can be green here and still "
+    "fail there. The failing run is under "
+    "[Actions → merge_group](https://github.com/{repo}/actions?query=event%3Amerge_group) "
+    "(its branch is `gh-readonly-queue/{base}/pr-{number}-…`).\n\n"
+    "**To retry, push a commit.** Any new head clears this hold. If the "
+    "failure came from another queued PR or an outage rather than from this "
+    "one, merging `{base}` into this branch once `{base}` has moved on gives "
+    "it a new head and a fresh attempt."
+)
+
+
+def notify_ejection_hold(
+    repo: str,
+    number: int,
+    memory: EjectionMemory,
+    write_token: str,
+    *,
+    base_branch: str = "main",
+) -> str:
+    """Tell a held PR why it is held, once per held head. Returns the outcome.
+
+    Without this the hold's only trace is a SKIP line in a collapsed run
+    summary, while the PR page still shows the enqueue comment promising the
+    PR "stops being eligible and needs a look" -- with nobody told to look
+    (#10988). The notice is a comment, not a ``CHANGES_REQUESTED`` review: a
+    review is sticky past the push that fixes the PR, and the hold already
+    clears itself on that push.
+
+    Never raises: the hold is what protects the queue, and it has already been
+    applied. A failure here is reported and the sweep carries on.
+    """
+    head = memory.head_oid.strip()
+    if not head:
+        return "not notified (head commit unknown)"
+    marker = EJECTION_HOLD_MARKER.format(head=head)
+    try:
+        # Read with the discovery token; only the post below gets the writer.
+        bodies = _gh([
+            "api", f"repos/{repo}/issues/{number}/comments",
+            "--paginate", "--jq", ".[].body",
+        ])
+    except (subprocess.CalledProcessError, OSError) as exc:
+        detail = (
+            _gh_error(exc) if isinstance(exc, subprocess.CalledProcessError)
+            else str(exc)
+        )
+        # Fail closed on the comment, not on the hold: posting blind could
+        # repeat the notice every hour.
+        print(f"WARN  #{number}: could not read comments to check for an "
+              f"existing hold notice: {detail}", file=sys.stderr)
+        return "not notified (could not read existing comments)"
+    if marker in bodies:
+        return "already notified"
+    writer = write_token.strip()
+    if not writer:
+        return "not notified (no write token)"
+    body = EJECTION_HOLD_COMMENT.format(
+        marker=marker,
+        strikes=memory.strikes,
+        short=head[:7],
+        repo=repo,
+        base=base_branch,
+        number=number,
+    )
+    try:
+        _gh(
+            ["pr", "comment", str(number), "--repo", repo, "--body", body],
+            token=writer,
+        )
+    except (subprocess.CalledProcessError, OSError) as exc:
+        detail = (
+            _gh_error(exc) if isinstance(exc, subprocess.CalledProcessError)
+            else str(exc)
+        )
+        print(f"WARN  #{number}: held, but posting the hold notice failed: "
+              f"{detail}", file=sys.stderr)
+        return "not notified (posting failed)"
+    return "notified on the PR"
+
+
 # Term caches are the one file class nearly every curation PR writes to, and
-# they are sorted by CURIE, so a new binding is an *insert* rather than an
-# append. Two PRs inserting different rows near each other usually merge
-# cleanly; two inserting the SAME CURIE do not.
+# they are sorted, so a new binding is an *insert* rather than an append. Git's
+# merge conflicts when two branches change the same gap between unchanged rows,
+# or when one inserts right beside a row the other rewrites; inserts one
+# unchanged row apart merge cleanly (checked with `git merge` on a sorted CSV,
+# #20589). So "the same CURIE" is too narrow a test: of 29 reproduced queue
+# conflicts, 24 were two *different* rows inserted into the same gap.
+#
+# Placement assumes a file sorted by its leading columns, which `just
+# check-cache-order` enforces for `terms.csv` and the enum caches. The other
+# CSVs this matches (closure, bookshelf, clingen) are generated and mostly
+# sorted too; where one is not, a misplaced run costs at most a one-sweep hold
+# or a conflict the CURIE-only check would also have missed.
 CACHE_CSV_PATH = re.compile(r"^cache/[^/]+/[^/]+\.csv$")
 
 # GitHub omits `patch` for files it considers too large, so a claim can be
@@ -762,22 +870,113 @@ MAX_COLLISION_SAMPLE = 3
 
 
 @dataclass(frozen=True)
-class RowClaim:
-    """The term-cache rows one PR adds, keyed ``<file>:<curie>``.
+class CacheChange:
+    """One contiguous run of added/removed rows in a sorted cache CSV.
 
-    Conflict ejections are the merge queue's second-largest source of wasted
-    builds after repeated failures, and they are structural rather than
-    accidental: `just validate-terms` appends a row to `cache/<prefix>/terms.csv`
-    for every newly bound term, so a sweep that enqueues fifty curation PRs at
-    once enqueues fifty writers to the same handful of sorted files. Measured
-    on the 02:41 cluster of 2026-09-08, three of the four conflict ejections
-    were explained by a shared row: #11289 shared five CURIEs with #11288,
-    which merged immediately ahead of it, and #11292 shared one with #11291.
+    ``after`` and ``before`` are the unchanged rows bracketing the run (``None``
+    at the start or end of the file, or next to the header). Positions are
+    recorded as row *content*, not line numbers, because two PRs may be diffed
+    against different merge bases; in a sorted file the bracketing rows place
+    the run in key space whatever else has merged in between.
+    """
+
+    path: str
+    after: str | None
+    before: str | None
+    removed: tuple[str, ...]
+    added: tuple[str, ...]
+
+    def touches(self, other: CacheChange) -> bool:
+        """Whether git would conflict merging this run against ``other``.
+
+        Two runs conflict when their open intervals (after, before) overlap:
+        the same gap, or an insert beside a row the other run rewrites. Runs in
+        adjacent gaps share only a boundary row and merge cleanly. Identical
+        runs (the same bare enum row added by both) merge cleanly too.
+        """
+        if self.path != other.path or self == other:
+            return False
+        return _below(self.after, other.before) and _below(other.after, self.before)
+
+    def label(self) -> str:
+        rows = self.added or self.removed
+        return f"{self.path}:{rows[0].partition(',')[0]}" if rows else self.path
+
+
+def _below(low: str | None, high: str | None) -> bool:
+    """``low < high`` where ``None`` is the file start (low) or end (high).
+
+    Whole rows are compared, which matches a file sorted by its leading
+    columns: a comma sorts below every character a CURIE contains.
+    """
+    return low is None or high is None or low < high
+
+
+def _row(line: str) -> str | None:
+    """A diff line's row, or ``None`` for a header (its first field has no ':')."""
+    row = line[1:].strip()
+    return row if ":" in row.partition(",")[0] else None
+
+
+def parse_cache_patch(path: str, patch: str) -> list[CacheChange]:
+    """Split one file's unified diff into its runs of changed rows.
+
+    >>> patch = "@@ -1,3 +1,4 @@\\n curie\\n A:1\\n+A:2\\n A:3"
+    >>> [(c.after, c.added, c.before) for c in parse_cache_patch("f", patch)]
+    [('A:1', ('A:2',), 'A:3')]
+    """
+    changes: list[CacheChange] = []
+    after: str | None = None
+    removed: list[str] = []
+    added: list[str] = []
+
+    def close(before: str | None) -> None:
+        if removed or added:
+            changes.append(CacheChange(
+                path, after, before, tuple(removed), tuple(added)
+            ))
+        removed.clear()
+        added.clear()
+
+    for line in patch.split("\n"):
+        if line.startswith("@@"):
+            # A hunk that ends on a change ends at end of file: git would
+            # otherwise have printed trailing context.
+            close(None)
+            # A hunk that opens on a change opens at the start of the file,
+            # for the same reason.
+            after = None
+        elif line.startswith("+"):
+            if (row := _row(line)) is not None:
+                added.append(row)
+        elif line.startswith("-"):
+            if (row := _row(line)) is not None:
+                removed.append(row)
+        elif line.startswith(" "):
+            row = _row(line)
+            close(row)
+            after = row
+    close(None)
+    return changes
+
+
+@dataclass(frozen=True)
+class RowClaim:
+    """The runs of term-cache rows one PR changes.
+
+    Conflict ejections are the merge queue's largest source of wasted builds
+    after repeated failures, and they are structural rather than accidental:
+    `just validate-terms` inserts a row into `cache/<prefix>/terms.csv` (and
+    often an enum cache) for every newly bound term, so a sweep that enqueues
+    fifty curation PRs at once enqueues fifty writers to the same handful of
+    sorted files. #11289 shared five CURIEs with #11288 (#12074); most later
+    ejections were different CURIEs landing in the same gap of
+    `cache/omimps/terms.csv`, which has only ~160 rows (#20589).
 
     The remedy has to be admission control, not ordering. A merge queue is FIFO
     by enqueue time and nothing outside GitHub can reorder it, so the only
     lever the shepherd holds is *which* PRs it lets in together. Withholding
-    the second writer of a contended row costs that PR one sweep and saves the
+    the second writer of a contended gap costs that PR one sweep and saves the
     build its ejection would have wasted -- plus the speculative stacks behind
     it, since the queue rebuilds everything after a removal.
 
@@ -786,29 +985,24 @@ class RowClaim:
     that is otherwise ready.
     """
 
-    keys: frozenset[str]
+    changes: frozenset[CacheChange]
     readable: bool = True
 
 
 def cache_rows_added(repo: str, number: int) -> RowClaim:
-    """Read the term-cache rows one PR adds.
+    """Read the runs of term-cache rows one PR changes.
 
     One REST call per candidate that has cleared the eligibility and ejection
     gates. Held PRs and dry runs do not consume ``--max-enqueue-per-run``, so
     the call count is bounded by those candidates rather than by the enqueue
-    budget. Only added lines in ``cache/*/*.csv`` are considered; the
-    CURIE is the first comma-separated field, the sort key of the term caches
-    (``curie,label,retrieved_at``). Bare-CURIE enum membership rows are
-    skipped: identical additions do not conflict, and a term binding that adds
-    one also adds a timestamped ``terms.csv`` row, which does.
+    budget. Only ``cache/*/*.csv`` patches are considered, context lines
+    included, since those place each run between its neighbouring rows.
     """
     # The jq path filter keeps the payload small; CACHE_CSV_PATH below is the
     # authoritative check and must stay in step with it.
     jq = (
         '.[] | select(.filename | test("^cache/[^/]+/[^/]+\\\\.csv$")) '
-        '| .filename as $f | (.patch // "") | split("\\n")[] '
-        '| select(startswith("+") and (startswith("+++") | not)) '
-        '| "\\($f)\\t\\(.)"'
+        '| [.filename, (.patch // "")] | @json'
     )
     try:
         payload = _gh([
@@ -823,47 +1017,41 @@ def cache_rows_added(repo: str, number: int) -> RowClaim:
         print(f"WARN  #{number}: could not read changed files for conflict "
               f"batching: {exc}", file=sys.stderr)
         return RowClaim(frozenset(), readable=False)
-    keys: set[str] = set()
+    changes: set[CacheChange] = set()
     for line in payload.splitlines():
-        path, _, added = line.partition("\t")
-        if not added or not CACHE_CSV_PATH.match(path):
-            continue
-        row = added[1:].strip()  # drop the leading '+'
-        curie, sep, _rest = row.partition(",")
-        curie = curie.strip()
-        # An enum membership row is a bare CURIE with no timestamp, so two PRs
-        # adding the same one add identical bytes and git merges them cleanly.
-        # Only multi-field rows (``curie,label,retrieved_at``) can conflict.
-        if not sep:
-            continue
-        # A header line (``curie,...`` or ``pmid,...``) re-appears as an
-        # addition when a file is created; a real key is a CURIE.
-        if ":" not in curie:
-            continue
-        keys.add(f"{path}:{curie}")
-    return RowClaim(frozenset(keys))
+        path, patch = json.loads(line)
+        if CACHE_CSV_PATH.match(path):
+            changes.update(parse_cache_patch(path, patch))
+    return RowClaim(frozenset(changes))
 
 
 def describe_collision(
-    number: int, claim: RowClaim, claimed: dict[str, int]
+    number: int, claim: RowClaim, claimed: list[tuple[CacheChange, int]]
 ) -> str:
     """Explain why this PR is held back this run, or "" if it is not.
 
-    Names the PR holding the contended row and shows a few of the rows, so the
-    run report says which two curation PRs bound the same term rather than
-    only that something collided.
+    Names the PR holding the contended gap and shows a few of the rows, so the
+    run report says which two curation PRs collided rather than only that
+    something did.
     """
-    shared = sorted(key for key in claim.keys if key in claimed)
-    if not shared:
+    hits = sorted(
+        (mine.label(), holder)
+        for mine in claim.changes
+        for theirs, holder in claimed
+        if mine.touches(theirs)
+    )
+    if not hits:
         return ""
-    holder = claimed[shared[0]]
-    sample = ", ".join(shared[:MAX_COLLISION_SAMPLE])
-    if len(shared) > MAX_COLLISION_SAMPLE:
-        sample += f", and {len(shared) - MAX_COLLISION_SAMPLE} more"
+    holders = sorted({holder for _, holder in hits})
+    named = ", ".join(f"#{h}" for h in holders)
+    labels = sorted({label for label, _ in hits})
+    sample = ", ".join(labels[:MAX_COLLISION_SAMPLE])
+    if len(labels) > MAX_COLLISION_SAMPLE:
+        sample += f", and {len(labels) - MAX_COLLISION_SAMPLE} more"
     return (
-        f"adds {len(shared)} term-cache row(s) already claimed by #{holder} "
-        f"this run ({sample}); holding until the next sweep so the two do not "
-        f"conflict in the queue"
+        f"changes {len(labels)} term-cache row run(s) in the same gap as rows "
+        f"already claimed by {named} this run ({sample}); holding until the "
+        f"next sweep so the two do not conflict in the queue"
     )
 
 
@@ -1071,7 +1259,7 @@ def main(argv: list[str] | None = None) -> int:
         dest="conflict_batching",
         action="store_false",
         help=(
-            "enqueue PRs that write the same term-cache rows in the same run "
+            "enqueue PRs that write into the same term-cache gap in the same run "
             "(default: hold the second one back so they do not conflict)"
         ),
     )
@@ -1193,13 +1381,13 @@ def main(argv: list[str] | None = None) -> int:
     failed: list[dict] = []
     unprocessed: list[dict] = []
     enqueue_attempts = 0
-    # Term-cache rows already spoken for by a PR this run enqueued, so a later
-    # candidate writing the same row can be held back rather than enqueued into
-    # a conflict. Within-run only: it is the bulk sweep that puts two writers
-    # of one row in the queue together (#11288/#11289 were enqueued by the same
+    # Term-cache row runs already spoken for by a PR this run enqueued, so a
+    # later candidate writing into the same gap can be held back rather than
+    # enqueued into a conflict. Within-run only: it is the bulk sweep that puts
+    # two writers of one gap in the queue together (#11288/#11289 were enqueued by the same
     # sweep), and scoping it this way keeps the cost bounded and the rule easy
     # to reason about.
-    claimed_rows: dict[str, int] = {}
+    claimed_rows: list[tuple[CacheChange, int]] = []
     for index, pr in enumerate(candidates):
         if (
             queue_state.active
@@ -1248,8 +1436,17 @@ def main(argv: list[str] | None = None) -> int:
         # in direct mode once per candidate skipped before a merge succeeds.
         memory = ejection_memory(args.repo, number, args.ejection_strike_limit)
         if memory.blocked:
-            print(f"SKIP  #{number}: {memory.reason}")
-            skipped.append({"number": number, "reason": memory.reason})
+            reason = memory.reason
+            if args.dry_run:
+                reason += " [dry run: hold notice not posted]"
+            else:
+                outcome = notify_ejection_hold(
+                    args.repo, number, memory, write_token,
+                    base_branch=args.base_branch,
+                )
+                reason += f" [{outcome}]"
+            print(f"SKIP  #{number}: {reason}")
+            skipped.append({"number": number, "reason": reason})
             continue
 
         # Alongside the ejection hold and before the draft transition, for the
@@ -1351,8 +1548,7 @@ def main(argv: list[str] | None = None) -> int:
                     # so the preview reports the same conflict holds. This is
                     # the only window onto a hold that leaves no trace on the
                     # PR page.
-                    for key in claim.keys:
-                        claimed_rows.setdefault(key, number)
+                    claimed_rows.extend((c, number) for c in claim.changes)
                     continue
                 print("STOP  one-merge safety limit reached")
                 break
@@ -1406,8 +1602,7 @@ def main(argv: list[str] | None = None) -> int:
         # that failed to enqueue holds nothing, and must not shut a later PR
         # out of a row nobody is writing.
         if enqueued:
-            for key in claim.keys:
-                claimed_rows.setdefault(key, number)
+            claimed_rows.extend((c, number) for c in claim.changes)
         print(f"{'QUEUED' if enqueued else 'MERGED'} #{number}: {fresh['title']}")
         merged.append({"number": number, "title": fresh["title"], "queued": enqueued})
         if queue_state.active:

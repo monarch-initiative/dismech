@@ -30,6 +30,7 @@ from dismech.entity_refs import (
 from dismech.export import browser_export
 from dismech.export.browser_export import HPO_TOP_LEVEL_CATEGORIES
 from dismech.export.utils import RESEARCH_REPORT_PATTERN, slugify
+from dismech.full_text_requests import reference_availability
 from dismech.graph import (
     animal_model_label,
     build_causal_graph,
@@ -37,6 +38,7 @@ from dismech.graph import (
     graph_to_json,
     iter_variant_items,
 )
+from dismech.model_links import EXPERIMENT_MODEL_SLOTS
 from dismech.model_pages import render_all_model_pages
 from dismech.model_registry import BROWSER_RUNNER_NAME, SPEC_NAME, model_dir
 from dismech.module_collections import (
@@ -44,6 +46,15 @@ from dismech.module_collections import (
     load_module_collections,
     module_collection_reference_errors,
 )
+from dismech.page_assets import (
+    TEMPLATE_ASSETS,
+    compact_html_whitespace,
+    render_page_to_file,
+    strip_line_end_whitespace,
+    write_page_assets,
+)
+from dismech.page_sections import section_index
+from dismech.pathograph_thumbnail import render_thumbnail
 from dismech.perturb.results_export import load_results as load_model_run_results
 from dismech.perturb.results_export import threshold_kind
 from dismech.repo_root import LazyRepoPaths
@@ -100,6 +111,10 @@ def _get_shared_env(template_dir_str: str) -> Environment:
     # peer-reviewed. A global for the same reason: it depends only on the
     # reference identifier, never on which page is being rendered.
     env.globals["is_preprint"] = _reference_is_preprint
+    # Full-text availability badge ("abstract only · green OA · CC-BY"), worked
+    # out from the reference's cache entry and never stored in the KB, so it
+    # cannot go stale (mechmaker#122). A global for the same reason.
+    env.globals["full_text_availability"] = reference_availability
     # Alias -> schema-slot map for the pathograph's jump-to-card fallback
     # (issue #9394). A card advertises its section in the singular
     # (`data-dismech-type="phenotype"`), while a normalised reference carries
@@ -118,6 +133,12 @@ def _get_shared_env(template_dir_str: str) -> Environment:
     # into the template so the vocabulary and its prose stay in one place, the
     # same rule `module_categories` follows.
     env.globals["quote_role_tooltip"] = quote_role_tooltip
+    # Enum values shown on a page (#16531). `title` would lowercase an acronym
+    # (MRI -> Mri), so labels come from the schema instead. Registered here for
+    # the same reason as `basename` below: _evidence.html.j2 is compiled into
+    # module pages too.
+    env.filters["enum_label"] = enum_label
+    env.globals["enum_tooltip"] = enum_tooltip
     # File name of an evidence artifact image, for its caption. Registered here
     # rather than by the disorder renderer because the evidence partial
     # (_evidence.html.j2) is compiled into module pages too (#10329), and a
@@ -357,9 +378,26 @@ def curie_to_url(curie: str) -> str:
     return f"https://bioregistry.io/{curie}"
 
 
-def _strip_line_end_whitespace(text: str) -> str:
-    """Remove renderer-introduced spaces at line ends without changing content."""
-    return re.sub(r"[ \t]+(?=\r?\n|$)", "", text)
+_strip_line_end_whitespace = strip_line_end_whitespace
+_compact_html_whitespace = compact_html_whitespace
+
+
+def write_disorder_assets(
+    assets_dir: Path,
+    template_dir: Path | None = None,
+) -> dict[str, str]:
+    """Write shared disorder CSS/JS assets to ``assets_dir`` if missing or changed."""
+    if template_dir is None:
+        template_dir = Path(__file__).parent / "templates"
+    env = _get_shared_env(str(template_dir))
+    # Pass a synthetic path under ``assets_dir.parent / "disorders"`` so
+    # ``write_page_assets`` resolves directly to ``assets_dir``.
+    _, versions = write_page_assets(
+        assets_dir.parent / "disorders" / "_assets.html",
+        TEMPLATE_ASSETS["disorder.html.j2"],
+        env=env,
+    )
+    return versions
 
 
 def _prune_orphan_pages(
@@ -1205,15 +1243,18 @@ def _annotate_proposed_experiment_model_links(
         for experiment in discussion.get("proposed_experiments") or []:
             if not isinstance(experiment, dict):
                 continue
-            # Controls carry their own model systems with the same shape.
-            model_holders = [experiment]
-            model_holders.extend(
-                control
+            # The experiment carries three model lists; each control carries
+            # model systems with the same shape.
+            model_lists = [experiment.get(slot) for slot in EXPERIMENT_MODEL_SLOTS]
+            model_lists.extend(
+                control.get("model_systems")
                 for control in experiment.get("controls") or []
                 if isinstance(control, dict)
             )
-            for holder in model_holders:
-                for model in holder.get("model_systems") or []:
+            for models in model_lists:
+                if not isinstance(models, list):
+                    continue
+                for model in models:
                     if not isinstance(model, dict):
                         continue
                     resolved_links: list[dict] = []
@@ -1992,19 +2033,17 @@ def render_comorbidity_index(
     env = _get_shared_env(str(template_dir))
     template = env.get_template("comorbidity_index.html.j2")
 
-    html = template.render(
+    return render_page_to_file(
+        template,
+        output_path,
         comorbidities=sorted(
             comorbidities,
             key=lambda comorbidity: (
                 str(comorbidity.get("disease_a", {}).get("label") or "").casefold(),
                 str(comorbidity.get("disease_b", {}).get("label") or "").casefold(),
             ),
-        )
+        ),
     )
-
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(html)
-    return output_path
 
 
 def _format_condition_label(condition: dict) -> str:
@@ -2287,6 +2326,59 @@ DEEP_RESEARCH_PROVIDERS: list[_ProviderEntry] = [
         "pill": {"border": "#f3c2b3", "background": "#fdf2ee", "color": "#b8451f"},
     },
     {
+        "key": "antigravity",
+        "name": "Antigravity",
+        "match_keys": ("antigravity",),
+        "humanize": {},
+        "url": "https://antigravity.google/",
+        "prefix": "",
+        "description": (
+            "Web-grounded agentic deep research run via the local Google "
+            "Antigravity CLI (agy); no separate API key required."
+        ),
+        "pill": {"border": "#99f6e4", "background": "#f0fdfa", "color": "#0f766e"},
+    },
+    {
+        "key": "unsloth-studio",
+        "name": "Unsloth Studio",
+        "match_keys": ("unsloth",),
+        "humanize": {},
+        "url": "https://unsloth.ai/",
+        "prefix": "",
+        "description": (
+            "Deep research run on a local, open model through the Deep Research "
+            "feature of Unsloth Studio; the report frontmatter names the model."
+        ),
+        "pill": {"border": "#fde68a", "background": "#fffbeb", "color": "#92400e"},
+    },
+    {
+        "key": "toxindex",
+        "name": "ToxIndex",
+        "match_keys": ("toxindex",),
+        "humanize": {},
+        "url": "https://toxindex.com/",
+        "prefix": "",
+        "description": (
+            "Ranked documents and matched passages from the ToxIndex toxicology "
+            "literature and regulatory document index; a search result, not a "
+            "written report."
+        ),
+        "pill": {"border": "#fbcfe8", "background": "#fdf2f8", "color": "#9d174d"},
+    },
+    {
+        "key": "elicit",
+        "name": "Elicit",
+        "match_keys": ("elicit",),
+        "humanize": {"elicit": "Elicit"},
+        "url": "https://elicit.com/",
+        "prefix": "",
+        "description": (
+            "Elicit research report: a literature-grounded summary with study "
+            "tables, citing papers by DOI."
+        ),
+        "pill": {"border": "#a5f3fc", "background": "#ecfeff", "color": "#155e75"},
+    },
+    {
         "key": "fallback",
         "name": "Fallback",
         "match_keys": ("fallback",),
@@ -2507,11 +2599,23 @@ def collect_literature_summaries(
     disorder_slug: str,
     research_root: Path = Path("research"),
     output_dir: Path | None = None,
+    *,
+    include_html: bool = True,
 ) -> list[dict]:
-    """Collect deep-research markdown summaries for a disorder and convert to HTML."""
+    """Collect deep-research markdown summaries for a disorder.
+
+    When ``include_html`` is ``True`` (the default for backwards compatibility),
+    each report's markdown body is converted to HTML. Disorder pages pass
+    ``include_html=False`` and lazy-load the body from the standalone page in
+    ``pages/research/`` instead of duplicating it across HTML files.
+    """
     if not research_root.is_dir():
         return []
-    md = markdown_lib.Markdown(extensions=["tables", "fenced_code"])
+    md = (
+        markdown_lib.Markdown(extensions=["tables", "fenced_code"])
+        if include_html
+        else None
+    )
     results = []
     for md_path in sorted(research_root.glob(f"{disorder_slug}-deep-research-*.md")):
         if md_path.name.endswith(".citations.md"):
@@ -2519,13 +2623,15 @@ def collect_literature_summaries(
         metadata, body = _extract_literature_body(md_path.read_text())
         if not body:
             continue
-        md.reset()
-        html = md.convert(body)
-        if output_dir is not None:
-            base_prefix = os.path.relpath(
-                md_path.parent.resolve(), output_dir.resolve()
-            )
-            html = _rebase_relative_html_urls(html, base_prefix)
+        html: str | None = None
+        if include_html and md is not None:
+            md.reset()
+            html = md.convert(body)
+            if output_dir is not None:
+                base_prefix = os.path.relpath(
+                    md_path.parent.resolve(), output_dir.resolve()
+                )
+                html = _rebase_relative_html_urls(html, base_prefix)
         title = _humanize_provider(metadata.get("provider")) or _extract_display_title(
             body, md_path.stem
         )
@@ -2537,6 +2643,8 @@ def collect_literature_summaries(
                 "title": title,
                 "subtitle": subtitle,
                 "html": html,
+                "report_href": f"../research/{_research_report_output_name(md_path)}",
+                "source_url": _github_blob_url(Path("research") / md_path.name),
                 "filename": md_path.name,
                 "provider": metadata.get("provider"),
                 "model": metadata.get("model"),
@@ -2767,8 +2875,10 @@ def render_disorder(
     # Load and render template
     template = env.get_template(template_name)
 
-    # Build GitHub source URL
+    # Build GitHub source URL and lazy-load YAML URLs
     source_file = f"https://github.com/monarch-initiative/dismech/blob/main/kb/disorders/{yaml_path.name}"
+    yaml_url = f"../../kb/disorders/{yaml_path.name}"
+    yaml_raw_url = f"https://raw.githubusercontent.com/monarch-initiative/dismech/main/kb/disorders/{yaml_path.name}"
 
     # Build causal graph and generate Mermaid code + pathograph JSON
     graph = build_causal_graph(disorder)
@@ -2796,6 +2906,7 @@ def render_disorder(
         disorder_slug,
         research_root=research_root,
         output_dir=output_path.parent,
+        include_html=False,
     )
     # Research files are named after the YAML file stem, which may differ from
     # the slugified disorder name.  Fall back to the file stem when needed.
@@ -2804,6 +2915,7 @@ def render_disorder(
             file_stem,
             research_root=research_root,
             output_dir=output_path.parent,
+            include_html=False,
         )
     if not report_sections and file_stem != disorder_slug:
         report_sections = collect_reports(
@@ -2826,6 +2938,16 @@ def render_disorder(
         len(section.get("reports") or []) for section in hypothesis_research_links
     )
     _annotate_hypothesis_research_links(disorder, hypothesis_research_links)
+    page_sections = section_index(
+        disorder,
+        {
+            "comorbidities": len(comorbidity_links),
+            "reports": len(report_sections),
+            "literature": len(literature_sections),
+            "hypothesis_reports": hypothesis_research_count,
+        },
+    )
+    pathograph_thumbnail = render_thumbnail(graph) if graph.edges else None
 
     # Group phenotypes by HPO broad category
     phenotype_groups = _group_phenotypes_by_category(disorder.get("phenotypes") or [])
@@ -2845,46 +2967,42 @@ def render_disorder(
         research_root.resolve(), output_path.parent.resolve()
     )
 
-    html = _strip_line_end_whitespace(
-        template.render(
-            disorder=disorder,
-            classification_spec=_classification_display_spec(),
-            yaml_content=yaml_content,
-            source_file=source_file,
-            mermaid_code=mermaid_code,
-            pathograph_data=pathograph_data,
-            pathograph_node_count=pathograph_node_count,
-            graph_issues=graph.integrity_issues,
-            comorbidity_links=comorbidity_links,
-            phenotype_groups=phenotype_groups,
-            report_sections=report_sections,
-            literature_sections=literature_sections,
-            research_reviews=collect_research_reviews(
-                disorder,
-                [file_stem, disorder_slug],
-                research_root,
-                _resolve_nearby_dir(
-                    yaml_path.parent, f"history/{yaml_path.parent.name}"
-                ),
-            )
-            if literature_sections
-            else [],
-            hypothesis_research_links=hypothesis_research_links,
-            hypothesis_research_count=hypothesis_research_count,
-            research_root_rel=research_root_rel,
-            # OpenScientist integration
-            disorder_slug=disorder_slug,
-            yaml_revision=yaml_revision,
-            mondo_id=disease_term_term.get("id", ""),
-            openscientist_proxy_url=openscientist_proxy_url,
+    return render_page_to_file(
+        template,
+        output_path,
+        disorder=disorder,
+        classification_spec=_classification_display_spec(),
+        yaml_content=yaml_content,
+        yaml_url=yaml_url,
+        yaml_raw_url=yaml_raw_url,
+        source_file=source_file,
+        mermaid_code=mermaid_code,
+        pathograph_data=pathograph_data,
+        pathograph_node_count=pathograph_node_count,
+        graph_issues=graph.integrity_issues,
+        comorbidity_links=comorbidity_links,
+        phenotype_groups=phenotype_groups,
+        report_sections=report_sections,
+        literature_sections=literature_sections,
+        research_reviews=collect_research_reviews(
+            disorder,
+            [file_stem, disorder_slug],
+            research_root,
+            _resolve_nearby_dir(yaml_path.parent, f"history/{yaml_path.parent.name}"),
         )
+        if literature_sections
+        else [],
+        hypothesis_research_links=hypothesis_research_links,
+        hypothesis_research_count=hypothesis_research_count,
+        page_sections=page_sections,
+        pathograph_thumbnail=pathograph_thumbnail,
+        research_root_rel=research_root_rel,
+        # OpenScientist integration
+        disorder_slug=disorder_slug,
+        yaml_revision=yaml_revision,
+        mondo_id=disease_term_term.get("id", ""),
+        openscientist_proxy_url=openscientist_proxy_url,
     )
-
-    # Write output
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(html)
-
-    return output_path
 
 
 def _build_condition_graphs(
@@ -2966,6 +3084,8 @@ def render_comorbidity(
     template = env.get_template(template_name)
 
     source_file = f"https://github.com/monarch-initiative/dismech/blob/main/kb/comorbidities/{yaml_path.name}"
+    yaml_url = f"../../kb/comorbidities/{yaml_path.name}"
+    yaml_raw_url = f"https://raw.githubusercontent.com/monarch-initiative/dismech/main/kb/comorbidities/{yaml_path.name}"
 
     disease_a = comorbidity.get("disease_a", {}) or {}
     disease_b = comorbidity.get("disease_b", {}) or {}
@@ -2973,9 +3093,21 @@ def render_comorbidity(
     disease_a_graphs = _build_condition_graphs(disease_a, disorders_dir=disorders_dir)
     disease_b_graphs = _build_condition_graphs(disease_b, disorders_dir=disorders_dir)
 
-    html = template.render(
+    if output_path is None:
+        output_dir = Path("pages/comorbidities")
+        output_dir.mkdir(parents=True, exist_ok=True)
+        comorbidity_name = comorbidity.get("name") or yaml_path.stem
+        output_path = output_dir / f"{slugify(comorbidity_name)}.html"
+    else:
+        output_path = Path(output_path)
+
+    return render_page_to_file(
+        template,
+        output_path,
         comorbidity=comorbidity,
         yaml_content=yaml_content,
+        yaml_url=yaml_url,
+        yaml_raw_url=yaml_raw_url,
         source_file=source_file,
         disease_a_label=_format_condition_label(disease_a),
         disease_b_label=_format_condition_label(disease_b),
@@ -2984,16 +3116,6 @@ def render_comorbidity(
         disease_a_graphs=disease_a_graphs,
         disease_b_graphs=disease_b_graphs,
     )
-
-    if output_path is None:
-        output_dir = Path("pages/comorbidities")
-        output_dir.mkdir(parents=True, exist_ok=True)
-        comorbidity_name = comorbidity.get("name") or yaml_path.stem
-        output_path = output_dir / f"{slugify(comorbidity_name)}.html"
-
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(html)
-    return output_path
 
 
 def render_module(
@@ -3060,7 +3182,9 @@ def render_module(
         research_root.resolve(), output_path.parent.resolve()
     )
 
-    html = template.render(
+    return render_page_to_file(
+        template,
+        output_path,
         module=module,
         module_id=yaml_path.stem,
         disorder_usage=disorder_usage,
@@ -3071,10 +3195,6 @@ def render_module(
         source_file=source_file,
         research_root_rel=research_root_rel,
     )
-
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(html)
-    return output_path
 
 
 def render_module_index(
@@ -3104,7 +3224,9 @@ def render_module_index(
         for module in sorted_modules
         for category in module.get("categories") or []
     }
-    html = template.render(
+    return render_page_to_file(
+        template,
+        output_path,
         modules=sorted_modules,
         collections=sorted_collections,
         collection_tree=build_module_collection_tree(sorted_collections),
@@ -3117,10 +3239,6 @@ def render_module_index(
             if key in categories_in_use
         ],
     )
-
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(html)
-    return output_path
 
 
 def render_module_collection(
@@ -3137,10 +3255,11 @@ def render_module_collection(
         template_name = template_path.name
     env = _get_shared_env(str(template_dir))
     env.filters["curie_to_url"] = curie_to_url
-    html = env.get_template(template_name).render(collection=collection)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(html)
-    return output_path
+    return render_page_to_file(
+        env.get_template(template_name),
+        output_path,
+        collection=collection,
+    )
 
 
 def render_module_collection_index(
@@ -3156,13 +3275,12 @@ def render_module_collection_index(
             item.get("display_name") or item.get("name") or ""
         ).casefold(),
     )
-    html = env.get_template("module_collection_index.html.j2").render(
+    return render_page_to_file(
+        env.get_template("module_collection_index.html.j2"),
+        output_path,
         collections=sorted_collections,
         collection_tree=build_module_collection_tree(sorted_collections),
     )
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(html)
-    return output_path
 
 
 def _display_name_from_slug(slug: str) -> str:
@@ -3371,17 +3489,16 @@ def render_research_index(
     ]
 
     total_reports = sum(int(row.get("report_count") or 0) for row in rows)
-    html = template.render(
+    return render_page_to_file(
+        template,
+        output_path,
+        asset_context={"provider_registry": DEEP_RESEARCH_PROVIDERS},
         disorders=rows,
         disorder_count=len(rows),
         total_reports=total_reports,
         provider_options=provider_options,
         provider_registry=DEEP_RESEARCH_PROVIDERS,
     )
-
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(html)
-    return output_path
 
 
 # ---------------------------------------------------------------------------
@@ -3454,6 +3571,10 @@ def _curie_url(curie: str | None) -> str | None:
         # own registry's punctuation (CTRI/2021/05/033585), so link the portal
         # record directly.
         return f"https://trialsearch.who.int/Trial2.aspx?TrialID={local}"
+    if upper == "GCST":
+        # GWAS Catalog study accessions carry their own GCST prefix in the
+        # local part (GCST:GCST90476178); link the Catalog's study page.
+        return f"https://www.ebi.ac.uk/gwas/studies/{local}"
     if upper in _OBO_CURIE_PREFIXES:
         return f"http://purl.obolibrary.org/obo/{_OBO_CURIE_PREFIXES[upper]}_{local}"
     return f"https://bioregistry.io/{prefix}:{local}"
@@ -3745,18 +3866,17 @@ def render_research_report(
         }
     )
 
-    html = template.render(
+    output_path = output_dir / report["output_name"]
+    return render_page_to_file(
+        template,
+        output_path,
+        asset_context={"provider_registry": DEEP_RESEARCH_PROVIDERS},
         report=context,
         siblings=siblings,
         prev_report=prev_report,
         next_report=next_report,
         provider_registry=DEEP_RESEARCH_PROVIDERS,
     )
-
-    output_path = output_dir / report["output_name"]
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(html)
-    return output_path
 
 
 def render_all_research_reports(
@@ -3915,21 +4035,17 @@ def render_research_synthesis(
     """Render one cross-provider synthesis dict to a standalone HTML page."""
     if template is None:
         template_dir = Path(__file__).parent / "templates"
-        env = Environment(
-            loader=FileSystemLoader(template_dir),
-            autoescape=select_autoescape(["html", "j2"]),
-        )
+        env = _get_shared_env(str(template_dir))
         template = env.get_template("research_synthesis.html.j2")
 
     disorder_page = f"{slugify(str(synthesis['disease']))}.html"
-    html = template.render(
+    output_path = output_dir / synthesis["output_name"]
+    return render_page_to_file(
+        template,
+        output_path,
         synthesis=synthesis,
         disorder_page_href=f"../disorders/{disorder_page}",
     )
-    output_path = output_dir / synthesis["output_name"]
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(html)
-    return output_path
 
 
 def render_all_research_syntheses(
@@ -3940,10 +4056,7 @@ def render_all_research_syntheses(
     if not syntheses:
         return []
     template_dir = Path(__file__).parent / "templates"
-    env = Environment(
-        loader=FileSystemLoader(template_dir),
-        autoescape=select_autoescape(["html", "j2"]),
-    )
+    env = _get_shared_env(str(template_dir))
     template = env.get_template("research_synthesis.html.j2")
     return [
         render_research_synthesis(s, output_dir=output_dir, template=template)
@@ -5167,20 +5280,27 @@ def _render_grouping_document(
         "https://github.com/monarch-initiative/dismech/blob/main/"
         f"kb/groupings/{yaml_path.name}"
     )
-    html = template.render(
-        grouping=grouping,
-        summary=summary,
-        yaml_content=yaml_content,
-        source_file=source_file,
+    yaml_url = f"../../kb/groupings/{yaml_path.name}"
+    yaml_raw_url = (
+        "https://raw.githubusercontent.com/monarch-initiative/dismech/main/"
+        f"kb/groupings/{yaml_path.name}"
     )
 
     if output_path is None:
         output_path = Path("pages/groupings") / f"{summary['id']}.html"
     else:
         output_path = Path(output_path)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(html)
-    return output_path
+
+    return render_page_to_file(
+        template,
+        output_path,
+        grouping=grouping,
+        summary=summary,
+        yaml_content=yaml_content,
+        yaml_url=yaml_url,
+        yaml_raw_url=yaml_raw_url,
+        source_file=source_file,
+    )
 
 
 def render_grouping(
@@ -5332,13 +5452,12 @@ def render_grouping_index(
     sorted_groupings = sorted(
         groupings, key=lambda g: str(g.get("name") or "").casefold()
     )
-    html = template.render(
+    return render_page_to_file(
+        template,
+        output_path,
         groupings=sorted_groupings,
         grouping_tree=_build_grouping_tree(sorted_groupings),
     )
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(html)
-    return output_path
 
 
 def render_all_groupings(
@@ -5735,17 +5854,15 @@ def _render_project_html(
         "https://github.com/monarch-initiative/dismech/blob/main/"
         f"projects/{md_path.name}"
     )
-    html = template.render(
+    return render_page_to_file(
+        template,
+        output_path,
         project=summary,
         metadata=metadata,
         entities=entities,
         body_html=body_html,
         source_file=source_file,
     )
-
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(html)
-    return output_path
 
 
 def render_project(
@@ -5799,10 +5916,12 @@ def render_project_index(
         projects, key=lambda project: str(project.get("title") or "").casefold()
     )
     all_tags = sorted({tag for project in projects for tag in project.get("tags", [])})
-    html = template.render(projects=sorted_projects, all_tags=all_tags)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(html)
-    return output_path
+    return render_page_to_file(
+        template,
+        output_path,
+        projects=sorted_projects,
+        all_tags=all_tags,
+    )
 
 
 def render_all_projects(
@@ -6108,6 +6227,90 @@ def quote_role_tooltip(value: str | None) -> str:
     return _QUOTE_ROLE_PREAMBLE + description
 
 
+# Page labels for enums whose schema `title` cannot be the page label. A title on
+# a value with a `meaning` must equal the ontology's label (`just
+# validate-terms-schema`), and NCIT's "Single Photon Emission Computed Tomography"
+# or "Therapeutic Procedure" is not how a pill should read. Acronyms stay acronyms
+# here, and `enum_tooltip` spells them out. Everything else takes its label from
+# the schema.
+_ENUM_LABEL_OVERRIDES: dict[str, dict[str, str]] = {
+    "ImagingModalityEnum": {
+        "MRI": "MRI",
+        "FUNCTIONAL_MRI": "Functional MRI",
+        "CT": "CT",
+        "MICRO_CT": "Micro-CT",
+        "PET": "PET",
+        "SPECT": "SPECT",
+        "ULTRASOUND": "Ultrasound",
+        "XRAY": "X-ray",
+        "MAMMOGRAPHY": "Mammography",
+        "ANGIOGRAPHY": "Angiography",
+        "OCT": "OCT",
+        "OTHER": "Other",
+    },
+    "RegulatoryVariantCategoryEnum": {
+        "LOE": "LOE",
+        "mLOE": "mLOE",
+        "GOE": "GOE",
+        "LOF": "LOF",
+        "GOF": "GOF",
+        "DN": "DN",
+    },
+    "MedicalActionCategoryEnum": {
+        "THERAPEUTIC": "Therapeutic",
+        "DIAGNOSTIC": "Diagnostic",
+        "SCREENING": "Screening",
+        "MONITORING": "Monitoring",
+        "COUNSELING_INFORMATIONAL": "Counseling / Informational",
+    },
+}
+
+
+@cache
+def _enum_permissible_values(enum_name: str) -> dict:
+    """One enum's permissible values from the schema, or {} if it is absent."""
+    enum_def = (_load_schema().get("enums") or {}).get(enum_name) or {}
+    return enum_def.get("permissible_values") or {}
+
+
+def enum_label(value: object, enum_name: str) -> str:
+    """Display label for an enum value, keeping the casing the schema gives it.
+
+    An unrecognized value still renders, because hiding it would hide a curation
+    error behind a page that looks fine. It is only tidied, never title-cased.
+    """
+    if value is None or value == "":
+        return ""
+    key = str(value)
+    override = _ENUM_LABEL_OVERRIDES.get(enum_name, {}).get(key)
+    if override:
+        return override
+    meta = _enum_permissible_values(enum_name).get(key)
+    title = meta.get("title") if isinstance(meta, dict) else None
+    if title:
+        return str(title)
+    text = key.replace("_", " ")
+    return text.capitalize() if text.isupper() else text
+
+
+def enum_tooltip(value: object, enum_name: str) -> str:
+    """Hover text for an enum pill, or empty for a value the schema does not have.
+
+    A pill shortened from its schema title spells that title out (`MRI` shows
+    "Magnetic Resonance Imaging"). Any other pill already reads as its title, so
+    it shows the value's `description`.
+    """
+    key = str(value)
+    meta = _enum_permissible_values(enum_name).get(key)
+    if not isinstance(meta, dict):
+        return ""
+    title = meta.get("title")
+    override = _ENUM_LABEL_OVERRIDES.get(enum_name, {}).get(key)
+    if title and override and override != title:
+        return str(title)
+    return _collapse_whitespace(meta.get("description"))
+
+
 def _find_enum_for_value(value: str, enums: dict) -> str | None:
     for enum_name, enum_info in enums.items():
         enum_def = enum_info.get("definition") or {}
@@ -6173,18 +6376,16 @@ def render_classification_index(
     env = _get_shared_env(str(template_dir))
     template = env.get_template("classification_index.html.j2")
 
-    html = template.render(
+    return render_page_to_file(
+        template,
+        output_path,
         classifications=sorted(
             classifications,
             key=lambda classification: str(
                 classification.get("title") or classification.get("enum_name") or ""
             ).casefold(),
-        )
+        ),
     )
-
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(html)
-    return output_path
 
 
 def render_classification_pages(
@@ -6283,7 +6484,10 @@ def render_classification_pages(
         for node in nodes.values():
             node["is_leaf"] = len(node["children"]) == 0
 
-        html = template.render(
+        output_path = output_dir / f"{slugify(enum_name)}.html"
+        render_page_to_file(
+            template,
+            output_path,
             enum_name=enum_name,
             enum_description=enum_def.get("description"),
             classification_title=enum_info.get("title"),
@@ -6291,8 +6495,6 @@ def render_classification_pages(
             classification_id=enum_info.get("source_id"),
             roots=roots,
         )
-        output_path = output_dir / f"{slugify(enum_name)}.html"
-        output_path.write_text(html)
         output_paths.append(output_path)
         classification_summaries.append(
             _build_classification_summary(
