@@ -51,6 +51,9 @@ prefixes:
   ENVO: http://purl.obolibrary.org/obo/ENVO_
   XCO: http://purl.obolibrary.org/obo/XCO_
   FOODON: http://purl.obolibrary.org/obo/FOODON_
+  # CARD Antibiotic Resistance Ontology (CC BY 4.0). Bound only through
+  # AntibioticResistanceMechanismTerm on Pathophysiology.resistance_mechanisms.
+  ARO: http://purl.obolibrary.org/obo/ARO_
   # Non-human gene identifiers, admitted only on the genes of a
   # model or dataset (AnimalModel, ExperimentalModel, Dataset) via
   # GeneOrProductTerm. The Alliance of Genome Resources members come first; the
@@ -2000,6 +2003,26 @@ enums:
       is_direct: false
       relationship_types:
         - rdfs:subClassOf
+  AntibioticResistanceMechanismTerm:
+    description: >-
+      A mechanism of antibiotic resistance from CARD's Antibiotic Resistance
+      Ontology (ARO): how a bacterium escapes a drug, such as antibiotic
+      inactivation (`ARO:0001004`), antibiotic target alteration
+      (`ARO:0001001`), target replacement (`ARO:0001002`), target protection
+      (`ARO:0001003`), antibiotic efflux (`ARO:0010000`) or reduced
+      permeability to antibiotic (`ARO:3000244`).
+    comments:
+      - >-
+        Restricted to the mechanism branch of ARO. Resistance determinants
+        (gene families such as beta-lactamases or Erm methyltransferases) and
+        drug classes are other ARO branches and are not admitted here; drugs
+        are bound in ChEBI on treatments.
+    reachable_from:
+      source_nodes:
+        - ARO:1000002  ## mechanism of antibiotic resistance
+      is_direct: false
+      relationship_types:
+        - rdfs:subClassOf
   OrganismTerm:
     description: A term representing an organism from NCBITaxon
     reachable_from:
@@ -2609,6 +2632,46 @@ enums:
         description: Works around the disrupted mechanism via an alternative pathway
       RESTORES:
         description: Restores normal function of a disrupted mechanism (e.g., gene therapy, enzyme replacement)
+      NO_EFFECT:
+        title: No effect
+        description: >-
+          The treatment was given or tested for this mechanism or phenotype and
+          did not improve it (e.g., anti-inflammatory drugs for the
+          noninflammatory cartilage loss of progressive pseudorheumatoid
+          arthropathy). A negative claim: the pathograph does not draw it as a
+          treatment that works.
+        comments:
+          - >-
+            Needs a source reporting the failure. An untested treatment, a
+            partial or inconsistent response, or a result seen only in a model
+            system is not NO_EFFECT; use the value the evidence supports, or
+            omit the slot, and state the limit in the description.
+          - >-
+            Not a home for a link that should not exist. A treatment that helps
+            the patient without acting on this node, and that nobody expected to
+            act on it, belongs on the node or phenotype it does act on, or in
+            target_phenotypes.
+          - >-
+            Link evidence is required, and `supports` is graded against the link
+            as typed: a source reporting that the treatment failed is SUPPORT for
+            a NO_EFFECT link, and a trial that found a benefit is REFUTE.
+      EXACERBATES:
+        title: Exacerbates
+        description: >-
+          The treatment worsens or adds to the mechanism or phenotype (e.g., beta
+          blockade potentiating cocaine-induced coronary vasoconstriction).
+          Includes a treatment given for one node that worsens another, which
+          carries one link per node. A negative claim, distinct from MODULATES
+          (no clear unidirectional effect) and from ACTIVATES (promotes a
+          mechanism, as in restoring a deficient pathway).
+        comments:
+          - >-
+            Records the observed or directly measured effect on this node, not a
+            prescribing rule. That a drug is contraindicated is a claim about the
+            treatment record and has no value here.
+          - >-
+            Link evidence is required, and `supports` is graded against the link
+            as typed: a source reporting the worsening is SUPPORT.
 
   EnvironmentalEffectEnum:
     description: >-
@@ -4372,6 +4435,20 @@ slots:
     multivalued: true
     range: BiologicalProcessDescriptor
     inlined_as_list: true
+  resistance_mechanisms:
+    description: >-
+      Mechanisms of antibiotic resistance that this node represents, bound to
+      the mechanism branch of CARD's Antibiotic Resistance Ontology (ARO). Use
+      on a node that models how bacteria escape an antibacterial drug, such as
+      the acquired-resistance nodes of the antibacterial drug-mechanism
+      modules. Name each mechanism the node's description covers, at the level
+      the description states it; keep the node's GO process (usually
+      `GO:0046677` response to antibiotic) in biological_processes.
+    examples:
+      - value: '[{preferred_term: antibiotic inactivation, term: {id: ARO:0001004, label: antibiotic inactivation}}]'
+    multivalued: true
+    range: AntibioticResistanceMechanismDescriptor
+    inlined_as_list: true
   molecular_functions:
     examples:
       - value: '[{preferred_term: Kinase Activity}]'
@@ -5787,6 +5864,11 @@ slots:
   treatment_effect:
     description: How the treatment affects the targeted mechanism
     range: TreatmentEffectEnum
+    comments:
+      - >-
+        NO_EFFECT and EXACERBATES are negative claims and require link evidence
+        (`just check-treatment-effects`); the pathograph gives each its own
+        predicate so a failed or harmful treatment is not drawn as one that works.
   pdb_structures:
     description: >-
       Experimental or predicted 3D protein structures relevant to this treatment's
@@ -7408,6 +7490,19 @@ classes:
             range: FoodTerm
             obligation_level: REQUIRED
 
+  AntibioticResistanceMechanismDescriptor:
+    is_a: Descriptor
+    description: >-
+      A descriptor for a mechanism of antibiotic resistance, bindable to the
+      mechanism branch of CARD's Antibiotic Resistance Ontology (ARO).
+    slot_usage:
+      term:
+        description: Optional ARO resistance-mechanism term reference
+        bindings:
+          - binds_value_of: id
+            range: AntibioticResistanceMechanismTerm
+            obligation_level: REQUIRED
+
   OrganismDescriptor:
     is_a: Descriptor
     description: A descriptor for organisms, bindable to NCBITaxon
@@ -8905,6 +9000,7 @@ classes:
       - evidence
       - biological_processes
       - molecular_functions
+      - resistance_mechanisms
       - locations
       - examples
       - role
