@@ -1,7 +1,8 @@
 # Ontology change proposals
 
-This registry records precise proposed edits to external ontologies before a
-ticket exists, and tracks what happens after filing. Each independently
+This registry records precise proposed edits to external ontologies, and
+requests that an ontology mint a new term, before a ticket exists, and tracks
+what happens after filing. Each independently
 reviewable edit has one `ontology_changes/<id>.yaml` record. Its stable `id`
 matches the filename. The owning ontology can be MONDO or another resource.
 
@@ -14,7 +15,8 @@ Foundation snapshot captured on 2026-09-21 UTC.
 
 ## Boomer pilot follow-through
 
-The registry now covers four investigated cases, with six atomic mapping edits.
+The Boomer follow-through covers six investigated cases: seven atomic mapping
+edits and one hierarchy-edge deletion.
 The Gorlin and PRAAS moves each have a structured change set linking two edits:
 remove the misplaced family xref and add it to the existing subtype. These are backfilled, applied requests,
 not newly discovered corrections. MONDO and DO source snapshots and the three
@@ -27,6 +29,8 @@ upstream request states were checked on 2026-11-25 (America/Los_Angeles;
 | PRAAS | [Move the PRAAS1 DO mapping from family to subtype](change_sets/mondo-praas1-mapping-move.yaml) | Both edits ACCEPTED; [MONDO #10629](https://github.com/monarch-initiative/mondo/pull/10629) merged and verified in current source | No DisMech mapping migration needed |
 | TPMT deficiency | [Qualify the poor-thiopurine-metabolism family as broader](mondo-0012503-thiopurine-family-broad-match.yaml) | ACKNOWLEDGED; [MONDO #10630](https://github.com/monarch-initiative/mondo/pull/10630) approved but still open, source unchanged | No DisMech mapping migration needed |
 | Anterior segment dysgenesis (FOXE3 investigation) | [Qualify the structural-anomaly ICD-11 category as broader](mondo-0019503-icd11-anterior-segment-broad-match.yaml) | NOT_FILED | No DisMech mapping migration needed |
+| Familial hypocalciuric hypercalcemia | [Remove the childhood interstitial lung disease parent](mondo-0018458-remove-childhood-ild-parent.yaml) | NOT_FILED; source checked 2026-12-02 | Explicit grouping membership and disease bindings are unaffected |
+| Hemochromatosis / SLC40A1 | [Qualify ferroportin disease as related](mondo-0011631-ferroportin-related-match.yaml) | NOT_FILED; source checked 2026-11-27 | No direct Orphanet binding to migrate; MONDO concept/synonym scope remains under review |
 
 TPMT's review asks whether the DO family matches MONDO's thiopurine metabolic
 disease and whether obsolete NUDT15 deficiency should be reinstated. The current
@@ -74,9 +78,9 @@ runs it on every PR, including proposals-only edits.
 
 `list-change-sets` returns the grouping records as JSON. `list --change-set`
 returns their atomic members and can be combined with the existing filters.
-`export` accepts a change-set ID or either member ID: all three produce the
-same complete move, with a before/after table and the full evidence and status
-of both edits. Standalone proposals still export individually. Any invalid
+`export` accepts a change-set ID or any member ID: all produce the
+same complete change set, with a before/after table and the full evidence and status
+of all member edits. Standalone proposals still export individually. Any invalid
 proposal or change set prevents listing/exporting an apparently valid subset.
 
 Use `affected_records` to link diseases, groupings and analyses to a proposal.
@@ -86,7 +90,7 @@ the place for links to filed tickets. `history/` records curation sessions;
 this registry records the edits being requested. No change to the Disease
 schema is required.
 
-## Mapping moves as change sets
+## Mapping changes as change sets
 
 A removal has no `new_value`: its result is absence of that mapping. A creation
 has no `old_value`: the mapping did not previously exist at that subject. To
@@ -107,7 +111,7 @@ justification: 'Gorlin syndrome is a family containing PTCH1-related and SUFU-re
 ontology: MONDO
 mapping_representation: MONDO_XREF_QUALIFIER
 before:
-  subject:
+- subject:
     id: MONDO:0007187
     label: nevoid basal cell carcinoma syndrome
   predicate: MONDO:equivalentTo
@@ -115,7 +119,7 @@ before:
     id: DOID:0070365
     label: nevoid basal cell carcinoma syndrome 1
 after:
-  subject:
+- subject:
     id: MONDO:0958174
     label: basal cell nevus syndrome 1
   predicate: MONDO:equivalentTo
@@ -160,35 +164,87 @@ affected_records:
 - kb/disorders/PTCH1-related_Nevoid_Basal_Cell_Carcinoma_Syndrome.yaml
 see_also:
 - https://github.com/monarch-initiative/dismech/pull/18681
-removal: mondo-0007187-gorlin-remove-subtype-doid
-creation: mondo-0958174-gorlin-add-subtype-doid
+changes:
+- mondo-0007187-gorlin-remove-subtype-doid
+- mondo-0958174-gorlin-add-subtype-doid
 ```
 
-`removal` and `creation` reference stable proposal IDs, not filenames or URLs.
-The validator requires the corresponding edit types, a shared owning ontology,
-the same mapping target ID, the same representation and predicate/qualifier,
-and two distinct subject IDs. Each atomic edit can belong to at most one set.
-All IDs share a namespace, must match their filenames, and must resolve to the
-expected record kind. Missing or invalid members and duplicate YAML keys fail
+`changes` references stable proposal IDs, not filenames or URLs. Every member
+must be a `REMOVE_MAPPING`, `MAPPING_CREATION` or `MAPPING_PREDICATE_CHANGE`
+proposal. All members share the owning ontology and source representation.
+IDs must be unique, resolve to valid records, and belong to at most one set.
+Mixed legacy/new membership, missing members and duplicate YAML keys fail
 validation. Existing registries without change sets remain valid.
 
-The `before` and `after` blocks show the complete mapping being removed and
-added: subject, source-native predicate/qualifier and target, including labels.
+`MAPPING_RESTRUCTURE` supports N-to-M changes. `MAPPING_MOVE` is its constrained
+one-for-one case: exactly one removal and one creation, with the same target ID
+and predicate/qualifier and two distinct subject IDs. Do not split a coordinated
+collapse into artificial pairwise moves.
+
+`before` and `after` are lists of withdrawn and introduced assertions. They are
+the **changed portion** of the mapping graph, not full ontology snapshots. A
+predicate change contributes its old assertion to `before` and its new assertion
+to `after`; a pure addition has `before: []`, and a pure removal has `after: []`.
+Unchanged mappings remain in the ontology and can be explained in the rationale.
 For `MONDO_XREF_QUALIFIER`, `predicate` is the xref qualifier, not an OWL edge.
-These blocks describe the edit, not its current application status.
+These views describe the edit, not its current application status.
+
+The list is a simultaneous delta, not an ordered program. Duplicate assertions
+on either side, or an assertion both removed and added, are rejected even if the
+proposal IDs differ. Resolve a sequential repair into its net edit before recording
+it as one set. Assertion order follows member order for display; it does not pair
+items by position or imply an execution sequence.
+
+### Example: two mappings collapse into one
+
+This is a synthetic example of the representation, not a proposed ontology edit:
+
+```yaml
+change_set_type: MAPPING_RESTRUCTURE
+changes:
+- example-remove-a
+- example-remove-b
+- example-add-c
+before:
+- subject: {id: 'EXAMPLE:A', label: Synthetic A}
+  predicate: skos:exactMatch
+  object: {id: 'EXAMPLE:X', label: Synthetic X}
+- subject: {id: 'EXAMPLE:B', label: Synthetic B}
+  predicate: skos:exactMatch
+  object: {id: 'EXAMPLE:X', label: Synthetic X}
+after:
+- subject: {id: 'EXAMPLE:C', label: Synthetic C}
+  predicate: skos:exactMatch
+  object: {id: 'EXAMPLE:X', label: Synthetic X}
+```
+
+The three IDs resolve to two removal proposals and one creation proposal, each
+with its own evidence and lifecycle. Exporting the set or **any** of those IDs
+shows all three operations and their statuses. This does not merge or delete
+concepts A or B. A concept merge or split requires an explicit operation of its
+own; the registry does not yet model those operations, and a mapping change
+must not be presented as implementing them.
+
+### Migration and review context
+
+Legacy `MAPPING_MOVE` records with `removal`/`creation` and single-object views
+remain readable and validate via the compatibility `LegacyMappingMove` class.
+`refresh-change-set-views` migrates them to `changes` and assertion lists,
+preserving their IDs, curated rationale and atomic records. Normal reads do
+not rewrite files. New curation uses `OntologyChangeSet`; do not mix the layouts.
 
 The owning `ontology`, `mapping_representation`, `before` and `after` are
 materialized from the atomic records so the YAML is readable on GitHub without
 opening another file. Validation requires exact agreement, including labels.
-After creating the two atomic records and the change-set ID/title/references
+After creating the atomic records and the change-set ID/title/references
 and writing its `justification`,
 run `just ontology-changes refresh-change-set-views` to populate these fields.
 Run it again after updating a member. The command validates the full registry
 with regenerated views before writing any files; it cannot repair an invalid
-move or missing evidence. It changes only change-set files, never the atomic
+change set or missing evidence. It changes only change-set files, never the atomic
 records. Normal validation and export reject missing or stale views.
 
-For new curation, write a self-contained `justification` for the complete move:
+For new curation, write a self-contained `justification` for the complete change set:
 explain the source scope, what the analysis revealed, why the selected correction
 follows, which mappings remain, and any unresolved annotations. Do not substitute
 a solver score for a scope argument. This prose is curated and preserved by refresh;
@@ -209,10 +265,10 @@ schema-valid fields.
 Membership is stored once, in the change set; reverse membership is derived.
 The atomic records keep their IDs, source snapshots, request status and adoption
 status. A set has **no aggregate status**:
-if the removal is accepted but the creation is only filed, the export displays
-that partial application explicitly. The set is a coordinated review unit,
-not an assertion that upstream applies both edits transactionally. A target or
-qualifier change is not this subject-only move; do not force it into this type.
+if one edit is accepted while others are pending, the export displays that
+partial application explicitly. The set is a coordinated review unit, not an
+assertion that upstream applies every edit transactionally. A target or qualifier
+change belongs in `MAPPING_RESTRUCTURE`, not the subject-only `MAPPING_MOVE` type.
 
 ## Curating a record
 
@@ -232,6 +288,7 @@ qualifier change is not this subject-only move; do not force it into this type.
    | `REMOVE_MAPPING` | `mapping_target`, `mapping_representation`, `old_value` |
    | `NODE_RENAME`, `NODE_TEXT_DEFINITION_CHANGE` | `old_value`, `new_value` |
    | `EDGE_CREATION`, `EDGE_DELETION` | `predicate`, `edge_object` |
+   | `NODE_CREATION` | `new_value`, `predicate`, `edge_object`; no `about_node` |
 
    Edges run from `about_node` to `edge_object`. A mapping target remains
    explicit even when only its precision changes. `MONDO_XREF_QUALIFIER` means
@@ -242,8 +299,9 @@ qualifier change is not this subject-only move; do not force it into this type.
    `MAPPING_CREATION` adds a previously absent mapping; verify its absence in
    the before snapshot and omit `old_value`. If a mapping already exists but
    has the wrong qualifier, use `MAPPING_PREDICATE_CHANGE`. A move to a different
-   subject is recorded as removal and creation records referenced by a
-   `MAPPING_MOVE` change set. Link each atomic record's `see_also` to its change
+   subject is recorded as removal and creation records referenced in the
+   `changes` list of a `MAPPING_MOVE` set. Larger mapping restructurings use
+   `MAPPING_RESTRUCTURE`, referencing every atomic edit in the same list. Link each atomic record's `see_also` to its change
    set for readers browsing the YAML; the set's ID references are authoritative.
    For an applied edit, preserve before and current snapshots rather than
    pretending that the historical `old_value` still holds in the current source.
@@ -263,6 +321,31 @@ qualifier change is not this subject-only move; do not force it into this type.
    `ontology_state_verified` must match the lookup date of a snapshot of the
    owning ontology. It says when the state was checked, not that it is current
    forever. Recheck before filing or applying an old proposal.
+
+## Requesting a new term (`NODE_CREATION`)
+
+A `NODE_CREATION` record asks the owning ontology to mint a term that does not
+exist yet. It has no `about_node`, and none is invented: a placeholder ID would
+read as a real term. The proposed label is `new_value`, and the intended parent
+is `edge_object`, reached by `predicate` (normally `rdfs:subClassOf`). The
+registry has one slot for one edge, so any further axiom of the proposed
+logical definition, such as a `part_of` location, goes in the `justification`
+and in the upstream request itself. Link the filed request in
+`upstream_tracker_issue`.
+
+When the ontology assigns an identifier, record it in `minted_term` and set
+`request_status` to `ACCEPTED`; an `ACCEPTED` creation without `minted_term`
+fails validation. Other change types may not carry `minted_term`, and still
+require `about_node`. The value maps to KGCL `NodeCreation`, whose subtype
+`ClassCreation` needs no separate value here.
+
+The first two records are filed Cell Ontology requests for
+[gill ionocyte](cl-new-term-gill-ionocyte.yaml)
+([CL #3950](https://github.com/obophenotype/cell-ontology/issues/3950)) and
+[epidermal ionocyte](cl-new-term-epidermal-ionocyte.yaml)
+([CL #3951](https://github.com/obophenotype/cell-ontology/issues/3951)), both
+subclasses of ionocyte (CL:0005006), the parent of pulmonary ionocyte
+(CL:0017000).
 
 ## Two independent lifecycles
 
@@ -291,9 +374,9 @@ adapts ai-gene-review's
 [`ProposedOntologyChange` at b2696a6](https://github.com/ai4curation/ai-gene-review/blob/b2696a68614d4c57abbf5a663d82a681880c69b0/src/ai_gene_review/schema/gene_review.yaml#L804),
 including the separation of origin, request progress and local adoption.
 The mapping-target field closes the gap that schema documents for
-`MAPPING_PREDICATE_CHANGE`. This pilot supports seven edit kinds; add new kinds
+`MAPPING_PREDICATE_CHANGE`. This pilot supports eight edit kinds; add new kinds
 with concrete cases and validation rules rather than parking them in OTHER.
-New-term requests, merges and obsoletions are not modeled yet.
+Merges and obsoletions are not modeled yet.
 
 KGCL class meanings describe the kind of edit. They do not make this proposal
 envelope valid executable KGCL. `MAPPING_CREATION` is a registry extension with
