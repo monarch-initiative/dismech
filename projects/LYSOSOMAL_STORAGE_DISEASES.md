@@ -10,12 +10,13 @@ diseases:
 - Hurler_syndrome
 - Krabbe_Disease
 - Metachromatic_Leukodystrophy
-- Mucopolysaccharidosis
 - Neuronal_Ceroid_Lipofuscinosis
 - Niemann_Pick_Disease_Type_C
 - Pompe_Disease
 - Salla_Disease
 - Tay-Sachs_Disease
+groupings:
+- Mucopolysaccharidoses
 ---
 
 # Lysosomal Storage Diseases Project
@@ -63,7 +64,7 @@ Clearly in scope:
 - `Beta_Mannosidosis.yaml`
 - `Salla_Disease.yaml`
 - `Hurler_syndrome.yaml`
-- `Mucopolysaccharidosis.yaml`
+- `kb/groupings/Mucopolysaccharidoses.yaml` (the MPS family, as a grouping)
 - `Neuronal_Ceroid_Lipofuscinosis.yaml`
 
 Borderline / adjacent but still useful to track here:
@@ -75,10 +76,12 @@ Borderline / adjacent but still useful to track here:
 Important current modeling signal from the repo:
 
 - `Hurler_syndrome.yaml` already exists as a **split disease root**.
-- `Mucopolysaccharidosis.yaml` also exists as a **broader umbrella/family**.
+- The MPS family is modelled by the `Mucopolysaccharidoses` grouping, whose
+  members are the enzyme-defined MPS disease entries. The former umbrella
+  Disease entry `Mucopolysaccharidosis.yaml` was retired on 2026-12-17 because
+  it modelled the same MONDO concept (MONDO:0019249) as the grouping.
 - `Neuronal_Ceroid_Lipofuscinosis.yaml` exists as an **umbrella root**.
-- `Sanfilippo` is currently mentioned under `Mucopolysaccharidosis`, not yet as
-  its own standalone disease file in `kb/disorders/`.
+- `Sanfilippo_syndrome.yaml` now exists as its own disease root.
 
 That means the repo already wants a **mixed strategy**: broad family/project
 anchors plus selected biologically strong disease roots.
@@ -144,7 +147,8 @@ Use three levels deliberately:
 
 Recommended:
 
-- keep `Mucopolysaccharidosis.yaml` as a **family umbrella / project anchor**
+- use the `Mucopolysaccharidoses` grouping as the **family anchor** (the
+  umbrella Disease entry was retired on 2026-12-17)
 - maintain separate root files for major enzyme-defined diseases
 
 Good split candidates / existing anchors:
@@ -275,7 +279,7 @@ Why:
 - Salla disease
 - Hurler syndrome
 - Neuronal ceroid lipofuscinosis
-- Mucopolysaccharidosis (as umbrella/family anchor, not final lump)
+- Mucopolysaccharidoses (as a grouping, not a disease entry)
 
 ### Strong next-wave disease roots
 
@@ -313,7 +317,8 @@ Why:
 1. Keep this project file as the organizing umbrella.
 2. Audit current lysosomal-related entries for consistency of lump/split style.
 3. Normalize the MPS strategy:
-   - retain `Mucopolysaccharidosis.yaml` as umbrella
+   - anchor the family with the `Mucopolysaccharidoses` grouping (done:
+     the umbrella Disease entry was retired on 2026-12-17)
    - use disease-level roots for major enzyme-defined forms
    - use subtype structure under those roots where appropriate
 4. Normalize the NCL strategy:
@@ -330,9 +335,11 @@ Why:
 
 ## Open Questions
 
-- Should `Mucopolysaccharidosis.yaml` stay a lightweight umbrella, or should it
-  become more explicitly a family-summary page with `has_subtypes` pointing to
-  major enzyme-defined roots?
+- ~~Should `Mucopolysaccharidosis.yaml` stay a lightweight umbrella?~~
+  Resolved 2026-12-17: retired in favour of the `Mucopolysaccharidoses`
+  grouping, since the MPS types are distinct diseases whose shared storage
+  biology is already carried by the `lysosomal_substrate_accumulation` and
+  `mps_gag_storage` modules.
 - Should Sanfilippo be rooted first as one disease family with subtype letters,
   or should A/B/C/D split immediately once a Sanfilippo root exists?
 - Should `Neuronal_Ceroid_Lipofuscinosis.yaml` remain the main umbrella while
