@@ -60708,8 +60708,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 4,
     "num_treatments": 5,
-    "causal_graph_edges": "9",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "11",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "BRAF V600E-Mutant Non-Small Cell Lung Cancer",
@@ -114864,7 +114864,8 @@ window.searchData = [
       "Mitochondrial Accumulation and Oxidative Metabolic Phenotype",
       "Indolent Chromophobe Tumor Growth",
       "Sarcomatoid Dedifferentiation",
-      "Metastatic Dissemination"
+      "Metastatic Dissemination",
+      "Germline FLCN Inactivation"
     ],
     "cell_types": [
       "kidney collecting duct intercalated cell"
@@ -114923,10 +114924,10 @@ window.searchData = [
     "source_file": "Chromophobe_Renal_Cell_Carcinoma.yaml",
     "page_url": "../pages/disorders/Chromophobe_Renal_Cell_Carcinoma.html",
     "num_phenotypes": 5,
-    "num_pathophysiology": 9,
+    "num_pathophysiology": 10,
     "num_genes": 4,
     "num_treatments": 3,
-    "causal_graph_edges": "17",
+    "causal_graph_edges": "20",
     "causal_graph_longest_path": "5"
   },
   {
@@ -180463,10 +180464,12 @@ window.searchData = [
     "pathophysiology": [
       "Loss of Heterozygosity at 11p15",
       "IGF2 Overexpression",
-      "RAS Pathway Activation"
+      "RAS Pathway Activation",
+      "Incompletely Differentiated Myoblast Proliferation"
     ],
     "cell_types": [
-      "skeletal muscle myoblast"
+      "skeletal muscle myoblast",
+      "rhabdomyoblast"
     ],
     "cell_type_ids": [
       "CL:0000515"
@@ -180474,7 +180477,8 @@ window.searchData = [
     "biological_processes": [
       "cell population proliferation",
       "regulation of cell population proliferation",
-      "MAPK cascade"
+      "MAPK cascade",
+      "myoblast differentiation"
     ],
     "phenotypes": [
       "Soft Tissue Mass",
@@ -180536,11 +180540,11 @@ window.searchData = [
     "source_file": "Embryonal_Rhabdomyosarcoma.yaml",
     "page_url": "../pages/disorders/Embryonal_Rhabdomyosarcoma.html",
     "num_phenotypes": 4,
-    "num_pathophysiology": 3,
+    "num_pathophysiology": 4,
     "num_genes": 16,
     "num_treatments": 3,
-    "causal_graph_edges": "8",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "10",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Embryonal Tumor with Multilayered Rosettes",
@@ -234395,7 +234399,7 @@ window.searchData = [
     "num_pathophysiology": 11,
     "num_genes": 0,
     "num_treatments": 7,
-    "causal_graph_edges": "23",
+    "causal_graph_edges": "31",
     "causal_graph_longest_path": "8"
   },
   {
@@ -245049,8 +245053,14 @@ window.searchData = [
       "Central nervous system infection after BBB traversal",
       "Neuroinflammation"
     ],
-    "cell_types": [],
-    "cell_type_ids": [],
+    "cell_types": [
+      "brain microvascular endothelial cell",
+      "microglial cell"
+    ],
+    "cell_type_ids": [
+      "CL:2000044",
+      "CL:0000129"
+    ],
     "biological_processes": [
       "antigenic variation"
     ],
@@ -329724,7 +329734,8 @@ window.searchData = [
     "pathophysiology": [
       "SHH Pathway Activation",
       "GLI Transcription Factor Activation",
-      "Cerebellar Granule Cell Proliferation"
+      "Cerebellar Granule Cell Proliferation",
+      "Fourth Ventricular Outflow Obstruction and Raised Intracranial Pressure"
     ],
     "cell_types": [
       "cerebellar granule cell"
@@ -329760,7 +329771,6 @@ window.searchData = [
       "HP:0000256"
     ],
     "frequencies": [
-      "VERY_FREQUENT",
       "FREQUENT"
     ],
     "genes": [
@@ -329783,11 +329793,11 @@ window.searchData = [
     "source_file": "Medulloblastoma_SHH_Activated.yaml",
     "page_url": "../pages/disorders/Medulloblastoma,_SHH-Activated.html",
     "num_phenotypes": 4,
-    "num_pathophysiology": 3,
+    "num_pathophysiology": 4,
     "num_genes": 7,
     "num_treatments": 4,
-    "causal_graph_edges": "3",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "8",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Medulloblastoma, WNT-Activated",
@@ -356836,7 +356846,7 @@ window.searchData = [
     "num_pathophysiology": 2,
     "num_genes": 6,
     "num_treatments": 2,
-    "causal_graph_edges": "3",
+    "causal_graph_edges": "5",
     "causal_graph_longest_path": "1"
   },
   {
@@ -375146,7 +375156,7 @@ window.searchData = [
     "num_pathophysiology": 10,
     "num_genes": 8,
     "num_treatments": 6,
-    "causal_graph_edges": "8",
+    "causal_graph_edges": "14",
     "causal_graph_longest_path": "2"
   },
   {
@@ -387777,6 +387787,7 @@ window.searchData = [
     "description": "Osteosarcoma is the most common primary malignant bone tumor, arising from mesenchymal bone-forming cells and predominantly affecting adolescents and young adults. It is defined histologically by the production of malignant osteoid by the neoplastic cells themselves; there is no confirmatory immunohistochemical or molecular marker, so the diagnosis rests on that morphologic finding. Incidence is bimodal, peaking at 18 and 60 years of age, the second peak reflecting in part secondary osteosarcoma arising in Paget disease or previously irradiated bone. The tumor is characterized by extreme genomic instability, frequent inactivation of tumor suppressor genes (TP53, RB1), and dysregulation of multiple signaling pathways including PI3K/AKT/mTOR, Wnt/beta-catenin, Notch, and MAPK. Despite multiagent chemotherapy and surgery, outcomes for metastatic disease remain poor with event-free survival below 30%.",
     "pathophysiology": [
       "Malignant Bone-Forming Tumor",
+      "Tumour-Driven Osteoclast Activation and Osteolysis",
       "Tumor Suppressor Inactivation",
       "Genomic Instability and Chromosomal Chaos",
       "Clustered Structural Variant Hotspot Oncogene Amplification",
@@ -387789,16 +387800,20 @@ window.searchData = [
     "cell_types": [
       "osteoblast",
       "mesenchymal stem cell",
+      "osteoclast",
       "T cell",
       "macrophage"
     ],
     "cell_type_ids": [
       "CL:0000062",
       "CL:0000134",
+      "CL:0000092",
       "CL:0000084",
       "CL:0000235"
     ],
     "biological_processes": [
+      "bone resorption",
+      "osteoclast differentiation",
       "apoptotic process",
       "DNA repair",
       "immune response",
@@ -387855,10 +387870,10 @@ window.searchData = [
     "source_file": "Osteosarcoma.yaml",
     "page_url": "../pages/disorders/Osteosarcoma.html",
     "num_phenotypes": 4,
-    "num_pathophysiology": 9,
+    "num_pathophysiology": 10,
     "num_genes": 6,
     "num_treatments": 3,
-    "causal_graph_edges": "3",
+    "causal_graph_edges": "8",
     "causal_graph_longest_path": "2"
   },
   {
@@ -433821,8 +433836,7 @@ window.searchData = [
     ],
     "phenotype_ids": [
       "HP:0030078",
-      "HP:0100526",
-      "HP:0004375"
+      "HP:0030692"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -433849,7 +433863,7 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 2,
     "num_treatments": 5,
-    "causal_graph_edges": "3",
+    "causal_graph_edges": "5",
     "causal_graph_longest_path": "3"
   },
   {
@@ -539583,7 +539597,7 @@ window.searchMetrics = {
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 328,
   "total_pathographs": 4800,
-  "total_unique_pathological_events": 31199,
+  "total_unique_pathological_events": 31203,
   "total_modules": 258,
   "total_research_reports": 4890,
   "total_classifications": 21,
