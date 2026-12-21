@@ -61,6 +61,7 @@ A rare large vessel vasculitis (LVV) characterized by vasculitis predominantly i
 | HP:0000508 | Ptosis | Occasional (29-5%) |
 | HP:0000572 | Visual loss | Occasional (29-5%) |
 | HP:0000597 | Ophthalmoparesis | Frequent (79-30%) |
+| HP:0000622 | Blurred vision | Frequent (79-30%) |
 | HP:0000639 | Nystagmus | Occasional (29-5%) |
 | HP:0000648 | Optic atrophy | Occasional (29-5%) |
 | HP:0000651 | Diplopia | Occasional (29-5%) |
@@ -111,6 +112,7 @@ A rare large vessel vasculitis (LVV) characterized by vasculitis predominantly i
 | HP:0012735 | Cough | Occasional (29-5%) |
 | HP:0030164 | Jaw claudication | Frequent (79-30%) |
 | HP:0030783 | Increased circulating interleukin 6 concentration | Frequent (79-30%) |
+| HP:0030972 | Abnormal systemic blood pressure | Frequent (79-30%) |
 | HP:0031246 | Nonproductive cough | Occasional (29-5%) |
 | HP:0033123 | Elevated circulating osteopontin level | Frequent (79-30%) |
 | HP:0033834 | Malaise | Frequent (79-30%) |
@@ -121,6 +123,8 @@ A rare large vessel vasculitis (LVV) characterized by vasculitis predominantly i
 | HP:0100809 | Scalp tenderness | Occasional (29-5%) |
 | HP:0200042 | Skin ulcer | Occasional (29-5%) |
 | HP:6000502 | Elevated circulating calprotectin concentration | Frequent (79-30%) |
+| HP:6000786 | Absent superficial temporal artery pulse | Occasional (29-5%) |
+| HP:6000944 | Carotidynia | Frequent (79-30%) |
 
 ## Cross-references
 
@@ -137,6 +141,6 @@ A rare large vessel vasculitis (LVV) characterized by vasculitis predominantly i
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=397)
