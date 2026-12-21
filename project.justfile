@@ -758,6 +758,15 @@ validate-groupings:
 check-groupings *args="":
     uv run python -m dismech.groupings {{args}}
 
+# Builds formal/grouping_logic/ (needs Lean 4), then runs the model and the code
+# on every small criterion and on the whole KB. Run it after changing how
+# criteria, members or candidates are evaluated. Not part of `just qc`.
+# Check the Lean model of the grouping logic against src/dismech/groupings.py
+[group('QC')]
+check-grouping-logic:
+    cd formal/grouping_logic && lake build
+    uv run python formal/grouping_logic/crosscheck.py
+
 # Populate cache/closure/<prefix>.csv with the is_a/part_of closure of every
 # HP/GO term cited by grouping membership criteria. Append-only like the term
 # caches: only uncached terms are fetched (from OLS, so this needs network).
