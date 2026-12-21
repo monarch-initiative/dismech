@@ -10,9 +10,10 @@ generates Mermaid flowchart code and pathograph JSON for visualization.
 import json
 import sys
 from collections import defaultdict
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from dismech.yaml_io import safe_load
 
@@ -108,6 +109,7 @@ MODEL_RELATIONSHIP_PREDICATES = {
 # the slot existed. Keeps those edges exactly as they were.
 DEFAULT_MODEL_PREDICATE = "models"
 
+
 def model_edge_predicate(relationship: Any) -> str:
     """Map a ModelMechanismLink relationship onto its edge predicate."""
     if isinstance(relationship, str):
@@ -115,6 +117,49 @@ def model_edge_predicate(relationship: Any) -> str:
             relationship.upper(), DEFAULT_MODEL_PREDICATE
         )
     return DEFAULT_MODEL_PREDICATE
+
+
+# TreatmentEffectEnum value to pathograph edge predicate. Only the two negative
+# values change the predicate: a treatment curated as not working, or as making
+# the node worse, must not be drawn as a "targets" arrow (#10151). The five
+# therapeutic values stay on "targets" and are told apart by export styling.
+# "worsens" rather than "exacerbates" because the latter is in
+# qc_plugins.CAUSAL_PREDICATES: a drug must not count as the mechanism that
+# explains a phenotype.
+NEGATIVE_TREATMENT_EFFECT_PREDICATES = {
+    "NO_EFFECT": "no_effect_on",
+    "EXACERBATES": "worsens",
+}
+
+DEFAULT_TREATMENT_PREDICATE = "targets"
+
+
+def treatment_edge_predicate(treatment_effect: Any) -> str:
+    """Map a target_mechanisms link's treatment_effect onto its edge predicate."""
+    if isinstance(treatment_effect, str):
+        return NEGATIVE_TREATMENT_EFFECT_PREDICATES.get(
+            treatment_effect, DEFAULT_TREATMENT_PREDICATE
+        )
+    return DEFAULT_TREATMENT_PREDICATE
+
+
+def negated_treatment_targets(treatment: dict[str, Any]) -> set[str]:
+    """Targets whose every link from this treatment is a negative claim.
+
+    A ``target_phenotypes`` row resolving to one of these would draw a "treats"
+    arrow the entry itself denies, so the graph omits it.
+    """
+    negative: set[str] = set()
+    other: set[str] = set()
+    for link in treatment.get("target_mechanisms", []) or []:
+        if not isinstance(link, dict) or "target" not in link:
+            continue
+        is_negative = (
+            treatment_edge_predicate(link.get("treatment_effect"))
+            != DEFAULT_TREATMENT_PREDICATE
+        )
+        (negative if is_negative else other).add(link["target"])
+    return negative - other
 
 
 def _sanitize_node_id(name: str) -> str:
@@ -174,9 +219,16 @@ def _name_lookup_key(value: Any) -> set[str]:
 
 
 def _gene_lookup_keys(
-    item: dict[str, Any], *, allow_name_fallback: bool = False
+    item: dict[str, Any],
+    *,
+    allow_name_fallback: bool = False,
+    include_genetic_context: bool = False,
 ) -> set[str]:
-    """Collect structured gene identifiers from an item."""
+    """Collect structured gene identifiers from an item.
+
+    ``include_genetic_context`` also reads the gene a pathophysiology node
+    records under ``genetic_context`` (issue #11999).
+    """
     keys: set[str] = set()
 
     keys.update(_descriptor_lookup_keys(item.get("gene")))
@@ -185,7 +237,16 @@ def _gene_lookup_keys(
     for gene in item.get("genes", []) or []:
         keys.update(_descriptor_lookup_keys(gene))
 
-    if allow_name_fallback and not keys:
+    genetic_context = item.get("genetic_context")
+    if include_genetic_context and isinstance(genetic_context, dict):
+        keys.update(_descriptor_lookup_keys(genetic_context.get("gene")))
+        for gene in genetic_context.get("genes", []) or []:
+            keys.update(_descriptor_lookup_keys(gene))
+
+    # An explicitly regional record can have a short gene-like name (e.g. ZRS).
+    # Its name alone does not become a gene identifier; real descriptors above
+    # still work when a gene record also describes an affected subregion.
+    if allow_name_fallback and not keys and not item.get("affected_regions"):
         keys.update(_name_lookup_key(item.get("name")))
 
     return keys
@@ -207,6 +268,7 @@ _NON_CONTRIBUTING_RELATIONSHIP_TYPES = {
     "DISPUTED",
     "MODIFIER",
     "PROTECTIVE",
+    "REFUTED",
     "UNKNOWN",
 }
 _NON_CONTRIBUTING_ASSOCIATION_WORDS = {
@@ -298,42 +360,52 @@ def iter_variant_items(
     return items
 
 
-def build_causal_graph(disorder: dict[str, Any]) -> CausalGraph:
+# Sections that contribute named elements as graph nodes.
+NODE_SECTIONS: tuple[tuple[str, str], ...] = (
+    ("pathophysiology", "pathophysiology"),
+    ("phenotypes", "phenotype"),
+    ("environmental", "environmental"),
+    ("genetic", "genetic"),
+    ("treatments", "treatment"),
+    ("biochemical", "biochemical"),
+    ("experimental_models", "experimental_model"),
+    ("computational_models", "computational_model"),
+)
+
+
+class GraphNodeRow(NamedTuple):
+    """One YAML row that becomes a pathograph node, before name-keying.
+
+    ``source`` is the section the row came from (``animal_models`` and
+    ``variants`` included). ``subtype`` is the row's ``subtype:`` value, or
+    ``None``. Kept so :func:`find_name_collisions` can say *which* rows a
+    shared name merged, which :func:`collect_graph_nodes` cannot: its dict
+    keeps only the last one.
     """
-    Build a causal graph from disorder data.
 
-    Collects nodes from named elements in various sections and edges from
-    downstream/sequelae relationships. Checks referential integrity.
+    name: str
+    node_type: str
+    source: str
+    subtype: str | None
+    description: str | None
 
-    Args:
-        disorder: Parsed disorder YAML data
 
-    Returns:
-        CausalGraph with nodes, edges, and any integrity issues
+def iter_graph_node_rows(disorder: dict[str, Any]) -> Iterator[GraphNodeRow]:
+    """Every row that becomes a pathograph node, in insertion order.
+
+    The single definition of "which rows are nodes", shared by
+    :func:`collect_graph_nodes` and :func:`find_name_collisions` so the two
+    cannot drift apart (the drift :func:`collect_graph_nodes` documents
+    already happened once between the graph and ``check_causal_targets``).
     """
-    graph = CausalGraph()
-
-    # Sections that contain named elements (potential nodes)
-    node_sections = [
-        ("pathophysiology", "pathophysiology"),
-        ("phenotypes", "phenotype"),
-        ("environmental", "environmental"),
-        ("genetic", "genetic"),
-        ("treatments", "treatment"),
-        ("biochemical", "biochemical"),
-        ("experimental_models", "experimental_model"),
-        ("computational_models", "computational_model"),
-    ]
-
-    # Collect all nodes
-    for section_key, node_type in node_sections:
-        items = disorder.get(section_key, []) or []
-        for item in items:
+    for section_key, node_type in NODE_SECTIONS:
+        for item in disorder.get(section_key, []) or []:
             if isinstance(item, dict) and "name" in item:
-                name = item["name"]
-                graph.nodes[name] = NodeInfo(
-                    name=name,
+                yield GraphNodeRow(
+                    name=item["name"],
                     node_type=node_type,
+                    source=section_key,
+                    subtype=item.get("subtype"),
                     description=item.get("description"),
                 )
 
@@ -349,9 +421,11 @@ def build_causal_graph(disorder: dict[str, Any]) -> CausalGraph:
         label = animal_model_label(item)
         if not label:
             continue
-        graph.nodes[label] = NodeInfo(
+        yield GraphNodeRow(
             name=label,
             node_type="animal_model",
+            source="animal_models",
+            subtype=None,
             description=item.get("description"),
         )
 
@@ -359,17 +433,132 @@ def build_causal_graph(disorder: dict[str, Any]) -> CausalGraph:
         name = variant.get("name")
         if not name:
             continue
-        graph.nodes[name] = NodeInfo(
+        yield GraphNodeRow(
             name=name,
             node_type="genetic",
+            source="variants",
+            subtype=variant.get("subtype"),
             description=variant.get("description"),
         )
+
+
+def collect_graph_nodes(disorder: dict[str, Any]) -> dict[str, NodeInfo]:
+    """Every name that can be the target of a bare-name pathograph edge.
+
+    Split out of :func:`build_causal_graph` so that the CI gate over bare
+    targets (``scripts/check_causal_targets.py``) resolves against exactly the
+    node set the graph builds, rather than a hand-copied subset of it. That
+    duplication had already drifted: the gate mirrored the eight
+    :data:`NODE_SECTIONS` but not the two sources below, leaving 1,813 real node
+    names KB-wide invisible to it, so a bare target legitimately naming an
+    animal model or a variant would have been reported as dangling.
+
+    Keyed on ``name``, so two rows sharing a name become one node and the last
+    row wins (issue #15443). :func:`find_name_collisions` reports where that
+    happens.
+    """
+    nodes: dict[str, NodeInfo] = {}
+    for row in iter_graph_node_rows(disorder):
+        nodes[row.name] = NodeInfo(
+            name=row.name,
+            node_type=row.node_type,
+            description=row.description,
+        )
+    return nodes
+
+
+class NameCollision(NamedTuple):
+    """Several node rows sharing one ``name``, so they render as one node.
+
+    ``kind`` says why, because the three have different fixes:
+
+    ``UNSTRATIFIED``
+        Rows in one section that are not told apart by ``subtype:`` (no
+        subtype on at least one row, or two rows with the same subtype).
+        Usually an accident: the rows should be merged or renamed.
+    ``STRATIFIED``
+        Rows in one section, each with a different ``subtype:``, which is the
+        stratification CLAUDE.md asks for. The flat name namespace cannot show
+        them as separate nodes; that is a limit of the graph, not a curation
+        defect.
+    ``CROSS_SECTION``
+        Rows in different sections (most often a pathophysiology node and a
+        phenotype with the same name). Also one node, and an edge between the
+        two becomes a self-loop.
+    """
+
+    name: str
+    kind: str
+    rows: tuple[GraphNodeRow, ...]
+
+    @property
+    def lost_rows(self) -> int:
+        return len(self.rows) - 1
+
+
+def find_name_collisions(disorder: dict[str, Any]) -> list[NameCollision]:
+    """Every name more than one node row shares, classified (issue #15443).
+
+    Rows are first grouped by section, so a name can yield more than one
+    collision: two unstratified phenotype rows that also share their name with
+    a pathophysiology node are reported as ``UNSTRATIFIED`` (the phenotype
+    pair) *and* ``CROSS_SECTION`` (all three rows). Classifying the name as a
+    whole would let the cross-section match hide the gated within-section one.
+    """
+    by_name: dict[str, list[GraphNodeRow]] = {}
+    for row in iter_graph_node_rows(disorder):
+        by_name.setdefault(row.name, []).append(row)
+    collisions: list[NameCollision] = []
+    for name, rows in by_name.items():
+        if len(rows) < 2:
+            continue
+        by_source: dict[str, list[GraphNodeRow]] = {}
+        for row in rows:
+            by_source.setdefault(row.source, []).append(row)
+        for section_rows in by_source.values():
+            if len(section_rows) < 2:
+                continue
+            subtypes = [row.subtype for row in section_rows]
+            distinct = all(subtypes) and len(set(subtypes)) == len(subtypes)
+            kind = "STRATIFIED" if distinct else "UNSTRATIFIED"
+            collisions.append(
+                NameCollision(name=name, kind=kind, rows=tuple(section_rows))
+            )
+        if len(by_source) > 1:
+            collisions.append(
+                NameCollision(name=name, kind="CROSS_SECTION", rows=tuple(rows))
+            )
+    return collisions
+
+
+def build_causal_graph(disorder: dict[str, Any]) -> CausalGraph:
+    """
+    Build a causal graph from disorder data.
+
+    Collects nodes from named elements in various sections and edges from
+    downstream/sequelae relationships. Checks referential integrity.
+
+    Args:
+        disorder: Parsed disorder YAML data
+
+    Returns:
+        CausalGraph with nodes, edges, and any integrity issues
+    """
+    graph = CausalGraph()
+    graph.nodes.update(collect_graph_nodes(disorder))
 
     phenotype_lookup = _build_section_lookup(
         disorder.get("phenotypes", []) or [], descriptor_key="phenotype_term"
     )
 
+    # Two gene indexes over pathophysiology nodes. A `genetic` record is a
+    # gene-level claim, so it also matches a node that records its gene under
+    # `genetic_context`. A variant is one event; `genetic_context` usually
+    # describes one specific lesion, so matching a variant against it by gene
+    # alone would wire it to every same-gene lesion node (two MEF2C-AS1
+    # breakpoint nodes, for example). Variants keep the narrower index.
     pathophysiology_by_gene_key: dict[str, set[str]] = defaultdict(set)
+    pathophysiology_by_gene_key_with_context: dict[str, set[str]] = defaultdict(set)
     for item in disorder.get("pathophysiology", []) or []:
         if not isinstance(item, dict):
             continue
@@ -378,6 +567,8 @@ def build_causal_graph(disorder: dict[str, Any]) -> CausalGraph:
             continue
         for key in _gene_lookup_keys(item):
             pathophysiology_by_gene_key[key].add(source)
+        for key in _gene_lookup_keys(item, include_genetic_context=True):
+            pathophysiology_by_gene_key_with_context[key].add(source)
 
     genetic_nodes_by_gene_key: dict[str, set[str]] = defaultdict(set)
     for item in disorder.get("genetic", []) or []:
@@ -486,16 +677,20 @@ def build_causal_graph(disorder: dict[str, Any]) -> CausalGraph:
                     Edge(
                         source=source,
                         target=target_item["target"],
-                        predicate="targets",
+                        predicate=treatment_edge_predicate(
+                            target_item.get("treatment_effect")
+                        ),
                         source_type="treatment",
+                        description=target_item.get("description"),
                     )
                 )
 
+        negated_targets = negated_treatment_targets(item)
         for descriptor in item.get("target_phenotypes", []) or []:
             if not isinstance(descriptor, dict):
                 continue
             target = _resolve_descriptor_target(descriptor, phenotype_lookup)
-            if not target:
+            if not target or target in negated_targets:
                 continue
             graph.edges.append(
                 Edge(
@@ -638,7 +833,7 @@ def build_causal_graph(disorder: dict[str, Any]) -> CausalGraph:
 
         targets: set[str] = set()
         for key in _gene_lookup_keys(item, allow_name_fallback=True):
-            targets.update(pathophysiology_by_gene_key.get(key, set()))
+            targets.update(pathophysiology_by_gene_key_with_context.get(key, set()))
 
         for target in sorted(targets):
             graph.edges.append(
@@ -657,7 +852,9 @@ def build_causal_graph(disorder: dict[str, Any]) -> CausalGraph:
             continue
 
         genetic_targets: set[str] = set()
-        if parent_name:
+        # An explicit regulatory target need not overlap the variant sequence.
+        # Nesting under that gene is an association, not a sequence-overlap claim.
+        if parent_name and not variant.get("regulatory_target_gene"):
             genetic_targets.add(parent_name)
         for key in _gene_lookup_keys(variant):
             genetic_targets.update(genetic_nodes_by_gene_key.get(key, set()))
@@ -672,11 +869,28 @@ def build_causal_graph(disorder: dict[str, Any]) -> CausalGraph:
                         source_type="genetic",
                     )
                 )
-            continue
-
         mechanism_targets: set[str] = set()
-        for key in _gene_lookup_keys(variant):
-            mechanism_targets.update(pathophysiology_by_gene_key.get(key, set()))
+        if not genetic_targets:
+            for key in _gene_lookup_keys(variant):
+                mechanism_targets.update(pathophysiology_by_gene_key.get(key, set()))
+
+        regulatory_keys = _descriptor_lookup_keys(variant.get("regulatory_target_gene"))
+        regulatory_targets: set[str] = set()
+        for key in regulatory_keys:
+            regulatory_targets.update(genetic_nodes_by_gene_key.get(key, set()))
+        if regulatory_targets:
+            for target in sorted(regulatory_targets):
+                graph.edges.append(
+                    Edge(
+                        source=source,
+                        target=target,
+                        predicate="has_regulatory_target",
+                        source_type="genetic",
+                    )
+                )
+        else:
+            for key in regulatory_keys:
+                mechanism_targets.update(pathophysiology_by_gene_key.get(key, set()))
 
         for target in sorted(mechanism_targets):
             graph.edges.append(
@@ -741,6 +955,10 @@ def generate_mermaid(graph: CausalGraph) -> str:
         # Use dashed line for edges to orphan targets
         if edge.target in graph.orphan_targets or edge.predicate == "readout":
             lines.append(f"    {source_id} -.-> {target_id}")
+        elif edge.predicate in NEGATIVE_TREATMENT_EFFECT_PREDICATES.values():
+            # Mermaid styles links by position; a label says it outright.
+            label = edge.predicate.replace("_", " ")
+            lines.append(f"    {source_id} -.->|{label}| {target_id}")
         else:
             lines.append(f"    {source_id} --> {target_id}")
 
@@ -813,9 +1031,9 @@ def _extract_node_metadata(item: dict[str, Any]) -> dict[str, Any]:
     gene_labels: list[str] = []
     gene_terms: list[dict[str, str]] = []
 
-    def add_gene_descriptor(descriptor: Any) -> None:
+    def add_gene_descriptor(descriptor: Any) -> dict[str, str] | None:
         if not isinstance(descriptor, dict):
-            return
+            return None
         term = descriptor.get("term")
         term = term if isinstance(term, dict) else {}
         label = descriptor.get("preferred_term") or term.get("label", "")
@@ -834,6 +1052,7 @@ def _extract_node_metadata(item: dict[str, Any]) -> dict[str, Any]:
         }
         if entry and entry not in gene_terms:
             gene_terms.append(entry)
+        return entry or None
 
     # Genes
     add_gene_descriptor(item.get("gene"))
@@ -844,6 +1063,9 @@ def _extract_node_metadata(item: dict[str, Any]) -> dict[str, Any]:
             add_gene_descriptor(gene_descriptor)
 
     add_gene_descriptor(item.get("gene_term"))
+    regulatory_target = add_gene_descriptor(item.get("regulatory_target_gene"))
+    if regulatory_target:
+        meta["regulatory_target_gene"] = regulatory_target
 
     if gene_labels:
         meta["genes"] = list(dict.fromkeys(gene_labels))
@@ -877,6 +1099,7 @@ def _extract_node_metadata(item: dict[str, Any]) -> dict[str, Any]:
             key: genetic_context[key]
             for key in (
                 "allele_type",
+                "variant_type",
                 "variant_origin",
                 "allelic_hit_role",
                 "zygosity",
@@ -890,6 +1113,12 @@ def _extract_node_metadata(item: dict[str, Any]) -> dict[str, Any]:
         allelic_events = _coerce_string_list(genetic_context.get("allelic_events"))
         if allelic_events:
             context_meta["allelic_events"] = allelic_events
+        genomic_contexts = _coerce_string_list(genetic_context.get("genomic_contexts"))
+        if genomic_contexts:
+            context_meta["genomic_contexts"] = genomic_contexts
+        if genetic_context.get("affected_regions"):
+            # Positional landmarks are metadata, never causal gene annotations.
+            context_meta["affected_regions"] = genetic_context["affected_regions"]
         if context_gene_terms:
             context_meta["gene_terms"] = context_gene_terms
         if context_meta:
@@ -1070,12 +1299,24 @@ def _extract_node_metadata(item: dict[str, Any]) -> dict[str, Any]:
     variants = item.get("variants", []) or []
     if variants:
         meta["variant_count"] = len(variants)
-    if item.get("type"):
-        meta["variant_type"] = item["type"]
+    variant_type = item.get("variant_type") or item.get("type")
+    if variant_type:
+        meta["variant_type"] = variant_type
+    if item.get("variant_type") and item.get("type"):
+        # The legacy field may carry useful detail beyond the static class.
+        legacy_type = str(item["type"]).replace("_", " ").strip().lower()
+        if legacy_type != str(item["variant_type"]).replace("_", " ").strip().lower():
+            meta["variant_type_detail"] = item["type"]
+    if item.get("genomic_contexts"):
+        meta["genomic_contexts"] = item["genomic_contexts"]
+    if item.get("affected_regions"):
+        meta["affected_regions"] = item["affected_regions"]
     if item.get("clinical_significance"):
         meta["clinical_significance"] = item["clinical_significance"]
     if item.get("regulatory_category"):
         meta["regulatory_category"] = item["regulatory_category"]
+    if item.get("mechanism_confidence"):
+        meta["mechanism_confidence"] = item["mechanism_confidence"]
 
     return meta
 
@@ -1204,20 +1445,29 @@ def _collect_computational_model_links(
 def _collect_histopathology_links(
     disorder: dict[str, Any],
 ) -> dict[str, list[dict[str, Any]]]:
-    """Collect histopathology term mappings keyed by normalized lookup values."""
+    """Collect histopathology term mappings keyed by normalized lookup values.
+
+    A finding left deliberately unbound (no ``finding_term.term``) still
+    attaches to a node by its ``name``; it just carries no term id/label
+    (dismech#13083).
+    """
     links_by_key: dict[str, list[dict[str, Any]]] = defaultdict(list)
 
     for finding in disorder.get("histopathology", []) or []:
         if not isinstance(finding, dict):
             continue
 
+        keys = set()
+        name_key = _normalize_lookup_key(finding.get("name"))
+        if name_key:
+            keys.add(name_key)
+
         finding_term = finding.get("finding_term")
         if not isinstance(finding_term, dict):
-            continue
-
+            finding_term = {}
         term = finding_term.get("term")
         if not isinstance(term, dict):
-            continue
+            term = {}
 
         link_data: dict[str, Any] = {}
         if finding.get("name"):
@@ -1232,11 +1482,8 @@ def _collect_histopathology_links(
         if not link_data:
             continue
 
-        keys = set()
-        name_key = _normalize_lookup_key(finding.get("name"))
-        if name_key:
-            keys.add(name_key)
-        keys.update(_descriptor_lookup_keys(finding_term))
+        if term:
+            keys.update(_descriptor_lookup_keys(finding_term))
 
         for key in keys:
             if link_data not in links_by_key[key]:

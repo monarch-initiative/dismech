@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/images/dismech_logo_color.png" alt="DisMech logo" width="140">
+</p>
+
 # Disorder Mechanisms Knowledge Base (dismech)
 
 A curated knowledge base of disease pathophysiology, with structured evidence from the literature.
@@ -20,13 +24,18 @@ Each disorder page includes:
 - Treatment options with NCIT term links
 - All claims backed by PubMed evidence
 
+Related browsers:
+
+- [Curation history dashboard](https://monarch-initiative.github.io/dismech-history/) — explore curation, review, and audit activity by date, agent tool, model, and section.
+- [Monarch NAMs browser](https://monarch-initiative.github.io/monarch-nams/) — explore New Approach Methodologies (NAMs) and research datasets represented in DisMech.
+
 ## How It Works
 
 ### Project Overview Slides
 
-- [Unlocking Disease Mechanisms: Agentic AI for Clinical Knowledge](https://zenodo.org/records/18720444) - TMC AI Keynote
-- [Assembling mechanistic evidence for rare disease surrogate endpoints: the role of AI and NAMs](https://zenodo.org/records/18720444)
-- [ICBO 2026](https://docs.google.com/presentation/d/1QxoM2ngynnsAMs35O-nOC8yZ1ezSEkNttkwuv8pRXxU/edit)
+- [Unlocking Disease Mechanisms: Agentic AI for Clinical Knowledge](https://doi.org/10.5281/zenodo.18720444) - TMC AI Summit keynote
+- [Assembling mechanistic evidence for rare disease surrogate endpoints: the role of AI and NAMs](https://doi.org/10.5281/zenodo.20682988) - FDA / Triangle CERSI workshop
+- [All talks and posters](https://dismech.monarchinitiative.org/elements/talks/)
 
 ### Source of Truth: YAML Files
 
@@ -95,8 +104,11 @@ just qc
 # Validate a single file
 just validate kb/disorders/Asthma.yaml
 
-# Validate references against PubMed abstracts
-just validate-references kb/disorders/Asthma.yaml
+# Validate a KB entry's evidence snippets against the cited abstracts
+just validate-kb-references kb/disorders/Asthma.yaml
+
+# Check a deep-research report's citations (a different question -- see docs)
+just validate-research-reference research/Asthma-deep-research-falcon.md
 
 # Analyze compliance with recommended field coverage
 just compliance-all
@@ -115,20 +127,19 @@ All evidence snippets must be **exact quotes** from paper abstracts, not paraphr
 
 When validation fails, either fix the snippet to match the actual abstract or remove the evidence item.
 
-### QC Dashboard
+### Curation Dashboard
 
-Generate a visual dashboard showing compliance metrics across all disorder files:
+Generate the dashboard that shows which entries most need further curation:
 
 ```bash
 just gen-dashboard
 ```
 
 This creates `dashboard/index.html` with:
-- Summary metrics (files analyzed, average compliance, violations)
+- Summary figures (entries analyzed, open gaps, share of recommended values filled, average weighted score)
+- "Where the gaps are": the checks with values missing, most missing first, leaving out checks every entry satisfies
+- "Entries to work on": a searchable, sortable, paginated list of every entry, ranked by a priority score that combines seven measures (largest single gap, checks below threshold, weighted score, open gaps, sections present, time since the last curation pass, references cited), with a details view listing the parts of an entry's score, all of its gaps and the sections it does not have
 - A dedicated `capability_metrics.html` report with aggregate coverage, evidence, ontology, mechanism, treatment, and compliance metrics
-- Slot compliance comparison chart
-- Detailed views of the 10 lowest-compliance files (priority curation targets)
-- Full table of all files sorted by compliance
 - A dedicated `not_yet_curated.html` report listing referenced MONDO diseases that do not yet have local DisMech pages
 - A dedicated `priority.html` report ranking MONDO curation candidates with action recommendations and coverage summaries
 
@@ -186,7 +197,9 @@ just upload-cx2-test-all
 and applies a deterministic layout so the uploaded network is immediately viewable in
 NDEx. Add `--dot-layout` if Graphviz and `pydot` are available and you want a Graphviz
 layout instead of the built-in layered layout. The default NDEx upload visibility is
-`PUBLIC`, and the `just` upload targets default the host to `https://test.ndexbio.org`.
+`PRIVATE`, and the `just` upload targets default the host to `https://test.ndexbio.org`.
+Production releases use the protected, manually triggered `Publish NDEx release`
+GitHub Actions workflow described in the operator documentation.
 
 ## Agentic Curation Guide
 
@@ -266,6 +279,13 @@ Regardless of which route you use, the agent follows the same workflow:
 4. **Submit** — commits changes and opens a pull request for human review
 
 For detailed contribution guidelines, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Evidence recuration reports
+
+Run `just jev-audit` to assess disease assertion/snippet pairs with Jev and produce
+CSV reports for recuration. Corpus assessment history and the weekly workflow live in
+[dismech-evals](https://github.com/monarch-initiative/dismech-evals). See [the audit guide](docs/jev-evidence-audit.md) for
+inventory, cached reruns, report columns and the weekly GitHub Action.
 
 ## Schema Documentation
 

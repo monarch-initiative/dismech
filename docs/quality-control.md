@@ -24,36 +24,36 @@ fail independently:
 | **Compliance scoring** | **`linkml-data-qc`** | **How *complete* is the entry — are recommended fields populated?** |
 | Graph integrity | `dismech.graph --validate` | Do causal edges point at real nodes (no orphan targets)? |
 
-### Reading reference-validation output ("Total checks: 0" is not a no-op)
+### Reading reference-validation output
 
-`linkml-reference-validator` prints `Total checks: 0` on **every** clean run,
-including entries with hundreds of verified snippets. The counter is mislabeled
-upstream: it holds the number of *issues found*, not the number of checks
-*performed* (the plugin only emits a result when something fails), so on a
-passing file it is 0 by definition. This has already been misdiagnosed as a
-silently broken validator — see issue #7252.
-
-As a downstream mitigation, `scripts/run_reference_validator.sh` appends an
-affirmative count after every `validate data` run:
+`linkml-reference-validator` reports how many snippets it compared, separately
+from how many problems it found:
 
 ```console
-$ just validate-references kb/disorders/Vici_Syndrome.yaml
+$ just validate-kb-references kb/disorders/Vici_Syndrome.yaml
 Validation Summary:
+  Input files: 1
   Files validated: 1
-  Total checks: 0
-  All validations passed!
-  Snippets checked: 46/46 verified against cached references
+  Snippets checked: 46
+  Snippets skipped: 0
+  Snippets unavailable: 0
+  Titles checked: 12
+  Issues found: 0
 ```
 
-That line comes from `dismech.reference_snippet_audit`, which independently
-walks the same `reference`/`snippet` pairs (discovered from the schema's
-`implements: [linkml:excerpt]` / `[linkml:authoritative_reference]`
-annotations) and re-checks each against the body already in
-`references_cache/`, reusing the validator's own normalization so "verified"
-means the same thing in both places. It is **read-only, offline, and advisory**:
-it never fetches, and it never changes the exit code — `linkml-reference-validator`
-remains the sole authority on pass/fail. Set `DISMECH_SKIP_SNIPPET_AUDIT=1` to
-suppress it, or run it on its own:
+It also says `No snippet comparisons were performed.` when the count is zero, so
+a run that checked nothing is distinguishable from a run that found nothing
+wrong.
+
+That distinction used to be missing: the only counter was `Total checks: 0`,
+which held *issues found* rather than checks *performed* and so read as a silent
+no-op on every clean file. It was misdiagnosed as a broken validator more than
+once (issue #7252), and `scripts/run_reference_validator.sh` appended a count of
+its own as a downstream mitigation. That is fixed upstream
+(linkml/linkml-reference-validator#72) and the appended line is gone.
+
+For the same count **without** running a validation — read-only, offline, and
+typically seconds rather than minutes — use the audit directly:
 
 ```bash
 just count-verified-snippets kb/disorders/Asthma.yaml
@@ -96,6 +96,31 @@ gating validator does:
 ```bash
 just count-verified-snippets --unskip-prefix DOI kb/disorders/*.yaml
 ```
+
+### Whole-KB reference sweep
+
+The pull-request gate validates references only in the files a pull request
+changes. A quote can fail without its file changing: it may have been wrong when
+it was written, or its `references_cache/` file may have been regenerated with
+different text. The nightly workflow therefore runs the same validation over all
+of `kb/`:
+
+```bash
+just sweep-kb-references                           # whole KB, about 13 minutes
+just sweep-kb-references kb/disorders/Asthma.yaml  # selected files
+just sweep-kb-references --strict                  # exit 1 on any finding
+```
+
+It is report-only. Findings appear in the log and, per file, on the workflow
+run's summary page. Exit code 2 means the sweep did not check every file, for
+example because one could not be parsed; that does fail the nightly run.
+
+The sweep uses `linkml-reference-validator`, not `count-verified-snippets`. The
+faster tool accepts a quote that matches only once spaces are ignored, so it
+reports `ofTRIP11are` as verified against `of TRIP11 are`, and it does not read
+`references[].findings[].supporting_text`.
+
+To repair a finding, copy the correct text from the cache file by hand.
 
 ### Minimum evidence-snippet length
 
@@ -218,8 +243,102 @@ just compliance-all                        # whole KB, text report
 just compliance-report                     # JSON  -> compliance_report.json
 just compliance-csv                        # CSV   -> compliance_report.csv
 just compliance-weighted                   # apply qc_config weights + thresholds
-just gen-dashboard                          # dashboard/index.html, priority targets
+just gen-dashboard                          # the curation dashboard (all report pages)
+just gen-compliance-dashboard               # its front page only; --limit N to preview
 ```
+
+### The curation dashboard
+
+`dashboard/index.html`, served at
+[dismech.monarchinitiative.org/dashboard/](https://dismech.monarchinitiative.org/dashboard/),
+is the place to look for entries that need more work. It is written by
+`src/dismech/compliance_dashboard.py` from the same analyzer the commands above
+run, plus the three computed metrics of Layer 2.
+
+The page works in **checks**. A check is one recommended slot at one normalized
+path, such as `pathophysiology[].downstream[].evidence`. The schema marks only a
+handful of slot *names* as recommended (`term`, `evidence`, `datasets`,
+`creation_date`), so a chart of slot names cannot say which part of an entry is
+thin; the path can.
+
+- **Where the gaps are** pools each check over the whole KB and lists the ones
+  with values missing, most missing first. A check every entry satisfies is not
+  drawn; those are named in a collapsed list under the chart. Selecting a
+  check's "entries affected" count lists the entries behind it.
+- **Entries to work on** lists every entry, 25 to a page, with search and a
+  choice of ranking. The default is the priority score described below; each
+  of its seven measures is also a ranking of its own. Each row shows the
+  entry's three largest gaps, and its details list the seven parts of its
+  score, every gap, and the sections it lacks.
+
+#### The priority score
+
+The priority score runs from 0 to 100, and a higher score means an entry is
+more in need of curation. It combines seven measures, weighted in this order:
+
+| Measure | An entry stands highest with the | Weight | Share of score |
+|---|---|---|---|
+| Largest single gap | most values missing in any one check | 7 | 25.0% |
+| Checks below threshold | most checks under their configured minimum | 6 | 21.4% |
+| Weighted score | lowest weighted compliance score | 5 | 17.9% |
+| Open gaps | most recommended values missing in all | 4 | 14.3% |
+| Sections present | fewest top-level sections with content | 3 | 10.7% |
+| Last curation pass | longest since a substantive curation pass | 2 | 7.1% |
+| References cited | fewest distinct references cited | 1 | 3.6% |
+
+For each measure an entry gets a **standing**: the share of all other entries
+that are better off than it on that measure. Entries that tie share a standing.
+The score is the weighted average of the seven standings, times 100. The
+weights are `PRIORITY_COMPONENTS` in `src/dismech/compliance_dashboard.py`; the
+order is fixed by design and the numbers are a plain descending ladder, so
+changing one there changes the page, this table's counterpart on the page, and
+`reports.json` together.
+
+- **The score is relative.** It says where an entry sits among the entries
+  scored with it, and it moves when other entries are curated. Use the weighted
+  score, not this one, to say how complete an entry is.
+- **A standing is a rank, not a scaled count.** The counts are heavy-tailed (a
+  few entries have several hundred open gaps), so dividing by the largest value
+  would leave almost every entry near zero on the most heavily weighted
+  measures.
+- **Most entries have no check below threshold**, so that measure works nearly
+  as a yes or no: any entry with one stands above the large majority with none.
+- **The last curation pass comes from `history/`, not from git.** It is the
+  newest record that changed the entry and was not part of a sweep over many
+  entries, as `just last-pass-report` reads it (see
+  [the last-pass report](last-pass-report.md)). An entry with no such record
+  counts as the longest uncurated, and a real pass whose pull request added no
+  history record reads as stale.
+- **References cited counts distinct `reference` values** anywhere in the
+  entry, however many evidence items quote each one.
+- **This is not the ranking issue #8969 retired.** That one scored MONDO terms
+  nobody had curated on ontology features such as child count, which track
+  whether a term is a grouping. This one scores existing entries on their own
+  content. The curation stub queue still has no score.
+
+Two more things to know when reading the page:
+
+- **An absent section is not a defect** (issue #7519). A check only counts
+  items that exist, so an entry with no `prevalence` section raises no gap for
+  it. The Sections column and the "sections not present" list report that
+  separately. Not every section applies to every disease, which is why the
+  section count carries a low weight in the priority score.
+- **A computed metric never flags an entry as below threshold.** The floor on
+  `phenotypes[].causal_inlink` is a KB-wide ratchet (see the comment in
+  `conf/qc_config.yaml`), so on this page a disconnected phenotype is an open
+  gap that lowers the weighted score, and nothing more.
+
+`dashboard/reports.json` carries the same data, one entry per line: the six
+keys it has always had (`file`, `global_compliance`, `weighted_compliance`,
+`total_checks`, `total_populated`, `violations`), plus `name`, `page`,
+`open_gaps`, `gaps`, `present_sections`, `absent_sections`, `priority_score`,
+`priority_components` (the entry's standing on each measure, 0 to 1),
+`references_cited`, `last_pass` and `weighted_compliance_slots_only`.
+`weighted_compliance` now includes the computed metrics; the other five keep
+their recommended-slot meaning. `weighted_compliance_slots_only` is the weighted
+score without the computed metrics, the figure `just compliance-weighted`
+prints. The capability metrics page averages `weighted_compliance`, so its
+"average weighted compliance" includes the computed metrics too.
 
 ## Layer 2: computed QC metrics (the plugin mechanism)
 
@@ -285,9 +404,13 @@ is how computed metrics ride alongside schema-driven ones in a single report
 - **total** — number of phenotype nodes in the causal graph
   (`build_causal_graph()`), so it matches exactly what the pathograph renders.
 - **populated** — phenotype nodes reached by at least one *causal* edge. Only
-  `causes` and `leads_to` predicates count (`CAUSAL_PREDICATES`). A `treats`
-  edge (treatment → phenotype) or a `models` edge does **not** mechanistically
-  explain a phenotype, so those are excluded.
+  the `CAUSAL_PREDICATES` count: `causes`, `leads_to`, and the two
+  environmental predicates that make a genuine causal claim, `triggers` and
+  `exacerbates`. A `treats` edge (treatment → phenotype), a `readout` edge
+  (`phenotypes[].reports_on`), a `models` edge, and the non-committal
+  environmental predicates (`predisposes_to`, `protects_against`, `modulates`,
+  `influences`) do **not** mechanistically explain a phenotype, so those are
+  excluded.
 
 A phenotype is fixed by adding its `name` as a `downstream` target on the
 upstream pathophysiology node:
@@ -312,14 +435,173 @@ just compliance-connectivity --list-unconnected
 just compliance-connectivity --fail-under 30
 ```
 
+### Triage view: `just list-disconnected-phenotypes`
+
+The recipe above is the compliance view, and a gate: both metric halves, the
+aggregate percentages, and the `min_compliance` floor it enforces over the
+corpus. Issue #11935 asked for the **per-entry triage** of the phenotype half,
+filed next to `just list-causal-targets` and `just list-cancer-origin` rather
+than under compliance. The two are complementary rather than redundant — a
+corpus ratchet no single entry can trip, and a worklist for wiring one disease. It is a thin wrapper
+around the same `causal_inlink_coverage` function, so the two can never
+disagree on a number:
+
+```bash
+just list-disconnected-phenotypes                        # census + ranked worklist
+just list-disconnected-phenotypes --format tsv           # one row per phenotype
+just list-disconnected-phenotypes --zero-only            # only 0-connected entries
+just list-disconnected-phenotypes kb/disorders/Asthma.yaml
+```
+
+It adds a ranked zero-connectivity worklist (entries where *no* phenotype is
+connected, ordered by how many are stranded — every phenotype stranded is one
+sitting's work, a single gap is a different signal), `--format tsv`/`json`, and
+an **attachment class** per stranded phenotype:
+
+| Class | Meaning |
+|---|---|
+| `ISOLATED` | no edge in the graph touches the node at all |
+| `TREATED` | a `treats`/`targets` edge from a treatment reaches it |
+| `READOUT` | a `reports_on`/biomarker `readout` edge involves it |
+| `NONCAUSAL_INBOUND` | a non-committal environmental or other non-causal edge reaches it |
+| `SEQUELA_SOURCE` | it explains something downstream, but nothing explains it |
+
+None of those counts as connected — that is the strict reading, and it follows
+from the predicate rather than from a special case. They are reported so that
+"nothing in the graph knows this node exists" reads differently from "something
+points at it, but not a mechanism"; both are unexplained, and they are not the
+same curation job.
+
+It is report-only (exit 0), with `--strict` and `--fail-under` opt-in. That is
+about *this view*, not about the metric: the aggregate is gated by
+`compliance-connectivity`, while a per-entry gate would need a baseline file the
+size of the problem. Connecting a phenotype is real curation: the edge asserts
+which mechanism produces which clinical feature, which is often exactly what the
+literature does not settle. Some phenotypes legitimately have no upstream node in the entry — a
+laboratory readout, a feature whose mechanism is genuinely unknown. An edge
+added to clear a report is worse than no edge.
+
+This check is the **complement** of `just check-causal-targets`, which finds
+edges whose target resolves to nothing. An entry can pass that check perfectly
+and still leave every phenotype unexplained; the motivating instance,
+`SLC35A1-Congenital_Disorder_of_Glycosylation`, has 7 cleanly resolving edges,
+none of which reaches a phenotype.
+
 `conf/qc_config.yaml` configures it like any other path:
 
 ```yaml
 paths:
   "phenotypes[].causal_inlink":
     weight: 1.5
-    min_compliance: null   # contributes to weighted score; does not gate CI yet
+    min_compliance: 50.0   # gates: `just compliance-connectivity` fails below it
 ```
+
+**That floor is live and applies to the KB-wide aggregate, not per file**, so no
+single entry can trip it and a red build means sustained drift across the
+corpus. `test_committed_causal_inlink_floor_is_set_and_never_lowered` blocks
+lowering it, and `null` there silently disables the gate. The sibling
+`genetic[].mechanism_outlink` is deliberately still advisory. CLAUDE.md's
+*A resolving target is not a connected phenotype* carries the current figure and
+how to read a failure; this page deliberately does not restate it.
+
+
+## Granularity ladder: `just check-granularity`
+
+Design decisions §3e fixes how finely an infectious disease is split — the
+default entry is the named clinical entity, strata below it are `has_subtypes`
+only when documented to differ, promotion to a separate entry needs two
+differentiating axes, and a phase is never an entry. Some of those rules are
+judgement and some are not, and the check draws that line rather than blurring
+it:
+
+```bash
+just check-granularity                          # census + worklist, exit 0
+just check-granularity --format list            # one line per finding
+just check-granularity --format tsv             # one row per entry (the computed columns)
+just check-granularity kb/disorders/Cholera.yaml
+just check-granularity --strict                 # exit 1 on any deterministic finding
+just check-granularity --fail-on TAXON_LUMP     # gate on one class, advisory or not
+just check-granularity --scope all              # cross-entry classes over every entry
+```
+
+| Class | Rule | Gates under `--strict` |
+|---|---|---|
+| `MISSING_AGENT`, `UNBOUND_AGENT`, `MISSING_TRANSMISSION` | R25 — every microbial entry names a NCBITaxon-bound agent and a transmission route | yes |
+| `ROOT_AS_ENTRY` | R2 — anchored to *infectious disease* or one of its four kingdom-level children | yes |
+| `DOUBLE_MODELLED`, `DANGLING_POINTER` | R20 — a subtype that is also another entry carries `curated_in`, and the pointer resolves | yes |
+| `DUPLICATE_ANCHOR` | R18/R28 — an entry shares its `disease_term` without recording how, by the `check-shared-disease-terms` rule below: `skos:exactMatch` for the one entry that is the class, `skos:broadMatch` (or legacy `skos:narrowMatch`) for the others | yes |
+| `PATHOTYPE_COLLAPSE` | R15 — two agents bound to the same taxon | yes |
+| `TAXON_LUMP` → `LUMP_RECORDED` | R7–R9 — three or more agents, no subtypes, and no `Deliberately lumped.` paragraph in `review_notes` | no |
+| `UNBOUND_SUBTYPE`, `UNBOUND_AGENT_STRATUM` | R12 — may have no honest term to bind | no |
+| `NO_PROGRESSION` | R21 — only matters where the disease has phases | no |
+| `MISSING_LIFECYCLE` | R26 — heuristic: transmission text names a vector or reservoir | no |
+| `POINTER_TERM_MISMATCH` | R20 — a pointer resolves, but its `subtype_term` matches neither the target's `disease_term` nor the term of one of the target's own (non-pointer) `has_subtypes` rows | no |
+| `POINTER` | informational — a pointer subtype, working as designed | no |
+
+**Report-only, and the advisory half is not a number to drive up.** An
+undifferentiated lump is the ladder's default state under R9, so `TAXON_LUMP`
+means "no decision recorded", and the right output of looking at one is as
+likely a recorded lump as a new subtype. It runs inside `just qc` at exit 0;
+`--strict` exists for when the deterministic backlog (the `infectious_agent`
+and `transmission` backfills on #10115) is cleared.
+
+**Scope follows the ladder's own exclusions.** A carcinoma with an HPV agent
+block is a cancer whose pathogen is an annotation (R23); a Mendelian
+susceptibility disorder, a post-infectious sequela and a mycotoxicosis are
+likewise not microbial entries. They are counted in the summary and not
+assessed. The cross-entry classes (`DOUBLE_MODELLED`, `DUPLICATE_ANCHOR`) are
+the mechanical half of #10113 and #10116 as much as of this ladder; `--scope
+all` runs them KB-wide, where the umbrella-entry pattern (`Epilepsy` listing
+`Juvenile Myoclonic Epilepsy`, which has its own entry) makes them a backlog in
+the hundreds.
+
+## Shared `disease_term`: `just check-shared-disease-terms`
+
+Two disorder entries can carry the same `disease_term` and pass every other
+gate. Sometimes that is deliberate: design decisions §3a lets a promoted cancer
+stratum (EGFR-mutant NSCLC) anchor to its parent's MONDO term when MONDO has no
+class for the stratum. Sometimes it is two curators who curated the same disease
+under different filenames, which is how #9618 nearly merged three duplicates.
+This check tells the two apart by requiring the deliberate case to say so
+(#10113):
+
+- every entry sharing a `disease_term` has a `mappings.mondo_mappings` row for
+  that CURIE with `mapping_predicate` `skos:exactMatch` or `skos:broadMatch`
+  (SKOS predicates read subject to object, so the narrower stratum records its
+  broader parent as `broadMatch`; the legacy `skos:narrowMatch` spelling is
+  still accepted on existing entries while that backlog migrates —
+  dismech#10165, dismech#16243);
+- at most one entry in the group says `skos:exactMatch`.
+
+A group where every entry says `skos:broadMatch` (or the legacy
+`skos:narrowMatch`) is legal. It means the parent disease has no entry of its
+own yet, as with the five lung adenocarcinoma strata. An entry with no row is
+reported and is never treated as the exact match. `skos:closeMatch` or a
+misspelled predicate is reported too, since `mapping_predicate` has no enum to
+catch it. `Cutaneous_Melanoma` and its `BRAF_V600_Mutant_Melanoma` and
+`NRAS_Mutant_Melanoma` strata are the worked example for the mechanics, though
+they still record the legacy `narrowMatch` spelling.
+
+```bash
+just check-shared-disease-terms            # gate (in `just qc`, ungated in CI)
+just list-shared-disease-terms             # every shared group, with each member's predicate
+just update-shared-disease-term-baseline   # only ever to shrink the baseline
+```
+
+Groups that predate the check are listed in
+`tests/shared_disease_term_baseline.txt`, one row per entry, so a new entry
+that joins a listed group still fails. Rows are keyed on the file path, so
+renaming or merging a listed entry makes its finding read as new: add the
+mapping in the renaming PR rather than re-adding the row. Repairing a listed group is curation, not
+a mechanical fix: some need a `skos:broadMatch` row, some need a parent entry
+created, and some are two entries that should be one. The issue thread sorts
+the current groups into those cases.
+
+`just check-granularity` reports the same findings as `DUPLICATE_ANCHOR`: it
+calls this check's rule rather than restating it, so the entry that holds the
+`skos:exactMatch` is not reported there either (#16620). That class has no
+baseline, is report-only, and covers infectious entries unless run with
+`--scope all`.
 
 ## Adding a new computed metric
 

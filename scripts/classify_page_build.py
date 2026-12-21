@@ -18,14 +18,15 @@ Classification (per changed path):
   page could change. ``src/**``, ``project.justfile``/``justfile``, ``conf/**``,
   or *any path not matched by a LOCAL or NEUTRAL rule* (unknown => full).
 - LOCAL   -> incremental page input: ``kb/disorders/*.yaml``,
-  ``kb/comorbidities/*.yaml``, ``kb/modules/*.yaml``, ``research/*.md``. Only the
-  disorder files become individual re-renders; comorbidity/module/research
-  changes are covered by the always-regenerated aggregates.
+  ``kb/comorbidities/*.yaml``, ``kb/modules/*.yaml``,
+  ``kb/module_collections/*.yaml``, ``research/*.md``. Only the disorder files
+  become individual re-renders; the other changes are covered by the
+  always-regenerated aggregates.
 - NEUTRAL -> ignored: render-neutral companions of a curation edit and derived
   outputs (``references_cache/**``, ``history/**``, ``cache/**``,
   ``kb/groupings/**`` [separate workflow], ``docs/**``, ``mkdocs.yml``,
   ``pages/**``, ``dashboard/**``, ``elements/**``, ``app/**``, ``.github/**``,
-  ``scripts/**``, ``*.history.yaml``, top-level ``*.md``).
+  ``scripts/**``, ``extension/**``, ``*.history.yaml``, top-level ``*.md``).
 
 A deletion (``D``) or rename (``R``) of a LOCAL page input forces full so stale
 pages are removed.
@@ -111,6 +112,7 @@ NEUTRAL_PREFIXES = (
     "history/",
     "kb/groupings/",
     "docs/",
+    "extension/",
     "pages/",
     "dashboard/",
     "elements/",
@@ -118,9 +120,7 @@ NEUTRAL_PREFIXES = (
     ".github/",
     "scripts/",
 )
-NEUTRAL_EXACT = (
-    "mkdocs.yml",
-)
+NEUTRAL_EXACT = ("mkdocs.yml",)
 
 
 def _is_local_disorder(path: str) -> bool:
@@ -128,22 +128,26 @@ def _is_local_disorder(path: str) -> bool:
         path.startswith("kb/disorders/")
         and path.endswith(".yaml")
         and not path.endswith(".history.yaml")
-        and "/" not in path[len("kb/disorders/"):]
+        and "/" not in path[len("kb/disorders/") :]
     )
 
 
 def _is_local_page_input(path: str) -> bool:
     if _is_local_disorder(path):
         return True
-    for prefix in ("kb/comorbidities/", "kb/modules/"):
+    for prefix in ("kb/comorbidities/", "kb/modules/", "kb/module_collections/"):
         if (
             path.startswith(prefix)
             and path.endswith(".yaml")
             and not path.endswith(".history.yaml")
-            and "/" not in path[len(prefix):]
+            and "/" not in path[len(prefix) :]
         ):
             return True
-    return bool(path.startswith("research/") and path.endswith(".md") and "/" not in path[len("research/"):])
+    return bool(
+        path.startswith("research/")
+        and path.endswith(".md")
+        and "/" not in path[len("research/") :]
+    )
 
 
 def _is_neutral(path: str) -> bool:
@@ -187,13 +191,21 @@ def classify(entries: list[tuple[str, str]]) -> Decision:
             continue
         if _is_local_page_input(path):
             if deleted_or_renamed and (
-                path.startswith(("kb/disorders/", "kb/comorbidities/", "kb/modules/", "research/"))
+                path.startswith(
+                    (
+                        "kb/disorders/",
+                        "kb/comorbidities/",
+                        "kb/modules/",
+                        "kb/module_collections/",
+                        "research/",
+                    )
+                )
             ):
                 reasons.append(f"page input {status} (removed/renamed): {path}")
                 continue
             if _is_local_disorder(path):
                 disorder_files.add(path)
-            # comorbidity/module/research changes ride the always-run aggregates
+            # Other local inputs ride the always-run aggregate render passes.
             continue
         if _is_neutral(path):
             continue
@@ -256,13 +268,10 @@ _MAX_NAMED_DRIFT = 12
 def extract_page_revision(page_text: str) -> str | None:
     """Return the source-YAML revision stamp a rendered disorder page carries.
 
-    Takes the **last** match, not the first. The template emits the verbatim
-    source YAML (``yaml-preview``) *before* the ``OS_CONFIG`` block that carries
-    the stamp, so a KB entry whose own text happened to contain
-    ``"yamlRevision": "<hex>"`` would otherwise shadow the real one. No page in
-    the KB does today — all 1,871 yield exactly one match — but the failure
-    would be a silent wrong answer rather than an error, so it is worth not
-    depending on that.
+    Takes the **last** match, not the first, as a defensive guard: disorder
+    pages previously inlined the verbatim source YAML before ``OS_CONFIG``
+    (now lazy-loaded), and any KB text containing ``"yamlRevision": "<hex>"``
+    before ``OS_CONFIG`` would otherwise shadow the real stamp.
 
     ``None`` when the page has no stamp — a page rendered before the stamp
     existed, or a truncated write. The caller treats that as drift rather than
@@ -374,7 +383,7 @@ def _expected_page_name(disorder_path: Path) -> str | None:
     """
     try:
         data = safe_load_path(disorder_path) or {}
-    except Exception:  # unparseable YAML: fail safe rather than guess
+    except Exception:  # unparsable YAML: fail safe rather than guess
         return None
     name = data.get("name")
     return f"{slugify(name)}.html" if name else None
@@ -497,9 +506,7 @@ def _report_page_drift(args: argparse.Namespace) -> int:
                 print(f"[drift]   stale page: {name}", file=sys.stderr)
             for name in unrendered:
                 print(f"[drift]   unrendered input: {name}", file=sys.stderr)
-        heal, heal_files = plan_heal(
-            args.disorders_dir, args.pages_dir, content_drift
-        )
+        heal, heal_files = plan_heal(args.disorders_dir, args.pages_dir, content_drift)
         if heal == "targeted" and heal_files:
             print(
                 f"[drift] repairable by re-rendering {len(heal_files)} stale "
@@ -617,7 +624,8 @@ def main() -> int:
 
     if args.files_out:
         Path(args.files_out).write_text(
-            "\n".join(decision.disorder_files) + ("\n" if decision.disorder_files else ""),
+            "\n".join(decision.disorder_files)
+            + ("\n" if decision.disorder_files else ""),
             encoding="utf-8",
         )
 

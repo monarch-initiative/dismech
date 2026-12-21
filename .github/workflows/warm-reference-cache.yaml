@@ -31,14 +31,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 300
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
+      pull-requests: read
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Install uv
         uses: astral-sh/setup-uv@v7
@@ -71,12 +72,25 @@ jobs:
             git diff --stat references_cache/ | tail -1
           fi
 
+      - name: Generate ai4c-agent auto-lane token
+        id: auto-merge-token
+        if: steps.check-changes.outputs.has_changes == 'true'
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1
+        with:
+          app-id: ${{ secrets.AI4C_AGENT_APP_ID }}
+          private-key: ${{ secrets.AI4C_AGENT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - name: Create or update Pull Request
         if: steps.check-changes.outputs.has_changes == 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.auto-merge-token.outputs.token }}
         shell: bash
         run: |
+          # With checkout credentials deliberately absent, this makes the App
+          # the actor for branch pushes as well as PR creation and auto-merge.
+          gh auth setup-git
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
@@ -99,19 +113,48 @@ jobs:
           EOF
           )"
 
-          git push --force-with-lease origin "$BRANCH_NAME"
+          # The previous run's PR may already be in the merge queue, and GitHub
+          # refuses any update to a queued branch (GH006). The queued PR still
+          # merges and the next run regenerates whatever this one would have
+          # added, so skip with a warning instead of failing (#18314).
+          if ! push_output="$(git push --force-with-lease origin "$BRANCH_NAME" 2>&1)"; then
+            echo "$push_output"
+            if grep -q "queued for merging" <<<"$push_output"; then
+              echo "::warning::$BRANCH_NAME is in the merge queue; skipping this run's update. The next run will pick up anything it missed."
+              exit 0
+            fi
+            exit 1
+          fi
+          echo "$push_output"
 
           enable_auto_merge() {
-            gh pr merge "$1" --repo "$GITHUB_REPOSITORY" --squash --auto
+            local pr_number="$1"
+
+            # Replace a request armed by an older workflow run so enabledBy is
+            # the App rather than github-actions[bot]. A no-request state is
+            # normal for a newly created PR.
+            if [ "$(gh pr view "$pr_number" \
+              --repo "$GITHUB_REPOSITORY" \
+              --json autoMergeRequest \
+              --jq '.autoMergeRequest != null')" = "true" ]; then
+              gh pr merge "$pr_number" \
+                --repo "$GITHUB_REPOSITORY" \
+                --disable-auto
+            fi
+
+            gh pr merge "$pr_number" \
+              --repo "$GITHUB_REPOSITORY" \
+              --squash \
+              --auto
           }
 
           EXISTING_PR="$(gh pr list \
             --repo "$GITHUB_REPOSITORY" \
             --head "$BRANCH_NAME" \
             --state open \
-            --json number \
-            --limit 1 \
-            --jq '.[0].number // empty')"
+            --json number,author \
+            --limit 100 \
+            --jq '[.[] | select(.author.login == "app/github-actions" or .author.login == "app/ai4c-agent")][0].number // empty')"
 
           if [ -n "$EXISTING_PR" ]; then
             echo "Updated existing PR #$EXISTING_PR; enabling auto-merge."
@@ -140,3 +183,19 @@ jobs:
           🤖 Generated with [Claude Code](https://claude.com/claude-code)
           EOF
           )"
+
+          CREATED_PR="$(gh pr list \
+            --repo "$GITHUB_REPOSITORY" \
+            --head "$BRANCH_NAME" \
+            --state open \
+            --json number,author \
+            --limit 100 \
+            --jq '[.[] | select(.author.login == "app/github-actions" or .author.login == "app/ai4c-agent")][0].number // empty')"
+
+          if [ -z "$CREATED_PR" ]; then
+            echo "Failed to resolve created cache-warming PR for $BRANCH_NAME."
+            exit 1
+          fi
+
+          echo "Created PR #$CREATED_PR; enabling auto-merge."
+          enable_auto_merge "$CREATED_PR"

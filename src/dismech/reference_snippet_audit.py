@@ -28,17 +28,19 @@ Issue #7450 added a second, deliberately narrow matching pass on top of that,
 because a mismatch against the cache is not the same claim as a misquote in the
 KB. Two defects live in *our cached text* rather than in the curation:
 
-- **PDF ligatures.** PDF extraction emits ``ﬁ`` (U+FB01) and friends, so the
-  cache reads ``amyloid ﬁbrils`` where the snippet reads ``amyloid fibrils``.
-  The upstream ``normalize_text`` does not fold these.
 - **Stripped inline markup joining words.** Full-text HTML extraction removes
   ``<i>``/``<em>`` without inserting a space, so "within the *ANAPC7* locus"
   caches as ``within theANAPC7locus``.
 
-Both are cache defects that no amount of re-quoting can fix, so a snippet that
-matches only after ligature folding and ignoring word boundaries is reported as
-verified under :data:`PairOutcome.VERIFIED_RELAXED` -- counted as verified, but
-tallied separately so the cache-defect backlog stays visible.
+That is a cache defect no amount of re-quoting can fix, so a snippet that
+matches only after compatibility folding and ignoring word boundaries is
+reported as verified under :data:`PairOutcome.VERIFIED_RELAXED` -- counted as
+verified, but tallied separately so the cache-defect backlog stays visible.
+
+PDF ligatures (``ﬁ`` for ``fi``) used to need a second local table here. They
+are now folded by the upstream ``normalize_text`` itself, on both the strict and
+the relaxed path, so a ligature mismatch is no longer a relaxed match -- it is
+simply a match.
 
 Separately, a snippet quoted from full text that was never cached (the cache
 holds only the abstract) is neither a misquote nor a mangled cache but an
@@ -58,6 +60,7 @@ its "only abstract available" note to a result whose severity stays ``ERROR``.
 from __future__ import annotations
 
 import argparse
+import logging
 import re
 import unicodedata
 from collections import OrderedDict
@@ -68,9 +71,13 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from linkml_reference_validator.matching import split_supporting_text
 
 from dismech.frontmatter import split_frontmatter
+from dismech.reference_cache_names import cache_stems
 from dismech.yaml_io import safe_load
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_SCHEMA = Path("src/dismech/schema/dismech.yaml")
 DEFAULT_CONFIG = Path("conf/reference_validator_config.yaml")
@@ -95,36 +102,6 @@ NORMALIZED_CACHE_SIZE = 512
 # detail so a CI log stays readable. The summary line always reports the
 # full count.
 MAX_REPORTED_MISMATCHES = 20
-
-# Multi-letter forms that must be expanded before matching. Two different kinds
-# live here, and the table is NOT redundant with the NFKC pass that follows it:
-#
-# - The first block are true *compatibility* ligatures, the ones PDF text
-#   extraction emits as single codepoints. NFKC does decompose these, so listing
-#   them is a fast path rather than a necessity.
-# - ``Æ æ Œ œ`` are encoded as distinct letters, not compatibility characters,
-#   and NFKC leaves them exactly as they are. For those four this table is the
-#   only thing doing the folding. They are also genuine orthography (archaic
-#   ``anæmia``, ``fœtal``) rather than an extractor artifact -- folding them
-#   symmetrically costs nothing for matching and lets a modern transcription
-#   match an old-spelling source.
-LIGATURES = {
-    # Compatibility ligatures (NFKC would also handle these).
-    "ﬀ": "ff",
-    "ﬁ": "fi",
-    "ﬂ": "fl",
-    "ﬃ": "ffi",
-    "ﬄ": "ffl",
-    "ﬅ": "st",
-    "ﬆ": "st",
-    "Ĳ": "IJ",
-    "ĳ": "ij",
-    # Distinct letters: NFKC does NOT touch these, so the table is required.
-    "Œ": "OE",
-    "œ": "oe",
-    "Æ": "AE",
-    "æ": "ae",
-}
 
 # ``content_type`` values in the reference-cache frontmatter that mean "no full
 # text was ever cached". A snippet quoted from the body of such a paper cannot
@@ -358,6 +335,14 @@ def load_cache_dir(config_path: Path, default: Path = DEFAULT_CACHE_DIR) -> Path
     return default
 
 
+def load_signed_excerpts_dir(config_path: Path) -> Path | None:
+    """Read ``signed_excerpts_dir`` from the reference-validator config, else ``None``."""
+    signed_dir = _load_config(config_path).get("signed_excerpts_dir")
+    if isinstance(signed_dir, str) and signed_dir.strip():
+        return Path(signed_dir)
+    return None
+
+
 def iter_snippet_pairs(
     path: Path,
     data: Any,
@@ -416,8 +401,10 @@ class CachedReferenceIndex:
         skip_prefixes: Iterable[str] = (),
         literal_bracket_patterns: Iterable[str] = (),
         cache_size: int = NORMALIZED_CACHE_SIZE,
+        signed_excerpts_dir: Path | None = None,
     ) -> None:
         self.cache_dir = cache_dir
+        self.signed_excerpts_dir = signed_excerpts_dir
         self.skip_prefixes = frozenset(prefix.upper() for prefix in skip_prefixes)
         self._literal_bracket_regexes = [
             re.compile(pattern) for pattern in literal_bracket_patterns
@@ -425,6 +412,7 @@ class CachedReferenceIndex:
         self._cache_size = max(1, cache_size)
         self._normalized: OrderedDict[str, str | None] = OrderedDict()
         self._relaxed: OrderedDict[str, str | None] = OrderedDict()
+        self._signed_excerpts: dict[str, frozenset[str]] = {}
         self._fetcher = self._build_fetcher(cache_dir)
         self._by_stem: dict[str, Path] | None = None
         self._by_bare_id: dict[str, Path | None] | None = None
@@ -438,7 +426,13 @@ class CachedReferenceIndex:
             from linkml_reference_validator.models import ReferenceValidationConfig
         except ImportError:  # pragma: no cover - validator always installed here
             return None
-        return ReferenceFetcher(ReferenceValidationConfig(cache_dir=cache_dir))
+        # ``file:`` references are resolved against the checkout that holds the
+        # cache, as the validator resolves them against ``reference_base_dir``.
+        return ReferenceFetcher(
+            ReferenceValidationConfig(
+                cache_dir=cache_dir, reference_base_dir=cache_dir.resolve().parent
+            )
+        )
 
     @staticmethod
     def normalize(text: str) -> str:
@@ -452,23 +446,32 @@ class CachedReferenceIndex:
         return SupportingTextValidator.normalize_text(text)
 
     @classmethod
-    def fold_ligatures(cls, text: str) -> str:
-        """Expand typographic ligatures a PDF extractor leaves in cached text.
+    def fold_compatibility(cls, text: str) -> str:
+        """Apply NFKC, bridging codepoints that render identically.
 
-        ``normalize_text`` treats ``ﬁ`` (U+FB01) as a single word character, so
-        cached ``amyloid ﬁbrils`` never matches a snippet reading ``amyloid
-        fibrils`` however faithful the transcription. Folding is applied to both
-        sides, so it can only ever bring a correct quote and its mangled cache
-        back into agreement -- it cannot make two genuinely different strings
-        match.
+        The upstream ``normalize_text`` deliberately does *not* do this: NFKC
+        rewrites scientific notation, turning ``10⁶`` into ``106`` and ``H₂O``
+        into ``H2O``, which would make two genuinely different quantities
+        compare equal in the gate. That is the right call for a gate.
+
+        This advisory pass is a different question -- "is our *cached text*
+        mangled?" -- and there NFKC does useful work that nothing else does:
+        a PDF extractor emits ``µ`` (U+00B5 MICRO SIGN) where the publisher set
+        ``μ`` (U+03BC GREEK SMALL LETTER MU), and no amount of re-quoting fixes
+        that. Applied to both sides, so it can only bring a correct quote and
+        its mangled cache back into agreement.
+
+        Typographic ligatures are **not** folded here any more; upstream's
+        ``normalize_text`` handles those on both paths. Note upstream folds
+        ``ﬁ``/``ﬀ``/``Ĳ`` but deliberately preserves ``Æ``/``Œ`` as the distinct
+        letters they are, and this module follows that choice rather than
+        re-diverging from the gate it reports on.
         """
-        for ligature, expansion in LIGATURES.items():
-            text = text.replace(ligature, expansion)
         return unicodedata.normalize("NFKC", text)
 
     @classmethod
     def normalize_relaxed(cls, text: str) -> str:
-        """Normalize for the cache-defect pass: folded ligatures, no word gaps.
+        """Normalize for the cache-defect pass: NFKC-folded, no word gaps.
 
         Dropping whitespace entirely is what tolerates markup-stripped joins
         (``theANAPC7locus``). It is a real loosening, but a narrow one: the
@@ -476,27 +479,26 @@ class CachedReferenceIndex:
         merges word boundaries rather than admitting arbitrary text. Only pairs
         that already failed the strict check are ever tested this way.
         """
-        return cls.normalize(cls.fold_ligatures(text)).replace(" ", "")
+        return cls.normalize(cls.fold_compatibility(text)).replace(" ", "")
 
     def split_snippet(self, snippet: str) -> list[str]:
         """Split a snippet into the parts the validator matches independently.
 
-        Mirrors ``SupportingTextValidator._split_query``, including its
-        ``literal_bracket_patterns`` branch: bracketed content matching a
-        configured pattern is source text the validator keeps, so the audit must
-        keep it too. Under this repo's config that means an all-caps
-        abbreviation (``[APTT]``) or a percent-bearing span (``[28, 62%]``).
-        Without configured patterns both sides strip every ``[...]`` as an
-        editorial note.
+        Delegates to the validator's own public splitter, so this audit and the
+        gate can never disagree about where a ``...`` breaks a quote or which
+        ``[...]`` spans are editorial. This used to be a local reimplementation
+        of the private ``SupportingTextValidator._split_query``; upstream made it
+        public (linkml/linkml-reference-validator#74) precisely so downstream
+        reporting would stop copying it.
+
+        ``literal_bracket_patterns`` come from this repo's
+        ``conf/reference_validator_config.yaml``: bracketed content matching one
+        is source text the validator keeps, so the audit keeps it too. Under the
+        current config that means an all-caps abbreviation (``[APTT]``) or a
+        percent-bearing span (``[28, 62%]``). Without configured patterns both
+        sides strip every ``[...]`` as an editorial note.
         """
-
-        def replace_bracket(match: re.Match[str]) -> str:
-            if self.is_literal_bracket(match.group(1)):
-                return match.group(0)
-            return " "
-
-        without_brackets = re.sub(r"\[(.*?)\]", replace_bracket, snippet)
-        return self._split_parts(without_brackets)
+        return split_supporting_text(snippet, self._literal_bracket_regexes)
 
     def is_literal_bracket(self, content: str) -> bool:
         """True when bracketed ``content`` is source text rather than a gloss.
@@ -552,21 +554,18 @@ class CachedReferenceIndex:
 
     @staticmethod
     def _split_parts(text: str) -> list[str]:
+        """Split on ``...`` only, leaving brackets alone.
+
+        Not :func:`split_supporting_text`: the one caller has already decided
+        which bracketed spans to keep, and the public splitter would strip them
+        again. This is the ellipsis half of that function on its own.
+        """
         parts = re.split(r"\s*\.{2,}\s*", text)
         return [re.sub(r"\s+", " ", part).strip() for part in parts if part.strip()]
 
     def is_skipped(self, reference_id: str) -> bool:
         prefix = reference_id.split(":", 1)[0].upper() if ":" in reference_id else ""
         return bool(prefix) and prefix in self.skip_prefixes
-
-    @staticmethod
-    def _safe_id(reference_id: str) -> str:
-        return (
-            reference_id.replace(":", "_")
-            .replace("/", "_")
-            .replace("?", "_")
-            .replace("=", "_")
-        )
 
     def _build_filename_index(self) -> None:
         by_stem: dict[str, Path] = {}
@@ -591,21 +590,48 @@ class CachedReferenceIndex:
 
     def resolve_cache_path(self, reference_id: str) -> Path | None:
         """Locate the cache file for a reference id, or ``None`` if uncached."""
-        direct = self.cache_dir / f"{self._safe_id(reference_id)}.md"
-        if direct.is_file():
-            return direct
+        stems = cache_stems(reference_id)
+        for stem in stems:
+            direct = self.cache_dir / f"{stem}.md"
+            if direct.is_file():
+                return direct
 
         if self._by_stem is None or self._by_bare_id is None:
             self._build_filename_index()
         assert self._by_stem is not None and self._by_bare_id is not None
 
-        key = self._safe_id(reference_id).casefold()
         # DOI identifiers are case-insensitive in practice and the tracked cache
         # corpus carries mixed-case DOI filenames.
-        match = self._by_stem.get(key)
-        if match is not None:
-            return match
-        return self._by_bare_id.get(key)
+        for stem in stems:
+            match = self._by_stem.get(stem.casefold())
+            if match is not None:
+                return match
+        return self._by_bare_id.get(stems[0].casefold())
+
+    def _read_local_file(self, reference_id: str) -> str | None:
+        """Read a ``file:`` reference from disk, as the validator does.
+
+        Since linkml-reference-validator 0.8.0 a ``file:`` reference is read
+        directly on every run and no longer written to ``references_cache/``
+        (upstream #173): the validator never read those entries back, and the
+        file is often one the project may not redistribute. Reading the file
+        here keeps this audit in agreement with the validator for a reference
+        that has no cache entry. A legacy ``file_*.md`` cache entry, if present,
+        is still used when the source file is missing.
+        """
+        if self._fetcher is None:
+            return None
+        try:
+            fetched = self._fetcher.fetch(reference_id)
+        except Exception as exc:  # missing/unreadable file, or upstream API drift
+            # Advisory counter: degrade to the cache lookup, but say why, so a
+            # "not cached locally" result for a file: reference can be traced.
+            logger.debug("could not read %s from disk: %s", reference_id, exc)
+            return None
+        if fetched is None or not fetched.content:
+            logger.debug("%s read from disk with no text", reference_id)
+            return None
+        return fetched.content
 
     @staticmethod
     def extract_body(text: str) -> str:
@@ -626,7 +652,19 @@ class CachedReferenceIndex:
                 return "\n".join(lines[index + 1 :]).strip()
         return body
 
+    def raw_body(self, reference_id: str) -> str | None:
+        """The cached body exactly as the validator reads it, before normalization.
+
+        For a check that needs characters ``normalize`` deletes, such as the
+        ``+``/``−`` cells of a table row (#16120).
+        """
+        return self._read_body(reference_id)
+
     def _read_body(self, reference_id: str) -> str | None:
+        if reference_id.casefold().startswith("file:"):
+            local = self._read_local_file(reference_id)
+            if local is not None:
+                return local
         if self._fetcher is not None:
             try:
                 cached = self._fetcher._load_from_disk(
@@ -702,6 +740,52 @@ class CachedReferenceIndex:
         content_type = self.content_type(reference_id)
         return content_type is not None and content_type in ABSTRACT_ONLY_CONTENT_TYPES
 
+    def _signed_excerpt_set(self, reference_id: str) -> frozenset[str]:
+        if self.signed_excerpts_dir is None or not self.signed_excerpts_dir.is_dir():
+            return frozenset()
+        if reference_id in self._signed_excerpts:
+            return self._signed_excerpts[reference_id]
+        texts: set[str] = set()
+        for stem in cache_stems(reference_id):
+            found_file = False
+            for ext in (".yaml", ".yml"):
+                candidate = self.signed_excerpts_dir / f"{stem}{ext}"
+                if candidate.is_file():
+                    found_file = True
+                    try:
+                        data = _load_yaml(candidate)
+                    except (OSError, yaml.YAMLError):
+                        data = None
+                    if isinstance(data, dict):
+                        declared_ref = data.get("reference_id")
+                        if declared_ref and (
+                            str(declared_ref).strip().lower()
+                            != reference_id.strip().lower()
+                        ):
+                            break
+                        for item in data.get("excerpts") or []:
+                            if isinstance(item, dict):
+                                val = (
+                                    item.get("text")
+                                    or item.get("snippet")
+                                    or item.get("supporting_text")
+                                )
+                                if isinstance(val, str) and val.strip():
+                                    texts.add(" ".join(val.split()))
+                            elif isinstance(item, str) and item.strip():
+                                texts.add(" ".join(item.split()))
+                    break
+            if found_file:
+                break
+        result = frozenset(texts)
+        self._signed_excerpts[reference_id] = result
+        return result
+
+    def matches_signed_excerpt(self, reference_id: str, snippet: str) -> bool:
+        """True when ``snippet`` exact-matches a verified entry in ``signed_excerpts_dir``."""
+        norm = " ".join(snippet.split())
+        return bool(norm) and norm in self._signed_excerpt_set(reference_id)
+
 
 def boundary_defect(index: CachedReferenceIndex, pair: SnippetPair) -> str | None:
     """Reason a strictly-verified snippet begins or ends inside a word, else ``None``.
@@ -725,6 +809,8 @@ def boundary_defect(index: CachedReferenceIndex, pair: SnippetPair) -> str | Non
     verifications -- which are exactly the #8048 ligature/hyphenation cases that
     the legitimate "begins mid-word" curator notes are about.
     """
+    if index.matches_signed_excerpt(pair.reference_id, pair.snippet):
+        return None
     content = index.normalized_content(pair.reference_id)
     if content is None:
         return None
@@ -772,6 +858,9 @@ def check_pair(
     if index.is_skipped(pair.reference_id):
         return PairOutcome.SKIPPED_PREFIX
 
+    if index.matches_signed_excerpt(pair.reference_id, pair.snippet):
+        return PairOutcome.VERIFIED
+
     content = index.normalized_content(pair.reference_id)
     if content is None:
         return PairOutcome.NOT_CACHED
@@ -801,7 +890,9 @@ def check_pair(
     # neither a misquote nor an incomplete cache, and saying "not found as
     # substring" and stopping sends the curator looking for a paraphrase that
     # does not exist. The fix is a `literal_bracket_patterns` entry in
-    # conf/reference_validator_config.yaml, not a re-quote.
+    # conf/reference_validator_config.yaml, not a re-quote. For a single
+    # snippet an ellipsis over the stripped span also works, and the reason
+    # says so: curators who did not know truncated the quote instead (#9848).
     culprits = index.brackets_explaining_mismatch(pair.snippet, content)
     if culprits:
         spans = (
@@ -817,7 +908,12 @@ def check_pair(
                 f"(note: the snippet matches the cached text exactly once {spans} "
                 f"{verb} kept; bracketed spans are stripped before matching "
                 "unless conf/reference_validator_config.yaml lists a matching "
-                "literal_bracket_patterns entry)"
+                "literal_bracket_patterns entry. To quote across a stripped "
+                "span, replace it with ' ... ': text on either side of a run "
+                "of two or more dots is matched independently, so "
+                "'infection (0.50 [0.31-0.83]), or haematuria' can be written "
+                "'infection (0.50 ... or haematuria'. Bridge only text the "
+                "claim does not depend on)"
             ),
         )
 
@@ -865,6 +961,7 @@ def audit_files(
         cache_dir,
         skip_prefixes,
         load_literal_bracket_patterns(config_path),
+        signed_excerpts_dir=load_signed_excerpts_dir(config_path),
     )
 
     report = AuditReport()

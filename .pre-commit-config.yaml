@@ -7,18 +7,28 @@ repos:
       - id: check-toml
       - id: check-yaml
         exclude: ^mkdocs\.yml$
-      # Generated schema docs are excluded from the whitespace fixers. They are
-      # committed AND verified byte-for-byte against a fresh `just
-      # gen-schema-docs` by the deploy-docs workflow, so a hook that rewrites
-      # them on commit guarantees that check can never pass: LinkML's docgen
-      # emits trailing whitespace ("# Class: Foo "), the fixer strips it, and
-      # the committed copy then differs from anything the generator produces.
-      # Fix the generator, not its output.
+      # Generated schema docs, checksum-addressed hypothesis artifacts and
+      # fetched reference records are excluded from whitespace fixers. The
+      # first two are verified byte-for-byte, so a hook rewrite invalidates
+      # the generated output or its manifest. Fix the generator/provider
+      # output at its source, not the committed copy.
+      #
+      # pages/assets/ is renderer output linked with a ?v=<sha256> of its
+      # exact bytes, so a hook adding a final newline breaks that match.
+      #
+      # references_cache/ records are fetcher output and are not rewritten
+      # once committed (#9963): fix-references-cache trims line-end
+      # whitespace on fresh fetches only. trailing-whitespace rewrote staged
+      # records anyway, and only in part, since it keeps Markdown two-space
+      # breaks, so a record became a file neither writer produces (#16948).
+      # end-of-file-fixer shares the exclusion, so a record written without
+      # a final newline (#11344) also stays as fetched; that is for the
+      # fetcher to fix, not the committed copy.
       - id: end-of-file-fixer
-        exclude: &generated_docs ^(docs/schema|elements)/
+        exclude: &generated_or_immutable ^(docs/schema|elements|pages/assets|references_cache|kb/hypotheses/.+_artifacts)/
       - id: trailing-whitespace
         args: [--markdown-linebreak-ext=md]
-        exclude: *generated_docs
+        exclude: *generated_or_immutable
 
   - repo: https://github.com/adrienverge/yamllint.git
     rev: v1.37.0
@@ -31,7 +41,9 @@ repos:
     hooks:
       - id: yamlfix
         name: yamlfix (curation yaml)
+        entry: python scripts/yamlfix_safe.py
         args: [-c, .yamlfix.toml]
+        additional_dependencies: [PyYAML==6.0.2]
         files: ^kb/(disorders|modules)/.+\.ya?ml$
 
   - repo: https://github.com/codespell-project/codespell
@@ -39,18 +51,22 @@ repos:
     hooks:
       - id: codespell
         args: [--ignore-words=.codespell-ignore-words.txt]
+        # Provider output: verbatim source quotes (typos included) and base64 assets.
+        exclude: ^(kb/hypotheses/.+_artifacts/|experiments/biomni_lead_exploration/[^/]+/reports/|analyses/single_cell_openscientist/(results|inputs)/)
         additional_dependencies:
           - tomli
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    # Ruff version.
-    rev: v0.11.3
+    # Ruff version. Must match [tool.ruff] required-version in pyproject.toml.
+    rev: v0.17.5
     hooks:
       # Run the linter.
       - id: ruff
         args: [--fix, --exit-non-zero-on-fix]
+        exclude: &immutable_hypothesis_artifacts ^(kb/hypotheses/.+_artifacts/|analyses/single_cell_openscientist/results/)
       # Run the formatter.
       - id: ruff-format
+        exclude: *immutable_hypothesis_artifacts
 
   - repo: https://github.com/astral-sh/uv-pre-commit
     # uv version.

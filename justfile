@@ -113,15 +113,78 @@ test-code: _test-schema _test-python-code _test-examples test-search test-extens
 [group('model development')]
 test-schema: _test-schema
 
+# Extra arguments go to pytest, e.g. `just test-python-code -n 4` (CI).
 # Python code/logic tests, excluding the whole-KB `kb_data` sweep.
 [group('model development')]
-test-python-code: _test-python-code
+test-python-code *args: (_test-python-code args)
+
+# Validate a gene-classification collection (kb/gene_classifications/*.yaml).
+[group('data validation')]
+validate-gene-classifications:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  for f in kb/gene_classifications/*.yaml; do
+    echo "Validating $f"
+    uv run linkml-validate --schema src/dismech/schema/dismech.yaml \
+      --target-class GeneClassificationCollection "$f"
+  done
+
+# Regenerate the Gene Table of Neuromuscular Disorders gene classification.
+# Scrapes musclegenetable.fr and HGNC; never hand-edit the output.
+[group('data ingest')]
+fetch-nmd-gene-table:
+  uv run python scripts/fetch_nmd_gene_table.py
 
 # Validate a provider-by-assessor hypothesis report review sidecar.
 [group('data validation')]
 validate-hypothesis-assessment file:
   uv run linkml-validate --schema src/dismech/schema/hypothesis_assessment.yaml --target-class HypothesisAssessment {{file}}
   uv run python -m dismech.hypothesis_assessment {{file}}
+
+# Validate every provider-by-assessor hypothesis report review sidecar.
+[group('data validation')]
+validate-hypothesis-assessment-all:
+  #!/usr/bin/env bash
+  set -e
+  files=()
+  while IFS= read -r file; do
+    files+=("$file")
+  done < <(find kb/hypotheses -type f -path '*/assessments/*-assessment-by-*.yaml' | sort)
+  if [ ${#files[@]} -eq 0 ]; then
+    echo "No hypothesis assessment YAML files found."
+    exit 0
+  fi
+  printf 'Validating %s hypothesis assessment file(s).\n' "${#files[@]}"
+  uv run linkml-validate --schema src/dismech/schema/hypothesis_assessment.yaml --target-class HypothesisAssessment "${files[@]}"
+  uv run python -m dismech.hypothesis_assessment "${files[@]}"
+
+# Validate the authoritative reconciliation of assessed provider reports.
+[group('data validation')]
+validate-hypothesis-reconciliation file:
+  uv run linkml-validate --schema src/dismech/schema/hypothesis_reconciliation.yaml --target-class HypothesisReconciliation {{file}}
+  uv run python -m dismech.hypothesis_reconciliation {{file}}
+
+# Validate every hypothesis-local cross-provider reconciliation.
+[group('data validation')]
+validate-hypothesis-reconciliation-all:
+  #!/usr/bin/env bash
+  set -e
+  files=()
+  while IFS= read -r file; do
+    files+=("$file")
+  done < <(find kb/hypotheses -type f -name reconciliation.yaml | sort)
+  if [ ${#files[@]} -eq 0 ]; then
+    echo "No hypothesis reconciliation YAML files found."
+    exit 0
+  fi
+  printf 'Validating %s hypothesis reconciliation file(s).\n' "${#files[@]}"
+  uv run linkml-validate --schema src/dismech/schema/hypothesis_reconciliation.yaml --target-class HypothesisReconciliation "${files[@]}"
+  uv run python -m dismech.hypothesis_reconciliation "${files[@]}"
+
+# Hard-gate a canonical computational hypothesis-analysis run bundle.
+[group('data validation')]
+validate-hypothesis-analysis-run report artifact_dir:
+  uv run python -m dismech.hypothesis_analysis_run "$1" "$2"
 
 # LinkML valid/invalid example round-trip tests.
 [group('model development')]
@@ -144,9 +207,9 @@ lint:
 # randomisation: two runs of this recipe on the same input emit e.g.
 #   "[Any] or [FrequencyQuantity] or [FrequencyEnum]"
 #   "[FrequencyEnum] or [FrequencyQuantity] or [Any]"
-# and ~129 of the generated files churn. elements/ is committed and CI requires
-# a fresh render to match it byte for byte, so without a fixed seed that check
-# can never pass. See the note on gen-schema-docs in project.justfile.
+# and ~129 of the generated files churn. elements/ is committed (by the
+# generate-pages workflow), so without a fixed seed every regeneration produces
+# a spurious diff. See the note on gen-schema-docs in project.justfile.
 [group('model development')]
 gen-doc: _gen-yaml
   PYTHONHASHSEED=0 uv run gen-doc --subfolder-type-separation {{gen_doc_args}} -d {{docdir}} {{source_schema_path}}
@@ -235,9 +298,13 @@ _update-linkml:
 _test-schema:
   uv run gen-project {{config_yaml}} -d tmp {{source_schema_path}}
 
+# Serial by default. xdist works (the lane passes under `-n 4`), but each
+# worker holds its own parse of the KB, ~2 GB apiece: 4 workers peaked at
+# 8.2 GB, so `-n auto` on a many-core laptop can exhaust memory. CI passes an
+# explicit worker count sized to its 4-vCPU, 16 GB runner.
 # Run the fast Python unit tests (excludes the whole-KB `kb_data` sweep)
-_test-python-code: gen-python
-  uv run python -m pytest -m "not kb_data"
+_test-python-code *args: gen-python
+  uv run python -m pytest -m "not kb_data and not oak_db" {{args}}
 
 # Run the whole-KB schema-conformance sweep (`kb_data`), parallelized with xdist
 _test-python-kb: gen-python
@@ -257,17 +324,17 @@ _test-examples: _ensure_examples_output
 
 # Generate merged model
 #
-# The merged schema is copied into elements/ and committed, so two wall-clock
-# stamps LinkML writes unconditionally (it honours neither --no-metadata nor
-# SOURCE_DATE_EPOCH) would otherwise make a fresh render differ from the
-# committed copy. Both are pinned to the same constant the MkDocs build uses:
+# The merged schema is copied into elements/, which the generate-pages
+# workflow commits, so two wall-clock stamps LinkML writes unconditionally (it
+# honours neither --no-metadata nor SOURCE_DATE_EPOCH) would otherwise make
+# every regeneration differ from the committed copy. Both are pinned to the
+# same constant the MkDocs build uses:
 #
 #   generation_date  — when gen-yaml ran. Differs on every run.
 #   source_file_date — the **mtime of the source schema file**. This one is
 #     nastier: it is stable on a working copy, so it looks fine locally, but a
 #     fresh `git clone` sets mtimes to checkout time — so it differs on every
-#     CI run, and between CI and any developer machine. It is what kept
-#     deploy-docs red after the first four fixes landed (#8025).
+#     CI run, and between CI and any developer machine (#8025).
 #
 # `source_file_size` is content-derived and needs no pinning. Both stamps
 # record provenance git already records more accurately.

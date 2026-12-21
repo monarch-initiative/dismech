@@ -114,25 +114,53 @@ classDiagram
 | `evidence[]` | `Statement.has_evidence_lines[]` | one line per evidence item — each snippet is its own interpretation |
 | `evidence[].evidence_source` | `EvidenceLine.evidence_type` | `HUMAN_CLINICAL`, `MODEL_ORGANISM`, … |
 | `evidence[].supports` | `EvidenceLine.direction_of_evidence_provided` | see mapping below |
+| `evidence[].directness` | `EvidenceLine.dismech_directness` | dismech-native; SEPIO has no directness slot |
 | `evidence[].snippet` | `DataItem.value`, with `data_type: TextSpan` | the actual evidence |
 | `evidence[].reference` | `Document.id` via `DataItem.reported_in` | |
 | `evidence[].reference_title` | `Document.title` | |
 | `evidence[].explanation` | `EvidenceLine.description` | SEPIO has no dedicated rationale slot; a `rationale` field would be a natural addition |
 | `evidence[].supports` | `EvidenceLine.dismech_supports` | the raw enum value, kept verbatim — see below |
 | — | `Document.document_type` | not in dismech; inferred from the reference prefix |
+| the KGX edge's `qualifiers` | `Statement.qualifiers` | carried across verbatim, so the sidecar does not restate a bare triple — see below |
 
-`EvidenceItemSupportEnum` is mostly a direction-of-support enum and passes
-through unchanged; the two exceptions are `WRONG_STATEMENT` → `REFUTE` (a
-factually wrong claim disputes the assertion) and `NO_EVIDENCE` → `NEUTRAL` (the
-reference is silent on the claim, which is not a direction).
+`Statement.qualifiers` carries the KGX association's qualifier list through
+unchanged. This matters most for the modifier qualifier on an
+environmental-exposure statement: the subject is the ECTO exposure term itself
+(`exposure to folic acid`), so a deficiency entry whose qualifier was dropped
+would assert the opposite of what was curated — that exposure to folate
+contributes to anencephaly, rather than that lack of it does (#8468). The
+Disease→process statements carry their modifier qualifiers by the same route.
+See [KGX Export](kgx-export.md) for the CURIE vocabulary these use.
 
-Both exceptions are lossy — the schema deliberately separates "contradicts the
-claim" (`REFUTE`) from "the claim is factually wrong" (`WRONG_STATEMENT`), and
-the SEPIO direction cannot express that. Since the whole point of the sidecar is
-to stop flattening evidence, the raw value is carried through unchanged on
-`EvidenceLine.dismech_supports`, so the mapping round-trips: consumers that only
-want a direction read `direction_of_evidence_provided`, and consumers that need
-the dismech distinction read `dismech_supports`.
+`causal_link_type` is emitted here as `dismech:CausalLinkTypeEnum#DIRECT` and
+friends, for the same reason: `qualifiers` is typed `range: ontology class`, so a
+bare `DIRECT` is not a legal entry.
+
+Since the issue #7439 narrowing, `EvidenceItemSupportEnum` is a pure direction
+enum, so `SUPPORT` and `REFUTE` pass straight through to SEPIO's `supports` and
+`disputes`.
+
+`NO_EVIDENCE` is the one value with no SEPIO counterpart, and it is deliberately
+**not** mapped. SEPIO's third direction, `neutral`, means the evidence bears on
+the claim without favouring either side; `NO_EVIDENCE` means the cited reference
+does not bear on the claim at all. Those are different assertions, so such a line
+gets no `direction_of_evidence_provided` at all rather than a `NEUTRAL` that
+states something the curator did not.
+
+The raw enum value is still carried on `EvidenceLine.dismech_supports`, which is
+what makes that omission safe: consumers wanting a SEPIO direction read
+`direction_of_evidence_provided`, and consumers needing the dismech value —
+`NO_EVIDENCE` included — read `dismech_supports`. `dismech_directness` carries
+`directness` the same way, since SEPIO has no slot for it.
+
+!!! note "This section previously described two lossy mappings"
+
+    Before #7439 it read `WRONG_STATEMENT` → `REFUTE` and `NO_EVIDENCE` →
+    `NEUTRAL`. `WRONG_STATEMENT` no longer exists, and the `NEUTRAL` mapping was
+    a genuine bug fixed by that PR — it asserted that a silent reference bore on
+    the claim. `dismech_supports` was originally added to round-trip the
+    `WRONG_STATEMENT`/`REFUTE` collapse; it is retained because `NO_EVIDENCE`
+    now needs it.
 
 `document_type` is inferred from the reference CURIE prefix: `PMID:`/`DOI:` →
 `PRIMARY_LITERATURE`, `PPR:` → `PREPRINT`, `clinicaltrials:` →
@@ -163,17 +191,23 @@ at all gets no statement: SEPIO's `Statement.hasEvidenceLine` is `1..m`, and a
 statement with zero evidence lines would assert nothing that the KGX edge does
 not already say.
 
-**Plus two kinds of assertion that have no KGX edge at all:**
+**Plus the mechanism layer, built from the record rather than from a KGX edge:**
 
 1. **Pathophysiology node assertions** — *disease `has_pathophysiology` node*.
-   The KGX export has no edge for the node itself; it can only re-attach the
-   node's evidence to the node's ontology-bound children (cell types,
-   biological processes, …) as indirect supporting text. Those child statements
+   The KGX export also re-attaches the node's evidence to the node's
+   ontology-bound children (cell types, biological processes, …) as indirect
+   supporting text. Those child statements
    carry `evidence_inherited_from`, pointing at the id of the node statement
    that actually owns the evidence — which is what the KGX export flags with its
    `[INDIRECT EVIDENCE]` prefix, but resolvable.
-2. **Causal (`downstream`) edges between pathophysiology nodes**, which the KGX
-   export drops entirely.
+2. **Causal (`downstream`) edges between pathophysiology nodes.**
+
+Both now have KGX edges too (`biolink:disease_has_basis_in` and
+`biolink:causes`; see [KGX Export](kgx-export.md#the-causal-graph-2101)), which
+carry the same ids as these statements, so they join on `id` like any other.
+They are still built here rather than from the edge, because the statement
+carries the hypothesis groups and the dismech predicates. A `downstream`
+statement whose target resolves to nothing has no KGX edge.
 
 Because pathophysiology nodes are free-text mechanism names with no ontology
 term, they get a local identifier of the form

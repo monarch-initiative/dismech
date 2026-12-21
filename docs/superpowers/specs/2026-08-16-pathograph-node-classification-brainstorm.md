@@ -1,25 +1,30 @@
 ---
 title: A Simple Tree for Pathograph Node Classification
-status: BRAINSTORM
+status: ENACTED
 description: >-
-  Proposes a `node_class` vocabulary for pathophysiology nodes ordered as a
-  causal cascade: genomic -> environmental -> molecular activity -> molecular
+  A `node_class` vocabulary for pathophysiology nodes ordered as a causal
+  cascade: genomic -> environmental -> molecular activity -> molecular
   substance -> pathway -> cellular -> tissue/organ -> systemic -> outcome, plus
   a DISPOSITION tier and cross-cutting classes (compensation, intervention
-  point). Validated against every pathophysiology node in the KB; replaces the
-  improvised 55-value free-text `role` vocabulary.
+  point). Validated against every pathophysiology node in the KB. Since tree
+  v1.0 (2026-11-04) its classes are the values of the optional
+  `Pathophysiology.node_class` slot.
 tags: [SCHEMA_EVOLUTION, PATHOGRAPH, PATHOPHYSIOLOGY, BRAINSTORM]
 ---
 
 # A Simple Tree for Pathograph Node Classification
 
-**Status: brainstorm.** One slot, one flat enum, values ordered as a cascade.
+**Status: v1.0 enacted (2026-11-04).** One slot, one flat enum, values ordered
+as a cascade: the tree's classes are the values of the optional `node_class`
+slot (see *Tree v1.0 and the `node_class` slot* below). The leaf column for the
+seed table, the modifier axis, and deriving the seed table from the definitions
+are still open.
 
 ## The tree
 
 The authoritative tree is
-[`pathograph_node_classes.txt`](../pathograph_node_classes.txt), which carries
-the glosses and ~1,600 worked `<node name> [Disease]` examples. Reproduced here
+[`kb/node_classes/pathograph_node_classes.txt`](../../../kb/node_classes/pathograph_node_classes.txt), which carries
+the glosses and ~2,200 worked `[Disease] <node name>` examples. Reproduced here
 is only its top level, which is what the proposal actually is; do not treat this
 copy as the tree, and regenerate it rather than editing it:
 
@@ -37,13 +42,15 @@ just node-classes --format summary
                                receptor / adaptor activity; structural-protein activity
  4. MOLECULAR SUBSTANCE EFFECT metabolite accumulation; metabolite depletion;
                                protein misfolding / aggregation; protein abundance loss;
-                               post-translational modification state
+                               protein abundance excess; post-translational
+                               modification state
  5. PATHWAY EFFECT             signalling reduced / failed; signalling increased;
                                metabolic flux block
  6. CELLULAR EFFECT            cell death; differentiation / identity; metaplasia; haemolysis;
                                proliferation / expansion; senescence; cell activation;
                                organelle dysfunction; morphogenesis, migration and positioning;
-                               protein trafficking and localization
+                               protein trafficking and localization; cellular function
+                               disturbance
  7. TISSUE / ORGAN EFFECT      inflammation; fibrosis / remodelling; pathological structure
                                formed; degeneration / atrophy; developmental malformation;
                                barrier failure; injury; circulatory disturbance; mechanical
@@ -142,7 +149,7 @@ silencing, transcriptional regulation.
 
 ## The GO seed table
 
-[`pathograph_node_class_go_seed.tsv`](../pathograph_node_class_go_seed.tsv)
+[`kb/node_classes/pathograph_node_class_go_seed.tsv`](../../../kb/node_classes/pathograph_node_class_go_seed.tsv)
 hand-classifies **640 GO BP terms** into the nine classes, with a `confidence`
 column so genuinely ambiguous terms (`inflammatory response`, `nervous system
 development`) are marked `LOW` and suggest rather than seed.
@@ -244,9 +251,10 @@ equally trustworthy:
 
 | # | rule | class | confidence | fires on |
 |---|---|---|---|---:|
+| 0 | curated `node_class` (since v1.0) | its tier | CURATED | — |
 | 1 | one HIGH seeded GO BP class | that class | HIGH | 51.2% |
 | 2 | >1 HIGH seeded GO BP class | `CONFLICT` | — | 6.2% |
-| 3 | GO MF present | ACTIVITY | HIGH | 3.2% |
+| 3 | GO MF present | ACTIVITY | MEDIUM (HIGH until 2026-11) | 3.2% |
 | 4 | CHEBI present | SUBSTANCE | MEDIUM | 1.8% |
 | 5 | gene present | GENOMIC | **LOW** | 5.5% |
 | 6 | UBERON without CL | TISSUE | **LOW** | 5.0% |
@@ -312,10 +320,12 @@ same pass, and expect the number to get worse before it gets better.
   a consequence of note 3e in the tree file -- patient-level outcomes are
   curated in `phenotypes:`, not `pathophysiology:` -- but it is invisible from
   the rule table, which reads as though every class is reachable. `ENVIRONMENTAL`
-  and `DISPOSITION` are unseeded for the same reason.
+  and `DISPOSITION` are unseeded for the same reason. Since v1.0 a curated
+  `node_class` (rule 0) is the one route to all three.
 - **`MEDIUM` never appears in the seed table** (574 HIGH, 66 LOW), even though
-  the CHEBI rule emits it. The three-level confidence scale is really two levels
-  in the seeded path, and the gate that matters is HIGH vs not-HIGH.
+  the CHEBI rule and, since 2026-11, the GO MF rule emit it. The three-level
+  confidence scale is really two levels in the seeded path, and the gate that
+  matters is HIGH vs not-HIGH.
 
 ## Conformance edges are an independent check on the classes
 
@@ -344,6 +354,34 @@ and every row is derived from the pair list `--format conformance` prints:
 ```bash
 just node-class-scan --format conformance-gates
 ```
+
+**Recalibrated 2026-11-04: GO MF is MEDIUM.** The table above was measured when
+GO MF terms sat on about 3% of nodes. Once about 3,000 nodes carried one, the
+both-sides-HIGH mismatch had risen to 13.8% (251/1,816) while the BP-only row
+stayed at 7.4%: the whole rise came from pairs the MF rule decided, which
+disagreed 133 times in 232. Most are lesion nodes bound to the wild-type
+activity of their gene (*Germline PTEN Loss of Function*, carrying the PTEN
+phosphatase activity) conforming to a module node that the seed table files as
+CELLULAR. The HIGH rating had rested on 91% of MF-bearing nodes carrying the
+curator's MOLECULAR scale tag, which cannot separate ACTIVITY from GENOMIC; the
+conformance check can, and the rule failed it. The gate table now files each
+pair under its weaker side. At the time of the change:
+
+| pairs, by weaker side | mismatch |
+|---|---:|
+| both sides curated (`node_class`) | — (0/0) |
+| HIGH (seeded GO BP) | **7.4%** (125/1,694) |
+| MEDIUM (GO MF or CHEBI) | **59.2%** (154/260) |
+| LOW (gene, UBERON or CL) | 39.2% (317/809) |
+| all pairs | 21.6% (596/2,763) |
+
+Two module nodes show that both sides of a mismatched pair can be wrong:
+`germline_two_hit_tumor_predisposition#Constitutional First-Hit Tumor
+Suppressor Inactivation` is a lesion node, but its only GO term is *negative
+regulation of cell population proliferation*, seeded CELLULAR. Classifying a
+node's `genetic_context` as GENOMIC before any term rule was tried and made the
+HIGH row worse (11.7%), because module nodes carry no `genetic_context` and only
+the disorder side moved.
 
 The gene/CL/UBERON fallbacks more than quadruple the disagreement rate. They are
 useful for coverage and useless for adjudication, so `--format conformance`
@@ -530,6 +568,238 @@ bacterial GO terms fall outside the top-200 seed table. That is a seed-coverage
 gap, and an argument for extending the table to 500 terms before leaning on
 module shape.
 
+## The tree's grammar, and which classes have logical definitions
+
+The tree is curated content (`kb/node_classes/`), and its text form is a
+grammar rather than a convention. Every line is classified by its **first
+non-space character**, so a line's kind never depends on invisible spacing --
+the earlier form separated a node name from its `[Disease]` with "two or more
+spaces", which is exactly the kind of thing a hand edit breaks:
+
+| first character | line kind | example |
+|---|---|---|
+| `#` | comment | `# ---- NOTES FROM BUILDING THIS` |
+| `[` | worked example: `[Disease_Entry] Node name` | `[Fanconi_Anemia] Genomic Instability` |
+| `:` | attribute of the enclosing class or example | `:split ACTIVITY = the enzyme` |
+| `=` | the class's logical definition | `= biological_processes some GO:0008219 'cell death'` |
+| anything else | a class, with an optional ` -- gloss` | `cell death -- the cell is lost` |
+
+`just node-classes` checks the grammar, `--verify-kb` resolves every example,
+`--format text` renders the tree back to its own bytes (a test enforces it),
+and the YAML/JSON forms are the migration path when the design settles.
+
+### Logical definitions: 46 classes, 42 of the 86 leaves
+
+A definition is a **sufficient condition** over the ontology-bound slots a node
+already carries -- `slot some TERM ['label'] [modifier V|W]`, joined by `and`
+and `or`, where `some TERM` closes over `is_a` and `modifier` pins the same
+descriptor's `ModifierEnum` value. Three shapes cover everything written so far:
+
+| shape | example |
+|---|---|
+| intrinsic: one term names the leaf | `senescence = biological_processes some GO:0090398 'cellular senescence'` |
+| polar: a family plus the curated direction | `signalling increased = biological_processes some GO:0007165 'signal transduction' modifier INCREASED` |
+| tier-level: slot presence | `MOLECULAR ACTIVITY EFFECT = molecular_functions some GO`; `metabolite accumulation = chemical_entities some CHEBI modifier INCREASED` |
+
+Which classes carry none is the informative part. **DISPOSITION, OUTCOME,
+COMPENSATION, INTERVENTION POINT, DEBUNDLE TARGETS and STILL UNPLACED carry no
+definition** (a test keeps it that way): each is a curatorial judgement that no
+term on the node can decide. Within the cascade, `pathogenic sequence variant`,
+`dosage`, `structural variant`, `pathological structure formed`,
+`degeneration / atrophy`, `mechanical obstruction`, `material deposition`,
+`organ failure` and the `infectious agent` / `pathogen spread` pair are also
+undefined -- the first three because a gene annotation cannot say which kind of
+lesion it is, the last pair because both sides use the same `symbiont entry into
+host` GO terms and the agent/host distinction the tree draws is not one GO draws.
+
+```bash
+just node-classes --check-definitions            # labels vs cache/<prefix>/terms.csv (offline)
+just node-classes --check-definitions --online   # labels vs the ontology (OLS)
+just node-classes --evaluate                     # each definition vs its examples and the KB
+```
+
+### What the evaluation says
+
+`--evaluate` runs every definition over its own worked examples (does it
+capture what the curator meant?), over the whole KB (how many nodes would it
+classify?), and reports **cross-hits**: examples of *other* classes it also
+captures. Regenerate rather than quote; the headline at the time of writing:
+
+| | |
+|---|---:|
+| examples under defined classes | 899 |
+| of which carry any GO / CHEBI / CC / ECTO term | 753 |
+| satisfied by their own class's definition | **384 (43%)** |
+
+So the gap is not grounding: 84% of those examples carry a usable term, and
+the definitions are narrow on purpose. Recall runs from 76% (`cell death`) down
+to 13-18% for leaves whose examples are grounded in a cell type and a site
+rather than a process (`barrier failure`, `haematological deficit`,
+`autoimmune response`, `receptor / adaptor activity`). Those are honest floors
+for a term-based definition, not targets to hit by loosening it.
+
+The cross-hits are the debundle detector in a new form, and three of them are
+findings about the *tree*:
+
+- `cell death` captures **12** `degeneration / atrophy` examples. The tree
+  separates the cellular event from the tissue-level loss; the curated GO
+  terms do not, because a degenerating neuron carries `neuron apoptotic
+  process` either way. Whether that boundary belongs in the tree or in a
+  `locations` qualifier is the open question the numbers pose.
+- `functional disturbance` captures **7** `channel conductance` examples --
+  channel nodes are curated with the ion-transport process, not the channel
+  activity, so at the term level a broken channel and an excitability disorder
+  look alike.
+- `organelle dysfunction`, defined partly by `cellular_components some
+  organelle`, captures 7 `catalytic activity` and 7 `metabolite accumulation`
+  examples: a mitochondrial enzyme deficiency names the mitochondrion. That is
+  the same MF-vs-BP discrimination problem the scanner already records as
+  unsolved, seen from the other side.
+
+Because a definition is sufficient rather than necessary, the seed table is not
+yet redundant: `just node-class-scan` still classifies from the 640 hand-labelled
+GO terms, and the definitions are the check on the tree, not yet the classifier.
+Turning them into the classifier means deriving the seed rows from the
+definitions and measuring what is lost, which is the natural next step.
+
+## Migrating `role`: what the edges already say
+
+The first version of this document found `role` -- a free-text `string` slot with
+no enum -- carrying 55 distinct values that answer at least four different
+questions, and predicted from a cross-tab against graph topology that most of it
+was re-typing what the edges already say. That prediction is now a tool rather
+than a table:
+
+```bash
+just node-role-audit                    # sizes the residue
+just node-role-audit --format casing    # spellings that collapse into one value
+just node-role-audit --format crosstab  # role x computed position
+just node-role-audit --format residue   # the per-node worklist
+just node-role-audit --format tsv       # everything, one row per tagged node
+```
+
+`src/dismech/node_role_audit.py` maps every normalised value to the **facet it
+is answering** and checks the two facets that are computable against the graph.
+Regenerate the numbers below rather than quoting them. They are a snapshot
+taken at `b5539d4` (2026-09-05), before this branch merged `main`: the slot
+had grown from 2,322 tagged nodes to 4,334 (25.3% of 17,146) since the first
+census, and 87 raw spellings collapsed to 69 values -- eleven of them,
+`trigger`, `modifier` and `consequence` included, spelled two or three ways.
+On the merged head ten days later the same run reports 4,776 tagged nodes,
+91 spellings collapsing to 72, and the verdict shares within a point of the
+figures below; a figure that has moved is the KB growing, not a regression.
+
+That later run also shows an `UNMAPPED` tail the facet table below does not
+have a row for: three values that arrived from `main` and that `ROLE_FACETS`
+does not cover (`parallel_branch`, and the pair
+`observed_` / `proposed_tissue_effector_with_unresolved_upstream_attribution`,
+both of which read as `EPISTEMIC`). The tool files them as their own verdict
+and lists them under "unmapped tail values" rather than guessing a facet. The
+`role` vocabulary is still live, so that tail is expected to keep appearing;
+it is a worklist for `ROLE_FACETS`, not a defect in the census.
+
+| facet | what the value claims | checked against | roles | nodes |
+|---|---|---|---:|---:|
+| `POSITION` | where the node sits in the chain (`trigger`, `mediator`, `consequence` …) | `downstream` in/out-degree | 33 | 3,943 |
+| `INTERFACE` | something outside the chain touches it (`therapeutic_vulnerability`, `biomarker`) | `target_mechanisms`, `readouts` … | 2 | 114 |
+| `DISPOSITION` | a standing susceptibility or modifier | -- (the tree's DISPOSITION class) | 9 | 81 |
+| `RESISTANCE` | therapy escape, immune evasion, virulence | -- (domain content) | 6 | 63 |
+| `NODE_CLASS` | what kind of thing it is (`mechanism`, `driver`, `organ_dysfunction`) | -- (the tree's job) | 11 | 124 |
+| `COMPENSATION` | the body pushing back (`protective`, `host_defense`) | -- (the tree's ALSO CLASSES) | 3 | 4 |
+| `EPISTEMIC` | how sure we are (`provisional_effector`, `disputed_branch`) | `mechanism_confidence` | 5 | 5 |
+
+### Nine tenths of `role` is recoverable from the edges
+
+| verdict | nodes | |
+|---|---:|---|
+| `DERIVED` -- the edges say what the role says | 3,903 | **90.1%** |
+| `CONTRADICTED` -- a checkable claim the edges refute | 154 | 3.6% |
+| `CURATED` -- a kind-of-thing claim nothing can check | 277 | 6.4% |
+
+So the answer to "how much is left over" is **431 nodes, 9.9% of the tagged
+set**, and it splits into two different jobs. The 277 `CURATED` nodes are
+`role` doing the node-class tree's work with a 30-value improvised vocabulary --
+`modifier` (60), `mechanism` (59), `driver` (48), `adaptive_escape` (35),
+`intrinsic_resistance` (16) -- and migrate to a leaf, not to another slot. The
+154 `CONTRADICTED` nodes are a curation worklist: a node whose own edges disagree
+with its tag is either mis-tagged or mis-wired.
+
+The cross-tab that motivated the migration has sharpened rather than moved:
+
+| role | n | source | interior | sink | isolated |
+|---|---:|---:|---:|---:|---:|
+| trigger | 887 | **93%** | 7% | 0% | 0% |
+| mediator | 160 | 1% | **98%** | 1% | 0% |
+| intermediate | 116 | 0% | **100%** | 0% | 0% |
+| central_effector | 743 | 2% | **97%** | 1% | 0% |
+| amplifier | 366 | 4% | **95%** | 1% | 0% |
+| effector | 687 | 1% | 85% | 13% | 0% |
+| consequence | 768 | 0% | 40% | **59%** | 0% |
+| outcome | 150 | 0% | 40% | **60%** | 0% |
+| therapeutic_vulnerability | 109 | 23% | 21% | 18% | **38%** |
+| modifier | 60 | 43% | 35% | 17% | 5% |
+
+Two decisions in the checker are worth recording, because both were made to
+avoid manufacturing disagreement:
+
+- **A phenotype target counts as an out-edge.** The earlier cross-tab restricted
+  topology to the pathophysiology subgraph, which filed a trigger whose only
+  downstream is a phenotype as *isolated*. It is a source. Counting phenotype
+  exits moved 108 nodes from `CONTRADICTED` to `DERIVED`.
+- **Downstream roles accept `INTERIOR` as well as `SINK`.** `consequence` and
+  `outcome` split 40/60 between the two and the first census already showed them
+  indistinguishable from each other; the claim they make is "caused by something
+  upstream", which either position satisfies. `effector` is treated the same way:
+  the 92 sink effectors are terminal effectors (a glial scar, an acquired
+  resistance state) with nothing pathophysiological left to point at. The hub
+  roles -- `mediator`, `amplifier`, `central_effector`, `intermediate` -- still
+  require `INTERIOR`, because each claims something on both sides.
+
+### What the contradictions are
+
+- **60 interior triggers** -- *Sustained Elevation of Circulating Serum Amyloid
+  A* [AA_Amyloidosis], *Clonal Adrenocortical Proliferation*
+  [Adrenal_Cortex_Adenoma] -- each has an upstream pathophysiology node feeding
+  it. Either the tag means "the first step that matters" rather than "the first
+  step", or the upstream node is the real trigger. That is a curation question,
+  and it is the largest single item on the worklist.
+- **26 `therapeutic_vulnerability` nodes with no treatment edge -- 24 of them
+  in `kb/modules/`.** These are the *key treatment targets of drug-mechanism
+  modules* (`antisense_oligonucleotide_therapy`,
+  `bacterial_cell_wall_synthesis_inhibition`, `fungal_ergosterol_synthesis_inhibition` …),
+  where the targeting edge lives in the conforming disorders' `treatments`
+  rather than in the module file -- so the claim is true and the module file
+  cannot show it. The audit is per-file and does not follow `conforms_to`
+  backwards; that is the one systematic blind spot in the check, and it is
+  confined to module nodes. Only two disorder nodes are named as
+  vulnerabilities that no treatment in their entry targets.
+- **28 hub roles at a source** (16 `amplifier`, 12 `central_effector`) -- an
+  amplifier with nothing upstream to amplify is a naming problem or a missing
+  edge, and either way the tag is doing no work.
+- **40 assorted** make up the rest of the 154: 5 `biomarker` nodes with no
+  readout edge, and small counts of other position roles at the wrong end of
+  their chain (`effector`, `consequence`, `upstream_effector`, `mediator`),
+  none frequent enough to be a pattern on its own.
+
+### What is not derivable, and is worth keeping
+
+Position is free, but *which* interior role a node carries is not.
+`mediator` (passes the signal through), `amplifier` (increases its magnitude)
+and `central_effector` (the convergence hub the disease turns on) are 95-98%
+interior and topology cannot tell them apart. **1,227 derived nodes carry one
+of those three**, and that distinction -- a curatorial judgement about causal
+*function* -- is the only part of `role` the first census argued deserves a
+curated slot. `intermediate` (116 nodes, 100% interior) is deliberately not
+counted with them: it claims nothing beyond the position itself, so it is
+fully derived rather than a residue. Everything else the slot holds is either the edges (compute it)
+or the node-class tree (migrate it to a leaf).
+
+`therapeutic_vulnerability` confirms the other half of that argument from the
+opposite direction: 41 of its 109 nodes are isolated in the pathophysiology
+graph and exist only as `target_mechanisms` targets. They are not
+causal-position claims. They are interface claims wearing `role`'s clothes, and
+the graph already knows about every one of the 83 that a treatment names.
+
 ## Comparison with MPATH and NCI Thesaurus
 
 Both are prior art for "kinds of pathology" and both were checked against the
@@ -620,35 +890,102 @@ absence from our tree is correct, not an oversight.
 
 - **8 tiers or 6?** Tiers 3/4 (molecular vs pathway) and 7/8 (systemic vs
   outcome) are the two joins most likely to be argued about. Cheap to test.
-- **Does this replace `biological_scale` or sit beside it?** Tiers 3-7 are
-  close to a refinement of MOLECULAR/CELLULAR/TISSUE/ORGANISM. Two slots saying
-  nearly the same thing would be worse than either alone — most likely
-  `node_class` supersedes `biological_scale` and the 3,704 existing values
-  migrate mechanically.
-- **Adoption.** `biological_scale` sits at 30.1% after being added. But the
-  ontology-seeding result above changes the arithmetic: seed from the term
-  vocabulary (a few hundred terms) rather than from the 30% of nodes already
-  hand-tagged, and coverage is bounded by grounding coverage (69% carry a GO BP
-  term) instead of by curator throughput.
+- **Does this replace `biological_scale` or sit beside it?** *Settled
+  2026-11-04: beside it.* The prediction here was that `node_class` would
+  supersede `biological_scale` and its values would migrate mechanically. They
+  cannot: scale is the coarser slot (MOLECULAR alone covers four tiers), so a
+  class gives a scale but a scale does not give a class. By then the slot also
+  carried over 19,000 values rather than 3,704. The two now coexist, with a
+  report-only check that a curated class's tier agrees with the scale; see
+  *Tree v1.0 and the `node_class` slot* below and design decision 14.
+- **Adoption.** `biological_scale` sat at 30.1% when it was added and at 68.5%
+  by 2026-10. Seeding from the term vocabulary bounds a suggestion's coverage
+  by grounding coverage (69% carry a GO BP term) instead of by curator
+  throughput, but a suggestion is not a curated class: no entry was backfilled
+  from the scanner when the slot was added, and 15% of nodes carry no ontology
+  term at all, so only curation reaches them.
 
 ## Next step
 
-Started: [`docs/superpowers/pathograph_node_classes.txt`](../pathograph_node_classes.txt) — the tree as a plain text file, leaves being real `<node name> [Disease]`
-pairs, representatives only. No schema, no enum, nothing in `kb/` depends on it.
+Started: [`kb/node_classes/pathograph_node_classes.txt`](../../../kb/node_classes/pathograph_node_classes.txt) — the tree as a plain text file, leaves being real `[Disease] <node name>`
+pairs, representatives only; the tree is curated content under `kb/node_classes/`.
 Its `STILL UNPLACED` section is where the design is already failing and is the
 most useful part to argue with.
 
 Then, in order:
 
-1. **Migrate `role` mechanically where it is derivable** — normalise casing
-   (3 variants of `trigger` today), compute cascade position and C2 from the
-   edges, and see how much of the 2,322 tagged nodes is left over. That number
-   sizes the real curation job.
+1. ~~Migrate `role` mechanically where it is derivable~~ — **measured, not yet
+   migrated.** `just node-role-audit` normalises the spellings, computes causal
+   position and treatment/biomarker interface from the edges, and finds 90.1%
+   of the 4,334 tagged nodes recoverable. The residue is 431 nodes: 277 that
+   belong to the node-class tree and 154 whose edges contradict their tag (see
+   *Migrating `role`* above). The migration itself -- an enum for the three
+   interior causal-function values, the rest computed or moved to a leaf --
+   waits on the tree settling, since 277 of the residue land there.
 2. ~~Classify ~100 nodes against the 9+2 tree~~ — **done, and then some.** The
-   tree now carries ~1,600 worked examples across ~1,275 entries, placed in five
+   tree now carries ~2,200 worked examples across ~1,870 entries, placed in seven
    random draws plus a sweep of MPATH/MeSH/SNOMED/NCIT. The build notes at the
    foot of the tree file record what each draw forced, including the leaves that
    reversed earlier decisions.
+3. ~~Declare the leaf set and add the slot~~ — **done 2026-11-04**, as tree
+   v1.0 and an optional `node_class`; see the next section. Item 1 is still
+   open: `role` stays free text, and its description now points kind-of-thing
+   claims at `node_class`.
+
+## Tree v1.0 and the `node_class` slot (2026-11-04)
+
+The tree carries a `# VERSION` line and versioning rules in its header: adding
+a class is a minor version, and renaming, moving or removing one is a major
+version, because it changes the meaning of curated values or stops them
+validating. The 86 classes under the nine cascade tiers and DISPOSITION are the
+permissible values of `PathographNodeClassEnum`, generated by
+`just gen-node-class-enum` into `src/dismech/schema/pathograph_node_class.yaml`;
+each value carries the class it sits under as `is_a`, so a value's tier can be
+read from the schema alone, and `just node-classes --check-enum` (an ungated CI
+step) fails while the enum and the tree disagree. Not values: ALSO CLASSES (a compensating or targeted node is also a
+cellular or tissue effect, and a single-valued slot cannot carry both answers),
+DEBUNDLE TARGETS and STILL UNPLACED (worklists). Guidance for assigning a value
+is in CLAUDE.md under *Pathograph Node Classes*; the reasoning is design
+decision 14. No entry was backfilled.
+
+**Class against scale.** `just node-class-scan --format scale` compares a
+curated class's tier with the node's own `biological_scale` and reports
+disagreements without failing. Compatible scales: GENOMIC and ACTIVITY →
+MOLECULAR; SUBSTANCE → MOLECULAR or ORGANISM; PATHWAY → MOLECULAR or CELLULAR;
+CELLULAR → CELLULAR; TISSUE → TISSUE; SYSTEMIC → ORGANISM (organ failure also
+TISSUE); OUTCOME → TISSUE or ORGANISM; ENVIRONMENTAL and DISPOSITION → any. The
+two-scale tiers follow BiologicalScaleEnum's own descriptions, which file a
+chemical that accumulates under MOLECULAR and a chronically elevated metabolite
+under ORGANISM, kinase activity under MOLECULAR and intracellular signalling
+under CELLULAR. The check runs on curated classes only. Run on the scanner's
+suggestions it is mostly noise: the nodes it calls SUBSTANCE from a CHEBI term
+split 38% MOLECULAR, 16% CELLULAR, 6% TISSUE and 40% ORGANISM by their curated
+scale.
+
+**Debundle outcomes are recorded.** Between 2026-09-16 and 2026-11-04
+curators split ten bundled nodes the tree cited. The tree's examples had been
+re-pointed to one half or deleted, so the outcomes were invisible; they are now
+`:split_from` attributes on the halves, which `--verify-kb` checks against the
+KB (the old node must be gone). Three of the ten had been DEBUNDLE TARGETS with
+`:split` proposals, and all three were split along the proposed line. One
+proposed class was wrong (a growth half proposed as COMPENSATION was curated as
+reduced growth). Build note 3w in the tree has the list.
+
+**The definitions, scored again.** `just node-classes --evaluate` now scores a
+tier's definition over every example beneath it, where it had reported 0% for
+want of examples attached to the tier itself. With the GO `is_a` closure read
+from go-basic.obo (the 2026-07-26 release, through the new `--go-obo` flag):
+own-example recall is unchanged at 44% (536/1,210), and the tier definitions
+reach 63% (MOLECULAR ACTIVITY), 56% (PATHWAY), 27% (MOLECULAR SUBSTANCE) and 2%
+(ENVIRONMENTAL, whose examples rarely carry an ECTO `triggers` term). Used to
+classify the whole KB at tier level, the definitions fire on 40% of nodes (34%
+one tier, 6% more than one), agree with the seed table on 79% of the nodes it
+rates HIGH, and mismatch on 17.4% (198/1,139) of the `conforms_to` pairs where
+both sides get one tier, against 7.4% for the seed table. Deriving the seed rows
+from the definitions would therefore still cost accuracy, and stays deferred.
+That comparison has no recipe: each node was tiered by the definitions its
+terms satisfy (one tier, or none) and compared with the scanner's class on the
+same node and on the same `conforms_to` pairs.
 
 ## Appendix — reproducing the numbers
 
@@ -657,4 +994,7 @@ All figures read `kb/disorders/*.yaml` and `kb/modules/*.yaml` via
 `.strip().lower().replace(' ', '_')`. Degree and depth computed over
 `downstream[].target` edges restricted to targets resolving to a
 pathophysiology node in the same file; depth is longest path from a source,
-iterated to fixpoint with a 12-round cap.
+iterated to fixpoint with a 12-round cap. The `role` audit differs in one
+respect: a `downstream` target naming a phenotype in the same file counts as an
+out-edge when computing position (reported separately as `phenotype_out`), so a
+trigger that goes straight to a phenotype is a source rather than an isolate.

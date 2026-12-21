@@ -1,0 +1,961 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bacterial Riboswitch Targeting Module - dismech</title>
+<link rel="canonical" href="https://dismech.monarchinitiative.org/pages/modules/bacterial_riboswitch_targeting.html">
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/module.css?v=32567b7cb2">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/dagre@0.8.5/dist/dagre.min.js" integrity="sha384-2IH3T69EIKYC4c+RXZifZRvaH5SRUdacJW7j6HtE5rQbvLhKKdawxq6vpIzJ7j9M" crossorigin="anonymous"></script>
+<script src="../assets/module_pathograph.js?v=8c112ae49c"></script>
+</head>
+<body>
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+<p>
+<strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+<a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+</p>
+<button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+<span aria-hidden="true">&times;</span>
+</button>
+</aside>
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+<div class="dm-nav-inner">
+<a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+<ul class="dm-nav-links">
+<li><a href="../../app/index.html">Browse</a></li>
+<li>
+<details class="dm-nav-menu">
+<summary>Disorders</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+<li><a href="../../pages/classifications/index.html">Classifications</a></li>
+<li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu active">
+<summary>Mechanisms</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../app/mechanisms/index.html" aria-label="Browse mechanisms">Browse</a></li>
+<li><a href="../../pages/modules/index.html" class="active" aria-current="true">Modules</a></li>
+<li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+<li><a href="../../pages/genes/index.html">Genes</a></li>
+<li><a href="../../pages/models/index.html">Runnable models</a></li>
+<li><a href="../../app/models/index.html">Computational models</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Research</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../pages/research/index.html">Research reports</a></li>
+<li><a href="../../app/discussions/index.html">Discussions</a></li>
+<li><a href="../../pages/projects/index.html">Projects</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Data</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+<li><a href="../../downloads/index.html">Downloads</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Docs</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../details/index.html">Documentation</a></li>
+<li><a href="../../contributing/index.html">How to contribute</a></li>
+<li><a href="../../elements/index.html">Schema</a></li>
+</ul>
+</details>
+</li>
+<li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+</ul>
+</div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+<div class="container">
+<div class="breadcrumb">
+<a href="../../app/index.html">Browse All</a>
+<span> / </span>
+<a href="index.html">Modules</a>
+<span> / </span>
+<span>Bacterial Riboswitch Targeting Module</span>
+</div>
+<header class="page-header">
+<h1>Bacterial Riboswitch Targeting Module</h1>
+<div class="header-meta">
+<span class="badge badge-study-area"
+                      title="Drug mechanism of action and therapeutic targeting: modules built around a molecular drug target, a therapeutic modality, or an acquired-resistance pathway that gates drug choice. Typically carries the target_mechanisms drug pattern."
+                      style="background: hsl(153, 68%, 96%); border-color: hsl(153, 52%, 78%); color: hsl(153, 62%, 26%);">Pharmacology</span>
+<span class="badge badge-study-area"
+                      title="Host-pathogen mechanism and antimicrobial therapy: pathogen entry, replication, persistence and immune evasion, together with the antibacterial, antifungal, and antiviral drug-target modules."
+                      style="background: hsl(68, 68%, 96%); border-color: hsl(68, 52%, 78%); color: hsl(68, 62%, 26%);">Infectious disease</span>
+<span class="badge badge-category">Module</span>
+<span class="badge badge-module">bacterial_riboswitch_targeting</span>
+<span class="badge badge-count">1 disorder</span>
+<a class="badge badge-pathograph" href="#pathograph">Pathograph 10</a>
+</div>
+<div class="header-description">An antibacterial drug-mechanism module for compounds that act on a riboswitch - a structured cis-regulatory RNA element in the untranslated region of a bacterial mRNA that binds a metabolite and gates expression of the gene downstream of it. The causal chain is: a synthetic ligand mimic or antimetabolite occupies the riboswitch aptamer domain, the expression platform is locked in its off conformation, the genes for biosynthesis and uptake of the cognate metabolite are repressed, the cofactor pool is depleted, and growth arrests. Key conformance target: &#34;Riboswitch-Gated Essential Gene Expression (Riboswitch Target)&#34;; conforming entries point their riboswitch-directed treatments at that node via target_mechanisms. The worked case is the flavin mononucleotide (FMN) riboswitch controlling riboflavin biosynthesis and transport, targeted by ribocil and its analogues, by the natural antimetabolite roseoflavin, and by riboswitch-directed antisense oligonucleotides; the T-box riboswitches of Gram-positive bacteria are a second, amino-acid-sensing target class represented here. The module is complementary to, not overlapping with, the sibling antibacterial target-class modules: those name a protein target (penicillin-binding proteins, the 70S ribosome, DNA gyrase, RpoB, DHPS/DHFR), whereas this one names a regulatory RNA target, which is why it carries its own escape node for metabolite salvage - a bypass that has no counterpart in the protein-target modules and is the principal limit on which pathogens this strategy can reach. Every compound here is preclinical: none is an approved drug, and the module records in vitro and animal-model evidence as such.</div>
+</header>
+<div class="section-grid">
+<div class="card">
+<div class="card-header">
+<div class="card-icon" style="background: #fef3c7; color: #d97706;">⚙</div>
+<h2 class="card-title">Pathophysiology Nodes</h2>
+<span class="card-count">6</span>
+</div>
+<div class="empty-state">
+                    6 shared nodes are defined in this module.
+</div>
+</div>
+<div class="card">
+<div class="card-header">
+<div class="card-icon" style="background: #fce7f3; color: #be185d;">◉</div>
+<h2 class="card-title">Cell Types</h2>
+<span class="card-count">0</span>
+</div>
+<div class="empty-state">No cell types are annotated for this module.</div>
+</div>
+<div class="card">
+<div class="card-header">
+<div class="card-icon" style="background: #fef3c7; color: #d97706;">⇄</div>
+<h2 class="card-title">Biological Processes</h2>
+<span class="card-count">7</span>
+</div>
+<div class="tag-list">
+<span class="tag tag-bio">
+                        Riboswitch-Mediated Transcriptional Attenuation
+<a href="http://purl.obolibrary.org/obo/GO_0031555" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-1">GO:0031555</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-1">Gene Ontology (GO)
+Relation: this mechanism module involves this biological process
+This mechanism module involves Riboswitch-Mediated Transcriptional Attenuation (GO:0031555). GO:0031555 is a biological process from the Gene Ontology.</span>
+</span>
+<span class="tag tag-bio">
+                        Riboflavin Biosynthetic Process
+<a href="http://purl.obolibrary.org/obo/GO_0009231" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-2">GO:0009231</a>
+<span class="tag-qual tag-qual-down">↓ DECREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-2">Gene Ontology (GO)
+Relation: this mechanism module involves this biological process
+This mechanism module involves decreased Riboflavin Biosynthetic Process (GO:0009231). GO:0009231 is a biological process from the Gene Ontology.</span>
+</span>
+<span class="tag tag-bio">
+                        Riboflavin Transport
+<a href="http://purl.obolibrary.org/obo/GO_0032218" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-3">GO:0032218</a>
+<span class="tag-qual tag-qual-down">↓ DECREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-3">Gene Ontology (GO)
+Relation: this mechanism module involves this biological process
+This mechanism module involves decreased Riboflavin Transport (GO:0032218). GO:0032218 is a biological process from the Gene Ontology.</span>
+</span>
+<span class="tag tag-bio">
+                        FMN Biosynthetic Process
+<a href="http://purl.obolibrary.org/obo/GO_0009398" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-4">GO:0009398</a>
+<span class="tag-qual tag-qual-down">↓ DECREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-4">Gene Ontology (GO)
+Relation: this mechanism module involves this biological process
+This mechanism module involves decreased FMN Biosynthetic Process (GO:0009398). GO:0009398 is a biological process from the Gene Ontology.</span>
+</span>
+<span class="tag tag-bio">
+                        FAD Biosynthetic Process
+<a href="http://purl.obolibrary.org/obo/GO_0006747" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-5">GO:0006747</a>
+<span class="tag-qual tag-qual-down">↓ DECREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-5">Gene Ontology (GO)
+Relation: this mechanism module involves this biological process
+This mechanism module involves decreased FAD Biosynthetic Process (GO:0006747). GO:0006747 is a biological process from the Gene Ontology.</span>
+</span>
+<span class="tag tag-bio">
+                        Riboflavin Transport
+<a href="http://purl.obolibrary.org/obo/GO_0032218" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-6">GO:0032218</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-6">Gene Ontology (GO)
+Relation: this mechanism module involves this biological process
+This mechanism module involves Riboflavin Transport (GO:0032218). GO:0032218 is a biological process from the Gene Ontology.</span>
+</span>
+<span class="tag tag-bio">
+                        Response to Antibiotic
+<a href="http://purl.obolibrary.org/obo/GO_0046677" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-7">GO:0046677</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-7">Gene Ontology (GO)
+Relation: this mechanism module involves this biological process
+This mechanism module involves Response to Antibiotic (GO:0046677). GO:0046677 is a biological process from the Gene Ontology.</span>
+</span>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="card-header">
+<div class="card-icon" style="background: #e0f2fe; color: #0369a1;">i</div>
+<h2 class="card-title">Notes</h2>
+</div>
+<div class="item-desc">Antibacterial drug-mechanism module, not a specific disease. Do NOT create a &#34;Riboswitch Targeting&#34; Disease entry. Disorder entries reference nodes via conforms_to (e.g. &#34;bacterial_riboswitch_targeting#Riboswitch-Gated Essential Gene Expression (Riboswitch Target)&#34;) and point their riboswitch-directed treatments at that node via target_mechanisms. Nodes are druggable steps and escape routes, not individual compounds.
+Three things to get right when conforming to this module. First, the target is the regulatory RNA, not the enzyme it regulates: the resistance mutations map to the aptamer and expression platform, not to a biosynthetic enzyme, which is how the target was identified in the first place. An entry that models ribocil as a riboflavin-synthesis enzyme inhibitor has the mechanism wrong. Second, the salvage bypass decides the spectrum, so it is a node rather than a caveat in prose - exogenous riboflavin suppresses ribocil activity outright, and whether that rules the FMN riboswitch out for Gram-positive infection is unsettled in the literature (see the discussion attached to that node). Third, the FMN riboswitch is poorly conserved across Gram-negative genera, so activity does not transfer between them: aptamer identity relative to E. coli runs from 90 percent in K. pneumoniae down to 61 percent in A. baumannii, and Ribocil C-PA is active against Enterobacteriaceae but not against A. baumannii or P. aeruginosa. Treat each genus as a separate claim.
+Roseoflavin is deliberately annotated as a multitarget compound rather than a clean riboswitch inhibitor. Its flavin derivatives also bind and inactivate flavoenzymes, its activity in E. coli is not fully suppressed by exogenous riboflavin, and the conservation between bacterial and human flavoenzymes is a stated safety concern. Citing it as evidence for riboswitch occupancy alone overstates what the source says.
+Ribocil has no class in either vocabulary that therapeutic_agent accepts, so its treatment entry carries a free-text preferred_term with no term binding, per the ontology term contract. Searched on 2026-10-03 via the OLS4 search API. CHEBI with exact=true for &#34;ribocil&#34;: no hits, while the same query returns CHEBI:72346 for &#34;roseoflavin&#34;, which is bound below. NCIT - the other vocabulary the ChemicalEntityTerm enum admits, through its NCIT:C1909 Pharmacologic Substance branch - with exact=true for &#34;ribocil&#34;, &#34;ribocil-C&#34; and &#34;Ribocil C-PA&#34;, and again without exact=true for &#34;ribocil&#34;: no hits in any of the four. No term was manufactured for any member of the series.</div>
+</div>
+<div class="card" id="discussions">
+<div class="card-header">
+<div class="card-icon" style="background: #eef2ff; color: #4f46e5;">?</div>
+<h2 class="card-title">Discussions and Knowledge Gaps</h2>
+<span class="card-count">1</span>
+</div>
+<div class="item-box anchor-target" id="riboswitch_salvage_bypass_gram_positive_suitability">
+<div class="item-name">Does environmental riboflavin salvage rule the FMN riboswitch out as an antibacterial target in Gram-positive pathogens, or does simultaneous engagement of the biosynthesis and uptake riboswitches overcome it?</div>
+<div class="item-meta">
+<span class="tag" style="background:#eef2ff;color:#4338ca;">KNOWLEDGE GAP</span>
+<span class="tag" style="background:#f3f4f6;color:#374151;">riboswitch_salvage_bypass_gram_positive_suitability</span>
+</div>
+<div class="item-meta" style="margin-top: 8px;">
+<strong style="font-size: 0.8rem; color: #6b7280;">Attached to:</strong>
+<span class="tag" style="background:#fef3c7;color:#b45309;">Exogenous Metabolite Salvage Bypass</span>
+</div>
+<div class="item-desc" style="margin-top: 10px;">Two groups reach opposite conclusions from the same salvage observation, and this is a disagreement over how to read the published evidence rather than an absence of it. The dual-targeting work argues that because one riboswitch class gates both synthesis and transport, a compound engaging both closes the bypass, and reports that ribocil-C and roseoflavin do so in MRSA and E. faecalis; its title places that work in an infectious setting, it claims pharmacological evidence, and it is indexed under the MeSH heading Mice, so in vivo experiments with the dual-engaging compounds exist and the gap does not claim otherwise. The Gram-negative work, published three years later, nonetheless treats the Gram-positive case as unresolved, writing that scavenging tempers enthusiasm for the FMN riboswitch target in S. aureus while citing that earlier work. So the later group read the dual-targeting result and did not take it as settling the question.
+What a reader of this module cannot get from the repository is the design of that in vivo experiment - in particular whether the host environment was riboflavin-replete, which is the condition on which the two predictions diverge. The cached record for the dual-targeting paper is abstract-only and its full text was not reachable from the curation environment: the publisher returns HTTP 403, and the article is in neither PMC nor Europe PMC open access. That is a limit of this curation pass, not a finding about the literature, and it is recorded here so the next curator checks the full text rather than inheriting the gap. Until someone does, a Gram-positive conformer should record the salvage node explicitly rather than treating repression of biosynthesis as sufficient.</div>
+<div class="item-meta" style="margin-top: 8px;">
+<strong style="font-size: 0.8rem; color: #6b7280;">Proposed experiments:</strong>
+<span class="tag" style="background:#e0f2fe;color:#0369a1;">Dual FMN riboswitch engagement in a Gram-positive infection model under defined host riboflavin availability</span>
+</div>
+</div>
+</div>
+<!-- Animal Models -->
+<!-- Computational Models -->
+<div class="card">
+<div class="card-header">
+<div class="card-icon" style="background: #e0f2fe; color: #0369a1;">↗</div>
+<h2 class="card-title">Used By Disorder Entries</h2>
+<span class="card-count">1</span>
+</div>
+<div class="crosslink-list">
+<div class="crosslink-item">
+<a href="../disorders/Klebsiella_Pneumonia.html">Klebsiella Pneumonia</a>
+<span class="crosslink-desc">
+                        via
+
+
+
+                        Klebsiella FMN Riboswitch-Gated Riboflavin Supply (Investigational Target) → Riboswitch-Gated Essential Gene Expression (Riboswitch Target)
+
+
+                        ,
+
+                        Riboswitch Target-Site Resistance in Klebsiella → Riboswitch Target-Site Resistance
+</span>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="card-header">
+<div class="card-icon" style="background: #e0e7ff; color: #4f46e5;">⬡</div>
+<h2 class="card-title">Pathograph</h2>
+</div>
+<div class="graph-note">Use the checkboxes to hide or show graph categories. Hover nodes for evidence-backed metadata.</div>
+<div class="pathograph-container" id="pathograph">
+<div class="pathograph-legend" id="pathograph-legend"></div>
+<svg id="pathograph-svg" role="img" aria-label="Pathograph: causal mechanism network for Bacterial Riboswitch Targeting Module">
+<desc>Interactive directed graph showing how this shared module's pathophysiology nodes connect.</desc>
+</svg>
+<div class="pathograph-tooltip" id="pathograph-tooltip"></div>
+</div>
+<script>
+            (function() {
+                var graphData = JSON.parse("{\"nodes\": [{\"id\": \"Exogenous Metabolite Salvage Bypass\", \"node_type\": \"pathophysiology\", \"color\": \"#dbeafe\", \"is_orphan\": false, \"description\": \"The principal limit on this strategy. If the organism can import the metabolite whose synthesis has been shut off, it escapes starvation and the compound loses its effect. For the FMN riboswitch this is not a marginal effect: adding riboflavin to the growth medium suppresses ribocil\u0027s antibacterial activity completely. Many Gram-positive species and some Gram-negatives carry riboflavin transporters, and whether that rules the FMN riboswitch out as a Gram-positive target is genuinely disputed - one line of work argues salvage makes such compounds unsuitable there, another argues that engaging the uptake riboswitch alongside the biosynthetic one is precisely what overcomes it. Recorded as a discussion on this node rather than resolved here.\", \"meta\": {\"evidence_count\": 3, \"biological_processes\": [\"Riboflavin Transport\"], \"role\": \"adaptive_escape\"}}, {\"id\": \"FMN Riboswitch Ligand (Ribocil Series)\", \"node_type\": \"treatment\", \"color\": \"#fce7f3\", \"is_orphan\": false, \"description\": \"Ribocil and its analogues ribocil-B, ribocil-C and the accumulation-optimized derivative Ribocil C-PA are synthetic small molecules that occupy the FMN riboswitch aptamer and repress the riboflavin biosynthesis genes it controls. This is the reference instance of the riboswitch drug-target design pattern for conforming entries. All of it is preclinical: the series has in vitro activity against Enterobacteriaceae clinical isolates and efficacy in mouse pneumonia and septicaemia models, and no member has entered clinical development. Activity does not generalize across Gram-negative genera, because the FMN riboswitch is poorly conserved between them.\", \"meta\": {\"evidence_count\": 2, \"therapeutic_agents\": [\"ribocil\"]}}, {\"id\": \"FMN Riboswitch-Directed Antisense Oligonucleotide\", \"node_type\": \"treatment\", \"color\": \"#fce7f3\", \"is_orphan\": false, \"description\": \"An alternative chemistry against the same target: chimeric antisense oligonucleotides designed against the conserved FMN riboswitch, conjugated to the pVEC cell-penetrating peptide for uptake. Reported activity against MRSA in the low nanomolar range, with no inhibition of E. coli, which lacks the targeted riboswitch sequence - the negative control that establishes specificity. A conforming entry whose treatment is an oligonucleotide should also consider the antisense_oligonucleotide_therapy module, which covers the RNase H effector step this exploits. Preclinical.\", \"meta\": {\"evidence_count\": 1}}, {\"id\": \"Flavin Cofactor Starvation and Growth Arrest\", \"node_type\": \"pathophysiology\", \"color\": \"#dbeafe\", \"is_orphan\": false, \"description\": \"Riboflavin is the precursor of flavin mononucleotide and flavin adenine dinucleotide, the cofactors of the flavoenzymes that carry much of intermediary metabolism. Repressing its supply depletes those pools and arrests growth; the measured fall in intracellular flavins on treatment is what confirms that an antibacterial effect runs through this route rather than through an off-target one.\", \"meta\": {\"evidence_count\": 2, \"biological_processes\": [\"FMN Biosynthetic Process\", \"FAD Biosynthetic Process\"], \"role\": \"consequence\"}}, {\"id\": \"Ligand-Mimetic Riboswitch Occupancy\", \"node_type\": \"pathophysiology\", \"color\": \"#dbeafe\", \"is_orphan\": false, \"description\": \"An exogenous compound occupies the aptamer\u0027s ligand-binding pocket and holds the expression platform in the conformation that shuts the downstream gene off. The compound need not resemble the natural ligand: ribocil is structurally distinct from flavin mononucleotide yet binds the same pocket and acts as a selective synthetic mimic, which is the finding that opened this target class beyond cofactor analogues. Occupancy is the step a riboswitch ligand, an antimetabolite that is converted intracellularly into a riboswitch-binding derivative, and a riboswitch-directed antisense oligonucleotide all converge on, by different chemistry. The GO term bound on this node is the aptamer\u0027s own FMN-binding function, which is what defines the pocket being occupied; it is deliberately not a claim that these compounds are FMN analogues, since the finding that opened this target class is precisely that an occupying compound need not resemble the natural ligand.\", \"meta\": {\"evidence_count\": 2, \"molecular_functions\": [\"FMN Binding by the Riboswitch Aptamer\"], \"role\": \"central_effector\"}}, {\"id\": \"Repression of Metabolite Biosynthesis and Uptake\", \"node_type\": \"pathophysiology\", \"color\": \"#dbeafe\", \"is_orphan\": false, \"description\": \"With the riboswitch held off, the genes downstream of it are not expressed. In the FMN case the element controls both arms of riboflavin supply - the rib biosynthetic genes and, separately, the riboflavin transporter genes - so a compound that engages both riboswitches closes de novo synthesis and salvage at once. That dual engagement is what has been argued to be necessary in Gram-positive organisms, which can import riboflavin from their surroundings.\", \"meta\": {\"evidence_count\": 2, \"biological_processes\": [\"Riboflavin Biosynthetic Process\", \"Riboflavin Transport\"], \"role\": \"effector\"}}, {\"id\": \"Riboflavin Antimetabolite (Roseoflavin)\", \"node_type\": \"treatment\", \"color\": \"#fce7f3\", \"is_orphan\": false, \"description\": \"Roseoflavin is a natural riboflavin analogue from Streptomyces davawensis. It is a prodrug, converted intracellularly to roseoflavin mononucleotide and roseoflavin adenine dinucleotide, and the mononucleotide binds FMN riboswitches and represses the riboflavin synthesis and transport genes. It is recorded here as a multitarget compound, not a clean riboswitch inhibitor: its flavin derivatives also associate with and inactivate flavoenzymes, its activity in E. coli is not fully suppressed by exogenous riboflavin, and the conservation of flavoenzymes between bacteria and humans is a stated safety concern for developing it as an antibiotic. Preclinical.\", \"meta\": {\"evidence_count\": 3, \"therapeutic_agents\": [\"roseoflavin\"]}}, {\"id\": \"Riboswitch Target-Site Resistance\", \"node_type\": \"pathophysiology\", \"color\": \"#dbeafe\", \"is_orphan\": false, \"description\": \"Resistance arises in the RNA target itself, by mutation of the aptamer domain or of the expression platform, which abolishes compound binding or uncouples binding from repression while leaving the regulated pathway intact. Selection of such mutants is how the target was identified - resistance mapped to the regulatory RNA rather than to any biosynthetic enzyme. The frequency of resistance is high enough to be a stated liability for this target class, and resistant mutants grow at rates close to wild type, so there is little fitness cost to offset it.\", \"meta\": {\"evidence_count\": 3, \"biological_processes\": [\"Response to Antibiotic\"], \"role\": \"adaptive_escape\"}}, {\"id\": \"Riboswitch-Gated Essential Gene Expression (Riboswitch Target)\", \"node_type\": \"pathophysiology\", \"color\": \"#dbeafe\", \"is_orphan\": false, \"description\": \"A riboswitch is a non-coding RNA structure in the untranslated region of a bacterial mRNA, built from an aptamer domain that binds a small-molecule ligand and a downstream expression platform that converts that binding event into a change in expression of the adjacent gene, by attenuating transcription or by occluding the ribosome binding site. Over 24 ligand classes are known, including the enzyme cofactors thiamine pyrophosphate and flavin mononucleotide, several amino acids, the purines, and inorganic ions. This is the druggable element: it is bacterial-specific with no known mammalian counterpart, and it sits upstream of pathways the cell needs to grow. The FMN riboswitch is the worked instance, controlling both de novo riboflavin synthesis and riboflavin transport; the T-box riboswitches of Gram-positive bacteria are a second class, sensing tRNA aminoacylation state to control amino-acid metabolism and transport.\", \"meta\": {\"evidence_count\": 6, \"biological_processes\": [\"Riboswitch-Mediated Transcriptional Attenuation\"], \"role\": \"therapeutic_vulnerability\"}}, {\"id\": \"T-box Riboswitch Inhibitor\", \"node_type\": \"treatment\", \"color\": \"#fce7f3\", \"is_orphan\": false, \"description\": \"T-box riboswitches sense the aminoacylation state of their cognate tRNAs and control amino-acid metabolism and transport genes in Gram-positive bacteria. A virtual screen against T-box crystal structures produced T-box-i, which disrupts T-box-mediated transcription in vivo, showed no cytotoxicity in mammalian cells, and did not induce resistance in S. aureus cultures - the last being notable against the high resistance frequency seen with FMN riboswitch ligands. Preclinical, and included here to keep the module from being read as FMN-only.\", \"meta\": {\"evidence_count\": 2}}], \"edges\": [{\"source\": \"Riboswitch-Gated Essential Gene Expression (Riboswitch Target)\", \"target\": \"Ligand-Mimetic Riboswitch Occupancy\", \"predicate\": \"causes\", \"is_orphan\": false, \"description\": \"A synthetic mimic or an antimetabolite analogue of the cognate ligand binds the aptamer domain, which is the drug-target engagement step.\"}, {\"source\": \"Riboswitch-Gated Essential Gene Expression (Riboswitch Target)\", \"target\": \"Riboswitch Target-Site Resistance\", \"predicate\": \"causes\", \"is_orphan\": false, \"description\": \"Because the target is the RNA element itself, mutations in the aptamer or the expression platform abolish compound binding without disabling the pathway.\"}, {\"source\": \"Ligand-Mimetic Riboswitch Occupancy\", \"target\": \"Repression of Metabolite Biosynthesis and Uptake\", \"predicate\": \"causes\", \"is_orphan\": false, \"description\": \"The locked-off expression platform suppresses the biosynthesis and transport genes the riboswitch controls.\"}, {\"source\": \"Repression of Metabolite Biosynthesis and Uptake\", \"target\": \"Flavin Cofactor Starvation and Growth Arrest\", \"predicate\": \"causes\", \"is_orphan\": false, \"description\": \"Loss of riboflavin supply depletes the FMN and FAD pools the cell\u0027s flavoenzymes depend on.\"}, {\"source\": \"Repression of Metabolite Biosynthesis and Uptake\", \"target\": \"Exogenous Metabolite Salvage Bypass\", \"predicate\": \"causes\", \"is_orphan\": false, \"description\": \"Where the organism can take up the metabolite from its environment, repression of the biosynthetic arm is not sufficient to starve it.\"}, {\"source\": \"FMN Riboswitch Ligand (Ribocil Series)\", \"target\": \"Riboswitch-Gated Essential Gene Expression (Riboswitch Target)\", \"predicate\": \"targets\", \"is_orphan\": false, \"description\": \"Occupying the FMN riboswitch aptamer holds the expression platform off and represses the riboflavin biosynthesis genes downstream of it, starving the cell of flavin cofactors.\"}, {\"source\": \"Riboflavin Antimetabolite (Roseoflavin)\", \"target\": \"Riboswitch-Gated Essential Gene Expression (Riboswitch Target)\", \"predicate\": \"targets\", \"is_orphan\": false, \"description\": \"Roseoflavin mononucleotide binds FMN riboswitches and represses the riboflavin synthesis and transport genes they control, alongside riboswitch-independent flavoenzyme inhibition.\"}, {\"source\": \"FMN Riboswitch-Directed Antisense Oligonucleotide\", \"target\": \"Riboswitch-Gated Essential Gene Expression (Riboswitch Target)\", \"predicate\": \"targets\", \"is_orphan\": false, \"description\": \"Hybridizing to the FMN riboswitch sequence and recruiting RNase H destroys the regulatory element and the transcript carrying it, rather than locking it in its off conformation.\"}, {\"source\": \"T-box Riboswitch Inhibitor\", \"target\": \"Riboswitch-Gated Essential Gene Expression (Riboswitch Target)\", \"predicate\": \"targets\", \"is_orphan\": false, \"description\": \"Binding the T-box riboswitch disrupts the transcriptional readthrough it licenses, repressing the aminoacylation and amino-acid transport genes downstream.\"}], \"orphan_targets\": []}");
+                renderPathograph("pathograph", graphData);
+            })();
+            </script>
+</div>
+<div class="card" id="pathophysiology">
+<div class="card-header">
+<div class="card-icon" style="background: #fef3c7; color: #d97706;">⚙</div>
+<h2 class="card-title">Pathophysiology</h2>
+<span class="card-count">6</span>
+</div>
+<div class="item-box anchor-target" id="module-pathophysiology-riboswitch-gated-essential-gene-expression-riboswitch-target" data-dismech-node="Riboswitch-Gated Essential Gene Expression (Riboswitch Target)" data-dismech-type="pathophysiology">
+<div class="item-name">Riboswitch-Gated Essential Gene Expression (Riboswitch Target)</div>
+<div class="item-meta">
+<span class="tag tag-role">therapeutic vulnerability</span>
+</div>
+<div class="item-desc">A riboswitch is a non-coding RNA structure in the untranslated region of a bacterial mRNA, built from an aptamer domain that binds a small-molecule ligand and a downstream expression platform that converts that binding event into a change in expression of the adjacent gene, by attenuating transcription or by occluding the ribosome binding site. Over 24 ligand classes are known, including the enzyme cofactors thiamine pyrophosphate and flavin mononucleotide, several amino acids, the purines, and inorganic ions. This is the druggable element: it is bacterial-specific with no known mammalian counterpart, and it sits upstream of pathways the cell needs to grow. The FMN riboswitch is the worked instance, controlling both de novo riboflavin synthesis and riboflavin transport; the T-box riboswitches of Gram-positive bacteria are a second class, sensing tRNA aminoacylation state to control amino-acid metabolism and transport.</div>
+<div class="item-meta">
+<span class="tag tag-bio">
+                        Riboswitch-Mediated Transcriptional Attenuation
+<a href="http://purl.obolibrary.org/obo/GO_0031555" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-8">GO:0031555</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-8">Gene Ontology (GO)
+Relation: this pathophysiological event involves this biological process
+This pathophysiological event involves Riboswitch-Mediated Transcriptional Attenuation, annotated with transcriptional attenuation (GO:0031555). GO:0031555 is a biological process from the Gene Ontology.</span>
+</span>
+</div>
+<div class="crosslink-block">
+<div class="crosslink-title">Used by disorders</div>
+<div class="crosslink-list">
+<div class="crosslink-item">
+<a href="../disorders/Klebsiella_Pneumonia.html">Klebsiella Pneumonia</a>
+<span class="crosslink-desc">as Klebsiella FMN Riboswitch-Gated Riboflavin Supply (Investigational Target)</span>
+</div>
+</div>
+</div>
+<div class="crosslink-block">
+<div class="crosslink-title">Downstream</div>
+<ul class="flow-list">
+<li class="crosslink-item">
+<span class="flow-target">Ligand-Mimetic Riboswitch Occupancy</span>
+<span class="crosslink-desc">A synthetic mimic or an antimetabolite analogue of the cognate ligand binds the aptamer domain, which is the drug-target engagement step.</span>
+</li>
+<li class="crosslink-item">
+<span class="flow-target">Riboswitch Target-Site Resistance</span>
+<span class="crosslink-desc">Because the target is the RNA element itself, mutations in the aptamer or the expression platform abolish compound binding without disabling the pathway.</span>
+</li>
+</ul>
+</div>
+<details class="evidence-details">
+<summary class="evidence-toggle">
+            Show evidence (6 references)
+</summary>
+<div class="evidence-list">
+<div class="evidence-item" data-dismech-evidence="PMID:26416753" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/26416753" target="_blank">PMID:26416753</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">abstract only</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-quote-role" title="Where this quote sits in the cited paper&#39;s argument. The quoted text restates something established elsewhere -- an introduction, a background or framing sentence, a motivation for the work -- rather than a finding of the cited publication.">BACKGROUND</span>
+<span class="evidence-source source-OTHER">Other</span>
+</div>
+<div class="evidence-snippet">"Riboswitches are non-coding RNA structures located in messenger RNAs that bind endogenous ligands, such as a specific metabolite or ion, to regulate gene expression."</div>
+<div class="evidence-explanation">Establishes the class of element this node represents. Quoted from the paper&#39;s framing of riboswitch biology rather than from its own results, hence quote_role BACKGROUND; evidence_source is OTHER because the quoted sentence states established RNA biology rather than reporting a study of any particular evidence type.</div>
+</div>
+<div class="evidence-item" data-dismech-evidence="PMID:27485612" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/27485612" target="_blank">PMID:27485612</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">full text · green OA</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-quote-role" title="Where this quote sits in the cited paper&#39;s argument. The quoted text restates something established elsewhere -- an introduction, a background or framing sentence, a motivation for the work -- rather than a finding of the cited publication.">BACKGROUND</span>
+<span class="evidence-source source-OTHER">Other</span>
+</div>
+<div class="evidence-snippet">"Riboswitches consist of 2 functionally distinct modules an aptamer ligand binding domain and a downstream expression platform."</div>
+<div class="evidence-explanation">Supports the two-domain architecture this node describes, which is what makes the element druggable at the aptamer while the regulatory output is produced by the expression platform.</div>
+</div>
+<div class="evidence-item" data-dismech-evidence="PMID:27485612" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/27485612" target="_blank">PMID:27485612</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">full text · green OA</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-quote-role" title="Where this quote sits in the cited paper&#39;s argument. The quoted text restates something established elsewhere -- an introduction, a background or framing sentence, a motivation for the work -- rather than a finding of the cited publication.">BACKGROUND</span>
+<span class="evidence-source source-OTHER">Other</span>
+</div>
+<div class="evidence-snippet">"binding of the cognate ligand to the aptamer domain induces a conformational change in the expression platform that regulates gene expression typically through attenuation of transcription or inhibition of translation"</div>
+<div class="evidence-explanation">Supports the two regulatory outputs named in this node and the binding of the GO transcriptional-attenuation term.</div>
+</div>
+<div class="evidence-more">+ 3 more references</div>
+</div>
+</details>
+</div>
+<div class="item-box anchor-target" id="module-pathophysiology-ligand-mimetic-riboswitch-occupancy" data-dismech-node="Ligand-Mimetic Riboswitch Occupancy" data-dismech-type="pathophysiology">
+<div class="item-name">Ligand-Mimetic Riboswitch Occupancy</div>
+<div class="item-meta">
+<span class="tag tag-role">central effector</span>
+</div>
+<div class="item-desc">An exogenous compound occupies the aptamer&#39;s ligand-binding pocket and holds the expression platform in the conformation that shuts the downstream gene off. The compound need not resemble the natural ligand: ribocil is structurally distinct from flavin mononucleotide yet binds the same pocket and acts as a selective synthetic mimic, which is the finding that opened this target class beyond cofactor analogues. Occupancy is the step a riboswitch ligand, an antimetabolite that is converted intracellularly into a riboswitch-binding derivative, and a riboswitch-directed antisense oligonucleotide all converge on, by different chemistry. The GO term bound on this node is the aptamer&#39;s own FMN-binding function, which is what defines the pocket being occupied; it is deliberately not a claim that these compounds are FMN analogues, since the finding that opened this target class is precisely that an occupying compound need not resemble the natural ligand.</div>
+<div class="crosslink-block">
+<div class="crosslink-title">Downstream</div>
+<ul class="flow-list">
+<li class="crosslink-item">
+<span class="flow-target">Repression of Metabolite Biosynthesis and Uptake</span>
+<span class="crosslink-desc">The locked-off expression platform suppresses the biosynthesis and transport genes the riboswitch controls.</span>
+</li>
+</ul>
+</div>
+<details class="evidence-details">
+<summary class="evidence-toggle">
+            Show evidence (2 references)
+</summary>
+<div class="evidence-list">
+<div class="evidence-item" data-dismech-evidence="PMID:26416753" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/26416753" target="_blank">PMID:26416753</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">abstract only</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-source source-IN_VITRO">In vitro / ex vivo</span>
+</div>
+<div class="evidence-snippet">"ribocil, a highly selective chemical modulator of bacterial riboflavin riboswitches, which was identified in a phenotypic screen and acts as a structurally distinct synthetic mimic of the natural ligand, flavin mononucleotide, to repress riboswitch-mediated ribB gene expression and inhibit..."</div>
+<div class="evidence-explanation">The primary report of ligand-mimetic occupancy by a structurally unrelated synthetic compound, which is the claim this node makes. Evidence source is IN_VITRO because the finding rests on a bacterial phenotypic screen and cell-free riboswitch binding rather than on animal or human data.</div>
+</div>
+<div class="evidence-item" data-dismech-evidence="PMID:29736707" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/29736707" target="_blank">PMID:29736707</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">abstract only</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-source source-IN_VITRO">In vitro / ex vivo</span>
+</div>
+<div class="evidence-snippet">"Although ribocil is structurally distinct from the natural riboswitch regulatory ligand flavin mononucleotide, ribocil binding to the riboswitch results in efficient repression of ribB expression and inhibition of riboflavin biosynthesis and bacterial growth."</div>
+<div class="evidence-explanation">Confirms that aptamer occupancy, rather than enzyme inhibition, is what links compound binding to repression of the downstream gene.</div>
+</div>
+</div>
+</details>
+</div>
+<div class="item-box anchor-target" id="module-pathophysiology-repression-of-metabolite-biosynthesis-and-uptake" data-dismech-node="Repression of Metabolite Biosynthesis and Uptake" data-dismech-type="pathophysiology">
+<div class="item-name">Repression of Metabolite Biosynthesis and Uptake</div>
+<div class="item-meta">
+<span class="tag tag-role">effector</span>
+</div>
+<div class="item-desc">With the riboswitch held off, the genes downstream of it are not expressed. In the FMN case the element controls both arms of riboflavin supply - the rib biosynthetic genes and, separately, the riboflavin transporter genes - so a compound that engages both riboswitches closes de novo synthesis and salvage at once. That dual engagement is what has been argued to be necessary in Gram-positive organisms, which can import riboflavin from their surroundings.</div>
+<div class="item-meta">
+<span class="tag tag-bio">
+                        Riboflavin Biosynthetic Process
+<a href="http://purl.obolibrary.org/obo/GO_0009231" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-9">GO:0009231</a>
+<span class="tag-qual tag-qual-down">↓ DECREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-9">Gene Ontology (GO)
+Relation: this pathophysiological event involves this biological process
+This pathophysiological event involves decreased Riboflavin Biosynthetic Process (GO:0009231). GO:0009231 is a biological process from the Gene Ontology.</span>
+</span>
+<span class="tag tag-bio">
+                        Riboflavin Transport
+<a href="http://purl.obolibrary.org/obo/GO_0032218" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-10">GO:0032218</a>
+<span class="tag-qual tag-qual-down">↓ DECREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-10">Gene Ontology (GO)
+Relation: this pathophysiological event involves this biological process
+This pathophysiological event involves decreased Riboflavin Transport (GO:0032218). GO:0032218 is a biological process from the Gene Ontology.</span>
+</span>
+</div>
+<div class="crosslink-block">
+<div class="crosslink-title">Downstream</div>
+<ul class="flow-list">
+<li class="crosslink-item">
+<span class="flow-target">Flavin Cofactor Starvation and Growth Arrest</span>
+<span class="crosslink-desc">Loss of riboflavin supply depletes the FMN and FAD pools the cell&#39;s flavoenzymes depend on.</span>
+</li>
+<li class="crosslink-item">
+<span class="flow-target">Exogenous Metabolite Salvage Bypass</span>
+<span class="crosslink-desc">Where the organism can take up the metabolite from its environment, repression of the biosynthetic arm is not sufficient to starve it.</span>
+</li>
+</ul>
+</div>
+<details class="evidence-details">
+<summary class="evidence-toggle">
+            Show evidence (2 references)
+</summary>
+<div class="evidence-list">
+<div class="evidence-item" data-dismech-evidence="PMID:27485612" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/27485612" target="_blank">PMID:27485612</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">full text · green OA</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-quote-role" title="Where this quote sits in the cited paper&#39;s argument. The quoted text restates something established elsewhere -- an introduction, a background or framing sentence, a motivation for the work -- rather than a finding of the cited publication.">BACKGROUND</span>
+<span class="evidence-source source-OTHER">Other</span>
+</div>
+<div class="evidence-snippet">"Indeed, intracellular RF concentrations mediated from de novo synthesis or active transport are both regulated by FMN riboswitches, thus reflecting a potentially attractive bacterial-specific target for antibiotic development."</div>
+<div class="evidence-explanation">Supports this node&#39;s claim that one riboswitch class gates both the synthesis and the uptake arm of riboflavin supply.</div>
+</div>
+<div class="evidence-item" data-dismech-evidence="PMID:28434876" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/28434876" target="_blank">PMID:28434876</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">abstract only · declined</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-source source-IN_VITRO">In vitro / ex vivo</span>
+</div>
+<div class="evidence-snippet">"ribocil-C and RoF specifically inhibit dual FMN riboswitches, separately controlling RF biosynthesis and uptake processes essential for MRSA growth and pathogenesis"</div>
+<div class="evidence-explanation">Direct support for repression of both the biosynthesis and the uptake arm, in MRSA. Evidence source is IN_VITRO because the mechanistic characterization quoted here is genetic, biophysical and biochemical rather than an animal or human outcome.</div>
+</div>
+</div>
+</details>
+</div>
+<div class="item-box anchor-target" id="module-pathophysiology-flavin-cofactor-starvation-and-growth-arrest" data-dismech-node="Flavin Cofactor Starvation and Growth Arrest" data-dismech-type="pathophysiology">
+<div class="item-name">Flavin Cofactor Starvation and Growth Arrest</div>
+<div class="item-meta">
+<span class="tag tag-role">consequence</span>
+</div>
+<div class="item-desc">Riboflavin is the precursor of flavin mononucleotide and flavin adenine dinucleotide, the cofactors of the flavoenzymes that carry much of intermediary metabolism. Repressing its supply depletes those pools and arrests growth; the measured fall in intracellular flavins on treatment is what confirms that an antibacterial effect runs through this route rather than through an off-target one.</div>
+<div class="item-meta">
+<span class="tag tag-bio">
+                        FMN Biosynthetic Process
+<a href="http://purl.obolibrary.org/obo/GO_0009398" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-11">GO:0009398</a>
+<span class="tag-qual tag-qual-down">↓ DECREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-11">Gene Ontology (GO)
+Relation: this pathophysiological event involves this biological process
+This pathophysiological event involves decreased FMN Biosynthetic Process (GO:0009398). GO:0009398 is a biological process from the Gene Ontology.</span>
+</span>
+<span class="tag tag-bio">
+                        FAD Biosynthetic Process
+<a href="http://purl.obolibrary.org/obo/GO_0006747" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-12">GO:0006747</a>
+<span class="tag-qual tag-qual-down">↓ DECREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-12">Gene Ontology (GO)
+Relation: this pathophysiological event involves this biological process
+This pathophysiological event involves decreased FAD Biosynthetic Process (GO:0006747). GO:0006747 is a biological process from the Gene Ontology.</span>
+</span>
+</div>
+<details class="evidence-details">
+<summary class="evidence-toggle">
+            Show evidence (2 references)
+</summary>
+<div class="evidence-list">
+<div class="evidence-item" data-dismech-evidence="PMID:32432858" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/32432858" target="_blank">PMID:32432858</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">full text · green OA</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-source source-IN_VITRO">In vitro / ex vivo</span>
+</div>
+<div class="evidence-snippet">"Ribocil C targets the flavin mononucleotide (FMN) riboswitch, ultimately inducing bacterial death through riboflavin starvation."</div>
+<div class="evidence-explanation">States the causal route from riboswitch engagement to bacterial death by starvation, which is the claim of this node.</div>
+</div>
+<div class="evidence-item" data-dismech-evidence="PMID:32432858" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/32432858" target="_blank">PMID:32432858</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">full text · green OA</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-source source-IN_VITRO">In vitro / ex vivo</span>
+</div>
+<div class="evidence-snippet">"Using an LC-MS/MS assay to monitor flavin levels in E. coli cultures treated with Ribocil C-PA (at 0.5x the MIC), reduction in flavins was observed"</div>
+<div class="evidence-explanation">The measurement behind the cofactor-depletion claim, in treated E. coli cultures, with the inactive enantiomer as control.</div>
+</div>
+</div>
+</details>
+</div>
+<div class="item-box anchor-target" id="module-pathophysiology-exogenous-metabolite-salvage-bypass" data-dismech-node="Exogenous Metabolite Salvage Bypass" data-dismech-type="pathophysiology">
+<div class="item-name">Exogenous Metabolite Salvage Bypass</div>
+<div class="item-meta">
+<span class="tag tag-role">adaptive escape</span>
+</div>
+<div class="item-desc">The principal limit on this strategy. If the organism can import the metabolite whose synthesis has been shut off, it escapes starvation and the compound loses its effect. For the FMN riboswitch this is not a marginal effect: adding riboflavin to the growth medium suppresses ribocil&#39;s antibacterial activity completely. Many Gram-positive species and some Gram-negatives carry riboflavin transporters, and whether that rules the FMN riboswitch out as a Gram-positive target is genuinely disputed - one line of work argues salvage makes such compounds unsuitable there, another argues that engaging the uptake riboswitch alongside the biosynthetic one is precisely what overcomes it. Recorded as a discussion on this node rather than resolved here.</div>
+<div class="item-meta">
+<span class="tag tag-bio">
+                        Riboflavin Transport
+<a href="http://purl.obolibrary.org/obo/GO_0032218" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-13">GO:0032218</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-13">Gene Ontology (GO)
+Relation: this pathophysiological event involves this biological process
+This pathophysiological event involves Riboflavin Transport (GO:0032218). GO:0032218 is a biological process from the Gene Ontology.</span>
+</span>
+</div>
+<details class="evidence-details">
+<summary class="evidence-toggle">
+            Show evidence (3 references)
+</summary>
+<div class="evidence-list">
+<div class="evidence-item" data-dismech-evidence="PMID:29736707" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/29736707" target="_blank">PMID:29736707</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">abstract only</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-source source-IN_VITRO">In vitro / ex vivo</span>
+</div>
+<div class="evidence-snippet">"intrinsic antibacterial activity against Escherichia coli was completely suppressed by addition of exogenous riboflavin to the bacterial growth medium"</div>
+<div class="evidence-explanation">Shows that supplying the metabolite abolishes the antibacterial effect, which is the bypass this node represents. The same observation is what originally localized the compound&#39;s action to the riboflavin pathway.</div>
+</div>
+<div class="evidence-item" data-dismech-evidence="PMID:32432858" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/32432858" target="_blank">PMID:32432858</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">full text · green OA</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-source source-IN_VITRO">In vitro / ex vivo</span>
+</div>
+<div class="evidence-snippet">"While Ribocil C kills S. aureus in culture, GP organisms can scavenge riboflavin from their environment"</div>
+<div class="evidence-explanation">Identifies environmental scavenging by Gram-positive organisms as the bypass route, and is one side of the dispute recorded in the discussion attached to this node.</div>
+</div>
+<div class="evidence-item" data-dismech-evidence="PMID:32432858" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/32432858" target="_blank">PMID:32432858</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">full text · green OA</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-quote-role" title="Where this quote sits in the cited paper&#39;s argument. The quoted text is the cited publication&#39;s synthesis of work it did not itself perform: a review, commentary, editorial, or consensus or guideline statement summarizing a literature.">REVIEW SYNTHESIS</span>
+<span class="evidence-source source-OTHER">Other</span>
+</div>
+<div class="evidence-snippet">"thus tempering enthusiasm for Ribocil C specifically, and the FMN riboswitch target in general, for S. aureus"</div>
+<div class="evidence-explanation">Supports the discussion&#39;s framing of this as an unresolved interpretive dispute rather than an absence of evidence: this assessment was published three years after the dual-targeting work and cites it, yet still treats the Gram-positive case as unsettled. quote_role is REVIEW_SYNTHESIS because the sentence is the authors&#39; appraisal of another group&#39;s result rather than a finding of their own study.</div>
+</div>
+</div>
+</details>
+</div>
+<div class="item-box anchor-target" id="module-pathophysiology-riboswitch-target-site-resistance" data-dismech-node="Riboswitch Target-Site Resistance" data-dismech-type="pathophysiology">
+<div class="item-name">Riboswitch Target-Site Resistance</div>
+<div class="item-meta">
+<span class="tag tag-role">adaptive escape</span>
+</div>
+<div class="item-desc">Resistance arises in the RNA target itself, by mutation of the aptamer domain or of the expression platform, which abolishes compound binding or uncouples binding from repression while leaving the regulated pathway intact. Selection of such mutants is how the target was identified - resistance mapped to the regulatory RNA rather than to any biosynthetic enzyme. The frequency of resistance is high enough to be a stated liability for this target class, and resistant mutants grow at rates close to wild type, so there is little fitness cost to offset it.</div>
+<div class="item-meta">
+<span class="tag tag-bio">
+                        Response to Antibiotic
+<a href="http://purl.obolibrary.org/obo/GO_0046677" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-14">GO:0046677</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-14">Gene Ontology (GO)
+Relation: this pathophysiological event involves this biological process
+This pathophysiological event involves Response to Antibiotic (GO:0046677). GO:0046677 is a biological process from the Gene Ontology.</span>
+</span>
+</div>
+<div class="crosslink-block">
+<div class="crosslink-title">Used by disorders</div>
+<div class="crosslink-list">
+<div class="crosslink-item">
+<a href="../disorders/Klebsiella_Pneumonia.html">Klebsiella Pneumonia</a>
+<span class="crosslink-desc">as Riboswitch Target-Site Resistance in Klebsiella</span>
+</div>
+</div>
+</div>
+<details class="evidence-details">
+<summary class="evidence-toggle">
+            Show evidence (3 references)
+</summary>
+<div class="evidence-list">
+<div class="evidence-item" data-dismech-evidence="PMID:29736707" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/29736707" target="_blank">PMID:29736707</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">abstract only</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-source source-IN_VITRO">In vitro / ex vivo</span>
+</div>
+<div class="evidence-snippet">"resistance mutation selection and whole-genome sequencing showed that the target of ribocil was not an enzyme in the riboflavin biosynthesis pathway, but instead the flavin mononucleotide riboswitch"</div>
+<div class="evidence-explanation">Supports both halves of this node: resistance arises at the RNA element, and that is what established the RNA rather than an enzyme as the target.</div>
+</div>
+<div class="evidence-item" data-dismech-evidence="PMID:32432858" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/32432858" target="_blank">PMID:32432858</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">full text · green OA</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-source source-IN_VITRO">In vitro / ex vivo</span>
+</div>
+<div class="evidence-snippet">"After generating and sequencing 20 different E. coli BW25113 clones resistant to Ribocil C-PA, 16 different mutations were observed, all of which mapped back to either the FMN riboswitch aptamer or expression platform"</div>
+<div class="evidence-explanation">Localizes resistance mutations to the aptamer and the expression platform, the two sub-domains named in this node.</div>
+</div>
+<div class="evidence-item" data-dismech-evidence="PMID:32432858" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/32432858" target="_blank">PMID:32432858</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">full text · green OA</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-source source-IN_VITRO">In vitro / ex vivo</span>
+</div>
+<div class="evidence-snippet">"While the elevated frequency of resistance that is apparently associated with this target is not ideal"</div>
+<div class="evidence-explanation">The authors&#39; own statement that resistance frequency is a liability of this target class, supporting the caveat in this node rather than a claim about any one compound.</div>
+</div>
+</div>
+</details>
+</div>
+</div>
+<div class="card" id="treatments">
+<div class="card-header">
+<div class="card-icon" style="background: #ede9fe; color: #7c3aed;">💊</div>
+<h2 class="card-title">Treatments</h2>
+<span class="card-count">4</span>
+</div>
+<div class="item-box" data-dismech-node="FMN Riboswitch Ligand (Ribocil Series)" data-dismech-type="treatment">
+<div class="item-name">FMN Riboswitch Ligand (Ribocil Series)</div>
+<div class="item-meta">
+<span class="tag tag-treatment">
+                        Pharmacotherapy
+<a href="http://purl.obolibrary.org/obo/NCIT_C15986" target="_blank" class="curie-chip curie-chip-ncit" aria-describedby="pill-tip-15">NCIT:C15986</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-15">NCI Thesaurus (NCIT)
+Relation: this treatment is this clinical intervention
+This treatment is Pharmacotherapy (NCIT:C15986). NCIT:C15986 is a clinical intervention from the NCI Thesaurus.</span>
+</span>
+</div>
+<div class="item-meta">
+<strong style="font-size: 0.8rem; color: #5b21b6;">Agent:</strong>
+<span class="tag tag-treatment" tabindex="0" aria-describedby="pill-tip-16">
+                        ribocil
+<span class="pill-tip" role="tooltip" id="pill-tip-16">Relation: this treatment uses this therapeutic agent
+This treatment uses ribocil.</span>
+</span>
+</div>
+<div class="item-meta">
+<strong style="font-size: 0.8rem; color: #5b21b6;">Platform:</strong>
+<span class="tag tag-treatment">Small molecule</span>
+</div>
+<div class="item-desc">Ribocil and its analogues ribocil-B, ribocil-C and the accumulation-optimized derivative Ribocil C-PA are synthetic small molecules that occupy the FMN riboswitch aptamer and repress the riboflavin biosynthesis genes it controls. This is the reference instance of the riboswitch drug-target design pattern for conforming entries. All of it is preclinical: the series has in vitro activity against Enterobacteriaceae clinical isolates and efficacy in mouse pneumonia and septicaemia models, and no member has entered clinical development. Activity does not generalize across Gram-negative genera, because the FMN riboswitch is poorly conserved between them.</div>
+<div class="item-meta" style="margin-top: 8px;">
+<strong style="font-size: 0.8rem; color: #7c3aed;">Mechanism target:</strong>
+<div style="margin: 4px 0 4px 12px; font-size: 0.88rem;">
+<span class="tag" style="background: #f3e8ff; color: #6b21a8; font-size: 0.8rem;">INHIBITS</span>
+<a href="#module-pathophysiology-riboswitch-gated-essential-gene-expression-riboswitch-target"><strong>Riboswitch-Gated Essential Gene Expression (Riboswitch Target)</strong></a>
+<span> — Occupying the FMN riboswitch aptamer holds the expression platform off and represses the riboflavin biosynthesis genes downstream of it, starving the cell of flavin cofactors.</span>
+</div>
+</div>
+<div class="item-meta">
+<span class="tag" style="background:#ecfeff;color:#155e75;">Evidence: 2</span>
+</div>
+</div>
+<div class="item-box" data-dismech-node="Riboflavin Antimetabolite (Roseoflavin)" data-dismech-type="treatment">
+<div class="item-name">Riboflavin Antimetabolite (Roseoflavin)</div>
+<div class="item-meta">
+<span class="tag tag-treatment">
+                        Pharmacotherapy
+<a href="http://purl.obolibrary.org/obo/NCIT_C15986" target="_blank" class="curie-chip curie-chip-ncit" aria-describedby="pill-tip-17">NCIT:C15986</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-17">NCI Thesaurus (NCIT)
+Relation: this treatment is this clinical intervention
+This treatment is Pharmacotherapy (NCIT:C15986). NCIT:C15986 is a clinical intervention from the NCI Thesaurus.</span>
+</span>
+</div>
+<div class="item-meta">
+<strong style="font-size: 0.8rem; color: #5b21b6;">Agent:</strong>
+<span class="tag tag-treatment">
+                        roseoflavin
+<a href="http://purl.obolibrary.org/obo/CHEBI_72346" target="_blank" class="curie-chip curie-chip-chebi" aria-describedby="pill-tip-18">CHEBI:72346</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-18">Chemical Entities of Biological Interest (CHEBI)
+Relation: this treatment uses this therapeutic agent
+This treatment uses roseoflavin (CHEBI:72346). CHEBI:72346 is a therapeutic agent from Chemical Entities of Biological Interest.</span>
+</span>
+</div>
+<div class="item-meta">
+<strong style="font-size: 0.8rem; color: #5b21b6;">Platform:</strong>
+<span class="tag tag-treatment">Small molecule</span>
+</div>
+<div class="item-desc">Roseoflavin is a natural riboflavin analogue from Streptomyces davawensis. It is a prodrug, converted intracellularly to roseoflavin mononucleotide and roseoflavin adenine dinucleotide, and the mononucleotide binds FMN riboswitches and represses the riboflavin synthesis and transport genes. It is recorded here as a multitarget compound, not a clean riboswitch inhibitor: its flavin derivatives also associate with and inactivate flavoenzymes, its activity in E. coli is not fully suppressed by exogenous riboflavin, and the conservation of flavoenzymes between bacteria and humans is a stated safety concern for developing it as an antibiotic. Preclinical.</div>
+<div class="item-meta" style="margin-top: 8px;">
+<strong style="font-size: 0.8rem; color: #7c3aed;">Mechanism target:</strong>
+<div style="margin: 4px 0 4px 12px; font-size: 0.88rem;">
+<span class="tag" style="background: #f3e8ff; color: #6b21a8; font-size: 0.8rem;">INHIBITS</span>
+<a href="#module-pathophysiology-riboswitch-gated-essential-gene-expression-riboswitch-target"><strong>Riboswitch-Gated Essential Gene Expression (Riboswitch Target)</strong></a>
+<span> — Roseoflavin mononucleotide binds FMN riboswitches and represses the riboflavin synthesis and transport genes they control, alongside riboswitch-independent flavoenzyme inhibition.</span>
+</div>
+</div>
+<div class="item-meta">
+<span class="tag" style="background:#ecfeff;color:#155e75;">Evidence: 3</span>
+</div>
+</div>
+<div class="item-box" data-dismech-node="FMN Riboswitch-Directed Antisense Oligonucleotide" data-dismech-type="treatment">
+<div class="item-name">FMN Riboswitch-Directed Antisense Oligonucleotide</div>
+<div class="item-meta">
+<span class="tag tag-treatment">
+                        Pharmacotherapy
+<a href="http://purl.obolibrary.org/obo/NCIT_C15986" target="_blank" class="curie-chip curie-chip-ncit" aria-describedby="pill-tip-19">NCIT:C15986</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-19">NCI Thesaurus (NCIT)
+Relation: this treatment is this clinical intervention
+This treatment is Pharmacotherapy (NCIT:C15986). NCIT:C15986 is a clinical intervention from the NCI Thesaurus.</span>
+</span>
+</div>
+<div class="item-meta">
+<strong style="font-size: 0.8rem; color: #5b21b6;">Platform:</strong>
+<span class="tag tag-treatment">Antisense oligonucleotide</span>
+<span class="tag" style="background: #f3e8ff; color: #6b21a8;">RNase H knockdown</span>
+<span class="tag" style="background: #ede9fe; color: #5b21b6;">Delivery: Ligand conjugate</span>
+<span class="tag" style="background: #ede9fe; color: #5b21b6;">Targeting: Peptide</span>
+</div>
+<div class="item-meta">
+<strong style="font-size: 0.8rem; color: #5b21b6;">RNA target:</strong>
+<span class="tag" style="background: #f3e8ff; color: #6b21a8;">FMN riboswitch mRNA (Staphylococcus aureus)</span>
+</div>
+<div class="item-desc">An alternative chemistry against the same target: chimeric antisense oligonucleotides designed against the conserved FMN riboswitch, conjugated to the pVEC cell-penetrating peptide for uptake. Reported activity against MRSA in the low nanomolar range, with no inhibition of E. coli, which lacks the targeted riboswitch sequence - the negative control that establishes specificity. A conforming entry whose treatment is an oligonucleotide should also consider the antisense_oligonucleotide_therapy module, which covers the RNase H effector step this exploits. Preclinical.</div>
+<div class="item-meta" style="margin-top: 8px;">
+<strong style="font-size: 0.8rem; color: #7c3aed;">Mechanism target:</strong>
+<div style="margin: 4px 0 4px 12px; font-size: 0.88rem;">
+<span class="tag" style="background: #f3e8ff; color: #6b21a8; font-size: 0.8rem;">INHIBITS</span>
+<a href="#module-pathophysiology-riboswitch-gated-essential-gene-expression-riboswitch-target"><strong>Riboswitch-Gated Essential Gene Expression (Riboswitch Target)</strong></a>
+<span> — Hybridizing to the FMN riboswitch sequence and recruiting RNase H destroys the regulatory element and the transcript carrying it, rather than locking it in its off conformation.</span>
+</div>
+</div>
+<div class="item-meta">
+<span class="tag" style="background:#ecfeff;color:#155e75;">Evidence: 1</span>
+</div>
+</div>
+<div class="item-box" data-dismech-node="T-box Riboswitch Inhibitor" data-dismech-type="treatment">
+<div class="item-name">T-box Riboswitch Inhibitor</div>
+<div class="item-meta">
+<span class="tag tag-treatment">
+                        Pharmacotherapy
+<a href="http://purl.obolibrary.org/obo/NCIT_C15986" target="_blank" class="curie-chip curie-chip-ncit" aria-describedby="pill-tip-20">NCIT:C15986</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-20">NCI Thesaurus (NCIT)
+Relation: this treatment is this clinical intervention
+This treatment is Pharmacotherapy (NCIT:C15986). NCIT:C15986 is a clinical intervention from the NCI Thesaurus.</span>
+</span>
+</div>
+<div class="item-meta">
+<strong style="font-size: 0.8rem; color: #5b21b6;">Platform:</strong>
+<span class="tag tag-treatment">Small molecule</span>
+</div>
+<div class="item-desc">T-box riboswitches sense the aminoacylation state of their cognate tRNAs and control amino-acid metabolism and transport genes in Gram-positive bacteria. A virtual screen against T-box crystal structures produced T-box-i, which disrupts T-box-mediated transcription in vivo, showed no cytotoxicity in mammalian cells, and did not induce resistance in S. aureus cultures - the last being notable against the high resistance frequency seen with FMN riboswitch ligands. Preclinical, and included here to keep the module from being read as FMN-only.</div>
+<div class="item-meta" style="margin-top: 8px;">
+<strong style="font-size: 0.8rem; color: #7c3aed;">Mechanism target:</strong>
+<div style="margin: 4px 0 4px 12px; font-size: 0.88rem;">
+<span class="tag" style="background: #f3e8ff; color: #6b21a8; font-size: 0.8rem;">INHIBITS</span>
+<a href="#module-pathophysiology-riboswitch-gated-essential-gene-expression-riboswitch-target"><strong>Riboswitch-Gated Essential Gene Expression (Riboswitch Target)</strong></a>
+<span> — Binding the T-box riboswitch disrupts the transcriptional readthrough it licenses, repressing the aminoacylation and amino-acid transport genes downstream.</span>
+</div>
+</div>
+<div class="item-meta">
+<span class="tag" style="background:#ecfeff;color:#155e75;">Evidence: 2</span>
+</div>
+</div>
+</div>
+<footer class="page-footer">
+<p>
+                Generated from <a href="https://github.com/monarch-initiative/dismech" target="_blank">dismech</a>
+                shared mechanism modules
+</p>
+<p style="margin-top: 8px;">
+<a href="https://github.com/monarch-initiative/dismech/blob/main/kb/modules/bacterial_riboswitch_targeting.yaml" target="_blank">View source on GitHub</a>
+</p>
+<p class="dismech-disclaimer-footer">
+    DisMech is an AI-curated research resource and is <strong>not medical advice</strong>.
+<a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+</p>
+</footer>
+</div>
+<!-- hypothes.is curator feedback — group ID can be changed to a private group once created at hypothes.is/groups -->
+<script type="application/json" class="js-hypothesis-config">
+    {
+      "openSidebar": false,
+      "showHighlights": "always",
+      "services": [
+        {
+          "apiUrl": "https://hypothes.is/api/",
+          "authority": "hypothes.is",
+          "groups": ["__world__"]
+        }
+      ]
+    }
+    </script>
+<script src="https://hypothes.is/embed.js" async></script>
+<script src="../assets/module.js?v=2b40a91c16"></script>
+</body>
+</html>

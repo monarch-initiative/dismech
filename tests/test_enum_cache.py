@@ -9,6 +9,7 @@ from pathlib import Path
 from linkml_term_validator.plugins import BindingValidationPlugin
 
 from dismech.enum_cache import (
+    CacheOrderFinding,
     canonical_curie_rows,
     current_enum_caches,
     main,
@@ -374,6 +375,50 @@ def test_normalize_cache_uses_repo_local_temp_files() -> None:
     assert "LC_ALL=C sort -u" in justfile
 
 
+def test_single_file_recipes_use_the_cached_json_schema_config() -> None:
+    """Single-file schema validation goes through the cached JSON Schema (#11005).
+
+    The batched recipes keep the plain ``linkml-validate --schema`` form (pinned
+    above); the per-call generation cost only matters when one file is validated.
+    """
+    justfile = (Path(__file__).parent.parent / "project.justfile").read_text()
+    for recipe in ("validate file", "validate-pre-edit file", "validate-schema file"):
+        body = _recipe_body(justfile, recipe)
+        assert "lv_config=$(just _linkml-validate-config Disease)" in body, recipe
+        assert 'linkml-validate --config "$lv_config"' in body, recipe
+
+
+def test_linkml_validate_config_template_cannot_swallow_file_arguments() -> None:
+    """The generated ``--config`` must never carry ``data_sources``.
+
+    ``linkml-validate`` lets the config file override the command line, so a
+    ``data_sources`` key would make it ignore its file arguments and print
+    "No issues found" for every entry -- a silent pass in the pre-edit hook.
+    The document is written through a private ``mktemp`` name so concurrent
+    hook runs cannot publish a half-written schema.
+    """
+    justfile = (Path(__file__).parent.parent / "project.justfile").read_text()
+    body = _recipe_body(justfile, '_linkml-validate-config target_class="Disease"')
+    assert "json_schema_path" in body
+    assert "data_sources" not in body
+    assert 'mktemp "$dir/{{target_class}}.closed.json.XXXXXX"' in body
+    assert "--include-range-class-descendants" in body, (
+        "gen-json-schema defaults this to False while the plugin defaults to True"
+    )
+
+
+def test_normalize_cache_if_changed_fails_safe_without_a_stamp() -> None:
+    """A missing stamp normalizes rather than silently skipping (#11005)."""
+    justfile = (Path(__file__).parent.parent / "project.justfile").read_text()
+    body = _recipe_body(justfile, "_normalize-cache-if-changed stamp")
+    assert '[ ! -f "{{stamp}}" ]' in body
+    assert body.count("just normalize-cache") == 2
+    for recipe in ("validate file", "validate-disorders *files", "validate-all"):
+        assert '_normalize-cache-if-changed "$cache_stamp"' in _recipe_body(
+            justfile, recipe
+        ), recipe
+
+
 def test_shell_and_python_enum_cache_sorting_agree() -> None:
     """The shell normalizer must match Python codepoint ordering exactly."""
 
@@ -490,3 +535,109 @@ def test_mixed_warnings_and_errors_fail(tmp_path: Path, monkeypatch) -> None:
 
     rc = main(["--schema", str(schema_path), "--cache-dir", str(cache_dir)])
     assert rc == 1, "errors alongside warnings must still exit 1"
+
+
+def test_committed_caches_are_in_canonical_order() -> None:
+    """Every committed enum and term cache is in the order normalize-cache
+    writes (#7753). A failure here means: run `just normalize-cache`."""
+    repo = Path(__file__).parent.parent
+    findings = [
+        f for f in scan_cache_order(repo / "cache") if isinstance(f, CacheOrderFinding)
+    ]
+    assert not findings, "\n".join(f.format() for f in findings)
+
+
+def test_cache_order_is_gated_in_qc_and_ci() -> None:
+    """The ordering check must fail, not warn, in `just check-cache-order`, and
+    run from `just qc` and the ungated CI gate step (#7753)."""
+    repo = Path(__file__).parent.parent
+    justfile = (repo / "project.justfile").read_text()
+    recipe = re.search(r"(?m)^check-cache-order:\n((?:    .*\n)+)", justfile)
+    assert recipe is not None
+    assert "--check-order --strict-order" in recipe.group(1)
+
+    qc = re.search(r"(?m)^qc:(.*)$", justfile)
+    assert qc is not None
+    assert "check-cache-order" in qc.group(1).split()
+
+    workflow = (repo / ".github" / "workflows" / "main.yaml").read_text()
+    assert re.search(
+        r"(?m)^\s+Check cache rows are in canonical order :: "
+        r"uv run python -m dismech\.enum_cache --cache-dir cache "
+        r"--check-order --strict-order$",
+        workflow,
+    )
+
+
+def test_cache_order_audit_covers_the_model_organism_genotype_cache(
+    tmp_path: Path,
+) -> None:
+    """#15395: genotypes.csv is not named terms.csv, so the glob missed it."""
+    cache_dir = tmp_path / "cache"
+    genotype_dir = cache_dir / "mod_models"
+    genotype_dir.mkdir(parents=True)
+    path = genotype_dir / "genotypes.csv"
+    path.write_text(
+        "curie,label,category,taxon,source_label,retrieved_at\n"
+        "MGI:2,two,biolink:Genotype,NCBITaxon:10090,two,2026-01-01T00:00:00\n"
+        "MGI:1,one,biolink:Genotype,NCBITaxon:10090,one,2026-01-01T00:00:00\n",
+        encoding="utf-8",
+    )
+
+    findings = scan_cache_order(cache_dir)
+    assert [f.path for f in findings] == [path]
+    assert findings[0].sorted_through == 1
+    assert findings[0].tail_size == 1
+    assert main(["--cache-dir", str(cache_dir), "--check-order"]) == 0
+    assert main(["--cache-dir", str(cache_dir), "--check-order", "--strict-order"]) == 1
+
+
+def test_a_sorted_genotype_cache_reports_nothing(tmp_path: Path) -> None:
+    cache_dir = tmp_path / "cache"
+    genotype_dir = cache_dir / "mod_models"
+    genotype_dir.mkdir(parents=True)
+    (genotype_dir / "genotypes.csv").write_text(
+        "curie,label,category,taxon,source_label,retrieved_at\n"
+        "MGI:1,one,biolink:Genotype,NCBITaxon:10090,one,2026-01-01T00:00:00\n"
+        "MGI:2,two,biolink:Genotype,NCBITaxon:10090,two,2026-01-01T00:00:00\n"
+        "ZFIN:ZDB-FISH-1,fish,biolink:Genotype,NCBITaxon:7955,fish,"
+        "2026-01-01T00:00:00\n",
+        encoding="utf-8",
+    )
+
+    assert scan_cache_order(cache_dir) == []
+    assert main(["--cache-dir", str(cache_dir), "--check-order", "--strict-order"]) == 0
+
+
+def test_genotype_order_failure_does_not_point_at_normalize_cache_alone(
+    tmp_path: Path, capsys
+) -> None:
+    """`just normalize-cache` cannot re-sort this file, so saying only that
+    would send a reader to a command that does nothing (#15395)."""
+    cache_dir = tmp_path / "cache"
+    genotype_dir = cache_dir / "mod_models"
+    genotype_dir.mkdir(parents=True)
+    (genotype_dir / "genotypes.csv").write_text(
+        "curie,label,category,taxon,source_label,retrieved_at\n"
+        "MGI:2,two,biolink:Genotype,NCBITaxon:10090,two,2026-01-01T00:00:00\n"
+        "MGI:1,one,biolink:Genotype,NCBITaxon:10090,one,2026-01-01T00:00:00\n",
+        encoding="utf-8",
+    )
+
+    assert main(["--cache-dir", str(cache_dir), "--check-order"]) == 0
+    message = capsys.readouterr().err
+    assert "does not cover cache/mod_models/genotypes.csv" in message
+    assert "check_model_mappings.py" in message
+
+    # A term-cache-only failure keeps the original advice and nothing extra.
+    term_dir = cache_dir / "mondo"
+    term_dir.mkdir()
+    (genotype_dir / "genotypes.csv").unlink()
+    (term_dir / "terms.csv").write_text(
+        "curie,label,retrieved_at\nTEST:2,two,2026-01-01\nTEST:1,one,2026-01-01\n",
+        encoding="utf-8",
+    )
+    assert main(["--cache-dir", str(cache_dir), "--check-order"]) == 0
+    term_message = capsys.readouterr().err
+    assert "just normalize-cache" in term_message
+    assert "genotypes.csv" not in term_message

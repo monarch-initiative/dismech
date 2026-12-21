@@ -16,6 +16,7 @@ itself, head to the main site.
 
 ## Start here
 
+- **Wondering how a change reaches the site?** Read [The Life of a Change](explanation/change-lifecycle.md) — curation, review, the merge queue, page regeneration, and where your work appears.
 - **New to the data model?** Read the [Data Model overview](data-model.md) — a curated map of the key schema classes.
 - **Curating an entry?** Start with the [Curation Primers](#curation-primers) and the [How-to Guides](quality-control.md).
 - **Need exact schema details?** See the full [Schema Reference](schema/schemas/dismech.md).
@@ -38,3 +39,10 @@ For the deeper conceptual background, see
 - [Disorder browser](https://dismech.monarchinitiative.org/app/) — browse the knowledge base
 - [Detailed docs](https://dismech.monarchinitiative.org/details/) — how a disorder page is built
 - [GitHub repository](https://github.com/monarch-initiative/dismech)
+
+## Related browsers
+
+- [Curation history dashboard](https://monarch-initiative.github.io/dismech-history/) — explore curation, review, and audit activity by date, agent tool, model, and section, with links to the original [history records](history.md).
+- [Monarch NAMs browser](https://monarch-initiative.github.io/monarch-nams/) — explore New Approach Methodologies (NAMs) and research datasets represented in DisMech, with filters for model type, disease, organism, tissue, and more.
+
+Both browsers are generated from DisMech and refresh daily through GitHub Actions.

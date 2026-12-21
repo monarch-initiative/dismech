@@ -1,12 +1,71 @@
 # Configuration for linkml-reference-validator
 # See: https://linkml.github.io/linkml-reference-validator/
 #
-# unknown_prefix_severity: WARNING means that when a reference cannot be
-# fetched (e.g., due to transient network errors, DNS failures, or NCBI
-# rate limiting), it will be reported as a WARNING instead of an ERROR.
-# This prevents CI failures caused by flaky NCBI connectivity while still
-# catching real validation errors (snippet mismatches, wrong PMIDs, etc.).
-unknown_prefix_severity: WARNING
+# A reference that cannot be fetched is unverified and must fail validation.
+# The wrapper permits advisory warnings, so WARNING here would turn a missing
+# literature source into a successful check. Cached references work offline;
+# retry a failed fetch or provide verifiable evidence instead of weakening this
+# constraint (issues #7514 and #11921).
+unknown_prefix_severity: ERROR
+
+# trust_cached_entries: use a references_cache/ entry as it is on disk, and never
+# re-fetch it because an extractor stamp is missing or old.
+#
+# This cache is committed and reviewed, which inverts the usual trade: a re-fetch
+# is not an improvement, it is a risk. Three separate failures were the same
+# re-fetch seen from different angles -- an unstamped full_text_html entry
+# withheld (#12672), PMC's bot-check page cached and its <title> compared against
+# a curated title (#12867), and 64 bodies shortened so that snippets which had
+# verified began failing in a PR about something else (#12879). None of them can
+# happen if the fetch does not happen.
+#
+# The trade is deliberate: an imperfect cached entry stays imperfect. Fixing one
+# is a content change made on purpose -- `just fetch-reference <ID>` still
+# rebuilds it -- not something re-decided on every validation run.
+trust_cached_entries: true
+
+# signed_excerpts_dir: directory of fair-use excerpt bundles synced from the
+# private monarch-initiative/claimstore repository, where full-text PDFs and
+# Markdowns are verified with linkml-reference-validator and linkml-term-validator.
+# A snippet is trusted if it either substring-matches references_cache/ OR
+# exact-matches (after whitespace normalization) a verified excerpt in
+# signed_excerpts/<REF_ID>.yaml. Any deviation from the signed excerpt fails the
+# fallback and is reported as a missing substring against references_cache/.
+# Fair-use length and fraction caps (max_excerpt_part_length: 250,
+# max_excerpt_length: 450, max_total_chars_per_reference: 1500,
+# max_reference_fraction: 0.05) are enforced in claimstore and on
+# signed_excerpts/*.yaml by tests/test_signed_excerpts.py rather than globally
+# across kb/disorders/ (where existing abstract/PMC-OA quotes are unrestricted).
+signed_excerpts_dir: signed_excerpts
+
+# signed_excerpts_require_verification (linkml-reference-validator >=0.8.0) is
+# deliberately left at its default, false. When true, the validator ignores any
+# bundle without a `verification.source_sha256` record -- which `excerpts sign`
+# writes -- and none of the committed bundles has one: claimstore records its
+# provenance as `source_md_sha256` / `source_pdf_sha256`, checked by
+# tests/test_signed_excerpts.py. Turning it on today would silently drop every
+# signed excerpt and fail the snippets that rely on them. Revisit once claimstore
+# emits the `verification` block.
+#
+# local_full_text / local_full_text_dir (>=0.8.0) are also deliberately unset.
+# They match quotes against a private local file when it exists and change
+# nothing when it does not -- so a quote verified that way passes on the
+# curator's machine and fails in CI. The route to a CI-verifiable full-text quote
+# here is still claimstore -> `just sync-signed-excerpts` (design decisions §6d).
+# A curator may set them in a personal config for drafting, never in this file.
+
+# signed_excerpts_sync: how `just sync-signed-excerpts` selects bundles from a
+# local claimstore checkout. A bundle is copied if an excerpt is tagged
+# `target_repo: dismech:...` OR its reference is cited anywhere under kb/
+# (disorders, modules, comorbidities, ... all validate against
+# signed_excerpts/). Bundles no longer selected are removed, so the glob must
+# cover every directory that quotes them. The claimstore path is per-user, so
+# it is passed by the recipe (CLAIMSTORE_DIR) rather than set here.
+signed_excerpts_sync:
+  target_repo: dismech
+  referenced_in:
+    - kb/**/*.yaml
+  prune: true
 
 # literal_bracket_patterns: regexes matched against the text *inside* square
 # brackets. Content matching any of them is kept as literal source text; content
@@ -52,23 +111,66 @@ unknown_prefix_severity: WARNING
 literal_bracket_patterns:
   - "^[A-Z]{2,}$"
   - "%"
+  # Lancet/GBD uncertainty intervals such as "[26·6-45·0]" that are part of
+  # the quoted statistic, not editorial insertions or citation markers.
+  - "^\\d+·\\d-\\d+·\\d$"
+  # A bracketed definition of a clinical threshold, quoted verbatim from
+  # PMID:34114613 ("macrocephaly [head circumference > +2 standard deviations
+  # (SD) above the mean, or >98th percentile for age] was common") -- the
+  # abbreviation-definition failure mode issue #8597 describes. Narrow on
+  # purpose: keeps only bracket spans that are themselves the source's own
+  # head-circumference definition.
+  - "^head circumference"
 
-# skip_prefixes: reference prefixes the validator cannot fetch and should
-# silently skip. These are dataset accession identifiers, not literature
-# references, so snippet validation does not apply to them.
+# skip_prefixes: reference prefixes the validator has no fetcher for, and should
+# silently skip.
+# Literature identifiers (including DOI and PMID) must never be listed here.
+# DOI fetching was already supported when DOI was incorrectly exempted in #543;
+# changing the citation identifier must not change whether its quote is checked.
+#
+# These are dataset accession identifiers. `Dataset.accession` declares
+# `implements: linkml:authoritative_reference`, so the validator would otherwise
+# try to resolve each one -- and for a prefix with no fetcher it can only fail.
+#
+# NOT a statement that dataset records are exempt from validation. `geo` was
+# removed from this list once every geo: accession in kb/ had a cached record
+# under references_cache/GEO_*.md, and GEO records are now checked like any other
+# reference: the accession must resolve, a `GEO:`-cited snippet must be an exact
+# quote from the cached summary, and `datasets[].title` must be the repository's
+# own title (it is a title slot adjacent to a reference field, so the validator
+# compares it with the fetched record).
+#
+# Migrating another prefix off this list means giving it a linkml-reference-
+# validator source, backfilling references_cache/ for every accession already in
+# kb/, and fixing whatever the newly-enabled title and snippet checks surface --
+# enabling geo required correcting 30 paraphrased titles and 2 snippets. Highest
+# volume first: ega (382 accessions), massive (120), metabolomics_workbench (81),
+# dbgap (71). See docs/dataset-curation.md and design decision 6c.
+#
+# Keep the rest in sync with the dataset-repository prefixes declared in
+# src/dismech/schema/dismech.yaml. Six of them were missing (arrayexpress, ega,
+# metabolomics_workbench, hca, encode, synapse) and were added in the issue #7439
+# PR. They had never surfaced because `just validate-disorders` validates only a
+# PR's *changed* files, and no ordinary curation PR touches enough entries to hit
+# one -- a whole-KB run reports "No source found for reference type: EGA:..." and
+# 346 such warnings across 140 files. Counting `accession:` values in kb/: ega
+# 391, metabolomics_workbench 85, arrayexpress 1, synapse 1 (Alzheimer_Disease),
+# hca 0, encode 0. Only hca and encode are unused today; they are included so the
+# next entry curated against one does not reopen this.
+#
+# The paired upper-case variants below are cosmetic: the validator uppercases
+# both the incoming prefix and every skip_prefixes entry before comparing, so
+# each pair is one entry to it. They follow the convention already in this file.
 skip_prefixes:
   - nasa_osdr
   - cellxgene
   - CELLXGENE
-  - geo
-  - GEO
   - genelab
   - GENELAB
   - bioproject
   - dbgap
   - DBGAP
   - gtex
-  - metabolights
   - mgnify
   - morphic
   - MORPHIC
@@ -77,7 +179,6 @@ skip_prefixes:
   - SCEA
   - proteomexchange
   - MONDO
-  - DOI
   - morphic
   - MORPHIC
   - osdr
@@ -86,3 +187,15 @@ skip_prefixes:
   - PRIDE
   - massive
   - MASSIVE
+  - arrayexpress
+  - ARRAYEXPRESS
+  - ega
+  - EGA
+  - metabolomics_workbench
+  - METABOLOMICS_WORKBENCH
+  - hca
+  - HCA
+  - encode
+  - ENCODE
+  - synapse
+  - SYNAPSE

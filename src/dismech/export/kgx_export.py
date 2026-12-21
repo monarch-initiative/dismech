@@ -21,6 +21,9 @@ from biolink_model.datamodel.pydanticmodel_v2 import (
     CellularComponent,
     ChemicalEntity,
     ChemicalOrDrugOrTreatmentToDiseaseOrPhenotypicFeatureAssociation,
+    ClinicalTrial,
+    CorrelatedGeneToDiseaseAssociation,
+    Dataset,
     Disease,
     DiseaseOrPhenotypicFeatureToGeneticInheritanceAssociation,
     DiseaseOrPhenotypicFeatureToLocationAssociation,
@@ -36,13 +39,22 @@ from biolink_model.datamodel.pydanticmodel_v2 import (
     MolecularEntity,
     NamedThing,
     OrganismTaxon,
+    PathologicalProcess,
     Pathway,
     PhenotypicFeature,
+    PhenotypicFeatureToPhenotypicFeatureAssociation,
+    Procedure,
     Treatment,
 )
 from koza import KozaTransform
 
+from dismech.clinical_trial_status import _resolve_nct_id
 from dismech.export import sepio_export
+from dismech.export.subtype_scope import (
+    for_one_subtype,
+    for_whole_disease,
+    subtype_scopes,
+)
 from dismech.export.utils import (
     pathophysiology_node_names,
     phenotype_is_upstream_risk_state,
@@ -72,10 +84,58 @@ FREQUENCY_TO_HP = {
     "VERY_RARE": "HP:0040284",
 }
 
-# Modifier enum to biolink direction qualifier
-MODIFIER_TO_DIRECTION = {
-    "INCREASED": "increased",
-    "DECREASED": "decreased",
+# ModifierEnum to the CURIE emitted in an association's `qualifiers` list.
+#
+# Biolink declares that slot as `range: ontology class`, so every entry must be a
+# CURIE naming a class -- not a free-text `key:value` string. The earlier
+# `direction:increased` / `subject_direction:decreased` forms violated that twice
+# over: they were not CURIEs, and their prefixes named namespaces that do not
+# exist. A prefix before a colon is a namespace claim, and `direction:` was not
+# one anybody could resolve.
+#
+# Values come from the schema rather than being invented here. `ModifierEnum`
+# already binds four of its seven values to PATO, so those export as the bound
+# term. The remaining three carry no `meaning:`, so they fall back to the dismech
+# namespace -- `dismech:` is declared in the schema prefix map as
+# https://w3id.org/monarch-initiative/dismech/ and is `default_prefix`, so these
+# resolve into our own model rather than a fictional one.
+#
+# The schema records two *different* notes for these three, with different
+# scopes: DYSREGULATED says "No PATO term exists -- verified via OAK 2026-06-26",
+# while GAIN_OF_FUNCTION and LOSS_OF_FUNCTION say "No suitable ontology term
+# found across PATO/GENO/GO/SO (verified 2026-06-26)". An OLS-wide recheck on
+# 2026-08-20 confirmed the first and partly overturned the second:
+#   - DYSREGULATED: confirmed unbound. Every "dysregulation" hit across PATO, GO,
+#     NCIT, OGMS and MPATH is a disease entity, not a quality.
+#   - GAIN_OF_FUNCTION / LOSS_OF_FUNCTION: candidate terms exist in PATO's
+#     `functionality` branch, which the original four-ontology search did not
+#     surface -- PATO:0001625 "increased functionality" and PATO:0001624
+#     "decreased functionality". This contradicts the schema note above, which
+#     says nothing suitable was found across PATO. Not adopted here: whether they
+#     fit is a schema question (they would belong on the enum's `meaning:`, which
+#     this exporter only reads), and the fit is imperfect, since ModifierEnum's
+#     GAIN_OF_FUNCTION means escaping regulatory control rather than increased
+#     ability. Tracked in #9136; the export follows whatever the schema binds.
+#
+# The fallback is qualified by its enum, not flat. 18 permissible-value names in
+# this schema belong to more than one enum, and GAIN_OF_FUNCTION/LOSS_OF_FUNCTION
+# are among them: they are also `FunctionalImpactEnum` values, where they mean the
+# consequence of a specific variant rather than the activity state of a pathway.
+# CLAUDE.md keeps those apart deliberately -- they can co-occur on one node -- so a
+# flat `dismech:GAIN_OF_FUNCTION` would mint one IRI for two different claims. The
+# `dismech:{Enum}#{VALUE}` form matches `SchemaView.get_uri(ModifierEnum)` and the
+# fragment convention `sepio_export.pathophysiology_node_id` already uses.
+#
+# `test_modifier_curies_match_schema_meanings` pins this against
+# src/dismech/schema/dismech.yaml so the two cannot drift.
+MODIFIER_TO_CURIE = {
+    "INCREASED": "PATO:0002300",       # increased quality
+    "DECREASED": "PATO:0002301",       # decreased quality
+    "ABNORMAL": "PATO:0000460",        # abnormal
+    "ABSENT": "PATO:0000462",          # absent
+    "DYSREGULATED": "dismech:ModifierEnum#DYSREGULATED",
+    "GAIN_OF_FUNCTION": "dismech:ModifierEnum#GAIN_OF_FUNCTION",
+    "LOSS_OF_FUNCTION": "dismech:ModifierEnum#LOSS_OF_FUNCTION",
 }
 
 
@@ -346,9 +406,9 @@ def biological_process_to_edge(
     """
     Convert a biological process entry to a KGX edge.
 
-    Uses biolink:affects predicate. The modifier field (INCREASED/DECREASED)
-    is captured in the qualifiers list for future use when biolink supports
-    typed qualifier fields on a Disease→BiologicalProcess association.
+    Uses biolink:affects predicate. The modifier is emitted into the generic
+    `qualifiers` list as the CURIE `MODIFIER_TO_CURIE` binds it to, since biolink
+    has no typed qualifier field on a Disease→BiologicalProcess association.
 
     Args:
         disease_id: The disease term ID
@@ -362,19 +422,18 @@ def biological_process_to_edge(
     if not term_id:
         return None
 
-    # Get modifier and map to direction qualifier string
-    # Note: Base Association class doesn't support typed qualifiers like
-    # object_direction_qualifier, so we store it in the qualifiers list
+    # The modifier becomes an ontology CURIE in the generic `qualifiers` list;
+    # Association has no typed object_direction_qualifier. See MODIFIER_TO_CURIE.
     modifier = process.get("modifier")
-    direction = MODIFIER_TO_DIRECTION.get(modifier) if modifier else None
+    qualifier_curie = MODIFIER_TO_CURIE.get(modifier) if modifier else None
 
     # Format evidence (indirect - inherited from parent mechanism)
     publications, supporting_text = _format_evidence(parent_evidence, indirect=True)
 
     predicate = "biolink:affects"
     qualifiers = []
-    if direction:
-        qualifiers.append(f"direction:{direction}")
+    if qualifier_curie:
+        qualifiers.append(qualifier_curie)
 
     return Association(
         id=_make_edge_id(),
@@ -430,19 +489,60 @@ def treatment_to_edge(disease_id: str, treatment: dict[str, Any]) -> ChemicalOrD
     )
 
 
-def gene_to_edge(disease_id: str, gene: dict[str, Any]) -> GeneToDiseaseAssociation | None:
+# `relationship_type` values that record a gene-disease claim the KB does NOT
+# assert: DISPUTED says the claim is contested, REFUTED says the evidence
+# contradicts it. Both rows exist so the locus is not re-nominated, and both
+# cite the studies *against* the claim. Emitting `gene contributes_to disease`
+# for them would put the refuted claim into the knowledge graph with the
+# refutation as its supporting publication, so no edge is emitted (#16952).
+_UNASSERTED_RELATIONSHIP_TYPES = frozenset({"DISPUTED", "REFUTED"})
+
+#: Biolink predicate and association class for each asserted `relationship_type`
+#: that is NOT a plain contribution claim (#12320). Values absent from this map
+#: (CAUSATIVE, SOMATIC_DRIVER, COOPERATING, or no `relationship_type` at all) keep
+#: the default `GeneToDiseaseAssociation` / `biolink:contributes_to`.
+#:
+#: The class matters because Biolink 4.4 constrains `GeneToDiseaseAssociation`'s
+#: predicate to `contributes_to`, `associated_with` or `affects`. The likelihood
+#: predicates are therefore carried on a generic `Association`, as the
+#: disease-comorbidity edges already are, using the same strings the exposure
+#: exporter emits for a polarised exposure (#2098). A biomarker gene uses
+#: `CorrelatedGeneToDiseaseAssociation`, whose predicate range includes
+#: `biomarker_for`.
+_RELATIONSHIP_TYPE_EDGES: dict[str, tuple[str, type[Association]]] = {
+    # Variants reduce risk or severity: the sign is the opposite of contributes_to.
+    "PROTECTIVE": ("biolink:associated_with_decreased_likelihood_of", Association),
+    # Raises risk without being necessary or sufficient.
+    "RISK_FACTOR": ("biolink:associated_with_increased_likelihood_of", Association),
+    "SUSCEPTIBILITY": ("biolink:associated_with_increased_likelihood_of", Association),
+    # Changes severity, onset or expressivity of a disease it does not drive.
+    "MODIFIER": ("biolink:affects", GeneToDiseaseAssociation),
+    # Diagnostic/prognostic/predictive marker with no required causal role.
+    "BIOMARKER": ("biolink:biomarker_for", CorrelatedGeneToDiseaseAssociation),
+    # Not yet classified: say only that the two are associated.
+    "UNKNOWN": ("biolink:associated_with", GeneToDiseaseAssociation),
+}
+
+
+def gene_to_edge(disease_id: str, gene: dict[str, Any]) -> Association | None:
     """
     Convert a genetic association entry to a KGX edge.
 
     Requires a curated gene_term.term.id (proper HGNC CURIE). Entries
-    without one are skipped — see #2099.
+    without one are skipped — see #2099. Entries whose `relationship_type`
+    is DISPUTED or REFUTED are skipped too: the KB records those claims in
+    order to say they are not established, and a contributes_to edge would
+    assert the opposite. Other non-causal grades get their own predicate from
+    `_RELATIONSHIP_TYPE_EDGES` (#12320).
 
     Args:
         disease_id: The disease term ID
         gene: A gene dict from genetic[]
 
     Returns:
-        GeneToDiseaseAssociation or None if gene_term.term.id is absent
+        A gene-to-disease association (class and predicate chosen by
+        `relationship_type`), or None if gene_term.term.id is absent or the
+        relationship is DISPUTED/REFUTED
     """
     if not gene:
         return None
@@ -454,12 +554,18 @@ def gene_to_edge(disease_id: str, gene: dict[str, Any]) -> GeneToDiseaseAssociat
     if not gene_id:
         return None
 
-    predicate = "biolink:contributes_to"
+    if gene.get("relationship_type") in _UNASSERTED_RELATIONSHIP_TYPES:
+        return None
+
+    predicate, association_class = _RELATIONSHIP_TYPE_EDGES.get(
+        gene.get("relationship_type"),
+        ("biolink:contributes_to", GeneToDiseaseAssociation),
+    )
 
     # Format evidence (direct - attached to genetic entry)
     publications, supporting_text = _format_evidence(gene.get("evidence"), indirect=False)
 
-    return GeneToDiseaseAssociation(
+    return association_class(
         id=_make_edge_id(),
         subject=gene_id,
         predicate=predicate,
@@ -485,15 +591,45 @@ _PROTECTIVE_EFFECT_PATTERNS = (
 )
 
 
-def _exposure_predicate(effect: str | None, links: list[dict[str, Any]] | None = None) -> str:
+#: Biolink predicate for each declared disease-level `disease_effect`. Every
+#: value has its own counterpart; MODULATES is explicitly non-directional, so it
+#: maps to the non-causal `associated_with` rather than to a causal predicate.
+_DISEASE_EFFECT_PREDICATES = {
+    "TRIGGERS": "biolink:causes",
+    "EXACERBATES": "biolink:exacerbates_condition",
+    "PREDISPOSES": "biolink:predisposes_to_condition",
+    "PROTECTS_AGAINST": "biolink:associated_with_decreased_likelihood_of",
+    "MODULATES": "biolink:associated_with",
+}
+
+#: `causal_role` values that disclaim a causal reading of the exposure.
+_NON_CAUSAL_ROLES = frozenset({"ASSOCIATED_ONLY"})
+
+
+def _exposure_predicate(
+    effect: str | None,
+    links: list[dict[str, Any]] | None = None,
+    disease_effect: str | None = None,
+    causal_role: str | None = None,
+) -> str:
     """Map an environmental entry to a Biolink predicate.
 
-    The structured `influences_mechanisms[].environmental_effect` enum wins when
-    present: if the entry declares mechanism links and *every* one is
-    `PROTECTS_AGAINST`, the exposure is protective. Requiring unanimity keeps the
-    disease-level KGX edge honest, since one exposure can protect against one
-    mechanism while driving another; a mixed set falls back to the free-text
-    reading below rather than picking a winner.
+    Three sources, most authoritative first.
+
+    `disease_effect` wins outright when set. It is the curator's own statement
+    about the disease, which is exactly what this edge asserts, so nothing
+    downstream of it needs to be consulted or reconciled. Each value maps to its
+    own predicate (`_DISEASE_EFFECT_PREDICATES`), except that a `causal_role` of
+    `ASSOCIATED_ONLY` downgrades any direction other than protective to
+    `biolink:associated_with`, because that role explicitly disclaims causation.
+
+    Failing that, the `influences_mechanisms[].environmental_effect` enum: if the
+    entry declares mechanism links and *every* one is `PROTECTS_AGAINST`, the
+    exposure is read as protective. Requiring unanimity keeps the disease-level
+    edge honest, since one exposure can protect against one mechanism while
+    driving another; a mixed set falls through rather than picking a winner. This
+    rule exists because there was no way to state the disease-level claim
+    directly, and `disease_effect` is the replacement for it (issue #11112).
 
     Otherwise, returns `biolink:associated_with_decreased_likelihood_of` when the
     curated `effect` text matches one of the protective phrasings below
@@ -511,6 +647,12 @@ def _exposure_predicate(effect: str | None, links: list[dict[str, Any]] | None =
     entries should set `environmental_effect: PROTECTS_AGAINST` on the mechanism
     link, or failing that phrase the `effect` text to match one of the patterns
     above; see #2098 and #8033 for context."""
+    if disease_effect in _DISEASE_EFFECT_PREDICATES:
+        predicate = _DISEASE_EFFECT_PREDICATES[disease_effect]
+        if causal_role in _NON_CAUSAL_ROLES and disease_effect != "PROTECTS_AGAINST":
+            return "biolink:associated_with"
+        return predicate
+
     declared_effects = [
         link.get("environmental_effect")
         for link in (links or [])
@@ -533,6 +675,22 @@ def exposure_to_edge(disease_id: str, environmental: dict[str, Any]) -> Exposure
     of X"), use `biolink:associated_with_decreased_likelihood_of` instead.
     See #2098.
 
+    `exposure_term.modifier` is emitted into `qualifiers` as the CURIE
+    `MODIFIER_TO_CURIE` binds it to. Without it a deficiency exposure exports
+    inverted: `Anencephaly` curates `ECTO:9000123` (exposure to folic acid) with
+    `modifier: DECREASED`, meaning *low* folate contributes to the defect, but
+    the bare triple reads as "exposure to folic acid contributes to anencephaly"
+    — the opposite claim. See #8468.
+
+    The qualifier attaches to the subject here and to the object on the
+    Disease→process edges, which the CURIE itself does not say. It is recoverable
+    from the edge either way: a disease is never the end a `decreased quality`
+    describes, so on an exposure edge it can only be the exposure and on a
+    Disease→process edge only the process. Biolink's typed
+    `subject_direction_qualifier`/`object_direction_qualifier` would state it
+    outright, but neither is on `ExposureEventToOutcomeAssociation` or
+    `Association` in the pinned bindings. See #9132.
+
     Args:
         disease_id: The disease term ID
         environmental: An environmental dict from environmental[]
@@ -550,7 +708,15 @@ def exposure_to_edge(disease_id: str, environmental: dict[str, Any]) -> Exposure
     predicate = _exposure_predicate(
         environmental.get("effect"),
         environmental.get("influences_mechanisms"),
+        environmental.get("disease_effect"),
+        environmental.get("causal_role"),
     )
+
+    exposure_term = environmental.get("exposure_term")
+    modifier = exposure_term.get("modifier") if isinstance(exposure_term, dict) else None
+    qualifier_curie = MODIFIER_TO_CURIE.get(modifier) if modifier else None
+    qualifiers = [qualifier_curie] if qualifier_curie else None
+
     return ExposureEventToOutcomeAssociation(
         id=_make_edge_id(),
         subject=exposure_id,
@@ -558,6 +724,7 @@ def exposure_to_edge(disease_id: str, environmental: dict[str, Any]) -> Exposure
         object=disease_id,
         subject_category="biolink:ExposureEvent",
         object_category="biolink:Disease",
+        qualifiers=qualifiers,
         publications=publications if publications else None,
         supporting_text=supporting_text if supporting_text else None,
         primary_knowledge_source=KNOWLEDGE_SOURCE,
@@ -573,7 +740,7 @@ def molecular_function_to_edge(
     Convert a molecular function entry to a KGX edge.
 
     Same pattern as biological_process_to_edge: Disease affects GO molecular function,
-    with optional direction qualifier from modifier.
+    with the modifier emitted as a qualifier CURIE.
 
     Args:
         disease_id: The disease term ID
@@ -588,13 +755,13 @@ def molecular_function_to_edge(
         return None
 
     modifier = mf.get("modifier")
-    direction = MODIFIER_TO_DIRECTION.get(modifier) if modifier else None
+    qualifier_curie = MODIFIER_TO_CURIE.get(modifier) if modifier else None
 
     publications, supporting_text = _format_evidence(parent_evidence, indirect=True)
 
     qualifiers = []
-    if direction:
-        qualifiers.append(f"direction:{direction}")
+    if qualifier_curie:
+        qualifiers.append(qualifier_curie)
 
     return Association(
         id=_make_edge_id(),
@@ -689,7 +856,7 @@ def pathway_to_edge(
     Convert a pathway entry to a KGX edge.
 
     Same pattern as biological_process_to_edge: Disease affects GO biological process
-    (pathways are GO BP terms), with optional direction qualifier.
+    (pathways are GO BP terms), with the modifier emitted as a qualifier CURIE.
 
     Args:
         disease_id: The disease term ID
@@ -704,13 +871,13 @@ def pathway_to_edge(
         return None
 
     modifier = pathway.get("modifier")
-    direction = MODIFIER_TO_DIRECTION.get(modifier) if modifier else None
+    qualifier_curie = MODIFIER_TO_CURIE.get(modifier) if modifier else None
 
     publications, supporting_text = _format_evidence(parent_evidence, indirect=True)
 
     qualifiers = []
-    if direction:
-        qualifiers.append(f"direction:{direction}")
+    if qualifier_curie:
+        qualifiers.append(qualifier_curie)
 
     return Association(
         id=_make_edge_id(),
@@ -986,6 +1153,269 @@ def treatment_target_phenotype_to_edge(
     )
 
 
+def differential_diagnosis_to_edge(
+    disease_id: str, differential: dict[str, Any]
+) -> Association | None:
+    """
+    Convert a differential diagnosis to a Disease -> Disease edge (#2100).
+
+    Biolink 4.4 has no differential-diagnosis predicate (the
+    ``disease_has_differential_diagnosis`` the issue hoped for does not exist).
+    ``biolink:similar_to`` -- "holds between an entity and some other entity with
+    similar features" -- is the closest canonical predicate: a differential is
+    on the list because it presents like the disease, which is a claim about
+    shared features and nothing stronger. It is symmetric, as a differential
+    relationship is.
+
+    Args:
+        disease_id: The disease term ID
+        differential: A dict from differential_diagnoses[]
+
+    Returns:
+        Association or None if disease_term.term.id is missing or names the
+        disease itself
+    """
+    term_id = _get_term_id(differential, ["disease_term", "term", "id"])
+    if not term_id or term_id == disease_id:
+        return None
+
+    publications, supporting_text = _format_evidence(differential.get("evidence"), indirect=False)
+
+    return Association(
+        id=_make_edge_id(),
+        subject=disease_id,
+        predicate="biolink:similar_to",
+        object=term_id,
+        subject_category="biolink:Disease",
+        object_category="biolink:Disease",
+        publications=publications if publications else None,
+        supporting_text=supporting_text if supporting_text else None,
+        primary_knowledge_source=KNOWLEDGE_SOURCE,
+        knowledge_level=KnowledgeLevelEnum.knowledge_assertion,
+        agent_type=AgentTypeEnum.manual_validation_of_automated_agent,
+    )
+
+
+def diagnosis_to_edge(disease_id: str, diagnosis: dict[str, Any]) -> Association | None:
+    """
+    Convert a diagnostic approach to a Disease -> Procedure edge (#2100).
+
+    ``biolink:is_diagnosed_by`` is the only Biolink predicate from a disease to
+    the thing that diagnoses it. Its declared range, ``diagnostic aid`` ("a
+    device or substance"), is narrower than what ``diagnosis_term`` binds -- an
+    NCIT procedure such as computed tomography -- so the object is typed by what
+    the term is, ``biolink:Procedure``, rather than by the predicate's range.
+
+    Args:
+        disease_id: The disease term ID
+        diagnosis: A dict from diagnosis[]
+
+    Returns:
+        Association or None if diagnosis_term.term.id is missing
+    """
+    term_id = _get_term_id(diagnosis, ["diagnosis_term", "term", "id"])
+    if not term_id:
+        return None
+
+    publications, supporting_text = _format_evidence(diagnosis.get("evidence"), indirect=False)
+
+    return Association(
+        id=_make_edge_id(),
+        subject=disease_id,
+        predicate="biolink:is_diagnosed_by",
+        object=term_id,
+        subject_category="biolink:Disease",
+        object_category="biolink:Procedure",
+        publications=publications if publications else None,
+        supporting_text=supporting_text if supporting_text else None,
+        primary_knowledge_source=KNOWLEDGE_SOURCE,
+        knowledge_level=KnowledgeLevelEnum.knowledge_assertion,
+        agent_type=AgentTypeEnum.manual_validation_of_automated_agent,
+    )
+
+
+# Accession prefixes that do not name a dataset node. A publication (PMID, DOI)
+# is cited elsewhere as an edge's `publications`, so typing it `biolink:Dataset`
+# would give one id two categories; a DOI can name a dataset, but nothing in the
+# record says which kind this one is. A URL is not a CURIE. A trial is exported
+# from `clinical_trials` as a `biolink:ClinicalTrial`.
+NON_DATASET_ACCESSION_PREFIXES = frozenset(
+    {"pmid", "pmc", "doi", "http", "https", "url", "clinicaltrials"}
+)
+
+
+def dataset_id(dataset: dict[str, Any]) -> str | None:
+    """
+    The KGX node id for a ``datasets[]`` entry: its accession, when it names a dataset.
+
+    Accessions are CURIEs into a data repository (``geo:GSE…``, ``ega:EGAS…``).
+    The prefix is lowercased, the KB's own convention, so ``GEO:GSE1`` and
+    ``geo:GSE1`` are one node. A value with whitespace, no prefix, or a prefix in
+    ``NON_DATASET_ACCESSION_PREFIXES`` is skipped.
+    """
+    accession = dataset.get("accession")
+    if not isinstance(accession, str):
+        return None
+    accession = accession.strip()
+    if ":" not in accession or any(ch.isspace() for ch in accession):
+        return None
+    prefix, local_id = accession.split(":", 1)
+    prefix = prefix.lower()
+    if prefix in NON_DATASET_ACCESSION_PREFIXES or not local_id:
+        return None
+    return f"{prefix}:{local_id}"
+
+
+def dataset_to_edge(disease_id: str, dataset: dict[str, Any]) -> Association | None:
+    """
+    Convert a dataset record to a Dataset -> Disease edge (#2103).
+
+    Biolink has no dataset-to-disease predicate. ``biolink:mentions`` is its
+    pattern for an information content entity (``dataset`` is one) that refers to
+    a named thing when the specific context is not modelled -- which is what a
+    ``datasets[]`` entry asserts: this dataset is about this disease. The
+    dataset's own ``publication`` is carried with the evidence references.
+
+    Args:
+        disease_id: The disease term ID
+        dataset: A dict from datasets[]
+
+    Returns:
+        Association or None if the accession is not a CURIE
+    """
+    accession = dataset_id(dataset)
+    if not accession:
+        return None
+
+    publications, supporting_text = _format_evidence(dataset.get("evidence"), indirect=False)
+    publication = dataset.get("publication")
+    if isinstance(publication, str) and publication and publication not in publications:
+        publications.append(publication)
+
+    return Association(
+        id=_make_edge_id(),
+        subject=accession,
+        predicate="biolink:mentions",
+        object=disease_id,
+        subject_category="biolink:Dataset",
+        object_category="biolink:Disease",
+        publications=publications if publications else None,
+        supporting_text=supporting_text if supporting_text else None,
+        primary_knowledge_source=KNOWLEDGE_SOURCE,
+        knowledge_level=KnowledgeLevelEnum.knowledge_assertion,
+        agent_type=AgentTypeEnum.manual_validation_of_automated_agent,
+    )
+
+
+def clinical_trial_id(trial: dict[str, Any]) -> str | None:
+    """
+    The KGX node id for a ``clinical_trials[]`` entry.
+
+    An NCT identifier (in ``name``, else in a ``clinicaltrials:`` evidence
+    reference) becomes ``clinicaltrials:NCT…``. A trial on another registry is
+    keyed on the ``ICTRP:`` record the entry cites -- the one whose identifier is
+    the trial ``name``, else the only one cited. The exporter never derives a
+    registry id from free text, so a trial named only by acronym and citing no
+    registry record has no node.
+    """
+    nct_id = _resolve_nct_id(trial)
+    if nct_id:
+        return f"clinicaltrials:{nct_id}"
+
+    ictrp_refs = []
+    for item in trial.get("evidence") or []:
+        reference = item.get("reference") if isinstance(item, dict) else None
+        if (
+            isinstance(reference, str)
+            and reference.startswith("ICTRP:")
+            and reference not in ictrp_refs
+        ):
+            ictrp_refs.append(reference)
+    name = str(trial.get("name") or "").strip()
+    if f"ICTRP:{name}" in ictrp_refs:
+        return f"ICTRP:{name}"
+    if len(ictrp_refs) == 1:
+        return ictrp_refs[0]
+    return None
+
+
+def clinical_trial_to_edge(
+    disease_id: str, trial_id: str, trial: dict[str, Any]
+) -> Association:
+    """
+    Convert a clinical trial to a ClinicalTrial -> Disease edge (#2103).
+
+    Biolink models a trial's conditions as a node property
+    (``clinical_trial_conditions``), not an edge, and its trial predicates
+    (``in_clinical_trials_for``) take a chemical as subject. The edge is
+    therefore the generic ``biolink:related_to_at_instance_level``; the subject
+    category says what kind of relation it is.
+
+    Args:
+        disease_id: The disease term ID
+        trial_id: The trial's node id, from :func:`clinical_trial_id`
+        trial: A dict from clinical_trials[]
+
+    Returns:
+        Association
+    """
+    publications, supporting_text = _format_evidence(trial.get("evidence"), indirect=False)
+
+    return Association(
+        id=_make_edge_id(),
+        subject=trial_id,
+        predicate="biolink:related_to_at_instance_level",
+        object=disease_id,
+        subject_category="biolink:ClinicalTrial",
+        object_category="biolink:Disease",
+        publications=publications if publications else None,
+        supporting_text=supporting_text if supporting_text else None,
+        primary_knowledge_source=KNOWLEDGE_SOURCE,
+        knowledge_level=KnowledgeLevelEnum.knowledge_assertion,
+        agent_type=AgentTypeEnum.manual_validation_of_automated_agent,
+    )
+
+
+def clinical_trial_target_phenotype_to_edge(
+    trial_id: str, phenotype: dict[str, Any], parent_evidence: list[dict[str, Any]] | None = None
+) -> Association | None:
+    """
+    Convert a trial's target phenotype to a ClinicalTrial -> PhenotypicFeature edge.
+
+    Same predicate as :func:`clinical_trial_to_edge`; the evidence is the
+    trial's, so it is flagged as inherited.
+
+    Args:
+        trial_id: The trial's node id, from :func:`clinical_trial_id`
+        phenotype: A descriptor dict from clinical_trials[].target_phenotypes[]
+        parent_evidence: Evidence from the parent trial (indirect)
+
+    Returns:
+        Association or None if term.id is missing
+    """
+    phenotype_id = _get_term_id(phenotype, ["term", "id"])
+    if not phenotype_id:
+        return None
+
+    publications, supporting_text = _format_evidence(parent_evidence, indirect=True)
+
+    return Association(
+        id=_make_edge_id(),
+        subject=trial_id,
+        predicate="biolink:related_to_at_instance_level",
+        object=phenotype_id,
+        subject_category="biolink:ClinicalTrial",
+        object_category=(
+            "biolink:Disease" if phenotype_id.startswith("MONDO:") else "biolink:PhenotypicFeature"
+        ),
+        publications=publications if publications else None,
+        supporting_text=supporting_text if supporting_text else None,
+        primary_knowledge_source=KNOWLEDGE_SOURCE,
+        knowledge_level=KnowledgeLevelEnum.knowledge_assertion,
+        agent_type=AgentTypeEnum.manual_validation_of_automated_agent,
+    )
+
+
 # Mapping from category string to biolink node class
 _CATEGORY_TO_NODE_CLASS: dict[str, type[NamedThing]] = {
     "biolink:Disease": Disease,
@@ -1004,6 +1434,10 @@ _CATEGORY_TO_NODE_CLASS: dict[str, type[NamedThing]] = {
     "biolink:OrganismTaxon": OrganismTaxon,
     "biolink:MolecularEntity": MolecularEntity,
     "biolink:ExposureEvent": ExposureEvent,
+    "biolink:PathologicalProcess": PathologicalProcess,
+    "biolink:Procedure": Procedure,
+    "biolink:Dataset": Dataset,
+    "biolink:ClinicalTrial": ClinicalTrial,
 }
 
 
@@ -1021,6 +1455,99 @@ def _make_node(node_id: str, name: str | None, category: str) -> NamedThing:
     """
     cls = _CATEGORY_TO_NODE_CLASS.get(category, NamedThing)
     return cls(id=node_id, name=name, provided_by=[KNOWLEDGE_SOURCE])
+
+
+def subtype_disease_ids(record: dict[str, Any]) -> dict[str, tuple[str, str | None]]:
+    """Map each `has_subtypes[].name` to its bound `subtype_term` (#12316).
+
+    Only subtypes carrying a `subtype_term.term.id` appear; a subtype without
+    one has no identifier to anchor an edge to, so items pointing only at such
+    subtypes fall back to the parent disease (see `_edge_subjects`). The value
+    is `(term id, term label)`.
+    """
+    out: dict[str, tuple[str, str | None]] = {}
+    for subtype in record.get("has_subtypes") or []:
+        if not isinstance(subtype, dict):
+            continue
+        name = subtype.get("name")
+        term_id = _get_term_id(subtype, ["subtype_term", "term", "id"])
+        if name and term_id:
+            out[name] = (term_id, _get_term_id(subtype, ["subtype_term", "term", "label"]))
+    return out
+
+
+def _edge_subjects(
+    item: dict[str, Any], disease_id: str, subtypes: dict[str, tuple[str, str | None]]
+) -> list[tuple[str, dict[str, Any]]]:
+    """The diseases an item's edges should name, each with the item as it holds there.
+
+    An item scoped with `subtype:` or `subtypes:` is a claim about those
+    subtypes, so it gets one edge per subtype term and none on the parent
+    (#12316); the `subclass_of` edges already connect them. When it names
+    several, the frequency is not known for any one of them and is left off.
+
+    When no named subtype has a term of its own (unbound, undeclared, or bound
+    to the parent's own term), the edge falls back to the parent `disease_term`
+    without its frequency, which was measured in the subtype.
+    """
+    names = subtype_scopes(item)
+    if not names:
+        return [(disease_id, item)]
+    targets = dict.fromkeys(subtypes[n][0] for n in names if n in subtypes)
+    targets.pop(disease_id, None)
+    if targets:
+        scoped = for_one_subtype(item)
+        return [(target, scoped) for target in targets]
+    whole = for_whole_disease(item)
+    return [(disease_id, whole)] if whole is not None else []
+
+
+def subtype_evidence(record: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
+    """Evidence for each bound subtype term, keyed on the term id.
+
+    Two subtypes bound to one term pool their `evidence:` lists, because they
+    are exported as a single `subclass_of` edge.
+    """
+    out: dict[str, list[dict[str, Any]]] = {}
+    for subtype in record.get("has_subtypes") or []:
+        if not isinstance(subtype, dict):
+            continue
+        term_id = _get_term_id(subtype, ["subtype_term", "term", "id"])
+        if subtype.get("name") and term_id:
+            out.setdefault(term_id, []).extend(
+                e for e in subtype.get("evidence") or [] if isinstance(e, dict)
+            )
+    return out
+
+
+def subtype_to_edge(
+    subtype_id: str,
+    disease_id: str,
+    evidence: list[dict[str, Any]] | None = None,
+) -> Association | None:
+    """`subtype subclass_of disease`, linking a subtype node to its parent.
+
+    Without it a subtype node reached only by its own gene or phenotype edges
+    would sit apart from the disease entry it belongs to. Self-loops (a
+    subtype bound to the parent's own term) are not emitted. `evidence` is the
+    `has_subtypes[].evidence` list, carried as the edge's publications.
+    """
+    if not subtype_id or subtype_id == disease_id:
+        return None
+    publications, supporting_text = _format_evidence(evidence, indirect=False)
+    return Association(
+        id=_make_edge_id(),
+        subject=subtype_id,
+        predicate="biolink:subclass_of",
+        object=disease_id,
+        subject_category="biolink:Disease",
+        object_category="biolink:Disease",
+        publications=publications if publications else None,
+        supporting_text=supporting_text if supporting_text else None,
+        primary_knowledge_source=KNOWLEDGE_SOURCE,
+        knowledge_level=KnowledgeLevelEnum.knowledge_assertion,
+        agent_type=AgentTypeEnum.manual_validation_of_automated_agent,
+    )
 
 
 def extract_nodes(record: dict[str, Any]) -> Iterator[NamedThing]:
@@ -1052,6 +1579,12 @@ def extract_nodes(record: dict[str, Any]) -> Iterator[NamedThing]:
     node = _emit(disease_id, record.get("name") or disease_label, "biolink:Disease")
     if node:
         yield node
+
+    # Subtype disease nodes (#12316): the targets of subtype-scoped edges.
+    for subtype_id, subtype_label in subtype_disease_ids(record).values():
+        node = _emit(subtype_id, subtype_label, "biolink:Disease")
+        if node:
+            yield node
 
     # Phenotype nodes. MONDO-typed entries describe a comorbid disease and
     # must be emitted with category biolink:Disease, not biolink:PhenotypicFeature.
@@ -1202,6 +1735,63 @@ def extract_nodes(record: dict[str, Any]) -> Iterator[NamedThing]:
         if node:
             yield node
 
+    # Differential diagnosis nodes
+    for differential in record.get("differential_diagnoses") or []:
+        term_id = _get_term_id(differential, ["disease_term", "term", "id"])
+        label = _get_term_id(differential, ["disease_term", "term", "label"])
+        node = _emit(term_id, label or differential.get("name"), "biolink:Disease")
+        if node:
+            yield node
+
+    # Diagnostic procedure nodes
+    for diagnosis in record.get("diagnosis") or []:
+        term_id = _get_term_id(diagnosis, ["diagnosis_term", "term", "id"])
+        label = _get_term_id(diagnosis, ["diagnosis_term", "term", "label"])
+        node = _emit(term_id, label or diagnosis.get("name"), "biolink:Procedure")
+        if node:
+            yield node
+
+    # Dataset nodes
+    for dataset in record.get("datasets") or []:
+        node = _emit(dataset_id(dataset), dataset.get("title"), "biolink:Dataset")
+        if node:
+            yield node
+
+    # Clinical trial nodes and their target phenotypes
+    for trial in record.get("clinical_trials") or []:
+        trial_id = clinical_trial_id(trial)
+        if not trial_id:
+            continue
+        node = _emit(trial_id, trial.get("name"), "biolink:ClinicalTrial")
+        if node:
+            yield node
+        for phenotype in trial.get("target_phenotypes") or []:
+            term_id = _get_term_id(phenotype, ["term", "id"])
+            label = _get_term_id(phenotype, ["term", "label"])
+            category = (
+                "biolink:Disease"
+                if term_id and term_id.startswith("MONDO:")
+                else "biolink:PhenotypicFeature"
+            )
+            node = _emit(term_id, phenotype.get("preferred_term") or label, category)
+            if node:
+                yield node
+
+    # Pathophysiology nodes: entry-local, with the id the SEPIO sidecar mints
+    disease_name = record.get("name")
+    if disease_name:
+        for patho in record.get("pathophysiology") or []:
+            name = patho.get("name")
+            if not name:
+                continue
+            node = _emit(
+                sepio_export.pathophysiology_node_id(disease_name, name),
+                name,
+                PATHOPHYSIOLOGY_NODE_CATEGORY,
+            )
+            if node:
+                yield node
+
 
 class EdgeWithEvidence(NamedTuple):
     """
@@ -1229,6 +1819,157 @@ class EdgeWithEvidence(NamedTuple):
     source_node: str | None = None
 
 
+# Category for a pathophysiology node. These nodes have no ontology term; Biolink's
+# `pathological process` ("a biological process that leads to disease") is the
+# kind of thing every one of them is, from a lesion to a systemic state.
+PATHOPHYSIOLOGY_NODE_CATEGORY = "biolink:PathologicalProcess"
+
+
+def _causal_node_index(record: dict[str, Any]) -> dict[str, tuple[str, str]]:
+    """
+    Map each name a bare causal ``target`` can name to its KGX node id and category.
+
+    Pathophysiology nodes get their minted SEPIO id; phenotypes resolve to their
+    bound term. A name carried by both resolves to the pathophysiology node,
+    the same choice the SEPIO sidecar makes. A phenotype with no bound term has
+    no node, so an edge to it is skipped rather than given an invented id.
+    """
+    disease_name = record.get("name")
+    index: dict[str, tuple[str, str]] = {}
+    for phenotype in record.get("phenotypes") or []:
+        name = phenotype.get("name")
+        term_id = _get_term_id(phenotype, ["phenotype_term", "term", "id"])
+        if name and term_id:
+            category = "biolink:Disease" if term_id.startswith("MONDO:") else "biolink:PhenotypicFeature"
+            index[name] = (term_id, category)
+    if disease_name:
+        for node in record.get("pathophysiology") or []:
+            name = node.get("name")
+            if name:
+                index[name] = (
+                    sepio_export.pathophysiology_node_id(disease_name, name),
+                    PATHOPHYSIOLOGY_NODE_CATEGORY,
+                )
+    return index
+
+
+def pathophysiology_layer_edges(record: dict[str, Any]) -> Iterator[EdgeWithEvidence]:
+    """
+    Emit the disorder's causal graph as KGX edges (#2101).
+
+    The per-slot edges in :func:`iter_edges_with_evidence` attach each
+    pathophysiology node's cell types, processes and locations straight to the
+    disease, which keeps them findable but flattens the mechanism away. This
+    adds the graph itself, without changing those edges:
+
+    - *disease* ``biolink:disease_has_basis_in`` *pathophysiology node*, one per node
+    - *node* ``biolink:causes`` *target* for each ``downstream`` edge, where the
+      target is another node or a phenotype term
+    - *phenotype* ``biolink:causes`` *target* for each ``phenotypes[].sequelae``
+      edge, with the disease as ``disease_context_qualifier`` when both ends are
+      phenotypic features (an HP -> HP edge is otherwise context-free)
+
+    Node and ``downstream`` edges reuse the SEPIO statement ids from
+    :func:`sepio_export.iter_pathophysiology_assertions`, so they are stable
+    across releases and join to the sidecar. A target that resolves to nothing
+    (see ``just check-causal-targets``) is skipped.
+
+    Args:
+        record: A disorder dict loaded from YAML
+
+    Yields:
+        EdgeWithEvidence tuples for the mechanism-layer edges
+    """
+    disease_id = _get_term_id(record, ["disease_term", "term", "id"])
+    disease_name = record.get("name")
+    if not disease_id or not disease_name:
+        return
+
+    index = _causal_node_index(record)
+
+    for assertion in sepio_export.iter_pathophysiology_assertions(record):
+        node = assertion.node
+        node_id = sepio_export.pathophysiology_node_id(disease_name, node["name"])
+
+        if assertion.edge is None:
+            evidence = node.get("evidence")
+            publications, supporting_text = _format_evidence(evidence, indirect=False)
+            association = Association(
+                id=assertion.statement_id,
+                subject=disease_id,
+                predicate="biolink:disease_has_basis_in",
+                object=node_id,
+                subject_category="biolink:Disease",
+                object_category=PATHOPHYSIOLOGY_NODE_CATEGORY,
+                publications=publications if publications else None,
+                supporting_text=supporting_text if supporting_text else None,
+                primary_knowledge_source=KNOWLEDGE_SOURCE,
+                knowledge_level=KnowledgeLevelEnum.knowledge_assertion,
+                agent_type=AgentTypeEnum.manual_validation_of_automated_agent,
+            )
+            yield EdgeWithEvidence(association, evidence, "pathophysiology")
+            continue
+
+        edge = assertion.edge
+        resolved = index.get(edge["target"])
+        if resolved is None:
+            continue
+        target_id, target_category = resolved
+        evidence = edge.get("evidence")
+        publications, supporting_text = _format_evidence(evidence, indirect=False)
+        causal_link_type = sepio_export.causal_link_curie(edge.get("causal_link_type"))
+        association = Association(
+            id=assertion.statement_id,
+            subject=node_id,
+            predicate="biolink:causes",
+            object=target_id,
+            subject_category=PATHOPHYSIOLOGY_NODE_CATEGORY,
+            object_category=target_category,
+            qualifiers=[causal_link_type] if causal_link_type else None,
+            publications=publications if publications else None,
+            supporting_text=supporting_text if supporting_text else None,
+            primary_knowledge_source=KNOWLEDGE_SOURCE,
+            knowledge_level=KnowledgeLevelEnum.knowledge_assertion,
+            agent_type=AgentTypeEnum.manual_validation_of_automated_agent,
+        )
+        yield EdgeWithEvidence(association, evidence, "pathophysiology.downstream")
+
+    for phenotype in record.get("phenotypes") or []:
+        source_id = _get_term_id(phenotype, ["phenotype_term", "term", "id"])
+        if not source_id:
+            continue
+        source_category = (
+            "biolink:Disease" if source_id.startswith("MONDO:") else "biolink:PhenotypicFeature"
+        )
+        for sequela in phenotype.get("sequelae") or []:
+            resolved = index.get(sequela.get("target"))
+            if resolved is None:
+                continue
+            target_id, target_category = resolved
+            evidence = sequela.get("evidence")
+            publications, supporting_text = _format_evidence(evidence, indirect=False)
+            fields = {
+                "id": _make_edge_id(),
+                "subject": source_id,
+                "predicate": "biolink:causes",
+                "object": target_id,
+                "subject_category": source_category,
+                "object_category": target_category,
+                "publications": publications if publications else None,
+                "supporting_text": supporting_text if supporting_text else None,
+                "primary_knowledge_source": KNOWLEDGE_SOURCE,
+                "knowledge_level": KnowledgeLevelEnum.knowledge_assertion,
+                "agent_type": AgentTypeEnum.manual_validation_of_automated_agent,
+            }
+            if source_category == target_category == "biolink:PhenotypicFeature":
+                association = PhenotypicFeatureToPhenotypicFeatureAssociation(
+                    disease_context_qualifier=disease_id, **fields
+                )
+            else:
+                association = Association(**fields)
+            yield EdgeWithEvidence(association, evidence, "phenotypes.sequelae")
+
+
 def iter_edges_with_evidence(record: dict[str, Any]) -> Iterator[EdgeWithEvidence]:
     """
     Extract all KGX edges from a disorder record, paired with their evidence.
@@ -1247,17 +1988,28 @@ def iter_edges_with_evidence(record: dict[str, Any]) -> Iterator[EdgeWithEvidenc
     if not disease_id:
         return
 
+    # Subtypes (#12316). Each bound subtype is linked to the parent, and any item
+    # whose `subtype:`/`subtypes:` names one is exported against the subtype's term.
+    subtypes = subtype_disease_ids(record)
+    # Two subtypes may share one term; link each term to the parent once,
+    # carrying the subtypes' own `evidence:` as the edge's provenance.
+    for subtype_id, evidence in subtype_evidence(record).items():
+        edge = subtype_to_edge(subtype_id, disease_id, evidence)
+        if edge:
+            yield EdgeWithEvidence(edge, evidence or None, "has_subtypes")
+
     # Extract phenotype edges. MONDO-typed "phenotypes" are actually comorbid
     # diseases and produce a disease-to-disease association instead. Upstream
     # risk-state phenotypes (those driving a pathophysiology node) are routed to
     # a direction-neutral associated_with rather than has_phenotype.
     patho_names = pathophysiology_node_names(record)
     for phenotype in record.get("phenotypes") or []:
-        edge = phenotype_to_edge(
-            disease_id, phenotype, patho_names
-        ) or disease_comorbidity_to_edge(disease_id, phenotype)
-        if edge:
-            yield EdgeWithEvidence(edge, phenotype.get("evidence"), "phenotypes")
+        for target_id, scoped in _edge_subjects(phenotype, disease_id, subtypes):
+            edge = phenotype_to_edge(
+                target_id, scoped, patho_names
+            ) or disease_comorbidity_to_edge(target_id, scoped)
+            if edge:
+                yield EdgeWithEvidence(edge, phenotype.get("evidence"), "phenotypes")
 
     # Extract edges from pathophysiology
     for patho in record.get("pathophysiology") or []:
@@ -1361,9 +2113,10 @@ def iter_edges_with_evidence(record: dict[str, Any]) -> Iterator[EdgeWithEvidenc
 
     # Extract gene association edges
     for gene in record.get("genetic") or []:
-        edge = gene_to_edge(disease_id, gene)
-        if edge:
-            yield EdgeWithEvidence(edge, gene.get("evidence"), "genetic")
+        for target_id, scoped in _edge_subjects(gene, disease_id, subtypes):
+            edge = gene_to_edge(target_id, scoped)
+            if edge:
+                yield EdgeWithEvidence(edge, gene.get("evidence"), "genetic")
 
     # Extract environmental exposure edges
     for environmental in record.get("environmental") or []:
@@ -1385,15 +2138,54 @@ def iter_edges_with_evidence(record: dict[str, Any]) -> Iterator[EdgeWithEvidenc
 
     # Extract histopathology edges
     for finding in record.get("histopathology") or []:
-        edge = histopathology_to_edge(disease_id, finding)
-        if edge:
-            yield EdgeWithEvidence(edge, finding.get("evidence"), "histopathology")
+        for target_id, scoped in _edge_subjects(finding, disease_id, subtypes):
+            edge = histopathology_to_edge(target_id, scoped)
+            if edge:
+                yield EdgeWithEvidence(edge, finding.get("evidence"), "histopathology")
 
     # Extract biochemical/biomarker edges
     for biochemical in record.get("biochemical") or []:
-        edge = biomarker_to_edge(disease_id, biochemical)
+        for target_id, scoped in _edge_subjects(biochemical, disease_id, subtypes):
+            edge = biomarker_to_edge(target_id, scoped)
+            if edge:
+                yield EdgeWithEvidence(edge, biochemical.get("evidence"), "biochemical")
+
+    # Extract differential diagnosis edges (#2100)
+    for differential in record.get("differential_diagnoses") or []:
+        edge = differential_diagnosis_to_edge(disease_id, differential)
         if edge:
-            yield EdgeWithEvidence(edge, biochemical.get("evidence"), "biochemical")
+            yield EdgeWithEvidence(edge, differential.get("evidence"), "differential_diagnoses")
+
+    # Extract diagnostic procedure edges (#2100)
+    for diagnosis in record.get("diagnosis") or []:
+        edge = diagnosis_to_edge(disease_id, diagnosis)
+        if edge:
+            yield EdgeWithEvidence(edge, diagnosis.get("evidence"), "diagnosis")
+
+    # Extract dataset edges (#2103)
+    for dataset in record.get("datasets") or []:
+        edge = dataset_to_edge(disease_id, dataset)
+        if edge:
+            yield EdgeWithEvidence(edge, dataset.get("evidence"), "datasets")
+
+    # Extract clinical trial edges and their target phenotypes (#2103)
+    for trial in record.get("clinical_trials") or []:
+        trial_id = clinical_trial_id(trial)
+        if not trial_id:
+            continue
+        trial_evidence = trial.get("evidence")
+        yield EdgeWithEvidence(
+            clinical_trial_to_edge(disease_id, trial_id, trial), trial_evidence, "clinical_trials"
+        )
+        for phenotype in trial.get("target_phenotypes") or []:
+            edge = clinical_trial_target_phenotype_to_edge(trial_id, phenotype, trial_evidence)
+            if edge:
+                yield EdgeWithEvidence(
+                    edge, trial_evidence, "clinical_trials.target_phenotypes"
+                )
+
+    # The causal graph: pathophysiology nodes, downstream and sequelae edges (#2101)
+    yield from pathophysiology_layer_edges(record)
 
 
 def transform(record: dict[str, Any]) -> Iterator[Association]:
@@ -1498,8 +2290,9 @@ def koza_transform(koza_ctx: KozaTransform, record: dict[str, Any]) -> None:
     try:
         for statement in sepio_export.statements_for_edges(edges, disease_name):
             sepio_handle.write(sepio_export.dump_statement(statement) + "\n")
-        # Pathophysiology node and causal-edge assertions have no KGX edge, so
-        # they exist only in the SEPIO stream.
+        # Pathophysiology node and causal-edge statements carry hypothesis
+        # groups a KGX edge cannot, so they are built from the record; their ids
+        # match the mechanism-layer KGX edges written above.
         for statement in sepio_export.pathophysiology_statements(record):
             sepio_handle.write(sepio_export.dump_statement(statement) + "\n")
     finally:

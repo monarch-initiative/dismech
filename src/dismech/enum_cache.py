@@ -16,6 +16,12 @@ duplicate CURIEs — for both ``cache/<ontology>/terms.csv`` and
 ``cache/enums/*.csv``. This module owns the *semantic* half (membership,
 reachability) plus ordering. Keep new cache checks in whichever of the two
 fits rather than adding a third scanner.
+
+``cache/mod_models/genotypes.csv`` is covered here for **ordering only**. No
+gate checks its structure: ``term_cache_integrity`` globs ``*/terms.csv`` and
+``enums/*.csv``, so it never sees that file. ``scripts/generated_cache_merge.py``
+validates the shape, but only on the blobs it is reconciling during a conflict
+repair, which is not a check over the committed file.
 """
 
 from __future__ import annotations
@@ -36,10 +42,13 @@ from linkml_term_validator.plugins import BindingValidationPlugin
 class EnumCacheFinding:
     """A single enum cache integrity problem.
 
-    ``is_warning`` is True for findings that are advisory during the current
-    migration: stale filenames and non-canonical row order.  Warnings do **not**
-    fail CI.  All other findings (malformed headers, duplicate rows, invalid
-    CURIEs) are errors and do fail CI.
+    ``is_warning`` is True for findings that are advisory in this scan: stale
+    filenames, and non-canonical row order unless ``strict_order`` is set.
+    Ordering is gated separately by ``--check-order --strict-order`` (``just
+    check-cache-order``), which CI runs whole-tree (#7753), so this scan --
+    which runs at the start of every ``validate*`` recipe, before
+    ``normalize-cache`` -- keeps reporting it as a warning.  All other
+    findings (malformed headers, duplicate rows, invalid CURIEs) are errors.
     """
 
     path: Path
@@ -139,6 +148,15 @@ def scan_cache_order(
 
     paths = sorted((cache_dir / "enums").glob("*.csv"))
     paths.extend(sorted(cache_dir.glob("*/terms.csv")))
+    # The model-organism genotype cache (#15395) is the same contract this
+    # check enforces — one row per CURIE, first column, codepoint order — but
+    # it is not named terms.csv, so the glob above never saw it and nothing
+    # gated its order. Named exactly: the other generated tables under
+    # `cache/` (hierarchy, closure, bookshelf, LOINC) have their own shapes and
+    # key columns, and are not covered.
+    genotypes = cache_dir / "mod_models" / "genotypes.csv"
+    if genotypes.is_file():
+        paths.append(genotypes)
     findings: list[CacheOrderFinding | CacheOrderReadFinding] = []
     for path in paths:
         try:
@@ -417,8 +435,8 @@ def main(argv: list[str] | None = None) -> int:
         "--strict-order",
         action="store_true",
         help=(
-            "Promote out-of-order rows from warnings to errors. Reserved for "
-            "the coordinated cache-order cutover."
+            "Promote out-of-order rows from warnings to errors (exit 1). "
+            "This is how CI and 'just check-cache-order' gate ordering (#7753)."
         ),
     )
     parser.add_argument(
@@ -456,10 +474,28 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
         print(
-            "  Advisory only; run 'just normalize-cache' during the coordinated "
-            "cache-order cutover.",
+            "  Fix: run 'just normalize-cache' and commit the re-sorted cache "
+            "files. Never append rows at end-of-file or hand-place them.",
             file=sys.stderr,
         )
+        # `just normalize-cache` runs `linkml-term-validator migrate-cache`,
+        # which knows the term caches only, so naming it alone for the genotype
+        # cache would send a reader to a command that does nothing (#15395).
+        if any(
+            finding.path.as_posix().endswith("cache/mod_models/genotypes.csv")
+            for finding in order_findings
+        ):
+            print(
+                "  Note: 'just normalize-cache' does not cover "
+                "cache/mod_models/genotypes.csv. Its writer "
+                "(scripts/check_model_mappings.py) already sorts, so an "
+                "out-of-order file is a hand edit or a mis-resolved merge "
+                "conflict. Re-sort the data rows by CURIE, header first: "
+                "f=cache/mod_models/genotypes.csv; "
+                '{ head -1 "$f"; LC_ALL=C sort <(tail -n +2 "$f"); } > "$f.new" '
+                '&& mv "$f.new" "$f"',
+                file=sys.stderr,
+            )
         has_order_error = any(
             isinstance(finding, CacheOrderFinding) for finding in order_findings
         )
@@ -511,7 +547,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  ... {len(warnings) - args.max_findings} more", file=sys.stderr)
         print(
             "  Remediation: use 'just check-enum-cache --fix' for stale files; "
-            "use 'just normalize-cache' for ordering during the coordinated cutover.",
+            "use 'just normalize-cache' for ordering.",
             file=sys.stderr,
         )
 
