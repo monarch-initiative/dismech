@@ -10269,8 +10269,8 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 9,
-    "causal_graph_edges": "36",
-    "causal_graph_longest_path": "8"
+    "causal_graph_edges": "74",
+    "causal_graph_longest_path": "10"
   },
   {
     "name": "ALG3-congenital disorder of glycosylation",
@@ -65382,7 +65382,7 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 1,
     "num_treatments": 16,
-    "causal_graph_edges": "31",
+    "causal_graph_edges": "32",
     "causal_graph_longest_path": "7"
   },
   {
@@ -161098,6 +161098,132 @@ window.searchData = [
     "causal_graph_longest_path": "5"
   },
   {
+    "name": "Diaphanospondylodysostosis",
+    "disease_id": "MONDO:0011946",
+    "category": "Genetic",
+    "parents": [
+      "Skeletal Dysplasia"
+    ],
+    "creation_date": "2026-12-17T13:16:36Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "An autosomal recessive skeletal dysostosis caused by biallelic loss-of-function variants in BMPER, which encodes a secreted chordin-family BMP-binding protein. The defining finding is absent or severely deficient ossification of the vertebral bodies and sacrum over a cartilaginous spine, with posterior rib gaps, missing or ribbon-like ribs, a short neck and a short, bell-shaped thorax, while the limbs are normal. Most patients also have renal dysplasia with cysts and intralobar or perilobar nephrogenic rests (nephroblastomatosis). The small thorax causes respiratory insufficiency, and most fetuses die in utero or shortly after birth; the few long-term survivors need respiratory and thoracic surgical support, and one developed anaplastic Wilms tumor from nephroblastomatosis. Mouse genetics shows that Bmper acts locally as a BMP enhancer: its loss lowers BMP-Smad signalling in vertebral body cartilage and nephron progenitors. Biallelic BMPER variants also cause a milder phenotype diagnosed as ischiospinal dysostosis, the mild end of the same spectrum.",
+    "pathophysiology": [
+      "Biallelic BMPER Loss-of-Function Variants",
+      "Loss of Local Pro-BMP Signal Enhancement",
+      "Reduced BMP-Smad Signalling in Vertebral Body Cartilage",
+      "Failed Ossification of Vertebral Bodies and Ribs",
+      "Thoracic Insufficiency",
+      "Impaired Nephron Progenitor Condensation"
+    ],
+    "cell_types": [
+      "chondrocyte",
+      "metanephric mesenchyme stem cell"
+    ],
+    "cell_type_ids": [
+      "CL:0000138",
+      "CL:0000324"
+    ],
+    "biological_processes": [
+      "positive regulation of BMP signaling pathway",
+      "BMP signaling pathway",
+      "ossification",
+      "kidney development"
+    ],
+    "phenotypes": [
+      "Absent ossification of vertebral bodies",
+      "Unossified sacrum",
+      "Posterior rib gap",
+      "Missing ribs",
+      "Bell-shaped thorax",
+      "Short neck",
+      "Respiratory insufficiency",
+      "Tracheomalacia",
+      "Nephroblastomatosis",
+      "Renal cyst",
+      "Nephroblastoma",
+      "Hypertelorism",
+      "Short nose",
+      "Depressed nasal bridge",
+      "Low-set ears",
+      "Increased nuchal translucency",
+      "Myelomeningocele",
+      "Cleft palate",
+      "Scoliosis",
+      "Hypoplastic ischia",
+      "Short stature"
+    ],
+    "phenotype_categories": [
+      "Skeletal",
+      "Respiratory",
+      "Renal",
+      "Neoplasm",
+      "Craniofacial",
+      "Prenatal",
+      "Neurological",
+      "Growth"
+    ],
+    "phenotype_hpo_categories": [
+      "Ear",
+      "Eye",
+      "Genitourinary",
+      "Growth",
+      "Head and Neck",
+      "Metabolism",
+      "Musculoskeletal",
+      "Neoplasm",
+      "Nervous System",
+      "Prenatal and Birth",
+      "Respiratory"
+    ],
+    "phenotype_ids": [
+      "HP:0008435",
+      "HP:0030290",
+      "HP:0030282",
+      "HP:0000921",
+      "HP:0001591",
+      "HP:0000470",
+      "HP:0002093",
+      "HP:0002779",
+      "HP:0008643",
+      "HP:0000107",
+      "HP:0002667",
+      "HP:0000316",
+      "HP:0003196",
+      "HP:0005280",
+      "HP:0000369",
+      "HP:0010880",
+      "HP:0002475",
+      "HP:0000175",
+      "HP:0002650",
+      "HP:0003175",
+      "HP:0004322"
+    ],
+    "frequencies": [
+      "OBLIGATE",
+      "VERY_FREQUENT",
+      "OCCASIONAL",
+      "FREQUENT"
+    ],
+    "genes": [
+      "BMPER"
+    ],
+    "treatments": [
+      "Ventilatory support",
+      "Expandable thoracic and spinal instrumentation"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Diaphanospondylodysostosis.yaml",
+    "page_url": "../pages/disorders/Diaphanospondylodysostosis.html",
+    "num_phenotypes": 21,
+    "num_pathophysiology": 6,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "23",
+    "causal_graph_longest_path": "7"
+  },
+  {
     "name": "Diaphyseal Medullary Stenosis with Malignant Fibrous Histiocytoma",
     "disease_id": "MONDO:0007205",
     "category": "Mendelian",
@@ -207125,7 +207251,7 @@ window.searchData = [
     "num_pathophysiology": 3,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "12",
+    "causal_graph_edges": "13",
     "causal_graph_longest_path": "4"
   },
   {
@@ -213933,7 +214059,8 @@ window.searchData = [
       "Atrophic Gastritis",
       "Intestinal Metaplasia",
       "CDH1/E-cadherin Inactivation",
-      "Loss of Cell Cohesion"
+      "Loss of Cell Cohesion",
+      "Progression to Invasive Gastric Adenocarcinoma"
     ],
     "cell_types": [
       "epithelial cell of stomach",
@@ -214007,11 +214134,11 @@ window.searchData = [
     "source_file": "Gastric_Cancer_H_pylori_Associated.yaml",
     "page_url": "../pages/disorders/Gastric_Cancer_H._pylori_Associated.html",
     "num_phenotypes": 7,
-    "num_pathophysiology": 10,
+    "num_pathophysiology": 11,
     "num_genes": 4,
     "num_treatments": 5,
-    "causal_graph_edges": "9",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "13",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Gastric Ulcer",
@@ -312577,7 +312704,7 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "9",
+    "causal_graph_edges": "10",
     "causal_graph_longest_path": "4"
   },
   {
@@ -318977,6 +319104,86 @@ window.searchData = [
     "num_genes": 1,
     "num_treatments": 7,
     "causal_graph_edges": "35",
+    "causal_graph_longest_path": "6"
+  },
+  {
+    "name": "MITF-Related Melanoma and Renal Cell Carcinoma Predisposition Syndrome",
+    "disease_id": "MONDO:0013759",
+    "category": "Mendelian",
+    "parents": [
+      "hereditary cancer-predisposing syndrome"
+    ],
+    "creation_date": "2026-12-21T07:10:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "This entry covers predisposition conferred by one recurrent germline MITF allele, p.Glu318Lys (c.G1075A, rs149617956). Glutamate 318 sits beside the lysine 316 SUMOylation site of MITF, the lineage-determining transcription factor of melanocytes; the substitution severely impairs SUMOylation of the protein, which then occupies more loci across the genome, binds the HIF1A promoter more strongly and drives transcription above wild-type levels. In melanocytes the consequence that matters is a weakened oncogene-induced senescence program - the arrest that normally keeps a BRAF-mutant melanocyte a nevus - so carriers accumulate nevi and melanomas arise more readily. The allele is a moderate-penetrance susceptibility allele rather than a high-penetrance Mendelian locus: pooled across 8,606 melanoma patients and 17,953 controls it carries an odds ratio of 2.55 for melanoma, and most carriers never develop melanoma. The melanoma association is strongest in patients with multiple primary melanomas and in those with a high nevus count, and nodular melanoma is overrepresented. Whether the allele also predisposes to renal cell carcinoma, which its Orphanet and MONDO names assert, is the central open question of this entry: the discovery study found a more than fivefold risk of melanoma, RCC or both in genetically enriched patients, and two later meta-analyses and a Polish population study did not replicate a renal signal. Management is surveillance: dermatologic follow-up with digital monitoring, and genetic counselling that states the moderate rather than high risk.",
+    "pathophysiology": [
+      "Germline MITF p.E318K Substitution",
+      "Impaired SUMOylation of MITF",
+      "Increased MITF Transcriptional Output",
+      "Weakened Oncogene-Induced Senescence of Melanocytes"
+    ],
+    "cell_types": [
+      "melanocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000148"
+    ],
+    "biological_processes": [
+      "SUMOylation of MITF at lysine 316",
+      "MITF-driven transcription, including of HIF1A",
+      "oncogene-induced senescence of melanocytes"
+    ],
+    "phenotypes": [
+      "Cutaneous Melanoma",
+      "Multiple Primary Melanomas",
+      "Nodular Melanoma",
+      "Numerous Nevi",
+      "Dysplastic Nevi",
+      "Renal Cell Carcinoma",
+      "Pheochromocytoma and Paraganglioma"
+    ],
+    "phenotype_categories": [
+      "Neoplastic",
+      "Dermatologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Endocrine",
+      "Genitourinary",
+      "Integument",
+      "Neoplasm",
+      "Nervous System"
+    ],
+    "phenotype_ids": [
+      "HP:0012056",
+      "HP:0007606",
+      "HP:0012058",
+      "HP:0001054",
+      "HP:0001062",
+      "HP:0005584",
+      "HP:0002666"
+    ],
+    "frequencies": [
+      "FREQUENT",
+      "OCCASIONAL",
+      "VERY_RARE"
+    ],
+    "genes": [
+      "MITF"
+    ],
+    "treatments": [
+      "Dermatologic Surveillance With Digital Follow-Up",
+      "Genetic Counseling and Cascade Testing"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "MITF-Related_Melanoma_and_Renal_Cell_Carcinoma_Predisposition_Syndrome.yaml",
+    "page_url": "../pages/disorders/MITF-Related_Melanoma_and_Renal_Cell_Carcinoma_Predisposition_Syndrome.html",
+    "num_phenotypes": 7,
+    "num_pathophysiology": 4,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "11",
     "causal_graph_longest_path": "6"
   },
   {
@@ -331368,6 +331575,74 @@ window.searchData = [
     "num_genes": 2,
     "num_treatments": 4,
     "causal_graph_edges": "25",
+    "causal_graph_longest_path": "7"
+  },
+  {
+    "name": "Melanoma, Cutaneous Malignant, Susceptibility to, 3",
+    "disease_id": "MONDO:0012183",
+    "category": "Mendelian",
+    "parents": [
+      "hereditary cancer-predisposing syndrome"
+    ],
+    "creation_date": "2026-12-21T06:40:00Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "CMM3 is autosomal dominant hereditary cutaneous melanoma caused by a heterozygous germline substitution of arginine 24 of CDK4, either p.Arg24Cys or p.Arg24His. Codon 24 lies in the p16INK4A binding site, so the mutant kinase cannot be inhibited by p16INK4A while retaining its cyclin D-dependent kinase activity; CDK4 therefore behaves as a dominant oncoprotein. The downstream state is the one reached from the other side by germline CDKN2A loss: unrestrained CDK4-cyclin D activity, hyperphosphorylated RB, an unchecked G1/S transition, and melanocytes that escape the oncogene-induced senescence that holds them arrested in nevi. Clinically the carriers cannot be told apart from CDKN2A families - early onset (median age 39 years at first melanoma), multiple primary melanomas in about 42%, and clinically atypical nevi in about 70% of carriers - which is why CDK4 exon 2 is tested when a melanoma family is CDKN2A-negative. The locus is rare: 17 families were known worldwide when they were systematically characterised, and across 466 GenoMEL families with three or more melanoma cases CDK4 accounted for 2-3% of the mutations found. Penetrance is high but incomplete, estimated at 74% by age 50 in the pooled family series and 63% in the two original Arg24Cys families. Management is surveillance-based, since longitudinal skin-cancer screening of melanoma-prone families with and without CDKN2A and CDK4 variants yields thinner, earlier-stage tumours. This entry is the germline predisposition locus; the somatic tumour it predisposes to is curated separately (Cutaneous_Melanoma).",
+    "pathophysiology": [
+      "Germline CDK4 Codon 24 Substitution",
+      "Loss of p16INK4A Inhibition of CDK4",
+      "Unrestrained CDK4-Cyclin D Kinase Activity",
+      "RB Hyperphosphorylation and Unchecked G1/S Transition",
+      "Escape from Melanocyte Senescence and Clonal Expansion"
+    ],
+    "cell_types": [
+      "melanocyte"
+    ],
+    "cell_type_ids": [
+      "CL:0000148"
+    ],
+    "biological_processes": [
+      "negative regulation of G1/S transition of mitotic cell cycle",
+      "cellular senescence"
+    ],
+    "phenotypes": [
+      "Cutaneous Melanoma",
+      "Multiple Primary Melanomas",
+      "Clinically Atypical Nevi"
+    ],
+    "phenotype_categories": [
+      "Neoplastic",
+      "Dermatologic"
+    ],
+    "phenotype_hpo_categories": [
+      "Integument",
+      "Neoplasm"
+    ],
+    "phenotype_ids": [
+      "HP:0012056",
+      "HP:0007606",
+      "HP:0001062"
+    ],
+    "frequencies": [
+      "VERY_FREQUENT",
+      "FREQUENT"
+    ],
+    "genes": [
+      "CDK4"
+    ],
+    "treatments": [
+      "Longitudinal Skin Cancer Surveillance",
+      "Genetic Counseling and Cascade Testing"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Melanoma_Cutaneous_Malignant_Susceptibility_To_3.yaml",
+    "page_url": "../pages/disorders/Melanoma,_Cutaneous_Malignant,_Susceptibility_to,_3.html",
+    "num_phenotypes": 3,
+    "num_pathophysiology": 5,
+    "num_genes": 1,
+    "num_treatments": 2,
+    "causal_graph_edges": "11",
     "causal_graph_longest_path": "7"
   },
   {
@@ -443393,8 +443668,8 @@ window.searchData = [
     "num_pathophysiology": 16,
     "num_genes": 23,
     "num_treatments": 6,
-    "causal_graph_edges": "35",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "46",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Rheumatoid Vasculitis",
@@ -539229,19 +539504,19 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4801,
+  "total_disorder_pages": 4804,
   "total_subtypes": 5874,
-  "total_disorders_and_subtypes": 10675,
-  "total_unique_evidence_sources": 74235,
-  "total_unique_publications": 69178,
+  "total_disorders_and_subtypes": 10678,
+  "total_unique_evidence_sources": 74287,
+  "total_unique_publications": 69228,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 328,
-  "total_pathographs": 4797,
-  "total_unique_pathological_events": 31183,
+  "total_pathographs": 4800,
+  "total_unique_pathological_events": 31198,
   "total_modules": 258,
-  "total_research_reports": 4887,
+  "total_research_reports": 4890,
   "total_classifications": 21,
   "total_comorbidities": 58,
-  "total_groupings": 291
+  "total_groupings": 292
 };
 window.dispatchEvent(new Event('searchDataReady'));
