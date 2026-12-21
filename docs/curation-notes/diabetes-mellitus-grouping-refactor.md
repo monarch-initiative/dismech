@@ -175,7 +175,7 @@ replaced with the single conforming node); **steps 4–5 DEFERRED**:
    pattern used for other locus-heterogeneous Mendelian diseases and the way
    MONDO and GeneReviews divide them: `Maturity-Onset_Diabetes_of_the_Young`
    (MODY 1-4, 6, 8, 10, 12, 13 and renal cysts and diabetes), with KLF11, PAX4,
-   BLK and APPL1 as DISPUTED genetic rows rather than subtypes;
+   BLK (REFUTED) and APPL1 (DISPUTED) as genetic rows rather than subtypes;
    `Permanent_Neonatal_Diabetes_Mellitus` (PNDM1-4, PTF1A, EIF2B1, and a pointer
    to NDM-CH); and `Transient_Neonatal_Diabetes_Mellitus` (6q24 TNDM1, TNDM2,
    TNDM3). The single monogenic beta-cell node was split into mechanism nodes
