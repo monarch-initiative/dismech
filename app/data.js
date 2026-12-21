@@ -84402,8 +84402,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "6",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "8",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "CDH2-Related ACOG Syndrome",
@@ -176934,8 +176934,7 @@ window.searchData = [
       "HP:0002664"
     ],
     "frequencies": [
-      "OBLIGATE",
-      "FREQUENT"
+      "OBLIGATE"
     ],
     "genes": [
       "ESR1",
@@ -176966,8 +176965,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 5,
     "num_treatments": 8,
-    "causal_graph_edges": "11",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "13",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "ETV6-Related Thrombocytopenia",
@@ -354983,13 +354982,33 @@ window.searchData = [
       "HP:0001279"
     ],
     "frequencies": [],
-    "genes": [],
+    "genes": [
+      "9p21 Locus",
+      "LDLR",
+      "APOA5",
+      "LPA",
+      "PHACTR1"
+    ],
     "treatments": [
       "Coronary Reperfusion (PCI or Fibrinolysis)",
       "Antiplatelet and Antithrombotic Therapy",
-      "Anti-Inflammatory / Immunomodulatory Therapy"
+      "Anti-Inflammatory / Immunomodulatory Therapy",
+      "High-Intensity Statin Therapy",
+      "Beta-Blocker Therapy",
+      "ACE Inhibitor Therapy",
+      "Mineralocorticoid Receptor Antagonist Therapy",
+      "Implantable Cardioverter-Defibrillator",
+      "Exercise-Based Cardiac Rehabilitation"
     ],
-    "environmental": [],
+    "environmental": [
+      "Tobacco smoking",
+      "Heavy physical exertion",
+      "Anger or emotional upset",
+      "Cocaine use",
+      "Acute respiratory infection (influenza and other respiratory viruses)",
+      "Short-term exposure to ambient air pollution",
+      "Cold ambient temperature"
+    ],
     "biochemical": [
       "Elevated cardiac troponin",
       "Elevated CK-MB",
@@ -355000,9 +355019,9 @@ window.searchData = [
     "page_url": "../pages/disorders/Myocardial_Infarction.html",
     "num_phenotypes": 10,
     "num_pathophysiology": 5,
-    "num_genes": 0,
-    "num_treatments": 3,
-    "causal_graph_edges": "33",
+    "num_genes": 5,
+    "num_treatments": 9,
+    "causal_graph_edges": "50",
     "causal_graph_longest_path": "7"
   },
   {
@@ -512791,8 +512810,7 @@ window.searchData = [
       "HP:0002664"
     ],
     "frequencies": [
-      "OBLIGATE",
-      "FREQUENT"
+      "OBLIGATE"
     ],
     "genes": [
       "TP53",
@@ -512822,7 +512840,7 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 3,
     "num_treatments": 5,
-    "causal_graph_edges": "8",
+    "causal_graph_edges": "10",
     "causal_graph_longest_path": "3"
   },
   {
@@ -539592,8 +539610,8 @@ window.searchMetrics = {
   "total_disorder_pages": 4804,
   "total_subtypes": 5874,
   "total_disorders_and_subtypes": 10678,
-  "total_unique_evidence_sources": 74316,
-  "total_unique_publications": 69257,
+  "total_unique_evidence_sources": 74374,
+  "total_unique_publications": 69315,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 328,
   "total_pathographs": 4800,
