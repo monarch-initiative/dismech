@@ -67995,7 +67995,18 @@ window.searchData = [
       "Retinal Crystals",
       "Chorioretinal Atrophy",
       "Progressive Visual Loss",
-      "Abnormal Retinal Pigmentation"
+      "Abnormal Retinal Pigmentation",
+      "Nyctalopia",
+      "Constriction of Peripheral Visual Field",
+      "Paracentral Scotoma",
+      "Color Vision Defect",
+      "Corneal Crystals",
+      "Abnormal Fundus Autofluorescence",
+      "Abnormal Electroretinogram",
+      "Macular Edema",
+      "Macular Hole",
+      "Retinal Detachment",
+      "Choroidal Neovascularization"
     ],
     "phenotype_categories": [
       "Ocular"
@@ -68007,10 +68018,23 @@ window.searchData = [
       "HP:0030507",
       "HP:0000533",
       "HP:0000529",
-      "HP:0007703"
+      "HP:0007703",
+      "HP:0000662",
+      "HP:0001133",
+      "HP:0030528",
+      "HP:0000551",
+      "HP:0000531",
+      "HP:0030602",
+      "HP:0000512",
+      "HP:0040049",
+      "HP:0011508",
+      "HP:0000541",
+      "HP:0011506"
     ],
     "frequencies": [
-      "VERY_FREQUENT"
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL"
     ],
     "genes": [
       "CYP4V2"
@@ -68023,11 +68047,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Bietti_Crystalline_Dystrophy.yaml",
     "page_url": "../pages/disorders/Bietti_Crystalline_Dystrophy.html",
-    "num_phenotypes": 4,
+    "num_phenotypes": 15,
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "12",
+    "causal_graph_edges": "17",
     "causal_graph_longest_path": "6"
   },
   {
@@ -72037,7 +72061,7 @@ window.searchData = [
     "num_pathophysiology": 11,
     "num_genes": 1,
     "num_treatments": 8,
-    "causal_graph_edges": "21",
+    "causal_graph_edges": "30",
     "causal_graph_longest_path": "5"
   },
   {
@@ -153754,15 +153778,32 @@ window.searchData = [
       "Acantholysis with Dyskeratosis",
       "Bipolar Affective Disorder",
       "Depression",
-      "Seizures"
+      "Seizures",
+      "Oral Mucosal Papules",
+      "Palmar Pits",
+      "Kaposi Varicelliform Eruption",
+      "Bacterial Skin Infection",
+      "Pruritus",
+      "Sun-Induced Exacerbation",
+      "Suicidal Ideation",
+      "Suicide Attempt",
+      "Intellectual Disability",
+      "Learning Disability",
+      "Schizophrenia"
     ],
     "phenotype_categories": [
       "Dermatologic",
       "Histopathologic",
-      "Neuropsychiatric"
+      "Neuropsychiatric",
+      "Oral",
+      "Infectious",
+      "Neurodevelopmental"
     ],
     "phenotype_hpo_categories": [
+      "Head and Neck",
+      "Immune",
       "Integument",
+      "Limbs",
       "Nervous System"
     ],
     "phenotype_ids": [
@@ -153771,10 +153812,24 @@ window.searchData = [
       "HP:0100792",
       "HP:0007302",
       "HP:0000716",
-      "HP:0001250"
+      "HP:0001250",
+      "HP:6000957",
+      "HP:0010610",
+      "HP:5210233",
+      "HP:0005406",
+      "HP:0000989",
+      "HP:0000992",
+      "HP:0031589",
+      "HP:5200330",
+      "HP:0001249",
+      "HP:0001328",
+      "HP:0100753"
     ],
     "frequencies": [
-      "Very frequent"
+      "VERY_FREQUENT",
+      "VERY_RARE",
+      "FREQUENT",
+      "OCCASIONAL"
     ],
     "genes": [
       "ATP2A2"
@@ -153790,11 +153845,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Darier_Disease.yaml",
     "page_url": "../pages/disorders/Darier_Disease.html",
-    "num_phenotypes": 6,
+    "num_phenotypes": 17,
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "15",
+    "causal_graph_edges": "20",
     "causal_graph_longest_path": "5"
   },
   {
@@ -177474,8 +177529,8 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 10,
     "num_treatments": 9,
-    "causal_graph_edges": "16",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "23",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Early-Onset Autosomal Dominant Alzheimer Disease",
@@ -332938,6 +332993,7 @@ window.searchData = [
       "NF2/Merlin Loss",
       "Hippo-YAP Signaling Deregulation",
       "Cell Proliferation and Migration",
+      "Peritumoral Brain Edema",
       "Non-NF2 Driver Mutation Subgroups",
       "CDKN2A/B Deletion-Associated Progression",
       "TERT Promoter Mutation-Associated Grade 3 Biology",
@@ -333005,10 +333061,10 @@ window.searchData = [
     "source_file": "Meningioma.yaml",
     "page_url": "../pages/disorders/Meningioma.html",
     "num_phenotypes": 4,
-    "num_pathophysiology": 11,
+    "num_pathophysiology": 12,
     "num_genes": 13,
     "num_treatments": 5,
-    "causal_graph_edges": "20",
+    "causal_graph_edges": "23",
     "causal_graph_longest_path": "3"
   },
   {
@@ -403365,13 +403421,21 @@ window.searchData = [
       "Night Sweats",
       "Weight Loss",
       "Splenomegaly",
-      "Anemia"
+      "Anemia",
+      "High fever",
+      "Hemolytic anemia",
+      "Skin rash",
+      "Polyarthritis",
+      "Generalized lymphadenopathy",
+      "Hepatosplenomegaly"
     ],
     "phenotype_categories": [
       "Lymphatic",
       "Constitutional",
       "Abdominal",
-      "Hematologic"
+      "Hematologic",
+      "Dermatologic",
+      "Musculoskeletal"
     ],
     "phenotype_hpo_categories": [
       "Blood",
@@ -403380,7 +403444,9 @@ window.searchData = [
       "Digestive",
       "Growth",
       "Immune",
-      "Metabolism"
+      "Integument",
+      "Metabolism",
+      "Musculoskeletal"
     ],
     "phenotype_ids": [
       "HP:0002716",
@@ -403388,7 +403454,12 @@ window.searchData = [
       "HP:0030166",
       "HP:0001824",
       "HP:0001744",
-      "HP:0001903"
+      "HP:0001903",
+      "HP:0001890",
+      "HP:0000988",
+      "HP:0001369",
+      "HP:0008940",
+      "HP:0001433"
     ],
     "frequencies": [],
     "genes": [
@@ -403416,12 +403487,12 @@ window.searchData = [
     ],
     "source_file": "Peripheral_T_Cell_Lymphoma.yaml",
     "page_url": "../pages/disorders/Peripheral_T-Cell_Lymphoma.html",
-    "num_phenotypes": 6,
+    "num_phenotypes": 12,
     "num_pathophysiology": 8,
     "num_genes": 7,
     "num_treatments": 6,
-    "causal_graph_edges": "10",
-    "causal_graph_longest_path": "1"
+    "causal_graph_edges": "14",
+    "causal_graph_longest_path": "2"
   },
   {
     "name": "Periprosthetic Joint Infection",
@@ -539507,12 +539578,12 @@ window.searchMetrics = {
   "total_disorder_pages": 4804,
   "total_subtypes": 5874,
   "total_disorders_and_subtypes": 10678,
-  "total_unique_evidence_sources": 74287,
-  "total_unique_publications": 69228,
+  "total_unique_evidence_sources": 74316,
+  "total_unique_publications": 69257,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 328,
   "total_pathographs": 4800,
-  "total_unique_pathological_events": 31198,
+  "total_unique_pathological_events": 31199,
   "total_modules": 258,
   "total_research_reports": 4890,
   "total_classifications": 21,
