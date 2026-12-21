@@ -1,5 +1,5 @@
 # Auto generated from dismech.yaml by pythongen.py version: 0.0.1
-# Generation date: 2026-12-19T13:52:15
+# Generation date: 2026-12-20T21:21:12
 # Schema: dismech
 #
 # id: https://w3id.org/monarch-initiative/dismech
@@ -63,6 +63,7 @@ metamodel_version = "1.7.0"
 version = None
 
 # Namespaces
+ARO = CurieNamespace('ARO', 'http://purl.obolibrary.org/obo/ARO_')
 CHEBI = CurieNamespace('CHEBI', 'http://purl.obolibrary.org/obo/CHEBI_')
 CIVIC_ASSERTION = CurieNamespace('CIVIC_ASSERTION', 'https://civicdb.org/links/assertions/')
 CIVIC_EID = CurieNamespace('CIVIC_EID', 'https://civicdb.org/links/evidence_items/')
@@ -1300,6 +1301,29 @@ class FoodDescriptor(Descriptor):
     class_class_curie: ClassVar[str] = "dismech:FoodDescriptor"
     class_name: ClassVar[str] = "FoodDescriptor"
     class_model_uri: ClassVar[URIRef] = DISMECH.FoodDescriptor
+
+    preferred_term: str = None
+    term: Optional[Union[dict, Term]] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self.term is not None and not isinstance(self.term, Term):
+            self.term = Term(**as_dict(self.term))
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
+class AntibioticResistanceMechanismDescriptor(Descriptor):
+    """
+    A descriptor for a mechanism of antibiotic resistance, bindable to the mechanism branch of CARD's Antibiotic
+    Resistance Ontology (ARO).
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = DISMECH["AntibioticResistanceMechanismDescriptor"]
+    class_class_curie: ClassVar[str] = "dismech:AntibioticResistanceMechanismDescriptor"
+    class_name: ClassVar[str] = "AntibioticResistanceMechanismDescriptor"
+    class_model_uri: ClassVar[URIRef] = DISMECH.AntibioticResistanceMechanismDescriptor
 
     preferred_term: str = None
     term: Optional[Union[dict, Term]] = None
@@ -3878,6 +3902,7 @@ class Pathophysiology(YAMLRoot):
     evidence: Optional[Union[Union[dict, EvidenceItem], list[Union[dict, EvidenceItem]]]] = empty_list()
     biological_processes: Optional[Union[Union[dict, BiologicalProcessDescriptor], list[Union[dict, BiologicalProcessDescriptor]]]] = empty_list()
     molecular_functions: Optional[Union[Union[dict, MolecularFunctionDescriptor], list[Union[dict, MolecularFunctionDescriptor]]]] = empty_list()
+    resistance_mechanisms: Optional[Union[Union[dict, AntibioticResistanceMechanismDescriptor], list[Union[dict, AntibioticResistanceMechanismDescriptor]]]] = empty_list()
     locations: Optional[Union[Union[dict, AnatomicalEntityDescriptor], list[Union[dict, AnatomicalEntityDescriptor]]]] = empty_list()
     examples: Optional[Union[str, list[str]]] = empty_list()
     role: Optional[str] = None
@@ -3923,6 +3948,8 @@ class Pathophysiology(YAMLRoot):
         self._normalize_inlined_as_list(slot_name="biological_processes", slot_type=BiologicalProcessDescriptor, key_name="preferred_term", keyed=False)
 
         self._normalize_inlined_as_list(slot_name="molecular_functions", slot_type=MolecularFunctionDescriptor, key_name="preferred_term", keyed=False)
+
+        self._normalize_inlined_as_list(slot_name="resistance_mechanisms", slot_type=AntibioticResistanceMechanismDescriptor, key_name="preferred_term", keyed=False)
 
         self._normalize_inlined_as_list(slot_name="locations", slot_type=AnatomicalEntityDescriptor, key_name="preferred_term", keyed=False)
 
@@ -5913,6 +5940,31 @@ class ILODiseaseCategoryAssignment(ClassificationAssignment):
 
 
 @dataclass(repr=False)
+class CCDIPediatricOncologyAssignment(ClassificationAssignment):
+    """
+    Assignment of a neoplastic disease to a permissible value of caDSR CDE 16607972 (Diagnosis Pediatric Oncology
+    Grouping Category), the diagnosis grouping of the NCI Childhood Cancer Data Initiative. Record in ``notes`` the
+    NCIt concept the assignment was derived from.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = DISMECH["CCDIPediatricOncologyAssignment"]
+    class_class_curie: ClassVar[str] = "dismech:CCDIPediatricOncologyAssignment"
+    class_name: ClassVar[str] = "CCDIPediatricOncologyAssignment"
+    class_model_uri: ClassVar[URIRef] = DISMECH.CCDIPediatricOncologyAssignment
+
+    classification_value: Union[str, "CCDIPediatricOncologyCategoryEnum"] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self._is_empty(self.classification_value):
+            self.MissingRequiredField("classification_value")
+        if not isinstance(self.classification_value, CCDIPediatricOncologyCategoryEnum):
+            self.classification_value = CCDIPediatricOncologyCategoryEnum(self.classification_value)
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
 class EUOccupationalScheduleAssignment(ClassificationAssignment):
     """
     Assignment of a disease to an item of the European schedule of occupational diseases (Commission Recommendation
@@ -6133,6 +6185,7 @@ class DiseaseClassifications(YAMLRoot):
     class_model_uri: ClassVar[URIRef] = DISMECH.DiseaseClassifications
 
     icdo_morphology: Optional[Union[dict, ICDOMorphologyAssignment]] = None
+    ccdi_pediatric_oncology_category: Optional[Union[dict, CCDIPediatricOncologyAssignment]] = None
     harrisons_chapter: Optional[Union[Union[dict, HarrisonsChapterAssignment], list[Union[dict, HarrisonsChapterAssignment]]]] = empty_list()
     lysosomal_storage_category: Optional[Union[dict, LysosomalStorageAssignment]] = None
     mechanistic_category: Optional[Union[Union[dict, MechanisticNosologyAssignment], list[Union[dict, MechanisticNosologyAssignment]]]] = empty_list()
@@ -6148,6 +6201,9 @@ class DiseaseClassifications(YAMLRoot):
     def __post_init__(self, *_: str, **kwargs: Any):
         if self.icdo_morphology is not None and not isinstance(self.icdo_morphology, ICDOMorphologyAssignment):
             self.icdo_morphology = ICDOMorphologyAssignment(**as_dict(self.icdo_morphology))
+
+        if self.ccdi_pediatric_oncology_category is not None and not isinstance(self.ccdi_pediatric_oncology_category, CCDIPediatricOncologyAssignment):
+            self.ccdi_pediatric_oncology_category = CCDIPediatricOncologyAssignment(**as_dict(self.ccdi_pediatric_oncology_category))
 
         self._normalize_inlined_as_list(slot_name="harrisons_chapter", slot_type=HarrisonsChapterAssignment, key_name="classification_value", keyed=False)
 
@@ -9588,6 +9644,18 @@ class FoodTerm(EnumDefinitionImpl):
         description="A term representing a food, beverage, nutrient, mineral, or supplement source (from FOODON or CHEBI)",
     )
 
+class AntibioticResistanceMechanismTerm(EnumDefinitionImpl):
+    """
+    A mechanism of antibiotic resistance from CARD's Antibiotic Resistance Ontology (ARO): how a bacterium escapes a
+    drug, such as antibiotic inactivation (`ARO:0001004`), antibiotic target alteration (`ARO:0001001`), target
+    replacement (`ARO:0001002`), target protection (`ARO:0001003`), antibiotic efflux (`ARO:0010000`) or reduced
+    permeability to antibiotic (`ARO:3000244`).
+    """
+    _defn = EnumDefinition(
+        name="AntibioticResistanceMechanismTerm",
+        description="""A mechanism of antibiotic resistance from CARD's Antibiotic Resistance Ontology (ARO): how a bacterium escapes a drug, such as antibiotic inactivation (`ARO:0001004`), antibiotic target alteration (`ARO:0001001`), target replacement (`ARO:0001002`), target protection (`ARO:0001003`), antibiotic efflux (`ARO:0010000`) or reduced permeability to antibiotic (`ARO:3000244`).""",
+    )
+
 class OrganismTerm(EnumDefinitionImpl):
     """
     A term representing an organism from NCBITaxon
@@ -11759,6 +11827,164 @@ When no value fits, omit ``icdo_morphology`` and record why in the entry's ``not
                 text="Histiocytic and Dendritic Cell Neoplasm",
                 description="Neoplasm of histiocytes and accessory/dendritic cells",
                 meaning=NCIT["C9294"]))
+
+class CCDIPediatricOncologyCategoryEnum(EnumDefinitionImpl):
+    """
+    Permissible values of caDSR CDE 16607972, Diagnosis Pediatric Oncology Grouping Category. Each value's
+    ``description`` is the label of the NCIt concept caDSR binds it to; a residual value carries ``residual_of``
+    instead of ``meaning``, and a value bound to two concepts carries ``ncit_scope``.
+    """
+    Craniopharyngiomas = PermissibleValue(
+        text="Craniopharyngiomas",
+        description="Craniopharyngioma",
+        meaning=NCIT["C2964"])
+    Ependymoma = PermissibleValue(
+        text="Ependymoma",
+        description="Ependymoma",
+        meaning=NCIT["C3017"])
+    Medulloblastoma = PermissibleValue(
+        text="Medulloblastoma",
+        description="Medulloblastoma",
+        meaning=NCIT["C3222"])
+    Neuroblastoma = PermissibleValue(
+        text="Neuroblastoma",
+        description="Neuroblastoma",
+        meaning=NCIT["C3270"])
+    Osteosarcoma = PermissibleValue(
+        text="Osteosarcoma",
+        description="Osteosarcoma",
+        meaning=NCIT["C9145"])
+    Rhabdomyosarcoma = PermissibleValue(
+        text="Rhabdomyosarcoma",
+        description="Rhabdomyosarcoma",
+        meaning=NCIT["C3359"])
+    Retinoblastoma = PermissibleValue(
+        text="Retinoblastoma",
+        description="Retinoblastoma",
+        meaning=NCIT["C7541"])
+
+    _defn = EnumDefinition(
+        name="CCDIPediatricOncologyCategoryEnum",
+        description="""Permissible values of caDSR CDE 16607972, Diagnosis Pediatric Oncology Grouping Category. Each value's ``description`` is the label of the NCIt concept caDSR binds it to; a residual value carries ``residual_of`` instead of ``meaning``, and a value bound to two concepts carries ``ncit_scope``.""",
+    )
+
+    @classmethod
+    def _addvals(cls):
+        setattr(cls, "Atypical Teratoid/Rhabdoid Tumors",
+            PermissibleValue(
+                text="Atypical Teratoid/Rhabdoid Tumors",
+                description="Atypical Teratoid/Rhabdoid Tumor",
+                meaning=NCIT["C6906"]))
+        setattr(cls, "Choroid Plexus Tumors",
+            PermissibleValue(
+                text="Choroid Plexus Tumors",
+                description="Choroid Plexus Neoplasm",
+                meaning=NCIT["C3473"]))
+        setattr(cls, "CNS Germ Cell Tumors",
+            PermissibleValue(
+                text="CNS Germ Cell Tumors",
+                description="Central Nervous System Germ Cell Tumor",
+                meaning=NCIT["C5461"]))
+        setattr(cls, "CNS Sarcomas",
+            PermissibleValue(
+                text="CNS Sarcomas",
+                description="Central Nervous System Sarcoma",
+                meaning=NCIT["C5153"]))
+        setattr(cls, "Glioneuronal and Neuronal Tumors",
+            PermissibleValue(
+                text="Glioneuronal and Neuronal Tumors",
+                description="Glioneuronal and Neuronal Tumors",
+                meaning=NCIT["C4747"]))
+        setattr(cls, "High-Grade Glioma",
+            PermissibleValue(
+                text="High-Grade Glioma",
+                description="Malignant Glioma",
+                meaning=NCIT["C4822"]))
+        setattr(cls, "Low-Grade Gliomas",
+            PermissibleValue(
+                text="Low-Grade Gliomas",
+                description="Low Grade Glioma",
+                meaning=NCIT["C132067"]))
+        setattr(cls, "Other CNS Embryonal Tumors",
+            PermissibleValue(
+                text="Other CNS Embryonal Tumors",
+                description="Central Nervous System Embryonal Tumor, Not Otherwise Specified",
+                meaning=NCIT["C5398"]))
+        setattr(cls, "Myeloid Leukemia",
+            PermissibleValue(
+                text="Myeloid Leukemia",
+                description="Myeloid Leukemia",
+                meaning=NCIT["C3172"]))
+        setattr(cls, "Lymphoblastic Leukemia",
+            PermissibleValue(
+                text="Lymphoblastic Leukemia",
+                description="Acute Lymphoblastic Leukemia",
+                meaning=NCIT["C3167"]))
+        setattr(cls, "Hodgkin Lymphoma",
+            PermissibleValue(
+                text="Hodgkin Lymphoma",
+                description="Hodgkin Lymphoma",
+                meaning=NCIT["C9357"]))
+        setattr(cls, "Non-Hodgkin Lymphoma",
+            PermissibleValue(
+                text="Non-Hodgkin Lymphoma",
+                description="Non-Hodgkin Lymphoma",
+                meaning=NCIT["C3211"]))
+        setattr(cls, "Lymphoproliferative Diseases",
+            PermissibleValue(
+                text="Lymphoproliferative Diseases",
+                description="Lymphoproliferative Disorder",
+                meaning=NCIT["C9308"]))
+        setattr(cls, "Soft Tissue Tumors",
+            PermissibleValue(
+                text="Soft Tissue Tumors",
+                description="Soft Tissue Sarcoma",
+                meaning=NCIT["C9306"]))
+        setattr(cls, "Renal Tumors",
+            PermissibleValue(
+                text="Renal Tumors",
+                description="Kidney Neoplasm",
+                meaning=NCIT["C3150"]))
+        setattr(cls, "Germ Cell Tumors",
+            PermissibleValue(
+                text="Germ Cell Tumors",
+                description="Germ Cell Tumor",
+                meaning=NCIT["C3708"]))
+        setattr(cls, "Ewings Sarcoma",
+            PermissibleValue(
+                text="Ewings Sarcoma",
+                description="Ewing Sarcoma",
+                meaning=NCIT["C4817"]))
+        setattr(cls, "Liver Tumors",
+            PermissibleValue(
+                text="Liver Tumors",
+                description="Liver Neoplasm",
+                meaning=NCIT["C7103"]))
+        setattr(cls, "Other Gliomas",
+            PermissibleValue(
+                text="Other Gliomas",
+                description="""Residual value. A glioma that is neither a high-grade nor a low-grade glioma nor an ependymoma under the CDE's own bindings."""))
+        setattr(cls, "Other Brain Tumors",
+            PermissibleValue(
+                text="Other Brain Tumors",
+                description="""Residual value. A brain neoplasm that falls under no specific CNS value and is not a glioma."""))
+        setattr(cls, "Other Solid Tumors",
+            PermissibleValue(
+                text="Other Solid Tumors",
+                description="""Residual value. caDSR binds it to Childhood Solid Neoplasm, which has few descendants in NCIt, so the audit rarely proposes it."""))
+        setattr(cls, "Rhabdoid Tumors",
+            PermissibleValue(
+                text="Rhabdoid Tumors",
+                description="Rhabdoid Tumor",
+                meaning=NCIT["C3808"]))
+        setattr(cls, "Endocrine and Neuroendocrine Tumors",
+            PermissibleValue(
+                text="Endocrine and Neuroendocrine Tumors",
+                description="""Bound by caDSR to two concepts, Neuroendocrine Neoplasm and Endocrine Neoplasm; a disease under either takes the value."""))
+        setattr(cls, "Other Hematopoietic Tumors",
+            PermissibleValue(
+                text="Other Hematopoietic Tumors",
+                description="""Residual value. A hematopoietic or lymphoid neoplasm that is not a myeloid leukemia, a lymphoblastic leukemia, a lymphoma or a lymphoproliferative disorder under the CDE's own bindings."""))
 
 class HarrisonsChapterEnum(EnumDefinitionImpl):
     """
@@ -15012,6 +15238,9 @@ slots.cell_types = Slot(uri=DISMECH.cell_types, name="cell_types", curie=DISMECH
 slots.biological_processes = Slot(uri=DISMECH.biological_processes, name="biological_processes", curie=DISMECH.curie('biological_processes'),
                    model_uri=DISMECH.biological_processes, domain=None, range=Optional[Union[Union[dict, BiologicalProcessDescriptor], list[Union[dict, BiologicalProcessDescriptor]]]])
 
+slots.resistance_mechanisms = Slot(uri=DISMECH.resistance_mechanisms, name="resistance_mechanisms", curie=DISMECH.curie('resistance_mechanisms'),
+                   model_uri=DISMECH.resistance_mechanisms, domain=None, range=Optional[Union[Union[dict, AntibioticResistanceMechanismDescriptor], list[Union[dict, AntibioticResistanceMechanismDescriptor]]]])
+
 slots.molecular_functions = Slot(uri=DISMECH.molecular_functions, name="molecular_functions", curie=DISMECH.curie('molecular_functions'),
                    model_uri=DISMECH.molecular_functions, domain=None, range=Optional[Union[Union[dict, MolecularFunctionDescriptor], list[Union[dict, MolecularFunctionDescriptor]]]])
 
@@ -15951,6 +16180,9 @@ slots.ilo_disease_category = Slot(uri=DISMECH.ilo_disease_category, name="ilo_di
 slots.eu_occupational_category = Slot(uri=DISMECH.eu_occupational_category, name="eu_occupational_category", curie=DISMECH.curie('eu_occupational_category'),
                    model_uri=DISMECH.eu_occupational_category, domain=None, range=Optional[Union[Union[dict, EUOccupationalScheduleAssignment], list[Union[dict, EUOccupationalScheduleAssignment]]]])
 
+slots.ccdi_pediatric_oncology_category = Slot(uri=DISMECH.ccdi_pediatric_oncology_category, name="ccdi_pediatric_oncology_category", curie=DISMECH.curie('ccdi_pediatric_oncology_category'),
+                   model_uri=DISMECH.ccdi_pediatric_oncology_category, domain=None, range=Optional[Union[dict, CCDIPediatricOncologyAssignment]])
+
 slots.exposure_classifications = Slot(uri=DISMECH.exposure_classifications, name="exposure_classifications", curie=DISMECH.curie('exposure_classifications'),
                    model_uri=DISMECH.exposure_classifications, domain=None, range=Optional[Union[dict, ExposureClassifications]])
 
@@ -16469,6 +16701,9 @@ slots.EnvironmentDescriptor_term = Slot(uri=DISMECH.term, name="EnvironmentDescr
 slots.FoodDescriptor_term = Slot(uri=DISMECH.term, name="FoodDescriptor_term", curie=DISMECH.curie('term'),
                    model_uri=DISMECH.FoodDescriptor_term, domain=FoodDescriptor, range=Optional[Union[dict, Term]])
 
+slots.AntibioticResistanceMechanismDescriptor_term = Slot(uri=DISMECH.term, name="AntibioticResistanceMechanismDescriptor_term", curie=DISMECH.curie('term'),
+                   model_uri=DISMECH.AntibioticResistanceMechanismDescriptor_term, domain=AntibioticResistanceMechanismDescriptor, range=Optional[Union[dict, Term]])
+
 slots.OrganismDescriptor_term = Slot(uri=DISMECH.term, name="OrganismDescriptor_term", curie=DISMECH.curie('term'),
                    model_uri=DISMECH.OrganismDescriptor_term, domain=OrganismDescriptor, range=Optional[Union[dict, Term]])
 
@@ -16950,6 +17185,9 @@ slots.ILOCausativeAgentAssignment_classification_value = Slot(uri=DISMECH.classi
 
 slots.ILODiseaseCategoryAssignment_classification_value = Slot(uri=DISMECH.classification_value, name="ILODiseaseCategoryAssignment_classification_value", curie=DISMECH.curie('classification_value'),
                    model_uri=DISMECH.ILODiseaseCategoryAssignment_classification_value, domain=ILODiseaseCategoryAssignment, range=Union[str, "ILODiseaseCategoryEnum"])
+
+slots.CCDIPediatricOncologyAssignment_classification_value = Slot(uri=DISMECH.classification_value, name="CCDIPediatricOncologyAssignment_classification_value", curie=DISMECH.curie('classification_value'),
+                   model_uri=DISMECH.CCDIPediatricOncologyAssignment_classification_value, domain=CCDIPediatricOncologyAssignment, range=Union[str, "CCDIPediatricOncologyCategoryEnum"])
 
 slots.EUOccupationalScheduleAssignment_classification_value = Slot(uri=DISMECH.classification_value, name="EUOccupationalScheduleAssignment_classification_value", curie=DISMECH.curie('classification_value'),
                    model_uri=DISMECH.EUOccupationalScheduleAssignment_classification_value, domain=EUOccupationalScheduleAssignment, range=Union[str, "EUOccupationalScheduleEnum"])
