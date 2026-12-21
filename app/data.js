@@ -477048,6 +477048,7 @@ window.searchData = [
     ],
     "cell_types": [
       "spermatid",
+      "sperm",
       "Sperm",
       "Spermatid"
     ],
@@ -477056,12 +477057,14 @@ window.searchData = [
       "CL:0000019"
     ],
     "biological_processes": [
+      "axonemal central apparatus assembly",
       "Axonemal central apparatus assembly",
       "Sperm flagellum assembly",
       "Sperm mitochondrial sheath assembly",
       "sperm axoneme assembly",
       "Acrosome assembly",
-      "sperm flagellum assembly"
+      "sperm flagellum assembly",
+      "flagellated sperm motility"
     ],
     "phenotypes": [
       "Male infertility",
@@ -477118,8 +477121,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "22",
-    "causal_graph_longest_path": "5"
+    "causal_graph_edges": "26",
+    "causal_graph_longest_path": "6"
   },
   {
     "name": "Spermatogenic Failure 41",
