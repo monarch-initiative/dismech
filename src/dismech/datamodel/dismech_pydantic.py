@@ -89,7 +89,9 @@ linkml_meta = LinkMLMeta({'default_prefix': 'dismech',
                  'pathograph_node_class'],
      'license': 'BSD-3-Clause',
      'name': 'dismech',
-     'prefixes': {'CHEBI': {'prefix_prefix': 'CHEBI',
+     'prefixes': {'ARO': {'prefix_prefix': 'ARO',
+                          'prefix_reference': 'http://purl.obolibrary.org/obo/ARO_'},
+                  'CHEBI': {'prefix_prefix': 'CHEBI',
                             'prefix_reference': 'http://purl.obolibrary.org/obo/CHEBI_'},
                   'CIVIC_ASSERTION': {'prefix_prefix': 'CIVIC_ASSERTION',
                                       'prefix_reference': 'https://civicdb.org/links/assertions/'},
@@ -137,6 +139,8 @@ linkml_meta = LinkMLMeta({'default_prefix': 'dismech',
                            'prefix_reference': 'http://purl.obolibrary.org/obo/NCIT_'},
                   'OBI': {'prefix_prefix': 'OBI',
                           'prefix_reference': 'http://purl.obolibrary.org/obo/OBI_'},
+                  'OMIMPS': {'prefix_prefix': 'OMIMPS',
+                             'prefix_reference': 'https://omim.org/phenotypicSeries/PS'},
                   'OPL': {'prefix_prefix': 'OPL',
                           'prefix_reference': 'http://purl.obolibrary.org/obo/OPL_'},
                   'PATO': {'prefix_prefix': 'PATO',
@@ -216,7 +220,7 @@ linkml_meta = LinkMLMeta({'default_prefix': 'dismech',
                   'pride': {'prefix_prefix': 'pride',
                             'prefix_reference': 'https://www.ebi.ac.uk/pride/archive/projects/'},
                   'proteomexchange': {'prefix_prefix': 'proteomexchange',
-                                      'prefix_reference': 'https://www.ebi.ac.uk/pride/archive/projects/'},
+                                      'prefix_reference': 'https://proteomecentral.proteomexchange.org/dataset/'},
                   'scea': {'prefix_prefix': 'scea',
                            'prefix_reference': 'https://www.ebi.ac.uk/gxa/sc/experiments/'},
                   'sepio': {'prefix_prefix': 'sepio',
@@ -3761,6 +3765,38 @@ class DirectnessEnum(str, Enum):
     """
 
 
+class FullTextRequestReason(str, Enum):
+    """
+    What a full-text request needs the full text for.
+    """
+    VERIFY_SNIPPET_IN_CONTEXT = "VERIFY_SNIPPET_IN_CONTEXT"
+    """
+    Read the snippet in context, to confirm it says what the claim needs.
+    """
+    FIND_SUPPORT = "FIND_SUPPORT"
+    """
+    Find a quote that supports the claim, which the abstract lacks.
+    """
+    CHECK_FIGURES_TABLES = "CHECK_FIGURES_TABLES"
+    """
+    Check a figure or table that the claim rests on.
+    """
+
+
+class FullTextRequestStatus(str, Enum):
+    """
+    Where a full-text request stands. There is no RESOLVED: a request is resolved when its snippet validates against cached full text or a signed excerpt, which is worked out, not stored.
+    """
+    OPEN = "OPEN"
+    """
+    Waiting for someone with the full text.
+    """
+    UNOBTAINABLE = "UNOBTAINABLE"
+    """
+    No one can get the full text. Not retried.
+    """
+
+
 class QuoteRoleEnum(str, Enum):
     """
     Where the quoted sentence sits in the cited publication's own argument: a finding that publication produced, something it restates from elsewhere, or its synthesis of a literature it did not generate.
@@ -3824,6 +3860,62 @@ class DefinitionTypeEnum(str, Enum):
     OTHER = "OTHER"
     """
     Other definition type
+    """
+
+
+class CriteriaSetLogicEnum(str, Enum):
+    """
+    How the criteria sets of a definition combine.
+    """
+    ALL_OF = "ALL_OF"
+    """
+    A case must satisfy every criteria set (conjunction).
+    """
+    ANY_OF = "ANY_OF"
+    """
+    Satisfying any one criteria set suffices (disjunction).
+    """
+
+
+class CodeSystemEnum(str, Enum):
+    """
+    Clinical code systems a CodeList can draw from. The value is also the CURIE prefix of each code (`ICD10:D57.0`, `SNOMEDCT:127040003`).
+    """
+    ICD9CM = "ICD9CM"
+    """
+    ICD-9-CM (US clinical modification of ICD-9)
+    """
+    ICD10 = "ICD10"
+    """
+    WHO ICD-10, as used in UK Hospital Episode Statistics. Not ICD-10-CM: the same code can carry a different label in each.
+    """
+    ICD10CM = "ICD10CM"
+    """
+    ICD-10-CM (US clinical modification of ICD-10)
+    """
+    SNOMEDCT = "SNOMEDCT"
+    """
+    SNOMED CT concept identifiers
+    """
+    READ2 = "READ2"
+    """
+    Read codes version 2 (UK primary care, 5-byte)
+    """
+    CTV3 = "CTV3"
+    """
+    Read codes version 3 / Clinical Terms Version 3
+    """
+    OPCS4 = "OPCS4"
+    """
+    OPCS-4 procedure codes (UK)
+    """
+    LOINC = "LOINC"
+    """
+    LOINC observation codes
+    """
+    RXNORM = "RXNORM"
+    """
+    RxNorm drug concepts
     """
 
 
@@ -4810,6 +4902,13 @@ class GeneTerm(str):
     pass
 
 
+class OMIMPSTerm(str):
+    """
+    An OMIM phenotypic series. Validates identifier existence and the canonical label through the OMIM OAK adapter, without a disease-hierarchy constraint. A series may describe a Mendelian disease family or susceptibility loci.
+    """
+    pass
+
+
 class LoincTerm(str):
     """
     A LOINC code for a clinical measurement, panel, or LOINC Part. No hierarchy constraint - validates that the code exists and that the label is LOINC's Long Common Name.
@@ -5136,6 +5235,13 @@ class FoodTerm(str):
     pass
 
 
+class AntibioticResistanceMechanismTerm(str):
+    """
+    A mechanism of antibiotic resistance from CARD's Antibiotic Resistance Ontology (ARO): how a bacterium escapes a drug, such as antibiotic inactivation (`ARO:0001004`), antibiotic target alteration (`ARO:0001001`), target replacement (`ARO:0001002`), target protection (`ARO:0001003`), antibiotic efflux (`ARO:0010000`) or reduced permeability to antibiotic (`ARO:3000244`).
+    """
+    pass
+
+
 class OrganismTerm(str):
     """
     A term representing an organism from NCBITaxon
@@ -5198,6 +5304,14 @@ class OnsetEnum(str, Enum):
     PUERPERAL = "PUERPERAL"
     """
     Puerperal onset
+    """
+    PERIMENOPAUSAL = "PERIMENOPAUSAL"
+    """
+    Perimenopausal onset
+    """
+    POSTMENOPAUSAL = "POSTMENOPAUSAL"
+    """
+    Postmenopausal onset
     """
 
 
@@ -5449,7 +5563,7 @@ class ModelFidelityEnum(str, Enum):
 
 class ModelDivergenceTypeEnum(str, Enum):
     """
-    Typed kind of departure between a model and the mechanism node it is linked to. Values were fixed by reading all 50 computational-model `limitations` strings in the KB and clustering them, with the animal and NAM sets probed to establish which kinds are shared -- see docs/superpowers/specs/2026-09-02-model-divergence-taxonomy.md. A single link usually carries more than one, which is why `divergences` is multivalued. The set is deliberately computational-model-first; extending it to animal models would add supraphysiological expression and incomplete phenotype, each already evidenced in that set.
+    Typed kind of departure between a model and the mechanism node it is linked to. Values were fixed by reading all 50 computational-model `limitations` strings in the KB and clustering them, with the animal and NAM sets probed to establish which kinds are shared -- see docs/superpowers/specs/2026-09-02-model-divergence-taxonomy.md. A single link usually carries more than one, which is why `divergences` is multivalued. The set was deliberately computational-model-first; INCOMPLETE_PHENOTYPE was added when the animal set it was predicted from became the dominant population (#11743). SUPRAPHYSIOLOGICAL_EXPRESSION remains the other predicted addition and has not been added.
     """
     Boundary_omission = "BOUNDARY_OMISSION"
     """
@@ -5485,7 +5599,11 @@ class ModelDivergenceTypeEnum(str, Enum):
     """
     Species_mismatch = "SPECIES_MISMATCH"
     """
-    The model, or the data behind it, derives from a non-human system. Marginal among computational models and dominant among animal models, where it is the principal translational caveat.
+    The model, or the data behind it, derives from a non-human system. Marginal among computational models and dominant among animal models, where it is the principal translational caveat. Use it when the organism structurally cannot express the node -- a mouse has no IgG4 subclass, Drosophila has no thalamus. Contrast INCOMPLETE_PHENOTYPE, where the organism could express it and the model does not.
+    """
+    Incomplete_phenotype = "INCOMPLETE_PHENOTYPE"
+    """
+    The model reproduces part of the disease phenotype and not the rest, and nothing about the organism explains the missing part. A mouse can have seizures; a model that does not show them is incomplete rather than species-mismatched. It also covers a feature the model's reports are simply silent on, which is the commoner case: "not shown" and "not looked for" are rarely separable from a publication, and both leave the phenotype incomplete. The distinction from SPECIES_MISMATCH carries a consequence for a reader deciding what the model is worth: a species-structural gap will never close in that organism, while an incomplete phenotype may be a matter of background strain, age at assay, penetrance, or an assay nobody ran. Both can apply to one model for different features, which is why `divergences` is multivalued -- record each against the feature it concerns rather than choosing between them.
     """
     Population_mismatch = "POPULATION_MISMATCH"
     """
@@ -5565,15 +5683,27 @@ class CurationActionEnum(str, Enum):
 
 class ClinicalTrialPhaseEnum(str, Enum):
     """
-    Clinical trial phase categories per FDA/NIH standards
+    Clinical trial phase categories per FDA/NIH standards, plus the combined-phase designs ClinicalTrials.gov registers in its own vocabulary. A combined-phase trial takes the combined value rather than either component: rounding it to one phase makes a query for "phase III trials in X" include some phase 2/3 trials and silently exclude others.
+    """
+    EARLY_PHASE_I = "EARLY_PHASE_I"
+    """
+    Early Phase I - exploratory first-in-human or pharmacodynamic study (ClinicalTrials.gov EARLY_PHASE1, formerly Phase 0)
     """
     PHASE_I = "PHASE_I"
     """
     Phase I - Initial safety and dosage assessment in small group (20-100 participants)
     """
+    PHASE_I_II = "PHASE_I_II"
+    """
+    Combined Phase I/II design, registered by ClinicalTrials.gov as PHASE1|PHASE2
+    """
     PHASE_II = "PHASE_II"
     """
     Phase II - Efficacy and side effects assessment in larger group (100-500 participants)
+    """
+    PHASE_II_III = "PHASE_II_III"
+    """
+    Combined Phase II/III design, registered by ClinicalTrials.gov as PHASE2|PHASE3
     """
     PHASE_III = "PHASE_III"
     """
@@ -5774,6 +5904,14 @@ class TreatmentEffectEnum(str, Enum):
     RESTORES = "RESTORES"
     """
     Restores normal function of a disrupted mechanism (e.g., gene therapy, enzyme replacement)
+    """
+    No_effect = "NO_EFFECT"
+    """
+    The treatment was given or tested for this mechanism or phenotype and did not improve it (e.g., anti-inflammatory drugs for the noninflammatory cartilage loss of progressive pseudorheumatoid arthropathy). A negative claim: the pathograph does not draw it as a treatment that works.
+    """
+    Exacerbates = "EXACERBATES"
+    """
+    The treatment worsens or adds to the mechanism or phenotype (e.g., beta blockade potentiating cocaine-induced coronary vasoconstriction). Includes a treatment given for one node that worsens another, which carries one link per node. A negative claim, distinct from MODULATES (no clear unidirectional effect) and from ACTIVATES (promotes a mechanism, as in restoring a deficient pathway).
     """
 
 
@@ -7039,6 +7177,32 @@ class LoincCode(Term):
         return v
 
 
+class OMIMPSCode(Term):
+    """
+    An OMIM phenotypic-series identifier, distinct from an individual OMIM phenotype or gene record even when their six-digit numbers coincide.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/monarch-initiative/dismech',
+         'slot_usage': {'id': {'name': 'id', 'pattern': '^OMIMPS:[0-9]{6}$'}}})
+
+    id: str = Field(default=..., description="""Ontology term identifier (CURIE)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Term']} })
+    label: Optional[str] = Field(default=None, description="""Human-readable label for the ontology term""", json_schema_extra = { "linkml_meta": {'comments': ['This is automatically validated by the linkml-term-validator '
+                      'tool.'],
+         'domain_of': ['Term']} })
+
+    @field_validator('id')
+    def pattern_id(cls, v):
+        pattern=re.compile(r"^OMIMPS:[0-9]{6}$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.match(element):
+                    err_msg = f"Invalid id format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.match(v):
+            err_msg = f"Invalid id format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+
 class Descriptor(ConfiguredBaseModel):
     """
     Base class for structured descriptors that allow a preferred term, optional description, optional ontology term binding, and post-composition via modifier, located_in, laterality, spatial_extent, onset, temporality, clinical_course, and severity slots.
@@ -7085,6 +7249,7 @@ class Descriptor(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -7203,6 +7368,7 @@ class DietaryModification(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -7281,6 +7447,7 @@ class CellTypeDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -7385,6 +7552,7 @@ class BiologicalProcessDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -7489,6 +7657,7 @@ class MolecularFunctionDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -7593,6 +7762,7 @@ class AnatomicalEntityDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -7697,6 +7867,7 @@ class ChemicalEntityDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -7802,6 +7973,7 @@ class GeneOrProductDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -7906,6 +8078,7 @@ class GeneDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -8010,6 +8183,7 @@ class CellularComponentDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -8114,6 +8288,7 @@ class ProteinComplexDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -8189,7 +8364,7 @@ class GeneSetAssociation(ConfiguredBaseModel):
                        'ModelMechanismLink',
                        'BiomarkerReadout',
                        'PhenotypeReadout']} })
-    note: Optional[str] = Field(default=None, description="""Free-text curator note on the link (e.g. which arms overlap).""", json_schema_extra = { "linkml_meta": {'domain_of': ['GeneSetAssociation']} })
+    note: Optional[str] = Field(default=None, description="""Free-text curator note on the link (e.g. which arms overlap).""", json_schema_extra = { "linkml_meta": {'domain_of': ['GeneSetAssociation', 'FullTextRequest']} })
 
 
 class AssayDescriptor(Descriptor):
@@ -8231,6 +8406,7 @@ class AssayDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -8334,6 +8510,7 @@ class TriggerDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -8437,6 +8614,7 @@ class DiseaseDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -8541,6 +8719,7 @@ class SubtypeDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -8644,6 +8823,7 @@ class BiomarkerDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -8749,6 +8929,7 @@ class MeasurementDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -8852,6 +9033,7 @@ class GeneProductDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -8964,6 +9146,7 @@ class HistopathologyFindingDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -9072,6 +9255,7 @@ class ImagingFindingDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -9191,6 +9375,7 @@ class LifeCycleStageDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -9298,6 +9483,7 @@ class PhenotypeDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -9402,6 +9588,7 @@ class InheritanceDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -9550,6 +9737,7 @@ class TreatmentDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -9653,6 +9841,7 @@ class RegimenDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -9757,6 +9946,7 @@ class AncestryDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -9860,6 +10050,7 @@ class MHCDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -9968,6 +10159,7 @@ class ExposureDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -10074,6 +10266,7 @@ class EnvironmentDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -10182,6 +10375,7 @@ class FoodDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -10246,6 +10440,111 @@ class FoodDescriptor(Descriptor):
          'domain_of': ['Descriptor']} })
 
 
+class AntibioticResistanceMechanismDescriptor(Descriptor):
+    """
+    A descriptor for a mechanism of antibiotic resistance, bindable to the mechanism branch of CARD's Antibiotic Resistance Ontology (ARO).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/monarch-initiative/dismech',
+         'slot_usage': {'term': {'bindings': [{'binds_value_of': 'id',
+                                               'obligation_level': 'REQUIRED',
+                                               'range': 'AntibioticResistanceMechanismTerm'}],
+                                 'description': 'Optional ARO resistance-mechanism '
+                                                'term reference',
+                                 'name': 'term'}}})
+
+    preferred_term: str = Field(default=..., description="""The preferred human-readable term for this descriptor. This may be more specific or nuanced than the linked ontology term label when the ontology does not fully capture the desired granularity. Note that postcomposition using the modifier slot may be appropriate for capturing the semantics of the preferred term.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ConditionDescriptor']} })
+    description: Optional[str] = Field(default=None, description="""A description of the descriptor. This may typically be redundant with the `term` object, but the description is more human-readable and may be used to communicate nuances not captured by the rigid standardization of the term object.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor',
+                       'DietaryModification',
+                       'GenomicRegion',
+                       'GeneticContext',
+                       'Dataset',
+                       'ExperimentalModel',
+                       'Experiment',
+                       'ExperimentalPerturbation',
+                       'ExperimentalReadout',
+                       'ExperimentalControl',
+                       'ExecutableProtocol',
+                       'ClinicalTrial',
+                       'ComputationalModel',
+                       'ModelVariable',
+                       'DifferentialDiagnosis',
+                       'Subtype',
+                       'CausalEdge',
+                       'TreatmentMechanismTarget',
+                       'EnvironmentalMechanismTarget',
+                       'ModelDivergence',
+                       'ModelMechanismLink',
+                       'BiomarkerReadout',
+                       'PhenotypeReadout',
+                       'SurrogateEndpointCollection',
+                       'GeneClassificationCollection',
+                       'ProteinStructure',
+                       'ExternalAssertion',
+                       'ProgressionInfo',
+                       'EpidemiologyInfo',
+                       'Pathophysiology',
+                       'Phenotype',
+                       'HistopathologyFinding',
+                       'ImagingFinding',
+                       'Environmental',
+                       'Disease',
+                       'Stage',
+                       'AgentLifeCycle',
+                       'AgentLifeCycleStage',
+                       'AnimalModel',
+                       'Treatment',
+                       'TreatmentEffectModifier',
+                       'DeliverySystem',
+                       'InfectiousAgent',
+                       'Transmission',
+                       'Assay',
+                       'Diagnosis',
+                       'Inheritance',
+                       'Variant',
+                       'VariantPopulationEffect',
+                       'FunctionalEffect',
+                       'Mechanism',
+                       'ModelingConsideration',
+                       'Definition',
+                       'CriteriaSet',
+                       'ConditionDescriptor',
+                       'GOEnrichment',
+                       'ComorbidityHypothesis',
+                       'UpstreamConditionHypothesis',
+                       'MechanisticHypothesis',
+                       'Grouping',
+                       'GroupingCriteria',
+                       'LogicalCriterion',
+                       'DifferentiatingMechanism',
+                       'ModuleCollection',
+                       'ModuleCollectionMember'],
+         'recommended': False} })
+    term: Optional[Term] = Field(default=None, description="""Optional ARO resistance-mechanism term reference""", json_schema_extra = { "linkml_meta": {'bindings': [{'binds_value_of': 'id',
+                       'obligation_level': 'REQUIRED',
+                       'range': 'AntibioticResistanceMechanismTerm'}],
+         'domain_of': ['Descriptor',
+                       'TermMapping',
+                       'ConditionDescriptor',
+                       'GOEnrichmentTerm'],
+         'recommended': True} })
+    modifier: Optional[ModifierEnum] = Field(default=None, description="""Directional, functional, or qualitative modifier for a descriptor (e.g., increased, decreased, abnormal, gain of function, loss of function). See ModifierEnum for the boundary between the quantitative INCREASED/DECREASED values and the GAIN_OF_FUNCTION/LOSS_OF_FUNCTION values.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ImagingFinding', 'DifferentiatingMechanism']} })
+    located_in: Optional[AnatomicalEntityDescriptor] = Field(default=None, description="""Anatomical location where this entity/process occurs or procedure is performed""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ImagingFinding']} })
+    laterality: Optional[LateralityEnum] = Field(default=None, description="""Laterality qualifier (left, right, or bilateral)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ImagingFinding']} })
+    spatial_extent: Optional[SpatialExtentEnum] = Field(default=None, description="""The spatial extent or distribution pattern applicable to this descriptor (e.g., focal, diffuse, extensive)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ImagingFinding']} })
+    onset: Optional[OnsetDescriptor] = Field(default=None, description="""Structured age of onset descriptor. Combines an HPO onset category with optional quantitative age data (mean, min, max in years) and free-text notes.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'PhenotypeContext']} })
+    temporality: Optional[TemporalityEnum] = Field(default=None, description="""Temporal qualifier for this descriptor (e.g., acute, chronic, recurrent)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor']} })
+    clinical_course: Optional[ClinicalCourseEnum] = Field(default=None, description="""Clinical course qualifier for this descriptor (e.g., progressive, stable)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor']} })
+    severity: Optional[Union[SeverityQualifierEnum, str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'SeverityQualifierEnum'}, {'range': 'string'}],
+         'domain_of': ['Descriptor',
+                       'PhenotypeContext',
+                       'ReferenceRangeBand',
+                       'Phenotype'],
+         'examples': [{'value': 'Severe'}]} })
+    qualifiers: Optional[list[Qualifier]] = Field(default=None, description="""List of predicate-value pairs for formal post-composition. Allows OWL-like expressivity with controlled predicates (e.g., RO relations) and values.""", json_schema_extra = { "linkml_meta": {'deprecated': 'Prefer explicit slots like located_in and laterality instead '
+                       'of generic qualifiers',
+         'domain_of': ['Descriptor']} })
+
+
 class OrganismDescriptor(Descriptor):
     """
     A descriptor for organisms, bindable to NCBITaxon
@@ -10285,6 +10584,7 @@ class OrganismDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -10394,6 +10694,7 @@ class HostDescriptor(OrganismDescriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -10502,6 +10803,7 @@ class AgentSubtypeDescriptor(OrganismDescriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -10602,6 +10904,7 @@ class SampleTypeDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -10710,6 +11013,7 @@ class GenomicRegion(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -10741,6 +11045,7 @@ class GenomicRegion(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -10860,6 +11165,7 @@ class GeneticContext(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -11258,7 +11564,13 @@ class Dataset(ConfiguredBaseModel):
                                                  'one exists, otherwise NCBIGene:.',
                                   'inlined_as_list': True,
                                   'name': 'genes',
-                                  'range': 'GeneOrProductDescriptor'}}})
+                                  'range': 'GeneOrProductDescriptor'},
+                        'source_url': {'description': 'Optional HTTPS landing page at '
+                                                      'the original hosting '
+                                                      'repository, when the accession '
+                                                      'resolver does not lead directly '
+                                                      'to a usable record.',
+                                       'name': 'source_url'}}})
 
     accession: str = Field(default=..., description="""Dataset accession identifier as a CURIE (e.g., geo:GSE67472)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Dataset'], 'implements': ['linkml:authoritative_reference']} })
     title: Optional[str] = Field(default=None, description="""Title of the publication""", json_schema_extra = { "linkml_meta": {'comments': ['The `linkml:title` annotation is INERT for '
@@ -11281,6 +11593,10 @@ class Dataset(ConfiguredBaseModel):
                       'the other two classes would then be asserting.'],
          'domain_of': ['Dataset', 'PublicationReference', 'TrackedIssue'],
          'implements': ['linkml:title']} })
+    source_url: Optional[str] = Field(default=None, description="""Optional HTTPS landing page at the original hosting repository, when the accession resolver does not lead directly to a usable record.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Dataset',
+                       'SurrogateEndpoint',
+                       'SurrogateEndpointCollection',
+                       'GeneClassificationCollection']} })
     description: Optional[str] = Field(default=None, description="""A description of the dataset. This may typically be redundant with the `title` slot, but the description is more human-readable and may be used to communicate nuances not captured by the rigid standardization of the title slot.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor',
                        'DietaryModification',
                        'GenomicRegion',
@@ -11308,6 +11624,7 @@ class Dataset(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -11573,6 +11890,7 @@ class ExperimentalModel(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -11604,6 +11922,7 @@ class ExperimentalModel(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -11908,6 +12227,7 @@ class Experiment(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -11939,6 +12259,7 @@ class Experiment(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -12191,6 +12512,7 @@ class ExperimentalPerturbation(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -12222,6 +12544,7 @@ class ExperimentalPerturbation(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -12512,6 +12835,7 @@ class ExperimentalReadout(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -12543,6 +12867,7 @@ class ExperimentalReadout(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -12797,6 +13122,7 @@ class ExperimentalControl(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -12828,6 +13154,7 @@ class ExperimentalControl(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -13100,6 +13427,7 @@ class ExecutableProtocol(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -13131,6 +13459,7 @@ class ExecutableProtocol(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -13339,10 +13668,16 @@ class ClinicalTrial(ConfiguredBaseModel):
                                  'identifier': False,
                                  'name': 'name'},
                         'phase': {'description': 'Trial phase. Enum-bound: use '
-                                                 'PHASE_I, PHASE_II, PHASE_III, '
-                                                 'PHASE_IV, or NOT_APPLICABLE, not the '
-                                                 'prose spellings ("Phase III").',
+                                                 'EARLY_PHASE_I, PHASE_I, PHASE_I_II, '
+                                                 'PHASE_II, PHASE_II_III, PHASE_III, '
+                                                 'PHASE_IV or NOT_APPLICABLE, not the '
+                                                 'prose spellings ("Phase III"). A '
+                                                 'trial the registry records as '
+                                                 'PHASE1|PHASE2 or PHASE2|PHASE3 takes '
+                                                 'the combined value, not either '
+                                                 'component.',
                                   'examples': [{'value': 'PHASE_III'},
+                                               {'value': 'PHASE_II_III'},
                                                {'value': 'NOT_APPLICABLE'}],
                                   'name': 'phase',
                                   'range': 'ClinicalTrialPhaseEnum',
@@ -13401,6 +13736,7 @@ class ClinicalTrial(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -13432,6 +13768,7 @@ class ClinicalTrial(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -13470,10 +13807,13 @@ class ClinicalTrial(ConfiguredBaseModel):
                        'ModuleCollection',
                        'ModuleCollectionMember'],
          'recommended': True} })
-    phase: Optional[ClinicalTrialPhaseEnum] = Field(default=None, description="""Trial phase. Enum-bound: use PHASE_I, PHASE_II, PHASE_III, PHASE_IV, or NOT_APPLICABLE, not the prose spellings (\"Phase III\").""", json_schema_extra = { "linkml_meta": {'domain_of': ['ClinicalTrial', 'ProgressionInfo'],
-         'examples': [{'value': 'PHASE_III'}, {'value': 'NOT_APPLICABLE'}],
+    phase: Optional[ClinicalTrialPhaseEnum] = Field(default=None, description="""Trial phase. Enum-bound: use EARLY_PHASE_I, PHASE_I, PHASE_I_II, PHASE_II, PHASE_II_III, PHASE_III, PHASE_IV or NOT_APPLICABLE, not the prose spellings (\"Phase III\"). A trial the registry records as PHASE1|PHASE2 or PHASE2|PHASE3 takes the combined value, not either component.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ClinicalTrial', 'ProgressionInfo'],
+         'examples': [{'value': 'PHASE_III'},
+                      {'value': 'PHASE_II_III'},
+                      {'value': 'NOT_APPLICABLE'}],
          'recommended': True} })
     status: Optional[ClinicalTrialStatusEnum] = Field(default=None, description="""Recruitment or trial status. Enum-bound: use RECRUITING, NOT_RECRUITING, ACTIVE_NOT_RECRUITING, COMPLETED, ENROLLING_BY_INVITATION, SUSPENDED, TERMINATED, WITHDRAWN, or UNKNOWN, not the prose spellings (\"Completed\").""", json_schema_extra = { "linkml_meta": {'domain_of': ['ClinicalTrial',
+                       'FullTextRequest',
                        'AlgorithmValidationStatus',
                        'MechanisticHypothesis',
                        'Discussion'],
@@ -13685,6 +14025,7 @@ class ComputationalModel(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -13716,6 +14057,7 @@ class ComputationalModel(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -13965,6 +14307,7 @@ class ModelVariable(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -13998,6 +14341,7 @@ class ModelVariable(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -14162,6 +14506,7 @@ class SeverityTier(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -14218,6 +14563,7 @@ class ModelVariableDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -14348,6 +14694,7 @@ class DifferentialDiagnosis(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -14379,6 +14726,7 @@ class DifferentialDiagnosis(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -14594,6 +14942,7 @@ class Subtype(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -14628,6 +14977,7 @@ class Subtype(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -14826,6 +15176,7 @@ class AgentSubtype(Subtype):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -14860,6 +15211,7 @@ class AgentSubtype(Subtype):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -15002,7 +15354,16 @@ class EvidenceItem(ConfiguredBaseModel):
     reference: Optional[str] = Field(default=None, description="""The authoritative reference (publication) for this evidence item""", json_schema_extra = { "linkml_meta": {'domain_of': ['EvidenceItem', 'PublicationReference', 'MappingConsistency'],
          'examples': [{'value': 'PMID:35533128'}],
          'implements': ['linkml:authoritative_reference']} })
-    reference_title: Optional[str] = Field(default=None, description="""The title of the referenced publication""", json_schema_extra = { "linkml_meta": {'comments': ['`dcterms:title` is what makes this slot machine-checked: '
+    reference_title: str = Field(default=..., description="""The title of the referenced publication""", json_schema_extra = { "linkml_meta": {'comments': ['Required. Copy the title from the `title:` frontmatter of the '
+                      "reference's references_cache/ file, never from memory: `uv run "
+                      'python scripts/backfill_reference_titles.py <file>` does it '
+                      'verbatim. If the cache has no title, re-fetch with `just '
+                      'fetch-reference <ID> --force`; typing a title by hand is how '
+                      'invented citations get in. The slot was `recommended` until '
+                      'every evidence item in kb/ carried one and '
+                      'scripts/find_missing_reference_titles.py had gated new gaps in '
+                      'CI.',
+                      '`dcterms:title` is what makes this slot machine-checked: '
                       'linkml-reference-validator compares a declared title against '
                       'the fetched publication and errors on a mismatch, and its '
                       'TitleURIs matches only "dcterms:title" / "dc/terms/title". '
@@ -15022,8 +15383,7 @@ class EvidenceItem(ConfiguredBaseModel):
                       'check starts failing in bulk; a single failure is far more '
                       'likely to be a genuinely wrong citation, which is the point.'],
          'domain_of': ['EvidenceItem'],
-         'implements': ['dcterms:title'],
-         'recommended': True} })
+         'implements': ['dcterms:title']} })
     supports: Optional[EvidenceItemSupportEnum] = Field(default=None, description="""Which way the cited evidence cuts relative to the claim. Direction only -- use `directness` for how directly the quote bears on it.""", json_schema_extra = { "linkml_meta": {'comments': ['Maps to EvidenceLine.directionOfEvidenceProvided in the draft '
                       'SEPIO LinkML model. The NO_EVIDENCE value has no SEPIO '
                       'counterpart; see EvidenceItemSupportEnum.'],
@@ -15057,6 +15417,26 @@ class EvidenceItem(ConfiguredBaseModel):
                                 'applied to manage associated complications.'}]} })
     images: Optional[list[str]] = Field(default=None, description="""Relative paths to image files (figures, charts, micrographs) sourced from deep-research artifacts that directly support this specific evidence claim. Paths are relative to the research/ directory and must correspond to an artifact file committed to the repository. Only include images that are directly relevant to the claim being evidenced — do not include images for general illustrative purposes.""", json_schema_extra = { "linkml_meta": {'domain_of': ['EvidenceItem'],
          'examples': [{'value': 'Feingold_Syndrome-deep-research-falcon_artifacts/image-1.png'}]} })
+    full_text_request: Optional[FullTextRequest] = Field(default=None, description="""Set when the claim needs someone with the full text to check it. See `just full-text-requests`.""", json_schema_extra = { "linkml_meta": {'domain_of': ['EvidenceItem']} })
+
+
+class FullTextRequest(ConfiguredBaseModel):
+    """
+    A request for someone with the full text to check this evidence. Only the request is stored. Whether the full text is available is never written here: it is worked out from the reference's entry in references_cache/ when pages render and when `just full-text-requests` runs. A request is resolved when its snippet validates against cached full text or a signed excerpt; that is worked out too, never stored, and the request is then removed.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/monarch-initiative/dismech'})
+
+    reason: FullTextRequestReason = Field(default=..., description="""What the full text is needed for.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FullTextRequest']} })
+    note: Optional[str] = Field(default=None, description="""What to look for, in a sentence.""", json_schema_extra = { "linkml_meta": {'domain_of': ['GeneSetAssociation', 'FullTextRequest']} })
+    requested_by: Optional[str] = Field(default=None, description="""GitHub login of the person, or harness name of the agent, who asked.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FullTextRequest']} })
+    claims_to_check: Optional[list[str]] = Field(default=None, description="""Specific claims the curator or agent with the full text should check against it, one per entry. Each is a target for an excerpt.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FullTextRequest'],
+         'examples': [{'value': 'Growth hormone deficiency affects about half of the '
+                                'children in the NCI cohort.'}]} })
+    status: Optional[FullTextRequestStatus] = Field(default=None, description="""OPEN, or UNOBTAINABLE once no one can get the full text, so it is not retried. Absent means OPEN.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ClinicalTrial',
+                       'FullTextRequest',
+                       'AlgorithmValidationStatus',
+                       'MechanisticHypothesis',
+                       'Discussion']} })
 
 
 class CausalEdge(ConfiguredBaseModel):
@@ -15121,6 +15501,7 @@ class CausalEdge(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -15260,7 +15641,11 @@ class TreatmentMechanismTarget(ConfiguredBaseModel):
                        'ModelMechanismLink',
                        'BiomarkerReadout',
                        'PhenotypeReadout']} })
-    treatment_effect: Optional[TreatmentEffectEnum] = Field(default=None, description="""How the treatment affects the targeted mechanism""", json_schema_extra = { "linkml_meta": {'domain_of': ['TreatmentMechanismTarget']} })
+    treatment_effect: Optional[TreatmentEffectEnum] = Field(default=None, description="""How the treatment affects the targeted mechanism""", json_schema_extra = { "linkml_meta": {'comments': ['NO_EFFECT and EXACERBATES are negative claims and require link '
+                      'evidence (`just check-treatment-effects`); the pathograph gives '
+                      'each its own predicate so a failed or harmful treatment is not '
+                      'drawn as one that works.'],
+         'domain_of': ['TreatmentMechanismTarget']} })
     description: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor',
                        'DietaryModification',
                        'GenomicRegion',
@@ -15288,6 +15673,7 @@ class TreatmentMechanismTarget(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -15465,6 +15851,7 @@ class EnvironmentalMechanismTarget(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -15638,6 +16025,7 @@ class ModelDivergence(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -15859,6 +16247,7 @@ class ModelMechanismLink(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -16099,6 +16488,7 @@ class BiomarkerReadout(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -16294,6 +16684,7 @@ class PhenotypeReadout(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -16503,6 +16894,7 @@ class ReferenceRangeBand(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -16846,7 +17238,8 @@ class SurrogateEndpoint(ConfiguredBaseModel):
     mapped_diseases: Optional[list[str]] = Field(default=None, description="""Names of dismech disease entries mapped or candidate-mapped to this FDA row""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint']} })
     mapped_disease_files: Optional[list[str]] = Field(default=None, description="""Relative paths of dismech disease YAML files mapped or candidate-mapped to this FDA row""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint']} })
     mapping_notes: Optional[str] = Field(default=None, description="""Notes on code-to-concept mapping decisions for this signal""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint', 'AssociationSignal']} })
-    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint',
+    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['Dataset',
+                       'SurrogateEndpoint',
                        'SurrogateEndpointCollection',
                        'GeneClassificationCollection']} })
     source_workbook_url: Optional[str] = Field(default=None, description="""URL of the source workbook or downloadable data file""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint', 'SurrogateEndpointCollection']} })
@@ -17039,6 +17432,7 @@ class SurrogateEndpointCollection(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -17070,6 +17464,7 @@ class SurrogateEndpointCollection(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -17107,7 +17502,8 @@ class SurrogateEndpointCollection(ConfiguredBaseModel):
                        'DifferentiatingMechanism',
                        'ModuleCollection',
                        'ModuleCollectionMember']} })
-    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint',
+    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['Dataset',
+                       'SurrogateEndpoint',
                        'SurrogateEndpointCollection',
                        'GeneClassificationCollection']} })
     source_workbook_url: Optional[str] = Field(default=None, description="""URL of the source workbook or downloadable data file""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint', 'SurrogateEndpointCollection']} })
@@ -17323,6 +17719,7 @@ class GeneClassificationCollection(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -17354,6 +17751,7 @@ class GeneClassificationCollection(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -17391,7 +17789,8 @@ class GeneClassificationCollection(ConfiguredBaseModel):
                        'DifferentiatingMechanism',
                        'ModuleCollection',
                        'ModuleCollectionMember']} })
-    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint',
+    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['Dataset',
+                       'SurrogateEndpoint',
                        'SurrogateEndpointCollection',
                        'GeneClassificationCollection']} })
     source_content_current_as_of: Optional[date] = Field(default=None, description="""Date shown by the source as the content-current-as-of date""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint',
@@ -17515,6 +17914,7 @@ class ProteinStructure(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -17573,10 +17973,12 @@ class PublicationReference(ConfiguredBaseModel):
                                       'required': True},
                         'title': {'description': 'Title of the referenced publication. '
                                                  'Recommended so that linkml-data-qc '
-                                                 'scores its absence, matching the '
-                                                 '`recommended: true` already carried '
-                                                 'by the EvidenceItem '
-                                                 '`reference_title` twin. Set here via '
+                                                 'scores its absence. Its EvidenceItem '
+                                                 'twin, `reference_title`, is '
+                                                 'required; this slot stays '
+                                                 'recommended because '
+                                                 'scripts/find_missing_reference_titles.py '
+                                                 'only reports its gaps. Set here via '
                                                  'slot_usage rather than on the shared '
                                                  '`title` slot, which is also used by '
                                                  'Dataset and TrackedIssue.',
@@ -17586,7 +17988,7 @@ class PublicationReference(ConfiguredBaseModel):
     reference: str = Field(default=..., description="""The authoritative reference (publication) for this evidence item""", json_schema_extra = { "linkml_meta": {'domain_of': ['EvidenceItem', 'PublicationReference', 'MappingConsistency'],
          'examples': [{'value': 'PMID:35533128'}],
          'implements': ['linkml:authoritative_reference']} })
-    title: Optional[str] = Field(default=None, description="""Title of the referenced publication. Recommended so that linkml-data-qc scores its absence, matching the `recommended: true` already carried by the EvidenceItem `reference_title` twin. Set here via slot_usage rather than on the shared `title` slot, which is also used by Dataset and TrackedIssue.""", json_schema_extra = { "linkml_meta": {'comments': ['The `linkml:title` annotation is INERT for '
+    title: Optional[str] = Field(default=None, description="""Title of the referenced publication. Recommended so that linkml-data-qc scores its absence. Its EvidenceItem twin, `reference_title`, is required; this slot stays recommended because scripts/find_missing_reference_titles.py only reports its gaps. Set here via slot_usage rather than on the shared `title` slot, which is also used by Dataset and TrackedIssue.""", json_schema_extra = { "linkml_meta": {'comments': ['The `linkml:title` annotation is INERT for '
                       "linkml-reference-validator detection — lrv's TitleURIs matches "
                       'only "dcterms:title" / "dc/terms/title". Where this slot IS '
                       "title-checked (on PublicationReference) that happens via lrv's "
@@ -17663,6 +18065,7 @@ class ExternalAssertion(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -17698,6 +18101,7 @@ class ExternalAssertion(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -18540,10 +18944,96 @@ class GeneDiseaseValidityAssertion(ConfiguredBaseModel):
 
 
 class ProgressionInfo(ConfiguredBaseModel):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/monarch-initiative/dismech'})
+    """
+    One phase of a disease's natural history: what happens during it, how long it lasts, and the age or incubation interval at which it occurs.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/monarch-initiative/dismech',
+         'slot_usage': {'description': {'description': 'What happens during this '
+                                                       "phase. This is the phase's own "
+                                                       'account of the disease and '
+                                                       'belongs here rather than in '
+                                                       '`notes`, which is for the '
+                                                       'caveats and qualifications '
+                                                       'that account needs.',
+                                        'examples': [{'value': 'Fetal thrombocytopenia '
+                                                               'can begin in the '
+                                                               'second trimester and '
+                                                               'is detectable on '
+                                                               'cordocentesis before '
+                                                               'any clinical '
+                                                               'bleeding.'}],
+                                        'name': 'description'}}})
 
     phase: Optional[PhaseTerm] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ClinicalTrial', 'ProgressionInfo'],
          'examples': [{'value': 'Active TB'}]} })
+    description: Optional[str] = Field(default=None, description="""What happens during this phase. This is the phase's own account of the disease and belongs here rather than in `notes`, which is for the caveats and qualifications that account needs.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor',
+                       'DietaryModification',
+                       'GenomicRegion',
+                       'GeneticContext',
+                       'Dataset',
+                       'ExperimentalModel',
+                       'Experiment',
+                       'ExperimentalPerturbation',
+                       'ExperimentalReadout',
+                       'ExperimentalControl',
+                       'ExecutableProtocol',
+                       'ClinicalTrial',
+                       'ComputationalModel',
+                       'ModelVariable',
+                       'DifferentialDiagnosis',
+                       'Subtype',
+                       'CausalEdge',
+                       'TreatmentMechanismTarget',
+                       'EnvironmentalMechanismTarget',
+                       'ModelDivergence',
+                       'ModelMechanismLink',
+                       'BiomarkerReadout',
+                       'PhenotypeReadout',
+                       'SurrogateEndpointCollection',
+                       'GeneClassificationCollection',
+                       'ProteinStructure',
+                       'ExternalAssertion',
+                       'ProgressionInfo',
+                       'EpidemiologyInfo',
+                       'Pathophysiology',
+                       'Phenotype',
+                       'HistopathologyFinding',
+                       'ImagingFinding',
+                       'Environmental',
+                       'Disease',
+                       'Stage',
+                       'AgentLifeCycle',
+                       'AgentLifeCycleStage',
+                       'AnimalModel',
+                       'Treatment',
+                       'TreatmentEffectModifier',
+                       'DeliverySystem',
+                       'InfectiousAgent',
+                       'Transmission',
+                       'Assay',
+                       'Diagnosis',
+                       'Inheritance',
+                       'Variant',
+                       'VariantPopulationEffect',
+                       'FunctionalEffect',
+                       'Mechanism',
+                       'ModelingConsideration',
+                       'Definition',
+                       'CriteriaSet',
+                       'ConditionDescriptor',
+                       'GOEnrichment',
+                       'ComorbidityHypothesis',
+                       'UpstreamConditionHypothesis',
+                       'MechanisticHypothesis',
+                       'Grouping',
+                       'GroupingCriteria',
+                       'LogicalCriterion',
+                       'DifferentiatingMechanism',
+                       'ModuleCollection',
+                       'ModuleCollectionMember'],
+         'examples': [{'value': 'Fetal thrombocytopenia can begin in the second '
+                                'trimester and is detectable on cordocentesis before '
+                                'any clinical bleeding.'}]} })
     subtype: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['PhenotypeContext',
                        'Prevalence',
                        'GeneDiseaseValidityAssertion',
@@ -18910,6 +19400,7 @@ class EpidemiologyInfo(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -18941,6 +19432,7 @@ class EpidemiologyInfo(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -19184,6 +19676,7 @@ class Pathophysiology(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -19215,6 +19708,7 @@ class Pathophysiology(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -19329,6 +19823,9 @@ class Pathophysiology(ConfiguredBaseModel):
          'examples': [{'value': '[{preferred_term: TNF-alpha Production}]'}]} })
     molecular_functions: Optional[list[MolecularFunctionDescriptor]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Pathophysiology', 'LogicalCriterion'],
          'examples': [{'value': '[{preferred_term: Kinase Activity}]'}]} })
+    resistance_mechanisms: Optional[list[AntibioticResistanceMechanismDescriptor]] = Field(default=None, description="""Mechanisms of antibiotic resistance that this node represents, bound to the mechanism branch of CARD's Antibiotic Resistance Ontology (ARO). Use on a node that models how bacteria escape an antibacterial drug, such as the acquired-resistance nodes of the antibacterial drug-mechanism modules. Name each mechanism the node's description covers, at the level the description states it; keep the node's GO process (usually `GO:0046677` response to antibiotic) in biological_processes.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Pathophysiology'],
+         'examples': [{'value': '[{preferred_term: antibiotic inactivation, term: {id: '
+                                'ARO:0001004, label: antibiotic inactivation}}]'}]} })
     locations: Optional[list[AnatomicalEntityDescriptor]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Subtype', 'Pathophysiology']} })
     examples: Optional[list[str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Pathophysiology',
                        'Genetic',
@@ -19563,6 +20060,7 @@ class Phenotype(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -19609,6 +20107,7 @@ class Phenotype(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -19879,6 +20378,7 @@ class Biochemical(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -20160,6 +20660,7 @@ class HistopathologyFinding(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -20200,6 +20701,7 @@ class HistopathologyFinding(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -20480,6 +20982,7 @@ class ImagingFinding(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -20516,6 +21019,7 @@ class ImagingFinding(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -20771,6 +21275,7 @@ class Genetic(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -21032,6 +21537,7 @@ class Environmental(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -21195,6 +21701,7 @@ class Environmental(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -21353,6 +21860,7 @@ class Disease(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -21393,6 +21901,7 @@ class Disease(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -21649,6 +22158,7 @@ class Stage(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -21680,6 +22190,7 @@ class Stage(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -21918,6 +22429,7 @@ class AgentLifeCycle(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -22158,6 +22670,7 @@ class AgentLifeCycleStage(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -22190,6 +22703,7 @@ class AgentLifeCycleStage(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -22470,6 +22984,7 @@ class AnimalModel(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -22524,6 +23039,7 @@ class AnimalModel(ConfiguredBaseModel):
                       'Applies to experimental (NAM), animal, and computational models '
                       'alike'],
          'domain_of': ['ExperimentalModel', 'ComputationalModel', 'AnimalModel']} })
+    model_mappings: Optional[list[AnimalModelMapping]] = Field(default=None, description="""The record for this same animal model in a model organism database: an MGI genotype, a ZFIN fish, or an RGD strain, i.e. the record the database attaches its own disease-model assertion to. One DisMech model can map to several records (a line studied as hemizygous males and heterozygous females is two MGI genotypes), so the slot is multivalued and each mapping says which way the granularity runs. See issue #15395.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnimalModel']} })
     evidence: Optional[list[EvidenceItem]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['PhenotypeContext',
                        'Dataset',
                        'ExperimentalModel',
@@ -22694,6 +23210,7 @@ class AnimalModel(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -22743,6 +23260,7 @@ class Treatment(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -22774,6 +23292,7 @@ class Treatment(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -23098,6 +23617,7 @@ class TreatmentEffectModifier(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -23306,6 +23826,7 @@ class DeliverySystem(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -23524,6 +24045,7 @@ class InfectiousAgent(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -23623,6 +24145,7 @@ class InfectiousAgent(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -23706,6 +24229,7 @@ class Transmission(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -23737,6 +24261,7 @@ class Transmission(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -23951,6 +24476,7 @@ class Assay(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -23982,6 +24508,7 @@ class Assay(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -24089,6 +24616,7 @@ class Diagnosis(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -24276,6 +24804,7 @@ class Diagnosis(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -24358,6 +24887,7 @@ class Inheritance(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -24461,6 +24991,7 @@ class Inheritance(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -24546,6 +25077,7 @@ class Variant(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -24577,6 +25109,7 @@ class Variant(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -24799,6 +25332,7 @@ class VariantPopulationEffect(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -25002,6 +25536,7 @@ class FunctionalEffect(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -25090,6 +25625,7 @@ class Mechanism(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -25121,6 +25657,7 @@ class Mechanism(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -25203,6 +25740,7 @@ class ModelingConsideration(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -25234,6 +25772,7 @@ class ModelingConsideration(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -28577,7 +29116,20 @@ class Definition(ConfiguredBaseModel):
                                         'name': 'attaches_to'},
                         'definition_type': {'name': 'definition_type',
                                             'required': True},
-                        'name': {'name': 'name', 'required': True}}})
+                        'name': {'name': 'name', 'required': True},
+                        'source_reference': {'description': 'The phenotype-library '
+                                                            'record this definition is '
+                                                            'transcribed from, as a '
+                                                            'citable reference CURIE '
+                                                            '(`PHEKB:615`, '
+                                                            '`HDRUK:PH304`). Fetch it '
+                                                            'with `just '
+                                                            'fetch-reference` so its '
+                                                            'cached body can be quoted '
+                                                            'as evidence. Leave absent '
+                                                            'for a definition composed '
+                                                            'from the literature.',
+                                             'name': 'source_reference'}}})
 
     name: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['GenomicRegion',
                        'ExperimentalModel',
@@ -28619,6 +29171,7 @@ class Definition(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -28653,6 +29206,7 @@ class Definition(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -28692,6 +29246,8 @@ class Definition(ConfiguredBaseModel):
                        'ModuleCollectionMember']} })
     scope: Optional[str] = Field(default=None, description="""Scope or population for which the definition applies (e.g., adults, pediatrics)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Definition', 'CriteriaSet']} })
     attaches_to: Optional[list[str]] = Field(default=None, description="""For a hypothesis-based definition, the pathophysiology node(s)/edge(s) this algorithm is predicated on, using the `[<file>:]<kind>#<name>` hash-anchor grammar (e.g. `pathophysiology#Fever-triggered CaV1.2 activation`). Lets the hypothesis basis be inferred from those edges' `hypothesis_groups` rather than duplicated as a standalone id.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Definition', 'Discussion']} })
+    source_reference: Optional[str] = Field(default=None, description="""The phenotype-library record this definition is transcribed from, as a citable reference CURIE (`PHEKB:615`, `HDRUK:PH304`). Fetch it with `just fetch-reference` so its cached body can be quoted as evidence. Leave absent for a definition composed from the literature.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Definition', 'CodeList']} })
+    criteria_set_logic: Optional[CriteriaSetLogicEnum] = Field(default=None, description="""How a definition's criteria_sets combine: ALL_OF (a case must satisfy every set) or ANY_OF (one set suffices). Within a set, minimum_required already says how many items must hold. Omit when the source does not say; prose in `description` is then the only record.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Definition']} })
     criteria_sets: Optional[list[CriteriaSet]] = Field(default=None, description="""Named criteria groupings within a definition""", json_schema_extra = { "linkml_meta": {'domain_of': ['Definition']} })
     inclusion_criteria: Optional[list[CriteriaItem]] = Field(default=None, description="""Inclusion criteria for a definition or criteria set""", json_schema_extra = { "linkml_meta": {'domain_of': ['Definition', 'CriteriaSet']} })
     exclusion_criteria: Optional[list[CriteriaItem]] = Field(default=None, description="""Exclusion criteria for a definition or criteria set""", json_schema_extra = { "linkml_meta": {'domain_of': ['Definition', 'CriteriaSet']} })
@@ -28843,6 +29399,7 @@ class AlgorithmValidationStatus(ConfiguredBaseModel):
                                    'required': True}}})
 
     status: AlgorithmValidationStatusEnum = Field(default=..., description="""Status or state of a clinical trial or other process""", json_schema_extra = { "linkml_meta": {'domain_of': ['ClinicalTrial',
+                       'FullTextRequest',
                        'AlgorithmValidationStatus',
                        'MechanisticHypothesis',
                        'Discussion'],
@@ -28964,6 +29521,7 @@ class CriteriaSet(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -28995,6 +29553,7 @@ class CriteriaSet(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -29178,6 +29737,9 @@ class CriteriaItem(Descriptor):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/monarch-initiative/dismech'})
 
+    code_lists: Optional[list[CodeList]] = Field(default=None, description="""Code lists whose codes satisfy this criterion; a record matches if it carries any code from any list. The criterion's preferred_term names what the codes stand for.""", json_schema_extra = { "linkml_meta": {'domain_of': ['CriteriaItem']} })
+    minimum_occurrences: Optional[int] = Field(default=None, description="""Minimum number of distinct records (encounters, code instances, results) that must satisfy the criterion, e.g. 3 for \"3 or more counts of the SLE ICD-9 code\". Absent means one occurrence suffices.""", ge=1, json_schema_extra = { "linkml_meta": {'domain_of': ['CriteriaItem']} })
+    minimum_interval_days: Optional[int] = Field(default=None, description="""Minimum days between the first and last qualifying occurrence, e.g. 30 for \"two outpatient visits at least 30 days apart\". Only meaningful with minimum_occurrences of 2 or more.""", ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['CriteriaItem']} })
     preferred_term: str = Field(default=..., description="""The preferred human-readable term for this descriptor. This may be more specific or nuanced than the linked ontology term label when the ontology does not fully capture the desired granularity. Note that postcomposition using the modifier slot may be appropriate for capturing the semantics of the preferred term.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ConditionDescriptor']} })
     description: Optional[str] = Field(default=None, description="""A description of the descriptor. This may typically be redundant with the `term` object, but the description is more human-readable and may be used to communicate nuances not captured by the rigid standardization of the term object.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor',
                        'DietaryModification',
@@ -29206,6 +29768,7 @@ class CriteriaItem(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -29265,6 +29828,81 @@ class CriteriaItem(Descriptor):
     qualifiers: Optional[list[Qualifier]] = Field(default=None, description="""List of predicate-value pairs for formal post-composition. Allows OWL-like expressivity with controlled predicates (e.g., RO relations) and values.""", json_schema_extra = { "linkml_meta": {'deprecated': 'Prefer explicit slots like located_in and laterality instead '
                        'of generic qualifiers',
          'domain_of': ['Descriptor']} })
+
+
+class CodeList(ConfiguredBaseModel):
+    """
+    A set of clinical codes from one code system, any one of which satisfies the criterion carrying the list. This is how a computable phenotype's codelist (an HDR UK concept, a PheKB code table, an OHDSI concept set) is recorded: each code is copied with the label its source gives it, so a list transcribed from a phenotype library can be checked row by row against that library's cached record (`just check-codelists`).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/monarch-initiative/dismech',
+         'slot_usage': {'code_system': {'name': 'code_system',
+                                        'range': 'CodeSystemEnum',
+                                        'required': True},
+                        'code_system_version': {'description': 'The release or refset '
+                                                               'version the source '
+                                                               'names (e.g. '
+                                                               '`nhsd-primary-care-domain-refsets/sickle_cod/20250912`). '
+                                                               'Omit when the source '
+                                                               'names none.',
+                                                'name': 'code_system_version'},
+                        'source_reference': {'description': 'The reference CURIE the '
+                                                            'codes were copied from '
+                                                            '(`HDRUK:PH304`, '
+                                                            '`PHEKB:615`). Must be a '
+                                                            'cached reference; `just '
+                                                            'check-codelists` confirms '
+                                                            'each code appears in it.',
+                                             'name': 'source_reference'}}})
+
+    name: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['GenomicRegion',
+                       'ExperimentalModel',
+                       'Experiment',
+                       'ExperimentalPerturbation',
+                       'ExperimentalReadout',
+                       'ExperimentalControl',
+                       'ExecutableProtocol',
+                       'ClinicalTrial',
+                       'ComputationalModel',
+                       'ModelVariable',
+                       'SeverityTier',
+                       'DifferentialDiagnosis',
+                       'Subtype',
+                       'ReferenceRangeBand',
+                       'SurrogateEndpointCollection',
+                       'GeneClassificationCollection',
+                       'ExternalAssertion',
+                       'EpidemiologyInfo',
+                       'Pathophysiology',
+                       'Phenotype',
+                       'Biochemical',
+                       'HistopathologyFinding',
+                       'ImagingFinding',
+                       'Genetic',
+                       'Environmental',
+                       'Disease',
+                       'Stage',
+                       'AgentLifeCycleStage',
+                       'AnimalModel',
+                       'Treatment',
+                       'InfectiousAgent',
+                       'Transmission',
+                       'Assay',
+                       'Diagnosis',
+                       'Inheritance',
+                       'Variant',
+                       'Mechanism',
+                       'ModelingConsideration',
+                       'Definition',
+                       'CriteriaSet',
+                       'CodeList',
+                       'ComorbidityAssociation',
+                       'Grouping',
+                       'ModuleCollection'],
+         'examples': [{'value': 'Adolescent Nephronophthisis'}]} })
+    code_system: CodeSystemEnum = Field(default=..., description="""Code system used for a condition reference (e.g., ICD-10, OMOP, MONDO)""", json_schema_extra = { "linkml_meta": {'domain_of': ['CodeList']} })
+    code_system_version: Optional[str] = Field(default=None, description="""The release or refset version the source names (e.g. `nhsd-primary-care-domain-refsets/sickle_cod/20250912`). Omit when the source names none.""", json_schema_extra = { "linkml_meta": {'domain_of': ['CodeList']} })
+    source_reference: Optional[str] = Field(default=None, description="""The reference CURIE the codes were copied from (`HDRUK:PH304`, `PHEKB:615`). Must be a cached reference; `just check-codelists` confirms each code appears in it.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Definition', 'CodeList']} })
+    codes: Optional[list[Term]] = Field(default=None, description="""The codes in a code list, each as a Term whose id is `<code_system>:<code>` and whose label is the source's own description.""", json_schema_extra = { "linkml_meta": {'domain_of': ['CodeList']} })
 
 
 class TermMapping(ConfiguredBaseModel):
@@ -29723,6 +30361,259 @@ class NCITMapping(TermMapping):
                                 'bacteria can be spread to others.'}]} })
 
 
+class OMIMPSMapping(TermMapping):
+    """
+    Mapping to an OMIM phenotypic series, not an individual OMIM record
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/monarch-initiative/dismech',
+         'slot_usage': {'mapping_justification': {'name': 'mapping_justification',
+                                                  'required': True},
+                        'term': {'bindings': [{'binds_value_of': 'id',
+                                               'obligation_level': 'REQUIRED',
+                                               'range': 'OMIMPSTerm'}],
+                                 'name': 'term',
+                                 'range': 'OMIMPSCode'}}})
+
+    term: OMIMPSCode = Field(default=..., description="""Optional structured ontology term reference""", json_schema_extra = { "linkml_meta": {'bindings': [{'binds_value_of': 'id',
+                       'obligation_level': 'REQUIRED',
+                       'range': 'OMIMPSTerm'}],
+         'domain_of': ['Descriptor',
+                       'TermMapping',
+                       'ConditionDescriptor',
+                       'GOEnrichmentTerm'],
+         'recommended': True} })
+    mapping_predicate: str = Field(default=..., description="""Relationship between this disease and the mapped term (e.g., skos:exactMatch)""", json_schema_extra = { "linkml_meta": {'domain_of': ['TermMapping']} })
+    mapping_source: Optional[str] = Field(default=None, description="""Source of the mapping (e.g., MONDO, ICD-10-CM, manual curation)""", json_schema_extra = { "linkml_meta": {'domain_of': ['TermMapping']} })
+    mapping_justification: str = Field(default=..., description="""Brief rationale or justification for the mapping""", json_schema_extra = { "linkml_meta": {'domain_of': ['TermMapping']} })
+    consistency: Optional[list[MappingConsistency]] = Field(default=None, description="""Consistency assertions for this mapping against other sources""", json_schema_extra = { "linkml_meta": {'domain_of': ['TermMapping']} })
+    tracked_issues: Optional[list[TrackedIssue]] = Field(default=None, description="""Structured pointers to external tracker issues (e.g., GitHub ontology term requests, schema follow-ups) that provide curation provenance for this entry or nested object. Use this in preference to stashing issue URLs inside free-text `notes` fields so they can be validated, rendered, and queried consistently.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpointCollection',
+                       'GeneClassificationCollection',
+                       'Disease',
+                       'TermMapping']} })
+    notes: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['GeneticContext',
+                       'OnsetDescriptor',
+                       'PhenotypeContext',
+                       'Dataset',
+                       'ExperimentalModel',
+                       'Experiment',
+                       'ExperimentalPerturbation',
+                       'ExperimentalReadout',
+                       'ExperimentalControl',
+                       'ExecutableProtocol',
+                       'ClinicalTrial',
+                       'ComputationalModel',
+                       'ModelVariable',
+                       'DifferentialDiagnosis',
+                       'ReferenceRange',
+                       'SurrogateEndpoint',
+                       'SurrogateEndpointCollection',
+                       'GeneClassification',
+                       'GeneClassificationCollection',
+                       'ExternalAssertion',
+                       'TrackedIssue',
+                       'Prevalence',
+                       'GeneCaseFraction',
+                       'GeneDiseaseValidityAssertion',
+                       'ProgressionInfo',
+                       'ClinicalBurden',
+                       'EpidemiologyInfo',
+                       'Pathophysiology',
+                       'Phenotype',
+                       'Biochemical',
+                       'HistopathologyFinding',
+                       'ImagingFinding',
+                       'Genetic',
+                       'Environmental',
+                       'Disease',
+                       'Stage',
+                       'AgentLifeCycle',
+                       'AgentLifeCycleStage',
+                       'AnimalModel',
+                       'Treatment',
+                       'TreatmentEffectModifier',
+                       'DeliverySystem',
+                       'Transmission',
+                       'Diagnosis',
+                       'VariantPopulationEffect',
+                       'ClassificationAssignment',
+                       'Definition',
+                       'CriteriaSet',
+                       'TermMapping',
+                       'MappingConsistency',
+                       'ComorbidityAssociation',
+                       'AssociationSignal',
+                       'AssociationMetric',
+                       'AssociationStatistics',
+                       'MechanisticHypothesis',
+                       'Discussion',
+                       'Grouping',
+                       'GroupingCriteria',
+                       'GroupingMember',
+                       'DifferentiatingMechanism',
+                       'ModuleCollection',
+                       'ModuleCollectionMember'],
+         'examples': [{'value': 'Contagious stage where symptoms appear and the '
+                                'bacteria can be spread to others.'}]} })
+
+
+class ModelOrganismGenotypeTerm(Term):
+    """
+    A Term whose id is a model organism database record for a whole-organism model: an MGI genotype, a ZFIN fish (ZDB-FISH-...), or an RGD strain. These are the records the Alliance of Genome Resources calls affected genomic models. MGI and RGD use one ID space for genes and for genotypes/strains, so the pattern cannot tell `MGI:1097716` (the Arx gene) from `MGI:3844352` (an Arx genotype); `just check-model-mappings` checks the record type against a committed cache instead.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/monarch-initiative/dismech',
+         'slot_usage': {'id': {'name': 'id',
+                               'pattern': '^(MGI:[0-9]+|ZFIN:ZDB-FISH-[0-9]{6}-[0-9]+|RGD:[0-9]+)$'}}})
+
+    id: str = Field(default=..., description="""Ontology term identifier (CURIE)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Term']} })
+    label: Optional[str] = Field(default=None, description="""Human-readable label for the ontology term""", json_schema_extra = { "linkml_meta": {'comments': ['This is automatically validated by the linkml-term-validator '
+                      'tool.'],
+         'domain_of': ['Term']} })
+
+    @field_validator('id')
+    def pattern_id(cls, v):
+        pattern=re.compile(r"^(MGI:[0-9]+|ZFIN:ZDB-FISH-[0-9]{6}-[0-9]+|RGD:[0-9]+)$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.match(element):
+                    err_msg = f"Invalid id format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.match(v):
+            err_msg = f"Invalid id format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+
+class AnimalModelMapping(TermMapping):
+    """
+    A curated link from a DisMech animal model to the record for the same model, or a narrower or related one, in a model organism database.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'comments': ['mapping_predicate is skos:exactMatch when the DisMech model is '
+                      'that genotype (same alleles, same zygosity); skos:narrowMatch '
+                      'when the database record is one genotype of a broader DisMech '
+                      'model (a line reported for both sexes, or across zygosities); '
+                      'skos:broadMatch when the DisMech model is the narrower one; '
+                      'skos:relatedMatch when the two share gene and disease but '
+                      'differ in allele or zygosity and the curator still judges the '
+                      'link useful. closeMatch is not used.',
+                      "Confirm a mapping by reading the database's allele and genotype "
+                      'record against the DisMech model and its evidence. A candidate '
+                      'pair from monarch-animal-models is a lead, not a mapping: it '
+                      'pairs records by shared gene and disease, which also pairs '
+                      'different alleles.'],
+         'from_schema': 'https://w3id.org/monarch-initiative/dismech',
+         'slot_usage': {'mapping_justification': {'description': 'What was compared '
+                                                                 'and found to agree '
+                                                                 'or differ: allele, '
+                                                                 'zygosity, sex, '
+                                                                 'conditional driver, '
+                                                                 'and the shared paper '
+                                                                 'where there is one.',
+                                                  'name': 'mapping_justification',
+                                                  'required': True},
+                        'mapping_predicate': {'description': 'skos:exactMatch, '
+                                                             'skos:narrowMatch, '
+                                                             'skos:broadMatch or '
+                                                             'skos:relatedMatch, read '
+                                                             'as "<this DisMech model> '
+                                                             '<predicate> <the '
+                                                             'database record>".',
+                                              'name': 'mapping_predicate'},
+                        'mapping_source': {'description': 'What establishes the '
+                                                          'correspondence: the '
+                                                          'publication both records '
+                                                          'cite (PMID:...), or the '
+                                                          'database allele record '
+                                                          'whose description names the '
+                                                          'same variant (e.g. '
+                                                          'MGI:7867540).',
+                                           'name': 'mapping_source'},
+                        'term': {'description': 'The database record, with its label '
+                                                'normalized as `just '
+                                                'check-model-mappings` documents '
+                                                '(markup reduced to angle brackets, '
+                                                'the background strain dropped).',
+                                 'name': 'term',
+                                 'range': 'ModelOrganismGenotypeTerm'}}})
+
+    term: ModelOrganismGenotypeTerm = Field(default=..., description="""The database record, with its label normalized as `just check-model-mappings` documents (markup reduced to angle brackets, the background strain dropped).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor',
+                       'TermMapping',
+                       'ConditionDescriptor',
+                       'GOEnrichmentTerm'],
+         'recommended': True} })
+    mapping_predicate: str = Field(default=..., description="""skos:exactMatch, skos:narrowMatch, skos:broadMatch or skos:relatedMatch, read as \"<this DisMech model> <predicate> <the database record>\".""", json_schema_extra = { "linkml_meta": {'domain_of': ['TermMapping']} })
+    mapping_source: Optional[str] = Field(default=None, description="""What establishes the correspondence: the publication both records cite (PMID:...), or the database allele record whose description names the same variant (e.g. MGI:7867540).""", json_schema_extra = { "linkml_meta": {'domain_of': ['TermMapping']} })
+    mapping_justification: str = Field(default=..., description="""What was compared and found to agree or differ: allele, zygosity, sex, conditional driver, and the shared paper where there is one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TermMapping']} })
+    consistency: Optional[list[MappingConsistency]] = Field(default=None, description="""Consistency assertions for this mapping against other sources""", json_schema_extra = { "linkml_meta": {'domain_of': ['TermMapping']} })
+    tracked_issues: Optional[list[TrackedIssue]] = Field(default=None, description="""Structured pointers to external tracker issues (e.g., GitHub ontology term requests, schema follow-ups) that provide curation provenance for this entry or nested object. Use this in preference to stashing issue URLs inside free-text `notes` fields so they can be validated, rendered, and queried consistently.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpointCollection',
+                       'GeneClassificationCollection',
+                       'Disease',
+                       'TermMapping']} })
+    notes: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['GeneticContext',
+                       'OnsetDescriptor',
+                       'PhenotypeContext',
+                       'Dataset',
+                       'ExperimentalModel',
+                       'Experiment',
+                       'ExperimentalPerturbation',
+                       'ExperimentalReadout',
+                       'ExperimentalControl',
+                       'ExecutableProtocol',
+                       'ClinicalTrial',
+                       'ComputationalModel',
+                       'ModelVariable',
+                       'DifferentialDiagnosis',
+                       'ReferenceRange',
+                       'SurrogateEndpoint',
+                       'SurrogateEndpointCollection',
+                       'GeneClassification',
+                       'GeneClassificationCollection',
+                       'ExternalAssertion',
+                       'TrackedIssue',
+                       'Prevalence',
+                       'GeneCaseFraction',
+                       'GeneDiseaseValidityAssertion',
+                       'ProgressionInfo',
+                       'ClinicalBurden',
+                       'EpidemiologyInfo',
+                       'Pathophysiology',
+                       'Phenotype',
+                       'Biochemical',
+                       'HistopathologyFinding',
+                       'ImagingFinding',
+                       'Genetic',
+                       'Environmental',
+                       'Disease',
+                       'Stage',
+                       'AgentLifeCycle',
+                       'AgentLifeCycleStage',
+                       'AnimalModel',
+                       'Treatment',
+                       'TreatmentEffectModifier',
+                       'DeliverySystem',
+                       'Transmission',
+                       'Diagnosis',
+                       'VariantPopulationEffect',
+                       'ClassificationAssignment',
+                       'Definition',
+                       'CriteriaSet',
+                       'TermMapping',
+                       'MappingConsistency',
+                       'ComorbidityAssociation',
+                       'AssociationSignal',
+                       'AssociationMetric',
+                       'AssociationStatistics',
+                       'MechanisticHypothesis',
+                       'Discussion',
+                       'Grouping',
+                       'GroupingCriteria',
+                       'GroupingMember',
+                       'DifferentiatingMechanism',
+                       'ModuleCollection',
+                       'ModuleCollectionMember'],
+         'examples': [{'value': 'Contagious stage where symptoms appear and the '
+                                'bacteria can be spread to others.'}]} })
+
+
 class MappingConsistency(ConfiguredBaseModel):
     """
     Consistency assertion for a mapping relative to another source
@@ -29814,6 +30705,7 @@ class DiseaseMappings(ConfiguredBaseModel):
     icd10cm_mappings: Optional[list[ICD10CMMapping]] = Field(default=None, description="""ICD-10-CM code mappings for this disease""", json_schema_extra = { "linkml_meta": {'domain_of': ['DiseaseMappings']} })
     icd11f_mappings: Optional[list[ICD11FMapping]] = Field(default=None, description="""ICD-11 Foundation code mappings for this disease""", json_schema_extra = { "linkml_meta": {'domain_of': ['DiseaseMappings']} })
     mondo_mappings: Optional[list[MondoMapping]] = Field(default=None, description="""MONDO disease ontology mappings for this disease""", json_schema_extra = { "linkml_meta": {'domain_of': ['DiseaseMappings']} })
+    omimps_mappings: Optional[list[OMIMPSMapping]] = Field(default=None, description="""Mappings to OMIM phenotypic series, with an explicit scope relationship. Use exactMatch only for the same disease or disease-family concept; use relatedMatch when a series of susceptibility loci concerns this disease but is not a union of its disease subtypes. A mapping does not assert complete member coverage or Mendelian inheritance.""", json_schema_extra = { "linkml_meta": {'domain_of': ['DiseaseMappings']} })
     ncit_mappings: Optional[list[NCITMapping]] = Field(default=None, description="""NCIT disease, subtype, or disease/finding mappings""", json_schema_extra = { "linkml_meta": {'domain_of': ['DiseaseMappings']} })
 
 
@@ -29862,6 +30754,7 @@ class ConditionDescriptor(Descriptor):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -29985,6 +30878,7 @@ class ComorbidityAssociation(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -30533,6 +31427,7 @@ class GOEnrichment(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -30623,6 +31518,7 @@ class ComorbidityHypothesis(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -30763,6 +31659,7 @@ class UpstreamConditionHypothesis(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -30883,6 +31780,7 @@ class MechanisticHypothesis(ConfiguredBaseModel):
     hypothesis_group_id: str = Field(default=..., description="""Stable identifier for a disease-level mechanistic hypothesis grouping""", json_schema_extra = { "linkml_meta": {'domain_of': ['MechanisticHypothesis']} })
     hypothesis_label: Optional[str] = Field(default=None, description="""Human-readable label/title for a mechanistic hypothesis""", json_schema_extra = { "linkml_meta": {'domain_of': ['MechanisticHypothesis']} })
     status: Optional[MechanisticHypothesisStatusEnum] = Field(default=None, description="""Status or state of a clinical trial or other process""", json_schema_extra = { "linkml_meta": {'domain_of': ['ClinicalTrial',
+                       'FullTextRequest',
                        'AlgorithmValidationStatus',
                        'MechanisticHypothesis',
                        'Discussion'],
@@ -30914,6 +31812,7 @@ class MechanisticHypothesis(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -31101,6 +32000,7 @@ class Discussion(ConfiguredBaseModel):
     prompt: str = Field(default=..., description="""The unresolved question, controversy, or todo articulated by a Discussion""", json_schema_extra = { "linkml_meta": {'domain_of': ['Discussion']} })
     kind: Optional[DiscussionKindEnum] = Field(default=None, description="""Categorical type of a Discussion (narrowed via slot_usage to DiscussionKindEnum)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Discussion']} })
     status: Optional[DiscussionStatusEnum] = Field(default=None, description="""Status or state of a clinical trial or other process""", json_schema_extra = { "linkml_meta": {'domain_of': ['ClinicalTrial',
+                       'FullTextRequest',
                        'AlgorithmValidationStatus',
                        'MechanisticHypothesis',
                        'Discussion'],
@@ -31297,6 +32197,7 @@ class FDASurrogateEndpointCollection(SurrogateEndpointCollection):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -31328,6 +32229,7 @@ class FDASurrogateEndpointCollection(SurrogateEndpointCollection):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -31365,7 +32267,8 @@ class FDASurrogateEndpointCollection(SurrogateEndpointCollection):
                        'DifferentiatingMechanism',
                        'ModuleCollection',
                        'ModuleCollectionMember']} })
-    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint',
+    source_url: Optional[str] = Field(default=None, description="""URL of the source page for a curated assertion or source collection""", json_schema_extra = { "linkml_meta": {'domain_of': ['Dataset',
+                       'SurrogateEndpoint',
                        'SurrogateEndpointCollection',
                        'GeneClassificationCollection']} })
     source_workbook_url: Optional[str] = Field(default=None, description="""URL of the source workbook or downloadable data file""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpoint', 'SurrogateEndpointCollection']} })
@@ -31505,6 +32408,7 @@ class Grouping(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -31542,6 +32446,7 @@ class Grouping(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -31703,6 +32608,7 @@ class GroupingCriteria(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -31910,6 +32816,7 @@ class LogicalCriterion(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -32163,6 +33070,7 @@ class DifferentiatingMechanism(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -32415,6 +33323,7 @@ class ModuleCollection(ConfiguredBaseModel):
                        'ModelingConsideration',
                        'Definition',
                        'CriteriaSet',
+                       'CodeList',
                        'ComorbidityAssociation',
                        'Grouping',
                        'ModuleCollection'],
@@ -32452,6 +33361,7 @@ class ModuleCollection(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -32680,6 +33590,7 @@ class ModuleCollectionMember(ConfiguredBaseModel):
                        'GeneClassificationCollection',
                        'ProteinStructure',
                        'ExternalAssertion',
+                       'ProgressionInfo',
                        'EpidemiologyInfo',
                        'Pathophysiology',
                        'Phenotype',
@@ -32854,6 +33765,7 @@ class ModuleCollectionMember(ConfiguredBaseModel):
 CurationEvent.model_rebuild()
 Term.model_rebuild()
 LoincCode.model_rebuild()
+OMIMPSCode.model_rebuild()
 Descriptor.model_rebuild()
 Qualifier.model_rebuild()
 DietaryModification.model_rebuild()
@@ -32887,6 +33799,7 @@ MHCDescriptor.model_rebuild()
 ExposureDescriptor.model_rebuild()
 EnvironmentDescriptor.model_rebuild()
 FoodDescriptor.model_rebuild()
+AntibioticResistanceMechanismDescriptor.model_rebuild()
 OrganismDescriptor.model_rebuild()
 HostDescriptor.model_rebuild()
 AgentSubtypeDescriptor.model_rebuild()
@@ -32911,6 +33824,7 @@ DifferentialDiagnosis.model_rebuild()
 Subtype.model_rebuild()
 AgentSubtype.model_rebuild()
 EvidenceItem.model_rebuild()
+FullTextRequest.model_rebuild()
 CausalEdge.model_rebuild()
 TreatmentMechanismTarget.model_rebuild()
 EnvironmentalMechanismTarget.model_rebuild()
@@ -32987,11 +33901,15 @@ Definition.model_rebuild()
 AlgorithmValidationStatus.model_rebuild()
 CriteriaSet.model_rebuild()
 CriteriaItem.model_rebuild()
+CodeList.model_rebuild()
 TermMapping.model_rebuild()
 ICD10CMMapping.model_rebuild()
 ICD11FMapping.model_rebuild()
 MondoMapping.model_rebuild()
 NCITMapping.model_rebuild()
+OMIMPSMapping.model_rebuild()
+ModelOrganismGenotypeTerm.model_rebuild()
+AnimalModelMapping.model_rebuild()
 MappingConsistency.model_rebuild()
 DiseaseMappings.model_rebuild()
 ConditionDescriptor.model_rebuild()
