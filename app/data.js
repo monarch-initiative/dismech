@@ -246359,7 +246359,12 @@ window.searchData = [
       "Headache",
       "Thrombocytosis",
       "Prolonged prothrombin time",
-      "Hyperphosphatemia"
+      "Hyperphosphatemia",
+      "Cerebral infarct",
+      "Hypercalciuria",
+      "Abnormal morphology of the radius",
+      "Hypodontia",
+      "Seizure"
     ],
     "phenotype_categories": [
       "Constitutional",
@@ -246455,7 +246460,12 @@ window.searchData = [
       "HP:0002315",
       "HP:0001894",
       "HP:0008151",
-      "HP:0002905"
+      "HP:0002905",
+      "HP:0025722",
+      "HP:0002150",
+      "HP:0002818",
+      "HP:0000668",
+      "HP:0001250"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -246479,7 +246489,7 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Hutchinson-Gilford_Progeria_Syndrome.yaml",
     "page_url": "../pages/disorders/Hutchinson-Gilford_Progeria_Syndrome.html",
-    "num_phenotypes": 60,
+    "num_phenotypes": 65,
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 7,
@@ -333696,11 +333706,10 @@ window.searchData = [
     ],
     "phenotype_ids": [
       "HP:0100634",
-      "HP:0008069"
+      "HP:0200036"
     ],
     "frequencies": [
-      "OBLIGATE",
-      "VERY_FREQUENT"
+      "OBLIGATE"
     ],
     "genes": [
       "MCPyV T Antigens",
@@ -333725,8 +333734,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 3,
     "num_treatments": 5,
-    "causal_graph_edges": "2",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "5",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Mesial Temporal Lobe Epilepsy with Hippocampal Sclerosis",
@@ -539610,8 +539619,8 @@ window.searchMetrics = {
   "total_disorder_pages": 4804,
   "total_subtypes": 5874,
   "total_disorders_and_subtypes": 10678,
-  "total_unique_evidence_sources": 74374,
-  "total_unique_publications": 69315,
+  "total_unique_evidence_sources": 74381,
+  "total_unique_publications": 69322,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 328,
   "total_pathographs": 4800,
