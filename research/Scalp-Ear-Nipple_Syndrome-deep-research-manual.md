@@ -21,8 +21,8 @@ notes: >
   the largest family (PMID:8042668), have no abstract in PubMed and could not be
   read. A 2026 review (PMID:42810978) states that it was written with artificial
   intelligence methods and is not used as evidence. GeneReviews searches for the
-  disease and gene found no chapter. ClinicalTrials.gov, OMIM and Orphanet were
-  not searched.
+  disease and gene found no chapter. ClinicalTrials.gov could not be reached from
+  this environment, and OMIM and Orphanet were not searched.
 ---
 
 ## Question
@@ -66,7 +66,10 @@ p.His33, p.Gly62, p.Asp69 and p.His74, all in or just before the BTB domain
 [PMID:23541344]. A 2021 report added the first in-frame insertion and counted it
 as the 13th variant [PMID:34456244]. p.Gly62Asp has been reported at least twice
 [PMID:42825318]. A father and two children with absent breasts carried
-c.2020A>T (p.Ile674Phe), a number that appears to refer to the longer transcript
+c.196A>T (p.Ile66Phe on NM_001258221), which the paper mainly calls c.2020A>T
+(p.Ile674Phe on the longer transcript NM_001142730). The authors class it as a
+variant of uncertain significance under the ACMG guidelines, although their
+abstract calls it the cause, and no scalp defect was described
 [PMID:33883917]. No truncating variant has been described as a cause.
 
 The ClinGen table held in the repository lists KCTD1 as Definitive for this
@@ -82,7 +85,9 @@ hypotonia and developmental delay [PMID:17351354].
 
 KCTD1 represses the AP-2 family of transcription factors through its BTB domain
 [PMID:19115315]. Disease variants no longer bind or repress AP-2alpha
-[PMID:31324836; PMID:33000225]. The protein forms a ring of five subunits, and
+[PMID:31324836; PMID:33000225]. Purified variant proteins are less stable to heat
+[PMID:31324836], but four of five variants tested in cultured cells were more
+abundant than normal KCTD1 [PMID:41086914]. The protein forms a ring of five subunits, and
 p.Pro20Ser lies in an extension of the BTB domain that supports both the ring
 and AP-2alpha binding [PMID:39191250; PMID:39111466].
 
@@ -112,8 +117,13 @@ No study reviewed here explains the breast, nipple or ear defects.
 
 Two points call for caution. A mouse with a heterozygous BTB-domain change
 (p.Ile27Asn) had kidney dysfunction but none of the outward features
+[PMID:28818080]. Exome sequencing found a second variant in the strain, Dsg1b
+p.Gly993Asp. After the two were separated by breeding, raised plasma urea stayed
+with the Kctd1 variant and was absent with the Dsg1b variant alone
 [PMID:28818080]. Later authors suggested that the strain may carry other
-variants [PMID:32553120]. The first report that KCTD1 directly promotes
+variants, because mice with one missing copy of Kctd1 had normal kidneys at 12
+months [PMID:32553120]. That comparison does not test a dominant-negative
+variant. The first report that KCTD1 directly promotes
 beta-catenin breakdown (PMID:24736394) was retracted in 2022 (PMID:35550646) and
 is not used. Cell studies also link KCTD1 to Wnt, Hedgehog, Notch and cAMP
 signaling, with unknown relevance to patients [PMID:41086914].
@@ -138,6 +148,8 @@ Other findings:
   a broad flat nasal bridge and frontal bossing [PMID:23541344].
 - Sparse hair, absent incisors and anhidrosis [PMID:38113115]; dry skin
   [PMID:41075928].
+- Short fingers and sparse pubic hair in the family with the variant of uncertain
+  significance [PMID:33883917].
 - Small cupped ears, overfolded helices and 2-3 toe syndactyly in a child with an
   insertion [PMID:34456244].
 - Microtia as the presenting sign in one patient [PMID:39424163].
@@ -166,7 +178,8 @@ reported by 2013 [PMID:23541344].
 
 No disease-specific treatment or guideline was found. Breast and nipple
 reconstruction gave good results in two siblings, although the nipples of one
-became smaller [PMID:33883917]. No study has tested a schedule for kidney
+became smaller. Their KCTD1 variant is of uncertain significance
+[PMID:33883917]. No study has tested a schedule for kidney
 follow-up.
 
 ## 8. Natural history
