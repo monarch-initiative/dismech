@@ -86,16 +86,24 @@ homozygous for it accumulate MAFB protein with unchanged mRNA
 ### 3.2 Kidney
 
 Mice homozygous for p.Pro59Leu have albuminuria from four weeks of age, FSGS
-and podocyte foot process effacement [PMID:30369533]. Mice with one mutant and
-one null allele had no albuminuria, so excess MAFB appears to be harmful. IGF-1
+and podocyte foot process effacement [PMID:30369533]. Mice with one mutant
+allele, over a null or a wild-type allele, had no albuminuria. The abstract says
+that the mice with a null allele also had no histologic abnormalities, but the
+Results section reports glomerulosclerosis, foot process effacement and
+fibrosis roughly intermediate between wild-type and homozygous mice, with
+intermediate MAFB staining. Lowering the dose therefore protected the kidney
+only in part, which still fits harm from excess MAFB. One patient biopsy
+stained for MAFB showed no obvious decrease; accumulation in patients has not
+been shown [PMID:41842942]. IGF-1
 and PI3K/AKT signalling were raised in glomeruli, and imatinib lowered
 albuminuria [PMID:41842942]. An editorial notes that imatinib improved but did
 not normalise the kidney and that its effect on bone is unknown
 [PMID:42475402]. MafB-null mice also have abnormal podocytes [PMID:16847325],
 so both too little and too much of the protein are harmful.
 
-Limits: heterozygous mutant mice had no albuminuria in the 2026 study and only
-a trend at 38 weeks in the first report, whereas patients are heterozygous.
+Limits: heterozygous mutant mice had intermediate lesions but no albuminuria in
+the 2026 study [PMID:41842942], and only a trend towards albuminuria at 38 weeks
+in the first report [PMID:30369533], whereas patients are heterozygous.
 
 ### 3.3 Bone
 
@@ -104,7 +112,10 @@ Three proposals compete.
 1. **Osteoclast excess.** MAFB restrains RANKL-driven osteoclast formation
    [PMID:17158225]. Zebrafish without mafbb have more osteoclasts, and
    MCTO-mutant human MAFB does not correct this [PMID:33806930]. One patient had
-   high bone turnover and high serum RANKL [PMID:33506078].
+   high bone turnover and high serum RANKL [PMID:33506078]. The 2023 denosumab
+   paper mentions preliminary, unpublished data (credited to Takahashi) that
+   p.Pro59Leu mice have reduced bone density and more osteoclast activity, and
+   that their marrow cells form more osteoclasts [PMID:37197321].
 2. **Faulty bone formation.** The affected sites share a subarticular type of
    endochondral ossification in normal mice [PMID:28675805]. Early radiographs
    of one child fit this view [PMID:37576926]. A review cites a preliminary
@@ -113,9 +124,10 @@ Three proposals compete.
 3. **Dominant-negative effect.** Inferred from the absence of truncating
    variants [PMID:24989131]; not tested directly.
 
-The first proposal conflicts with the finding that MAFB accumulates, since more
-MAFB should mean fewer osteoclasts. Drugs that block resorption have not
-stopped the disease.
+The first proposal sits uneasily with the finding that MAFB accumulates, since
+more MAFB should mean fewer osteoclasts. That premise is disputed: bone mass was
+increased in mice in which Mafb was disrupted, as cited in PMID:37197321. Drugs
+that block resorption have not reliably stopped the disease.
 
 ### 3.4 Immune findings
 
@@ -173,8 +185,9 @@ similar figure [PMID:42477196].
   transplantation [PMID:35956038].
 - **Denosumab.** One boy had less pain and stable osteolysis [PMID:33506078];
   another progressed over 47 months and had hypercalcemia after stopping
-  [PMID:37197321]. A third report describes no deterioration
-  [PMID:38481224].
+  [PMID:37197321]. A third boy had less joint pain and swelling and slower joint
+  destruction after three doses over about four months [PMID:34722426]. Another
+  report describes no deterioration [PMID:38481224].
 - **Bisphosphonates.** Not shown to stop the bone loss [PMID:36477366].
 - **Antirheumatic drugs.** Relief of symptoms in some children without control
   of bone loss [PMID:37576926; PMID:41400902].
@@ -193,8 +206,9 @@ lifespan are sparse [PMID:38551204].
 
 1. Do MCTO variants raise, lower or change MAFB function in human osteoclast
    precursors and in cartilage?
-2. Does the p.Pro59Leu mouse have carpal and tarsal disease? The published
-   reports describe the kidney.
+2. Does the p.Pro59Leu mouse have carpal and tarsal disease? The full
+   papers describe the kidney; the bone findings are preliminary and
+   unpublished.
 3. Why do mice need two mutant alleles?
 4. Is joint inflammation a cause or a result of the bone loss?
 5. What decides whether a carrier develops kidney disease?
@@ -210,7 +224,7 @@ Checked with `linkml-reference-validator` 0.8.0.
 | Unresolved (possible confabulation) | 0 |
 | Unverifiable | 0 |
 | References weighed for topical relevance | 41 |
-| On topic | 32 |
+| On topic | 30 |
 | Off topic | 0 |
 
 All extracted references resolved successfully.
