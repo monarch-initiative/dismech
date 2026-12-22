@@ -19682,8 +19682,8 @@ window.searchData = [
     "num_pathophysiology": 3,
     "num_genes": 0,
     "num_treatments": 1,
-    "causal_graph_edges": "2",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "6",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Acute Megakaryoblastic Leukemia",
@@ -35557,9 +35557,17 @@ window.searchData = [
       "Amblyopia",
       "Hyperhidrosis",
       "Feeding Difficulties",
-      "Acne"
+      "Acne",
+      "Increased Intracranial Pressure",
+      "Optic Atrophy",
+      "Hypodontia",
+      "Corneal Scarring"
     ],
-    "phenotype_categories": [],
+    "phenotype_categories": [
+      "Neurological",
+      "Ophthalmologic",
+      "Dental"
+    ],
     "phenotype_hpo_categories": [
       "Digestive",
       "Ear",
@@ -35593,11 +35601,16 @@ window.searchData = [
       "HP:0000646",
       "HP:0000975",
       "HP:0011968",
-      "HP:0001061"
+      "HP:0001061",
+      "HP:0002516",
+      "HP:0000648",
+      "HP:0000668",
+      "HP:0000559"
     ],
     "frequencies": [
       "FREQUENT",
-      "VERY_FREQUENT"
+      "VERY_FREQUENT",
+      "OCCASIONAL"
     ],
     "genes": [
       "FGFR2 Mutations"
@@ -35616,12 +35629,12 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Apert_Syndrome.yaml",
     "page_url": "../pages/disorders/Apert_Syndrome.html",
-    "num_phenotypes": 21,
+    "num_phenotypes": 25,
     "num_pathophysiology": 15,
     "num_genes": 1,
     "num_treatments": 8,
-    "causal_graph_edges": "38",
-    "causal_graph_longest_path": "10"
+    "causal_graph_edges": "40",
+    "causal_graph_longest_path": "11"
   },
   {
     "name": "Aplasia of Lacrimal and Salivary Glands",
@@ -60568,7 +60581,8 @@ window.searchData = [
     "phenotypes": [
       "Thyroid Nodule",
       "Cervical Lymphadenopathy",
-      "Fatigue"
+      "Fatigue",
+      "Reduced Radioactive Iodine Uptake"
     ],
     "phenotype_categories": [
       "Endocrine",
@@ -60585,13 +60599,10 @@ window.searchData = [
     "phenotype_ids": [
       "HP:0002890",
       "HP:0002716",
-      "HP:0012378"
+      "HP:0012378",
+      "HP:0031219"
     ],
-    "frequencies": [
-      "VERY_FREQUENT",
-      "FREQUENT",
-      "OCCASIONAL"
-    ],
+    "frequencies": [],
     "genes": [
       "BRAF",
       "TERT"
@@ -60609,12 +60620,12 @@ window.searchData = [
     ],
     "source_file": "BRAF_Mutant_Thyroid_Cancer.yaml",
     "page_url": "../pages/disorders/BRAF-Mutant_Papillary_Thyroid_Cancer.html",
-    "num_phenotypes": 3,
+    "num_phenotypes": 4,
     "num_pathophysiology": 4,
     "num_genes": 2,
     "num_treatments": 4,
-    "causal_graph_edges": "3",
-    "causal_graph_longest_path": "1"
+    "causal_graph_edges": "5",
+    "causal_graph_longest_path": "2"
   },
   {
     "name": "BRAF V600E-Mutant Colorectal Cancer",
@@ -67636,7 +67647,7 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 4,
     "num_treatments": 9,
-    "causal_graph_edges": "61",
+    "causal_graph_edges": "62",
     "causal_graph_longest_path": "6"
   },
   {
@@ -165525,8 +165536,8 @@ window.searchData = [
     "num_pathophysiology": 5,
     "num_genes": 1,
     "num_treatments": 4,
-    "causal_graph_edges": "11",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "13",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "Dilated Cardiomyopathy 1V",
@@ -194777,6 +194788,72 @@ window.searchData = [
     "num_treatments": 5,
     "causal_graph_edges": "26",
     "causal_graph_longest_path": "2"
+  },
+  {
+    "name": "Familial Gestational Hyperthyroidism",
+    "disease_id": "MONDO:0011309",
+    "category": "Mendelian",
+    "parents": [
+      "Hyperthyroidism",
+      "Pregnancy Disorder"
+    ],
+    "creation_date": "2026-12-08T18:04:47Z",
+    "updated_date": null,
+    "subtypes": [],
+    "description": "A rare autosomal dominant form of hyperthyroidism expressed only during pregnancy, caused by heterozygous germline TSHR variants that make the thyrotropin receptor respond to human chorionic gonadotropin (hCG) at the concentrations of a normal pregnancy. Affected women develop recurrent gestational thyrotoxicosis, typically with hyperemesis gravidarum, nausea, vomiting and weight loss, with serum hCG within the normal range for gestational age and without anti-TSH receptor antibodies. The founding family carried TSHR K183R in the receptor's extracellular domain; a second extracellular lysine 183 substitution and a transmembrane variant (V597I) that combines constitutive activity with hCG hypersensitivity have since been reported. The entry is distinct from gestational transient thyrotoxicosis caused by excess hCG with a normal receptor, from Graves' disease, and from familial nonautoimmune hyperthyroidism due to constitutively activating TSHR variants, which is not limited to pregnancy.",
+    "pathophysiology": [
+      "Germline TSHR hCG-Sensitizing Variant",
+      "TSH Receptor Hypersensitivity to hCG",
+      "hCG-Driven Thyroid Follicular Cell Stimulation"
+    ],
+    "cell_types": [
+      "thyroid follicular cell"
+    ],
+    "cell_type_ids": [
+      "CL:0002258"
+    ],
+    "biological_processes": [
+      "thyroid-stimulating hormone signaling pathway"
+    ],
+    "phenotypes": [
+      "Gestational Hyperthyroidism",
+      "Hyperemesis Gravidarum",
+      "Nausea and Vomiting in Pregnancy",
+      "Weight Loss"
+    ],
+    "phenotype_categories": [
+      "Endocrine",
+      "Gastrointestinal",
+      "Constitutional"
+    ],
+    "phenotype_hpo_categories": [
+      "Digestive",
+      "Endocrine",
+      "Growth"
+    ],
+    "phenotype_ids": [
+      "HP:0000836",
+      "MONDO:0006791",
+      "HP:0002017",
+      "HP:0001824"
+    ],
+    "frequencies": [],
+    "genes": [
+      "TSHR"
+    ],
+    "treatments": [
+      "Antithyroid Drug Therapy"
+    ],
+    "environmental": [],
+    "biochemical": [],
+    "source_file": "Familial_Gestational_Hyperthyroidism.yaml",
+    "page_url": "../pages/disorders/Familial_Gestational_Hyperthyroidism.html",
+    "num_phenotypes": 4,
+    "num_pathophysiology": 3,
+    "num_genes": 1,
+    "num_treatments": 1,
+    "causal_graph_edges": "8",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Familial Glucocorticoid Deficiency",
@@ -237081,7 +237158,12 @@ window.searchData = [
       "Elevated Circulating Erythropoietin",
       "Heavy Menstrual Bleeding",
       "Venous Thromboembolism",
-      "Intracranial Hemorrhage"
+      "Intracranial Hemorrhage",
+      "Migraine",
+      "Juvenile Gastrointestinal Polyposis",
+      "Colon Cancer",
+      "Gastric Cancer",
+      "Thoracic Aortic Aneurysm"
     ],
     "phenotype_categories": [
       "Hematologic",
@@ -237094,7 +237176,8 @@ window.searchData = [
       "Constitutional",
       "Skeletal",
       "Hematological",
-      "Laboratory"
+      "Laboratory",
+      "Neoplastic"
     ],
     "phenotype_hpo_categories": [
       "Blood",
@@ -237108,6 +237191,7 @@ window.searchData = [
       "Integument",
       "Limbs",
       "Musculoskeletal",
+      "Neoplasm",
       "Nervous System",
       "Respiratory"
     ],
@@ -237135,7 +237219,12 @@ window.searchData = [
       "HP:0033644",
       "HP:0000132",
       "HP:0004936",
-      "HP:0002170"
+      "HP:0002170",
+      "HP:0002076",
+      "HP:0004784",
+      "HP:0003003",
+      "HP:0012126",
+      "HP:0012727"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -237164,11 +237253,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Hereditary_Hemorrhagic_Telangiectasia.yaml",
     "page_url": "../pages/disorders/Hereditary_Hemorrhagic_Telangiectasia.html",
-    "num_phenotypes": 24,
+    "num_phenotypes": 29,
     "num_pathophysiology": 9,
     "num_genes": 4,
     "num_treatments": 9,
-    "causal_graph_edges": "34",
+    "causal_graph_edges": "37",
     "causal_graph_longest_path": "6"
   },
   {
@@ -246359,7 +246448,12 @@ window.searchData = [
       "Headache",
       "Thrombocytosis",
       "Prolonged prothrombin time",
-      "Hyperphosphatemia"
+      "Hyperphosphatemia",
+      "Cerebral infarct",
+      "Hypercalciuria",
+      "Abnormal morphology of the radius",
+      "Hypodontia",
+      "Seizure"
     ],
     "phenotype_categories": [
       "Constitutional",
@@ -246455,7 +246549,12 @@ window.searchData = [
       "HP:0002315",
       "HP:0001894",
       "HP:0008151",
-      "HP:0002905"
+      "HP:0002905",
+      "HP:0025722",
+      "HP:0002150",
+      "HP:0002818",
+      "HP:0000668",
+      "HP:0001250"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -246479,7 +246578,7 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Hutchinson-Gilford_Progeria_Syndrome.yaml",
     "page_url": "../pages/disorders/Hutchinson-Gilford_Progeria_Syndrome.html",
-    "num_phenotypes": 60,
+    "num_phenotypes": 65,
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 7,
@@ -307250,7 +307349,8 @@ window.searchData = [
       "Laryngeal Cancer",
       "Testicular Cancer",
       "Colorectal Polyposis",
-      "Lung Adenocarcinoma"
+      "Lung Adenocarcinoma",
+      "Ductal Carcinoma in Situ"
     ],
     "phenotype_categories": [
       "Neoplastic"
@@ -307304,7 +307404,8 @@ window.searchData = [
       "HP:0100605",
       "HP:0010788",
       "HP:0200063",
-      "HP:0030078"
+      "HP:0030078",
+      "HP:0030075"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -307339,7 +307440,7 @@ window.searchData = [
     ],
     "source_file": "Li-Fraumeni_Syndrome.yaml",
     "page_url": "../pages/disorders/Li-Fraumeni_Syndrome.html",
-    "num_phenotypes": 36,
+    "num_phenotypes": 37,
     "num_pathophysiology": 19,
     "num_genes": 2,
     "num_treatments": 14,
@@ -319723,8 +319824,8 @@ window.searchData = [
     "num_pathophysiology": 1,
     "num_genes": 1,
     "num_treatments": 0,
-    "causal_graph_edges": "0",
-    "causal_graph_longest_path": "0"
+    "causal_graph_edges": "1",
+    "causal_graph_longest_path": "1"
   },
   {
     "name": "MMP2-Related Multicentric Osteolysis, Nodulosis, and Arthropathy",
@@ -333696,11 +333797,10 @@ window.searchData = [
     ],
     "phenotype_ids": [
       "HP:0100634",
-      "HP:0008069"
+      "HP:0200036"
     ],
     "frequencies": [
-      "OBLIGATE",
-      "VERY_FREQUENT"
+      "OBLIGATE"
     ],
     "genes": [
       "MCPyV T Antigens",
@@ -333725,8 +333825,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 3,
     "num_treatments": 5,
-    "causal_graph_edges": "2",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "5",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Mesial Temporal Lobe Epilepsy with Hippocampal Sclerosis",
@@ -402256,16 +402356,27 @@ window.searchData = [
       "Iodide Organification Defect",
       "Goitre",
       "Hypothyroidism",
-      "Vertigo"
+      "Vertigo",
+      "Vestibular Hyporeflexia",
+      "Mixed Hearing Impairment",
+      "Elevated Circulating Thyroglobulin",
+      "Motor Delay",
+      "Torticollis"
     ],
     "phenotype_categories": [
       "Auditory",
       "Endocrine",
-      "Vestibular"
+      "Vestibular",
+      "Neurodevelopmental",
+      "Neurologic"
     ],
     "phenotype_hpo_categories": [
       "Ear",
-      "Endocrine"
+      "Endocrine",
+      "Head and Neck",
+      "Metabolism",
+      "Musculoskeletal",
+      "Nervous System"
     ],
     "phenotype_ids": [
       "HP:0008619",
@@ -402274,13 +402385,17 @@ window.searchData = [
       "HP:0008263",
       "HP:0000853",
       "HP:0000821",
-      "HP:0002321"
+      "HP:0002321",
+      "HP:0001756",
+      "HP:0000410",
+      "HP:0025484",
+      "HP:0001270",
+      "HP:0000473"
     ],
     "frequencies": [
       "OBLIGATE",
       "VERY_FREQUENT",
-      "FREQUENT",
-      "OCCASIONAL"
+      "FREQUENT"
     ],
     "genes": [
       "SLC26A4"
@@ -402301,11 +402416,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Pendred_Syndrome.yaml",
     "page_url": "../pages/disorders/Pendred_Syndrome.html",
-    "num_phenotypes": 7,
+    "num_phenotypes": 12,
     "num_pathophysiology": 9,
     "num_genes": 1,
     "num_treatments": 8,
-    "causal_graph_edges": "30",
+    "causal_graph_edges": "31",
     "causal_graph_longest_path": "7"
   },
   {
@@ -440012,8 +440127,8 @@ window.searchData = [
     "num_pathophysiology": 10,
     "num_genes": 4,
     "num_treatments": 5,
-    "causal_graph_edges": "10",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "13",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Renal Coloboma Syndrome",
@@ -515197,7 +515312,9 @@ window.searchData = [
       "Golimumab (Anti-TNF-\u03b1 Therapy)",
       "Rotavirus Vaccination",
       "BCG Vaccination",
-      "Continuous Glucose Monitoring"
+      "Continuous Glucose Monitoring",
+      "Automated Insulin Delivery (Hybrid Closed-Loop)",
+      "Pancreatic Islet Transplantation"
     ],
     "environmental": [
       "Viral Infections",
@@ -515213,8 +515330,8 @@ window.searchData = [
     "num_phenotypes": 16,
     "num_pathophysiology": 13,
     "num_genes": 11,
-    "num_treatments": 10,
-    "causal_graph_edges": "42",
+    "num_treatments": 12,
+    "causal_graph_edges": "49",
     "causal_graph_longest_path": "8"
   },
   {
@@ -529352,7 +529469,10 @@ window.searchData = [
       "Malignant Melanoma",
       "Soft Tissue Sarcoma",
       "Meningioma",
-      "Osteosarcoma"
+      "Osteosarcoma",
+      "Achilles Tendon Calcification",
+      "Plantar Hyperkeratosis",
+      "Myelodysplasia"
     ],
     "phenotype_categories": [
       "Constitutional",
@@ -529369,6 +529489,7 @@ window.searchData = [
       "Neoplasia"
     ],
     "phenotype_hpo_categories": [
+      "Blood",
       "Cardiovascular",
       "Digestive",
       "Endocrine",
@@ -529377,6 +529498,7 @@ window.searchData = [
       "Growth",
       "Head and Neck",
       "Integument",
+      "Limbs",
       "Metabolism",
       "Musculoskeletal",
       "Neoplasm",
@@ -529409,12 +529531,16 @@ window.searchData = [
       "HP:0002861",
       "HP:0030448",
       "HP:0002858",
-      "HP:0002669"
+      "HP:0002669",
+      "HP:0025441",
+      "HP:0007556",
+      "HP:0002863"
     ],
     "frequencies": [
       "VERY_FREQUENT",
       "FREQUENT",
-      "OCCASIONAL"
+      "OCCASIONAL",
+      "VERY_RARE"
     ],
     "genes": [
       "WRN"
@@ -529432,11 +529558,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Werner_Syndrome.yaml",
     "page_url": "../pages/disorders/Werner_Syndrome.html",
-    "num_phenotypes": 27,
+    "num_phenotypes": 30,
     "num_pathophysiology": 17,
     "num_genes": 1,
     "num_treatments": 7,
-    "causal_graph_edges": "49",
+    "causal_graph_edges": "51",
     "causal_graph_longest_path": "6"
   },
   {
@@ -539607,15 +539733,15 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_disorder_pages": 4804,
+  "total_disorder_pages": 4805,
   "total_subtypes": 5874,
-  "total_disorders_and_subtypes": 10678,
-  "total_unique_evidence_sources": 74374,
-  "total_unique_publications": 69315,
+  "total_disorders_and_subtypes": 10679,
+  "total_unique_evidence_sources": 74447,
+  "total_unique_publications": 69388,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 328,
-  "total_pathographs": 4800,
-  "total_unique_pathological_events": 31203,
+  "total_pathographs": 4801,
+  "total_unique_pathological_events": 31206,
   "total_modules": 258,
   "total_research_reports": 4890,
   "total_classifications": 21,
