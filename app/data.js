@@ -60708,8 +60708,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 4,
     "num_treatments": 5,
-    "causal_graph_edges": "9",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "11",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "BRAF V600E-Mutant Non-Small Cell Lung Cancer",
@@ -67995,7 +67995,18 @@ window.searchData = [
       "Retinal Crystals",
       "Chorioretinal Atrophy",
       "Progressive Visual Loss",
-      "Abnormal Retinal Pigmentation"
+      "Abnormal Retinal Pigmentation",
+      "Nyctalopia",
+      "Constriction of Peripheral Visual Field",
+      "Paracentral Scotoma",
+      "Color Vision Defect",
+      "Corneal Crystals",
+      "Abnormal Fundus Autofluorescence",
+      "Abnormal Electroretinogram",
+      "Macular Edema",
+      "Macular Hole",
+      "Retinal Detachment",
+      "Choroidal Neovascularization"
     ],
     "phenotype_categories": [
       "Ocular"
@@ -68007,10 +68018,23 @@ window.searchData = [
       "HP:0030507",
       "HP:0000533",
       "HP:0000529",
-      "HP:0007703"
+      "HP:0007703",
+      "HP:0000662",
+      "HP:0001133",
+      "HP:0030528",
+      "HP:0000551",
+      "HP:0000531",
+      "HP:0030602",
+      "HP:0000512",
+      "HP:0040049",
+      "HP:0011508",
+      "HP:0000541",
+      "HP:0011506"
     ],
     "frequencies": [
-      "VERY_FREQUENT"
+      "VERY_FREQUENT",
+      "FREQUENT",
+      "OCCASIONAL"
     ],
     "genes": [
       "CYP4V2"
@@ -68023,11 +68047,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Bietti_Crystalline_Dystrophy.yaml",
     "page_url": "../pages/disorders/Bietti_Crystalline_Dystrophy.html",
-    "num_phenotypes": 4,
+    "num_phenotypes": 15,
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 2,
-    "causal_graph_edges": "12",
+    "causal_graph_edges": "17",
     "causal_graph_longest_path": "6"
   },
   {
@@ -72037,7 +72061,7 @@ window.searchData = [
     "num_pathophysiology": 11,
     "num_genes": 1,
     "num_treatments": 8,
-    "causal_graph_edges": "21",
+    "causal_graph_edges": "30",
     "causal_graph_longest_path": "5"
   },
   {
@@ -84378,8 +84402,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 1,
     "num_treatments": 3,
-    "causal_graph_edges": "6",
-    "causal_graph_longest_path": "4"
+    "causal_graph_edges": "8",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "CDH2-Related ACOG Syndrome",
@@ -114840,7 +114864,8 @@ window.searchData = [
       "Mitochondrial Accumulation and Oxidative Metabolic Phenotype",
       "Indolent Chromophobe Tumor Growth",
       "Sarcomatoid Dedifferentiation",
-      "Metastatic Dissemination"
+      "Metastatic Dissemination",
+      "Germline FLCN Inactivation"
     ],
     "cell_types": [
       "kidney collecting duct intercalated cell"
@@ -114899,10 +114924,10 @@ window.searchData = [
     "source_file": "Chromophobe_Renal_Cell_Carcinoma.yaml",
     "page_url": "../pages/disorders/Chromophobe_Renal_Cell_Carcinoma.html",
     "num_phenotypes": 5,
-    "num_pathophysiology": 9,
+    "num_pathophysiology": 10,
     "num_genes": 4,
     "num_treatments": 3,
-    "causal_graph_edges": "17",
+    "causal_graph_edges": "20",
     "causal_graph_longest_path": "5"
   },
   {
@@ -153754,15 +153779,32 @@ window.searchData = [
       "Acantholysis with Dyskeratosis",
       "Bipolar Affective Disorder",
       "Depression",
-      "Seizures"
+      "Seizures",
+      "Oral Mucosal Papules",
+      "Palmar Pits",
+      "Kaposi Varicelliform Eruption",
+      "Bacterial Skin Infection",
+      "Pruritus",
+      "Sun-Induced Exacerbation",
+      "Suicidal Ideation",
+      "Suicide Attempt",
+      "Intellectual Disability",
+      "Learning Disability",
+      "Schizophrenia"
     ],
     "phenotype_categories": [
       "Dermatologic",
       "Histopathologic",
-      "Neuropsychiatric"
+      "Neuropsychiatric",
+      "Oral",
+      "Infectious",
+      "Neurodevelopmental"
     ],
     "phenotype_hpo_categories": [
+      "Head and Neck",
+      "Immune",
       "Integument",
+      "Limbs",
       "Nervous System"
     ],
     "phenotype_ids": [
@@ -153771,10 +153813,24 @@ window.searchData = [
       "HP:0100792",
       "HP:0007302",
       "HP:0000716",
-      "HP:0001250"
+      "HP:0001250",
+      "HP:6000957",
+      "HP:0010610",
+      "HP:5210233",
+      "HP:0005406",
+      "HP:0000989",
+      "HP:0000992",
+      "HP:0031589",
+      "HP:5200330",
+      "HP:0001249",
+      "HP:0001328",
+      "HP:0100753"
     ],
     "frequencies": [
-      "Very frequent"
+      "VERY_FREQUENT",
+      "VERY_RARE",
+      "FREQUENT",
+      "OCCASIONAL"
     ],
     "genes": [
       "ATP2A2"
@@ -153790,11 +153846,11 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Darier_Disease.yaml",
     "page_url": "../pages/disorders/Darier_Disease.html",
-    "num_phenotypes": 6,
+    "num_phenotypes": 17,
     "num_pathophysiology": 6,
     "num_genes": 1,
     "num_treatments": 5,
-    "causal_graph_edges": "15",
+    "causal_graph_edges": "20",
     "causal_graph_longest_path": "5"
   },
   {
@@ -176878,8 +176934,7 @@ window.searchData = [
       "HP:0002664"
     ],
     "frequencies": [
-      "OBLIGATE",
-      "FREQUENT"
+      "OBLIGATE"
     ],
     "genes": [
       "ESR1",
@@ -176910,8 +176965,8 @@ window.searchData = [
     "num_pathophysiology": 7,
     "num_genes": 5,
     "num_treatments": 8,
-    "causal_graph_edges": "11",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "13",
+    "causal_graph_longest_path": "4"
   },
   {
     "name": "ETV6-Related Thrombocytopenia",
@@ -177474,8 +177529,8 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 10,
     "num_treatments": 9,
-    "causal_graph_edges": "16",
-    "causal_graph_longest_path": "6"
+    "causal_graph_edges": "23",
+    "causal_graph_longest_path": "7"
   },
   {
     "name": "Early-Onset Autosomal Dominant Alzheimer Disease",
@@ -180408,10 +180463,12 @@ window.searchData = [
     "pathophysiology": [
       "Loss of Heterozygosity at 11p15",
       "IGF2 Overexpression",
-      "RAS Pathway Activation"
+      "RAS Pathway Activation",
+      "Incompletely Differentiated Myoblast Proliferation"
     ],
     "cell_types": [
-      "skeletal muscle myoblast"
+      "skeletal muscle myoblast",
+      "rhabdomyoblast"
     ],
     "cell_type_ids": [
       "CL:0000515"
@@ -180419,7 +180476,8 @@ window.searchData = [
     "biological_processes": [
       "cell population proliferation",
       "regulation of cell population proliferation",
-      "MAPK cascade"
+      "MAPK cascade",
+      "myoblast differentiation"
     ],
     "phenotypes": [
       "Soft Tissue Mass",
@@ -180481,11 +180539,11 @@ window.searchData = [
     "source_file": "Embryonal_Rhabdomyosarcoma.yaml",
     "page_url": "../pages/disorders/Embryonal_Rhabdomyosarcoma.html",
     "num_phenotypes": 4,
-    "num_pathophysiology": 3,
+    "num_pathophysiology": 4,
     "num_genes": 16,
     "num_treatments": 3,
-    "causal_graph_edges": "8",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "10",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Embryonal Tumor with Multilayered Rosettes",
@@ -234340,7 +234398,7 @@ window.searchData = [
     "num_pathophysiology": 11,
     "num_genes": 0,
     "num_treatments": 7,
-    "causal_graph_edges": "23",
+    "causal_graph_edges": "31",
     "causal_graph_longest_path": "8"
   },
   {
@@ -244994,8 +245052,14 @@ window.searchData = [
       "Central nervous system infection after BBB traversal",
       "Neuroinflammation"
     ],
-    "cell_types": [],
-    "cell_type_ids": [],
+    "cell_types": [
+      "brain microvascular endothelial cell",
+      "microglial cell"
+    ],
+    "cell_type_ids": [
+      "CL:2000044",
+      "CL:0000129"
+    ],
     "biological_processes": [
       "antigenic variation"
     ],
@@ -246295,7 +246359,12 @@ window.searchData = [
       "Headache",
       "Thrombocytosis",
       "Prolonged prothrombin time",
-      "Hyperphosphatemia"
+      "Hyperphosphatemia",
+      "Cerebral infarct",
+      "Hypercalciuria",
+      "Abnormal morphology of the radius",
+      "Hypodontia",
+      "Seizure"
     ],
     "phenotype_categories": [
       "Constitutional",
@@ -246391,7 +246460,12 @@ window.searchData = [
       "HP:0002315",
       "HP:0001894",
       "HP:0008151",
-      "HP:0002905"
+      "HP:0002905",
+      "HP:0025722",
+      "HP:0002150",
+      "HP:0002818",
+      "HP:0000668",
+      "HP:0001250"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -246415,7 +246489,7 @@ window.searchData = [
     "biochemical": [],
     "source_file": "Hutchinson-Gilford_Progeria_Syndrome.yaml",
     "page_url": "../pages/disorders/Hutchinson-Gilford_Progeria_Syndrome.html",
-    "num_phenotypes": 60,
+    "num_phenotypes": 65,
     "num_pathophysiology": 8,
     "num_genes": 1,
     "num_treatments": 7,
@@ -329669,7 +329743,8 @@ window.searchData = [
     "pathophysiology": [
       "SHH Pathway Activation",
       "GLI Transcription Factor Activation",
-      "Cerebellar Granule Cell Proliferation"
+      "Cerebellar Granule Cell Proliferation",
+      "Fourth Ventricular Outflow Obstruction and Raised Intracranial Pressure"
     ],
     "cell_types": [
       "cerebellar granule cell"
@@ -329705,7 +329780,6 @@ window.searchData = [
       "HP:0000256"
     ],
     "frequencies": [
-      "VERY_FREQUENT",
       "FREQUENT"
     ],
     "genes": [
@@ -329728,11 +329802,11 @@ window.searchData = [
     "source_file": "Medulloblastoma_SHH_Activated.yaml",
     "page_url": "../pages/disorders/Medulloblastoma,_SHH-Activated.html",
     "num_phenotypes": 4,
-    "num_pathophysiology": 3,
+    "num_pathophysiology": 4,
     "num_genes": 7,
     "num_treatments": 4,
-    "causal_graph_edges": "3",
-    "causal_graph_longest_path": "3"
+    "causal_graph_edges": "8",
+    "causal_graph_longest_path": "5"
   },
   {
     "name": "Medulloblastoma, WNT-Activated",
@@ -332938,6 +333012,7 @@ window.searchData = [
       "NF2/Merlin Loss",
       "Hippo-YAP Signaling Deregulation",
       "Cell Proliferation and Migration",
+      "Peritumoral Brain Edema",
       "Non-NF2 Driver Mutation Subgroups",
       "CDKN2A/B Deletion-Associated Progression",
       "TERT Promoter Mutation-Associated Grade 3 Biology",
@@ -333005,10 +333080,10 @@ window.searchData = [
     "source_file": "Meningioma.yaml",
     "page_url": "../pages/disorders/Meningioma.html",
     "num_phenotypes": 4,
-    "num_pathophysiology": 11,
+    "num_pathophysiology": 12,
     "num_genes": 13,
     "num_treatments": 5,
-    "causal_graph_edges": "20",
+    "causal_graph_edges": "23",
     "causal_graph_longest_path": "3"
   },
   {
@@ -333631,11 +333706,10 @@ window.searchData = [
     ],
     "phenotype_ids": [
       "HP:0100634",
-      "HP:0008069"
+      "HP:0200036"
     ],
     "frequencies": [
-      "OBLIGATE",
-      "VERY_FREQUENT"
+      "OBLIGATE"
     ],
     "genes": [
       "MCPyV T Antigens",
@@ -333660,8 +333734,8 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 3,
     "num_treatments": 5,
-    "causal_graph_edges": "2",
-    "causal_graph_longest_path": "2"
+    "causal_graph_edges": "5",
+    "causal_graph_longest_path": "3"
   },
   {
     "name": "Mesial Temporal Lobe Epilepsy with Hippocampal Sclerosis",
@@ -354917,13 +354991,33 @@ window.searchData = [
       "HP:0001279"
     ],
     "frequencies": [],
-    "genes": [],
+    "genes": [
+      "9p21 Locus",
+      "LDLR",
+      "APOA5",
+      "LPA",
+      "PHACTR1"
+    ],
     "treatments": [
       "Coronary Reperfusion (PCI or Fibrinolysis)",
       "Antiplatelet and Antithrombotic Therapy",
-      "Anti-Inflammatory / Immunomodulatory Therapy"
+      "Anti-Inflammatory / Immunomodulatory Therapy",
+      "High-Intensity Statin Therapy",
+      "Beta-Blocker Therapy",
+      "ACE Inhibitor Therapy",
+      "Mineralocorticoid Receptor Antagonist Therapy",
+      "Implantable Cardioverter-Defibrillator",
+      "Exercise-Based Cardiac Rehabilitation"
     ],
-    "environmental": [],
+    "environmental": [
+      "Tobacco smoking",
+      "Heavy physical exertion",
+      "Anger or emotional upset",
+      "Cocaine use",
+      "Acute respiratory infection (influenza and other respiratory viruses)",
+      "Short-term exposure to ambient air pollution",
+      "Cold ambient temperature"
+    ],
     "biochemical": [
       "Elevated cardiac troponin",
       "Elevated CK-MB",
@@ -354934,9 +355028,9 @@ window.searchData = [
     "page_url": "../pages/disorders/Myocardial_Infarction.html",
     "num_phenotypes": 10,
     "num_pathophysiology": 5,
-    "num_genes": 0,
-    "num_treatments": 3,
-    "causal_graph_edges": "33",
+    "num_genes": 5,
+    "num_treatments": 9,
+    "causal_graph_edges": "50",
     "causal_graph_longest_path": "7"
   },
   {
@@ -356780,7 +356874,7 @@ window.searchData = [
     "num_pathophysiology": 2,
     "num_genes": 6,
     "num_treatments": 2,
-    "causal_graph_edges": "3",
+    "causal_graph_edges": "5",
     "causal_graph_longest_path": "1"
   },
   {
@@ -375090,7 +375184,7 @@ window.searchData = [
     "num_pathophysiology": 10,
     "num_genes": 8,
     "num_treatments": 6,
-    "causal_graph_edges": "8",
+    "causal_graph_edges": "14",
     "causal_graph_longest_path": "2"
   },
   {
@@ -387721,6 +387815,7 @@ window.searchData = [
     "description": "Osteosarcoma is the most common primary malignant bone tumor, arising from mesenchymal bone-forming cells and predominantly affecting adolescents and young adults. It is defined histologically by the production of malignant osteoid by the neoplastic cells themselves; there is no confirmatory immunohistochemical or molecular marker, so the diagnosis rests on that morphologic finding. Incidence is bimodal, peaking at 18 and 60 years of age, the second peak reflecting in part secondary osteosarcoma arising in Paget disease or previously irradiated bone. The tumor is characterized by extreme genomic instability, frequent inactivation of tumor suppressor genes (TP53, RB1), and dysregulation of multiple signaling pathways including PI3K/AKT/mTOR, Wnt/beta-catenin, Notch, and MAPK. Despite multiagent chemotherapy and surgery, outcomes for metastatic disease remain poor with event-free survival below 30%.",
     "pathophysiology": [
       "Malignant Bone-Forming Tumor",
+      "Tumour-Driven Osteoclast Activation and Osteolysis",
       "Tumor Suppressor Inactivation",
       "Genomic Instability and Chromosomal Chaos",
       "Clustered Structural Variant Hotspot Oncogene Amplification",
@@ -387733,16 +387828,20 @@ window.searchData = [
     "cell_types": [
       "osteoblast",
       "mesenchymal stem cell",
+      "osteoclast",
       "T cell",
       "macrophage"
     ],
     "cell_type_ids": [
       "CL:0000062",
       "CL:0000134",
+      "CL:0000092",
       "CL:0000084",
       "CL:0000235"
     ],
     "biological_processes": [
+      "bone resorption",
+      "osteoclast differentiation",
       "apoptotic process",
       "DNA repair",
       "immune response",
@@ -387799,10 +387898,10 @@ window.searchData = [
     "source_file": "Osteosarcoma.yaml",
     "page_url": "../pages/disorders/Osteosarcoma.html",
     "num_phenotypes": 4,
-    "num_pathophysiology": 9,
+    "num_pathophysiology": 10,
     "num_genes": 6,
     "num_treatments": 3,
-    "causal_graph_edges": "3",
+    "causal_graph_edges": "8",
     "causal_graph_longest_path": "2"
   },
   {
@@ -403365,13 +403464,21 @@ window.searchData = [
       "Night Sweats",
       "Weight Loss",
       "Splenomegaly",
-      "Anemia"
+      "Anemia",
+      "High fever",
+      "Hemolytic anemia",
+      "Skin rash",
+      "Polyarthritis",
+      "Generalized lymphadenopathy",
+      "Hepatosplenomegaly"
     ],
     "phenotype_categories": [
       "Lymphatic",
       "Constitutional",
       "Abdominal",
-      "Hematologic"
+      "Hematologic",
+      "Dermatologic",
+      "Musculoskeletal"
     ],
     "phenotype_hpo_categories": [
       "Blood",
@@ -403380,7 +403487,9 @@ window.searchData = [
       "Digestive",
       "Growth",
       "Immune",
-      "Metabolism"
+      "Integument",
+      "Metabolism",
+      "Musculoskeletal"
     ],
     "phenotype_ids": [
       "HP:0002716",
@@ -403388,7 +403497,12 @@ window.searchData = [
       "HP:0030166",
       "HP:0001824",
       "HP:0001744",
-      "HP:0001903"
+      "HP:0001903",
+      "HP:0001890",
+      "HP:0000988",
+      "HP:0001369",
+      "HP:0008940",
+      "HP:0001433"
     ],
     "frequencies": [],
     "genes": [
@@ -403416,12 +403530,12 @@ window.searchData = [
     ],
     "source_file": "Peripheral_T_Cell_Lymphoma.yaml",
     "page_url": "../pages/disorders/Peripheral_T-Cell_Lymphoma.html",
-    "num_phenotypes": 6,
+    "num_phenotypes": 12,
     "num_pathophysiology": 8,
     "num_genes": 7,
     "num_treatments": 6,
-    "causal_graph_edges": "10",
-    "causal_graph_longest_path": "1"
+    "causal_graph_edges": "14",
+    "causal_graph_longest_path": "2"
   },
   {
     "name": "Periprosthetic Joint Infection",
@@ -433750,8 +433864,7 @@ window.searchData = [
     ],
     "phenotype_ids": [
       "HP:0030078",
-      "HP:0100526",
-      "HP:0004375"
+      "HP:0030692"
     ],
     "frequencies": [
       "VERY_FREQUENT",
@@ -433778,7 +433891,7 @@ window.searchData = [
     "num_pathophysiology": 4,
     "num_genes": 2,
     "num_treatments": 5,
-    "causal_graph_edges": "3",
+    "causal_graph_edges": "5",
     "causal_graph_longest_path": "3"
   },
   {
@@ -512706,8 +512819,7 @@ window.searchData = [
       "HP:0002664"
     ],
     "frequencies": [
-      "OBLIGATE",
-      "FREQUENT"
+      "OBLIGATE"
     ],
     "genes": [
       "TP53",
@@ -512737,7 +512849,7 @@ window.searchData = [
     "num_pathophysiology": 8,
     "num_genes": 3,
     "num_treatments": 5,
-    "causal_graph_edges": "8",
+    "causal_graph_edges": "10",
     "causal_graph_longest_path": "3"
   },
   {
@@ -539507,12 +539619,12 @@ window.searchMetrics = {
   "total_disorder_pages": 4804,
   "total_subtypes": 5874,
   "total_disorders_and_subtypes": 10678,
-  "total_unique_evidence_sources": 74287,
-  "total_unique_publications": 69228,
+  "total_unique_evidence_sources": 74381,
+  "total_unique_publications": 69322,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 328,
   "total_pathographs": 4800,
-  "total_unique_pathological_events": 31198,
+  "total_unique_pathological_events": 31203,
   "total_modules": 258,
   "total_research_reports": 4890,
   "total_classifications": 21,
