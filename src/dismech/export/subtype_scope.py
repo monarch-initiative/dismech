@@ -14,6 +14,7 @@ answered here so the exporters cannot drift apart:
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 # Frequencies that hold for each member of a group when they hold for the group:
@@ -84,3 +85,109 @@ def for_whole_disease(item: dict[str, Any]) -> dict[str, Any] | None:
     if _frequency_key(item) in {"EXCLUDED", "HP:0040285"}:
         return None
     return {k: v for k, v in item.items() if k not in {"frequency", "description"}}
+
+
+# ---------------------------------------------------------------------------
+# Subtype contexts (``phenotypes[].phenotype_contexts[].subtype``)
+# ---------------------------------------------------------------------------
+#
+# A phenotype can sit once on the parent disease and say, in a context, how it
+# shows in one subtype: "Ataxia, FREQUENT; in type A 3/8". The context is a
+# claim that the subtype has the phenotype, with its own frequency and evidence.
+# Unlike ``subtype:``, it does not take the phenotype away from the parent.
+
+# Slots that narrow a context to a group *within* its subtype. A frequency
+# measured in the men with subtype A is not the frequency in subtype A.
+_STRATUM_SLOTS = ("sex", "age_range")
+
+_RATIO = re.compile(r"^\s*(\d+)\s*/\s*(\d+)\s*$")
+_PERCENT = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*%\s*$")
+
+
+def _context_gene_ids(context: dict[str, Any]) -> set[str]:
+    genetic = context.get("genetic_context")
+    if not isinstance(genetic, dict):
+        return set()
+    genes = list(genetic.get("genes") or [])
+    if genetic.get("gene"):
+        genes.append(genetic["gene"])
+    return {
+        g["term"]["id"]
+        for g in genes
+        if isinstance(g, dict) and isinstance(g.get("term"), dict) and g["term"].get("id")
+    }
+
+
+def context_is_absent(context: dict[str, Any]) -> bool:
+    """True when the context says the subtype does *not* have the phenotype.
+
+    ``EXCLUDED``, ``HP:0040285``, ``0/N`` and ``0%`` all say so.
+
+    >>> [context_is_absent({"frequency": f}) for f in ("EXCLUDED", "0/5", "0%", "3/8", None)]
+    [True, True, True, False, False]
+    """
+    if _frequency_key(context) in {"EXCLUDED", "HP:0040285"}:
+        return True
+    text = str(context.get("frequency") or "")
+    ratio = _RATIO.match(text)
+    if ratio:
+        return int(ratio.group(1)) == 0
+    percent = _PERCENT.match(text)
+    return bool(percent) and float(percent.group(1)) == 0
+
+
+def context_frequency_holds(context: dict[str, Any], subtype_genes: set[str]) -> bool:
+    """Whether the context's frequency is a frequency in its subtype as a whole.
+
+    It is not when the context is also limited by sex or age, or names a gene
+    the subtype is not defined by (``subtype_genes``, from ``has_subtypes[].genes``).
+    A gene context that repeats the subtype's own gene, which is the usual case,
+    and a ``population`` naming the cohort, leave the frequency standing.
+
+    >>> context_frequency_holds({"sex": "MALE"}, set())
+    False
+    >>> ctx = {"genetic_context": {"gene": {"term": {"id": "hgnc:1"}}}}
+    >>> context_frequency_holds(ctx, {"hgnc:1"}), context_frequency_holds(ctx, {"hgnc:2"})
+    (True, False)
+    """
+    if any(context.get(slot) for slot in _STRATUM_SLOTS):
+        return False
+    genes = _context_gene_ids(context)
+    return not (genes and subtype_genes and not genes <= subtype_genes)
+
+
+def subtype_contexts(phenotype: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
+    """The phenotype's contexts that name a subtype, grouped by subtype name.
+
+    >>> subtype_contexts({"phenotype_contexts": [{"subtype": "A"}, {"sex": "MALE"}]})
+    {'A': [{'subtype': 'A'}]}
+    """
+    out: dict[str, list[dict[str, Any]]] = {}
+    for context in phenotype.get("phenotype_contexts") or []:
+        if isinstance(context, dict) and isinstance(context.get("subtype"), str):
+            out.setdefault(context["subtype"], []).append(context)
+    return out
+
+
+def context_frequency(
+    contexts: list[dict[str, Any]], subtype_genes: set[str]
+) -> str | None:
+    """The one frequency the contexts give for their subtype, or ``None``.
+
+    Only contexts whose frequency holds for the whole subtype
+    (:func:`context_frequency_holds`) count. When they disagree (two studies,
+    "3/8" and "8/8"), none is chosen: picking one would hide the other.
+
+    >>> context_frequency([{"frequency": "3/8"}], set())
+    '3/8'
+    >>> context_frequency([{"frequency": "3/8"}, {"frequency": "8/8"}], set()) is None
+    True
+    >>> context_frequency([{"frequency": "FREQUENT", "sex": "MALE"}], set()) is None
+    True
+    """
+    values = {
+        str(c["frequency"]).strip()
+        for c in contexts
+        if c.get("frequency") and context_frequency_holds(c, subtype_genes)
+    }
+    return values.pop() if len(values) == 1 else None

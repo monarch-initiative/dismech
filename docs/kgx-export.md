@@ -271,8 +271,39 @@ term counts as having no term of its own.
 The rules live in `src/dismech/export/subtype_scope.py`, shared with the
 synthetic-patient and tabular exporters.
 
-Subtype notes inside `phenotype_contexts[]` are not exported, so a frequency
-given only there appears on no edge.
+### Subtype contexts
+
+A phenotype can stay on the parent and say, in a `phenotype_contexts[]` entry,
+how it shows in one subtype: Ataxia is `FREQUENT` in Cockayne syndrome, and
+3/8 in type A. Such a context is a claim that the subtype has the phenotype, so
+each context whose `subtype:` has a term of its own gives a `has_phenotype`
+edge from that subtype to the same phenotype term. The parent edge is kept as
+it is: the subtype edge is more specific, not a replacement.
+
+| The context | The subtype edge |
+|---|---|
+| names a subtype with no term, or one bound to the disease's term | not written |
+| says the phenotype is absent (`EXCLUDED`, `0/N`, `0%`) | not written |
+| the phenotype is itself scoped to that subtype | not a second edge: the context's evidence is added to the existing one, and its frequency if that edge has none |
+| another phenotype row already puts the same term on that subtype | not written |
+| otherwise | one edge per subtype term, with the contexts' own `evidence:` |
+
+The frequency follows the context:
+
+- `OBLIGATE` ... `VERY_RARE`, or an HPO frequency term, becomes
+  `frequency_qualifier`; a count such as `3/8` becomes `has_count`,
+  `has_total` and `has_percentage`; a percentage such as `82%` becomes
+  `has_percentage`. Other text gives no frequency.
+- A context also narrowed by `sex` or `age_range`, or by a gene the subtype is
+  not defined by (`has_subtypes[].genes`), still gives the edge but no
+  frequency: the frequency is for a group within the subtype. A
+  `genetic_context` repeating the subtype's own gene, and a `population` naming
+  the cohort, leave it standing.
+- When several contexts give the same subtype different frequencies (two
+  studies), the edge carries none, rather than one of them.
+
+The context rules live in `subtype_scope.py` beside the scoping rules above.
+The HPOA export does not read subtype contexts.
 
 The `subclass_of` edge carries the `has_subtypes[]` row's own `evidence:` as its
 publications and supporting text; two subtypes bound to one term are written as
