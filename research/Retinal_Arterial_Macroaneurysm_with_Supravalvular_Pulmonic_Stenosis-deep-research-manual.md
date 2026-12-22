@@ -21,8 +21,9 @@ notes: >
   the reply on BRAF (PMID:20510919) were read in part. The largest series
   (PMID:31730227), the first description (PMID:12441727), the Emirati series
   (PMID:34519236) and the remaining papers were read as abstracts only.
-  GeneReviews has no chapter for this disease or gene. ClinicalTrials.gov,
-  Embase and conference abstracts were not searched.
+  GeneReviews has no chapter for this disease or gene. ClinicalTrials.gov
+  could not be reached from this environment. Embase and conference abstracts
+  were not searched.
 ---
 
 ## Question
@@ -55,8 +56,8 @@ Peninsula [PMID:23846189].
 
 - **Gene.** IGFBP7 (hgnc:5476), chromosome 4.
 - **Variant.** Homozygous c.830-1G>A, at the splice acceptor site before exon 5.
-  Linkage in the families gave a combined LOD score of 11.4, and the variant
-  segregated in all eight families [PMID:21835307].
+  Linkage gave a LOD score of 11.4 for the first five families combined, and the
+  variant segregated in all eight families [PMID:21835307].
 - **Founder effect.** Carriers of the variant share a 351 kb haplotype
   [PMID:21835307]. The same variant was found in an Emirati family
   [PMID:34519236].
@@ -73,10 +74,15 @@ Peninsula [PMID:23846189].
    levels. The authors infer loss of function; they do not measure it
    [PMID:21835307].
 3. BRAF and phosphorylated ERK are raised in lymphoblasts from three patients in
-   one family [PMID:21835307]. The idea that IGFBP7 restrains this pathway comes
-   from cells with activated BRAF [PMID:18267069]. Another group could not
-   reproduce that work [PMID:20478260], and the first group repeated it
-   [PMID:20510919].
+   one family [PMID:21835307]. In melanoma cells with activated BRAF, adding
+   IGFBP7 lowers active ERK [PMID:18267069]. Independently, hepatocytes,
+   macrophages and embryonic fibroblasts from mice without Igfbp7 have raised
+   ERK activity with no introduced BRAF mutation. Those authors attribute it to
+   IGF-1 signalling, which is a possible alternative route [PMID:28619711].
+   Another group disputed that BRAF induces IGFBP7 and that BRAF-driven
+   senescence needs it [PMID:20478260], and the first group repeated those
+   findings [PMID:20510919]. That dispute runs in the reverse direction and does
+   not test whether IGFBP7 restrains ERK.
 4. In adult mouse retina, Igfbp7 surrounds the larger, muscle-covered vessels.
    This led to the proposal that a weak arterial wall causes the aneurysms
    [PMID:21835307]. No histology of affected arteries has been published.
@@ -108,7 +114,8 @@ improved heart function under pressure overload [PMID:38991046].
 | Stroke | 2 patients | PMID:31730227 |
 
 The later paper quotes 35% for bleeding or leakage with scarring, which does not
-match the 55% in the abstract of the series.
+match the 55% in the abstract of the series. It also gives cerebral vascular
+involvement in three patients, where the abstract gives one, plus stroke in two.
 
 Findings from single patients or families include coronary aneurysm
 [PMID:35464689; PMID:35514799; PMID:35299703], narrowing of the subclavian and
@@ -127,7 +134,9 @@ assessment has been advised since [PMID:35464689].
 Coats disease and trauma are the usual early misdiagnoses [PMID:34519236].
 Takayasu arteritis was presumed in one adult [PMID:35464689].
 Facioscapulohumeral muscular dystrophy was excluded in a boy with Coats-like
-changes [PMID:30094394].
+changes [PMID:30094394]. Idiopathic retinal vasculitis, aneurysms and
+neuroretinitis (IRVAN) can look similar, but comes with inflammation inside the
+eye [PMID:35464689].
 
 ## 6. Epidemiology
 
@@ -144,6 +153,8 @@ followed [PMID:34519236].
   response to ranibizumab and a partial response to aflibercept
   [PMID:32429784].
 - Triamcinolone had little effect in two brothers [PMID:30094394].
+- External drainage of subretinal fluid with cryotherapy and laser reattached the
+  retina in one boy with exudative detachment [PMID:30094394].
 - Twelve of 18 patients with heart involvement needed surgical correction
   [PMID:31730227].
 - Coronary surgery was used in all three reported adults with coronary disease.
@@ -186,7 +197,7 @@ These identifiers resolve, so they are not fabrications, but the records they re
 - `PMID:20478260` (1 mention) - IGFBP7 is not required for B-RAF-induced melanocyte senescence.
   - shared terms: igfbp7
 
-Weighed against this report's own most characteristic terms: `patient`, `disease`, `heart`, `igfbp7`, `variant`, `arterial`, `retinal`, `stenosis`, `arterie`, `macroaneurysm`, `adult`, `coronary`, `familie`, `supravalvular`, `aneurysm`, `change`, `gene`, `serie`, `beading`, `erk`.
+Weighed against this report's own most characteristic terms: `patient`, `disease`, `heart`, `igfbp7`, `variant`, `arterial`, `retinal`, `stenosis`, `arterie`, `aneurysm`, `macroaneurysm`, `adult`, `coronary`, `familie`, `supravalvular`, `change`, `gene`, `serie`, `erk`, `involvement`.
 
 All extracted references resolved successfully.
 Resolving is not the same as being relevant, though - see the references listed above as possibly off topic.
