@@ -18,7 +18,8 @@ notes: >
   only, as is a short 1982 report (PMID:7171777) that is not used. A 2026 letter
   on the vitreoretinal interface (PMID:42484574) also has no abstract and is not
   used. PubMed searches of GeneReviews found no chapter for this disease.
-  ClinicalTrials.gov was not searched.
+  ClinicalTrials.gov could not be reached from this environment and was not
+  searched.
 ---
 
 ## Question
@@ -99,6 +100,11 @@ flow across the RPE for myopia and the liquid vitreous, and loss of barrier
 integrity for the snowflakes [PMID:23977131]. Depolarization has been suggested
 as the reason for the vitreous changes [PMID:35096838].
 
+Two of these points are disputed. Another group predicts that low potassium
+conductance in the RPE increases potassium and fluid absorption in the dark, the
+opposite of reduced flow, and suggests that the b-wave change could be secondary
+to photoreceptor defects [PMID:23255580]. Neither has been tested in SVD.
+
 Mice that lose Kcnj13 in the RPE keep their RPE cells but lose photoreceptors
 [PMID:35096838]. They model absence of the channel and not a dominant allele.
 
@@ -126,7 +132,10 @@ Other findings:
 - Retinoschisis, macular hole, vitreomacular traction and high myopia in one
   patient who had no guttae or juvenile cataract [PMID:36440807].
 - Retinoschisis, lattice degeneration, myopia and variable ERG changes with
-  p.Leu114Pro [PMID:42199967].
+  p.Leu114Pro. Two of the four probands had lamellar macular hole changes, and
+  one had mild vitreomacular traction [PMID:42199967].
+- Mild atrophy of the peripheral pigment epithelium, described as common
+  [PMID:18309337].
 
 ## 5. Diagnosis
 
@@ -148,8 +157,9 @@ No disease-specific treatment exists [PMID:42324408]. Reported management is
 surgical: repair of retinal detachment [PMID:36440807], cataract surgery and
 epiretinal membrane peeling [PMID:42199967]. Laser treatment of retinal breaks
 was recommended in a family that was not genotyped [PMID:6626003]. Dorzolamide
-and acetazolamide did not clearly improve macular schisis in one patient
-[PMID:42199967].
+and acetazolamide did not clearly improve macular schisis in one patient.
+Another received topical dorzolamide for cystoid macular edema, and schisis was
+still present on later OCT [PMID:42199967].
 
 ## 8. Natural history
 
@@ -166,7 +176,10 @@ years of age [PMID:18179896].
    supports a silent, dominant-negative subunit.
 3. Is Kir7.1 present in the internal limiting membrane? One study found it there
    [PMID:18179896] and another found it only in the RPE [PMID:23255580].
-4. Do the p.Leu114Pro families have the same disease as the original family?
+4. Does the channel defect reduce or increase fluid absorption across the RPE?
+   One group proposes a reduction [PMID:23977131] and another predicts an
+   increase in the dark [PMID:23255580].
+5. Do the p.Leu114Pro families have the same disease as the original family?
 
 ## Reference Validation
 
