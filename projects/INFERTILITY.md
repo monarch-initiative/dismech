@@ -190,8 +190,8 @@ The entries fall into seven areas:
 
 | Area | Entries | Shared mechanism module |
 |---|---|---|
-| Spermatogenic failure: meiotic arrest | SYCP2, SYCP3, TEX11, M1AP, KASH5, TEX14, FANCM and the gametogenic failure entries (HFM1, MCM8, MCM9, SPATA22, STAG3, SYCE1, HROB) | `meiotic_prophase_failure` |
-| Spermatogenic failure: sperm structure and motility | the numbered flagellar, head-tail and acrosome entries (Spermatogenic_Failure_16 to _100) | `sperm_flagellum_assembly_failure`, `sperm_head_tail_coupling_failure` |
+| Spermatogenic failure: meiotic arrest | SYCP2, SYCP3, TEX11, M1AP, KASH5, TEX14, FANCM, the gametogenic failure entries (HFM1, MCM8, MCM9, SPATA22, STAG3, SYCE1, HROB) and the eleven entries added afterwards (MSH4, MSH5, MEIOB, TEX15, XRCC2, ZSWIM7, SHOC1, C14orf39, TERB1, TERB2, RNF212) | `meiotic_prophase_failure` |
+| Spermatogenic failure: sperm structure and motility | the numbered flagellar, head-tail and acrosome entries | `sperm_flagellum_assembly_failure`, `sperm_head_tail_coupling_failure` |
 | Male structural and chromosomal | Klinefelter_Syndrome, 47_XYY_Syndrome, Congenital_Bilateral_Absence_of_Vas_Deferens, Young_Syndrome, Tuberculous_Epididymitis, Testicular_Dysgenesis_Syndrome, Persistent_Mullerian_Duct_Syndrome, Androgen_Insensitivity_Syndrome | `excurrent_duct_obstruction_azoospermia` |
 | Primary ovarian insufficiency | the numbered Premature_Ovarian_Failure entries, Fragile_X-Associated_Primary_Ovarian_Insufficiency, 46_XX_Gonadal_Dysgenesis, Perrault_Syndrome, Turner_Syndrome, Galactosemia, the blepharophimosis entries | `ovarian_follicle_depletion` |
 | Oocyte, zygote and embryo arrest | TUBB8, CDC20, MOS, ZFP36L2, KPNA7, TUBA1C entries, Female_Infertility_Due_To_Zona_Pellucida_Defect | `oocyte_meiotic_maturation_arrest` |
@@ -253,15 +253,6 @@ largest gaps, by mechanism:
 - **Sperm ion channels:** CATSPER1 (SPGF7), KCNU1 (SPGF79), SLC26A8 (SPGF3).
 - **Oocyte activation failure after ICSI:** PLCZ1 (SPGF17), ACTL9 (SPGF53),
   ACTL7A (SPGF86), IQCN (SPGF78).
-- **Meiotic arrest (male series members):** now curated. MSH4 (SPGF2), MEIOB
-  (SPGF22), TEX15 (SPGF25), XRCC2 (SPGF50), C14orf39 (SPGF52), TERB2 (SPGF59),
-  TERB1 (SPGF60), RNF212 (SPGF62), ZSWIM7 (SPGF71), MSH5 (SPGF74) and SHOC1
-  (SPGF75) each have an entry of their own that conforms to
-  `meiotic_prophase_failure`. Where the female presentation already had an
-  entry (MSH4 in Premature_Ovarian_Failure_20, MSH5 in _13, XRCC2 in _17,
-  C14orf39 in _18, MEIOB in _23), the male presentation is a separate entry,
-  following the split MONDO and OMIM make and the KASH5 precedent
-  (Premature_Ovarian_Failure_22 and Spermatogenic_Failure_88).
 - **Zona pellucida and the subcortical maternal complex:** ZP2, ZP3, PATL2,
   WEE2, PANX1, BTG4, TRIP13, TLE6, PADI6, NLRP2, NLRP5.
 - **Premature ovarian failure 21 (TP63):** the one member of that series
@@ -272,6 +263,16 @@ largest gaps, by mechanism:
   ai-gene-review has one (`kndy_gnrh_pulse_generator`).
 - **No entry at all:** varicocele (stub added), Y-chromosome AZF
   microdeletions (stubs exist).
+
+The meiotic-arrest members of the male series were on this list and are now
+curated. MSH4 (SPGF2), MEIOB (SPGF22), TEX15 (SPGF25), XRCC2 (SPGF50), C14orf39 (SPGF52), TERB2 (SPGF59),
+TERB1 (SPGF60), RNF212 (SPGF62), ZSWIM7 (SPGF71), MSH5 (SPGF74) and SHOC1
+(SPGF75) each have an entry of their own that conforms to
+`meiotic_prophase_failure`. Where the female presentation already had an
+entry (MSH4 in Premature_Ovarian_Failure_20, MSH5 in _13, XRCC2 in _17,
+C14orf39 in _18, MEIOB in _23), the male presentation is a separate entry,
+following the split MONDO and OMIM make and the KASH5 precedent
+(Premature_Ovarian_Failure_22 and Spermatogenic_Failure_88).
 
 ## Modules
 
@@ -286,7 +287,7 @@ existing ones were revised.
 | `ovarian_follicle_depletion` | failure to form, keep or use the follicle pool, to hypergonadotropic hypogonadism | the primary ovarian insufficiency entries |
 | `gnrh_deficiency_central_hypogonadism` | failure of GnRH neuron development, GnRH secretion or gonadotroph response, to deficient LH and FSH | Kallmann_Syndrome and the numbered HH entries |
 | `oocyte_meiotic_maturation_arrest` | spindle, M-phase control or maternal-program defect to oocyte or early embryo arrest | the oocyte, zygote and embryo arrest entries |
-| `meiotic_prophase_failure` (revised) | gained a node for crossover failure with metaphase I arrest | HFM1, TEX11, M1AP |
+| `meiotic_prophase_failure` (revised) | gained a node for crossover failure with metaphase I arrest | HFM1, TEX11, M1AP; among the entries added afterwards, MSH4 (SPGF2), MEIOB (SPGF22), RNF212 (SPGF62) and SHOC1 (SPGF75) |
 | `sperm_flagellum_assembly_failure` (revised) | description and notes | ARMC2 and DZIP1 entries newly conform |
 
 `ovarian_follicle_depletion` overlaps `menopausal_estrogen_withdrawal` at the
