@@ -93,9 +93,12 @@ diseases:
 - Spermatogenic_Failure_16
 - Spermatogenic_Failure_18
 - Spermatogenic_Failure_19
+- Spermatogenic_Failure_2
 - Spermatogenic_Failure_20
+- Spermatogenic_Failure_22
 - Spermatogenic_Failure_23
 - Spermatogenic_Failure_24
+- Spermatogenic_Failure_25
 - Spermatogenic_Failure_26
 - Spermatogenic_Failure_28
 - Spermatogenic_Failure_32
@@ -111,12 +114,20 @@ diseases:
 - Spermatogenic_Failure_47
 - Spermatogenic_Failure_48
 - Spermatogenic_Failure_49
+- Spermatogenic_Failure_50
 - Spermatogenic_Failure_51
+- Spermatogenic_Failure_52
 - Spermatogenic_Failure_56
+- Spermatogenic_Failure_59
+- Spermatogenic_Failure_60
+- Spermatogenic_Failure_62
 - Spermatogenic_Failure_64
 - Spermatogenic_Failure_67
 - Spermatogenic_Failure_68
+- Spermatogenic_Failure_71
 - Spermatogenic_Failure_72
+- Spermatogenic_Failure_74
+- Spermatogenic_Failure_75
 - Spermatogenic_Failure_84
 - Spermatogenic_Failure_88
 - Spermatogenic_Failure_95
@@ -170,10 +181,12 @@ The core set is 106 disorder entries whose primary clinical consequence is
 reduced fertility. A further 22 entries in the same scope were curated
 separately while this review was open: 15 premature ovarian failure entries
 (2A, 2B, 3, 5, 6, 11, 13 to 18, 22, 23, 26), six hypogonadotropic hypogonadism
-entries (8, 10 to 13, 27) and Spermatogenic_Failure_37. All 128 are listed in
-the frontmatter and are members of the groupings below; the before-and-after
-counts on this page cover the 106 reviewed here. The entries fall into seven
-areas:
+entries (8, 10 to 13, 27) and Spermatogenic_Failure_37. Eleven meiotic-arrest
+members of the spermatogenic failure series were added afterwards
+(Spermatogenic_Failure_2, _22, _25, _50, _52, _59, _60, _62, _71, _74 and
+_75). All 139 are listed in the frontmatter and are members of the groupings
+below; the before-and-after counts on this page cover the 106 reviewed here.
+The entries fall into seven areas:
 
 | Area | Entries | Shared mechanism module |
 |---|---|---|
@@ -195,8 +208,8 @@ the groupings below but are not part of the core set.
 |---|---|---|---|
 | Male_Infertility | Spermatogenic_Failure (nested) and 20 diseases | necessary: Decreased fertility (HP:0000144) | MONDO:0005372 closeMatch; ICD-10-CM N46 closeMatch |
 | Female_Infertility | Primary_Ovarian_Insufficiency and Oocyte_Zygote_Embryo_Maturation_Arrest (nested) and 16 diseases | necessary: Decreased fertility or Premature ovarian insufficiency (HP:0008209) | MONDO:0021124 closeMatch; ICD-10-CM N97 closeMatch |
-| Spermatogenic_Failure | 41 | necessary: Male infertility (HP:0003251) | OMIMPS:258150 exactMatch; MONDO:0004983 exactMatch |
-| Meiotic_Gametogenic_Failure | 19 | necessary and sufficient: conforms to a prophase I or arrest node of `meiotic_prophase_failure` | none (MONDO splits by sex) |
+| Spermatogenic_Failure | 52 | necessary: Male infertility (HP:0003251) | OMIMPS:258150 exactMatch; MONDO:0004983 exactMatch |
+| Meiotic_Gametogenic_Failure | 30 | necessary and sufficient: conforms to a prophase I or arrest node of `meiotic_prophase_failure` | none (MONDO splits by sex) |
 | Primary_Ovarian_Insufficiency | Premature_Ovarian_Failure_Disorders (nested) and 8 diseases | necessary: Premature ovarian insufficiency (HP:0008209) | MONDO:0005387 closeMatch; ICD-10-CM E28.3 closeMatch |
 | Premature_Ovarian_Failure_Disorders | 26 | necessary: Premature ovarian insufficiency (HP:0008209) | OMIMPS:311360 exactMatch; MONDO:0005387 broadMatch |
 | Oocyte_Zygote_Embryo_Maturation_Arrest | 7 | necessary: see grouping | OMIMPS:615774 exactMatch; MONDO:0014769 exactMatch |
@@ -226,7 +239,7 @@ the MCM9 and HROB loci.
 
 | Series | Members | Curated as an entry or subtype | Not yet curated |
 |---|---|---|---|
-| OMIMPS:258150 spermatogenic failure | 113 | 41 | 72 |
+| OMIMPS:258150 spermatogenic failure | 113 | 52 | 61 |
 | OMIMPS:615774 oocyte/zygote/embryo maturation arrest | 24 | 7 | 17 |
 | OMIMPS:311360 premature ovarian failure | 27 | 26 | 1 |
 | OMIMPS:147950 hypogonadotropic hypogonadism | 27 | 27 | 0 |
@@ -240,14 +253,15 @@ largest gaps, by mechanism:
 - **Sperm ion channels:** CATSPER1 (SPGF7), KCNU1 (SPGF79), SLC26A8 (SPGF3).
 - **Oocyte activation failure after ICSI:** PLCZ1 (SPGF17), ACTL9 (SPGF53),
   ACTL7A (SPGF86), IQCN (SPGF78).
-- **Meiotic arrest (male series members):** MSH4 (SPGF2), MEIOB (SPGF22),
-  TEX15 (SPGF25), XRCC2 (SPGF50), C14orf39 (SPGF52), TERB2 (SPGF59), TERB1
-  (SPGF60), RNF212 (SPGF62), ZSWIM7 (SPGF71), MSH5 (SPGF74) and SHOC1 (SPGF75)
-  would conform to `meiotic_prophase_failure` directly. For five of these genes
-  the female presentation already has an entry (MSH4 in
-  Premature_Ovarian_Failure_20, MSH5 in _13, XRCC2 in _17, C14orf39 in _18,
-  MEIOB in _23), so the first decision for each is whether the male
-  presentation is a subtype of that entry or an entry of its own.
+- **Meiotic arrest (male series members):** now curated. MSH4 (SPGF2), MEIOB
+  (SPGF22), TEX15 (SPGF25), XRCC2 (SPGF50), C14orf39 (SPGF52), TERB2 (SPGF59),
+  TERB1 (SPGF60), RNF212 (SPGF62), ZSWIM7 (SPGF71), MSH5 (SPGF74) and SHOC1
+  (SPGF75) each have an entry of their own that conforms to
+  `meiotic_prophase_failure`. Where the female presentation already had an
+  entry (MSH4 in Premature_Ovarian_Failure_20, MSH5 in _13, XRCC2 in _17,
+  C14orf39 in _18, MEIOB in _23), the male presentation is a separate entry,
+  following the split MONDO and OMIM make and the KASH5 precedent
+  (Premature_Ovarian_Failure_22 and Spermatogenic_Failure_88).
 - **Zona pellucida and the subcortical maternal complex:** ZP2, ZP3, PATL2,
   WEE2, PANX1, BTG4, TRIP13, TLE6, PADI6, NLRP2, NLRP5.
 - **Premature ovarian failure 21 (TP63):** the one member of that series
