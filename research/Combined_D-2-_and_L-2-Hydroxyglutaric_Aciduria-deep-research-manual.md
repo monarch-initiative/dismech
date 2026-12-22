@@ -19,7 +19,8 @@ notes: >
   PMID:36778323, PMID:39733217, PMID:39482367, PMID:26870663, PMID:22391998 and
   PMID:32340404. The rest were read as abstracts. GeneReviews was searched by
   disease and by gene. Orphanet records could not be downloaded here, and
-  ClinicalTrials.gov was not searched. PMID:36778323 is a preprint; its
+  ClinicalTrials.gov could not be reached from here, so trial registration is
+  unchecked. PMID:36778323 is a preprint; its
   published version, PMID:38772223, was available only as an abstract.
 ---
 
@@ -85,7 +86,9 @@ of control in null cells, and urinary citrate and isocitrate are low
 2-hydroxyglutarate [PMID:29238895].
 
 **2-hydroxyglutarate.** Fibroblasts from two patients had raised citrate,
-2-ketoglutarate and 2-hydroxyglutarate [PMID:36778323]. The usual account is
+2-ketoglutarate and 2-hydroxyglutarate [PMID:36778323]. The gene-discovery study
+found otherwise in fibroblast homogenates: 2-hydroxyglutarate was raised, but
+citrate was low and 2-ketoglutarate normal [PMID:23561848]. The usual account is
 that excess 2-ketoglutarate is reduced to both enantiomers. In mouse cells and
 patient fibroblasts, wild-type IDH1 makes much of the D form [PMID:39733217].
 In Drosophila, high lactate blocks breakdown of the L form [PMID:30108060].
@@ -128,15 +131,15 @@ the CMS23 siblings [PMID:29238895].
 | Atrophy, ventriculomegaly or both | 14/20 imaged | text |
 | Corpus callosum hypoplasia or dysplasia | 12/20 imaged | text |
 | Microcephaly | 6/14 | text |
-| Tube feeding, at least intermittent | 10/24 | counted from Table 1 |
+| Tube feeding, at least intermittent | 11 of 15 with a recorded answer (10 gastrostomy, 1 nasogastric) | counted from Table 1; blank for the other 9 of 24 |
 | Hypotonia as a first sign | 12/22, plus both CMS23 siblings | counted from Table 1 |
 
 Other reported features are optic nerve hypoplasia [PMID:23393310;
 PMID:27306203], subependymal or frontal cysts [PMID:16435212; PMID:27306203],
 reduced myelination [PMID:27306203], hypertelorism, a flat nasal bridge and
 micrognathia [PMID:25614306; PMID:29238895], and septal defects [PMID:29226520;
-PMID:25614306]. Single-fibre EMG was abnormal in one severely affected child
-[PMID:26870663].
+PMID:25614306]. One severely affected child had abnormal single-fibre EMG and
+sensorineural deafness [PMID:26870663].
 
 ## 5. Diagnosis
 
@@ -170,8 +173,10 @@ fibroblasts in one study [PMID:27306203] and worsened them in another
 
 Phenylbutyrate lowered 2-ketoglutarate and 2-hydroxyglutarate and improved
 respiration in fibroblasts [PMID:38772223]. The preprint describes two treated
-children, one of whom needed less ventilation [PMID:36778323]; this is
-uncontrolled.
+children. One, on sodium phenylbutyrate, needed less ventilation. The other, on
+glycerol phenylbutyrate for about three months, had no clinical response to
+judge yet, but his urinary 2-hydroxyglutarate was reported as undetectable
+[PMID:36778323]. Both reports are uncontrolled.
 
 ## 8. Natural history
 
@@ -182,6 +187,7 @@ three weeks and 11 years of age [PMID:29238895].
 ## 9. Open questions
 
 - Does 2-hydroxyglutarate cause the brain disease or mark the transport defect?
+- Does 2-ketoglutarate build up inside patient cells?
 - Is cytosolic acetyl-CoA really short in patient brain?
 - Does citrate help some genotypes and harm others?
 - How much of the weakness and apnea is neuromuscular?
