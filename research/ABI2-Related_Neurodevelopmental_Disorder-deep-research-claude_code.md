@@ -11,9 +11,11 @@ synonyms:
 searched_on: '2026-12-22'
 databases:
 - PubMed
+records_hits: 75
+records_screened: 31
 records_found: 31
-records_cited: 3
-citation_count: 3
+records_cited: 4
+citation_count: 4
 ---
 
 # ABI2-related neurodevelopmental disorder: literature sweep
@@ -37,18 +39,35 @@ gene-named Mendelian entries in this knowledge base that outran ontology coverag
 | 4 | `"Abl interactor"[tiab] AND (brain[tiab] OR neuron*[tiab])` | 13 |
 | 5 | `"WAVE regulatory complex"[tiab] AND (neurodevelopmental[tiab] OR intellectual disability[tiab])` | 21 |
 
-Thirty-one distinct records were retrieved after removing overlaps; fifteen were
-assessed by title and abstract. PMC availability was checked before any was considered
-for citation, because an evidence snippet has to be verifiable against cached text.
+The five searches returned seventy-five hits in total. Most of query 2's thirty-seven
+are WAVE-complex cell biology with no ABI2 or disease content, and the queries overlap,
+so after screening titles and removing duplicates thirty-one distinct records were kept;
+fifteen of those were read at abstract level. PMC availability was checked before any
+was considered for citation, because an evidence snippet has to be verifiable against
+cached text.
+
+One relevant paper was missed by all five queries and came instead from searching this
+knowledge base for the gene symbol: PMID:28397838, cited below. None of the queries
+paired ABI2 with intellectual disability, and that paper's abstract names neither WAVE
+nor Abl nor "neurodevelopmental", so every query excluded it on its second term. A
+sweep for a gene should search the gene symbol alone before pairing it with anything.
 
 ## What the sweep found
 
-The clinical literature on ABI2 is one paper. Searching ABI2 against
+The clinical literature on dominant ABI2 disease is one paper. Searching ABI2 against
 `neurodevelopmental` returns three records, and two of them are the same study: the
 2026 report in Am J Hum Genet and its own 2025 medRxiv preprint. Before that study
 there were two de novo missense variants reported in individuals with autism, with no
 clinical information attached, which is why the authors say the gene-disease
 association could not previously be established.
+
+There is one earlier report naming the gene, which the 2026 authors do not mention. A
+2017 study of 192 consanguineous families with non-syndromic intellectual disability
+listed ABI2 among twenty-six novel candidate genes for autosomal recessive intellectual
+disability, on a loss-of-function allele. That is a different inheritance mode, a
+different allele type and a different presentation, and candidate-level rather than
+established, so it is cited in the entry graded as no evidence for the dominant claim
+and recorded in the knowledge gap rather than treated as a second disorder.
 
 The experimental literature is older and sits almost entirely on one 2004 mouse paper.
 Everything else the searches returned concerns the WAVE regulatory complex as
@@ -81,6 +100,16 @@ and the question is attached to the pathophysiology as a knowledge gap.
   WRC component Cyfip rescues the neuronal morphology defects in Drosophila. That
   rescue is the strongest published evidence that WRC output, not RAC1 itself, is
   what the neuronal phenotype depends on.
+- **PMID:28397838** - Harripaul et al. *Mapping autosomal recessive intellectual
+  disability: combined microarray and exome sequencing identifies 26 novel candidate
+  genes in 192 consanguineous families.* Mol Psychiatry 2017. Abstract only. Cited in
+  the entry's `genetic` section and its knowledge gap as the earliest report naming
+  ABI2 in intellectual disability, so that the entry does not read as the gene's first
+  appearance in the clinical literature. Graded as no evidence against the entry's own
+  claim: the allele is biallelic loss-of-function, the inheritance recessive, the
+  phenotype non-syndromic, and ABI2 one of twenty-six candidates. The same quote is
+  already cited in this knowledge base's
+  `Autosomal_Recessive_Non-Syndromic_Intellectual_Disability` entry.
 
 ## Found, not cited
 
