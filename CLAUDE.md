@@ -47,6 +47,10 @@ Claude Code skills are available in `.claude/skills/`:
   `coarse_binding_basis` on a phenotype bound to a coarse HPO term.
 - **entry-naming**: Use when choosing, reviewing, or changing an entry's `name`,
   including when creating an entry from a stub.
+- **go-process-curation**: Use when adding, reviewing, or removing a GO
+  biological process on a pathophysiology node, especially a cell death term
+  such as `GO:0006915`. A GO process names a program the disease runs, blocks
+  or hijacks; cells dying is an outcome and takes no process term.
 - **[comprehensively-curate-phenotypic-series](.claude/skills/comprehensively-curate-phenotypic-series/SKILL.md)**: Use when
   curating one dismech series (a subtyped entry or a series-like grouping) by
   name, or one OMIM phenotypic series by `OMIMPS:` id, e.g. one assigned by
