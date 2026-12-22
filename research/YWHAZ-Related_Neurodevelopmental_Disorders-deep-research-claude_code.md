@@ -111,12 +111,12 @@ clinical literature on the gene is three papers wide.
   phosphorylation. This is the paper the 2026 cohort cites for its five prior
   individuals and for several of the variants in its table.
 
-  **An earlier version of this file said it could not be located.** That was
-  wrong, and the reason is instructive: all seven queries above paired the gene
-  symbol with a clinical or pathway term, and this paper's abstract carries
-  none of them in the form searched. `Popov IK[au] AND (14-3-3 OR YWHAZ OR
-  cardiofaciocutaneous)` returned it as the second of two hits. Both cached
-  papers name the author, so the author was searchable all along.
+  **An earlier version of this file said it could not be located**, and a later
+  one blamed the query terms. Both were wrong. See the *Searches* section: its
+  title and abstract carry YWHAZ, BRAF, 14-3-3 and cardiofaciocutaneous, so
+  queries 3 and 4 should have returned it, and they were run for counts alone.
+  `Popov IK[au] AND (14-3-3 OR YWHAZ OR cardiofaciocutaneous)` found it on
+  review, as the second of two hits.
 
 ## Found, not cited
 
@@ -133,8 +133,9 @@ clinical literature on the gene is three papers wide.
 
 - **Table S1 and the Supplemental Note.** The per-subject clinical detail of the
   2026 cohort lives there, and neither is in the cached PMC text. So the entry makes
-  no per-patient claim beyond the counts quoted from the main text, and the
-  phenotypes carry no frequency bands.
+  no per-patient claim beyond the counts quoted from the main text. The two
+  phenotypes the paper counts directly within one group, seizures and hypotonia,
+  carry bands against that subtype; the rest carry none.
 - **ClinVar and DECIPHER.** The 2026 table already carries ACMG classifications,
   CADD, REVEL and AlphaMissense for all fifteen variants, which is what a structured
   `variants` block would need. Going to ClinVar directly would re-list the same
@@ -190,8 +191,8 @@ within one group be banded against that group: seizures at 9 of 10 and hypotonia
 covers a broader class than the bound term, as with behaviour anomalies at 8 of 8 and
 sleep disorders at 5 of 10, the row carries its subtype and no band, and its
 description gives the count and says what was counted. Congenital heart disease shows
-why the distinction matters: universal in one group as a listed feature without a
-count, and absent from the other.
+why the distinction matters: listed as a feature of one group, without a count, and
+stated to be absent from the other.
 
 Increased nuchal translucency is recorded with its caveat: the subject is a
 terminated fetus who carried a co-occurring de novo 843-kb chromosome 16
