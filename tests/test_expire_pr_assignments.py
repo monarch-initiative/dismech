@@ -297,18 +297,107 @@ def test_specific_pr_and_action_budget_bound_the_sweep(monkeypatch):
     assert any("Inspected 1;" in line for line in lines)
 
 
+@pytest.fixture(autouse=True)
+def no_retry_pause(monkeypatch):
+    monkeypatch.setattr(expiry.time, "sleep", lambda seconds: None)
+
+
+def gh_failure(stderr="secret body"):
+    return subprocess.CalledProcessError(4, ["gh", "secret"], stderr=stderr)
+
+
 @pytest.mark.parametrize("phase", ["read_snapshot", "gh"])
 def test_failed_lookup_or_write_reports_exit_code_without_secrets(monkeypatch, phase):
     writes = harness(monkeypatch, warned())
 
     def fail(*args, **kwargs):
-        raise subprocess.CalledProcessError(4, ["gh", "secret"], stderr="secret body")
+        raise gh_failure()
 
     monkeypatch.setattr(expiry, phase, fail)
     lines, errors = expiry.sweep("owner/repo", NOW)
+    # A sole PR that cannot be read is all of the sweep, so it still fails.
     assert errors == 1 and not writes
-    assert any("ERROR (CalledProcessError, exit code 4)" in line for line in lines)
+    assert any("(CalledProcessError, exit code 4)" in line for line in lines)
     assert "secret" not in "\n".join(lines)
+
+
+def many_prs(monkeypatch, failing, *, transient=False):
+    """Twenty-one assigned PRs, as in the failing run of #22541."""
+    base = warned()
+    prs = [base["pr"] | {"number": n} for n in range(1, 22)]
+    monkeypatch.setattr(expiry, "pages", lambda path: copy.deepcopy(prs))
+    calls = {}
+
+    def read(repo, number):
+        calls[number] = calls.get(number, 0) + 1
+        if number in failing and (not transient or calls[number] == 1):
+            raise gh_failure("gh: No server is currently available (HTTP 503)")
+        s = copy.deepcopy(base)
+        s["pr"]["number"] = number
+        return s
+
+    writes = []
+    monkeypatch.setattr(expiry, "read_snapshot", read)
+    monkeypatch.setattr(expiry, "gh", lambda *a, **k: writes.append(a))
+    return writes, calls
+
+
+def test_one_unreadable_pr_is_a_warning_and_the_rest_are_still_handled(
+    monkeypatch, capsys
+):
+    writes, calls = many_prs(monkeypatch, failing={2, 3})
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    assert expiry.main(["--repo", "o/r", "--dry-run", "--max-actions", "50"]) == 0
+    output = capsys.readouterr().out
+    assert (
+        "PR #2: WARNING: could not read activity "
+        "(CalledProcessError, exit code 4, HTTP 503); skipped until next sweep."
+    ) in output
+    assert "PR #21: WOULD UNASSIGN" in output
+    assert "warnings 2; errors 0" in output
+    assert "No server" not in output
+    assert calls[2] == 2  # retried once before giving up
+    assert not writes
+
+
+def test_a_transient_read_failure_is_retried_and_the_pr_handled(monkeypatch):
+    writes, calls = many_prs(monkeypatch, failing={5}, transient=True)
+    lines, errors = expiry.sweep("o/r", NOW, limit=50)
+    assert errors == 0 and calls[5] == 3  # failed, retried, then re-read to act
+    assert "PR #5: UNASSIGN" in "\n".join(lines)
+    assert len(writes) == 21
+
+
+def test_retries_are_bounded_per_sweep(monkeypatch):
+    budget = expiry.READ_RETRY_BUDGET
+    _, calls = many_prs(monkeypatch, failing=set(range(1, 22)))
+    expiry.sweep("o/r", NOW, limit=50)
+    assert sum(calls.values()) == 21 + budget
+
+
+@pytest.mark.parametrize("failing,failed", [(set(range(1, 12)), True), ({1, 2}, False)])
+def test_most_prs_unreadable_is_an_outage_and_fails_the_job(
+    monkeypatch, failing, failed
+):
+    many_prs(monkeypatch, failing)
+    lines, errors = expiry.sweep("o/r", NOW, limit=50)
+    assert (errors == 1) is failed
+    assert any("treating this as a GitHub outage" in line for line in lines) is failed
+
+
+def test_a_failed_write_is_still_an_error(monkeypatch):
+    many_prs(monkeypatch, failing=set())
+
+    def fail(*args, **kwargs):
+        if args[1] == "repos/o/r/issues/1/assignees":
+            raise gh_failure()
+
+    monkeypatch.setattr(expiry, "gh", fail)
+    lines, errors = expiry.sweep("o/r", NOW, limit=50)
+    assert errors == 1
+    assert (
+        "PR #1: ERROR (CalledProcessError, exit code 4); no action confirmed." in lines
+    )
 
 
 @pytest.mark.parametrize(
@@ -330,7 +419,7 @@ def test_expected_deferrals_leave_assignments_alone_and_job_successful(
     monkeypatch.setattr(expiry, "read_snapshot", defer)
     assert expiry.main(["--repo", "owner/repo", "--dry-run"]) == 0
     output = capsys.readouterr().out
-    assert reason in output and "deferred 1; errors 0" in output
+    assert reason in output and "deferred 1; warnings 0; errors 0" in output
     assert not writes
 
 

@@ -546,9 +546,15 @@ uv run python scripts/expire_pr_assignments.py --repo monarch-initiative/dismech
 ```
 
 The summary distinguishes assigned PRs found, PRs inspected, actions, deferrals,
-and errors. Changed or incomplete histories are reported as deferrals without
-failing the job. API and other unexpected failures fail the job; CLI errors
-include the exit code without exposing command arguments or response bodies.
+warnings and errors. Changed or incomplete histories are reported as deferrals
+without failing the job. A PR whose activity cannot be read, typically a
+transient GitHub 5xx on one endpoint, is read once more after a short pause and
+then reported as a warning and skipped until the next sweep; nothing is written
+for it (#22541). The job fails when a write fails, when the open-PR listing
+fails, or when reads fail for at least three PRs and more than half of those
+inspected, which looks like an outage rather than one bad response. CLI errors
+include the exit code and gh's HTTP status without exposing command arguments
+or response bodies.
 Releasing an assignment does not close or merge the PR or change reviews. It
 makes an otherwise eligible PR available for repair regardless of its author;
 the repair jobs' remaining lifecycle and branch-ownership guards still apply.
