@@ -88,7 +88,9 @@ linkml_meta = LinkMLMeta({'default_prefix': 'dismech',
                  'pathograph_node_class'],
      'license': 'BSD-3-Clause',
      'name': 'dismech',
-     'prefixes': {'CHEBI': {'prefix_prefix': 'CHEBI',
+     'prefixes': {'ARO': {'prefix_prefix': 'ARO',
+                          'prefix_reference': 'http://purl.obolibrary.org/obo/ARO_'},
+                  'CHEBI': {'prefix_prefix': 'CHEBI',
                             'prefix_reference': 'http://purl.obolibrary.org/obo/CHEBI_'},
                   'CIVIC_ASSERTION': {'prefix_prefix': 'CIVIC_ASSERTION',
                                       'prefix_reference': 'https://civicdb.org/links/assertions/'},
@@ -3720,6 +3722,38 @@ class DirectnessEnum(str, Enum):
     """
 
 
+class FullTextRequestReason(str, Enum):
+    """
+    What a full-text request needs the full text for.
+    """
+    VERIFY_SNIPPET_IN_CONTEXT = "VERIFY_SNIPPET_IN_CONTEXT"
+    """
+    Read the snippet in context, to confirm it says what the claim needs.
+    """
+    FIND_SUPPORT = "FIND_SUPPORT"
+    """
+    Find a quote that supports the claim, which the abstract lacks.
+    """
+    CHECK_FIGURES_TABLES = "CHECK_FIGURES_TABLES"
+    """
+    Check a figure or table that the claim rests on.
+    """
+
+
+class FullTextRequestStatus(str, Enum):
+    """
+    Where a full-text request stands. There is no RESOLVED: a request is resolved when its snippet validates against cached full text or a signed excerpt, which is worked out, not stored.
+    """
+    OPEN = "OPEN"
+    """
+    Waiting for someone with the full text.
+    """
+    UNOBTAINABLE = "UNOBTAINABLE"
+    """
+    No one can get the full text. Not retried.
+    """
+
+
 class QuoteRoleEnum(str, Enum):
     """
     Where the quoted sentence sits in the cited publication's own argument: a finding that publication produced, something it restates from elsewhere, or its synthesis of a literature it did not generate.
@@ -5158,6 +5192,13 @@ class FoodTerm(str):
     pass
 
 
+class AntibioticResistanceMechanismTerm(str):
+    """
+    A mechanism of antibiotic resistance from CARD's Antibiotic Resistance Ontology (ARO): how a bacterium escapes a drug, such as antibiotic inactivation (`ARO:0001004`), antibiotic target alteration (`ARO:0001001`), target replacement (`ARO:0001002`), target protection (`ARO:0001003`), antibiotic efflux (`ARO:0010000`) or reduced permeability to antibiotic (`ARO:3000244`).
+    """
+    pass
+
+
 class OrganismTerm(str):
     """
     A term representing an organism from NCBITaxon
@@ -5820,6 +5861,14 @@ class TreatmentEffectEnum(str, Enum):
     RESTORES = "RESTORES"
     """
     Restores normal function of a disrupted mechanism (e.g., gene therapy, enzyme replacement)
+    """
+    No_effect = "NO_EFFECT"
+    """
+    The treatment was given or tested for this mechanism or phenotype and did not improve it (e.g., anti-inflammatory drugs for the noninflammatory cartilage loss of progressive pseudorheumatoid arthropathy). A negative claim: the pathograph does not draw it as a treatment that works.
+    """
+    Exacerbates = "EXACERBATES"
+    """
+    The treatment worsens or adds to the mechanism or phenotype (e.g., beta blockade potentiating cocaine-induced coronary vasoconstriction). Includes a treatment given for one node that worsens another, which carries one link per node. A negative claim, distinct from MODULATES (no clear unidirectional effect) and from ACTIVATES (promotes a mechanism, as in restoring a deficient pathway).
     """
 
 
@@ -8272,7 +8321,7 @@ class GeneSetAssociation(ConfiguredBaseModel):
                        'ModelMechanismLink',
                        'BiomarkerReadout',
                        'PhenotypeReadout']} })
-    note: Optional[str] = Field(default=None, description="""Free-text curator note on the link (e.g. which arms overlap).""", json_schema_extra = { "linkml_meta": {'domain_of': ['GeneSetAssociation']} })
+    note: Optional[str] = Field(default=None, description="""Free-text curator note on the link (e.g. which arms overlap).""", json_schema_extra = { "linkml_meta": {'domain_of': ['GeneSetAssociation', 'FullTextRequest']} })
 
 
 class AssayDescriptor(Descriptor):
@@ -10325,6 +10374,111 @@ class FoodDescriptor(Descriptor):
     term: Optional[Term] = Field(default=None, description="""Optional FOODON or CHEBI dietary entity term reference""", json_schema_extra = { "linkml_meta": {'bindings': [{'binds_value_of': 'id',
                        'obligation_level': 'REQUIRED',
                        'range': 'FoodTerm'}],
+         'domain_of': ['Descriptor',
+                       'TermMapping',
+                       'ConditionDescriptor',
+                       'GOEnrichmentTerm'],
+         'recommended': True} })
+    modifier: Optional[ModifierEnum] = Field(default=None, description="""Directional, functional, or qualitative modifier for a descriptor (e.g., increased, decreased, abnormal, gain of function, loss of function). See ModifierEnum for the boundary between the quantitative INCREASED/DECREASED values and the GAIN_OF_FUNCTION/LOSS_OF_FUNCTION values.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ImagingFinding', 'DifferentiatingMechanism']} })
+    located_in: Optional[AnatomicalEntityDescriptor] = Field(default=None, description="""Anatomical location where this entity/process occurs or procedure is performed""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ImagingFinding']} })
+    laterality: Optional[LateralityEnum] = Field(default=None, description="""Laterality qualifier (left, right, or bilateral)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ImagingFinding']} })
+    spatial_extent: Optional[SpatialExtentEnum] = Field(default=None, description="""The spatial extent or distribution pattern applicable to this descriptor (e.g., focal, diffuse, extensive)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ImagingFinding']} })
+    onset: Optional[OnsetDescriptor] = Field(default=None, description="""Structured age of onset descriptor. Combines an HPO onset category with optional quantitative age data (mean, min, max in years) and free-text notes.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'PhenotypeContext']} })
+    temporality: Optional[TemporalityEnum] = Field(default=None, description="""Temporal qualifier for this descriptor (e.g., acute, chronic, recurrent)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor']} })
+    clinical_course: Optional[ClinicalCourseEnum] = Field(default=None, description="""Clinical course qualifier for this descriptor (e.g., progressive, stable)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor']} })
+    severity: Optional[Union[SeverityQualifierEnum, str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'SeverityQualifierEnum'}, {'range': 'string'}],
+         'domain_of': ['Descriptor',
+                       'PhenotypeContext',
+                       'ReferenceRangeBand',
+                       'Phenotype'],
+         'examples': [{'value': 'Severe'}]} })
+    qualifiers: Optional[list[Qualifier]] = Field(default=None, description="""List of predicate-value pairs for formal post-composition. Allows OWL-like expressivity with controlled predicates (e.g., RO relations) and values.""", json_schema_extra = { "linkml_meta": {'deprecated': 'Prefer explicit slots like located_in and laterality instead '
+                       'of generic qualifiers',
+         'domain_of': ['Descriptor']} })
+
+
+class AntibioticResistanceMechanismDescriptor(Descriptor):
+    """
+    A descriptor for a mechanism of antibiotic resistance, bindable to the mechanism branch of CARD's Antibiotic Resistance Ontology (ARO).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/monarch-initiative/dismech',
+         'slot_usage': {'term': {'bindings': [{'binds_value_of': 'id',
+                                               'obligation_level': 'REQUIRED',
+                                               'range': 'AntibioticResistanceMechanismTerm'}],
+                                 'description': 'Optional ARO resistance-mechanism '
+                                                'term reference',
+                                 'name': 'term'}}})
+
+    preferred_term: str = Field(default=..., description="""The preferred human-readable term for this descriptor. This may be more specific or nuanced than the linked ontology term label when the ontology does not fully capture the desired granularity. Note that postcomposition using the modifier slot may be appropriate for capturing the semantics of the preferred term.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ConditionDescriptor']} })
+    description: Optional[str] = Field(default=None, description="""A description of the descriptor. This may typically be redundant with the `term` object, but the description is more human-readable and may be used to communicate nuances not captured by the rigid standardization of the term object.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor',
+                       'DietaryModification',
+                       'GenomicRegion',
+                       'GeneticContext',
+                       'Dataset',
+                       'ExperimentalModel',
+                       'Experiment',
+                       'ExperimentalPerturbation',
+                       'ExperimentalReadout',
+                       'ExperimentalControl',
+                       'ExecutableProtocol',
+                       'ClinicalTrial',
+                       'ComputationalModel',
+                       'ModelVariable',
+                       'DifferentialDiagnosis',
+                       'Subtype',
+                       'CausalEdge',
+                       'TreatmentMechanismTarget',
+                       'EnvironmentalMechanismTarget',
+                       'ModelDivergence',
+                       'ModelMechanismLink',
+                       'BiomarkerReadout',
+                       'PhenotypeReadout',
+                       'SurrogateEndpointCollection',
+                       'GeneClassificationCollection',
+                       'ProteinStructure',
+                       'ExternalAssertion',
+                       'ProgressionInfo',
+                       'EpidemiologyInfo',
+                       'Pathophysiology',
+                       'Phenotype',
+                       'HistopathologyFinding',
+                       'ImagingFinding',
+                       'Environmental',
+                       'Disease',
+                       'Stage',
+                       'AgentLifeCycle',
+                       'AgentLifeCycleStage',
+                       'AnimalModel',
+                       'Treatment',
+                       'TreatmentEffectModifier',
+                       'DeliverySystem',
+                       'InfectiousAgent',
+                       'Transmission',
+                       'Assay',
+                       'Diagnosis',
+                       'Inheritance',
+                       'Variant',
+                       'VariantPopulationEffect',
+                       'FunctionalEffect',
+                       'Mechanism',
+                       'ModelingConsideration',
+                       'Definition',
+                       'CriteriaSet',
+                       'ConditionDescriptor',
+                       'GOEnrichment',
+                       'ComorbidityHypothesis',
+                       'UpstreamConditionHypothesis',
+                       'MechanisticHypothesis',
+                       'Grouping',
+                       'GroupingCriteria',
+                       'LogicalCriterion',
+                       'DifferentiatingMechanism',
+                       'ModuleCollection',
+                       'ModuleCollectionMember'],
+         'recommended': False} })
+    term: Optional[Term] = Field(default=None, description="""Optional ARO resistance-mechanism term reference""", json_schema_extra = { "linkml_meta": {'bindings': [{'binds_value_of': 'id',
+                       'obligation_level': 'REQUIRED',
+                       'range': 'AntibioticResistanceMechanismTerm'}],
          'domain_of': ['Descriptor',
                        'TermMapping',
                        'ConditionDescriptor',
@@ -13616,6 +13770,7 @@ class ClinicalTrial(ConfiguredBaseModel):
                       {'value': 'NOT_APPLICABLE'}],
          'recommended': True} })
     status: Optional[ClinicalTrialStatusEnum] = Field(default=None, description="""Recruitment or trial status. Enum-bound: use RECRUITING, NOT_RECRUITING, ACTIVE_NOT_RECRUITING, COMPLETED, ENROLLING_BY_INVITATION, SUSPENDED, TERMINATED, WITHDRAWN, or UNKNOWN, not the prose spellings (\"Completed\").""", json_schema_extra = { "linkml_meta": {'domain_of': ['ClinicalTrial',
+                       'FullTextRequest',
                        'AlgorithmValidationStatus',
                        'MechanisticHypothesis',
                        'Discussion'],
@@ -15219,13 +15374,47 @@ class EvidenceItem(ConfiguredBaseModel):
                                 'applied to manage associated complications.'}]} })
     images: Optional[list[str]] = Field(default=None, description="""Relative paths to image files (figures, charts, micrographs) sourced from deep-research artifacts that directly support this specific evidence claim. Paths are relative to the research/ directory and must correspond to an artifact file committed to the repository. Only include images that are directly relevant to the claim being evidenced — do not include images for general illustrative purposes.""", json_schema_extra = { "linkml_meta": {'domain_of': ['EvidenceItem'],
          'examples': [{'value': 'Feingold_Syndrome-deep-research-falcon_artifacts/image-1.png'}]} })
+    full_text_request: Optional[FullTextRequest] = Field(default=None, description="""Set when the claim needs someone with the full text to check it. See `just full-text-requests`.""", json_schema_extra = { "linkml_meta": {'domain_of': ['EvidenceItem']} })
+
+
+class FullTextRequest(ConfiguredBaseModel):
+    """
+    A request for someone with the full text to check this evidence. Only the request is stored. Whether the full text is available is never written here: it is worked out from the reference's entry in references_cache/ when pages render and when `just full-text-requests` runs. A request is resolved when its snippet validates against cached full text or a signed excerpt; that is worked out too, never stored, and the request is then removed.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/monarch-initiative/dismech'})
+
+    reason: FullTextRequestReason = Field(default=..., description="""What the full text is needed for.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FullTextRequest']} })
+    note: Optional[str] = Field(default=None, description="""What to look for, in a sentence.""", json_schema_extra = { "linkml_meta": {'domain_of': ['GeneSetAssociation', 'FullTextRequest']} })
+    requested_by: Optional[str] = Field(default=None, description="""GitHub login of the person, or harness name of the agent, who asked.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FullTextRequest']} })
+    claims_to_check: Optional[list[str]] = Field(default=None, description="""Specific claims the curator or agent with the full text should check against it, one per entry. Each is a target for an excerpt.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FullTextRequest'],
+         'examples': [{'value': 'Growth hormone deficiency affects about half of the '
+                                'children in the NCI cohort.'}]} })
+    status: Optional[FullTextRequestStatus] = Field(default=None, description="""OPEN, or UNOBTAINABLE once no one can get the full text, so it is not retried. Absent means OPEN.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ClinicalTrial',
+                       'FullTextRequest',
+                       'AlgorithmValidationStatus',
+                       'MechanisticHypothesis',
+                       'Discussion']} })
 
 
 class CausalEdge(ConfiguredBaseModel):
     """
     A reference to a downstream effect or consequence in a causal relationship
     """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/monarch-initiative/dismech',
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'comments': ['Every CausalEdge must carry at least one `evidence` item of its '
+                      'own (dismech#21833) -- not just the parent pathophysiology '
+                      "node's description or node-level evidence. This is NOT "
+                      'expressed as `minimum_cardinality: 1` here: a corpus scan found '
+                      'roughly half of all existing downstream edges cited nothing, '
+                      'across thousands of entries, and `linkml-validate` has no '
+                      'notion of a grandfathered record, so a hard cardinality minimum '
+                      'would fail schema validation on most existing disorder files '
+                      'regardless of what a PR touches. The rule is instead enforced '
+                      'as a ratchet by `scripts/check_causal_edge_evidence.py` (`just '
+                      'check-causal-edge-evidence`), which grandfathers the '
+                      'pre-existing backlog in '
+                      '`tests/causal_edge_evidence_baseline.txt` and fails only on a '
+                      'downstream edge not already in that file.'],
+         'from_schema': 'https://w3id.org/monarch-initiative/dismech',
          'slot_usage': {'causal_link_type': {'description': 'Encodes directness and '
                                                             'whether omitted '
                                                             'intermediates are known '
@@ -15233,7 +15422,11 @@ class CausalEdge(ConfiguredBaseModel):
                                              'name': 'causal_link_type'},
                         'evidence': {'description': 'Evidence that supports this '
                                                     'specific edge (not just the '
-                                                    'parent node-level claim)',
+                                                    'parent node-level claim). '
+                                                    'Required in practice -- see the '
+                                                    'class-level comment above for why '
+                                                    'this is enforced outside the '
+                                                    'schema.',
                                      'name': 'evidence'},
                         'hypothesis_groups': {'description': 'One or more hypothesis '
                                                              'IDs used to group edges '
@@ -15321,7 +15514,7 @@ class CausalEdge(ConfiguredBaseModel):
                        'DifferentiatingMechanism',
                        'ModuleCollection',
                        'ModuleCollectionMember']} })
-    evidence: Optional[list[EvidenceItem]] = Field(default=None, description="""Evidence that supports this specific edge (not just the parent node-level claim)""", json_schema_extra = { "linkml_meta": {'domain_of': ['PhenotypeContext',
+    evidence: Optional[list[EvidenceItem]] = Field(default=None, description="""Evidence that supports this specific edge (not just the parent node-level claim). Required in practice -- see the class-level comment above for why this is enforced outside the schema.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PhenotypeContext',
                        'Dataset',
                        'ExperimentalModel',
                        'Experiment',
@@ -15423,7 +15616,11 @@ class TreatmentMechanismTarget(ConfiguredBaseModel):
                        'ModelMechanismLink',
                        'BiomarkerReadout',
                        'PhenotypeReadout']} })
-    treatment_effect: Optional[TreatmentEffectEnum] = Field(default=None, description="""How the treatment affects the targeted mechanism""", json_schema_extra = { "linkml_meta": {'domain_of': ['TreatmentMechanismTarget']} })
+    treatment_effect: Optional[TreatmentEffectEnum] = Field(default=None, description="""How the treatment affects the targeted mechanism""", json_schema_extra = { "linkml_meta": {'comments': ['NO_EFFECT and EXACERBATES are negative claims and require link '
+                      'evidence (`just check-treatment-effects`); the pathograph gives '
+                      'each its own predicate so a failed or harmful treatment is not '
+                      'drawn as one that works.'],
+         'domain_of': ['TreatmentMechanismTarget']} })
     description: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor',
                        'DietaryModification',
                        'GenomicRegion',
@@ -19601,6 +19798,9 @@ class Pathophysiology(ConfiguredBaseModel):
          'examples': [{'value': '[{preferred_term: TNF-alpha Production}]'}]} })
     molecular_functions: Optional[list[MolecularFunctionDescriptor]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Pathophysiology', 'LogicalCriterion'],
          'examples': [{'value': '[{preferred_term: Kinase Activity}]'}]} })
+    resistance_mechanisms: Optional[list[AntibioticResistanceMechanismDescriptor]] = Field(default=None, description="""Mechanisms of antibiotic resistance that this node represents, bound to the mechanism branch of CARD's Antibiotic Resistance Ontology (ARO). Use on a node that models how bacteria escape an antibacterial drug, such as the acquired-resistance nodes of the antibacterial drug-mechanism modules. Name each mechanism the node's description covers, at the level the description states it; keep the node's GO process (usually `GO:0046677` response to antibiotic) in biological_processes.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Pathophysiology'],
+         'examples': [{'value': '[{preferred_term: antibiotic inactivation, term: {id: '
+                                'ARO:0001004, label: antibiotic inactivation}}]'}]} })
     locations: Optional[list[AnatomicalEntityDescriptor]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Subtype', 'Pathophysiology']} })
     examples: Optional[list[str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Pathophysiology',
                        'Genetic',
@@ -22731,7 +22931,7 @@ class AnimalModel(ConfiguredBaseModel):
          'examples': [{'value': '[{preferred_term: HLA-DQ2}, {preferred_term: INS}]'}]} })
     category: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Phenotype', 'Disease', 'AnimalModel'],
          'examples': [{'value': 'Hematologic'}]} })
-    alleles: Optional[list[str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['AnimalModel']} })
+    alleles: Optional[list[str]] = Field(default=None, description="""Allele symbols carried by the model, as free text (e.g. Alpl<tm1Jlm>). Superseded for new curation by `allele_terms`, which carries the model organism database identifier and is checked; this slot is kept so existing records stay valid.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnimalModel']} })
     description: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor',
                        'DietaryModification',
                        'GenomicRegion',
@@ -22814,6 +23014,9 @@ class AnimalModel(ConfiguredBaseModel):
                       'Applies to experimental (NAM), animal, and computational models '
                       'alike'],
          'domain_of': ['ExperimentalModel', 'ComputationalModel', 'AnimalModel']} })
+    allele_terms: Optional[list[AlleleDescriptor]] = Field(default=None, description="""Alleles carried by the animal model, each bound to its model organism database allele record: MGI allele, ZFIN allele (ZDB-ALT-...) or RGD allele. The label is the database's allele symbol in plain-text form, e.g. Kcnj10<tm1Lst>. `just check-model-alleles` checks the record type and label against cache/mod_models/alleles.csv, because MGI and RGD use one ID space for genes, alleles and genotypes. A line is identified by its alleles; the genotypes a database curates for it go in `model_mappings`.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnimalModel']} })
+    repository_stocks: Optional[list[str]] = Field(default=None, description="""Repository stock identifiers from which this animal model can be obtained, as listed in the International Mouse Strain Resource (IMSR), e.g. MMRRC:000209-UNC or JAX:017343. A stock is a distribution unit, not a genotype: it can carry more than one allele and be available live or cryopreserved. `just check-model-alleles` checks each stock against cache/mod_models/repository_stocks.csv and requires it to carry at least one of the model's `allele_terms`.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnimalModel']} })
+    model_mappings: Optional[list[AnimalModelMapping]] = Field(default=None, description="""The record for this same animal model in a model organism database: an MGI genotype, a ZFIN fish, or an RGD strain, i.e. the record the database attaches its own disease-model assertion to. One DisMech model can map to several records (a line studied as hemizygous males and heterozygous females is two MGI genotypes), so the slot is multivalued and each mapping says which way the granularity runs. See issue #15395.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnimalModel']} })
     evidence: Optional[list[EvidenceItem]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['PhenotypeContext',
                        'Dataset',
                        'ExperimentalModel',
@@ -22989,6 +23192,19 @@ class AnimalModel(ConfiguredBaseModel):
                        'Grouping',
                        'ModuleCollection'],
          'recommended': True} })
+
+    @field_validator('repository_stocks')
+    def pattern_repository_stocks(cls, v):
+        pattern=re.compile(r"^[A-Za-z][A-Za-z0-9]*:[A-Za-z0-9][A-Za-z0-9._-]*$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.match(element):
+                    err_msg = f"Invalid repository_stocks format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.match(v):
+            err_msg = f"Invalid repository_stocks format: {v}"
+            raise ValueError(err_msg)
+        return v
 
 
 class Treatment(ConfiguredBaseModel):
@@ -28994,6 +29210,7 @@ class AlgorithmValidationStatus(ConfiguredBaseModel):
                                    'required': True}}})
 
     status: AlgorithmValidationStatusEnum = Field(default=..., description="""Status or state of a clinical trial or other process""", json_schema_extra = { "linkml_meta": {'domain_of': ['ClinicalTrial',
+                       'FullTextRequest',
                        'AlgorithmValidationStatus',
                        'MechanisticHypothesis',
                        'Discussion'],
@@ -29979,6 +30196,299 @@ class OMIMPSMapping(TermMapping):
     mapping_predicate: str = Field(default=..., description="""Relationship between this disease and the mapped term (e.g., skos:exactMatch)""", json_schema_extra = { "linkml_meta": {'domain_of': ['TermMapping']} })
     mapping_source: Optional[str] = Field(default=None, description="""Source of the mapping (e.g., MONDO, ICD-10-CM, manual curation)""", json_schema_extra = { "linkml_meta": {'domain_of': ['TermMapping']} })
     mapping_justification: str = Field(default=..., description="""Brief rationale or justification for the mapping""", json_schema_extra = { "linkml_meta": {'domain_of': ['TermMapping']} })
+    consistency: Optional[list[MappingConsistency]] = Field(default=None, description="""Consistency assertions for this mapping against other sources""", json_schema_extra = { "linkml_meta": {'domain_of': ['TermMapping']} })
+    tracked_issues: Optional[list[TrackedIssue]] = Field(default=None, description="""Structured pointers to external tracker issues (e.g., GitHub ontology term requests, schema follow-ups) that provide curation provenance for this entry or nested object. Use this in preference to stashing issue URLs inside free-text `notes` fields so they can be validated, rendered, and queried consistently.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpointCollection',
+                       'GeneClassificationCollection',
+                       'Disease',
+                       'TermMapping']} })
+    notes: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['GeneticContext',
+                       'OnsetDescriptor',
+                       'PhenotypeContext',
+                       'Dataset',
+                       'ExperimentalModel',
+                       'Experiment',
+                       'ExperimentalPerturbation',
+                       'ExperimentalReadout',
+                       'ExperimentalControl',
+                       'ExecutableProtocol',
+                       'ClinicalTrial',
+                       'ComputationalModel',
+                       'ModelVariable',
+                       'DifferentialDiagnosis',
+                       'ReferenceRange',
+                       'SurrogateEndpoint',
+                       'SurrogateEndpointCollection',
+                       'GeneClassification',
+                       'GeneClassificationCollection',
+                       'ExternalAssertion',
+                       'TrackedIssue',
+                       'Prevalence',
+                       'GeneCaseFraction',
+                       'GeneDiseaseValidityAssertion',
+                       'ProgressionInfo',
+                       'ClinicalBurden',
+                       'EpidemiologyInfo',
+                       'Pathophysiology',
+                       'Phenotype',
+                       'Biochemical',
+                       'HistopathologyFinding',
+                       'ImagingFinding',
+                       'Genetic',
+                       'Environmental',
+                       'Disease',
+                       'Stage',
+                       'AgentLifeCycle',
+                       'AgentLifeCycleStage',
+                       'AnimalModel',
+                       'Treatment',
+                       'TreatmentEffectModifier',
+                       'DeliverySystem',
+                       'Transmission',
+                       'Diagnosis',
+                       'VariantPopulationEffect',
+                       'ClassificationAssignment',
+                       'Definition',
+                       'CriteriaSet',
+                       'TermMapping',
+                       'MappingConsistency',
+                       'ComorbidityAssociation',
+                       'AssociationSignal',
+                       'AssociationMetric',
+                       'AssociationStatistics',
+                       'MechanisticHypothesis',
+                       'Discussion',
+                       'Grouping',
+                       'GroupingCriteria',
+                       'GroupingMember',
+                       'DifferentiatingMechanism',
+                       'ModuleCollection',
+                       'ModuleCollectionMember'],
+         'examples': [{'value': 'Contagious stage where symptoms appear and the '
+                                'bacteria can be spread to others.'}]} })
+
+
+class ModelOrganismAlleleTerm(Term):
+    """
+    A Term whose id is a model organism database allele record: an MGI allele, a ZFIN allele (ZDB-ALT-...), or an RGD allele. MGI and RGD use one ID space for genes, alleles and genotypes, so the pattern cannot tell `MGI:1194504` (the Kcnj10 gene) from `MGI:2182467` (the Kcnj10<tm1Lst> allele); `just check-model-alleles` checks the record type against a committed cache instead.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/monarch-initiative/dismech',
+         'slot_usage': {'id': {'name': 'id',
+                               'pattern': '^(MGI:[0-9]+|ZFIN:ZDB-ALT-[0-9]{6}-[0-9]+|RGD:[0-9]+)$'}}})
+
+    id: str = Field(default=..., description="""Ontology term identifier (CURIE)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Term']} })
+    label: Optional[str] = Field(default=None, description="""Human-readable label for the ontology term""", json_schema_extra = { "linkml_meta": {'comments': ['This is automatically validated by the linkml-term-validator '
+                      'tool.'],
+         'domain_of': ['Term']} })
+
+    @field_validator('id')
+    def pattern_id(cls, v):
+        pattern=re.compile(r"^(MGI:[0-9]+|ZFIN:ZDB-ALT-[0-9]{6}-[0-9]+|RGD:[0-9]+)$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.match(element):
+                    err_msg = f"Invalid id format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.match(v):
+            err_msg = f"Invalid id format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+
+class AlleleDescriptor(Descriptor):
+    """
+    A descriptor for an allele carried by an animal model, bound to its model organism database allele record.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'comments': ['Read the identifier from the database (the MGI allele page, or '
+                      'the allele column of `just mmrrc-join` output, which is '
+                      'MGI-sourced via IMSR) in the same step it is written. '
+                      '`preferred_term` may be the name the paper uses (e.g. "Kir4.1 '
+                      'knockout"); `term.label` is the database symbol.'],
+         'from_schema': 'https://w3id.org/monarch-initiative/dismech',
+         'slot_usage': {'term': {'description': 'The allele record, with its label '
+                                                'normalized as `just '
+                                                'check-model-alleles` documents '
+                                                '(superscript markup reduced to angle '
+                                                'brackets).',
+                                 'name': 'term',
+                                 'range': 'ModelOrganismAlleleTerm'}}})
+
+    preferred_term: str = Field(default=..., description="""The preferred human-readable term for this descriptor. This may be more specific or nuanced than the linked ontology term label when the ontology does not fully capture the desired granularity. Note that postcomposition using the modifier slot may be appropriate for capturing the semantics of the preferred term.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ConditionDescriptor']} })
+    description: Optional[str] = Field(default=None, description="""A description of the descriptor. This may typically be redundant with the `term` object, but the description is more human-readable and may be used to communicate nuances not captured by the rigid standardization of the term object.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor',
+                       'DietaryModification',
+                       'GenomicRegion',
+                       'GeneticContext',
+                       'Dataset',
+                       'ExperimentalModel',
+                       'Experiment',
+                       'ExperimentalPerturbation',
+                       'ExperimentalReadout',
+                       'ExperimentalControl',
+                       'ExecutableProtocol',
+                       'ClinicalTrial',
+                       'ComputationalModel',
+                       'ModelVariable',
+                       'DifferentialDiagnosis',
+                       'Subtype',
+                       'CausalEdge',
+                       'TreatmentMechanismTarget',
+                       'EnvironmentalMechanismTarget',
+                       'ModelDivergence',
+                       'ModelMechanismLink',
+                       'BiomarkerReadout',
+                       'PhenotypeReadout',
+                       'SurrogateEndpointCollection',
+                       'GeneClassificationCollection',
+                       'ProteinStructure',
+                       'ExternalAssertion',
+                       'ProgressionInfo',
+                       'EpidemiologyInfo',
+                       'Pathophysiology',
+                       'Phenotype',
+                       'HistopathologyFinding',
+                       'ImagingFinding',
+                       'Environmental',
+                       'Disease',
+                       'Stage',
+                       'AgentLifeCycle',
+                       'AgentLifeCycleStage',
+                       'AnimalModel',
+                       'Treatment',
+                       'TreatmentEffectModifier',
+                       'DeliverySystem',
+                       'InfectiousAgent',
+                       'Transmission',
+                       'Assay',
+                       'Diagnosis',
+                       'Inheritance',
+                       'Variant',
+                       'VariantPopulationEffect',
+                       'FunctionalEffect',
+                       'Mechanism',
+                       'ModelingConsideration',
+                       'Definition',
+                       'CriteriaSet',
+                       'ConditionDescriptor',
+                       'GOEnrichment',
+                       'ComorbidityHypothesis',
+                       'UpstreamConditionHypothesis',
+                       'MechanisticHypothesis',
+                       'Grouping',
+                       'GroupingCriteria',
+                       'LogicalCriterion',
+                       'DifferentiatingMechanism',
+                       'ModuleCollection',
+                       'ModuleCollectionMember'],
+         'recommended': False} })
+    term: Optional[ModelOrganismAlleleTerm] = Field(default=None, description="""The allele record, with its label normalized as `just check-model-alleles` documents (superscript markup reduced to angle brackets).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor',
+                       'TermMapping',
+                       'ConditionDescriptor',
+                       'GOEnrichmentTerm'],
+         'recommended': True} })
+    modifier: Optional[ModifierEnum] = Field(default=None, description="""Directional, functional, or qualitative modifier for a descriptor (e.g., increased, decreased, abnormal, gain of function, loss of function). See ModifierEnum for the boundary between the quantitative INCREASED/DECREASED values and the GAIN_OF_FUNCTION/LOSS_OF_FUNCTION values.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ImagingFinding', 'DifferentiatingMechanism']} })
+    located_in: Optional[AnatomicalEntityDescriptor] = Field(default=None, description="""Anatomical location where this entity/process occurs or procedure is performed""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ImagingFinding']} })
+    laterality: Optional[LateralityEnum] = Field(default=None, description="""Laterality qualifier (left, right, or bilateral)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ImagingFinding']} })
+    spatial_extent: Optional[SpatialExtentEnum] = Field(default=None, description="""The spatial extent or distribution pattern applicable to this descriptor (e.g., focal, diffuse, extensive)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ImagingFinding']} })
+    onset: Optional[OnsetDescriptor] = Field(default=None, description="""Structured age of onset descriptor. Combines an HPO onset category with optional quantitative age data (mean, min, max in years) and free-text notes.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'PhenotypeContext']} })
+    temporality: Optional[TemporalityEnum] = Field(default=None, description="""Temporal qualifier for this descriptor (e.g., acute, chronic, recurrent)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor']} })
+    clinical_course: Optional[ClinicalCourseEnum] = Field(default=None, description="""Clinical course qualifier for this descriptor (e.g., progressive, stable)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor']} })
+    severity: Optional[Union[SeverityQualifierEnum, str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'SeverityQualifierEnum'}, {'range': 'string'}],
+         'domain_of': ['Descriptor',
+                       'PhenotypeContext',
+                       'ReferenceRangeBand',
+                       'Phenotype'],
+         'examples': [{'value': 'Severe'}]} })
+    qualifiers: Optional[list[Qualifier]] = Field(default=None, description="""List of predicate-value pairs for formal post-composition. Allows OWL-like expressivity with controlled predicates (e.g., RO relations) and values.""", json_schema_extra = { "linkml_meta": {'deprecated': 'Prefer explicit slots like located_in and laterality instead '
+                       'of generic qualifiers',
+         'domain_of': ['Descriptor']} })
+
+
+class ModelOrganismGenotypeTerm(Term):
+    """
+    A Term whose id is a model organism database record for a whole-organism model: an MGI genotype, a ZFIN fish (ZDB-FISH-...), or an RGD strain. These are the records the Alliance of Genome Resources calls affected genomic models. MGI and RGD use one ID space for genes and for genotypes/strains, so the pattern cannot tell `MGI:1097716` (the Arx gene) from `MGI:3844352` (an Arx genotype); `just check-model-mappings` checks the record type against a committed cache instead.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/monarch-initiative/dismech',
+         'slot_usage': {'id': {'name': 'id',
+                               'pattern': '^(MGI:[0-9]+|ZFIN:ZDB-FISH-[0-9]{6}-[0-9]+|RGD:[0-9]+)$'}}})
+
+    id: str = Field(default=..., description="""Ontology term identifier (CURIE)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Term']} })
+    label: Optional[str] = Field(default=None, description="""Human-readable label for the ontology term""", json_schema_extra = { "linkml_meta": {'comments': ['This is automatically validated by the linkml-term-validator '
+                      'tool.'],
+         'domain_of': ['Term']} })
+
+    @field_validator('id')
+    def pattern_id(cls, v):
+        pattern=re.compile(r"^(MGI:[0-9]+|ZFIN:ZDB-FISH-[0-9]{6}-[0-9]+|RGD:[0-9]+)$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.match(element):
+                    err_msg = f"Invalid id format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.match(v):
+            err_msg = f"Invalid id format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+
+class AnimalModelMapping(TermMapping):
+    """
+    A curated link from a DisMech animal model to the record for the same model, or a narrower or related one, in a model organism database.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'comments': ['mapping_predicate is skos:exactMatch when the DisMech model is '
+                      'that genotype (same alleles, same zygosity); skos:narrowMatch '
+                      'when the database record is one genotype of a broader DisMech '
+                      'model (a line reported for both sexes, or across zygosities); '
+                      'skos:broadMatch when the DisMech model is the narrower one; '
+                      'skos:relatedMatch when the two share gene and disease but '
+                      'differ in allele or zygosity and the curator still judges the '
+                      'link useful. closeMatch is not used.',
+                      "Confirm a mapping by reading the database's allele and genotype "
+                      'record against the DisMech model and its evidence. A candidate '
+                      'pair from monarch-animal-models is a lead, not a mapping: it '
+                      'pairs records by shared gene and disease, which also pairs '
+                      'different alleles.'],
+         'from_schema': 'https://w3id.org/monarch-initiative/dismech',
+         'slot_usage': {'mapping_justification': {'description': 'What was compared '
+                                                                 'and found to agree '
+                                                                 'or differ: allele, '
+                                                                 'zygosity, sex, '
+                                                                 'conditional driver, '
+                                                                 'and the shared paper '
+                                                                 'where there is one.',
+                                                  'name': 'mapping_justification',
+                                                  'required': True},
+                        'mapping_predicate': {'description': 'skos:exactMatch, '
+                                                             'skos:narrowMatch, '
+                                                             'skos:broadMatch or '
+                                                             'skos:relatedMatch, read '
+                                                             'as "<this DisMech model> '
+                                                             '<predicate> <the '
+                                                             'database record>".',
+                                              'name': 'mapping_predicate'},
+                        'mapping_source': {'description': 'What establishes the '
+                                                          'correspondence: the '
+                                                          'publication both records '
+                                                          'cite (PMID:...), or the '
+                                                          'database allele record '
+                                                          'whose description names the '
+                                                          'same variant (e.g. '
+                                                          'MGI:7867540).',
+                                           'name': 'mapping_source'},
+                        'term': {'description': 'The database record, with its label '
+                                                'normalized as `just '
+                                                'check-model-mappings` documents '
+                                                '(markup reduced to angle brackets, '
+                                                'the background strain dropped).',
+                                 'name': 'term',
+                                 'range': 'ModelOrganismGenotypeTerm'}}})
+
+    term: ModelOrganismGenotypeTerm = Field(default=..., description="""The database record, with its label normalized as `just check-model-mappings` documents (markup reduced to angle brackets, the background strain dropped).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor',
+                       'TermMapping',
+                       'ConditionDescriptor',
+                       'GOEnrichmentTerm'],
+         'recommended': True} })
+    mapping_predicate: str = Field(default=..., description="""skos:exactMatch, skos:narrowMatch, skos:broadMatch or skos:relatedMatch, read as \"<this DisMech model> <predicate> <the database record>\".""", json_schema_extra = { "linkml_meta": {'domain_of': ['TermMapping']} })
+    mapping_source: Optional[str] = Field(default=None, description="""What establishes the correspondence: the publication both records cite (PMID:...), or the database allele record whose description names the same variant (e.g. MGI:7867540).""", json_schema_extra = { "linkml_meta": {'domain_of': ['TermMapping']} })
+    mapping_justification: str = Field(default=..., description="""What was compared and found to agree or differ: allele, zygosity, sex, conditional driver, and the shared paper where there is one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TermMapping']} })
     consistency: Optional[list[MappingConsistency]] = Field(default=None, description="""Consistency assertions for this mapping against other sources""", json_schema_extra = { "linkml_meta": {'domain_of': ['TermMapping']} })
     tracked_issues: Optional[list[TrackedIssue]] = Field(default=None, description="""Structured pointers to external tracker issues (e.g., GitHub ontology term requests, schema follow-ups) that provide curation provenance for this entry or nested object. Use this in preference to stashing issue URLs inside free-text `notes` fields so they can be validated, rendered, and queried consistently.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SurrogateEndpointCollection',
                        'GeneClassificationCollection',
@@ -31216,6 +31726,7 @@ class MechanisticHypothesis(ConfiguredBaseModel):
     hypothesis_group_id: str = Field(default=..., description="""Stable identifier for a disease-level mechanistic hypothesis grouping""", json_schema_extra = { "linkml_meta": {'domain_of': ['MechanisticHypothesis']} })
     hypothesis_label: Optional[str] = Field(default=None, description="""Human-readable label/title for a mechanistic hypothesis""", json_schema_extra = { "linkml_meta": {'domain_of': ['MechanisticHypothesis']} })
     status: Optional[MechanisticHypothesisStatusEnum] = Field(default=None, description="""Status or state of a clinical trial or other process""", json_schema_extra = { "linkml_meta": {'domain_of': ['ClinicalTrial',
+                       'FullTextRequest',
                        'AlgorithmValidationStatus',
                        'MechanisticHypothesis',
                        'Discussion'],
@@ -31435,6 +31946,7 @@ class Discussion(ConfiguredBaseModel):
     prompt: str = Field(default=..., description="""The unresolved question, controversy, or todo articulated by a Discussion""", json_schema_extra = { "linkml_meta": {'domain_of': ['Discussion']} })
     kind: Optional[DiscussionKindEnum] = Field(default=None, description="""Categorical type of a Discussion (narrowed via slot_usage to DiscussionKindEnum)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Discussion']} })
     status: Optional[DiscussionStatusEnum] = Field(default=None, description="""Status or state of a clinical trial or other process""", json_schema_extra = { "linkml_meta": {'domain_of': ['ClinicalTrial',
+                       'FullTextRequest',
                        'AlgorithmValidationStatus',
                        'MechanisticHypothesis',
                        'Discussion'],
@@ -33233,6 +33745,7 @@ MHCDescriptor.model_rebuild()
 ExposureDescriptor.model_rebuild()
 EnvironmentDescriptor.model_rebuild()
 FoodDescriptor.model_rebuild()
+AntibioticResistanceMechanismDescriptor.model_rebuild()
 OrganismDescriptor.model_rebuild()
 HostDescriptor.model_rebuild()
 AgentSubtypeDescriptor.model_rebuild()
@@ -33257,6 +33770,7 @@ DifferentialDiagnosis.model_rebuild()
 Subtype.model_rebuild()
 AgentSubtype.model_rebuild()
 EvidenceItem.model_rebuild()
+FullTextRequest.model_rebuild()
 CausalEdge.model_rebuild()
 TreatmentMechanismTarget.model_rebuild()
 EnvironmentalMechanismTarget.model_rebuild()
@@ -33339,6 +33853,10 @@ ICD11FMapping.model_rebuild()
 MondoMapping.model_rebuild()
 NCITMapping.model_rebuild()
 OMIMPSMapping.model_rebuild()
+ModelOrganismAlleleTerm.model_rebuild()
+AlleleDescriptor.model_rebuild()
+ModelOrganismGenotypeTerm.model_rebuild()
+AnimalModelMapping.model_rebuild()
 MappingConsistency.model_rebuild()
 DiseaseMappings.model_rebuild()
 ConditionDescriptor.model_rebuild()
