@@ -14,7 +14,9 @@ synonyms:
 searched_on: '2026-12-22'
 databases:
 - PubMed
-records_found: 37
+records_hits: 236
+records_retrieved: 33
+records_found: 33
 records_cited: 4
 citation_count: 4
 ---
@@ -35,9 +37,11 @@ entry, where MPAN had been a `has_subtypes` stub with no `curated_in` target.
 | 3 | `C19orf12[tiab] AND (mislocalization[tiab] OR localization[tiab] OR function[tiab])` | 30 |
 | 4 | `SPG43[tiab] OR "spastic paraplegia 43"[tiab]` | 7 |
 
-Thirty-seven distinct records were retrieved after removing overlaps, and twelve were
-assessed by title and abstract. PMC availability was checked before any was considered
-for citation.
+The four queries matched 236 records in total. PubMed was asked for the top-ranked
+twelve of each (seven for the fourth, which had only seven), giving 43 rows and 33
+distinct records after overlaps, and those 33 are what the screening below covers. The
+remainder of the 236, mostly the long tail of queries 1 and 2, was not screened. PMC
+availability was checked before any record was considered for citation.
 
 ## What the sweep found
 
@@ -68,7 +72,8 @@ against the node's own claim, and the question is attached as a knowledge gap.
 - **PMID:43010030** - Sorensen et al. *Mitochondrial membrane protein-associated
   neurodegeneration (MPAN) in Denmark - prevalence, clinical features and molecular
   background.* Orphanet J Rare Dis 2026. PMC full text. The nationwide cohort: four
-  patients, two sibling pairs' worth of genotypes, a national prevalence of
+  patients from three families, one sibling pair and two unrelated probands, a
+  national prevalence of
   1/1,500,000, the p.Ala63Pro versus p.Thr11Met contrast, the mis-localization
   hypothesis, the iron-as-epiphenomenon argument and the proposal to treat
   C19orf12 disease as a spectrum rather than as an NBIA.
