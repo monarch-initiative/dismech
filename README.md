@@ -259,6 +259,7 @@ they prioritize relevant papers, summaries, snippets, and metadata such as PMID/
 
 Best for quick contributions — no local setup required.
 
+0. Get push access to the DisMech repo and link your Github account to your Claude account.
 1. Go to **[claude.ai/code](https://claude.ai/code)**
 2. Open the `monarch-initiative/dismech` repository
 3. **Set up an environment** with the following settings:
