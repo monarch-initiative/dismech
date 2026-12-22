@@ -64,8 +64,16 @@ unlike glycine-affecting and truncating variants, and that this explains its mil
 phenotype. Their reference for the SPG43 phenotype is Landouré 2013, and that paper
 reports the opposite on this point: heterologous expression of the SPG43 and NBIA
 variants "resulted in similar alterations in the subcellular distribution of C19orf12".
-The hypothesis and the counter-evidence are both recorded, the second graded REFUTE
-against the node's own claim, and the question is attached as a knowledge gap.
+The 2026 transport study, which the sweep also cites, goes further: it re-expressed the
+patient allele itself in knockout cells and found that "the HSP pathogenic mutants G58R
+and A63P, which were diffusely distributed in the cytosol, failed to rescue the
+phenotype". So two experiments thirteen years apart, one on heterologous expression and
+one on the patient allele in knockout cells, both contradict the premise the hypothesis
+turns on. The 2013 paper also offers two accounts that do not depend on the protein at
+all, different genetic or environmental modifiers elsewhere in the genome, or chance.
+The hypothesis, both pieces of counter-evidence and the alternatives are all recorded,
+the counter-evidence graded REFUTE against the node's own claim, and the question is
+attached as a knowledge gap.
 
 ## Cited
 
@@ -80,7 +88,9 @@ against the node's own claim, and the question is attached as a knowledge gap.
 - **PMID:43009488** - *ER-mitochondria contacts orchestrate mitochondrial transport
   via C19orf12.* Cell Discov 2026. PMC full text. What the protein does: an
   ER-anchored scaffold linking ER-mitochondria contact sites to Kinesin-1 loading
-  through Miro1 and Kif5b, with a mouse recapitulating HSP features on its loss.
+  through Miro1 and Kif5b, with a mouse recapitulating HSP features on its loss. Also
+  the only variant-level functional work: p.Ala63Pro re-expressed in knockout cells is
+  diffusely cytosolic and fails to rescue mitochondrial distribution.
 - **PMID:41937575** - *Phase separation of C19orf12 regulates BNIP3 protein quality
   control and maintains neuronal...* Autophagy 2026. Abstract only. The second
   mechanism: BNIP3 turnover by phase separation, and a rodent model reproducing iron
