@@ -159,18 +159,33 @@ def test_empty_anchor_criterion_is_not_advised_on():
     assert ev.anchor_exact_result is None
 
 
-def test_negated_leaf_is_not_advised_on():
-    """Under `negated`, a stem match already yields NOT_SATISFIED."""
-    negated = dict(LEAF_MOTILE, negated=True)
-    index = {
+@pytest.mark.parametrize(
+    "logic",
+    [dict(LEAF_MOTILE, negated=True), {"operator": "NOT", "operands": [LEAF_MOTILE]}],
+    ids=["negated", "NOT"],
+)
+def test_exclusion_at_another_node_reports_the_verdict_it_would_get(logic):
+    """Excluding one node rejects a member at any node of the module.
+
+    The verdict stays on the stem, as for a positive leaf, but the member fails
+    only because the node was ignored, so both ways to negate must say so.
+    """
+    elsewhere = {
         "D": _facts(
             "D", "ciliopathy_dysfunction#Basal Body and Transition Zone Dysfunction"
         )
     }
-    (ev,) = evaluate_grouping(_grouping(negated), index)
+    (ev,) = evaluate_grouping(_grouping(logic), elsewhere)
+    assert ev.result is Satisfaction.NOT_SATISFIED
+    assert ev.anchor_misses == ["ciliopathy_dysfunction#Motile Cilia Beat Dysfunction"]
+    assert ev.anchor_exact_result is Satisfaction.SATISFIED
 
+    # At the excluded node itself the rejection is right, and nothing is reported.
+    there = {"D": _facts("D", "ciliopathy_dysfunction#Motile Cilia Beat Dysfunction")}
+    (ev,) = evaluate_grouping(_grouping(logic), there)
     assert ev.result is Satisfaction.NOT_SATISFIED
     assert ev.anchor_misses == []
+    assert ev.anchor_exact_result is None
 
 
 def test_whitespace_and_empty_anchor_normalize():

@@ -6,32 +6,36 @@ writes the input and compares the output with `groupings.py`.
 
     input      LISTED (SEMANTICS CRITERION)*
     LISTED     1 if the disease is a member, else 0
-    CRITERION  S, N or U, the leaf's verdict, with ! in front if the leaf is negated;
+    CRITERION  LEAF, with ! in front if it is negated;
                or AND:n, OR:n or NOT:n, followed by n criteria
+    LEAF       S, N or U, its verdict;
+               BANDS:bound:ranks for `bandsLeaf`, where - is a record with no band;
+               or MODULE, NODE or MISS:ref:refs for `moduleLeaf`, `nodeLeaf` or `Miss`
     output     if the disease is a member, the verdict of each block that audits members;
-               then contradicted and candidate as 0 or 1
+               then contradicted, candidate and conflict as 0 or 1
 -/
 
 open GroupingLogic
 
+def verdict (t : String) : Option Verdict := do
+  let items (s : String) := (s.splitOn ",").filter (· ≠ "")
+  let ref (s : String) : Option Ref := do
+    let [m, n] := s.splitOn "#" | none
+    return ⟨m, n⟩
+  match t.splitOn ":" with
+  | ["S"] => return .sat
+  | ["N"] => return .unsat
+  | ["U"] => return .unknown
+  | ["BANDS", bound, ranks] => return bandsLeaf (← bound.toNat?) ((items ranks).map String.toNat?)
+  | ["MODULE", r, entry] => return moduleLeaf (← (items entry).mapM ref) (← ref r)
+  | ["NODE", r, entry] => return nodeLeaf (← (items entry).mapM ref) (← ref r)
+  | ["MISS", r, entry] => return if Miss (← (items entry).mapM ref) (← ref r) then .sat else .unsat
+  | _ => none
+
 partial def criterion : List String → Option (Criterion Verdict × List String)
   | [] => none
-  | t :: ts =>
-    let leaf v n := some (.leaf v n, ts)
-    match t with
-    | "S" => leaf .sat false
-    | "N" => leaf .unsat false
-    | "U" => leaf .unknown false
-    | "!S" => leaf .sat true
-    | "!N" => leaf .unsat true
-    | "!U" => leaf .unknown true
-    | _ => do
-      let [op, n] := t.splitOn ":" | none
-      let op ← match op with
-        | "AND" => some Op.and
-        | "OR" => some Op.or
-        | "NOT" => some Op.not
-        | _ => none
+  | t :: ts => do
+    let branch (op : Op) (n : String) : Option (Criterion Verdict × List String) := do
       let mut operands := #[]
       let mut rest := ts
       for _ in [0:← n.toNat?] do
@@ -39,6 +43,13 @@ partial def criterion : List String → Option (Criterion Verdict × List String
         operands := operands.push c
         rest := ts
       return (.branch op operands.toList, rest)
+    match t.splitOn ":" with
+    | ["AND", n] => branch .and n
+    | ["OR", n] => branch .or n
+    | ["NOT", n] => branch .not n
+    | _ =>
+      let negated := t.startsWith "!"
+      return (.leaf (← verdict (if negated then (t.drop 1).toString else t)) negated, ts)
 
 partial def blocks : List String → Option (List (Block Verdict))
   | [] => some []
@@ -61,8 +72,8 @@ def answer (line : String) : Option String := do
   let audited := if listed = "1" then bs.filter (·.semantics.audits) else []
   let verdicts := audited.map (letter <| ·.logic.eval id)
   let bit (b : Bool) := if b then "1" else "0"
-  return " ".intercalate
-    (verdicts ++ [bit (decide (Contradicted leaf bs M ())), bit (decide (Candidate leaf bs M ()))])
+  return " ".intercalate (verdicts ++ [bit (decide (Contradicted leaf bs M ())),
+    bit (decide (Candidate leaf bs M ())), bit (decide (Conflict leaf bs ()))])
 
 partial def main : IO UInt32 := do
   let stdin ← IO.getStdin

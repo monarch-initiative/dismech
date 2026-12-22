@@ -86,8 +86,7 @@ end Verdict
 /-- `LogicalCriterionOperatorEnum` -/
 inductive Op | and | or | not
 
-/-- A `LogicalCriterion`. A branch has no `negated` field because `_eval_node` never reads one,
-although the schema accepts it there. -/
+/-- A `LogicalCriterion`. A branch has no `negated` field: `lint_criterion` rejects one. -/
 inductive Criterion (α : Type) where
   | leaf (atom : α) (negated : Bool)
   | branch (op : Op) (operands : List (Criterion α))
@@ -114,6 +113,11 @@ def Holds (p : α → Prop) : Criterion α → Prop
 def Linted : Criterion α → Prop
   | .leaf _ _ => True
   | .branch _ cs => cs ≠ [] ∧ ∀ c ∈ cs, Linted c
+
+/-- `P` holds of every leaf, negated or not. -/
+def Each (P : α → Prop) : Criterion α → Prop
+  | .leaf a _ => P a
+  | .branch _ cs => ∀ c ∈ cs, Each P c
 
 /-- No NOT branch and no negated leaf. -/
 def Positive : Criterion α → Prop
@@ -147,6 +151,16 @@ theorem eval_known (h : ∀ a, leaf a ≠ .unknown) :
     · simpa [eval] using Verdict.any_known hc.1 ih
     · simpa [eval, Verdict.negate_eq_unknown] using Verdict.all_known hc.1 ih
 
+/-- Leaves that agree give the same verdict. -/
+theorem eval_congr {P : α → Prop} (h : ∀ a, P a → leaf a = leaf' a) :
+    ∀ c : Criterion α, c.Each P → c.eval leaf = c.eval leaf'
+  | .leaf a _, hc => by simp only [Each] at hc; simp [eval, h a hc]
+  | .branch op cs, hc => by
+    simp only [Each] at hc
+    have ih : cs.map (eval leaf) = cs.map (eval leaf') :=
+      List.map_congr_left fun c hm => eval_congr h c (hc c hm)
+    cases op <;> simp only [eval, ih]
+
 /-- **Without negation, better leaves never give a worse verdict.** -/
 theorem eval_mono (h : ∀ a, leaf a ≤ leaf' a) :
     ∀ c : Criterion α, c.Positive → c.eval leaf ≤ c.eval leaf'
@@ -162,10 +176,10 @@ theorem eval_mono (h : ∀ a, leaf a ≤ leaf' a) :
 
 end Criterion
 
-/-! ## 2. Ontology-term leaves
+/-! ## 2. Evaluating a leaf
 
-`le a t` means that `a` is `t` or a descendant of it, and `entry` is what a disease entry
-records. A leaf is about the entry, not the disease: silence counts as "no". -/
+`entry` is what a disease entry records. A leaf is about the entry, not the disease: silence
+counts as "no". For ontology terms, `le a t` means that `a` is `t` or a descendant of it. -/
 
 section Terms
 variable {T : Type} {le : T → T → Prop} {closure : T → Option (List T)}
@@ -214,15 +228,63 @@ theorem silence_satisfies_negation {t : T} {below : List T} (h : closure t = som
 
 end Terms
 
+/-- One matching phenotype record against `min_frequency`. A band is its rank, 0 being the most
+frequent, and `none` is a record that gives no band. -/
+def bandVerdict (bound : Nat) : Option Nat → Verdict
+  | none => .unknown
+  | some r => if r ≤ bound then .sat else .unsat
+
+/-- The HAS_PHENOTYPE case of `_eval_leaf` with a `min_frequency`, given the band of each matching
+record. -/
+def bandsLeaf (bound : Nat) (bands : List (Option Nat)) : Verdict :=
+  if bands = [] then .unsat else .any (bands.map (bandVerdict bound))
+
+/-- **A record without a band leaves the answer open** unless another is frequent enough. -/
+theorem bandsLeaf_sound {β : Type} {actual : β → Nat} {band : β → Option Nat}
+    (h : ∀ x r, band x = some r → actual x = r) (bound : Nat) (xs : List β) :
+    (bandsLeaf bound (xs.map band)).Claims (∃ x ∈ xs, actual x ≤ bound) := by
+  have each : ∀ x ∈ xs, (bandVerdict bound (band x)).Claims (actual x ≤ bound) := by
+    intro x _
+    cases hb : band x with
+    | none => simp [bandVerdict, Verdict.Claims]
+    | some r => simp [bandVerdict, Verdict.Claims, h x r hb]
+  cases xs with
+  | nil => simp [bandsLeaf, Verdict.Claims]
+  | cons x xs => simpa [bandsLeaf, Function.comp_def] using Verdict.Claims.any each
+
+/-- A `module#Node` reference. A criterion that names no node has none to ignore. -/
+structure Ref where
+  module : String
+  node : String
+  deriving DecidableEq
+
+/-- The CONFORMS_TO_MODULE case of `_eval_leaf`: only the module is compared. -/
+def moduleLeaf (entry : List Ref) (r : Ref) : Verdict :=
+  if ∃ e ∈ entry, e.module = r.module then .sat else .unsat
+
+/-- The same with `anchor_exact`: the node is compared as well. -/
+def nodeLeaf (entry : List Ref) (r : Ref) : Verdict := if r ∈ entry then .sat else .unsat
+
+/-- `leaf_anchor_miss`: the entry conforms to the module, but not at the node. -/
+abbrev Miss (entry : List Ref) (r : Ref) : Prop := (∃ e ∈ entry, e.module = r.module) ∧ r ∉ entry
+
+/-- **No verdict turns on an ignored node unless a miss is reported.** -/
+theorem same_without_miss (entry : List Ref) (c : Criterion Ref)
+    (h : c.Each fun r => ¬ Miss entry r) :
+    c.eval (moduleLeaf entry) = c.eval (nodeLeaf entry) := by
+  refine c.eval_congr (fun r hr => ?_) h
+  have : r ∈ entry → ∃ e ∈ entry, e.module = r.module := fun hm => ⟨r, hm, rfl⟩
+  unfold moduleLeaf nodeLeaf; grind
+
 /-! ## 3. Necessary and sufficient criteria -/
 
 /-- `criteria_semantics` -/
 inductive Semantics | necessary | sufficient | necessaryAndSufficient
   deriving DecidableEq
 
-/-- Member ⇒ criteria. `evaluate_grouping` reads these blocks. -/
+/-- Member ⇒ criteria. -/
 def Semantics.audits (s : Semantics) : Bool := s ≠ .sufficient
-/-- Criteria ⇒ member. `find_candidate_members` reads these blocks. -/
+/-- Criteria ⇒ member. -/
 def Semantics.classifies (s : Semantics) : Bool := s ≠ .necessary
 
 /-- One entry of `membership_criteria`. -/
@@ -244,15 +306,17 @@ def Respects : Prop := ∀ b ∈ blocks,
   (b.semantics.audits → ∀ d, M d → b.logic.Holds (facts d)) ∧
   (b.semantics.classifies → ∀ d, b.logic.Holds (facts d) → M d)
 
-/-- `evaluate_grouping` returns NOT_SATISFIED for the listed disease `d`. -/
-def Contradicted : Prop := M d ∧ ∃ b ∈ blocks, b.semantics.audits ∧ b.logic.eval (leaf d) = .unsat
-/-- `find_candidate_members` returns `d`. -/
-def Candidate : Prop := ¬ M d ∧ ∃ b ∈ blocks, b.semantics.classifies ∧ b.logic.eval (leaf d) = .sat
+/-- Some block makes `d` a member. -/
+abbrev Accepted : Prop := ∃ b ∈ blocks, b.semantics.classifies ∧ b.logic.eval (leaf d) = .sat
+/-- Some block rules `d` out. -/
+abbrev Rejected : Prop := ∃ b ∈ blocks, b.semantics.audits ∧ b.logic.eval (leaf d) = .unsat
 
-instance [DecidablePred M] : Decidable (Contradicted leaf blocks M d) :=
-  inferInstanceAs (Decidable (_ ∧ _))
-instance [DecidablePred M] : Decidable (Candidate leaf blocks M d) :=
-  inferInstanceAs (Decidable (_ ∧ _))
+/-- `evaluate_grouping` returns NOT_SATISFIED for the listed disease `d`. -/
+abbrev Contradicted : Prop := M d ∧ Rejected leaf blocks d
+/-- `find_candidate_members` returns `d`. -/
+abbrev Candidate : Prop := ¬ M d ∧ Accepted leaf blocks d ∧ ¬ Rejected leaf blocks d
+/-- `find_criteria_conflicts` returns `d`. -/
+abbrev Conflict : Prop := Accepted leaf blocks d ∧ Rejected leaf blocks d
 
 variable {facts leaf blocks M d}
 
@@ -272,22 +336,33 @@ theorem necessary_only (h : ∀ b ∈ blocks, b.semantics = .necessary) :
     Respects facts blocks fun _ => False := by
   intro b hb; simp [h b hb, Semantics.classifies]
 
-/-- **Both reports are sound.** A contradicted member or a candidate means the list and the
-criteria disagree. -/
+/-- **Every report is right.** A contradicted member, a candidate or a conflict means that the
+list and the criteria disagree. -/
 theorem report_sound (h : ∀ d a, (leaf d a).Claims (facts d a))
-    (hr : Contradicted leaf blocks M d ∨ Candidate leaf blocks M d) :
+    (hr : Contradicted leaf blocks M d ∨ Candidate leaf blocks M d ∨ Conflict leaf blocks d) :
     ¬ Respects facts blocks M := by
   have key := fun b : Block α => Criterion.eval_sound (h d) b.logic
-  unfold Contradicted Candidate Respects Verdict.Claims at *; grind
+  unfold Respects Verdict.Claims at *; grind
 
-/-- **Together they are complete.** With nothing UNKNOWN and nothing reported, they agree. -/
+/-- **Together they miss nothing.** With nothing UNKNOWN and nothing reported, they agree. -/
 theorem report_complete (h : ∀ d a, (leaf d a).Claims (facts d a))
     (hk : ∀ d, ∀ b ∈ blocks, b.logic.eval (leaf d) ≠ .unknown)
-    (hr : ∀ d, ¬ Contradicted leaf blocks M d ∧ ¬ Candidate leaf blocks M d) :
-    Respects facts blocks M := by
+    (hr : ∀ d, ¬ Contradicted leaf blocks M d ∧ ¬ Candidate leaf blocks M d ∧
+      ¬ Conflict leaf blocks d) : Respects facts blocks M := by
   have key := fun d (b : Block α) => Criterion.eval_sound (h d) b.logic
   have cases := fun d (b : Block α) => Verdict.known (b.logic.eval (leaf d))
-  unfold Contradicted Candidate Respects Verdict.Claims at *; grind
+  unfold Respects Verdict.Claims at *; grind
+
+/-- **No member list settles a conflict.** `--strict` counts only those found both with
+`moduleLeaf` and with `nodeLeaf`, which are real whichever reading is right. -/
+theorem conflict_unsatisfiable (h : ∀ d a, (leaf d a).Claims (facts d a))
+    (hc : Conflict leaf blocks d) : ¬ ∃ M, Respects facts blocks M :=
+  fun ⟨_, hM⟩ => report_sound h (.inr (.inr hc)) hM
+
+/-- **Listing or dropping `d` settles anything else**: list it if and only if a block accepts it. -/
+theorem settled_without_conflict (hc : ¬ Conflict leaf blocks d)
+    (hM : M d ↔ Accepted leaf blocks d) :
+    ¬ Contradicted leaf blocks M d ∧ ¬ Candidate leaf blocks M d := by grind
 
 end Membership
 
@@ -330,6 +405,45 @@ theorem Reaches.trans (h₁ : N.Reaches a b) (h₂ : N.Reaches b c) : N.Reaches 
 /-- A grouping holds everything that a grouping nested in it holds. -/
 theorem Reaches.contains (h : N.Reaches g k) : ∀ d, N.Member k d → N.Member g d :=
   fun _ ⟨m, hm, hd⟩ => ⟨m, h.trans hm, hd⟩
+
+/-- `compute_nesting_report` lists `k` as contained in `g` with no nesting declared between them.
+(It lists two equal member sets once, in name order.) -/
+def Undeclared (N : Nesting G D) (g k : G) : Prop :=
+  (∃ d, N.Member k d) ∧ (∀ d, N.Member k d → N.Member g d) ∧ ¬ N.Reaches g k ∧ ¬ N.Reaches k g
+
+/-- `N` with `k` listed under `g` as well. -/
+def declare (N : Nesting G D) (g k : G) : Nesting G D :=
+  { N with child := fun a b => N.child a b ∨ (a = g ∧ b = k) }
+
+/-- **An undeclared containment can always be declared.** Doing so gives no grouping a new member
+and makes no cycle. -/
+theorem declare_undeclared (h : N.Undeclared g k) :
+    (∀ a d, (N.declare g k).Member a d ↔ N.Member a d) ∧ ¬ (N.declare g k).Reaches k g := by
+  obtain ⟨-, sub, -, back⟩ := h
+  refine ⟨fun a d => ⟨?_, ?_⟩, ?_⟩
+  · rintro ⟨b, hr, hd⟩
+    induction hr with
+    | refl => exact ⟨_, .refl, hd⟩
+    | step hc _ ih =>
+      obtain hc | ⟨rfl, rfl⟩ := hc
+      · obtain ⟨m, hm, hd⟩ := ih hd; exact ⟨m, .step hc hm, hd⟩
+      · exact sub d (ih hd)
+  · rintro ⟨b, hr, hd⟩
+    refine ⟨b, ?_, hd⟩
+    clear hd
+    induction hr with
+    | refl => exact .refl
+    | step hc _ ih => exact .step (.inl hc) ih
+  · -- A route to `g` in the new nesting reaches `g` without using the new row.
+    suffices ∀ {a b}, (N.declare g k).Reaches a b → b = g → N.Reaches a g from
+      fun hr => back (this hr rfl)
+    intro a b hr hb
+    induction hr with
+    | refl => exact hb ▸ .refl
+    | step hc _ ih =>
+      obtain hc | ⟨rfl, -⟩ := hc
+      · exact .step hc (ih hb)
+      · exact .refl
 
 /-- Follow a shortest route to `d`: it never revisits a grouping, so no cut applies to it. -/
 theorem walk_of_depth : ∀ n path g, N.Depth d n g → (∀ m, m < n → ¬ N.Depth d m g) →

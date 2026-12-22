@@ -1689,11 +1689,11 @@ be lost.
 
 `just grouping-nesting-audit` prints the declared forest and, next to it, the
 **undeclared containments** — pairs where every expanded disease member of one
-grouping is a member of another that does not list it. That is a lead, not a
-ruling: `Primary_Microcephaly_Spectrum` sits entirely inside `Centrosomopathies`,
-and the latter's rationale says the two cut the same diseases along different
-axes on purpose. Read both rationales before declaring the edge. The index page
-carries the same list as an advisory panel.
+grouping is a member of another and no declared nesting connects the two. That is
+a lead, not a ruling: `Primary_Microcephaly_Spectrum` sits entirely inside
+`Centrosomopathies`, and the latter's rationale says the two cut the same diseases
+along different axes on purpose. Read both rationales before declaring the edge.
+The index page carries the same list as an advisory panel.
 
 ### Pathophysiology Biological Scale Tag
 
