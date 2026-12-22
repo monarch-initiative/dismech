@@ -14,9 +14,9 @@ databases:
 - PubMed
 records_hits: 849
 records_screened: 87
-records_found: 3
-records_cited: 3
-citation_count: 3
+records_found: 4
+records_cited: 4
+citation_count: 4
 ---
 
 # YWHAZ-related neurodevelopmental disorders: literature sweep
@@ -39,7 +39,7 @@ literature holds, what was cited and what was left out on purpose.
 
 The frontmatter counts read: `records_hits` 849 is the sum of the hits column,
 overlaps included; `records_screened` 87 is the distinct titles actually read;
-`records_found` 3 is the on-topic records, clinical or model; `records_cited` 3 is
+`records_found` 4 is the on-topic records, clinical or model; `records_cited` 4 is
 what the entry cites.
 
 Eighty-seven distinct records were screened by title across queries 2, 5, 6 and 7.
@@ -50,6 +50,11 @@ The gene symbol was searched **alone** first, before being paired with anything,
 that a clinical report naming it only in a gene list could still surface. That is how
 the 2023 family was found; it names neither MAPK nor any RASopathy term, and every
 paired query excluded it on its second term.
+
+That was not enough. The 2019 series was missed by all seven queries and found only
+on review, by an author search. Searching the symbol alone catches a paper that names
+the gene in passing; it does not catch one whose abstract is written around a model
+organism and an abbreviation. Where a paper cites a prior series, search its authors.
 
 ## The shape of this literature
 
@@ -77,23 +82,42 @@ clinical literature on the gene is three papers wide.
   global developmental delay, in whom p.Lys49Asn (c.147A>T) segregated with the
   phenotype and was absent from the unaffected members. The entry cites it because
   the 2026 cohort is entirely de novo, and without this paper the entry would imply
-  that disease at this gene always is. Its variant is one of the two the 2026 table
-  footnotes as previously reported, and no subject in that cohort carries it.
+  that disease at this gene always is. The 2026 paper names its variant among those
+  previously reported, and no subject in that cohort carries it. It also carries
+  p.Lys49Asn knock-in and knockdown flies, with cognitive defects and a smaller
+  mushroom-body gamma lobe, and the brain MRI findings in four imaged family
+  members.
 - **PMID:35501409** - *Deficiency of the ywhaz gene, involved in neurodevelopmental
   disorders, alters brain activity and behaviour in zebrafish.* Mol Psychiatry 2022.
   Abstract only, which is enough for what the entry takes from it. A CRISPR/Cas9 null
   with altered neuronal activity and connectivity in the larval hindbrain, and adults
   with less hindbrain monoamine that freeze when they meet novel stimuli, reversibly
-  with drugs acting on monoamine transmission. The only whole-organism model, carried
-  as `animal_models` with its fidelity set low and its limits written out: it is a
-  null in another species, and the 2026 paper's point is that the disease alleles are
-  not uniform loss of function.
+  with drugs acting on monoamine transmission. Carried as `animal_models` with its
+  fidelity set low and its limits written out: it is a null in another species, and
+  most of the disease alleles are missense or in-frame changes. It is not the only
+  whole-organism work on the gene: the knock-in fly models an actual patient allele,
+  and the 2026 cohort tested its variants in Xenopus embryos.
+
+- **PMID:31024343** - *A YWHAZ Variant Associated With Cardiofaciocutaneous
+  Syndrome Activates the RAF-ERK Pathway.* Front Physiol 2019. PMC full text.
+  The earlier series: five probands, among them the first p.Ser230Trp case and
+  the p.Gly53Arg individual, with a Xenopus study showing that S230W induces
+  severe embryonic defects, binds more Raf and escapes casein kinase 1a
+  phosphorylation. This is the paper the 2026 cohort cites for its five prior
+  individuals and for several of the variants in its table.
+
+  **An earlier version of this file said it could not be located.** That was
+  wrong, and the reason is instructive: all seven queries above paired the gene
+  symbol with a clinical or pathway term, and this paper's abstract carries
+  none of them in the form searched. `Popov IK[au] AND (14-3-3 OR YWHAZ OR
+  cardiofaciocutaneous)` returned it as the second of two hits. Both cached
+  papers name the author, so the author was searchable all along.
 
 ## Found, not cited
 
 | PMID | Year | Why not cited |
 |---|---|---|
-| reference 34 of PMID:42914981 | - | That paper cites a prior series of five de novo YWHAZ individuals, one with cardiofaciocutaneous syndrome. It could not be located. The reference list is not in the cached PMC text, and none of the seven queries above returned a record matching that description. Recorded here as a known gap rather than guessed at. |
+| 42944629 | 2026 | PLAG1-rearranged fibromyxoid tumour; somatic oncology |
 | 38791067, 30629669 | 2024, 2019 | Reference-gene selection for RT-qPCR in rat epilepsy models. The gene is the normaliser, not the subject. |
 | 41296471 | 2025 | A multi-omics causal-inference study naming the gene among candidates for sleep disturbance in neurocognitive decline. Computational, population-level, and about a different phenotype in a different age group from the cohort's sleep apnoea. |
 | 27754318, 26654363, 23999528 | - | Association and expression studies putting the gene near autism and schizophrenia risk. None reports a Mendelian disorder, and the 2026 cohort supersedes them for what this entry claims. |
@@ -113,6 +137,36 @@ clinical literature on the gene is three papers wide.
 - **The wider 14-3-3 family.** Query 5 is full of work on the protein in neurons and
   cortex, almost none of it tied to a human disorder at this paralogue. The entry
   takes the protein's function from the cohort paper's own description.
+
+## Corrected after review
+
+The first version of this entry and this file got five things wrong, all of them
+found by the reviewer and all confirmed against the cached text:
+
+- **The loss-of-function mechanism was left out.** The cohort paper groups six
+  substitutions as loss of function, says impaired interaction with client proteins
+  is the primary defect, and reads the clinical correlation as haploinsufficiency.
+  The entry had one undirected node and a knowledge gap that treated the
+  encephalopathy as having no proposed cause. It now has a second node for the
+  loss-of-function class, with the encephalopathy phenotypes hanging from it, and the
+  gap narrowed to which client proteins matter.
+- **The two groups were not declared as subtypes**, so the group-specific counts had
+  nowhere to live. They are now, and seizures (9/10) and hypotonia (7/10) carry bands
+  against the encephalopathy subtype. Behaviour anomalies at 8 of 8 and sleep
+  disorders at 5 of 10 count broader classes than the bound terms, so those rows
+  carry the subtype and no band.
+- **Phenotypes from the 2023 family were missing**: the simplified gyral pattern in
+  all four members imaged, and hyperactivity in three of seven. Both are now recorded.
+  Short stature was tied to the MAPK branch alone, which the same family contradicts,
+  as does the cohort's own note of reduced growth in a loss-of-function carrier.
+- **The zebrafish was called the only whole-organism model.** It is not. See above.
+- **The variant counts were wrong.** The entry said two of the table's variants were
+  previously reported; the paper's own functional panel names five as such, and the
+  table footnotes more. It said the table held one frameshift; one frameshift is what
+  the cohort contributed, while the table also carries a second frameshift and a
+  nonsense variant from the earlier literature. And it called the other twelve
+  variants private, when Arg127 is a second mutational hot spot with four subjects
+  between its two alleles.
 
 ## What the entry does with this
 
