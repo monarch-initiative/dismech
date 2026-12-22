@@ -38,4 +38,4 @@ records_cited: 4
 
 | Reference | What it is | How it was found |
 |---|---|---|
-| PMID:31024343 | Reference 34 of the 2026 cohort: the earlier series of five probands, with the first p.Ser230Trp report. An earlier version of this file called it unlocatable. | `Popov IK[au] AND (14-3-3 OR YWHAZ OR cardiofaciocutaneous)`, two hits. Both cached papers name the author; the seven sweep queries all paired the gene symbol with a clinical or pathway term that this paper's abstract does not use. |
+| PMID:31024343 | Reference 34 of the 2026 cohort: the earlier series of five probands, with the first p.Ser230Trp report. An earlier version of this file called it unlocatable. | `Popov IK[au] AND (14-3-3 OR YWHAZ OR cardiofaciocutaneous)`, two hits. It need not have come to that: its title and abstract carry YWHAZ, BRAF, 14-3-3 and cardiofaciocutaneous, so sweep queries 3 and 4 should have returned it. Both were run for counts alone and their titles were never read. |
