@@ -137,12 +137,15 @@ uneven, so they should be read as rough guides.
 | Hearing loss | 46%; about half of females in GeneReviews [PMID:33856753] |
 | Macrocephaly | 43%; most females in GeneReviews [PMID:33856753] |
 | Diffuse osteosclerosis | 35% |
-| Frontal or occipital bossing | 32% |
-| Low, broad nasal bridge | 29% |
+| Frontal or occipital bossing | 32%; frontal bossing is part of the typical face of most females in GeneReviews [PMID:33856753] |
+| Low, broad nasal bridge | 29%; part of the typical face of most females in GeneReviews [PMID:33856753] |
 | Developmental delay or intellectual impairment | 20% |
 | Mandibular overgrowth | 12% |
 | High-arched or cleft palate | 12%; orofacial clefts in about half of females in GeneReviews [PMID:33856753] and in 72% of a craniofacial literature series [PMID:41964124] |
 | Congenital heart defect | 11%; about 25% of females in one report [PMID:36581928] |
+| Gastrointestinal anomalies (malrotation, omphalocele, Hirschsprung disease, imperforate anus) | 12% |
+| Urogenital anomalies (cryptorchidism, micropenis, duplicated ureter) | 10% |
+| Limb anomalies (finger contractures, duplicated phalanges, syndactyly, short or absent fibula, club feet) | 3% |
 
 Of patients with hearing loss, 78.6% had a conductive loss [PMID:16010569].
 Facial nerve palsy was present in 2 of the first 20 published cases
@@ -152,9 +155,14 @@ laryngotracheomalacia [PMID:23401208] and sleep apnea with Robin sequence
 [PMID:23524727; PMID:41248003]. Permanent teeth can erupt late, with short or fused
 roots [PMID:24046992].
 
-**Males.** Severely affected males have multiple malformations, including absent
-fibulae, and die in mid to late gestation or in the newborn period
-[PMID:33856753]. Surviving males can have Hirschsprung disease, joint
+**Males.** Severely affected males have multiple malformations and die in mid to
+late gestation or in the newborn period. The malformations include polysyndactyly,
+absent or short fibulae, congenital heart disease, and brain, genitourinary and
+gastrointestinal anomalies [PMID:33856753]. Omphalocele is the most common of the
+gastrointestinal ones [PMID:36581928] and was described with malrotation and absent
+fibulae in a family with four affected brothers [PMID:9128936]. The brain anomalies
+named in the pooled cases are ventricular dilatation, abnormal gyration and agenesis
+of the corpus callosum [PMID:22716240]. Surviving males can have Hirschsprung disease, joint
 contractures, cardiomyopathy and neuromuscular anomalies [PMID:22043478].
 
 **Tumors.** The 2009 gene study and an early cohort saw no excess of tumors
@@ -164,8 +172,15 @@ Wilms tumor were known, aged 5 months to 12 years [PMID:40399763]. Single cases
 of hepatoblastoma [PMID:24459086] and neuroblastoma [PMID:38801192] are also
 reported.
 
-**Vascular.** Four females with cerebral vasculopathy have been described
-[PMID:38037992]. The mechanism is unknown.
+**Kidney precursor tissue.** Nephrogenic rests were found with two of four Wilms
+tumors in one series [PMID:40399763] and with none of four in another
+[PMID:32879452]. The idea that the tumors arise through such rests is therefore
+unproven.
+
+**Vascular.** Four females with cerebral vasculopathy have been described, three
+found through specialist networks in the UK and Ireland. The authors suggest that
+screening may be useful, especially before surgery [PMID:38037992]. The mechanism is
+unknown.
 
 ## 5. Diagnosis
 
@@ -226,7 +241,7 @@ Checked with `linkml-reference-validator` 0.8.0.
 | Unresolved (possible confabulation) | 0 |
 | Unverifiable | 0 |
 | References weighed for topical relevance | 48 |
-| On topic | 44 |
+| On topic | 43 |
 | Off topic | 0 |
 
 All extracted references resolved successfully.
