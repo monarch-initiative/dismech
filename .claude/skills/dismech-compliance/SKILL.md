@@ -73,9 +73,17 @@ just gen-dashboard
 ```
 
 Creates `dashboard/index.html` with:
-- Interactive charts showing compliance distribution
-- Priority curation targets (10 lowest-scoring files)
-- Trend analysis across the knowledge base
+- "Where the gaps are": the checks (a recommended slot at a path) with values
+  missing across the KB, most missing first
+- "Entries to work on": every entry, paginated and sortable, with its largest
+  gaps; an entry's details list all of its gaps and the sections it lacks.
+  The default order is the priority score (0 to 100, higher means more in need
+  of curation), a weighted aggregate of seven measures defined in
+  `docs/quality-control.md`
+
+`dashboard/reports.json` has the same per-entry data (`priority_score`,
+`gaps`, `absent_sections`) for scripts. `just gen-compliance-dashboard --limit 200`
+rebuilds only the front page, for a quick look.
 
 ### Graph-Derived Metrics (Connectivity)
 
@@ -296,7 +304,7 @@ evidence:
 ### 1. Identify Lowest-Scoring Files
 ```bash
 just gen-dashboard
-# Check dashboard/index.html for "Priority Curation Targets"
+# Open dashboard/index.html and read "Entries to work on"
 ```
 
 Or use compliance-all and sort:
