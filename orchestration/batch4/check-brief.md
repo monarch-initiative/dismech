@@ -24,7 +24,8 @@ Earlier entries had these problems; expect fewer here, but check for every one:
 - Do not open a pull request or post anything to GitHub. Do not file anything for MONDO or other upstream ontologies.
 - Change only the entry, its history directory, the references_cache/ files it cites (via `just fetch-reference`), and cache rows validation produces. Never edit other entries, groupings, modules, stubs or tests/*_baseline.txt. Never hand-edit references_cache/ or cache/.
 - Never write a CURIE or label from memory: look each up (`uv run runoak -i ols:hp info HP:...`, `ols:mondo`, `ols:go`, or the OLS REST API at www.ebi.ac.uk).
-- Network: NCBI E-utilities, PubMed, PMC, OLS, Orphanet and the Alliance gene API work. The live ClinGen site and other hosts are refused by the proxy; do not work around it.
+- Network: NCBI E-utilities, PubMed, PMC, OLS and the Alliance gene API work. The live ClinGen site and other hosts are refused by the proxy; do not work around it.
+- Orphanet: do not run `just fetch-reference ORPHA:...` or any Orphanet rebuild, and do not add, cite or commit a new references_cache/ORPHA_*.md file. Upstream published a release (2026-12-14) that the repository's Orphanet parser does not read: a rebuilt record loses its definition, epidemiology and phenotype sections. Orphanet records already in references_cache/ on main may still be cited. Use the OLS ordo search to say whether an Orphanet record exists, and report that it was not cited for this reason.
 - Name no model in any file or commit message, apart from attribution lines your own harness requires.
 
 ## What to check

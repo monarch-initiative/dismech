@@ -2,6 +2,8 @@
 
 One block per entry. Each lists what the session that curated the entry raised about it. They are leads for the checking session to verify, not conclusions. Read only the block for your issue.
 
+Orphanet rule for every entry (added 2026-12-23): do not run `just fetch-reference ORPHA:...` or any Orphanet rebuild, and do not add, cite or commit a new references_cache/ORPHA_*.md file. Upstream published a release (2026-12-14) that the repository's Orphanet parser does not read: a rebuilt record loses its definition, epidemiology and phenotype sections. This replaces any line below that says to try an ORPHA fetch. Orphanet records already in references_cache/ on main may still be cited. In your report, say whether an Orphanet record exists for the disease (from the OLS ordo search) and that it was not cited for this reason.
+
 ## Issue 22922
 
 - Name: the entry is named "CLCN4-Related Neurodevelopmental Disorder" after the GeneReviews chapter title (PMID:34928551). The MONDO label (intellectual disability, X-linked 49) and Raynaud-Claes syndrome are kept as synonyms.
