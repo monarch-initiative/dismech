@@ -202,15 +202,48 @@ class TestModelledElsewhere:
         assert sample([row], 5) == []
 
 
+def write_cache(cache_dir: Path, reference: str, keywords: list[str]) -> None:
+    """A `references_cache/` file shaped the way the real ones are."""
+    stem = reference.replace(":", "_")
+    body = "\n".join(f"- {keyword}" for keyword in keywords)
+    (cache_dir / f"{stem}.md").write_text(
+        f"---\nreference_id: {reference}\ntitle: A paper\nkeywords:\n{body}\n"
+        "content_type: abstract_only\n---\n\nAn abstract.\n",
+        encoding="utf-8",
+    )
+
+
 class TestSpeciesSignal:
     """Read from the cited paper, since an evidence item cannot say (#13120)."""
+
+    def test_a_strain_only_record_still_names_its_organism(self, tmp_path):
+        """PubMed often indexes `Mice, Inbred C57BL` with no bare `Mice`.
+
+        Looking the bridge up by the exact descriptor missed every strain
+        form, which was 74 of the 75 references the first run of this report
+        filed as naming an organism no clade covers.
+        """
+        write_cache(
+            tmp_path,
+            "PMID:27559680",
+            ["Mice, Inbred C57BL", "Animals", "Disease Models, Animal"],
+        )
+        facts = aew.ReferenceSpecies(tmp_path).facts("PMID:27559680")
+        assert facts.clades == ["mammal"]
+        assert facts.signal == "clade"
+
+    def test_other_inverted_animals_forms_name_no_organism(self, tmp_path):
+        """`Animals, Wild` and `Animals, Zoo` are unspecific, not unmapped."""
+        write_cache(tmp_path, "PMID:26013374", ["Animals, Wild", "Animals"])
+        facts = aew.ReferenceSpecies(tmp_path).facts("PMID:26013374")
+        assert facts.clades == []
+        assert facts.signal == "animal_unspecified"
 
     def test_mesh_spellings_are_bridged_to_the_clade_mapping(self):
         """ "Mice" is how MeSH says it; `model_taxon_census` says "mouse"."""
         for descriptor in ("Mice", "Cricetinae", "Birds"):
             assert aew.clade_of(descriptor) == "unclassified", descriptor
-            bridged = aew.DESCRIPTOR_SPELLINGS[descriptor]
-            assert aew.clade_of(bridged) != "unclassified", descriptor
+            assert aew.clade_for_descriptor(descriptor) != "unclassified", descriptor
 
     def test_the_bridge_does_not_invent_a_clade(self):
         """It maps a spelling to a word `classify` knows, nothing more."""
@@ -220,21 +253,37 @@ class TestSpeciesSignal:
 
     def test_an_unspecific_descriptor_carries_no_clade(self):
         """ "Animals" says an animal was used, not which one."""
-        for descriptor in aew.UNSPECIFIC_DESCRIPTORS:
-            assert aew.clade_of(descriptor) == "unclassified"
+        for descriptor in (
+            "Animals",
+            "Animals, Genetically Modified",
+            "Animals, Newborn",
+            "Animals, Wild",
+            "Disease Models, Animal",
+            "Models, Animal",
+        ):
+            assert aew.is_unspecific_descriptor(descriptor), descriptor
+            assert aew.clade_for_descriptor(descriptor) == "unclassified", descriptor
 
-    def test_absent_data_is_not_a_negative_finding(self):
+    def test_absent_data_is_not_a_negative_finding(self, tmp_path):
         """Three different silences, none of them "no animal"."""
-        assert SpeciesFacts(signal="no_cached_record").clades == []
-        assert SpeciesFacts(signal="not_mesh_indexed").clades == []
-        assert SpeciesFacts(signal="no_animal_mesh").clades == []
+        species = aew.ReferenceSpecies(tmp_path)
+        assert species.facts("PMID:00000001").signal == "no_cached_record"
 
-    def test_humans_indexed_is_its_own_axis(self):
+        write_cache(tmp_path, "PMID:00000002", [])
+        assert species.facts("PMID:00000002").signal == "not_mesh_indexed"
+
+        write_cache(tmp_path, "PMID:00000003", ["Humans", "Crystallography, X-Ray"])
+        no_animal = species.facts("PMID:00000003")
+        assert no_animal.signal == "no_animal_mesh"
+        assert no_animal.clades == []
+        assert no_animal.descriptors == []
+
+    def test_humans_indexed_is_its_own_axis(self, tmp_path):
         """A paper indexed with both is not a weaker animal paper."""
-        facts = SpeciesFacts(
-            descriptors=["Mice"], clades=["mammal"], signal="clade", humans_indexed=True
-        )
+        write_cache(tmp_path, "PMID:00000004", ["Mice", "Animals", "Humans"])
+        facts = aew.ReferenceSpecies(tmp_path).facts("PMID:00000004")
         assert facts.signal == "clade"
+        assert facts.clades == ["mammal"]
         assert facts.humans_indexed is True
 
 

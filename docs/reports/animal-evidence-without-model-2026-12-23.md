@@ -91,17 +91,25 @@ unmodelled references inside those 1,197 entries:
 
 | Signal | References |
 |---|---|
-| An organism named and mapped to a clade | 1,793 |
+| An organism named and mapped to a clade | 1,867 |
 | Not MeSH-indexed (so no signal) | 478 |
 | Animal MeSH absent | 192 |
-| Only `Animals`-type descriptors, which name no organism | 102 |
-| An organism named that no clade covers | 75 |
+| Only `Animals`-type descriptors, which name no organism | 103 |
+| An organism named that no clade covers | 0 |
 
 A reference with no cached record, or one PubMed has not indexed, carries **no
-species signal**, which is not the same as naming no animal. The clades named
-are overwhelmingly mammalian (839 entries), then fish (114), invertebrate (44),
-amphibian (17) and bird (17) — so a sweep would be mostly rodent work, with a
-real zebrafish and *Drosophila* tail.
+species signal**, which is not the same as naming no animal. The 192 with no
+animal MeSH at all are worth a look as case 3. PMID:33158944 under COVID-19 is
+an X-ray crystallography and enzyme-kinetics paper on the SARS-CoV-2
+macrodomain, indexed with `Humans` and no animal, and the same entry grades two
+other quotes from it `IN_VITRO` — so the one `MODEL_ORGANISM` item is the odd
+one out. That is still a lead rather than a verdict: PMID:32303557 is a genuine
+*Slc35a1* mouse study carrying no animal MeSH either, because MeSH indexing is
+not a complete account of what a paper did.
+
+The clades named are overwhelmingly mammalian (866 entries), then fish (114),
+invertebrate (44), amphibian (17) and bird (17) — so a sweep would be mostly
+rodent work, with a real zebrafish and *Drosophila* tail.
 
 Where the citations sit matters as much as what they cite. `pathophysiology`
 carries 2,013 of the unmodelled references and `treatments` 260 — and a
@@ -136,11 +144,14 @@ names twice in Bipolar Disorder.
 
 **FG syndrome 1** cites PMID:20630950, *Med12 is essential for early mouse
 development and for canonical Wnt and Wnt/PCP signaling*, from a
-pathophysiology node, for the sentence about null embryos failing beyond E10
-with neural tube, somitogenesis and heart defects. A Med12 mouse is plainly
-relevant to a MED12 disorder — but FG syndrome is a recurrent missense
-condition, and an embryonic-lethal constitutive null is a different lesion from
-the one patients carry. Promoting it means recording that gap as a typed
+pathophysiology node, for the sentence about embryos failing beyond E10 with
+neural tube, somitogenesis and heart defects. Those embryos are **hypomorphs**
+with a drastic reduction in Med12 protein, not nulls — the paper's
+no-expression embryos are a separate group that did not complete gastrulation,
+and the entry's own `explanation` already says hypomorph. A Med12 mouse is
+plainly relevant to a MED12 disorder, but FG syndrome is a recurrent missense
+condition and a severe protein reduction is still a different lesion from the
+one patients carry. Promoting it means recording that gap as a typed
 divergence; leaving it means saying the paper supports the molecular claim
 without modelling the disease. Either is defensible, and the report has no
 opinion.

@@ -82,39 +82,24 @@ SCAN_KINDS = ("disorders", "modules", "comorbidities")
 #: (dismech#13120) -- and it is the only signal available.
 ANIMAL_GRADE = "MODEL_ORGANISM"
 
-#: MeSH descriptors that name a non-human animal. Deliberately the same set
-#: `check_background_citations` uses for its Tier B heuristic, imported rather
-#: than restated so the two reports cannot drift apart on what counts as an
-#: animal paper.
-try:
-    from check_background_citations import (
-        ANIMAL_MESH_DESCRIPTORS,
-        HUMAN_MESH_DESCRIPTOR,
-        descriptor_of,
-        is_animal_descriptor,
-    )
-except ImportError:  # pragma: no cover - both scripts ship together
-    ANIMAL_MESH_DESCRIPTORS = frozenset()
-    HUMAN_MESH_DESCRIPTOR = "Humans"
-
-    def descriptor_of(keyword: str) -> str:
-        return keyword.split("/", 1)[0].strip()
-
-    def is_animal_descriptor(descriptor: str) -> bool:
-        return descriptor in ANIMAL_MESH_DESCRIPTORS
-
-
-#: Descriptors that say "an animal was used" without naming which, so they
-#: cannot carry a clade on their own.
-UNSPECIFIC_DESCRIPTORS = frozenset(
-    {
-        "Animals",
-        "Animals, Genetically Modified",
-        "Animals, Newborn",
-        "Disease Models, Animal",
-        "Models, Animal",
-    }
+# Which MeSH descriptors name a non-human animal is `check_background_citations`'
+# question, and this imports its answer rather than restating it, so the two
+# reports cannot drift apart on what counts as an animal paper. No fallback if
+# the import fails: a stub would report every animal paper in the corpus as
+# `no_animal_mesh`, a plausible-looking number of exactly the kind this report
+# exists to avoid, where a crash says what happened.
+from check_background_citations import (
+    HUMAN_MESH_DESCRIPTOR,
+    descriptor_of,
+    is_animal_descriptor,
 )
+
+#: Heads of the descriptors that say "an animal was used" without naming
+#: which. Matched on the part before the first comma, because MeSH inverts its
+#: narrower terms: that covers `Animals, Newborn` and `Animals, Wild` alike,
+#: and `Animals, Zoo`, which the first version of this report filed as an
+#: organism no clade covers.
+UNSPECIFIC_DESCRIPTOR_HEADS = frozenset({"Animals", "Models", "Disease Models"})
 
 #: MeSH spells several organisms in a form `model_taxon_census` does not
 #: match, because that mapping was written for the `species` strings curators
@@ -128,6 +113,31 @@ DESCRIPTOR_SPELLINGS: dict[str, str] = {
     "Cricetinae": "hamster",
     "Birds": "avian",
 }
+
+
+def is_unspecific_descriptor(descriptor: str) -> bool:
+    """Whether *descriptor* says an animal was used without naming which."""
+    return descriptor.split(",", 1)[0].strip() in UNSPECIFIC_DESCRIPTOR_HEADS
+
+
+def clade_for_descriptor(descriptor: str) -> str:
+    """The clade a MeSH descriptor names, or `unclassified`.
+
+    Tries the descriptor as MeSH writes it and then its inverted head, each
+    through the spelling bridge: `is_animal_descriptor` already falls back the
+    same way, and without it every strain form -- `Mice, Inbred C57BL`,
+    `Mice, Knockout`, `Mice, Transgenic` -- misses the bridge and reports as an
+    organism no clade covers. PubMed indexes plenty of papers with the strain
+    form and no bare `Mice`, so that was 74 of the 75 such references in the
+    first run of this report.
+    """
+    head = descriptor.split(",", 1)[0].strip()
+    for candidate in (descriptor, head):
+        clade = clade_of(DESCRIPTOR_SPELLINGS.get(candidate, candidate))
+        if clade != "unclassified":
+            return clade
+    return "unclassified"
+
 
 #: Reference-count bands, as dismech#22095 reports them. A band is how many
 #: distinct animal references an entry carries, which is a rough proxy for how
@@ -284,14 +294,14 @@ class ReferenceSpecies:
         humans = HUMAN_MESH_DESCRIPTOR in descriptors
         animal = sorted(
             {d for d in descriptors if is_animal_descriptor(d)},
-            key=lambda d: (d in UNSPECIFIC_DESCRIPTORS, d),
+            key=lambda d: (is_unspecific_descriptor(d), d),
         )
-        named = [d for d in animal if d not in UNSPECIFIC_DESCRIPTORS]
+        named = [d for d in animal if not is_unspecific_descriptor(d)]
         clades = sorted(
             {
                 clade
                 for d in named
-                for clade in (clade_of(DESCRIPTOR_SPELLINGS.get(d, d)),)
+                for clade in (clade_for_descriptor(d),)
                 if clade != "unclassified"
             }
         )
