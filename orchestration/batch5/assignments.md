@@ -509,3 +509,36 @@ Pointers (leads, not facts):
 - Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
 - CAMK2D is mentioned in 1 existing file(s) under kb/ (Hot_Water_Epilepsy.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23049
+
+- DISEASE: PPFIA3-related neurodevelopmental disorder
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:1040014
+- GENE: PPFIA3 (expected causal gene)
+- ISSUE: 23049
+- BRANCH: claude/curate-ppfia3-23049
+- STUB: stubs/PPFIA3-related_Neurodevelopmental_Disorder.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with PPFIA3 in its title. That is not proof: run `just check-genereviews` on the entry and the `PPFIA3 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- PPFIA3 is mentioned in 1 existing file(s) under kb/ (DEE_with_Spike-Wave_Activation_in_Sleep.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23050
+
+- DISEASE: retinitis pigmentosa-hearing loss-premature aging-short stature-facial dysmorphism syndrome
+- MONDO synonyms: short stature, hearing loss, retinitis pigmentosa, and distinctive facies; retinitis pigmentosa-deafness-premature aging-short stature-facial dysmorphism syndrome
+- MONDO: MONDO:0044634
+- GENE: EXOSC2 (expected causal gene)
+- ISSUE: 23050
+- BRANCH: claude/curate-exosc2-23050
+- STUB: stubs/Retinitis_Pigmentosa-hearing_Loss-premature_Aging-short_Stature-facial_Dysmorphism_Syndrome.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with EXOSC2 in its title. That is not proof: run `just check-genereviews` on the entry and the `EXOSC2 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- EXOSC2 is mentioned in 2 existing file(s) under kb/ (Cerebellar_Ataxia_Brain_Abnormalities_And_Cardiac_Conduction_Defects.yaml, Pontocerebellar_Hypoplasia.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- ClinGen's Hearing Loss expert panel files most genes under a generic term. Read the hearing-loss exception under 'Gene-Disease Validity Is Copied, Never Assigned' in CLAUDE.md before you record a ClinGen tier, and look at the sensorineural_hair_cell_loss module before you write the mechanism.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
