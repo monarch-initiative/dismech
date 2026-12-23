@@ -445,3 +445,19 @@ Pointers (leads, not facts):
 - Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
 - BCORL1 is mentioned in 9 existing file(s) under kb/ (Clear_Cell_Sarcoma_of_Kidney.yaml, KDM2B-Related_Neurodevelopmental_Disorder.yaml, MBD4-Related_Tumor_Predisposition_Syndrome.yaml, and others), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23040
+
+- DISEASE: Prieto syndrome
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0010667
+- GENE: WNK3 (expected causal gene)
+- ISSUE: 23040
+- BRANCH: claude/curate-wnk3-23040
+- STUB: stubs/Prieto_Syndrome.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with WNK3 in its title. That is not proof: run `just check-genereviews` on the entry and the `WNK3 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- WNK3 is mentioned in 6 existing file(s) under kb/ (Spermatogenic_Failure_23.yaml, Siderius_Type_X-Linked_Intellectual_Disability.yaml, Spermatogenic_Failure_98.yaml, and others), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
