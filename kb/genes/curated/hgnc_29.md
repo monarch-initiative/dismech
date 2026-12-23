@@ -18,7 +18,7 @@ g = gene("hgnc:29")
 
 **<span class="result" data-code="g.symbol()">ABCA1<span class="method"></span></span>**
 (<span class="result" data-code="g.name()">ATP binding cassette subfamily A member 1<span class="method"></span></span>)
-is named by <span class="result" data-code="g.disorder_count()">4<span class="method"></span></span>
+is named by <span class="result" data-code="g.disorder_count()">5<span class="method"></span></span>
 disorder entries. It encodes the transporter that hands cellular phospholipid and cholesterol to lipid-poor apolipoprotein A-I, the first step of HDL formation.
 
 ## Normal function
@@ -51,6 +51,15 @@ MEND Syndrome types it as
 <span class="result" data-code="g.relationship('MEND Syndrome')">unknown<span class="method"></span></span>:
 there ABCA1 is a candidate modifier from a single-family variant-burden analysis that has
 not been replicated or functionally validated.
+
+Alzheimer Disease types ABCA1 as a
+<span class="result" data-code="g.relationship('Alzheimer Disease')">risk factor<span class="method"></span></span>,
+from an exome-wide burden of rare damaging variants, and records no variant
+origin
+(<span class="result" data-code="g.variant_origin('Alzheimer Disease')">unrecorded<span class="method"></span></span>).
+It places the gene, with APOA1, on
+<span class="result" data-code="g.node('Alzheimer Disease', 'Astrocytic ABCA1-Dependent Cholesterol Efflux Failure')">Astrocytic ABCA1-Dependent Cholesterol Efflux Failure<span class="method"></span></span>,
+which binds cholesterol efflux as decreased and lipid storage as increased.
 
 ## Where the layers agree
 

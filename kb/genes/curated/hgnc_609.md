@@ -18,8 +18,12 @@ g = gene("hgnc:609")
 
 **<span class="result" data-code="g.symbol()">APOC2<span class="method"></span></span>**
 (<span class="result" data-code="g.name()">apolipoprotein C2<span class="method"></span></span>)
-is named by <span class="result" data-code="g.disorder_count()">1<span class="method"></span></span>
-disorder entry. 
+is named by <span class="result" data-code="g.disorder_count()">2<span class="method"></span></span>
+disorder entries. Besides Familial Chylomicronemia Syndrome,
+<span class="result" data-compare="names" data-code="g.includes('Hyperlipidemia')">Hyperlipidemia<span class="method"></span></span>
+names it on a subtype that points to that entry, with
+<span class="result" data-code="g.relationship('Hyperlipidemia')">no genetic record<span class="method"></span></span>
+for it.
 
 ## Normal function
 
@@ -41,4 +45,5 @@ which binds lipoprotein lipase activator activity as decreased.
 
 ClinGen has classified APOC2 for
 <span class="result" data-code="g.clingen_diseases()">0<span class="method"></span></span>
-diseases, so the causative typing rests on the entries' own evidence.
+diseases, so the causative typing rests on Familial Chylomicronemia Syndrome's
+own evidence.

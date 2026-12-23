@@ -18,7 +18,7 @@ g = gene("hgnc:600")
 
 **<span class="result" data-code="g.symbol()">APOA1<span class="method"></span></span>**
 (<span class="result" data-code="g.name()">apolipoprotein A1<span class="method"></span></span>)
-is named by <span class="result" data-code="g.disorder_count()">2<span class="method"></span></span>
+is named by <span class="result" data-code="g.disorder_count()">3<span class="method"></span></span>
 disorder entries. It encodes apoA-I, the principal structural protein of HDL.
 
 ## Normal function
@@ -55,6 +55,18 @@ pathophysiology nodes: an open knowledge-gap discussion records that none of
 the GWAS loci has an identified causal gene or a shown effect on pyloric
 innervation, interstitial cells of Cajal or smooth muscle growth, so they are
 not wired into the pathograph.
+
+## A record without a genetic claim
+
+Alzheimer Disease names APOA1 with
+<span class="result" data-code="g.relationship('Alzheimer Disease')">no genetic record<span class="method"></span></span>,
+on two nodes in sequence. The protein is made outside the brain, and the
+entry's claim, from a mouse model, is that less of it crosses the blood-brain
+barrier
+(<span class="result" data-code="g.node('Alzheimer Disease', 'Loss of APOA1 Delivery Across the Blood-Brain Barrier via SR-B1')">Loss of APOA1 Delivery Across the Blood-Brain Barrier via SR-B1<span class="method"></span></span>)
+and so less reaches the astrocytes, whose cholesterol efflux through ABCA1 then
+fails
+(<span class="result" data-code="g.node('Alzheimer Disease', 'Astrocytic ABCA1-Dependent Cholesterol Efflux Failure')">Astrocytic ABCA1-Dependent Cholesterol Efflux Failure<span class="method"></span></span>).
 
 ## ClinGen
 
