@@ -461,3 +461,51 @@ Pointers (leads, not facts):
 - Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
 - WNK3 is mentioned in 6 existing file(s) under kb/ (Spermatogenic_Failure_23.yaml, Siderius_Type_X-Linked_Intellectual_Disability.yaml, Spermatogenic_Failure_98.yaml, and others), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23044
+
+- DISEASE: CCNK-related neurodevelopmental disorder-severe intellectual disability-facial dysmorphism syndrome
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0035775
+- GENE: CCNK (expected causal gene)
+- ISSUE: 23044
+- BRANCH: claude/curate-ccnk-23044
+- STUB: stubs/CCNK-related_Neurodevelopmental_Disorder-severe_Intellectual_Disability-facial_Dysmorphism_Syndrome.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with CCNK in its title. That is not proof: run `just check-genereviews` on the entry and the `CCNK AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- CCNK is mentioned in 1 existing file(s) under kb/ (CDK13-Related_Disorder.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23045
+
+- DISEASE: KCND2-related neurodevelopmental disorder with or without seizures
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:1040003
+- GENE: KCND2 (expected causal gene)
+- ISSUE: 23045
+- BRANCH: claude/curate-kcnd2-23045
+- STUB: stubs/KCND2-related_Neurodevelopmental_Disorder_With_Or_Without_Seizures.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with KCND2 in its title. That is not proof: run `just check-genereviews` on the entry and the `KCND2 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- KCND2 is mentioned in 2 existing file(s) under kb/ (Alzheimer_Disease.yaml, KCNA2-Related_Developmental_and_Epileptic_Encephalopathy.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23046
+
+- DISEASE: CAMK2D-related neurodevelopmental disorder and dilated cardiomyopathy
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:1040008
+- GENE: CAMK2D (expected causal gene)
+- ISSUE: 23046
+- BRANCH: claude/curate-camk2d-23046
+- STUB: stubs/CAMK2D-related_Neurodevelopmental_Disorder_And_Dilated_Cardiomyopathy.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with CAMK2D in its title. That is not proof: run `just check-genereviews` on the entry and the `CAMK2D AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- CAMK2D is mentioned in 1 existing file(s) under kb/ (Hot_Water_Epilepsy.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
