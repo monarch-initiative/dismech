@@ -147,6 +147,19 @@ One block per entry. Each lists what the session that curated the entry raised a
 - For the orchestrator, not for you to act on: the curating session says the entry fits the Autosomal_Dominant_Nonsyndromic_Hearing_Loss grouping but is not listed there. Do not edit the grouping; say in your report whether you agree.
 - Negative-existence claims to re-run: no Orphanet disorder specific to this locus; no GeneReviews chapter specific to it.
 
+## Issue 22938
+
+- Scope and subtypes: MONDO:0010987 covers both the DFNB8 and DFNB10 loci, which MONDO lists as narrow synonyms, so the entry is one disease with DFNB8 (childhood-onset, progressive) and DFNB10 (congenital, profound) under `has_subtypes`. Confirm the MONDO record, that every `subtype:` reference resolves, and that the features differing between the two are stratified. The curating session says the DFNB10 source is abstract-only.
+- Name: the MONDO label title-cased, "Autosomal Recessive Nonsyndromic Hearing Loss 8"; DFNB8, DFNB10 and NRSD8 are kept as synonyms.
+- ClinGen: the entry records a Definitive classification from the Hearing Loss expert panel, filed under the generic term MONDO:0019497 with autosomal recessive inheritance. CLAUDE.md allows this only when the entry maps that generic term in `mappings.mondo_mappings` with `skos:broadMatch` and binds the same mode of inheritance. Confirm both, that the quoted row is the TMPRSS3 row, and that `just check-gene-validity` and `just list-gene-validity <ENTRY>` agree.
+- Mechanism: loss of the protease's autocatalytic activation, hair-cell apoptosis at the onset of hearing with reduced BK channels, and spiral-ganglion dysfunction. Which cochlear substrate matters (ENaC, BK channels or proneurotrophins) is recorded as a KNOWLEDGE_GAP, and the ENaC account as proposed and contested. Check each step is attributed to its source and graded by the evidence the quote describes.
+- The mouse shows vestibular involvement that patients do not; the entry carries a HUMAN_MODEL_MISMATCH discussion.
+- Treatments: cochlear implantation, bound to the surgical action with the device as a qualifier, and genetic counselling. Run `just check-qualifier-terms-online <ENTRY>` for the qualifier terms. Check the implantation outcome statement ("mostly good") against its source. AAV gene therapy in mice is recorded under animal models, not as a treatment.
+- Prevalence: a "1-12% of genetic hearing loss" contribution is recorded with `measure_type: UNKNOWN`. Check that typing and the source; a share of cases is not a population prevalence.
+- Three nodes conform to the sensorineural_hair_cell_loss module; run `just check-conformance-content <ENTRY>` and report what it prints.
+- Variants include a beta-satellite insertion; check its description against the source.
+- Negative-existence claims to re-run: no Orphanet disorder for TMPRSS3 hearing loss; no GeneReviews chapter specific to this locus (only the general "Genetic Hearing Loss Overview", PMID:20301607).
+
 ## Issue 22939
 
 - Name: the entry keeps the MONDO label title-cased, "Autosomal Recessive Nonsyndromic Hearing Loss 16", and lists the GeneReviews chapter title "STRC-Related Autosomal Recessive Hearing Loss" as a synonym. The entry-naming skill treats a GeneReviews title as establishing a gene-related name. Apply item 12 of the brief and decide which name the skill calls for; the curating session chose the label to match the other numbered hearing-loss loci in the knowledge base.
@@ -256,6 +269,18 @@ One block per entry. Each lists what the session that curated the entry raised a
 - Left out on purpose: uveitis and glaucoma (the gene-specified ocular cases were TAP2), nasal polyposis (seen only in OMIM), chronic hepatitis B (one case, "possibly related"), and nasal septum perforation, for which the curating session says there is no HPO term. Re-run that HPO search with several phrasings.
 - Animal model: the Tap1 knockout mouse, gene bound as MGI:98483.
 - Other negative-existence claims to re-run: no Orphanet disorder specific to TAP1 deficiency (only the grouping ORDO:34592); no GeneReviews chapter.
+
+## Issue 22949
+
+- Name: the MONDO label, written "Spondyloepimetaphyseal Dysplasia with Multiple Dislocations" with a lower-case "with", and the entry file uses the same casing. Other entries in this batch title-case every word. Apply the casing rule in the entry-naming skill; if the name or file must change, follow the rename steps in item 12 of the brief. Synonyms include SEMDJL2 and the leptodactylic and Hall type names.
+- Inheritance: autosomal dominant with a rarer recessive form, modelled as inheritance blocks and not as subtypes. No `functional_impact_category` is set on the lesion node, because the dominant alleles are described as keeping the motor active past anaphase onset and the recessive allele as reducing its activity. Check each statement against its source (the anaphase mechanism comes from PMID:35730929).
+- 29 phenotypes; 19 secondary radiographic, airway and neurological features have no causal edge. There are 11 downstream edges and 5 sequela edges; check every edge of both kinds carries its own evidence.
+- The route to joint laxity and dislocations (reduced sulfated proteoglycan) is described as proposed and carried as a KNOWLEDGE_GAP.
+- Orphanet: the curating session found ORPHA:93360, could not cache it, and says it recorded it under `external_assertions` without citing it. Check that slot is used correctly and the record asserts nothing a cached source does not support; try `just fetch-reference ORPHA:93360` once and report the result.
+- Left out on purpose: PMID:30358852 on modifiers in the Afrikaner population, which the curating session says concerns the recessive Beighton type and not this disease. Check that reading.
+- The mouse gene is bound as MGI:109233.
+- Treatments: check each is reported for this disease by a cited source, and that the airway complications the entry lists have a source.
+- Negative-existence claims to re-run: no ClinGen record for KIF22; no GeneReviews chapter.
 
 ## Issue 22950
 
