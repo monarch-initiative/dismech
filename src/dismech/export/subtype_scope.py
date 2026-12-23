@@ -100,8 +100,10 @@ def for_whole_disease(item: dict[str, Any]) -> dict[str, Any] | None:
 # measured in the men with subtype A is not the frequency in subtype A.
 _STRATUM_SLOTS = ("sex", "age_range")
 
-_RATIO = re.compile(r"^\s*(\d+)\s*/\s*(\d+)\s*$")
-_PERCENT = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*%\s*$")
+# A frequency that *starts* with a zero count or a zero percentage says the
+# phenotype was not seen, whatever words follow ("0/5 confirmed", "0/12 (0%)").
+_ZERO_COUNT = re.compile(r"^\s*0+\s*/\s*\d+(?!\d)")
+_ZERO_PERCENT = re.compile(r"^\s*0+(?:\.0+)?\s*%")
 
 
 def _context_gene_ids(context: dict[str, Any]) -> set[str]:
@@ -121,19 +123,17 @@ def _context_gene_ids(context: dict[str, Any]) -> set[str]:
 def context_is_absent(context: dict[str, Any]) -> bool:
     """True when the context says the subtype does *not* have the phenotype.
 
-    ``EXCLUDED``, ``HP:0040285``, ``0/N`` and ``0%`` all say so.
+    ``EXCLUDED``, ``HP:0040285``, and a frequency starting with a zero count or
+    a zero percentage (``0/5``, ``0/5 confirmed``, ``0%``) all say so.
 
-    >>> [context_is_absent({"frequency": f}) for f in ("EXCLUDED", "0/5", "0%", "3/8", None)]
-    [True, True, True, False, False]
+    >>> frequencies = ("EXCLUDED", "0/5", "0/5 confirmed", "0%", "3/8", "0.5%", "10/12", None)
+    >>> [context_is_absent({"frequency": f}) for f in frequencies]
+    [True, True, True, True, False, False, False, False]
     """
     if _frequency_key(context) in {"EXCLUDED", "HP:0040285"}:
         return True
     text = str(context.get("frequency") or "")
-    ratio = _RATIO.match(text)
-    if ratio:
-        return int(ratio.group(1)) == 0
-    percent = _PERCENT.match(text)
-    return bool(percent) and float(percent.group(1)) == 0
+    return bool(_ZERO_COUNT.match(text) or _ZERO_PERCENT.match(text))
 
 
 def context_frequency_holds(context: dict[str, Any], subtype_genes: set[str]) -> bool:

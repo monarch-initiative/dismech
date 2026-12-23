@@ -283,7 +283,7 @@ it is: the subtype edge is more specific, not a replacement.
 | The context | The subtype edge |
 |---|---|
 | names a subtype with no term, or one bound to the disease's term | not written |
-| says the phenotype is absent (`EXCLUDED`, `0/N`, `0%`) | not written |
+| says the phenotype is absent (`EXCLUDED`, `0/N`, `0%`), and no other context for that subtype says it is present | not written |
 | the phenotype is itself scoped to that subtype | not a second edge: the context's evidence is added to the existing one, and its frequency if that edge has none |
 | another phenotype row already puts the same term on that subtype | not written |
 | otherwise | one edge per subtype term, with the contexts' own `evidence:` |
@@ -294,13 +294,20 @@ The frequency follows the context:
   `frequency_qualifier`; a count such as `3/8` becomes `has_count`,
   `has_total` and `has_percentage`; a percentage such as `82%` becomes
   `has_percentage`. Other text gives no frequency.
-- A context also narrowed by `sex` or `age_range`, or by a gene the subtype is
-  not defined by (`has_subtypes[].genes`), still gives the edge but no
-  frequency: the frequency is for a group within the subtype. A
-  `genetic_context` repeating the subtype's own gene, and a `population` naming
-  the cohort, leave it standing.
+- A context also narrowed by `sex` or `age_range`, or by a gene outside the
+  subtype's `has_subtypes[].genes`, still gives the edge but no frequency: the
+  frequency is for a group within the subtype. A `genetic_context` repeating the
+  subtype's own gene, and a `population` naming the cohort, leave it standing,
+  and so does any gene context on a subtype that lists no genes, since there is
+  nothing to compare it with.
 - When several contexts give the same subtype different frequencies (two
-  studies), the edge carries none, rather than one of them.
+  studies), the edge carries none, rather than one of them. A context saying
+  the phenotype is absent counts as disagreeing: with `0/5` in one study and
+  `3/8` in another, the edge is written with no frequency.
+- A frequency starting with a zero count or zero percentage (`0/5`,
+  `0/5 confirmed`, `0%`) means absent, whatever follows. A count may carry its
+  percentage after it (`14/16 (88%)`); the percentage is computed from the
+  count.
 
 The context rules live in `subtype_scope.py` beside the scoping rules above.
 The HPOA export does not read subtype contexts.

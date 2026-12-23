@@ -219,6 +219,10 @@ def test_kgx_context_repeating_another_rows_subtype_statement_is_not_a_second_ed
         ([_ctx("A", "3/8"), _ctx("A", "8/8")], (None, None, None, None)),
         # Two that agree.
         ([_ctx("A", "82%"), _ctx("A", "82%")], (None, None, None, 82.0)),
+        # A zero count from another study disagrees: edge kept, no frequency.
+        ([_ctx("A", "0/5"), _ctx("A", "3/8")], (None, None, None, None)),
+        # A count with its percentage after it.
+        ([_ctx("A", "14/16 (88%)")], (None, 14, 16, 87.5)),
         # Free text is not parsed into a frequency.
         ([_ctx("A", "about half")], (None, None, None, None)),
     ],
@@ -228,7 +232,7 @@ def test_kgx_context_frequency(contexts, expected):
     assert [(s, f) for s, f, _, sec in edges if sec.endswith("contexts")] == [(A, expected)]
 
 
-@pytest.mark.parametrize("absent", ["EXCLUDED", "0/5", "0%"])
+@pytest.mark.parametrize("absent", ["EXCLUDED", "0/5", "0%", "0/5 confirmed", "0/12 (0%)"])
 def test_kgx_context_saying_absent_writes_no_edge(absent):
     edges = _context_edges(_seizure(phenotype_contexts=[_ctx("A", absent)]))
     assert [s for s, *_ in edges] == [PARENT]

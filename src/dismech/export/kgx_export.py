@@ -1509,7 +1509,8 @@ def _edge_subjects(
 _PARENT_ONLY_SLOTS = frozenset(
     {"frequency", "description", "subtype", "subtypes", "phenotype_contexts", "evidence"}
 )
-_RATIO_FREQUENCY = re.compile(r"^(\d+)\s*/\s*(\d+)$")
+# "3/8", or "14/16 (88%)": a count, optionally followed by its percentage.
+_RATIO_FREQUENCY = re.compile(r"^(\d+)\s*/\s*(\d+)(?:\s*\(\s*\d+(?:\.\d+)?\s*%\s*\))?$")
 _PERCENT_FREQUENCY = re.compile(r"^(\d+(?:\.\d+)?)\s*%$")
 _HP_FREQUENCY = re.compile(r"^HP[:_](\d{7})$")
 
@@ -1518,13 +1519,16 @@ def context_frequency_fields(frequency: str | None) -> dict[str, Any]:
     """Biolink frequency slots for a frequency written in a phenotype context.
 
     Contexts record a frequency as the enum (``FREQUENT``), an HPO frequency
-    term, a count (``3/8``) or a percentage (``82%``). The enum and the HPO term
-    become ``frequency_qualifier``; a count becomes ``has_count`` /
-    ``has_total`` / ``has_percentage``, and a percentage ``has_percentage``.
-    Anything else gives no frequency rather than a guessed one.
+    term, a count (``3/8``, or ``14/16 (88%)``) or a percentage (``82%``). The
+    enum and the HPO term become ``frequency_qualifier``; a count becomes
+    ``has_count`` / ``has_total`` / ``has_percentage`` (computed from the count,
+    not the rounded figure written beside it), and a percentage
+    ``has_percentage``. Anything else gives no frequency rather than a guessed one.
 
     >>> context_frequency_fields("3/8")
     {'has_count': 3, 'has_total': 8, 'has_percentage': 37.5}
+    >>> context_frequency_fields("14/16 (88%)")
+    {'has_count': 14, 'has_total': 16, 'has_percentage': 87.5}
     >>> context_frequency_fields("Frequent")
     {'frequency_qualifier': 'HP:0040282'}
     >>> context_frequency_fields("about half")
@@ -1585,6 +1589,7 @@ def phenotype_context_claims(
     phenotype is absent.
     """
     by_term: dict[str, list[tuple[str, dict[str, Any]]]] = {}
+    absent_terms: set[str] = set()
     for name, contexts in subtype_contexts(phenotype).items():
         if name not in subtypes:
             continue
@@ -1592,18 +1597,24 @@ def phenotype_context_claims(
         if term_id == disease_id:
             continue
         for context in contexts:
-            if not context_is_absent(context):
+            if context_is_absent(context):
+                absent_terms.add(term_id)
+            else:
                 by_term.setdefault(term_id, []).append((name, context))
 
     out: dict[str, tuple[str | None, list[dict[str, Any]]]] = {}
     for term_id, named in by_term.items():
         # Two subtype names bound to one term: their contexts count together,
-        # and a frequency only stands if every one of them gives it.
+        # and a frequency only stands if every one of them gives it. A context
+        # saying the phenotype is absent disagrees with any frequency, so the
+        # edge is kept (another context saw it) but carries none.
         frequencies = {
             context_frequency([c for n, c in named if n == name], subtype_genes.get(name, set()))
             for name in dict.fromkeys(n for n, _ in named)
         }
-        frequency = frequencies.pop() if len(frequencies) == 1 else None
+        frequency = (
+            frequencies.pop() if len(frequencies) == 1 and term_id not in absent_terms else None
+        )
         evidence = [
             e for _, c in named for e in c.get("evidence") or [] if isinstance(e, dict)
         ]
