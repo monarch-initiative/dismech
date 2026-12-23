@@ -15,6 +15,19 @@ One block per entry. Each lists what the session that curated the entry raised a
 - Five treatments, six variants, three diagnosis items and one animal model: check each treatment is reported for this disease by a cited source.
 - The deep-research report's validation listed five unresolved identifiers and four unsupported quotes; the curating session says none was used.
 
+## Issue 22923
+
+- Name: the entry uses the MONDO label title-cased, "PURA-Related Severe Neonatal Hypotonia-Seizures-Encephalopathy Syndrome Due To A Point Mutation", and lists "PURA syndrome" as the first synonym. The curating session's reason: MONDO attaches "PURA syndrome" to both this term and its parent, and papers often use it to include 5q31.3 deletions, so it would be broader than this entry. The GeneReviews chapter is titled "PURA-Related Neurodevelopmental Disorders" (PMID:28448108). Apply item 12 of the brief and the scope rule in the entry-naming skill, and decide which name the entry should carry.
+- Scope: intragenic sequence variants only. The 5q31.3 deletion form is a differential and has its own stub, which must stay untouched. The entry notes that the MONDO label's "point mutation" is narrower than the variant classes that cause the disease; check that is worded as a fact for curators and that nothing was filed upstream.
+- GeneReviews: the chapter is tagged and used. Item 1 of the brief applies in full: list every feature the chapter counts and check each is in the entry or left out with a reason. Check each frequency band against a stated count (the curating session mentions nystagmus at 14% and short stature).
+- Mechanism: haploinsufficiency is written as proposed. The edges from the brain-development node to the three core phenotypes are described as general gene-to-disease causation with `directness: INDIRECT`; a dominant-negative hypothesis is in a KNOWLEDGE_GAP. Apply item 6 of the brief to each edge: does a source propose it, and does the evidence cover both ends? 24 of 27 phenotypes have no causal edge.
+- The PURA node binds GO:0003697 (single-stranded DNA binding), added for the gene-activity-grounding gate. Check it says what the source says.
+- Genetics: variants are almost always de novo, with rare parental mosaicism. Check how mosaicism is recorded; the somatic-mosaicism skill says parental mosaicism must not be encoded as a mosaic disorder.
+- Statements to check against their sources: the intragenic form making up about 93% of PURA-related disorders; epilepsy that is often drug-resistant; most individuals being non-verbal.
+- ClinGen: the cached PURA record is Definitive, autosomal dominant, filed under MONDO:0100038 (complex neurodevelopmental disorder), so it is described in gene notes and `gene_disease_validity` is left empty. Check this against the CLAUDE.md rule on which ClinGen records count.
+- Orphanet: the curating session found ORPHA:438216 (cross-referenced from the MONDO term) but could not cache it, so it is not cited. Check the entry says nothing false about Orphanet and carries no note about hosts or tools; try `just fetch-reference ORPHA:438216` once and report the result.
+- The deep-research report's own validation found four of its six quotes unsupported, and it offered a prevalence figure taken from Wikipedia; the curating session says none of this is in the entry.
+
 ## Issue 22924
 
 - Deep research: the branch carries the report research/CHAMP1-Related_Neurodevelopmental_Disorder-deep-research-claude_code.md but no .citations.md sidecar; the run recorded `citation_count: 0`. Do not create one; say in your report whether `just check-unsuccessful-research` and `just preflight-dr` accept the report as it is. `just preflight-dr` returned WARN; the curating session says the "rival genes" were database tokens (NCBI, CDC, GO, GTR) and CHAMP1 has 70 mentions. Re-run it and report whether that holds.
@@ -269,6 +282,19 @@ One block per entry. Each lists what the session that curated the entry raised a
 - Left out on purpose: uveitis and glaucoma (the gene-specified ocular cases were TAP2), nasal polyposis (seen only in OMIM), chronic hepatitis B (one case, "possibly related"), and nasal septum perforation, for which the curating session says there is no HPO term. Re-run that HPO search with several phrasings.
 - Animal model: the Tap1 knockout mouse, gene bound as MGI:98483.
 - Other negative-existence claims to re-run: no Orphanet disorder specific to TAP1 deficiency (only the grouping ORDO:34592); no GeneReviews chapter.
+
+## Issue 22948
+
+- Name: the entry is named "LACC1-Related Juvenile Arthritis". The papers the curating session cites for it (PMID:33718577, PMID:43199064) use "LACC1-associated juvenile arthritis"; the MONDO and OMIM label is "juvenile arthritis due to defect in LACC1". Apply item 12 of the brief: decide whether the "-Related" form itself is established or was coined, and rename if the skill calls for it.
+- Deep research: the branch carries the report research/LACC1-Related_Juvenile_Arthritis-deep-research-claude_code.md but no .citations.md sidecar; the run recorded `citation_count: 0`. Do not create one; say in your report whether `just check-unsuccessful-research` and `just preflight-dr` accept the report as it is. `just preflight-dr` returned WARN; the curating session says the flagged second gene, FAMIN, is an alias of LACC1. Re-run it and report whether that holds.
+- The disease is deliberately not split by clinical arthritis category (systemic, polyarticular, oligoarticular, enthesitis-related), because the same variants give each presentation. Check a source supports that.
+- The main source is a pooled review of 43 patients (Al-Mayouf); the curating session says every feature at 10% or more is in the entry. Verify that and check each frequency band against a stated count.
+- Mechanism: the effector pathway from macrophage LACC1 loss to arthritis is unsettled, and the cited groups disagree (inflammasome and reactive oxygen species; autophagy and metabolism; nitric-oxide synthase and polyamines; IL-17 in mice; IL-6 and type I interferon in patients). It is carried as a KNOWLEDGE_GAP. Most mechanism nodes rest on cell, mouse or common-variant work. Apply item 4 of the brief with care: studies of the common LACC1 variants linked to Crohn disease or leprosy are not studies of this disease, so check what each is cited for and how it is graded.
+- Treatments: methotrexate, corticosteroids, tocilizumab and a JAK inhibitor. Check each is reported for LACC1 patients. The entry says disease is often refractory to standard therapy; apply item 7 of the brief to any treatment a source reports as failing.
+- 10 of 15 phenotypes have no causal edge.
+- Notes name two papers (PMID:29717096, PMID:31811059) as leads because their cached records have no quotable abstract. Apply item 9 of the brief to those notes.
+- The mouse gene is bound as MGI:2445077.
+- Negative-existence claims to re-run: no ClinGen record for LACC1; no Orphanet disorder specific to LACC1 (the curating session says the broad systemic juvenile idiopathic arthritis record ORPHA:85414 lists the gene); no GeneReviews chapter.
 
 ## Issue 22949
 
