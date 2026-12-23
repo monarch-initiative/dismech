@@ -24,6 +24,62 @@ support. One or two families, or a ClinGen Moderate or Limited tier, give
 tiers filed under the lumped terms "mitochondrial disease" (MONDO:0044970) or
 "Leigh syndrome" (MONDO:0009723) are mentioned in notes instead.
 
+**What the entries were built from.** The entries were written from ClinGen,
+GeneReviews and primary case reports found by PubMed searches, not from
+deep-research reports. During review, deep research was run for the eight new
+entries with the largest literature: constitutional delay of growth and
+puberty, autosomal dominant hypophosphatemic rickets, genetic LCAT deficiency,
+CETP-related hyperalphalipoproteinemia, desmosterolosis, CK syndrome,
+progressive external ophthalmoplegia due to mitochondrial DNA point variants
+and AARS2-related disorder. Seven of these are new; AARS2-related disorder is
+main's entry, into which this review's own version was folded. The reports are
+in `research/` as `*-deep-research-claude_code.md`. They were produced with the
+research client's `claude_code` provider (Claude Code with web search and page
+fetching only), because the Falcon API key was rejected and the OpenScientist
+queue was not starting jobs at the time. Each report was checked with the
+disease-identity preflight (`just preflight-dr`). The AARS2, CK syndrome and
+desmosterolosis reports passed. The ADHR, CDGP and CETP reports were flagged
+only because a table in each pairs a gene with another gene's HGNC identifier;
+the genes themselves are the right ones. The LCAT and PEO reports could not be
+checked automatically, because MONDO records no causal gene for those terms, so
+their disease identity was checked by hand. The reports' own gene identifiers
+were not used, and every claim taken from a report was checked against the
+cited abstract before it went into an entry.
+
+**What the reports changed.** Besides added phenotypes, differential diagnoses,
+treatments and evidence, reconciling each report with its entry corrected these
+claims (each entry's history record lists every change):
+
+- Genetic LCAT deficiency: lipoprotein X is the best-supported cause of the
+  kidney disease but not the only candidate, and the knockout mouse's reduced
+  atherosclerosis conflicts with other mouse models and with premature coronary
+  disease in fish-eye disease.
+- CETP-related hyperalphalipoproteinemia: the lower coronary risk does not
+  simply follow LDL lowering; a Mendelian randomization study found it in East
+  Asians in whom lower CETP had little effect on LDL.
+- ADHR: an in-frame deletion causes it as well as missense variants at the
+  cleavage site, and de novo cases occur.
+- CDGP: the overlap with congenital hypogonadotropic hypogonadism, in shared
+  variants and in patients later reclassified, is recorded rather than denied.
+- Desmosterolosis: a raised 7-dehydrocholesterol does not exclude it, and
+  DHCR24 is needed on both routes of cholesterol synthesis, not only the Bloch
+  pathway.
+- AARS2-related leukoencephalopathy: onset ranges from infancy to 57 years,
+  not childhood to adulthood.
+- PEO due to mitochondrial DNA point variants: the variant load at which
+  cytochrome c oxidase deficiency appears was above 80% in one report but about
+  74% in another, so the entry gives both rather than a single threshold, and
+  dysphagia is reported in a few patients rather than commonly.
+- CK syndrome: the case count is now GeneReviews' 25 affected males from three
+  families.
+
+**Causal edges cite their own evidence.** Main now requires every causal edge
+(`downstream`) to carry an evidence item of its own (dismech#21833). The 556
+edges this review had added without one, across 43 entries, were each given one,
+all but one from references the entry already cited: 83 are graded
+`directness: DIRECT`, where the quote states the step itself, and 473
+`INDIRECT`, mostly findings reported in patients who carry the upstream defect.
+
 ## Summary
 
 - **49 of the 61 genes are now named by an entry.** For most, the review
@@ -38,10 +94,12 @@ tiers filed under the lumped terms "mitochondrial disease" (MONDO:0044970) or
   (PRORP), autosomal dominant hypophosphatemic rickets (FGF23), CK syndrome
   (NSDHL) and the HPDL infantile neurodevelopmental disorder. With them the
   review adds 48 disease entries.
-- **Seven of the 48 were also written on main while this review was open**:
+- **Nine of the 48 were also written on main while this review was open**:
   COXPD1 (GFM1), COXPD14 (FARS2), COXPD20 (VARS2), linear skin defects with multiple
-  congenital anomalies 2 (COX7B) and 3 (NDUFB11), STT3B-CDG and
-  SUCLG1-related mitochondrial DNA depletion syndrome. Main's versions were
+  congenital anomalies 2 (COX7B) and 3 (NDUFB11), STT3B-CDG,
+  SUCLG1-related mitochondrial DNA depletion syndrome, AARS2-related disorder
+  and DNM1L-related encephalopathy due to mitochondrial and peroxisomal fission
+  defect, so 39 of the 48 are new. For the first seven, main's versions were
   kept and this review's own versions dropped. This review's findings were
   then applied to main's versions: COX7B, NDUFB11 and STT3B are typed
   `UNKNOWN` (main had `CAUSATIVE`), the COX7B, NDUFB11 and VARS2 records give
@@ -49,7 +107,12 @@ tiers filed under the lumped terms "mitochondrial disease" (MONDO:0044970) or
   complex IV and complex I mechanism modules, which their groupings require.
   Main had already typed GFM1, FARS2, VARS2 and SUCLG1 `CAUSATIVE`, as this
   review did. Main's COXPD1 entry has a different file name from this
-  review's, so the merge kept both until the duplicate was removed.
+  review's, so the merge kept both until the duplicate was removed. This
+  review's AARS2-related disorder entry was folded into main's: main's names,
+  nodes and evidence were kept, and this review's phenotypes, variants,
+  alanine supplementation treatment, differential diagnosis and evidence were
+  added. Main's DNM1L entry already carried everything this review's version
+  recorded, so this review's version was dropped.
 - **11 genes have no established human disease.** The searches and what they
   returned are in [the table below](#genes-with-no-established-human-disease).
   Nothing was added for them.
@@ -137,7 +200,7 @@ gene's own record in each entry.
 | AMD1 | Polyamines | No established human disease | - |
 | AZIN1 | Polyamines | No established human disease | - |
 | PLPBP | Vitamin B6, proline and lysine | Added to existing entry | [PLPBP Deficiency](../../kb/disorders/PLPBP_Deficiency.yaml) (causative) |
-| DNM1L | Mitochondrial dynamics | New entry | [Encephalopathy Due To Defective Mitochondrial And Peroxisomal Fission 1](../../kb/disorders/Encephalopathy_Due_To_Defective_Mitochondrial_And_Peroxisomal_Fission_1.yaml) (causative) |
+| DNM1L | Mitochondrial dynamics | New entry | [DNM1L-Related Encephalopathy Due To Mitochondrial And Peroxisomal Fission Defect](../../kb/disorders/DNM1L-Related_Encephalopathy_Due_To_Mitochondrial_And_Peroxisomal_Fission_Defect.yaml) (causative) |
 | SUCLG1 | Succinyl-CoA ligase | New entry | [SUCLG1-Related Mitochondrial DNA Depletion Syndrome](../../kb/disorders/SUCLG1-Related_Mitochondrial_DNA_Depletion_Syndrome.yaml) (causative) |
 | MYCL | RAS-MAPK cancer genes | Added to existing entry | [Large Cell Neuroendocrine Carcinoma](../../kb/disorders/Large_Cell_Neuroendocrine_Carcinoma.yaml) (somatic driver); [Small Cell Lung Cancer](../../kb/disorders/Small_Cell_Lung_Cancer.yaml) (somatic driver) |
 
@@ -348,8 +411,9 @@ haplogroup-defining variants.
         overproduction, and HK1 in hexokinase-deficiency hemolytic anemia. Also
         affected are PEX12, PEX3, PEX14 and PEX11B in peroxisome biogenesis
         disorders 3B, 10A, 10B, 13A and 14B, MARS2 and COQ4 in spastic ataxia,
-        and HNF1A in HNF1A-related hepatic adenomatosis, whose lesion node
-        records a somatic origin.
+        SLC16A1 in ketoacidosis due to monocarboxylate transporter-1
+        deficiency, and HNF1A in HNF1A-related hepatic adenomatosis, whose
+        lesion node records a somatic origin.
     - ClinGen's current export files PEX1's Definitive assertion under
         MONDO:0100259, peroxisome biogenesis disorder due to PEX1 defect, which
         the KB binds as a subtype of Zellweger spectrum disorders. The cached
@@ -360,6 +424,10 @@ haplogroup-defining variants.
     - The BRAF-mutant papillary thyroid cancer entry's driver node, "BRAF V600E
         Constitutive Activation", binds no gene, so the gene layer finds no node
         naming BRAF there.
+    - The entry for Leber-like hereditary optic neuropathy, autosomal recessive
+        2 types NDUFS2 `CAUSATIVE`, although its own notes say the relationship
+        rests on one family. The LHON entry's arLHON subtype types the same gene
+        `UNKNOWN`, following the rule above.
 - **LHON's nuclear arLHON genes reach no mechanism node.** This review added
     seven nuclear genes to the LHON entry's arLHON subtype (NDUFS2, NDUFA12,
     NDUFS7, NDUFV1, NDUFAF2, NDUFAF4 and NDUFAF8), all typed `UNKNOWN`. No
