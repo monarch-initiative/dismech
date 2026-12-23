@@ -272,6 +272,20 @@ Orphanet rule for every entry (added 2026-12-23): do not run `just fetch-referen
 - For the orchestrator, not for you to act on: the curating session says the entry belongs in kb/groupings/Combined_Oxidative_Phosphorylation_Deficiencies.yaml. Do not edit the grouping; say in your report whether you agree.
 - Negative-existence claims to re-run: no ClinGen record for POLRMT; no Orphanet disorder; no GeneReviews chapter.
 
+## Issue 22946
+
+- Deep research: the branch carries the report research/GCGR-Related_Hyperglucagonemia-deep-research-claude_code.md but no .citations.md sidecar; the run recorded `citation_count: 0`. Do not create one; say in your report whether `just check-unsuccessful-research` and `just preflight-dr` accept the report as it is. `just preflight-dr` returned WARN; the curating session says GCGR has 42 mentions and OMIM 619290 matches, and MEN1 (11 mentions) appears as a differential and as a proposed somatic second hit. Re-run it and report whether that holds.
+- Name: the MONDO label title-cased, "GCGR-Related Hyperglucagonemia" (MONDO:0018582); Mahvash disease, MVAH, GCHN and glucagon cell adenomatosis are kept as synonyms. Confirm the MONDO label and check a cited source uses each synonym.
+- Scope: a germline recessive disorder; the pancreatic neuroendocrine tumours are recorded as phenotypes and complications, not as a separate cancer entry. A somatic MEN1 second hit is described as proposed. If any node carries a somatic `genetic_context`, read the cancer cell-of-origin section of CLAUDE.md and report what `just check-cancer-origin <ENTRY>` prints.
+- Whether carriers of one variant are affected is recorded as a KNOWLEDGE_GAP, not as a subtype or a second inheritance mode.
+- Three mechanism steps are written as proposals: the amino-acid trophic drive on alpha cells, the loss of feedback, and the MEN1 second hit. Check each is worded and graded as its source states; the mechanism of hypoglycaemia in patients is described as uncertain.
+- Raised amino acids are bound to the generic HP:0003112; the curating session says HPO has no term for the glucogenic-amino-acid pattern. Re-run that search with several phrasings, and check whether the binding needs a `coarse_binding_basis`.
+- Seven clinical phenotypes (abdominal pain, pancreatitis, pancreatic cysts, diarrhoea, diabetes, hypercalcaemia, portal hypertension) have no causal edge. Check each is reported in patients with this disease, and how often.
+- Treatments: octreotide, pancreatectomy, liver transplantation and diet. Check each is reported for this disease by a cited source. Sunitinib, everolimus and peptide receptor radionuclide therapy were left out because the sources say benefit is not established; apply item 7 of the brief if a source reports any of them as tried and failing.
+- Fewer than 20 published cases; check every frequency band against a stated count. The mouse gene is bound as MGI:99572.
+- Orphanet: the curating session found ORPHA:438274 and did not cite it. Follow the Orphanet rule in the brief; check the entry says nothing false about Orphanet and carries no note about hosts or tools.
+- Negative-existence claims to re-run: no ClinGen record for GCGR; no GeneReviews chapter.
+
 ## Issue 22947
 
 - Deep research: `just preflight-dr` returned WARN, not PASS. The curating session's explanation: TAP1 is the most-mentioned gene (42 mentions) and OMIM 604571 is present; TAP2, TAPBP and B2M appear because they cause the sibling forms. Re-run it, read the WARN yourself and report whether that explanation holds.
