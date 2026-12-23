@@ -4,7 +4,7 @@ You are curating one disease into the dismech knowledge base (this repository, m
 
 ## 1. Your assignment
 
-Your session prompt gives your assignment: DISEASE (the MONDO label and synonyms), MONDO, GENE, ISSUE (the claim issue), BRANCH, STUB, DR_MODEL, ORCHESTRATOR (the session to report to) and a list of pointers. This brief writes them as <MONDO>, <GENE>, <ISSUE>, <BRANCH>, <STUB>, <DR_MODEL> and <ORCHESTRATOR>; put your own values in.
+Your session prompt names your claim issue and branch, and gives DR_MODEL and ORCHESTRATOR (the session to report to). The block headed with your issue number in assignments.md, beside this file, gives the rest: DISEASE (the MONDO label), its MONDO synonyms, MONDO, GENE, ISSUE, BRANCH, STUB and a list of pointers. Read only your own block. This brief writes those values as <MONDO>, <GENE>, <ISSUE>, <BRANCH>, <STUB>, <DR_MODEL> and <ORCHESTRATOR>; put your own in.
 
 - The claim issue is already claimed for this work; do not comment on it.
 - Create <BRANCH> from main and push only that branch.
