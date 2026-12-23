@@ -114,10 +114,12 @@ Searching the primary literature found two papers that change the entry:
 
 ## Leads not taken
 
-- **The remaining primary case reports.** Two of the seven are now cited
-  directly, and the rest are named in the review's prose (Bruzzese 2012,
-  Kirmizer, Saternus and others) but listed only in its Additional file 1, which
-  the cached text carries by reference. Fetching each would give per-patient
+- **The remaining primary case reports.** Two primary sources are now cited
+  directly, PMID:26919742 and the 2024 pyrin-inflammasome review, but neither is
+  confirmed to be among the systematic review's seven included studies: that
+  list is only in its Additional file 1, which the cached text carries by
+  reference and which could not be fetched. The rest are named in the review's
+  prose (Bruzzese 2012, Kirmizer, Saternus and others). Fetching each would give per-patient
   detail that Table 1 summarises. After the first review, this is a real gap
   rather than a deliberate omission, and the next pass on this entry should work
   through them.
@@ -147,6 +149,17 @@ Searching the primary literature found two papers that change the entry:
 - Twelve patients, and three of them may not have the syndrome at all. The
   review leaves open whether its three undifferentiated-spondyloarthritis
   patients should be classified as PASS, and the entry holds that as a knowledge
-  gap because every percentage in it depends on the answer.
+  gap. Which figures would move is not uniform: those taken from all twelve
+  would change, while the laboratory, HLA-B27, lesion-location and Hurley
+  figures have their own smaller denominators.
 - The review's search closed in March 2026 and this entry was written in
   December 2026. Any case reported in between is missing from both.
+- The two reviews define the syndrome differently. The systematic review
+  requires all four features; the 2024 pyrin-inflammasome review says "with or
+  without hidradenitis suppurativa". This entry follows the systematic review and
+  makes hidradenitis obligate, and the notes record the disagreement.
+- Line breaks in a cached PDF do not stop a quote. The validator collapses
+  whitespace, so a sentence that wraps can be quoted whole; what does break a
+  quote is a bracketed reference marker such as "[ 36 ]", which the validator
+  strips. Bridge those with " ... ". The first version of this entry gave the
+  line-break excuse for two quotes cut short, and it was wrong.
