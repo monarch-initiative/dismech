@@ -33,7 +33,8 @@ ASSIGNEE = "cmungall"
 REFUSAL_STOP_REASON = "refusal"
 REFUSAL_SUBTYPE = "model_refusal_no_fallback"
 REFUSAL_TEXT = re.compile(
-    r"safeguards flagged this (?:message|session)|violates? our usage policy", re.I
+    r"safeguards flagged this (?:message|session)|violates? our usage policy",
+    re.IGNORECASE,
 )
 
 COMMENT = (

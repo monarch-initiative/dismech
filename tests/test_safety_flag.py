@@ -105,9 +105,10 @@ def test_pr_attribution(commands, candidates, expected):
 def test_detect_writes_outputs_only_on_a_hit(tmp_path, monkeypatch):
     output = tmp_path / "out"
     monkeypatch.setenv("GITHUB_OUTPUT", str(output))
-    detect = lambda name: safety_flag.main(  # noqa: E731
-        ["detect", str(FIXTURES / name), "--prs", "7"]
-    )
+
+    def detect(name):
+        return safety_flag.main(["detect", str(FIXTURES / name), "--prs", "7"])
+
     assert detect("recovered.json") == 0
     assert detect("absent.json") == 0
     assert not output.exists()
