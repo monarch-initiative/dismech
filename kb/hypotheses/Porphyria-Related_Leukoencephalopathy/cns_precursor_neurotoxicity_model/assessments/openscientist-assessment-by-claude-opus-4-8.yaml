@@ -1,0 +1,464 @@
+schema_version: "1.0"
+provider: openscientist
+assessor: claude-opus-4-8
+source_report: ../openscientist.md
+hypothesis_id: cns_precursor_neurotoxicity_model
+assessed_at: "2026-12-05T06:10:00Z"
+overall_verdict: PARTIALLY_SUPPORTED
+summary: >-
+  An unusually disciplined autonomous run (5 iterations, 65 papers, 7 analyses
+  of which 2 failed) that reaches a well-argued split verdict rather than a
+  single accept/reject. Its upstream arm, that ALA and PBG are made inside the
+  CNS behind the blood-brain barrier and accumulate in CSF independently of
+  hepatic heme synthesis, is near-established on direct human post-transplant
+  evidence (PMID:41377573) and a controlled mouse genotype comparison
+  (PMID:30615115), supported by two independent transcriptomic datasets the run
+  generated itself. Its downstream arm, that those precursors reach
+  white-matter-injuring concentrations, is contradicted by the only direct CSF
+  measurement (PMID:897913, a different subtype) and has never been measured in
+  biallelic HMBS disease. Its identity claim, that PBG is the toxic precursor,
+  is contradicted: PBG was inert where ALA killed neurons at 10 uM in the one
+  head-to-head test (PMID:6114570), has no molecular target after 45 years, and
+  in the seed index case it was PBG, not ALA, that reached the CSF
+  (PMID:41731635) - the precursor with the mechanism was not the one that got
+  there. The report's epistemic hygiene is its strongest feature: its failure
+  log states that two failed analyses (HPA per-cell-type expression, ClinGen and
+  GenCC lookups returning HTTP 404) were left as explicit gaps and that no
+  literature value or model knowledge was substituted, and the committed derived
+  outputs bear this out. The material provenance weakness is packaging, not
+  reasoning: the provider's canonical MANIFEST.yaml and its analysis code
+  (code/A1_exposure_model.py and the two others the report tabulates with
+  SHA-256 prefixes) were not committed - the artifact directory was flattened to
+  derived-output CSVs and logs only - so validate-hypothesis-analysis-run fails
+  and the analyses are inspectable but not independently replayable from this
+  bundle. They are therefore recorded here as PARTIAL, not SUCCEEDED, and the
+  expression claims are weighted as supporting context rather than as
+  gate-passing computational evidence.
+data_sources:
+- data_source_id: gtex-v8-median-expression
+  source_type: API
+  name: GTEx Portal API v2, median gene expression
+  uri: https://gtexportal.org/api/v2/expression/medianGeneExpression
+  version: datasetId=gtex_v8
+  retrieved_at: "2026-12-05T05:21:53Z"
+  access_status: ACCESSED
+  organism: Homo sapiens
+  tissue: 13 Brain_* regions vs Liver and Whole_Blood
+  assay: bulk RNA-seq, median TPM
+  query: >-
+    10 heme-pathway and transporter genes (ALAS1, ALAD, HMBS, UROS, UROD,
+    CPOX, PPOX, FECH, SLC15A2, SLC48A1) by GENCODE ID across all 54 tissues;
+    540 records.
+  notes: >-
+    Relevant and on point: supplies the CNS pathway-capacity step the
+    hypothesis needed and had not documented. The derived 13x10 slice is
+    committed; the full v8 median-TPM matrix is external and was not
+    downloaded, which is correct under the bundle rules. First call failed
+    (HTTP 200, empty data, missing datasetId) and was fixed and replayed in
+    the same session.
+  source_artifacts:
+  - ../openscientist_artifacts/kb_hypotheses_Porphyria-Related_Leukoencephalopathy_cns_precursor_neurotoxicity_model_openscientist_artifacts_derived_A2_gtex_v8_heme_pathway_brain_vs_liver.csv
+- data_source_id: hpa-brain-region-expression
+  source_type: API
+  name: Human Protein Atlas, search_download.php (brain regions)
+  uri: https://www.proteinatlas.org/api/search_download.php
+  version: no release version returned; identified by retrieval date
+  retrieved_at: "2026-12-05T05:26:31Z"
+  access_status: ACCESSED
+  organism: Homo sapiens
+  tissue: 11 resolved brain regions vs liver
+  assay: normalized expression (nTPM)
+  notes: >-
+    Independent-platform replication of the GTEx rank order. brain_RNA_white_matter
+    did not resolve, so white matter itself was not sampled. No HPA release
+    version is exposed, so an exact future replay is not guaranteed.
+  source_artifacts:
+  - ../openscientist_artifacts/kb_hypotheses_Porphyria-Related_Leukoencephalopathy_cns_precursor_neurotoxicity_model_openscientist_artifacts_derived_A3a_hpa_brain_region_heme_pathway.csv
+  query: Columns g,eg,brain_RNA_*,t_RNA_liver for 12 heme-pathway and myelin genes across 11 resolved brain regions vs liver; brain_RNA_white_matter did not resolve.
+- data_source_id: hpa-single-cell-matrix
+  source_type: PUBLIC_DATASET
+  name: HPA single-cell type RNA matrix
+  uri: https://www.proteinatlas.org/download/rna_single_cell_type.tsv.zip
+  access_status: CITED_NOT_ACCESSED
+  notes: >-
+    The matrix needed to assign the CNS HMBS bottleneck to a cell type. Not
+    downloaded (large recoverable raw download, excluded by bundle rules), so
+    analysis A3b had no input. Its absence is disclosed, not hidden.
+  identifier: rna_single_cell_type.tsv.zip
+- data_source_id: clinicaltrials-gov-v2
+  source_type: API
+  name: ClinicalTrials.gov API v2
+  uri: https://clinicaltrials.gov/api/v2/studies
+  retrieved_at: "2026-12-05T00:00:00Z"
+  access_status: ACCESSED
+  query: >-
+    query.term="HMBS leukodystrophy" (totalCount 0);
+    query.cond="porphyria leukoencephalopathy" (1, a diagnostic study);
+    query.cond="acute hepatic porphyria" + query.term="central nervous system"
+    (1, a POTS prevalence study); query.intr="givosiran" (6, all hepatically
+    directed, attack-rate endpoints).
+  notes: >-
+    HTTP 200 on all four queries; the query log is committed. Establishes a
+    verified absence of any trial that could test the CNS arm.
+  source_artifacts:
+  - ../openscientist_artifacts/kb_hypotheses_Porphyria-Related_Leukoencephalopathy_cns_precursor_neurotoxicity_model_openscientist_artifacts_logs_db_query_log.csv
+- data_source_id: ebi-ols4
+  source_type: API
+  name: EBI OLS4
+  uri: https://www.ebi.ac.uk/ols4/api/v2
+  retrieved_at: "2026-12-05T00:00:00Z"
+  access_status: ACCESSED
+  notes: >-
+    16 term lookups, 14 resolved, 2 unverifiable because the service was
+    unreachable (HP:0002352 and one other), not because anything looked wrong.
+    Supplies the candidate ontology terms in the curation leads.
+  source_artifacts:
+  - ../openscientist_artifacts/kb_hypotheses_Porphyria-Related_Leukoencephalopathy_cns_precursor_neurotoxicity_model_openscientist_artifacts_logs_db_query_log.csv
+  query: 16 CURIE lookups (MONDO, HP, CL, GO, UBERON, CHEBI) for the curation leads; 14 resolved, 2 unverifiable on an unreachable service.
+- data_source_id: pubmed
+  source_type: DATABASE
+  name: PubMed (search_pubmed tool)
+  uri: https://pubmed.ncbi.nlm.nih.gov/
+  retrieved_at: "2026-12-05T00:00:00Z"
+  access_status: ACCESSED
+  query: >-
+    14 queries logged (8 succeeded, 6 failed on a tool length limit above
+    roughly 5 content words). Hypothesis-critical searches:
+    "porphobilinogen cerebrospinal fluid concentration" (2 primary papers,
+    1971 and 1977, neither in this disease) and "porphobilinogen neurotoxicity
+    neurons" (6 results, none reporting a PBG target or toxic concentration).
+  notes: >-
+    The 6 length-limited queries are logged as tool failures and re-run in
+    short form, not counted as evidence absences.
+  source_artifacts:
+  - ../openscientist_artifacts/kb_hypotheses_Porphyria-Related_Leukoencephalopathy_cns_precursor_neurotoxicity_model_openscientist_artifacts_logs_pubmed_search_log.csv
+- data_source_id: human-csf-ala-pbg-biallelic-hmbs
+  source_type: PUBLICATION_SUPPLEMENT
+  name: CSF ALA and PBG concentrations in biallelic HMBS deficiency
+  access_status: SEARCHED_NO_RESULT
+  notes: >-
+    The single most hypothesis-critical datum, and it does not exist in any
+    accessible repository. PubMed on 2026-12-05 returns 2 primary CSF-precursor
+    papers in total (PMID:897913 variegate porphyria 1977, PMID:5288250 AIP
+    1971); neither measures this subtype. The 2026 index case reports CSF PBG
+    as elevated with no concentration. Without a micromolar number the exposure
+    step cannot be graded.
+  query: "PubMed 2026-12-05 'porphobilinogen cerebrospinal fluid concentration': 2 primary papers (PMID:897913 variegate porphyria 1977; PMID:5288250 AIP 1971), neither in biallelic HMBS disease."
+  source_artifacts:
+  - ../openscientist_artifacts/kb_hypotheses_Porphyria-Related_Leukoencephalopathy_cns_precursor_neurotoxicity_model_openscientist_artifacts_logs_pubmed_search_log.csv
+  retrieved_at: '2026-12-05T00:00:00Z'
+- data_source_id: clingen-gene-validity-hmbs
+  source_type: API
+  name: ClinGen gene-disease validity for HMBS
+  uri: https://search.clinicalgenome.org/api/curations/gene/HMBS
+  retrieved_at: "2026-12-05T00:00:00Z"
+  access_status: UNVERIFIABLE
+  notes: >-
+    HTTP 404. The report labels the curation status UNVERIFIED and explicitly
+    does not report it as an absence - the correct handling.
+- data_source_id: gencc-submissions-hmbs
+  source_type: API
+  name: GenCC submissions for HMBS
+  uri: https://search.thegencc.org/api/submissions?gene_symbol=HMBS
+  retrieved_at: "2026-12-05T00:00:00Z"
+  access_status: UNVERIFIABLE
+  notes: >-
+    HTTP 404. Labelled UNVERIFIED, not absent.
+analyses:
+- analysis_id: a1-exposure-model
+  status: PARTIAL
+  auditability: PARTIALLY_AUDITABLE
+  method: >-
+    Henderson-Hasselbalch zwitterion speciation plus a one-compartment
+    steady-state brain PK model, asking whether CNS ALA can reach its measured
+    228 uM human GABA-A IC50.
+  input_data_source_ids:
+  - pubmed
+  software:
+  - software_name: python
+    software_version: "3"
+  - software_name: numpy
+    software_version: "2.3.5"
+  parameters:
+  - >-
+    Influx Ki 0.20 uL/g/min (from PMID:12493610); assumed efflux clearance
+    0.1-0.3 uL/g/min (never measured).
+  status_reason: >-
+    Output CSV is committed and inspectable, but code/A1_exposure_model.py (the
+    report tabulates it with SHA-256 prefix f96135b59b625a62) was not committed,
+    so the run cannot be replayed from this bundle. rdkit was unavailable in the
+    sandbox; physicochemical properties were computed from cited pKa constants
+    and this is disclosed.
+  limitations: >-
+    The brain efflux clearance for ALA has never been measured, so the 5.0-fold
+    (rat) to 5.7-fold (human) shortfall is an order-of-magnitude statement, not
+    a determination.
+  output_artifacts:
+  - ../openscientist_artifacts/kb_hypotheses_Porphyria-Related_Leukoencephalopathy_cns_precursor_neurotoxicity_model_openscientist_artifacts_derived_A1_exposure_model.csv
+- analysis_id: a2-gtex-cns-pathway
+  status: PARTIAL
+  auditability: PARTIALLY_AUDITABLE
+  method: Median TPM of 10 pathway/transporter genes across 13 brain regions vs liver and whole blood.
+  comparison: brain vs liver abundance; ALAS1:HMBS ratio brain vs liver
+  input_data_source_ids:
+  - gtex-v8-median-expression
+  status_reason: >-
+    Deterministic API query; the derived slice is committed and the run was
+    replayed once in-session with identical values. code/A2_gtex_heme_pathway.py
+    (SHA prefix 600cce155a64c671) is not committed, so it is inspectable but not
+    independently replayable from the bundle.
+  limitations: >-
+    Bulk postmortem tissue; transcript abundance is a proxy for capacity, not
+    flux or protein, and does not resolve oligodendrocytes or choroid plexus.
+  output_artifacts:
+  - ../openscientist_artifacts/kb_hypotheses_Porphyria-Related_Leukoencephalopathy_cns_precursor_neurotoxicity_model_openscientist_artifacts_derived_A2_gtex_v8_heme_pathway_brain_vs_liver.csv
+- analysis_id: a3a-hpa-replication
+  status: PARTIAL
+  auditability: PARTIALLY_AUDITABLE
+  method: HPA brain-region nTPM for 12 genes across 11 regions plus liver, as an independent-platform check of A2.
+  input_data_source_ids:
+  - hpa-brain-region-expression
+  status_reason: >-
+    Output committed; code (shared file code/A3_A4_hpa_brain_and_myelin.py, SHA
+    prefix e79d10ac600cacaa) not committed. Two platforms give the same rank
+    order, HMBS least abundant.
+  limitations: white matter did not resolve; no HPA release version is exposed.
+  output_artifacts:
+  - ../openscientist_artifacts/kb_hypotheses_Porphyria-Related_Leukoencephalopathy_cns_precursor_neurotoxicity_model_openscientist_artifacts_derived_A3a_hpa_brain_region_heme_pathway.csv
+- analysis_id: a3b-hpa-single-cell
+  status: FAILED
+  auditability: UNVERIFIABLE
+  method: Attempt to assign the HMBS bottleneck to a CNS cell type from HPA single-cell endpoints.
+  input_data_source_ids:
+  - hpa-single-cell-matrix
+  status_reason: >-
+    Every HPA single-cell endpoint returned {Gene, Ensembl} with empty numeric
+    fields; the required matrix is external and was not downloaded. No fallback
+    was used and no literature value was substituted - the cell-level claim was
+    dropped from the report rather than estimated. This is the correct handling
+    and the single most useful thing the run did methodologically.
+  limitations: The vulnerable cell type is left as an explicit, open gap (gap 3).
+- analysis_id: a4-myelin-correlation
+  status: PARTIAL
+  auditability: PARTIALLY_AUDITABLE
+  method: >-
+    Spearman and log-log Pearson of each gene against PLP1 across 11 HPA brain
+    regions, Benjamini-Hochberg across 10 genes, with UROS and UROD as
+    negative controls.
+  input_data_source_ids:
+  - hpa-brain-region-expression
+  status_reason: >-
+    Output committed; code not committed. The null controls (UROS rho -0.282,
+    UROD rho -0.100) make the positive correlations not a global-composition
+    artifact.
+  limitations: >-
+    n=11 bulk regions that are not statistically independent, so q values are
+    optimistic; compatible with both competing models and does not discriminate.
+  output_artifacts:
+  - ../openscientist_artifacts/kb_hypotheses_Porphyria-Related_Leukoencephalopathy_cns_precursor_neurotoxicity_model_openscientist_artifacts_derived_A4_hpa_myelin_heme_correlation.csv
+- analysis_id: a5-trial-landscape
+  status: PARTIAL
+  auditability: PARTIALLY_AUDITABLE
+  method: Four countTotal queries against ClinicalTrials.gov API v2.
+  input_data_source_ids:
+  - clinicaltrials-gov-v2
+  status_reason: >-
+    Verified absence; the query log with HTTP status and totalCount is
+    committed, so this one is close to fully auditable even without a code file.
+  output_artifacts:
+  - ../openscientist_artifacts/kb_hypotheses_Porphyria-Related_Leukoencephalopathy_cns_precursor_neurotoxicity_model_openscientist_artifacts_logs_db_query_log.csv
+- analysis_id: a6-ontology-resolution
+  status: PARTIAL
+  auditability: PARTIALLY_AUDITABLE
+  method: 16 term lookups against EBI OLS4 for the curation leads.
+  input_data_source_ids:
+  - ebi-ols4
+  status_reason: 14 of 16 resolved; 2 unverifiable on an unreachable service.
+  output_artifacts:
+  - ../openscientist_artifacts/kb_hypotheses_Porphyria-Related_Leukoencephalopathy_cns_precursor_neurotoxicity_model_openscientist_artifacts_logs_db_query_log.csv
+- analysis_id: a7-gene-validity
+  status: FAILED
+  auditability: UNVERIFIABLE
+  method: Gene-disease validity lookup for HMBS at ClinGen and GenCC.
+  input_data_source_ids:
+  - clingen-gene-validity-hmbs
+  - gencc-submissions-hmbs
+  status_reason: Both HTTP 404; recorded as UNVERIFIED, not as an absence.
+claims:
+- claim_id: cns-autonomous-precursor-pool
+  statement: >-
+    ALA and PBG are synthesised within the CNS behind the blood-brain barrier
+    and accumulate in CSF independently of hepatic heme synthesis.
+  disposition: RETAINED
+  report_quote: >-
+    Its upstream claim, that ALA and PBG are produced inside the CNS and
+    accumulate in CSF independently of hepatic heme synthesis, has direct human
+    interventional support and two independent transcriptomic datasets behind it.
+  rationale: >-
+    The strongest arm. PMID:41377573 shows peripheral precursors unchanged
+    after liver transplant while CSF precursors stayed elevated and the
+    leukodystrophy progressed; PMID:30615115 shows CSF and CNS precursors
+    markedly elevated in the R167Q+/+ mouse; PMID:3422427 establishes the
+    ubiquitous housekeeping transcript so a biallelic coding block falls on the
+    CNS; and analyses A2/A3a show the full pathway expressed in every sampled
+    CNS region with HMBS the narrowest step. Promote to the entry only after the
+    quoted snippets pass reference-cache and evidence validation; the expression
+    analyses are supporting context, not gate-passing computation (code and
+    MANIFEST not committed).
+  citations:
+  - PMID:41377573
+  - PMID:30615115
+  - PMID:3422427
+  - PMID:9595293
+- claim_id: hepatic-therapy-cannot-correct-cns
+  statement: >-
+    Hepatically directed therapy (transplant, haem arginate, givosiran) cannot
+    correct the CNS precursor compartment in biallelic HMBS disease.
+  disposition: RETAINED
+  report_quote: >-
+    liver transplantation and hepatically directed therapies are not likely to
+    be effective for leukodystrophy due to biallelic HMBS variants.
+  rationale: >-
+    Directly observed in the index patient (PMID:41377573) and consistent with
+    the verified trial absence (A5): every registered porphyria asset is
+    hepatically directed with attack-rate endpoints that biallelic patients
+    cannot generate.
+  citations:
+  - PMID:41377573
+- claim_id: precursors-reach-neurotoxic-concentrations
+  statement: >-
+    CNS precursors reach concentrations high enough to injure white matter.
+  disposition: NEEDS_VERIFICATION
+  report_quote: >-
+    The exposure step fails on the evidence available.
+  rationale: >-
+    This is the crux and it is unmet on current evidence. The only direct CSF
+    measurement (PMID:897913) found precursors "well below" in-vitro effect
+    thresholds, but in variegate porphyria, a subtype with no leukoencephalopathy
+    and 1970s assays; the measurement has never been made in biallelic HMBS
+    disease. Analysis A1 puts the plasma-to-target shortfall at roughly 5-fold,
+    but on an assumed, never-measured efflux term. NEEDS_VERIFICATION rather
+    than REJECTED because the discriminating measurement in this subtype does
+    not exist.
+  citations:
+  - PMID:897913
+  analysis_ids:
+  - a1-exposure-model
+- claim_id: pbg-is-the-toxic-precursor
+  statement: >-
+    Porphobilinogen (PBG), rather than ALA, is the precursor that drives the
+    white-matter injury.
+  disposition: REJECTED
+  report_quote: >-
+    The hypothesis nominates PBG, but every demonstrated mechanism belongs to ALA
+  rationale: >-
+    The seed hypothesis nominates PBG on the strength of the Doss-porphyria
+    argument. The evidence inverts it: in the one head-to-head test PBG was
+    inert where ALA killed neurons at 10 uM (PMID:6114570), PBG has no molecular
+    target or toxic concentration after 45 years, and in the seed index case
+    urine carried both precursors but CSF carried PBG only (PMID:41731635) - the
+    precursor with every mechanism (ALA) was not the one that reached the
+    compartment. The Doss pillar is n=8, all male, 2 dead, never imaged
+    (PMID:33199206). This is the specific claim a curator should flag as
+    contradicted and rewrite.
+  citations:
+  - PMID:6114570
+  - PMID:41731635
+  - PMID:33199206
+- claim_id: ala-gaba-a-antagonism
+  statement: ALA antagonises GABA-A receptors in human cortical membranes.
+  disposition: QUALIFIED
+  report_quote: >-
+    ALA (0.1-10 mM) significantly inhibited the binding of [3H]muscimol (12 nM),
+    with a similar potency in rat and human membranes (IC50 = 199 vs. 228
+    microM, respectively)
+  rationale: >-
+    Established as an in-vitro fact (PMID:11478735), but at high-micromolar
+    potency whose in-vivo relevance depends on an unmeasured CNS concentration.
+    Keep it as a candidate molecular mechanism for ALA, not as a demonstrated
+    in-vivo exposure.
+  citations:
+  - PMID:11478735
+- claim_id: oligodendrocytes-are-the-vulnerable-cell
+  statement: Oligodendrocytes are the vulnerable cell type in the CNS lesion.
+  disposition: NEEDS_VERIFICATION
+  report_quote: >-
+    no cell-type deconvolution was performed, so this correlation is compatible with both competing models and does not discriminate between them
+  rationale: >-
+    Plausible on myelin-correlation (A4) and on the OL heme-import literature
+    (PMID:39501820), but the per-cell-type analysis that would resolve it (A3b)
+    failed and was honestly left open. The bulk correlation is compatible with
+    both the precursor and the competing heme-deficiency models.
+  citations:
+  - PMID:39501820
+  - PMID:42140371
+  analysis_ids:
+  - a4-myelin-correlation
+  - a3b-hpa-single-cell
+- claim_id: precursor-dose-predicts-pathology
+  statement: The degree of CNS pathology scales with precursor elevation.
+  disposition: REJECTED
+  report_quote: >-
+    the neuropathy in PBGD-/- mice developed chronically and progressively and
+    in the presence of normal or only slightly (twofold) increased plasma and
+    urinary levels of the putative neurotoxic heme precursor delta-aminolevulinic acid
+  rationale: >-
+    Broken in opposite directions by two mouse models: axonopathy with ALA
+    normal or 2-fold up (PMID:10207164) and ventricular dilatation with
+    precursors only slightly increased (PMID:32916704). The hypothesis carries
+    no quantitative exposure-response relationship that survives these.
+  citations:
+  - PMID:10207164
+  - PMID:32916704
+- claim_id: split-into-two-nodes
+  statement: >-
+    The hypothesis should be split into a near-established CNS-autonomous
+    precursor-pool node and a separate, still-EMERGING precursor-neurotoxicity
+    node carrying an explicit knowledge gap on the unmeasured CSF concentration.
+  disposition: RETAINED
+  report_quote: >-
+    it should be split into two nodes with different statuses rather than accepted or rejected as a unit
+  rationale: >-
+    A sound curation recommendation that matches the evidence: steps 1-3 and 7
+    of the causal chain are established, steps 4-6 are contradicted or untested.
+    Acting on this in the entry is a separate, evidence-validated step, not part
+    of this assessment.
+  citations: []
+- claim_id: competing-heme-deficiency-model-is-live
+  statement: >-
+    The competing absolute-CNS-heme-deficiency model remains live, with a
+    concrete transporter (SLC48A1/Hrg1) in oligodendrocytes, though weakened.
+  disposition: QUALIFIED
+  report_quote: >-
+    Weakened by normal bulk brain heme in R167Q+/+ mice (PMID:30615115) and by
+    the 10.8-fold import capacity that buffers a synthesis block. Still live for
+    a labile or cell-specific heme pool, which no one has measured
+  rationale: >-
+    The run strengthened the competitor it was not asked about: SLC48A1/Hrg1 is
+    the top OL heme importer and is 10.8-fold brain-enriched (A4, PMID:39501820),
+    which buffers a synthesis block, while bulk brain heme was normal in the
+    mouse. The LENCEP entry already carries this as cns_heme_deficiency_model;
+    the report supports keeping both as competing EMERGING hypotheses rather
+    than resolving one away.
+  citations:
+  - PMID:39501820
+  - PMID:30615115
+- claim_id: computational-bundle-not-replayable
+  statement: >-
+    The run's computational analyses are inspectable but not independently
+    replayable from the committed bundle.
+  disposition: QUALIFIED
+  report_quote: >-
+    A2 was re-executed at 2026-12-05T05:33:27Z and returned 540 identical records with identical median values against the first run at 05:21:53Z
+  rationale: >-
+    The report tabulates a canonical MANIFEST.yaml and three code files with
+    SHA-256 prefixes, but the committed artifact directory was flattened to
+    derived-output CSVs, logs, and figures only - no MANIFEST.yaml and no
+    code/*.py. validate-hypothesis-analysis-run fails on the missing MANIFEST,
+    the missing ANALYSIS_STATUS line, and the missing artifact_manifest_sha256
+    frontmatter. The outputs are deterministic and A2 was replayed in-session,
+    so the analyses are PARTIAL and PARTIALLY_AUDITABLE, not SUCCEEDED. This is
+    a packaging gap, not a reasoning gap, and the report must not be stamped
+    with a fabricated MANIFEST to make the gate pass.
+  citations: []
+artifact_root: ../openscientist_artifacts
