@@ -39,9 +39,9 @@ REFUSAL_TEXT = re.compile(
 
 COMMENT = (
     "Claude's safeguards stopped the agent working on this PR{category}, so "
-    "retrying will not help and a human needs to take it. It is labelled "
-    f"`{SAFETY_LABEL}`, assigned, and out of the merge queue. Agents skip it "
-    "until that label is removed.{run}"
+    "retrying will not help and a human needs to take it.{failed} Agents skip "
+    f"it while it is labelled `{SAFETY_LABEL}`; remove the label to let them "
+    "back in.{run}"
 )
 
 
@@ -190,11 +190,13 @@ PR_QUERY = """query($owner:String!,$name:String!,$number:Int!){
 
 
 def apply(repo: str, number: int, category: str, run_url: str) -> int:
-    """Hand one PR to a human; a no-op when it already carries the label.
+    """Hand one PR to a human.
 
     The label goes on first because it is what every agent checks. The other
     steps are independent, so one failing does not stop the rest, but any
-    failure makes the job red.
+    failure makes the job red. A PR that already carries the label is only
+    taken out of the merge queue, if it is still there, so a hand-over whose
+    dequeue failed can be re-run without a second comment or assignment.
     """
     owner, name = repo.split("/")
     response = json.loads(
@@ -207,21 +209,22 @@ def apply(repo: str, number: int, category: str, run_url: str) -> int:
     if pr["state"] != "OPEN":
         print(f"PR #{number} is {pr['state'].lower()}; nothing to do.")
         return 0
-    if has_safety_label({"labels": pr["labels"]["nodes"]}):
-        print(f"PR #{number} already carries {SAFETY_LABEL}; nothing to do.")
-        return 0
-
-    # Fails harmlessly when the label exists; a real problem shows up below.
-    gh(
-        *("label", "create", SAFETY_LABEL, "--repo", repo, "--color", "B60205"),
-        *("--description", "Stopped by Claude safeguards; agents skip, human needed"),
-        check=False,
-    )
+    labelled = has_safety_label({"labels": pr["labels"]["nodes"]})
     issue = f"repos/{repo}/issues/{number}"
-    steps = {
-        "label": ("api", f"{issue}/labels", "-f", f"labels[]={SAFETY_LABEL}"),
-        "assign": ("api", f"{issue}/assignees", "-f", f"assignees[]={ASSIGNEE}"),
-    }
+    steps = {}
+    if labelled:
+        print(f"PR #{number} already carries {SAFETY_LABEL}; checking the queue only.")
+    else:
+        # Fails harmlessly when the label exists; a real problem shows up below.
+        gh(
+            *("label", "create", SAFETY_LABEL, "--repo", repo, "--color", "B60205"),
+            *("--description", "Stopped by Claude safeguards; needs a human"),
+            check=False,
+        )
+        steps["label"] = ("api", f"{issue}/labels", "-f", f"labels[]={SAFETY_LABEL}")
+        steps["assign"] = (
+            *("api", f"{issue}/assignees", "-f", f"assignees[]={ASSIGNEE}"),
+        )
     for key, step, mutation in (
         ("autoMergeRequest", "disable auto-merge", "disablePullRequestAutoMerge"),
         ("mergeQueueEntry", "dequeue", "dequeuePullRequest"),
@@ -236,19 +239,25 @@ def apply(repo: str, number: int, category: str, run_url: str) -> int:
                 *("api", "graphql", "-f", f"query={query}"),
                 *("-f", f"id={pr['id']}"),
             )
-    body = COMMENT.format(
-        category=f" (category `{category}`)" if category else "",
-        run=f" [Agent run]({run_url})." if run_url else "",
-    )
-    steps["comment"] = ("api", f"{issue}/comments", "-f", f"body={body}")
 
     failed = []
-    for step, args in steps.items():
+
+    def run(step: str, args: tuple[str, ...]) -> None:
         result = gh(*args, check=False)
         print(f"PR #{number}: {step}: {'failed' if result.returncode else 'done'}")
         if result.returncode:
             failed.append(step)
             print(f"::error title=Safety flag {step} failed::{result.stderr.strip()}")
+
+    for step, args in steps.items():
+        run(step, args)
+    if not labelled:
+        body = COMMENT.format(
+            category=f" (category `{category}`)" if category else "",
+            failed=f" These steps failed: {', '.join(failed)}." if failed else "",
+            run=f" [Agent run]({run_url})." if run_url else "",
+        )
+        run("comment", ("api", f"{issue}/comments", "-f", f"body={body}"))
     return 1 if failed else 0
 
 

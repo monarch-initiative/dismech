@@ -177,6 +177,17 @@ def test_one_failed_step_does_not_stop_the_others(github):
     github["fail"] = "assignees"
     assert safety_flag.apply("o/r", 7, "bio", "") == 1
     assert "/comments" in github["calls"][-1]
+    assert "These steps failed: assign." in github["calls"][-1]
+
+
+def test_rerun_dequeues_a_labelled_pr_without_repeating_the_rest(github):
+    github["pr"] |= {
+        "labels": {"nodes": [{"name": "safety-flagged"}]},
+        "mergeQueueEntry": {"id": "q"},
+    }
+    assert safety_flag.apply("o/r", 7, "bio", "") == 0
+    (call,) = github["calls"]
+    assert "dequeuePullRequest" in call
 
 
 @pytest.mark.parametrize(

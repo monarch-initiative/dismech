@@ -730,6 +730,28 @@ jobs:
           printf '### ❌ Claude review published no verdict\n\n%s\n' "$msg" >> "$GITHUB_STEP_SUMMARY"
           exit 1
 
+      # Reads the finished run. The script comes from the
+      # default branch, since the workspace may hold a PR's files by now.
+      - name: Checkout safeguard check
+        if: always()
+        continue-on-error: true
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: .safety-flag
+          persist-credentials: false
+          sparse-checkout: scripts/safety_flag.py
+          sparse-checkout-cone-mode: false
+      - name: Check whether safeguards stopped the agent
+        id: safety
+        if: always()
+        continue-on-error: true
+        env:
+          PRS: ${{ env.PR_NUMBER }}
+        run: >-
+          python3 -I .safety-flag/scripts/safety_flag.py detect
+          "$RUNNER_TEMP/claude-execution-output.json" --prs "$PRS"
+
       # dismech#18311: close out the /review status comment with the outcome.
       # Runs last so job.status reflects every step above, including the
       # verdict check: success here means a verdict was published.
@@ -753,28 +775,6 @@ jobs:
           else state=failure
           fi
           bash "$script" "$state"
-
-      # Last on purpose: reads the finished run. The script comes from the
-      # default branch, since the workspace may hold a PR's files by now.
-      - name: Checkout safeguard check
-        if: always()
-        continue-on-error: true
-        uses: actions/checkout@v6
-        with:
-          ref: ${{ github.event.repository.default_branch }}
-          path: .safety-flag
-          persist-credentials: false
-          sparse-checkout: scripts/safety_flag.py
-          sparse-checkout-cone-mode: false
-      - name: Check whether safeguards stopped the agent
-        id: safety
-        if: always()
-        continue-on-error: true
-        env:
-          PRS: ${{ env.PR_NUMBER }}
-        run: >-
-          python3 -I .safety-flag/scripts/safety_flag.py detect
-          "$RUNNER_TEMP/claude-execution-output.json" --prs "$PRS"
 
   flag-safety:
     needs: claude-review
