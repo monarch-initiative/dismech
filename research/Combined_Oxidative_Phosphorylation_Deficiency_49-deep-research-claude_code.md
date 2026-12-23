@@ -79,12 +79,9 @@ hole in a well-populated neighbourhood.
   rising to 800, with weekly physiotherapy throughout and CK varying between 377
   and 1996 U/l.
 
-  **The first version of this entry grepped this paper for its MIEF2 passages
-  rather than reading it.** That cost eight review findings: the rescue was
-  missing, the contrary fibroblast respiration result was missing, muscle and
-  fibroblast results were attributed to the wrong tissue, the treatment response
-  was called unmeasured, the antibody caveat was left out of a discussion built
-  on that band, and four reported phenotypes had no rows.
+  Also the severe reduction of MIEF2 mRNA in those fibroblasts, which the
+  authors attribute to nonsense-mediated decay and which argues that p.Gln92* is
+  a near-complete loss whatever the residual immunoblot band is.
 
 ## Leads not taken
 
@@ -104,8 +101,12 @@ hole in a well-populated neighbourhood.
   not assumed.
 - **ClinGen.** `cache/clingen/gene_validity.csv` holds no MIEF2 row and no
   MONDO:0033569 row, so there is no `gene_disease_validity` record to cite.
-- **The paralogue MIEF1/MID51** is named in the entry's notes only as sharing
-  45% identity, which both papers state. No disease has been attributed to it.
+- **The paralogue MIEF1/MID51** has its own disease in this knowledge base,
+  `Optic_Atrophy_14`: heterozygous missense variants causing a late-onset optic
+  neuropathy, which is dominant and confined to the optic nerve where this
+  disease is recessive and spares the eye. The founding MIEF2 patient's eye
+  examination was normal. The entry's notes now carry that contrast. Reading
+  across to that entry's own sources was not attempted.
 
 ## Honest limits
 
