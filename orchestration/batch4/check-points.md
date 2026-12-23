@@ -29,6 +29,20 @@ One block per entry. Each lists what the session that curated the entry raised a
 - Treatment: symptomatic antiseizure medication only; check a cited source reports it for this disease. The mouse gene is bound as MGI:1196398.
 - Negative-existence claim to re-run: no GeneReviews chapter.
 
+## Issue 22925
+
+- GeneReviews: this entry has a chapter, "HIST1H1E Syndrome" (PMID:33270410), tagged and used. Item 1 of the brief applies in full: list every feature the chapter counts and check each is in the entry or left out with a reason.
+- Name: the entry keeps the MONDO label and OMIM title, "Rahman Syndrome", and lists the GeneReviews title, which uses the gene's former symbol, as a synonym. Apply item 12 of the brief and decide which name the entry-naming skill calls for.
+- Deep research: the branch carries the report research/Rahman_Syndrome-deep-research-claude_code.md but no .citations.md sidecar; the run recorded `citation_count: 0`. Do not create one; say in your report whether `just check-unsuccessful-research` and `just preflight-dr` accept the report as it is.
+- The cardiac phenotype carries a REFUTE item from a 2025 reanalysis (PMID:40241305). Apply item 10 of the brief: a REFUTE item on a phenotype exports as a "NOT" annotation.
+- Overgrowth is modelled as variable and not defining, because cohorts disagree. Check each statement against its source, and that the disease is kept apart from Tatton-Brown-Rahman syndrome (DNMT3A), which appears as a differential.
+- 23 of 25 phenotypes have no causal edge; the route from the chromatin defect to individual features is a KNOWLEDGE_GAP. No `functional_impact_category` is set; the curating session says the sources describe an aberrant function and not a clean loss of function or dominant-negative effect.
+- Mechanism chain to check step by step against its sources: C-terminal frameshift, escape from nonsense-mediated decay because the gene has no introns, a stable protein with reduced charge, disrupted chromatin compaction, genome-wide hypomethylation and accelerated senescence.
+- Hypothyroidism is bound to HP:0000821; the deep-research report had suggested the narrower HP:0000851 (congenital hypothyroidism). Check which the source supports.
+- ClinGen: the cached H1-4 record is Definitive, autosomal dominant, filed against MONDO:0000508 (syndromic intellectual disability), so it is described in gene notes and `gene_disease_validity` is left empty. Check this against the CLAUDE.md rule on which ClinGen records count.
+- Orphanet: the curating session found ORPHA:642763, could not cache it, and says it recorded it in notes as a lead. Check the entry says nothing false about Orphanet and carries no note about hosts or tools; try `just fetch-reference ORPHA:642763` once and report the result.
+- Treatments are supportive only, and diagnosis includes a methylation episignature. Check a cited source reports each for this disease. No animal models are recorded.
+
 ## Issue 22926
 
 - Name: the entry keeps the MONDO and OMIM label, "Intellectual Developmental Disorder With Or Without Epilepsy Or Cerebellar Ataxia" (IDDECA), and lists "RORA-related neurodevelopmental disorder" and "RORA-neurodevelopmental disorder" as synonyms taken from two recent papers (Talarico 2025, Unsel-Bolat 2026). Apply item 12 of the brief: count title use of the gene-related name with an E-utilities search and decide which name the entry-naming skill calls for.
@@ -93,6 +107,19 @@ One block per entry. Each lists what the session that curated the entry raised a
 - Orphanet: the curating session found ORPHA:444072 but could not cache it, so it is not cited, and says the entry notes this. Check the entry says nothing false about Orphanet and carries no note about hosts or tools; try `just fetch-reference ORPHA:444072` once and report the result.
 - The deep-research report missed case reports from 2021, 2024 and 2025 that the entry cites, and gave no per-phenotype frequencies.
 - Negative-existence claims to re-run: no ClinGen record for BRF1; no GeneReviews chapter.
+
+## Issue 22934
+
+- Name: the entry is named "DRAM2-Related Cone-Rod Dystrophy". The curating session found "DRAM2 cone-rod dystrophy" as a MONDO exact synonym; the MONDO label (cone-rod dystrophy 21) is kept as a synonym. Apply item 12 of the brief: decide whether the "-Related" form itself is established or was coined from the synonym, and rename if the skill calls for it.
+- Deep research: `just preflight-dr` returned WARN, not PASS. The curating session calls it benign: DRAM2 has 68 mentions and OMIM 616502 is present; "CORD21" is the disease abbreviation and OMIM 613360 is the gene's own number. Re-run it and report whether that holds.
+- The main source is a 25-patient review (PMID:35806404); the curating session says every feature at 10% or more is in the entry. Verify that and check each frequency band against a stated count.
+- DRAM2's molecular function is described as unknown or disputed, so no molecular-function term is bound and the gene is not attached to a pathophysiology node. Check the sources support that, and report what `just check-gene-activity-grounding` and `just subtype-usage-audit <ENTRY>` print.
+- The mechanism (adaptor-protein trafficking and lysosomal enzymes CTSD, PPT1 and NPC2) comes from the full text of PMID:38964324 and rests mainly on patient iPSC-derived retinal cells. Check the cached reference holds that text and each quote is graded IN_VITRO.
+- Two mouse knockout models disagree (mild degeneration versus none) and neither reproduces the visual loss. Check how each link is typed, that a failing model has `limitations` and evidence, and the mouse gene bindings.
+- No treatments are recorded; immunosuppression given to one patient for a mistaken diagnosis of autoimmune retinopathy was excluded.
+- Genotype and severity: non-null alleles are said to give milder, later-onset disease. Check the source states this.
+- For the orchestrator, not for you to act on: the curating session says kb/groupings/Cone_and_Cone-Rod_Dystrophies.yaml already names this disease as a gap. Do not edit the grouping; say in your report whether the entry meets its membership criteria.
+- Negative-existence claims to re-run: no ClinGen record for DRAM2; no Orphanet disorder specific to this locus (only the generic ORPHA:1872); no GeneReviews chapter.
 
 ## Issue 22935
 
@@ -175,6 +202,20 @@ One block per entry. Each lists what the session that curated the entry raised a
 - The deep-research report's treatment and epidemiology statements rest on non-primary sources (NICE, LOVD, CDC) and were not used; Beurg 2024 (PMID:38194445) was added from it after reading the paper.
 - Negative-existence claim to re-run: no Orphanet disorder specific to DFNB67.
 
+## Issue 22943
+
+- Name: the entry is named "CYP11A1 Deficiency", not the long MONDO label (two descriptions joined by "OR"), which is kept as a synonym. The curating session based the name on recurring literature use (PMID:39304217, PMID:39457196) and on MONDO exact synonyms such as "P450scc deficiency". Apply item 12 of the brief: count title use with an E-utilities search and decide whether the name is established; if it is not, rename as the brief describes.
+- Subtypes: Classic and Non-classic are recorded under `has_subtypes`, defined from PMID:31917682. Check the source defines them, that every `subtype:` reference resolves, and that features differing between the two (genital phenotype, salt-wasting, age at onset) are stratified.
+- The two main cohorts are PMID:42340003 (22 patients with the R451W variant) and PMID:30620006 (19 patients). Check every frequency band against a count the quoted sentence states, and which cohort it comes from.
+- 21 phenotypes, 21 causal edges; seven laboratory-readout phenotypes have no causal edge. Two steps are sourced as proposed or inferred: the edge from testicular adrenal rest tumours to ACTH, and the two-hit cell-death mechanism. Check both are worded as such.
+- Animal model: the Cyp11a1-null mouse (MGI:88582) reproduces the severe form only, with adrenal lipid accumulation where human adrenals are small; the entry records this as a limitation.
+- The CYP11A1 gene sits on the enzyme-activity node; it was moved there to satisfy the gene-activity-grounding gate. Check the molecular-function term says what the source says.
+- Left out on purpose: clitoromegaly and hypospadias (scattered reports without cohort counts), adrenal calcification (seen only in a secondary database), per-variant activity percentages, and Cyp11a1's roles in immune cells.
+- Treatments: check each (steroid replacement and any other) is reported for this disease by a cited source.
+- The entry contrasts the disease with STAR-related lipoid congenital adrenal hyperplasia (small versus enlarged adrenals). Check a cited source makes that comparison.
+- Orphanet: the curating session found ORPHA:168558 and ORPHA:289548 but could not cache them, so neither is cited. Check the entry says nothing false about Orphanet and carries no note about hosts or tools; try `just fetch-reference ORPHA:168558` once and report the result.
+- Negative-existence claims to re-run: no ClinGen record for CYP11A1; no GeneReviews chapter.
+
 ## Issue 22944
 
 - Name: the MONDO label title-cased, "Mitochondrial Complex I Deficiency, Nuclear Type 25"; MC1DN25 and "NDUFB3-related mitochondrial disease" (from Alston 2016) are kept as synonyms.
@@ -215,3 +256,18 @@ One block per entry. Each lists what the session that curated the entry raised a
 - Left out on purpose: uveitis and glaucoma (the gene-specified ocular cases were TAP2), nasal polyposis (seen only in OMIM), chronic hepatitis B (one case, "possibly related"), and nasal septum perforation, for which the curating session says there is no HPO term. Re-run that HPO search with several phrasings.
 - Animal model: the Tap1 knockout mouse, gene bound as MGI:98483.
 - Other negative-existence claims to re-run: no Orphanet disorder specific to TAP1 deficiency (only the grouping ORDO:34592); no GeneReviews chapter.
+
+## Issue 22950
+
+- Deep research: `just preflight-dr` returned WARN, not PASS. The curating session attributes it to the missing local HGNC build and to "CLSD" (the disease abbreviation) being counted as a second gene; SEC23A has 66 mentions and OMIM 607812 matches. Re-run it and report whether that holds. The report's own reference validation recorded a confabulation rate of 0.128; report what its frontmatter lists as unresolved or unsupported, and confirm nothing from those is in the entry.
+- Name: the MONDO label title-cased, "Craniolenticulosutural Dysplasia"; Boyadjiev-Jabs syndrome and CLSD are kept as synonyms.
+- Frequencies come from a nine-patient genotype-phenotype table in PMID:38275611, and three features (large late-closing fontanel, hypertelorism, frontal bossing) are OBLIGATE at 9 of 9. Re-copy every table-row snippet from the cached reference cell by cell, check each band against the stated count, and check the small denominator is visible.
+- Two inheritance blocks: autosomal recessive, and an autosomal dominant form whose dominant-negative mechanism rests on single families and is written as proposed. Check the wording against the sources.
+- The ER-stress node is a contributory mechanism proposed in the background discussion of PMID:38275611, not shown in patient cells. Check its evidence carries the right `quote_role` and the node does not state it as fact.
+- 4 of 23 phenotypes have a causal edge; the curating session found no source proposing a mechanism for the other dysmorphic features.
+- Models: one zebrafish model and one patient-fibroblast model. A zebrafish line with a creb3l2 mutation was deliberately excluded; check the zebrafish model that is included carries a sec23a lesion and its gene is bound in ZFIN.
+- Left out on purpose: a Lebanese case with SEC23A p.Met400Ile plus a MAN1B1 variant, which the curating session says is covered in the MAN1B1 entry. Six variants are recorded.
+- No treatments are recorded (no disease-specific therapy reported). Check the case reports for cataract surgery or other management actually given.
+- Two differentials (SEC24D and ARCN1 disorders): check a cited source makes each comparison and the MONDO terms match its wording.
+- Orphanet: the curating session found ORDO:50814 but could not cache it, so it is not cited. Check the entry says nothing false about Orphanet and carries no note about hosts or tools; try `just fetch-reference ORPHA:50814` once and report the result.
+- Negative-existence claims to re-run: no ClinGen record for SEC23A; no GeneReviews chapter.
