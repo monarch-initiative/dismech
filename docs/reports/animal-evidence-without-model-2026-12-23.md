@@ -99,13 +99,20 @@ unmodelled references inside those 1,197 entries:
 
 A reference with no cached record, or one PubMed has not indexed, carries **no
 species signal**, which is not the same as naming no animal. The 192 with no
-animal MeSH at all are worth a look as case 3. PMID:33158944 under COVID-19 is
-an X-ray crystallography and enzyme-kinetics paper on the SARS-CoV-2
-macrodomain, indexed with `Humans` and no animal, and the same entry grades two
-other quotes from it `IN_VITRO` — so the one `MODEL_ORGANISM` item is the odd
-one out. That is still a lead rather than a verdict: PMID:32303557 is a genuine
-*Slc35a1* mouse study carrying no animal MeSH either, because MeSH indexing is
-not a complete account of what a paper did.
+animal MeSH at all are worth a look as case 3, though not always as a wrong
+`evidence_source`. PMID:33158944 under COVID-19 is an X-ray crystallography and
+enzyme-kinetics paper on the SARS-CoV-2 macrodomain, indexed with `Humans` and
+no animal, cited by six evidence items in that entry: three `MODEL_ORGANISM`
+and three `IN_VITRO`. The split is right rather than inconsistent, because the
+grades follow the quoted sentences — the `IN_VITRO` items quote the binding
+affinities and the de-MARylating assays, while the `MODEL_ORGANISM` items quote
+`Mac1 is essential for pathogenesis in multiple animal models of CoV infection`
+and the IMPORTANCE section's restatement of it. Both of those sentences stand
+before the abstract's own `Here, we report the crystal structure` hinge, so
+they restate earlier animal work rather than reporting this paper's: the gap is
+a missing `quote_role: BACKGROUND`, not a wrong `evidence_source`. PMID:32303557
+is the other shape, a genuine *Slc35a1* mouse study carrying no animal MeSH at
+all, because MeSH indexing is not a complete account of what a paper did.
 
 The clades named are overwhelmingly mammalian (866 entries), then fish (114),
 invertebrate (44), amphibian (17) and bird (17) — so a sweep would be mostly
