@@ -67,17 +67,18 @@ Searching the primary literature found two papers that change the entry:
    already in `references_cache/` and names PASS eight times. It reports a
    variant of unknown significance in NLRP3 in a 20-year-old man with severe
    axillary and perineal hidradenitis, bilateral sacroiliitis and pyoderma
-   gangrenosum, a second PASS patient who responded to secukinumab, and
-   overexpressed IL-1beta, IL-17 and TNF-alpha across the pyoderma gangrenosum
-   spectrum. Its PDF extraction breaks sentences across lines, so the quotes
-   taken from it are single-line fragments with the context in their
-   explanations.
+   gangrenosum, a PASS patient who responded to secukinumab and is probably the
+   same one the systematic review counts, and overexpressed IL-1beta, IL-17 and
+   TNF-alpha across the pyoderma gangrenosum spectrum, a statement that is about
+   pyoderma gangrenosum and PASH rather than PASS.
 
 ## What was found and cited
 
-- **PMID:43218546** (Orphanet J Rare Dis 2026, PMC13891324, full text). The only
-  source. Twelve patients in seven reports; source for the case definition, the
-  demographics, every frequency, the treatment record and the open
+- **PMID:43218546** (Orphanet J Rare Dis 2026, PMC13891324, full text). The
+  principal source, cited alongside PMID:26919742 and
+  DOI:10.3389/fimmu.2023.1341680. Twelve patients in seven reports; source for
+  the case definition, the demographics, every frequency, the treatment record
+  and the open
   classification question.
 
 ## What the source does not support, and the entry does not claim
