@@ -15,6 +15,20 @@ One block per entry. Each lists what the session that curated the entry raised a
 - Five treatments, six variants, three diagnosis items and one animal model: check each treatment is reported for this disease by a cited source.
 - The deep-research report's validation listed five unresolved identifiers and four unsupported quotes; the curating session says none was used.
 
+## Issue 22924
+
+- Deep research: the branch carries the report research/CHAMP1-Related_Neurodevelopmental_Disorder-deep-research-claude_code.md but no .citations.md sidecar; the run recorded `citation_count: 0`. Do not create one; say in your report whether `just check-unsuccessful-research` and `just preflight-dr` accept the report as it is. `just preflight-dr` returned WARN; the curating session says the "rival genes" were database tokens (NCBI, CDC, GO, GTR) and CHAMP1 has 70 mentions. Re-run it and report whether that holds.
+- Name: "CHAMP1-Related Neurodevelopmental Disorder", which the curating session found as a MONDO exact synonym. The current MONDO label is "neurodevelopmental disorder with hypotonia, impaired language, and dysmorphic features" (NEDHILD), and the older numbered label (intellectual disability, autosomal dominant 40) is a synonym; both are kept as synonyms. Confirm the MONDO record and apply item 12 of the brief.
+- Scope: the 13q34 whole-gene deletion form and a rare missense form with epilepsy are described as context and not modelled as subtypes.
+- The main cohort paper is Garrity 2021 (PMID:34021018; 14 new patients, 32 pooled). The curating session says every feature at 10% or more is in the entry. Verify that, and check each frequency band against a count the quoted text states, including which denominator (14 or 32) it uses.
+- Several snippets are table rows (the table-sign-cells gate compared five). Re-copy each from the cached reference cell by cell.
+- Leukaemia is recorded as VERY_RARE with the authors' caveat that it may be somatic or unrelated. Check the band against the stated count and that the caveat is visible.
+- 21 of 28 phenotypes have no causal edge; the mechanism chain covers chromosome segregation, neural-progenitor division and a homologous-recombination arm, with a KNOWLEDGE_GAP for the rest. No `functional_impact_category` is set because haploinsufficiency versus a dominant-negative or gain-of-function effect is unresolved.
+- ClinGen: the cached CHAMP1 record is Definitive, autosomal dominant, filed under MONDO:0100038 (a panel grouping term), so it is described in gene notes and `gene_disease_validity` is left empty. Check this against the CLAUDE.md rule on which ClinGen records count.
+- Orphanet: the curating session found ORPHA:692193 but it is not cited. Check the entry says nothing false about Orphanet; try `just fetch-reference ORPHA:692193` once and report the result.
+- Treatment: symptomatic antiseizure medication only; check a cited source reports it for this disease. The mouse gene is bound as MGI:1196398.
+- Negative-existence claim to re-run: no GeneReviews chapter.
+
 ## Issue 22926
 
 - Name: the entry keeps the MONDO and OMIM label, "Intellectual Developmental Disorder With Or Without Epilepsy Or Cerebellar Ataxia" (IDDECA), and lists "RORA-related neurodevelopmental disorder" and "RORA-neurodevelopmental disorder" as synonyms taken from two recent papers (Talarico 2025, Unsel-Bolat 2026). Apply item 12 of the brief: count title use of the gene-related name with an E-utilities search and decide which name the entry-naming skill calls for.
@@ -28,6 +42,18 @@ One block per entry. Each lists what the session that curated the entry raised a
 - The deep-research report gave unresolved DOI and PMC forms for the Guissart paper and one unsupported Guissart quote; the entry cites the PMID with its own quotes.
 - References cited: PMID:29656859, 39707840, 42438296, 41387281 and 14687547 (a mouse paper on Purkinje cells and Shh).
 - Negative-existence claims to re-run: no ClinGen record for RORA; no Orphanet disorder; no GeneReviews chapter.
+
+## Issue 22927
+
+- Completeness is the main issue. The entry binds six phenotypes. Hypotonia (which is in the disease name), seizures, microcephaly, feeding difficulty and brain-MRI findings are described in notes only, because the curating session could quote them from no accessible text: the cohort paper (PMID:34314705) was cached as an abstract, and it reports that the PMC full text was refused. Try `just fetch-reference PMID:34314705 --force` once. If full text arrives, bind what it counts. If it does not, keep the features out of the phenotype list, check the notes state only what a cited source says, consider a `full_text_request` on the relevant evidence item (see CLAUDE.md), and say plainly in your report and draft description that the phenotype list is incomplete and why.
+- Name: the MONDO label title-cased, which equals the OMIM 619556 title; IDDHISD is the only synonym (from PMID:41311105).
+- Only three references are cited (PMID:34314705, 41311105, 41013606). Check each is about TNPO2 patients or TNPO2 models.
+- Two phenotypes are bound to coarse terms (dysmorphic facies, ophthalmologic abnormality). Check each carries a `coarse_binding_basis` that fits, and that the abstract really gives no finer feature.
+- Mechanism: transportin-2 nuclear import altered in a dosage-sensitive, domain-dependent way, with both loss and gain reported as harmful; no `functional_impact_category` is set. The edges from neuronal dysfunction to the cognitive and speech features are inferred from Drosophila (`directness: INDIRECT`).
+- Models are Drosophila and C. elegans, with three model-mechanism links; genes are bound in the FB and WB namespaces. Check each binding with `just check-gene-namespaces-online <ENTRY>`.
+- The deep-research report says its own phenotype counts and variant table came from a generated summary of a web page, and one quote it attributed to PMID:34314705 failed its validation. Nothing from those may be in the entry.
+- Orphanet: MONDO:0859197 has no Orphanet cross-reference. The curating session noticed ORDO:371364 (hypotonia-speech impairment-severe cognitive delay syndrome) as a possible match and did not cite it. Check the entry does not equate the two.
+- Negative-existence claims to re-run: no ClinGen record for TNPO2; no GeneReviews chapter.
 
 ## Issue 22929
 
@@ -43,6 +69,17 @@ One block per entry. Each lists what the session that curated the entry raised a
 - Grouping statement to check against its source: the disease is described as a histone-modification disorder alongside Wiedemann-Steiner and Kabuki syndromes.
 - PMID:41831070's abstract prints the OMIM number as 618674; the entry uses 618950.
 - Negative-existence claims to re-run: no ClinGen record for TASP1; no Orphanet disorder; no GeneReviews chapter.
+
+## Issue 22930
+
+- Name: the entry is named "MAST1-Related Mega-Corpus-Callosum Syndrome", following literature use (for example the title of PMID:37758169); the MONDO and OMIM label (mega-corpus-callosum syndrome with cerebellar hypoplasia and cortical malformations) and MCCCHCM are kept as synonyms. Apply item 12 of the brief: count title use with an E-utilities search and decide whether the name is established; if it is not, rename as the brief describes.
+- About 14 reported individuals; the founding cohort has six (PMID:30449657). Frequencies come from Yi 2024, pooled across the wider MAST1 spectrum, and the curating session says the descriptions flag this. Check each band against a stated count and that the pooled denominator is visible.
+- 2 of 17 phenotypes have a causal edge; the rest, including cortical malformation, are attached to a KNOWLEDGE_GAP.
+- Mechanism: a dominant-negative effect depleting MAST1, MAST2 and MAST3 is described as established for the in-frame DUF1908 deletions (mouse-modelled); for the recurrent G517S missense variant the mechanism is described as less certain. Check each claim is attributed to its source, and the statement that the effect is independent of the PI3K/AKT/mTOR pathway.
+- Treatment: recombinant growth hormone for short stature is the only one recorded. Check the source reports it for a patient with this disease and what outcome it states.
+- Left out on purpose: microcephaly and autism from the wider MAST1 spectrum, as not part of the mega-corpus-callosum presentation. Check the sources support that scope.
+- The entry notes that the MONDO label is narrower than the phenotype (cerebellar hypoplasia is not obligate). Check it is worded as a fact for curators and that nothing was filed upstream.
+- Negative-existence claims to re-run: no ClinGen record for MAST1; no Orphanet disorder; no GeneReviews chapter.
 
 ## Issue 22931
 
@@ -68,6 +105,33 @@ One block per entry. Each lists what the session that curated the entry raised a
 - Orphanet: the curating session found ORPHA:91489 through the MONDO cross-reference but could not cache it, so it is not cited. Check the entry says nothing false about Orphanet and carries no note about hosts or tools; try `just fetch-reference ORPHA:91489` once and report the result.
 - Sources: Webb 2012 and Davidson 2014 come from the same research group; Han 2015 and Dudakova 2022 are independent cohorts. Left out on purpose: a brain-myelination and cognition finding (Webb), brain-MRI cysts (Dudakova) and refractive error (single probands).
 - Treatment is cataract surgery only; diagnosis includes CHRDL1 testing with copy-number analysis and B-scan ultrasonography to separate the disease from primary congenital glaucoma.
+
+## Issue 22937
+
+- Name: the MONDO label title-cased, "Autosomal Dominant Nonsyndromic Hearing Loss 5"; DFNA5 is kept as a synonym.
+- ClinGen: the entry records a Definitive classification from the Hearing Loss expert panel, filed under the generic term MONDO:0019497 with autosomal dominant inheritance. CLAUDE.md allows this only when the entry maps that generic term in `mappings.mondo_mappings` with `skos:broadMatch` and binds the same mode of inheritance. Confirm both, that the quoted row is the GSDME row, and that `just check-gene-validity` and `just list-gene-validity <ENTRY>` agree.
+- Mechanism: every pathogenic variant is said to cause skipping of exon 8, giving a truncated gasdermin E that has lost its autoinhibition and kills hair cells. This is recorded as a germline gain of function. Check the "all variants" wording against what the sources state, and that the gain-of-function typing is the sources' own.
+- Knockout mice hear normally; the mouse gene is bound as MGI:1889850. Check how that model's link is typed and that it is cited for what it shows.
+- The steps from cell death to spiral-ganglion loss and to the audiometric pattern rest largely on mouse and cell work (MODEL_ORGANISM or IN_VITRO, `directness: INDIRECT`), with one human temporal-bone report (Nadol 2015) for hair-cell and ganglion loss.
+- Treatments: cochlear implantation (from Nadol 2015) and experimental disulfiram and dimethyl fumarate (Xiao 2024). Check the first is reported for this disease, and that the experimental record is clearly preclinical with the right `evidence_source`. Hearing aids were left out for lack of a DFNA5-specific source.
+- Only progressive sensorineural hearing loss has a causal edge; the high-frequency, bilateral and postlingual facets do not.
+- GSDME's role in cancer was left out as out of scope.
+- The deep-research report said most of its abstract content was paraphrased, and three of its citations were unresolved; the curating session says none was used.
+- For the orchestrator, not for you to act on: the curating session says the entry fits the Autosomal_Dominant_Nonsyndromic_Hearing_Loss grouping but is not listed there. Do not edit the grouping; say in your report whether you agree.
+- Negative-existence claims to re-run: no Orphanet disorder specific to this locus; no GeneReviews chapter specific to it.
+
+## Issue 22939
+
+- Name: the entry keeps the MONDO label title-cased, "Autosomal Recessive Nonsyndromic Hearing Loss 16", and lists the GeneReviews chapter title "STRC-Related Autosomal Recessive Hearing Loss" as a synonym. The entry-naming skill treats a GeneReviews title as establishing a gene-related name. Apply item 12 of the brief and decide which name the skill calls for; the curating session chose the label to match the other numbered hearing-loss loci in the knowledge base.
+- GeneReviews: this entry has a chapter (PMID:38109326), tagged and used. Item 1 of the brief applies in full: list every feature the chapter counts and check each is in the entry or left out with a reason.
+- Deep research: `just preflight-dr` returned WARN, not PASS. The curating session says STRC is mentioned 60 times and OMIM 603720 is right, and the WARN comes from the locus name "DFNB16". Re-run it and report whether that holds. The report also wrote HGNC:33915 (the STRCP1 pseudogene) beside STRC; check the entry binds STRC itself.
+- ClinGen: the entry records a Definitive classification from the Hearing Loss expert panel, filed under the generic term MONDO:0019497 with autosomal recessive inheritance. CLAUDE.md allows this only when the entry maps that generic term in `mappings.mondo_mappings` with `skos:broadMatch` and binds the same mode of inheritance. Confirm both, that the quoted row is the STRC row, and that `just check-gene-validity` and `just list-gene-validity <ENTRY>` agree.
+- The outer-hair-cell mechanism chain comes from mouse work (MODEL_ORGANISM, `directness: INDIRECT`). The mouse loses hearing progressively after birth and more severely than the human congenital mild-to-moderate loss; the entry records this in the model's limitations and in a HUMAN_MODEL_MISMATCH discussion. The mouse gene is bound as MGI:2153816.
+- Vestibular involvement (episodic vertigo in 39% of one cohort) is described as debated; mouse balance is normal and some cohorts are negative. Check the wording and the frequency against the quoted count.
+- The STRC node binds GO:0005198 (structural molecule activity).
+- Left out on purpose: a high-frequency audiometric configuration, LOINC audiometry codes, cochlear implantation as a primary treatment (hearing aids are first-line), and the CATSPER2 deafness-infertility contiguous deletion, which appears only as a differential.
+- Statements to check against their sources: STRC as the second most common cause after GJB2; most alleles being copy-number deletions arising through the STRCP1 pseudogene.
+- Negative-existence claim to re-run: no Orphanet disorder for this locus.
 
 ## Issue 22940
 
@@ -110,6 +174,34 @@ One block per entry. Each lists what the session that curated the entry raised a
 - Counts for the pull-request description: the curating session reported about 44 evidence items and 62 verified snippets. Report the real numbers.
 - The deep-research report's treatment and epidemiology statements rest on non-primary sources (NICE, LOVD, CDC) and were not used; Beurg 2024 (PMID:38194445) was added from it after reading the paper.
 - Negative-existence claim to re-run: no Orphanet disorder specific to DFNB67.
+
+## Issue 22944
+
+- Name: the MONDO label title-cased, "Mitochondrial Complex I Deficiency, Nuclear Type 25"; MC1DN25 and "NDUFB3-related mitochondrial disease" (from Alston 2016) are kept as synonyms.
+- ClinGen: the cached NDUFB3 record is Definitive, autosomal recessive, filed against the broad term MONDO:0044970 (mitochondrial disease). The entry leaves `gene_disease_validity` empty but quotes that record as evidence. Check where the quote is attached and that the claim it supports is one the row actually makes for this entry; check against the CLAUDE.md rule on which ClinGen records count.
+- Pulmonary hypertension (2 of 10 patients) is described in the progression text and not bound as a phenotype; the curating session says the only HPO match, pulmonary arterial hypertension, is narrower than the source. Re-run that HPO search with several phrasings (the dismech-terms skill names a broader term for raised pulmonary artery pressure) and bind the phenotype if a term fits the source.
+- About 13 patients in four reports, nearly all with the recurrent p.Trp22Arg variant, typed PARTIAL_LOSS_OF_FUNCTION; p.Gly70* is the truncating allele. Check each frequency band against a stated count.
+- The NDUFB3 node binds GO:0005198 (structural molecule activity) with DECREASED, added for the gene-activity-grounding gate. Check it says what the source says.
+- The facial phenotypes have no causal edge and sit under a KNOWLEDGE_GAP; the wide range of severity for one allele is an OPEN_QUESTION discussion.
+- No animal model exists; functional evidence is cellular (patient-fibroblast complementation and a knockout cell line). Check how those are recorded.
+- Treatments: supportive care and growth hormone. Check a cited source reports each for this disease.
+- The pathophysiology declares four module `conforms_to` links; run `just check-conformance-content <ENTRY>` and report what it prints.
+- For the orchestrator, not for you to act on: the curating session says the entry meets the membership criterion of kb/groupings/Mitochondrial_Complex_I_Deficiency.yaml but is not listed there. Do not edit the grouping; say in your report whether you agree.
+- Negative-existence claims to re-run: no Orphanet disorder; no GeneReviews chapter for this locus.
+
+## Issue 22945
+
+- Deep research: `just preflight-dr` returned WARN, not PASS. The curating session's explanation: POLRMT is the most-mentioned gene (35 mentions) and OMIM 619743 is present; TFB2M, TFAM and TEFM appear because they are POLRMT's transcription partners. Re-run it and report whether that holds.
+- Name: the MONDO label and OMIM title, "Combined Oxidative Phosphorylation Deficiency 55"; "POLRMT-Related Mitochondrial Disease" is a synonym taken from the title of PMID:40583167. Apply item 12 of the brief.
+- 31 phenotypes and 70 evidence items rest on four references (PMID:33602924, 40583167, 42484376, 43080681), with about 14 patients in 12 families. Frequencies are set only from the founding cohort of eight. Check every band against a count the quoted sentence states.
+- Both recessive and dominant inheritance are recorded, in two inheritance blocks. No `functional_impact_category` is set; a dominant-negative effect for p.Gly881_Lys883del is described as a proposal.
+- Left out on purpose: a stroke-like episode in a patient who also carried the m.3243A>G variant, and one patient's brain malformations that the authors flag as possibly unrelated.
+- PMID:43080681 reports a different presentation of biallelic POLRMT variants (congenital sideroblastic anaemia). The entry mentions it without curating it. Check that what this paper is cited for in the entry is about this disease.
+- Statement to check against its source: mitochondrial DNA copy number is normal, which separates the mechanism from POLG disease.
+- Two mouse models are linked; check each gene binding and what each model shows. No treatments are recorded (none reported).
+- The pathophysiology conforms to `primary_oxphos_deficiency#OXPHOS Complex Deficiency`.
+- For the orchestrator, not for you to act on: the curating session says the entry belongs in kb/groupings/Combined_Oxidative_Phosphorylation_Deficiencies.yaml. Do not edit the grouping; say in your report whether you agree.
+- Negative-existence claims to re-run: no ClinGen record for POLRMT; no Orphanet disorder; no GeneReviews chapter.
 
 ## Issue 22947
 
