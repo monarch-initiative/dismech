@@ -46,8 +46,9 @@ with a
 <span class="result" data-code="g.functional_impact('Alpha-Methylacyl-CoA Racemase Deficiency')">loss of function<span class="method"></span></span>
 impact. Inborn Disorder of Bile Acid Synthesis records it for its BASD Type 4
 subtype, congenital bile acid synthesis defect 4, on
-<span class="result" data-code="g.node('Inborn Disorder of Bile Acid Synthesis', 'Peroxisomal C27 Side-Chain Enzyme Deficiency (AMACR)')">Peroxisomal C27 Side-Chain Enzyme Deficiency (AMACR)<span class="method"></span></span>.
-Both nodes bind the racemase activity as decreased.
+<span class="result" data-code="g.node('Inborn Disorder of Bile Acid Synthesis', 'Germline AMACR Loss-of-Function Variants')">Germline AMACR Loss-of-Function Variants<span class="method"></span></span>.
+The first node binds the racemase activity as decreased; the second binds the
+wild-type activity that its germline variants abolish.
 
 ## Where the layers agree and disagree
 

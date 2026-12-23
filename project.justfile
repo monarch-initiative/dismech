@@ -109,6 +109,7 @@ validate file:
     just fix-references-cache "{{file}}"
     {{ref_validator}} validate data {{file}} --schema {{schema_path}} --target-class Disease --config {{ref_validator_config}}
     just _normalize-cache-if-changed "$cache_stamp"
+    uv run python -m dismech.full_text_requests --check {{file}} || true
     echo "✓ All validations passed for {{file}}"
 
 # Fast, non-mutating validation of a single disorder file, for the pre-edit hook
@@ -238,6 +239,8 @@ validate-disorders *files:
     echo ""
 
     just _normalize-cache-if-changed "$cache_stamp" || exit_code=1
+    # Advisory: report full-text requests, including those now resolved.
+    uv run python -m dismech.full_text_requests --check "${existing[@]}" || true
     if [ $exit_code -ne 0 ]; then
         echo "✗ Validation failed for one or more disorder files (see above)"
         exit $exit_code
@@ -1164,7 +1167,7 @@ stub-obsolescence *args="":
 
 # Run all QC checks (cache contracts + validation + modules + deep-research report checks)
 [group('QC')]
-qc: validate-ontology-changes check-stubs check-skill-files check-case-collisions check-unsuccessful-research check-reference-cache-nul-bytes check-reference-cache-welded-headings check-duplicate-keys check-block-scalar-comments check-enum-values check-hypothesis-links check-delivery-system check-gene-namespaces check-entity-refs check-logical-rules check-causal-targets check-name-collisions check-shared-disease-terms compliance-connectivity check-gene-activity-grounding check-cancer-origin check-granularity check-knowledge-gap-targets check-qualifier-terms check-codelists check-coarse-phenotypes check-source-defect-claims check-snippet-boundaries check-reference-cache-frontmatter check-term-cache-integrity check-cache-order check-not4curation check-folded-hyphens check-folded-yaml check-snippet-length check-title-snippets check-reference-titles check-reference-titles-present check-snippet-grading check-retired-support-prose check-empty-snippets check-environmental-evidence validate-all validate-modules validate-module-collections validate-groupings validate-synthesis-all validate-phenotype-distributions validate-hypothesis-assessment-all validate-hypothesis-reconciliation-all qc-deep-research
+qc: validate-ontology-changes check-stubs check-skill-files check-explainers check-case-collisions check-unsuccessful-research check-reference-cache-nul-bytes check-reference-cache-welded-headings check-duplicate-keys check-block-scalar-comments check-enum-values check-hypothesis-links check-delivery-system check-treatment-effects check-model-mappings check-model-alleles check-gene-namespaces check-entity-refs check-logical-rules check-causal-targets check-causal-edge-evidence check-name-collisions check-shared-disease-terms compliance-connectivity check-gene-activity-grounding check-cancer-origin check-granularity check-knowledge-gap-targets check-qualifier-terms check-codelists check-coarse-phenotypes check-source-defect-claims check-snippet-boundaries check-reference-cache-frontmatter check-term-cache-integrity check-cache-order check-not4curation check-folded-hyphens check-folded-yaml check-snippet-length check-title-snippets check-reference-titles check-reference-titles-present check-snippet-grading check-retired-support-prose check-empty-snippets check-table-sign-cells check-environmental-evidence validate-all validate-modules validate-module-collections validate-groupings validate-synthesis-all validate-phenotype-distributions validate-hypothesis-assessment-all validate-hypothesis-reconciliation-all qc-deep-research
     @echo "All QC checks passed!"
 
 # Deep research QC: provider coverage + citation/reference coverage
@@ -1449,25 +1452,30 @@ compliance-weighted:
     fi
     uv run linkml-data-qc "${files[@]}" -s {{schema_path}} -t Disease -c conf/qc_config.yaml -f text
 
-# Generate QC dashboard (HTML site with charts)
+# The front page (dashboard/index.html, reports.json) is written by
+# dismech.compliance_dashboard, which ranks entries by what they are missing;
+# the other steps add their own report pages and fill the "More reports" links.
+# `just gen-compliance-dashboard` rebuilds the front page alone.
+#
+# Generate the curation dashboard (front page plus the other report pages)
 [group('QC')]
 gen-dashboard:
     #!/usr/bin/env bash
     set -e
-    if command -v rg >/dev/null 2>&1; then
-        mapfile -t files < <(rg --files -g '*.yaml' -g '!*.history.yaml' --no-ignore {{kb_dir}})
-    else
-        mapfile -t files < <(find {{kb_dir}} -maxdepth 1 -type f -name '*.yaml' ! -name '*.history.yaml' | sort)
-    fi
-    if [ ${#files[@]} -eq 0 ]; then
-        echo "No disorder YAML files found in {{kb_dir}} (after excluding *.history.yaml)."
-        exit 1
-    fi
-    uv run linkml-data-qc "${files[@]}" -s {{schema_path}} -t Disease -c conf/qc_config.yaml --dashboard-dir dashboard/
+    just gen-compliance-dashboard
     uv run python scripts/qc_uncurated_disease_links.py --kb-dir {{kb_dir}} --dashboard-dir dashboard/ --dashboard-index dashboard/index.html
     just gen-phenotype-systems
     just gen-priority-dashboard
     echo "Dashboard generated in dashboard/"
+
+# Entries ranked by missing recommended values and pathograph wiring, each with
+# its own gaps; rewrites dashboard/index.html, so the other reports' links are
+# only restored by the full `just gen-dashboard`. --limit N for a quick preview.
+#
+# Generate the dashboard front page only (dashboard/index.html, reports.json)
+[group('QC')]
+gen-compliance-dashboard *args="":
+    uv run python -m dismech.compliance_dashboard --kb-dir {{kb_dir}} --schema {{schema_path}} --config conf/qc_config.yaml --dashboard-dir dashboard/ {{args}}
 
 # Generate the phenotype-systems dashboard page (needs app/hpo_category_cache.json from `just gen-browser-data`)
 [group('QC')]
@@ -1564,6 +1572,20 @@ sync-signed-excerpts *args:
         exit 2
     fi
     uv run linkml-reference-validator excerpts sync --config {{ref_validator_config}} --source "$src" {{args}}
+
+# Collect every `full_text_request` on an evidence item, join each with its
+# reference cache entry (OA status, licence, DOI, year, journal), and do as much
+# as the caller's access allows: (1) anyone -- triage, and re-fetch open-access
+# references with no cached full text; (2) claimstore read -- sync signed
+# excerpts and report which requested references claimstore holds in full;
+# (3) claimstore write plus a Zotero library, with --deposit -- hand the requests
+# to claimstore's `just ingest-requests`, validate, push, and open a dismech PR
+# with the synced signed excerpts. Reports each tier it skipped and why. Pass
+# --dry-run to change nothing, --check for states only. Full texts never enter
+# this repository. See docs/full-text-requests.md.
+[group('Research')]
+full-text-requests *args:
+    uv run python -m dismech.full_text_requests {{args}}
 
 # Audit curated `clinical_trials` status/phase against live ClinicalTrials.gov.
 # A trial's `status:`/`phase:` are a snapshot taken at curation time and nothing
@@ -1697,6 +1719,23 @@ gen-node-class-enum:
 check-skill-files:
     uv run python scripts/check_skill_files.py
 
+# Gate the standalone HTML explainers in docs/explainers/: each a single
+# self-contained full document under 300 KB, with no large data: URIs, no
+# external images, only pinned CDN scripts, and an entry on
+# docs/explainers/index.md. Ungated in CI for the same reason as
+# check-skill-files: explainers arrive in docs/-only PRs. Offline, instant.
+[group('QC')]
+check-explainers:
+    uv run python scripts/check_explainers.py
+
+# Rebuild the disease trading cards in docs/explainers/cards/ from their
+# entries. A card quotes its entry, so the build stops when the entry no longer
+# contains a quoted phrase. Offline; run `just check-explainers` afterwards.
+# Rebuild the disease cards (docs/explainers/cards/) from their kb entries
+[group('Pages')]
+gen-disease-cards:
+    uv run python scripts/make_disease_cards.py
+
 # Rewrite the shared site header into the hand-written pages (index.html,
 # app/, details/) from src/dismech/templates/_site_nav.html.j2, which every
 # Jinja template includes. Run after editing the partial; --check reports only.
@@ -1790,6 +1829,24 @@ check-enum-values *files:
 check-delivery-system *args:
     uv run python scripts/check_delivery_system.py {{args}}
 
+# A target_mechanisms link whose prose or evidence denies its typed
+# treatment_effect draws an arrow the entry itself rejects (#10048, #10151). Gates
+# on one class: NO_EFFECT or EXACERBATES with no evidence on the link. The rest are
+# leads for a curator and never fail.
+#
+#   just check-treatment-effects kb/disorders/Asthma.yaml
+#
+# Check that treatment effects agree with their link's prose and evidence
+[group('QC')]
+check-treatment-effects *files:
+    uv run python scripts/check_treatment_effects.py "$@"
+
+# Every treatment-effect finding, including the reported classes (triage view)
+[group('QC')]
+list-treatment-effects *files:
+    uv run python scripts/check_treatment_effects.py --format list "$@"
+
+
 # Check the gene namespace of every model and dataset gene, and that its
 # identifier is real. Non-human genes (Alliance MODs: MGI, RGD, ZFIN, Xenbase,
 # FB, WB, SGD; then NCBIGene, UniProtKB) are admitted only on the genes of
@@ -1816,6 +1873,36 @@ check-gene-namespaces *args:
 [group('QC')]
 check-gene-namespaces-online *args:
     uv run python scripts/check_gene_namespaces.py --online {{args}}
+
+# Check `animal_models[].model_mappings` (MGI genotype / ZFIN fish / RGD strain
+# links, #15395) against cache/mod_models/genotypes.csv: the record must be a
+# genotype, not a gene that shares its ID space, and `term.label` must be the
+# normalized label. Offline; in `just qc`. A new record fails as UNCACHED until
+# `just check-model-mappings-online` has fetched it -- commit the cache row.
+[group('QC')]
+check-model-mappings *files:
+    uv run python scripts/check_model_mappings.py "$@"
+
+# Fetch uncached MOD records from the Monarch KG entity API into the cache,
+# then run the same check. Needs network.
+[group('QC')]
+check-model-mappings-online *files:
+    uv run python scripts/check_model_mappings.py --resolve "$@"
+
+# Check every animal model's `allele_terms` and `repository_stocks`: each allele
+# term must be an allele record (not a gene or genotype sharing its ID space)
+# with the normalized label, and each stock must carry one of the model's
+# alleles per IMSR. Offline; in `just qc`. New records fail as UNCACHED until
+# `just check-model-alleles-online` has fetched them -- commit the cache rows.
+[group('QC')]
+check-model-alleles *files:
+    uv run python scripts/check_model_alleles.py "$@"
+
+# Fetch uncached allele records (Monarch KG) and repository stocks (IMSR) into
+# cache/mod_models/, then run the same check. Needs network.
+[group('QC')]
+check-model-alleles-online *files:
+    uv run python scripts/check_model_alleles.py --resolve "$@"
 
 # Resolve every `<kind>#<name>` entity reference in kb/ (#9473). The same rules
 # run in `check_entity_ref_foreign_keys`, but that test is selected by the
@@ -1864,6 +1951,31 @@ check-causal-targets *files:
 [group('QC')]
 list-causal-targets *files:
     uv run python scripts/check_causal_targets.py --report "$@"
+
+# Every `pathophysiology[].downstream[]` entry (a CausalEdge) must carry at
+# least one edge-level `evidence` item (dismech#21833): a corpus scan found
+# 49.8% of 80,575 downstream edges cited nothing, across 3,246 entries. Not a
+# schema constraint -- `linkml-validate` has no notion of a grandfathered
+# record, and the backlog is too large to turn into a hard failure overnight.
+# Ungated, whole-KB and offline, same shape as check-causal-targets right
+# above: the pre-existing backlog is grandfathered in
+# tests/causal_edge_evidence_baseline.txt (shrink-only); a new edge, or a new
+# disorder file, gets no grandfathering at all.
+[group('QC')]
+check-causal-edge-evidence *files:
+    uv run python scripts/check_causal_edge_evidence.py "$@"
+
+# Full census of downstream edges with no edge-level evidence, exit 0.
+[group('QC')]
+list-causal-edge-evidence *files:
+    uv run python scripts/check_causal_edge_evidence.py --report "$@"
+
+# Regenerate the grandfathered no-evidence-edge baseline. Only ever to REMOVE
+# rows as the backlog is burned down -- never to admit a newly introduced
+# uncited edge.
+[group('QC')]
+update-causal-edge-evidence-baseline:
+    uv run python scripts/check_causal_edge_evidence.py --update-baseline
 
 # Rows sharing a pathograph node name collapse into ONE node, silently: the
 # graph keys nodes on `name` and the last row wins (#15443). Gates only the
@@ -2441,6 +2553,15 @@ update-reference-title-baseline:
 check-empty-snippets:
     uv run python scripts/check_empty_snippets.py
 
+# The snippet validator deletes `+` and `−`, so a quoted table row with its
+# patient values flipped verifies. This re-compares table-row snippets with
+# sign-only cells kept (#16120). Offline, ~20s, no baseline: the KB was clean
+# when it landed. Takes KB paths; with none it scans all of kb/.
+# Fail a quoted table row whose +/− cells differ from the cited source
+[group('QC')]
+check-table-sign-cells *ARGS:
+    uv run python scripts/check_table_sign_cells.py {{ARGS}}
+
 # List every empty snippet, including NO_EVIDENCE-exempt ones (triage view).
 [group('QC')]
 list-empty-snippets:
@@ -2465,6 +2586,18 @@ validate-kb-references-all:
     just fix-references-cache "${files[@]}"
     echo "Validating references in ${#files[@]} disorder files (batched)..."
     {{ref_validator}} validate data "${files[@]}" --schema {{schema_path}} --target-class Disease --config {{ref_validator_config}}
+
+# The nightly half of the PR gate's snippet check: same validator, same options,
+# every disorder, module, comorbidity, grouping and module collection, without
+# the schema and term phases. Report-only (exit 0 on findings; `--strict` exits
+# 1), but exits 2 if any file went unchecked. About 13 minutes for the whole KB;
+# pass files to check a few. Unlike `validate-kb-references-all` it does not use
+# full text the gate would not, so its findings are the gate's findings (#13958).
+#
+# Report every KB quote the PR gate would reject today, including in unchanged files
+[group('QC')]
+sweep-kb-references *args:
+    uv run python scripts/sweep_reference_validation.py "$@"
 
 # Former name of `validate-kb-references-all` (#8841).
 alias validate-references-all := validate-kb-references-all
@@ -2641,6 +2774,17 @@ gen-discussions-data:
 gen-models-data:
     uv run python -m dismech.export.models_export
 
+# Generate the mechanism browser's data.js: modules, module nodes and every
+# disease pathophysiology node, with the models linked to each (#21191)
+[group('Browser')]
+gen-mechanisms-data *args:
+    uv run python -m dismech.export.mechanisms_export {{args}}
+
+# Same dead-link gate for the mechanism browser's index
+[group('Browser')]
+check-mechanisms-links:
+    uv run python scripts/check_browser_data_links.py --data app/mechanisms/data.js
+
 # Rewrite cache/pathograph_stats.json (KB-wide mean pathograph edge count) read by render
 [group('Browser')]
 gen-pathograph-stats *args:
@@ -2653,7 +2797,7 @@ gen-pathographs:
 
 # Serve the browser app locally
 [group('Browser')]
-serve-browser: gen-browser-data gen-discussions-data gen-models-data
+serve-browser: gen-browser-data gen-discussions-data gen-models-data gen-mechanisms-data
     @echo "Starting local server at http://localhost:8000/app/"
     uv run python -m http.server 8000
 
@@ -2815,7 +2959,7 @@ gen-schema-docs:
 
 # Generate all pages and browser data
 [group('Pages')]
-gen-all: gen-browser-data gen-pathographs gen-discussions-data gen-models-data gen-pages gen-grouping-pages gen-project-pages gen-nih-topics-page gen-schema-docs
+gen-all: gen-browser-data gen-pathographs gen-discussions-data gen-models-data gen-mechanisms-data gen-pages gen-grouping-pages gen-project-pages gen-nih-topics-page gen-schema-docs
     @echo "Generated browser data, pathographs, disorder/comorbidity/grouping/project pages, and schema docs"
 
 # ============== KGX Export ==============
@@ -3584,9 +3728,19 @@ discover-dbgap-immport *args="":
     @uv run python scripts/discover_dbgap_immport.py {{args}}
 
 # Deep research on a disorder using specified provider
+# toxindex is a document search, not a deep-research agent, so like asta it gets
+# its own template: one short line, `<disease name> pathophysiology`, because the
+# search needs every word to match and condenses a longer prompt to 160
+# characters. It also runs without the ontology instruction in
+# dr_term_validation: that adds an "Ontology terms" section to the prompt,
+# which the search folded into its query, and a search result carries no
+# ontology terms to check. Its report supplements a deep-research report and
+# never replaces one; it needs TOXINDEX_API_KEY, which CI does not have.
 # Examples:
 #   just research-disorder perplexity Marfan_Syndrome
 #   just research-disorder asta Liver_Cirrhosis
+#   just research-disorder toxindex Arsenic_Poisoning  # chemical exposures only; needs TOXINDEX_API_KEY
+#   just research-disorder elicit Psoriatic_Arthritis  # Elicit report (~5 min, plan quota); needs ELICIT_API_KEY
 #   just research-disorder openai Huntingtons_Disease --model gpt-4o
 #   just research-disorder cborg Crohn_Disease
 #   just research-disorder claude_code Sarcoidosis   # no extra key; reuses Claude Code creds
@@ -3614,7 +3768,10 @@ research-disorder provider disorder *args="":
     requested_provider="{{provider}}"
     staging_dir=$(mkdir -p {{dr_staging_dir}} && mktemp -d "{{dr_staging_dir}}/run.XXXXXX")
     staged_file="$staging_dir/$(basename "$output_file")"
-    template_file=$([[ "{{provider}}" == "asta" ]] && echo "{{templates_dir}}/disease_pathophysiology_research_asta.md" || echo "{{templates_dir}}/disease_pathophysiology_research.md")
+    case "{{provider}}" in
+        asta|toxindex|elicit) template_file="{{templates_dir}}/disease_pathophysiology_research_{{provider}}.md" ;;
+        *) template_file="{{templates_dir}}/disease_pathophysiology_research.md" ;;
+    esac
     echo "Researching: $disease_name [${mondo_id:-no MONDO ID}] ({{provider}}) -> $output_file"
     provider_arg=$([[ "{{provider}}" == "cborg" ]] && echo "--use-cborg" || echo "--provider {{provider}}")
     {{dr_client}} research \
@@ -3627,13 +3784,13 @@ research-disorder provider disorder *args="":
         --output "$staged_file" \
         --separate-citations "$staged_file.citations.md" \
         {{dr_validation}} \
-        {{dr_term_validation}} \
+        $([[ "{{provider}}" == "toxindex" || "{{provider}}" == "elicit" ]] || echo "{{dr_term_validation}}") \
         {{dr_fallback}} \
         {{args}} || dr_status=$?
     if [ -f "$staged_file" ]; then
         {{dr_stamp}} "$staged_file"
         {{dr_align}} "$staged_file" --requested "$requested_provider" --into "$(dirname "$output_file")" \
-            -- {{dr_validation}} {{dr_term_validation}} {{args}}
+            -- {{dr_validation}} $([[ "{{provider}}" == "toxindex" || "{{provider}}" == "elicit" ]] || echo "{{dr_term_validation}}") {{args}}
     fi
     rmdir "$staging_dir" 2>/dev/null || true
     exit ${dr_status:-0}
@@ -4407,6 +4564,17 @@ cohd-signal *args="":
 cohd-add-signal file *args="":
     uv run python scripts/cohd_add_signal_to_comorbidity.py {{file}} {{args}}
 
+# ============== MMRRC mouse lines ==============
+
+# Fetch MMRRC holdings (via IMSR) and MGI's mouse->HGNC report into data/mmrrc/ (gitignored).
+mmrrc-fetch *ARGS:
+    uv run python scripts/mmrrc_fetch.py {{ARGS}}
+
+# A lead generator, not curation; see the script docstring.
+# Join MMRRC holdings to dismech entries: BIND / ADD / CURATE buckets per line.
+mmrrc-join *ARGS:
+    uv run python scripts/mmrrc_join.py {{ARGS}}
+
 # ============== Structured-database reference sources ==============
 #
 # Structured sources (e.g. Orphanet) ingest a knowledge base and emit
@@ -4521,6 +4689,23 @@ icees-rebuild *args="":
 [group('Research')]
 icees-list limit="20":
     uv run python -m dismech.structured_sources.cli list icees --limit {{limit}}
+
+# Download the ZFIN tables pinned in data/zfin/MANIFEST.yaml and verify them.
+# ZFIN serves unversioned URLs, so the pin WILL drift at the next ZFIN load;
+# --repin accepts the new one and rewrites the checksums. --offline verifies
+# what is already on disk.
+[group('Research')]
+zfin-refresh *ARGS:
+    uv run python scripts/zfin_refresh.py {{ARGS}}
+
+# Which ZFIN fish records could a dismech zebrafish animal model map to?
+# `model_mappings` wants one of ~56,000 fish; the publication the model already
+# cites is what narrows them, so pass --pmid, optionally with --gene.
+#   just zfin-fish-candidates --pmid 28681861 --gene mymk
+# Reports candidates only; a candidate is a lead, never a mapping.
+[group('Research')]
+zfin-fish-candidates *ARGS:
+    uv run python scripts/zfin_fish_candidates.py {{ARGS}}
 
 # Refresh the IMPC release reports (pinned by data/impc/MANIFEST.yaml).
 # --repin records new checksums after the manifest URLs move to a new release.
