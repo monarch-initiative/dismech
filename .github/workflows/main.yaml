@@ -837,6 +837,30 @@ jobs:
           # gates new breakage only.
           Check pathograph targets resolve :: uv run python scripts/check_causal_targets.py
 
+          # Every `pathophysiology[].downstream[]` entry (a CausalEdge) must
+          # carry at least one edge-level `evidence` item, not just the parent
+          # node-level claim (dismech#21833). A corpus scan found 49.8% of
+          # 80,575 downstream edges cited nothing, across 3,246 entries --
+          # and the share is rising in newer entries, the opposite of what a
+          # maturing KB should look like.
+          #
+          # Not a schema constraint, deliberately: LinkML could express "at
+          # least one" with `minimum_cardinality: 1` scoped to
+          # `CausalEdge.evidence` alone (see `between_genes` for the precedent
+          # of a cardinality override scoped to one class, without touching
+          # `evidence` on any other class that reuses the slot by name), but
+          # `linkml-validate` has no notion of a grandfathered record. Adding
+          # it would fail `just validate` on most existing disorder files
+          # (half of all edges, across 3,246 entries) and `just qc`'s
+          # whole-KB schema pass on every PR regardless of what it touches.
+          # So the hard rule lives here instead, in the same shape as the
+          # target-resolution check right above: the pre-existing backlog is
+          # grandfathered in tests/causal_edge_evidence_baseline.txt
+          # (shrink-only via `just update-causal-edge-evidence-baseline`),
+          # and this gates new breakage only -- a brand-new edge, or a
+          # brand-new disorder file, gets no grandfathering at all.
+          Check pathograph downstream edges have evidence :: uv run python scripts/check_causal_edge_evidence.py
+
           # Ungated and whole-KB for the same reason as the target check above.
           # Two rows sharing a `name` become one pathograph node and every row
           # but the last silently drops out of the graph (#15443). Only the
