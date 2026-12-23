@@ -104,8 +104,9 @@ animal MeSH at all are worth a look as case 3, though not always as a wrong
 enzyme-kinetics paper on the SARS-CoV-2 macrodomain, indexed with `Humans` and
 no animal, cited by six evidence items in that entry: three `MODEL_ORGANISM`
 and three `IN_VITRO`. The split is right rather than inconsistent, because the
-grades follow the quoted sentences — the `IN_VITRO` items quote the binding
-affinities and the de-MARylating assays, while the `MODEL_ORGANISM` items quote
+grades follow the quoted sentences — two `IN_VITRO` items quote the structural
+folds and binding affinities and the third a general statement of Mac1's
+hydrolase activity, while the `MODEL_ORGANISM` items quote
 `Mac1 is essential for pathogenesis in multiple animal models of CoV infection`
 and the IMPORTANCE section's restatement of it. Both of those sentences stand
 before the abstract's own `Here, we report the crystal structure` hinge, so
