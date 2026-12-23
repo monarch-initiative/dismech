@@ -104,8 +104,10 @@ hole in a well-populated neighbourhood.
 - **The paralogue MIEF1/MID51** has its own disease in this knowledge base,
   `Optic_Atrophy_14`: heterozygous missense variants causing a late-onset optic
   neuropathy, which is dominant and confined to the optic nerve where this
-  disease is recessive and spares the eye. The founding MIEF2 patient's eye
-  examination was normal. The entry's notes now carry that contrast. Reading
+  disease is recessive, and no optic neuropathy has been reported in it: the
+  founding patient's eye examination was normal and the proband's fundus
+  examination was too. The eye itself is not spared, since both siblings have
+  nystagmus. The entry's notes now carry that contrast. Reading
   across to that entry's own sources was not attempted.
 
 ## Honest limits
