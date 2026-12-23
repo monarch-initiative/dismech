@@ -244,10 +244,13 @@ experienced surgeon [PMID:41064600].
 
 Thyroid cancer is not established as part of the human disease. Mice
 homozygous for the patient-derived D633H allele almost all developed papillary
-thyroid carcinoma by one year while heterozygotes had only a suppressed
-thyrotropin [PMID:30132406; PMID:37855416], and the M453T homozygotes showed
-papillary-carcinoma-like change [PMID:38194289]; patients are heterozygous, and
-the human carcinoma reports with TSHR variants concern somatic variants in the
+thyroid carcinoma by one year [PMID:30132406], and heterozygous mice developed
+it too, at a lower prevalence [PMID:37855416; PMID:41064600]; at two months
+the heterozygotes had shown only a suppressed thyrotropin, which describes
+their thyroid function and not their tumour outcome [PMID:30132406]. The M453T
+homozygotes showed papillary-carcinoma-like change [PMID:38194289]. Patients
+are heterozygous, so the mouse data do not exclude a risk for them, but the
+human carcinoma reports with TSHR variants concern somatic variants in the
 tumour [PMID:30416831; PMID:35319493].
 
 ## 5. Diagnosis
@@ -329,8 +332,9 @@ activating variant shows the other end of the range [PMID:42367683].
    ameliorated by iodine excess [PMID:38194289] while human anticipation has
    been attributed to rising intake [PMID:29225840; PMID:17696839]?
 4. Is there any excess thyroid cancer risk in heterozygous germline carriers,
-   where the mouse tumour phenotype is confined to homozygotes
-   [PMID:30132406]?
+   given that heterozygous as well as homozygous D633H mice develop papillary
+   carcinoma [PMID:30132406; PMID:37855416] while no excess has been reported
+   in human germline cohorts?
 5. What explains the central TSH dysregulation seen in a subset of patients
    [PMID:33669123; PMID:37908476]?
 6. Are the skeletal findings (short fifth metacarpals and middle phalanges)
