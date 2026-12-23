@@ -8,10 +8,10 @@ mondo_id: MONDO:0958256
 category: Complex
 causal_genes: none identified
 synonyms: pyoderma gangrenosum-acne-hidradenitis suppurativa-ankylosing spondylitis syndrome; PG-acne-HS-SpA syndrome
-records_hits: 18
-records_screened: 15
-records_found: 1
-records_cited: 1
+records_hits: 24
+records_screened: 22
+records_found: 3
+records_cited: 3
 ---
 
 # PASS syndrome: manual literature sweep
@@ -47,13 +47,31 @@ populated neighbourhood.
    a synonym before being bound. The HP terms were taken from the repository's
    caches or checked against OLS.
 
-No further PubMed search for primary cases was run, and that is deliberate. The
-cited paper is itself a PRISMA-S systematic review completed in March 2026 that
-screened 1050 titles, 52 abstracts and 14 full texts across PubMed, Scopus and
-Web of Science, and found nothing more on screening the reference lists of the
-articles it included. A fresh search by one curator would not improve on that,
-and the nine months since its search date are recorded as a limit below rather
-than papered over with a thin query.
+**An earlier version of this file argued that no further search for primary
+cases was needed**, because the cited paper is a PRISMA-S systematic review that
+screened 1050 titles across three databases. That argument was wrong, and the
+review of the first pull request proved it. A systematic review pools what its
+included studies report; its summary does not carry every measurement in them.
+Searching the primary literature found two papers that change the entry:
+
+6. **`Leuenberger M[au] AND pyoderma`** — 1 hit, title read. PMID:26919742,
+   *PASS Syndrome: An IL-1-Driven Autoinflammatory Disease* (Dermatology 2016).
+   A PASS patient with raised serum IL-1beta during exacerbation, sterile
+   neutrophilic skin infiltrates, a rapid response to anakinra, and **no PSTPIP1
+   mutation on sequencing**. Only the abstract is cached; it carries all four
+   facts.
+7. **`pyoderma gangrenosum acne suppurative hidradenitis ankylosing spondylitis
+   interleukin`** — 5 hits, all titles read, which returned the same paper.
+8. **Repository grep for a cached PASS reference.** `DOI:10.3389/fimmu.2023.1341680`,
+   La Bella et al., *The pyrin inflammasome*, Frontiers in Immunology 2024, was
+   already in `references_cache/` and names PASS eight times. It reports a
+   variant of unknown significance in NLRP3 in a 20-year-old man with severe
+   axillary and perineal hidradenitis, bilateral sacroiliitis and pyoderma
+   gangrenosum, a second PASS patient who responded to secukinumab, and
+   overexpressed IL-1beta, IL-17 and TNF-alpha across the pyoderma gangrenosum
+   spectrum. Its PDF extraction breaks sentences across lines, so the quotes
+   taken from it are single-line fragments with the context in their
+   explanations.
 
 ## What was found and cited
 
@@ -67,17 +85,28 @@ than papered over with a thin query.
 - **No causal gene.** The review states that mutations have been identified in
   PAPA, PAPASH and PASH and that none specific to PASS has been found. The entry
   carries no causal gene record.
-- **No mechanism measurement.** No cytokine assay, biopsy cytokine profile or
-  functional study is reported in any of the twelve patients. The molecular node
-  is `HYPOTHETICAL` and rests entirely on which drugs worked.
+- **The mechanism has one measurement behind it, not none.** An earlier version
+  of this file said no cytokine had been measured in any PASS patient. That was
+  wrong: the 2016 case report gives raised serum IL-1beta during a flare,
+  sterile neutrophilic infiltrates on histology, and a rapid response to
+  anakinra in the same patient. The molecular node is `PROVISIONAL` on the
+  strength of that one patient, and the entry says what a single uncontrolled
+  measurement can and cannot carry. TNF-alpha and IL-17 are named on the node
+  from therapeutic response alone, which the node states.
 - **Denominators.** CRP, ESR and the white count each have a denominator of five
   reported patients, not twelve, and HLA-B27 a denominator of six. The review's
   abstract gives these as 100%, 80%, 60% and 33.3%. Each phenotype row and the
   entry's notes say which denominator it uses, and those percentages are not
   recorded as rates for the syndrome.
-- **An internal inconsistency.** The abstract gives upper-extremity pyoderma
-  gangrenosum as 33.3%, while the results report three cases, which is 25% of
-  twelve. The case counts are used and the percentage is not.
+- **Table 1 settles the denominators, and the first version of this entry did
+  not use it.** The table is in the cached text and gives location described in
+  10 of 12, Hurley stage in 10 of 12, blood results in 5 of 12 and HLA-B27 in 6
+  of 12. So the abstract's 33.3% for upper-extremity pyoderma gangrenosum is
+  three of ten and was never inconsistent, and Hurley stage III at 80% is eight
+  of ten rather than of the series. The table does carry one slip of its own:
+  male sex is printed as "8/12 (75%)", and eight of twelve is 67%. It also
+  supplies the sacroiliac counts, 8 of 12 across three rows, and peripheral
+  joint involvement in 4, neither of which appeared in the first version.
 - **The label mismatch.** MONDO's label names ankylosing spondylitis; the
   sources say spondyloarthritis, which is broader, and the review could tell
   radiographic from non-radiographic disease in only three patients. The binding
@@ -85,11 +114,13 @@ than papered over with a thin query.
 
 ## Leads not taken
 
-- **The seven primary case reports** behind the review (Bruzzese 2012, Kirmizer,
-  Saternus and four others) are named in the review's prose but not listed in
-  the cached text, which carries its Additional file 1 by reference only.
-  Fetching them individually would give per-patient detail the review's Table 1
-  summarises, and is a follow-up rather than a gap in this entry.
+- **The remaining primary case reports.** Two of the seven are now cited
+  directly, and the rest are named in the review's prose (Bruzzese 2012,
+  Kirmizer, Saternus and others) but listed only in its Additional file 1, which
+  the cached text carries by reference. Fetching each would give per-patient
+  detail that Table 1 summarises. After the first review, this is a real gap
+  rather than a deliberate omission, and the next pass on this entry should work
+  through them.
 - **Cross-references from the four neighbouring entries.** None mentions PASS.
   Adding a differential line to `Hidradenitis_Suppurativa`,
   `Pyoderma_Gangrenosum`, `PAPA_Syndrome` and `SAPHO_Syndrome` would pull four
@@ -102,10 +133,17 @@ than papered over with a thin query.
 
 ## Honest limits
 
-- One source, and it is a review. Every quote is graded against what the review
-  itself did: its pooled counts are `PRIMARY_RESULT`, its comparisons with the
-  wider literature are `REVIEW_SYNTHESIS`, and what it recounts of the
-  syndrome's definition and prevalence is `BACKGROUND`.
+- Three sources now, one of them a review of twelve patients, one a single
+  case report and one a review of a different subject that mentions PASS in
+  passing. Quotes are graded against what each paper itself did: the review's
+  pooled counts are `PRIMARY_RESULT`, its comparisons with the wider literature
+  are `REVIEW_SYNTHESIS`, what it recounts of the definition and prevalence is
+  `BACKGROUND`, and the 2016 case's own findings are `PRIMARY_RESULT`.
+- The first version of this entry rested on the review alone and asserted two
+  absences from it, a measured cytokine and any tested gene, that the primary
+  literature contradicts. Both are corrected above. The lesson is the one this
+  project keeps relearning: do not assert an absence without searching for it,
+  and a systematic review is not a substitute for that search.
 - Twelve patients, and three of them may not have the syndrome at all. The
   review leaves open whether its three undifferentiated-spondyloarthritis
   patients should be classified as PASS, and the entry holds that as a knowledge
