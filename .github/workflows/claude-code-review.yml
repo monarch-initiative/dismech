@@ -62,9 +62,12 @@ jobs:
           AUTHOR_ASSOCIATION: ${{ github.event.comment.author_association }}
           # Must match the author check in claude-review's `if:` below.
           ACCEPTED: ${{ contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) }}
+          SAFETY_FLAGGED: ${{ contains(github.event.issue.labels.*.name, 'safety-flagged') }}
         run: |
-          if [[ "$ACCEPTED" == "true" ]]; then
+          if [[ "$ACCEPTED" == "true" && "$SAFETY_FLAGGED" != "true" ]]; then
             bash scripts/review_status_comment.sh queued
+          elif [[ "$SAFETY_FLAGGED" == "true" ]]; then
+            bash scripts/review_status_comment.sh safety-flagged
           else
             bash scripts/review_status_comment.sh refused
           fi
@@ -98,6 +101,7 @@ jobs:
       pull-requests: read
     outputs:
       page-build: ${{ steps.check.outputs.page-build }}
+      safety-flagged: ${{ steps.check.outputs.safety-flagged }}
     steps:
       - name: Check whether the dispatched PR is an automated page-build PR
         id: check
@@ -116,6 +120,13 @@ jobs:
           head_ref="${info%%$'\t'*}"
           author="${info##*$'\t'}"
           echo "Dispatched PR #${PR_NUMBER}: head_ref='${head_ref}' author='${author}'"
+
+          flagged="$(gh pr view "$PR_NUMBER" --repo "$REPO" --json labels \
+                       --jq 'any(.labels[]; .name == "safety-flagged")' || true)"
+          echo "safety-flagged=${flagged}" >> "$GITHUB_OUTPUT"
+          if [[ "$flagged" == true ]]; then
+            echo "::notice title=Agentic review declined::PR #${PR_NUMBER} is labelled safety-flagged. Remove the label to allow agent runs again."
+          fi
 
           # gh renders App authors with an app/ prefix; accept raw login forms
           # too, and retain github-actions for already-open legacy regen PRs.
@@ -149,6 +160,9 @@ jobs:
       ${{
         !cancelled() &&
         needs.dispatch-guard.outputs.page-build != 'true' &&
+        needs.dispatch-guard.outputs.safety-flagged != 'true' &&
+        !contains(github.event.pull_request.labels.*.name, 'safety-flagged') &&
+        !contains(github.event.issue.labels.*.name, 'safety-flagged') &&
         ((
           github.event_name == 'pull_request' &&
           github.event.pull_request.head.repo.full_name == github.repository &&
@@ -169,6 +183,9 @@ jobs:
         ))
       }}
     runs-on: ubuntu-latest
+    outputs:
+      safety-pr: ${{ steps.safety.outputs.pr_number }}
+      safety-category: ${{ steps.safety.outputs.category }}
     permissions:
       contents: read
       pull-requests: write
@@ -736,3 +753,36 @@ jobs:
           else state=failure
           fi
           bash "$script" "$state"
+
+      # Last on purpose: reads the finished run. The script comes from the
+      # default branch, since the workspace may hold a PR's files by now.
+      - name: Checkout safeguard check
+        if: always()
+        continue-on-error: true
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: .safety-flag
+          persist-credentials: false
+          sparse-checkout: scripts/safety_flag.py
+          sparse-checkout-cone-mode: false
+      - name: Check whether safeguards stopped the agent
+        id: safety
+        if: always()
+        continue-on-error: true
+        env:
+          PRS: ${{ env.PR_NUMBER }}
+        run: >-
+          python3 -I .safety-flag/scripts/safety_flag.py detect
+          "$RUNNER_TEMP/claude-execution-output.json" --prs "$PRS"
+
+  flag-safety:
+    needs: claude-review
+    if: always() && needs.claude-review.outputs.safety-pr != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/apply-safety-flag.yml
+    with:
+      pr_number: ${{ needs.claude-review.outputs.safety-pr }}
+      category: ${{ needs.claude-review.outputs.safety-category }}
+    secrets: inherit
