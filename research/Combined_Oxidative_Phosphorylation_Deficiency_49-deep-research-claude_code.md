@@ -67,15 +67,31 @@ hole in a well-populated neighbourhood.
   allele, the proposed mechanism and the treatment position.
 - **PMID:29361167** (Hum Mol Genet 2018, PMC6159537, full text). The founding
   patient, homozygous for c.274C>T p.Gln92*. Source for every functional
-  measurement the entry carries: raised MFN2 and OPA1, reduced DRP1, elongated
-  mitochondria with aberrant cristae, combined complex I and IV deficiency,
-  ragged-red and COX-negative fibres, and the residual MID49 on immunoblot.
+  measurement the entry carries, and the first version of the entry used only
+  part of it. In **skeletal muscle**: MFN2 and OPA1 significantly raised, DRP1
+  significantly reduced, MID51 significantly raised, combined complex I and IV
+  deficiency, ragged-red and COX-negative fibres, raised mtDNA copy number, and
+  the residual MID49 band the authors themselves say may be MID51. In
+  **fibroblasts**: MID49 significantly depleted, elongated mitochondria, higher
+  fusion frequency, aberrant cristae, **oxidative performance not compromised**,
+  and a rescue experiment in which restoring MID49 recovered morphology and
+  dynamics. Also the measured treatment response, walking range about 200 metres
+  rising to 800, with weekly physiotherapy throughout and CK varying between 377
+  and 1996 U/l.
+
+  **The first version of this entry grepped this paper for its MIEF2 passages
+  rather than reading it.** That cost eight review findings: the rescue was
+  missing, the contrary fibroblast respiration result was missing, muscle and
+  fibroblast results were attributed to the wrong tissue, the treatment response
+  was called unmeasured, the antibody caveat was left out of a discussion built
+  on that band, and four reported phenotypes had no rows.
 
 ## Leads not taken
 
 - **The MiD49 crystal structure**, PMID:25581164, analyses the protein as a DRP1
   receptor and would be the primary source for which C-terminal surfaces the
-  frameshift removes. The entry instead attributes that reading to the 2026
+  frameshift removes. It would also bear on whether the antibodies used in 2018
+  can distinguish MID49 from MID51. The entry instead attributes that reading to the 2026
   report, which is where it was read, and grades it indirect and computational.
   Going to the structure paper is a follow-up.
 - **The DRP1 adaptor literature** (PMID:27076521 on the cooperative and
@@ -100,6 +116,13 @@ hole in a well-populated neighbourhood.
   so the mechanism rests on one patient's cells and the clinical breadth on the
   other two patients. Where the later report infers rather than measures, the
   entry grades the evidence indirect.
+- The two tissues disagree, and the entry says so rather than averaging them.
+  The enzyme defect was found in muscle; the patient's fibroblasts were
+  hyperfused with aberrant cristae and respired normally. So hyperfusion is not
+  by itself sufficient for the combined deficiency, at least not in fibroblasts.
+- The residual MID49 band in p.Gln92* muscle may be MID51. Everything the
+  literature offers about one allele being a more complete loss than the other
+  rests on that band, and its own authors will not vouch for it.
 - Term validation could not be run locally: MIEF2 is absent from this
   repository's HGNC cache and the ontology database host is blocked from this
   environment. hgnc:17920 was checked against OLS by hand.
