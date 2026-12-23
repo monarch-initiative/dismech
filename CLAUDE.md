@@ -5689,6 +5689,26 @@ refresh, but every file is downloaded before it fails, so the rebuild runs; its
 manifest's `snapshot_date`, and a warning says so. While the files match the
 pin the stamp is the manifest date, as before.
 
+**A product file the parser does not recognise stops the rebuild** (#22121).
+Orphadata's release dated 2026-12-14 renamed most elements below `Disorder`
+(`Gene/Symbol` became `Gene/Smb`, `PrevalenceList` became
+`DisorderPrevalenceAssociationList`). The parser kept running, read every
+renamed field as empty, and wrote records with no definition, phenotypes or
+epidemiology and with gene rows made of dashes. It now reads both layouts, and
+checks each file before writing anything: the root element and its `model`,
+every element below a `Disorder` against the ones the December release had,
+and that no field it reads is missing from the whole file. A failure names the
+file, what was found and what was expected, exits 1 and writes no cache file,
+through `just fetch-reference ORPHA:…` as well. That message is not about the
+entry you are curating: report it, and do not commit an `ORPHA_*.md` built some
+other way. An element Orphanet merely adds stops the rebuild too, until it is
+listed in `orphanet.py`. A change in wording passes ("Obligate (100%)" is now
+"Always present (100%)"), as does a field missing from only some disorders.
+The layouts, the checks and how the December prevalence fields become the
+`Class | Region | Type | Source` row are in
+[`docs/orphanet-xml-layout.md`](docs/orphanet-xml-layout.md). The manifest
+still pins 2026-06-23, and the committed records were built from it.
+
 `data/orphadata/*.xml` is gitignored; `data/orphadata/MANIFEST.yaml` is
 committed and pins the snapshot date + sha256 of each bulk file. To verify
 no drift has occurred, run `just structured-rebuild-orphanet` locally and
