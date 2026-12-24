@@ -30,6 +30,7 @@ LABELS = {
     "MGI:1278313": "Coch",
     "ZFIN:ZDB-GENE-030131-3222": "tmem165",
     "NCBIGene:100624179": "COCH",
+    "PomBase:SPCC338.17c": "rad21",
 }
 
 
@@ -41,6 +42,9 @@ MOUSE_COCH = _gene("MGI:1278313", "Coch")
 ZEBRAFISH_TMEM165 = _gene("ZFIN:ZDB-GENE-030131-3222", "tmem165")
 PIG_COCH = _gene("NCBIGene:100624179", "COCH")
 HUMAN_TMEM165 = _gene("hgnc:30760", "TMEM165")
+POMBE = {"preferred_term": "fission yeast",
+         "term": {"id": "NCBITaxon:4896", "label": "Schizosaccharomyces pombe"}}
+POMBE_RAD21 = _gene("PomBase:SPCC338.17c", "rad21")
 
 
 def _doc(**sections) -> dict:
@@ -126,11 +130,36 @@ def test_non_human_gene_outside_a_model_is_a_defect(gene: dict) -> None:
     assert "NON_HUMAN_OUTSIDE_MODEL" in _kinds(data)
 
 
+def test_model_mappings_carry_genotypes_not_genes() -> None:
+    """A `model_mappings` CURIE is exempt; a MOD CURIE elsewhere still is not.
+
+    MGI and RGD use one ID space for genes and for genotypes/strains, so an MGI
+    genotype in `animal_models[].model_mappings[]` is indistinguishable here
+    from a gene sitting outside a `genes` list (#15395). The record's type and
+    label are checked against cache/mod_models/genotypes.csv by
+    `just check-model-mappings`, which can tell the two apart; this gate cannot,
+    and applying its gene rules would demand an official gene symbol as a
+    genotype's label and fail every correct mapping.
+
+    The exemption is for the mapping's own `term` only -- not the whole
+    `animal_models` section, which would hide a real misplaced gene binding.
+    """
+    mapping = {"term": {"id": "MGI:3844352", "label": "Arx<tm1.1Kess>/Y"},
+               "mapping_predicate": "skos:exactMatch"}
+    data = _doc(animal_models=[{"name": "Arx conditional", "model_mappings": [mapping]}])
+    assert "NON_HUMAN_OUTSIDE_MODEL" not in _kinds(data)
+
+    stray = _doc(animal_models=[{"name": "Arx conditional", "phenotype_term": MOUSE_COCH}])
+    assert "NON_HUMAN_OUTSIDE_MODEL" in _kinds(stray)
+
+
 @pytest.mark.parametrize("curie", [
     "MGI:MGI:1278313",          # GO's GPAD/GPI local-ID form
     "XENBASE:XB-GENE-479154",   # wrong casing
     "FlyBase:FBgn0000490",      # Bioregistry's spelling, not Biolink's FB
     "ZFIN:tmem165",             # a symbol, not an identifier
+    "POMBASE:SPCC338.17c",      # wrong casing
+    "PomBase:rad21",            # a gene name, not a systematic ID
 ])
 def test_malformed_mod_identifiers_are_defects(curie: str) -> None:
     assert _kinds(_doc(animal_models=[{"genes": [_gene(curie, "x")]}])) == {"MALFORMED_ID"}
@@ -232,6 +261,39 @@ def test_fetch_mod_reads_the_alliance_record(monkeypatch: pytest.MonkeyPatch) ->
     assert cgn.fetch_mod("MGI:1278313") == ("Coch", None)
     assert cgn.fetch_mod("MGI:99999999")[1][0] == "UNRESOLVED"
     assert cgn.fetch_mod("MGI:2")[1][0] == "UNRESOLVED"  # filed under the wrong species
+
+
+def test_fission_yeast_genes_use_pombase() -> None:
+    model = {"name": "rad21 mutant", "organism": POMBE, "genes": [POMBE_RAD21]}
+    assert _kinds(_doc(experimental_models=[model])) == set()
+    # NCBI Gene is the fallback for a species with no MOD, and pombe has one.
+    fallback = {"name": "rad21 mutant", "organism": POMBE, "genes": [_gene("NCBIGene:2539020", "smc6")]}
+    assert "MOD_PREFERRED" in _kinds(_doc(experimental_models=[fallback]), {"NCBIGene:2539020": "smc6"})
+    assert "NON_HUMAN_OUTSIDE_MODEL" in _kinds(_doc(genetic=[{"name": "RAD21", "gene_term": POMBE_RAD21}]))
+
+
+def test_fetch_pombase_reads_the_gene_name_file(monkeypatch: pytest.MonkeyPatch) -> None:
+    import requests
+
+    class _Text:
+        def __init__(self, text: str) -> None:
+            self.text = text
+
+        def raise_for_status(self) -> None:
+            pass
+
+    rows = ["# Chado database date: 2026-12-02 21:25", "gene_systematic_id\tgene_name\tsynonyms",
+            "SPCC338.17c\trad21\t", "SPAC1002.03c\t\t"]
+    rows += [f"SPAC{i}.01\tgene{i}\t" for i in range(1000)]
+    monkeypatch.setattr(requests, "get", lambda *a, **k: _Text("\n".join(rows)))
+    out = cgn.fetch_pombase(["PomBase:SPCC338.17c", "PomBase:SPAC1002.03c", "PomBase:SPAC99999.99"])
+    assert out["PomBase:SPCC338.17c"] == ("rad21", None)
+    assert out["PomBase:SPAC1002.03c"] == ("SPAC1002.03c", None)  # unnamed: shown under its systematic ID
+    assert out["PomBase:SPAC99999.99"][1][0] == "UNRESOLVED"
+    # A page served with HTTP 200 that is not the table is an error, not 3 unresolved genes.
+    monkeypatch.setattr(requests, "get", lambda *a, **k: _Text("<!doctype html><title>PomBase</title>"))
+    with pytest.raises(RuntimeError):
+        cgn.fetch_pombase(["PomBase:SPCC338.17c"])
 
 
 def test_cache_write_keeps_unchanged_rows_and_their_timestamps(tmp_path: Path) -> None:
