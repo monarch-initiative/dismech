@@ -39,8 +39,14 @@ that does.
 from __future__ import annotations
 
 import os
+import sys
+from pathlib import Path
 
 import pytest
+
+# scripts/ is not a package. Its files import each other as siblings, which works
+# when one is run directly; appended (not prepended) so nothing is shadowed.
+sys.path.append(str(Path(__file__).resolve().parents[1] / "scripts"))
 
 # The real committed ancestries for two CURIEs, lifted verbatim out of
 # `cache/<prefix>/hierarchy.csv` so the stub agrees with what OAK actually
