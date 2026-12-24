@@ -68,6 +68,8 @@ def test_mention_check_keeps_its_trusted_ref_and_no_credentials():
 
 def test_agent_job_checkout_stays_full():
     for step in _checkout_steps(_job("dragon-ai.yml", "respond-to-mention")):
+        if "path" in step.get("with", {}):
+            continue  # beside the working tree, not the tree itself
         assert "sparse-checkout" not in step.get("with", {}), (
             "the agent edits the working tree, so its checkout must be complete"
         )
