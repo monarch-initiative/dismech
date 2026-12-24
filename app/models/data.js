@@ -1482,6 +1482,49 @@ window.searchData = [
     "source_file": "kb/disorders/Melioidosis.yaml"
   },
   {
+    "model_key": "Myocardial_Infarction--computational-model-coupled-agent-based-and-finite-element-model-of-infarct-scar-formation--1",
+    "name": "Coupled agent-based and finite-element model of infarct scar formation",
+    "description": "A multi-scale model in which an agent-based component predicts how fibroblasts deposit and remodel collagen in response to chemical, structural and mechanical cues, and a finite-element component predicts the mechanics of the healing infarct from the current collagen structure and load.\n",
+    "model_type": "Agent Based",
+    "model_type_raw": "AGENT_BASED",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:25009995",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Myocardial Infarction",
+    "disease_id": "MONDO:0005068",
+    "category": "Complex",
+    "parents": [
+      "Cardiovascular Disease",
+      "Atherosclerotic Disease",
+      "Cardiac disorder"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "Cardiac Fibrosis and Ventricular Remodeling"
+    ],
+    "num_mechanisms": 1,
+    "findings": [],
+    "num_findings": 0,
+    "evidence_refs": [],
+    "num_evidence": 0,
+    "notes": "",
+    "creation_date": "2026-06-25T12:00:00Z",
+    "page_url": "../../pages/disorders/Myocardial_Infarction.html#computational-model-coupled-agent-based-and-finite-element-model-of-infarct-scar-formation",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Myocardial_Infarction.yaml"
+  },
+  {
     "model_key": "Atrial_Fibrillation--computational-model-courtemanche-ramirez-nattel-human-atrial-action-potential-model--0",
     "name": "Courtemanche-Ramirez-Nattel human atrial action-potential model",
     "description": "Ionic-current kinetic model of the human atrial cardiomyocyte action potential used to examine rate adaptation and ion-current contributions to AF susceptibility. It models cellular electrophysiology, not whole-patient natural history or treatment outcomes.",
@@ -1787,6 +1830,49 @@ window.searchData = [
     "page_url": "../../pages/disorders/Fanconi_Anemia.html#computational-model-deep-learning-fa-core-complex-structure",
     "model_page_url": "",
     "source_file": "kb/disorders/Fanconi_Anemia.yaml"
+  },
+  {
+    "model_key": "Myocardial_Infarction--computational-model-differential-equation-model-of-macrophage-activation-after-myocardial-infarction--0",
+    "name": "Differential-equation model of macrophage activation after myocardial infarction",
+    "description": "A system of ordinary differential equations for the regulatory relations among cytokines and classically and alternatively activated macrophages in the left ventricle after infarction, built on measurements from adult mice and analysed for stability.\n",
+    "model_type": "Kinetic",
+    "model_type_raw": "KINETIC",
+    "model_format": "Format not recorded",
+    "model_software": "Software not recorded",
+    "base_model": "",
+    "model_id": "",
+    "repository_url": "",
+    "repository_host": "No repository link",
+    "publication": "PMID:23134700",
+    "runnable": "Reference only",
+    "source_type": "Disorder",
+    "source_name": "Myocardial Infarction",
+    "disease_id": "MONDO:0005068",
+    "category": "Complex",
+    "parents": [
+      "Cardiovascular Disease",
+      "Atherosclerotic Disease",
+      "Cardiac disorder"
+    ],
+    "variables": [],
+    "variable_ids": [],
+    "variable_terms": [],
+    "num_variables": 0,
+    "perturbations": [],
+    "perturbation_ids": [],
+    "modeled_mechanisms": [
+      "Post-Infarction Inflammation and Cardiac Repair"
+    ],
+    "num_mechanisms": 1,
+    "findings": [],
+    "num_findings": 0,
+    "evidence_refs": [],
+    "num_evidence": 0,
+    "notes": "",
+    "creation_date": "2026-06-25T12:00:00Z",
+    "page_url": "../../pages/disorders/Myocardial_Infarction.html#computational-model-differential-equation-model-of-macrophage-activation-after-myocardial-infarction",
+    "model_page_url": "",
+    "source_file": "kb/disorders/Myocardial_Infarction.yaml"
   },
   {
     "model_key": "Alzheimer_Disease--computational-model-digital-alzheimer-s-disease-diagnosis-dadd-patient-specific-brain-model--0",
@@ -7976,8 +8062,8 @@ window.searchData = [
   }
 ];
 window.searchMetrics = {
-  "total_models": 166,
-  "total_source_entries": 76,
+  "total_models": 168,
+  "total_source_entries": 77,
   "total_model_types": 11,
   "total_runnable": 4,
   "total_with_repository": 58
