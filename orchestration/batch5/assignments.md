@@ -590,3 +590,20 @@ Pointers (leads, not facts):
 - Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
 - PTPN14 is not mentioned anywhere under kb/.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23059
+
+- DISEASE: cataract 22 multiple types
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0012336
+- GENE: CRYBB3 (expected causal gene)
+- ISSUE: 23059
+- BRANCH: claude/curate-crybb3-23059
+- STUB: stubs/Cataract_22_Multiple_Types.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with CRYBB3 in its title. That is not proof: run `just check-genereviews` on the entry and the `CRYBB3 AND genereviews[book]` PubMed search.
+- The MONDO label is a numbered series name. Apply the entry-naming skill: a CRYBB3-related name must be established (MONDO label or exact synonym, ClinGen, GeneReviews, OMIM, or recurring literature use). Otherwise keep the MONDO label, title-cased as the sibling entries are.
+- CRYBB3 is mentioned in 3 existing file(s) under kb/ (Cataract_3_Multiple_Types.yaml, Cataract_42.yaml, Cataract_39_Multiple_Types.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Several numbered cataract loci already have entries (for example kb/disorders/Cataract_9_Multiple_Types.yaml). Use one as a model. Keep susceptibility to age-related cataract out of a Mendelian entry, or describe it as such.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
