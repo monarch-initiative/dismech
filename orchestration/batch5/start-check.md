@@ -10,7 +10,7 @@ git show FETCH_HEAD:orchestration/batch5/check-brief.md
 
 Read the whole brief. Do not check out, merge or commit that branch. If you cannot read it after a few tries, send a message saying so to ORCHESTRATOR and stop. Do not check the entry without it.
 
-Before you start, confirm you are on the entry's branch and that it is current: `git fetch origin <BRANCH>` and `git status`; the entry file must exist at ENTRY. If it does not, report that and stop.
+Before you start, confirm you are on the entry's branch and that it is current: `git fetch origin <BRANCH>`, `git status` and `git log --oneline -1 origin/<BRANCH>`. If your checkout is behind the branch on GitHub (a stale clone: GitHub's head contains your commit and you have committed nothing), fast-forward it first with `git merge --ff-only origin/<BRANCH>`. The entry file must exist at ENTRY. If it does not, report that and stop.
 
 Rules that hold whatever else you read (the brief repeats them):
 - Do not run any deep-research recipe, and never edit or write a research report or its sidecar.

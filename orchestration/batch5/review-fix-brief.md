@@ -46,7 +46,7 @@ Every tool call re-reads your whole context, so the number of calls is most of w
 
 - the pull request is closed or merged, or its head branch is not <BRANCH>;
 - it carries the label `safety-flagged`, or it is assigned to anyone other than its author;
-- after `git fetch origin <BRANCH>`, the branch head on GitHub is not the commit you have checked out;
+- after `git fetch origin <BRANCH>`, your checkout and the branch on GitHub have diverged (each has a commit the other lacks), or the branch on GitHub is behind your checkout. A checkout that is only behind is a stale clone, not a reason to stop: if GitHub's head contains your commit and you have committed nothing, run `git merge --ff-only origin/<BRANCH>`, confirm `git rev-parse HEAD` equals the pull request's head commit, and carry on from there. If the branch head on GitHub changes again after you have started work, stop and report;
 - the latest review by ai4c-reviewer[bot] is not a request for changes (nothing to answer), or it was made on a commit other than the current head (someone pushed after it, so its findings may be out of date);
 - a person has asked in a comment for the pull request to be left alone, or for something that contradicts the review.
 
