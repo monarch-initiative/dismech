@@ -18,10 +18,20 @@ Your job is to answer that review in one push: verify each finding against the s
 - Name no model in any file, commit message, pull-request text or comment, apart from attribution lines your own harness requires. Mention nobody with an @ sign.
 - Do not file or prepare anything for MONDO or any other upstream ontology.
 
+## Work economically
+
+Every tool call re-reads your whole context, so the number of calls is most of what this session costs. The first session that followed this brief made 164 calls. Aim for far fewer without skipping any step:
+- CLAUDE.md is already in your context as the project instructions. Do not open the file again; the sections named below are there to be re-read in place.
+- Fetch all the pull-request data of step 3 in one shell command that writes each response to a file under /tmp, then read the review body once.
+- Look up several terms, or fetch several references, in one command.
+- Run the gates of step 11 in two shell commands (the per-entry gates, then the whole-tree gates), each writing every gate's output to a log file and printing one PASS or FAIL line per gate. Then read the log of each gate that failed. `just validate-disorders` runs last, on its own.
+- Read a large file once. For a later look use `grep -n` or `sed -n` on the part you need, not the whole file again.
+- Make related edits to the entry in as few edit calls as you safely can.
+
 ## Read first
 
-1. In CLAUDE.md: "Reviews" with "Answer a review in one push" and "Never dismiss a review"; "Write GitHub comments in plain language"; "Never write bare #1, #2 for local list items"; "History Records"; "Evidence and Reference Workflow"; "Full-Text Requests"; and each section a finding touches (Evidence Items, Ontology Term Contract, Entry Names, Pathograph Targets Are Bare Names, Every Pathograph Downstream Edge Needs Its Own Evidence, Gene-Disease Validity Is Copied, Never Assigned, Treatment Terms, Prevalence, and so on).
-2. `.claude/skills/github-communication/SKILL.md`, `.claude/skills/dismech-references/SKILL.md`, `.claude/skills/dismech-terms/SKILL.md`, and `.claude/skills/dismech-pr-review/SKILL.md` (the checklist the reviewer applies).
+1. In CLAUDE.md (in your context already): "Reviews" with "Answer a review in one push" and "Never dismiss a review"; "Write GitHub comments in plain language"; "Never write bare #1, #2 for local list items"; "History Records"; "Evidence and Reference Workflow"; "Full-Text Requests"; and each section a finding touches (Evidence Items, Ontology Term Contract, Entry Names, Pathograph Targets Are Bare Names, Every Pathograph Downstream Edge Needs Its Own Evidence, Gene-Disease Validity Is Copied, Never Assigned, Treatment Terms, Prevalence, and so on).
+2. `.claude/skills/github-communication/SKILL.md` and `.claude/skills/dismech-references/SKILL.md`; `.claude/skills/dismech-terms/SKILL.md` if any finding concerns an ontology term; `.claude/skills/dismech-pr-review/SKILL.md` (the checklist the reviewer applies) only if a finding cites a checklist item you need to look up.
 3. The pull request. The `gh pr` commands do not work here; use `gh api`:
    gh api repos/monarch-initiative/dismech/pulls/<PR> --jq '{state, merged, head: .head.sha, ref: .head.ref, author: .user.login, assignees: [.assignees[].login], labels: [.labels[].name], mergeable, mergeable_state}'
    gh api "repos/monarch-initiative/dismech/pulls/<PR>/reviews?per_page=100" --jq '.[] | {id, user: .user.login, state, commit_id, submitted_at}'
