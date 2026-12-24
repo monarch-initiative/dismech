@@ -1,0 +1,25 @@
+# Start here: review-fix session
+
+You are answering the automated review of one pull request in the dismech knowledge base (this repository, monarch-initiative/dismech). The pull request adds one disease entry, and its branch is the one you have checked out. An orchestrating session launched you.
+
+Your session prompt gives three values: PR (the pull request number), BRANCH and ORCHESTRATOR (the session to report to).
+
+Read one more file from the same fetch:
+
+git show FETCH_HEAD:orchestration/batch5/review-fix-brief.md
+
+Read the whole brief. Do not check out, merge or commit that branch. If you cannot read it after a few tries, send a message saying so to ORCHESTRATOR and stop. Do not change the entry without it.
+
+Before you start, confirm you are on the pull request's branch and that it is current: `git fetch origin <BRANCH>` and `git status`. If the branch you have is not BRANCH, report that and stop.
+
+Rules that hold whatever else you read (the brief repeats them):
+- Never dismiss a review, approve, merge, close or reopen the pull request, or change its labels, assignees or reviewers. Do not ask for a review: your push starts the next one.
+- One push. Everything you change goes into it. Do not push while a review is running.
+- Push only this branch. Do not create other branches, and never amend, rebase or force-push. Merge main only in the one case the brief allows.
+- Post exactly one comment on the pull request, after the push, as the brief describes, and nothing else on GitHub.
+- Do not run any deep-research recipe, and never edit or write a research report or its sidecar.
+- Do not edit other existing entries, groupings, modules or stubs.
+- Do not fetch, rebuild, add or cite any new Orphanet (ORPHA) reference file.
+- Do not file or prepare anything for MONDO or any other upstream ontology.
+- Name no model and mention nobody with an @ sign in anything you write to the repository or to GitHub, apart from attribution lines your own harness requires.
+- When you finish, or if you stop early for any reason, send exactly one report to ORCHESTRATOR with the send_message tool, as the brief's last section describes.
