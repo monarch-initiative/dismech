@@ -841,3 +841,19 @@ Pointers (leads, not facts):
 - Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
 - ALG10 is not mentioned anywhere under kb/.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23092
+
+- DISEASE: congenital disorder of glycosylation type 1EE with or without immunodeficiency
+- MONDO synonyms: MAN2B2-CDG; MAN2B2-congenital disorder of glycosylation
+- MONDO: MONDO:0976261
+- GENE: MAN2B2 (expected causal gene)
+- ISSUE: 23092
+- BRANCH: claude/curate-man2b2-23092
+- STUB: stubs/Congenital_Disorder_Of_Glycosylation_Type_1EE_With_Or_Without_Immunodeficiency.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with MAN2B2 in its title. That is not proof: run `just check-genereviews` on the entry and the `MAN2B2 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- MAN2B2 is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
