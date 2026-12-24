@@ -135,6 +135,16 @@ What the repository's reviewer asked to change on the first pull requests of thi
 - A quote that is only a noun phrase, or that stops in the middle of a sentence before the words that carry the finding.
 - One node covering two sites or two mechanisms, and `causal_link_type: DIRECT` on a step whose mechanism the source calls unknown.
 
+By 02:00 UTC on 2026-12-24 the reviewer had asked for changes on 20 of the 21 pull requests it had reviewed from this run, with four to five required findings each. The kinds not yet in the lists above, most frequent first (avoid these too):
+- A plain statement about patients, findings or mechanism that misreports or reverses its source (8 of 20 pull requests). For every sentence of every description and explanation, re-read the cited passage and check four things: who was studied, which way the effect goes, how many, and how strongly the authors put it.
+- Content other than phenotypes that the cached sources give and the entry lacks: surveillance or management advice, course and cause of death, genotype-phenotype correlation, functional data on the variants, features that separate the disease from a differential diagnosis.
+- A caveat or confounder that the cited source itself states, left out of the claim it weakens.
+- A variant list that is incomplete, counts one variant twice under two transcripts, or labels a variant wrongly.
+- A variant classification or gene-disease validity grade stated more strongly than its source, or attributed to a body that did not assign it.
+- A feature reported by a cited case report or abstract outside the main cohort, left out without a reason.
+- A cell type or diagnostic procedure bound to a broader term than an available one.
+- A history record that claims completeness ("nothing in the main cohort is missing") or states a fact that the entry or the sources contradict. Say what you compared and what you left out, and make no blanket claim.
+
 A pre-edit hook may validate disorder YAML when you write it. If it blocks a write, fix the content; do not work around it.
 
 ## 7. Validate

@@ -37,6 +37,16 @@ The repository's reviewer asked for changes on the first pull requests of this r
 - one node covering two sites or two mechanisms, and `causal_link_type: DIRECT` on a step whose mechanism the source calls unknown;
 - a pull-request description that repeats a statement the entry no longer makes: write the description from the final entry, after your corrections.
 
+By 02:00 UTC on 2026-12-24 the reviewer had asked for changes on 20 of the 21 pull requests it had reviewed from this run, with four to five required findings each. The kinds not yet in the lists above, most frequent first:
+- a plain statement about patients, findings or mechanism that misreports or reverses its source (8 of 20 pull requests). For every sentence of every description and explanation, re-read the cited passage and check four things: who was studied, which way the effect goes, how many, and how strongly the authors put it;
+- content other than phenotypes that the cached sources give and the entry lacks: surveillance or management advice, course and cause of death, genotype-phenotype correlation, functional data on the variants, features that separate the disease from a differential diagnosis;
+- a caveat or confounder that the cited source itself states, left out of the claim it weakens;
+- a variant list that is incomplete, counts one variant twice under two transcripts, or labels a variant wrongly;
+- a variant classification or gene-disease validity grade stated more strongly than its source, or attributed to a body that did not assign it;
+- a feature reported by a cited case report or abstract outside the main cohort, left out without a reason;
+- a cell type or diagnostic procedure bound to a broader term than an available one;
+- a pull-request description or history record that claims completeness ("nothing in the main cohort is missing") or states a fact that the entry or the sources contradict: say what you compared and what you left out, and make no blanket claim.
+
 ## Ground rules
 
 - Deep research: the branch should carry one report, research/<slug>-deep-research-claude_code.md, with a .citations.md sidecar. Do not run any research recipe. Never edit the report or its sidecar, and never write one. If the report is missing, do not try to produce it: say so in your report. Run `just check-unsuccessful-research` and `just preflight-dr <report> <MONDO id>` and report the results.
