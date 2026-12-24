@@ -744,3 +744,36 @@ Pointers (leads, not facts):
 - TXN2 is mentioned in 1 existing file(s) under kb/ (Spinocerebellar_Ataxia_Autosomal_Recessive_32.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
 - kb/groupings/Combined_Oxidative_Phosphorylation_Deficiencies.yaml groups the numbered siblings. Do not edit it; say in the history record whether the entry belongs there.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23079
+
+- DISEASE: combined oxidative phosphorylation defect type 2
+- MONDO synonyms: COXPD2; MRPS16 combined oxidative phosphorylation deficiency; combined oxidative phosphorylation deficiency caused by mutation in MRPS16; combined oxidative phosphorylation deficiency type 2
+- MONDO: MONDO:0012510
+- GENE: MRPS16 (expected causal gene)
+- ISSUE: 23079
+- BRANCH: claude/curate-mrps16-23079
+- STUB: stubs/Combined_Oxidative_Phosphorylation_Defect_Type_2.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with MRPS16 in its title. That is not proof: run `just check-genereviews` on the entry and the `MRPS16 AND genereviews[book]` PubMed search.
+- The MONDO label is a numbered series name. Apply the entry-naming skill: a MRPS16-related name must be established (MONDO label or exact synonym, ClinGen, GeneReviews, OMIM, or recurring literature use). Otherwise keep the MONDO label, title-cased as the sibling entries are.
+- MRPS16 is mentioned in 4 existing file(s) under kb/ (Combined_Oxidative_Phosphorylation_Deficiency_36.yaml, Combined_Oxidative_Phosphorylation_Deficiency_38.yaml, Combined_Oxidative_Phosphorylation_Deficiency_34.yaml, and others), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- kb/groupings/Combined_Oxidative_Phosphorylation_Deficiencies.yaml groups the numbered siblings. Do not edit it; say in the history record whether the entry belongs there.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23080
+
+- DISEASE: congenital myopathy 20
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0957215
+- GENE: RYR3 (expected causal gene)
+- ISSUE: 23080
+- BRANCH: claude/curate-ryr3-23080
+- STUB: stubs/Congenital_Myopathy_20.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with RYR3 in its title. That is not proof: run `just check-genereviews` on the entry and the `RYR3 AND genereviews[book]` PubMed search.
+- The MONDO label is a numbered series name. Apply the entry-naming skill: a RYR3-related name must be established (MONDO label or exact synonym, ClinGen, GeneReviews, OMIM, or recurring literature use). Otherwise keep the MONDO label, title-cased as the sibling entries are.
+- RYR3 is mentioned in 2 existing file(s) under kb/ (Genetic_Developmental_and_Epileptic_Encephalopathy.yaml, Nemaline_Myopathy.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
