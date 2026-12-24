@@ -1433,3 +1433,19 @@ Pointers (leads, not facts):
 - Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
 - ATP5MC3 is mentioned in 2 existing file(s) under kb/ (Mitochondrial_Complex_V_ATP_Synthase_Deficiency_Nuclear_Type_3.yaml, Hypermetabolism_Due_To_Uncoupled_Mitochondrial_Oxidative_Phosphorylation_2.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23231
+
+- DISEASE: hereditary hypotrichosis with recurrent skin vesicles
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0013136
+- GENE: DSC3 (expected causal gene)
+- ISSUE: 23231
+- BRANCH: claude/curate-dsc3-23231
+- STUB: stubs/Hereditary_Hypotrichosis_With_Recurrent_Skin_Vesicles.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with DSC3 in its title. That is not proof: run `just check-genereviews` on the entry and the `DSC3 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- DSC3 is mentioned in 1 existing file(s) under kb/ (Striate_Palmoplantar_Keratoderma_Type_2.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
