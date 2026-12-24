@@ -624,3 +624,55 @@ Pointers (leads, not facts):
 - LIM2 is mentioned in 2 existing file(s) under kb/ (Myofibrillar_Myopathy.yaml, Hypertrophic_Cardiomyopathy_12.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
 - Several numbered cataract loci already have entries (for example kb/disorders/Cataract_9_Multiple_Types.yaml). Use one as a model. Keep susceptibility to age-related cataract out of a Mendelian entry, or describe it as such.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23064
+
+- DISEASE: combined oxidative phosphorylation deficiency 32
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0054654
+- GENE: MRPS34 (expected causal gene)
+- ISSUE: 23064
+- BRANCH: claude/curate-mrps34-23064
+- STUB: stubs/Combined_Oxidative_Phosphorylation_Deficiency_32.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with MRPS34 in its title. That is not proof: run `just check-genereviews` on the entry and the `MRPS34 AND genereviews[book]` PubMed search.
+- The MONDO label is a numbered series name. Apply the entry-naming skill: a MRPS34-related name must be established (MONDO label or exact synonym, ClinGen, GeneReviews, OMIM, or recurring literature use). Otherwise keep the MONDO label, title-cased as the sibling entries are.
+- MRPS34 is mentioned in 4 existing file(s) under kb/ (Combined_Oxidative_Phosphorylation_Defect_Type_37.yaml, Combined_Oxidative_Phosphorylation_Deficiency_36.yaml, Combined_Oxidative_Phosphorylation_Deficiency_38.yaml, and others), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- kb/groupings/Combined_Oxidative_Phosphorylation_Deficiencies.yaml groups the numbered siblings. Do not edit it; say in the history record whether the entry belongs there.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23065
+
+- DISEASE: combined oxidative phosphorylation deficiency 40
+- MONDO synonyms: COXPD40
+- MONDO: MONDO:0030006
+- GENE: QRSL1 (expected causal gene)
+- ISSUE: 23065
+- BRANCH: claude/curate-qrsl1-23065
+- STUB: stubs/Combined_Oxidative_Phosphorylation_Deficiency_40.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with QRSL1 in its title. That is not proof: run `just check-genereviews` on the entry and the `QRSL1 AND genereviews[book]` PubMed search.
+- The MONDO label is a numbered series name. Apply the entry-naming skill: a QRSL1-related name must be established (MONDO label or exact synonym, ClinGen, GeneReviews, OMIM, or recurring literature use). Otherwise keep the MONDO label, title-cased as the sibling entries are.
+- QRSL1 is mentioned in 2 existing file(s) under kb/ (Combined_Oxidative_Phosphorylation_Deficiency_42.yaml, primary_oxphos_deficiency.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- kb/groupings/Combined_Oxidative_Phosphorylation_Deficiencies.yaml groups the numbered siblings. Do not edit it; say in the history record whether the entry belongs there.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23067
+
+- DISEASE: lethal left ventricular non-compaction-seizures-hypotonia-cataract-developmental delay syndrome
+- MONDO synonyms: COXPD31; MIPEP combined oxidative phosphorylation deficiency; combined oxidative phosphorylation deficiency 31; combined oxidative phosphorylation deficiency caused by mutation in MIPEP; combined oxidative phosphorylation deficiency type 31
+- MONDO: MONDO:0014976
+- GENE: MIPEP (expected causal gene)
+- ISSUE: 23067
+- BRANCH: claude/curate-mipep-23067
+- STUB: stubs/Lethal_Left_Ventricular_Non-compaction-seizures-hypotonia-cataract-developmental_Delay_Syndrome.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with MIPEP in its title. That is not proof: run `just check-genereviews` on the entry and the `MIPEP AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- MIPEP is not mentioned anywhere under kb/.
+- kb/groupings/Combined_Oxidative_Phosphorylation_Deficiencies.yaml groups the numbered siblings. Do not edit it; say in the history record whether the entry belongs there.
+- Several numbered cataract loci already have entries (for example kb/disorders/Cataract_9_Multiple_Types.yaml). Use one as a model. Keep susceptibility to age-related cataract out of a Mendelian entry, or describe it as such.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
