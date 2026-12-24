@@ -857,3 +857,35 @@ Pointers (leads, not facts):
 - Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
 - MAN2B2 is not mentioned anywhere under kb/.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23094
+
+- DISEASE: Buratti-Harel syndrome
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0859144
+- GENE: SIAH1 (expected causal gene)
+- ISSUE: 23094
+- BRANCH: claude/curate-siah1-23094
+- STUB: stubs/Buratti-Harel_Syndrome.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with SIAH1 in its title. That is not proof: run `just check-genereviews` on the entry and the `SIAH1 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- SIAH1 is mentioned in 1 existing file(s) under kb/ (CHOPS_Syndrome.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23095
+
+- DISEASE: Li-Takada-Miyake syndrome
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0978303
+- GENE: GON4L (expected causal gene)
+- ISSUE: 23095
+- BRANCH: claude/curate-gon4l-23095
+- STUB: stubs/Li-Takada-Miyake_Syndrome.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with GON4L in its title. That is not proof: run `just check-genereviews` on the entry and the `GON4L AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- GON4L is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
