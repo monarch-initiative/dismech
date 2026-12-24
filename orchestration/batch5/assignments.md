@@ -889,3 +889,435 @@ Pointers (leads, not facts):
 - Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
 - GON4L is not mentioned anywhere under kb/.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23150
+
+- DISEASE: EPB41L3-related developmental disorder with delayed myelination and seizures
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0700357
+- GENE: EPB41L3 (expected causal gene)
+- ISSUE: 23150
+- BRANCH: claude/curate-epb41l3-23150
+- STUB: stubs/EPB41L3-related_Developmental_Disorder_With_Delayed_Myelination_And_Seizures.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with EPB41L3 in its title. That is not proof: run `just check-genereviews` on the entry and the `EPB41L3 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- EPB41L3 is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23151
+
+- DISEASE: Luo-Schoch-Yamamoto syndrome
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0859171
+- GENE: RNF2 (expected causal gene)
+- ISSUE: 23151
+- BRANCH: claude/curate-rnf2-23151
+- STUB: stubs/Luo-Schoch-Yamamoto_Syndrome.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with RNF2 in its title. That is not proof: run `just check-genereviews` on the entry and the `RNF2 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- RNF2 is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23152
+
+- DISEASE: Alfadhel syndrome
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0958001
+- GENE: RAP1GDS1 (expected causal gene)
+- ISSUE: 23152
+- BRANCH: claude/curate-rap1gds1-23152
+- STUB: stubs/Alfadhel_Syndrome.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with RAP1GDS1 in its title. That is not proof: run `just check-genereviews` on the entry and the `RAP1GDS1 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- RAP1GDS1 is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23153
+
+- DISEASE: Khan-Khan-Katsanis syndrome
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0032764
+- GENE: NCAPG2 (expected causal gene)
+- ISSUE: 23153
+- BRANCH: claude/curate-ncapg2-23153
+- STUB: stubs/Khan-Khan-Katsanis_Syndrome.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with NCAPG2 in its title. That is not proof: run `just check-genereviews` on the entry and the `NCAPG2 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- NCAPG2 is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23154
+
+- DISEASE: intellectual developmental disorder with impaired language and dysmorphic facies
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0032851
+- GENE: DDX6 (expected causal gene)
+- ISSUE: 23154
+- BRANCH: claude/curate-ddx6-23154
+- STUB: stubs/Intellectual_Developmental_Disorder_With_Impaired_Language_And_Dysmorphic_Facies.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with DDX6 in its title. That is not proof: run `just check-genereviews` on the entry and the `DDX6 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- DDX6 is mentioned in 2 existing file(s) under kb/ (Neurodevelopmental_Disorder_with_Hypotonia_and_Speech_Delay.yaml, Spinocerebellar_Ataxia_Type_2.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23155
+
+- DISEASE: intellectual developmental disorder with paroxysmal dyskinesia or seizures
+- MONDO synonyms: IDDPADS
+- MONDO: MONDO:0030900
+- GENE: PDE2A (expected causal gene)
+- ISSUE: 23155
+- BRANCH: claude/curate-pde2a-23155
+- STUB: stubs/Intellectual_Developmental_Disorder_With_Paroxysmal_Dyskinesia_Or_Seizures.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with PDE2A in its title. That is not proof: run `just check-genereviews` on the entry and the `PDE2A AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- PDE2A is mentioned in 1 existing file(s) under kb/ (Autosomal_Dominant_Striatal_Neurodegeneration.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23156
+
+- DISEASE: global developmental delay, absent or hypoplastic corpus callosum, and dysmorphic facies
+- MONDO synonyms: GDACCF; global developmental delay, absent or hypoplastic corpus callosum, and dysmorphic facies; GDACCF
+- MONDO: MONDO:0014994
+- GENE: ZNF148 (expected causal gene)
+- ISSUE: 23156
+- BRANCH: claude/curate-znf148-23156
+- STUB: stubs/Global_Developmental_Delay_Absent_Or_Hypoplastic_Corpus_Callosum_And_Dysmorphic_Facies.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with ZNF148 in its title. That is not proof: run `just check-genereviews` on the entry and the `ZNF148 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- ZNF148 is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23157
+
+- DISEASE: developmental delay, impaired speech, and behavioral abnormalities, with or without seizures
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0859263
+- GENE: ARFGEF1 (expected causal gene)
+- ISSUE: 23157
+- BRANCH: claude/curate-arfgef1-23157
+- STUB: stubs/Developmental_Delay_Impaired_Speech_And_Behavioral_Abnormalities_With_Or_Without_Seizures.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with ARFGEF1 in its title. That is not proof: run `just check-genereviews` on the entry and the `ARFGEF1 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- ARFGEF1 is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23158
+
+- DISEASE: Karayol-Borroto-Haghshenas neurodevelopmental syndrome
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0975836
+- GENE: MSL2 (expected causal gene)
+- ISSUE: 23158
+- BRANCH: claude/curate-msl2-23158
+- STUB: stubs/Karayol-Borroto-Haghshenas_Neurodevelopmental_Syndrome.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with MSL2 in its title. That is not proof: run `just check-genereviews` on the entry and the `MSL2 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- MSL2 is mentioned in 1 existing file(s) under kb/ (Li-Ghorbani-Weisz-Hubshman_Syndrome.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23159
+
+- DISEASE: intellectual developmental disorder, autosomal dominant 71, with behavioral abnormalities
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0957228
+- GENE: RFX7 (expected causal gene)
+- ISSUE: 23159
+- BRANCH: claude/curate-rfx7-23159
+- STUB: stubs/Intellectual_Developmental_Disorder_Autosomal_Dominant_71_With_Behavioral_Abnormalities.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with RFX7 in its title. That is not proof: run `just check-genereviews` on the entry and the `RFX7 AND genereviews[book]` PubMed search.
+- The MONDO label is a numbered series name. Apply the entry-naming skill: a RFX7-related name must be established (MONDO label or exact synonym, ClinGen, GeneReviews, OMIM, or recurring literature use). Otherwise keep the MONDO label, title-cased as the sibling entries are.
+- RFX7 is mentioned in 1 existing file(s) under kb/ (Autosomal_Dominant_Intellectual_Developmental_Disorders.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23160
+
+- DISEASE: chorea, childhood-onset, with psychomotor retardation
+- MONDO synonyms: COCPMR; chorea, childhood-onset, with psychomotor retardation; COCPMR
+- MONDO: MONDO:0014839
+- GENE: GPR88 (expected causal gene)
+- ISSUE: 23160
+- BRANCH: claude/curate-gpr88-23160
+- STUB: stubs/Chorea_Childhood-onset_With_Psychomotor_Retardation.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with GPR88 in its title. That is not proof: run `just check-genereviews` on the entry and the `GPR88 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- GPR88 is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23161
+
+- DISEASE: RFX4-related neurodevelopmental disorder with autism and other behavioural abnormalities
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0700362
+- GENE: RFX4 (expected causal gene)
+- ISSUE: 23161
+- BRANCH: claude/curate-rfx4-23161
+- STUB: stubs/RFX4-related_Neurodevelopmental_Disorder_With_Autism_And_Other_Behavioural_Abnormalities.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with RFX4 in its title. That is not proof: run `just check-genereviews` on the entry and the `RFX4 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- RFX4 is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23162
+
+- DISEASE: MYCBP2-related developmental delay with corpus callosum defects
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:1060117
+- GENE: MYCBP2 (expected causal gene)
+- ISSUE: 23162
+- BRANCH: claude/curate-mycbp2-23162
+- STUB: stubs/MYCBP2-related_Developmental_Delay_With_Corpus_Callosum_Defects.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with MYCBP2 in its title. That is not proof: run `just check-genereviews` on the entry and the `MYCBP2 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- MYCBP2 is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23163
+
+- DISEASE: intellectual developmental disorder with poor growth and with or without seizures or ataxia
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0032930
+- GENE: ABCA2 (expected causal gene)
+- ISSUE: 23163
+- BRANCH: claude/curate-abca2-23163
+- STUB: stubs/Intellectual_Developmental_Disorder_With_Poor_Growth_And_With_Or_Without_Seizures_Or_Ataxia.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with ABCA2 in its title. That is not proof: run `just check-genereviews` on the entry and the `ABCA2 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- ABCA2 is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23164
+
+- DISEASE: Popov-Chang syndrome
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0979865
+- GENE: YWHAZ (expected causal gene)
+- ISSUE: 23164
+- BRANCH: claude/curate-ywhaz-23164
+- STUB: stubs/Popov-Chang_Syndrome.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with YWHAZ in its title. That is not proof: run `just check-genereviews` on the entry and the `YWHAZ AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- YWHAZ is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23165
+
+- DISEASE: intellectual developmental disorder, X-linked, syndromic, Pilorge type
+- MONDO synonyms: MRXSP
+- MONDO: MONDO:0024772
+- GENE: GLRA2 (expected causal gene)
+- ISSUE: 23165
+- BRANCH: claude/curate-glra2-23165
+- STUB: stubs/Intellectual_Developmental_Disorder_X-linked_Syndromic_Pilorge_Type.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with GLRA2 in its title. That is not proof: run `just check-genereviews` on the entry and the `GLRA2 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- GLRA2 is mentioned in 2 existing file(s) under kb/ (Autism_Susceptibility_to_X-Linked_3.yaml, X-Linked_Syndromic_Intellectual_Developmental_Disorders.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23166
+
+- DISEASE: RFX3-related neurodevelopmental disorder with autism and other behavioural abnormalities
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0700361
+- GENE: RFX3 (expected causal gene)
+- ISSUE: 23166
+- BRANCH: claude/curate-rfx3-23166
+- STUB: stubs/RFX3-related_Neurodevelopmental_Disorder_With_Autism_And_Other_Behavioural_Abnormalities.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with RFX3 in its title. That is not proof: run `just check-genereviews` on the entry and the `RFX3 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- RFX3 is mentioned in 1 existing file(s) under kb/ (ADGRG1-related_Bilateral_Perisylvian_Polymicrogyria.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23167
+
+- DISEASE: Dursun-Ozgul neurodevelopmental syndrome
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0979898
+- GENE: ELFN1 (expected causal gene)
+- ISSUE: 23167
+- BRANCH: claude/curate-elfn1-23167
+- STUB: stubs/Dursun-Ozgul_Neurodevelopmental_Syndrome.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with ELFN1 in its title. That is not proof: run `just check-genereviews` on the entry and the `ELFN1 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- ELFN1 is mentioned in 1 existing file(s) under kb/ (CACNA2D4-related_Retinopathy.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23168
+
+- DISEASE: intellectual disability, autosomal dominant 10
+- MONDO synonyms: CACNG2 autosomal dominant non-syndromic intellectual disability; MRD10; autosomal dominant intellectual disability 10; autosomal dominant non-syndromic intellectual disability caused by mutation in CACNG2; intellectual disability, autosomal dominant type 10; mental retardation, autosomal dominant type 10
+- MONDO: MONDO:0013657
+- GENE: CACNG2 (expected causal gene)
+- ISSUE: 23168
+- BRANCH: claude/curate-cacng2-23168
+- STUB: stubs/Intellectual_Disability_Autosomal_Dominant_10.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with CACNG2 in its title. That is not proof: run `just check-genereviews` on the entry and the `CACNG2 AND genereviews[book]` PubMed search.
+- The MONDO label is a numbered series name. Apply the entry-naming skill: a CACNG2-related name must be established (MONDO label or exact synonym, ClinGen, GeneReviews, OMIM, or recurring literature use). Otherwise keep the MONDO label, title-cased as the sibling entries are.
+- CACNG2 is mentioned in 3 existing file(s) under kb/ (Intellectual_Disability_Autosomal_Dominant_11.yaml, KIF1A_Related_Neurological_Disorder.yaml, Autosomal_Dominant_Intellectual_Developmental_Disorders.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23169
+
+- DISEASE: intellectual developmental disorder with polymicrogyria and seizures
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0976124
+- GENE: TCP1 (expected causal gene)
+- ISSUE: 23169
+- BRANCH: claude/curate-tcp1-23169
+- STUB: stubs/Intellectual_Developmental_Disorder_With_Polymicrogyria_And_Seizures.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with TCP1 in its title. That is not proof: run `just check-genereviews` on the entry and the `TCP1 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- TCP1 is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23170
+
+- DISEASE: developmental delay, behavioral abnormalities, and neuropsychiatric disorders
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0859292
+- GENE: ADGRL1 (expected causal gene)
+- ISSUE: 23170
+- BRANCH: claude/curate-adgrl1-23170
+- STUB: stubs/Developmental_Delay_Behavioral_Abnormalities_And_Neuropsychiatric_Disorders.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with ADGRL1 in its title. That is not proof: run `just check-genereviews` on the entry and the `ADGRL1 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- ADGRL1 is mentioned in 1 existing file(s) under kb/ (Black_Widow_Spider_Envenomation.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23171
+
+- DISEASE: developmental delay, language impairment, and ocular abnormalities
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0859324
+- GENE: ARPC4 (expected causal gene)
+- ISSUE: 23171
+- BRANCH: claude/curate-arpc4-23171
+- STUB: stubs/Developmental_Delay_Language_Impairment_And_Ocular_Abnormalities.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with ARPC4 in its title. That is not proof: run `just check-genereviews` on the entry and the `ARPC4 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- ARPC4 is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23172
+
+- DISEASE: developmental delay with variable cardiac and renal congenital anomalies and dysmorphic facies
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0980727
+- GENE: PAN2 (expected causal gene)
+- ISSUE: 23172
+- BRANCH: claude/curate-pan2-23172
+- STUB: stubs/Developmental_Delay_With_Variable_Cardiac_And_Renal_Congenital_Anomalies_And_Dysmorphic_Facies.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with PAN2 in its title. That is not proof: run `just check-genereviews` on the entry and the `PAN2 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- PAN2 is mentioned in 1 existing file(s) under kb/ (TNRC6B-Related_Neurodevelopmental_Disorder.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23173
+
+- DISEASE: microcephaly, progressive, with simplified gyral pattern and cerebellar hypoplasia
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0980935
+- GENE: CRNKL1 (expected causal gene)
+- ISSUE: 23173
+- BRANCH: claude/curate-crnkl1-23173
+- STUB: stubs/Microcephaly_Progressive_With_Simplified_Gyral_Pattern_And_Cerebellar_Hypoplasia.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with CRNKL1 in its title. That is not proof: run `just check-genereviews` on the entry and the `CRNKL1 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- CRNKL1 is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23174
+
+- DISEASE: ataxia, intention tremor, and hypotonia syndrome, childhood-onset
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0859158
+- GENE: POU4F1 (expected causal gene)
+- ISSUE: 23174
+- BRANCH: claude/curate-pou4f1-23174
+- STUB: stubs/Ataxia_Intention_Tremor_And_Hypotonia_Syndrome_Childhood-onset.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with POU4F1 in its title. That is not proof: run `just check-genereviews` on the entry and the `POU4F1 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- POU4F1 is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23175
+
+- DISEASE: leukodystrophy and acquired microcephaly with or without dystonia;
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0014766
+- GENE: PLEKHG2 (expected causal gene)
+- ISSUE: 23175
+- BRANCH: claude/curate-plekhg2-23175
+- STUB: stubs/Leukodystrophy_And_Acquired_Microcephaly_With_Or_Without_Dystonia.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with PLEKHG2 in its title. That is not proof: run `just check-genereviews` on the entry and the `PLEKHG2 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- PLEKHG2 is mentioned in 1 existing file(s) under kb/ (Hypomyelinating_Leukodystrophy_23.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23176
+
+- DISEASE: developmental delay with variable neurologic and brain abnormalities
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0859218
+- GENE: LMBRD2 (expected causal gene)
+- ISSUE: 23176
+- BRANCH: claude/curate-lmbrd2-23176
+- STUB: stubs/Developmental_Delay_With_Variable_Neurologic_And_Brain_Abnormalities.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with LMBRD2 in its title. That is not proof: run `just check-genereviews` on the entry and the `LMBRD2 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- LMBRD2 is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
