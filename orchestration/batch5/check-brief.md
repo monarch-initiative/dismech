@@ -47,6 +47,12 @@ By 02:00 UTC on 2026-12-24 the reviewer had asked for changes on 20 of the 21 pu
 - a cell type or diagnostic procedure bound to a broader term than an available one;
 - a pull-request description or history record that claims completeness ("nothing in the main cohort is missing") or states a fact that the entry or the sources contradict: say what you compared and what you left out, and make no blanket claim.
 
+A second set of 24 reviews (23 asked for changes, about four required findings each) added these kinds:
+- a GO function or process term, a cell-type term or a treatment term that is wrong, that points the wrong way (the modifier or the direction of the effect disagrees with the source), or that is broader than an existing exact term (7 pull requests). Check these bindings the way you check phenotype terms: look the term up, read its definition, and compare the term and its modifier with the source sentence;
+- a primary paper on the disease, its patients or a model of its gene that PubMed returns and `just fetch-reference` can cache, left out or called unobtainable (4 pull requests). Search PubMed for every primary paper on the disease and on models of the gene, and fetch each with `just fetch-reference PMID:<id>`. If the cached record is abstract-only, the paper is in PubMed Central and a claim needs its full text, use `just fetch-reference PMID:<id> --force` as CLAUDE.md describes. Never call a paper unobtainable because a web page refused you: give the cached record's `content_type`. For each primary paper you do not use, give the reason in the history record;
+- a causal edge that the sources support as well as the edges already in the entry, missing (2 pull requests);
+- a pull-request description and a history record that disagree with each other or with the branch: the preflight result, whether a citations sidecar is on the branch, how the edges are typed, which features have a quotable source. Take each such statement from the command output or the file in the step you write it.
+
 ## Ground rules
 
 - Deep research: the branch should carry one report, research/<slug>-deep-research-claude_code.md, with a .citations.md sidecar. Do not run any research recipe. Never edit the report or its sidecar, and never write one. If the report is missing, do not try to produce it: say so in your report. Run `just check-unsuccessful-research` and `just preflight-dr <report> <MONDO id>` and report the results.

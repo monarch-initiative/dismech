@@ -145,6 +145,12 @@ By 02:00 UTC on 2026-12-24 the reviewer had asked for changes on 20 of the 21 pu
 - A cell type or diagnostic procedure bound to a broader term than an available one.
 - A history record that claims completeness ("nothing in the main cohort is missing") or states a fact that the entry or the sources contradict. Say what you compared and what you left out, and make no blanket claim.
 
+A second set of 24 reviews (23 asked for changes, about four required findings each) added these kinds (avoid these too):
+- A GO function or process term, a cell-type term or a treatment term that is wrong, that points the wrong way (the modifier or the direction of the effect disagrees with the source), or that is broader than an existing exact term (7 pull requests). Check these bindings the way you check phenotype terms: look the term up, read its definition, and compare the term and its modifier with the source sentence.
+- A primary paper on the disease, its patients or a model of its gene that PubMed returns and `just fetch-reference` can cache, left out or called unobtainable (4 pull requests). Search PubMed for every primary paper on the disease and on models of the gene, and fetch each with `just fetch-reference PMID:<id>`. If the cached record is abstract-only, the paper is in PubMed Central and a claim needs its full text, use `just fetch-reference PMID:<id> --force` as CLAUDE.md describes. Never call a paper unobtainable because a web page refused you: give the cached record's `content_type`. For each primary paper you do not use, give the reason in the history record.
+- A causal edge that the sources support as well as the edges already in the entry, missing (2 pull requests).
+- A history record that disagrees with the branch: the preflight result, whether a citations sidecar was produced, how the edges are typed, which features have a quotable source. Take each such statement from the command output or the file in the step you write it.
+
 A pre-edit hook may validate disorder YAML when you write it. If it blocks a write, fix the content; do not work around it.
 
 ## 7. Validate
