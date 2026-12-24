@@ -356,11 +356,11 @@ workflow exists for the issue, and the backoff above has elapsed. The budget is
 `max_review_retries`, counted separately from review retries and per run rather
 than per issue, and `dry_run` applies. A `pr_number` request skips this pass.
 
-A rerun repeats the whole job, including the steps that succeeded. For labels
-this is harmless, because applying the same ones again changes nothing. The
-duplicate search stops if its notice is already on the issue, and the summarize
-prompt first reads the issue's comments and stops if `github-actions[bot]` has
-already summarized it.
+A rerun repeats the whole job, including the steps that succeeded. The issue is
+labelled again. The summarize prompt first reads the issue's comments and stops
+if `github-actions[bot]` has already summarized it. The duplicate notice is
+posted last, and only when every earlier step succeeded, so a failed run has not
+posted one and relabelling cannot drop its `duplicate-pending` label.
 
 The workflow also accepts a manual `issue_number` dispatch, so an issue can be
 re-triaged without finding its original run:

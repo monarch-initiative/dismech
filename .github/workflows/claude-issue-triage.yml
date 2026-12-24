@@ -1,13 +1,12 @@
 name: Claude Issue Triage
 # Everything that runs when an issue is opened, on one runner with one checkout:
-# find duplicates, apply labels, then post a summary. These were three workflows
-# (four jobs), each queueing for its own runner and spending ~2 minutes on its
-# own checkout.
+# search for duplicates, apply labels, post a summary, then post any duplicate
+# notice. These were three workflows (four jobs), each queueing for its own
+# runner and spending ~2 minutes on its own checkout.
 #
-# Steps are independent: a failure in one does not stop the next, but still
-# fails the job, so the PR Shepherd's retry sweep reruns it. A rerun repeats all
-# three, which is safe: the duplicate notice and the summary are not posted
-# twice, and reapplying labels changes nothing.
+# A failed agent step does not stop the next one, but still fails the job, so the
+# PR Shepherd's retry sweep reruns it. A rerun repeats every step; the summary
+# and the duplicate notice are not posted twice.
 #
 # The issue number in the run name is what lets that sweep
 # (scripts/retry_failed_reviews.py) find a failed run's issue again (#13150).
@@ -46,9 +45,8 @@ jobs:
         with:
           persist-credentials: false
 
-      # Duplicate search and its notice come first, before any agent that holds
-      # a write token has run in this workspace. The search agent has no tool
-      # that can edit files, so it cannot alter the publishing code either.
+      # The duplicate search comes first: the later agents store a write token in
+      # the runner's Claude config, which this one could read.
       - name: Check issue before searching
         id: issue
         uses: actions/github-script@v8
@@ -103,7 +101,7 @@ jobs:
           LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
           LANGFUSE_BASE_URL: ${{ secrets.LANGFUSE_BASE_URL }}
           CC_LANGFUSE_TRACE_TAGS: >-
-            ["repo:${{ github.repository }}", "workflow:claude-dedupe-issues",
+            ["repo:${{ github.repository }}", "workflow:claude-issue-triage", "step:dedupe",
             "run:${{ github.run_id }}", "attempt:${{ github.run_attempt }}", "job:${{ github.job }}"]
           GH_TOKEN: ${{ steps.read-token.outputs.token }}
           GH_REPO: ${{ github.repository }}
@@ -118,7 +116,7 @@ jobs:
           claude_code_oauth_token: ${{ secrets.ANTHROPIC_API_KEY == '' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
           github_token: ${{ steps.read-token.outputs.token }}
           # Analysis is read-only, including for issues opened by outside users
-          # or bots. The next step validates and publishes its result.
+          # or bots. The last step validates and publishes its result.
           allowed_non_write_users: "*"
           allowed_bots: "*"
           prompt: "/dedupe ${{ github.repository }} ${{ steps.issue.outputs.number }}"
@@ -127,6 +125,47 @@ jobs:
             --allowedTools "Agent,Task,Read,TodoWrite,Bash(gh issue view:*),Bash(gh issue list:*),Bash(gh search issues:*)"
             --json-schema '{"type":"object","properties":{"duplicates":{"type":"array","maxItems":3,"items":{"type":"object","properties":{"number":{"type":"integer","minimum":1},"reason":{"type":"string","minLength":1,"maxLength":1000}},"required":["number","reason"],"additionalProperties":false}}},"required":["duplicates"],"additionalProperties":false}'
 
+      - name: Run Claude Issue Triage
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        uses: ./.github/actions/claude-issue-triage-action
+        env:
+          LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+          LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+          LANGFUSE_BASE_URL: ${{ secrets.LANGFUSE_BASE_URL }}
+          CC_LANGFUSE_TRACE_TAGS: >-
+            ["repo:${{ github.repository }}", "workflow:claude-issue-triage", "step:triage",
+            "run:${{ github.run_id }}", "attempt:${{ github.run_attempt }}", "job:${{ github.job }}"]
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          cborg_api_key: ${{ secrets.CBORG_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          issue_number: ${{ github.event.issue.number || inputs.issue_number }}
+
+      - name: Run Claude Issue summarize
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        uses: ./.github/actions/claude-issue-summarize-action
+        env:
+          LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+          LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+          LANGFUSE_BASE_URL: ${{ secrets.LANGFUSE_BASE_URL }}
+          CC_LANGFUSE_TRACE_TAGS: >-
+            ["repo:${{ github.repository }}", "workflow:claude-issue-triage", "step:summarize",
+            "run:${{ github.run_id }}", "attempt:${{ github.run_attempt }}", "job:${{ github.job }}"]
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          cborg_api_key: ${{ secrets.CBORG_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          issue_number: ${{ github.event.issue.number || inputs.issue_number }}
+
+      # Last, because labelling can replace the issue's whole label list and so
+      # drop the `duplicate-pending` label this adds. It is skipped if an earlier
+      # step failed: the retry then relabels before the label exists, and posts
+      # the notice itself. The agents above have no tool that can edit files, so
+      # they cannot alter this code.
       - name: Post duplicate notice
         if: steps.dedupe.outputs.structured_output != ''
         timeout-minutes: 5
@@ -145,39 +184,3 @@ jobs:
               lastHumanComment: Number(process.env.LAST_HUMAN_COMMENT),
               result: JSON.parse(process.env.CANDIDATES),
             });
-
-      - name: Run Claude Issue Triage
-        if: ${{ !cancelled() }}
-        timeout-minutes: 10
-        uses: ./.github/actions/claude-issue-triage-action
-        env:
-          LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
-          LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
-          LANGFUSE_BASE_URL: ${{ secrets.LANGFUSE_BASE_URL }}
-          CC_LANGFUSE_TRACE_TAGS: >-
-            ["repo:${{ github.repository }}", "workflow:claude-issue-triage",
-            "run:${{ github.run_id }}", "attempt:${{ github.run_attempt }}", "job:${{ github.job }}"]
-        with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          cborg_api_key: ${{ secrets.CBORG_API_KEY }}
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          issue_number: ${{ github.event.issue.number || inputs.issue_number }}
-
-      - name: Run Claude Issue summarize
-        if: ${{ !cancelled() }}
-        timeout-minutes: 10
-        uses: ./.github/actions/claude-issue-summarize-action
-        env:
-          LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
-          LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
-          LANGFUSE_BASE_URL: ${{ secrets.LANGFUSE_BASE_URL }}
-          CC_LANGFUSE_TRACE_TAGS: >-
-            ["repo:${{ github.repository }}", "workflow:claude-issue-summarize",
-            "run:${{ github.run_id }}", "attempt:${{ github.run_attempt }}", "job:${{ github.job }}"]
-        with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          cborg_api_key: ${{ secrets.CBORG_API_KEY }}
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          issue_number: ${{ github.event.issue.number || inputs.issue_number }}
