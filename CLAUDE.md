@@ -6128,6 +6128,13 @@ only, clears itself on the next sweep, and is disabled by
 its only trace is a `SKIP` line in the run summary, which names the PR holding the contended gap;
 `just auto-merge-preview` reports it too.
 
+**A fifth hold is the `safety-flagged` label, which every agent also skips.**
+It means Claude's safeguards stopped an agent on that PR, so a retry will only be
+refused again. Leave the PR to its human assignee, and never remove the label
+yourself. If safeguards stop you in a local session, tell the user, who can run
+`python scripts/safety_flag.py apply --repo monarch-initiative/dismech --pr N`. See
+[PRs stopped by Claude's safeguards](docs/explanation/automation-and-agents.md#prs-stopped-by-claudes-safeguards).
+
 Immediately before each action, the controller re-reads every PR guard and pins
 the merge request to that verified head SHA. When a required merge queue is
 active, a run enqueues up to 50 eligible PRs and GitHub serializes their merges;
