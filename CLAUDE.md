@@ -1155,6 +1155,46 @@ happen in the other four `BARE_TARGET_SLOTS` (`phenotypes[].sequelae`,
 `downstream`-only gate above and still surface only through
 `just check-causal-targets`' report.
 
+### Every Pathograph Downstream Edge Needs Its Own Evidence (dismech#21833)
+
+A `pathophysiology[].downstream[]` entry is a `CausalEdge` — a causal step
+from one mechanism node to another, or to a phenotype — and it must carry at
+least one edge-level `evidence` item, not just the parent node's description
+or node-level evidence. A corpus-wide scan (item 319) found 49.8% of 80,575
+downstream edges cited nothing at all, across 3,246 entries, and the share is
+*rising* in newer entries (12% in 2025 H1 vs. 54% in 2026 H2) — the KB was
+getting less evidenced over time, not more.
+
+```bash
+just check-causal-edge-evidence                      # gate (ungated, whole-KB, in `just qc`)
+just check-causal-edge-evidence kb/disorders/Asthma.yaml
+just list-causal-edge-evidence                        # full census, exit 0
+just update-causal-edge-evidence-baseline             # only ever to SHRINK
+```
+
+**Not a schema constraint, deliberately.** `evidence` could carry
+`minimum_cardinality: 1` scoped to `CausalEdge` alone with no effect on any
+other class reusing the slot (`between_genes` is the existing precedent for a
+cardinality override scoped to one class) — but `linkml-validate` has no
+notion of a grandfathered record, so that would fail `just validate` on most
+existing disorder files and `just qc`'s whole-KB schema pass on every PR
+regardless of what it touches. So the rule is enforced the same way
+`check-causal-targets` enforces bare-name target resolution: an ungated,
+whole-KB, offline ratchet. The pre-existing backlog is grandfathered in
+`tests/causal_edge_evidence_baseline.txt` (shrink-only); a downstream edge not
+already in that file, including every edge in a brand-new disorder file, fails
+the guard with no exemption.
+
+**This does not relax when evidence is required or what counts as it.** The
+usual evidence-item rules still apply in full — exact-quote `snippet`,
+`evidence_source` classifying the cited study, a real resolvable `reference`
+— this only adds that the `evidence` list on a `CausalEdge` may not be empty.
+Backfilling the grandfathered backlog is ordinary curation, not a special
+project: adding a missing edge citation while wiring or reviewing an entry
+(as the phenotype-wiring and series-curation work already in flight routinely
+does) shrinks the baseline as a side effect of the edit, the same way fixing a
+dangling target does for `check-causal-targets`.
+
 ### Two Rows With One Name Are One Node (dismech#15443)
 
 `dismech.graph` keys pathograph nodes on `name`, so two rows that share a name
@@ -2160,6 +2200,49 @@ Four properties of the ZFIN data model decide most of the hard cases:
 `narrowMatch` is the common case here rather than the exception, because ZFIN
 routinely records a genotype more fully than dismech does — a trans-heterozygote
 where the entry says `-/-`, or a second mutated gene the entry does not mention.
+### Which Line, and Where to Get It (`allele_terms`, `repository_stocks`)
+
+`model_mappings` names the *genotype* a database curated. Two sibling slots say
+which *line* a model is and where it can be ordered:
+
+```yaml
+- name: Kcnj10 knockout mouse
+  background: 'involves: 129S1/Sv'
+  allele_terms:
+  - preferred_term: Kir4.1 knockout     # the paper's name
+    term:
+      id: MGI:2182467
+      label: Kcnj10<tm1Lst>             # the database symbol
+  repository_stocks:
+  - MMRRC:000209-UNC
+```
+
+- **`allele_terms` takes an allele record** (MGI allele, `ZFIN:ZDB-ALT-…`, RGD
+  allele). The free-text `alleles` slot stays valid for existing records; use
+  `allele_terms` for new curation. Background strain stays in the existing
+  free-text `background` slot.
+- **`repository_stocks` takes the IMSR stock ID** (`MMRRC:000209-UNC`,
+  `JAX:017343`). A stock is checked through the model's own alleles: IMSR
+  answers a query by allele ID with every stock carrying it. So a stock needs an
+  `allele_terms` entry beside it, and must carry one of those alleles.
+- **Show that the paper's mice are that allele.** A record saying `Kcnj10-/-`
+  is not automatically `Kcnj10<tm1Lst>`. Trace the cited paper's methods to
+  the line's origin, or find the MGI genotype curated from the same paper
+  (MGI's `MGI_PhenoGenoMP.rpt` links genotypes to PubMed IDs). If the allele
+  cannot be established, leave both slots empty.
+- **Labels and stocks are fetched, never typed.** `just check-model-alleles-online`
+  fills `cache/mod_models/alleles.csv` (Monarch KG, the same label rule as
+  `model_mappings`) and `cache/mod_models/repository_stocks.csv` (IMSR); commit
+  the rows. `just check-model-alleles` (offline, in `just qc` and CI) fails a
+  gene or genotype ID as `NOT_AN_ALLELE`, an allele of a gene not among the
+  model's MOD `genes` as `ALLELE_GENE_MISMATCH`, and a stock that does not carry
+  the model's allele as `STOCK_ALLELE_MISMATCH`.
+- **Finding candidates.** `just mmrrc-fetch && just mmrrc-join` lists every
+  MMRRC line against dismech entries (see `projects/MMRRC_MOUSE_MODELS.md`). A
+  `BIND` row means the gene matches, not the allele: read before binding.
+
+Worked example: `EAST_Syndrome` (allele, stock, gene and the exactMatch MGI
+genotype curated from the same paper).
 
 ### Linking Environmental Factors into the Pathograph
 
@@ -4723,6 +4806,7 @@ just check-treatment-effects kb/disorders/MyDisease.yaml
 just check-entity-refs kb/disorders/MyDisease.yaml
 just check-logical-rules kb/disorders/MyDisease.yaml
 just check-causal-targets kb/disorders/MyDisease.yaml
+just check-causal-edge-evidence kb/disorders/MyDisease.yaml
 just check-shared-disease-terms
 just check-gene-activity-grounding
 just check-coarse-phenotypes kb/disorders/MyDisease.yaml
@@ -4753,12 +4837,14 @@ block scalars, enum values a schema change has retired, inconsistent
 references, broken bare-name pathograph targets, shared `disease_term`s that do
 not say how they are shared, genes landing on a node that names no molecular
 function, coarse HPO bindings with no stated basis, wrong qualifier ontology
-labels, one quoted sentence graded with two `evidence_source` values, and prose
-claims about defective sources that the cache contradicts. Ten of the gates in the list
+labels, one quoted sentence graded with two `evidence_source` values, broken
+`downstream` edges carrying no edge-level evidence, and prose
+claims about defective sources that the cache contradicts. Eleven of the gates in the list
 carry a committed baseline file grandfathering a pre-existing backlog:
 `check-snippet-length`, `check-title-snippets`, `check-reference-titles`,
 `check-retired-support-prose`, `check-block-scalar-comments` (shrink-only, see
-YAML Formatter Safety), `check-causal-targets`, `check-shared-disease-terms`,
+YAML Formatter Safety), `check-causal-targets`, `check-causal-edge-evidence`,
+`check-shared-disease-terms`,
 `check-gene-activity-grounding`, `check-coarse-phenotypes` and
 `check-snippet-grading`.
 Inspect `tests/*_baseline.txt` for the current set. Do not update a baseline
@@ -6041,6 +6127,13 @@ only, clears itself on the next sweep, and is disabled by
 `--no-conflict-batching`. Unlike the ejection hold, it posts nothing on the PR:
 its only trace is a `SKIP` line in the run summary, which names the PR holding the contended gap;
 `just auto-merge-preview` reports it too.
+
+**A fifth hold is the `safety-flagged` label, which every agent also skips.**
+It means Claude's safeguards stopped an agent on that PR, so a retry will only be
+refused again. Leave the PR to its human assignee, and never remove the label
+yourself. If safeguards stop you in a local session, tell the user, who can run
+`python scripts/safety_flag.py apply --repo monarch-initiative/dismech --pr N`. See
+[PRs stopped by Claude's safeguards](docs/explanation/automation-and-agents.md#prs-stopped-by-claudes-safeguards).
 
 Immediately before each action, the controller re-reads every PR guard and pins
 the merge request to that verified head SHA. When a required merge queue is
