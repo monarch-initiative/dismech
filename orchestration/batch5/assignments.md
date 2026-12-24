@@ -1465,3 +1465,19 @@ Pointers (leads, not facts):
 - Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
 - LTC4S is not mentioned anywhere under kb/.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23233
+
+- DISEASE: coloboma, ocular, autosomal recessive
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0009002
+- GENE: SALL2 (expected causal gene)
+- ISSUE: 23233
+- BRANCH: claude/curate-sall2-23233
+- STUB: stubs/Coloboma_Ocular_Autosomal_Recessive.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with SALL2 in its title. That is not proof: run `just check-genereviews` on the entry and the `SALL2 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- SALL2 is mentioned in 1 existing file(s) under kb/ (ocular_morphogenesis_failure.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
