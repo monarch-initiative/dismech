@@ -259,13 +259,14 @@ they prioritize relevant papers, summaries, snippets, and metadata such as PMID/
 
 Best for quick contributions — no local setup required.
 
-1. Go to **[claude.ai/code](https://claude.ai/code)**
-2. Open the `monarch-initiative/dismech` repository
-3. **Set up an environment** with the following settings:
+1. Link your GitHub account to your Claude account, and ensure it has push access to this repository. New contributors: [open an issue](https://github.com/monarch-initiative/dismech/issues/new) to request push access (see [CONTRIBUTING.md](./CONTRIBUTING.md)).
+2. Go to **[claude.ai/code](https://claude.ai/code)**
+3. Open the `monarch-initiative/dismech` repository
+4. **Set up an environment** with the following settings:
    - **Allow access to external websites** — needed for fetching PubMed abstracts, ClinicalTrials.gov data, and ontology lookups
    - **Set `EDISON_API_KEY`** — for deep literature research via [Edison Scientific](https://platform.edisonscientific.com/) (sign up → Account → Profile → Create new token)
-4. Interact with the agent in the web UI — ask questions, request edits, or run `/curate`
-5. When you're done, click the **Create pull request** button to submit your changes for review
+5. Interact with the agent in the web UI — ask questions, request edits, or run `/curate`
+6. When you're done, click the **Create pull request** button to submit your changes for review
 
 That's it. The web UI handles git branching, commits, and PR creation automatically.
 
