@@ -676,3 +676,37 @@ Pointers (leads, not facts):
 - kb/groupings/Combined_Oxidative_Phosphorylation_Deficiencies.yaml groups the numbered siblings. Do not edit it; say in the history record whether the entry belongs there.
 - Several numbered cataract loci already have entries (for example kb/disorders/Cataract_9_Multiple_Types.yaml). Use one as a model. Keep susceptibility to age-related cataract out of a Mendelian entry, or describe it as such.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23070
+
+- DISEASE: autosomal recessive nonsyndromic hearing loss 25
+- MONDO synonyms: GRXCR1 autosomal recessive nonsyndromic deafness; deafness, autosomal recessive type 25; autosomal recessive nonsyndromic deafness caused by mutation in GRXCR1; autosomal recessive nonsyndromic deafness type 25; autosomal recessive deafness 25; DFNB25; deafness, autosomal recessive 25; autosomal recessive nonsyndromic deafness 25
+- MONDO: MONDO:0013210
+- GENE: GRXCR1 (expected causal gene)
+- ISSUE: 23070
+- BRANCH: claude/curate-grxcr1-23070
+- STUB: stubs/Autosomal_Recessive_Nonsyndromic_Hearing_Loss_25.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with GRXCR1 in its title. That is not proof: run `just check-genereviews` on the entry and the `GRXCR1 AND genereviews[book]` PubMed search.
+- The MONDO label is a numbered series name. Apply the entry-naming skill: a GRXCR1-related name must be established (MONDO label or exact synonym, ClinGen, GeneReviews, OMIM, or recurring literature use). Otherwise keep the MONDO label, title-cased as the sibling entries are.
+- GRXCR1 is not mentioned anywhere under kb/.
+- ClinGen's Hearing Loss expert panel files most genes under a generic term. Read the hearing-loss exception under 'Gene-Disease Validity Is Copied, Never Assigned' in CLAUDE.md before you record a ClinGen tier, and look at the sensorineural_hair_cell_loss module before you write the mechanism.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23071
+
+- DISEASE: autosomal recessive nonsyndromic hearing loss 74
+- MONDO synonyms: deafness, autosomal recessive type 74; DFNB74; MSRB3 autosomal recessive nonsyndromic deafness; autosomal recessive deafness 74; deafness, autosomal recessive 74; autosomal recessive nonsyndromic deafness type 74; autosomal recessive nonsyndromic deafness caused by mutation in MSRB3; autosomal recessive nonsyndromic deafness 74
+- MONDO: MONDO:0013386
+- GENE: MSRB3 (expected causal gene)
+- ISSUE: 23071
+- BRANCH: claude/curate-msrb3-23071
+- STUB: stubs/Autosomal_Recessive_Nonsyndromic_Hearing_Loss_74.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with MSRB3 in its title. That is not proof: run `just check-genereviews` on the entry and the `MSRB3 AND genereviews[book]` PubMed search.
+- The MONDO label is a numbered series name. Apply the entry-naming skill: a MSRB3-related name must be established (MONDO label or exact synonym, ClinGen, GeneReviews, OMIM, or recurring literature use). Otherwise keep the MONDO label, title-cased as the sibling entries are.
+- MSRB3 is mentioned in 1 existing file(s) under kb/ (Autosomal_Recessive_Nonsyndromic_Hearing_Loss_29.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- ClinGen's Hearing Loss expert panel files most genes under a generic term. Read the hearing-loss exception under 'Gene-Disease Validity Is Copied, Never Assigned' in CLAUDE.md before you record a ClinGen tier, and look at the sensorineural_hair_cell_loss module before you write the mechanism.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
