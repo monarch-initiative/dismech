@@ -25,6 +25,18 @@ Earlier entries had these problems; expect fewer here, but check for every one:
 - a negative statement nobody can re-run from this repository (remove it);
 - a treatment taken from general management advice and not labelled as such, or a preclinical treatment not labelled as preclinical.
 
+The repository's reviewer asked for changes on the first pull requests of this run. Each of these had passed a source check, so look for them deliberately:
+- a comparison that misstates one side: where the entry contrasts patients with an animal model, or this disease with another, check each side against its own source (one entry said patients, unlike the knockout mouse, have no balance problem, when the mouse paper reports no vestibular dysfunction either);
+- a study's own cohort written as a count of cases in the literature: "we identified 12 variants in 16 families" is the authors' cohort, and a cases-in-literature record needs a sentence that counts published cases;
+- a genotype pattern that no cited case shows (compound heterozygous, de novo, mosaic): state only the zygosity the cited cases report;
+- an evidence item that is true of the disease but is not about the row it sits on (a genetic-testing row whose only quote is about newborn screening);
+- an experiment described with the wrong preparation, method or species ("in vivo" for a recording from an isolated preparation, or one experiment's method attached to another experiment's finding);
+- a figure from an older paper where a later cited paper revises it (a normal repeat range, a case count), and a later paper's finding that qualifies the claim left out (one founder, where a later study found several origins): when two cited papers differ, give both and say which is later;
+- a phenotype bound to a general term where the cited patients all have a specific type and HPO has that term (hearing impairment where the sources say sensorineural);
+- a quote that is only a noun phrase, or that stops in the middle of a sentence before the words that carry the finding;
+- one node covering two sites or two mechanisms, and `causal_link_type: DIRECT` on a step whose mechanism the source calls unknown;
+- a pull-request description that repeats a statement the entry no longer makes: write the description from the final entry, after your corrections.
+
 ## Ground rules
 
 - Deep research: the branch should carry one report, research/<slug>-deep-research-claude_code.md, with a .citations.md sidecar. Do not run any research recipe. Never edit the report or its sidecar, and never write one. If the report is missing, do not try to produce it: say so in your report. Run `just check-unsuccessful-research` and `just preflight-dr <report> <MONDO id>` and report the results.

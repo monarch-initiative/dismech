@@ -124,6 +124,17 @@ What the source checks of the last batch corrected (avoid these too):
 - A GeneReviews overview chapter cited but not tagged: `just check-genereviews` reports CITED_UNTAGGED. Tag it, and write the note to match what the tool reports.
 - An entry name changed late while the file kept the old name. Settle the name before you create the file, so that the file name, the history directory and the report file all match it.
 
+What the repository's reviewer asked to change on the first pull requests of this run (avoid these too):
+- A comparison that misstates one side. Where you contrast patients with an animal model, or this disease with another, check each side against its own source. One entry said patients, unlike the knockout mouse, have no balance problem, when the mouse paper reports no vestibular dysfunction either.
+- A study's own cohort written as a count of cases in the literature. "We identified 12 variants in 16 families" is the authors' cohort; a cases-in-literature record needs a sentence that counts published cases.
+- A genotype pattern that no cited case shows (compound heterozygous, de novo, mosaic). State only the zygosity the cited cases report.
+- An evidence item that is true of the disease but is not about the row it sits on, such as a genetic-testing row whose only quote is about newborn screening.
+- An experiment described with the wrong preparation, method or species: "in vivo" for a recording from an isolated preparation, or one experiment's method attached to another experiment's finding.
+- A figure from an older paper where a later paper you also cite revises it (a normal repeat range, a case count), and a later paper's finding that qualifies the claim left out (one founder, where a later study found several origins). When two cited papers differ, give both and say which is later.
+- A phenotype bound to a general term where the cited patients all have a specific type and HPO has that term (hearing impairment where the sources say sensorineural).
+- A quote that is only a noun phrase, or that stops in the middle of a sentence before the words that carry the finding.
+- One node covering two sites or two mechanisms, and `causal_link_type: DIRECT` on a step whose mechanism the source calls unknown.
+
 A pre-edit hook may validate disorder YAML when you write it. If it blocks a write, fix the content; do not work around it.
 
 ## 7. Validate
