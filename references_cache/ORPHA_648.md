@@ -30,7 +30,7 @@ A rare, highly variable, multisystemic disorder mainly characterized by short st
 | Class | Region | Type | Source |
 |---|---|---|---|
 | 6-9 / 10 000 | United States | Prevalence at birth | PMID:3895929 |
-| 1-5 / 10 000 | Worldwide | Point prevalence | EXPERT |
+| 1-5 / 10 000 | Worldwide | Point prevalence | OTHER |
 
 ## Genes
 
@@ -155,6 +155,6 @@ A rare, highly variable, multisystemic disorder mainly characterized by short st
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=648)

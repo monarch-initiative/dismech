@@ -37,8 +37,8 @@ A rare congenital malformation characterized by an interruption in the continuit
 | 1-5 / 10 000 | Belgium | Prevalence at birth | PMID:2010 |
 | 1-5 / 10 000 | Croatia | Prevalence at birth | PMID:2010 |
 | 1-5 / 10 000 | Denmark | Prevalence at birth | PMID:2011 |
-| 1-5 / 10 000 | Europe | Point prevalence | PMID:22247246,REG |
-| 1-5 / 10 000 | Europe | Prevalence at birth | PMID:22247246,REG |
+| 1-5 / 10 000 | Europe | Point prevalence | PMID:22247246,OTHER |
+| 1-5 / 10 000 | Europe | Prevalence at birth | PMID:22247246,OTHER |
 | 1-5 / 10 000 | France | Prevalence at birth | PMID:2011 |
 | 1-5 / 10 000 | Germany | Prevalence at birth | PMID:2011 |
 | 1-5 / 10 000 | Hungary | Prevalence at birth | PMID:2010 |
@@ -133,8 +133,14 @@ A rare congenital malformation characterized by an interruption in the continuit
 | OMIM:189960 | Exact |
 | UMLS:C0014850 | Exact |
 
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:2042 | OBSOLETE: Tracheo-esophageal fistula-hypospadias syndrome | Referred to | ORPHA:1199 | Esophageal atresia |
+
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=1199)

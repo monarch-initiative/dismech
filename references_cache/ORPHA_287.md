@@ -66,6 +66,7 @@ A rare inherited connective tissue disorder characterized by skin hyperextensibi
 | HP:0001270 | Motor delay | Occasional (29-5%) |
 | HP:0001278 | Orthostatic hypotension | Very rare (<4-1%) |
 | HP:0001324 | Muscle weakness | Frequent (79-30%) |
+| HP:0001373 | Joint dislocation | Frequent (79-30%) |
 | HP:0001386 | Joint swelling | Occasional (29-5%) |
 | HP:0001537 | Umbilical hernia | Occasional (29-5%) |
 | HP:0001622 | Premature birth | Occasional (29-5%) |
@@ -85,7 +86,7 @@ A rare inherited connective tissue disorder characterized by skin hyperextensibi
 | HP:0002616 | Aortic root aneurysm | Occasional (29-5%) |
 | HP:0002650 | Scoliosis | Occasional (29-5%) |
 | HP:0002758 | Osteoarthritis | Occasional (29-5%) |
-| HP:0002761 | Generalized joint laxity | Very frequent (99-80%) |
+| HP:0002761 | Generalized joint hypermobility | Very frequent (99-80%) |
 | HP:0002827 | Hip dislocation | Occasional (29-5%) |
 | HP:0002829 | Arthralgia | Occasional (29-5%) |
 | HP:0002999 | Patellar dislocation | Occasional (29-5%) |
@@ -112,6 +113,7 @@ A rare inherited connective tissue disorder characterized by skin hyperextensibi
 | HP:0030009 | Cervical insufficiency | Occasional (29-5%) |
 | HP:0031364 | Ecchymosis | Occasional (29-5%) |
 | HP:0031653 | Abnormal heart valve physiology | Occasional (29-5%) |
+| HP:0100790 | Hernia | Frequent (79-30%) |
 
 ## Cross-references
 
@@ -125,8 +127,17 @@ A rare inherited connective tissue disorder characterized by skin hyperextensibi
 | OMIM:130010 | Broader |
 | UMLS:C4225429 | Exact |
 
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:230845 | Vascular-like classical Ehlers-Danlos syndrome | Moved to | ORPHA:287 | Classical Ehlers-Danlos syndrome |
+| ORPHA:75501 | OBSOLETE: Ehlers-Danlos syndrome, fibronectinemic type | Referred to | ORPHA:287 | Classical Ehlers-Danlos syndrome |
+| ORPHA:90309 | OBSOLETE: Ehlers-Danlos syndrome type 1 | Referred to | ORPHA:287 | Classical Ehlers-Danlos syndrome |
+| ORPHA:90318 | OBSOLETE: Ehlers-Danlos syndrome type 2 | Referred to | ORPHA:287 | Classical Ehlers-Danlos syndrome |
+
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=287)
