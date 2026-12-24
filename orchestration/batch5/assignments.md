@@ -542,3 +542,19 @@ Pointers (leads, not facts):
 - EXOSC2 is mentioned in 2 existing file(s) under kb/ (Cerebellar_Ataxia_Brain_Abnormalities_And_Cardiac_Conduction_Defects.yaml, Pontocerebellar_Hypoplasia.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
 - ClinGen's Hearing Loss expert panel files most genes under a generic term. Read the hearing-loss exception under 'Gene-Disease Validity Is Copied, Never Assigned' in CLAUDE.md before you record a ClinGen tier, and look at the sensorineural_hair_cell_loss module before you write the mechanism.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23052
+
+- DISEASE: short stature-auditory canal atresia-mandibular hypoplasia-skeletal anomalies syndrome
+- MONDO synonyms: short stature, auditory canal atresia, mandibular hypoplasia, skeletal abnormalities; SAMS; short stature, auditory canal atresia, mandibular hypoplasia, and skeletal abnormalities; SAMS syndrome
+- MONDO: MONDO:0011227
+- GENE: GSC (expected causal gene)
+- ISSUE: 23052
+- BRANCH: claude/curate-gsc-23052
+- STUB: stubs/Short_Stature-auditory_Canal_Atresia-mandibular_Hypoplasia-skeletal_Anomalies_Syndrome.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with GSC in its title. That is not proof: run `just check-genereviews` on the entry and the `GSC AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- GSC is mentioned in 1 existing file(s) under kb/ (PUS7-Related_Neurodevelopmental_Disorder.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
