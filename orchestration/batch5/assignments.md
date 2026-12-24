@@ -777,3 +777,35 @@ Pointers (leads, not facts):
 - The MONDO label is a numbered series name. Apply the entry-naming skill: a RYR3-related name must be established (MONDO label or exact synonym, ClinGen, GeneReviews, OMIM, or recurring literature use). Otherwise keep the MONDO label, title-cased as the sibling entries are.
 - RYR3 is mentioned in 2 existing file(s) under kb/ (Genetic_Developmental_and_Epileptic_Encephalopathy.yaml, Nemaline_Myopathy.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23082
+
+- DISEASE: idiopathic multidrug-resistant nephrotic syndrome
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0035459
+- GENE: DAAM2 (expected causal gene)
+- ISSUE: 23082
+- BRANCH: claude/curate-daam2-23082
+- STUB: stubs/Idiopathic_Multidrug-resistant_Nephrotic_Syndrome.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with DAAM2 in its title. That is not proof: run `just check-genereviews` on the entry and the `DAAM2 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- DAAM2 is mentioned in 1 existing file(s) under kb/ (Hereditary_Nephrotic_Syndromes.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23084
+
+- DISEASE: hypercoagulability syndrome due to glycosylphosphatidylinositol deficiency
+- MONDO synonyms: PIGM-CDG
+- MONDO: MONDO:0012465
+- GENE: PIGM (expected causal gene)
+- ISSUE: 23084
+- BRANCH: claude/curate-pigm-23084
+- STUB: stubs/Hypercoagulability_Syndrome_Due_To_Glycosylphosphatidylinositol_Deficiency.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with PIGM in its title. That is not proof: run `just check-genereviews` on the entry and the `PIGM AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- PIGM is mentioned in 2 existing file(s) under kb/ (Mabry_Syndrome.yaml, Developmental_And_Epileptic_Encephalopathy_77.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
