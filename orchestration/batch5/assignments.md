@@ -607,3 +607,20 @@ Pointers (leads, not facts):
 - CRYBB3 is mentioned in 3 existing file(s) under kb/ (Cataract_3_Multiple_Types.yaml, Cataract_42.yaml, Cataract_39_Multiple_Types.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
 - Several numbered cataract loci already have entries (for example kb/disorders/Cataract_9_Multiple_Types.yaml). Use one as a model. Keep susceptibility to age-related cataract out of a Mendelian entry, or describe it as such.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23063
+
+- DISEASE: cataract 19 multiple types
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0014111
+- GENE: LIM2 (expected causal gene)
+- ISSUE: 23063
+- BRANCH: claude/curate-lim2-23063
+- STUB: stubs/Cataract_19_Multiple_Types.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with LIM2 in its title. That is not proof: run `just check-genereviews` on the entry and the `LIM2 AND genereviews[book]` PubMed search.
+- The MONDO label is a numbered series name. Apply the entry-naming skill: a LIM2-related name must be established (MONDO label or exact synonym, ClinGen, GeneReviews, OMIM, or recurring literature use). Otherwise keep the MONDO label, title-cased as the sibling entries are.
+- LIM2 is mentioned in 2 existing file(s) under kb/ (Myofibrillar_Myopathy.yaml, Hypertrophic_Cardiomyopathy_12.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Several numbered cataract loci already have entries (for example kb/disorders/Cataract_9_Multiple_Types.yaml). Use one as a model. Keep susceptibility to age-related cataract out of a Mendelian entry, or describe it as such.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
