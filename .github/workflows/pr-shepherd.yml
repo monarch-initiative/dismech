@@ -210,6 +210,9 @@ jobs:
       ${{ !cancelled() && (github.event_name == 'workflow_dispatch' ||
           github.event.schedule != '37 1-3,5-7,9-11,13-15,17-19,21-23 * * *') }}
     runs-on: ubuntu-latest
+    outputs:
+      safety-pr: ${{ steps.safety.outputs.pr_number }}
+      safety-category: ${{ steps.safety.outputs.category }}
     # GitHub App installation tokens expire after about an hour. Keep the whole
     # job inside that lifetime because its token is minted in the first step.
     timeout-minutes: 55
@@ -332,8 +335,9 @@ jobs:
           claude_code_oauth_token: ${{ secrets.ANTHROPIC_API_KEY == '' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
           github_token: ${{ steps.ai4c-token.outputs.token }}
           show_full_output: false
-          # GitHub can attribute cron runs to the merge-queue bot.
-          allowed_bots: "dragon-ai-agent,ai4c-agent,claude,github-actions,github-merge-queue"
+          # GitHub can attribute cron runs to the merge-queue bot. cursor covers
+          # Cursor cloud agents (cursor[bot]), which open PRs this workflow tends.
+          allowed_bots: "dragon-ai-agent,ai4c-agent,claude,github-actions,github-merge-queue,cursor"
           # Sends this run to Langfuse: one trace per conversational turn (so
           # normally one per headless run), holding a generation per model call
           # with token usage and a child span per tool call. The plugin is a
@@ -557,6 +561,39 @@ jobs:
         with:
           execution-file: ${{ steps.pr-shepherd.outputs.execution_file }}
           title: "🐑 PR Shepherd Run"
+
+      # Last on purpose: reads the finished run. The script comes from the
+      # default branch, since the workspace may hold a PR's files by now.
+      - name: Checkout safeguard check
+        if: always()
+        continue-on-error: true
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: .safety-flag
+          persist-credentials: false
+          sparse-checkout: scripts/safety_flag.py
+          sparse-checkout-cone-mode: false
+      - name: Check whether safeguards stopped the agent
+        id: safety
+        if: always()
+        continue-on-error: true
+        env:
+          PRS: ${{ steps.pr-candidates.outputs.pr_numbers }}
+        run: >-
+          python3 -I .safety-flag/scripts/safety_flag.py detect
+          "$RUNNER_TEMP/claude-execution-output.json" --prs "$PRS"
+
+  flag-safety:
+    needs: shepherd
+    if: always() && needs.shepherd.outputs.safety-pr != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/apply-safety-flag.yml
+    with:
+      pr_number: ${{ needs.shepherd.outputs.safety-pr }}
+      category: ${{ needs.shepherd.outputs.safety-category }}
+    secrets: inherit
 
   # Never share a runner with the LLM. Restoring a checkout does not restore
   # GITHUB_ENV, GITHUB_PATH, global config, or installed binaries. This fresh
