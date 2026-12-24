@@ -1401,3 +1401,35 @@ Pointers (leads, not facts):
 - Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
 - DLG5 is mentioned in 1 existing file(s) under kb/ (BRAF_Mutant_Thyroid_Cancer.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23229
+
+- DISEASE: macular dystrophy, retinal, 4
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0859568
+- GENE: CLEC3B (expected causal gene)
+- ISSUE: 23229
+- BRANCH: claude/curate-clec3b-23229
+- STUB: stubs/Macular_Dystrophy_Retinal_4.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with CLEC3B in its title. That is not proof: run `just check-genereviews` on the entry and the `CLEC3B AND genereviews[book]` PubMed search.
+- The MONDO label is a numbered series name. Apply the entry-naming skill: a CLEC3B-related name must be established (MONDO label or exact synonym, ClinGen, GeneReviews, OMIM, or recurring literature use). Otherwise keep the MONDO label, title-cased as the sibling entries are.
+- CLEC3B is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23230
+
+- DISEASE: dystonia, early-onset, and/or spastic paraplegia
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0859215
+- GENE: ATP5MC3 (expected causal gene)
+- ISSUE: 23230
+- BRANCH: claude/curate-atp5mc3-23230
+- STUB: stubs/Dystonia_Early-onset_And_Or_Spastic_Paraplegia.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with ATP5MC3 in its title. That is not proof: run `just check-genereviews` on the entry and the `ATP5MC3 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- ATP5MC3 is mentioned in 2 existing file(s) under kb/ (Mitochondrial_Complex_V_ATP_Synthase_Deficiency_Nuclear_Type_3.yaml, Hypermetabolism_Due_To_Uncoupled_Mitochondrial_Oxidative_Phosphorylation_2.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
