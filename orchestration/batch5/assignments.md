@@ -710,3 +710,20 @@ Pointers (leads, not facts):
 - MSRB3 is mentioned in 1 existing file(s) under kb/ (Autosomal_Recessive_Nonsyndromic_Hearing_Loss_29.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
 - ClinGen's Hearing Loss expert panel files most genes under a generic term. Read the hearing-loss exception under 'Gene-Disease Validity Is Copied, Never Assigned' in CLAUDE.md before you record a ClinGen tier, and look at the sensorineural_hair_cell_loss module before you write the mechanism.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23072
+
+- DISEASE: autosomal recessive nonsyndromic hearing loss 91
+- MONDO synonyms: autosomal recessive nonsyndromic deafness type 91; DFNB91; autosomal recessive nonsyndromic deafness 91; SERPINB6 autosomal recessive nonsyndromic deafness; autosomal recessive deafness 91; deafness, autosomal recessive 91; autosomal recessive nonsyndromic deafness caused by mutation in SERPINB6; deafness, autosomal recessive type 91
+- MONDO: MONDO:0013269
+- GENE: SERPINB6 (expected causal gene)
+- ISSUE: 23072
+- BRANCH: claude/curate-serpinb6-23072
+- STUB: stubs/Autosomal_Recessive_Nonsyndromic_Hearing_Loss_91.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with SERPINB6 in its title. That is not proof: run `just check-genereviews` on the entry and the `SERPINB6 AND genereviews[book]` PubMed search.
+- The MONDO label is a numbered series name. Apply the entry-naming skill: a SERPINB6-related name must be established (MONDO label or exact synonym, ClinGen, GeneReviews, OMIM, or recurring literature use). Otherwise keep the MONDO label, title-cased as the sibling entries are.
+- SERPINB6 is not mentioned anywhere under kb/.
+- ClinGen's Hearing Loss expert panel files most genes under a generic term. Read the hearing-loss exception under 'Gene-Disease Validity Is Copied, Never Assigned' in CLAUDE.md before you record a ClinGen tier, and look at the sensorineural_hair_cell_loss module before you write the mechanism.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
