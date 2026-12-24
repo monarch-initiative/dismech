@@ -558,3 +558,19 @@ Pointers (leads, not facts):
 - Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
 - GSC is mentioned in 1 existing file(s) under kb/ (PUS7-Related_Neurodevelopmental_Disorder.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23054
+
+- DISEASE: hypotrichosis 1
+- MONDO synonyms: APCDD1 hypotrichosis; HTS; HYPT1; hereditary generalised hypotrichosis simplex; hypotrichosis caused by mutation in APCDD1; hypotrichosis type 1
+- MONDO: MONDO:0011549
+- GENE: APCDD1 (expected causal gene)
+- ISSUE: 23054
+- BRANCH: claude/curate-apcdd1-23054
+- STUB: stubs/Hypotrichosis_1.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with APCDD1 in its title. That is not proof: run `just check-genereviews` on the entry and the `APCDD1 AND genereviews[book]` PubMed search.
+- The MONDO label is a numbered series name. Apply the entry-naming skill: a APCDD1-related name must be established (MONDO label or exact synonym, ClinGen, GeneReviews, OMIM, or recurring literature use). Otherwise keep the MONDO label, title-cased as the sibling entries are.
+- APCDD1 is mentioned in 1 existing file(s) under kb/ (Hypotrichosis_2.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
