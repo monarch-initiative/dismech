@@ -59,15 +59,22 @@ Bazex-Dupré-Christol syndrome is a rare genodermatosis with a predisposition to
 | Reference | Mapping |
 |---|---|
 | GARD:838 | Exact |
-| ICD-10:L98.8 | Narrower |
+| ICD-10:Q82.8 | Narrower |
 | ICD-11:LD27.5 | Narrower |
 | MONDO:0010535 | Exact |
 | MeSH:C537663 | Exact |
 | OMIM:301845 | Exact |
 | UMLS:C0346104 | Exact |
 
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:79458 | Oley syndrome | Moved to | ORPHA:113 | Bazex-Dupré-Christol syndrome |
+| ORPHA:79459 | OBSOLETE: Follicular atrophoderma-basal cell carcinoma | Referred to | ORPHA:113 | Bazex-Dupré-Christol syndrome |
+
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=113)

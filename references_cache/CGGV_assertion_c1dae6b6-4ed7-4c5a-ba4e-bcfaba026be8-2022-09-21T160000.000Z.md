@@ -2,6 +2,8 @@
 reference_id: "CGGV:assertion_c1dae6b6-4ed7-4c5a-ba4e-bcfaba026be8-2022-09-21T160000.000Z"
 title: "P2RX2 / nonsyndromic genetic hearing loss (Moderate)"
 database: "ClinGen"
+source_snapshot: "2026-11-11"
+source_sha256: "260ac391438fc3f113b0d2607034e949b95515b2b111a42aede5938a26c643a5"
 content_type: "structured_record"
 ---
 
@@ -26,6 +28,6 @@ P2RX2 was first reported in relation to autosomal dominant nonsyndromic hearing 
 
 ## Source
 
-ClinGen Gene-Disease Validity Curations CSV snapshot **2026-08-13** (`gene_validity.csv`).
+ClinGen Gene-Disease Validity Curations CSV snapshot **2026-11-11** (`gene_validity.csv`).
 
 [ClinGen gene validity search](https://search.clinicalgenome.org/kb/gene-validity)
