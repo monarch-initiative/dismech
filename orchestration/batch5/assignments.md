@@ -574,3 +574,19 @@ Pointers (leads, not facts):
 - The MONDO label is a numbered series name. Apply the entry-naming skill: a APCDD1-related name must be established (MONDO label or exact synonym, ClinGen, GeneReviews, OMIM, or recurring literature use). Otherwise keep the MONDO label, title-cased as the sibling entries are.
 - APCDD1 is mentioned in 1 existing file(s) under kb/ (Hypotrichosis_2.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23057
+
+- DISEASE: lymphedema-posterior choanal atresia syndrome
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0013324
+- GENE: PTPN14 (expected causal gene)
+- ISSUE: 23057
+- BRANCH: claude/curate-ptpn14-23057
+- STUB: stubs/Lymphedema-posterior_Choanal_Atresia_Syndrome.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with PTPN14 in its title. That is not proof: run `just check-genereviews` on the entry and the `PTPN14 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- PTPN14 is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
