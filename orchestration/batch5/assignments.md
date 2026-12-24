@@ -727,3 +727,20 @@ Pointers (leads, not facts):
 - SERPINB6 is not mentioned anywhere under kb/.
 - ClinGen's Hearing Loss expert panel files most genes under a generic term. Read the hearing-loss exception under 'Gene-Disease Validity Is Copied, Never Assigned' in CLAUDE.md before you record a ClinGen tier, and look at the sensorineural_hair_cell_loss module before you write the mechanism.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23076
+
+- DISEASE: combined oxidative phosphorylation deficiency 29
+- MONDO synonyms: COXPD29; TXN2 combined oxidative phosphorylation deficiency; combined oxidative phosphorylation deficiency 29; COXPD29; combined oxidative phosphorylation deficiency caused by mutation in TXN2; combined oxidative phosphorylation deficiency type 29
+- MONDO: MONDO:0014781
+- GENE: TXN2 (expected causal gene)
+- ISSUE: 23076
+- BRANCH: claude/curate-txn2-23076
+- STUB: stubs/Combined_Oxidative_Phosphorylation_Deficiency_29.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with TXN2 in its title. That is not proof: run `just check-genereviews` on the entry and the `TXN2 AND genereviews[book]` PubMed search.
+- The MONDO label is a numbered series name. Apply the entry-naming skill: a TXN2-related name must be established (MONDO label or exact synonym, ClinGen, GeneReviews, OMIM, or recurring literature use). Otherwise keep the MONDO label, title-cased as the sibling entries are.
+- TXN2 is mentioned in 1 existing file(s) under kb/ (Spinocerebellar_Ataxia_Autosomal_Recessive_32.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- kb/groupings/Combined_Oxidative_Phosphorylation_Deficiencies.yaml groups the numbered siblings. Do not edit it; say in the history record whether the entry belongs there.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
