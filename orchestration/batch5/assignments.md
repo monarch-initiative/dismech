@@ -809,3 +809,35 @@ Pointers (leads, not facts):
 - Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
 - PIGM is mentioned in 2 existing file(s) under kb/ (Mabry_Syndrome.yaml, Developmental_And_Epileptic_Encephalopathy_77.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23087
+
+- DISEASE: glycosylphosphatidylinositol biosynthesis defect 21
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0032824
+- GENE: PIGU (expected causal gene)
+- ISSUE: 23087
+- BRANCH: claude/curate-pigu-23087
+- STUB: stubs/Glycosylphosphatidylinositol_Biosynthesis_Defect_21.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with PIGU in its title. That is not proof: run `just check-genereviews` on the entry and the `PIGU AND genereviews[book]` PubMed search.
+- The MONDO label is a numbered series name. Apply the entry-naming skill: a PIGU-related name must be established (MONDO label or exact synonym, ClinGen, GeneReviews, OMIM, or recurring literature use). Otherwise keep the MONDO label, title-cased as the sibling entries are.
+- PIGU is mentioned in 5 existing file(s) under kb/ (Glycosylphosphatidylinositol_Biosynthesis_Defect_18.yaml, Paroxysmal_Nocturnal_Hemoglobinuria_2.yaml, Multiple_Congenital_Anomalies-Hypotonia-Seizures_Syndrome.yaml, and others), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23088
+
+- DISEASE: ALG10-congenital disorder of glycosylation
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0100589
+- GENE: ALG10 (expected causal gene)
+- ISSUE: 23088
+- BRANCH: claude/curate-alg10-23088
+- STUB: stubs/ALG10-congenital_Disorder_Of_Glycosylation.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with ALG10 in its title. That is not proof: run `just check-genereviews` on the entry and the `ALG10 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- ALG10 is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
