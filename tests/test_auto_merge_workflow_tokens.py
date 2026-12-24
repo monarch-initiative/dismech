@@ -80,6 +80,8 @@ def test_all_server_side_auto_merge_lanes_use_the_ai4c_agent_token():
         assert run.count("gh pr view") == 1
         assert run.count("gh pr create") == 1
         assert run.count("git push") == 1
+        # A queued previous PR rejects the push (GH006); skip, do not fail (#18314).
+        assert "queued for merging" in run
         assert run.count('enable_auto_merge "$') == 2
         assert "app/github-actions" in run
         assert "app/ai4c-agent" in run

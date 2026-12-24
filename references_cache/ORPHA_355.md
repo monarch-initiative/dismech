@@ -131,7 +131,7 @@ Gaucher disease (GD) is a lysosomal storage disorder encompassing three main for
 | HP:0007957 | Corneal opacity | Occasional (29-5%) |
 | HP:0008064 | Ichthyosis | Occasional (29-5%) |
 | HP:0008872 | Feeding difficulties in infancy | Frequent (79-30%) |
-| HP:0010702 | Increased circulating antibody level | Occasional (29-5%) |
+| HP:0010702 | Increased circulating immunoglobulin concentration | Occasional (29-5%) |
 | HP:0010729 | Cherry red spot of the macula | Occasional (29-5%) |
 | HP:0010885 | Avascular necrosis | Frequent (79-30%) |
 | HP:0011001 | Increased bone mineral density | Occasional (29-5%) |
@@ -165,6 +165,6 @@ Gaucher disease (GD) is a lysosomal storage disorder encompassing three main for
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=355)
