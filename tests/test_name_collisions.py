@@ -215,3 +215,75 @@ def test_gate_is_wired_into_qc_and_ci():
     assert "check-name-collisions" in qc.split()
     workflow = (ROOT / ".github" / "workflows" / "main.yaml").read_text()
     assert ":: uv run python scripts/check_name_collisions.py\n" in workflow
+
+
+def test_names_differing_only_in_case_collide(tmp_path):
+    """Issue #21687: the graph keys on the literal name, a reader cannot.
+
+    ``Short Stature`` and ``Short stature`` are two nodes in
+    ``dismech.graph``, so an edge between them draws an arrow between what the
+    page shows as one concept written twice -- and
+    ``list-disconnected-phenotypes`` scores the phenotype as *connected*,
+    because an edge does point at it.
+    """
+    d = {
+        "pathophysiology": [{"name": "Short Stature"}],
+        "phenotypes": [{"name": "Short stature"}],
+    }
+    (collision,) = find_name_collisions(d)
+    assert collision.kind == "CROSS_SECTION"
+    assert collision.case_differing
+    assert collision.names == ("Short Stature", "Short stature")
+
+
+def test_case_differing_rows_in_one_section_are_gated():
+    """The within-section class is the gated one, and case must not dodge it.
+
+    Two phenotype rows for one feature, spelled differently, are the duplicate
+    ``UNSTRATIFIED`` accident the gate exists for -- not a cross-section pair.
+    """
+    d = {
+        "phenotypes": [
+            {"name": "Sparse pubic hair"},
+            {"name": "Sparse Pubic Hair"},
+        ]
+    }
+    (collision,) = find_name_collisions(d)
+    assert collision.kind == "UNSTRATIFIED"
+    assert collision.case_differing
+
+
+def test_case_differing_rows_still_respect_subtype_stratification():
+    """Case folding must not turn a legitimate stratified pair into a defect."""
+    d = {
+        "phenotypes": [
+            {"name": "Hearing loss", "subtype": "Type 1"},
+            {"name": "Hearing Loss", "subtype": "Type 2"},
+        ]
+    }
+    (collision,) = find_name_collisions(d)
+    assert collision.kind == "STRATIFIED"
+    assert collision.case_differing
+
+
+def test_exact_matches_are_not_reported_as_case_differing():
+    d = {"phenotypes": [{"name": "Dehydration"}, {"name": "Dehydration"}]}
+    (collision,) = find_name_collisions(d)
+    assert not collision.case_differing
+    assert collision.names == ("Dehydration",)
+
+
+def test_within_section_collision_names_itself_from_its_own_rows():
+    """The baseline key uses ``collision.name``; it must come from the section.
+
+    With case folding the group spans sections, so the first row of the whole
+    group can sit in another one. A within-section collision takes its name
+    from its own first row, which keeps every existing baseline key -- where
+    the names are identical anyway -- byte for byte the same.
+    """
+    d = {
+        "pathophysiology": [{"name": "Anemia"}],
+        "phenotypes": [{"name": "anemia"}, {"name": "anemia"}],
+    }
+    within = [c for c in find_name_collisions(d) if c.kind == "UNSTRATIFIED"]
+    assert [c.name for c in within] == ["anemia"]

@@ -485,6 +485,10 @@ class NameCollision(NamedTuple):
         Rows in different sections (most often a pathophysiology node and a
         phenotype with the same name). Also one node, and an edge between the
         two becomes a self-loop.
+
+    ``name`` is the first colliding row's name. Rows are grouped case
+    insensitively (issue #21687), so when ``case_differing`` is true the other
+    rows spell it differently; ``names`` lists every spelling.
     """
 
     name: str
@@ -495,6 +499,27 @@ class NameCollision(NamedTuple):
     def lost_rows(self) -> int:
         return len(self.rows) - 1
 
+    @property
+    def names(self) -> tuple[str, ...]:
+        """Each distinct spelling, in the order the rows were read."""
+        seen: dict[str, None] = {}
+        for row in self.rows:
+            seen.setdefault(row.name, None)
+        return tuple(seen)
+
+    @property
+    def case_differing(self) -> bool:
+        """True when the rows do not spell the shared name identically.
+
+        These were invisible until #21687: ``dismech.graph`` keys on the
+        literal ``name``, so ``Short Stature`` and ``Short stature`` are two
+        nodes and the edge between them draws an arrow between what a reader
+        sees as one concept written twice -- while
+        ``list-disconnected-phenotypes`` counts the phenotype as *connected*,
+        because an edge does point at it.
+        """
+        return len(self.names) > 1
+
 
 def find_name_collisions(disorder: dict[str, Any]) -> list[NameCollision]:
     """Every name more than one node row shares, classified (issue #15443).
@@ -504,14 +529,21 @@ def find_name_collisions(disorder: dict[str, Any]) -> list[NameCollision]:
     a pathophysiology node are reported as ``UNSTRATIFIED`` (the phenotype
     pair) *and* ``CROSS_SECTION`` (all three rows). Classifying the name as a
     whole would let the cross-section match hide the gated within-section one.
+
+    Names are grouped case insensitively (issue #21687). The graph keys on the
+    literal string, so two rows differing only in capitalisation really are two
+    nodes -- but a reader of the page cannot tell them apart, so the
+    consequence is the one an exact match has and they belong in the same
+    classes rather than in a new one.
     """
     by_name: dict[str, list[GraphNodeRow]] = {}
     for row in iter_graph_node_rows(disorder):
-        by_name.setdefault(row.name, []).append(row)
+        by_name.setdefault(row.name.casefold(), []).append(row)
     collisions: list[NameCollision] = []
-    for name, rows in by_name.items():
+    for rows in by_name.values():
         if len(rows) < 2:
             continue
+        name = rows[0].name
         by_source: dict[str, list[GraphNodeRow]] = {}
         for row in rows:
             by_source.setdefault(row.source, []).append(row)
@@ -522,7 +554,9 @@ def find_name_collisions(disorder: dict[str, Any]) -> list[NameCollision]:
             distinct = all(subtypes) and len(set(subtypes)) == len(subtypes)
             kind = "STRATIFIED" if distinct else "UNSTRATIFIED"
             collisions.append(
-                NameCollision(name=name, kind=kind, rows=tuple(section_rows))
+                NameCollision(
+                    name=section_rows[0].name, kind=kind, rows=tuple(section_rows)
+                )
             )
         if len(by_source) > 1:
             collisions.append(
