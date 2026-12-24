@@ -16,7 +16,7 @@ Rules that hold whatever else you read (the brief repeats them):
 - Never dismiss a review, approve, merge, close or reopen the pull request, or change its labels, assignees or reviewers. Do not ask for a review: your push starts the next one.
 - One push. Everything you change goes into it. Do not push while a review is running.
 - Push only this branch. Do not create other branches, and never amend, rebase or force-push. Merge main only in the one case the brief allows.
-- Post exactly one comment on the pull request, after the push, as the brief describes, and nothing else on GitHub.
+- Post exactly one comment on the pull request, after the push, as the brief describes. Correct the pull-request description only where the brief says to. Nothing else on GitHub.
 - Do not run any deep-research recipe, and never edit or write a research report or its sidecar.
 - Do not edit other existing entries, groupings, modules or stubs.
 - Do not fetch, rebuild, add or cite any new Orphanet (ORPHA) reference file.
