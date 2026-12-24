@@ -903,9 +903,7 @@ def main(argv=None) -> int:
         selected,
     )
     scope = (
-        ""
-        if selected is None
-        else f" (restricted to {len(selected)} selected file(s))"
+        "" if selected is None else f" (restricted to {len(selected)} selected file(s))"
     )
 
     if args.update_baseline:
@@ -937,8 +935,8 @@ def main(argv=None) -> int:
     if args.count:
         if args.cross_file:
             baseline = resolve_baseline(
-            args.against_ref, cross_file=True, documents=documents
-        )
+                args.against_ref, cross_file=True, documents=documents
+            )
             pairs = Counter("|".join(sorted((f.value_a, f.value_b))) for f in cross)
             gated = sum(1 for finding in cross if finding.gated)
             print(
@@ -970,13 +968,11 @@ def main(argv=None) -> int:
         print(f"new (non-baselined): {len(new_findings(findings, baseline))}")
         return 0
 
-    baseline = resolve_baseline(
-            args.against_ref, fields=fields, documents=documents
-        )
+    baseline = resolve_baseline(args.against_ref, fields=fields, documents=documents)
     new = new_findings(findings, baseline)
     cross_baseline = resolve_baseline(
-            args.against_ref, cross_file=True, documents=documents
-        )
+        args.against_ref, cross_file=True, documents=documents
+    )
     new_cross = new_cross_file_findings(cross, cross_baseline)
     against_ref = bool(args.against_ref or os.environ.get(BASELINE_REF_ENV))
     if new:

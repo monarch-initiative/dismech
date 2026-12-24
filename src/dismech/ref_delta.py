@@ -114,11 +114,16 @@ def ref_delta(
     """Yield a :class:`RefDelta` for *scan_rel* at *ref*, or ``None``.
 
     ``None`` means "no shortcut available" -- the ref is unreadable, git is
-    missing, or too many files differ -- and the caller should do what it did
-    before this existed. It never means "nothing differs".
+    missing, *scan_rel* holds no scanned file at the ref, or too many files
+    differ -- and the caller should do what it did before this existed. It
+    never means "nothing differs".
     """
     tree = _tree_at_ref(root, ref, scan_rel, suffix)
-    if tree is None:
+    if not tree:
+        # ``git ls-tree`` succeeds with no output when *scan_rel* is absent at
+        # the ref, where ``git archive`` fails. Hand an empty listing back to
+        # the caller's whole-tree path so that case keeps its old outcome (the
+        # committed baseline) and does not become an empty baseline here.
         yield None
         return
     identical: set[str] = set()
