@@ -1321,3 +1321,51 @@ Pointers (leads, not facts):
 - Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
 - LMBRD2 is not mentioned anywhere under kb/.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23220
+
+- DISEASE: developmental delay with short stature, dysmorphic facial features, and sparse hair 2
+- MONDO synonyms: diphthamide deficiency syndrome 2; DEDSSH2
+- MONDO: MONDO:0100217
+- GENE: DPH2 (expected causal gene)
+- ISSUE: 23220
+- BRANCH: claude/curate-dph2-23220
+- STUB: stubs/Developmental_Delay_With_Short_Stature_Dysmorphic_Facial_Features_And_Sparse_Hair_2.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with DPH2 in its title. That is not proof: run `just check-genereviews` on the entry and the `DPH2 AND genereviews[book]` PubMed search.
+- The MONDO label is a numbered series name. Apply the entry-naming skill: a DPH2-related name must be established (MONDO label or exact synonym, ClinGen, GeneReviews, OMIM, or recurring literature use). Otherwise keep the MONDO label, title-cased as the sibling entries are.
+- DPH2 is mentioned in 1 existing file(s) under kb/ (Developmental_Delay_With_Short_Stature_Dysmorphic_Facial_Features_And_Sparse_Hair_1.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23221
+
+- DISEASE: brachycephaly, trichomegaly, and developmental delay
+- MONDO synonyms: Macinnes syndrome; BTDD
+- MONDO: MONDO:0044311
+- GENE: RPS23 (expected causal gene)
+- ISSUE: 23221
+- BRANCH: claude/curate-rps23-23221
+- STUB: stubs/Brachycephaly_Trichomegaly_And_Developmental_Delay.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with RPS23 in its title. That is not proof: run `just check-genereviews` on the entry and the `RPS23 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- RPS23 is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23222
+
+- DISEASE: intellectual disability, short stature, facial anomalies, and joint dislocations
+- MONDO synonyms: intellectual developmental disorder with short stature, facial anomalies, and speech defects
+- MONDO: MONDO:0011651
+- GENE: FBXL3 (expected causal gene)
+- ISSUE: 23222
+- BRANCH: claude/curate-fbxl3-23222
+- STUB: stubs/Intellectual_Disability_Short_Stature_Facial_Anomalies_And_Joint_Dislocations.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with FBXL3 in its title. That is not proof: run `just check-genereviews` on the entry and the `FBXL3 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- FBXL3 is mentioned in 1 existing file(s) under kb/ (Advanced_Sleep_Phase_Syndrome.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
