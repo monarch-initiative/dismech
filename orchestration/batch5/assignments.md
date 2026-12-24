@@ -1369,3 +1369,35 @@ Pointers (leads, not facts):
 - Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
 - FBXL3 is mentioned in 1 existing file(s) under kb/ (Advanced_Sleep_Phase_Syndrome.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23227
+
+- DISEASE: Tayoun-Maawali syndrome
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0976286
+- GENE: FBXO22 (expected causal gene)
+- ISSUE: 23227
+- BRANCH: claude/curate-fbxo22-23227
+- STUB: stubs/Tayoun-Maawali_Syndrome.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with FBXO22 in its title. That is not proof: run `just check-genereviews` on the entry and the `FBXO22 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- FBXO22 is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23228
+
+- DISEASE: Yuksel-Vogel-Bauer syndrome
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0958205
+- GENE: DLG5 (expected causal gene)
+- ISSUE: 23228
+- BRANCH: claude/curate-dlg5-23228
+- STUB: stubs/Yuksel-Vogel-Bauer_Syndrome.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with DLG5 in its title. That is not proof: run `just check-genereviews` on the entry and the `DLG5 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- DLG5 is mentioned in 1 existing file(s) under kb/ (BRAF_Mutant_Thyroid_Cancer.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
