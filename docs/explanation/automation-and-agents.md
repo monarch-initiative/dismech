@@ -455,7 +455,7 @@ pass.
 
 `pr-shepherd`'s closing sweep merges a PR only when **all** hold:
 
-`reviewDecision == APPROVED` · **no human assignees** ·
+`reviewDecision == APPROVED` · **no human assignees** · no `safety-flagged` label ·
 `mergeable == MERGEABLE` · `mergeStateStatus == CLEAN` · every status check
 passing (stricter than `CLEAN`, which only covers *required* checks) ·
 created more than **3 days** ago · targeting `main` ·
@@ -552,6 +552,30 @@ include the exit code without exposing command arguments or response bodies.
 Releasing an assignment does not close or merge the PR or change reviews. It
 makes an otherwise eligible PR available for repair regardless of its author;
 the repair jobs' remaining lifecycle and branch-ownership guards still apply.
+
+### PRs stopped by Claude's safeguards
+
+A safeguard refusal repeats every time an agent reads the same content, so
+retrying only burns runs. `scripts/safety_flag.py` handles it without a model.
+The shepherd, review, `@claude` and `@ai4c-agent` workflows each end by reading
+their own execution log. If the run *ended* in a refusal, a separate job adds the
+`safety-flagged` label, assigns `cmungall`, turns off auto-merge, takes the PR
+out of the merge queue and comments once. A refusal that Claude Code got past by
+switching model does not count.
+
+While the label is on, the shepherd, cache repair, failed-review retries, the
+merge sweep, automatic reviews, `/review` and both mention workflows skip the
+PR. **Remove the label to let agents back in.** Unassigning is not enough.
+
+A shepherd run covers several PRs. The one flagged is the one named by its latest
+command that names a single candidate. If there is none, the run reports an error
+and labels nothing.
+
+The workflows cannot see a refusal in a local session. Hand over such a PR with:
+
+```bash
+python scripts/safety_flag.py apply --repo monarch-initiative/dismech --pr 123
+```
 
 ### Tending abandoned PRs and repairing cache conflicts
 
