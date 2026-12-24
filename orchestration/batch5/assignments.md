@@ -1449,3 +1449,19 @@ Pointers (leads, not facts):
 - Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
 - DSC3 is mentioned in 1 existing file(s) under kb/ (Striate_Palmoplantar_Keratoderma_Type_2.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 23232
+
+- DISEASE: hypotonia-failure to thrive-microcephaly syndrome
+- MONDO synonyms: LTC4 synthase deficiency; leukotriene C4 synthase deficiency
+- MONDO: MONDO:0013539
+- GENE: LTC4S (expected causal gene)
+- ISSUE: 23232
+- BRANCH: claude/curate-ltc4s-23232
+- STUB: stubs/Hypotonia-failure_To_Thrive-microcephaly_Syndrome.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with LTC4S in its title. That is not proof: run `just check-genereviews` on the entry and the `LTC4S AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- LTC4S is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
