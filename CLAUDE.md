@@ -6179,7 +6179,21 @@ source snapshots, curation confidence and request/adoption lifecycle rules.
 ontology-changes list` queries pending requests and `export <id>` emits a
 reviewable Markdown request without publishing it. Link affected diseases,
 groupings and analyses through `affected_records`; use existing `tracked_issues`
-for filed tickets. Keep solver probabilities in the linked analysis artifacts.
+for filed tickets.
+
+**A binding that has to make do with a broader term points at its request; it
+does not explain itself in prose.** Write "HPO has no rib-hump term, so the
+binding is the broader thoracic asymmetry term" in neither `description` nor
+`notes`. Instead set `mapping_predicate` on the descriptor (`skos:broadMatch`,
+read descriptor-to-term like a `TermMapping`; absent means exact) and
+`ontology_change: <registry id>`, and put the searches and proposed parent in
+the registry record. A `TermMapping` row takes `ontology_change` too. The
+validator requires the record to list the entry in `affected_records`, and a
+binding waiting on a new term to carry a non-exact predicate. `just
+ontology-changes bindings` lists every KB pointer with its request status.
+This supersedes `term_gap` for new bindings. `Adolescent_Idiopathic_Scoliosis`
+(Rib Hump → `hp-new-term-rib-hump`) is the worked example; see the
+registry README. Keep solver probabilities in the linked analysis artifacts.
 For coordinated mapping changes, list all atomic IDs under `changes` in
 `ontology_changes/change_sets/<id>.yaml`. `MAPPING_RESTRUCTURE` permits N-to-M
 mapping deltas; `MAPPING_MOVE` requires exactly one removal and one creation

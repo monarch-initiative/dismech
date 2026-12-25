@@ -348,6 +348,36 @@
         {% endif %}
     </div>
     {% endif %}
+    {{ render_binding_precision(descriptor) }}
+    {% endmacro %}
+
+    {# A binding that is deliberately not an exact match says so in
+       `mapping_predicate`, and may point at the ontology_changes/ request that
+       would close the gap. The badge shows both, so the reader is not left to
+       infer from a mismatch between display name and term label. #}
+    {% macro render_binding_precision(descriptor) %}
+    {% if descriptor and (descriptor.mapping_predicate or descriptor.ontology_change) %}
+    <div class="item-meta">
+        {% set precision_text = {
+            "skos:broadMatch": "Bound term is broader than this finding",
+            "skos:narrowMatch": "Bound term is narrower than this finding",
+            "skos:closeMatch": "Bound term is a close match",
+            "skos:relatedMatch": "Bound term is related, not equivalent"
+        } %}
+        {% if descriptor.mapping_predicate %}
+        <span class="tag tag-classification" title="{{ descriptor.mapping_predicate }}">{{ precision_text.get(descriptor.mapping_predicate, descriptor.mapping_predicate) }}</span>
+        {% endif %}
+        {% if descriptor.ontology_change %}
+        {% set req = ontology_change_record(descriptor.ontology_change) %}
+        {% if req %}
+        <span class="tag tag-classification" title="{{ req.title }}">{% if req.change_type == "NODE_CREATION" %}New {{ req.ontology }} term requested: &ldquo;{{ req.new_value }}&rdquo;{% else %}{{ req.ontology }} change requested{% endif %} ({{ (req.request_status or "upstream") | replace('_', ' ') | lower }})</span>
+        {% if req.upstream_tracker_issue %}<a class="mapping-notes" href="{{ req.upstream_tracker_issue }}">tracker</a>{% endif %}
+        {% else %}
+        <span class="tag tag-classification">Ontology change requested: {{ descriptor.ontology_change }}</span>
+        {% endif %}
+        {% endif %}
+    </div>
+    {% endif %}
     {% endmacro %}
 
     {% macro render_genetic_context(gc) %}

@@ -1263,8 +1263,10 @@ enums:
         description: >-
           The claim is more specific than any available ontology term, and the
           coarse parent is the best honest anchor. `preferred_term` carries the
-          specificity the ontology lacks and must differ from the bound label;
-          record any term request in `term_gap`.
+          specificity the ontology lacks and must differ from the bound label.
+          For a new binding, record the gap as `mapping_predicate:
+          skos:broadMatch` plus an `ontology_change` request instead of
+          free-text `term_gap`.
       PATHOGRAPH_HUB:
         title: Pathograph hub
         description: >-
@@ -4668,6 +4670,9 @@ slots:
       URL, otherwise a short note on what was searched and what is missing.
       Turns a permanent gap into a lead, in the same spirit as the
       "searched, found nothing" record an uncitable exposure carries.
+      Superseded for new bindings by `ontology_change`, which points at a
+      structured, queryable request in the ontology_changes/ registry; existing
+      values stay valid until they are migrated.
     range: string
   inheritance_term:
     description: The HPO mode of inheritance term for this inheritance pattern
@@ -6464,6 +6469,18 @@ slots:
   mapping_predicate:
     description: Relationship between this disease and the mapped term (e.g., skos:exactMatch)
     range: uriorcurie
+  ontology_change:
+    description: >-
+      Identifier of a record in the ontology_changes/ registry
+      (ontology_changes/<id>.yaml) that this binding or mapping is waiting on,
+      typically a NODE_CREATION request for a term the ontology does not have
+      yet. The registry record holds the proposed label and parent, the
+      searches showing the term is absent, the filing status and the upstream
+      ticket, so none of that is written into the entry's description or
+      notes. The registry record must list this entry in affected_records;
+      `just validate-ontology-changes` checks both directions of the link.
+    range: string
+    pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)+$'
   mapping_source:
     description: Source of the mapping (e.g., MONDO, ICD-10-CM, manual curation)
     range: string
@@ -7040,6 +7057,8 @@ classes:
       - clinical_course
       - severity
       - qualifiers
+      - mapping_predicate
+      - ontology_change
     slot_usage:
       description:
         description: >-
@@ -7047,6 +7066,18 @@ classes:
           description is more human-readable and may be used to communicate nuances not captured by the
           rigid standardization of the term object.
         recommended: false
+      mapping_predicate:
+        description: >-
+          How the bound `term` relates to the concept `preferred_term` names,
+          read with the descriptor as subject and the term as object, the same
+          direction as a TermMapping. skos:broadMatch says the bound term is
+          broader than the claim (no narrower term exists); skos:narrowMatch
+          that it is narrower; skos:closeMatch or skos:relatedMatch that it is
+          an approximation. Absent means the term is an exact match, which is
+          the case for most bindings; do not write skos:exactMatch. When the
+          gap is one the ontology should fill, point at a request with
+          `ontology_change`.
+        pattern: '^skos:(broadMatch|narrowMatch|closeMatch|relatedMatch)$'
 
   # Post-composition classes (deprecated - use explicit slots instead)
   Qualifier:
@@ -10073,6 +10104,7 @@ classes:
       - mapping_justification
       - consistency
       - tracked_issues
+      - ontology_change
       - notes
     slot_usage:
       term:

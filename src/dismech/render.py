@@ -46,6 +46,7 @@ from dismech.module_collections import (
     load_module_collections,
     module_collection_reference_errors,
 )
+from dismech.ontology_changes import registry_record
 from dismech.page_assets import (
     TEMPLATE_ASSETS,
     compact_html_whitespace,
@@ -133,6 +134,10 @@ def _get_shared_env(template_dir_str: str) -> Environment:
     # into the template so the vocabulary and its prose stay in one place, the
     # same rule `module_categories` follows.
     env.globals["quote_role_tooltip"] = quote_role_tooltip
+    # The ontology_changes/ record a binding is waiting on, so a page can say
+    # "new HPO term requested (not filed)" beside a deliberately broader term
+    # without the request being restated in the entry. Page-independent.
+    env.globals["ontology_change_record"] = registry_record
     # Enum values shown on a page (#16531). `title` would lowercase an acronym
     # (MRI -> Mri), so labels come from the schema instead. Registered here for
     # the same reason as `basename` below: _evidence.html.j2 is compiled into

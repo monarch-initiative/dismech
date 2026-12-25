@@ -106,6 +106,13 @@ before their PRs merged, so `main` has never carried them.
    to glycoside`, and `l~digitalin` returns `ECTO:9000003 exposure to digitalin`
    ([#12307](https://github.com/monarch-initiative/dismech/pull/12307)). The
    searches had been written down without being read back.
+   **Where the search record goes.** When the gap is one the ontology should
+   fill, the searches belong in an `ontology_changes/` request, captured as a
+   snapshot artifact the validator quotes against, and the binding carries
+   `mapping_predicate: skos:broadMatch` plus `ontology_change: <id>` rather
+   than a `notes:` or `description:` sentence (`Adolescent_Idiopathic_Scoliosis`
+   Rib Hump is the worked example; see `ontology_changes/README.md`). The
+   re-run rule applies to that record exactly as to a note.
 2. **Prefer no note to an unverified note.** If you did not run the search, silence
    is the honest output. Never write a verification sentence to satisfy the
    instruction to document verification.
