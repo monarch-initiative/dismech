@@ -27,8 +27,6 @@ RERUN_WINDOW_DAYS = 30
 # (typically a shared-account usage limit) is otherwise lost for good (#13150).
 ISSUE_WORKFLOWS = {
     "claude-issue-triage.yml": "Triage issue",
-    "claude-issue-summarize.yml": "Summarize issue",
-    "claude-dedupe-issues.yml": "Dedupe issue",
 }
 # An active run that cannot be tied to a PR may be a review about to start on
 # any PR, so it holds retries back. One with no activity for this long is
