@@ -513,12 +513,15 @@ def verify_examples(
 
     This is the check that was being run by hand while the tree was drafted: a
     class tree whose leaves have drifted from the knowledge base is worse than
-    no tree, because it looks grounded. Returns a list of human-readable
+    no tree, because it looks grounded. An example whose node carries a curated
+    ``node_class`` must also be filed under that class: the tree's worked
+    examples are what a curator reads to pick a value, so one that disagrees
+    with the value on its own node teaches the wrong class. Returns a list of human-readable
     problems; empty means every example resolved.
     """
     from dismech.yaml_io import safe_load
 
-    known: set[tuple[str, str]] = set()
+    known: dict[tuple[str, str], str | None] = {}
     diseases: set[str] = set()
     for kb_dir in kb_dirs:
         for path in sorted(kb_dir.glob("*.yaml")):
@@ -530,7 +533,7 @@ def verify_examples(
             for node in (data or {}).get("pathophysiology") or []:
                 name = node.get("name")
                 if name:
-                    known.add((str(name), path.stem))
+                    known[(str(name), path.stem)] = node.get("node_class")
 
     problems: list[str] = []
     for trail, ex in iter_examples(roots):
@@ -542,6 +545,13 @@ def verify_examples(
                     f"{ex.disease} still has a node of that name ({where})"
                 )
         if (ex.node, ex.disease) in known:
+            curated = known[(ex.node, ex.disease)]
+            filed = _slug(trail[-1])
+            if curated and trail[0] not in NON_VALUE_ROOTS and curated != filed:
+                problems.append(
+                    f"line {ex.line}: {ex.disease} node {ex.node!r} is filed "
+                    f"under {filed} but its node_class is {curated} ({where})"
+                )
             continue
         if ex.disease not in diseases:
             problems.append(
