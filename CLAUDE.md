@@ -170,8 +170,8 @@ Maps ontology prefixes to OAK adapters for term validation:
   also records the precondition for migrating a further prefix)
 - HGNC (and lowercase `hgnc`), GENO, ECTO (and `ExO`, which is bundled with
   ECTO), XCO, OPL, ICD10CM, icd11f → `sqlite:obo:<name>`
-- **NCBIGene and the Alliance MOD prefixes (MGI, RGD, ZFIN, Xenbase, FB, WB,
-  SGD), admitted only on a model's or dataset's `genes`, are not routed**: no
+- **NCBIGene, the Alliance MOD prefixes (MGI, RGD, ZFIN, Xenbase, FB, WB,
+  SGD) and PomBase, admitted only on a model's or dataset's `genes`, are not routed**: no
   OAK adapter serves them reliably, so `just check-gene-namespaces` checks them
   against `cache/<prefix>/terms.csv` instead (see *Naming Genes in a Model's
   Own Species* below). A gene-product (`UniProtKB:`) accession is not an
@@ -256,7 +256,7 @@ config instead. Page/build crons are intentionally unmanaged. See
 
 ### Agent Model Config (`.github/agent-config.yaml`)
 The Claude **model** backing each agentic workflow (curation-scanner,
-discussion-scanner, claude-dedupe-issues, knowledge-gap-scan, literature-scan, preprint-scan,
+discussion-scanner, claude-issue-triage, knowledge-gap-scan, literature-scan, preprint-scan,
 post-review-agent, pr-shepherd, weekly-compliance, weekly-report, claude-code-review, claude)
 is centralized in `.github/agent-config.yaml` — one source of truth instead of a
 `--model` hardcoded per workflow. For single-model workflows, the `Resolve agent
@@ -1155,6 +1155,46 @@ happen in the other four `BARE_TARGET_SLOTS` (`phenotypes[].sequelae`,
 `downstream`-only gate above and still surface only through
 `just check-causal-targets`' report.
 
+### Every Pathograph Downstream Edge Needs Its Own Evidence (dismech#21833)
+
+A `pathophysiology[].downstream[]` entry is a `CausalEdge` — a causal step
+from one mechanism node to another, or to a phenotype — and it must carry at
+least one edge-level `evidence` item, not just the parent node's description
+or node-level evidence. A corpus-wide scan (item 319) found 49.8% of 80,575
+downstream edges cited nothing at all, across 3,246 entries, and the share is
+*rising* in newer entries (12% in 2025 H1 vs. 54% in 2026 H2) — the KB was
+getting less evidenced over time, not more.
+
+```bash
+just check-causal-edge-evidence                      # gate (ungated, whole-KB, in `just qc`)
+just check-causal-edge-evidence kb/disorders/Asthma.yaml
+just list-causal-edge-evidence                        # full census, exit 0
+just update-causal-edge-evidence-baseline             # only ever to SHRINK
+```
+
+**Not a schema constraint, deliberately.** `evidence` could carry
+`minimum_cardinality: 1` scoped to `CausalEdge` alone with no effect on any
+other class reusing the slot (`between_genes` is the existing precedent for a
+cardinality override scoped to one class) — but `linkml-validate` has no
+notion of a grandfathered record, so that would fail `just validate` on most
+existing disorder files and `just qc`'s whole-KB schema pass on every PR
+regardless of what it touches. So the rule is enforced the same way
+`check-causal-targets` enforces bare-name target resolution: an ungated,
+whole-KB, offline ratchet. The pre-existing backlog is grandfathered in
+`tests/causal_edge_evidence_baseline.txt` (shrink-only); a downstream edge not
+already in that file, including every edge in a brand-new disorder file, fails
+the guard with no exemption.
+
+**This does not relax when evidence is required or what counts as it.** The
+usual evidence-item rules still apply in full — exact-quote `snippet`,
+`evidence_source` classifying the cited study, a real resolvable `reference`
+— this only adds that the `evidence` list on a `CausalEdge` may not be empty.
+Backfilling the grandfathered backlog is ordinary curation, not a special
+project: adding a missing edge citation while wiring or reviewing an entry
+(as the phenotype-wiring and series-curation work already in flight routinely
+does) shrinks the baseline as a side effect of the edit, the same way fixing a
+dangling target does for `check-causal-targets`.
+
 ### Two Rows With One Name Are One Node (dismech#15443)
 
 `dismech.graph` keys pathograph nodes on `name`, so two rows that share a name
@@ -1997,6 +2037,7 @@ animal_models:
 |---|---|---|
 | human (including a human transgene, a human cell line) | `hgnc:` | HGNC symbol |
 | mouse / rat / zebrafish / *Xenopus* / *Drosophila* / *C. elegans* / *S. cerevisiae* | `MGI:` / `RGD:` / `ZFIN:ZDB-GENE-…` / `Xenbase:XB-GENE-…` / `FB:FBgn…` / `WB:WBGene…` / `SGD:S…` | the MOD's official symbol |
+| fission yeast (*S. pombe*) | `PomBase:` with the systematic ID (`PomBase:SPCC338.17c`) | PomBase's standard name (`rad21`), lowercase; the systematic ID for a gene PomBase has not named |
 | anything else (pig, dog, macaque) | `NCBIGene:` | NCBI official symbol |
 
 A gene-product (`UniProtKB:`) accession is **not** an accepted namespace for
@@ -2014,6 +2055,13 @@ product, takes its `NCBIGene:` identifier, with the protein name in
 - **Spell prefixes as Biolink does** (also the Monarch KG's and GO's forms):
   `FB:` not `FlyBase:`, `WB:` not `WormBase:`, `Xenbase:` not `XENBASE:`, and
   `MGI:1278313`, never GO's `MGI:MGI:1278313`.
+- **PomBase is not an Alliance member.** It ranks with the MODs, but the
+  Alliance has no record of its genes: look a fission yeast gene up on PomBase
+  itself, and bind the systematic ID, never the gene name (`PomBase:rad21` is
+  malformed). Several pombe names are the same word as an unrelated gene
+  elsewhere (pombe `rad21` is the cohesin subunit; pombe `rad18` is an old name
+  for `smc6`, not the human RAD18 ortholog), so read the PomBase product line
+  before binding.
 - **MGI's official symbol can differ from the name the paper uses.** Bbs8 is
   `MGI:1923510` *Ttc8*: put the paper's name in `preferred_term` and MGI's
   symbol in `label`.
@@ -2041,7 +2089,7 @@ The gate fails on a non-human binding outside a model's or dataset's `genes`; a
 misspelled or malformed MOD ID; a MOD or `NCBIGene:` ID that is uncached or
 whose label is not the official symbol; and an `NCBIGene:` binding
 on a record whose `organism` has a MOD. The online mode resolves MOD IDs through
-the Alliance API and NCBIGene through E-utilities, and also rejects retired
+the Alliance API (`PomBase:` through PomBase's gene-name file) and NCBIGene through E-utilities, and also rejects retired
 records, human genes, and fallback-prefix records whose own taxon has a MOD —
 which is what covers animal models, whose `species` is free text. Run it after
 adding a binding and commit the `cache/<prefix>/terms.csv` rows with it.
@@ -2160,6 +2208,49 @@ Four properties of the ZFIN data model decide most of the hard cases:
 `narrowMatch` is the common case here rather than the exception, because ZFIN
 routinely records a genotype more fully than dismech does — a trans-heterozygote
 where the entry says `-/-`, or a second mutated gene the entry does not mention.
+### Which Line, and Where to Get It (`allele_terms`, `repository_stocks`)
+
+`model_mappings` names the *genotype* a database curated. Two sibling slots say
+which *line* a model is and where it can be ordered:
+
+```yaml
+- name: Kcnj10 knockout mouse
+  background: 'involves: 129S1/Sv'
+  allele_terms:
+  - preferred_term: Kir4.1 knockout     # the paper's name
+    term:
+      id: MGI:2182467
+      label: Kcnj10<tm1Lst>             # the database symbol
+  repository_stocks:
+  - MMRRC:000209-UNC
+```
+
+- **`allele_terms` takes an allele record** (MGI allele, `ZFIN:ZDB-ALT-…`, RGD
+  allele). The free-text `alleles` slot stays valid for existing records; use
+  `allele_terms` for new curation. Background strain stays in the existing
+  free-text `background` slot.
+- **`repository_stocks` takes the IMSR stock ID** (`MMRRC:000209-UNC`,
+  `JAX:017343`). A stock is checked through the model's own alleles: IMSR
+  answers a query by allele ID with every stock carrying it. So a stock needs an
+  `allele_terms` entry beside it, and must carry one of those alleles.
+- **Show that the paper's mice are that allele.** A record saying `Kcnj10-/-`
+  is not automatically `Kcnj10<tm1Lst>`. Trace the cited paper's methods to
+  the line's origin, or find the MGI genotype curated from the same paper
+  (MGI's `MGI_PhenoGenoMP.rpt` links genotypes to PubMed IDs). If the allele
+  cannot be established, leave both slots empty.
+- **Labels and stocks are fetched, never typed.** `just check-model-alleles-online`
+  fills `cache/mod_models/alleles.csv` (Monarch KG, the same label rule as
+  `model_mappings`) and `cache/mod_models/repository_stocks.csv` (IMSR); commit
+  the rows. `just check-model-alleles` (offline, in `just qc` and CI) fails a
+  gene or genotype ID as `NOT_AN_ALLELE`, an allele of a gene not among the
+  model's MOD `genes` as `ALLELE_GENE_MISMATCH`, and a stock that does not carry
+  the model's allele as `STOCK_ALLELE_MISMATCH`.
+- **Finding candidates.** `just mmrrc-fetch && just mmrrc-join` lists every
+  MMRRC line against dismech entries (see `projects/MMRRC_MOUSE_MODELS.md`). A
+  `BIND` row means the gene matches, not the allele: read before binding.
+
+Worked example: `EAST_Syndrome` (allele, stock, gene and the exactMatch MGI
+genotype curated from the same paper).
 
 ### Linking Environmental Factors into the Pathograph
 
@@ -3924,6 +4015,48 @@ grip and lean-mass benefit in women and none in men, but from separate
 within-sex results with no interaction test and for a multicomponent programme,
 so that result sits in the treatment's `evidence`, not in `effect_modifiers`.
 
+### Treatments That Failed or Did Harm (`NO_EFFECT`, `EXACERBATES`)
+
+A `target_mechanisms` link draws an arrow, and only its `treatment_effect` tells
+the graph what kind. Prose does not travel with it, so a link typed `MODULATES`
+whose description says "does not work" renders as a treatment that works. Type
+the negative result instead (design decisions §22, dismech#10151):
+
+```yaml
+  target_mechanisms:
+  - target: Progressive Noninflammatory Articular Cartilage Loss
+    treatment_effect: NO_EFFECT
+    evidence:
+    - reference: PMID:22791401
+      supports: SUPPORT      # the source says it does not help, which is the claim
+      ...
+```
+
+- **`NO_EFFECT`** means the treatment was given or tested for this node and did
+  not improve it, and a source says so. Untested, partial or inconsistent
+  response, and a result seen only in a model system are none of them
+  `NO_EFFECT`.
+- **`EXACERBATES`** means it worsens the node, including a drug given for one
+  node that worsens another (one link each). It records an effect, not a
+  prescribing rule; there is no `CONTRAINDICATED` value.
+- **Both need evidence on the link**, graded against the link as typed. A paper
+  reporting the failure is `SUPPORT`; a trial that found a benefit is `REFUTE`.
+  Change the grade and its `explanation` when you change the effect.
+  Evidence on the treatment itself is graded against the treatment's own
+  `description`, as before; this rule does not reach it.
+- **If nobody expected the treatment to act on the node, the link is wrong**, not
+  negative. A pacemaker does not target Z-disc aggregates; link the arrhythmia.
+  Substituting for a lost function is `BYPASSES`.
+
+```bash
+just check-treatment-effects    # gate: a negative effect needs link evidence (in `just qc` and CI)
+just list-treatment-effects     # leads: links whose prose or evidence denies their effect
+```
+
+The leads never fail and are not a number to drive to zero: a description can
+negate something other than its link. Retype the effect, move the link, or leave
+it (dismech#10048).
+
 ### Entry Names
 
 The `disease_term` binding fixes what an entry is; the `name` is dismech's own
@@ -4677,9 +4810,11 @@ just check-duplicate-keys kb/disorders/MyDisease.yaml
 just check-block-scalar-comments kb/disorders/MyDisease.yaml
 just check-enum-values kb/disorders/MyDisease.yaml
 just check-delivery-system kb/disorders/MyDisease.yaml
+just check-treatment-effects kb/disorders/MyDisease.yaml
 just check-entity-refs kb/disorders/MyDisease.yaml
 just check-logical-rules kb/disorders/MyDisease.yaml
 just check-causal-targets kb/disorders/MyDisease.yaml
+just check-causal-edge-evidence kb/disorders/MyDisease.yaml
 just check-shared-disease-terms
 just check-gene-activity-grounding
 just check-coarse-phenotypes kb/disorders/MyDisease.yaml
@@ -4710,12 +4845,14 @@ block scalars, enum values a schema change has retired, inconsistent
 references, broken bare-name pathograph targets, shared `disease_term`s that do
 not say how they are shared, genes landing on a node that names no molecular
 function, coarse HPO bindings with no stated basis, wrong qualifier ontology
-labels, one quoted sentence graded with two `evidence_source` values, and prose
-claims about defective sources that the cache contradicts. Ten of the gates in the list
+labels, one quoted sentence graded with two `evidence_source` values, broken
+`downstream` edges carrying no edge-level evidence, and prose
+claims about defective sources that the cache contradicts. Eleven of the gates in the list
 carry a committed baseline file grandfathering a pre-existing backlog:
 `check-snippet-length`, `check-title-snippets`, `check-reference-titles`,
 `check-retired-support-prose`, `check-block-scalar-comments` (shrink-only, see
-YAML Formatter Safety), `check-causal-targets`, `check-shared-disease-terms`,
+YAML Formatter Safety), `check-causal-targets`, `check-causal-edge-evidence`,
+`check-shared-disease-terms`,
 `check-gene-activity-grounding`, `check-coarse-phenotypes` and
 `check-snippet-grading`.
 Inspect `tests/*_baseline.txt` for the current set. Do not update a baseline
@@ -5882,11 +6019,22 @@ cutoff for repair. Python is in scope. Unresolved review feedback comes first;
 an approved clean branch is the merge controller's work,
 even when it is behind main. Do not refresh a branch merely for freshness.
 
-The separate `repair-caches` job handles additive conflicts in term and enum
-CSVs only. It preserves every source row, rejects competing fields and
+The separate `repair-caches` job handles additive conflicts in three generated
+CSV shapes only: `cache/<prefix>/terms.csv`, `cache/enums/*.csv`, and
+`cache/mod_models/genotypes.csv`. That last one is named exactly, not by a
+directory glob, and it is the one shape whose CURIE prefix is **not** the cache
+directory it sits in — it holds model-organism database records, so a row's
+prefix is `MGI:`, `RGD:` or `ZFIN:` while the directory is `mod_models`. Its
+rows carry six columns rather than three, and its `category` is deliberately
+unconstrained, because caching that column is what lets
+`just check-model-mappings` report a gene identifier in a genotype slot as
+`NOT_A_GENOTYPE`. Every other generated cache under `cache/` — the hierarchy,
+closure, rule-closure, bookshelf and LOINC tables — has its own distinct shape
+and is **not** covered, so a conflict there is still the shepherd's work.
+It preserves every source row, rejects competing fields and
 deletions, and never checks out PR code. The one competing field it resolves is
-`retrieved_at` on a term that both the PR and `main` added with the same CURIE
-and label: it keeps `main`'s row (#14333). A timestamp change to a row both
+`retrieved_at` on a row that both the PR and `main` added with the same CURIE
+and other fields: it keeps `main`'s row (#14333). A timestamp change to a row both
 sides inherited is still an edit and is refused. A private index changes
 only verified conflicting CSV blobs in Git's ordinary merge result. Publication
 must fast-forward the exact inspected PR head; an explicit expected-head lease
@@ -5987,6 +6135,13 @@ only, clears itself on the next sweep, and is disabled by
 `--no-conflict-batching`. Unlike the ejection hold, it posts nothing on the PR:
 its only trace is a `SKIP` line in the run summary, which names the PR holding the contended gap;
 `just auto-merge-preview` reports it too.
+
+**A fifth hold is the `safety-flagged` label, which every agent also skips.**
+It means Claude's safeguards stopped an agent on that PR, so a retry will only be
+refused again. Leave the PR to its human assignee, and never remove the label
+yourself. If safeguards stop you in a local session, tell the user, who can run
+`python scripts/safety_flag.py apply --repo monarch-initiative/dismech --pr N`. See
+[PRs stopped by Claude's safeguards](docs/explanation/automation-and-agents.md#prs-stopped-by-claudes-safeguards).
 
 Immediately before each action, the controller re-reads every PR guard and pins
 the merge request to that verified head SHA. When a required merge queue is

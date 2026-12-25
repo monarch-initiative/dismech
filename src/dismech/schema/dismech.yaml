@@ -51,6 +51,9 @@ prefixes:
   ENVO: http://purl.obolibrary.org/obo/ENVO_
   XCO: http://purl.obolibrary.org/obo/XCO_
   FOODON: http://purl.obolibrary.org/obo/FOODON_
+  # CARD Antibiotic Resistance Ontology (CC BY 4.0). Bound only through
+  # AntibioticResistanceMechanismTerm on Pathophysiology.resistance_mechanisms.
+  ARO: http://purl.obolibrary.org/obo/ARO_
   # Non-human gene identifiers, admitted only on the genes of a
   # model or dataset (AnimalModel, ExperimentalModel, Dataset) via
   # GeneOrProductTerm. The Alliance of Genome Resources members come first; the
@@ -65,6 +68,9 @@ prefixes:
   FB: http://identifiers.org/fb/
   WB: http://identifiers.org/wb/
   SGD: http://identifiers.org/sgd/
+  # Fission yeast. PomBase is not an Alliance member; it ranks with the MODs
+  # and resolves against PomBase's own gene-name file.
+  PomBase: https://www.pombase.org/gene/
   NCBIGene: http://identifiers.org/ncbigene/
   skos: http://www.w3.org/2004/02/skos/core#
   # Draft SEPIO LinkML model (sepio-framework/sepio-linkml). Its own
@@ -1555,7 +1561,7 @@ enums:
       species. In priority order: HGNC for a human gene; the species' Alliance
       of Genome Resources member database where one exists (MGI mouse, RGD rat,
       ZFIN zebrafish, Xenbase Xenopus, FB Drosophila, WB C. elegans, SGD
-      S. cerevisiae); otherwise NCBI Gene. No
+      S. cerevisiae) or PomBase for S. pombe; otherwise NCBI Gene. No
       hierarchy constraint. The schema does not restrict the prefix: where each
       prefix may appear, and the priority, are enforced by
       scripts/check_gene_namespaces.py.
@@ -1997,6 +2003,26 @@ enums:
       source_nodes:
         - FOODON:00001002  ## food product
         - CHEBI:33284  ## nutrient
+      is_direct: false
+      relationship_types:
+        - rdfs:subClassOf
+  AntibioticResistanceMechanismTerm:
+    description: >-
+      A mechanism of antibiotic resistance from CARD's Antibiotic Resistance
+      Ontology (ARO): how a bacterium escapes a drug, such as antibiotic
+      inactivation (`ARO:0001004`), antibiotic target alteration
+      (`ARO:0001001`), target replacement (`ARO:0001002`), target protection
+      (`ARO:0001003`), antibiotic efflux (`ARO:0010000`) or reduced
+      permeability to antibiotic (`ARO:3000244`).
+    comments:
+      - >-
+        Restricted to the mechanism branch of ARO. Resistance determinants
+        (gene families such as beta-lactamases or Erm methyltransferases) and
+        drug classes are other ARO branches and are not admitted here; drugs
+        are bound in ChEBI on treatments.
+    reachable_from:
+      source_nodes:
+        - ARO:1000002  ## mechanism of antibiotic resistance
       is_direct: false
       relationship_types:
         - rdfs:subClassOf
@@ -2609,6 +2635,46 @@ enums:
         description: Works around the disrupted mechanism via an alternative pathway
       RESTORES:
         description: Restores normal function of a disrupted mechanism (e.g., gene therapy, enzyme replacement)
+      NO_EFFECT:
+        title: No effect
+        description: >-
+          The treatment was given or tested for this mechanism or phenotype and
+          did not improve it (e.g., anti-inflammatory drugs for the
+          noninflammatory cartilage loss of progressive pseudorheumatoid
+          arthropathy). A negative claim: the pathograph does not draw it as a
+          treatment that works.
+        comments:
+          - >-
+            Needs a source reporting the failure. An untested treatment, a
+            partial or inconsistent response, or a result seen only in a model
+            system is not NO_EFFECT; use the value the evidence supports, or
+            omit the slot, and state the limit in the description.
+          - >-
+            Not a home for a link that should not exist. A treatment that helps
+            the patient without acting on this node, and that nobody expected to
+            act on it, belongs on the node or phenotype it does act on, or in
+            target_phenotypes.
+          - >-
+            Link evidence is required, and `supports` is graded against the link
+            as typed: a source reporting that the treatment failed is SUPPORT for
+            a NO_EFFECT link, and a trial that found a benefit is REFUTE.
+      EXACERBATES:
+        title: Exacerbates
+        description: >-
+          The treatment worsens or adds to the mechanism or phenotype (e.g., beta
+          blockade potentiating cocaine-induced coronary vasoconstriction).
+          Includes a treatment given for one node that worsens another, which
+          carries one link per node. A negative claim, distinct from MODULATES
+          (no clear unidirectional effect) and from ACTIVATES (promotes a
+          mechanism, as in restoring a deficient pathway).
+        comments:
+          - >-
+            Records the observed or directly measured effect on this node, not a
+            prescribing rule. That a drug is contraindicated is a claim about the
+            treatment record and has no value here.
+          - >-
+            Link evidence is required, and `supports` is graded against the link
+            as typed: a source reporting the worsening is SUPPORT.
 
   EnvironmentalEffectEnum:
     description: >-
@@ -4372,6 +4438,20 @@ slots:
     multivalued: true
     range: BiologicalProcessDescriptor
     inlined_as_list: true
+  resistance_mechanisms:
+    description: >-
+      Mechanisms of antibiotic resistance that this node represents, bound to
+      the mechanism branch of CARD's Antibiotic Resistance Ontology (ARO). Use
+      on a node that models how bacteria escape an antibacterial drug, such as
+      the acquired-resistance nodes of the antibacterial drug-mechanism
+      modules. Name each mechanism the node's description covers, at the level
+      the description states it; keep the node's GO process (usually
+      `GO:0046677` response to antibiotic) in biological_processes.
+    examples:
+      - value: '[{preferred_term: antibiotic inactivation, term: {id: ARO:0001004, label: antibiotic inactivation}}]'
+    multivalued: true
+    range: AntibioticResistanceMechanismDescriptor
+    inlined_as_list: true
   molecular_functions:
     examples:
       - value: '[{preferred_term: Kinase Activity}]'
@@ -4930,8 +5010,38 @@ slots:
     range: string
     multivalued: true
   alleles:
+    description: >-
+      Allele symbols carried by the model, as free text (e.g. Alpl<tm1Jlm>).
+      Superseded for new curation by `allele_terms`, which carries the model
+      organism database identifier and is checked; this slot is kept so
+      existing records stay valid.
     range: string
     multivalued: true
+  allele_terms:
+    description: >-
+      Alleles carried by the animal model, each bound to its model organism
+      database allele record: MGI allele, ZFIN allele (ZDB-ALT-...) or RGD
+      allele. The label is the database's allele symbol in plain-text form,
+      e.g. Kcnj10<tm1Lst>. `just check-model-alleles` checks the record type
+      and label against cache/mod_models/alleles.csv, because MGI and RGD use
+      one ID space for genes, alleles and genotypes. A line is identified by
+      its alleles; the genotypes a database curates for it go in
+      `model_mappings`.
+    multivalued: true
+    range: AlleleDescriptor
+    inlined_as_list: true
+  repository_stocks:
+    description: >-
+      Repository stock identifiers from which this animal model can be
+      obtained, as listed in the International Mouse Strain Resource (IMSR),
+      e.g. MMRRC:000209-UNC or JAX:017343. A stock is a distribution unit, not
+      a genotype: it can carry more than one allele and be available live or
+      cryopreserved. `just check-model-alleles` checks each stock against
+      cache/mod_models/repository_stocks.csv and requires it to carry at least
+      one of the model's `allele_terms`.
+    multivalued: true
+    range: string
+    pattern: "^[A-Za-z][A-Za-z0-9]*:[A-Za-z0-9][A-Za-z0-9._-]*$"
   species:
     examples:
       - value: Human
@@ -5757,6 +5867,11 @@ slots:
   treatment_effect:
     description: How the treatment affects the targeted mechanism
     range: TreatmentEffectEnum
+    comments:
+      - >-
+        NO_EFFECT and EXACERBATES are negative claims and require link evidence
+        (`just check-treatment-effects`); the pathograph gives each its own
+        predicate so a failed or harmful treatment is not drawn as one that works.
   pdb_structures:
     description: >-
       Experimental or predicted 3D protein structures relevant to this treatment's
@@ -7020,13 +7135,13 @@ classes:
     description: >-
       A descriptor for a gene or gene product in a model system or dataset,
       bindable to HGNC for a human gene, to the species' Alliance MOD (MGI,
-      RGD, ZFIN, Xenbase, FB, WB, SGD) for a model-organism gene, or to NCBI
-      Gene for a species with no MOD.
+      RGD, ZFIN, Xenbase, FB, WB, SGD) or PomBase for a model-organism gene,
+      or to NCBI Gene for a species with no MOD.
     slot_usage:
       term:
         description: >-
           hgnc:, an Alliance MOD prefix (MGI:, RGD:, ZFIN:, Xenbase:, FB:, WB:,
-          SGD:) or NCBIGene: term reference
+          SGD:), PomBase: or NCBIGene: term reference
         bindings:
           - binds_value_of: id
             range: GeneOrProductTerm
@@ -7376,6 +7491,19 @@ classes:
         bindings:
           - binds_value_of: id
             range: FoodTerm
+            obligation_level: REQUIRED
+
+  AntibioticResistanceMechanismDescriptor:
+    is_a: Descriptor
+    description: >-
+      A descriptor for a mechanism of antibiotic resistance, bindable to the
+      mechanism branch of CARD's Antibiotic Resistance Ontology (ARO).
+    slot_usage:
+      term:
+        description: Optional ARO resistance-mechanism term reference
+        bindings:
+          - binds_value_of: id
+            range: AntibioticResistanceMechanismTerm
             obligation_level: REQUIRED
 
   OrganismDescriptor:
@@ -8080,6 +8208,21 @@ classes:
           retried. Absent means OPEN.
   CausalEdge:
     description: A reference to a downstream effect or consequence in a causal relationship
+    comments:
+      - >-
+        Every CausalEdge must carry at least one `evidence` item of its own
+        (dismech#21833) -- not just the parent pathophysiology node's
+        description or node-level evidence. This is NOT expressed as
+        `minimum_cardinality: 1` here: a corpus scan found roughly half of all
+        existing downstream edges cited nothing, across thousands of entries,
+        and `linkml-validate` has no notion of a grandfathered record, so a
+        hard cardinality minimum would fail schema validation on most
+        existing disorder files regardless of what a PR touches. The rule is
+        instead enforced as a ratchet by
+        `scripts/check_causal_edge_evidence.py` (`just
+        check-causal-edge-evidence`), which grandfathers the pre-existing
+        backlog in `tests/causal_edge_evidence_baseline.txt` and fails only on
+        a downstream edge not already in that file.
     slots:
       - target
       - description
@@ -8089,7 +8232,10 @@ classes:
       - intermediate_mechanisms
     slot_usage:
       evidence:
-        description: Evidence that supports this specific edge (not just the parent node-level claim)
+        description: >-
+          Evidence that supports this specific edge (not just the parent
+          node-level claim). Required in practice -- see the class-level
+          comment above for why this is enforced outside the schema.
       hypothesis_groups:
         description: One or more hypothesis IDs used to group edges within alternative or superimposed models
       causal_link_type:
@@ -8875,6 +9021,7 @@ classes:
       - evidence
       - biological_processes
       - molecular_functions
+      - resistance_mechanisms
       - locations
       - examples
       - role
@@ -9213,6 +9360,8 @@ classes:
       - publication
       - associated_phenotypes
       - modeled_mechanisms
+      - allele_terms
+      - repository_stocks
       - model_mappings
       - evidence
       - notes
@@ -9983,6 +10132,39 @@ classes:
             obligation_level: REQUIRED
       mapping_justification:
         required: true
+
+  ModelOrganismAlleleTerm:
+    is_a: Term
+    description: >-
+      A Term whose id is a model organism database allele record: an MGI
+      allele, a ZFIN allele (ZDB-ALT-...), or an RGD allele. MGI and RGD use
+      one ID space for genes, alleles and genotypes, so the pattern cannot tell
+      `MGI:1194504` (the Kcnj10 gene) from `MGI:2182467` (the Kcnj10<tm1Lst>
+      allele); `just check-model-alleles` checks the record type against a
+      committed cache instead.
+    slot_usage:
+      id:
+        pattern: "^(MGI:[0-9]+|ZFIN:ZDB-ALT-[0-9]{6}-[0-9]+|RGD:[0-9]+)$"
+
+  AlleleDescriptor:
+    is_a: Descriptor
+    description: >-
+      A descriptor for an allele carried by an animal model, bound to its
+      model organism database allele record.
+    comments:
+      - >-
+        Read the identifier from the database (the MGI allele page, or the
+        allele column of `just mmrrc-join` output, which is MGI-sourced via
+        IMSR) in the same step it is written. `preferred_term` may be the name
+        the paper uses (e.g. "Kir4.1 knockout"); `term.label` is the database
+        symbol.
+    slot_usage:
+      term:
+        range: ModelOrganismAlleleTerm
+        description: >-
+          The allele record, with its label normalized as
+          `just check-model-alleles` documents (superscript markup reduced to
+          angle brackets).
 
   ModelOrganismGenotypeTerm:
     is_a: Term
