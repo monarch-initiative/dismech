@@ -3388,7 +3388,7 @@ class PathographNodeClassEnum(str, Enum):
     """
     pathogenic_sequence_variant = "PATHOGENIC_SEQUENCE_VARIANT"
     """
-    the sequence lesion itself, in a protein-coding or noncoding-RNA gene, where the entry draws it as a node. Use it when the node is the allele: its name says variant, mutation or allele, and a separate node carries the consequence. A node named for the consequence (`X loss of function`, `X deficiency`) is classified by that consequence, as an ACTIVITY class or `protein abundance loss`, even when its text also names the variants; a node that asserts allele and consequence as two claims is a debundle target
+    the sequence lesion itself, in a protein-coding or noncoding-RNA gene, where the entry draws it as a node. Use it when the node is the allele: the head noun of its name is variant, mutation or allele (`Biallelic X Loss-of-Function Variants`), and a separate node carries the consequence. A node whose head noun is the consequence (`X inactivation`, `X loss`, `X loss of function`, `X deficiency`) is never this class, even when its text names the variants. It takes, in order: the ACTIVITY class for the activity it says is lost; `protein abundance loss` when it says the product is absent or reduced; a `signalling` class when it asserts a pathway's output; otherwise the MOLECULAR ACTIVITY EFFECT tier, as for a generic `Tumor Suppressor Inactivation`; a node that asserts allele and consequence as two claims is a debundle target
     """
     dosage = "DOSAGE"
     """
@@ -3444,7 +3444,7 @@ class PathographNodeClassEnum(str, Enum):
     """
     binding_and_complex_assembly = "BINDING_AND_COMPLEX_ASSEMBLY"
     """
-    a gene product failing to bind its partner, ligand, cofactor or nucleic-acid target, or failing to join its complex, where the lost function is the interaction itself. Includes a transcription factor's DNA binding and a binding protein held away from its targets by sequestration. A whole complex being absent is SUBSTANCE `protein abundance loss`
+    a gene product's interaction with its partner, ligand, cofactor or nucleic-acid target, or its place in a complex, lost, weakened, gained or abnormal, where the changed interaction is itself the claim. Includes a viral or mutant protein binding a host partner it should not, a transcription factor's DNA binding and a binding protein held away from its targets by sequestration. A whole complex being absent is SUBSTANCE `protein abundance loss`
     """
     MOLECULAR_SUBSTANCE_EFFECT = "MOLECULAR_SUBSTANCE_EFFECT"
     """

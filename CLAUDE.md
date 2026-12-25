@@ -1338,11 +1338,21 @@ Assigning `node_class`:
 - **The most specific class whose gloss fits the node's own claim**, judged
   against the worked examples under it. A tier is fine when no leaf fits;
   leave the slot absent when nothing does.
-- **A node named for a consequence is classified by the consequence.** `X Loss
-  of Function` or `X Deficiency` takes an activity class or `protein abundance
-  loss` even when its text names the variants; `pathogenic sequence variant` is
-  for a node that is the allele. This was the boundary two blind annotators
-  hesitated over most on tree v1.0.
+- **A node named for a consequence is classified by the consequence.** The
+  head noun of the name decides. `X Inactivation`, `X Loss`, `X Loss of
+  Function` and `X Deficiency` are never `pathogenic sequence variant`, even
+  when the text names the variants. They take, in order: the activity class for
+  the activity the node says is lost; `protein abundance loss` when it says the
+  product is absent or reduced; a `signalling` class when it asserts a
+  pathway's output; otherwise the `MOLECULAR_ACTIVITY_EFFECT` tier, which is
+  where a generic `Tumor Suppressor Inactivation` goes. `pathogenic sequence
+  variant` is for a node whose head noun is the allele (`Biallelic X
+  Loss-of-Function Variants`). This was the boundary two blind annotators
+  hesitated over most on tree v1.0, and the one the first large classification
+  pass applied least consistently.
+- **A worked example must carry the class it is filed under.** `--verify-kb`
+  fails when a node cited under one class has a different `node_class`. Move
+  the example or correct the value; do not leave both.
 - **One value.** A node that needs two classes is making two claims; split it.
 - **Classify the claim, not the gene.** A lesion node is often bound to the
   wild-type molecular function of its gene; whether it is a GENOMIC class (the

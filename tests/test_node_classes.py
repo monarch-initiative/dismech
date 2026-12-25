@@ -410,3 +410,25 @@ def test_committed_tree_definitions_sit_on_cascade_tiers_not_judgement_classes()
             "ALSO CLASSES",
         }:
             assert not node.definition, f"{' > '.join(trail)} carries a definition"
+
+
+def test_verify_examples_reports_example_filed_under_another_class(tmp_path):
+    kb = tmp_path / "kb"
+    kb.mkdir()
+    (kb / "Entry_A.yaml").write_text(
+        "pathophysiology:\n"
+        "- name: Node One\n  node_class: CLASS_B\n"
+        "- name: Node Two\n  node_class: CLASS_A\n"
+        "- name: Node Three\n",
+        encoding="utf-8",
+    )
+    roots = parse_text(
+        "TIER\n"
+        "  class a\n"
+        "    [Entry_A] Node One\n"
+        "    [Entry_A] Node Two\n"
+        "    [Entry_A] Node Three\n"
+    )
+    problems = verify_examples(roots, [kb])
+    assert len(problems) == 1
+    assert "Node One" in problems[0] and "CLASS_B" in problems[0]
