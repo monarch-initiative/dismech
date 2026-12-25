@@ -1,0 +1,77 @@
+history_version: 1
+target:
+  kind: disorder
+  slug: Shwachman-Diamond_Syndrome
+  path: kb/disorders/Shwachman-Diamond_Syndrome.yaml
+session:
+  id: 2026-12-25T231656Z-claude-code-d098fd
+  timestamp: '2026-12-25T23:16:56Z'
+  actors:
+  - type: ai_agent
+    name: claude-code
+    model: claude-opus-5
+    agent_tool: claude-code
+links:
+  issues:
+  - https://github.com/monarch-initiative/dismech/issues/23289
+  prs: []
+  urls: []
+events:
+- type: EDIT
+  outcome: changed
+  sections:
+  - pathophysiology
+  - evidence
+  summary: Dissolve two case-colliding nodes and reverse the inverted p53 apoptosis
+    edge
+  details: |
+    This entry carried two pairs of rows whose names differed only in capitalisation:
+    `Metaphyseal Dysplasia` / `Metaphyseal dysplasia` and `Short Stature` / `Short
+    stature`. `dismech.graph` keys nodes on the literal name, so each pair rendered as
+    two nodes with an arrow between what a reader sees as one concept written twice.
+    `just check-name-collisions` was silent because it compared names exactly, which is
+    dismech#21687 and is fixed separately.
+
+    Each pair was a node whose only purpose was to restate a phenotype:
+
+    - `Metaphyseal Dysplasia`'s own description was the list of findings below it. It is
+      dissolved: `Growth Plate Chondrocyte Dysfunction` now reaches `Metaphyseal
+      dysplasia` directly, carrying the dissolved node's two citations, and its six other
+      children (narrow chest, osteopenia, metaphyseal widening, metaphyseal irregularity,
+      rib cage abnormalities, short stature) are re-parented there.
+    - `Short Stature` existed only to record that short stature has two converging
+      causes. Two incoming edges on the phenotype say that without a node. It is
+      dissolved and both routes, the skeletal one and the malnutrition one, now reach
+      `Short stature`.
+
+    Re-parenting changes an edge key, so the two previously uncited edges lost their
+    grandfathering and `just check-causal-edge-evidence` failed on them. Both are now
+    cited: narrow chest to PMID:38929284, which names rib-cage restriction as the
+    mechanism of the thoracic complication, and osteopenia to PMID:14984468, which lists
+    generalized osteopenia among the three typical skeletal features.
+
+    The second finding is an inverted edge. `Bone Marrow Failure with Granulopoietic
+    Predominance -> p53-Dependent Progenitor Apoptosis` put the apoptosis downstream of
+    the failure it causes, which left the apoptosis node as a dead end while the
+    cytopenias were reached directly from the marrow-failure node. The edge's own
+    description said the opposite, that "the resulting apoptosis is the proximate reason
+    the cytopenias develop", and so did the apoptosis node's description. The edge is
+    reversed, carrying its evidence, and `Global Translation Deficit -> p53-Dependent
+    Progenitor Apoptosis` is added so the apoptosis has a parent. The chain now reads
+    translation deficit -> p53-dependent apoptosis -> marrow failure -> cytopenias, which
+    is what the prose said all along.
+
+    An earlier attempt wired the apoptosis node to the four cytopenias directly. That was
+    wrong twice over: the marrow-failure node already reached all four, so it duplicated
+    a route, and it kept the apoptosis parallel to the marrow failure rather than
+    upstream of it. Those four edges were removed in favour of the single reversed edge.
+
+    `EIF6-Mutant Compensatory Clonal Expansion` is left as a dead end deliberately. Its
+    own description says it "carries limited leukemic potential and is deliberately given
+    no edge to malignant transformation", so the audit issue's proposal to wire it to the
+    leukaemia phenotypes was asking to undo a recorded decision.
+
+    Validation: `just validate` passes, 221/221 snippets verified against cached
+    references, and check-name-collisions / check-causal-targets / check-entity-refs /
+    check-causal-edge-evidence / check-enum-values / check-logical-rules /
+    check-duplicate-keys / check-coarse-phenotypes all pass on the changed file.
