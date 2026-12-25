@@ -240,6 +240,39 @@ def test_min_frequency_uses_strongest_matching_descendant(fake_ontology):
     assert G._eval_leaf(leaf, weak) is G.Satisfaction.NOT_SATISFIED
 
 
+@pytest.mark.parametrize(
+    ("other_term", "other", "expected"),
+    [
+        # Another matching record with its frequency left blank could be frequent...
+        ("HP:0007354", {"phenotypes": {}}, "UNKNOWN"),
+        ("HP:0002398", {"phenotypes": {}}, "UNKNOWN"),
+        ("HP:0002398", {"imaging_findings": {}}, "UNKNOWN"),
+        # ...as could one whose frequency is not given as a band...
+        ("HP:0007354", {"phenotypes": {"frequency": "6/7"}}, "UNKNOWN"),
+        ("HP:0002398", {"phenotypes": {"frequency": "6/7"}}, "UNKNOWN"),
+        # ...unless one is known to be, or the record says the feature is absent.
+        ("HP:0007354", {"phenotypes": {"frequency": "OBLIGATE"}}, "SATISFIED"),
+        ("HP:0007354", {"phenotypes": {"frequency": "VERY_RARE"}}, "NOT_SATISFIED"),
+        ("HP:0002398", {"phenotypes": {"frequency": "EXCLUDED"}}, "NOT_SATISFIED"),
+        # A mention that has no frequency slot does not reopen the question.
+        ("HP:0002398", {"biochemical": {}}, "NOT_SATISFIED"),
+    ],
+)
+def test_min_frequency_with_a_weak_band_and_another_record(
+    fake_ontology, other_term, other, expected
+):
+    def record(term_id: str, **extra) -> dict:
+        return {"phenotype_term": {"term": {"id": term_id}}, **extra}
+
+    entry = {"phenotypes": [record("HP:0002398", frequency="OCCASIONAL")]}
+    for section, extra in other.items():
+        entry.setdefault(section, []).append(record(other_term, **extra))
+
+    leaf = _phenotype_leaf("HP:0007373", min_frequency="FREQUENT")
+    facts = G.extract_disease_facts("X", entry)
+    assert G._eval_leaf(leaf, facts).value == expected
+
+
 # --------------------------------------------------------------------------- #
 # Cache file contract and builder
 # --------------------------------------------------------------------------- #

@@ -2276,6 +2276,13 @@ def test_grouping_lint_catches_bad_nodes():
     assert lint_criterion({"criterion_predicate": "HAS_GENE"})
     # Branch operator with no operands.
     assert lint_criterion({"operator": "AND", "operands": []})
+    # `negated` on a branch, which the evaluator would silently ignore.
+    leaf = {"criterion_predicate": "OTHER", "description": "x"}
+    for operator in ("AND", "OR", "NOT"):
+        branch = {"operator": operator, "operands": [leaf]}
+        assert lint_criterion(branch) == []
+        assert lint_criterion({**branch, "negated": True})
+    assert lint_criterion({**leaf, "negated": True}) == []
     # A well-formed expression yields no errors.
     good = {
         "operator": "AND",
