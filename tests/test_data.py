@@ -110,7 +110,7 @@ ALLOWED_REFERENCE_PREFIXES = (
     "PHEKB:",  # PheKB phenotype algorithm pages (references_cache/PHEKB_*.md)
     "NCIT:",  # NCI Thesaurus predicate edges (e.g. NCIT:P302 therapeutic use)
     "STRCHIVE:",  # STRchive tandem-repeat disease loci (references_cache/STRCHIVE_*.md)
-    "metabolights:",  # dataset accession; skip_prefixes in the validator config
+    "metabolights:",  # dataset accession, cached as references_cache/METABOLIGHTS_*.md
 )
 
 
