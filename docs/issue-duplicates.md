@@ -1,21 +1,22 @@
 # Duplicate issue detection
 
-New issues keep receiving the existing general research response from
-`claude-issue-summarize.yml`. Label triage and the interactive `@claude` responder
-also keep their existing behavior. Duplicate detection runs independently, so
-research does not have to wait for search or stop when a potential match exists.
+`claude-issue-triage.yml` handles each new issue in one job: it searches for
+duplicates, applies labels, posts the general research response, then posts any
+duplicate notice. Labels and the response do not depend on the search. The
+notice comes last because labelling can replace the whole label list, and it
+waits for a retry if an earlier step failed.
 
-`claude-dedupe-issues.yml` uses `anthropics/claude-code-action@v1` and the search
+The duplicate search uses `anthropics/claude-code-action@v1` and the search
 method from [Anthropic's dedupe command](https://github.com/anthropics/claude-code/blob/7974a70773fa229e4cc65aa1b356cc21f5c216c4/.claude/commands/dedupe.md):
 five parallel searches with different approaches, followed by a separate agent
 that reads and verifies the candidates. Our `.claude/commands/dedupe.md` adapts
 the criteria to dismech's research-notebook use: related diseases, mechanisms,
 papers, and follow-up ideas are not automatically duplicates.
 
-The agent has a read-only GitHub token and returns structured candidates. A
-separate job checks that the issues are older and still open, and that no human
-has added context while the search ran, then posts up to three links with
-explanations and adds `duplicate-pending`. Unusable or repeated candidates are
+The agent has a read-only GitHub token and returns structured candidates. The
+last step, which is plain code rather than an agent, checks that the issues are
+older and still open, and that no human has added context since the search
+began, then posts up to three links with explanations and adds `duplicate-pending`. Unusable or repeated candidates are
 discarded; valid remaining matches can still be posted. If the notice fails,
 no label is added; if labeling fails, the notice is rolled back for a retry.
 It records the oldest match as the canonical
