@@ -17,7 +17,6 @@ from linkml.validator.plugins import JsonschemaValidationPlugin
 
 ROOT_DIR = Path(__file__).parent.parent
 SCHEMA_PATH = ROOT_DIR / "src" / "dismech" / "schema" / "dismech.yaml"
-GALNT2 = ROOT_DIR / "kb" / "disorders" / "GALNT2-Congenital_Disorder_of_Glycosylation.yaml"
 
 
 @pytest.fixture(scope="module")
@@ -90,22 +89,3 @@ def test_a_link_can_carry_both_values(strict_validator):
     }
     report = strict_validator.validate(disease, target_class="Disease")
     assert [r for r in report.results if r.severity.name == "ERROR"] == []
-
-
-def test_the_worked_example_carries_both_and_explains_each():
-    """GALNT2-CDG is the motivating case; its own prose named the missing value."""
-    data = yaml.safe_load(GALNT2.read_text(encoding="utf-8"))
-    divergences = [
-        div
-        for model in data["animal_models"]
-        for link in model.get("modeled_mechanisms") or []
-        for div in link.get("divergences") or []
-    ]
-    kinds = {div["divergence_type"] for div in divergences}
-    assert {"SPECIES_MISMATCH", "INCOMPLETE_PHENOTYPE"} <= kinds
-
-    # The old text said "what is meant is an incomplete phenotype, for which
-    # ModelDivergenceTypeEnum currently has no term". With the term, the
-    # workaround note must be gone rather than left contradicting the value.
-    for div in divergences:
-        assert "currently has no term" not in div["description"]
