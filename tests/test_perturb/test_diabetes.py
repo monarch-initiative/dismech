@@ -15,7 +15,9 @@ import pytest
 from dismech.perturb.simulate import load_model_config
 
 CONFIG = Path("models/BIOMD0000000341/config.yaml")
-T2DM = "kb/disorders/Type_2_Diabetes_Mellitus.yaml"
+T2DM = str(
+    Path(__file__).resolve().parents[1] / "fixtures" / "kb" / "disorders" / "Type_2_Diabetes_Mellitus.yaml"
+)
 
 
 def _tellurium_available():
