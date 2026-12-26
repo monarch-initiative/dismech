@@ -4917,6 +4917,51 @@ something stronger than the guideline — the marker-gene-to-response mapping be
 EpiSensA and Epi2SensA now cites <code>PMID:27965148</code>, which reports the P2X7-antagonist
 and Nrf2-siRNA knockdowns that established it rather than asserting it — and the
 rest moved to <code>notes:</code>.</p>
+<h3 id="6f-every-pathograph-downstream-edge-requires-its-own-evidence-enforced-as-a-ratchet-2026-12-16">6f. Every pathograph downstream edge requires its own evidence, enforced as a ratchet (2026-12-16)</h3>
+<p><strong>Decision.</strong> A <code>pathophysiology[].downstream[]</code> entry (a <code>CausalEdge</code>) must carry
+at least one edge-level <code>evidence</code> item of its own — not just the parent
+node's description or node-level evidence. The rule applies going forward,
+enforced by <code>scripts/check_causal_edge_evidence.py</code> (<code>just
+check-causal-edge-evidence</code>), not by a schema cardinality constraint.</p>
+<p><strong>Why a rule was needed.</strong> A corpus-wide scan (dismech#21833, item 319) found
+that 49.8% of 80,575 downstream edges cited nothing at all, across 3,246
+entries (1,084 of them with not one cited edge), and the share was <em>rising</em> in
+newer entries — 12% in 2025 H1 curation versus 54% in 2026 H2. A causal edge is
+a specific mechanistic claim ("A causes B"), distinct from the claim that node
+A or node B individually exists; leaving it uncited was becoming the default
+rather than the exception.</p>
+<p><strong>Why it is a ratchet and not a schema constraint.</strong> LinkML can express "at
+least one" on a multivalued slot with <code>minimum_cardinality: 1</code>, scoped to
+<code>CausalEdge.evidence</code> alone with no effect on any other class reusing
+<code>evidence</code> by name (<code>GenomicRegion.between_genes</code>, with
+<code>minimum_cardinality: 2</code> / <code>maximum_cardinality: 2</code>, is the existing precedent
+for a cardinality override scoped to one class). That part of the mechanism is
+clean. What is not clean is that <code>linkml-validate</code> has no notion of a
+grandfathered record: a hard cardinality minimum applies uniformly to every
+record, old and new alike, so it would fail <code>just validate</code> on most existing
+disorder files (half of all edges) and <code>just qc</code>'s whole-KB schema pass on
+every PR regardless of what it touches — the exact failure mode CLAUDE.md's
+"Retired Enum Values" note warns about for a schema narrowing applied with no
+exemption path. Turning a 40,000-edge backlog into an instant, everywhere, hard
+failure is not a rollout; it would only teach curators to work around the
+gate.</p>
+<p>So the rule is enforced the same way <code>check-causal-targets</code> enforces bare-name
+target resolution: an ungated, whole-KB, offline ratchet. The pre-existing
+backlog is grandfathered in <code>tests/causal_edge_evidence_baseline.txt</code>
+(shrink-only, regenerated with <code>just update-causal-edge-evidence-baseline</code>,
+never hand-edited); a downstream edge not already recorded there — including
+every edge in a brand-new disorder file — fails the guard with no exemption.</p>
+<p><strong>What this does not change.</strong> The usual evidence-item rules — exact-quote
+<code>snippet</code>, a real resolvable <code>reference</code>, <code>evidence_source</code> classifying the
+cited study — are unchanged and unrelated; this only adds that a
+<code>CausalEdge</code>'s <code>evidence</code> list may not be empty. It does not ask for bulk
+backfilling of the legacy backlog: shrinking the baseline is ordinary curation
+(adding a missing edge citation while wiring or reviewing an entry, as the
+phenotype-wiring and series-curation work already in flight routinely does),
+not a dedicated project. It also does not touch the Jev evidence-claim-mismatch
+classifier, which is a separate quality layer assessing whether cited evidence
+actually supports its claim — this decision is only about whether an edge
+cites anything at all.</p>
 <h2 id="7-curation-process-governance">7. Curation process &amp; governance</h2>
 <p><strong>Decision.</strong> DisMech is <strong>agent-forward</strong>: most curation is performed by AI agents,
 initiated either by humans or by GitHub Actions.</p>
@@ -6569,6 +6614,32 @@ visible without an aggregate status. These sets group edits for review; they do
 not promise transactional execution or imply concept merges/splits. Those require
 explicit operations that this registry does not yet model. The legacy pairwise
 shape remains readable; refresh migrates it to the general representation.</p>
+<h2 id="22-a-treatment-that-failed-or-did-harm-is-a-typed-link-with-its-own-predicate-2026-11-24">22. A treatment that failed or did harm is a typed link with its own predicate (2026-11-24)</h2>
+<p><strong>Decision.</strong> <code>TreatmentEffectEnum</code> has two negative values, <code>NO_EFFECT</code> and
+<code>EXACERBATES</code>. The pathograph draws them as <code>no_effect_on</code> and <code>worsens</code>; every
+other value, and an absent one, still draws <code>targets</code>. Both need evidence on the
+link, and <code>supports</code> is graded against the link as typed, so a paper reporting
+that a drug failed is <code>SUPPORT</code> for a <code>NO_EFFECT</code> link.</p>
+<p><strong>Why.</strong> <code>graph.py</code> drew every <code>target_mechanisms</code> link as <code>targets</code>, so an entry
+that curated a drug because it does not work rendered the opposite claim
+(<a href="https://github.com/monarch-initiative/dismech/issues/10151">#10151</a>). Entries
+reached for <code>MODULATES</code> with the denial in prose, or <code>ACTIVATES</code> with the harm in
+prose (<a href="https://github.com/monarch-initiative/dismech/issues/10004">#10004</a>).
+Environmental and model links already carried their direction in the predicate.</p>
+<p><strong>Rejected.</strong></p>
+<ul>
+<li><em>Infer the sign from <code>REFUTE</code> grades.</em> 23 links carry both <code>SUPPORT</code> and
+  <code>REFUTE</code> evidence, and a refuting trial does not settle which way the link
+  should read.</li>
+<li><em>Reuse <code>exacerbates</code>.</em> It is in <code>qc_plugins.CAUSAL_PREDICATES</code>, so a drug would
+  count as the mechanism that explains a phenotype.</li>
+<li><em>A <code>CONTRAINDICATED</code> value.</em> A contraindication is a claim about the treatment
+  record, not about one link, and stays open on #10151.</li>
+</ul>
+<p><strong>Not settled here.</strong> Existing links were not migrated in bulk. Prose that denies
+its link (<a href="https://github.com/monarch-initiative/dismech/issues/10048">#10048</a>)
+is reported by <code>just list-treatment-effects</code> and repaired entry by entry. KGX
+does not export <code>target_mechanisms</code>, so no Biolink predicate was chosen.</p>
 
 
 
