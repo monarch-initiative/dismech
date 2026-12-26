@@ -3392,7 +3392,7 @@ class PathographNodeClassEnum(str, Enum):
     """
     dosage = "DOSAGE"
     """
-    the claim is how many copies: deletion, duplication, aneuploidy, haploinsufficiency or triplosensitivity stated as a dose. Whole-chromosome and segmental gains and losses belong here. Not `structural variant`, where the rearrangement makes something new
+    the claim is how many copies: deletion, duplication, aneuploidy, haploinsufficiency or triplosensitivity stated as a dose. A second-hit node, whose claim is that no functional copy is left, belongs here whatever the route (deletion, loss of heterozygosity, a second variant, promoter methylation). Whole-chromosome and segmental gains and losses belong here. Not `structural variant`, where the rearrangement makes something new
     """
     structural_variant = "STRUCTURAL_VARIANT"
     """

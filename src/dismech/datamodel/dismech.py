@@ -1,5 +1,5 @@
 # Auto generated from dismech.yaml by pythongen.py version: 0.0.1
-# Generation date: 2026-12-25T05:52:11
+# Generation date: 2026-12-26T02:10:00
 # Schema: dismech
 #
 # id: https://w3id.org/monarch-initiative/dismech
@@ -14595,7 +14595,7 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
     DOSAGE = PermissibleValue(
         text="DOSAGE",
         title="dosage",
-        description="""the claim is how many copies: deletion, duplication, aneuploidy, haploinsufficiency or triplosensitivity stated as a dose. Whole-chromosome and segmental gains and losses belong here. Not `structural variant`, where the rearrangement makes something new""")
+        description="""the claim is how many copies: deletion, duplication, aneuploidy, haploinsufficiency or triplosensitivity stated as a dose. A second-hit node, whose claim is that no functional copy is left, belongs here whatever the route (deletion, loss of heterozygosity, a second variant, promoter methylation). Whole-chromosome and segmental gains and losses belong here. Not `structural variant`, where the rearrangement makes something new""")
     STRUCTURAL_VARIANT = PermissibleValue(
         text="STRUCTURAL_VARIANT",
         title="structural variant",
