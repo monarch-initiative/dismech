@@ -11,17 +11,18 @@ from dismech.perturb.graph import (
     extract_causal_edges,
     trace_causal_paths,
 )
-from dismech.yaml_io import safe_load
+from dismech.yaml_io import safe_load_path
+
+# Frozen, cut-down entry; see tests/fixtures/kb/README.md.
+CKD_MBD = (
+    Path(__file__).resolve().parents[1] / "fixtures" / "kb" / "disorders" / "CKD-Mineral_Bone_Disorder.yaml"
+)
 
 
 @pytest.fixture
 def ckd_mbd_disorder():
     """Load CKD-MBD disorder YAML."""
-    path = Path("kb/disorders/CKD-Mineral_Bone_Disorder.yaml")
-    if not path.exists():
-        pytest.skip("CKD-MBD YAML not found")
-    with open(path) as f:
-        return safe_load(f)
+    return safe_load_path(CKD_MBD)
 
 
 def test_build_perturbation_graph(ckd_mbd_disorder):

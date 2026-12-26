@@ -118,16 +118,27 @@ def test_summary_page_builds_and_embeds_all_topics() -> None:
         assert {"number", "title", "url", "diseases", "projects", "count"} <= card.keys()
 
 
-def test_summary_collects_known_tags() -> None:
-    """Known worked examples must show up in the aggregation."""
+def test_summary_collects_disease_and_project_tags(tmp_path, monkeypatch) -> None:
+    """Both tag homes reach the aggregation, sorted by name."""
+    disorders, projects = tmp_path / "disorders", tmp_path / "projects"
+    disorders.mkdir()
+    projects.mkdir()
+    topic, other = list(_enum_values())[:2]
+    for name in ("Zeta", "Alpha"):
+        (disorders / f"{name}.yaml").write_text(
+            f"name: {name} Syndrome\nclassifications:\n  nih_research_priority:\n"
+            f"  - classification_value: {topic}\n"
+        )
+    (disorders / "Untagged.yaml").write_text("name: Untagged\n")
+    (projects / "P.md").write_text(
+        f"---\ntitle: A Project\nnih_topics:\n- {other}\n---\n\nBody\n"
+    )
     mod = _load_summary_module()
+    monkeypatch.setattr(mod, "DISORDERS", disorders)
+    monkeypatch.setattr(mod, "PROJECTS", projects)
+
     hits = mod._collect()
-    t89 = "NIH_HT_89_cellular_quiescence_senescence_cell_death_in"
-    t42 = "NIH_HT_42_rare_cancers_across_cancer_control_continuum"
-    disease_names_89 = {d["name"] for d in hits.get(t89, {}).get("diseases", [])}
-    assert any("Progeria" in n for n in disease_names_89)
-    disease_names_42 = {d["name"] for d in hits.get(t42, {}).get("diseases", [])}
-    assert any("Merkel" in n for n in disease_names_42)
-    # At least one project tag was collected for a method topic.
-    t66 = "NIH_HT_66_scientific_rigor_transparency_replicability"
-    assert hits.get(t66, {}).get("projects")
+
+    assert set(hits) == {topic, other}
+    assert [d["name"] for d in hits[topic]["diseases"]] == ["Alpha Syndrome", "Zeta Syndrome"]
+    assert [p["title"] for p in hits[other]["projects"]] == ["A Project"]
