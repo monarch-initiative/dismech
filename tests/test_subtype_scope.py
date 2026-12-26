@@ -120,6 +120,141 @@ def test_kgx_does_not_export_subtype_notes_as_disease_frequency():
     assert _kgx(_seizure(phenotype_contexts=[note])) == [(PARENT, None)]
 
 
+# --- subtype contexts (phenotype_contexts[].subtype) ----------------------------
+
+
+def _context_edges(phenotype, **entry):
+    """(subject, frequency fields, publications, section) for every phenotype edge."""
+    record = _entry(phenotypes=[phenotype], **entry)
+    out = []
+    for e in iter_edges_with_evidence(record):
+        if not e.section.startswith("phenotypes"):
+            continue
+        a = e.association
+        out.append(
+            (
+                a.subject,
+                (a.frequency_qualifier, a.has_count, a.has_total, a.has_percentage),
+                a.publications,
+                e.section,
+            )
+        )
+    return out
+
+
+def _ctx(subtype, frequency=None, ref=None, **extra):
+    context = {"subtype": subtype, **extra}
+    if frequency is not None:
+        context["frequency"] = frequency
+    if ref:
+        context["evidence"] = [{"reference": ref, "supports": "SUPPORT", "snippet": "y"}]
+    return context
+
+
+def test_kgx_multi_context_phenotype_gets_an_edge_per_subtype():
+    """Ataxia on the parent, with counts for A and an enum band for B."""
+    phenotype = _seizure(
+        frequency="FREQUENT",
+        phenotype_contexts=[_ctx("A", "3/8", "PMID:2"), _ctx("B", "Very frequent", "PMID:3")],
+    )
+    assert _context_edges(phenotype) == [
+        (PARENT, ("HP:0040282", None, None, None), ["PMID:1"], "phenotypes"),
+        (A, (None, 3, 8, 37.5), ["PMID:2"], "phenotypes.phenotype_contexts"),
+        (B, ("HP:0040281", None, None, None), ["PMID:3"], "phenotypes.phenotype_contexts"),
+    ]
+
+
+def test_kgx_context_without_mondo_subtype_adds_nothing():
+    phenotype = _seizure(
+        frequency="FREQUENT",
+        phenotype_contexts=[_ctx("Unbound", "3/8"), _ctx("Same", "2/2"), _ctx("Undeclared", "1/1")],
+    )
+    assert _context_edges(phenotype) == [
+        (PARENT, ("HP:0040282", None, None, None), ["PMID:1"], "phenotypes"),
+    ]
+
+
+def test_kgx_context_on_an_already_scoped_phenotype_is_not_a_second_edge():
+    """The phenotype names A and B, so its edges carry no frequency; the context's goes on A's."""
+    phenotype = _seizure(
+        subtypes=["A", "B"],
+        frequency="FREQUENT",
+        phenotype_contexts=[_ctx("A", "8/8", "PMID:2")],
+    )
+    assert _context_edges(phenotype) == [
+        (A, (None, 8, 8, 100.0), ["PMID:1", "PMID:2"], "phenotypes"),
+        (B, (None, None, None, None), ["PMID:1"], "phenotypes"),
+    ]
+
+
+def test_kgx_context_does_not_overwrite_a_scoped_phenotypes_own_frequency():
+    phenotype = _seizure(subtype="A", frequency="OCCASIONAL", phenotype_contexts=[_ctx("A", "8/8")])
+    assert _context_edges(phenotype) == [
+        (A, ("HP:0040283", None, None, None), ["PMID:1"], "phenotypes"),
+    ]
+
+
+def test_kgx_context_repeating_another_rows_subtype_statement_is_not_a_second_edge():
+    record = _entry(phenotypes=[
+        _seizure(frequency="FREQUENT", phenotype_contexts=[_ctx("A", "3/8", "PMID:2")]),
+        _seizure(subtype="A", frequency="OBLIGATE"),
+    ])
+    edges = [
+        (e.association.subject, e.association.frequency_qualifier, e.section)
+        for e in iter_edges_with_evidence(record)
+        if e.section.startswith("phenotypes")
+    ]
+    assert edges == [
+        (PARENT, "HP:0040282", "phenotypes"),
+        (A, "HP:0040280", "phenotypes"),
+    ]
+
+
+@pytest.mark.parametrize(
+    "contexts, expected",
+    [
+        # Stratified by sex: the subtype has the phenotype, at no stated frequency.
+        ([_ctx("A", "FREQUENT", sex="MALE")], (None, None, None, None)),
+        # Two studies that disagree: neither count is chosen.
+        ([_ctx("A", "3/8"), _ctx("A", "8/8")], (None, None, None, None)),
+        # Two that agree.
+        ([_ctx("A", "82%"), _ctx("A", "82%")], (None, None, None, 82.0)),
+        # A zero count from another study disagrees: edge kept, no frequency.
+        ([_ctx("A", "0/5"), _ctx("A", "3/8")], (None, None, None, None)),
+        # A count with its percentage after it.
+        ([_ctx("A", "14/16 (88%)")], (None, 14, 16, 87.5)),
+        # Free text is not parsed into a frequency.
+        ([_ctx("A", "about half")], (None, None, None, None)),
+    ],
+)
+def test_kgx_context_frequency(contexts, expected):
+    edges = _context_edges(_seizure(phenotype_contexts=contexts))
+    assert [(s, f) for s, f, _, sec in edges if sec.endswith("contexts")] == [(A, expected)]
+
+
+@pytest.mark.parametrize("absent", ["EXCLUDED", "0/5", "0%", "0/5 confirmed", "0/12 (0%)"])
+def test_kgx_context_saying_absent_writes_no_edge(absent):
+    edges = _context_edges(_seizure(phenotype_contexts=[_ctx("A", absent)]))
+    assert [s for s, *_ in edges] == [PARENT]
+
+
+def test_kgx_gene_context_repeating_the_subtypes_gene_keeps_the_frequency():
+    gene = {"term": {"id": "hgnc:1", "label": "G1"}}
+    entry = _entry()
+    entry["has_subtypes"][0]["genes"] = [gene]
+    record = {**entry, "phenotypes": [_seizure(phenotype_contexts=[
+        _ctx("A", "3/8", genetic_context={"gene": gene}),
+        _ctx("B", "2/8", genetic_context={"genes": [{"term": {"id": "hgnc:9", "label": "G9"}}]}),
+    ])]}
+    record["has_subtypes"][1]["genes"] = [gene]
+    edges = {
+        e.association.subject: e.association.has_count
+        for e in iter_edges_with_evidence(record)
+        if e.section == "phenotypes.phenotype_contexts"
+    }
+    assert edges == {A: 3, B: None}
+
+
 # --- synthetic-patient priors -------------------------------------------------
 
 
