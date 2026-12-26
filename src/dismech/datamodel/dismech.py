@@ -1,5 +1,5 @@
 # Auto generated from dismech.yaml by pythongen.py version: 0.0.1
-# Generation date: 2026-12-19T13:52:15
+# Generation date: 2026-12-20T21:00:38
 # Schema: dismech
 #
 # id: https://w3id.org/monarch-initiative/dismech
@@ -63,6 +63,7 @@ metamodel_version = "1.7.0"
 version = None
 
 # Namespaces
+ARO = CurieNamespace('ARO', 'http://purl.obolibrary.org/obo/ARO_')
 CHEBI = CurieNamespace('CHEBI', 'http://purl.obolibrary.org/obo/CHEBI_')
 CIVIC_ASSERTION = CurieNamespace('CIVIC_ASSERTION', 'https://civicdb.org/links/assertions/')
 CIVIC_EID = CurieNamespace('CIVIC_EID', 'https://civicdb.org/links/evidence_items/')
@@ -1300,6 +1301,29 @@ class FoodDescriptor(Descriptor):
     class_class_curie: ClassVar[str] = "dismech:FoodDescriptor"
     class_name: ClassVar[str] = "FoodDescriptor"
     class_model_uri: ClassVar[URIRef] = DISMECH.FoodDescriptor
+
+    preferred_term: str = None
+    term: Optional[Union[dict, Term]] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self.term is not None and not isinstance(self.term, Term):
+            self.term = Term(**as_dict(self.term))
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
+class AntibioticResistanceMechanismDescriptor(Descriptor):
+    """
+    A descriptor for a mechanism of antibiotic resistance, bindable to the mechanism branch of CARD's Antibiotic
+    Resistance Ontology (ARO).
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = DISMECH["AntibioticResistanceMechanismDescriptor"]
+    class_class_curie: ClassVar[str] = "dismech:AntibioticResistanceMechanismDescriptor"
+    class_name: ClassVar[str] = "AntibioticResistanceMechanismDescriptor"
+    class_model_uri: ClassVar[URIRef] = DISMECH.AntibioticResistanceMechanismDescriptor
 
     preferred_term: str = None
     term: Optional[Union[dict, Term]] = None
@@ -3878,6 +3902,7 @@ class Pathophysiology(YAMLRoot):
     evidence: Optional[Union[Union[dict, EvidenceItem], list[Union[dict, EvidenceItem]]]] = empty_list()
     biological_processes: Optional[Union[Union[dict, BiologicalProcessDescriptor], list[Union[dict, BiologicalProcessDescriptor]]]] = empty_list()
     molecular_functions: Optional[Union[Union[dict, MolecularFunctionDescriptor], list[Union[dict, MolecularFunctionDescriptor]]]] = empty_list()
+    resistance_mechanisms: Optional[Union[Union[dict, AntibioticResistanceMechanismDescriptor], list[Union[dict, AntibioticResistanceMechanismDescriptor]]]] = empty_list()
     locations: Optional[Union[Union[dict, AnatomicalEntityDescriptor], list[Union[dict, AnatomicalEntityDescriptor]]]] = empty_list()
     examples: Optional[Union[str, list[str]]] = empty_list()
     role: Optional[str] = None
@@ -3923,6 +3948,8 @@ class Pathophysiology(YAMLRoot):
         self._normalize_inlined_as_list(slot_name="biological_processes", slot_type=BiologicalProcessDescriptor, key_name="preferred_term", keyed=False)
 
         self._normalize_inlined_as_list(slot_name="molecular_functions", slot_type=MolecularFunctionDescriptor, key_name="preferred_term", keyed=False)
+
+        self._normalize_inlined_as_list(slot_name="resistance_mechanisms", slot_type=AntibioticResistanceMechanismDescriptor, key_name="preferred_term", keyed=False)
 
         self._normalize_inlined_as_list(slot_name="locations", slot_type=AnatomicalEntityDescriptor, key_name="preferred_term", keyed=False)
 
@@ -9588,6 +9615,18 @@ class FoodTerm(EnumDefinitionImpl):
         description="A term representing a food, beverage, nutrient, mineral, or supplement source (from FOODON or CHEBI)",
     )
 
+class AntibioticResistanceMechanismTerm(EnumDefinitionImpl):
+    """
+    A mechanism of antibiotic resistance from CARD's Antibiotic Resistance Ontology (ARO): how a bacterium escapes a
+    drug, such as antibiotic inactivation (`ARO:0001004`), antibiotic target alteration (`ARO:0001001`), target
+    replacement (`ARO:0001002`), target protection (`ARO:0001003`), antibiotic efflux (`ARO:0010000`) or reduced
+    permeability to antibiotic (`ARO:3000244`).
+    """
+    _defn = EnumDefinition(
+        name="AntibioticResistanceMechanismTerm",
+        description="""A mechanism of antibiotic resistance from CARD's Antibiotic Resistance Ontology (ARO): how a bacterium escapes a drug, such as antibiotic inactivation (`ARO:0001004`), antibiotic target alteration (`ARO:0001001`), target replacement (`ARO:0001002`), target protection (`ARO:0001003`), antibiotic efflux (`ARO:0010000`) or reduced permeability to antibiotic (`ARO:3000244`).""",
+    )
+
 class OrganismTerm(EnumDefinitionImpl):
     """
     A term representing an organism from NCBITaxon
@@ -15012,6 +15051,9 @@ slots.cell_types = Slot(uri=DISMECH.cell_types, name="cell_types", curie=DISMECH
 slots.biological_processes = Slot(uri=DISMECH.biological_processes, name="biological_processes", curie=DISMECH.curie('biological_processes'),
                    model_uri=DISMECH.biological_processes, domain=None, range=Optional[Union[Union[dict, BiologicalProcessDescriptor], list[Union[dict, BiologicalProcessDescriptor]]]])
 
+slots.resistance_mechanisms = Slot(uri=DISMECH.resistance_mechanisms, name="resistance_mechanisms", curie=DISMECH.curie('resistance_mechanisms'),
+                   model_uri=DISMECH.resistance_mechanisms, domain=None, range=Optional[Union[Union[dict, AntibioticResistanceMechanismDescriptor], list[Union[dict, AntibioticResistanceMechanismDescriptor]]]])
+
 slots.molecular_functions = Slot(uri=DISMECH.molecular_functions, name="molecular_functions", curie=DISMECH.curie('molecular_functions'),
                    model_uri=DISMECH.molecular_functions, domain=None, range=Optional[Union[Union[dict, MolecularFunctionDescriptor], list[Union[dict, MolecularFunctionDescriptor]]]])
 
@@ -16468,6 +16510,9 @@ slots.EnvironmentDescriptor_term = Slot(uri=DISMECH.term, name="EnvironmentDescr
 
 slots.FoodDescriptor_term = Slot(uri=DISMECH.term, name="FoodDescriptor_term", curie=DISMECH.curie('term'),
                    model_uri=DISMECH.FoodDescriptor_term, domain=FoodDescriptor, range=Optional[Union[dict, Term]])
+
+slots.AntibioticResistanceMechanismDescriptor_term = Slot(uri=DISMECH.term, name="AntibioticResistanceMechanismDescriptor_term", curie=DISMECH.curie('term'),
+                   model_uri=DISMECH.AntibioticResistanceMechanismDescriptor_term, domain=AntibioticResistanceMechanismDescriptor, range=Optional[Union[dict, Term]])
 
 slots.OrganismDescriptor_term = Slot(uri=DISMECH.term, name="OrganismDescriptor_term", curie=DISMECH.curie('term'),
                    model_uri=DISMECH.OrganismDescriptor_term, domain=OrganismDescriptor, range=Optional[Union[dict, Term]])
