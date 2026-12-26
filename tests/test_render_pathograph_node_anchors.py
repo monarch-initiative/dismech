@@ -120,7 +120,9 @@ def test_jump_affordance_is_rendered(tmp_path: Path) -> None:
     assert "data-dismech-type" in html
 
 
-def test_jump_affordance_stays_outside_the_scrolling_tooltip_body(tmp_path: Path) -> None:
+def test_jump_affordance_stays_outside_the_scrolling_tooltip_body(
+    tmp_path: Path,
+) -> None:
     """A long tooltip scrolls its body; the jump control sits in a fixed footer.
 
     A node with many linked models used to grow the tooltip past the graph
@@ -133,7 +135,7 @@ def test_jump_affordance_stays_outside_the_scrolling_tooltip_body(tmp_path: Path
     assert 'class="tt-body"' in pathograph_js
     assert 'class="tt-foot"' in pathograph_js
     # The button is built for the footer, never pushed into the body's html.
-    assert "html.push('<button type=\"button\" class=\"tt-jump" not in pathograph_js
+    assert 'html.push(\'<button type="button" class="tt-jump' not in pathograph_js
     # The tooltip is capped to the container and placed by its measured size.
     assert "tooltipEl.style.maxHeight" in pathograph_js
     assert "tooltipEl.offsetHeight" in pathograph_js
