@@ -70,27 +70,25 @@ jobs:
       # fails anyway (fork/private context), resolve_baseline() falls back to
       # the committed baseline, so the gate degrades to prior behavior.
       #
-      # For pull_request and merge_group builds the baseline is the first
-      # parent of the commit under test -- the base GitHub actually merged the
-      # PR onto -- not the base-branch tip at the time this step runs. The
-      # tip moves while a run is in flight: when a PR that *fixes* an entry
-      # merges in that window, the tested tree still holds the old version
-      # of the entry, the tip does not, and every ratchet blames the
-      # in-flight PR for findings in files it never touched (one PR merging
-      # turned several others red on 2026-11-27). On push the commit under
-      # test is the tip itself, so the tip is still what is fetched.
+      # The baseline is the first parent of the commit under test, not the
+      # base-branch tip at the time this step runs. For pull_request and
+      # merge_group builds that parent is the base GitHub actually merged the
+      # PR onto; for push builds it is main just before the pushed commit. The
+      # tip moves while a run is queued or in flight: when a PR that *fixes*
+      # an entry merges in that window, the tested tree still holds the old
+      # version of the entry, the tip does not, and every ratchet reports the
+      # old version as new (one PR merging turned several others red on
+      # 2026-11-27). Push builds are not exempt: a queued or re-run build
+      # tests its original commit after main has moved on, which turned main
+      # red on 2026-12-23.
       - name: Fetch base branch for snippet ratchet
         continue-on-error: true
         env:
           BASE_REF: ${{ github.event.pull_request.base.ref || 'main' }}
-          EVENT_NAME: ${{ github.event_name }}
         run: |
-          base_sha=""
-          if [ "$EVENT_NAME" = pull_request ] || [ "$EVENT_NAME" = merge_group ]; then
-            # A depth-1 checkout keeps the commit object, parents included,
-            # even though the parent commits themselves are not fetched.
-            base_sha=$(git cat-file -p HEAD | awk '/^parent /{print $2; exit}')
-          fi
+          # A depth-1 checkout keeps the commit object, parents included,
+          # even though the parent commits themselves are not fetched.
+          base_sha=$(git cat-file -p HEAD | awk '/^parent /{print $2; exit}')
           # A merge-queue parent can be an earlier queue entry whose ref is
           # already gone; if that SHA cannot be fetched, use the tip as before.
           if [ -n "$base_sha" ] && git fetch --no-tags --force --depth=1 origin "$base_sha:refs/remotes/origin/$BASE_REF"; then
@@ -147,6 +145,7 @@ jobs:
               - 'src/**'
               - 'scripts/auto_merge_ready_prs.py'
               - 'scripts/pr_shepherd_policy.py'
+              - 'scripts/safety_flag.py'
               - 'scripts/expire_pr_assignments.py'
               - 'scripts/generated_cache_merge.py'
               - 'scripts/repair_generated_cache_conflicts.py'
@@ -554,13 +553,15 @@ jobs:
       # it is offline and whole-repo; a path-gated or network-bound check
       # belongs in its own step.
       #
-      # The timeout is ~4x the measured run (5.8 min locally with all 22). The
-      # output is buffered, so without one a hung gate (an OAK download, say)
-      # would show nothing until the job's 6-hour default and hold its queue
-      # slot all that time. The runner prints `finished: <gate>` as each gate
-      # ends, so a timed-out log still says which gates never finished.
+      # The timeout is about twice a normal run on GitHub's runners. Across 240
+      # builds on 2026-12-24 this step took a median of 14 min, and a 20 min
+      # limit cut off 23 of them with no gate failed. The output is buffered, so
+      # without a timeout a hung gate (an OAK download, say) would show nothing
+      # until the job's 6-hour default and hold its queue slot all that time.
+      # The runner prints `finished: <gate>` as each gate ends, so a timed-out
+      # log still says which gates never finished.
       - name: Run whole-repo gates
-        timeout-minutes: 20
+        timeout-minutes: 30
         env:
           BASE_REF: ${{ github.event.pull_request.base.ref || 'main' }}
         run: |
@@ -765,6 +766,13 @@ jobs:
           # change none of their curators made. Offline, seconds, one walk.
           Check delivery systems are consistent :: uv run python scripts/check_delivery_system.py
 
+          # Ungated and whole-KB because the links it reads live only in kb/, and a
+          # content-only PR skips the pytest lane. Gates on one class: a NO_EFFECT or
+          # EXACERBATES treatment link with no evidence of its own (none exist, so no
+          # baseline). Links whose prose or evidence denies their typed effect are
+          # counted here and never fail (#10048, #10151). Offline, one walk.
+          Check treatment effects agree with their links :: uv run python scripts/check_treatment_effects.py
+
           # `animal_models[].model_mappings` name MGI genotypes, ZFIN fish and RGD
           # strains, which no OAK adapter serves, so `validate-terms` passes any
           # label there. And MGI/RGD gene and genotype IDs share one namespace, so
@@ -772,6 +780,11 @@ jobs:
           # record's type and label from cache/mod_models/genotypes.csv (#15395).
           # Ungated because the PRs that add a mapping touch only kb/. Offline.
           Check animal model MOD mappings :: uv run python scripts/check_model_mappings.py
+
+          # animal_models[].allele_terms / repository_stocks: allele record type and
+          # label from cache/mod_models/alleles.csv, stocks from
+          # cache/mod_models/repository_stocks.csv (IMSR). Ungated, offline.
+          Check animal model alleles and stocks :: uv run python scripts/check_model_alleles.py
 
           # Ungated and whole-KB on purpose, and for a sharper reason than the
           # checks around it: the entity-ref rules ARE covered by pytest
@@ -824,6 +837,30 @@ jobs:
           # backlog is grandfathered in tests/causal_target_baseline.txt, so this
           # gates new breakage only.
           Check pathograph targets resolve :: uv run python scripts/check_causal_targets.py
+
+          # Every `pathophysiology[].downstream[]` entry (a CausalEdge) must
+          # carry at least one edge-level `evidence` item, not just the parent
+          # node-level claim (dismech#21833). A corpus scan found 49.8% of
+          # 80,575 downstream edges cited nothing, across 3,246 entries --
+          # and the share is rising in newer entries, the opposite of what a
+          # maturing KB should look like.
+          #
+          # Not a schema constraint, deliberately: LinkML could express "at
+          # least one" with `minimum_cardinality: 1` scoped to
+          # `CausalEdge.evidence` alone (see `between_genes` for the precedent
+          # of a cardinality override scoped to one class, without touching
+          # `evidence` on any other class that reuses the slot by name), but
+          # `linkml-validate` has no notion of a grandfathered record. Adding
+          # it would fail `just validate` on most existing disorder files
+          # (half of all edges, across 3,246 entries) and `just qc`'s
+          # whole-KB schema pass on every PR regardless of what it touches.
+          # So the hard rule lives here instead, in the same shape as the
+          # target-resolution check right above: the pre-existing backlog is
+          # grandfathered in tests/causal_edge_evidence_baseline.txt
+          # (shrink-only via `just update-causal-edge-evidence-baseline`),
+          # and this gates new breakage only -- a brand-new edge, or a
+          # brand-new disorder file, gets no grandfathering at all.
+          Check pathograph downstream edges have evidence :: uv run python scripts/check_causal_edge_evidence.py
 
           # Ungated and whole-KB for the same reason as the target check above.
           # Two rows sharing a `name` become one pathograph node and every row
@@ -1037,7 +1074,7 @@ jobs:
 
       - name: Set up Node.js
         if: github.event_name == 'merge_group' || steps.changes.outputs.app == 'true' || steps.changes.outputs.extension == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '20'
 
