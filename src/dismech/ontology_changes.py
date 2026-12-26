@@ -12,7 +12,7 @@ import json
 import re
 import sys
 from datetime import date, datetime
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 from urllib.parse import quote
 
@@ -536,6 +536,152 @@ def load_registry(root: Path | None = None) -> tuple[list[dict], list[str]]:
     return records, errors
 
 
+KB_DIR = "kb"
+KB_REF_KEY = "ontology_change"
+APPROXIMATE_PREDICATES = {
+    "skos:broadMatch",
+    "skos:narrowMatch",
+    "skos:closeMatch",
+    "skos:relatedMatch",
+}
+
+
+def _walk_refs(node, locator):
+    if isinstance(node, dict):
+        if KB_REF_KEY in node and isinstance(node[KB_REF_KEY], str):
+            yield locator, node
+        for key, value in node.items():
+            yield from _walk_refs(value, f"{locator}.{key}" if locator else key)
+    elif isinstance(node, list):
+        for index, item in enumerate(node):
+            yield from _walk_refs(item, f"{locator}[{index}]")
+
+
+@cache
+def registry_record(record_id: str) -> dict | None:
+    """Read one registry record by id for display, or None if it is absent.
+
+    Unvalidated on purpose: rendering a page must not fail on a registry error,
+    which `validate` reports.
+    """
+    path = repo_root() / REGISTRY / f"{record_id}.yaml"
+    try:
+        record = safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, yaml.YAMLError):
+        return None
+    return record if isinstance(record, dict) else None
+
+
+def kb_references(root: Path | None = None) -> list[dict]:
+    """Every object under kb/ that names a registry record in ``ontology_change``.
+
+    Only files whose text contains the key are parsed, so a whole-KB pass costs
+    a read of each file rather than a parse.
+    """
+    root = root if root is not None else repo_root()
+    refs = []
+    for path in sorted((root / KB_DIR).rglob("*.yaml")):
+        text = path.read_text(encoding="utf-8")
+        if f"{KB_REF_KEY}:" not in text:
+            continue
+        relpath = path.relative_to(root).as_posix()
+        for locator, node in _walk_refs(safe_load(text), ""):
+            term = node.get("term") if isinstance(node.get("term"), dict) else {}
+            refs.append(
+                {
+                    "path": relpath,
+                    "locator": locator,
+                    "ontology_change": node[KB_REF_KEY],
+                    "preferred_term": node.get("preferred_term"),
+                    "term_id": term.get("id"),
+                    "term_label": term.get("label"),
+                    "mapping_predicate": node.get("mapping_predicate"),
+                }
+            )
+    return refs
+
+
+def validate_kb_references(records: list[dict], refs: list[dict]) -> list[str]:
+    """Check each KB pointer against the registry record it names.
+
+    The link must resolve and be mirrored by the record's affected_records. A
+    binding waiting on a new term must say how the term it holds meanwhile
+    relates to its claim, and once adoption is COMPLETE it must hold the term
+    the ontology minted.
+    """
+    by_id = {r["id"]: r for r in records}
+    errors = []
+    for ref in refs:
+        where = f"{ref['path']}: {ref['locator']}"
+        record = by_id.get(ref["ontology_change"])
+        if record is None:
+            errors.append(f"{where}: unknown ontology_change {ref['ontology_change']}")
+            continue
+        if ref["path"] not in record.get("affected_records", []):
+            errors.append(
+                f"{where}: {record['id']} does not list {ref['path']} in affected_records"
+            )
+        if record["change_type"] != "NODE_CREATION" or not ref["term_id"]:
+            continue
+        minted = record.get("minted_term", {}).get("id")
+        if record.get("adoption_status") == "COMPLETE":
+            if ref["term_id"] != minted:
+                errors.append(
+                    f"{where}: {record['id']} is adopted; bind {minted} instead of {ref['term_id']}"
+                )
+        elif ref["term_id"] != minted and (
+            ref["mapping_predicate"] not in APPROXIMATE_PREDICATES
+        ):
+            errors.append(
+                f"{where}: a binding waiting on {record['id']} must set mapping_predicate "
+                f"(usually skos:broadMatch) to say how {ref['term_id']} relates to the claim"
+            )
+    return errors
+
+
+BINDING_COLUMNS = (
+    "ontology_change",
+    "change_type",
+    "ontology",
+    "request_status",
+    "adoption_status",
+    "requested",
+    "path",
+    "locator",
+    "preferred_term",
+    "term_id",
+    "term_label",
+    "mapping_predicate",
+    "minted_term",
+)
+
+
+def binding_rows(records: list[dict], refs: list[dict]) -> list[dict]:
+    """One row per KB pointer, joined to the request it waits on."""
+    by_id = {r["id"]: r for r in records}
+    rows = []
+    for ref in refs:
+        record = by_id.get(ref["ontology_change"], {})
+        rows.append(
+            {
+                "ontology_change": ref["ontology_change"],
+                "change_type": record.get("change_type", ""),
+                "ontology": record.get("ontology", ""),
+                "request_status": record.get("request_status", ""),
+                "adoption_status": record.get("adoption_status", ""),
+                "requested": record.get("new_value", ""),
+                "path": ref["path"],
+                "locator": ref["locator"],
+                "preferred_term": ref["preferred_term"] or "",
+                "term_id": ref["term_id"] or "",
+                "term_label": ref["term_label"] or "",
+                "mapping_predicate": ref["mapping_predicate"] or "",
+                "minted_term": record.get("minted_term", {}).get("id", ""),
+            }
+        )
+    return rows
+
+
 def render_request(record: dict) -> str:
     """Render all proposal fields for review, with no publishing side effects."""
     return (
@@ -624,6 +770,17 @@ def main(argv=None) -> int:
     listing.add_argument("--request-status")
     listing.add_argument("--affected-record")
     listing.add_argument("--change-set", help="Select the members of a change set")
+    listing.add_argument(
+        "--change-type", help="e.g. NODE_CREATION for new-term requests"
+    )
+    bindings = sub.add_parser(
+        "bindings",
+        help="List the kb/ bindings and mappings that point at a registry record",
+    )
+    bindings.add_argument("--ontology")
+    bindings.add_argument("--request-status")
+    bindings.add_argument("--change-type")
+    bindings.add_argument("--format", choices=["tsv", "json"], default="tsv")
     sub.add_parser("list-change-sets")
     sub.add_parser(
         "refresh-change-set-views",
@@ -635,6 +792,10 @@ def main(argv=None) -> int:
     records, change_sets, errors = load_registry_bundle(
         args.root, refresh_views=args.command == "refresh-change-set-views"
     )
+    refs = []
+    if not errors and args.command in {"validate", "bindings"}:
+        refs = kb_references(args.root)
+        errors = validate_kb_references(records, refs)
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
@@ -675,8 +836,25 @@ def main(argv=None) -> int:
         print(f"Updated {updated} change-set view(s)")
     elif args.command == "validate":
         print(
-            f"Validated {len(records)} ontology change proposal(s) and {len(change_sets)} change set(s)"
+            f"Validated {len(records)} ontology change proposal(s), {len(change_sets)} change set(s) "
+            f"and {len(refs)} kb/ reference(s) to them"
         )
+    elif args.command == "bindings":
+        rows = [
+            row
+            for row in binding_rows(records, refs)
+            if (not args.ontology or row["ontology"] == args.ontology)
+            and (
+                not args.request_status or row["request_status"] == args.request_status
+            )
+            and (not args.change_type or row["change_type"] == args.change_type)
+        ]
+        if args.format == "json":
+            print(json.dumps(rows, indent=2))
+        else:
+            print("\t".join(BINDING_COLUMNS))
+            for row in rows:
+                print("\t".join(str(row[c]) for c in BINDING_COLUMNS))
     elif args.command == "list-change-sets":
         print(json.dumps(change_sets, indent=2, default=_json_default))
     elif args.command == "list":
@@ -702,6 +880,7 @@ def main(argv=None) -> int:
                 not args.affected_record
                 or args.affected_record in r.get("affected_records", [])
             )
+            and (not args.change_type or r["change_type"] == args.change_type)
         ]
         print(json.dumps(selected, indent=2, default=_json_default))
     else:

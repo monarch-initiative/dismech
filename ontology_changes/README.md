@@ -347,6 +347,51 @@ The first two records are filed Cell Ontology requests for
 subclasses of ionocyte (CL:0005006), the parent of pulmonary ionocyte
 (CL:0017000).
 
+## Pointing a KB binding at a request (`ontology_change`)
+
+An entry that has to make do with an imperfect term while a request is
+pending says so in two structured slots on the descriptor (or on a
+`TermMapping` row), not in its `description` or `notes`:
+
+```yaml
+  phenotype_term:
+    preferred_term: Rib hump
+    term:
+      id: HP:0001555
+      label: Asymmetry of the thorax
+    mapping_predicate: skos:broadMatch     # the bound term is broader than the claim
+    ontology_change: hp-new-term-rib-hump  # ontology_changes/hp-new-term-rib-hump.yaml
+```
+
+- `mapping_predicate` reads with the descriptor as subject and the bound term
+  as object, the same direction a `TermMapping` uses, so `skos:broadMatch`
+  means the term is broader than what `preferred_term` names. It is optional,
+  absent means exact, and only `broadMatch`, `narrowMatch`, `closeMatch` and
+  `relatedMatch` are allowed on a descriptor.
+- `ontology_change` names the registry record. Everything about the request
+  (the searches, the proposed parent, the filing status, the upstream ticket)
+  lives in the record, so the entry stays written for a biologist and one
+  record can serve every entry with the same gap.
+
+`just validate-ontology-changes` checks the link in both directions: the
+record must exist and list the entry in `affected_records`, and a binding
+waiting on a `NODE_CREATION` must carry one of those predicates. Once a
+record's `adoption_status` is `COMPLETE`, every binding pointing at it must
+hold the `minted_term`. A record may list an entry that has no binding
+pointing at it (an entry that would use the term but has not bound anything
+in the meantime).
+
+```bash
+just ontology-changes bindings                           # every KB pointer, TSV
+just ontology-changes bindings --ontology HP --request-status NOT_FILED
+just ontology-changes list --change-type NODE_CREATION   # the requests themselves
+```
+
+This replaces free-text `term_gap` for new bindings; existing `term_gap`
+values stay valid until they are migrated. The worked example is the Rib Hump
+phenotype of `Adolescent_Idiopathic_Scoliosis`
+([request](hp-new-term-rib-hump.yaml)).
+
 ## Two independent lifecycles
 
 `SELF_PROPOSED` requires curator confidence and `request_status`:
