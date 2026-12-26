@@ -2,8 +2,11 @@
 
 *Analysis of `kb/` at commit `cec60c685` (2026-12-05). `scripts/module_candidate_scan.py`
 regenerates the counts from the candidate definitions in
-`docs/reports/data/mechanism-module-candidates-2026-12-05.tsv`. The first recommended
-module has since been created; its section below says what was built and linked.*
+`docs/reports/data/mechanism-module-candidates-2026-12-05.tsv`. Five modules have since
+been created: the first four recommended below, and the fetal movement module that came
+out of the phenotype factor comparison. [Modules created](#modules-created) gives the
+totals, and each module's own section says what was built and linked. The counts in the
+candidate tables are those of the analysed commit.*
 
 ## Summary
 
@@ -20,16 +23,17 @@ recurrence, and then six more. None of the first 24 turned out to be covered by 
 existing module, and none survived as first drafted: 17 were narrowed and 7 were split
 into sibling modules, usually by direction of effect. That gave 31 proposed modules.
 Sixteen are recommended for creation; they are listed below in suggested order, with the
-first four having both the cleanest chains and no open scope question. The six reviewed
-later gave five more narrowed proposals and one candidate that an existing module
-already covers ([Six further candidates](#six-further-candidates)).
+first four having both the cleanest chains and no open scope question. Those four have
+been created ([Modules created](#modules-created)). The six reviewed later gave five
+more narrowed proposals and one candidate that an existing module already covers
+([Six further candidates](#six-further-candidates)).
 
 | # | Proposed module | Key conformance target | Entries matching the draft scope | Reviewed sample: entries with a true instance / entries read | Estimated conformers |
 |---:|---|---|---:|---:|---:|
 | 1 | `megakaryocyte_proplatelet_formation_failure` (created) | Impaired proplatelet formation and platelet release | 52 | 30 / 38 | ~30 |
-| 2 | `mtdna_maintenance_defect` | mtDNA depletion or multiple mtDNA deletions | 45 | 32 / 44 | ~30 |
-| 3 | `thymocyte_developmental_arrest_t_cell_deficiency` | Arrest of thymocyte development | 97 | 26 / 37 | ~35 |
-| 4 | `regulatory_t_cell_suppression_failure` | Loss of regulatory T cell suppressive function | 115 | 32 / 48 | ~35 |
+| 2 | `mtdna_maintenance_defect` (created) | mtDNA depletion or multiple mtDNA deletions | 45 | 32 / 44 | ~30 |
+| 3 | `thymocyte_developmental_arrest` (created) | Arrest of thymocyte development | 97 | 26 / 37 | ~35 |
+| 4 | `regulatory_t_cell_suppression_failure` (created) | Loss of regulatory T cell suppressive function | 115 | 32 / 48 | ~35 |
 | 5 | `unresolved_er_stress_secretory_cell_failure` | Unresolved PERK-eIF2alpha-ATF4-CHOP signaling | 182 | 32 / 44 | ~80 |
 | 6 | `mitochondrial_fusion_fission_imbalance` | Altered mitochondrial fusion-fission balance | 59 | 37 / 50 | ~30 |
 | 7 | `procoagulant_factor_deficiency_clot_failure` | Insufficient thrombin generation and fibrin clot | 124 | 15 / 36 | ~30 |
@@ -58,9 +62,10 @@ reviewed](#candidates-not-yet-reviewed)).
 The repository's phenotype factor model, which looks for missing modules from phenotype
 co-occurrence, was run as an independent check. Eleven of its 20 factors line up with a
 candidate here, and reading the factors against the nodes pointed to two mechanisms the
-scan had not scoped: reduced fetal movement leading to congenital contractures, which 18
+scan had not scoped: reduced fetal movement leading to congenital contractures, which 17
 entries state as a step, and deficient fetal androgen action, which 12 entries state.
-Neither has a module, and both hold up when their nodes are read ([Comparison with the
+Both hold up when their nodes are read. The first now has a module,
+`fetal_akinesia_deformation_sequence`; the second has none ([Comparison with the
 phenotype factor model](#comparison-with-the-phenotype-factor-model)).
 
 ## How to read the counts
@@ -86,13 +91,14 @@ same verdict and near-identical counts.
 **Estimated conformers** extrapolates the sample to the full matching set and is the
 least reliable column. Treat it as an order of magnitude.
 
-Four checks were applied to every proposal afterwards. All 354 example conformer nodes
-named in this report exist under that name in the cited entry. 341 of them carry no
-`conforms_to` today; the 13 that do are marked in the [example
-list](#appendix-example-conformer-nodes). The names of all pathophysiology nodes in the
-245 modules were searched for each proposal's key terms, and the hits are reported in the
-sections below. Open issue and pull-request titles were searched on 2026-12-05, and none
-proposes any of the 56 candidates ([Related open work](#related-open-work)).
+Four checks were applied to every proposal afterwards. All 402 example conformer nodes
+named in this report exist under that name in the cited entry. On 2026-12-26, with the
+links described under [Modules created](#modules-created) in place, 61 of them carry a
+`conforms_to` and are marked in the [example list](#appendix-example-conformer-nodes);
+the other 341 carry none. The names of all pathophysiology nodes in the 245 modules were
+searched for each proposal's key terms, and the hits are reported in the sections below.
+Open issue and pull-request titles were searched on 2026-12-05, and none proposes any of
+the 56 candidates ([Related open work](#related-open-work)).
 
 The bar applied to each candidate: one conserved mechanism that reduces to a short
 causal chain with a single rate-limiting step for conformers to anchor on; at least five
@@ -101,6 +107,117 @@ single-gene lesion, a generic outcome label, or a union of unrelated mechanisms 
 happen to share a gene family or a phenotype. Where a candidate held both a gain and a
 loss of the same pathway, it was split, because the two directions have different
 consequences and a conformer must be able to say which one it is.
+
+## Modules created
+
+Five modules have been built from this analysis: the first four recommended below, and
+the fetal movement module that came out of the phenotype factor comparison. Each has a
+"Created" note in its own section, with the chain as built and the scope decisions
+recorded in the module's notes. The totals are here.
+
+| Module | Nodes | Quotations (references) | Treatments | Linked nodes | Linked entries |
+|---|---:|---:|---:|---:|---:|
+| `megakaryocyte_proplatelet_formation_failure` | 6 | 27 (17) | 1 | 54 | 37 |
+| `mtdna_maintenance_defect` | 6 | 53 (30) | 3 | 99 | 39 |
+| `thymocyte_developmental_arrest` | 8 | 70 (43) | 2 | 129 | 40 |
+| `regulatory_t_cell_suppression_failure` | 6 | 36 (21) | 3 | 58 | 25 |
+| `fetal_akinesia_deformation_sequence` | 8 | 52 (33) | 1 | 62 | 27 |
+
+In all, 402 nodes in 165 entries now conform to one of the five. Three entries conform
+to two of them, the thymocyte and the regulatory T cell modules:
+`Combined_Immunodeficiency_Due_To_CD3gamma_Deficiency`, `LCK_Deficiency` and
+`Omenn_Syndrome`.
+
+### How the links were made
+
+A link adds `conforms_to` to a disorder node and changes nothing else in the entry. The
+nodes read for each module were those matching its candidate definition, together with
+nodes found by further sweeps: entries whose causal genes are among the module's, and
+entries whose text mentions a step of the chain, taken with the nodes upstream and
+downstream of the match. That is why the sections below report more nodes read than the
+draft scope matched. An AI model read each node with its description, bound terms,
+evidence and neighbouring nodes, and proposed links. A second model then read each
+proposal again in its entry and rejected it unless the node itself asserts the module
+step. The first 34 megakaryocyte links were made before that second reading was used,
+and were read once. No reading went back to the cited literature. A node that is an
+instance was linked whether or not it binds the module node's GO term, and a node that
+already conformed to another module kept that reference and gained the new one.
+
+The modules differ on one point, which the KB has no rule for. The megakaryocyte,
+thymocyte and regulatory T cell modules were linked wherever a node states the step, so
+an entry that spreads a lesion over a gene node, a protein node and a signalling node
+may have all three at one module node. The notes of `mtdna_maintenance_defect` ask for
+one anchor per step, on the last node of the step, and the fetal movement module's
+trigger was linked the same way. Neither practice is new. On `main` at commit
+`31aaa706d` (2026-12-23), a later tree than the one analysed above and without any of
+these links, 124 of the 2,091 entries with a `conforms_to` linked several nodes to one
+module node.
+
+### What the conformance report shows
+
+`just check-conformance-content` compares each linked node with its module node.
+
+| Module | Links | Share a GO term with the module node | Bind none of the module node's GO terms | Module node binds no GO term | No cell type where the module binds one |
+|---|---:|---:|---:|---:|---:|
+| `megakaryocyte_proplatelet_formation_failure` | 55 | 40 | 4 | 11 | 1 |
+| `mtdna_maintenance_defect` | 99 | 47 | 38 | 14 | 0 |
+| `thymocyte_developmental_arrest` | 129 | 50 | 39 | 40 | 59 |
+| `regulatory_t_cell_suppression_failure` | 58 | 15 | 34 | 9 | 9 |
+| `fetal_akinesia_deformation_sequence` | 62 | 4 | 26 | 32 | 9 |
+
+The megakaryocyte module has 55 links on 54 nodes, because one node is linked at two
+module nodes.
+
+The links in the "Module node binds no GO term" column are that way by design. Five of
+the six trigger nodes bind no GO process, because each disorder binds the molecular
+function of its own lesion; the exception is the dNTP pool trigger of the mtDNA module.
+A few later nodes of the chains bind no GO process either.
+
+The "Bind none of the module node's GO terms" column is a list of leads for term
+curation in the entries, and does not put the links in doubt. In 70 of its 141 links the
+disorder node binds no GO process or function at all. In others it binds a more specific
+term than the module does. At the key target of the mtDNA module, 14 nodes bind
+`GO:0006264` *mitochondrial DNA replication* and not its parent `GO:0032042`
+*mitochondrial DNA metabolic process*, which the module binds. On a node that reports
+depletion and makes no claim about replication, the parent term is the more accurate
+binding.
+
+The fetal movement module shares a term with 4 of its 62 links, because the entries'
+fetal movement nodes almost never bind a GO process. The module binds `GO:0050881`
+*musculoskeletal movement* at the key target and `GO:0003009` *skeletal muscle
+contraction* at the node before it. The 19 nodes linked at the key target, and 6 of the
+10 linked at the node before it, are the place to add them.
+
+Of the 59 thymocyte links with no cell type, 36 are lesion nodes that state a gene
+defect and 12 are infection-susceptibility nodes.
+
+### Leads for curators
+
+Reading the entries for linking turned up points in the entries themselves. None was
+checked against the literature, and none was changed.
+
+| Entry | Observation |
+|---|---|
+| `Congenital_Amegakaryocytic_Thrombocytopenia_2` | Three nodes (thrombopoietin loss, deficient supply, loss of MPL signalling) state one step of the megakaryocyte chain. |
+| `ARPC1B_Deficiency` | No node describes the megakaryocyte cytoskeleton itself. "Megakaryocyte and Platelet Cytoskeletal Failure" reports reduced proplatelet formation and is linked at the key target; the actin lesion node, "Defective Branched Actin Nucleation", binds no cell type. |
+| `Early-onset_Combined_Immunodeficiency_With_Low_Ig_Due_To_Dominant_Negative_IKAROS_Mutation` | The T-cell arrest node's only edge goes to "Increased naive T cells". |
+| `Gastrointestinal_Defects_And_Immunodeficiency_Syndrome_1` | "Defective Thymopoiesis" has no upstream edge from the TTC7A lesion node. |
+| `Ataxia_Telangiectasia` | The receptor gene rearrangement defect is mentioned only inside broader nodes, and no node states a thymic or thymic-output step. |
+| `Evans_Syndrome` | Lists CTLA4 and LRBA as causal genes and has no node for the regulatory T cell or CTLA-4 route. |
+| `IKZF2-related_Combined_Immunodeficiency` | The regulatory T cell dysfunction node has no edge to the entry's effector T cell activation node. |
+| `Lethal_Congenital_Contracture_Syndrome`, `Congenital_Hypomyelinating_Neuropathy`, `SCN4A-Related_Myopathy_Autosomal_Recessive`, `ACTA1-Related_Nemaline_Myopathy`, `Centronuclear_Myopathy` | Reduced fetal movement is stated only on an edge or as a phenotype. A node for the step would conform at the key target of the fetal movement module. |
+| `Camptodactyly` | The "Fetal Akinesia" node calls reduced fetal movement "the fundamental pathomechanism across arthrogryposis types" and cites no evidence, on the node or on its edge. |
+| `Autosomal_Recessive_Multiple_Pterygium_Syndrome` | The fetal hypokinesia node has a causal edge to oligohydramnios. Its only evidence is a case report that lists the two findings together, and in the module's chain reduced movement leads to polyhydramnios, through impaired swallowing. |
+| `DPAGT1-Congenital_Disorder_of_Glycosylation` | No edge runs from the neuromuscular transmission node to the fetal akinesia node. |
+| `Mitochondrial_DNA_Depletion_Syndrome_6_Hepatocerebral_Type` | "Combined Respiratory Chain Deficiency" names no complex and no assay. With the measurement quoted it would conform at `mtdna_maintenance_defect#Tissue-Specific Combined Respiratory Chain Deficiency` and at `primary_oxphos_deficiency#OXPHOS Complex Deficiency`. |
+| `Mitochondrial_Neurogastrointestinal_Encephalomyopathy`, `Progressive_External_Ophthalmoplegia_With_Mitochondrial_DNA_Deletions_Autosomal_Recessive_4` | The respiratory chain node names no complex; in the first, cytochrome c oxidase deficiency appears only in edge text, and the second says the deficiency is inferred. |
+| `Sengers_syndrome` | The respiratory chain node reports complexes I and V in fibroblasts, while the edge into it from the depletion node says I, III and IV. |
+| `Combined_Oxidative_Phosphorylation_Defect_Type_37` | The depletion node binds *mitochondrial DNA replication* as decreased and gives no evidence about replication. |
+| `Perrault_Syndrome`, `Sensory_Ataxic_Neuropathy_Dysarthria_Ophthalmoparesis` | One node bundles the lesion, impaired replication and the mtDNA finding. Split, each part could conform at its own step. |
+| `Mitochondrial_DNA_Depletion_Syndrome_7` | One node bundles the Twinkle lesion and impaired replication; depletion has its own node. |
+| `Chronic_Intestinal_Pseudoobstruction` | One node bundles the thymidine phosphorylase lesion, the dNTP pool imbalance and the mtDNA deletions. |
+| `Hereditary_Spastic_Paraplegia_7` | Multiple mtDNA deletions are stated in two nodes in sequence, the mitochondrial dysfunction node and the muscle node. |
+| `Autosomal_Dominant_Progressive_External_Ophthalmoplegia` | One sentence of PMID:19664747 is graded `HUMAN_CLINICAL` in the entry and `OTHER` with `quote_role: BACKGROUND` in the module. It is the abstract's opening summary of what defects in these proteins "probably" lead to, and reports no observation, so the entry's grading is the one to check. |
 
 ## Recommended new modules
 
@@ -134,33 +251,33 @@ enough.
 this module. The chain above became six nodes. The two trigger classes are kept apart as
 parallel nodes, `Defective Megakaryocyte Maturation` and `Disorganized Megakaryocyte
 Cytoskeleton`, which both lead to the key target, and bleeding from thrombocytopenia is
-its own final node. Every node cites evidence; the module carries 26 quotations across
-its nodes, edges and one treatment entry, which records the thrombopoietin receptor
-agonists. Accelerated platelet clearance, the third route named in the note above, stays
-out: the module's notes list thrombocytopenia from accelerated clearance, such as
-hypersplenism and the clearance of hyposialylated platelets, among the mechanisms that
-must not conform.
+its own final node. Every node cites evidence; the module carries 27 quotations from 17
+references across its nodes, edges and one treatment entry, which records the
+thrombopoietin receptor agonists. Accelerated platelet clearance, the third route named
+in the note above, stays out: the module's notes list thrombocytopenia from accelerated
+clearance, such as hypersplenism and the clearance of hyposialylated platelets, among
+the mechanisms that must not conform.
 
-Thirty-four nodes in 27 entries are linked to the module: 11 to the maturation node, 5
-to the cytoskeleton node and 19 to the key target, with one Bernard-Soulier syndrome
-node linked to two. Each was read against the module node before it was linked. Three
-further entries carry megakaryocyte nodes that are instances but bind no GO process, and
-were left for a curator to complete first:
-`SLC35A1-Congenital_Disorder_of_Glycosylation`, `Sitosterolemia` and
-`ARPC1B_Deficiency`. Nodes that assert the opposite direction or a different mechanism
-were not linked, among them those of `Essential_Thrombocythemia`,
-`Primary_Myelofibrosis` and `THPO-Related_Thrombocythemia`.
-
-Two entries that reached `main` after the commit analysed here also fit and are not
-linked yet. `IKZF5-Related_Thrombocytopenia` and `GALE-Related_Syndromic_Thrombocytopenia`
-each have an `Impaired Proplatelet Formation` node that binds `GO:0030220` *platelet
-formation* as decreased in megakaryocytes.
+Fifty-four nodes in 37 entries are linked to the module: 8 to the trigger node, 15 to
+the maturation node, 5 to the cytoskeleton node, 24 to the key target and 3 to the
+reduced-platelet-output node, with one Bernard-Soulier syndrome node linked to two. The
+linked entries include three whose megakaryocyte nodes bind no GO process
+(`SLC35A1-Congenital_Disorder_of_Glycosylation`, `Sitosterolemia`, `ARPC1B_Deficiency`)
+and two that reached `main` after the commit analysed here
+(`IKZF5-Related_Thrombocytopenia`, `GALE-Related_Syndromic_Thrombocytopenia`). Nodes
+that assert the opposite direction or a different mechanism were not linked, among them
+those of `Essential_Thrombocythemia`, `Primary_Myelofibrosis` and
+`THPO-Related_Thrombocythemia`.
 
 One scope question is open. The `Impaired Megakaryopoiesis` node of
 `Immune_Thrombocytopenia` describes autoantibodies and cytotoxic T cells impairing
-megakaryocyte maturation and proplatelet formation. That fits the key target, but the
-trigger is acquired and the module is written for inherited lesions, so the node was
-left unlinked.
+megakaryocyte maturation and platelet production, which fits the key target. The
+`Suppression of Fetal Megakaryopoiesis` node of
+`Fetomaternal_Alloimmune_Thrombocytopenia_1` describes maternal antibodies killing early
+megakaryocytes and their progenitors while the survivors mature normally, which is
+reduced platelet production by another route. In both the trigger is acquired and
+immune, and the module is written for inherited lesions of the megakaryocyte, so both
+were left unlinked. Admitting them would need an acquired trigger class in the module.
 
 ### 2. Mitochondrial DNA maintenance defect
 
@@ -189,6 +306,48 @@ The respiratory chain deficiency at the end of the chain hands off to
 progressive external ophthalmoplegia series, the mtDNA depletion syndromes, the OPA1
 phenotypes), but the distinct genes still number well over five.
 
+**Created.** `kb/modules/mtdna_maintenance_defect.yaml` holds this module. It has six
+nodes. Two parallel trigger nodes, `mtDNA Replisome Defect or Inhibition` and
+`Mitochondrial dNTP Pool Insufficiency or Imbalance`, lead to
+`Stalled or Error-Prone mtDNA Replication` and then to the key target,
+`mtDNA Depletion or Multiple mtDNA Deletions`.
+`Clonal Expansion of Deleted mtDNA Above the Biochemical Threshold` and
+`Tissue-Specific Combined Respiratory Chain Deficiency` follow. The module carries 53
+quotations from 30 references and three treatments, all on the nucleotide-supply arm:
+deoxynucleoside substrate therapy in thymidine kinase 2 deficiency, and haematopoietic
+stem cell or liver transplantation in thymidine phosphorylase deficiency. It is tagged
+for toxicology as well as metabolism, because a nucleoside analogue runs the same chain
+from an acquired trigger and the module cites that evidence (fialuridine, zidovudine).
+
+The notes narrow the scope proposed above in one respect. Mitochondrial fusion and other
+homeostasis genes (OPA1, MFN2, MSTO1, FBXL4, SPG7, CHCHD10, C1QBP, MICOS13, AGK) are a
+boundary class: their depletion or deletion node conforms at the key target, and their
+upstream nodes conform nowhere unless the entry has its own evidence that replication is
+impaired. The proposal above lists the OPA1 phenotypes among the conformers without that
+distinction.
+
+The notes also set how the module shares nodes with `primary_oxphos_deficiency`. A
+depletion or deletion node carries this module's key target and that module's mtDNA
+trigger, and a respiratory chain node carries this module's terminal node and that
+module's `OXPHOS Complex Deficiency` node. There are limits. A single large-scale
+deletion (Kearns-Sayre and Pearson syndromes) keeps the `primary_oxphos_deficiency`
+anchor alone. A depletion node takes the anchor here alone when its entry reports no
+respiratory chain complex deficiency, which is that module's own rule for admission, or
+when the entry does not place the depletion on the route to its complex deficiency.
+
+Ninety-nine nodes in 39 entries are linked: 12 at the replisome trigger, 16 at the dNTP
+pool trigger, 10 at stalled replication, 39 at the key target, 2 at clonal expansion and
+20 at the terminal node. They come from 457 nodes read in 68 entries; the second reading
+rejected 9 proposed links and moved 2 to another module node. Of the 59 nodes linked at
+the key target or the terminal node, 35 already carried the `primary_oxphos_deficiency`
+anchor and 19 gained it, each checked against that module's rules. Five depletion nodes
+were left with this module's anchor alone. Four are in entries that report no complex
+deficiency: `MSTO1-Related_Mitochondrial_Myopathy`, `GABA_Aminotransaminase_Deficiency`,
+`Optic_Atrophy_13_With_Retinal_And_Foveal_Abnormalities` and
+`Chronic_Intestinal_Pseudoobstruction`. The fifth,
+`Combined_Oxidative_Phosphorylation_Defect_Type_37`, reports one, but its depletion node
+has no edge to it.
+
 ### 3. Thymocyte developmental arrest and T-cell deficiency
 
 The draft scope matches 146 nodes in 97 entries, and in 96 of them none is wired.
@@ -214,6 +373,35 @@ to a separate deficiency module, which this proposal would supply. Recombination
 defects also arrest B cells, which links this module to the smaller
 `early_b_lymphopoiesis_arrest` proposal below.
 
+**Created.** `kb/modules/thymocyte_developmental_arrest.yaml` holds this module, under a
+shorter name than the `thymocyte_developmental_arrest_t_cell_deficiency` first proposed.
+It has eight nodes. The trigger, `Lesion Disabling a Thymocyte Developmental
+Checkpoint`, leads to four parallel nodes for the four trigger classes above: loss of
+the interleukin-7 receptor signal, failed antigen receptor gene rearrangement, failed
+pre-TCR or TCR signal transduction, and failure of the thymic epithelial niche. All four
+lead to the key target, `Arrest of Thymocyte Development or Failed Thymic Selection`,
+which is followed by peripheral T-cell lymphopenia and loss of cellular immunity.
+Stromal defects stayed inside the module, as the niche node. The module carries 70
+quotations from 43 references and two treatments: haematopoietic stem cell
+transplantation, which restores thymopoiesis when the lesion is in the thymocyte, and
+cultured thymus tissue implantation, which replaces the niche when the lesion is in the
+stroma.
+
+Its notes settle three scope points. Peripheral activation defects with normal thymic
+output (the CARD11-BCL10-MALT1 complex, ORAI1 and STIM1) do not conform; ITK and RASGRP1
+deficiency conform only on evidence of reduced thymic output. Lesions of thymic egress
+or of peripheral T-cell survival, such as coronin 1A deficiency, are not an arrest, and
+conform only at the peripheral lymphopenia node. Failure of negative selection that
+breaks tolerance without lowering T-cell output does not conform. The notes of the
+regulatory T cell module record that no module covers it yet; a central-tolerance module
+(AIRE, medullary thymic epithelium) is a candidate this report did not scope.
+
+One hundred and twenty-nine nodes in 40 entries are linked: 40 to the trigger, 28 to the
+four arm nodes (2 interleukin-7 receptor, 4 rearrangement, 15 signal transduction, 7
+niche), 31 to the key target, 14 to the peripheral lymphopenia node and 16 to the loss
+of cellular immunity node. They come from 312 nodes read in 118 entries; the second
+reading rejected 33 proposed links and moved 2 to another module node.
+
 ### 4. Regulatory T cell suppression failure
 
 The draft scope matches 139 nodes in 115 entries, and in 113 of them none is wired.
@@ -234,6 +422,28 @@ The monogenic disorders (FOXP3, CTLA4, LRBA, IL2RA, STAT5B, DEF6) are the core
 conformers. Common autoimmune diseases whose entries report a regulatory T cell defect
 conform only where the entry's own node asserts reduced number or function, which is a
 per-entry judgement.
+
+**Created.** `kb/modules/regulatory_t_cell_suppression_failure.yaml` holds this module.
+It has six nodes. The trigger,
+`Regulatory T Cell Lineage, IL-2 Receptor-STAT5 or CTLA-4 Machinery Lesion`, leads to two
+parallel nodes, `Reduced Regulatory T Cell Number or Lineage Stability` and
+`Reduced CTLA-4 Availability on Regulatory T Cells`. Both lead to the key target,
+`Loss of Regulatory T Cell Suppressive Function`, which is followed by unrestrained
+activation of autoreactive effector T and B cells and by loss of peripheral tolerance
+with multi-organ autoimmunity and lymphoproliferation. The module carries 36 quotations
+from 21 references and three treatments: CTLA-4 immunoglobulin fusion protein, which
+replaces the missing CTLA-4 function, mTOR inhibition that spares regulatory T cells,
+and haematopoietic stem cell transplantation. Its notes exclude failure of central
+tolerance (AIRE deficiency, thymoma), expansion of regulatory T cells in tumours, and
+lymphoproliferation from failed lymphocyte apoptosis with intact regulation, as in
+autoimmune lymphoproliferative syndrome.
+
+Fifty-eight nodes in 25 entries are linked: 9 to the trigger, 16 to the number and
+stability node, 7 to the CTLA-4 node, 10 to the key target, 5 to the effector activation
+node and 11 to the loss of tolerance node. They come from 205 nodes read in 132 entries;
+the second reading rejected 16 proposed links and moved 2 to another module node. Most
+of the common autoimmune diseases in the draft scope were not linked, because their
+entries mention regulatory T cells without a node that asserts the defect.
 
 ### 5. Unresolved endoplasmic reticulum stress in secretory cells
 
@@ -670,6 +880,13 @@ tested against the nodes, so the counts say that a vocabulary recurs, not that a
 exists. On the evidence of the 30 reviewed candidates, most will need narrowing or
 splitting and some will turn out to be wiring gaps.
 
+Two of them have since been taken up independently. The module
+`gnrh_deficiency_central_hypogonadism` addresses the same mechanism as the GnRH
+candidate: its key target is "Deficient LH and FSH Secretion" and nine entries
+conform to it. How much of the candidate's scope it takes in was not reviewed for this
+report. A module named `elastic_fiber_assembly_failure` is proposed in pull request
+#23535, which was open on 2026-12-26 and was not reviewed either.
+
 | Candidate | Matching nodes | Entries | Entries with no matching node wired | Nearest existing modules |
 |---|---:|---:|---:|---|
 | V-ATPase / organelle and luminal acidification failure (`v_atpase_organelle_acidification_failure`) | 61 | 42 | 38 | `lysosomal_substrate_accumulation`, `congenital_disorder_of_glycosylation`, `disabled_macroautophagy`, `osteoporosis_bone_resorption` |
@@ -708,22 +925,23 @@ disease by phenotype matrix for the phenotype co-occurrence that the curated mod
 signatures do not explain. The scan in this report reads pathophysiology nodes and
 never looks at phenotypes, so the two lists are independent.
 
-Run on the tree that includes the new module, the factor script reports 20 factors over
-4,299 diseases and 6,071 phenotype columns, with 209 module signatures held fixed. For
-each factor, its ten top-loading diseases were compared with the entries that match each
-candidate scope here
-(`scripts/module_candidate_scan.py --factors output/module_map/module_denovo_factors.json`).
-Eleven factors share at least five of the ten with a candidate:
+Run on the tree that included `megakaryocyte_proplatelet_formation_failure` and none of
+the four modules created later, the factor script reports 20 factors over 4,299 diseases
+and 6,071 phenotype columns, with 209 module signatures held fixed. For each factor, its
+ten top-loading diseases were compared with the entries that match each candidate scope
+here (`scripts/module_candidate_scan.py --factors
+output/module_map/module_denovo_factors.json`). Eleven factors share at least five of
+the ten with a candidate:
 
 | Factor: top phenotypes | Candidate scope sharing the most diseases | Shared of ten | Where the candidate stands |
 |---|---|---:|---|
 | Failure to thrive, increased IgE, bronchiectasis, decreased total T cell count | `regulatory_t_cell_tolerance_failure`; `thymocyte_development_block` | 8; 7 | Reviewed: modules 4 and 3 |
 | Decreased immunoglobulin, recurrent bacterial infections, decreased total B cell count | `thymocyte_development_block`; `b_cell_differentiation_antibody_deficiency`; `regulatory_t_cell_tolerance_failure` | 6; 5; 5 | Reviewed: module 3, `early_b_lymphopoiesis_arrest` and the `germinal_center_reaction` wiring gap |
-| Talipes equinovarus, camptodactyly, downslanted palpebral fissures, ptosis | `fetal_akinesia_sequence`; `skeletal_muscle_sarcomere_thin_filament_dysfunction` | 9; 7 | The first was scoped from this factor and is described below. The second is not yet reviewed |
+| Talipes equinovarus, camptodactyly, downslanted palpebral fissures, ptosis | `fetal_akinesia_sequence`; `skeletal_muscle_sarcomere_thin_filament_dysfunction` | 9; 7 | The first was scoped from this factor, is described below, and is now the module `fetal_akinesia_deformation_sequence`. The second is not yet reviewed |
 | Joint hypermobility, hyperextensible skin, atrophic scars | `procollagen_misfolding_secretion_defect` | 7 | Reviewed and narrowed to module 10 |
 | Bone pain, increased bone mineral density, generalized osteosclerosis | `osteoclast_failure_osteopetrosis` | 7 | Reviewed: `osteoclast_resorption_failure` |
 | Recurrent fever, elevated C-reactive protein, increased leukocyte count, arthritis | `canonical_nfkb_pathway_activation`; `pyrin_inflammasome_il1_autoinflammation` | 6; 6 | Reviewed: module 9 and `pyrin_inflammasome_autoinflammation` |
-| Hypogonadotropic hypogonadism, delayed puberty, primary amenorrhea | `gnrh_neuron_hpg_axis_failure`; `androgen_synthesis_or_action` | 6; 6 | The first is not yet reviewed. The second was scoped after reading the factors and is described below |
+| Hypogonadotropic hypogonadism, delayed puberty, primary amenorrhea | `gnrh_neuron_hpg_axis_failure`; `androgen_synthesis_or_action` | 6; 6 | The first is not yet reviewed here; the module `gnrh_deficiency_central_hypogonadism`, added since, addresses it. The second was scoped after reading the factors and is described below |
 | Mesomelia, brachydactyly, clinodactyly | `wnt_beta_catenin_pathway_activation` | 5 | Reviewed and split into module 15 and a bone-formation sibling. The top diseases are the Robinow syndromes, which the review cited under neither; their nodes are among the developmental Wnt nodes with no common chain |
 | High myopia, midface retrusion, craniosynostosis | `procollagen_misfolding_secretion_defect` | 5 | Reviewed and narrowed to module 10 |
 | Fever, vasculitis, sinusitis, autoimmunity | `terminal_and_classical_complement_deficiency` | 5 | Not yet reviewed. Three of the ten diseases already conform to `necrotizing_vasculitis` |
@@ -753,7 +971,7 @@ The scope (`fetal_akinesia_sequence`) matches 37 nodes in 29 entries by name, an
 of them conforms to a module. No module has a node named for fetal movement, akinesia,
 arthrogryposis or contracture.
 
-Eighteen entries carry a node that states the step: a lesion elsewhere reduces or
+Seventeen entries carry a node that states the step: a lesion elsewhere reduces or
 abolishes fetal movement, and the loss of movement produces the deformations. The lesion
 is in motor neurons or the spinal cord in four entries (`Congenital_Zika_Syndrome`,
 `Fowler_Syndrome`, `Wieacker_Wolff_Syndrome`,
@@ -766,15 +984,17 @@ innervation in three (`Autosomal_Recessive_Multiple_Pterygium_Syndrome`,
 `Distal_Arthrogryposis_Type_1B`), in the brain or brainstem in two
 (`Developmental_And_Epileptic_Encephalopathy_89`,
 `Fetal_Akinesia_Respiratory_Insufficiency_Microcephaly_Polymicrogyria_And_Dysmorphic_Facies`),
-and is mixed or not stated in five (`Arthrogryposis_Multiplex_Congenita`,
-`Camptodactyly`, `DPAGT1-Congenital_Disorder_of_Glycosylation`,
-`Marden-Walker_Syndrome`, `Schaaf-Yang_Syndrome`). In 15 of the 18 the node's own
-downstream edges point at joint contractures or arthrogryposis; in the other three they
-point at the fetal akinesia sequence phenotype or at an intermediate joint-development
-node. Pterygia, micrognathia, polyhydramnios, hydrops and pulmonary hypoplasia follow in
-subsets. Some entries present the step as proposed and not observed, among them
-`Developmental_And_Epileptic_Encephalopathy_89`, `Distal_Arthrogryposis_Type_1B` and
-`Marden-Walker_Syndrome`.
+and is mixed or not stated in four (`Arthrogryposis_Multiplex_Congenita`,
+`Camptodactyly`, `DPAGT1-Congenital_Disorder_of_Glycosylation`, `Schaaf-Yang_Syndrome`).
+In 14 of the 17 the node's own downstream edges point at joint contractures or
+arthrogryposis; in the other three they point at the fetal akinesia sequence phenotype
+or at an intermediate joint-development node. Pterygia, micrognathia, polyhydramnios,
+hydrops and pulmonary hypoplasia follow in subsets. Some entries present the step as
+proposed and not observed, among them `Developmental_And_Epileptic_Encephalopathy_89`
+and `Distal_Arthrogryposis_Type_1B`. An eighteenth entry, `Marden-Walker_Syndrome`, has
+a node named for the fetal akinesia deformation sequence. That node places the syndrome
+in the class and does not say that reduced movement produces the contractures, which the
+entry's own chain attributes to tendon shortening.
 
 In ten further entries a congenital contracture node is attributed directly to the
 muscle, tendon or matrix lesion, with no movement step: increased contractility or
@@ -803,7 +1023,7 @@ defined by a shared pathway.
 
 - **Chain:** Lesion of Motor Neurons, Motor Innervation, the Neuromuscular Junction, Muscle or Central Motor Drive → Reduced or Absent Fetal Movement → Movement-Dependent Failure of Joint Development with Congenital Contractures → Secondary Deformations (Pterygia, Micrognathia, Pulmonary Hypoplasia, Polyhydramnios)
 - **Key conformance target:** Reduced or Absent Fetal Movement
-- **Would conform at the key target:** the 18 entries listed above
+- **Would conform at the key target:** the 17 entries listed above
 
 The phenotypes show how much of this the entries leave unmodelled. Fifty-eight entries
 bind `HP:0002804` *Arthrogryposis multiplex congenita* (40 entries), `HP:0001558`
@@ -813,6 +1033,46 @@ them have no node in this scope. Of the 27 that bind one of the two movement phe
 `Centronuclear_Myopathy`, `TPM2-Related_Myopathy` and
 `SCN4A-Related_Myopathy_Autosomal_Recessive`. Only four of the 37 nodes bind a GO
 process, so the group has almost no recurring term for a term-based scan to find.
+
+**Created.** `kb/modules/fetal_akinesia_deformation_sequence.yaml` holds this module. It
+has eight nodes. `Fetal Motor Pathway Lesion` leads to
+`Loss of Effective Fetal Skeletal Muscle Contraction` and then to the key target,
+`Reduced or Absent Fetal Movement`. From there one route runs through
+`Movement-Dependent Disruption of Joint Development` to `Congenital Joint Contractures`,
+and three further nodes carry the other deformations: pterygia, micrognathia and a short
+umbilical cord; pulmonary hypoplasia from reduced fetal breathing; and polyhydramnios
+from impaired fetal swallowing. The module carries 52 quotations from 33 references. Its
+one treatment is specific to one trigger class: treating the mother to lower fetal
+exposure to antibodies against the fetal acetylcholine receptor.
+
+The scope question above was settled on how the entries state their own mechanism. The
+module models the movement route only, so a contracture node that an entry attributes
+directly to a muscle, tendon or matrix lesion does not conform, and no contracture node
+of the ten entries of that kind was linked. One of the ten,
+`Distal_Arthrogryposis_Type_1C`, conforms at the muscle contraction node: the edge from
+its force-loss node to its contracture node says that reduced fetal limb movement is
+proposed to fix the joints. The notes keep the limits of the evidence: that immobility
+is sufficient rests on experimental paralysis of rat, chick and mouse embryos, the human
+evidence is associative, and a conformer that presents the movement step as proposed
+keeps that wording. Mechanical restriction of a fetus with an intact motor pathway, as
+in the oligohydramnios sequence, may conform at the key target only.
+
+Sixty-two nodes in 27 entries are linked: 28 lesion nodes at the trigger, 10 at the
+muscle contraction node, 19 at the key target, one at the joint development node, two at
+the contracture node, one at the pterygia node and one at the swallowing node. They come
+from 306 nodes read in 55 entries; the second reading rejected 24 proposed links and
+moved one to another module node. All 17 entries listed above conform at the key target,
+and `Marden-Walker_Syndrome` is not linked. Two entries not on that list also conform at
+the key target, `Contractures_Pterygia_and_Spondylocarpotarsal_Fusion_Syndrome_1B` and
+`Spinal_Muscular_Atrophy_with_Congenital_Bone_Fractures`. Eight entries conform without
+a key-target node, at the trigger or the muscle contraction node
+(`Lethal_Congenital_Contracture_Syndrome` also at the swallowing node), because they
+have no node for the movement step and state it on an edge, in a phenotype or inside
+another node: among them `Lethal_Congenital_Contracture_Syndrome`,
+`Centronuclear_Myopathy` and `SCN4A-Related_Myopathy_Autosomal_Recessive`. The two fetal
+acetylcholine receptor lesion nodes (`Autosomal_Recessive_Multiple_Pterygium_Syndrome`,
+`CHRNA1-associated_Fetal_Hypo-akinesia_Disorder_of_Prenatal_Onset`) also conform to
+`neuromuscular_transmission_failure#Endplate Component Lesion`.
 
 ### Deficient fetal androgen action
 
@@ -906,6 +1166,8 @@ one of them.
   III deficiency module).
 - Epic #9005 (a neuromuscular module layer) and discussion #11575 (when to create a
   module).
+- Pull request #23535, open on 2026-12-26, adds an `elastic_fiber_assembly_failure`
+  module. A candidate of that name is among those not yet reviewed here.
 
 ## Limits
 
@@ -944,7 +1206,7 @@ entries in which none of the matching nodes carries `conforms_to`.
 | `mitochondrial_dynamics_imbalance` | 73 | 59 | 57 | 50 | 37 | new module, narrowed | `mitochondrial_fusion_fission_imbalance` |
 | `homocysteine_remethylation_failure` | 93 | 36 | 32 | 36 | 17 | new module, narrowed | `homocysteine_remethylation_failure` |
 | `cholesterol_biosynthesis_block` | 40 | 32 | 28 | 32 | 13 | split | `distal_cholesterol_synthesis_block`, `mevalonate_isoprenoid_depletion` |
-| `thymocyte_development_block` | 146 | 97 | 96 | 37 | 26 | new module, narrowed | `thymocyte_developmental_arrest_t_cell_deficiency` |
+| `thymocyte_development_block` | 146 | 97 | 96 | 37 | 26 | new module, narrowed | `thymocyte_developmental_arrest` |
 | `b_cell_differentiation_antibody_deficiency` | 194 | 144 | 135 | 41 | 8 | new module, narrowed | `early_b_lymphopoiesis_arrest` |
 | `canonical_nfkb_pathway_activation` | 121 | 108 | 98 | 53 | 27 | split | `constitutive_canonical_nfkb_activation`, `nfkb_activation_failure_immunodeficiency` |
 | `rasopathy_ras_mapk_hyperactivation` | 250 | 195 | 146 | 32 | 8 | new module, narrowed | `germline_rasopathy_ras_mapk_hyperactivation` |
@@ -1033,10 +1295,14 @@ same definitions in the form `scripts/module_candidate_scan.py` reads, and
 ## Appendix: example conformer nodes
 
 The nodes the review cited as instances of each proposed chain, as `entry`: node name.
-These are starting points for wiring, not a complete list. A node that conforms to a
-module today is marked with that module; for
-`megakaryocyte_proplatelet_formation_failure` the marks are the links made when the
-module was created.
+These are starting points for wiring, not a complete list. A node that conformed to a
+module on 2026-12-26 is marked with that module. Four of the created modules have a list
+here, and the marks naming the module itself are links described in its section: all 12
+example nodes of `megakaryocyte_proplatelet_formation_failure`,
+`mtdna_maintenance_defect` and `thymocyte_developmental_arrest`, and 10 of the 12 of
+`regulatory_t_cell_suppression_failure`. The module's notes exclude the other two, one
+as resistance of effector T cells to intact regulatory T cells and one as a shift in the
+Th17 to regulatory T cell ratio in cross-sectional data.
 
 **`early_b_lymphopoiesis_arrest`**
 
@@ -1048,7 +1314,7 @@ module was created.
 - `Early-onset_Combined_Immunodeficiency_With_Low_Ig_Due_To_Dominant_Negative_IKAROS_Mutation`: Early B Cell Developmental Arrest
 - `Combined_Immunodeficiency_Due_To_Dimerization_Defective_IKAROS_Mutation`: Impaired B Cell Development and Antibody Production
 - `Sideroblastic_Anemia_B-Cell_Immunodeficiency_Periodic_Fevers_and_Developmental_Delay`: Pre-B-Cell Maturation Arrest
-- `Severe_Combined_Immunodeficiency_Due_To_DNA-PKcs_Deficiency`: Arrested T- and B-Lymphocyte Development
+- `Severe_Combined_Immunodeficiency_Due_To_DNA-PKcs_Deficiency`: Arrested T- and B-Lymphocyte Development (already conforms to `thymocyte_developmental_arrest#Arrest of Thymocyte Development or Failed Thymic Selection`)
 - `Radioulnar_Synostosis_with_Amegakaryocytic_Thrombocytopenia`: B-Cell Developmental Arrest
 
 **`beta_cell_stress_apoptotic_loss`**
@@ -1204,7 +1470,7 @@ module was created.
 - `Erythrokeratodermia_Variabilis`: Impaired Gap Junction Assembly
 - `Oculodentodigital_Dysplasia`: Dominant-negative GJA1 mutations disrupt gap junction communication
 - `Hereditary_Spastic_Paraplegia_44`: Connexin-47 Channel Loss of Function (already conforms to `cns_myelin_failure#Oligodendrocyte-Lineage or Myelin-Membrane Insult`)
-- `Hypomyelinating_Leukodystrophy_2`: Connexin-47 ER Retention and Unfolded Protein Response
+- `Hypomyelinating_Leukodystrophy_2`: Connexin-47 ER Retention and Unfolded Protein Response (already conforms to `misfolded_membrane_protein_retention#Endoplasmic Reticulum Quality Control Retention`)
 - `Charcot-Marie-Tooth_Disease_Type_1`: Connexin-32 Gap Junction Failure in CMTX1 (already conforms to `schwann_cell_myelin_maintenance#Myelin Gene Dosage or Structural Lesion in Schwann Cells`)
 - `Craniometaphyseal_Dysplasia`: Connexin 43 Gap Junction Dysfunction
 - `Bart-Pumphrey_Syndrome`: Cochlear Gap Junction Network Dysfunction
@@ -1333,8 +1599,8 @@ module was created.
 - `TPM4-related_Platelet_Disorder`: Impaired Proplatelet Formation (already conforms to `megakaryocyte_proplatelet_formation_failure#Impaired Proplatelet Formation and Platelet Release`)
 - `Thrombocytopenia_3`: Ectopic Proplatelet Release into the Bone Marrow Compartment (already conforms to `megakaryocyte_proplatelet_formation_failure#Impaired Proplatelet Formation and Platelet Release`)
 - `Congenital_Amegakaryocytic_Thrombocytopenia_1`: Failure of Megakaryopoiesis (already conforms to `megakaryocyte_proplatelet_formation_failure#Defective Megakaryocyte Maturation`)
-- `Bernard-Soulier_Syndrome`: Uncoupling of the Membrane Skeleton from the Megakaryocyte Cytoskeleton (already conforms to `megakaryocyte_proplatelet_formation_failure#Disorganized Megakaryocyte Cytoskeleton`, `megakaryocyte_proplatelet_formation_failure#Impaired Proplatelet Formation and Platelet Release`)
-- `Sitosterolemia`: Megakaryocyte Demarcation Membrane System Defect
+- `Bernard-Soulier_Syndrome`: Uncoupling of the Membrane Skeleton from the Megakaryocyte Cytoskeleton (already conforms to `megakaryocyte_proplatelet_formation_failure#Disorganized Megakaryocyte Cytoskeleton` and `megakaryocyte_proplatelet_formation_failure#Impaired Proplatelet Formation and Platelet Release`)
+- `Sitosterolemia`: Megakaryocyte Demarcation Membrane System Defect (already conforms to `megakaryocyte_proplatelet_formation_failure#Defective Megakaryocyte Maturation`)
 - `Takenouchi-Kosaki_Syndrome`: Defective Megakaryopoiesis and Proplatelet Formation (already conforms to `megakaryocyte_proplatelet_formation_failure#Impaired Proplatelet Formation and Platelet Release`)
 - `Thrombocytopenia-Absent_Radius_Syndrome`: Megakaryocyte Maturation Failure (already conforms to `megakaryocyte_proplatelet_formation_failure#Defective Megakaryocyte Maturation`)
 
@@ -1356,18 +1622,18 @@ module was created.
 
 **`mtdna_maintenance_defect`**
 
-- `Mitochondrial_DNA_Depletion_Syndrome_Myopathic_Form`: Imbalanced Mitochondrial dNTP Pool
-- `Mitochondrial_Neurogastrointestinal_Encephalomyopathy`: Mitochondrial dNTP Pool Imbalance
-- `Mitochondrial_DNA_Depletion_Syndrome_7`: Impaired Twinkle Helicase Function and mtDNA Replication
-- `RNASEH1-Related_Progressive_External_Ophthalmoplegia`: Stalled and Incomplete mtDNA Replication
-- `Alpers-Huttenlocher_Syndrome`: Impaired Mitochondrial DNA Replication
-- `Mitochondrial_DNA_Depletion_Syndrome_3_Hepatocerebral_Type`: Liver-Predominant mtDNA Depletion (already conforms to `primary_oxphos_deficiency#Mitochondrial DNA Depletion or Deletion`)
-- `Autosomal_Dominant_Progressive_External_Ophthalmoplegia`: Multiple Large-Scale mtDNA Deletion Formation
-- `SUCLA2-Related_Mitochondrial_DNA_Depletion_Syndrome`: Neuronal and Muscle mtDNA Depletion (already conforms to `primary_oxphos_deficiency#Mitochondrial DNA Depletion or Deletion`)
-- `FBXL4-Related_Mitochondrial_DNA_Depletion_Syndrome`: Mitochondrial DNA Depletion (already conforms to `primary_oxphos_deficiency#Mitochondrial DNA Depletion or Deletion`)
-- `Combined_Oxidative_Phosphorylation_Deficiency_33`: Multiple mtDNA Deletions in Post-Mitotic Tissue (already conforms to `primary_oxphos_deficiency#Mitochondrial DNA Depletion or Deletion`)
-- `Autosomal_Recessive_Progressive_External_Ophthalmoplegia_1`: Clonal Expansion Above the Biochemical Threshold
-- `Hereditary_Spastic_Paraplegia_7`: Skeletal and Extraocular Muscle Mitochondrial Myopathy
+- `Mitochondrial_DNA_Depletion_Syndrome_Myopathic_Form`: Imbalanced Mitochondrial dNTP Pool (already conforms to `mtdna_maintenance_defect#Mitochondrial dNTP Pool Insufficiency or Imbalance`)
+- `Mitochondrial_Neurogastrointestinal_Encephalomyopathy`: Mitochondrial dNTP Pool Imbalance (already conforms to `mtdna_maintenance_defect#Mitochondrial dNTP Pool Insufficiency or Imbalance`)
+- `Mitochondrial_DNA_Depletion_Syndrome_7`: Impaired Twinkle Helicase Function and mtDNA Replication (already conforms to `mtdna_maintenance_defect#mtDNA Replisome Defect or Inhibition`)
+- `RNASEH1-Related_Progressive_External_Ophthalmoplegia`: Stalled and Incomplete mtDNA Replication (already conforms to `mtdna_maintenance_defect#Stalled or Error-Prone mtDNA Replication`)
+- `Alpers-Huttenlocher_Syndrome`: Impaired Mitochondrial DNA Replication (already conforms to `mtdna_maintenance_defect#Stalled or Error-Prone mtDNA Replication`)
+- `Mitochondrial_DNA_Depletion_Syndrome_3_Hepatocerebral_Type`: Liver-Predominant mtDNA Depletion (already conforms to `primary_oxphos_deficiency#Mitochondrial DNA Depletion or Deletion` and `mtdna_maintenance_defect#mtDNA Depletion or Multiple mtDNA Deletions`)
+- `Autosomal_Dominant_Progressive_External_Ophthalmoplegia`: Multiple Large-Scale mtDNA Deletion Formation (already conforms to `mtdna_maintenance_defect#mtDNA Depletion or Multiple mtDNA Deletions` and `primary_oxphos_deficiency#Mitochondrial DNA Depletion or Deletion`)
+- `SUCLA2-Related_Mitochondrial_DNA_Depletion_Syndrome`: Neuronal and Muscle mtDNA Depletion (already conforms to `primary_oxphos_deficiency#Mitochondrial DNA Depletion or Deletion` and `mtdna_maintenance_defect#mtDNA Depletion or Multiple mtDNA Deletions`)
+- `FBXL4-Related_Mitochondrial_DNA_Depletion_Syndrome`: Mitochondrial DNA Depletion (already conforms to `primary_oxphos_deficiency#Mitochondrial DNA Depletion or Deletion` and `mtdna_maintenance_defect#mtDNA Depletion or Multiple mtDNA Deletions`)
+- `Combined_Oxidative_Phosphorylation_Deficiency_33`: Multiple mtDNA Deletions in Post-Mitotic Tissue (already conforms to `primary_oxphos_deficiency#Mitochondrial DNA Depletion or Deletion` and `mtdna_maintenance_defect#mtDNA Depletion or Multiple mtDNA Deletions`)
+- `Autosomal_Recessive_Progressive_External_Ophthalmoplegia_1`: Clonal Expansion Above the Biochemical Threshold (already conforms to `mtdna_maintenance_defect#Clonal Expansion of Deleted mtDNA Above the Biochemical Threshold`)
+- `Hereditary_Spastic_Paraplegia_7`: Skeletal and Extraocular Muscle Mitochondrial Myopathy (already conforms to `mtdna_maintenance_defect#mtDNA Depletion or Multiple mtDNA Deletions` and `primary_oxphos_deficiency#Mitochondrial DNA Depletion or Deletion`)
 
 **`notch_loss_of_signalling_developmental_malformation`**
 
@@ -1449,16 +1715,16 @@ module was created.
 
 **`regulatory_t_cell_suppression_failure`**
 
-- `CTLA4_Haploinsufficiency`: Impaired regulatory T-cell suppression
-- `DEF6_Deficiency`: Defective Regulatory T Cell Suppression
-- `CD25_Deficiency`: Impaired Regulatory T Cell Suppression
-- `IPEX_Syndrome`: FOXP3 Loss and Regulatory T Cell Deficiency
-- `STAT5B_Deficiency`: Regulatory T Cell Deficiency and Dysfunction
-- `SOCS1_Haploinsufficiency`: Defective Regulatory T Cell Compartment
-- `IKZF2-related_Combined_Immunodeficiency`: Proinflammatory Regulatory T Cell Dysfunction
-- `Autoimmune_Hemolytic_Anemia`: Regulatory T-Cell Suppressive Dysfunction
-- `Combined_Immunodeficiency_Due_To_MALT1_Deficiency`: Regulatory T Cell Deficiency
-- `Immunodeficiency_60`: Impaired Regulatory T Cell Differentiation
+- `CTLA4_Haploinsufficiency`: Impaired regulatory T-cell suppression (already conforms to `regulatory_t_cell_suppression_failure#Loss of Regulatory T Cell Suppressive Function`)
+- `DEF6_Deficiency`: Defective Regulatory T Cell Suppression (already conforms to `regulatory_t_cell_suppression_failure#Loss of Regulatory T Cell Suppressive Function`)
+- `CD25_Deficiency`: Impaired Regulatory T Cell Suppression (already conforms to `regulatory_t_cell_suppression_failure#Loss of Regulatory T Cell Suppressive Function`)
+- `IPEX_Syndrome`: FOXP3 Loss and Regulatory T Cell Deficiency (already conforms to `regulatory_t_cell_suppression_failure#Regulatory T Cell Lineage, IL-2 Receptor-STAT5 or CTLA-4 Machinery Lesion`)
+- `STAT5B_Deficiency`: Regulatory T Cell Deficiency and Dysfunction (already conforms to `regulatory_t_cell_suppression_failure#Reduced Regulatory T Cell Number or Lineage Stability`)
+- `SOCS1_Haploinsufficiency`: Defective Regulatory T Cell Compartment (already conforms to `regulatory_t_cell_suppression_failure#Reduced Regulatory T Cell Number or Lineage Stability`)
+- `IKZF2-related_Combined_Immunodeficiency`: Proinflammatory Regulatory T Cell Dysfunction (already conforms to `regulatory_t_cell_suppression_failure#Reduced Regulatory T Cell Number or Lineage Stability`)
+- `Autoimmune_Hemolytic_Anemia`: Regulatory T-Cell Suppressive Dysfunction (already conforms to `regulatory_t_cell_suppression_failure#Loss of Regulatory T Cell Suppressive Function`)
+- `Combined_Immunodeficiency_Due_To_MALT1_Deficiency`: Regulatory T Cell Deficiency (already conforms to `regulatory_t_cell_suppression_failure#Reduced Regulatory T Cell Number or Lineage Stability`)
+- `Immunodeficiency_60`: Impaired Regulatory T Cell Differentiation (already conforms to `regulatory_t_cell_suppression_failure#Reduced Regulatory T Cell Number or Lineage Stability`)
 - `Autoimmune_Disease_Multisystem_Infantile-onset_3`: Effector T Cell Resistance to Regulatory T Cell Suppression
 - `Hashimotos_Thyroiditis`: Th17/Treg Imbalance
 
@@ -1477,20 +1743,20 @@ module was created.
 - `Cortisone_Reductase_Deficiency`: ACTH-Mediated Adrenal Hyperandrogenism
 - `Glucocorticoid_Resistance`: Adrenal Steroidogenesis Stimulation
 
-**`thymocyte_developmental_arrest_t_cell_deficiency`**
+**`thymocyte_developmental_arrest`**
 
-- `Immunodeficiency_18`: Arrest of Thymocyte Development
-- `Immunodeficiency_19`: Failure of pre-TCR and TCR Complex Assembly
-- `LAT_Deficiency`: Arrest of Thymic T Cell Development
-- `LCK_Deficiency`: Failure of Proximal TCR Signalling
-- `Immunodeficiency_25`: Failed Thymic Selection and T-Cell Development
-- `Severe_Combined_Immunodeficiency_Due_To_DNA-PKcs_Deficiency`: Defective V(D)J Recombination
-- `Cernunnos-XLF_deficiency`: Defective V(D)J recombination and lymphocyte development
-- `T-cell_Immunodeficiency_Congenital_Alopecia_and_Nail_Dystrophy`: Absent Thymopoiesis
-- `T-cell_Immunodeficiency_Congenital_Alopecia_and_Nail_Dystrophy`: Profound T-Cell Lymphopenia
-- `PAX1-Related_Otofaciocervical_Syndrome`: Failure of Thymic T Cell Development
-- `Schimke_Immuno-osseous_Dysplasia`: Thymic T-cell Development Failure
-- `Purine_Nucleoside_Phosphorylase_Deficiency`: Impaired Thymocyte Development and Reduced T-Cell Output
+- `Immunodeficiency_18`: Arrest of Thymocyte Development (already conforms to `thymocyte_developmental_arrest#Arrest of Thymocyte Development or Failed Thymic Selection`)
+- `Immunodeficiency_19`: Failure of pre-TCR and TCR Complex Assembly (already conforms to `thymocyte_developmental_arrest#Failed Pre-TCR or TCR Signal Transduction in Thymocytes`)
+- `LAT_Deficiency`: Arrest of Thymic T Cell Development (already conforms to `thymocyte_developmental_arrest#Arrest of Thymocyte Development or Failed Thymic Selection`)
+- `LCK_Deficiency`: Failure of Proximal TCR Signalling (already conforms to `thymocyte_developmental_arrest#Failed Pre-TCR or TCR Signal Transduction in Thymocytes`)
+- `Immunodeficiency_25`: Failed Thymic Selection and T-Cell Development (already conforms to `thymocyte_developmental_arrest#Arrest of Thymocyte Development or Failed Thymic Selection`)
+- `Severe_Combined_Immunodeficiency_Due_To_DNA-PKcs_Deficiency`: Defective V(D)J Recombination (already conforms to `thymocyte_developmental_arrest#Failed Antigen Receptor Gene Rearrangement in Thymocytes`)
+- `Cernunnos-XLF_deficiency`: Defective V(D)J recombination and lymphocyte development (already conforms to `thymocyte_developmental_arrest#Failed Antigen Receptor Gene Rearrangement in Thymocytes`)
+- `T-cell_Immunodeficiency_Congenital_Alopecia_and_Nail_Dystrophy`: Absent Thymopoiesis (already conforms to `thymocyte_developmental_arrest#Arrest of Thymocyte Development or Failed Thymic Selection`)
+- `T-cell_Immunodeficiency_Congenital_Alopecia_and_Nail_Dystrophy`: Profound T-Cell Lymphopenia (already conforms to `thymocyte_developmental_arrest#Peripheral T-Cell Lymphopenia or Non-Functional T-Cell Pool`)
+- `PAX1-Related_Otofaciocervical_Syndrome`: Failure of Thymic T Cell Development (already conforms to `thymocyte_developmental_arrest#Arrest of Thymocyte Development or Failed Thymic Selection`)
+- `Schimke_Immuno-osseous_Dysplasia`: Thymic T-cell Development Failure (already conforms to `thymocyte_developmental_arrest#Arrest of Thymocyte Development or Failed Thymic Selection`)
+- `Purine_Nucleoside_Phosphorylase_Deficiency`: Impaired Thymocyte Development and Reduced T-Cell Output (already conforms to `thymocyte_developmental_arrest#Arrest of Thymocyte Development or Failed Thymic Selection`)
 
 **`type_2_cytokine_inflammation`**
 
@@ -1510,7 +1776,7 @@ module was created.
 **`sterile_type_i_interferonopathy`**
 
 - `IFIH1-Related_Type_1_Interferonopathy`: Constitutive MDA5-MAVS Signaling
-- `Singleton-Merten_Syndrome_2`: Constitutive RIG-I Signaling Through MAVS
+- `Singleton-Merten_Syndrome_2`: Constitutive RIG-I Signaling Through MAVS (already conforms to `innate_antiviral_interferon_response#Viral PAMP Sensing by Pattern-Recognition Receptors`)
 - `Proteasome_Associated_Autoinflammatory_Syndrome`: PKR-Mediated Type I Interferon Signaling
 - `RELA-Associated_Inflammatory_Disease`: TLR7-Driven Type I Interferon Overproduction
 - `Aicardi_Goutieres_Syndrome`: Constitutive type I interferon signaling (already conforms to `cgas_sting_pathway_activation#TBK1-IRF3 Activation and Type I Interferon Induction`)
