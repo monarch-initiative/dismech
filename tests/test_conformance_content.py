@@ -13,9 +13,11 @@ first is a possible mismatch, the second is a module node with no GO term to
 compare against, and merging them would report the latter as agreement.
 """
 
-import subprocess
 import sys
 from pathlib import Path
+
+import pytest
+import yaml
 
 # Inline the path rather than assigning ROOT first: ruff's E402 allows an
 # import preceded by a `sys.path` preamble, but an intervening assignment
@@ -23,9 +25,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from check_conformance_content import CLASSES, assess
-
-ROOT = Path(__file__).parent.parent
-SCRIPT = ROOT / "scripts" / "check_conformance_content.py"
 
 
 def _module_node(processes=(), cell_types=(), edges=0):
@@ -114,34 +113,38 @@ def test_every_class_name_is_covered_by_the_summary_constant():
     }
 
 
-def test_the_script_is_report_only_over_the_whole_kb():
+@pytest.fixture
+def divergent_checkout(tmp_path, monkeypatch):
+    """A checkout whose one conformer shares no process with its module node."""
+    import check_conformance_content as mod
+
+    kb = tmp_path / "kb"
+    for name in ("disorders", "modules"):
+        (kb / name).mkdir(parents=True)
+    process = {"biological_processes": [{"term": {"id": "GO:1", "label": "a"}}]}
+    (kb / "modules" / "m.yaml").write_text(
+        yaml.safe_dump({"name": "M", "pathophysiology": [{"name": "Anchor", **process}]})
+    )
+    entry = kb / "disorders" / "X.yaml"
+    entry.write_text(
+        yaml.safe_dump(
+            {
+                "name": "X",
+                "pathophysiology": [{"name": "N", "conforms_to": "m#Anchor"}],
+            }
+        )
+    )
+    monkeypatch.setattr(mod, "ROOT", tmp_path)
+    return mod, str(entry)
+
+
+def test_the_script_is_report_only(divergent_checkout, capsys):
     """Exit 0 with findings present: this is a worklist, not a gate (see the docstring)."""
-    proc = subprocess.run(
-        [
-            sys.executable,
-            str(SCRIPT),
-            str(ROOT / "kb" / "disorders" / "MERRF_Syndrome.yaml"),
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert proc.returncode == 0, proc.stderr
-    assert "conformance link(s)" in proc.stdout
+    mod, entry = divergent_checkout
+    assert mod.main([entry]) == 0
+    assert "conformance link(s)" in capsys.readouterr().out
 
 
-def test_strict_gates_when_asked():
-    proc = subprocess.run(
-        [
-            sys.executable,
-            str(SCRIPT),
-            str(ROOT / "kb" / "disorders" / "MERRF_Syndrome.yaml"),
-            "--strict",
-            "--kind",
-            "process_absent",
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert proc.returncode == 1, proc.stdout
+def test_strict_gates_when_asked(divergent_checkout):
+    mod, entry = divergent_checkout
+    assert mod.main([entry, "--strict", "--kind", "process_absent"]) == 1

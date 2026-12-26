@@ -11,6 +11,7 @@ kb/ that must keep passing.
 from pathlib import Path
 
 import pytest
+import yaml
 
 from dismech.reference_snippet_audit import (
     CachedReferenceIndex,
@@ -245,14 +246,45 @@ def test_rival_citations_out_of_window_resolve_to_nothing():
     assert resolve_references(OI_XXI_NOTES, offset, [node]) == ()
 
 
-def test_the_oi_xxi_claim_is_not_contradicted():
-    """End-to-end on the live entry: the curator's note is true and must stand."""
-    path = ROOT / "kb" / "disorders" / "Osteogenesis_Imperfecta_Type_XXI.yaml"
-    if not path.exists():  # pragma: no cover - entry renamed or retired
-        pytest.skip("Osteogenesis_Imperfecta_Type_XXI.yaml no longer present")
-    findings = adjudicate_all(scan([path]))
-    contradicted = [f for f in findings if f.verdict is Verdict.CONTRADICTED]
-    assert not contradicted, "\n".join(f.format() for f in contradicted)
+def _verdicts(tmp_path, entry_text, records):
+    """Scan one synthetic entry against a synthetic reference cache."""
+    cache = tmp_path / "references_cache"
+    cache.mkdir()
+    for pmid, body in records.items():
+        (cache / f"PMID_{pmid}.md").write_text(
+            f"---\nreference_id: PMID:{pmid}\ncontent_type: abstract_only\n---\n\n"
+            f"## Content\n\n{body}\n",
+            encoding="utf-8",
+        )
+    entry = tmp_path / "Fixture.yaml"
+    entry.write_text(entry_text, encoding="utf-8")
+    return [f.verdict for f in adjudicate_all(scan([entry]), cache_dir=cache)]
+
+
+ABSTRACT = (
+    "Biallelic KDELR2 variants were identified in four families with recessive "
+    "osteogenesis imperfecta, and collagen secretion was impaired in fibroblasts "
+    "from every affected individual examined in this study. Affected children had "
+    "short stature, bowed limbs, chest deformity and recurrent fractures from "
+    "infancy, and two of them also had delayed motor and speech development. "
+    "Restoring the wild-type gene corrected the secretion defect in culture, which "
+    "supports loss of function as the mechanism."
+)
+
+
+def test_an_ambiguous_claim_is_not_contradicted(tmp_path):
+    """End-to-end: a true note about one paper is not tested against its rival."""
+    text = yaml.safe_dump(
+        {"notes": OI_XXI_NOTES, "evidence": [{"reference": "PMID:33053334"}]}
+    )
+    verdicts = _verdicts(tmp_path, text, {"33053334": ABSTRACT, "33964184": ""})
+    assert verdicts and Verdict.CONTRADICTED not in verdicts
+
+
+def test_a_false_claim_is_contradicted(tmp_path):
+    """The control: the same pipeline does report a claim the cache refutes."""
+    text = "notes: PMID:33053334 has no abstract.\n"
+    assert _verdicts(tmp_path, text, {"33053334": ABSTRACT}) == [Verdict.CONTRADICTED]
 
 
 def test_a_single_named_citation_is_used_however_far_back():
@@ -416,36 +448,24 @@ def test_ordinary_claims_are_not_mistaken_for_narration():
     assert not is_narration("That record has no abstract, so nothing is quotable.")
 
 
-# --------------------------------------------------------------------------
-# End-to-end over the live KB: the four sites #9226 says must stay clean
-# --------------------------------------------------------------------------
-
-LEGITIMATE_SITES = [
-    # Real #8048 PDF hyphenation, explained in prose.
-    "kb/disorders/Cri-du-Chat_Syndrome.yaml",
-    "kb/disorders/DTYMK-Related_Neurodegeneration.yaml",
-    # Three evidence items downgraded because the record really has no abstract.
-    "kb/disorders/Acute_Annular_Outer_Retinopathy.yaml",
-    # The correction paragraph that necessarily restates four false claims.
-    "kb/disorders/Tetralogy_of_Fallot.yaml",
-]
+def test_correction_narration_is_never_contradicted(tmp_path):
+    """A paragraph that restates a false claim to correct it is not making it."""
+    text = (
+        "notes: A previous version wrongly claimed PMID:33053334 has no abstract.\n"
+    )
+    verdicts = _verdicts(tmp_path, text, {"33053334": ABSTRACT})
+    assert Verdict.CONTRADICTED not in verdicts
 
 
-@pytest.mark.parametrize("relpath", LEGITIMATE_SITES)
-def test_legitimate_narration_is_never_contradicted(relpath):
-    path = ROOT / relpath
-    if not path.exists():  # pragma: no cover - entry renamed or retired
-        pytest.skip(f"{relpath} no longer present")
-    findings = adjudicate_all(scan([path]))
-    contradicted = [f for f in findings if f.verdict is Verdict.CONTRADICTED]
-    assert not contradicted, "\n".join(f.format() for f in contradicted)
-
-
-def test_gate_is_report_only():
+def test_gate_is_report_only(tmp_path):
     """Exit 0 even with findings; --strict is for direct CLI use only."""
     from scripts.check_source_defect_claims import main
 
-    assert main([str(ROOT / "kb" / "disorders" / "Tetralogy_of_Fallot.yaml")]) == 0
+    text = "notes: PMID:33053334 has no abstract.\n"
+    assert _verdicts(tmp_path, text, {"33053334": ABSTRACT}) == [Verdict.CONTRADICTED]
+    args = [str(tmp_path / "Fixture.yaml"), "--cache-dir", str(tmp_path / "references_cache")]
+    assert main(args) == 0
+    assert main([*args, "--strict"]) == 1
 
 
 def test_a_directory_argument_is_expanded_not_swallowed(tmp_path):
