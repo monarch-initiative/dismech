@@ -1350,7 +1350,8 @@ Assigning `node_class`:
   Loss-of-Function Variants`). This was the boundary two blind annotators
   hesitated over most on tree v1.0, and the one the first large classification
   pass applied least consistently.
-- **Two-hit nodes.** The germline first hit is `genetic predisposition`. The
+- **Two-hit nodes are decided before the ordered list above.** The germline
+  first hit is `genetic predisposition`, whatever its name says. The
   somatic second hit is `dosage` whatever its route (deletion, loss of
   heterozygosity, a second variant, promoter methylation), because its claim is
   that no functional copy is left. This matches the two-hit module nodes.
