@@ -3388,7 +3388,7 @@ class PathographNodeClassEnum(str, Enum):
     """
     pathogenic_sequence_variant = "PATHOGENIC_SEQUENCE_VARIANT"
     """
-    the sequence lesion itself, in a protein-coding or noncoding-RNA gene, where the entry draws it as a node. Use it when the node is the allele: the head noun of its name is variant, mutation or allele (`Biallelic X Loss-of-Function Variants`), and a separate node carries the consequence. A node whose head noun is the consequence (`X inactivation`, `X loss`, `X loss of function`, `X deficiency`) is never this class, even when its text names the variants. It takes, in order: the ACTIVITY class for the activity it says is lost; `protein abundance loss` when it says the product is absent or reduced; a `signalling` class when it asserts a pathway's output; otherwise the MOLECULAR ACTIVITY EFFECT tier, as for a generic `Tumor Suppressor Inactivation`; a node that asserts allele and consequence as two claims is a debundle target
+    the sequence lesion itself, in a protein-coding or noncoding-RNA gene, where the entry draws it as a node. Use it when the node is the allele: the head noun of its name is variant, mutation or allele (`Biallelic X Loss-of-Function Variants`), and a separate node carries the consequence. A node whose head noun is the consequence (`X inactivation`, `X loss`, `X loss of function`, `X deficiency`) is never this class, even when its text names the variants. Two-hit nodes are decided first: the germline first hit is `genetic predisposition` and the somatic second hit is `dosage`. Any other such node takes, in order: the ACTIVITY class for the activity it says is lost; `protein abundance loss` when it says the product is absent or reduced; a `signalling` class when it asserts a pathway's output; otherwise the MOLECULAR ACTIVITY EFFECT tier, as for a generic `Tumor Suppressor Inactivation`; a node that asserts allele and consequence as two claims is a debundle target
     """
     dosage = "DOSAGE"
     """
@@ -3656,6 +3656,9 @@ class PathographNodeClassEnum(str, Enum):
     a standing susceptibility rather than an event. Not a cascade tier: a disposition can sit at any tier, and it is the one node kind that describes what COULD happen rather than what did.
     """
     genetic_predisposition = "GENETIC_PREDISPOSITION"
+    """
+    a constitutional lesion that raises the chance of disease without being sufficient for it. The germline first hit of a two-hit tumour suppressor belongs here whatever its name says (`Germline X Loss of Function`, `Germline X Heterozygosity`); the somatic second hit is `dosage`
+    """
     trigger_specific_susceptibility = "TRIGGER_SPECIFIC_SUSCEPTIBILITY"
     """
     latent until a named stimulus arrives; pairs with an ENVIRONMENTAL/physiological stressor node
