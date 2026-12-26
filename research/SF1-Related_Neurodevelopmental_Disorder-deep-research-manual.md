@@ -119,13 +119,22 @@ for developmental disorders, so its rates are not population estimates.
   therapy. Neonatal measurements were normal apart from two infants small for
   gestational age. The authors advise close growth monitoring to judge whether
   early growth hormone therapy is needed, which is why growth belongs to the
-  disorder rather than being incidental. The reported family runs the other
-  way, with tall stature in the proband and the sibling.
+  disorder rather than being incidental. The familial report notes tall stature
+  in its proband; its discussion places this in her alone and not in her sister
+  or mother, while its own Table 2 labels the sister tall too, and its authors
+  say they cannot rule tall stature out as an independent trait of that family.
+  It is a caveat on this feature, not a finding against the cohort count.
 - Ocular abnormality with visual impairment in 6 of 15, and in all three
   members of the reported family, which calls the findings too variable between
   individuals to characterise further. Strabismus specifically in 3 of 15, and
   in all three family members.
-- Atrial septal defect in 2 of 15, the only cardiac finding reported.
+- Atrial septal defect in 2 of 15, the only cardiac finding reported. The
+  familial report gives the same figure as a congenital heart defect in 2 of 15.
+- Dental abnormality in 5 of 15 and skin abnormality in 4 of 15, both counted
+  by the familial report from the same cohort and neither characterised
+  further; neither was present in its own three members. Whether the skin count
+  overlaps the nail hypoplasia count cannot be told from either paper, since
+  the per-individual table is in a supplement not read here.
 - Cryptorchidism in 2 individuals. The cohort holds eight males and seven
   females, so the denominator here is the eight males.
 
