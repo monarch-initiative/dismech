@@ -4657,11 +4657,23 @@ Key MorPhiC anchor genes: ISL1, EOMES, GCM1, NKX2-1. Data available under CC BY 
 
 ## Testing
 
-Tests are in `tests/test_data.py`:
-- Schema validation for all 56 disorder files
-- Required field checks
-- Evidence reference validation
-- Unique name verification
+`tests/test_data.py` sweeps every KB file for what each one must satisfy: schema
+conformance, required fields, foreign keys, unique names.
+
+**Never write a test whose outcome depends on what curated data currently says.**
+A test that asserts a named entry has (or lacks) a node, term, flag or issue, or
+that a count of records is N, fails on the next correct curation PR. That PR
+touches only `kb/`, so the failure first shows in the merge queue, where it also
+fails every batch behind it. This covers `kb/`, `stubs/`, `references_cache/`,
+`research/`, `projects/` and `ontology_changes/`.
+
+- Test the code on a small input you own: an inline dict, a file under
+  `tmp_path`, or, when a whole entry is needed, a frozen copy in
+  `tests/fixtures/kb/`.
+- Reading live data is fine for an invariant every correct file must satisfy.
+  Assert the rule, never a particular file's content or a tally.
+- An issue about one entry is regression-tested by reproducing its *shape* in a
+  fixture. `pytest.skip` when the live file is gone does not make a test safe.
 
 ## Evidence and Reference Workflow
 
