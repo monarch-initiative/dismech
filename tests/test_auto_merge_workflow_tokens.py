@@ -31,7 +31,7 @@ def _workflow(path: Path) -> dict:
 
 
 def _steps(data: dict) -> list[dict]:
-    return [step for job in data["jobs"].values() for step in job["steps"]]
+    return [step for job in data["jobs"].values() for step in job.get("steps", [])]
 
 
 def test_all_server_side_auto_merge_lanes_use_the_ai4c_agent_token():
@@ -45,7 +45,7 @@ def test_all_server_side_auto_merge_lanes_use_the_ai4c_agent_token():
 
     for name in sorted(AUTO_MERGE_WORKFLOWS):
         data = _workflow(WORKFLOW_DIR / name)
-        job = next(iter(data["jobs"].values()))
+        job = next(job for job in data["jobs"].values() if "steps" in job)
         assert job["permissions"] == {
             "contents": "read",
             "pull-requests": "write" if name in STALE_CLEANUP_WORKFLOWS else "read",
@@ -92,6 +92,17 @@ def test_all_server_side_auto_merge_lanes_use_the_ai4c_agent_token():
         assert run.index("--disable-auto") < run.rindex("--auto")
         assert steps.index(checkout) < steps.index(token)
         assert steps.index(token) < steps.index(arming_step)
+
+
+def test_regen_workflows_leave_a_queued_pr_alone():
+    for name in sorted(STALE_CLEANUP_WORKFLOWS):
+        lane = name.removesuffix(".yaml")
+        jobs = _workflow(WORKFLOW_DIR / name)["jobs"]
+        assert set(jobs) == {"queue-check", lane}
+        assert jobs["queue-check"]["uses"] == "./.github/workflows/regen-pr-queued.yaml"
+        assert jobs["queue-check"]["with"] == {"branch-name": f"auto/{lane}"}
+        assert jobs[lane]["needs"] == "queue-check"
+        assert jobs[lane]["if"] == "needs.queue-check.outputs.queued != 'true'"
 
 
 def test_approval_and_review_guards_accept_only_the_two_regen_bot_identities():

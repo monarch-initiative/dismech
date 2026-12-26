@@ -196,7 +196,7 @@ just gen-pages-changed-from changed.txt
 
 Generated output reaches `main` through a single reused branch,
 `auto/generate-pages`, and a single PR that each run **updates in place** rather
-than replacing. Two consequences are easy to get wrong:
+than replacing. Three consequences are easy to get wrong:
 
 - **"Stale" must mean abandoned, not old.** Because the PR is refreshed rather
   than reopened, it keeps ageing by its creation date no matter how current its
@@ -211,6 +211,11 @@ than replacing. Two consequences are easy to get wrong:
   does not start until that one finishes, so its "close stale PRs" step can
   execute an hour after the run was triggered — long enough for a PR that was
   fresh at trigger time to look abandoned by the time it is judged.
+- **A queued PR is left alone.** All three regen workflows (disorder, grouping
+  and project pages) first check whether their open PR is in the merge queue. If
+  it is, the run stops before building, so the queued PR can land; the next run
+  after it merges picks up anything that changed meanwhile. Only a PR that is not
+  queued can be updated or closed as superseded.
 
 ### Review and approval
 
