@@ -42,7 +42,7 @@ Watch for:
 
 - **Groupings** — a union of distinct diseases. `lysosomal storage disease`,
   `RASopathy`, `B-cell non-Hodgkin lymphoma`. These belong in `kb/groupings/`
-  (see the Disease Groupings section of `CLAUDE.md`), not `kb/disorders/`. Set
+  (see the `curate-grouping` skill), not `kb/disorders/`. Set
   `entry_type: GROUPING`.
 - **Over-broad categories** — `soft tissue sarcoma` has roughly 800 NCIT
   subclasses. There is no single mechanism to curate. Set `entry_type: GROUPING`
@@ -300,7 +300,7 @@ Body:
 ```markdown
 Curate a dismech entry for **<label>** ([<MONDO_ID>](https://monarchinitiative.org/<MONDO_ID>)) — <one-sentence biomedical context>.
 
-**First decide what this should be**: a `kb/disorders/` Disease, a `kb/groupings/` Grouping, a `has_subtypes` entry on an existing disease, or out of scope. See the Disease Groupings section of `CLAUDE.md` and #8727 for the rule — a disorder entry needs one reasonably conserved pathograph. Record the decision in the stub's `entry_type` before curating.
+**First decide what this should be**: a `kb/disorders/` Disease, a `kb/groupings/` Grouping, a `has_subtypes` entry on an existing disease, or out of scope. See the `entry_type` table in `docs/curation-stubs.md` and #8727 for the rule — a disorder entry needs one reasonably conserved pathograph. Record the decision in the stub's `entry_type` before curating.
 
 <If you know of subtypes, name them and say whether they look like `has_subtypes` entries or separate diseases.>
 

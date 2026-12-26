@@ -363,7 +363,7 @@ def main(argv=None) -> int:
         print("Evidence-free `environmental:` exposure(s) detected.")
         print("Every environmental entry is an uncited causation claim until it")
         print("carries an `evidence:` block -- a citable PMID/DOI with a verified")
-        print("snippet. See the evidence SOP in CLAUDE.md before adding one.\n")
+        print("snippet. See the `dismech-references` skill before adding one.\n")
         for rel, location, name in findings:
             print(f"{rel}:{location}: {name!r}")
         print(f"\n{len(findings)} finding(s).")

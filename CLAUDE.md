@@ -285,7 +285,9 @@ Dismech records public datasets as accession-bearing references. Before
 committing any `datasets:` edit, run `just verify-datasets <file>` and separately
 check disease, organism, tissue, and assay relevance. Copy repository titles
 exactly and commit generated `references_cache/GEO_<ID>.md` files.
-**Never read, write, edit, or stage `cache/dataset_accessions.json`; it is frozen.**
+**`cache/dataset_accessions.json` is deleted. Never recreate, restore, or regenerate
+it.** If an old PR still carries it, keep the deletion when resolving conflicts,
+without reading or merging its contents.
 See [dataset curation](docs/dataset-curation.md) for discovery and verification.
 
 ### Structured-Database Sources (`src/dismech/structured_sources/`)
@@ -477,6 +479,9 @@ Use [dismech-references](.claude/skills/dismech-references/SKILL.md) for source
 screening, fetching, evidence semantics, and validation.
 
 - A snippet must be an exact, substantively relevant source substring.
+- `evidence_source` classifies the study type of the cited publication, never how
+  the curation was done: an AI-curated entry citing a mouse study is still
+  `MODEL_ORGANISM`.
 - Deep-research reports and review comments are leads, not verified evidence.
 - Never create or hand-edit `references_cache/*.md`; use `just fetch-reference <ID>`.
 - Never claim a check passed unless it finished and you read the output.

@@ -147,8 +147,8 @@ def main() -> int:
         print("These slots hold foreign keys into the same entry, written")
         print("`<kind>#<name>`. A dangling or mis-typed one resolves to nothing")
         print("and renders as a dead chip, while every other check stays green.")
-        print("See the `Entity References Are Foreign Keys` section of")
-        print("CLAUDE.md, and `src/dismech/entity_refs.py` for the sections a")
+        print("See .claude/skills/pathograph/references/targets.md for the")
+        print("grammar, and `src/dismech/entity_refs.py` for the sections a")
         print("`<kind>` may name.\n")
         for path, error in findings:
             print(f"{_display(path)}: {error}")

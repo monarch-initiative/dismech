@@ -56,7 +56,7 @@ Two things worth knowing before you touch it:
   existing `retrieved_at` on any row whose path and labels did not move, so
   adding one mapping is a one-line diff rather than a whole-file restamp — the
   same incremental contract `cache/<prefix>/terms.csv` follows, and for the
-  reason the [frozen dataset-cache history](../dataset-curation.md#cachedataset_accessionsjson-is-frozen--never-touch-it) records.
+  reason the [retired dataset-cache history](../dataset-curation.md#cachedataset_accessionsjson-is-deleted--never-restore-it) records.
 - **The drift guard is local-only, deliberately.** The test that compares the
   committed cache against a live OAK walk is marked `oak_db`, a marker meaning
   "needs a local ontology database" — distinct from `kb_data`, which is about KB

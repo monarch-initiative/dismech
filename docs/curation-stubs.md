@@ -180,7 +180,7 @@ Three of the five values retire a stub *without* a disorder entry:
 | Decision | What happens |
 |---|---|
 | `DISEASE` | Curate it. Delete the stub, add `kb/disorders/<Name>.yaml`. |
-| `GROUPING` | Delete the stub, add `kb/groupings/<Name>.yaml` (see the Disease Groupings section of `CLAUDE.md`). |
+| `GROUPING` | Delete the stub, add `kb/groupings/<Name>.yaml` (see the `curate-grouping` skill). |
 | `SUBTYPE` | Delete the stub; the concept becomes a `has_subtypes` entry on the parent disease. Name the parent in `notes`. |
 | `OUT_OF_SCOPE` | Delete the stub. A phenotype, a susceptibility term, an obsolete concept, or a category too abstract to carry a mechanism. |
 | `UNDECIDED` | Still in the queue. |

@@ -59,8 +59,25 @@ axes describe different claims; optional assessments stay absent until assessed.
 
 Read [structured sources](references/structured-sources.md) for ORPHA, ClinGen,
 ICEES, NCIT, and other generated database records, including refresh/repin
-procedures. For dataset accessions use [dataset curation](../../../docs/dataset-curation.md);
-for trial registries use `medical-action`.
+procedures. For trial registries use `medical-action`.
+
+For `datasets:` records follow [dataset curation](../../../docs/dataset-curation.md).
+Three rules there are easy to miss:
+
+- Copy `title` exactly from the repository, misspellings included. Your own
+  summary goes in `description`.
+- `just verify-datasets` proves an accession exists, not that it is about this
+  disease. A search on a causal gene returns the disease that gene is famous for
+  (`FTL` finds Alzheimer disease and medulloblastoma, not neuroferritinopathy),
+  so check relevance by hand.
+- Never read a dbGaP `*.var_report.xml`. Its statistics describe the disease
+  cohort and are not normal reference intervals.
+
+When a check reports a duplicate YAML key, merge the two blocks and keep both
+sides' values; do not delete one. When it reports a retired enum value, fix the
+prose that argues for that value as well. See
+[duplicate keys](../../../docs/explanation/cache-and-validation-maintenance.md#duplicate-yaml-keys-dismech8623)
+and [retired enum values](../../../docs/explanation/cache-and-validation-maintenance.md#retired-enum-values-dismech10061).
 
 ## Workflow
 

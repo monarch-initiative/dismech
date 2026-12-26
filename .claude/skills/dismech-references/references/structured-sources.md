@@ -1,7 +1,5 @@
 # Structured-database reference sources
 
-## Structured-Database Reference Sources
-
 In addition to fetched literature references (PMID, DOI, NCT), dismech ingests
 structured knowledge bases — currently **Orphanet** and **ClinGen** — into
 `references_cache/` as deterministic line-oriented markdown files. Each file
