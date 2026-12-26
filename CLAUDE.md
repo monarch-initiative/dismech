@@ -1195,6 +1195,48 @@ project: adding a missing edge citation while wiring or reviewing an entry
 does) shrinks the baseline as a side effect of the edit, the same way fixing a
 dangling target does for `check-causal-targets`.
 
+### A Frequency Row Is Not a Cause
+
+The complement of the rule above: an edge can carry evidence and still cite
+nothing causal. The common case is an annotation-table row —
+
+```
+| HP:0002616 | Aortic root aneurysm | Very frequent (99-80%) |
+```
+
+— as the **only** evidence on a `pathophysiology[].downstream[]` edge. The row
+is good evidence *that a feature occurs and how often*, which is what
+`phenotypes[].frequency` is for. It is not evidence that anything causes the
+feature, and `causal_link_type: DIRECT` additionally asserts there are no
+intermediates.
+
+```bash
+just list-frequency-only-edges                              # census + worklist
+just list-frequency-only-edges --format list                # one line per edge
+just list-frequency-only-edges --finding FREQUENCY_ONLY_DIRECT --format list
+just list-frequency-only-edges kb/disorders/MyDisease.yaml
+```
+
+**Nothing else sees this.** The `ORPHA:` reference resolves, the snippet is an
+exact substring of the cached record, the HPO term is valid and the band is
+accurate, so `just validate`, `validate-terms`, `count-verified-snippets` and
+the whole offline gate battery are clean; `check-causal-edge-evidence` asks
+whether an edge carries evidence at all, and these edges do.
+
+`FREQUENCY_ONLY_DIRECT` is the worklist — retyping the edge to
+`INDIRECT_UNKNOWN_INTERMEDIATES` costs nothing and stops it claiming a step
+nobody recorded. The band is matched rather than the reference prefix, because
+an `ORPHA:` record also holds a definition, an inheritance row and a gene row,
+and quoting those is ordinary curation; a `PHENODIST:` weight is deliberately
+not matched, since `code_weight` is not a frequency.
+
+**Report-only.** An edge can legitimately carry a frequency row beside a
+mechanism stated and cited in the node's own `description`, so a finding is a
+question rather than a defect. This is the edge-level half of dismech#22248,
+which describes the same problem at the row level — a phenotype *section* that
+is largely a transcription of the Orphanet table, with nothing distinguishing
+it from curated content.
+
 ### Two Rows With One Name Are One Node (dismech#15443)
 
 `dismech.graph` keys pathograph nodes on `name`, so two rows that share a name
