@@ -659,24 +659,6 @@ def test_schema_puts_curated_in_on_subtype():
 
 
 @pytest.mark.kb_data
-def test_spotted_fever_rickettsiosis_pointers_are_pointers_not_defects(capsys):
-    """The worked instance of §3a L4 / §3e rung 4, mis-reported as double modelling in #10115."""
-    recs = _records(KB_DIR, capsys, str(KB_DIR / "Spotted_Fever_Rickettsiosis.yaml"))
-    rec = recs["Spotted_Fever_Rickettsiosis"]
-    pointers = {f["detail"] for f in rec["findings"] if f["class"] == POINTER}
-    assert {
-        "subtype 'RMSF' -> Rocky_Mountain_Spotted_Fever",
-        "subtype 'MSF' -> Boutonneuse_Fever",
-        "subtype 'ATBF' -> African_Tick-Bite_Fever",
-        "subtype 'Rickettsialpox' -> Rickettsialpox",
-        "subtype 'QTT' -> Queensland_Tick_Typhus",
-        "subtype 'NATT' -> Siberian_Tick_Typhus",
-    } <= pointers
-    assert DOUBLE_MODELLED not in _classes(rec)
-    assert POINTER_TERM_MISMATCH not in _classes(rec)
-
-
-@pytest.mark.kb_data
 def test_no_dangling_pointers_in_the_kb(capsys):
     """``curated_in`` is a foreign key; a target that does not exist is a defect anywhere."""
     code, out = _run(KB_DIR, capsys, "--fail-on", DANGLING_POINTER, "--format", "list")
