@@ -3388,10 +3388,16 @@ class PathographNodeClassEnum(str, Enum):
     """
     pathogenic_sequence_variant = "PATHOGENIC_SEQUENCE_VARIANT"
     """
-    the coding lesion itself, where the entry draws it as a node
+    the sequence lesion itself, in a protein-coding or noncoding-RNA gene, where the entry draws it as a node. Use it when the node is the allele: the head noun of its name is variant, mutation or allele (`Biallelic X Loss-of-Function Variants`), and a separate node carries the consequence. A node whose head noun is the consequence (`X inactivation`, `X loss`, `X loss of function`, `X deficiency`) is never this class, even when its text names the variants. Two-hit nodes are decided first: the germline first hit is `genetic predisposition` and the somatic second hit is `dosage`. Any other such node takes, in order: the ACTIVITY class for the activity it says is lost; `protein abundance loss` when it says the product is absent or reduced; a `signalling` class when it asserts a pathway's output; otherwise the MOLECULAR ACTIVITY EFFECT tier, as for a generic `Tumor Suppressor Inactivation`; a node that asserts allele and consequence as two claims is a debundle target
     """
     dosage = "DOSAGE"
+    """
+    the claim is how many copies: deletion, duplication, aneuploidy, haploinsufficiency or triplosensitivity stated as a dose. A second-hit node, whose claim is that no functional copy is left, belongs here whatever the route (deletion, loss of heterozygosity, a second variant, promoter methylation). Whole-chromosome and segmental gains and losses belong here. Not `structural variant`, where the rearrangement makes something new
+    """
     structural_variant = "STRUCTURAL_VARIANT"
+    """
+    a rearrangement whose consequence is a new product or a new juxtaposition rather than a dose: fusion, translocation, inversion, enhancer hijacking by rearrangement. A deletion or duplication read as a change in copy number is `dosage`
+    """
     cis_regulatory_variant = "CIS_REGULATORY_VARIANT"
     """
     a lesion in noncoding regulatory DNA: enhancer, promoter, or the 3D contacts between them. The gene is intact and the coding sequence is untouched; what changed is where and how much it is transcribed. Not `pathogenic sequence variant`, which reads as coding, and not `epigenetic`, which is a mark rather than a lesion.
@@ -3403,6 +3409,9 @@ class PathographNodeClassEnum(str, Enum):
     the insult from outside
     """
     infectious_agent = "INFECTIOUS_AGENT"
+    """
+    the organism as an exposure: its presence, acquisition, colonization, inoculum or burden. What the organism does to establish itself is `pathogen virulence mechanism`; where in the host it has reached is TISSUE `pathogen spread and tissue invasion`
+    """
     chemical_SOLIDUS_drug_SOLIDUS_toxin = "CHEMICAL_DRUG_TOXIN"
     physical_exposure = "PHYSICAL_EXPOSURE"
     hormonal_SOLIDUS_physiological_exposure = "HORMONAL_PHYSIOLOGICAL_EXPOSURE"
@@ -3414,11 +3423,18 @@ class PathographNodeClassEnum(str, Enum):
     """
     the resident community as an exposure, not a single pathogen
     """
+    pathogen_virulence_mechanism = "PATHOGEN_VIRULENCE_MECHANISM"
+    """
+    what the organism itself does to establish and maintain infection: adhesion and host-cell entry, intracellular survival, toxin delivery, antigenic variation, evasion of host immunity. A property or action of the pathogen, not a host response. Not `infectious agent`, which is its presence, and not TISSUE `pathogen spread and tissue invasion`, which is where it has reached
+    """
     MOLECULAR_ACTIVITY_EFFECT = "MOLECULAR_ACTIVITY_EFFECT"
     """
     what the gene product can no longer do; GO molecular_function territory. Not the allele (GENOMIC or `genetic:`), not the resulting pool (SUBSTANCE).
     """
     catalytic_activity = "CATALYTIC_ACTIVITY"
+    """
+    an enzyme's own catalytic step lost, reduced or constitutively active. A constitutively active kinase is here when the node asserts the enzyme's state, and `signalling increased` when it asserts the pathway's output. More enzyme protein without a change in what each molecule does is `protein abundance excess`
+    """
     channel_conductance = "CHANNEL_CONDUCTANCE"
     transport_activity = "TRANSPORT_ACTIVITY"
     receptor_SOLIDUS_adaptor_activity = "RECEPTOR_ADAPTOR_ACTIVITY"
@@ -3426,11 +3442,18 @@ class PathographNodeClassEnum(str, Enum):
     """
     a structural protein failing to assemble, not an enzyme failing to catalyse
     """
+    binding_and_complex_assembly = "BINDING_AND_COMPLEX_ASSEMBLY"
+    """
+    a gene product's interaction with its partner, ligand, cofactor or nucleic-acid target, or its place in a complex, lost, weakened, gained or abnormal, where the changed interaction is itself the claim. Includes a viral or mutant protein binding a host partner it should not, a transcription factor's DNA binding and a binding protein held away from its targets by sequestration. A whole complex being absent is SUBSTANCE `protein abundance loss`
+    """
     MOLECULAR_SUBSTANCE_EFFECT = "MOLECULAR_SUBSTANCE_EFFECT"
     """
     which molecules are now present in the wrong amount or the wrong form; one causal step below activity.
     """
     metabolite_accumulation = "METABOLITE_ACCUMULATION"
+    """
+    a named small molecule or storage substrate present above normal, whatever the compartment: plasma, one tissue, one cell type, or inside an organelle. Lysosomal substrate storage is here. The organelle then failing at its job is CELLULAR `organelle dysfunction`, and material visibly laid down in tissue is TISSUE `material deposition`
+    """
     metabolite_depletion = "METABOLITE_DEPLETION"
     protein_misfolding_SOLIDUS_aggregation = "PROTEIN_MISFOLDING_AGGREGATION"
     protein_abundance_loss = "PROTEIN_ABUNDANCE_LOSS"
@@ -3451,9 +3474,23 @@ class PathographNodeClassEnum(str, Enum):
     """
     signalling_reduced_SOLIDUS_failed = "SIGNALLING_REDUCED_FAILED"
     signalling_increased = "SIGNALLING_INCREASED"
+    """
+    a signal-transduction pathway delivering more output than normal. The pathway, not its endpoint: a transcription programme named as the output of an upstream pathway stays here, and `transcript-level` is for a lesion in the transcript or its processing. A cell type switching into an effector state is `cell activation`; a hormone axis read at whole-body level is `endocrine / homeostatic derangement`
+    """
     metabolic_flux_block = "METABOLIC_FLUX_BLOCK"
+    metabolic_flux_increased_SOLIDUS_rerouted = "METABOLIC_FLUX_INCREASED_REROUTED"
+    """
+    more flux through a pathway than normal, or flux diverted into a different route: aerobic glycolysis, shunt pathways, metabolic reprogramming
+    """
+    proteolytic_cascade_activity = "PROTEOLYTIC_CASCADE_ACTIVITY"
+    """
+    an extracellular enzyme cascade running too much or too little: coagulation, complement, contact and kinin, fibrinolysis. Neither signal transduction nor metabolic flux. The bleeding, thrombosis or oedema it causes is TISSUE `circulatory disturbance`
+    """
     CELLULAR_EFFECT = "CELLULAR_EFFECT"
     cell_death = "CELL_DEATH"
+    """
+    a named death programme, or the loss of a named cell type by death: apoptosis, necrosis, pyroptosis, ferroptosis, photoreceptor or hair-cell loss. The cell is the unit. Progressive loss of tissue or organ substance is TISSUE `degeneration / atrophy`; acute damage with no named death process is TISSUE `injury`
+    """
     differentiation_SOLIDUS_identity = "DIFFERENTIATION_IDENTITY"
     metaplasia = "METAPLASIA"
     """
@@ -3464,12 +3501,18 @@ class PathographNodeClassEnum(str, Enum):
     erythrocyte destruction as its own leaf; MeSH gives Hemolysis (D006461) top-level pathologic-process billing
     """
     proliferation_SOLIDUS_expansion = "PROLIFERATION_EXPANSION"
+    """
+    a cell population dividing or expanding more than it should. The opposite direction is `proliferation reduced / pool depletion`
+    """
     senescence = "SENESCENCE"
     cell_activation = "CELL_ACTIVATION"
     """
     a cell type switching into an effector state
     """
     organelle_dysfunction = "ORGANELLE_DYSFUNCTION"
+    """
+    an organelle failing at its own job: mitochondrial respiration, lysosomal degradation, ER folding capacity, ciliary function, autophagic flux. Not the stored substrate (`metabolite accumulation`), not a cell-wide stress state (`cellular stress`), and not one subunit failing to join its complex (ACTIVITY `binding and complex assembly`)
+    """
     morphogenesis_migration_and_positioning = "MORPHOGENESIS_MIGRATION_AND_POSITIONING"
     protein_trafficking_and_localization = "PROTEIN_TRAFFICKING_AND_LOCALIZATION"
     """
@@ -3479,16 +3522,33 @@ class PathographNodeClassEnum(str, Enum):
     """
     a single cell type's physiological output running wrongly -- excitability, repolarization, transmitter release, contractility, secretion, transduction -- with no structural lesion at the cell. The cell-level counterpart of TISSUE/functional disturbance (an organ working wrongly); split out of it after the sixth draw showed that leaf carrying two scales
     """
+    cellular_stress = "CELLULAR_STRESS"
+    """
+    the cell in a named stress state: oxidative or redox, osmotic, replicative, nucleolar, metabolic. The stress itself, as distinct from a failing organelle (`organelle dysfunction`) and from the death it may lead to (`cell death`)
+    """
+    proliferation_reduced_SOLIDUS_pool_depletion = "PROLIFERATION_REDUCED_POOL_DEPLETION"
+    """
+    a cell population dividing less than it should, arrested, or running out: reduced proliferation, cell-cycle arrest, stem or progenitor pool depletion. Loss by death is `cell death`
+    """
     TISSUE_SOLIDUS_ORGAN_EFFECT = "TISSUE_ORGAN_EFFECT"
     inflammation = "INFLAMMATION"
     fibrosis_SOLIDUS_remodelling = "FIBROSIS_REMODELLING"
     pathological_structure_formed = "PATHOLOGICAL_STRUCTURE_FORMED"
     degeneration_SOLIDUS_atrophy = "DEGENERATION_ATROPHY"
+    """
+    progressive loss of the substance of a tissue or organ that had formed normally: neurodegeneration, muscle atrophy, demyelination. A tissue that never formed fully is `developmental malformation`; a named cell type dying is CELLULAR `cell death`
+    """
     developmental_malformation = "DEVELOPMENTAL_MALFORMATION"
+    """
+    a tissue or organ that formed wrongly, incompletely, late or not at all: structural malformation, hypoplasia, aplasia, hypomyelination, delayed maturation. The test is that the normal structure was never there. A node that only restates a developmental clinical picture (`impaired neurodevelopment`) is OUTCOME `clinical endpoint`
+    """
     barrier_failure = "BARRIER_FAILURE"
+    """
+    a barrier letting through what it should hold back: skin, gut, blood-brain, glomerular, endothelial. A permeability claim. Cells or layers physically separating is `adhesion and cohesion failure`
+    """
     injury = "INJURY"
     """
-    generic tissue damage where the entry names no more specific process
+    acute tissue damage where the entry names no more specific process. Named necrosis or loss of a cell type is CELLULAR `cell death`; slow loss of substance is `degeneration / atrophy`
     """
     circulatory_disturbance = "CIRCULATORY_DISTURBANCE"
     """
@@ -3525,9 +3585,12 @@ class PathographNodeClassEnum(str, Enum):
     neoplastic_invasion_and_metastasis = "NEOPLASTIC_INVASION_AND_METASTASIS"
     pathogen_spread_and_tissue_invasion = "PATHOGEN_SPREAD_AND_TISSUE_INVASION"
     """
-    the host-side counterpart of the ENVIRONMENTAL agent node
+    where in the host the infection has reached: local tissue invasion, extension to neighbouring structures, haematogenous or lymphatic dissemination, organ seeding. Runs from tissue to whole-body scale. The organism's own adhesion, entry, intracellular survival and evasion machinery is ENVIRONMENTAL `pathogen virulence mechanism`; the host response is `inflammation`
     """
     immune_evasion_and_immunosuppressive_microenvironment = "IMMUNE_EVASION_AND_IMMUNOSUPPRESSIVE_MICROENVIRONMENT"
+    """
+    a host tissue state in which immune attack is blunted: tumour immune escape, checkpoint-ligand expression, regulatory or exhausted infiltrates, immune-privileged niches. A pathogen's own evasion factors (capsule, antigenic variation, interferon antagonism) are ENVIRONMENTAL `pathogen virulence mechanism`
+    """
     impaired_repair = "IMPAIRED_REPAIR"
     neural_circuit_and_network_dysfunction = "NEURAL_CIRCUIT_AND_NETWORK_DYSFUNCTION"
     """
@@ -3541,10 +3604,20 @@ class PathographNodeClassEnum(str, Enum):
     """
     one structure pressing on its neighbour. Not obstruction (no lumen is narrowed) and not invasion (nothing crosses a boundary); the damage is transmitted force, so the lesion and the injured tissue are different tissues.
     """
+    adhesion_and_cohesion_failure = "ADHESION_AND_COHESION_FAILURE"
+    """
+    cells or tissue layers coming apart: desmosomal or junctional adhesion loss, acantholysis, blistering, layer detachment. A mechanical claim. Not `barrier failure`, which is about what passes through
+    """
     SYSTEMIC_EFFECT = "SYSTEMIC_EFFECT"
     metabolic_crisis = "METABOLIC_CRISIS"
     organ_failure = "ORGAN_FAILURE"
+    """
+    an organ no longer sustaining its function for the body: renal, hepatic, cardiac, respiratory, marrow failure. An organ working wrongly but still working is TISSUE `functional disturbance`
+    """
     endocrine_SOLIDUS_homeostatic_derangement = "ENDOCRINE_HOMEOSTATIC_DERANGEMENT"
+    """
+    a hormone axis or a whole-body regulated variable out of range: glucose, calcium, sodium, fluid balance, thyroid or adrenal axis. A named metabolite level in one compartment is SUBSTANCE `metabolite accumulation` or `metabolite depletion`; receptor-level pathway output is PATHWAY
+    """
     systemic_inflammatory_state = "SYSTEMIC_INFLAMMATORY_STATE"
     haematological_deficit = "HAEMATOLOGICAL_DEFICIT"
     """
@@ -3571,6 +3644,9 @@ class PathographNodeClassEnum(str, Enum):
     what happens to the patient
     """
     clinical_endpoint = "CLINICAL_ENDPOINT"
+    """
+    a node that restates the clinical picture: the syndrome, a symptom complex or a named impairment, with phenotypes and no further mechanism beneath it. If the node names a process and something other than phenotypes depends on it, it is doing mechanistic work and takes its tier class (`functional disturbance`, `organ failure`, `developmental malformation`)
+    """
     progression_and_transformation = "PROGRESSION_AND_TRANSFORMATION"
     """
     a transition to a DIFFERENT disease state. Not a cascade step: it asserts where the disease goes next, and is the shape that keeps OUTCOME from being nearly empty.
@@ -3580,6 +3656,9 @@ class PathographNodeClassEnum(str, Enum):
     a standing susceptibility rather than an event. Not a cascade tier: a disposition can sit at any tier, and it is the one node kind that describes what COULD happen rather than what did.
     """
     genetic_predisposition = "GENETIC_PREDISPOSITION"
+    """
+    a constitutional lesion that raises the chance of disease without being sufficient for it. The germline first hit of a two-hit tumour suppressor belongs here whatever its name says (`Germline X Loss of Function`, `Germline X Heterozygosity`); the somatic second hit is `dosage`
+    """
     trigger_specific_susceptibility = "TRIGGER_SPECIFIC_SUSCEPTIBILITY"
     """
     latent until a named stimulus arrives; pairs with an ENVIRONMENTAL/physiological stressor node
@@ -3595,6 +3674,18 @@ class PathographNodeClassEnum(str, Enum):
     penetrance_and_expressivity_modifier = "PENETRANCE_AND_EXPRESSIVITY_MODIFIER"
     """
     what decides whether a disposition is expressed at all, and how severely. Not the disposition and not the effect: a second locus, a background, or a residual activity level standing between them.
+    """
+    INTERVENTION_POINT = "INTERVENTION_POINT"
+    """
+    where a therapy acts, or fails to. Not a cascade tier. Use it as a node_class only when the node asserts no host pathology of its own: normal pathogen or host biology that is in the graph because a drug hits it, a property that gates the choice of therapy, or acquired resistance. A drug target that is itself a pathological effect takes its tier class
+    """
+    drug_target = "DRUG_TARGET"
+    """
+    the process, structure or dependency a therapy acts on, including a requirement that decides which therapies can work
+    """
+    resistance_SOLIDUS_escape = "RESISTANCE_ESCAPE"
+    """
+    a therapy no longer working, or never able to: acquired or intrinsic resistance, refractoriness, escape from a targeted pathway
     """
 
 
@@ -15312,7 +15403,21 @@ class CausalEdge(ConfiguredBaseModel):
     """
     A reference to a downstream effect or consequence in a causal relationship
     """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/monarch-initiative/dismech',
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'comments': ['Every CausalEdge must carry at least one `evidence` item of its '
+                      'own (dismech#21833) -- not just the parent pathophysiology '
+                      "node's description or node-level evidence. This is NOT "
+                      'expressed as `minimum_cardinality: 1` here: a corpus scan found '
+                      'roughly half of all existing downstream edges cited nothing, '
+                      'across thousands of entries, and `linkml-validate` has no '
+                      'notion of a grandfathered record, so a hard cardinality minimum '
+                      'would fail schema validation on most existing disorder files '
+                      'regardless of what a PR touches. The rule is instead enforced '
+                      'as a ratchet by `scripts/check_causal_edge_evidence.py` (`just '
+                      'check-causal-edge-evidence`), which grandfathers the '
+                      'pre-existing backlog in '
+                      '`tests/causal_edge_evidence_baseline.txt` and fails only on a '
+                      'downstream edge not already in that file.'],
+         'from_schema': 'https://w3id.org/monarch-initiative/dismech',
          'slot_usage': {'causal_link_type': {'description': 'Encodes directness and '
                                                             'whether omitted '
                                                             'intermediates are known '
@@ -15320,7 +15425,11 @@ class CausalEdge(ConfiguredBaseModel):
                                              'name': 'causal_link_type'},
                         'evidence': {'description': 'Evidence that supports this '
                                                     'specific edge (not just the '
-                                                    'parent node-level claim)',
+                                                    'parent node-level claim). '
+                                                    'Required in practice -- see the '
+                                                    'class-level comment above for why '
+                                                    'this is enforced outside the '
+                                                    'schema.',
                                      'name': 'evidence'},
                         'hypothesis_groups': {'description': 'One or more hypothesis '
                                                              'IDs used to group edges '
@@ -15408,7 +15517,7 @@ class CausalEdge(ConfiguredBaseModel):
                        'DifferentiatingMechanism',
                        'ModuleCollection',
                        'ModuleCollectionMember']} })
-    evidence: Optional[list[EvidenceItem]] = Field(default=None, description="""Evidence that supports this specific edge (not just the parent node-level claim)""", json_schema_extra = { "linkml_meta": {'domain_of': ['PhenotypeContext',
+    evidence: Optional[list[EvidenceItem]] = Field(default=None, description="""Evidence that supports this specific edge (not just the parent node-level claim). Required in practice -- see the class-level comment above for why this is enforced outside the schema.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PhenotypeContext',
                        'Dataset',
                        'ExperimentalModel',
                        'Experiment',
@@ -22825,7 +22934,7 @@ class AnimalModel(ConfiguredBaseModel):
          'examples': [{'value': '[{preferred_term: HLA-DQ2}, {preferred_term: INS}]'}]} })
     category: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Phenotype', 'Disease', 'AnimalModel'],
          'examples': [{'value': 'Hematologic'}]} })
-    alleles: Optional[list[str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['AnimalModel']} })
+    alleles: Optional[list[str]] = Field(default=None, description="""Allele symbols carried by the model, as free text (e.g. Alpl<tm1Jlm>). Superseded for new curation by `allele_terms`, which carries the model organism database identifier and is checked; this slot is kept so existing records stay valid.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnimalModel']} })
     description: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor',
                        'DietaryModification',
                        'GenomicRegion',
@@ -22908,6 +23017,8 @@ class AnimalModel(ConfiguredBaseModel):
                       'Applies to experimental (NAM), animal, and computational models '
                       'alike'],
          'domain_of': ['ExperimentalModel', 'ComputationalModel', 'AnimalModel']} })
+    allele_terms: Optional[list[AlleleDescriptor]] = Field(default=None, description="""Alleles carried by the animal model, each bound to its model organism database allele record: MGI allele, ZFIN allele (ZDB-ALT-...) or RGD allele. The label is the database's allele symbol in plain-text form, e.g. Kcnj10<tm1Lst>. `just check-model-alleles` checks the record type and label against cache/mod_models/alleles.csv, because MGI and RGD use one ID space for genes, alleles and genotypes. A line is identified by its alleles; the genotypes a database curates for it go in `model_mappings`.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnimalModel']} })
+    repository_stocks: Optional[list[str]] = Field(default=None, description="""Repository stock identifiers from which this animal model can be obtained, as listed in the International Mouse Strain Resource (IMSR), e.g. MMRRC:000209-UNC or JAX:017343. A stock is a distribution unit, not a genotype: it can carry more than one allele and be available live or cryopreserved. `just check-model-alleles` checks each stock against cache/mod_models/repository_stocks.csv and requires it to carry at least one of the model's `allele_terms`.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnimalModel']} })
     model_mappings: Optional[list[AnimalModelMapping]] = Field(default=None, description="""The record for this same animal model in a model organism database: an MGI genotype, a ZFIN fish, or an RGD strain, i.e. the record the database attaches its own disease-model assertion to. One DisMech model can map to several records (a line studied as hemizygous males and heterozygous females is two MGI genotypes), so the slot is multivalued and each mapping says which way the granularity runs. See issue #15395.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnimalModel']} })
     evidence: Optional[list[EvidenceItem]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['PhenotypeContext',
                        'Dataset',
@@ -23084,6 +23195,19 @@ class AnimalModel(ConfiguredBaseModel):
                        'Grouping',
                        'ModuleCollection'],
          'recommended': True} })
+
+    @field_validator('repository_stocks')
+    def pattern_repository_stocks(cls, v):
+        pattern=re.compile(r"^[A-Za-z][A-Za-z0-9]*:[A-Za-z0-9][A-Za-z0-9._-]*$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.match(element):
+                    err_msg = f"Invalid repository_stocks format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.match(v):
+            err_msg = f"Invalid repository_stocks format: {v}"
+            raise ValueError(err_msg)
+        return v
 
 
 class Treatment(ConfiguredBaseModel):
@@ -30146,6 +30270,141 @@ class OMIMPSMapping(TermMapping):
                                 'bacteria can be spread to others.'}]} })
 
 
+class ModelOrganismAlleleTerm(Term):
+    """
+    A Term whose id is a model organism database allele record: an MGI allele, a ZFIN allele (ZDB-ALT-...), or an RGD allele. MGI and RGD use one ID space for genes, alleles and genotypes, so the pattern cannot tell `MGI:1194504` (the Kcnj10 gene) from `MGI:2182467` (the Kcnj10<tm1Lst> allele); `just check-model-alleles` checks the record type against a committed cache instead.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/monarch-initiative/dismech',
+         'slot_usage': {'id': {'name': 'id',
+                               'pattern': '^(MGI:[0-9]+|ZFIN:ZDB-ALT-[0-9]{6}-[0-9]+|RGD:[0-9]+)$'}}})
+
+    id: str = Field(default=..., description="""Ontology term identifier (CURIE)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Term']} })
+    label: Optional[str] = Field(default=None, description="""Human-readable label for the ontology term""", json_schema_extra = { "linkml_meta": {'comments': ['This is automatically validated by the linkml-term-validator '
+                      'tool.'],
+         'domain_of': ['Term']} })
+
+    @field_validator('id')
+    def pattern_id(cls, v):
+        pattern=re.compile(r"^(MGI:[0-9]+|ZFIN:ZDB-ALT-[0-9]{6}-[0-9]+|RGD:[0-9]+)$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.match(element):
+                    err_msg = f"Invalid id format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.match(v):
+            err_msg = f"Invalid id format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+
+class AlleleDescriptor(Descriptor):
+    """
+    A descriptor for an allele carried by an animal model, bound to its model organism database allele record.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'comments': ['Read the identifier from the database (the MGI allele page, or '
+                      'the allele column of `just mmrrc-join` output, which is '
+                      'MGI-sourced via IMSR) in the same step it is written. '
+                      '`preferred_term` may be the name the paper uses (e.g. "Kir4.1 '
+                      'knockout"); `term.label` is the database symbol.'],
+         'from_schema': 'https://w3id.org/monarch-initiative/dismech',
+         'slot_usage': {'term': {'description': 'The allele record, with its label '
+                                                'normalized as `just '
+                                                'check-model-alleles` documents '
+                                                '(superscript markup reduced to angle '
+                                                'brackets).',
+                                 'name': 'term',
+                                 'range': 'ModelOrganismAlleleTerm'}}})
+
+    preferred_term: str = Field(default=..., description="""The preferred human-readable term for this descriptor. This may be more specific or nuanced than the linked ontology term label when the ontology does not fully capture the desired granularity. Note that postcomposition using the modifier slot may be appropriate for capturing the semantics of the preferred term.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ConditionDescriptor']} })
+    description: Optional[str] = Field(default=None, description="""A description of the descriptor. This may typically be redundant with the `term` object, but the description is more human-readable and may be used to communicate nuances not captured by the rigid standardization of the term object.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor',
+                       'DietaryModification',
+                       'GenomicRegion',
+                       'GeneticContext',
+                       'Dataset',
+                       'ExperimentalModel',
+                       'Experiment',
+                       'ExperimentalPerturbation',
+                       'ExperimentalReadout',
+                       'ExperimentalControl',
+                       'ExecutableProtocol',
+                       'ClinicalTrial',
+                       'ComputationalModel',
+                       'ModelVariable',
+                       'DifferentialDiagnosis',
+                       'Subtype',
+                       'CausalEdge',
+                       'TreatmentMechanismTarget',
+                       'EnvironmentalMechanismTarget',
+                       'ModelDivergence',
+                       'ModelMechanismLink',
+                       'BiomarkerReadout',
+                       'PhenotypeReadout',
+                       'SurrogateEndpointCollection',
+                       'GeneClassificationCollection',
+                       'ProteinStructure',
+                       'ExternalAssertion',
+                       'ProgressionInfo',
+                       'EpidemiologyInfo',
+                       'Pathophysiology',
+                       'Phenotype',
+                       'HistopathologyFinding',
+                       'ImagingFinding',
+                       'Environmental',
+                       'Disease',
+                       'Stage',
+                       'AgentLifeCycle',
+                       'AgentLifeCycleStage',
+                       'AnimalModel',
+                       'Treatment',
+                       'TreatmentEffectModifier',
+                       'DeliverySystem',
+                       'InfectiousAgent',
+                       'Transmission',
+                       'Assay',
+                       'Diagnosis',
+                       'Inheritance',
+                       'Variant',
+                       'VariantPopulationEffect',
+                       'FunctionalEffect',
+                       'Mechanism',
+                       'ModelingConsideration',
+                       'Definition',
+                       'CriteriaSet',
+                       'ConditionDescriptor',
+                       'GOEnrichment',
+                       'ComorbidityHypothesis',
+                       'UpstreamConditionHypothesis',
+                       'MechanisticHypothesis',
+                       'Grouping',
+                       'GroupingCriteria',
+                       'LogicalCriterion',
+                       'DifferentiatingMechanism',
+                       'ModuleCollection',
+                       'ModuleCollectionMember'],
+         'recommended': False} })
+    term: Optional[ModelOrganismAlleleTerm] = Field(default=None, description="""The allele record, with its label normalized as `just check-model-alleles` documents (superscript markup reduced to angle brackets).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor',
+                       'TermMapping',
+                       'ConditionDescriptor',
+                       'GOEnrichmentTerm'],
+         'recommended': True} })
+    modifier: Optional[ModifierEnum] = Field(default=None, description="""Directional, functional, or qualitative modifier for a descriptor (e.g., increased, decreased, abnormal, gain of function, loss of function). See ModifierEnum for the boundary between the quantitative INCREASED/DECREASED values and the GAIN_OF_FUNCTION/LOSS_OF_FUNCTION values.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ImagingFinding', 'DifferentiatingMechanism']} })
+    located_in: Optional[AnatomicalEntityDescriptor] = Field(default=None, description="""Anatomical location where this entity/process occurs or procedure is performed""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ImagingFinding']} })
+    laterality: Optional[LateralityEnum] = Field(default=None, description="""Laterality qualifier (left, right, or bilateral)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ImagingFinding']} })
+    spatial_extent: Optional[SpatialExtentEnum] = Field(default=None, description="""The spatial extent or distribution pattern applicable to this descriptor (e.g., focal, diffuse, extensive)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ImagingFinding']} })
+    onset: Optional[OnsetDescriptor] = Field(default=None, description="""Structured age of onset descriptor. Combines an HPO onset category with optional quantitative age data (mean, min, max in years) and free-text notes.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'PhenotypeContext']} })
+    temporality: Optional[TemporalityEnum] = Field(default=None, description="""Temporal qualifier for this descriptor (e.g., acute, chronic, recurrent)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor']} })
+    clinical_course: Optional[ClinicalCourseEnum] = Field(default=None, description="""Clinical course qualifier for this descriptor (e.g., progressive, stable)""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor']} })
+    severity: Optional[Union[SeverityQualifierEnum, str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'SeverityQualifierEnum'}, {'range': 'string'}],
+         'domain_of': ['Descriptor',
+                       'PhenotypeContext',
+                       'ReferenceRangeBand',
+                       'Phenotype'],
+         'examples': [{'value': 'Severe'}]} })
+    qualifiers: Optional[list[Qualifier]] = Field(default=None, description="""List of predicate-value pairs for formal post-composition. Allows OWL-like expressivity with controlled predicates (e.g., RO relations) and values.""", json_schema_extra = { "linkml_meta": {'deprecated': 'Prefer explicit slots like located_in and laterality instead '
+                       'of generic qualifiers',
+         'domain_of': ['Descriptor']} })
+
+
 class ModelOrganismGenotypeTerm(Term):
     """
     A Term whose id is a model organism database record for a whole-organism model: an MGI genotype, a ZFIN fish (ZDB-FISH-...), or an RGD strain. These are the records the Alliance of Genome Resources calls affected genomic models. MGI and RGD use one ID space for genes and for genotypes/strains, so the pattern cannot tell `MGI:1097716` (the Arx gene) from `MGI:3844352` (an Arx genotype); `just check-model-mappings` checks the record type against a committed cache instead.
@@ -33597,6 +33856,8 @@ ICD11FMapping.model_rebuild()
 MondoMapping.model_rebuild()
 NCITMapping.model_rebuild()
 OMIMPSMapping.model_rebuild()
+ModelOrganismAlleleTerm.model_rebuild()
+AlleleDescriptor.model_rebuild()
 ModelOrganismGenotypeTerm.model_rebuild()
 AnimalModelMapping.model_rebuild()
 MappingConsistency.model_rebuild()

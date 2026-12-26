@@ -1,5 +1,5 @@
 # Auto generated from dismech.yaml by pythongen.py version: 0.0.1
-# Generation date: 2026-12-20T21:00:38
+# Generation date: 2026-12-26T02:45:51
 # Schema: dismech
 #
 # id: https://w3id.org/monarch-initiative/dismech
@@ -340,6 +340,10 @@ class CriteriaSetName(extended_str):
 
 
 class CodeListName(extended_str):
+    pass
+
+
+class ModelOrganismAlleleTermId(TermId):
     pass
 
 
@@ -4842,6 +4846,8 @@ class AnimalModel(YAMLRoot):
     publication: Optional[str] = None
     associated_phenotypes: Optional[Union[str, list[str]]] = empty_list()
     modeled_mechanisms: Optional[Union[Union[dict, ModelMechanismLink], list[Union[dict, ModelMechanismLink]]]] = empty_list()
+    allele_terms: Optional[Union[Union[dict, "AlleleDescriptor"], list[Union[dict, "AlleleDescriptor"]]]] = empty_list()
+    repository_stocks: Optional[Union[str, list[str]]] = empty_list()
     model_mappings: Optional[Union[Union[dict, "AnimalModelMapping"], list[Union[dict, "AnimalModelMapping"]]]] = empty_list()
     evidence: Optional[Union[Union[dict, EvidenceItem], list[Union[dict, EvidenceItem]]]] = empty_list()
     notes: Optional[str] = None
@@ -4877,6 +4883,12 @@ class AnimalModel(YAMLRoot):
         self.associated_phenotypes = [v if isinstance(v, str) else str(v) for v in self.associated_phenotypes]
 
         self._normalize_inlined_as_list(slot_name="modeled_mechanisms", slot_type=ModelMechanismLink, key_name="target", keyed=False)
+
+        self._normalize_inlined_as_list(slot_name="allele_terms", slot_type=AlleleDescriptor, key_name="preferred_term", keyed=False)
+
+        if not isinstance(self.repository_stocks, list):
+            self.repository_stocks = [self.repository_stocks] if self.repository_stocks is not None else []
+        self.repository_stocks = [v if isinstance(v, str) else str(v) for v in self.repository_stocks]
 
         self._normalize_inlined_as_list(slot_name="model_mappings", slot_type=AnimalModelMapping, key_name="mapping_predicate", keyed=False)
 
@@ -6611,6 +6623,54 @@ class OMIMPSMapping(TermMapping):
             self.MissingRequiredField("mapping_justification")
         if not isinstance(self.mapping_justification, str):
             self.mapping_justification = str(self.mapping_justification)
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
+class ModelOrganismAlleleTerm(Term):
+    """
+    A Term whose id is a model organism database allele record: an MGI allele, a ZFIN allele (ZDB-ALT-...), or an RGD
+    allele. MGI and RGD use one ID space for genes, alleles and genotypes, so the pattern cannot tell `MGI:1194504`
+    (the Kcnj10 gene) from `MGI:2182467` (the Kcnj10<tm1Lst> allele); `just check-model-alleles` checks the record
+    type against a committed cache instead.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = DISMECH["ModelOrganismAlleleTerm"]
+    class_class_curie: ClassVar[str] = "dismech:ModelOrganismAlleleTerm"
+    class_name: ClassVar[str] = "ModelOrganismAlleleTerm"
+    class_model_uri: ClassVar[URIRef] = DISMECH.ModelOrganismAlleleTerm
+
+    id: Union[str, ModelOrganismAlleleTermId] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self._is_empty(self.id):
+            self.MissingRequiredField("id")
+        if not isinstance(self.id, ModelOrganismAlleleTermId):
+            self.id = ModelOrganismAlleleTermId(self.id)
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
+class AlleleDescriptor(Descriptor):
+    """
+    A descriptor for an allele carried by an animal model, bound to its model organism database allele record.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = DISMECH["AlleleDescriptor"]
+    class_class_curie: ClassVar[str] = "dismech:AlleleDescriptor"
+    class_name: ClassVar[str] = "AlleleDescriptor"
+    class_model_uri: ClassVar[URIRef] = DISMECH.AlleleDescriptor
+
+    preferred_term: str = None
+    term: Optional[Union[dict, ModelOrganismAlleleTerm]] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self.term is not None and not isinstance(self.term, ModelOrganismAlleleTerm):
+            self.term = ModelOrganismAlleleTerm(**as_dict(self.term))
 
         super().__post_init__(**kwargs)
 
@@ -14531,13 +14591,15 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
     PATHOGENIC_SEQUENCE_VARIANT = PermissibleValue(
         text="PATHOGENIC_SEQUENCE_VARIANT",
         title="pathogenic sequence variant",
-        description="the coding lesion itself, where the entry draws it as a node")
+        description="""the sequence lesion itself, in a protein-coding or noncoding-RNA gene, where the entry draws it as a node. Use it when the node is the allele: the head noun of its name is variant, mutation or allele (`Biallelic X Loss-of-Function Variants`), and a separate node carries the consequence. A node whose head noun is the consequence (`X inactivation`, `X loss`, `X loss of function`, `X deficiency`) is never this class, even when its text names the variants. Two-hit nodes are decided first: the germline first hit is `genetic predisposition` and the somatic second hit is `dosage`. Any other such node takes, in order: the ACTIVITY class for the activity it says is lost; `protein abundance loss` when it says the product is absent or reduced; a `signalling` class when it asserts a pathway's output; otherwise the MOLECULAR ACTIVITY EFFECT tier, as for a generic `Tumor Suppressor Inactivation`; a node that asserts allele and consequence as two claims is a debundle target""")
     DOSAGE = PermissibleValue(
         text="DOSAGE",
-        title="dosage")
+        title="dosage",
+        description="""the claim is how many copies: deletion, duplication, aneuploidy, haploinsufficiency or triplosensitivity stated as a dose. A second-hit node, whose claim is that no functional copy is left, belongs here whatever the route (deletion, loss of heterozygosity, a second variant, promoter methylation). Whole-chromosome and segmental gains and losses belong here. Not `structural variant`, where the rearrangement makes something new""")
     STRUCTURAL_VARIANT = PermissibleValue(
         text="STRUCTURAL_VARIANT",
-        title="structural variant")
+        title="structural variant",
+        description="""a rearrangement whose consequence is a new product or a new juxtaposition rather than a dose: fusion, translocation, inversion, enhancer hijacking by rearrangement. A deletion or duplication read as a change in copy number is `dosage`""")
     CIS_REGULATORY_VARIANT = PermissibleValue(
         text="CIS_REGULATORY_VARIANT",
         title="cis-regulatory variant",
@@ -14554,7 +14616,8 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         description="the insult from outside")
     INFECTIOUS_AGENT = PermissibleValue(
         text="INFECTIOUS_AGENT",
-        title="infectious agent")
+        title="infectious agent",
+        description="""the organism as an exposure: its presence, acquisition, colonization, inoculum or burden. What the organism does to establish itself is `pathogen virulence mechanism`; where in the host it has reached is TISSUE `pathogen spread and tissue invasion`""")
     CHEMICAL_DRUG_TOXIN = PermissibleValue(
         text="CHEMICAL_DRUG_TOXIN",
         title="chemical / drug / toxin")
@@ -14572,13 +14635,18 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         text="MICROBIOME_STATE",
         title="microbiome state",
         description="the resident community as an exposure, not a single pathogen")
+    PATHOGEN_VIRULENCE_MECHANISM = PermissibleValue(
+        text="PATHOGEN_VIRULENCE_MECHANISM",
+        title="pathogen virulence mechanism",
+        description="""what the organism itself does to establish and maintain infection: adhesion and host-cell entry, intracellular survival, toxin delivery, antigenic variation, evasion of host immunity. A property or action of the pathogen, not a host response. Not `infectious agent`, which is its presence, and not TISSUE `pathogen spread and tissue invasion`, which is where it has reached""")
     MOLECULAR_ACTIVITY_EFFECT = PermissibleValue(
         text="MOLECULAR_ACTIVITY_EFFECT",
         title="MOLECULAR ACTIVITY EFFECT",
         description="""what the gene product can no longer do; GO molecular_function territory. Not the allele (GENOMIC or `genetic:`), not the resulting pool (SUBSTANCE).""")
     CATALYTIC_ACTIVITY = PermissibleValue(
         text="CATALYTIC_ACTIVITY",
-        title="catalytic activity")
+        title="catalytic activity",
+        description="""an enzyme's own catalytic step lost, reduced or constitutively active. A constitutively active kinase is here when the node asserts the enzyme's state, and `signalling increased` when it asserts the pathway's output. More enzyme protein without a change in what each molecule does is `protein abundance excess`""")
     CHANNEL_CONDUCTANCE = PermissibleValue(
         text="CHANNEL_CONDUCTANCE",
         title="channel conductance")
@@ -14592,13 +14660,18 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         text="STRUCTURAL_PROTEIN_ACTIVITY",
         title="structural-protein activity",
         description="a structural protein failing to assemble, not an enzyme failing to catalyse")
+    BINDING_AND_COMPLEX_ASSEMBLY = PermissibleValue(
+        text="BINDING_AND_COMPLEX_ASSEMBLY",
+        title="binding and complex assembly",
+        description="""a gene product's interaction with its partner, ligand, cofactor or nucleic-acid target, or its place in a complex, lost, weakened, gained or abnormal, where the changed interaction is itself the claim. Includes a viral or mutant protein binding a host partner it should not, a transcription factor's DNA binding and a binding protein held away from its targets by sequestration. A whole complex being absent is SUBSTANCE `protein abundance loss`""")
     MOLECULAR_SUBSTANCE_EFFECT = PermissibleValue(
         text="MOLECULAR_SUBSTANCE_EFFECT",
         title="MOLECULAR SUBSTANCE EFFECT",
         description="""which molecules are now present in the wrong amount or the wrong form; one causal step below activity.""")
     METABOLITE_ACCUMULATION = PermissibleValue(
         text="METABOLITE_ACCUMULATION",
-        title="metabolite accumulation")
+        title="metabolite accumulation",
+        description="""a named small molecule or storage substrate present above normal, whatever the compartment: plasma, one tissue, one cell type, or inside an organelle. Lysosomal substrate storage is here. The organelle then failing at its job is CELLULAR `organelle dysfunction`, and material visibly laid down in tissue is TISSUE `material deposition`""")
     METABOLITE_DEPLETION = PermissibleValue(
         text="METABOLITE_DEPLETION",
         title="metabolite depletion")
@@ -14626,16 +14699,26 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         title="signalling reduced / failed")
     SIGNALLING_INCREASED = PermissibleValue(
         text="SIGNALLING_INCREASED",
-        title="signalling increased")
+        title="signalling increased",
+        description="""a signal-transduction pathway delivering more output than normal. The pathway, not its endpoint: a transcription programme named as the output of an upstream pathway stays here, and `transcript-level` is for a lesion in the transcript or its processing. A cell type switching into an effector state is `cell activation`; a hormone axis read at whole-body level is `endocrine / homeostatic derangement`""")
     METABOLIC_FLUX_BLOCK = PermissibleValue(
         text="METABOLIC_FLUX_BLOCK",
         title="metabolic flux block")
+    METABOLIC_FLUX_INCREASED_REROUTED = PermissibleValue(
+        text="METABOLIC_FLUX_INCREASED_REROUTED",
+        title="metabolic flux increased / rerouted",
+        description="""more flux through a pathway than normal, or flux diverted into a different route: aerobic glycolysis, shunt pathways, metabolic reprogramming""")
+    PROTEOLYTIC_CASCADE_ACTIVITY = PermissibleValue(
+        text="PROTEOLYTIC_CASCADE_ACTIVITY",
+        title="proteolytic cascade activity",
+        description="""an extracellular enzyme cascade running too much or too little: coagulation, complement, contact and kinin, fibrinolysis. Neither signal transduction nor metabolic flux. The bleeding, thrombosis or oedema it causes is TISSUE `circulatory disturbance`""")
     CELLULAR_EFFECT = PermissibleValue(
         text="CELLULAR_EFFECT",
         title="CELLULAR EFFECT")
     CELL_DEATH = PermissibleValue(
         text="CELL_DEATH",
-        title="cell death")
+        title="cell death",
+        description="""a named death programme, or the loss of a named cell type by death: apoptosis, necrosis, pyroptosis, ferroptosis, photoreceptor or hair-cell loss. The cell is the unit. Progressive loss of tissue or organ substance is TISSUE `degeneration / atrophy`; acute damage with no named death process is TISSUE `injury`""")
     DIFFERENTIATION_IDENTITY = PermissibleValue(
         text="DIFFERENTIATION_IDENTITY",
         title="differentiation / identity")
@@ -14649,7 +14732,8 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         description="""erythrocyte destruction as its own leaf; MeSH gives Hemolysis (D006461) top-level pathologic-process billing""")
     PROLIFERATION_EXPANSION = PermissibleValue(
         text="PROLIFERATION_EXPANSION",
-        title="proliferation / expansion")
+        title="proliferation / expansion",
+        description="""a cell population dividing or expanding more than it should. The opposite direction is `proliferation reduced / pool depletion`""")
     SENESCENCE = PermissibleValue(
         text="SENESCENCE",
         title="senescence")
@@ -14659,7 +14743,8 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         description="a cell type switching into an effector state")
     ORGANELLE_DYSFUNCTION = PermissibleValue(
         text="ORGANELLE_DYSFUNCTION",
-        title="organelle dysfunction")
+        title="organelle dysfunction",
+        description="""an organelle failing at its own job: mitochondrial respiration, lysosomal degradation, ER folding capacity, ciliary function, autophagic flux. Not the stored substrate (`metabolite accumulation`), not a cell-wide stress state (`cellular stress`), and not one subunit failing to join its complex (ACTIVITY `binding and complex assembly`)""")
     MORPHOGENESIS_MIGRATION_AND_POSITIONING = PermissibleValue(
         text="MORPHOGENESIS_MIGRATION_AND_POSITIONING",
         title="morphogenesis, migration and positioning")
@@ -14671,6 +14756,14 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         text="CELLULAR_FUNCTION_DISTURBANCE",
         title="cellular function disturbance",
         description="""a single cell type's physiological output running wrongly -- excitability, repolarization, transmitter release, contractility, secretion, transduction -- with no structural lesion at the cell. The cell-level counterpart of TISSUE/functional disturbance (an organ working wrongly); split out of it after the sixth draw showed that leaf carrying two scales""")
+    CELLULAR_STRESS = PermissibleValue(
+        text="CELLULAR_STRESS",
+        title="cellular stress",
+        description="""the cell in a named stress state: oxidative or redox, osmotic, replicative, nucleolar, metabolic. The stress itself, as distinct from a failing organelle (`organelle dysfunction`) and from the death it may lead to (`cell death`)""")
+    PROLIFERATION_REDUCED_POOL_DEPLETION = PermissibleValue(
+        text="PROLIFERATION_REDUCED_POOL_DEPLETION",
+        title="proliferation reduced / pool depletion",
+        description="""a cell population dividing less than it should, arrested, or running out: reduced proliferation, cell-cycle arrest, stem or progenitor pool depletion. Loss by death is `cell death`""")
     TISSUE_ORGAN_EFFECT = PermissibleValue(
         text="TISSUE_ORGAN_EFFECT",
         title="TISSUE / ORGAN EFFECT")
@@ -14685,17 +14778,20 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         title="pathological structure formed")
     DEGENERATION_ATROPHY = PermissibleValue(
         text="DEGENERATION_ATROPHY",
-        title="degeneration / atrophy")
+        title="degeneration / atrophy",
+        description="""progressive loss of the substance of a tissue or organ that had formed normally: neurodegeneration, muscle atrophy, demyelination. A tissue that never formed fully is `developmental malformation`; a named cell type dying is CELLULAR `cell death`""")
     DEVELOPMENTAL_MALFORMATION = PermissibleValue(
         text="DEVELOPMENTAL_MALFORMATION",
-        title="developmental malformation")
+        title="developmental malformation",
+        description="""a tissue or organ that formed wrongly, incompletely, late or not at all: structural malformation, hypoplasia, aplasia, hypomyelination, delayed maturation. The test is that the normal structure was never there. A node that only restates a developmental clinical picture (`impaired neurodevelopment`) is OUTCOME `clinical endpoint`""")
     BARRIER_FAILURE = PermissibleValue(
         text="BARRIER_FAILURE",
-        title="barrier failure")
+        title="barrier failure",
+        description="""a barrier letting through what it should hold back: skin, gut, blood-brain, glomerular, endothelial. A permeability claim. Cells or layers physically separating is `adhesion and cohesion failure`""")
     INJURY = PermissibleValue(
         text="INJURY",
         title="injury",
-        description="generic tissue damage where the entry names no more specific process")
+        description="""acute tissue damage where the entry names no more specific process. Named necrosis or loss of a cell type is CELLULAR `cell death`; slow loss of substance is `degeneration / atrophy`""")
     CIRCULATORY_DISTURBANCE = PermissibleValue(
         text="CIRCULATORY_DISTURBANCE",
         title="circulatory disturbance",
@@ -14734,10 +14830,11 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
     PATHOGEN_SPREAD_AND_TISSUE_INVASION = PermissibleValue(
         text="PATHOGEN_SPREAD_AND_TISSUE_INVASION",
         title="pathogen spread and tissue invasion",
-        description="the host-side counterpart of the ENVIRONMENTAL agent node")
+        description="""where in the host the infection has reached: local tissue invasion, extension to neighbouring structures, haematogenous or lymphatic dissemination, organ seeding. Runs from tissue to whole-body scale. The organism's own adhesion, entry, intracellular survival and evasion machinery is ENVIRONMENTAL `pathogen virulence mechanism`; the host response is `inflammation`""")
     IMMUNE_EVASION_AND_IMMUNOSUPPRESSIVE_MICROENVIRONMENT = PermissibleValue(
         text="IMMUNE_EVASION_AND_IMMUNOSUPPRESSIVE_MICROENVIRONMENT",
-        title="immune evasion and immunosuppressive microenvironment")
+        title="immune evasion and immunosuppressive microenvironment",
+        description="""a host tissue state in which immune attack is blunted: tumour immune escape, checkpoint-ligand expression, regulatory or exhausted infiltrates, immune-privileged niches. A pathogen's own evasion factors (capsule, antigenic variation, interferon antagonism) are ENVIRONMENTAL `pathogen virulence mechanism`""")
     IMPAIRED_REPAIR = PermissibleValue(
         text="IMPAIRED_REPAIR",
         title="impaired repair")
@@ -14753,6 +14850,10 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         text="COMPRESSION_AND_MASS_EFFECT",
         title="compression and mass effect",
         description="""one structure pressing on its neighbour. Not obstruction (no lumen is narrowed) and not invasion (nothing crosses a boundary); the damage is transmitted force, so the lesion and the injured tissue are different tissues.""")
+    ADHESION_AND_COHESION_FAILURE = PermissibleValue(
+        text="ADHESION_AND_COHESION_FAILURE",
+        title="adhesion and cohesion failure",
+        description="""cells or tissue layers coming apart: desmosomal or junctional adhesion loss, acantholysis, blistering, layer detachment. A mechanical claim. Not `barrier failure`, which is about what passes through""")
     SYSTEMIC_EFFECT = PermissibleValue(
         text="SYSTEMIC_EFFECT",
         title="SYSTEMIC EFFECT")
@@ -14761,10 +14862,12 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         title="metabolic crisis")
     ORGAN_FAILURE = PermissibleValue(
         text="ORGAN_FAILURE",
-        title="organ failure")
+        title="organ failure",
+        description="""an organ no longer sustaining its function for the body: renal, hepatic, cardiac, respiratory, marrow failure. An organ working wrongly but still working is TISSUE `functional disturbance`""")
     ENDOCRINE_HOMEOSTATIC_DERANGEMENT = PermissibleValue(
         text="ENDOCRINE_HOMEOSTATIC_DERANGEMENT",
-        title="endocrine / homeostatic derangement")
+        title="endocrine / homeostatic derangement",
+        description="""a hormone axis or a whole-body regulated variable out of range: glucose, calcium, sodium, fluid balance, thyroid or adrenal axis. A named metabolite level in one compartment is SUBSTANCE `metabolite accumulation` or `metabolite depletion`; receptor-level pathway output is PATHWAY""")
     SYSTEMIC_INFLAMMATORY_STATE = PermissibleValue(
         text="SYSTEMIC_INFLAMMATORY_STATE",
         title="systemic inflammatory state")
@@ -14794,7 +14897,8 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         description="what happens to the patient")
     CLINICAL_ENDPOINT = PermissibleValue(
         text="CLINICAL_ENDPOINT",
-        title="clinical endpoint")
+        title="clinical endpoint",
+        description="""a node that restates the clinical picture: the syndrome, a symptom complex or a named impairment, with phenotypes and no further mechanism beneath it. If the node names a process and something other than phenotypes depends on it, it is doing mechanistic work and takes its tier class (`functional disturbance`, `organ failure`, `developmental malformation`)""")
     PROGRESSION_AND_TRANSFORMATION = PermissibleValue(
         text="PROGRESSION_AND_TRANSFORMATION",
         title="progression and transformation",
@@ -14805,7 +14909,8 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         description="""a standing susceptibility rather than an event. Not a cascade tier: a disposition can sit at any tier, and it is the one node kind that describes what COULD happen rather than what did.""")
     GENETIC_PREDISPOSITION = PermissibleValue(
         text="GENETIC_PREDISPOSITION",
-        title="genetic predisposition")
+        title="genetic predisposition",
+        description="""a constitutional lesion that raises the chance of disease without being sufficient for it. The germline first hit of a two-hit tumour suppressor belongs here whatever its name says (`Germline X Loss of Function`, `Germline X Heterozygosity`); the somatic second hit is `dosage`""")
     TRIGGER_SPECIFIC_SUSCEPTIBILITY = PermissibleValue(
         text="TRIGGER_SPECIFIC_SUSCEPTIBILITY",
         title="trigger-specific susceptibility",
@@ -14822,6 +14927,18 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         text="PENETRANCE_AND_EXPRESSIVITY_MODIFIER",
         title="penetrance and expressivity modifier",
         description="""what decides whether a disposition is expressed at all, and how severely. Not the disposition and not the effect: a second locus, a background, or a residual activity level standing between them.""")
+    INTERVENTION_POINT = PermissibleValue(
+        text="INTERVENTION_POINT",
+        title="INTERVENTION POINT",
+        description="""where a therapy acts, or fails to. Not a cascade tier. Use it as a node_class only when the node asserts no host pathology of its own: normal pathogen or host biology that is in the graph because a drug hits it, a property that gates the choice of therapy, or acquired resistance. A drug target that is itself a pathological effect takes its tier class""")
+    DRUG_TARGET = PermissibleValue(
+        text="DRUG_TARGET",
+        title="drug target",
+        description="""the process, structure or dependency a therapy acts on, including a requirement that decides which therapies can work""")
+    RESISTANCE_ESCAPE = PermissibleValue(
+        text="RESISTANCE_ESCAPE",
+        title="resistance / escape",
+        description="""a therapy no longer working, or never able to: acquired or intrinsic resistance, refractoriness, escape from a targeted pathway""")
 
     _defn = EnumDefinition(
         name="PathographNodeClassEnum",
@@ -15353,6 +15470,13 @@ slots.chemicals = Slot(uri=DISMECH.chemicals, name="chemicals", curie=DISMECH.cu
 
 slots.alleles = Slot(uri=DISMECH.alleles, name="alleles", curie=DISMECH.curie('alleles'),
                    model_uri=DISMECH.alleles, domain=None, range=Optional[Union[str, list[str]]])
+
+slots.allele_terms = Slot(uri=DISMECH.allele_terms, name="allele_terms", curie=DISMECH.curie('allele_terms'),
+                   model_uri=DISMECH.allele_terms, domain=None, range=Optional[Union[Union[dict, AlleleDescriptor], list[Union[dict, AlleleDescriptor]]]])
+
+slots.repository_stocks = Slot(uri=DISMECH.repository_stocks, name="repository_stocks", curie=DISMECH.curie('repository_stocks'),
+                   model_uri=DISMECH.repository_stocks, domain=None, range=Optional[Union[str, list[str]]],
+                   pattern=re.compile(r'^[A-Za-z][A-Za-z0-9]*:[A-Za-z0-9][A-Za-z0-9._-]*$'))
 
 slots.species = Slot(uri=DISMECH.species, name="species", curie=DISMECH.curie('species'),
                    model_uri=DISMECH.species, domain=None, range=Optional[str])
@@ -17070,6 +17194,13 @@ slots.OMIMPSMapping_term = Slot(uri=DISMECH.term, name="OMIMPSMapping_term", cur
 
 slots.OMIMPSMapping_mapping_justification = Slot(uri=DISMECH.mapping_justification, name="OMIMPSMapping_mapping_justification", curie=DISMECH.curie('mapping_justification'),
                    model_uri=DISMECH.OMIMPSMapping_mapping_justification, domain=OMIMPSMapping, range=str)
+
+slots.ModelOrganismAlleleTerm_id = Slot(uri=DISMECH.id, name="ModelOrganismAlleleTerm_id", curie=DISMECH.curie('id'),
+                   model_uri=DISMECH.ModelOrganismAlleleTerm_id, domain=ModelOrganismAlleleTerm, range=Union[str, ModelOrganismAlleleTermId],
+                   pattern=re.compile(r'^(MGI:[0-9]+|ZFIN:ZDB-ALT-[0-9]{6}-[0-9]+|RGD:[0-9]+)$'))
+
+slots.AlleleDescriptor_term = Slot(uri=DISMECH.term, name="AlleleDescriptor_term", curie=DISMECH.curie('term'),
+                   model_uri=DISMECH.AlleleDescriptor_term, domain=AlleleDescriptor, range=Optional[Union[dict, ModelOrganismAlleleTerm]])
 
 slots.ModelOrganismGenotypeTerm_id = Slot(uri=DISMECH.id, name="ModelOrganismGenotypeTerm_id", curie=DISMECH.curie('id'),
                    model_uri=DISMECH.ModelOrganismGenotypeTerm_id, domain=ModelOrganismGenotypeTerm, range=Union[str, ModelOrganismGenotypeTermId],
