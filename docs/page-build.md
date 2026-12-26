@@ -213,9 +213,11 @@ than replacing. Three consequences are easy to get wrong:
   fresh at trigger time to look abandoned by the time it is judged.
 - **A queued PR is left alone.** All three regen workflows (disorder, grouping
   and project pages) first check whether their open PR is in the merge queue. If
-  it is, the run stops before building, so the queued PR can land; the next run
-  after it merges picks up anything that changed meanwhile. Only a PR that is not
-  queued can be updated or closed as superseded.
+  it is, the run stops before building, so the queued PR can land; a later run
+  picks up what changed meanwhile. For disorder pages, a skipped template or
+  renderer change waits for the next full rebuild, because an incremental run
+  renders only the changed disorders. Only a PR that is not queued can be updated
+  or closed as superseded.
 
 ### Review and approval
 
