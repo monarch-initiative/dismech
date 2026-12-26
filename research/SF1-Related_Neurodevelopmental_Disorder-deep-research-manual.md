@@ -107,8 +107,31 @@ for developmental disorders, so its rates are not population estimates.
   epilepsy with continuous spikes and waves during slow sleep.
 - Mild facial features in all 15, most often a high or broad forehead (5),
   low-set or rotated ears (4) and epicanthic folds (4). No route from the
-  splicing defect to craniofacial development has been proposed, so these are
-  wired into the pathograph with an unknown causal link.
+  splicing defect to craniofacial development has been proposed, and the
+  cohort's own quote counts features rather than supporting a causal step, so
+  these phenotypes are recorded without a pathograph edge.
+- Limb-extremity anomalies in 10 of 15, within which brachydactyly of hands,
+  feet or both (5) and nail hypoplasia of fingers, toes or both (5) are the
+  commonest. Both reports describe the limb pattern as variable, and the
+  reported family's own limb findings are narrow fingers, valgus instability of
+  the elbows and pes planovalgus rather than these.
+- Postnatal growth retardation in 5 of 15, two of whom had growth hormone
+  therapy. Neonatal measurements were normal apart from two infants small for
+  gestational age. The authors advise close growth monitoring to judge whether
+  early growth hormone therapy is needed, which is why growth belongs to the
+  disorder rather than being incidental. The reported family runs the other
+  way, with tall stature in the proband and the sibling.
+- Ocular abnormality with visual impairment in 6 of 15, and in all three
+  members of the reported family, which calls the findings too variable between
+  individuals to characterise further. Strabismus specifically in 3 of 15, and
+  in all three family members.
+- Atrial septal defect in 2 of 15, the only cardiac finding reported.
+- Cryptorchidism in 2 individuals. The cohort holds eight males and seven
+  females, so the denominator here is the eight males.
+
+These physical features were missing from the first version of this report and
+of the entry. They come from the same results section the report already drew
+the facial features from.
 
 ## Diagnosis
 
