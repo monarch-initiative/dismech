@@ -2104,3 +2104,10 @@ def test_direct_mode_does_not_read_changed_files(monkeypatch, tmp_path):
     assert not [c for c in calls if c[:1] == ["api"] and "/pulls/" in c[1]], (
         "the files lookup must not cost an API call on the direct-merge path"
     )
+
+
+@pytest.mark.parametrize("final", [True, False])
+def test_safety_flagged_pr_is_held(final):
+    pr = make_pr(labels=[{"name": "safety-flagged"}])
+    assert not decide(pr, final=final).eligible
+    assert "labels" in auto_merge.LIST_FIELDS.split(",")
