@@ -1350,6 +1350,10 @@ Assigning `node_class`:
   Loss-of-Function Variants`). This was the boundary two blind annotators
   hesitated over most on tree v1.0, and the one the first large classification
   pass applied least consistently.
+- **Two-hit nodes.** The germline first hit is `genetic predisposition`. The
+  somatic second hit is `dosage` whatever its route (deletion, loss of
+  heterozygosity, a second variant, promoter methylation), because its claim is
+  that no functional copy is left. This matches the two-hit module nodes.
 - **A worked example must carry the class it is filed under.** `--verify-kb`
   fails when a node cited under one class has a different `node_class`. Move
   the example or correct the value; do not leave both.
