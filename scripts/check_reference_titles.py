@@ -119,6 +119,7 @@ if str(ROOT) not in sys.path:  # pragma: no cover - import bootstrap
     sys.path.insert(0, str(ROOT))
 
 from dismech.disk_full import reports_disk_full
+from dismech.ref_delta import findings_at_ref
 from dismech.reference_snippet_audit import (
     DEFAULT_SCHEMA,
     CachedReferenceIndex,
@@ -407,7 +408,9 @@ def write_baseline(findings, path: Path = BASELINE_PATH) -> None:
     path.write_text(header + "\n".join(lines) + "\n", encoding="utf-8")
 
 
-def baseline_from_ref(ref: str, root: Path = ROOT) -> Counter | None:
+def baseline_from_ref(
+    ref: str, root: Path = ROOT, head_findings=None
+) -> Counter | None:
     """Baseline derived live from ``kb/`` at a git *ref*.
 
     Titles are resolved against the working-tree cache -- see the module
@@ -420,6 +423,18 @@ def baseline_from_ref(ref: str, root: Path = ROOT) -> Counter | None:
     # Relative to the real ROOT (always ``kb``), not *root*: tests pass a
     # throwaway repo as *root* while the layout under it is still ``kb/``.
     scan_rel = SCAN_DIR.relative_to(ROOT).as_posix()
+    if head_findings is not None:
+        # Same baseline, without re-scanning files the ref and the working tree
+        # hold byte for byte: see dismech.ref_delta.
+        at_ref = findings_at_ref(
+            ref,
+            root,
+            scan_rel,
+            head_findings,
+            lambda scan_dir, rel_to: scan_repo(scan_dir=scan_dir, rel_to=rel_to),
+        )
+        if at_ref is not None:
+            return count_by_key(at_ref)
     try:
         proc = subprocess.run(
             ["git", "-C", str(root), "archive", "--format=tar", ref, "--", scan_rel],
@@ -459,12 +474,12 @@ def baseline_from_ref(ref: str, root: Path = ROOT) -> Counter | None:
     return count_by_key(findings)
 
 
-def resolve_baseline(ref: str | None = None) -> Counter:
+def resolve_baseline(ref: str | None = None, head_findings=None) -> Counter:
     """The grandfather baseline: live from *ref* when given, else the committed file."""
     if ref is None:
         ref = os.environ.get(BASELINE_REF_ENV) or None
     if ref:
-        from_ref = baseline_from_ref(ref)
+        from_ref = baseline_from_ref(ref, head_findings=head_findings)
         if from_ref is not None:
             # State which baseline engaged: the gate behaves differently
             # depending on whether the ref was reachable, so make that legible
@@ -551,7 +566,7 @@ def main(argv=None) -> int:
         return 0
 
     if args.count:
-        baseline = resolve_baseline(args.against_ref)
+        baseline = resolve_baseline(args.against_ref, head_findings=findings)
         files = {rel for rel, *_ in findings}
         print(f"total findings: {len(findings)} across {len(files)} file(s)")
         print(
@@ -561,7 +576,7 @@ def main(argv=None) -> int:
         print(f"new (non-baselined): {len(new_findings(findings, baseline))}")
         return 0
 
-    baseline = resolve_baseline(args.against_ref)
+    baseline = resolve_baseline(args.against_ref, head_findings=findings)
     new = new_findings(findings, baseline)
     if new:
         print("Reference title(s) that do not match the cited reference detected.")
