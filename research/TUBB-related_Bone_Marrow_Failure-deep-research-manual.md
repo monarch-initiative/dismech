@@ -149,8 +149,10 @@ edges indirect and says so in the nodes' own descriptions.
 
 Two patients, so no frequency band is set on any row and each description names
 which patient the finding comes from. Shared: thrombocytopenia as the dominant
-cytopenia, anaemia, a hypocellular marrow with reduced megakaryocytes, and
-corpus callosum abnormality. Patient-specific: pancytopenia, growth delay,
+cytopenia, anaemia, a hypocellular marrow, and corpus callosum abnormality. The
+reduced and dysmorphic megakaryocytes are reported in the 2026 patient only; the
+2023 marrow is described as showing decreased trilineage haematopoiesis. The
+first draft of this review listed them as shared, which was wrong. Patient-specific: pancytopenia, growth delay,
 developmental delay and mild intellectual disability in the 2023 patient;
 cerebellar vermis dysplasia, pendular nystagmus, strabismus, axial hypotonia and
 a lymphatic malformation in the 2026 patient.
@@ -168,7 +170,11 @@ Two findings in the 2026 patient are recorded in the entry's notes rather than
 as phenotype rows. A diffuse retinal hypopigmentation was seen once and serial
 examination then found no further abnormality of either eye segment. Anti-platelet
 glycoprotein antibodies against GPIIb/IIIa, GPIa/IIa and GPIb/IX turned positive
-after initially negative results, which that report does not interpret.
+after initially negative results. The first draft said that report does not
+interpret them, which was wrong: the authors read the intermittent positivity as
+more consistent with an epiphenomenon than with a primary pathogenic driver, and
+conclude the cytopenias primarily originate from an intrinsic marrow defect while
+saying a concomitant immune contribution cannot be completely ruled out.
 
 ## 5. Diagnosis
 
