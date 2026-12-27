@@ -2,9 +2,9 @@
 provider: manual_pubmed_review
 model: n/a
 cached: false
-start_time: '2026-12-27T19:50:00Z'
-end_time: '2026-12-27T20:55:00Z'
-duration_seconds: 3900.0
+start_time: '2026-12-27T18:00:00Z'
+end_time: '2026-12-27T19:15:00Z'
+duration_seconds: 4500.0
 citation_count: 2
 notes: >
   Compiled by direct PubMed literature search, with no automated deep-research
@@ -50,14 +50,23 @@ which is the same gene and already in the repository. That entry is bound to
 MONDO:0014341 complex cortical dysplasia with other brain malformations 6, is
 built around de novo missense alleles and embryonic neurogenesis and cortical
 size, and carries no haematological phenotype: a grep of that file for
-thrombocytopenia or platelet returns nothing. Four things argue for splitting
-rather than adding these patients to it. Neither patient here is reported with
-microcephaly. One of the two alleles is a frameshift, not a missense. The 2023
-authors state that haematopoietic abnormalities were not previously reported in
-the published TUBB patients, and confirmed normal blood counts in a patient at
-their own institution carrying p.Arg309Gly. And those authors propose that the
-position of the variant is what decides whether there is a haematological
-phenotype. The repository's own pattern supports the split too: tubulinopathies
+thrombocytopenia or platelet returns nothing. Three things argue for splitting
+rather than adding these patients to it. One of the two alleles is a frameshift,
+not a missense. The 2023 authors state that haematopoietic abnormalities were
+not previously reported in the published TUBB patients, and confirmed normal
+blood counts in a patient at their own institution carrying p.Arg309Gly. And
+those authors propose that the position of the variant is what decides whether
+there is a haematological phenotype.
+
+A fourth argument was claimed in the first draft of this review and is wrong:
+that neither patient here is reported with microcephaly. The 2023 patient's head
+circumference was below the third percentile at eight years, alongside height
+and weight, and his own authors call his neurological findings consistent with
+TUBB-related cortical dysplasia, the disease the other entry is bound to. He
+overlaps both. The 2026 patient has no reported head circumference measurement
+either way, so his case is silent rather than negative. The split therefore
+rests on the haematological phenotype alone, not on any neurological
+difference. The repository's own pattern supports the split too: tubulinopathies
 are curated by gene and phenotype, with separate entries for TUBB1-related
 macrothrombocytopenia, TUBB2A/TUBB2B cortical malformation, TUBB3 tubulinopathy,
 TUBB4A neurologic disorder and TUBB8 oocyte maturation defect.
@@ -108,16 +117,24 @@ also reduces stability.
 
 **Microtubule incorporation and localisation.** The mutant is not incorporated
 into microtubules, with only a minor fraction dispersed in cytoplasm, and
-accumulates prominently in the nucleus. The two alleles differ here in a way
-that matters for typing: with the frameshift, alpha-tubulin localisation and
-organisation are undisturbed, and the authors report no detectable
-dominant-negative effect; with p.Asp249Val, alpha-tubulin is drawn into the
-nucleus alongside the mutant.
+accumulates prominently in the nucleus. With the frameshift, alpha-tubulin
+localisation and organisation are undisturbed, and the authors report no
+detectable dominant-negative effect.
+
+Whether p.Asp249Val behaves differently is in dispute, and the first draft of
+this review asserted the difference as settled. The 2023 authors report that
+alpha-tubulin is drawn into the nucleus alongside the mutant. The 2026 authors
+re-tested the same substitution and report that it does not affect alpha-tubulin
+localisation and organisation, and that neither allele exerts a dominant-negative
+effect on endogenous microtubule organisation. Neither group addresses the
+other's result, and the assays differ in construct and cell line, so the conflict
+may be technical. The entry records both results and treats the difference as
+unresolved.
 
 **Partner binding.** Co-immunoprecipitation shows the frameshift retains
 alpha-tubulin binding only partially, so heterodimer formation is impaired, and
-loses binding to the kinesin KIF1A almost completely, which the authors read as
-defective microtubule-mediated transport. No transport assay was run.
+and its binding to the kinesin KIF1A is markedly reduced though not completely
+abolished, which the authors read as defective microtubule-mediated transport. No transport assay was run.
 
 **The step to blood and brain is inferred.** Every cell-biology experiment in
 both reports was done in HEK-293, COS-1 or HEK293T cells transfected with tagged
