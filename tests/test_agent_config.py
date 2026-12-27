@@ -273,7 +273,7 @@ def test_managed_workflows_use_the_resolver_action():
 
 def test_duplicate_search_tool_allowlists_stay_in_sync():
     command = (REPO_ROOT / ".claude/commands/dedupe.md").read_text()
-    workflow = (WORKFLOW_DIR / "claude-dedupe-issues.yml").read_text()
+    workflow = (WORKFLOW_DIR / "claude-issue-triage.yml").read_text()
     command_tools = re.search(r"^allowed-tools: (.+)$", command, re.MULTILINE)
     workflow_tools = re.search(r'--allowedTools "([^"]+)"', workflow)
     assert command_tools and workflow_tools
