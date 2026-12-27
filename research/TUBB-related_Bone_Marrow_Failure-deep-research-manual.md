@@ -126,9 +126,10 @@ this review asserted the difference as settled. The 2023 authors report that
 alpha-tubulin is drawn into the nucleus alongside the mutant. The 2026 authors
 re-tested the same substitution and report that it does not affect alpha-tubulin
 localisation and organisation, and that neither allele exerts a dominant-negative
-effect on endogenous microtubule organisation. Neither group addresses the
-other's result, and the assays differ in construct and cell line, so the conflict
-may be technical. The entry records both results and treats the difference as
+effect on endogenous microtubule organisation. The 2026 paper does say its
+nuclear staining agrees with the 2023 report, and what it leaves undiscussed is
+the alpha-tubulin difference. The assays also differ in construct and cell line,
+so the conflict may be technical. The entry records both results and treats the difference as
 unresolved.
 
 **Partner binding.** Co-immunoprecipitation shows the frameshift retains
