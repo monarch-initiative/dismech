@@ -4,7 +4,7 @@
 
 ## Context
 
-`kb/disorders/Contact_Dermatitis.yaml` curates the OECD skin-sensitization battery — five
+`kb/disorders/Contact_Dermatitis.yaml` includes the OECD skin-sensitization battery — five
 TG 442D methods, four TG 442E, the mouse local lymph node assay, two TG 406 guinea pig
 methods and four integration models — added between 28 October and 5 November 2026 across
 issues #15944, #16068, #16259, #16338 and #16340, and completed by #23843, which adds the three TG 442C
