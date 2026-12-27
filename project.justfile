@@ -2772,6 +2772,7 @@ schema-doc:
 [group('Browser')]
 gen-browser-data:
     uv run python -c "from pathlib import Path; from dismech.export import BrowserExporter; files=[p for p in sorted(Path('kb/disorders').glob('*.yaml')) if not p.name.endswith('.history.yaml')]; BrowserExporter().export_to_js(files, Path('app/data.js'))"
+    node scripts/generate_browser_preview.mjs
 
 # Verify every page_url in app/data.js points at a rendered page (no dead links).
 # data.js is always rebuilt from the whole KB while pages may build incrementally,
