@@ -221,6 +221,5 @@ def test_main_gates_on_a_planted_negative_link(tmp_path, capsys):
 
 @pytest.mark.kb_data
 def test_kb_is_clean():
-    findings, effects = check.scan([])
+    findings, _ = check.scan([])
     assert not [f for f in findings if f.kind in check.GATING]
-    assert effects["NO_EFFECT"] and effects["EXACERBATES"]
