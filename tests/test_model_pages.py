@@ -1,7 +1,7 @@
 """Generated per-model pages, pages/models/<model_id>.html (issue #13123).
 
-Rendered from the real model folders, with a disorders directory holding only
-the two disorder entries the models belong to, so the walk stays fast.
+Rendered from the real model folders against frozen copies of the entries the
+models belong to (tests/fixtures/kb/), so a curation change cannot break them.
 """
 
 from __future__ import annotations
@@ -18,7 +18,8 @@ from dismech.model_pages import build_model_context, render_all_model_pages
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MODELS_DIR = REPO_ROOT / "models"
-MODULES_DIR = REPO_ROOT / "kb" / "modules"
+FIXTURES = Path(__file__).parent / "fixtures"
+MODULES_DIR = FIXTURES / "kb" / "modules"
 
 
 @pytest.fixture(scope="module")
@@ -27,7 +28,7 @@ def pages(tmp_path_factory: pytest.TempPathFactory) -> dict[str, str]:
     disorders = tmp / "disorders"
     disorders.mkdir()
     for name in ("Gout.yaml", "Rosacea.yaml"):
-        shutil.copy(REPO_ROOT / "kb" / "disorders" / name, disorders / name)
+        shutil.copy(FIXTURES / "kb" / "disorders" / name, disorders / name)
     out = tmp / "pages" / "models"
     out.mkdir(parents=True)
     (out / "stale_model.html").write_text("left behind by a removed model")
