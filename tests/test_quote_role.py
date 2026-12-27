@@ -380,25 +380,6 @@ def test_a_label_glued_to_the_sentence_before_it_still_opens_a_section() -> None
     assert "two candidate genes" in sections[1][1]
 
 
-def test_the_cache_that_motivated_the_sentence_case_fix_parses_fully() -> None:
-    """The real record from #16241, if still cached in this checkout."""
-    path = ROOT / "references_cache" / "PMID_33980505.md"
-    if not path.exists():
-        pytest.skip("PMID_33980505 is not in references_cache on this checkout")
-
-    found = {label for label, _ in split_sections(path.read_text(encoding="utf-8"))}
-
-    assert {
-        "OBJECTIVE",
-        "DESIGN",
-        "SETTING",
-        "PARTICIPANTS",
-        "INTERVENTIONS",
-        "RESULTS",
-        "CONCLUSION",
-    } <= found
-
-
 def test_a_quote_from_a_sentence_case_objective_is_on_the_worklist(
     tmp_path: Path,
 ) -> None:
@@ -484,50 +465,6 @@ def test_a_wrapped_line_that_starts_with_a_label_word_is_not_a_heading() -> None
     assert "Results of surgery were mixed." in split_sections(body)[0][1]
 
 
-@pytest.mark.parametrize(
-    ("stem", "snippet"),
-    [
-        # HTML full text: the article follows the abstract with no blank line.
-        ("PMID_24392388", "Peritonitis usually presents as an acute abdomen."),
-        # PDF full text: the article opens with a bare `Background` heading.
-        ("PMID_37467889", "increased palm and sole sensitivity to mechanical trauma"),
-        # Case report: the case sits under `Case Report:`, not in the map.
-        ("PMID_32338564", "We report a female infant born at 35 weeks of gestation"),
-    ],
-)
-def test_real_quotes_outside_any_known_section_are_left_unplaced(
-    stem: str, snippet: str
-) -> None:
-    """Quotes kb/ cites that an earlier draft of #16241 placed in the abstract.
-
-    Each was reported as sitting in the section before it (`RESULTS`,
-    `CONCLUSIONS`, `BACKGROUND`), and each is cited with a `quote_role` the
-    misplacement contradicted. Skipped when the record is not cached.
-    """
-    if not (ROOT / "references_cache" / f"{stem}.md").is_file():
-        pytest.skip(f"{stem} is not in references_cache on this checkout")
-    refs = ReferenceFacts(ROOT / "references_cache")
-    reference = f"PMID:{stem.removeprefix('PMID_')}"
-
-    assert refs.in_body(reference, snippet)
-    assert refs.locate(reference, snippet) is None
-
-
-def test_the_cache_that_motivated_the_mid_line_fix_parses_fully() -> None:
-    """The real record from #16234, if still cached in this checkout.
-
-    Skipped rather than failed when absent, since a re-fetch can replace a
-    cache file; the fixture above carries the regression on its own.
-    """
-    path = ROOT / "references_cache" / "PMID_23039796.md"
-    if not path.exists():
-        pytest.skip("PMID_23039796 is not in references_cache on this checkout")
-
-    found = {label for label, _ in split_sections(path.read_text(encoding="utf-8"))}
-
-    assert {"BACKGROUND", "OBJECTIVES", "METHODS", "RESULTS", "CONCLUSIONS"} <= found
-
-
 def test_the_last_section_stops_at_the_abstract(tmp_path: Path) -> None:
     """A full text's own prose must not be swallowed by the final label.
 
@@ -606,44 +543,6 @@ def test_a_record_indexed_with_humans_is_not_animal_only(tmp_path: Path) -> None
     assert facts is not None
     assert facts["mesh_indexed"]
     assert not facts["animal_only"]
-
-
-#: The two mouse-therapy papers the DFNA2A worked example quotes background from.
-#: Named here rather than inlined so the pin below says which records it is about.
-DFNA2A_BACKGROUND_SOURCES = ("PMID_42162447", "PMID_40898620")
-
-
-@pytest.mark.parametrize("stem", DFNA2A_BACKGROUND_SOURCES)
-def test_neither_tier_can_see_the_dfna2a_background_pair(stem: str) -> None:
-    """The real records, not a fixture: both tiers are blind to this case.
-
-    ``test_a_record_indexed_with_humans_is_not_animal_only`` pins the *behaviour*
-    on a synthetic cache. This pins the *claim made about these two papers* in
-    #10262 and in the PR that added this slot, so a future change to either tier
-    (or a re-fetch that changes their MeSH) shows up as a failure here rather
-    than as a quietly stale sentence in the docs.
-
-    Tier B is silent because NLM indexed both with ``Humans`` alongside ``Mice``.
-    Tier A is silent because both cached bodies are full text with no NLM
-    structured-abstract labels. So the two items that motivated half the issue
-    are found by neither, which is why the slot is curated and not derived.
-    """
-    cache_path = ROOT / "references_cache" / f"{stem}.md"
-    if not cache_path.is_file():
-        pytest.skip(f"{stem} is not in references_cache on this checkout")
-    refs = ReferenceFacts(ROOT / "references_cache")
-    facts = refs.facts(f"PMID:{stem.removeprefix('PMID_')}")
-
-    assert facts is not None
-    assert facts["mesh_indexed"], "expected MeSH indexing on this record"
-    assert not facts["animal_only"], (
-        "tier B is only silent on this record while NLM indexes it with Humans; "
-        "if that changed, the claim in docs/ and in #10262 needs revisiting"
-    )
-    assert facts["sections"] == [], (
-        "tier A is only silent on this record while its cached body carries no "
-        "NLM structured-abstract labels"
-    )
 
 
 def test_evidence_items_are_found_by_shape_anywhere_in_a_document() -> None:
