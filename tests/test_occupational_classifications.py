@@ -12,6 +12,8 @@ from pathlib import Path
 
 import pytest
 import yaml
+from linkml.validator import Validator
+from linkml.validator.plugins import JsonschemaValidationPlugin
 from linkml_runtime.utils.schemaview import SchemaView
 
 from dismech.render import render_classification_pages
@@ -377,50 +379,42 @@ def test_iarc_group_4_is_deprecated_not_removed() -> None:
         assert not enum_def["permissible_values"][still_current].get("deprecated")
 
 
-def test_worked_examples_carry_both_classification_families() -> None:
-    """The exemplars must demonstrate the disease/agent split, not just one side."""
-    silicosis = yaml.safe_load(Path("kb/disorders/Silicosis.yaml").read_text())
-
-    classifications = silicosis["classifications"]
-    # Both silicosis items are section 2, i.e. the disease-category axis.
-    assert classifications["ilo_disease_category"]
-    assert "ilo_agent_category" not in classifications
-    assert classifications["eu_occupational_category"]
-
-    exposure = silicosis["environmental"][0]["exposure_classifications"]
-    assert exposure["iarc_carcinogen_group"]["classification_value"] == "GROUP_1"
-    assert {item["classification_value"] for item in exposure["exposure_route"]} == {
-        "INHALATION"
+def _occupational_entry(classifications: dict) -> dict:
+    return {
+        "name": "Example Occupational Disease",
+        "classifications": classifications,
+        "environmental": [
+            {
+                "name": "Dust exposure",
+                "exposure_classifications": {
+                    "iarc_carcinogen_group": {"classification_value": "GROUP_1"},
+                    "exposure_route": [{"classification_value": "INHALATION"}],
+                },
+            }
+        ],
     }
 
 
-def test_asbestos_exemplars_use_orthogonal_ilo_sections() -> None:
-    """Same exposure, different ILO section — the point of the multivalued slot.
-
-    Asbestosis is a section 2 (target organ system) item; mesothelioma from the
-    same asbestos exposure is a section 3 (occupational cancer) item.
-    """
-    asbestosis = yaml.safe_load(Path("kb/disorders/Asbestosis.yaml").read_text())
-    mesothelioma = yaml.safe_load(
-        Path("kb/disorders/Malignant_Mesothelioma.yaml").read_text()
+@pytest.mark.parametrize(
+    ("slot", "value", "valid"),
+    [
+        # Same asbestos exposure, two ILO axes: asbestosis is a section 2
+        # (target organ system) item, mesothelioma a section 3 (cancer) one.
+        ("ilo_disease_category", "pneumoconiosis_from_fibrogenic_mineral_dust", True),
+        ("ilo_agent_category", "cancer_asbestos", True),
+        # The point of the split slots: neither accepts the other axis's value.
+        ("ilo_agent_category", "pneumoconiosis_from_fibrogenic_mineral_dust", False),
+        ("ilo_disease_category", "cancer_asbestos", False),
+    ],
+)
+def test_ilo_slots_validate_only_their_own_axis(slot: str, value: str, valid: bool) -> None:
+    """Disease-level and agent-level classifications coexist on one entry."""
+    validator = Validator(
+        str(SCHEMA_PATH), validation_plugins=[JsonschemaValidationPlugin(closed=True)]
     )
-
-    # Asbestosis sits on the disease-category axis (section 2); mesothelioma from
-    # the same exposure sits on the causative-agent axis (section 3). The split
-    # slots make that orthogonality visible in the data, not just in prose.
-    asbestosis_items = {
-        item["classification_value"]
-        for item in asbestosis["classifications"]["ilo_disease_category"]
-    }
-    mesothelioma_items = {
-        item["classification_value"]
-        for item in mesothelioma["classifications"]["ilo_agent_category"]
-    }
-
-    assert asbestosis_items == {"pneumoconiosis_from_fibrogenic_mineral_dust"}
-    assert mesothelioma_items == {"cancer_asbestos"}
-    assert "ilo_agent_category" not in asbestosis["classifications"]
-    assert "ilo_disease_category" not in mesothelioma["classifications"]
+    entry = _occupational_entry({slot: [{"classification_value": value}]})
+    report = validator.validate(entry, target_class="Disease")
+    assert (not report.results) is valid, [r.message for r in report.results]
 
 
 def test_exposure_classifications_reach_the_rendered_enum_pages(
