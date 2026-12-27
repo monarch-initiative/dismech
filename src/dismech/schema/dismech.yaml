@@ -68,6 +68,9 @@ prefixes:
   FB: http://identifiers.org/fb/
   WB: http://identifiers.org/wb/
   SGD: http://identifiers.org/sgd/
+  # Fission yeast. PomBase is not an Alliance member; it ranks with the MODs
+  # and resolves against PomBase's own gene-name file.
+  PomBase: https://www.pombase.org/gene/
   NCBIGene: http://identifiers.org/ncbigene/
   skos: http://www.w3.org/2004/02/skos/core#
   # Draft SEPIO LinkML model (sepio-framework/sepio-linkml). Its own
@@ -1558,7 +1561,7 @@ enums:
       species. In priority order: HGNC for a human gene; the species' Alliance
       of Genome Resources member database where one exists (MGI mouse, RGD rat,
       ZFIN zebrafish, Xenbase Xenopus, FB Drosophila, WB C. elegans, SGD
-      S. cerevisiae); otherwise NCBI Gene. No
+      S. cerevisiae) or PomBase for S. pombe; otherwise NCBI Gene. No
       hierarchy constraint. The schema does not restrict the prefix: where each
       prefix may appear, and the priority, are enforced by
       scripts/check_gene_namespaces.py.
@@ -5007,8 +5010,38 @@ slots:
     range: string
     multivalued: true
   alleles:
+    description: >-
+      Allele symbols carried by the model, as free text (e.g. Alpl<tm1Jlm>).
+      Superseded for new curation by `allele_terms`, which carries the model
+      organism database identifier and is checked; this slot is kept so
+      existing records stay valid.
     range: string
     multivalued: true
+  allele_terms:
+    description: >-
+      Alleles carried by the animal model, each bound to its model organism
+      database allele record: MGI allele, ZFIN allele (ZDB-ALT-...) or RGD
+      allele. The label is the database's allele symbol in plain-text form,
+      e.g. Kcnj10<tm1Lst>. `just check-model-alleles` checks the record type
+      and label against cache/mod_models/alleles.csv, because MGI and RGD use
+      one ID space for genes, alleles and genotypes. A line is identified by
+      its alleles; the genotypes a database curates for it go in
+      `model_mappings`.
+    multivalued: true
+    range: AlleleDescriptor
+    inlined_as_list: true
+  repository_stocks:
+    description: >-
+      Repository stock identifiers from which this animal model can be
+      obtained, as listed in the International Mouse Strain Resource (IMSR),
+      e.g. MMRRC:000209-UNC or JAX:017343. A stock is a distribution unit, not
+      a genotype: it can carry more than one allele and be available live or
+      cryopreserved. `just check-model-alleles` checks each stock against
+      cache/mod_models/repository_stocks.csv and requires it to carry at least
+      one of the model's `allele_terms`.
+    multivalued: true
+    range: string
+    pattern: "^[A-Za-z][A-Za-z0-9]*:[A-Za-z0-9][A-Za-z0-9._-]*$"
   species:
     examples:
       - value: Human
@@ -7102,13 +7135,13 @@ classes:
     description: >-
       A descriptor for a gene or gene product in a model system or dataset,
       bindable to HGNC for a human gene, to the species' Alliance MOD (MGI,
-      RGD, ZFIN, Xenbase, FB, WB, SGD) for a model-organism gene, or to NCBI
-      Gene for a species with no MOD.
+      RGD, ZFIN, Xenbase, FB, WB, SGD) or PomBase for a model-organism gene,
+      or to NCBI Gene for a species with no MOD.
     slot_usage:
       term:
         description: >-
           hgnc:, an Alliance MOD prefix (MGI:, RGD:, ZFIN:, Xenbase:, FB:, WB:,
-          SGD:) or NCBIGene: term reference
+          SGD:), PomBase: or NCBIGene: term reference
         bindings:
           - binds_value_of: id
             range: GeneOrProductTerm
@@ -8175,6 +8208,21 @@ classes:
           retried. Absent means OPEN.
   CausalEdge:
     description: A reference to a downstream effect or consequence in a causal relationship
+    comments:
+      - >-
+        Every CausalEdge must carry at least one `evidence` item of its own
+        (dismech#21833) -- not just the parent pathophysiology node's
+        description or node-level evidence. This is NOT expressed as
+        `minimum_cardinality: 1` here: a corpus scan found roughly half of all
+        existing downstream edges cited nothing, across thousands of entries,
+        and `linkml-validate` has no notion of a grandfathered record, so a
+        hard cardinality minimum would fail schema validation on most
+        existing disorder files regardless of what a PR touches. The rule is
+        instead enforced as a ratchet by
+        `scripts/check_causal_edge_evidence.py` (`just
+        check-causal-edge-evidence`), which grandfathers the pre-existing
+        backlog in `tests/causal_edge_evidence_baseline.txt` and fails only on
+        a downstream edge not already in that file.
     slots:
       - target
       - description
@@ -8184,7 +8232,10 @@ classes:
       - intermediate_mechanisms
     slot_usage:
       evidence:
-        description: Evidence that supports this specific edge (not just the parent node-level claim)
+        description: >-
+          Evidence that supports this specific edge (not just the parent
+          node-level claim). Required in practice -- see the class-level
+          comment above for why this is enforced outside the schema.
       hypothesis_groups:
         description: One or more hypothesis IDs used to group edges within alternative or superimposed models
       causal_link_type:
@@ -9309,6 +9360,8 @@ classes:
       - publication
       - associated_phenotypes
       - modeled_mechanisms
+      - allele_terms
+      - repository_stocks
       - model_mappings
       - evidence
       - notes
@@ -10079,6 +10132,39 @@ classes:
             obligation_level: REQUIRED
       mapping_justification:
         required: true
+
+  ModelOrganismAlleleTerm:
+    is_a: Term
+    description: >-
+      A Term whose id is a model organism database allele record: an MGI
+      allele, a ZFIN allele (ZDB-ALT-...), or an RGD allele. MGI and RGD use
+      one ID space for genes, alleles and genotypes, so the pattern cannot tell
+      `MGI:1194504` (the Kcnj10 gene) from `MGI:2182467` (the Kcnj10<tm1Lst>
+      allele); `just check-model-alleles` checks the record type against a
+      committed cache instead.
+    slot_usage:
+      id:
+        pattern: "^(MGI:[0-9]+|ZFIN:ZDB-ALT-[0-9]{6}-[0-9]+|RGD:[0-9]+)$"
+
+  AlleleDescriptor:
+    is_a: Descriptor
+    description: >-
+      A descriptor for an allele carried by an animal model, bound to its
+      model organism database allele record.
+    comments:
+      - >-
+        Read the identifier from the database (the MGI allele page, or the
+        allele column of `just mmrrc-join` output, which is MGI-sourced via
+        IMSR) in the same step it is written. `preferred_term` may be the name
+        the paper uses (e.g. "Kir4.1 knockout"); `term.label` is the database
+        symbol.
+    slot_usage:
+      term:
+        range: ModelOrganismAlleleTerm
+        description: >-
+          The allele record, with its label normalized as
+          `just check-model-alleles` documents (superscript markup reduced to
+          angle brackets).
 
   ModelOrganismGenotypeTerm:
     is_a: Term
