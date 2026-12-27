@@ -1320,8 +1320,10 @@ Three findings, all **report-only** (exit 0; `--strict` gates a selected one):
 
 - **`DEAD_END`** — a pathophysiology node with no causal path to any
   phenotype. `BRPF1-Related_Intellectual_Disability` is the sharp case: a
-  genuine six-step chain whose four terminal electrophysiology nodes reach
-  nothing, while 43 phenotypes hang off the node above them.
+  genuine six-step chain whose four terminal neuronal nodes reach nothing,
+  while 43 phenotypes hang off the node above them. Two of the four are
+  electrophysiological and two are developmental, so they wire to different
+  phenotypes — read the node names before taking a dead end as one kind of gap.
 - **`ROOT_ATTACHED`** — a phenotype edge leaving a node with no causal
   predecessor, i.e. the lesion itself. That edge says "patients with this
   mutation have this feature", which is an association, not a mechanism.

@@ -13,14 +13,22 @@ resolves), and an entry can score 100% phenotype connectivity while most of its
 mechanism nodes explain nothing -- because the phenotypes are wired to the root
 lesion instead, which is the second thing this reports.
 
+A mechanism node that shares a name with a phenotype row is **not** in this
+report at all. ``dismech.graph`` keys nodes on ``name`` and keeps the last row,
+so such a node becomes a phenotype: it is neither counted among the mechanism
+nodes nor assessed for a dead end. That affects 115 nodes across the KB; find
+them with ``just list-name-collisions`` (the ``CROSS_SECTION`` class).
+
 Three findings, per entry
 ------------------------
 ``DEAD_END``
-    A pathophysiology node with no causal path to any phenotype node. Across
-    the 20 entries with the most phenotype rows, 12 of 205 nodes. The sharp
+    A pathophysiology node with no causal path to any phenotype node. The sharp
     cases are leaves: ``BRPF1-Related_Intellectual_Disability`` builds a
-    six-step chain and its four terminal electrophysiology nodes reach nothing,
-    while 43 phenotypes hang off the node above them.
+    six-step chain and its four terminal neuronal nodes reach nothing, while 43
+    phenotypes hang off the node above them. Two of those four are
+    electrophysiological (hippocampal pyramidal and MGE-derived interneuron
+    excitability) and two are developmental (aberrant cortical neurogenesis,
+    impaired axonal outgrowth), so they would wire to different phenotypes.
 
 ``ROOT_ATTACHED``
     Phenotype edges leaving a root node -- one with no causal predecessor,
@@ -147,6 +155,16 @@ class EntryReport:
         return top.phenotype_edges / self.phenotype_edges * 100
 
     @property
+    def disconnected_layer(self) -> bool:
+        """No mechanism node reaches any phenotype, so every node is a dead end.
+
+        A different problem from a few stranded nodes, and the reason such an
+        entry tops the dead-end table. ``list-disconnected-phenotypes`` sees it
+        from the phenotype side; this flags it from the mechanism side.
+        """
+        return bool(self.mechanisms) and not self.phenotype_edges
+
+    @property
     def findings(self) -> list[str]:
         found = []
         if self.dead_ends:
@@ -262,9 +280,9 @@ def resolve_paths(files: list[str]) -> tuple[list[Path], list[str]]:
     """``(entries, usage_errors)``; same convention as the sibling report.
 
     A named directory holding no ``*.yaml`` is a usage error, because a root
-    typed one level too high otherwise yields no entries and passes
-    ``--fail-under``. The no-argument walk is not held to it: the operator
-    named no path, so there is no argument of theirs to be wrong.
+    typed one level too high otherwise yields no entries and reports nothing,
+    which reads as a clean result. The no-argument walk is not held to it: the
+    operator named no path, so there is no argument of theirs to be wrong.
     """
     entries: list[Path] = []
     usage_errors: list[str] = []
@@ -293,14 +311,25 @@ def resolve_paths(files: list[str]) -> tuple[list[Path], list[str]]:
 # --- reporting ---------------------------------------------------------------
 
 
+def _clip(rows: list, limit: int) -> list:
+    """``limit <= 0`` means every row, as in ``list-disconnected-phenotypes``."""
+    return rows if limit <= 0 else rows[:limit]
+
+
 def render_summary(reports: list[EntryReport], *, limit: int) -> None:
     nodes = sum(len(r.mechanisms) for r in reports)
     dead = sum(len(r.dead_ends) for r in reports)
     edges = sum(r.phenotype_edges for r in reports)
     rooted = sum(r.root_attached for r in reports)
     hubs = [r for r in reports if FINDING_HUB in r.findings]
+    severed = [r for r in reports if r.disconnected_layer]
 
     print(f"Entries with mechanism nodes: {len(reports)}")
+    if severed:
+        print(
+            f"  no mechanism->phenotype edge: {len(severed)} "
+            f"({sum(len(r.dead_ends) for r in severed)} of the dead ends below)"
+        )
     print(f"Mechanism nodes:              {nodes}")
     if nodes:
         print(
@@ -317,7 +346,7 @@ def render_summary(reports: list[EntryReport], *, limit: int) -> None:
 
     worst = [r for r in reports if r.dead_ends]
     worst.sort(key=lambda r: (-len(r.dead_ends), -len(r.dead_ends) / len(r.mechanisms)))
-    worst = worst[:limit]
+    worst = _clip(worst, limit)
     if worst:
         print(f"\n== Most mechanism nodes explaining nothing (top {len(worst)}) ==")
         for r in worst:
@@ -325,7 +354,11 @@ def render_summary(reports: list[EntryReport], *, limit: int) -> None:
             shown = ", ".join(names[:4])
             if len(names) > 4:
                 shown += f", and {len(names) - 4} more"
-            print(f"  {len(r.dead_ends):3}/{len(r.mechanisms):<3} {r.path}\n      {shown}")
+            mark = "  [no mechanism->phenotype edge at all]" if r.disconnected_layer else ""
+            print(
+                f"  {len(r.dead_ends):3}/{len(r.mechanisms):<3} {r.path}{mark}"
+                f"\n      {shown}"
+            )
         print("  (--format list prints every node)")
 
     # Share first, then the node's own edge count: an entry whose one node holds
@@ -334,7 +367,8 @@ def render_summary(reports: list[EntryReport], *, limit: int) -> None:
     # alphabetical among the 100% entries, which ranks nothing.
     ranked = sorted(
         hubs, key=lambda r: (-r.largest_share, -(r.largest.phenotype_edges if r.largest else 0))
-    )[:limit]
+    )
+    ranked = _clip(ranked, limit)
     if ranked:
         print(
             f"\n== Largest share of phenotype edges from one node (top {len(ranked)}) =="
@@ -349,17 +383,21 @@ def render_summary(reports: list[EntryReport], *, limit: int) -> None:
             )
 
 
-def render_list(reports: list[EntryReport]) -> None:
+def render_list(reports: list[EntryReport], *, findings: set[str] | None = None) -> None:
+    """Print one line per finding, restricted to ``findings`` when given."""
+    wanted = findings if findings is not None else set(FINDINGS)
     for r in reports:
-        for m in r.dead_ends:
-            print(f"{FINDING_DEAD_END}\t{r.path}\t{m.name}")
-        for m in r.mechanisms:
-            if m.is_root and m.phenotype_edges:
-                print(
-                    f"{FINDING_ROOT_ATTACHED}\t{r.path}\t{m.name}"
-                    f"\t{m.phenotype_edges} phenotype edge(s)"
-                )
-        if FINDING_HUB in r.findings:
+        if FINDING_DEAD_END in wanted:
+            for m in r.dead_ends:
+                print(f"{FINDING_DEAD_END}\t{r.path}\t{m.name}")
+        if FINDING_ROOT_ATTACHED in wanted:
+            for m in r.mechanisms:
+                if m.is_root and m.phenotype_edges:
+                    print(
+                        f"{FINDING_ROOT_ATTACHED}\t{r.path}\t{m.name}"
+                        f"\t{m.phenotype_edges} phenotype edge(s)"
+                    )
+        if FINDING_HUB in wanted and FINDING_HUB in r.findings:
             top = r.largest
             assert top is not None
             print(
@@ -372,7 +410,8 @@ def render_list(reports: list[EntryReport]) -> None:
 def render_tsv(reports: list[EntryReport]) -> None:
     print(
         "path\tname\tmechanism_nodes\tdead_ends\tphenotype_nodes\t"
-        "phenotype_edges\troot_attached_edges\tlargest_node\tlargest_share\tfindings"
+        "phenotype_edges\troot_attached_edges\tlargest_node\tlargest_share\t"
+        "disconnected_layer\tfindings"
     )
     for r in reports:
         top = r.largest
@@ -380,11 +419,12 @@ def render_tsv(reports: list[EntryReport]) -> None:
             f"{r.path}\t{r.name}\t{len(r.mechanisms)}\t{len(r.dead_ends)}\t"
             f"{r.phenotype_nodes}\t{r.phenotype_edges}\t{r.root_attached}\t"
             f"{top.name if top else ''}\t{r.largest_share:.1f}\t"
-            f"{','.join(r.findings)}"
+            f"{str(r.disconnected_layer).lower()}\t{','.join(r.findings)}"
         )
 
 
-def render_json(reports: list[EntryReport]) -> None:
+def render_json(reports: list[EntryReport], *, findings: set[str] | None = None) -> None:
+    wanted = findings if findings is not None else set(FINDINGS)
     print(
         json.dumps(
             [
@@ -396,8 +436,13 @@ def render_json(reports: list[EntryReport]) -> None:
                     "phenotype_edges": r.phenotype_edges,
                     "root_attached_edges": r.root_attached,
                     "largest_share": round(r.largest_share, 1),
+                    "disconnected_layer": r.disconnected_layer,
                     "findings": r.findings,
-                    "dead_ends": [m.name for m in r.dead_ends],
+                    "dead_ends": (
+                        [m.name for m in r.dead_ends]
+                        if FINDING_DEAD_END in wanted
+                        else []
+                    ),
                 }
                 for r in reports
             ],
@@ -433,7 +478,12 @@ def main(argv: list[str] | None = None) -> int:
             f"{MIN_EDGES_FOR_SHARE} edges)"
         ),
     )
-    parser.add_argument("--limit", type=int, default=25, help="rows per summary table")
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=25,
+        help="rows per summary table; 0 or less shows every row",
+    )
     parser.add_argument(
         "--strict",
         action="store_true",
@@ -470,11 +520,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.format == "summary":
         render_summary(reports, limit=args.limit)
     elif args.format == "list":
-        render_list(reports)
+        render_list(reports, findings=selected)
     elif args.format == "tsv":
         render_tsv(reports)
     else:
-        render_json(reports)
+        render_json(reports, findings=selected)
 
     if args.strict and any(selected & set(r.findings) for r in reports):
         return 1

@@ -6,6 +6,7 @@ reach no phenotype, and where phenotypes attach relative to the lesion.
 
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -255,3 +256,135 @@ def test_the_cli_runs_over_a_real_entry():
     )
     assert proc.returncode == 0, proc.stderr
     assert FINDING_DEAD_END in proc.stdout
+
+
+def test_finding_filters_the_printed_rows(tmp_path, capsys):
+    """``--finding`` selected entries but ``render_list`` printed every finding.
+
+    The review of dismech#23301 found that ``--finding HUB --format list``
+    printed the entry's ``DEAD_END`` and ``ROOT_ATTACHED`` rows too, so anyone
+    grepping or counting those lines got the wrong worklist.
+    """
+    _write(
+        tmp_path,
+        """
+name: Entry
+pathophysiology:
+- name: Lesion
+  downstream:
+  - target: Rooted
+- name: Chain
+  downstream:
+"""
+        + "".join(f"  - target: P{i}\n" for i in range(MIN_EDGES_FOR_SHARE))
+        + """- name: Stranded
+phenotypes:
+- name: Rooted
+"""
+        + "".join(f"- name: P{i}\n" for i in range(MIN_EDGES_FOR_SHARE)),
+    )
+    entry = str(tmp_path / "Entry.yaml")
+
+    # Every finding is present, so an unfiltered list prints all three kinds.
+    assert main([entry, "--format", "list"]) == 0
+    kinds = {line.split("\t")[0] for line in capsys.readouterr().out.splitlines()}
+    assert kinds == {FINDING_DEAD_END, FINDING_ROOT_ATTACHED, FINDING_HUB}
+
+    for finding in (FINDING_DEAD_END, FINDING_ROOT_ATTACHED, FINDING_HUB):
+        assert main([entry, "--format", "list", "--finding", finding]) == 0
+        rows = capsys.readouterr().out.splitlines()
+        assert rows, f"{finding} selects the entry, so it must print at least one row"
+        assert {r.split("\t")[0] for r in rows} == {finding}
+
+
+def test_finding_filters_the_json_dead_end_list(tmp_path, capsys):
+    _write(
+        tmp_path,
+        """
+name: Entry
+pathophysiology:
+- name: Lesion
+  downstream:
+  - target: Rooted
+- name: Stranded
+phenotypes:
+- name: Rooted
+""",
+    )
+    entry = str(tmp_path / "Entry.yaml")
+    assert main([entry, "--format", "json", "--finding", FINDING_ROOT_ATTACHED]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload[0]["dead_ends"] == []
+    assert main([entry, "--format", "json", "--finding", FINDING_DEAD_END]) == 0
+    assert json.loads(capsys.readouterr().out)[0]["dead_ends"] == ["Stranded"]
+
+
+def test_limit_zero_shows_every_row(tmp_path, capsys):
+    """``--limit 0`` means "all", as in ``list-disconnected-phenotypes``."""
+    _write(
+        tmp_path,
+        """
+name: Entry
+pathophysiology:
+- name: Lesion
+  downstream:
+  - target: Explained
+- name: Stranded
+phenotypes:
+- name: Explained
+""",
+    )
+    entry = str(tmp_path / "Entry.yaml")
+    assert main([entry, "--format", "summary", "--limit", "0"]) == 0
+    assert "Stranded" in capsys.readouterr().out
+    assert main([entry, "--format", "summary", "--limit", "-1"]) == 0
+    assert "Stranded" in capsys.readouterr().out
+
+
+def test_an_entry_whose_mechanism_layer_reaches_nothing_is_marked(tmp_path, capsys):
+    """Every node a dead end is a different problem from a few stranded ones."""
+    _write(
+        tmp_path,
+        """
+name: Entry
+pathophysiology:
+- name: Lesion
+  downstream:
+  - target: Chain
+- name: Chain
+phenotypes:
+- name: Unreached
+""",
+    )
+    report = assess(tmp_path / "Entry.yaml")
+    assert report is not None
+    assert report.disconnected_layer is True
+    assert len(report.dead_ends) == len(report.mechanisms) == 2
+
+    assert main([str(tmp_path / "Entry.yaml"), "--format", "summary"]) == 0
+    out = capsys.readouterr().out
+    assert "no mechanism->phenotype edge: 1" in out
+    assert "[no mechanism->phenotype edge at all]" in out
+
+
+def test_a_partly_wired_entry_is_not_marked_as_severed(tmp_path):
+    _write(
+        tmp_path,
+        """
+name: Entry
+pathophysiology:
+- name: Lesion
+  downstream:
+  - target: Chain
+- name: Chain
+  downstream:
+  - target: Explained
+- name: Stranded
+phenotypes:
+- name: Explained
+""",
+    )
+    report = assess(tmp_path / "Entry.yaml")
+    assert report is not None
+    assert report.disconnected_layer is False
+    assert [m.name for m in report.dead_ends] == ["Stranded"]
