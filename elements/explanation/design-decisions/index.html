@@ -4112,6 +4112,118 @@ conformance from <code>Post-Traumatic_Epilepsy</code>. Its finite-element head m
 <code>BIOMECHANICAL</code> computational model.</p>
 <p><strong>Still open.</strong> Whether injury entries need their own <code>check-granularity</code>-style audit,
 or §3e's checks are enough to copy. Decide after the pilot.</p>
+<h3 id="3g-composite-and-multi-moiety-chemical-granularity-2026-11-25">3g. Composite and multi-moiety chemical granularity (2026-11-25)</h3>
+<p><strong>Status: PROPOSED.</strong> Awaiting maintainer sign-off. Two entries were curated alongside
+it as its first test cases — <code>Sodium_Azide_Poisoning</code>, and a firing-range exposure record
+on <code>Lead_Poisoning</code> — and both stand under the pre-existing rules, so revising this
+section would not invalidate them.</p>
+<p><strong>Problem.</strong> §1 puts environmental and exposure-related disease in scope, and §3a, §3e
+and §3f give granularity ladders for cancer, infection and injury. None covers a chemical
+that is a <em>composite</em>: a salt whose cation and anion are separately toxic, a mixture, an
+adulterated product, or a substance whose toxicity is carried by a metabolite. Lead azide
+is the case that raised the question. It is used industrially as a detonator initiator;
+its cation is the subject of <code>Lead_Poisoning</code>, and its anion inhibits cytochrome c
+oxidase, which is the mechanism <code>xenobiotic_oxidative_phosphorylation_blockade</code> already
+models for cyanide and carbon monoxide. Exposure routes exist for the intact compound and
+for each moiety, and nothing recorded which of the three is an entry.</p>
+<p><strong>Rule: the entry sits on the toxic moiety unless the composite has a mechanism of its own.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Represent as</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The composite's toxicity is its moieties' toxicity, differing only in how much of each is absorbed</td>
+<td>An entry per <strong>moiety</strong>; the composite is an <code>environmental:</code> record on each, linked with <code>influences_mechanisms</code></td>
+<td>lead azide (lead + azide), most inorganic salts</td>
+</tr>
+<tr>
+<td>A metabolite or breakdown product carries the toxicity</td>
+<td>An entry for the <strong>parent substance</strong>, with the toxic species as a pathophysiology node</td>
+<td>methanol (formate), diethylene glycol (diglycolic acid)</td>
+</tr>
+<tr>
+<td>The composite produces a syndrome neither moiety produces</td>
+<td>An entry for the <strong>composite</strong></td>
+<td>toxic oil syndrome (aniline-adulterated rapeseed oil)</td>
+</tr>
+<tr>
+<td>A class of agents sharing one mechanism</td>
+<td>An entry at the <strong>class</strong> level, or a <code>GROUPING</code></td>
+<td>nerve agent poisoning, organophosphate poisoning</td>
+</tr>
+<tr>
+<td>A chemical category with no single mechanism</td>
+<td>An <code>OUT_OF_SCOPE</code> stub, or — where the composite has no MONDO term — a note in this register</td>
+<td><em>azide</em>, <em>heavy metal poisoning</em> as a class</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why the moiety is the default.</strong> Mechanism and treatment both follow it. Chelation
+treats the lead; hemodynamic support and the candidate azide antidotes treat the azide;
+nothing treats the intact compound. This is §3e's reasoning applied to chemistry — the
+level the field diagnoses and treats as a unit — and the literature sits at the same
+level. A PubMed search on 2026-11-25 for <code>"lead azide"[tiab]</code> paired with toxicity,
+poisoning, exposure, occupational and health terms returned 16 records: 14 are
+materials-chemistry papers on replacing the compound, one is an NTP sodium azide rodent
+study (PMID:12637970), and one is a 1986 blast-physics paper. No clinical case, cohort or
+occupational-health study describes poisoning by the intact compound. The substitution
+programme is itself driven by the lead content, which is the moiety-level reading of the
+hazard.</p>
+<p><strong>What the composite contributes is usually ADME, not mechanism.</strong> Speciation, solubility,
+particle size and route decide how much of each moiety is absorbed and how fast. That is a
+property of an exposure, so it belongs in an <code>environmental:</code> record with <code>exposure_term</code>
+bound and <code>influences_mechanisms</code> naming the node the exposure initiates — not in a new
+entry, and not in a new slot. This rule needs no schema change.</p>
+<p><strong>Duplication across the moiety entries is expected, not a defect.</strong> Two entries each
+carrying their own copy of a shared chain is what <code>conforms_to</code> is for, and conformance is
+explicitly not DRY. Where the moieties' chains converge — lead and azide both reach
+mitochondrial dysfunction and oxidative stress — the convergence is held once in a module
+that both entries conform to, so modelling the composite adds nothing the modules do not
+already carry.</p>
+<p><strong>The ontology constraint points the same way.</strong> Lead azide has no MONDO term (an OLS
+search scoped to <code>mondo</code> on 2026-11-25 returned 0 hits for each of <code>azide</code>, <code>hydrazoic</code>,
+<code>sodium azide</code> and <code>azide poisoning</code>), no ChEBI term and no ECTO term (an OLS search
+scoped to <code>chebi,ecto</code> on 2026-12-16 returned 0 hits for each of <code>lead azide</code>,
+<code>lead(II) azide</code> and <code>lead diazide</code>, while the same search for <code>sodium azide</code> returned
+<code>CHEBI:278547</code> and <code>ECTO:9001253</code>); the only identifier found for it was <code>mesh:C037372</code>.
+Both moieties bind cleanly: <code>MONDO:0018019</code> lead poisoning with <code>ECTO:9000945</code> exposure to
+lead, and <code>CHEBI:278547</code> sodium azide with <code>ECTO:9001253</code> exposure to sodium azide, all
+four of which are in the committed <code>cache/</code> term files. Under §4 and <em>no term beats a bad one</em>, a
+composite entry would have nothing correct to anchor on. Where a composite does earn an
+entry and MONDO lacks the term, the <code>Aconitine_Poisoning</code> precedent governs: no
+<code>disease_term</code>, an ONTOLOGY GAP <code>notes</code> field recording the exact searches run, and an
+ICD-10-CM <code>broadMatch</code> where a billing-level container exists.</p>
+<p><strong>A composite with no MONDO term cannot be recorded as a stub.</strong> <code>CurationStub.mondo_id</code>
+is required and patterned <code>^MONDO:[0-9]{7}$</code>, so the <code>OUT_OF_SCOPE</code> route that normally
+retires a concept and stops it being re-nominated is unavailable for precisely the
+composites this section rules out. Lead azide is therefore recorded here, in the register,
+rather than in <code>stubs/</code>.</p>
+<p><strong>Co-exposure is not a comorbidity.</strong> One exposure delivering two toxicants is a single
+environmental record referenced from two entries, not a disease-disease association.
+<code>kb/comorbidities/</code> is for co-occurring diseases, and a composite source does not make the
+two moiety poisonings comorbid.</p>
+<p><strong>Test cases.</strong> The rule was checked against the entries the KB already holds.
+<code>Toxic_Oil_Syndrome</code> keeps its entry: the syndrome is not aniline poisoning.
+<code>Methanol_Poisoning</code> and <code>Diethylene_Glycol_Poisoning</code> keep theirs: the toxic species is a
+metabolite with its own mechanism, which is the second row rather than the first.
+<code>Nerve_Agent_Poisoning</code> keeps its class-level entry. Lead azide fails every row but the
+first, and gets no entry.</p>
+<p><strong>Still open.</strong></p>
+<ul>
+<li>Whether <code>stubs/</code> should admit a non-MONDO key so that a composite ruled out here can be
+  retired through the normal queue rather than only in this register.</li>
+<li>Whether azide's second mechanism — oxidation to nitric oxide, causing the hypotension
+  that distinguishes azide from cyanide clinically — earns a module. No module currently
+  covers xenobiotic NO-mediated vasodilation, so <code>Sodium_Azide_Poisoning</code> is where that
+  chain sits, entry-local.</li>
+<li>Whether a <code>GROUPING</code> should collect moiety entries that share a composite exposure
+  source. Nothing needs it yet; revisit if a second composite reaches the same shape.</li>
+</ul>
 <h2 id="4-ontology-constraints">4. Ontology constraints</h2>
 <p><strong>Decision.</strong> Term validation is restricted to an explicit, curated set of ontologies.</p>
 <p>The canonical list is
@@ -4805,6 +4917,51 @@ something stronger than the guideline — the marker-gene-to-response mapping be
 EpiSensA and Epi2SensA now cites <code>PMID:27965148</code>, which reports the P2X7-antagonist
 and Nrf2-siRNA knockdowns that established it rather than asserting it — and the
 rest moved to <code>notes:</code>.</p>
+<h3 id="6f-every-pathograph-downstream-edge-requires-its-own-evidence-enforced-as-a-ratchet-2026-12-16">6f. Every pathograph downstream edge requires its own evidence, enforced as a ratchet (2026-12-16)</h3>
+<p><strong>Decision.</strong> A <code>pathophysiology[].downstream[]</code> entry (a <code>CausalEdge</code>) must carry
+at least one edge-level <code>evidence</code> item of its own — not just the parent
+node's description or node-level evidence. The rule applies going forward,
+enforced by <code>scripts/check_causal_edge_evidence.py</code> (<code>just
+check-causal-edge-evidence</code>), not by a schema cardinality constraint.</p>
+<p><strong>Why a rule was needed.</strong> A corpus-wide scan (dismech#21833, item 319) found
+that 49.8% of 80,575 downstream edges cited nothing at all, across 3,246
+entries (1,084 of them with not one cited edge), and the share was <em>rising</em> in
+newer entries — 12% in 2025 H1 curation versus 54% in 2026 H2. A causal edge is
+a specific mechanistic claim ("A causes B"), distinct from the claim that node
+A or node B individually exists; leaving it uncited was becoming the default
+rather than the exception.</p>
+<p><strong>Why it is a ratchet and not a schema constraint.</strong> LinkML can express "at
+least one" on a multivalued slot with <code>minimum_cardinality: 1</code>, scoped to
+<code>CausalEdge.evidence</code> alone with no effect on any other class reusing
+<code>evidence</code> by name (<code>GenomicRegion.between_genes</code>, with
+<code>minimum_cardinality: 2</code> / <code>maximum_cardinality: 2</code>, is the existing precedent
+for a cardinality override scoped to one class). That part of the mechanism is
+clean. What is not clean is that <code>linkml-validate</code> has no notion of a
+grandfathered record: a hard cardinality minimum applies uniformly to every
+record, old and new alike, so it would fail <code>just validate</code> on most existing
+disorder files (half of all edges) and <code>just qc</code>'s whole-KB schema pass on
+every PR regardless of what it touches — the exact failure mode CLAUDE.md's
+"Retired Enum Values" note warns about for a schema narrowing applied with no
+exemption path. Turning a 40,000-edge backlog into an instant, everywhere, hard
+failure is not a rollout; it would only teach curators to work around the
+gate.</p>
+<p>So the rule is enforced the same way <code>check-causal-targets</code> enforces bare-name
+target resolution: an ungated, whole-KB, offline ratchet. The pre-existing
+backlog is grandfathered in <code>tests/causal_edge_evidence_baseline.txt</code>
+(shrink-only, regenerated with <code>just update-causal-edge-evidence-baseline</code>,
+never hand-edited); a downstream edge not already recorded there — including
+every edge in a brand-new disorder file — fails the guard with no exemption.</p>
+<p><strong>What this does not change.</strong> The usual evidence-item rules — exact-quote
+<code>snippet</code>, a real resolvable <code>reference</code>, <code>evidence_source</code> classifying the
+cited study — are unchanged and unrelated; this only adds that a
+<code>CausalEdge</code>'s <code>evidence</code> list may not be empty. It does not ask for bulk
+backfilling of the legacy backlog: shrinking the baseline is ordinary curation
+(adding a missing edge citation while wiring or reviewing an entry, as the
+phenotype-wiring and series-curation work already in flight routinely does),
+not a dedicated project. It also does not touch the Jev evidence-claim-mismatch
+classifier, which is a separate quality layer assessing whether cited evidence
+actually supports its claim — this decision is only about whether an edge
+cites anything at all.</p>
 <h2 id="7-curation-process-governance">7. Curation process &amp; governance</h2>
 <p><strong>Decision.</strong> DisMech is <strong>agent-forward</strong>: most curation is performed by AI agents,
 initiated either by humans or by GitHub Actions.</p>
@@ -6457,6 +6614,32 @@ visible without an aggregate status. These sets group edits for review; they do
 not promise transactional execution or imply concept merges/splits. Those require
 explicit operations that this registry does not yet model. The legacy pairwise
 shape remains readable; refresh migrates it to the general representation.</p>
+<h2 id="22-a-treatment-that-failed-or-did-harm-is-a-typed-link-with-its-own-predicate-2026-11-24">22. A treatment that failed or did harm is a typed link with its own predicate (2026-11-24)</h2>
+<p><strong>Decision.</strong> <code>TreatmentEffectEnum</code> has two negative values, <code>NO_EFFECT</code> and
+<code>EXACERBATES</code>. The pathograph draws them as <code>no_effect_on</code> and <code>worsens</code>; every
+other value, and an absent one, still draws <code>targets</code>. Both need evidence on the
+link, and <code>supports</code> is graded against the link as typed, so a paper reporting
+that a drug failed is <code>SUPPORT</code> for a <code>NO_EFFECT</code> link.</p>
+<p><strong>Why.</strong> <code>graph.py</code> drew every <code>target_mechanisms</code> link as <code>targets</code>, so an entry
+that curated a drug because it does not work rendered the opposite claim
+(<a href="https://github.com/monarch-initiative/dismech/issues/10151">#10151</a>). Entries
+reached for <code>MODULATES</code> with the denial in prose, or <code>ACTIVATES</code> with the harm in
+prose (<a href="https://github.com/monarch-initiative/dismech/issues/10004">#10004</a>).
+Environmental and model links already carried their direction in the predicate.</p>
+<p><strong>Rejected.</strong></p>
+<ul>
+<li><em>Infer the sign from <code>REFUTE</code> grades.</em> 23 links carry both <code>SUPPORT</code> and
+  <code>REFUTE</code> evidence, and a refuting trial does not settle which way the link
+  should read.</li>
+<li><em>Reuse <code>exacerbates</code>.</em> It is in <code>qc_plugins.CAUSAL_PREDICATES</code>, so a drug would
+  count as the mechanism that explains a phenotype.</li>
+<li><em>A <code>CONTRAINDICATED</code> value.</em> A contraindication is a claim about the treatment
+  record, not about one link, and stays open on #10151.</li>
+</ul>
+<p><strong>Not settled here.</strong> Existing links were not migrated in bulk. Prose that denies
+its link (<a href="https://github.com/monarch-initiative/dismech/issues/10048">#10048</a>)
+is reported by <code>just list-treatment-effects</code> and repaired entry by entry. KGX
+does not export <code>target_mechanisms</code>, so no Biolink predicate was chosen.</p>
 
 
 
