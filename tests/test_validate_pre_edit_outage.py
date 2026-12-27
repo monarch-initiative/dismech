@@ -157,6 +157,8 @@ def test_ontology_outage_warns_and_lets_the_edit_through(tmp_path: Path) -> None
     assert result.returncode == 0, output
     assert "TERMS NOT CHECKED" in result.stderr
     assert "Pre-edit validation passed" in result.stdout
+    # The hook runs on every edit, so it must not wait for the service to return.
+    assert "; retry " not in result.stderr
 
 
 def test_a_real_term_error_still_blocks(tmp_path: Path) -> None:
