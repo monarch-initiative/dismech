@@ -1246,6 +1246,29 @@ assay-inventory *args="":
 model-inventory *args="":
     uv run python scripts/model_inventory.py {{args}}
 
+# Entries citing MODEL_ORGANISM evidence that no model record accounts for: the
+# animal is in the entry only inside a snippet, so no mechanism node knows it
+# exists. The worklist for dismech#22095, which counted 1,227 such entries.
+# A count here is NOT a defect count: a cited animal paper may be a model of the
+# disease (promote it to `animal_models` with a link), animal work that is not a
+# model of this disease (leave it as evidence), or evidence whose grading is
+# itself wrong (regrade it, add no model). Nothing in the report decides which,
+# so it is report-only and exits 0, for the reason
+# `just list-disconnected-phenotypes` is -- a model record added to clear a
+# report is worse than none. A reference a model record already cites is not in
+# the worklist. Species comes from the cited paper's animal MeSH descriptors,
+# since an evidence item cannot say which organism produced it (dismech#13120);
+# an uncached or unindexed reference carries no species signal rather than none.
+# `--sample N` draws the reproducible hand-read worklist, spread across file
+# kind and reference-count band. --format summary/list/tsv/sample, --seed,
+# --all-references, --out.
+#   just animal-evidence-without-model
+#   just animal-evidence-without-model --sample 20
+#   just animal-evidence-without-model kb/disorders/Netherton_Syndrome.yaml --format list
+[group('QC')]
+animal-evidence-without-model *args="":
+    uv run python scripts/animal_evidence_without_model.py {{args}}
+
 # Filter `computational_models` for quantitative medicine (QM) candidates: one
 # step per part of FDA's definition (mechanistic, rerunnable, outputs mapped to
 # a LOINC test or HPO phenotype, tied to a treatment target or an FDA surrogate
@@ -1849,7 +1872,7 @@ list-treatment-effects *files:
 
 # Check the gene namespace of every model and dataset gene, and that its
 # identifier is real. Non-human genes (Alliance MODs: MGI, RGD, ZFIN, Xenbase,
-# FB, WB, SGD; then NCBIGene, UniProtKB) are admitted only on the genes of
+# FB, WB, SGD, and PomBase; then NCBIGene, UniProtKB) are admitted only on the genes of
 # animal_models, experimental_models and datasets; a model organism's gene must
 # use its MOD; a MOD or NCBIGene binding must be cached in cache/<prefix>/terms.csv
 # with the official symbol as its label. Offline, whole-KB. `--format list` also
@@ -1862,7 +1885,7 @@ check-gene-namespaces *args:
     uv run python scripts/check_gene_namespaces.py {{args}}
 
 # Like check-gene-namespaces, but first resolves every uncached MOD identifier
-# through the Alliance API and every uncached NCBIGene one through NCBI
+# through the Alliance API (PomBase's through its own gene-name file) and every uncached NCBIGene one through NCBI
 # E-utilities, writing their cache rows, and checks every UniProtKB accession's
 # species with UniProt. Rejects retired records, human genes (which are hgnc:),
 # and NCBIGene/UniProtKB records for a species that has a MOD. Run it after
