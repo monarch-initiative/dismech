@@ -101,7 +101,7 @@ four diseases. The secretion procedure called nine of those 74, all raised:
 | ACADM | galactose, galactose-1-phosphate, galactitol |
 | GALT | orotic acid, uracil |
 
-These fall on biomarkers counted as successes above. All three galactosemia agreements,
+All but glucose are biomarkers counted as successes above. All three galactosemia agreements,
 and two of the five for OTC deficiency, are also predicted for a gene that does not
 cause the disease: 5 of the 11. The other six, in phenylketonuria and OTC deficiency
 (ammonia, glutamine, citrulline), were called for their own gene only. The interval

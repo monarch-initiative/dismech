@@ -100,6 +100,16 @@ def direction_of(presence: object) -> str | None:
     return "INCREASED" if up else "DECREASED"
 
 
+def hpo_specimen(sites: str) -> str:
+    """An HPO definition's sites, with serum read as blood and a bare "specimen" dropped.
+
+    >>> hpo_specimen("blood serum"), hpo_specimen("urine"), hpo_specimen("specimen")
+    ('blood', 'urine', '')
+    """
+    named = {"blood" if site == "blood serum" else site for site in sites.split("|")}
+    return "|".join(sorted(named - {"specimen"}))
+
+
 def specimen_of(name: str) -> str:
     """Where a ``biochemical`` row was measured, when its name says so.
 
@@ -207,7 +217,7 @@ def biomarkers(entry: dict, hp: dict[str, dict[str, str]]) -> Iterator[dict[str,
         if definition:
             term = {"id": definition["chebi_id"], "label": definition["chebi_label"]}
             yield {"section": "phenotypes", "row": row, "term": term, "names": [term["label"]],
-                   "direction": definition["direction"], "specimen": definition["specimen"]}  # fmt: skip
+                   "direction": definition["direction"], "specimen": hpo_specimen(definition["specimen"])}  # fmt: skip
 
 
 def gold_rows(
