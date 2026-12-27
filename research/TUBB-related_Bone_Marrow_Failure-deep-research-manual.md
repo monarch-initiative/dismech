@@ -133,15 +133,20 @@ so the conflict may be technical. The entry records both results and treats the 
 unresolved.
 
 **Partner binding.** Co-immunoprecipitation shows the frameshift retains
-alpha-tubulin binding only partially, so heterodimer formation is impaired, and
+alpha-tubulin binding only partially, so heterodimer formation is impaired,
 and its binding to the kinesin KIF1A is markedly reduced though not completely
 abolished, which the authors read as defective microtubule-mediated transport. No transport assay was run.
 
-**The step to blood and brain is inferred.** Every cell-biology experiment in
-both reports was done in HEK-293, COS-1 or HEK293T cells transfected with tagged
-constructs. Neither report examined a patient's megakaryocytes, progenitors,
+**The step to blood and brain is inferred.** The cell-biology experiments in
+both reports were done in HEK-293, COS-1 or HEK293T cells transfected with tagged
+constructs, with one exception: the 2026 report measured transcript levels in the
+patient's own fibroblasts, confirming a reduction of the mutant transcript. That
+is the only assay in either paper run on a patient's cells, it measured transcript
+levels rather than microtubule structure, and a fibroblast is not a blood cell.
+Neither report examined a patient's megakaryocytes, progenitors,
 platelets or neural tissue. What connects the molecular work to the phenotype is
-an expression argument: TUBB, unlike the platelet-restricted TUBB1, is expressed
+a hypothesis the 2026 authors state themselves, resting on an expression
+argument: TUBB, unlike the platelet-restricted TUBB1, is expressed
 across haematopoietic progenitors including megakaryocyte-erythroid progenitors,
 and in the developing central nervous system and skin. The entry marks those
 edges indirect and says so in the nodes' own descriptions.
@@ -167,7 +172,7 @@ range, and delayed in the 2023 patient, who had no speech until age 6. And the
 brain findings differ, cerebellar in one and callosal with dysmorphic lateral
 ventricles in the other.
 
-Two findings in the 2026 patient are recorded in the entry's notes rather than
+Three findings in the 2026 patient are recorded in the entry's notes rather than
 as phenotype rows. A diffuse retinal hypopigmentation was seen once and serial
 examination then found no further abnormality of either eye segment. Anti-platelet
 glycoprotein antibodies against GPIIb/IIIa, GPIa/IIa and GPIb/IX turned positive
