@@ -6,7 +6,6 @@ import re
 import textwrap
 from pathlib import Path
 
-import pytest
 import yaml
 from bs4 import BeautifulSoup
 
@@ -721,31 +720,80 @@ def _assert_every_tooltip_can_be_shown(html: str, page: str) -> None:
 def test_comorbidity_tooltips_can_all_be_shown(tmp_path: Path) -> None:
     """The `<li>`-hosted pills here have no class, which a `[class]` show rule
     silently excluded -- losing the text for mouse users entirely."""
-    source = Path("kb/comorbidities")
-    entries = sorted(source.glob("*.yaml")) if source.is_dir() else []
-    if not entries:
-        pytest.skip("no comorbidity entries available")
-    out = tmp_path / "comorbidities"
-    rendered = [render_comorbidity(e, out / f"{e.stem}.html") for e in entries]
-    pages = [
-        _page_with_linked_assets(p)
-        for p in rendered
-        if 'class="pill-tip"' in p.read_text()
-    ]
-    assert pages, "no comorbidity page carries a tooltip"
-    for i, html in enumerate(pages):
-        _assert_every_tooltip_can_be_shown(html, f"comorbidity page {i}")
+    inflammation = {
+        "preferred_term": "inflammatory response",
+        "term": {"id": "GO:0006954", "label": "inflammatory response"},
+    }
+    entry = tmp_path / "comorbidities" / "Example_Pair.yaml"
+    entry.parent.mkdir()
+    _write_disorder(
+        entry,
+        {
+            "name": "Example Pair",
+            "disease_a": {"slug": "Asthma"},
+            "disease_b": {"slug": "Eczema"},
+            "directionality": "BIDIRECTIONAL",
+            "association_signals": [
+                {"source": "OTHER", "go_enrichment": {"go_terms": [inflammation]}}
+            ],
+            "hypotheses": [
+                {
+                    "description": "Shared barrier defect.",
+                    "pathophysiology": [
+                        {
+                            "name": "Barrier Defect",
+                            "biological_processes": [inflammation],
+                            "cell_types": [
+                                {
+                                    "preferred_term": "mast cell",
+                                    "term": {"id": "CL:0000097", "label": "mast cell"},
+                                }
+                            ],
+                        }
+                    ],
+                }
+            ],
+            "phenotypes": [
+                {
+                    "name": "Pruritus",
+                    "phenotype_term": {
+                        "preferred_term": "Pruritus",
+                        "term": {"id": "HP:0000989", "label": "Pruritus"},
+                    },
+                }
+            ],
+        },
+    )
+    page = render_comorbidity(entry, tmp_path / "pages" / "Example_Pair.html")
+    html = _page_with_linked_assets(page)
+    assert BeautifulSoup(html, "html.parser").select("li > .pill-tip")
+    _assert_every_tooltip_can_be_shown(html, "comorbidity page")
 
 
 def test_module_tooltips_can_all_be_shown(tmp_path: Path) -> None:
-    source = Path("kb/modules")
-    entries = sorted(source.glob("*.yaml")) if source.is_dir() else []
-    if not entries:
-        pytest.skip("no module entries available")
-    out_path = render_module(entries[0], tmp_path / "module.html")
-    _assert_every_tooltip_can_be_shown(
-        _page_with_linked_assets(out_path), entries[0].name
+    entry = tmp_path / "modules" / "example_module.yaml"
+    entry.parent.mkdir()
+    _write_disorder(
+        entry,
+        {
+            "name": "Example Module",
+            "category": "Module",
+            "pathophysiology": [
+                {
+                    "name": "Mast cell degranulation",
+                    "cell_types": [
+                        {
+                            "preferred_term": "mast cell",
+                            "term": {"id": "CL:0000097", "label": "mast cell"},
+                        }
+                    ],
+                    "biological_processes": [{"preferred_term": "unbound process"}],
+                }
+            ],
+        },
     )
+    out_path = render_module(entry, tmp_path / "module.html")
+    _assert_every_tooltip_can_be_shown(_page_with_linked_assets(out_path), "module")
 
 
 def test_disorder_tooltips_can_all_be_shown(tmp_path: Path) -> None:
