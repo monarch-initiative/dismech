@@ -4,12 +4,17 @@
 
 ## Context
 
-`kb/disorders/Contact_Dermatitis.yaml` curates most of the OECD skin-sensitization
-battery — five TG 442D methods, four TG 442E, two TG 406 guinea pig methods and four
-integration models — added between 28 October and 5 November 2026 across issues #15944,
-#16068, #16259, #16338 and #16340. TG 442C (DPRA, ADRA, kDPRA) is still absent, blocked
-on a `CELL_FREE` experimental-model type that PR #16010 proposed and which never landed.
-The curation was careful, but one artefact of it is misframed.
+`kb/disorders/Contact_Dermatitis.yaml` curates the OECD skin-sensitization battery — five
+TG 442D methods, four TG 442E, the mouse local lymph node assay, two TG 406 guinea pig
+methods and four integration models — added between 28 October and 5 November 2026 across
+issues #15944, #16068, #16259, #16338 and #16340, and completed by #23843, which adds the three TG 442C
+*in chemico* methods (DPRA, ADRA, kDPRA). Those three had been recorded as uncurated since
+29 October for two reasons that both lapsed: the node they measure, `Covalent
+hapten-protein adduct formation`, was added two days later under #16068, and the
+`CELL_FREE` model type proposed for them in #16010 was not stalled but closed without
+merging on 2026-12-23, with the question moved to NAMO. They take
+`experimental_model_type: OTHER` in the meantime. The curation was careful, but one
+artefact of it is misframed.
 
 AOP 40 exists to support **chemical safety risk assessment and the uptake of new approach
 methodologies**. A dismech entry exists to characterize a **disease**, in order to prevent
