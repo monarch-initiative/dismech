@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from dismech import model_registry
+from dismech.perturb import results_export
 from dismech.perturb.results_export import (
     DEFAULT_OUTPUT_DIR,
     ROUNDING_DECIMALS,
@@ -18,13 +19,32 @@ from dismech.perturb.results_export import (
     build_thresholds,
     load_results,
     run_config,
+    run_scenarios,
     threshold_kind,
 )
-from dismech.perturb.simulate import load_model_config
+from dismech.perturb.simulate import (
+    ModelConfig,
+    PhenotypeThreshold,
+    SimulationResult,
+    load_model_config,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MODELS_DIR = REPO_ROOT / "models"
 RESULTS_DIR = REPO_ROOT / DEFAULT_OUTPUT_DIR
+
+# Frozen, cut-down entries and the runs they carry; see tests/fixtures/kb/README.md.
+FIXTURES = Path(__file__).parent / "fixtures"
+FIXTURE_DISORDERS = FIXTURES / "kb" / "disorders"
+FIXTURE_RUNS = FIXTURES / "model_runs"
+
+
+@pytest.fixture
+def frozen_runs(monkeypatch):
+    """Render the frozen runs, not the ones regenerated under exports/."""
+    from dismech import render
+
+    monkeypatch.setattr(render, "MODEL_RUNS_DIR", FIXTURE_RUNS)
 
 
 def _committed():
@@ -220,16 +240,16 @@ def test_scenarios_match_the_config(path):
 
 
 def test_load_results_returns_none_for_an_unrun_model():
-    assert load_results("not-a-model", RESULTS_DIR) is None
-    assert load_results("urate_homeostasis", RESULTS_DIR) is not None
+    assert load_results("not-a-model", FIXTURE_RUNS) is None
+    assert load_results("urate_homeostasis", FIXTURE_RUNS) is not None
 
 
-def test_disorder_page_renders_the_results_table(tmp_path):
+def test_disorder_page_renders_the_results_table(tmp_path, frozen_runs):
     """The Gout page must show the urate run, its phenotypes and provenance."""
     from dismech.render import render_disorder
 
     output = tmp_path / "Gout.html"
-    render_disorder(REPO_ROOT / "kb" / "disorders" / "Gout.yaml", output)
+    render_disorder(FIXTURE_DISORDERS / "Gout.yaml", output)
     html = output.read_text()
 
     # The element, not the class name: the CSS rule ships on every page.
@@ -244,49 +264,57 @@ def test_disorder_page_renders_the_results_table(tmp_path):
     assert 'href="#pathophysiology-hyperuricemia"' in html
 
 
-def test_disorder_page_without_a_run_has_no_results_table(tmp_path):
+def test_disorder_page_without_a_run_has_no_results_table(tmp_path, frozen_runs):
     from dismech.render import render_disorder
 
-    output = tmp_path / "Asthma.html"
-    render_disorder(REPO_ROOT / "kb" / "disorders" / "Asthma.yaml", output)
+    output = tmp_path / "Crohn.html"
+    render_disorder(FIXTURE_DISORDERS / "Crohn_Disease.yaml", output)
     assert '<details class="model-run-block"' not in output.read_text()
 
 
-def test_bistable_model_suppresses_severity_and_carries_a_caveat():
-    """Topp scenarios all land on one attractor, so a severity tier would lie.
+@pytest.mark.parametrize("comparable", [True, False])
+def test_severity_tier_is_published_only_when_scenarios_are_comparable(
+    monkeypatch, comparable
+):
+    """A bistable model's scenarios all land on one attractor, so a tier would lie.
 
     GCK loss-of-function is clinically mild, non-progressive MODY2; publishing
     it as "Hyperglycemia severe" alongside a genuine insulin-resistance lesion
-    inverts the clinical picture. The config declares the scenarios
-    non-comparable and the reason travels with the artifact.
+    inverts the clinical picture. The activation itself is published either way.
     """
-    payload = json.loads((RESULTS_DIR / "BIOMD0000000341.json").read_text())
-    assert payload["severity_comparable"] is False
-    assert payload["caveat"]
-    assert "GCK" in payload["caveat"]
+    config = ModelConfig(
+        model_id="toy",
+        sbml_file="model.xml",
+        phenotype_thresholds=[
+            PhenotypeThreshold(
+                hp_id="HP:0003074",
+                hp_label="Hyperglycemia",
+                model_variable="G",
+                direction="above",
+                threshold=126,
+                severity_scale=[(126, "mild"), (200, "severe")],
+            )
+        ],
+        scenarios={"GCK_LoF": {"gene": "GCK", "effect": "LoF"}},
+    )
 
-    gck = next(s for s in payload["scenarios"] if s["id"] == "GCK_LoF")
-    assert gck["phenotypes"], "the activation itself is still published"
-    assert all(p["severity"] is None for p in gck["phenotypes"])
+    def fake_run(_config, *, gfr, gene=None, **_kwargs):
+        return SimulationResult(variables={"G": 400.0 if gene else 90.0})
+
+    monkeypatch.setattr(results_export, "run_perturbation", fake_run)
+    scenario = run_scenarios(config, severity_comparable=comparable)["scenarios"][0]
+
+    assert [p["hp_id"] for p in scenario["phenotypes"]] == ["HP:0003074"]
+    expected = "severe" if comparable else None
+    assert scenario["phenotypes"][0]["severity"] == expected
 
 
-def test_comparable_model_still_publishes_severity_tiers():
-    payload = json.loads((RESULTS_DIR / "urate_homeostasis.json").read_text())
-    assert payload["severity_comparable"] is True
-    severities = [
-        phenotype["severity"]
-        for scenario in payload["scenarios"]
-        for phenotype in scenario["phenotypes"]
-    ]
-    assert any(severity for severity in severities)
-
-
-def test_disorder_page_renders_the_caveat_and_omits_suppressed_severity(tmp_path):
+def test_disorder_page_renders_the_caveat_and_omits_suppressed_severity(tmp_path, frozen_runs):
     from dismech.render import render_disorder
 
     output = tmp_path / "T2D.html"
     render_disorder(
-        REPO_ROOT / "kb" / "disorders" / "Type_2_Diabetes_Mellitus.yaml", output
+        FIXTURE_DISORDERS / "Type_2_Diabetes_Mellitus.yaml", output
     )
     html = output.read_text()
     assert "model-run-caveat" in html
@@ -297,7 +325,7 @@ def test_disorder_page_renders_the_caveat_and_omits_suppressed_severity(tmp_path
     assert "&middot; severe" not in html.split("model-run-block")[-1]
 
 
-def test_template_consumes_threshold_kind_rather_than_re_deriving_it(tmp_path):
+def test_template_consumes_threshold_kind_rather_than_re_deriving_it(tmp_path, frozen_runs):
     """The `x baseline` suffix must come from `threshold_kind`, not a second rule.
 
     Urate has one threshold of each kind, so a single page proves both branches:
@@ -307,7 +335,7 @@ def test_template_consumes_threshold_kind_rather_than_re_deriving_it(tmp_path):
     from dismech.render import render_disorder
 
     output = tmp_path / "Gout.html"
-    render_disorder(REPO_ROOT / "kb" / "disorders" / "Gout.yaml", output)
+    render_disorder(FIXTURE_DISORDERS / "Gout.yaml", output)
     html = output.read_text()
 
     assert "below 0.5&times; baseline" in html

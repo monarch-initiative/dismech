@@ -143,9 +143,8 @@ def test_extraction_matches_the_parsed_disease_term_for_every_entry():
     expected value and once inside the shipped one-liner, which opens the path
     itself - which is squarely the "whole-KB sweep, slow and CPU-bound" the
     marker exists for. It runs parallel under `just test-kb` and in the nightly
-    sweep. The fast lane keeps the string assertions and the named-entry tests
-    below, which cover the same guarantees for the entries these docstrings are
-    actually about, in about two seconds.
+    sweep. The fast lane keeps the string assertions and the synthetic edge cases
+    below.
 
     The `-A3` window was verified on four hand-picked entries and passed; all
     four happened to have no `description:` in the block, which is the only
@@ -172,37 +171,34 @@ def test_extraction_matches_the_parsed_disease_term_for_every_entry():
     )
 
 
-def test_named_entries_extract_correctly():
-    """The edge cases these docstrings are actually about, in the fast lane.
-
-    The whole-corpus sweep is marked `kb_data` because it parses every KB file
-    twice. These five entries are the ones that have actually broken, so they
-    stay in the fast lane where a code PR pays for them:
-
-    * `Dorsalgia` binds MONDO:0000001, the root of MONDO, labelled "disease".
-      Sending it would tell a provider the disease's identifier is the root of
-      the ontology -- a wrong identity rather than a missing one, which is
-      worse in exactly the code path this plumbing exists to make trustworthy.
-    * `Acute_Post-Surgical_Pain` and `CKD-Mineral_Bone_Disorder` have unbound
-      `disease_term`s; a line window read past the block and returned a
-      commented-out term and a `skos:closeMatch` cross-reference respectively.
-    * `Marfan_Syndrome` and `Noonan_Syndrome` carry a `description:` inside the
-      block, which `grep -A3` could not see past.
-    """
-    code = _shipped_extraction_code()
-    expected = {
-        "Dorsalgia": "",
-        "Acute_Post-Surgical_Pain": "",
-        "CKD-Mineral_Bone_Disorder": "",
-        "Marfan_Syndrome": "MONDO:0007947",
-        "Noonan_Syndrome": "MONDO:0018997",
-    }
-    wrong = {}
-    for name, want in expected.items():
-        path = KB / f"{name}.yaml"
-        if not path.exists():
-            continue
-        got = _extract(path, code)
-        if got != want:
-            wrong[name] = f"got {got!r}, want {want!r}"
-    assert not wrong, f"extraction is wrong for known edge cases: {wrong}"
+@pytest.mark.parametrize(
+    ("disease_term", "want"),
+    [
+        # MONDO:0000001 is the root of MONDO, labelled "disease". Sending it
+        # would tell a provider the disease's identifier is the root of the
+        # ontology -- a wrong identity rather than a missing one.
+        ("  term:\n    id: MONDO:0000001\n    label: disease\n", ""),
+        ("  term:\n    id: HP:0003418\n    label: Back pain\n", ""),
+        # Unbound: a line window read past the block and returned a
+        # commented-out term or a `skos:closeMatch` cross-reference.
+        ("  # term:\n  #   id: MONDO:0000002\n", ""),
+        # A `description:` inside the block, which `grep -A3` could not see past.
+        (
+            (
+                "  description: >-\n    Long prose\n    over several\n    lines.\n"
+                "  term:\n    id: MONDO:0007947\n    label: Marfan syndrome\n"
+            ),
+            "MONDO:0007947",
+        ),
+    ],
+    ids=["mondo-root", "non-mondo", "unbound", "description-first"],
+)
+def test_extraction_edge_cases(tmp_path, disease_term, want):
+    """The shapes that have actually broken, in the fast lane."""
+    entry = tmp_path / "Entry.yaml"
+    entry.write_text(
+        f"name: Entry\ndisease_term:\n  preferred_term: entry\n{disease_term}"
+        "mappings:\n  mondo_mappings:\n  - term:\n      id: MONDO:0000003\n",
+        encoding="utf-8",
+    )
+    assert _extract(entry, _shipped_extraction_code()) == want

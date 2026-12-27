@@ -170,8 +170,8 @@ Maps ontology prefixes to OAK adapters for term validation:
   also records the precondition for migrating a further prefix)
 - HGNC (and lowercase `hgnc`), GENO, ECTO (and `ExO`, which is bundled with
   ECTO), XCO, OPL, ICD10CM, icd11f → `sqlite:obo:<name>`
-- **NCBIGene and the Alliance MOD prefixes (MGI, RGD, ZFIN, Xenbase, FB, WB,
-  SGD), admitted only on a model's or dataset's `genes`, are not routed**: no
+- **NCBIGene, the Alliance MOD prefixes (MGI, RGD, ZFIN, Xenbase, FB, WB,
+  SGD) and PomBase, admitted only on a model's or dataset's `genes`, are not routed**: no
   OAK adapter serves them reliably, so `just check-gene-namespaces` checks them
   against `cache/<prefix>/terms.csv` instead (see *Naming Genes in a Model's
   Own Species* below). A gene-product (`UniProtKB:`) accession is not an
@@ -256,7 +256,7 @@ config instead. Page/build crons are intentionally unmanaged. See
 
 ### Agent Model Config (`.github/agent-config.yaml`)
 The Claude **model** backing each agentic workflow (curation-scanner,
-discussion-scanner, claude-dedupe-issues, knowledge-gap-scan, literature-scan, preprint-scan,
+discussion-scanner, claude-issue-triage, knowledge-gap-scan, literature-scan, preprint-scan,
 post-review-agent, pr-shepherd, weekly-compliance, weekly-report, claude-code-review, claude)
 is centralized in `.github/agent-config.yaml` — one source of truth instead of a
 `--model` hardcoded per workflow. For single-model workflows, the `Resolve agent
@@ -2037,6 +2037,7 @@ animal_models:
 |---|---|---|
 | human (including a human transgene, a human cell line) | `hgnc:` | HGNC symbol |
 | mouse / rat / zebrafish / *Xenopus* / *Drosophila* / *C. elegans* / *S. cerevisiae* | `MGI:` / `RGD:` / `ZFIN:ZDB-GENE-…` / `Xenbase:XB-GENE-…` / `FB:FBgn…` / `WB:WBGene…` / `SGD:S…` | the MOD's official symbol |
+| fission yeast (*S. pombe*) | `PomBase:` with the systematic ID (`PomBase:SPCC338.17c`) | PomBase's standard name (`rad21`), lowercase; the systematic ID for a gene PomBase has not named |
 | anything else (pig, dog, macaque) | `NCBIGene:` | NCBI official symbol |
 
 A gene-product (`UniProtKB:`) accession is **not** an accepted namespace for
@@ -2054,6 +2055,13 @@ product, takes its `NCBIGene:` identifier, with the protein name in
 - **Spell prefixes as Biolink does** (also the Monarch KG's and GO's forms):
   `FB:` not `FlyBase:`, `WB:` not `WormBase:`, `Xenbase:` not `XENBASE:`, and
   `MGI:1278313`, never GO's `MGI:MGI:1278313`.
+- **PomBase is not an Alliance member.** It ranks with the MODs, but the
+  Alliance has no record of its genes: look a fission yeast gene up on PomBase
+  itself, and bind the systematic ID, never the gene name (`PomBase:rad21` is
+  malformed). Several pombe names are the same word as an unrelated gene
+  elsewhere (pombe `rad21` is the cohesin subunit; pombe `rad18` is an old name
+  for `smc6`, not the human RAD18 ortholog), so read the PomBase product line
+  before binding.
 - **MGI's official symbol can differ from the name the paper uses.** Bbs8 is
   `MGI:1923510` *Ttc8*: put the paper's name in `preferred_term` and MGI's
   symbol in `label`.
@@ -2081,7 +2089,7 @@ The gate fails on a non-human binding outside a model's or dataset's `genes`; a
 misspelled or malformed MOD ID; a MOD or `NCBIGene:` ID that is uncached or
 whose label is not the official symbol; and an `NCBIGene:` binding
 on a record whose `organism` has a MOD. The online mode resolves MOD IDs through
-the Alliance API and NCBIGene through E-utilities, and also rejects retired
+the Alliance API (`PomBase:` through PomBase's gene-name file) and NCBIGene through E-utilities, and also rejects retired
 records, human genes, and fallback-prefix records whose own taxon has a MOD —
 which is what covers animal models, whose `species` is free text. Run it after
 adding a binding and commit the `cache/<prefix>/terms.csv` rows with it.
@@ -4649,11 +4657,23 @@ Key MorPhiC anchor genes: ISL1, EOMES, GCM1, NKX2-1. Data available under CC BY 
 
 ## Testing
 
-Tests are in `tests/test_data.py`:
-- Schema validation for all 56 disorder files
-- Required field checks
-- Evidence reference validation
-- Unique name verification
+`tests/test_data.py` sweeps every KB file for what each one must satisfy: schema
+conformance, required fields, foreign keys, unique names.
+
+**Never write a test whose outcome depends on what curated data currently says.**
+A test that asserts a named entry has (or lacks) a node, term, flag or issue, or
+that a count of records is N, fails on the next correct curation PR. That PR
+touches only `kb/`, so the failure first shows in the merge queue, where it also
+fails every batch behind it. This covers `kb/`, `stubs/`, `references_cache/`,
+`research/`, `projects/` and `ontology_changes/`.
+
+- Test the code on a small input you own: an inline dict, a file under
+  `tmp_path`, or, when a whole entry is needed, a frozen copy in
+  `tests/fixtures/kb/`.
+- Reading live data is fine for an invariant every correct file must satisfy.
+  Assert the rule, never a particular file's content or a tally.
+- An issue about one entry is regression-tested by reproducing its *shape* in a
+  fixture. `pytest.skip` when the live file is gone does not make a test safe.
 
 ## Evidence and Reference Workflow
 
@@ -5689,6 +5709,26 @@ refresh, but every file is downloaded before it fails, so the rebuild runs; its
 manifest's `snapshot_date`, and a warning says so. While the files match the
 pin the stamp is the manifest date, as before.
 
+**A product file the parser does not recognise stops the rebuild** (#22121).
+Orphadata's release dated 2026-12-14 renamed most elements below `Disorder`
+(`Gene/Symbol` became `Gene/Smb`, `PrevalenceList` became
+`DisorderPrevalenceAssociationList`). The parser kept running, read every
+renamed field as empty, and wrote records with no definition, phenotypes or
+epidemiology and with gene rows made of dashes. It now reads both layouts, and
+checks each file before writing anything: the root element and its `model`,
+every element below a `Disorder` against the ones the December release had,
+and that no field it reads is missing from the whole file. A failure names the
+file, what was found and what was expected, exits 1 and writes no cache file,
+through `just fetch-reference ORPHA:…` as well. That message is not about the
+entry you are curating: report it, and do not commit an `ORPHA_*.md` built some
+other way. An element Orphanet merely adds stops the rebuild too, until it is
+listed in `orphanet.py`. A change in wording passes ("Obligate (100%)" is now
+"Always present (100%)"), as does a field missing from only some disorders.
+The layouts, the checks and how the December prevalence fields become the
+`Class | Region | Type | Source` row are in
+[`docs/orphanet-xml-layout.md`](docs/orphanet-xml-layout.md). The manifest
+still pins 2026-06-23, and the committed records were built from it.
+
 `data/orphadata/*.xml` is gitignored; `data/orphadata/MANIFEST.yaml` is
 committed and pins the snapshot date + sha256 of each bulk file. To verify
 no drift has occurred, run `just structured-rebuild-orphanet` locally and
@@ -6127,6 +6167,13 @@ only, clears itself on the next sweep, and is disabled by
 `--no-conflict-batching`. Unlike the ejection hold, it posts nothing on the PR:
 its only trace is a `SKIP` line in the run summary, which names the PR holding the contended gap;
 `just auto-merge-preview` reports it too.
+
+**A fifth hold is the `safety-flagged` label, which every agent also skips.**
+It means Claude's safeguards stopped an agent on that PR, so a retry will only be
+refused again. Leave the PR to its human assignee, and never remove the label
+yourself. If safeguards stop you in a local session, tell the user, who can run
+`python scripts/safety_flag.py apply --repo monarch-initiative/dismech --pr N`. See
+[PRs stopped by Claude's safeguards](docs/explanation/automation-and-agents.md#prs-stopped-by-claudes-safeguards).
 
 Immediately before each action, the controller re-reads every PR guard and pins
 the merge request to that verified head SHA. When a required merge queue is
