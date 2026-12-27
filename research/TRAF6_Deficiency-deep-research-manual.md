@@ -172,6 +172,27 @@ persisted. So the bone, immune and T cell homeostasis defects are
 haematopoietic-cell-intrinsic, and the dental component of the ectodermal
 dysplasia is not.
 
+**The mouse knockout literature, added after the second review.** This review's
+first draft treated the germline Traf6-null mouse as uninformative because it
+dies perinatally, which is true of its immune phenotype and false of the rest.
+Three reports characterise it, found by author search and cached abstract-only.
+Lomaga and colleagues (PMID:10215628) report that the mice are "osteopetrotic
+with defects in bone remodeling and tooth eruption due to impaired osteoclast
+function". Naito and colleagues (PMID:10421844) report severe osteopetrosis and
+defective osteoclast formation in the animal, and separately that cultured
+TRAF6-/- osteoclast precursors cannot differentiate in response to ODF, which
+places the defect in differentiation rather than in bone matrix. Naito and
+colleagues again (PMID:12060722) report hypohidrotic ectodermal dysplasia in
+these mice, with defective guard hair follicles, sweat glands and sebaceous
+glands; that abstract mentions no dental phenotype.
+
+The same 2002 abstract complicates this entry's ectodysplasin node, which routes
+the signal through EDARADD. It reports that TRAF6 does **not** associate with the
+EDAR cytoplasmic tail, and proposes instead that TRAF6 transduces signals from
+XEDAR or TROY/TAJ, two EDAR-related receptors expressed in epidermal appendixes,
+finding TRAF6 essential for XEDAR-mediated NF-kappaB activation. Which receptor
+carries the signal in the patients is untested, and the entry now says so.
+
 ## 4. Phenotypes and frequencies
 
 The paper states that all probands presented with osteopetrosis, dermatological
