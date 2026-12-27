@@ -1400,7 +1400,8 @@ repository and synced into `signed_excerpts/<REF_ID>.yaml`.
 - **Never hand-authored in `dismech`.** `signed_excerpts/*.yaml` files are synced from
   `claimstore` and are governed by the same no-hand-editing rule as `references_cache/*.md`.
   `tests/test_signed_excerpts.py` enforces provenance metadata (`reference_id`,
-  `source_md_sha256`, `source_pdf_sha256`, `source_char_count`), per-excerpt `sha256` and
+  `source_md_sha256`, `source_char_count`, and `source_pdf_sha256` for a bundle built from
+  a PDF; a bundle built from publisher XML has no PDF to hash), per-excerpt `sha256` and
   `char_count` integrity, and fair-use bounds on every committed bundle, and `signed_excerpts/`
   is excluded from the routine curation PR scope allowlist in `.github/workflows/main.yaml`.
 
