@@ -1,18 +1,121 @@
-# Recon3D and dismech's inborn errors of metabolism: coverage and pilot
+# Predicting the biomarkers of inborn errors of metabolism: coverage and results
 
-*Counts from the knowledge base on 2026-12-27. Regenerate with `just fba-coverage`
-and `just fba-run`. The method is described in
+*Counts from the knowledge base on 2026-12-27. Regenerate with `just fba-coverage`,
+`just fba-survey` and `just fba-run`. The method is described in
 [Flux-balance models](../flux-balance-models.md).*
 
-dismech has **781** entries for inborn errors of metabolism. Recon3D contains a
-causal gene for **415** of them, and **162** can be scored today: they have a causal
-gene in the model and a biomarker, with a direction, that matches a model metabolite
-and is tied to that gene. A pilot on five well-understood diseases reproduced
-**11 of 21** recorded biomarkers with one published procedure and **6 of 21** with
-another. Five of the 11 are weak support, because the same procedure also raises those
-biomarkers when an unrelated gene is removed. Nine of the first procedure's ten failures were traced, all to the model or
-the procedure and none to a dismech entry; the tenth, ammonia in MCAD deficiency,
-was not looked into.
+Genome-scale metabolic models reproduce about one recorded biomarker in five well enough
+to mean something. On Recon3D, **65 of 332** biomarkers (20%) moved the recorded way when
+the causal gene was removed, and did so more than when almost any random gene was removed.
+On Human-GEM it was **78 of 421** (19%). Another 9% on each moved the right way but no more
+than a random gene would manage. **51** biomarkers were strong on both models.
+
+Most disagreements say nothing against dismech. **264** were traced to a defect in one of
+the models. Reading the results against the entries and their cited papers gave **17
+curation leads**, and no recorded direction turned out to be wrong.
+
+## Results of the full survey
+
+Every entry whose biomarker is tied to its causal gene was scored: 162 on Recon3D's
+metabolites, of which 5 were left out because their gene is overactive, not lost.
+Human-GEM covers 146 of the remaining 157 and 46 more.
+
+| | Recon3D | Human-GEM |
+|---|---:|---:|
+| Entries scored | 157 | 192 |
+| Biomarkers tested | 332 | 421 |
+| **Strong match** | **65 (20%)** | **78 (19%)** |
+| Weak match | 29 (9%) | 38 (9%) |
+| No change predicted | 134 (40%) | 136 (32%) |
+| Opposite direction | 20 (6%) | 40 (10%) |
+| Not testable: losing the gene stops nothing | 84 (25%) | 129 (31%) |
+| *Matches expected from an unrelated gene* | *54* | *75* |
+| *Strong matches expected by chance, at most* | *17* | *21* |
+
+These are the secretion procedure's results, the better of the two in the pilot. The
+interval procedure agreed on 27 biomarkers (8%) on Recon3D and 37 (9%) on Human-GEM; all
+were strong and none weak. It misses more, but a random gene hardly ever
+matches what it finds.
+
+**Why weak matches should not be counted.** Counting every match gives 94 of 332 on
+Recon3D, but a random unrelated gene would be expected to match 54 of the same tests.
+Losing any busy reaction frees material, which raises the ceiling on many metabolites at
+once: 25% of background readings on Recon3D and 30% on Human-GEM were "raised", against about 1%
+"lowered".
+
+**How firm the strong matches are.** The background is five draws of 20 random genes. 49
+of the 65 strong matches on Recon3D beat every gene in every draw, and 31 of the 78 on
+Human-GEM. On the entries both models score, Human-GEM does slightly better: 76 of 343
+strong against 63 of 316.
+
+The 51 strong on both models fall in 31 entries. They include all three phenylketonuria
+biomarkers, four in OTC deficiency, five in CPS1 deficiency, three each in tyrosinemia
+type I and hydroxykynureninuria, and homogentisate in alkaptonuria. 36 of them already end
+a pathograph edge, 49 edges in all; the proposal for marking such edges is in
+[Flux-balance models](../flux-balance-models.md#proposal-recording-an-edge-the-model-reproduces).
+The two models share much of their history, so agreement between them is not independent
+confirmation.
+
+## Where the models are wrong
+
+`exports/fba_survey/model_gaps.tsv` lists 264 gaps with the gene, the metabolite, the likely
+missing piece and what showed it: 109 on Recon3D from 44 distinct defects, and 155 on
+Human-GEM from 66.
+
+| Cause | Recon3D | Human-GEM | Example |
+|---|---:|---:|---|
+| Another enzyme stands in, by the gene rule | 67 | 78 | `AHCY` can be replaced by a paralogue, so its loss stops nothing |
+| Glucose is made from fat | 31 | 35 | low blood glucose cannot appear |
+| Nutrient missing or limiting | 7 | 9 | octanoylcarnitine is capped by the lysine that carnitine is made from |
+| Reaction blocked: no way out for a product, or no source | 0 | 25 | nothing uses the iron-sulfur clusters that `ISCA1` and `ISCA2` make |
+| Biomarker cannot be made | 2 | 5 | Recon3D has no source of D-serine |
+| Biomarker cannot leave the cell | 2 | 3 | Human-GEM has no export for D-lactate |
+
+In 51 of the 264, supplying the missing piece produced the recorded direction, and
+`fix_confirmed` says so. In the rest the defect is real but repairing it alone would not
+be enough. A gene rule that lets a paralogue stand in is a statement about the whole body;
+in the tissue that is ill the paralogue may be absent.
+
+Another 279 disagreements are neither kind, and are in `other_disagreements.tsv`. In 178 the
+lost reactions do not handle the biomarker at all: it changes through some later effect of
+the disease. In 51 the biomarker is a mineral or gas. In 50 the network has other routes, or the
+healthy state can be met while the relevant reaction is idle.
+
+## Curation leads
+
+17 leads were read against the entry and a paper dismech already caches. `just
+fba-check-leads` checks every quote. The full list, with both models' verdicts, is
+`exports/fba_survey/curation_leads.tsv`. The first ten:
+
+| Entry (`kb/disorders/`) | Lead | Evidence |
+|---|---|---|
+| `Homocystinuria.yaml` | Raised methionine is stated for every gene, but MTHFR deficiency lowers it | PMID:40440437: "low plasma methionine, increased plasma and urine homocysteine" |
+| `Urea_Cycle_Disorder.yaml` | Low citrulline is stated for every gene, but ASS1 deficiency raises it greatly | PMID:20301631: "elevated plasma citrulline concentration (usually >500" |
+| `Congenital_Adrenal_Hyperplasia.yaml` | 17-hydroxyprogesterone, the newborn-screening marker, has no `presence` | PMID:28938470: "increased concentrations of 17-hydroxyprogesterone" |
+| `Hereditary_Xanthinuria.yaml` | No `biochemical` section; raised hypoxanthine is not recorded | PMID:20228523: "xanthine and hypoxanthine concentrations were markedly elevated" |
+| `Encephalopathy_Due_To_Hydroxykynureninuria.yaml` | Low 3-hydroxyanthranilate, after the block, is not recorded | PMID:31923704: "a decrease in 3-hydroxyanthranilate, picolinate, and quinolinate" |
+| `Lesch-Nyhan_Syndrome.yaml` | Raised hypoxanthine, the enzyme's own substrate, is not recorded | PMID:18067674: "increased hypoxanthine and xanthine concentrations" |
+| `Combined_Saposin_Deficiency.yaml` | None of the stored sphingolipids is recorded | DOI:10.1002/ajmg.a.32712: "globotriaosylceramide showing the greatest increase" |
+| `Gaucher_Disease.yaml` | Glucosylceramide, the main stored lipid, is not recorded; only its lyso form is | PMID:19587377: "a 3-fold increase in cellular glucosylceramide" |
+| `Inherited_Porphyria.yaml` | Raised porphobilinogen is stated for every gene, but not in ALAD deficiency | PMID:9516683: "patients excrete a large amount of ALA, but not PBG, into urine" |
+| `Disorder_of_Catecholamine_Synthesis.yaml` | Raised phenylalanine is stated for every gene, but not for TH, DDC or SPR | DOI:10.1038/s41467-021-25515-5 lists it for GCH1, PTS and QDPR deficiency |
+
+They are ordered by how much the biomarker matters for diagnosis. The paper is what
+supports each lead, not the model: neither model moves glucosylceramide in Gaucher disease,
+and the lead stands. Two of the 17 need a better source before the entry changes, and the
+list says which.
+
+**No wrong direction was found.** Where a model predicted the opposite of a record, the
+model or the way the record had been read was at fault. One row has the wrong term:
+`Peroxisomal_Acyl-CoA_Oxidase_Deficiency.yaml` describes low C26:0 *oxidation* but is bound
+to C26:0 itself, so it reads as a low level of a fatty acid that accumulates.
+
+Two tables are starting points that nobody has reviewed:
+
+- `rows_without_direction.tsv`: 53 `biochemical` rows whose name says raised or lowered while
+  `presence` is empty or says only that the finding is present.
+- `unattributed_biomarkers.tsv`: 25 biomarkers that move for some of an entry's causal genes
+  and not others.
 
 ## Coverage
 
@@ -29,8 +132,8 @@ was not looked into.
 
 A gene counts as causal when its `relationship_type` is `CAUSATIVE` or absent. The
 biomarker counts take `biochemical` rows and phenotypes that HPO defines as a raised
-or lowered chemical. The exported gold standard holds the 1,048 gene-biomarker rows
-that match a metabolite, over 144 metabolites; 435 of them have a gene in the model
+or lowered chemical. The exported gold standard holds the 1,047 gene-biomarker rows
+that match a metabolite, over 144 metabolites; 434 of them have a gene in the model
 and a settled gene.
 
 ### What limits it
@@ -59,8 +162,10 @@ treated alike:
 
 ## Pilot
 
-Each gene was removed on the same mixed diet and its recorded biomarkers were read
-with two published procedures. ✓ the predicted direction is the recorded one; – no
+The method was first tried on five well-understood diseases, with biomarkers chosen by
+hand from the entries. It reproduced 11 of 21 with the secretion procedure and 6 of 21 with
+the interval procedure, which is why secretion leads the survey above. Each gene was
+removed on the same mixed diet. ✓ the predicted direction is the recorded one; – no
 change predicted; ✗ the opposite direction.
 
 | Disease (gene) | Biomarker | Recorded | Secretion | Interval |
@@ -154,11 +259,9 @@ galactose from glucose.
 
 ## What to do next
 
-1. Score all 162 entries, on Human-GEM as well as Recon3D, before reading anything
-   into an agreement rate.
-2. Bind the 488 untyped `biochemical` rows, starting with entries whose gene is
+1. Work through the 17 curation leads, then the 53 rows with no direction.
+2. Decide whether to record the 51 matches that are strong on both models, as proposed.
+3. Bind the 488 `biochemical` rows that have no term, starting with entries whose gene is
    already in a model.
-3. Group a gene's reactions by substrate before setting the healthy state, which is
-   what maple syrup urine disease needs, and test the change on diseases outside this
-   pilot.
-4. Add model links to entries for agreements a curator has reviewed.
+4. Repeat the survey with gene rules restricted to the affected tissue. Stand-in enzymes are
+   the largest cause of failure that a repair could remove.

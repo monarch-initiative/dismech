@@ -9,7 +9,7 @@ dismech already records both ends, the causal gene and the biomarker with its
 direction. That makes its entries a test set for the model, and makes the model a
 check on the entries. This page describes the third kind of model folder, which
 holds such predictions. Coverage and pilot results are in the
-[Recon3D coverage and pilot report](reports/recon3d-iem-coverage-2026-12-27.md),
+[coverage and results report](reports/recon3d-iem-coverage-2026-12-27.md),
 and an illustrated summary in
 <a href="../explainers/recon3d-iem-pilot.html" target="_self">the explainer</a>.
 
@@ -96,6 +96,56 @@ the config, and results show those calls beside the agreements. An unrelated cal
 not proven false, because a biomarker nobody recorded may still move, but a
 procedure that called most of them would be uninformative.
 
+A reaction that can only run from right to left is read in that direction, since
+which way round a reversible reaction is written is a convention of the model.
+
+## The full survey
+
+The pilot's config lists its biomarkers by hand. The survey takes them from the gold
+standard instead: every entry with a biomarker tied to its causal gene, on Recon3D and
+on Human-GEM, with the pilot's diet and settings. `conf/fba_survey.yaml` holds the plan.
+
+One **test** is one entry, gene, metabolite and recorded direction. Rows that record
+opposite directions for the same metabolite are left out and counted, and so are the
+entries whose gene does too much rather than too little, because a knockout is the
+wrong experiment for them.
+
+### Strong and weak matches
+
+A match means little if losing any gene would do the same. So each biomarker is also
+read under the loss of 100 random genes, in five draws of 20 from a fixed seed. A
+background gene must cause no inborn error in dismech, and its loss must stop at least
+one reaction that can carry flux; a gene that does nothing in the model would be an
+easy one to beat.
+
+A match is **strong** when at most 5% of the background moves the same biomarker the
+same way by at least as much, and **weak** otherwise. By that definition chance alone
+gives a strong match in no more than 5% of tests. The secondary procedure is ten times
+as costly, so its background is computed only for the biomarkers it agrees on, which is
+where the background decides something.
+
+### Sorting the disagreements
+
+Each disagreement is diagnosed by changing the model and predicting again. A nutrient
+is added, a stand-in enzyme is removed, a product is drained. The first cause that
+applies is reported.
+
+| Kind | Causes |
+|---|---|
+| **Model gap**, in `model_gaps.tsv` | a gene rule lets another enzyme stand in; the diet lacks or limits a nutrient; a product has no way out or a substrate no source; the biomarker cannot be made or cannot leave the cell; the network makes glucose from fat |
+| **Neither**, in `other_disagreements.tsv` | the lost reactions do not handle the biomarker; other routes compensate; one of several reactions can stay idle; the biomarker is a mineral or gas |
+| **Curation lead**, in `curation_leads.tsv` | the entry lacks the biomarker, states it for the wrong genes, or does not say which way it moves |
+
+`fix_confirmed` in the gaps table is `yes` only where supplying the missing piece
+produced the recorded direction. The others are real defects that would not, on their
+own, make the prediction right.
+
+A model never puts an entry on the leads list by itself. Every lead in
+`conf/fba_curation_leads.yaml` was read against the entry and quotes a cached reference,
+and `just fba-check-leads` checks the quotes. Two tables are unreviewed starting points:
+`unattributed_biomarkers.tsv`, where a biomarker moves for some of an entry's genes and
+not others, and `rows_without_direction.tsv`.
+
 ## Running it
 
 ```bash
@@ -105,10 +155,15 @@ just fba-run --healthy-fraction 0.5     # try a setting: prints the summary, wri
 just fba-check                          # do the cited KB records still say this?
 just fba-coverage                       # the counts in the report
 just fba-gold-standard                  # -> exports/fba_gold_standard/iem_biomarkers.tsv
+just fba-survey                         # the full survey -> exports/fba_survey/
+just fba-check-leads                    # do the curation leads still quote their sources?
 just test-fba                           # tests and doctests, on a toy model
 ```
 
-`fba-run` takes one to two minutes. COBRApy needs pandas 2, so the recipes that solve
+`fba-run` takes one to two minutes. `fba-survey` solves tens of thousands of linear
+programs and takes from ten minutes to over an hour, depending on what else the machine
+is doing. It uses HiGHS, which restarts from the last solution and is about ten times as
+fast here as COBRApy with GLPK; a test checks that the two give the same readings. COBRApy needs pandas 2, so the recipes that solve
 a model add a pinned copy with `uv run --with` and the locked environment is
 unchanged. The coverage and gold-standard commands need no solver.
 
@@ -121,7 +176,7 @@ failing an unrelated curation PR.
 reactions, bounds and gene sets. The JSON is pinned because it loads in seconds and
 carries ChEBI and Entrez annotations. It is not committed: it is a download that
 anyone can repeat, and BiGG's licence covers educational, research and non-profit
-use only.
+use only. Human-GEM is fetched the same way, from its tagged release.
 
 ## The gold standard
 
@@ -166,14 +221,47 @@ generated model page. No schema change is needed:
 - `divergences` types the caveat: `BOUNDARY_OMISSION` for missing organs,
   `PROXY_QUANTITY` because secretion capacity stands in for concentration.
 
-A pathograph edge counts as **reproduced by the model** when the node it leaves
-carries such a link and the readout's direction matches the biomarker it points to.
-That is derivable from the link, so it needs no flag on the edge. A mismatch is
-recorded with `FAILS_TO_RECAPITULATE`, which already requires a stated limitation
-and evidence.
+### Proposal: recording an edge the model reproduces
 
-This change edits no disorder entry. Links are worth adding once a reviewer has
-accepted the predictions they would cite.
+`predictions.tsv` names the pathograph edges that end at each biomarker. Where the match
+is strong on every model that can test it, the proposal is to record the result on the
+node the edge leaves, with slots that already exist:
+
+```yaml
+computational_models:
+- name: Recon3D with PAH knockout
+  model_id: Recon3D
+  modeled_mechanisms:
+  - target: Hyperphenylalaninemia            # the node the edge leaves
+    relationship: PARTIALLY_RECAPITULATES
+    model_scale: MOLECULAR
+    description: >-
+      Losing PAH raises the phenylalanine that can be secreted, more than losing 95% of
+      random genes does, on Recon3D and Human-GEM.
+    readouts:
+    - name: Maximal phenylalanine secretion
+      target: Hyperphenylalaninemia
+      direction: INCREASED
+    divergences:
+    - divergence_type: PROXY_QUANTITY
+      materiality: QUALIFYING
+      description: The model reads secretion capacity; the edge is about concentration.
+```
+
+- **The edge gets no flag.** An edge is reproduced when the node it leaves carries such a
+  link and the readout's direction matches the biomarker the edge ends at. A tool can
+  derive that, and a stored flag would go stale when either side changed.
+- **The relationship is `PARTIALLY_RECAPITULATES`, never `RECAPITULATES`.** The model
+  shows that the stoichiometry allows the change, not that it happens.
+- **The prediction is not `evidence:`.** It adds no support for the edge, which still
+  needs a paper.
+- **Weak matches are not recorded.** They would read as support that a random gene gives
+  too.
+- **A failure is recorded only for a model gap worth a reader's attention**, with
+  `FAILS_TO_RECAPITULATE`, which already requires a limitation and evidence.
+
+No disorder entry has been edited. Whether to add these links, and to how many entries,
+is a separate decision.
 
 ## Limits
 
@@ -182,6 +270,8 @@ accepted the predictions they would cite.
   accumulates, and severity are outside it.
 - **One cell, no organs.** Exchange between liver, muscle and kidney is absent, and
   so are biomarkers that depend on it.
+- **A lost gene is a total loss.** Entries caused by overactive enzymes are left out, and
+  partial deficiency and dominant-negative effects are read as a complete knockout.
 - **Isozymes hide defects.** A gene rule treats an alternative enzyme as a full
   replacement, whatever tissue it is found in.
 - **The network allows impossible routes.** Recon3D makes net glucose from palmitate
@@ -205,12 +295,11 @@ collapsing transcript identifiers to genes. If gemgo is published, those two ste
 and the pinned download are what to take from it, and the biomarker procedures could
 move there.
 
-## Recon3D or Human-GEM
+## Recon3D and Human-GEM
 
-Recon3D is used because the biomarker procedures come from the same family of
-models, the Phenylketonuria entry already cites it, and one small file carries the
-identifiers needed. Human-GEM is maintained, openly licensed, and covers causal genes
-for more dismech entries (505 against 415, by the counts in the report), so it is the
-better candidate for scoring the whole gold standard. Adding it means a second folder
-and manifest; the procedures do not depend on the model, but the loader and the
-metabolite names do.
+The survey runs on both. They share much of their history, so agreement between them is
+not independent confirmation. Human-GEM covers causal genes for more dismech entries and
+is maintained and openly licensed (CC BY 4.0). Recon3D is one small file, and the pilot
+and the Phenylketonuria entry already use it. Human-GEM is rewritten on loading into the
+layout Recon3D arrives in, and the diet is translated through Human-GEM's own
+cross-references; a nutrient that cannot be translated stops the run.

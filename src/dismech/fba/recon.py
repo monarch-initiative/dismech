@@ -1,7 +1,7 @@
-"""The pinned genome-scale model file, and an index over its annotations.
+"""The pinned genome-scale model files, and an index over their annotations.
 
 Nothing here needs COBRApy: the coverage report and the gold standard read the
-model's gene rules and metabolite annotations straight from the COBRA JSON.
+model's gene rules and metabolite annotations straight from the document.
 """
 
 from __future__ import annotations
@@ -16,44 +16,53 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from dismech.fba import human_gem
 from dismech.repo_root import repo_root
 from dismech.yaml_io import safe_load_path
 
 MANIFEST = Path("data/recon3d/MANIFEST.yaml")
+#: The manifest behind each supported ``model_id``.
+MANIFESTS = {"Recon3D": MANIFEST, "Human-GEM": Path("data/human_gem/MANIFEST.yaml")}
 
 _TOKEN = re.compile(r"[^\s()]+")
 _FORMULA_SUFFIX = re.compile(r"\s+(?:[A-Z][a-z]?\d*){2,}$")
 
 
-def model_path(root: Path | None = None) -> Path:
-    """Where the pinned model file is kept, whether or not it is there."""
-    manifest = (root or repo_root()) / MANIFEST
-    return manifest.parent / safe_load_path(manifest)["bulk_files"][0]["name"]
+def model_path(root: Path | None = None, manifest: Path = MANIFEST) -> Path:
+    """Where a pinned model file is kept, whether or not it is there."""
+    path = (root or repo_root()) / manifest
+    return path.parent / safe_load_path(path)["bulk_files"][0]["name"]
 
 
-def fetch(root: Path | None = None) -> Path:
-    """Return the pinned model file, downloading it if it is absent.
+def fetch(root: Path | None = None, manifest: Path = MANIFEST) -> Path:
+    """Return the pinned model file, downloading what is absent from its manifest.
 
-    The bytes are checked against the manifest before the file is written, so a
-    bad download never lands under the pinned name.
+    The bytes are checked against the manifest before a file is written, so a bad
+    download never lands under the pinned name.
     """
-    manifest = safe_load_path((root or repo_root()) / MANIFEST)
-    entry = manifest["bulk_files"][0]
-    dest = model_path(root)
-    present = dest.is_file()
-    if present:
-        data = dest.read_bytes()
-    else:
-        with urllib.request.urlopen(entry["url"], timeout=120) as response:
-            data = response.read()
-    digest = hashlib.sha256(data).hexdigest()
-    if digest != entry["sha256"]:
-        raise ValueError(
-            f"{entry['name']}: sha256 {digest} is not the pinned {entry['sha256']}"
-        )
-    if not present:
-        dest.write_bytes(data)
-    return dest
+    path = (root or repo_root()) / manifest
+    for entry in safe_load_path(path)["bulk_files"]:
+        dest = path.parent / entry["name"]
+        present = dest.is_file()
+        if present:
+            data = dest.read_bytes()
+        else:
+            with urllib.request.urlopen(entry["url"], timeout=120) as response:
+                data = response.read()
+        digest = hashlib.sha256(data).hexdigest()
+        if digest != entry["sha256"]:
+            raise ValueError(
+                f"{entry['name']}: sha256 {digest} is not the pinned {entry['sha256']}"
+            )
+        if not present:
+            dest.write_bytes(data)
+    return model_path(root, manifest)
+
+
+def load_model(model_id: str, root: Path | None = None) -> dict[str, Any]:
+    """A supported model as a COBRA JSON document, fetching it if needed."""
+    path = fetch(root, MANIFESTS[model_id])
+    return load_raw(path) if path.suffix == ".gz" else human_gem.load(path.parent)
 
 
 def load_raw(path: Path) -> dict[str, Any]:
@@ -134,8 +143,10 @@ class ModelIndex:
         for rxn in raw["reactions"]:
             for gene in rule_genes(rxn["gene_reaction_rule"]):
                 by_gene[gene].add(rxn["id"])
-            if rxn["id"].startswith("EX_"):
-                exchanged.update(m.rsplit("_", 1)[0] for m in rxn["metabolites"])
+            if len(rxn["metabolites"]) == 1:
+                base, _, compartment = next(iter(rxn["metabolites"])).rpartition("_")
+                if compartment == "e":
+                    exchanged.add(base)
         symbols = {g["name"]: g["id"].split("_")[0] for g in raw["genes"] if g["name"]}
         return cls(
             dict(by_gene), dict(by_chebi), dict(by_name), names, exchanged, symbols

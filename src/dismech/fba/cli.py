@@ -8,8 +8,8 @@ from pathlib import Path
 import typer
 
 from dismech import kb_cache, model_registry
+from dismech.fba import full_run, leads, ontology_tables, recon, runs
 from dismech.fba import gold_standard as gs
-from dismech.fba import ontology_tables, recon, runs
 from dismech.fba.biomarkers import Settings
 from dismech.oak_db import local_build_path, local_build_present
 from dismech.repo_root import repo_root
@@ -45,8 +45,9 @@ def _gold(
 
 @app.command("fetch")
 def fetch_command() -> None:
-    """Download the pinned model file if it is absent, and check its hash."""
-    typer.echo(recon.fetch(repo_root()))
+    """Download the pinned model files that are absent, and check their hashes."""
+    for manifest in recon.MANIFESTS.values():
+        typer.echo(recon.fetch(repo_root(), manifest))
 
 
 @app.command("coverage")
@@ -107,6 +108,38 @@ def run_command(
             **results,
         }
         typer.echo(runs.write_results(model_id, document, root))
+
+
+@app.command("survey")
+def survey_command(workers: int = WORKERS) -> None:
+    """Predict every scorable entry on every model, against random genes.
+
+    Writes the tables under exports/fba_survey/. Needs HiGHS; `just fba-survey`
+    supplies it.
+    """
+    kb_cache.default_off()
+    root = repo_root()
+    summary = full_run.write(root, full_run.run(root, workers))
+    for model_id, figures in summary["models"].items():
+        typer.echo(
+            f"{model_id}: {figures['entries']} entries, {figures['tests']} tests"
+        )
+        for method, grades in figures["grades"].items():
+            typer.echo(f"  {method}: {json.dumps(grades)}")
+        typer.echo(f"  model gaps: {figures['model_gaps']}")
+
+
+@app.command("check-leads")
+def check_leads_command() -> None:
+    """Check that each reviewed curation lead quotes the reference it cites."""
+    root = repo_root()
+    reviewed = safe_load_path(root / full_run.LEADS)["leads"]
+    problems = leads.quote_problems(root, reviewed)
+    for problem in problems:
+        typer.echo(problem)
+    if problems:
+        raise typer.Exit(1)
+    typer.echo(f"{len(reviewed)} reviewed leads, every quote found.")
 
 
 @app.command("check")

@@ -5342,8 +5342,9 @@ gen-model-results *args="":
 # COBRApy needs pandas 2, so it is layered over the environment for the recipes
 # that solve a model instead of being locked for everything else.
 cobra := "cobra==0.32.1"
+highs := "highspy==1.16.1"
 
-# Download the pinned Recon3D file to data/recon3d/ (gitignored)
+# Download the pinned Recon3D and Human-GEM files (gitignored)
 [group('Analysis')]
 fba-fetch:
     uv run dismech fba fetch
@@ -5365,6 +5366,17 @@ fba-gold-standard *args="":
 fba-run *args="":
     uv run --with {{cobra}} dismech fba run {{args}}
 
+# Predict every scorable inborn error on Recon3D and Human-GEM, against random
+# genes -> exports/fba_survey/. Tens of thousands of solves: minutes, not seconds.
+[group('Analysis')]
+fba-survey *args="":
+    uv run --with {{highs}} dismech fba survey {{args}}
+
+# Check that each reviewed curation lead still quotes the reference it cites
+[group('Analysis')]
+fba-check-leads:
+    uv run dismech fba check-leads
+
 # Check that the KB records models/Recon3D/fba.yaml cites still say what it says
 [group('Analysis')]
 fba-check *args="":
@@ -5373,7 +5385,7 @@ fba-check *args="":
 # Tests and doctests of the flux-balance code, on a toy model; seconds, offline
 [group('Analysis')]
 test-fba *args="":
-    uv run --with {{cobra}} pytest --doctest-modules src/dismech/fba tests/test_fba.py {{args}}
+    uv run --with {{cobra}} --with {{highs}} pytest --doctest-modules src/dismech/fba tests/test_fba.py tests/test_fba_survey.py {{args}}
 
 # Verify every repository-authored model (models/<id>/spec.yaml + run.py) has
 # current committed results: runs each run.py --check. Seconds, offline.
