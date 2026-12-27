@@ -504,7 +504,7 @@ lowering it, and `null` there silently disables the gate. The sibling
 *A resolving target is not a connected phenotype* carries the current figure and
 how to read a failure; this page deliberately does not restate it.
 
-### The mechanism side: `just check-unexplaining-mechanisms`
+### The mechanism side: `just list-unexplaining-mechanisms`
 
 Both recipes above read the graph from the phenotype end: which phenotypes are
 unexplained. The mirror question is which *mechanism* nodes explain nothing, and
@@ -512,12 +512,12 @@ it is not the same set — an entry can have every phenotype connected and still
 carry a chain that reaches none of them.
 
 ```bash
-just check-unexplaining-mechanisms                        # census + worklists
-just check-unexplaining-mechanisms --format list          # one line per finding
-just check-unexplaining-mechanisms --format tsv           # one row per entry
-just check-unexplaining-mechanisms --finding HUB          # select one finding
-just check-unexplaining-mechanisms --limit 0              # every row, not the top 25
-just check-unexplaining-mechanisms kb/disorders/Asthma.yaml
+just list-unexplaining-mechanisms                        # census + worklists
+just list-unexplaining-mechanisms --format list          # one line per finding
+just list-unexplaining-mechanisms --format tsv           # one row per entry
+just list-unexplaining-mechanisms --finding HUB          # select one finding
+just list-unexplaining-mechanisms --limit 0              # every row, not the top 25
+just list-unexplaining-mechanisms kb/disorders/Asthma.yaml
 ```
 
 | Finding | Meaning |

@@ -195,17 +195,17 @@ asserts which mechanism produces which clinical feature, and some phenotypes
 legitimately have no upstream node in the entry. An edge added to clear a report
 is worse than no edge.
 
-#### The mechanism side: `just check-unexplaining-mechanisms`
+#### The mechanism side: `just list-unexplaining-mechanisms`
 
 Both recipes above read the graph from the phenotype end. The mirror question --
 which *mechanism* nodes explain nothing -- is a different set, and the metric
 cannot see one of its findings at all:
 
 ```bash
-just check-unexplaining-mechanisms                        # census + worklists
-just check-unexplaining-mechanisms --format list          # one line per finding
-just check-unexplaining-mechanisms --finding HUB          # select one finding
-just check-unexplaining-mechanisms kb/disorders/Asthma.yaml
+just list-unexplaining-mechanisms                        # census + worklists
+just list-unexplaining-mechanisms --format list          # one line per finding
+just list-unexplaining-mechanisms --finding HUB          # select one finding
+just list-unexplaining-mechanisms kb/disorders/Asthma.yaml
 ```
 
 - **`DEAD_END`** -- a pathophysiology node with no causal path to any phenotype.

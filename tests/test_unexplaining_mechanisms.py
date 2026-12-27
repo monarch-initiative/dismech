@@ -11,8 +11,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "check_unexplaining_mechanisms.py"
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -213,42 +211,69 @@ phenotypes:
     assert main([entry, "--format", "list", "--strict", "--finding", FINDING_HUB]) == 0
 
 
-@pytest.mark.kb_data
-def test_the_worked_entry_reproduces_its_reported_shape():
-    """``Baraitser-Winter``: 70 of 75 phenotype edges leave the root lesion.
+def test_the_worked_shape_is_reported(tmp_path):
+    """The shape issue #23280 describes, not the entry that currently has it.
 
-    The node one step below it, ``Cortical Developmental Malformation``, names
-    lissencephaly, heterotopia and corpus-callosum abnormalities in its own
-    ``description`` while those phenotypes attach to the root instead
-    (issue #23280). Pinned so the report cannot silently stop seeing it.
+    A root lesion carrying nearly every phenotype edge while the node one step
+    below it names some of those same phenotypes in its own ``description``.
+    ``Baraitser-Winter`` was that entry when the report was written, which is
+    exactly why it must not be the fixture: curating it is the point, and
+    pinning its numbers would fail the next PR that rewires it.
     """
+    nodes = "\n".join(f"  - target: P{i}" for i in range(MIN_EDGES_FOR_SHARE + 10))
+    phenotypes = "\n".join(f"- name: P{i}" for i in range(MIN_EDGES_FOR_SHARE + 11))
     report = assess(
-        ROOT / "kb/disorders/Baraitser-Winter_Cerebrofrontofacial_Syndrome.yaml"
+        _write(
+            tmp_path,
+            f"""
+name: Entry
+pathophysiology:
+- name: Root Lesion
+  downstream:
+{nodes}
+  - target: Downstream Node
+- name: Downstream Node
+  downstream:
+  - target: P{MIN_EDGES_FOR_SHARE + 10}
+phenotypes:
+{phenotypes}
+""",
+        )
     )
     assert report is not None
     top = report.largest
     assert top is not None
     assert top.is_root
-    assert top.phenotype_edges >= 60
+    assert top.phenotype_edges == MIN_EDGES_FOR_SHARE + 10
     assert report.largest_share > 85
     assert FINDING_HUB in report.findings
     assert FINDING_ROOT_ATTACHED in report.findings
 
 
-def test_the_cli_runs_over_a_real_entry():
+def test_the_cli_runs_over_an_entry_on_disk(tmp_path):
     """No ``ci_step_twin`` marker: this report is not a CI step.
 
     It exits 0 by design, so there is nothing for a gate to fail on, and the
     marker's own guard requires a matching ungated step in ``main.yaml``.
+
+    The entry is written here rather than named in ``kb/``: the dead end this
+    asserts on is a curation defect, so a real entry would stop having it.
     """
+    entry = _write(
+        tmp_path,
+        """
+name: Entry
+pathophysiology:
+- name: Lesion
+  downstream:
+  - target: Explained
+- name: Stranded
+phenotypes:
+- name: Explained
+""",
+    )
     proc = subprocess.run(
-        [
-            sys.executable,
-            str(SCRIPT),
-            "kb/disorders/Shwachman-Diamond_Syndrome.yaml",
-            "--format",
-            "list",
-        ],
+        [sys.executable, str(SCRIPT), str(entry), "--format", "list"],
         cwd=ROOT,
         capture_output=True,
         text=True,
