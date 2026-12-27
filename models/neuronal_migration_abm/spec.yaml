@@ -13,8 +13,9 @@
 # the module's failure claims presuppose, and no curated edge states it. The
 # model adds no biology of its own: it makes the curated trigger -> motility
 # failure -> dyslamination chain executable, so that what the chain implies
-# (which parameter regimes give delayed lamination, diffuse ectopia, or a
-# heterotopic band) can be derived instead of argued.
+# (which parameter regimes give diffuse ectopia, migration failure, or a
+# heterotopic band, and how far each depends on the placeholder settings) can be
+# derived instead of argued.
 #
 # Nothing here is fitted to data. Every number below is a placeholder chosen so
 # that the wild-type scenario completes migration inside the developmental
@@ -213,7 +214,13 @@ readouts:
   pattern: >-
     a label derived from the readouts by the fixed thresholds in the runner
     (normal, delayed_lamination, diffuse_ectopia, band_heterotopia,
-    migration_failure); the thresholds are stated in the results file
+    migration_failure); the thresholds are stated in the results file.
+    Two labels depend on more than the biology a scenario sets.
+    band_heterotopia requires unaffected neurons, so a run with
+    affected_fraction 1 can never receive it whatever its band score.
+    delayed_lamination needs nearly every neuron settled but out of order, which
+    no scenario or sweep reaches at the default migration_window; the
+    window_delayed robustness check reaches it by lengthening the window.
 
 # ---------------------------------------------------------------------------
 # Phenotype mappings: which HPO phenotype a scenario activates, read off the
@@ -236,8 +243,9 @@ phenotype_mappings:
         threshold: 0.95
     rationale: >-
       Fewer than 95% of neurons settled when the window closes; the classifier's
-      normal_min_plate_fraction. The broadest term, activated by any regime that
-      is not wild type.
+      normal_min_plate_fraction. The broadest term, but not activated by every
+      perturbed regime: slowing alone at a perturbation of 0.1 to 0.3 delays
+      arrival and still settles more than 99% of neurons inside the window.
   - phenotype:
       id: HP:0002282
       label: Gray matter heterotopia
@@ -298,8 +306,9 @@ scenarios:
     arrest_rate: 0.01
     description: >-
       The severe perturbation in half the neurons and none in the other half.
-      This is the regime in which a heterotopic band beneath a normally
-      laminated cortex could emerge from the curated cell-autonomous edge.
+      The unaffected neurons build a normal cortex above the arrested ones, as
+      the curated cell-autonomous edge implies. Whether the arrested ones score
+      as a band depends on the window and the perturbation (see robustness).
   severe_constitutional_rescued:
     perturbation: 0.85
     affected_fraction: 1.0
@@ -324,3 +333,40 @@ sweeps:
     vary: rescue
     values: [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
     fixed: {perturbation: 0.85, affected_fraction: 1.0, arrest_rate: 0.01}
+
+# ---------------------------------------------------------------------------
+# Robustness checks. The scenarios and sweeps above are single seeded runs, so
+# they cannot say whether a label is stable or how far it rests on a setting
+# nobody measured. Each check reruns a condition `replicates` times with
+# independent seeds and reports the count of each pattern label with the
+# minimum, median and maximum of the main readouts. `migration_window` is
+# varied here although it is a cohort setting rather than a scenario input,
+# because every end-of-window readout depends on it.
+# ---------------------------------------------------------------------------
+robustness:
+  replicates: 20
+  checks:
+    window_mosaic:
+      question: Does the mosaic band survive a longer or shorter migration window?
+      vary: migration_window
+      values: [120, 140, 160, 180, 200, 300]
+      fixed: {perturbation: 0.85, affected_fraction: 0.5, arrest_rate: 0.01}
+    perturbation_mosaic:
+      question: Does the mosaic band survive a different perturbation strength?
+      vary: perturbation
+      values: [0.7, 0.8, 0.85, 0.9]
+      fixed: {affected_fraction: 0.5, arrest_rate: 0.01}
+    affected_fraction_severe:
+      question: >-
+        At one severe perturbation, does clustering of the arrested neurons
+        depend on the fraction affected?
+      vary: affected_fraction
+      values: [0.1, 0.3, 0.5, 0.7, 0.9, 1.0]
+      fixed: {perturbation: 0.85, arrest_rate: 0.01}
+    window_delayed:
+      question: >-
+        Without arrest, does a longer window turn stranded neurons into late,
+        out-of-order ones?
+      vary: migration_window
+      values: [140, 170, 200]
+      fixed: {perturbation: 0.5, affected_fraction: 1.0, arrest_rate: 0.0}

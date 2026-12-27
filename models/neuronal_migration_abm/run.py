@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import bisect
+import collections
 import json
 import pathlib
 import random
@@ -95,7 +96,6 @@ class Neuron:
     state: str = "migrating"  # migrating | arrested | settled
     settle_rank: int = -1
     arrival_time: int = -1
-    ever_left_iz: bool = False
 
 
 @dataclass
@@ -384,6 +384,83 @@ def activated_phenotypes(spec: dict, readouts: dict) -> list[dict]:
     return active
 
 
+def with_migration_window(spec: dict, window: int) -> dict:
+    """The spec with another scoring window; everything else is shared."""
+    return {**spec, "cohorts": {**spec["cohorts"], "migration_window": window}}
+
+
+def spread(values: list[float | None]) -> dict | None:
+    """Minimum, median and maximum over the replicates that have a value."""
+    present = [v for v in values if v is not None]
+    if not present:
+        return None
+    return {
+        "min": min(present),
+        "median": round(statistics.median(present), 4),
+        "max": max(present),
+    }
+
+
+def arrested_neurons_cluster(r: dict) -> bool:
+    """The band label's two criteria about the arrested neurons themselves.
+
+    The label also requires an unaffected cortex, so it cannot be used to ask
+    whether clustering depends on the fraction affected. This can.
+    """
+    th = PATTERN_THRESHOLDS
+    return (
+        r["band_score"] is not None
+        and r["band_score"] >= th["band_min_band_score"]
+        and r["affected_arrested_fraction"] >= th["band_min_affected_arrested_fraction"]
+    )
+
+
+def build_robustness(spec: dict, defaults: dict) -> dict:
+    """Replicate each robustness condition with independent seeds."""
+    replicates = int(spec["robustness"]["replicates"])
+    checks = {}
+    for name, body in spec["robustness"]["checks"].items():
+        rows = []
+        for value in body["values"]:
+            mapping = dict(body["fixed"])
+            run_spec = spec
+            if body["vary"] == "migration_window":
+                run_spec = with_migration_window(spec, value)
+            else:
+                mapping[body["vary"]] = value
+            params = Params.from_mapping(mapping, defaults)
+            # float() so the seed does not depend on how YAML spells the value.
+            runs = [
+                simulate(run_spec, params, f"robustness:{name}:{float(value)}:{rep}")
+                for rep in range(replicates)
+            ]
+            rows.append(
+                {
+                    body["vary"]: value,
+                    "pattern_counts": dict(
+                        collections.Counter(r["pattern"] for r in runs)
+                    ),
+                    "clustered_arrest_count": sum(
+                        arrested_neurons_cluster(r) for r in runs
+                    ),
+                    "band_score": spread([r["band_score"] for r in runs]),
+                    "cortical_plate_fraction": spread(
+                        [r["cortical_plate_fraction"] for r in runs]
+                    ),
+                    "lamination_fidelity": spread(
+                        [r["lamination_fidelity"] for r in runs]
+                    ),
+                }
+            )
+        checks[name] = {
+            "question": body["question"],
+            "vary": body["vary"],
+            "fixed": body["fixed"],
+            "rows": rows,
+        }
+    return {"replicates": replicates, "checks": checks}
+
+
 def build_results(spec: dict) -> dict:
     defaults = input_defaults(spec)
     scenarios = {}
@@ -435,6 +512,7 @@ def build_results(spec: dict) -> dict:
         "pattern_thresholds": PATTERN_THRESHOLDS,
         "scenarios": scenarios,
         "sweeps": sweeps,
+        "robustness": build_robustness(spec, defaults),
     }
 
 
@@ -459,6 +537,23 @@ def render(results: dict) -> str:
                 f"arrested={row['arrested_fraction']:.2f} transit={row['in_transit_fraction']:.2f} "
                 f"fidelity={row['lamination_fidelity']} delay={row['mean_arrival_delay']} "
                 f"band={row['band_score']} -> {row['pattern']}"
+            )
+    robustness = results["robustness"]
+    for name, check in robustness["checks"].items():
+        lines.append("")
+        lines.append(
+            f"Robustness {name} (vary {check['vary']}, fixed {check['fixed']}, "
+            f"{robustness['replicates']} seeds each):"
+        )
+        for row in check["rows"]:
+            counts = ", ".join(
+                f"{pattern} {n}" for pattern, n in sorted(row["pattern_counts"].items())
+            )
+            band = row["band_score"]
+            lines.append(
+                f"  {check['vary']}={row[check['vary']]:<5} "
+                f"clustered={row['clustered_arrest_count']:<3} "
+                f"band median={band['median'] if band else None}  {counts}"
             )
     return "\n".join(lines)
 

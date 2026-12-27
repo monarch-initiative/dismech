@@ -128,6 +128,36 @@
             </div>
             {% endfor %}
         </section>
+
+        {% if results.robustness %}
+        <section class="panel" id="robustness">
+            <h2>Robustness checks</h2>
+            <p class="section-intro">The scenarios and sweeps above are single seeded runs. Here each condition is rerun with {{ results.robustness.replicates }} independent seeds, so the outcome column shows how often each label comes up. Clustered counts the runs whose arrested neurons meet the band thresholds, whether or not an unaffected cortex sits above them. Ranges are minimum to maximum, with the median in bold.</p>
+            {% macro spread(s) %}{% if s %}<strong>{{ s.median }}</strong> <span class="muted small">{{ s.min }}–{{ s.max }}</span>{% else %}—{% endif %}{% endmacro %}
+            {% for name in m.spec.robustness.checks if name in results.robustness.checks %}
+            {% set check = results.robustness.checks[name] %}
+            <h3><code>{{ name }}</code> <span class="muted small">vary {{ check.vary }}; fixed {% for k, v in check.fixed.items() %}{{ k }}={{ v }}{% if not loop.last %}, {% endif %}{% endfor %}</span></h3>
+            <p class="small">{{ check.question }}</p>
+            <div class="table-scroll">
+            <table class="data">
+                <thead><tr><th class="num">{{ check.vary }}</th><th>Outcomes</th><th class="num">Clustered</th><th class="num">Band</th><th class="num">Plate</th><th class="num">Fidelity</th></tr></thead>
+                <tbody>
+                {% for row in check.rows %}
+                <tr>
+                    <td class="num">{{ row[check.vary] }}</td>
+                    <td>{% for pattern, n in row.pattern_counts.items() %}<span class="pattern pattern-{{ pattern }}">{{ pattern | replace('_', ' ') }}</span> {{ n }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+                    <td class="num">{{ row.clustered_arrest_count }}/{{ results.robustness.replicates }}</td>
+                    <td class="num">{{ spread(row.band_score) }}</td>
+                    <td class="num">{{ spread(row.cortical_plate_fraction) }}</td>
+                    <td class="num">{{ spread(row.lamination_fidelity) }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
         {% elif results.intervention_scan %}
         {# --- Boolean-network results: attractors + intervention scan --- #}
         <section class="panel" id="scenarios">
@@ -169,6 +199,31 @@
             </table>
             </div>
         </section>
+        {% if results.rule_alternatives %}
+        <section class="panel" id="rule-alternatives">
+            <h2>Alternative rule readings</h2>
+            <p class="section-intro">The curated edges do not settle every rule. Each table replaces one rule, reruns the model, and lists what persists beside the result under the committed rule. These are a sensitivity analysis; none is curated.</p>
+            {% for name, alt in results.rule_alternatives.items() %}
+            <h3>{{ alt.label }}</h3>
+            <p class="small"><code>{{ alt.replaces }}</code> = <code>{{ alt.rule }}</code></p>
+            <div class="table-scroll">
+            <table class="data">
+                <thead><tr><th>Interventions</th><th>Persisting (committed rule)</th><th>Persisting (this reading)</th></tr></thead>
+                <tbody>
+                {% for key, row in alt.intervention_scan.results.items() %}
+                <tr>
+                    <td class="small">{{ row.interventions | join(' + ') | replace('_', ' ') or 'none' }}</td>
+                    <td class="small">{{ scan.results[key].persisting | join(', ') | replace('_', ' ') or '—' }}</td>
+                    <td class="small">{{ row.persisting | join(', ') | replace('_', ' ') or '—' }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            <p class="small">Scenario phenotypes under this reading: {% for sc, active in alt.scenario_phenotypes.items() %}<code>{{ sc }}</code> {{ active | join(', ') | replace('_', ' ') or 'none' }}{% if not loop.last %}; {% endif %}{% endfor %}.</p>
+            {% endfor %}
+        </section>
+        {% endif %}
         {% else %}
         <section class="panel"><h2>Results</h2><p class="section-intro">See <a href="{{ m.folder_url }}/results.json">results.json</a>.</p></section>
         {% endif %}

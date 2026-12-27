@@ -13,7 +13,7 @@ carry fixed names, so nothing that consumes a model has to know its id twice.
 | `model.ant` | its Antimony source, where the model was authored here (`model.xml` is the artifact that is loaded) |
 | `extension.ant` | an Antimony extension co-simulated with the base model |
 | `spec.yaml` | a **repository-authored** model with its own runner (a Boolean network, an agent-based model): the rule specification, with per-rule provenance into `kb/` |
-| `run.py` | that model's runner; `--check` fails when `results.json` is stale, `--print` summarises |
+| `run.py` | that model's runner; `--check` fails when `results.json` is stale, `--print` summarises without writing |
 | `results.json` | the runner's committed, deterministic output |
 | `run.js` | optional browser port of `run.py`, inlined into the model's page so a reader can run it there. It must reproduce `results.json` exactly; a per-model parity test holds it to that (`tests/test_neuronal_migration_abm_js.py` for the agent-based model) |
 
@@ -48,3 +48,10 @@ is authored in this repository as an executable transcription of a curated
 causal chain: every rule names the node or edge it encodes, nothing is fitted
 to data, and its runner and results live beside the spec. See
 `docs/explanation/computational-models.md`.
+
+**Test a finding before writing it into `kb/`.** An authored model's numbers are
+placeholders and its rules involve choices the curated edges do not settle, so a
+result can come from a setting rather than from the curated chain. The spec
+carries the check beside the result: `robustness` in the agent-based model
+repeats conditions with independent seeds and varies the scoring window, and
+`rule_alternatives` in the Boolean model reruns it with a different rule.
