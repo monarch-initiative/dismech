@@ -29,9 +29,21 @@ Two findings
     Every evidence item on the edge quotes an annotation-table frequency row.
 
 ``FREQUENCY_ONLY_DIRECT``
-    The same, and the edge is typed ``DIRECT``. This is the worklist: retyping
-    it to ``INDIRECT_UNKNOWN_INTERMEDIATES`` costs nothing and stops the edge
-    claiming a step nobody recorded.
+    The same, and the edge is typed ``DIRECT``. This is the worklist: ``DIRECT``
+    claims a step nobody recorded, so it should come off.
+
+    **Retype to ``UNKNOWN``, not to ``INDIRECT_UNKNOWN_INTERMEDIATES``.** The
+    schema defines ``UNKNOWN`` as "Directness has not yet been determined" and
+    ``INDIRECT_UNKNOWN_INTERMEDIATES`` as an *indirect* relationship "where at
+    least one required intermediate mechanism is currently unknown". A
+    frequency row says only that the phenotype occurs and how often; it bears
+    on directness not at all. So ``UNKNOWN`` is the value it supports, and the
+    other would replace one unsourced claim with another -- an assertion that
+    an intermediate step exists. Use ``INDIRECT_UNKNOWN_INTERMEDIATES`` only
+    where the curator has separate grounds for thinking there is one.
+
+    Retyping does not supply the missing causal evidence. The edge stays
+    ``FREQUENCY_ONLY`` until it gains a citation for the step, or is removed.
 
 What counts as an annotation table
 ----------------------------------
@@ -282,9 +294,9 @@ def render_summary(reports: list[EntryReport], *, limit: int) -> None:
         print("  (--format list prints every edge)")
 
 
-def render_list(reports: list[EntryReport]) -> None:
+def render_list(reports: list[EntryReport], *, direct_only: bool = False) -> None:
     for r in reports:
-        for row in r.rows:
+        for row in r.direct if direct_only else r.rows:
             print(
                 f"{row.finding}\t{r.path}\t{row.source} -> {row.target}"
                 f"\t{row.causal_link_type or '(absent)'}\t{','.join(row.references)}"
@@ -302,7 +314,7 @@ def render_tsv(reports: list[EntryReport]) -> None:
         )
 
 
-def render_json(reports: list[EntryReport]) -> None:
+def render_json(reports: list[EntryReport], *, direct_only: bool = False) -> None:
     print(
         json.dumps(
             [
@@ -322,7 +334,7 @@ def render_json(reports: list[EntryReport]) -> None:
                             "references": list(row.references),
                             "finding": row.finding,
                         }
-                        for row in r.rows
+                        for row in (r.direct if direct_only else r.rows)
                     ],
                 }
                 for r in reports
@@ -378,21 +390,18 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     selected = set(args.finding or FINDINGS)
+    direct_only = args.finding == [FINDING_DIRECT]
     if args.finding:
         reports = [r for r in reports if selected & set(r.findings)]
-        if args.finding == [FINDING_DIRECT]:
-            # Filtering to the worklist should not then print the indirect rows.
-            for r in reports:
-                r.rows = r.direct
 
     if args.format == "summary":
         render_summary(reports, limit=args.limit)
     elif args.format == "list":
-        render_list(reports)
+        render_list(reports, direct_only=direct_only)
     elif args.format == "tsv":
         render_tsv(reports)
     else:
-        render_json(reports)
+        render_json(reports, direct_only=direct_only)
 
     if args.strict and any(selected & set(r.findings) for r in reports):
         return 1

@@ -219,19 +219,49 @@ phenotypes:
     assert "Indirect feature" not in out
 
 
-@pytest.mark.kb_data
-def test_the_worked_entry_reproduces_its_reported_counts():
-    """``Alpha_Mannosidosis``: 54 of its 78 phenotype edges are DIRECT and
-    evidenced only by a frequency row (issue #23279). Pinned loosely, since
-    curation moves the exact numbers."""
-    report = assess(ROOT / "kb/disorders/Alpha_Mannosidosis.yaml")
-    assert report is not None
-    assert len(report.rows) > 40
-    assert len(report.direct) > 20
-    assert FINDING_DIRECT in report.findings
+def test_filtering_to_direct_does_not_change_the_frequency_only_total(
+    tmp_path, capsys
+):
+    """``--finding FREQUENCY_ONLY_DIRECT`` selects which entries are listed. The
+    counts still describe the entry, so the FREQUENCY_ONLY total stays 2 here,
+    not 1. Filtering used to overwrite the row list that every total is summed
+    from, which understated the problem in ``summary``, ``tsv`` and ``json``."""
+    path = _write(
+        tmp_path,
+        f"""
+name: Entry
+pathophysiology:
+- name: Storage
+  downstream:
+  - target: Direct feature
+    causal_link_type: DIRECT
+    evidence:
+    - reference: ORPHA:558
+      supports: SUPPORT
+      snippet: "{ROW}"
+  - target: Indirect feature
+    causal_link_type: UNKNOWN
+    evidence:
+    - reference: ORPHA:558
+      supports: SUPPORT
+      snippet: "{ROW}"
+phenotypes:
+- name: Direct feature
+- name: Indirect feature
+""",
+    )
+    main([str(path), "--finding", FINDING_DIRECT])
+    out = capsys.readouterr().out
+    assert "evidenced only by a frequency row: 2" in out
+    assert "typed DIRECT:            1" in out
 
 
 def test_the_cli_runs_over_a_real_entry():
+    """Only that the walk completes and reports. Nothing here may depend on
+    what ``Alpha_Mannosidosis`` currently says: the entry is the worklist's own
+    top row, so curating it is expected to move every count (CLAUDE.md, *Never
+    write a test whose outcome depends on what curated data currently says*).
+    The findings themselves are pinned on synthetic documents above."""
     proc = subprocess.run(
         [sys.executable, str(SCRIPT), "kb/disorders/Alpha_Mannosidosis.yaml"],
         cwd=ROOT,
@@ -240,4 +270,4 @@ def test_the_cli_runs_over_a_real_entry():
         check=False,
     )
     assert proc.returncode == 0, proc.stderr
-    assert FINDING_DIRECT in proc.stdout
+    assert "Mechanism -> phenotype edges:" in proc.stdout

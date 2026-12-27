@@ -1226,12 +1226,27 @@ accurate, so `just validate`, `validate-terms`, `count-verified-snippets` and
 the whole offline gate battery are clean; `check-causal-edge-evidence` asks
 whether an edge carries evidence at all, and these edges do.
 
-`FREQUENCY_ONLY_DIRECT` is the worklist — retyping the edge to
-`INDIRECT_UNKNOWN_INTERMEDIATES` costs nothing and stops it claiming a step
-nobody recorded. The band is matched rather than the reference prefix, because
-an `ORPHA:` record also holds a definition, an inheritance row and a gene row,
-and quoting those is ordinary curation; a `PHENODIST:` weight is deliberately
-not matched, since `code_weight` is not a frequency.
+`FREQUENCY_ONLY_DIRECT` is the worklist: `DIRECT` claims a step nobody
+recorded, so it should come off. **Retype to `UNKNOWN`, not to
+`INDIRECT_UNKNOWN_INTERMEDIATES`.** `CausalLinkTypeEnum` defines `UNKNOWN` as
+"Directness has not yet been determined" and `INDIRECT_UNKNOWN_INTERMEDIATES`
+as an *indirect* relationship "where at least one required intermediate
+mechanism is currently unknown". A frequency row says only that the phenotype
+occurs and how often; it bears on directness not at all. So `UNKNOWN` is the
+value it supports, and the other replaces one unsourced claim with another — an
+assertion that an intermediate step exists. Reach for
+`INDIRECT_UNKNOWN_INTERMEDIATES` only where you have separate grounds for
+thinking there is one, and say what they are.
+
+**Retyping does not supply the missing causal evidence.** The edge stays
+`FREQUENCY_ONLY` afterwards, and is still unexplained; it leaves the report only
+when it gains a citation for the step, or is removed. Retyping is the honest
+label for the gap, not the repair.
+
+The band is matched rather than the reference prefix, because an `ORPHA:` record
+also holds a definition, an inheritance row and a gene row, and quoting those is
+ordinary curation; a `PHENODIST:` weight is deliberately not matched, since
+`code_weight` is not a frequency.
 
 **Report-only.** An edge can legitimately carry a frequency row beside a
 mechanism stated and cited in the node's own `description`, so a finding is a
