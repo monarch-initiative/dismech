@@ -4657,11 +4657,23 @@ Key MorPhiC anchor genes: ISL1, EOMES, GCM1, NKX2-1. Data available under CC BY 
 
 ## Testing
 
-Tests are in `tests/test_data.py`:
-- Schema validation for all 56 disorder files
-- Required field checks
-- Evidence reference validation
-- Unique name verification
+`tests/test_data.py` sweeps every KB file for what each one must satisfy: schema
+conformance, required fields, foreign keys, unique names.
+
+**Never write a test whose outcome depends on what curated data currently says.**
+A test that asserts a named entry has (or lacks) a node, term, flag or issue, or
+that a count of records is N, fails on the next correct curation PR. That PR
+touches only `kb/`, so the failure first shows in the merge queue, where it also
+fails every batch behind it. This covers `kb/`, `stubs/`, `references_cache/`,
+`research/`, `projects/` and `ontology_changes/`.
+
+- Test the code on a small input you own: an inline dict, a file under
+  `tmp_path`, or, when a whole entry is needed, a frozen copy in
+  `tests/fixtures/kb/`.
+- Reading live data is fine for an invariant every correct file must satisfy.
+  Assert the rule, never a particular file's content or a tally.
+- An issue about one entry is regression-tested by reproducing its *shape* in a
+  fixture. `pytest.skip` when the live file is gone does not make a test safe.
 
 ## Evidence and Reference Workflow
 
@@ -5696,6 +5708,26 @@ refresh, but every file is downloaded before it fails, so the rebuild runs; its
 `Source` line then carries the release date from `en_product1.xml`, not the
 manifest's `snapshot_date`, and a warning says so. While the files match the
 pin the stamp is the manifest date, as before.
+
+**A product file the parser does not recognise stops the rebuild** (#22121).
+Orphadata's release dated 2026-12-14 renamed most elements below `Disorder`
+(`Gene/Symbol` became `Gene/Smb`, `PrevalenceList` became
+`DisorderPrevalenceAssociationList`). The parser kept running, read every
+renamed field as empty, and wrote records with no definition, phenotypes or
+epidemiology and with gene rows made of dashes. It now reads both layouts, and
+checks each file before writing anything: the root element and its `model`,
+every element below a `Disorder` against the ones the December release had,
+and that no field it reads is missing from the whole file. A failure names the
+file, what was found and what was expected, exits 1 and writes no cache file,
+through `just fetch-reference ORPHA:…` as well. That message is not about the
+entry you are curating: report it, and do not commit an `ORPHA_*.md` built some
+other way. An element Orphanet merely adds stops the rebuild too, until it is
+listed in `orphanet.py`. A change in wording passes ("Obligate (100%)" is now
+"Always present (100%)"), as does a field missing from only some disorders.
+The layouts, the checks and how the December prevalence fields become the
+`Class | Region | Type | Source` row are in
+[`docs/orphanet-xml-layout.md`](docs/orphanet-xml-layout.md). The manifest
+still pins 2026-06-23, and the committed records were built from it.
 
 `data/orphadata/*.xml` is gitignored; `data/orphadata/MANIFEST.yaml` is
 committed and pins the snapshot date + sha256 of each bulk file. To verify
