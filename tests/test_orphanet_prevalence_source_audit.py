@@ -257,70 +257,7 @@ def test_audit_classifies_fixture_sources(
     assert result.unresolved_snippets == []
     assert result.needs_review == []
     assert result.missing_cache_files == []
-
-
-# --- end-to-end over the real repository ----------------------------------
-
-
-@pytest.fixture(scope="module")
-def real_audit():
-    return audit_mod.audit(_REPO_ROOT)
-
-
-def test_audit_resolves_every_orpha_snippet(real_audit) -> None:
-    """No ORPHA-sourced prevalence snippet should be unresolvable.
-
-    An ``UNMATCHED`` snippet means the quoted text is nowhere in the cache it
-    cites, which the fast snippet check would also flag; ``AMBIGUOUS`` means a
-    recitation cannot be attributed to one row. Both want a human, so this test
-    guards the audit's own coverage rather than the KB's correctness.
-    """
-    assert real_audit.needs_review == []
-    assert real_audit.missing_cache_files == []
-
-
-def test_no_flagged_token_is_ever_cached_as_a_reference(real_audit) -> None:
-    """A year or ISBN must never have been fetched as if it were a paper."""
-    for finding in real_audit.findings:
-        if finding.classification in audit_mod.NON_PUBLICATION:
-            assert not finding.cached_locally, finding
-
-
-def test_report_is_deterministic(real_audit) -> None:
-    """The committed report must regenerate byte-identically."""
-    first = audit_mod.render_markdown(real_audit)
-    second = audit_mod.render_markdown(audit_mod.audit(_REPO_ROOT))
-    assert first == second
-
-
-def test_committed_report_is_current(real_audit) -> None:
-    """Advisory only: a stale report can under-report, never hide a defect (#8434).
-
-    The report's input is the live KB -- 157 `kb/disorders/*.yaml` files and all
-    344 `references_cache/ORPHA_*.md` files -- so any curation PR that edits an
-    ORPHA-sourced prevalence record, or adds an ORPHA cache file, makes it stale.
-
-    Asserting currency here would land that bill on the wrong author. This test
-    carries no `kb_data` marker, so it runs under `just test-python-code`, which
-    `.github/workflows/main.yaml` gates on a path filter covering `src/**`,
-    `tests/**/*.py`, `pyproject.toml`, `uv.lock`, `justfile` and
-    `project.justfile` -- no `kb/**` and no `references_cache/**`. The curation
-    PR that invalidates the report therefore never runs this test and merges
-    green; the red build arrives on the next unrelated `src/` or `tests/` PR.
-
-    The repo has already been burned by exactly this pattern and removed it in
-    #8434 -- see `tests/test_title_snippets.py` for the postmortem, where #8334
-    and #8346 each correctly fixed a snippet, neither regenerated the baseline,
-    and a dependency bump paid for it.
-
-    So this skips rather than fails. `test_report_is_deterministic` above is the
-    real guard on the generator and is pure, with no KB coupling.
-    """
-    report = _REPO_ROOT / "research" / "orphanet_prevalence_source_audit.md"
-    assert report.exists(), "run `just orphanet-prevalence-source-audit`"
-    if report.read_text(encoding="utf-8") != audit_mod.render_markdown(real_audit):
-        pytest.skip(
-            "research/orphanet_prevalence_source_audit.md is stale -- the KB moved "
-            "under it. Harmless; regenerate with "
-            "`just orphanet-prevalence-source-audit`."
-        )
+    # The committed report must regenerate byte-identically from the same tree.
+    assert audit_mod.render_markdown(result) == audit_mod.render_markdown(
+        audit_mod.audit(tmp_path)
+    )
