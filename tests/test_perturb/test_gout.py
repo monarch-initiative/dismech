@@ -13,7 +13,7 @@ import pytest
 from dismech.perturb.simulate import load_model_config
 
 CONFIG = Path("models/urate_homeostasis/config.yaml")
-GOUT = "kb/disorders/Gout.yaml"
+GOUT = str(Path(__file__).resolve().parents[1] / "fixtures" / "kb" / "disorders" / "Gout.yaml")
 
 
 def _tellurium_available():
