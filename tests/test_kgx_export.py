@@ -1841,28 +1841,48 @@ class TestPathophysiologyLayer:
         assert set(ids) <= kgx_ids
 
 
-def test_semicircular_canal_dehiscence_reproductions():
-    """The reproduction every one of #2100, #2101 and #2103 was filed against."""
-    from dismech.yaml_io import safe_load_path
+def test_differential_diagnosis_dataset_and_sequela_edges_of_one_record():
+    """The combined shape #2100, #2101 and #2103 were filed against."""
 
-    path = Path(__file__).resolve().parents[1] / "kb/disorders/Semicircular_Canal_Dehiscence_Syndrome.yaml"
-    record = safe_load_path(path)
+    def bound(name, slot, curie):
+        return {"name": name, slot: {"preferred_term": name, "term": {"id": curie, "label": name}}}
+
+    disease = "MONDO:0018484"
+    record = {
+        "name": "Canal Dehiscence",
+        "disease_term": {"term": {"id": disease, "label": "canal dehiscence"}},
+        "pathophysiology": [
+            {"name": "Bone Deficiency", "downstream": [{"target": "Third Window Effect"}]},
+            {"name": "Third Window Effect"},
+        ],
+        "phenotypes": [
+            {
+                **bound("Vertigo", "phenotype_term", "HP:0002321"),
+                "sequelae": [{"target": "Disequilibrium"}],
+            },
+            bound("Disequilibrium", "phenotype_term", "HP:0002141"),
+        ],
+        "differential_diagnoses": [
+            bound("Meniere disease", "disease_term", "MONDO:0007972"),
+            bound("otosclerosis", "disease_term", "MONDO:0005349"),
+        ],
+        "diagnosis": [
+            bound("Computed Tomography", "diagnosis_term", "NCIT:C17204"),
+            {"name": "Unbound test"},
+        ],
+        # A cohort identified only by its publication's PMID is not exported as a
+        # Dataset node: that id is already the publication other edges cite.
+        "datasets": [{"accession": "PMID:16222184", "title": "Cohort"}],
+    }
     edges = {(e.subject, e.predicate, e.object) for e in transform(record)}
-    scds = "MONDO:0018484"
-    node = "dismech:Semicircular_Canal_Dehiscence_Syndrome#{}".format
+    node = "dismech:Canal_Dehiscence#{}".format
 
-    for differential in ("MONDO:0007972", "MONDO:0006530", "MONDO:0005349", "MONDO:8000018"):
-        assert (scds, "biolink:similar_to", differential) in edges
-    for procedure in ("NCIT:C17204", "NCIT:C38036"):
-        assert (scds, "biolink:is_diagnosed_by", procedure) in edges
-    # SCDS's two `datasets:` are cohorts identified only by their publication's
-    # PMID, which is not exported as a Dataset node (it is already the id of the
-    # publication other edges cite).
-    for dataset in ("PMID:16222184", "PMID:36742050"):
-        assert (dataset, "biolink:mentions", scds) not in edges
-    assert (node("Developmental_Otic_Capsule_Bone_Deficiency"), "biolink:causes", node("Bony_Dehiscence_of_Semicircular_Canal")) in edges
-    assert (node("Bony_Dehiscence_of_Semicircular_Canal"), "biolink:causes", node("Third_Window_Effect")) in edges
-    assert ("HP:0002321", "biolink:causes", "HP:0002141") in edges  # Vertigo -> Chronic Disequilibrium
+    for differential in ("MONDO:0007972", "MONDO:0005349"):
+        assert (disease, "biolink:similar_to", differential) in edges
+    assert (disease, "biolink:is_diagnosed_by", "NCIT:C17204") in edges
+    assert ("PMID:16222184", "biolink:mentions", disease) not in edges
+    assert (node("Bone_Deficiency"), "biolink:causes", node("Third_Window_Effect")) in edges
+    assert ("HP:0002321", "biolink:causes", "HP:0002141") in edges
 
 
 class TestSubtypeRouting:

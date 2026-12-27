@@ -1167,7 +1167,7 @@ stub-obsolescence *args="":
 
 # Run all QC checks (cache contracts + validation + modules + deep-research report checks)
 [group('QC')]
-qc: validate-ontology-changes check-stubs check-skill-files check-explainers check-case-collisions check-unsuccessful-research check-reference-cache-nul-bytes check-reference-cache-welded-headings check-duplicate-keys check-block-scalar-comments check-enum-values check-hypothesis-links check-delivery-system check-model-mappings check-gene-namespaces check-entity-refs check-logical-rules check-causal-targets check-name-collisions check-shared-disease-terms compliance-connectivity check-gene-activity-grounding check-cancer-origin check-granularity check-knowledge-gap-targets check-qualifier-terms check-codelists check-coarse-phenotypes check-source-defect-claims check-snippet-boundaries check-reference-cache-frontmatter check-term-cache-integrity check-cache-order check-not4curation check-folded-hyphens check-folded-yaml check-snippet-length check-title-snippets check-reference-titles check-reference-titles-present check-snippet-grading check-retired-support-prose check-empty-snippets check-table-sign-cells check-environmental-evidence validate-all validate-modules validate-module-collections validate-groupings validate-synthesis-all validate-phenotype-distributions validate-hypothesis-assessment-all validate-hypothesis-reconciliation-all qc-deep-research
+qc: validate-ontology-changes check-stubs check-skill-files check-explainers check-case-collisions check-unsuccessful-research check-reference-cache-nul-bytes check-reference-cache-welded-headings check-duplicate-keys check-block-scalar-comments check-enum-values check-hypothesis-links check-delivery-system check-treatment-effects check-model-mappings check-model-alleles check-gene-namespaces check-entity-refs check-logical-rules check-causal-targets check-causal-edge-evidence check-name-collisions check-shared-disease-terms compliance-connectivity check-gene-activity-grounding check-cancer-origin check-granularity check-knowledge-gap-targets check-qualifier-terms check-codelists check-coarse-phenotypes check-source-defect-claims check-snippet-boundaries check-reference-cache-frontmatter check-term-cache-integrity check-cache-order check-not4curation check-folded-hyphens check-folded-yaml check-snippet-length check-title-snippets check-reference-titles check-reference-titles-present check-snippet-grading check-retired-support-prose check-empty-snippets check-table-sign-cells check-environmental-evidence validate-all validate-modules validate-module-collections validate-groupings validate-synthesis-all validate-phenotype-distributions validate-hypothesis-assessment-all validate-hypothesis-reconciliation-all qc-deep-research
     @echo "All QC checks passed!"
 
 # Deep research QC: provider coverage + citation/reference coverage
@@ -1245,6 +1245,29 @@ assay-inventory *args="":
 [group('QC')]
 model-inventory *args="":
     uv run python scripts/model_inventory.py {{args}}
+
+# Entries citing MODEL_ORGANISM evidence that no model record accounts for: the
+# animal is in the entry only inside a snippet, so no mechanism node knows it
+# exists. The worklist for dismech#22095, which counted 1,227 such entries.
+# A count here is NOT a defect count: a cited animal paper may be a model of the
+# disease (promote it to `animal_models` with a link), animal work that is not a
+# model of this disease (leave it as evidence), or evidence whose grading is
+# itself wrong (regrade it, add no model). Nothing in the report decides which,
+# so it is report-only and exits 0, for the reason
+# `just list-disconnected-phenotypes` is -- a model record added to clear a
+# report is worse than none. A reference a model record already cites is not in
+# the worklist. Species comes from the cited paper's animal MeSH descriptors,
+# since an evidence item cannot say which organism produced it (dismech#13120);
+# an uncached or unindexed reference carries no species signal rather than none.
+# `--sample N` draws the reproducible hand-read worklist, spread across file
+# kind and reference-count band. --format summary/list/tsv/sample, --seed,
+# --all-references, --out.
+#   just animal-evidence-without-model
+#   just animal-evidence-without-model --sample 20
+#   just animal-evidence-without-model kb/disorders/Netherton_Syndrome.yaml --format list
+[group('QC')]
+animal-evidence-without-model *args="":
+    uv run python scripts/animal_evidence_without_model.py {{args}}
 
 # Filter `computational_models` for quantitative medicine (QM) candidates: one
 # step per part of FDA's definition (mechanistic, rerunnable, outputs mapped to
@@ -1829,9 +1852,27 @@ check-enum-values *files:
 check-delivery-system *args:
     uv run python scripts/check_delivery_system.py {{args}}
 
+# A target_mechanisms link whose prose or evidence denies its typed
+# treatment_effect draws an arrow the entry itself rejects (#10048, #10151). Gates
+# on one class: NO_EFFECT or EXACERBATES with no evidence on the link. The rest are
+# leads for a curator and never fail.
+#
+#   just check-treatment-effects kb/disorders/Asthma.yaml
+#
+# Check that treatment effects agree with their link's prose and evidence
+[group('QC')]
+check-treatment-effects *files:
+    uv run python scripts/check_treatment_effects.py "$@"
+
+# Every treatment-effect finding, including the reported classes (triage view)
+[group('QC')]
+list-treatment-effects *files:
+    uv run python scripts/check_treatment_effects.py --format list "$@"
+
+
 # Check the gene namespace of every model and dataset gene, and that its
 # identifier is real. Non-human genes (Alliance MODs: MGI, RGD, ZFIN, Xenbase,
-# FB, WB, SGD; then NCBIGene, UniProtKB) are admitted only on the genes of
+# FB, WB, SGD, and PomBase; then NCBIGene, UniProtKB) are admitted only on the genes of
 # animal_models, experimental_models and datasets; a model organism's gene must
 # use its MOD; a MOD or NCBIGene binding must be cached in cache/<prefix>/terms.csv
 # with the official symbol as its label. Offline, whole-KB. `--format list` also
@@ -1844,7 +1885,7 @@ check-gene-namespaces *args:
     uv run python scripts/check_gene_namespaces.py {{args}}
 
 # Like check-gene-namespaces, but first resolves every uncached MOD identifier
-# through the Alliance API and every uncached NCBIGene one through NCBI
+# through the Alliance API (PomBase's through its own gene-name file) and every uncached NCBIGene one through NCBI
 # E-utilities, writing their cache rows, and checks every UniProtKB accession's
 # species with UniProt. Rejects retired records, human genes (which are hgnc:),
 # and NCBIGene/UniProtKB records for a species that has a MOD. Run it after
@@ -1870,6 +1911,21 @@ check-model-mappings *files:
 [group('QC')]
 check-model-mappings-online *files:
     uv run python scripts/check_model_mappings.py --resolve "$@"
+
+# Check every animal model's `allele_terms` and `repository_stocks`: each allele
+# term must be an allele record (not a gene or genotype sharing its ID space)
+# with the normalized label, and each stock must carry one of the model's
+# alleles per IMSR. Offline; in `just qc`. New records fail as UNCACHED until
+# `just check-model-alleles-online` has fetched them -- commit the cache rows.
+[group('QC')]
+check-model-alleles *files:
+    uv run python scripts/check_model_alleles.py "$@"
+
+# Fetch uncached allele records (Monarch KG) and repository stocks (IMSR) into
+# cache/mod_models/, then run the same check. Needs network.
+[group('QC')]
+check-model-alleles-online *files:
+    uv run python scripts/check_model_alleles.py --resolve "$@"
 
 # Resolve every `<kind>#<name>` entity reference in kb/ (#9473). The same rules
 # run in `check_entity_ref_foreign_keys`, but that test is selected by the
@@ -1918,6 +1974,31 @@ check-causal-targets *files:
 [group('QC')]
 list-causal-targets *files:
     uv run python scripts/check_causal_targets.py --report "$@"
+
+# Every `pathophysiology[].downstream[]` entry (a CausalEdge) must carry at
+# least one edge-level `evidence` item (dismech#21833): a corpus scan found
+# 49.8% of 80,575 downstream edges cited nothing, across 3,246 entries. Not a
+# schema constraint -- `linkml-validate` has no notion of a grandfathered
+# record, and the backlog is too large to turn into a hard failure overnight.
+# Ungated, whole-KB and offline, same shape as check-causal-targets right
+# above: the pre-existing backlog is grandfathered in
+# tests/causal_edge_evidence_baseline.txt (shrink-only); a new edge, or a new
+# disorder file, gets no grandfathering at all.
+[group('QC')]
+check-causal-edge-evidence *files:
+    uv run python scripts/check_causal_edge_evidence.py "$@"
+
+# Full census of downstream edges with no edge-level evidence, exit 0.
+[group('QC')]
+list-causal-edge-evidence *files:
+    uv run python scripts/check_causal_edge_evidence.py --report "$@"
+
+# Regenerate the grandfathered no-evidence-edge baseline. Only ever to REMOVE
+# rows as the backlog is burned down -- never to admit a newly introduced
+# uncited edge.
+[group('QC')]
+update-causal-edge-evidence-baseline:
+    uv run python scripts/check_causal_edge_evidence.py --update-baseline
 
 # Rows sharing a pathograph node name collapse into ONE node, silently: the
 # graph keys nodes on `name` and the last row wins (#15443). Gates only the
@@ -4505,6 +4586,17 @@ cohd-signal *args="":
 [group('Research')]
 cohd-add-signal file *args="":
     uv run python scripts/cohd_add_signal_to_comorbidity.py {{file}} {{args}}
+
+# ============== MMRRC mouse lines ==============
+
+# Fetch MMRRC holdings (via IMSR) and MGI's mouse->HGNC report into data/mmrrc/ (gitignored).
+mmrrc-fetch *ARGS:
+    uv run python scripts/mmrrc_fetch.py {{ARGS}}
+
+# A lead generator, not curation; see the script docstring.
+# Join MMRRC holdings to dismech entries: BIND / ADD / CURATE buckets per line.
+mmrrc-join *ARGS:
+    uv run python scripts/mmrrc_join.py {{ARGS}}
 
 # ============== Structured-database reference sources ==============
 #

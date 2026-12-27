@@ -13,6 +13,7 @@ inline scripts and the modules they load reach for nothing outside it. The
 agent job's own checkout is the working tree it edits, so it must stay full.
 """
 
+import json
 import re
 from pathlib import Path
 
@@ -68,6 +69,8 @@ def test_mention_check_keeps_its_trusted_ref_and_no_credentials():
 
 def test_agent_job_checkout_stays_full():
     for step in _checkout_steps(_job("dragon-ai.yml", "respond-to-mention")):
+        if "path" in step.get("with", {}):
+            continue  # beside the working tree, not the tree itself
         assert "sparse-checkout" not in step.get("with", {}), (
             "the agent edits the working tree, so its checkout must be complete"
         )
@@ -160,9 +163,16 @@ def test_agent_job_still_depends_on_the_mention_check():
 
 def test_guard_skips_only_logins_the_trust_gate_already_trusts():
     condition = _job("untrusted-comment-guard.yml", "guard-comment")["if"]
-    assert condition == "${{ !endsWith(github.event.comment.user.login, '[bot]') }}"
+    assert "!endsWith(github.event.comment.user.login, '[bot]') &&" in condition
     assert "author_association" not in condition
 
     # The skip is only safe while the gate trusts every `[bot]` login.
     gate = TRUST_GATE.read_text(encoding="utf-8")
     assert 'normalized.endsWith("[bot]")' in gate
+
+    # Every login skipped by name must be one the gate trusts by name.
+    skipped = set(json.loads(re.search(r"fromJSON\('(\[.*?\])'\)", condition)[1]))
+    controllers = json.loads((ROOT / ".github/ai-controllers.json").read_text())
+    bots = re.search(r"DEFAULT_BOT_LOGINS = new Set\((\[.*?\])\)", gate, re.DOTALL)[1]
+    assert skipped
+    assert skipped <= set(controllers) | set(re.findall(r'"([^"]+)"', bots))
