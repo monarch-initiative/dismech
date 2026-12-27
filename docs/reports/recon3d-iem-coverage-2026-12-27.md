@@ -9,7 +9,8 @@ causal gene for **415** of them, and **162** can be scored today: they have a ca
 gene in the model and a biomarker, with a direction, that matches a model metabolite
 and is tied to that gene. A pilot on five well-understood diseases reproduced
 **11 of 21** recorded biomarkers with one published procedure and **6 of 21** with
-another. Nine of the first procedure's ten failures were traced, all to the model or
+another. Five of the 11 are weak support, because the same procedure also raises those
+biomarkers when an unrelated gene is removed. Nine of the first procedure's ten failures were traced, all to the model or
 the procedure and none to a dismech entry; the tenth, ammonia in MCAD deficiency,
 was not looked into.
 
@@ -28,8 +29,8 @@ was not looked into.
 
 A gene counts as causal when its `relationship_type` is `CAUSATIVE` or absent. The
 biomarker counts take `biochemical` rows and phenotypes that HPO defines as a raised
-or lowered chemical. The exported gold standard holds the 1,051 gene-biomarker rows
-that match a metabolite, over 146 metabolites; 435 of them have a gene in the model
+or lowered chemical. The exported gold standard holds the 1,048 gene-biomarker rows
+that match a metabolite, over 144 metabolites; 435 of them have a gene in the model
 and a settled gene.
 
 ### What limits it
@@ -53,7 +54,7 @@ treated alike:
 | Entries | Recon3D | Human-GEM 2.2.0 |
 |---|---:|---:|
 | with a causal gene in the model | 415 | 505 |
-| with a biomarker matching a metabolite | 270 | 266 |
+| with a biomarker matching a metabolite | 270 | 265 |
 | scorable, biomarker tied to the gene | 149 | 170 |
 
 ## Pilot
@@ -92,9 +93,19 @@ change predicted; ✗ the opposite direction.
 | Interval | 6 | 14 | 1 | 0 of 74 |
 
 The last column is the control: each gene read against the biomarkers of the other
-four diseases. The secretion procedure called nine of those 74, all raised, so its
-agreements are not a default answer, though a raised call from it is weaker support
-than a lowered one. The three maple syrup urine disease genes gave the same results
+four diseases. The secretion procedure called nine of those 74, all raised:
+
+| Gene removed | Other diseases' biomarkers called raised |
+|---|---|
+| OTC | galactose, galactose-1-phosphate, galactitol, glucose |
+| ACADM | galactose, galactose-1-phosphate, galactitol |
+| GALT | orotic acid, uracil |
+
+These fall on biomarkers counted as successes above. All three galactosemia agreements,
+and two of the five for OTC deficiency, are also predicted for a gene that does not
+cause the disease: 5 of the 11. The other six, in phenylketonuria and OTC deficiency
+(ammonia, glutamine, citrulline), were called for their own gene only. The interval
+procedure's six agreements have no such overlap. The three maple syrup urine disease genes gave the same results
 and are counted once. Five diseases chosen because they are well understood say
 nothing about accuracy across the other entries.
 

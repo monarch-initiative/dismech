@@ -28,6 +28,7 @@ HP = {
         "chebi_id": "CHEBI:17295",
         "chebi_label": "L-phenylalanine",
         "direction": "INCREASED",
+        "specimen": "blood",
     }
 }
 HGNC = {"hgnc:1": {"entrez_id": "1"}, "hgnc:2": {"entrez_id": "2"}}
@@ -106,6 +107,23 @@ def test_a_subtype_says_which_gene_owns_a_biomarker(slot: dict):
         ("Alanine", "G1", "UNRESOLVED"),
         ("Alanine", "G2", "UNRESOLVED"),
     }
+
+
+def test_opposing_rows_are_told_apart_by_specimen_and_ratios_are_not_mapped():
+    found = rows(
+        entry(
+            biochemical=[
+                marker("Plasma tyrosine", "Decreased"),
+                marker("Urinary tyrosine", "Increased"),
+                marker("Tyrosine ratio", "Increased"),
+            ]
+        )
+    )
+    assert [(r.direction, r.specimen, r.model_metabolite) for r in found] == [
+        ("DECREASED", "blood", "tyr__L"),
+        ("INCREASED", "urine", "tyr__L"),
+        ("INCREASED", "", ""),
+    ]
 
 
 def test_modifier_and_disputed_genes_are_not_causal():
@@ -317,6 +335,22 @@ def test_config_readouts_carry_only_known_keys():
             for readout in scenario["readouts"]:
                 assert set(readout) <= known, f"{name}: {readout}"
                 assert ("metabolite" in readout) != ("not_modelled" in readout)
+
+
+def test_residual_activity_cannot_be_dodged_by_opposing_reactions():
+    """A second reversible A <-> B reaction must not feed the first one."""
+    cobra = pytest.importorskip("cobra")
+    from dismech.fba import biomarkers as bm
+
+    model = bm.toy_model()
+    twin = cobra.Reaction("AB2", lower_bound=-1000, upper_bound=1000)
+    twin.add_metabolites({model.metabolites.A_c: -2, model.metabolites.B_c: 1})
+    model.add_reactions([twin])
+    bm.apply_diet(model, {"A": 10})
+    call = bm.predict_secretion(model, ["AB", "AB2"], ["EX_B_e"], residual=0.1)[
+        "EX_B_e"
+    ]
+    assert call.disease[0] <= 0.1 * call.healthy[0] + 0.5
 
 
 def test_committed_predictions_match_their_inputs():

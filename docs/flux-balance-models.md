@@ -56,7 +56,7 @@ scenarios:
 **Gene effect.** `knockout` evaluates each reaction's gene rule with every
 transcript of the gene removed, so a reaction with a surviving isozyme keeps
 running. `reduced_flux` leaves a fraction of the healthy maximum, for partial
-deficiency.
+deficiency; the limit applies to each reaction and to their total.
 
 **Diet.** A diet lists what may be taken up. Every other inflow is closed,
 including Recon3D's own sinks, which would otherwise supply amino acids from
@@ -114,8 +114,8 @@ unchanged. The coverage and gold-standard commands need no solver.
 
 The predictions carry the sha256 of the config and of the model file. A test fails
 when either has changed and the predictions have not been regenerated. `fba-check`
-reads the live KB and is run by hand, so a renamed node does not fail an unrelated
-curation PR.
+reads the live KB and runs in the nightly sweep, so a renamed node is noticed without
+failing an unrelated curation PR.
 
 **The model file.** BiGG publishes Recon3D as SBML and as COBRA JSON with the same
 reactions, bounds and gene sets. The JSON is pinned because it loads in seconds and
@@ -134,8 +134,18 @@ Biomarkers come from two sections. A `biochemical` row gives its own direction i
 `presence`. A phenotype gives it through HPO's logical definition, which names the
 chemical and whether it is raised or lowered; those definitions are cached in
 `cache/metabolite_biomarkers/`. A metabolite is matched by ChEBI identifier or by
-exact name, never by similarity. A term that fits two metabolites, such as *lactate*
+exact name, never by similarity. Where a term's label exactly names a different
+metabolite from the one its identifier finds, the name is used: Recon3D annotates
+creatine with the ChEBI identifier of creatinine. A ratio is not matched to its
+numerator. A term that fits two metabolites, such as *lactate*
 without D or L, stays unmatched.
+
+`specimen` is taken from the HPO definition, or from the row's name, and is blank when
+neither says. One gene can have opposing rows for one metabolite: carnitine is low in
+blood and high in urine in primary carnitine deficiency, and other pairs describe
+different patients or disease states. A scorer should compare a prediction with one
+specimen, and leave out any gene, disease and metabolite whose rows still disagree. The
+single-cell model has one exchange per metabolite, so it cannot satisfy both.
 
 `gene_attribution` says how a biomarker was tied to a gene. In an entry with several
 causal genes it is certain only when the row's `subtype` names one of them.

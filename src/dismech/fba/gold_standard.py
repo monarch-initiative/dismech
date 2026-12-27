@@ -50,6 +50,15 @@ _SPECIMEN = re.compile(
 )
 
 
+_RATIO = re.compile(r"\bratio\b", re.IGNORECASE)
+_SPECIMENS = {
+    "blood": re.compile(
+        r"\b(blood|plasma|serum|erythrocyte|circulating)\b", re.IGNORECASE
+    ),
+    "urine": re.compile(r"\b(urine|urinary)\b", re.IGNORECASE),
+    "cerebrospinal fluid": re.compile(r"\b(csf|cerebrospinal)\b", re.IGNORECASE),
+}
+
 _MONDO_ID = re.compile(r"MONDO:\d{7}")
 
 
@@ -66,6 +75,7 @@ class GoldRow:
     biomarker: str
     biomarker_term: str
     direction: str
+    specimen: str
     model_metabolite: str
     has_exchange: bool
     mapping_basis: str
@@ -90,6 +100,17 @@ def direction_of(presence: object) -> str | None:
     return "INCREASED" if up else "DECREASED"
 
 
+def specimen_of(name: str) -> str:
+    """Where a ``biochemical`` row was measured, when its name says so.
+
+    >>> specimen_of("Urinary carnitine"), specimen_of("Free carnitine")
+    ('urine', '')
+    >>> specimen_of("Blood and urine glycerol")
+    'blood|urine'
+    """
+    return "|".join(site for site, words in _SPECIMENS.items() if words.search(name))
+
+
 def term_of(descriptor: dict | None) -> dict:
     """The bound term of a descriptor, or an empty dict."""
     return (descriptor or {}).get("term") or {}
@@ -108,8 +129,19 @@ def map_biomarker(
     ('', '')
     >>> map_biomarker(index, {}, ["Plasma citrulline"])
     ('citr__L', 'NAME')
+
+    Recon3D gives creatine the ChEBI identifier of creatinine. Where a term's label
+    is the exact name of a different metabolite, the name is believed.
+
+    >>> index = ModelIndex(metabolites_by_chebi={"CHEBI:16737": {"creat"}},
+    ...                    metabolites_by_name={"creatinine": {"crtn"}})
+    >>> map_biomarker(index, {"id": "CHEBI:16737", "label": "creatinine"}, [])
+    ('crtn', 'NAME')
     """
     hits = index.metabolites_by_chebi.get(term.get("id", ""), set())
+    named = index.map_by_name(term.get("label", "")) if hits else set()
+    if len(named) == 1 and not named & hits:
+        return next(iter(named)), "NAME"
     if hits:
         return (next(iter(hits)), "CHEBI") if len(hits) == 1 else ("", "")
     for name in names:
@@ -169,13 +201,13 @@ def biomarkers(entry: dict, hp: dict[str, dict[str, str]]) -> Iterator[dict[str,
             names = [term.get("label", ""),
                      (row.get("biomarker_term") or {}).get("preferred_term", ""), row["name"]]  # fmt: skip
             yield {"section": "biochemical", "row": row, "term": term, "names": names,
-                   "direction": direction}  # fmt: skip
+                   "direction": direction, "specimen": specimen_of(row["name"])}  # fmt: skip
     for row in entry.get("phenotypes") or []:
         definition = hp.get(term_of(row.get("phenotype_term")).get("id", ""))
         if definition:
             term = {"id": definition["chebi_id"], "label": definition["chebi_label"]}
             yield {"section": "phenotypes", "row": row, "term": term, "names": [term["label"]],
-                   "direction": definition["direction"]}  # fmt: skip
+                   "direction": definition["direction"], "specimen": definition["specimen"]}  # fmt: skip
 
 
 def gold_rows(
@@ -203,7 +235,13 @@ def gold_rows(
             attribution = "SUBTYPE"
         else:
             owners, attribution = set(genes), "UNRESOLVED"
-        metabolite, basis = map_biomarker(index, marker["term"], marker["names"])
+        # A ratio is not a statement about its numerator.
+        is_ratio = _RATIO.search(marker["row"]["name"])
+        metabolite, basis = (
+            ("", "")
+            if is_ratio
+            else map_biomarker(index, marker["term"], marker["names"])
+        )
         for gene in sorted(owners):
             entrez = entrez_id(gene, genes[gene], index, hgnc)
             evidence = {e["reference"] for e in marker["row"].get("evidence") or []}
@@ -218,6 +256,7 @@ def gold_rows(
                     biomarker=marker["row"]["name"],
                     biomarker_term=marker["term"].get("id", ""),
                     direction=marker["direction"],
+                    specimen=marker["specimen"],
                     model_metabolite=metabolite,
                     has_exchange=metabolite in index.exchanged,
                     mapping_basis=basis,

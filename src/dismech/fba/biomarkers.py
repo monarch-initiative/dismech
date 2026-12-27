@@ -218,6 +218,14 @@ def predict_secretion(
         healthy = {r: _maximum(model, [r]) for r in readouts}
     with model:
         if residual:
+            # Each reaction is limited as well as the total: two reversible reactions
+            # running against each other would otherwise cancel out in the sum.
+            ranges = _intervals(model, reactions)
+            for rid, (low, high) in ranges.items():
+                model.reactions.get_by_id(rid).bounds = (
+                    min(0.0, residual * low),
+                    max(0.0, residual * high),
+                )
             _hold_total(model, reactions, -residual * capacity, residual * capacity)
         else:
             for rid in reactions:

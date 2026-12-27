@@ -16,7 +16,6 @@ carry fixed names, so nothing that consumes a model has to know its id twice.
 | `run.py` | that model's runner; `--check` fails when `results.json` is stale, `--print` summarises |
 | `results.json` | the runner's committed, deterministic output |
 | `run.js` | optional browser port of `run.py`, inlined into the model's page so a reader can run it there. It must reproduce `results.json` exactly; a per-model parity test holds it to that (`tests/test_neuronal_migration_abm_js.py` for the agent-based model) |
-
 | `fba.yaml` | a **constraint-based** model shared by many disorders: gene knockouts, diets and biomarker readouts, each citing its KB record. The genome-scale model itself is downloaded (`data/<model>/MANIFEST.yaml`), never committed |
 
 A folder holds exactly one of `config.yaml`, `spec.yaml` or `fba.yaml`.
