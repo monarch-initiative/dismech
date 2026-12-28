@@ -1,0 +1,268 @@
+schema_version: "1.0"
+provider: openscientist
+assessor: claude-code
+source_report: ../openscientist.md
+hypothesis_id: developmental_depolarizing_gaba
+assessed_at: "2026-11-28T22:50:00Z"
+overall_verdict: WEAKLY_SUPPORTED_UNRESOLVED
+summary: >-
+  The report asks whether seizures in GABA aminotransaminase deficiency are
+  caused by GABA acting as an excitatory transmitter on immature neurons. Its
+  answer is that the idea is weakly supported: the developmental window is
+  real and ABAT is expressed throughout it, but the central step, that GABA
+  depolarizes neurons in an ABAT-deficient brain, has never been measured in
+  any system.
+
+  The report goes further than the disease entry did. It argues that a
+  different account, raised ambient GABA causing tonic inhibition followed by
+  down-regulation of GABA-A receptors, is better supported, because it has
+  direct human and animal evidence in the neighbouring disorder succinic
+  semialdehyde dehydrogenase deficiency and it explains the inhibitory
+  features that dominate this disease. The entry had called depolarizing GABA
+  the leading explanation; that wording was softened in the same change that
+  added this assessment, and the hypothesis keeps its ALTERNATIVE status.
+
+  The expression analyses use the BrainSpan developmental atlas. They are bulk
+  tissue transcript data from unaffected donors, so they can show that the
+  preconditions hold but cannot test the mechanism, and the report says this.
+  Its most useful practical finding is that a mouse Abat null line exists in
+  IMPC and dies before weaning with no electrophysiology recorded; the same
+  finding came from the sibling report and was confirmed by an independent
+  query in the companion gene review.
+
+  This bundle is better than most: it includes the analysis code, an
+  environment file, checksums for the external input, and a replay log for the
+  genome-wide analysis. It still fails the repository's analysis-run gate
+  because the manifest is not in the canonical shape, and nothing was replayed
+  during this assessment, so analyses are recorded as PARTIAL.
+artifact_root: ../openscientist_artifacts
+data_sources:
+  - data_source_id: brainspan-rnaseq
+    source_type: API
+    name: BrainSpan Atlas of the Developing Human Brain, RNA-Seq gene-level RPKM
+    uri: https://www.brainspan.org/api/v2/well_known_file_download/267666525
+    version: RNA-Seq Gencode v10 summarized to genes; well_known_file 267666525
+    retrieved_at: "2026-11-28T00:00:00Z"
+    access_status: ACCESSED
+    query: full matrix, 52,376 genes by 524 samples; prenatal subset of 231 samples
+    organism: Homo sapiens
+    source_artifacts:
+      - ../openscientist_artifacts/inputs/external_inputs.yaml
+      - ../openscientist_artifacts/tables/brainspan_neocortex_by_age.csv
+      - ../openscientist_artifacts/tables/brainspan_regional_summary.csv
+    notes: >-
+      The raw download is not committed; its URI and checksums are. Relevant to
+      the developmental window, with two limits the report states: the donors
+      are unaffected, and bulk transcript level is a poor proxy for the
+      chloride reversal potential the hypothesis turns on. It was a declared
+      fallback after the intended Expression Atlas dataset failed to resolve.
+  - data_source_id: impc-abat
+    source_type: API
+    name: IMPC genotype-phenotype and statistical-result records for mouse Abat
+    uri: https://www.ebi.ac.uk/mi/impc/solr/genotype-phenotype/select
+    version: live
+    retrieved_at: "2026-11-28T00:00:00Z"
+    access_status: ACCESSED
+    query: 'marker_symbol:"Abat", with procedure faceting and control genes'
+    organism: Mus musculus
+    source_artifacts:
+      - ../openscientist_artifacts/logs/model_organism_query_log.json
+    notes: >-
+      The query log is committed. The preweaning lethality call was also
+      obtained independently by the companion ABAT gene review. The report
+      records that an earlier literature-only search had wrongly concluded no
+      model existed, and keeps that failed attempt visible.
+  - data_source_id: ncbi-and-trials
+    source_type: API
+    name: ClinVar, MedGen and ClinicalTrials.gov queries
+    uri: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/
+    version: live
+    retrieved_at: "2026-11-28T00:00:00Z"
+    access_status: ACCESSED
+    query: 'ABAT[gene]; "GABA transaminase deficiency"; trial searches with a positive control'
+    organism: Homo sapiens
+    source_artifacts:
+      - ../openscientist_artifacts/logs/db_query_log.json
+    notes: >-
+      Orientation only. The ClinVar total of 926 ABAT records matches an
+      independent query made while curating the entry. No registered trial was
+      found for this disease.
+  - data_source_id: pubmed-search
+    source_type: DATABASE
+    name: PubMed literature retrieval
+    uri: https://pubmed.ncbi.nlm.nih.gov/
+    retrieved_at: "2026-11-28T00:00:00Z"
+    access_status: UNVERIFIABLE
+    query: about 30 queries on ABAT deficiency, vigabatrin imaging, bumetanide, receptor down-regulation and the chloride switch
+    notes: >-
+      Recorded as UNVERIFIABLE because the individual queries and result lists
+      are not separately committed. The papers the report leans on for the
+      competing model (for example PMID:19172412 and PMID:33557678) concern
+      succinic semialdehyde dehydrogenase deficiency, not this disease, and
+      were not checked against their source text during this assessment.
+  - data_source_id: emtab-6814
+    source_type: PUBLIC_DATASET
+    name: Expression Atlas developmental dataset E-MTAB-6814
+    identifier: "arrayexpress:E-MTAB-6814"
+    retrieved_at: "2026-11-28T00:00:00Z"
+    access_status: UNVERIFIABLE
+    notes: Not accessed; the request returned HTTP 404 and the analysis moved to BrainSpan, as the report declares.
+analyses:
+  - analysis_id: developmental-trajectories
+    method: >-
+      Group BrainSpan samples by region and age, and compare prenatal with
+      postnatal expression of ABAT and chloride-transporter and receptor genes
+      (Mann-Whitney, Spearman against age).
+    input_data_source_ids:
+      - brainspan-rnaseq
+    status: PARTIAL
+    auditability: PARTIALLY_AUDITABLE
+    code_artifacts:
+      - ../openscientist_artifacts/code/04_developmental_trajectories.py
+    environment_artifact: ../openscientist_artifacts/env/environment.txt
+    output_artifacts:
+      - ../openscientist_artifacts/tables/brainspan_neocortex_by_age.csv
+      - ../openscientist_artifacts/tables/brainspan_regional_summary.csv
+    status_reason: >-
+      Code, environment and outputs are committed, but this analysis was not
+      replayed by the provider or during assessment, and the bundle fails the
+      analysis-run gate on manifest shape.
+    limitations: Bulk tissue from unaffected donors; several regions per donor are treated as independent samples.
+  - analysis_id: spatial-coupling-test
+    method: >-
+      Age-adjusted partial Spearman correlation, across 231 prenatal samples,
+      between ABAT expression (and a GABA-load proxy) and the NKCC1 to KCC2
+      ratio.
+    input_data_source_ids:
+      - brainspan-rnaseq
+    status: PARTIAL
+    auditability: PARTIALLY_AUDITABLE
+    code_artifacts:
+      - ../openscientist_artifacts/code/06_spatial_prediction_test.py
+    output_artifacts:
+      - ../openscientist_artifacts/tables/prenatal_regional_mismatch.csv
+    status_reason: Code and output committed; not replayed.
+    limitations: >-
+      A null correlation between transcripts in healthy tissue does not test
+      whether GABA is depolarizing in a deficient brain; the regional version
+      has six data points.
+  - analysis_id: genomewide-coexpression
+    method: >-
+      Age-adjusted rank correlation of ABAT against 19,520 expressed genes with
+      an empirical null, and rank enrichment of marker panels.
+    input_data_source_ids:
+      - brainspan-rnaseq
+    status: PARTIAL
+    auditability: PARTIALLY_AUDITABLE
+    code_artifacts:
+      - ../openscientist_artifacts/code/08_genomewide_coexpression.py
+    environment_artifact: ../openscientist_artifacts/env/environment.txt
+    output_artifacts:
+      - ../openscientist_artifacts/tables/abat_genomewide_coexpr_top200.csv
+      - ../openscientist_artifacts/tables/abat_genomewide_rho_null_summary.csv
+      - ../openscientist_artifacts/tables/abat_panel_rank_enrichment.csv
+      - ../openscientist_artifacts/logs/replay_verification.txt
+    status_reason: >-
+      The provider re-executed this analysis and committed a passing replay
+      log. It was not replayed independently here, so it stays PARTIAL.
+    limitations: Bulk co-expression cannot assign ABAT to a cell type.
+  - analysis_id: impc-model-query
+    method: Query IMPC for Abat alleles, phenotype calls and the list of procedures run, with control genes.
+    input_data_source_ids:
+      - impc-abat
+    status: PARTIAL
+    auditability: PARTIALLY_AUDITABLE
+    code_artifacts:
+      - ../openscientist_artifacts/code/09_impc_model_organism_queries.py
+    output_artifacts:
+      - ../openscientist_artifacts/logs/model_organism_query_log.json
+    status_reason: Live queries, logged; the central result agrees with an independent query in the companion gene review.
+claims:
+  - claim_id: central-step-unmeasured
+    statement: >-
+      That GABA-A receptor activation is depolarizing in ABAT-deficient neurons
+      has not been measured in any species or preparation.
+    disposition: RETAINED
+    report_quote: >-
+      has never been measured in any species, in any preparation, at any age
+    rationale: >-
+      Agrees with the literature read during curation: the only support in the
+      entry is an interpretive sentence in one case report (PMID:20052547). The
+      entry marks the corresponding node HYPOTHETICAL.
+    citations:
+      - PMID:20052547
+  - claim_id: no-expression-coupling
+    statement: Across prenatal human brain samples ABAT expression is not coupled to chloride-transporter immaturity.
+    disposition: QUALIFIED
+    report_quote: >-
+      there is no coupling between ABAT expression and the NKCC1/KCC2 immaturity index
+    rationale: >-
+      The result is as reported in the committed table, but it is a weak test.
+      The hypothesis does not predict that ABAT transcript should track
+      transporter transcript in healthy tissue, so a null here neither
+      supports nor damages it much.
+    analysis_ids:
+      - spatial-coupling-test
+  - claim_id: abat-in-clearance-module
+    statement: ABAT is co-expressed with GABA clearance genes and not with excitatory neuronal markers.
+    disposition: QUALIFIED
+    report_quote: >-
+      places ABAT in the GABA clearance module
+    rationale: >-
+      Consistent with the known role of the enzyme and with the astrocyte and
+      GABAergic-neuron cell types bound in the entry, but bulk co-expression
+      cannot place a gene in a cell type, as the report notes.
+    analysis_ids:
+      - genomewide-coexpression
+  - claim_id: seizures-track-enzyme-dose
+    statement: Seizure status follows residual enzyme activity and not the developmental window.
+    disposition: QUALIFIED
+    report_quote: >-
+      seizure status tracks enzyme dose and not the developmental window
+    rationale: >-
+      This rests on one patient without seizures at 18 months (PMID:27903293).
+      That patient's variants were as impaired as severe-patient variants in
+      the same paper's cell assay, and seizures in this disease can begin
+      later, so a dose relationship is suggested, not shown. The entry records
+      the same patient as evidence that seizures are not obligate, and goes no
+      further.
+    citations:
+      - PMID:27903293
+  - claim_id: tonic-inhibition-better-supported
+    statement: >-
+      Tonic inhibition with receptor down-regulation is better supported than
+      depolarizing GABA as the account of this disease.
+    disposition: NEEDS_VERIFICATION
+    report_quote: >-
+      carries direct human in vivo neurophysiology in the sibling disorder SSADH deficiency
+    rationale: >-
+      Plausible, and it fits the inhibitory features and the partial response
+      to flumazenil. The direct evidence is from a different disease, and those
+      papers were not read during this assessment. The entry already lists
+      receptor down-regulation as a competing explanation; promoting it to its
+      own hypothesis group needs those sources fetched and quoted.
+    citations:
+      - PMID:19172412
+      - PMID:33557678
+  - claim_id: nkcc1-blockade-failed
+    statement: A trial of NKCC1 blockade in neonatal seizures failed, which weakens the depolarizing-GABA framework in general.
+    disposition: NEEDS_VERIFICATION
+    report_quote: >-
+      failed in the NEMO trial (NCT01434225)
+    rationale: >-
+      Relevant background, but about neonatal seizures of other causes, and
+      not checked against the trial record here. It does not bear directly on
+      ABAT deficiency.
+  - claim_id: abat-null-mouse-exists
+    statement: An Abat null mouse line exists in IMPC, is lethal before weaning, and has had no electrophysiology recorded.
+    disposition: QUALIFIED
+    report_quote: >-
+      found that an Abat-null mouse exists
+    rationale: >-
+      Supported by the committed query log and by an independent query in the
+      companion gene review. It identifies the experiment that would test the
+      hypothesis. Qualified only because the provider analysis is partly
+      auditable; adding the line to the entry as an animal model needs a
+      citable IMPC or MGI reference.
+    analysis_ids:
+      - impc-model-query
