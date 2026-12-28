@@ -129,6 +129,18 @@ def survey_command(workers: int = WORKERS) -> None:
         typer.echo(f"  model gaps: {figures['model_gaps']}")
 
 
+@app.command("refresh-leads")
+def refresh_leads_command() -> None:
+    """Rewrite the leads table after rewording a lead, without solving anything."""
+    unscored = full_run.refresh_leads(repo_root())
+    for lead in unscored:
+        typer.echo(f"No model has scored: {lead}")
+    if unscored:
+        typer.echo("Nothing written. Run `just fba-survey`.")
+        raise typer.Exit(1)
+    typer.echo("Leads table rewritten; the model verdicts are unchanged.")
+
+
 @app.command("check-leads")
 def check_leads_command() -> None:
     """Check that each reviewed curation lead quotes the reference it cites."""

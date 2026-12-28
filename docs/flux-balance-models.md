@@ -159,6 +159,7 @@ just fba-check                          # do the cited KB records still say this
 just fba-coverage                       # the counts in the report
 just fba-gold-standard                  # -> exports/fba_gold_standard/iem_biomarkers.tsv
 just fba-survey                         # the full survey -> exports/fba_survey/
+just fba-refresh-leads                  # after rewording a lead: rewrites its table in seconds
 just fba-check-leads                    # do the curation leads still quote their sources?
 just test-fba                           # tests and doctests, on a toy model
 ```

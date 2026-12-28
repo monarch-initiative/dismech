@@ -11,7 +11,7 @@ import csv
 import hashlib
 import json
 from collections import Counter, defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -28,6 +28,7 @@ PLAN = Path("conf/fba_survey.yaml")
 OUTPUT = Path("exports/fba_survey")
 #: Curation leads that have been read against the entry and the cited paper.
 LEADS = Path("conf/fba_curation_leads.yaml")
+LEADS_TABLE = "curation_leads.tsv"
 GLUCOSE, PALMITATE = "glc__D", "hdca"
 CONFLICT_COLUMNS = ("model", "entry", "gene", "metabolite", "metabolite_name",
                     "recorded_direction", "secretion_predicted", "kb_refs")  # fmt: skip
@@ -422,6 +423,64 @@ def run(root: Path, workers: int) -> dict[str, Any]:
     return found
 
 
+def lead_key(lead: Mapping[str, Any]) -> tuple[str, ...]:
+    """What a lead's model verdicts depend on; its prose is not part of it."""
+    return tuple(lead[k] for k in ("entry", "gene", "metabolite", "direction"))
+
+
+def lead_rows(
+    reviewed: list[dict[str, Any]], verdicts: Mapping[tuple[str, ...], dict[str, str]]
+) -> list[dict[str, Any]]:
+    """The reviewed leads as table rows, each with every model's verdict.
+
+    >>> lead = dict(entry="E", kind="K", gene="G", biomarker="B", metabolite="m",
+    ...             direction="INCREASED", reference="R", quote="Q", entry_has="H", problem="P")
+    >>> [row] = lead_rows([lead], {("E", "G", "m", "INCREASED"): {"Recon3D": "WEAK"}})
+    >>> row["Recon3D"], row["kb_file"]
+    ('WEAK', 'kb/disorders/E.yaml')
+    """
+    first = ("entry", "kind", "gene", "biomarker", "metabolite", "direction")
+    return [
+        {
+            **{k: lead[k] for k in first},
+            "not_genes": "|".join(lead.get("not_genes", [])),
+            **verdicts[lead_key(lead)],
+            "kb_file": f"{gs.DISORDERS}/{lead['entry']}.yaml",
+            **{k: lead[k] for k in ("reference", "quote", "entry_has", "problem")},
+        }
+        for lead in reviewed
+    ]
+
+
+def refresh_leads(root: Path) -> list[str]:
+    """Rewrite the leads table after an edit, keeping the committed model verdicts.
+
+    Returns the leads that no model has scored. If there are any, nothing is written:
+    they need the full survey.
+    """
+    out = root / OUTPUT
+    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+    with (out / LEADS_TABLE).open(encoding="utf-8", newline="") as handle:
+        verdicts = {
+            lead_key(row): {m: row[m] for m in summary["models"]}
+            for row in csv.DictReader(handle, delimiter="\t")
+        }
+    reviewed = safe_load_path(root / LEADS)["leads"]
+    unscored = [" ".join(k) for k in map(lead_key, reviewed) if k not in verdicts]
+    if not unscored:
+        write_table(out / LEADS_TABLE, lead_rows(reviewed, verdicts))
+        summary["reviewed_curation_leads"] = len(reviewed)
+        summary["provenance"]["leads_sha256"] = _sha256(root / LEADS)
+        _write_summary(out, summary)
+    return unscored
+
+
+def _write_summary(out: Path, summary: dict[str, Any]) -> None:
+    (out / "summary.json").write_text(
+        json.dumps(summary, indent=2) + "\n", encoding="utf-8"
+    )
+
+
 def write(root: Path, found: dict[str, Any]) -> dict[str, Any]:
     """Write the tables and return the summary."""
     out = root / OUTPUT
@@ -446,27 +505,13 @@ def write(root: Path, found: dict[str, Any]) -> dict[str, Any]:
         [r for f in found.values() for r in f["unattributed"]],
     )
     reviewed = safe_load_path(root / LEADS)["leads"]
-    write_table(
-        out / "curation_leads.tsv",
-        [
-            {
-                **{
-                    k: lead[k]
-                    for k in ("entry", "kind", "gene", "biomarker", "direction")
-                },
-                "not_genes": "|".join(lead.get("not_genes", [])),
-                **{
-                    m: f["lead_grades"].get(i, "NOT_IN_MODEL") for m, f in found.items()
-                },
-                "kb_file": f"{gs.DISORDERS}/{lead['entry']}.yaml",
-                "reference": lead["reference"],
-                "quote": lead["quote"],
-                "entry_has": lead["entry_has"],
-                "problem": lead["problem"],
-            }
-            for i, lead in enumerate(reviewed)
-        ],
-    )
+    verdicts = {
+        lead_key(lead): {
+            m: f["lead_grades"].get(i, "NOT_IN_MODEL") for m, f in found.items()
+        }
+        for i, lead in enumerate(reviewed)
+    }
+    write_table(out / LEADS_TABLE, lead_rows(reviewed, verdicts))
     write_table(
         out / "direction_conflicts.tsv",
         [
@@ -485,7 +530,5 @@ def write(root: Path, found: dict[str, Any]) -> dict[str, Any]:
         "strong_on_every_model": len(strong_everywhere(found)),
         "models": {m: model_summary(f, shared) for m, f in found.items()},
     }
-    (out / "summary.json").write_text(
-        json.dumps(summary, indent=2) + "\n", encoding="utf-8"
-    )
+    _write_summary(out, summary)
     return summary

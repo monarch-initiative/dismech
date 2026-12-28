@@ -5372,6 +5372,12 @@ fba-run *args="":
 fba-survey *args="":
     uv run --with {{highs}} dismech fba survey {{args}}
 
+# Rewrite the leads table after rewording conf/fba_curation_leads.yaml, in seconds.
+# A new gene, metabolite or direction needs `just fba-survey` instead.
+[group('Analysis')]
+fba-refresh-leads:
+    uv run dismech fba refresh-leads
+
 # Check that each reviewed curation lead still quotes the reference it cites
 [group('Analysis')]
 fba-check-leads:

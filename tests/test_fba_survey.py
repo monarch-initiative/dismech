@@ -268,6 +268,27 @@ def test_a_gzipped_document_loads_as_written(tmp_path: Path):
     assert recon.load_raw(path) == toy_document()
 
 
+def test_rewording_a_lead_keeps_its_verdicts_and_a_new_one_is_refused(tmp_path: Path):
+    lead = {"entry": "E", "kind": "K", "gene": "G", "biomarker": "B", "metabolite": "m",
+                "direction": "INCREASED", "reference": "R", "quote": "Q", "entry_has": "H",
+                "problem": "old"}  # fmt: skip
+    config, out = tmp_path / full_run.LEADS, tmp_path / full_run.OUTPUT
+    config.parent.mkdir(parents=True)
+    verdicts = {full_run.lead_key(lead): {"Recon3D": "WEAK"}}
+    table = out / full_run.LEADS_TABLE
+    full_run.write_table(table, full_run.lead_rows([lead], verdicts))
+    (out / "summary.json").write_text('{"models": {"Recon3D": {}}, "provenance": {}}')
+
+    config.write_text(yaml.safe_dump({"leads": [{**lead, "problem": "new"}]}))
+    assert full_run.refresh_leads(tmp_path) == []
+    assert "WEAK" in table.read_text() and "new" in table.read_text()
+
+    before = table.read_text()
+    config.write_text(yaml.safe_dump({"leads": [{**lead, "gene": "OTHER"}]}))
+    assert full_run.refresh_leads(tmp_path) == ["E OTHER m INCREASED"]
+    assert table.read_text() == before
+
+
 def test_committed_survey_matches_its_inputs():
     """A changed plan, setting or model pin must be followed by `just fba-survey`."""
     plan = yaml.safe_load((REPO_ROOT / full_run.PLAN).read_text())

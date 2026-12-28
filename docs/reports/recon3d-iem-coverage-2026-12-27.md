@@ -100,15 +100,15 @@ The first ten, with rows that a tool reads wrongly first:
 
 | Entry (`kb/disorders/`) | What the entry has, and what is missing | Evidence |
 |---|---|---|
-| `Congenital_Adrenal_Hyperplasia.yaml` | The 17-hydroxyprogesterone row is named "elevated" but has no `presence` | PMID:41250536: "markedly elevated 17-hydroxyprogesterone (92%, 58/63)" |
-| `Peroxisomal_Acyl-CoA_Oxidase_Deficiency.yaml` | Low C26:0 *oxidation* is described correctly but bound to C26:0 itself, so it reads as a low level of a fatty acid that accumulates | PMID:16773508: "elevated concentrations of VLCFAs, deficient oxidation of C26:0" |
+| `Congenital_Adrenal_Hyperplasia.yaml` | The 17-hydroxyprogesterone row is named "elevated", and a `diagnosis` row flags high values, but the row has no `presence` | PMID:41250536: "markedly elevated 17-hydroxyprogesterone (92%, 58/63)" |
+| `Peroxisomal_Acyl-CoA_Oxidase_Deficiency.yaml` | A separate row has raised very-long-chain fatty acids; the row for low C26:0 *oxidation* is described correctly but bound to C26:0 itself, so it reads as a low level of a fatty acid that accumulates | PMID:16773508: "elevated concentrations of VLCFAs, deficient oxidation of C26:0" |
 | `Urea_Cycle_Disorder.yaml` | The citrulline row's prose limits it to proximal defects; with no `subtype`, "lowered" also applies to ASS1, where it is greatly raised | PMID:20301631: "elevated plasma citrulline concentration (usually >500" |
-| `Homocystinuria.yaml` | The methionine row credits the CBS block; nothing says that MTHFR deficiency, also covered here, lowers methionine | PMID:40440437: "low plasma methionine, increased plasma and urine homocysteine" |
+| `Homocystinuria.yaml` | A mechanism node records low methionine in MTHFR deficiency, but the methionine row says only "raised", and the entry has no subtypes to limit it to CBS | PMID:40440437: "low plasma methionine, increased plasma and urine homocysteine" |
 | `Encephalopathy_Due_To_Hydroxykynureninuria.yaml` | Metabolites before the block have rows; the fall in 3-hydroxyanthranilate after it is not stated | PMID:31923704: "a decrease in 3-hydroxyanthranilate, picolinate, and quinolinate" |
-| `Hereditary_Xanthinuria.yaml` | A mechanism node records raised hypoxanthine; there is no `biochemical` section | PMID:20228523: "xanthine and hypoxanthine concentrations were markedly elevated" |
+| `Hereditary_Xanthinuria.yaml` | A mechanism node and a `diagnosis` row cover raised hypoxanthine; there is no `biochemical` section | PMID:20228523: "xanthine and hypoxanthine concentrations were markedly elevated" |
 | `Lesch-Nyhan_Syndrome.yaml` | A mechanism node says hypoxanthine accumulates; it has no biochemical row | PMID:18067674: "increased hypoxanthine and xanthine concentrations" |
 | `Inherited_Porphyria.yaml` | The porphobilinogen row's prose names ALAD porphyria as the exception; it has no `subtype` | PMID:9516683: "patients excrete a large amount of ALA, but not PBG, into urine" |
-| `Disorder_of_Catecholamine_Synthesis.yaml` | The phenylalanine row's prose limits it to some of the genes; with no `subtype` it also applies to TH, DDC and SPR | DOI:10.1038/s41467-021-25515-5 lists the disorders that raise phenylalanine |
+| `Disorder_of_Catecholamine_Synthesis.yaml` | The phenylalanine row's prose leaves out TH and DDC but not SPR; with no `subtype` it applies to all three | DOI:10.1038/s41467-021-25515-5 lists the disorders that raise phenylalanine |
 | `Gaucher_Disease.yaml` | Glucosylceramide storage is described throughout; only its lyso form has a biochemical row | PMID:19587377: "a 3-fold increase in cellular glucosylceramide" |
 
 `just fba-check-leads` checks every quote. The full list is in
