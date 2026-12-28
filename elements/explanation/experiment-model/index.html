@@ -1625,6 +1625,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../flux-balance-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Flux-Balance Models (inborn errors)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../model-credibility/" class="md-nav__link">
         
   
@@ -3129,7 +3157,7 @@
   
   
   
-    <a href="../../reports/animal-evidence-without-model-2026-12-23/" class="md-nav__link">
+    <a href="../../reports/recon3d-iem-coverage-2026-12-27/" class="md-nav__link">
       
   
   
@@ -3952,6 +3980,156 @@ with nowhere else to put a cohort put it in <code>model_systems: OTHER</code>. T
 argument for the <code>HUMAN_OBSERVATIONAL</code> detail block in stage 1c carrying the
 study population as a first-class slot — and, incidentally, the single largest
 use of the <code>OTHER</code> bucket this note set out to close.</p>
+<h3 id="what-the-migration-pass-closed-and-which-animal-rows-could-not-move">What the migration pass closed, and which animal rows could not move</h3>
+<p>Of the 59 rows, 17 are now closed: both computational systems moved to
+<code>computational_models</code> (the CiPA in-silico arm in <code>Long_QT_Syndrome</code> and the
+temperature-dependent CaV1.2 model in <code>Timothy_Syndrome</code>, both typed <code>KINETIC</code>),
+eight NAMs got a real <code>experimental_model_type</code>, and seven animal rows moved to
+<code>animal_models</code> — the six that carry nothing <code>AnimalModel</code> cannot hold and name
+a single species, plus the misfiled one described below.</p>
+<p><strong>Two are decided but not applied, both in <code>Hepatocellular_Carcinoma</code></strong>: the
+"Authenticated HCC-derived cell-line pair", a NAM that still has no type, and
+the HepG2 row, one of the eleven "unclear" rows and not unclear at all — it is a
+cell line, and it reads as ambiguous only because its description is about
+<em>labelling</em> the line correctly (hepatoblastoma-derived, not HCC-derived) rather
+than about what kind of system it is. Both wait on the same obstacle. That entry
+carries seven pre-existing reference-validation failures unrelated to this axis
+— two cached references with no content, a paper title used as an evidence
+snippet, and three JAMA snippets that concatenate the structured-abstract
+section label onto the first sentence, so <code>ImportanceThe burden of liver cancer
+varies worldwide.</code> does not match a cache that has the label on its own line.
+Touching the file for two one-word enum values would pull all seven into the
+changed-path validator, so both rows wait for the change that fixes them.</p>
+<p><strong>Nine of the fifteen animal rows could not move, and the reason differs between
+them.</strong> Measured against the two classes rather than assumed:</p>
+<ul>
+<li><strong>Five would lose an annotation.</strong> They carry an NCBITaxon-bound <code>organism</code>,
+  which <code>AnimalModel.species</code> — a plain string — would turn back into free text,
+  and three of those five also carry <code>tissue_term</code> or <code>cell_types</code>, for which
+  <code>AnimalModel</code> has no slot at all. These are the genuine <em>preparations</em>: the
+  brain and microglia of an <code>Atp7b</code> R778L mouse, the <code>Msh3</code>-null HD knock-in
+  mouse's striatal compartment.</li>
+<li><strong>Four name no single species.</strong> "Gyrencephalic mammalian model", "CML
+  patient-derived xenograft (PDX)", "Rat and mouse embryonic neocortex" and
+  "Rodent or porcine VML injury model" record nothing a <code>species</code> could be
+  written from, and scripting one would fabricate it. These are
+  under-specified rather than homeless: they move as soon as somebody reads the
+  source and says which animal.</li>
+</ul>
+<p>The six that moved carry none of those slots and each names one species — the
+three ferret-cortex rows, the chronic murine autoimmune gastritis model, the
+additional myeloma mouse models, and the inducible SMN-degradation mouse. For
+them <code>AnimalModel</code>'s <code>name</code>, <code>species</code> and <code>description</code> hold everything the
+record had, so the move discards nothing.</p>
+<p>So the migration is lossy exactly where the record is best annotated, and
+under-determined exactly where it is worst — but it is clean in the middle,
+which is where most of the rows sat.</p>
+<p><strong>The cause is the same inheritance that produced the human-cohort problem.</strong>
+<code>Experiment</code>'s model sections were given the disease level's three-way split,
+and the two levels ask different questions. At disease level an <code>AnimalModel</code>
+record describes an animal <em>line</em> — genotype, background, alleles — and that is
+what its slots are for. At experiment level what sometimes needs describing is a
+<em>preparation</em>: the brain and microglia of an <code>Atp7b</code> R778L mouse, the
+<code>Msh3</code>-null knock-in mouse's striatal compartment. A preparation is scoped to a
+tissue and a cell type, which is what <code>ExperimentalModel</code> expresses and
+<code>AnimalModel</code> does not. Adding an in-vivo value to <code>ExperimentalModelTypeEnum</code>
+is not the fix either: that class defines itself as non-animal, so the value
+would contradict its own scope statement. Together with the 21 human cohorts,
+<strong>26 of the 59 rows have no good home</strong> — the five bound preparations and the
+cohorts. That is fewer than it first looked, because most of the animal rows
+turned out to be plain animal models rather than preparations, but it is still
+the argument for the stage-1c detail blocks, and the cohorts are the larger part
+of it.</p>
+<p>Two smaller findings from the same pass. The worklist itself misfiled one row:
+"SMA mouse model with locked miR-128-3p inhibitor" is classified as a NAM
+needing a type, but its description is a severe SMA mouse (<code>Smn1-/-</code>; <code>Smn2</code>
+transgene). It is an animal model, it carries nothing <code>AnimalModel</code> lacks, and
+its description states the genotype, so it moved with the other six rather than
+being given a NAM type it should never have had. And
+<code>ExperimentalModelTypeEnum</code> has no value for an engineered 3D tissue:
+<code>MRPL44_Deficiency</code>'s maturation-promoted engineered heart tissue exists
+precisely to escape the immaturity of monolayer iPSC cardiomyocytes, yet the
+only true value available is <code>IPSC_DERIVED_MODEL</code>, the same one its monolayer
+siblings carry. The distinction survives in the name and description rather than
+in the enum, which is the ontology-binding compromise CLAUDE.md already
+sanctions for <code>preferred_term</code>, applied to a closed vocabulary instead.</p>
+<h3 id="the-descriptive_profiling-human_observational-tie-break">The DESCRIPTIVE_PROFILING / HUMAN_OBSERVATIONAL tie-break</h3>
+<p>Both values fit a study that measures human material without perturbing it, and
+the backfill left the overlap unresolved. The discriminator is the <strong>unit of
+analysis</strong>, now recorded in both enum descriptions:</p>
+<ul>
+<li><code>HUMAN_OBSERVATIONAL</code> when the inference is about the <em>people</em> — penetrance,
+  prevalence, natural history, genotype-phenotype correlation, case-control
+  association. The participants are the study population.</li>
+<li><code>DESCRIPTIVE_PROFILING</code> when the inference is about the <em>specimens</em> — a
+  single-cell atlas, a spatial map, postmortem characterization. The
+  participants are where the tissue came from.</li>
+</ul>
+<p>Two things follow that are easy to miss. <code>DESCRIPTIVE_PROFILING</code> is not a
+human-material value at all: profiling an animal or an in-vitro system without
+perturbing it belongs there too, so the two values only compete over
+human-specimen profiling and not over the whole non-perturbational space. And
+the word in the title decides nothing — "Longitudinal profiling of
+presymptomatic HMOX1-null siblings" follows people and is
+<code>HUMAN_OBSERVATIONAL</code>, while "Adequately powered brain EWAS with cell-type
+deconvolution" characterizes a methylome and is <code>DESCRIPTIVE_PROFILING</code>.</p>
+<p><strong>The rule codifies existing practice rather than reclassifying it.</strong> Read
+against the 453 records already carrying one of the two values, it moves
+<strong>none</strong> of them. Every one of those records is already on the side of the line
+the unit-of-analysis test puts it on. That is the outcome a tie-break should
+have: it makes the next assignment deterministic without churning the corpus.</p>
+<p>Two records do leave those two values in this change, and it is worth being
+clear that neither is the rule's doing. <code>exp_imcd_pretreatment_endotype_stratified_trial</code>
+was <code>DESCRIPTIVE_PROFILING</code> and becomes <code>INTERVENTIONAL_TRIAL</code>, because the
+proposal randomizes patients to an endotype-matched agent after the profiling
+step — its stratification arm had been read as its design. The STXBP1
+trajectory comparison was <code>HUMAN_OBSERVATIONAL</code> and becomes
+<code>METHOD_DEVELOPMENT</code> for the reason given below. Both were found while sweeping
+those 453 records against the rule, and both belonged in a third value that the
+rule says nothing about. Sweeping with a rule in hand surfaces records that
+belong in neither of the values it adjudicates; that is not the same as the rule
+adjudicating them.</p>
+<p>A related false positive is worth stating, because it is the shape a stricter
+rule would get wrong. Four other <code>HUMAN_OBSERVATIONAL</code> records mention
+randomization in order to <em>rule it out</em>, and the clearest says why: a registry
+rather than a trial "because withholding chelation from a severely poisoned
+child is not randomisable". The other three likewise call a randomized
+comparison not feasible or not realistic at their disease's rarity. All four
+are correctly non-interventional, and all four mention the word because the
+author anticipated the question. What makes a record <code>INTERVENTIONAL_TRIAL</code> is
+the investigator allocating the intervention, not the word appearing.</p>
+<h3 id="two-values-had-no-uses-and-one-of-them-has-a-visible-population">Two values had no uses, and one of them has a visible population</h3>
+<p><code>METHOD_DEVELOPMENT</code> and <code>MIXED</code> were unused across every assignment the
+backfill made, which is what a conservative matcher does to the values that
+need judgement: both require reading an experiment's purpose rather than its
+nouns. Each now has a first use, and they came from opposite directions.</p>
+<p><code>exp_acy1_hearing_replication</code> is the straightforward <code>MIXED</code> case. Its name
+gives two arms equal billing — "Independent human hearing cohort replication
+and orthogonal model validation" — and the point of the word <em>orthogonal</em> is
+that neither arm alone settles the question, which is precisely the condition
+the value documents.</p>
+<p><code>METHOD_DEVELOPMENT</code> is the more interesting one, because what identifies it is
+not in the experiment at all. <code>exp_stxbp1_mouse_human_trajectory_comparison</code>
+runs two perturbation arms (an <code>Stxbp1+/-</code> mouse series and patient iPSC
+neurons against an isogenic-corrected control), so every anchor in its own text
+points at <code>TARGETED_PERTURBATION</code>. But it sits under a <code>HUMAN_MODEL_MISMATCH</code>
+discussion, its stated aim is to "quantify where the mouse under-represents
+human severity", and its decision criterion is whether the mouse is a faithful
+model. The object under test is the model system, which is what
+<code>METHOD_DEVELOPMENT</code> means. The perturbations are how the comparison is made,
+not what it is about.</p>
+<p><strong>That generalizes into a prior, and it must not be applied as a rule.</strong> 918
+proposed experiments across the KB sit under <code>HUMAN_MODEL_MISMATCH</code>
+discussions — the second-largest discussion kind after <code>KNOWLEDGE_GAP</code> — and
+they are where <code>METHOD_DEVELOPMENT</code>'s real population lives. But a gap of that
+kind asks whether a model reflects human biology, and an experiment proposed to
+close it can legitimately be model validation (<code>METHOD_DEVELOPMENT</code>), a human
+study supplying the comparator (<code>HUMAN_OBSERVATIONAL</code>), or a perturbation in a
+better model (<code>TARGETED_PERTURBATION</code>). Reassigning them from the parent
+discussion's <code>kind</code> would repeat the backfill's error at four times the scale.
+The usable finding is narrower and sharper: the parent discussion's <code>kind</code> is a
+signal the backfill never read, and it is the one place to look for the value
+that currently has a population of one.</p>
 <h2 id="10-explicitly-rejected">10. Explicitly rejected</h2>
 <ul>
 <li><strong>Subclassing by every parameter.</strong> A class per assay type would multiply
