@@ -19,17 +19,33 @@ import shutil
 import subprocess
 from pathlib import Path
 
-import pytest
-
 ROOT_DIR = Path(__file__).parent.parent
 SCHEMA_PATH = ROOT_DIR / "src" / "dismech" / "schema" / "dismech.yaml"
 OAK_CONFIG = ROOT_DIR / "conf" / "oak_config.yaml"
-DISORDER_FILE = ROOT_DIR / "kb" / "disorders" / "Asthma.yaml"
 
-# Cache files expected to be touched by validating Asthma.yaml. Asthma
-# references HP, MONDO, GO, and CL terms — the exact set does not
-# matter for the test, we just need files that would be rewritten if the
-# bug regressed.
+# A small entry whose terms are all long-established and already cached.
+DISORDER = """\
+name: Example
+disease_term:
+  preferred_term: asthma
+  term: {id: MONDO:0004979, label: asthma}
+pathophysiology:
+- name: Airway Inflammation
+  cell_types:
+  - preferred_term: mast cell
+    term: {id: CL:0000097, label: mast cell}
+  biological_processes:
+  - preferred_term: inflammatory response
+    term: {id: GO:0006954, label: inflammatory response}
+phenotypes:
+- name: Asthma
+  phenotype_term:
+    preferred_term: Asthma
+    term: {id: HP:0002099, label: Asthma}
+"""
+
+# Cache files validating that entry reads, which would be rewritten if the bug
+# regressed.
 CACHE_FILES = [
     ROOT_DIR / "cache" / "hp" / "terms.csv",
     ROOT_DIR / "cache" / "mondo" / "terms.csv",
@@ -38,7 +54,6 @@ CACHE_FILES = [
 ]
 
 
-@pytest.mark.skipif(not DISORDER_FILE.exists(), reason="Asthma.yaml fixture is missing")
 def test_term_validation_does_not_rewrite_cache(tmp_path: Path) -> None:
     """Running term validation on a fully-cached file must not rewrite caches.
 
@@ -48,6 +63,9 @@ def test_term_validation_does_not_rewrite_cache(tmp_path: Path) -> None:
     the dependency to the last known-good version and open an upstream
     issue before "fixing" this test.
     """
+    disorder_file = tmp_path / "Example.yaml"
+    disorder_file.write_text(DISORDER, encoding="utf-8")
+
     # Snapshot existing cache contents so we can both assert invariance
     # and restore if the validator misbehaves.
     existing = [p for p in CACHE_FILES if p.exists()]
@@ -65,7 +83,7 @@ def test_term_validation_does_not_rewrite_cache(tmp_path: Path) -> None:
                 "run",
                 "linkml-term-validator",
                 "validate-data",
-                str(DISORDER_FILE),
+                str(disorder_file),
                 "-s",
                 str(SCHEMA_PATH),
                 "-t",
