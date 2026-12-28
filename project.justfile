@@ -2175,6 +2175,14 @@ update-shared-disease-term-baseline:
 list-disconnected-phenotypes *args="":
     uv run python scripts/check_disconnected_phenotypes.py {{args}}
 
+# Report-only (exit 0): evidence is `recommended`, and each row needs its own
+# judgement, so do not autofill. --with-frequency, --format list/tsv. #22288.
+#
+# Phenotype rows with no evidence: per-entry ranking, exit 0.
+[group('QC')]
+list-unevidenced-phenotypes *args="":
+    uv run python scripts/check_unevidenced_phenotypes.py {{args}}
+
 # The mirror of list-disconnected-phenotypes: mechanism nodes that explain no
 # phenotype (DEAD_END), phenotype edges leaving the lesion itself rather than a
 # mechanism (ROOT_ATTACHED), and one node carrying most of an entry's phenotype
