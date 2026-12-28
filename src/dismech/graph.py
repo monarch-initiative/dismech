@@ -497,6 +497,13 @@ class NameCollision(NamedTuple):
 
     @property
     def lost_rows(self) -> int:
+        """Rows beyond the first sharing this name.
+
+        What that costs depends on ``case_differing``. Where the rows spell the
+        name identically the graph keeps one node and drops these; where they
+        differ in case it keeps them all, drawing one feature as this many extra
+        nodes instead (#21687). Callers reporting a count should say which.
+        """
         return len(self.rows) - 1
 
     @property

@@ -224,7 +224,7 @@ def test_gate_is_wired_into_qc_and_ci():
     assert ":: uv run python scripts/check_name_collisions.py\n" in workflow
 
 
-def test_names_differing_only_in_case_collide(tmp_path):
+def test_names_differing_only_in_case_collide():
     """Issue #21687: the graph keys on the literal name, a reader cannot.
 
     ``Short Stature`` and ``Short stature`` are two nodes in
