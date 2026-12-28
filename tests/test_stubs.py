@@ -19,7 +19,6 @@ from dismech.stubs import (
     build_coverage_index,
     check_stubs,
     iter_stub_files,
-    load_stubs,
     slugify_label,
     stub_filename,
 )
@@ -47,8 +46,48 @@ STUB_FILES = iter_stub_files(STUB_DIR)
 
 
 @pytest.fixture(scope="module")
-def coverage():
-    return build_coverage_index()
+def coverage(tmp_path_factory):
+    """A two-entry KB, so what a stub test finds cannot change with curation.
+
+    One disease is curated as an entry and the other as a subtype of one.
+    """
+    root = tmp_path_factory.mktemp("kb")
+    disorders = root / "disorders"
+    disorders.mkdir()
+    (disorders / "Curated_Disease.yaml").write_text(
+        "name: Curated Disease\n"
+        "disease_term:\n"
+        "  preferred_term: curated disease\n"
+        "  term: {id: MONDO:9999801, label: curated disease}\n"
+        "has_subtypes:\n"
+        "- name: Type II\n"
+        "  subtype_term:\n"
+        "    preferred_term: curated disease type II\n"
+        "    term: {id: MONDO:9999802, label: curated disease type II}\n",
+        encoding="utf-8",
+    )
+    return build_coverage_index([disorders], cache_path=root / "coverage.json")
+
+
+@pytest.fixture
+def tidy_cli(monkeypatch, coverage):
+    """`dismech-stubs tidy --apply` against that KB instead of the live one."""
+    from typer.testing import CliRunner
+
+    from dismech.stubs import cli
+
+    monkeypatch.setattr(
+        cli, "check_stubs", lambda stub_dir: check_stubs(stub_dir, coverage=coverage)
+    )
+
+    def invoke(stub_dir):
+        result = CliRunner().invoke(
+            cli.app, ["tidy", "--stub-dir", str(stub_dir), "--apply"]
+        )
+        assert result.exit_code == 0, result.output
+        return result.output
+
+    return invoke
 
 
 @pytest.fixture(scope="module")
@@ -302,7 +341,7 @@ def test_obsolescence_degrades_when_mondo_is_absent(tmp_path):
     assert load_obsolescence(tmp_path / "no-such.db") is None
 
 
-def test_replaced_term_is_repointed_rather_than_swept(tmp_path):
+def test_replaced_term_is_repointed_rather_than_swept(tmp_path, coverage):
     """A merged term still names an uncurated disease — deleting loses the work.
 
     `tidy` keys on the finding kind, so the merge case has to be a kind of its
@@ -321,9 +360,7 @@ def test_replaced_term_is_repointed_rather_than_swept(tmp_path):
         encoding="utf-8",
     )
 
-    found = {
-        i.path.name: i for i in check_stubs(tmp_path) if i.kind != "already_curated"
-    }
+    found = {i.path.name: i for i in check_stubs(tmp_path, coverage=coverage)}
     assert found["Merged_Away.yaml"].kind == "obsolete_term_replaced"
     assert "MONDO:0000002" in found["Merged_Away.yaml"].message
     assert found["Merged_Away.yaml"].kind in REPOINT_KINDS
@@ -334,7 +371,7 @@ def test_replaced_term_is_repointed_rather_than_swept(tmp_path):
         assert issue.severity == "advisory", "staleness never gates"
 
 
-def test_scheduled_obsoletion_is_reported_while_the_term_is_still_live(tmp_path):
+def test_scheduled_obsoletion_is_reported_while_the_term_is_still_live(tmp_path, coverage):
     """The signal that actually catches things, months before deprecation does."""
     (tmp_path / "Phosphoribosylaminoimidazole_Carboxylase_Deficiency.yaml").write_text(
         "mondo_id: MONDO:0859244\n"
@@ -343,31 +380,29 @@ def test_scheduled_obsoletion_is_reported_while_the_term_is_still_live(tmp_path)
         "  This term is scheduled to be merged with MONDO:0859003 PAICS deficiency\n",
         encoding="utf-8",
     )
-    found = [i for i in check_stubs(tmp_path) if i.kind == "obsoletion_candidate"]
+    found = [i for i in check_stubs(tmp_path, coverage=coverage) if i.kind == "obsoletion_candidate"]
     assert len(found) == 1
     assert found[0].severity == "advisory"
     assert "MONDO:0859003" in found[0].message
 
 
-def test_the_label_heuristic_survives_as_a_backstop(tmp_path):
+def test_the_label_heuristic_survives_as_a_backstop(tmp_path, coverage):
     """A stub the enrichment pass has not reached still gets the old signal."""
     (tmp_path / "Obsolete_Thing.yaml").write_text(
         "mondo_id: MONDO:0000009\nlabel: obsolete thing\n", encoding="utf-8"
     )
-    kinds = [
-        i.kind for i in check_stubs(tmp_path) if i.path.name == "Obsolete_Thing.yaml"
-    ]
+    kinds = [i.kind for i in check_stubs(tmp_path, coverage=coverage)]
     assert "obsolete_term" in kinds
 
 
-def test_ontology_answer_wins_over_the_label(tmp_path):
+def test_ontology_answer_wins_over_the_label(tmp_path, coverage):
     """A live term whose label happens to start with the word is not reported."""
     (tmp_path / "Obsolete_Sounding_Disease.yaml").write_text(
         "mondo_id: MONDO:0000009\nlabel: obsolete sounding disease\n"
         "mondo_obsoletion_candidate: scheduled for merge into MONDO:0000010\n",
         encoding="utf-8",
     )
-    kinds = {i.kind for i in check_stubs(tmp_path)}
+    kinds = {i.kind for i in check_stubs(tmp_path, coverage=coverage)}
     assert "obsoletion_candidate" in kinds
     assert "obsolete_term" not in kinds, "the ontology already answered"
 
@@ -442,14 +477,6 @@ def test_duplicate_detection_matches_synonyms_not_acronyms():
     assert is_informative_label(normalize_label("Wilms tumor")) is True
     for acronym in ("AIP", "Bss", "CRD", "AMC"):
         assert is_informative_label(normalize_label(acronym)) is False
-
-
-def test_stubs_are_not_all_claimed():
-    """Sanity check that the queue still has work in it."""
-    stubs = load_stubs(STUB_DIR)
-    if not stubs:
-        pytest.skip("stub queue is empty")
-    assert any(s.status == "OPEN" for s in stubs)
 
 
 # --- Claims: GitHub is the live lock -----------------------------------------
@@ -659,7 +686,7 @@ def test_a_term_ref_without_a_label_still_validates(stub_validator):
     assert not [r.message for r in report.results]
 
 
-def test_tidy_survives_a_stub_that_is_stale_twice_over(tmp_path):
+def test_tidy_survives_a_stub_that_is_stale_twice_over(tmp_path, coverage, tidy_cli):
     """One stub can be both obsolete and already curated — deleting it twice crashed.
 
     MONDO retiring a term some time after somebody curated the disease under it
@@ -667,37 +694,25 @@ def test_tidy_survives_a_stub_that_is_stale_twice_over(tmp_path):
     remedy for staleness, so a crash there left the queue with no sweep at all —
     after deleting an arbitrary prefix of the batch.
     """
-    from typer.testing import CliRunner
-
-    from dismech.stubs.cli import app
-
     stub = tmp_path / "Obsolete_Double_Stale.yaml"
     stub.write_text(
-        "mondo_id: MONDO:0004979\nlabel: obsolete double stale\n", encoding="utf-8"
+        "mondo_id: MONDO:9999801\nlabel: obsolete double stale\n", encoding="utf-8"
     )
 
-    findings = check_stubs(tmp_path)
+    findings = check_stubs(tmp_path, coverage=coverage)
     kinds = [i.kind for i in findings if i.path == stub]
     assert "obsolete_term" in kinds and "already_curated" in kinds, (
         f"expected this stub to be stale twice over, got {kinds}"
     )
 
-    result = CliRunner().invoke(app, ["tidy", "--stub-dir", str(tmp_path), "--apply"])
-    assert result.exit_code == 0, result.output
+    output = tidy_cli(tmp_path)
     assert not stub.exists()
-    assert "Deleted 1 stale stub" in result.output
+    assert "Deleted 1 stale stub" in output
 
 
 @pytest.fixture
 def next_cli(monkeypatch, coverage):
-    """`dismech-stubs next` against the live KB, without re-indexing it per call.
-
-    `next` reuses `check_stubs`, which builds the coverage index. The test
-    session's persistent cache starts empty, so the first build there is cold
-    (about half a minute on the current corpus). The module-scoped `coverage`
-    fixture is the same index, so injecting it keeps the classification real
-    and the test fast.
-    """
+    """`dismech-stubs next` against the `coverage` fixture's KB, not the live one."""
     from typer.testing import CliRunner
 
     from dismech.stubs import cli
@@ -717,23 +732,23 @@ def next_cli(monkeypatch, coverage):
 def test_next_leaves_out_a_stub_already_curated_as_a_subtype(tmp_path, next_cli):
     """A stub `tidy` would delete must not be offered for claiming (#9415, #11616).
 
-    MONDO:0011346 is bound as a `has_subtypes[].subtype_term` in
-    `Hereditary_Xanthinuria.yaml`, so `check` already calls the stub
-    `already_curated`. `next` used to hand it out regardless.
+    The stub's ID is bound as a `has_subtypes[].subtype_term` of a curated entry,
+    so `check` already calls it `already_curated`. `next` used to hand it out
+    regardless.
     """
-    (tmp_path / "Xanthinuria_Type_II.yaml").write_text(
-        "mondo_id: MONDO:0011346\nlabel: xanthinuria type II\n", encoding="utf-8"
+    (tmp_path / "Curated_Disease_Type_II.yaml").write_text(
+        "mondo_id: MONDO:9999802\nlabel: curated disease type II\n", encoding="utf-8"
     )
     (tmp_path / "Uncurated_Disease.yaml").write_text(
         "mondo_id: MONDO:9999901\nlabel: uncurated test disease\n", encoding="utf-8"
     )
 
     default = next_cli("5", "--stub-dir", str(tmp_path))
-    assert "MONDO:0011346" not in default
+    assert "MONDO:9999802" not in default
     assert "MONDO:9999901" in default
 
     included = next_cli("5", "--stub-dir", str(tmp_path), "--include-stale")
-    assert "MONDO:0011346" in included
+    assert "MONDO:9999802" in included
     assert "already_curated" in included
 
 
@@ -745,8 +760,8 @@ def test_next_keeps_and_annotates_a_possible_kb_duplicate(tmp_path, next_cli):
     """
     import json
 
-    (tmp_path / "Hereditary_Xanthinuria__MONDO_9999902.yaml").write_text(
-        "mondo_id: MONDO:9999902\nlabel: Hereditary Xanthinuria\n", encoding="utf-8"
+    (tmp_path / "Curated_Disease__MONDO_9999902.yaml").write_text(
+        "mondo_id: MONDO:9999902\nlabel: Curated Disease\n", encoding="utf-8"
     )
 
     text = next_cli("5", "--stub-dir", str(tmp_path))
@@ -757,7 +772,7 @@ def test_next_keeps_and_annotates_a_possible_kb_duplicate(tmp_path, next_cli):
     assert [row["mondo_id"] for row in rows] == ["MONDO:9999902"]
     kinds = [a["kind"] for a in rows[0]["advisories"]]
     assert kinds == ["possible_kb_duplicate"]
-    assert "Hereditary_Xanthinuria.yaml" in rows[0]["advisories"][0]["message"]
+    assert "Curated_Disease.yaml" in rows[0]["advisories"][0]["message"]
 
 
 def test_next_json_carries_the_enrichment_fields_when_present(tmp_path, next_cli):
@@ -941,18 +956,13 @@ def test_next_names_the_successor_and_keeps_the_stub_in_the_pool(tmp_path, next_
     assert rows["MONDO:9999911"]["advisories"] == []
 
 
-def test_tidy_lists_a_successor_duplicate_without_deleting_it(tmp_path):
-    from typer.testing import CliRunner
-
-    from dismech.stubs.cli import app
-
+def test_tidy_lists_a_successor_duplicate_without_deleting_it(tmp_path, tidy_cli):
     _write_successor_fixture(tmp_path)
-    result = CliRunner().invoke(app, ["tidy", "--stub-dir", str(tmp_path), "--apply"])
-    assert result.exit_code == 0, result.output
-    assert "duplicates a stub for its MONDO successor (2)" in result.output
+    output = tidy_cli(tmp_path)
+    assert "duplicates a stub for its MONDO successor (2)" in output
     # Listed once, under the remedy that applies: repointing would collide.
-    assert "needs a repointed `mondo_id`, not deletion (2)" in result.output
-    repoint_section = result.output.split("needs a repointed")[1]
+    assert "needs a repointed `mondo_id`, not deletion (2)" in output
+    repoint_section = output.split("needs a repointed")[1]
     assert "Merged_Test_Disease.yaml" not in repoint_section
     assert "Orphan_Merge_Test_Disease.yaml" in repoint_section
     assert (tmp_path / "Merged_Test_Disease.yaml").exists()
