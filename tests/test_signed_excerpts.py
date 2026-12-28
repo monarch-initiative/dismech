@@ -1,8 +1,8 @@
 """Structural and cryptographic integrity checks for ``signed_excerpts/*.yaml``.
 
 Files in ``signed_excerpts/`` are synced exclusively from the private
-``monarch-initiative/claimstore`` repository, where full-text PDFs and extracted
-Markdowns are validated with ``linkml-reference-validator`` and
+``monarch-initiative/claimstore`` repository, where full texts (from PDF or
+publisher XML) and extracted Markdowns are validated with ``linkml-reference-validator`` and
 ``linkml-term-validator``. Because ``linkml-reference-validator`` treats an
 exact match in ``signed_excerpts/`` as verified without requiring the quote to
 appear in ``references_cache/``, every committed bundle must carry complete
@@ -15,6 +15,7 @@ import hashlib
 import re
 from pathlib import Path
 
+import pytest
 import yaml
 from linkml_reference_validator.matching import split_supporting_text
 
@@ -29,6 +30,56 @@ MAX_PART_CHARS = 250
 MAX_EXCERPT_CHARS = 450
 MAX_TOTAL_CHARS_PER_REF = 1500
 MAX_REF_FRACTION = 0.05
+
+# Every bundle carries the hash of the Markdown its quotes were checked against.
+# Only a bundle extracted from a PDF also has a PDF to hash; a bundle built from
+# publisher XML (open-access full text) has none.
+REQUIRED_SOURCE_DIGESTS = {
+    "full_text_pdf": ("source_md_sha256", "source_pdf_sha256"),
+    "full_text_xml": ("source_md_sha256",),
+}
+
+
+def source_digest_errors(name: str, data: dict) -> list[str]:
+    """Problems with the source hashes a bundle must carry for its content type.
+
+    >>> h = "0" * 64
+    >>> source_digest_errors("x", {"source_content_type": "full_text_xml", "source_md_sha256": h})
+    []
+    >>> source_digest_errors("x", {"source_content_type": "full_text_pdf", "source_md_sha256": h})
+    ['x: source_pdf_sha256 must be a 64-char lowercase hex SHA-256 digest']
+    """
+    fields = list(REQUIRED_SOURCE_DIGESTS[data["source_content_type"]])
+    if "source_pdf_sha256" not in fields and data.get("source_pdf_sha256") is not None:
+        fields.append("source_pdf_sha256")  # optional, but must be valid when present
+    errors = []
+    for sha_field in fields:
+        digest = data.get(sha_field)
+        if not (isinstance(digest, str) and HEX64_RE.match(digest)):
+            errors.append(f"{name}: {sha_field} must be a 64-char lowercase hex SHA-256 digest")
+    return errors
+
+
+HASH = "a" * 64
+
+
+@pytest.mark.parametrize(
+    ("bundle", "expected"),
+    [
+        ({"source_content_type": "full_text_pdf", "source_md_sha256": HASH, "source_pdf_sha256": HASH}, []),
+        ({"source_content_type": "full_text_pdf", "source_md_sha256": HASH}, ["source_pdf_sha256"]),
+        ({"source_content_type": "full_text_pdf", "source_pdf_sha256": HASH}, ["source_md_sha256"]),
+        ({"source_content_type": "full_text_pdf", "source_md_sha256": HASH, "source_pdf_sha256": "x"}, ["source_pdf_sha256"]),
+        ({"source_content_type": "full_text_xml", "source_md_sha256": HASH}, []),
+        ({"source_content_type": "full_text_xml"}, ["source_md_sha256"]),
+        ({"source_content_type": "full_text_xml", "source_md_sha256": "ABC"}, ["source_md_sha256"]),
+        ({"source_content_type": "full_text_xml", "source_md_sha256": HASH, "source_pdf_sha256": "x"}, ["source_pdf_sha256"]),
+    ],
+)
+def test_source_digests_required_by_content_type(bundle: dict, expected: list[str]) -> None:
+    """A PDF bundle needs both hashes; an XML bundle needs the Markdown hash, and any PDF hash it has must be valid."""
+    errors = source_digest_errors("b.yaml", bundle)
+    assert [e.split(": ", 1)[1].split()[0] for e in errors] == expected
 
 
 def test_signed_excerpts_bundles_have_valid_provenance_and_fair_use_bounds() -> None:
@@ -63,11 +114,8 @@ def test_signed_excerpts_bundles_have_valid_provenance_and_fair_use_bounds() -> 
             f"{path.name}: source_char_count must be a positive int, got {source_chars!r}"
         )
 
-        for sha_field in ("source_md_sha256", "source_pdf_sha256"):
-            digest = data.get(sha_field)
-            assert isinstance(digest, str) and HEX64_RE.match(digest), (
-                f"{path.name}: {sha_field} must be a 64-char lowercase hex SHA-256 digest"
-            )
+        digest_errors = source_digest_errors(path.name, data)
+        assert not digest_errors, "; ".join(digest_errors)
 
         excerpts = data.get("excerpts")
         assert isinstance(excerpts, list) and excerpts, (

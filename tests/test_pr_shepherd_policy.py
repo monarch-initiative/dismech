@@ -344,3 +344,11 @@ def test_abandoned_human_pr_is_selected_after_assignment_is_released(
     assert policy.list_agent_candidates("o/r", specific_pr=specific_pr) == []
     pr["assignees"] = []
     assert policy.list_agent_candidates("o/r", specific_pr=specific_pr) == [pr]
+
+
+def test_safety_flagged_pr_is_not_tended():
+    decision = policy.agent_candidate_decision(
+        make_pr(labels=[{"name": "safety-flagged"}])
+    )
+    assert not decision.eligible
+    assert "safety-flagged" in decision.reason
