@@ -471,15 +471,33 @@ This report will be used to populate a disease knowledge base entry with:
 
 Where a concept you discuss belongs to one of these ontologies, give its term as a CURIE followed by the term's label in brackets, in the form `PREFIX:ID (term label)`: MONDO, HP, GO, CL, UBERON, CHEBI, NCIT, NCBITaxon, HGNC. Put only the term's own label in the brackets, and any comment outside them. Use no other ontologies for this. Give only identifiers you have looked up, not ones recalled from memory, and leave a concept without a term rather than guess one.
 **Provider:** claude_code
-**Generated:** 2026-12-28T06:32:59.745177
+**Generated:** 2026-12-28T07:36:43.175343
 
-1. https://pmc.ncbi.nlm.nih.gov/articles/PMC3135809
-2. https://ncbi.nlm.nih.gov/medgen/481578
-3. https://ncbi.nlm.nih.gov/medgen/1843285
-4. https://search.clinicalgenome.org/kb/gene-validity/CGGV:assertion_f5903c3b-b2d7-4c14-b196-37533187d807-2021-09-21T160000.000Z
-5. https://web.expasy.org/variant_pages/VAR_066487.html
-6. https://www.frontiersin.org/journals/cellular-neuroscience/articles/10.3389/fncel.2015.00231/pdf
-7. https://www.ncbi.nlm.nih.gov/gtr/genes/56616/
-8. https://pmc.ncbi.nlm.nih.gov/articles/PMC133802
-9. https://www.informatics.jax.org/allele/MGI:2183277
-10. https://www.nature.com/articles/cdd201150
+1. https://omim.org/entry/614152`
+2. https://www.ncbi.nlm.nih.gov/omim/614152`
+3. http://omim.org/entry/614152`
+4. https://www.ncbi.nlm.nih.gov/omim/605219`
+5. http://omim.org/entry/605219`
+6. https://thegencc.org/submissions/...`
+7. https://www.preventiongenetics.com/testInfo?val=Deafness,-Autosomal-Dominant-64-(DFNA64
+8. https://panelapp.genomicsengland.co.uk/panels/126/gene/DIABLO`
+9. https://thegencc.org/submissions/GENCC_000102-HGNC_21528-MONDO_0019497-HP_0000006-GENCC_100004
+10. https://www.ncbi.nlm.nih.gov/medgen/481578
+11. https://www.ebi.ac.uk/ols4/api/search?q=<term
+12. https://pmc.ncbi.nlm.nih.gov/articles/PMC3135809
+13. https://ncbi.nlm.nih.gov/gtr/conditions/C3279948
+14. https://iegext02.helmholtz-munich.de/phenodis/disease/show/7117
+15. https://iegext02.helmholtz-munich.de/phenodis/disease/show/11791
+16. https://search.thegencc.org/submissions/GENCC_000102-HGNC_21528-MONDO_0019497-HP_0000006-GENCC_100004
+17. https://panelapp.genomicsengland.co.uk/panels/126/gene/DIABLO
+18. https://web.expasy.org/variant_pages/VAR_066487.html
+19. https://genebe.net/variant/hg38/rs387906893
+20. https://pmc.ncbi.nlm.nih.gov/articles/PMC4796320
+21. https://pmc.ncbi.nlm.nih.gov/articles/PMC3341727
+22. https://pmc.ncbi.nlm.nih.gov/articles/PMC4166379
+23. https://pmc.ncbi.nlm.nih.gov/articles/PMC4988354
+24. https://www.ncbi.nlm.nih.gov/gtr/genes/56616/
+25. https://hereditaryhearingloss.org/dominant
+26. https://pmc.ncbi.nlm.nih.gov/articles/PMC133802
+27. https://www.nature.com/articles/cdd201150
+28. https://www.ebi.ac.uk/ols4
