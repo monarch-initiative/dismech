@@ -11,6 +11,12 @@ Markdown docs remain the reference; an explainer is an illustrated companion.
   take a tier, and how the Jev decision model is used to prioritize evidence
   review. Companion to [Agent Model Config](../agent-config.md).
 
+- <a href="recon3d-iem-pilot.html" target="_self">Can a metabolic model predict the biomarkers dismech records?</a>:
+  removes the causal gene of five inborn errors of metabolism from Recon3D and
+  compares each recorded biomarker with the prediction, shows how many entries
+  could be tested, and says why the misses happen. Companion to
+  [Flux-balance models](../flux-balance-models.md).
+
 ## Disease cards
 
 A disease card is a trading card for one disorder entry: its trigger, central
