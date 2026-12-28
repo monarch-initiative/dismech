@@ -16,12 +16,15 @@ carry fixed names, so nothing that consumes a model has to know its id twice.
 | `run.py` | that model's runner; `--check` fails when `results.json` is stale, `--print` summarises |
 | `results.json` | the runner's committed, deterministic output |
 | `run.js` | optional browser port of `run.py`, inlined into the model's page so a reader can run it there. It must reproduce `results.json` exactly; a per-model parity test holds it to that (`tests/test_neuronal_migration_abm_js.py` for the agent-based model) |
+| `fba.yaml` | a **constraint-based** model shared by many disorders: gene knockouts, diets and biomarker readouts, each citing its KB record. The genome-scale model itself is downloaded (`data/<model>/MANIFEST.yaml`), never committed |
 
-A folder holds exactly one of `config.yaml` or `spec.yaml`.
+A folder holds exactly one of `config.yaml`, `spec.yaml` or `fba.yaml`.
 
 ```bash
 just gen-model-results            # run every config.yaml scenario -> exports/model_runs/ (needs tellurium)
 just sedml-export                 # every config.yaml -> exports/sedml/<model_id>/
+just fba-run                      # fba.yaml knockouts -> exports/fba_runs/ (adds COBRApy)
+just fba-check                    # do the KB records fba.yaml cites still say this?
 just check-authored-models        # every spec.yaml's run.py --check
 uv run python models/<id>/run.py  # regenerate one authored model's results
 just gen-model-pages              # pages/models/<id>.html for every folder (also part of gen-pages)
@@ -40,11 +43,13 @@ is what lets the page say that a committed scenario replayed in the browser *is*
 the committed run. Edit a rule in `run.py`, regenerate `results.json`, then make
 the same edit in `run.js`; the parity test fails until the two agree.
 
-The two kinds are deliberately different. A `config.yaml` model is a published
+The kinds are deliberately different. A `config.yaml` model is a published
 or curated SBML model plus a mapping of gene perturbations and scenarios onto
 its parameters; its results are derived by a shared runner into
 `exports/model_runs/` and the disorder page renders them. A `spec.yaml` model
 is authored in this repository as an executable transcription of a curated
 causal chain: every rule names the node or edge it encodes, nothing is fitted
-to data, and its runner and results live beside the spec. See
-`docs/explanation/computational-models.md`.
+to data, and its runner and results live beside the spec. An `fba.yaml` model is
+one published genome-scale network used for many diseases, with predictions that
+are compared with the biomarkers the entries record. See
+`docs/explanation/computational-models.md` and `docs/flux-balance-models.md`.
