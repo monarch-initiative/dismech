@@ -103,21 +103,28 @@ def test_collect_graph_nodes_still_lets_the_last_row_win():
     assert len(list(iter_graph_node_rows(d))) == 2
 
 
-def test_graph_node_count_matches_the_issue_reproducer():
-    """54 rows, 44 names, 44 nodes on main when #15443 was filed."""
-    from dismech import yaml_io
-
-    d = yaml_io.safe_load_path(
-        ROOT / "kb/disorders/Androgen_Insensitivity_Syndrome.yaml"
-    )
+def test_graph_node_count_matches_the_names_left_after_collisions():
+    """The #15443 reproducer's shape: every colliding row but one drops out."""
+    d = {
+        "pathophysiology": [
+            {
+                "name": "Lesion",
+                "downstream": [{"target": "Amenorrhea"}, {"target": "Infertility"}],
+            }
+        ],
+        "phenotypes": [
+            {"name": "Amenorrhea", "subtype": "CAIS"},
+            {"name": "Amenorrhea", "subtype": "PAIS"},
+            {"name": "Infertility"},
+        ],
+    }
     rows = [r for r in iter_graph_node_rows(d) if r.source == "phenotypes"]
     names = {r.name for r in rows}
     nodes = [
         n for n, i in build_causal_graph(d).nodes.items() if i.node_type == "phenotype"
     ]
-    lost = sum(
-        c.lost_rows for c in find_name_collisions(d) if c.rows[0].source == "phenotypes"
-    )
+    lost = sum(c.lost_rows for c in find_name_collisions(d))
+    assert (len(rows), lost) == (3, 1)
     assert len(rows) - len(names) == lost
     assert len(nodes) == len(names)
 
