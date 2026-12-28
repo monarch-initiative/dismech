@@ -12,8 +12,10 @@ from dismech.claims import (
     write_claim_rows,
 )
 from dismech.compare.support import default_kb_dir
+from dismech.fba.cli import app as fba_app
 
 app = typer.Typer(help="dismech command-line tools.")
+app.add_typer(fba_app, name="fba")
 
 
 @app.callback()
