@@ -180,7 +180,14 @@ after initially negative results. The first draft said that report does not
 interpret them, which was wrong: the authors read the intermittent positivity as
 more consistent with an epiphenomenon than with a primary pathogenic driver, and
 conclude the cytopenias primarily originate from an intrinsic marrow defect while
-saying a concomitant immune contribution cannot be completely ruled out.
+saying a concomitant immune contribution cannot be completely ruled out. A vitamin
+B12 deficiency in the same patient was treated with monthly intramuscular
+injections; the report gives it as a treated finding alongside the anaemia and
+does not relate it to the tubulin defect.
+
+A fourth finding, in the 2023 patient, is held in the notes for a different
+reason: his report says he was born with multiple congenital anomalies and refers
+to a figure for them without naming them in its text, so no term can be bound.
 
 ## 5. Diagnosis
 
