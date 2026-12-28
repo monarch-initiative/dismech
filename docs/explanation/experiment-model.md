@@ -394,61 +394,79 @@ argument for the `HUMAN_OBSERVATIONAL` detail block in stage 1c carrying the
 study population as a first-class slot — and, incidentally, the single largest
 use of the `OTHER` bucket this note set out to close.
 
-### What the migration pass closed, and why the animal rows stayed put
+### What the migration pass closed, and which animal rows could not move
 
-Of the 59 rows, 11 are now closed: both computational systems moved to
+Of the 59 rows, 17 are now closed: both computational systems moved to
 `computational_models` (the CiPA in-silico arm in `Long_QT_Syndrome` and the
 temperature-dependent CaV1.2 model in `Timothy_Syndrome`, both typed `KINETIC`),
-and nine of the ten NAMs got a real `experimental_model_type`.
+eight NAMs got a real `experimental_model_type`, and seven animal rows moved to
+`animal_models` — the six that carry nothing `AnimalModel` cannot hold and name
+a single species, plus the misfiled one described below.
 
-A twelfth is decided but not yet applied. One of the eleven "unclear" rows is
-not unclear at all — `Hepatocellular_Carcinoma`'s HepG2 row is a cell line, and
-it reads as ambiguous only because its description is about *labelling* the line
-correctly (hepatoblastoma-derived, not HCC-derived) rather than about what kind
-of system it is. That entry carries seven pre-existing reference-validation
-failures unrelated to this axis — two cached references with no content, a paper
-title used as an evidence snippet, and three JAMA snippets that concatenate the
-structured-abstract section label onto the first sentence, so `ImportanceThe
-burden of liver cancer varies worldwide.` does not match a cache that has the
-label on its own line. Touching the file for a one-word enum value would pull
-all seven into the changed-path validator, so the row waits for the change that
-fixes them.
+**Two are decided but not applied, both in `Hepatocellular_Carcinoma`**: the
+"Authenticated HCC-derived cell-line pair", a NAM that still has no type, and
+the HepG2 row, one of the eleven "unclear" rows and not unclear at all — it is a
+cell line, and it reads as ambiguous only because its description is about
+*labelling* the line correctly (hepatoblastoma-derived, not HCC-derived) rather
+than about what kind of system it is. Both wait on the same obstacle. That entry
+carries seven pre-existing reference-validation failures unrelated to this axis
+— two cached references with no content, a paper title used as an evidence
+snippet, and three JAMA snippets that concatenate the structured-abstract
+section label onto the first sentence, so `ImportanceThe burden of liver cancer
+varies worldwide.` does not match a cache that has the label on its own line.
+Touching the file for two one-word enum values would pull all seven into the
+changed-path validator, so both rows wait for the change that fixes them.
 
-**The fifteen animal rows were not moved, and the reason is stronger than the
-missing species.** Measured against the two classes rather than assumed: five of
-the fifteen carry an NCBITaxon-bound `organism`, which `AnimalModel.species` — a
-plain string — would turn back into free text; three of those five also carry
-`tissue_term` or `cell_types`, for which `AnimalModel` has no slot at all. The
-remaining ten record no organism whatsoever, and four of those name no species
-anywhere in the record ("Gyrencephalic mammalian model", "CML patient-derived
-xenograft (PDX)", "Rat and mouse embryonic neocortex", "Rodent or porcine VML
-injury model").
+**Nine of the fifteen animal rows could not move, and the reason differs between
+them.** Measured against the two classes rather than assumed:
 
-So the migration is lossy exactly where the record is best annotated and
-under-determined exactly where it is worst. There is no subset of the fifteen
-where it is clean, which is the signal that the target class is wrong rather
-than that the rows are sloppy.
+- **Five would lose an annotation.** They carry an NCBITaxon-bound `organism`,
+  which `AnimalModel.species` — a plain string — would turn back into free text,
+  and three of those five also carry `tissue_term` or `cell_types`, for which
+  `AnimalModel` has no slot at all. These are the genuine *preparations*: the
+  brain and microglia of an `Atp7b` R778L mouse, the `Msh3`-null HD knock-in
+  mouse's striatal compartment.
+- **Four name no single species.** "Gyrencephalic mammalian model", "CML
+  patient-derived xenograft (PDX)", "Rat and mouse embryonic neocortex" and
+  "Rodent or porcine VML injury model" record nothing a `species` could be
+  written from, and scripting one would fabricate it. These are
+  under-specified rather than homeless: they move as soon as somebody reads the
+  source and says which animal.
+
+The six that moved carry none of those slots and each names one species — the
+three ferret-cortex rows, the chronic murine autoimmune gastritis model, the
+additional myeloma mouse models, and the inducible SMN-degradation mouse. For
+them `AnimalModel`'s `name`, `species` and `description` hold everything the
+record had, so the move discards nothing.
+
+So the migration is lossy exactly where the record is best annotated, and
+under-determined exactly where it is worst — but it is clean in the middle,
+which is where most of the rows sat.
 
 **The cause is the same inheritance that produced the human-cohort problem.**
 `Experiment`'s model sections were given the disease level's three-way split,
 and the two levels ask different questions. At disease level an `AnimalModel`
 record describes an animal *line* — genotype, background, alleles — and that is
-what its slots are for. At experiment level what needs describing is a
-*preparation*: a ferret cortex, the brain and microglia of an `Atp7b` R778L
-mouse, rat and mouse embryonic neocortex under in-utero electroporation. A
-preparation is scoped to a tissue and a cell type, which is what
-`ExperimentalModel` expresses and `AnimalModel` does not. Adding an in-vivo
-value to `ExperimentalModelTypeEnum` is not the fix either: that class defines
-itself as non-animal, so the value would contradict its own scope statement.
-Together with the 21 human cohorts, **36 of the 59 rows have no good home** — a
-considerably stronger argument for the stage-1c detail blocks than the cohorts
-alone.
+what its slots are for. At experiment level what sometimes needs describing is a
+*preparation*: the brain and microglia of an `Atp7b` R778L mouse, the
+`Msh3`-null knock-in mouse's striatal compartment. A preparation is scoped to a
+tissue and a cell type, which is what `ExperimentalModel` expresses and
+`AnimalModel` does not. Adding an in-vivo value to `ExperimentalModelTypeEnum`
+is not the fix either: that class defines itself as non-animal, so the value
+would contradict its own scope statement. Together with the 21 human cohorts,
+**26 of the 59 rows have no good home** — the five bound preparations and the
+cohorts. That is fewer than it first looked, because most of the animal rows
+turned out to be plain animal models rather than preparations, but it is still
+the argument for the stage-1c detail blocks, and the cohorts are the larger part
+of it.
 
 Two smaller findings from the same pass. The worklist itself misfiled one row:
 "SMA mouse model with locked miR-128-3p inhibitor" is classified as a NAM
 needing a type, but its description is a severe SMA mouse (`Smn1-/-`; `Smn2`
-transgene), so it belongs with the animal rows and keeps `OTHER` for the reason
-above. And `ExperimentalModelTypeEnum` has no value for an engineered 3D tissue:
+transgene). It is an animal model, it carries nothing `AnimalModel` lacks, and
+its description states the genotype, so it moved with the other six rather than
+being given a NAM type it should never have had. And
+`ExperimentalModelTypeEnum` has no value for an engineered 3D tissue:
 `MRPL44_Deficiency`'s maturation-promoted engineered heart tissue exists
 precisely to escape the immaturity of monolayer iPSC cardiomyocytes, yet the
 only true value available is `IPSC_DERIVED_MODEL`, the same one its monolayer
@@ -480,12 +498,21 @@ deconvolution" characterizes a methylome and is `DESCRIPTIVE_PROFILING`.
 
 **The rule codifies existing practice rather than reclassifying it.** Read
 against the 453 records already carrying one of the two values, it moves
-exactly one. That is the outcome a tie-break should have: it makes the next
-assignment deterministic without churning the corpus. The one move,
-`exp_imcd_pretreatment_endotype_stratified_trial`, was not a profiling-versus-cohort
-confusion at all — the proposal randomizes patients to an endotype-matched agent
-after the profiling step, so it is an `INTERVENTIONAL_TRIAL` whose stratification
-arm had been read as the design.
+**none** of them. Every one of those records is already on the side of the line
+the unit-of-analysis test puts it on. That is the outcome a tie-break should
+have: it makes the next assignment deterministic without churning the corpus.
+
+Two records do leave those two values in this change, and it is worth being
+clear that neither is the rule's doing. `exp_imcd_pretreatment_endotype_stratified_trial`
+was `DESCRIPTIVE_PROFILING` and becomes `INTERVENTIONAL_TRIAL`, because the
+proposal randomizes patients to an endotype-matched agent after the profiling
+step — its stratification arm had been read as its design. The STXBP1
+trajectory comparison was `HUMAN_OBSERVATIONAL` and becomes
+`METHOD_DEVELOPMENT` for the reason given below. Both were found while sweeping
+those 453 records against the rule, and both belonged in a third value that the
+rule says nothing about. Sweeping with a rule in hand surfaces records that
+belong in neither of the values it adjudicates; that is not the same as the rule
+adjudicating them.
 
 A related false positive is worth stating, because it is the shape a stricter
 rule would get wrong. Four other `HUMAN_OBSERVATIONAL` records mention
