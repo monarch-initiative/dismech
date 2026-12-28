@@ -280,6 +280,29 @@ def test_exact_matches_are_not_reported_as_case_differing():
     assert collision.names == ("Dehydration",)
 
 
+def test_a_group_mixing_both_cases_counts_each_consequence_once():
+    """``A``, ``A``, ``a``: one row dropped and one feature drawn twice.
+
+    A group can hold an exact repeat *and* a differing spelling, and then
+    neither consequence describes it alone. The report derives both from the
+    distinct spellings rather than branching on ``case_differing``, which would
+    call this two extra nodes and no dropped row. No such group exists in `kb/`
+    today, so only this test holds the arithmetic (#21687).
+    """
+    d = {
+        "phenotypes": [
+            {"name": "Dehydration"},
+            {"name": "Dehydration"},
+            {"name": "dehydration"},
+        ]
+    }
+    (collision,) = find_name_collisions(d)
+    assert collision.case_differing
+    assert collision.names == ("Dehydration", "dehydration")
+    assert len(collision.rows) - len(collision.names) == 1  # merged away
+    assert len(collision.names) - 1 == 1  # extra node drawn
+
+
 def test_within_section_collision_names_itself_from_its_own_rows():
     """The baseline key uses ``collision.name``; it must come from the section.
 

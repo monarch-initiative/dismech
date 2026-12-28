@@ -537,11 +537,14 @@ def find_name_collisions(disorder: dict[str, Any]) -> list[NameCollision]:
     pair) *and* ``CROSS_SECTION`` (all three rows). Classifying the name as a
     whole would let the cross-section match hide the gated within-section one.
 
-    Names are grouped case insensitively (issue #21687). The graph keys on the
-    literal string, so two rows differing only in capitalisation really are two
-    nodes -- but a reader of the page cannot tell them apart, so the
-    consequence is the one an exact match has and they belong in the same
-    classes rather than in a new one.
+    Names are grouped case insensitively (issue #21687), and such a group goes
+    in the same classes rather than a new one, because a reader of the page
+    cannot tell the spellings apart either way. The *consequence* differs from
+    an exact match and is not interchangeable with it: the graph keys on the
+    literal string, so rows differing only in capitalisation stay separate
+    nodes and nothing is dropped -- one feature is drawn twice, its edges split
+    between them. ``case_differing`` tells the two apart, and ``lost_rows``
+    says what it means for each.
     """
     by_name: dict[str, list[GraphNodeRow]] = {}
     for row in iter_graph_node_rows(disorder):

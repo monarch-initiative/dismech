@@ -221,11 +221,14 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         for kind in KINDS:
             group = [(p, c) for p, c in found if c.kind == kind]
-            # Only identically spelled rows are merged away. Case-differing rows
-            # render as separate nodes, so counting them as lost would overstate
-            # what the graph drops (#21687).
-            lost = sum(c.lost_rows for _, c in group if not c.case_differing)
-            split = sum(c.lost_rows for _, c in group if c.case_differing)
+            # Both counts come from the number of distinct spellings, so a group
+            # mixing the two cases ('A', 'A', 'a') is counted correctly as one
+            # extra node and one dropped row (#21687). Branching on
+            # `case_differing` instead would call it two extra nodes and no
+            # dropped row: each distinct spelling is its own node, and only the
+            # repeats within one spelling are merged away.
+            lost = sum(len(c.rows) - len(c.names) for _, c in group)
+            split = sum(len(c.names) - 1 for _, c in group)
             cased = sum(1 for _, c in group if c.case_differing)
             label = "gated" if kind == GATED else "reported"
             suffix = (
