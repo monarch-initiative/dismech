@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from copy import deepcopy
 from pathlib import Path
 
@@ -364,3 +365,62 @@ def test_sensitive_source_urls_fail(tmp_path):
     problems = _problems(report, artifacts)
     assert any("userinfo or credentials" in problem for problem in problems)
     assert any("sensitive query key 'api_key'" in problem for problem in problems)
+
+
+def test_template_names_every_manifest_key_the_gate_requires():
+    """The execution-gated template must spell the keys this gate checks literally.
+
+    The gate matches manifest field names exactly, so a template that describes
+    the manifest only in prose lets a provider write a semantically correct
+    record under the wrong spellings and fail every check. That happened: a run
+    following the phrase "every input accession and retrieval URL/date" wrote
+    ``accession``, ``retrieval_url`` and ``retrieval_date_utc`` with correct
+    values and failed 25 checks, while ``provider`` was absent because the
+    template never mentioned it. Adding a requirement to the gate without
+    naming its key in the template reintroduces that failure, so this test
+    fails until both move together.
+    """
+    template = (
+        Path(__file__).resolve().parents[1]
+        / "templates"
+        / "hypothesis_dataset_analysis.md"
+    ).read_text(encoding="utf-8")
+    required_keys = (
+        # manifest root
+        "schema_version",
+        "status",
+        "provider",
+        "fallback_used",
+        "direct_analysis_completed",
+        "inputs",
+        "outputs",
+        "replay",
+        # inputs[]
+        "identifier",
+        "canonical_url",
+        "uri",
+        "retrieved_at",
+        "retrieval_time_utc",
+        "byte_count",
+        "sha256",
+        "local_path",
+        # outputs[]
+        "role",
+        "path",
+        # replay
+        "command",
+        "verified",
+        "byte_identity",
+        "assets",
+    )
+    # A key is named either on its own (`provider`) or inside a backticked
+    # key-value pair (`status: SUCCEEDED`, `verified: true`).
+    unnamed = [
+        key
+        for key in required_keys
+        if not re.search(rf"`{re.escape(key)}(?:`|:)", template)
+    ]
+    assert not unnamed, (
+        "templates/hypothesis_dataset_analysis.md does not name these manifest "
+        f"keys the gate requires: {unnamed}"
+    )
