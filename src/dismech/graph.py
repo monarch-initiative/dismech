@@ -499,12 +499,32 @@ class NameCollision(NamedTuple):
     def lost_rows(self) -> int:
         """Rows beyond the first sharing this name.
 
-        What that costs depends on ``case_differing``. Where the rows spell the
-        name identically the graph keeps one node and drops these; where they
-        differ in case it keeps them all, drawing one feature as this many extra
-        nodes instead (#21687). Callers reporting a count should say which.
+        This is the raw row count and is **not** the number the graph drops --
+        a group holding both an exact repeat and a differing spelling splits
+        between the two consequences. Use ``rows_merged_away`` and
+        ``extra_nodes_drawn``, which separate them (#21687); this stays for the
+        TSV column of the same name.
         """
         return len(self.rows) - 1
+
+    @property
+    def rows_merged_away(self) -> int:
+        """Rows the graph drops: repeats *within* one spelling.
+
+        Each distinct spelling is its own node id, so only the rows sharing a
+        spelling collapse into one another.
+        """
+        return len(self.rows) - len(self.names)
+
+    @property
+    def extra_nodes_drawn(self) -> int:
+        """Nodes beyond the first that one feature is drawn as.
+
+        Zero when every row spells the name identically. Otherwise the graph
+        keeps one node per spelling, so a reader sees the same feature repeated
+        with its edges split between the copies.
+        """
+        return len(self.names) - 1
 
     @property
     def names(self) -> tuple[str, ...]:

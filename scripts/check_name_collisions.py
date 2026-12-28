@@ -227,8 +227,8 @@ def main(argv: list[str] | None = None) -> int:
             # `case_differing` instead would call it two extra nodes and no
             # dropped row: each distinct spelling is its own node, and only the
             # repeats within one spelling are merged away.
-            lost = sum(len(c.rows) - len(c.names) for _, c in group)
-            split = sum(len(c.names) - 1 for _, c in group)
+            lost = sum(c.rows_merged_away for _, c in group)
+            split = sum(c.extra_nodes_drawn for _, c in group)
             cased = sum(1 for _, c in group if c.case_differing)
             label = "gated" if kind == GATED else "reported"
             suffix = (

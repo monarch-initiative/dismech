@@ -299,8 +299,33 @@ def test_a_group_mixing_both_cases_counts_each_consequence_once():
     (collision,) = find_name_collisions(d)
     assert collision.case_differing
     assert collision.names == ("Dehydration", "dehydration")
-    assert len(collision.rows) - len(collision.names) == 1  # merged away
-    assert len(collision.names) - 1 == 1  # extra node drawn
+    assert collision.rows_merged_away == 1
+    assert collision.extra_nodes_drawn == 1
+    assert collision.lost_rows == 2  # the raw count, which is neither of those
+
+
+def test_the_report_attributes_a_mixed_group_to_both_consequences(tmp_path):
+    """The same group, through ``--report``, which is what a reader sees.
+
+    The assertions above are on ``NameCollision``; this one runs the script, so
+    it fails if the report stops using those properties and goes back to
+    deriving its counts from ``case_differing`` (#21687).
+    """
+    path = tmp_path / "Mixed.yaml"
+    path.write_text(
+        "name: Mixed\nphenotypes:\n- name: Dehydration\n"
+        "- name: Dehydration\n- name: dehydration\n"
+    )
+    out = subprocess.run(
+        [sys.executable, str(SCRIPT), "--report", str(path)],
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+        check=True,
+    ).stdout
+    line = next(ln for ln in out.splitlines() if ln.startswith("== UNSTRATIFIED"))
+    assert "1 row(s) merged away" in line
+    assert "drawn as 1 extra node(s)" in line
 
 
 def test_within_section_collision_names_itself_from_its_own_rows():
