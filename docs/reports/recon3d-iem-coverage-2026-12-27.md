@@ -132,6 +132,41 @@ Two tables are starting points that nobody has reviewed:
 - `unattributed_biomarkers.tsv`: 25 biomarkers that move for some of an entry's causal genes
   and not others.
 
+### After the leads were curated
+
+*2026-12-28. The tables above describe the entries before curation. The files in
+`exports/fba_survey/` are from the run described here.*
+
+16 of the 17 leads were curated, and 46 of the 53 rows with no direction were filled in. Of
+the other seven, four were misread by the tool: a carbohydrate-deficient transferrin pattern
+is a shape, not a low amount. The evidence for the last three conflicts, varies between
+patients or lacks a healthy comparison.
+
+**One lead had the wrong direction.** It expected galactosylceramide to be raised in Krabbe
+disease, from a background sentence in one paper. Measured in the brains of 18 patients
+(PMID:7354254), it was 10 to 20% of normal. The entry now records it as lowered.
+
+`Homocystinuria.yaml` was not changed. It covers CBS and MTHFR deficiency with no subtypes, and
+its 40 phenotypes describe CBS deficiency. It needs either subtypes throughout or a separate
+entry for MTHFR deficiency.
+
+| Entries that were edited | Recon3D before | after | Human-GEM before | after |
+|---|---:|---:|---:|---:|
+| Biomarkers tested | 13 | 33 | 22 | 46 |
+| Strong match | 3 | 16 | 5 | 20 |
+| Weak match | 1 | 3 | 2 | 3 |
+
+| All entries | Recon3D before | after | Human-GEM before | after |
+|---|---:|---:|---:|---:|
+| Biomarkers tested | 332 | 353 | 421 | 447 |
+| Strong match | 65 (20%) | 78 (22%) | 78 (19%) | 93 (21%) |
+
+No biomarker that was already tested in an edited entry changed grade. The whole gain comes from
+biomarkers that could not be tested before. It is not independent support for the
+models: most leads were found by looking at what the models predicted, so the new tests
+favour them. In other entries six matches moved between strong and weak, three each way. A few
+new tests and the redrawn random genes come from unrelated curation merged in between.
+
 ## Coverage
 
 | Entries | Count | Share |
