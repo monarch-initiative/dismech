@@ -11,7 +11,7 @@ check on the entries. This page describes the third kind of model folder, which
 holds such predictions. Coverage and pilot results are in the
 [coverage and results report](reports/recon3d-iem-coverage-2026-12-27.md),
 and an illustrated summary in
-<a href="../explainers/recon3d-iem-pilot.html" target="_self">the explainer</a>.
+<a href="../explainers/metabolic-models-for-inborn-errors.html" target="_self">the explainer</a>.
 
 ## What a prediction is
 
