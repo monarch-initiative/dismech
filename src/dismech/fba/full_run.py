@@ -29,6 +29,8 @@ OUTPUT = Path("exports/fba_survey")
 #: Curation leads that have been read against the entry and the cited paper.
 LEADS = Path("conf/fba_curation_leads.yaml")
 GLUCOSE, PALMITATE = "glc__D", "hdca"
+CONFLICT_COLUMNS = ("model", "entry", "gene", "metabolite", "metabolite_name",
+                    "recorded_direction", "secretion_predicted", "kb_refs")  # fmt: skip
 DISAGREEMENTS = {"MISSED", "OPPOSITE", "NOT_TESTABLE"}
 
 
@@ -159,12 +161,14 @@ def prediction_row(
     }
 
 
-def write_table(path: Path, rows: list[dict[str, Any]]) -> None:
-    """Rows as a tab-separated table."""
+def write_table(
+    path: Path, rows: list[dict[str, Any]], columns: Iterable[str] | None = None
+) -> None:
+    """Rows as a tab-separated table; ``columns`` is needed when there may be none."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(
-            handle, list(rows[0]), delimiter="\t", lineterminator="\n"
+            handle, list(columns or rows[0]), delimiter="\t", lineterminator="\n"
         )
         writer.writeheader()
         writer.writerows(rows)
@@ -179,6 +183,7 @@ def provenance(plan: dict[str, Any], root: Path) -> dict[str, Any]:
     return {
         "generator": "dismech.fba.full_run",
         "plan_sha256": _sha256(root / PLAN),
+        "leads_sha256": _sha256(root / LEADS),
         "settings_sha256": _sha256(root / plan["settings_from"]),
         "models": {
             m: [
@@ -456,10 +461,20 @@ def write(root: Path, found: dict[str, Any]) -> dict[str, Any]:
                 "kb_file": f"{gs.DISORDERS}/{lead['entry']}.yaml",
                 "reference": lead["reference"],
                 "quote": lead["quote"],
+                "entry_has": lead["entry_has"],
                 "problem": lead["problem"],
             }
             for i, lead in enumerate(reviewed)
         ],
+    )
+    write_table(
+        out / "direction_conflicts.tsv",
+        [
+            {k: row[k] for k in CONFLICT_COLUMNS}
+            for f in found.values()
+            for row in f["conflicts"]
+        ],
+        CONFLICT_COLUMNS,
     )
     undirected = leads.rows_without_direction(gs.load_iem_entries(root))
     write_table(out / "rows_without_direction.tsv", undirected)

@@ -1,19 +1,9 @@
-"""Places where a disorder entry looks wrong or thin, found through the models.
+"""Places where a disorder entry looks wrong or thin, found while scoring it.
 
-A prediction is never enough on its own to question an entry. Each kind of lead
-needs something further from dismech's own material:
-
-``MISSING_BIOMARKER``
-    The lost reaction handles a metabolite, a model moves it, the entry has no
-    biomarker row for it, and a paper the entry already cites reports the change.
-``UNATTRIBUTED_GENE``
-    An entry with several causal genes does not say which one a biomarker belongs
-    to, and the models move it for some of those genes and not others.
-``CHECK_DIRECTION``
-    The recorded direction is the reverse of what losing the reaction does to its
-    own substrate or product.
-
-Leads are for a curator to read. None of them edits an entry.
+The reviewed leads are in ``conf/fba_curation_leads.yaml``, whose header lists the
+kinds. Each quotes a cached reference and says what the entry already has: a
+prediction alone is never enough to question an entry. This module checks those
+quotes, and makes the unreviewed tables a curator can start from.
 """
 
 from __future__ import annotations
@@ -30,83 +20,6 @@ from dismech.fba.network import Network
 REFERENCES = Path("references_cache")
 #: A metabolite in more reactions than this is a cofactor or a common carrier.
 COMMON_CARRIER = 60
-
-# "Deficiency" is left out: next to a metabolite it names an enzyme's disease.
-_RAISED = r"(?:elevat\w*|increase[sd]?|accumulat\w*|excess\w*|raised|high(?:er)?)"
-_LOWERED = (
-    r"(?:decrease[sd]?|reduced|reduction|low(?:er|ered)?|deplet\w*|absent|undetectable)"
-)
-#: How many words may stand between a metabolite and the word for its change.
-NEARBY = 6
-_SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z])")
-
-
-def search_names(name: str) -> set[str]:
-    """Spellings to look for in text: without D/L, and the acid beside its anion.
-
-    >>> sorted(search_names("L-Argininosuccinate"))
-    ['argininosuccinate', 'argininosuccinic acid']
-    >>> sorted(search_names("Uracil"))
-    ['uracil']
-    """
-    plain = re.sub(
-        r"^(?:[DL]-|\(?[RS]\)?-|alpha-|beta-)+", "", name, flags=re.IGNORECASE
-    )
-    plain = re.sub(r"\s*\(.*?\)$", "", plain).strip().lower()
-    names = {plain}
-    if plain.endswith("ate"):
-        names.add(f"{plain[:-3]}ic acid")
-    return {n for n in names if len(n) > 4}
-
-
-def sentences(body: str) -> list[str]:
-    """A paper's sentences, without its headings and very long runs of text.
-
-    >>> sentences("# A title. Uracil was high.\\n\\nIt fell later.")
-    ['Uracil was high.', 'It fell later.']
-    """
-    found = _SENTENCE.split(re.sub(r"\s+", " ", body))
-    return [s.strip() for s in found if len(s) < 500 and "#" not in s and "**" not in s]
-
-
-def reports(sentence: str, names: Iterable[str], direction: str) -> bool:
-    """Whether a sentence says one of these moved that way, with the words close by.
-
-    >>> reports("Uracil was markedly elevated in urine.", ["uracil"], "INCREASED")
-    True
-    >>> reports("Dihydrouracil was elevated.", ["uracil"], "INCREASED")
-    False
-    >>> reports("Uracil fell and, after a long delay of several more weeks, serine was high.",
-    ...         ["uracil"], "INCREASED")
-    False
-    >>> reports("Elevated aspartate aminotransferase was seen.", ["aspartate"], "INCREASED")
-    False
-    """
-    text = sentence.lower()
-    word = _RAISED if direction == "INCREASED" else _LOWERED
-    gap = rf"\W+(?:[\w-]+\W+){{0,{NEARBY}}}?"
-    for name in names:
-        if name not in text:
-            continue
-        # A metabolite followed by an enzyme word is part of the enzyme's name.
-        whole = rf"(?<![\w-]){re.escape(name)}(?![\w-])(?!\s+\w+ase\b)"
-        if re.search(rf"{whole}{gap}{word}\b|\b{word}{gap}{whole}", text):
-            return True
-    return False
-
-
-def cited_references(node: Any) -> set[str]:
-    """Every ``reference`` cited anywhere in an entry.
-
-    >>> sorted(cited_references({"a": [{"reference": "PMID:1"}], "b": {"reference": "PMID:2"}}))
-    ['PMID:1', 'PMID:2']
-    """
-    if isinstance(node, dict):
-        here = {node["reference"]} if isinstance(node.get("reference"), str) else set()
-        return here.union(*(cited_references(v) for v in node.values()), set())
-    if isinstance(node, list):
-        return set().union(*(cited_references(v) for v in node), set())
-    return set()
 
 
 def reference_body(root: Path, reference: str) -> str:

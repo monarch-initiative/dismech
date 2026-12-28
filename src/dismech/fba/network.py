@@ -19,6 +19,10 @@ from typing import Any
 TOLERANCE = 1e-6
 UNLIMITED = 1000.0
 DUAL_SIMPLEX, PRIMAL_SIMPLEX = 1, 4
+# A restart usually takes a handful of iterations and 99% take under about 5,000,
+# but a degenerate one can go round in circles for ever. Past the first limit it is
+# solved from scratch instead; past the second the run stops with an error.
+RESTART_ITERATIONS, SCRATCH_ITERATIONS = 20_000, 200_000
 _TOKEN = re.compile(r"[()]|[^\s()]+")
 
 
@@ -160,6 +164,7 @@ class Network:
         solver.setOptionValue("threads", 1)
         # Primal simplex: a new objective leaves the last solution feasible.
         solver.setOptionValue("simplex_strategy", PRIMAL_SIMPLEX)
+        solver.setOptionValue("simplex_iteration_limit", RESTART_ITERATIONS)
         solver.passModel(program)
         solver.changeObjectiveSense(highspy.ObjSense.kMaximize)
         self._rows = row
@@ -243,12 +248,13 @@ class Network:
         self._solver.run()
         status = self._solver.getModelStatus()
         if status != highspy.HighsModelStatus.kOptimal:
-            # Restarting from the last solution can leave the solver numerically
-            # stuck, so anything short of an optimum is settled from scratch.
+            # Restarting from the last solution can leave the solver stuck, so anything short of an optimum is settled from scratch.
             self._solver.clearSolver()
             self._solver.setOptionValue("simplex_strategy", DUAL_SIMPLEX)
+            self._solver.setOptionValue("simplex_iteration_limit", SCRATCH_ITERATIONS)
             self._solver.run()
             self._solver.setOptionValue("simplex_strategy", PRIMAL_SIMPLEX)
+            self._solver.setOptionValue("simplex_iteration_limit", RESTART_ITERATIONS)
             status = self._solver.getModelStatus()
         if status == highspy.HighsModelStatus.kInfeasible:
             return math.nan
@@ -325,26 +331,49 @@ class Network:
         }
 
     def readout(self, metabolite: str) -> str:
-        """The reaction a biomarker is read from: its exchange, or a new demand.
+        """The reaction a biomarker is read from: its exchange, or an outlet of its own.
 
         A metabolite that never leaves the cell is read in the cytosol, or in the
-        first compartment that has it.
+        first compartment that has it. Its outlet is shut except inside
+        :meth:`outlet`, so that no reading depends on what was read before.
 
         >>> network = Network(toy_document()); network.feed({"A": 10})
         >>> network.readout("A"), network.readout("D"), network.maximum(["DM_D_c"])
-        ('EX_A_e', 'DM_D_c', 10.0)
+        ('EX_A_e', 'DM_D_c', 0.0)
         """
         if metabolite in self.exchange:
             return self.exchange[metabolite]
         places = [f"{metabolite}_{c}" for c in "cmrxlgnie"]
-        return self.drain(next(p for p in places if p in self.metabolites))
+        return self._drain(next(p for p in places if p in self.metabolites))
 
-    def drain(self, metabolite_id: str) -> str:
-        """A demand reaction that lets one metabolite accumulate."""
+    def _drain(self, metabolite_id: str) -> str:
         demand = f"DM_{metabolite_id}"
         if demand not in self.columns:
-            self.add_boundary(demand, metabolite_id, 0.0, UNLIMITED)
+            self.add_boundary(demand, metabolite_id, 0.0, 0.0)
         return demand
+
+    @contextmanager
+    def outlet(self, metabolite: str) -> Iterator[str]:
+        """Open a biomarker's way out for as long as it is being read.
+
+        >>> network = Network(toy_document()); network.feed({"A": 10})
+        >>> with network.outlet("D") as rid:
+        ...     network.maximum([rid])
+        10.0
+        """
+        rid = self.readout(metabolite)
+        if metabolite in self.exchange:
+            yield rid
+        else:
+            with self.limits({rid: (0.0, UNLIMITED)}):
+                yield rid
+
+    @contextmanager
+    def drained(self, metabolite_id: str) -> Iterator[str]:
+        """Open a way out of one compartment."""
+        rid = self._drain(metabolite_id)
+        with self.limits({rid: (0.0, UNLIMITED)}):
+            yield rid
 
     @contextmanager
     def patched(self, metabolite_id: str, *, drain: bool) -> Iterator[None]:

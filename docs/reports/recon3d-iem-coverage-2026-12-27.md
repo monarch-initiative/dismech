@@ -83,32 +83,47 @@ healthy state can be met while the relevant reaction is idle.
 
 ## Curation leads
 
-17 leads were read against the entry and a paper dismech already caches. `just
-fba-check-leads` checks every quote. The full list, with both models' verdicts, is
-`exports/fba_survey/curation_leads.tsv`. The first ten:
+17 leads were read against the whole entry and a paper dismech already caches. Most of the
+findings are already in the entry, in prose, in a mechanism node or in a diagnosis row. What
+is missing is the structured form that a tool can read. Check what an entry already says
+before adding a row.
 
-| Entry (`kb/disorders/`) | Lead | Evidence |
+| What is wrong | Leads |
+|---|---:|
+| Recorded elsewhere in the entry, but with no `biochemical` row | 6 |
+| The row holds for some causal genes, and only its prose says so: no `subtype` | 5 |
+| Not stated anywhere in the entry | 4 |
+| The row has no `presence`, so its direction cannot be read | 1 |
+| The row's term names something other than what it measures | 1 |
+
+The first ten, with rows that a tool reads wrongly first:
+
+| Entry (`kb/disorders/`) | What the entry has, and what is missing | Evidence |
 |---|---|---|
-| `Homocystinuria.yaml` | Raised methionine is stated for every gene, but MTHFR deficiency lowers it | PMID:40440437: "low plasma methionine, increased plasma and urine homocysteine" |
-| `Urea_Cycle_Disorder.yaml` | Low citrulline is stated for every gene, but ASS1 deficiency raises it greatly | PMID:20301631: "elevated plasma citrulline concentration (usually >500" |
-| `Congenital_Adrenal_Hyperplasia.yaml` | 17-hydroxyprogesterone, the newborn-screening marker, has no `presence` | PMID:28938470: "increased concentrations of 17-hydroxyprogesterone" |
-| `Hereditary_Xanthinuria.yaml` | No `biochemical` section; raised hypoxanthine is not recorded | PMID:20228523: "xanthine and hypoxanthine concentrations were markedly elevated" |
-| `Encephalopathy_Due_To_Hydroxykynureninuria.yaml` | Low 3-hydroxyanthranilate, after the block, is not recorded | PMID:31923704: "a decrease in 3-hydroxyanthranilate, picolinate, and quinolinate" |
-| `Lesch-Nyhan_Syndrome.yaml` | Raised hypoxanthine, the enzyme's own substrate, is not recorded | PMID:18067674: "increased hypoxanthine and xanthine concentrations" |
-| `Combined_Saposin_Deficiency.yaml` | None of the stored sphingolipids is recorded | DOI:10.1002/ajmg.a.32712: "globotriaosylceramide showing the greatest increase" |
-| `Gaucher_Disease.yaml` | Glucosylceramide, the main stored lipid, is not recorded; only its lyso form is | PMID:19587377: "a 3-fold increase in cellular glucosylceramide" |
-| `Inherited_Porphyria.yaml` | Raised porphobilinogen is stated for every gene, but not in ALAD deficiency | PMID:9516683: "patients excrete a large amount of ALA, but not PBG, into urine" |
-| `Disorder_of_Catecholamine_Synthesis.yaml` | Raised phenylalanine is stated for every gene, but not for TH, DDC or SPR | DOI:10.1038/s41467-021-25515-5 lists it for GCH1, PTS and QDPR deficiency |
+| `Congenital_Adrenal_Hyperplasia.yaml` | The 17-hydroxyprogesterone row is named "elevated" but has no `presence` | PMID:41250536: "markedly elevated 17-hydroxyprogesterone (92%, 58/63)" |
+| `Peroxisomal_Acyl-CoA_Oxidase_Deficiency.yaml` | Low C26:0 *oxidation* is described correctly but bound to C26:0 itself, so it reads as a low level of a fatty acid that accumulates | PMID:16773508: "elevated concentrations of VLCFAs, deficient oxidation of C26:0" |
+| `Urea_Cycle_Disorder.yaml` | The citrulline row's prose limits it to proximal defects; with no `subtype`, "lowered" also applies to ASS1, where it is greatly raised | PMID:20301631: "elevated plasma citrulline concentration (usually >500" |
+| `Homocystinuria.yaml` | The methionine row credits the CBS block; nothing says that MTHFR deficiency, also covered here, lowers methionine | PMID:40440437: "low plasma methionine, increased plasma and urine homocysteine" |
+| `Encephalopathy_Due_To_Hydroxykynureninuria.yaml` | Metabolites before the block have rows; the fall in 3-hydroxyanthranilate after it is not stated | PMID:31923704: "a decrease in 3-hydroxyanthranilate, picolinate, and quinolinate" |
+| `Hereditary_Xanthinuria.yaml` | A mechanism node records raised hypoxanthine; there is no `biochemical` section | PMID:20228523: "xanthine and hypoxanthine concentrations were markedly elevated" |
+| `Lesch-Nyhan_Syndrome.yaml` | A mechanism node says hypoxanthine accumulates; it has no biochemical row | PMID:18067674: "increased hypoxanthine and xanthine concentrations" |
+| `Inherited_Porphyria.yaml` | The porphobilinogen row's prose names ALAD porphyria as the exception; it has no `subtype` | PMID:9516683: "patients excrete a large amount of ALA, but not PBG, into urine" |
+| `Disorder_of_Catecholamine_Synthesis.yaml` | The phenylalanine row's prose limits it to some of the genes; with no `subtype` it also applies to TH, DDC and SPR | DOI:10.1038/s41467-021-25515-5 lists the disorders that raise phenylalanine |
+| `Gaucher_Disease.yaml` | Glucosylceramide storage is described throughout; only its lyso form has a biochemical row | PMID:19587377: "a 3-fold increase in cellular glucosylceramide" |
 
-They are ordered by how much the biomarker matters for diagnosis. The paper is what
-supports each lead, not the model: neither model moves glucosylceramide in Gaucher disease,
-and the lead stands. Two of the 17 need a better source before the entry changes, and the
-list says which.
+`just fba-check-leads` checks every quote. The full list is in
+`exports/fba_survey/curation_leads.tsv`, with both models' verdicts and an `entry_has` column
+saying what the entry already records. The paper supports each lead, not the model: neither
+model moves glucosylceramide in Gaucher disease, and the lead stands. Two of the 17 need a
+better source before the entry changes: 21-deoxycortisol in congenital adrenal hyperplasia
+was measured in zebrafish, and the Krabbe disease quote is a background statement.
 
 **No wrong direction was found.** Where a model predicted the opposite of a record, the
-model or the way the record had been read was at fault. One row has the wrong term:
-`Peroxisomal_Acyl-CoA_Oxidase_Deficiency.yaml` describes low C26:0 *oxidation* but is bound
-to C26:0 itself, so it reads as a low level of a fatty acid that accumulates.
+model or the way the record had been read was at fault. `direction_conflicts.tsv` holds the
+one record where the lost reaction itself implies the other direction, 2,3-bisphosphoglycerate
+in `Familial_Erythrocytosis_8.yaml`. The record is right: the cited patient had under 3% of the
+normal level. BPGM both makes and breaks down this metabolite, and Human-GEM lets other genes do
+the making, so it loses only the breakdown.
 
 Two tables are starting points that nobody has reviewed:
 

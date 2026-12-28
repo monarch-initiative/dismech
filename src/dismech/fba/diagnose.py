@@ -3,7 +3,7 @@
 Each cause is something that was tried: a nutrient was added, an isozyme was
 stopped from standing in, a missing drain was supplied, and the prediction was
 made again. The first cause that explains the disagreement is reported, in the
-order of :func:`explain`. Only the causes in :data:`MODEL_GAPS` say that
+order of :func:`_explain`. Only the causes in :data:`MODEL_GAPS` say that
 something in the network is missing or wrong.
 """
 
@@ -192,7 +192,9 @@ def _unmade(network: Network, test: Test) -> Diagnosis | None:
     for metabolite in sorted(
         m for m in network.metabolites if m[:-2] == base and m[-1] != "e"
     ):
-        if network.maximum([network.drain(metabolite)]) > TOLERANCE:
+        with network.drained(metabolite) as way_out:
+            accumulates = network.maximum([way_out]) > TOLERANCE
+        if accumulates:
             return Diagnosis("NO_TRANSPORT", f"export of {_name(network, metabolite)}",
                              "it can accumulate there but has no route out")  # fmt: skip
     return Diagnosis("NO_SYNTHESIS", f"a route that makes {network.names[base]}",
@@ -253,6 +255,13 @@ def explain(
     >>> network.feed({}); explain(network, test("1", "B", "DECREASED"), Settings()).missing_piece
     'uptake of A'
     """
+    with network.outlet(test.metabolite):
+        return _explain(network, test, settings, impossible)
+
+
+def _explain(
+    network: Network, test: Test, settings: Settings, impossible: set[str]
+) -> Diagnosis:
     if not network.gene_reactions(test.entrez_id):
         return Diagnosis(
             "GENE_ABSENT", f"a reaction assigned to {test.gene}", "no rule names it"

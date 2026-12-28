@@ -17,7 +17,7 @@ from __future__ import annotations
 import math
 import random
 from collections import Counter, defaultdict
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from typing import Any
@@ -27,6 +27,7 @@ from dismech.fba.gold_standard import GoldRow
 from dismech.fba.network import TOLERANCE, Network
 
 METHODS = ("secretion", "interval")
+Procedure = Callable[[Network, list[str], Iterable[str], Settings], dict[str, Call]]
 
 
 @dataclass(frozen=True)
@@ -149,20 +150,13 @@ def grade(observed: Call, known: str, rank: float, alpha: float) -> str:
     return "STRONG" if rank <= alpha else "WEAK"
 
 
-def secretion(
+def _secretion(
     network: Network,
     reactions: list[str],
     metabolites: Iterable[str],
     settings: Settings,
 ) -> dict[str, Call]:
-    """:func:`dismech.fba.biomarkers.predict_secretion` for a full knockout.
-
-    >>> from dismech.fba.network import toy_document
-    >>> network = Network(toy_document()); network.feed({"A": 10})
-    >>> calls = secretion(network, ["AB"], ["A", "B"], Settings())
-    >>> calls["A"], calls["B"].direction
-    (Call(direction='INCREASED', healthy=(-7.5,), disease=(0.0,)), 'DECREASED')
-    """
+    """Largest secretion with the gene working, then lost."""
     readouts = {m: network.readout(m) for m in metabolites}
     working = network.orientation(reactions)
     if not working:
@@ -189,19 +183,13 @@ def _ranges(
     }
 
 
-def interval(
+def _interval(
     network: Network,
     reactions: list[str],
     metabolites: Iterable[str],
     settings: Settings,
 ) -> dict[str, Call]:
-    """:func:`dismech.fba.biomarkers.predict_interval`, on this solver.
-
-    >>> from dismech.fba.network import toy_document
-    >>> network = Network(toy_document()); network.feed({"A": 10})
-    >>> interval(network, ["AB"], ["A"], Settings())["A"]
-    Call(direction='INCREASED', healthy=(-10.0, -1.0), disease=(-10.0, 0.0))
-    """
+    """Range of exchange with each reaction forced to run, then with the gene lost."""
     readouts = {m: network.readout(m) for m in metabolites}
     step = settings.activity_threshold
     with network.limits(dict.fromkeys(reactions, (0.0, 0.0))):
@@ -232,6 +220,57 @@ def interval(
     return calls
 
 
+def _one_outlet_at_a_time(core: Procedure, network: Network, reactions: list[str],
+                          metabolites: Iterable[str], settings: Settings) -> dict[str, Call]:  # fmt: skip
+    """Read biomarkers that leave the cell together, and each of the others alone.
+
+    A way out opened for one biomarker is a drain on the whole network, and must not
+    be there when another is read.
+    """
+    wanted = list(metabolites)
+    calls = core(
+        network, reactions, [m for m in wanted if m in network.exchange], settings
+    )
+    for metabolite in wanted:
+        if metabolite not in network.exchange:
+            with network.outlet(metabolite):
+                calls |= core(network, reactions, [metabolite], settings)
+    return {m: calls[m] for m in wanted}
+
+
+def secretion(
+    network: Network,
+    reactions: list[str],
+    metabolites: Iterable[str],
+    settings: Settings,
+) -> dict[str, Call]:
+    """:func:`dismech.fba.biomarkers.predict_secretion` for a full knockout.
+
+    >>> from dismech.fba.network import toy_document
+    >>> network = Network(toy_document()); network.feed({"A": 10})
+    >>> calls = secretion(network, ["AB"], ["A", "B"], Settings())
+    >>> calls["A"], calls["B"].direction
+    (Call(direction='INCREASED', healthy=(-7.5,), disease=(0.0,)), 'DECREASED')
+    """
+    return _one_outlet_at_a_time(_secretion, network, reactions, metabolites, settings)
+
+
+def interval(
+    network: Network,
+    reactions: list[str],
+    metabolites: Iterable[str],
+    settings: Settings,
+) -> dict[str, Call]:
+    """:func:`dismech.fba.biomarkers.predict_interval`, on this solver.
+
+    >>> from dismech.fba.network import toy_document
+    >>> network = Network(toy_document()); network.feed({"A": 10})
+    >>> interval(network, ["AB"], ["A"], Settings())["A"]
+    Call(direction='INCREASED', healthy=(-10.0, -1.0), disease=(-10.0, 0.0))
+    """
+    return _one_outlet_at_a_time(_interval, network, reactions, metabolites, settings)
+
+
 PROCEDURES = {"secretion": secretion, "interval": interval}
 
 
@@ -241,11 +280,11 @@ def draw_background(
     """Seeded draws of unrelated genes, each with the reactions it stops.
 
     >>> from dismech.fba.network import toy_document
-    >>> network = Network(toy_document()); network.feed({"A": 10}); _ = network.readout("D")
+    >>> network = Network(toy_document()); network.feed({"A": 10})
     >>> draw_background(network, Background(draws=1, genes_per_draw=2), excluded={"1"})
     Traceback (most recent call last):
     ...
-    ValueError: only 1 eligible background genes, 2 needed
+    ValueError: only 0 eligible background genes, 2 needed
     >>> draw_background(network, Background(draws=1, genes_per_draw=1), excluded={"4"})
     [[('1', ('AB',))]]
     """

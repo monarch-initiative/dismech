@@ -66,7 +66,8 @@ side scenarios.
 
 **Readout.** A biomarker is read from its exchange reaction. One that never leaves
 the cell, such as galactose-1-phosphate, gets a temporary demand reaction that lets
-it accumulate. A recorded biomarker the model cannot represent is listed with
+it accumulate. It is shut again after the reading, so no result depends on what was read
+before it. A recorded biomarker the model cannot represent is listed with
 `not_modelled` and a reason rather than left out.
 
 ## The two procedures
@@ -134,7 +135,7 @@ applies is reported.
 |---|---|
 | **Model gap**, in `model_gaps.tsv` | a gene rule lets another enzyme stand in; the diet lacks or limits a nutrient; a product has no way out or a substrate no source; the biomarker cannot be made or cannot leave the cell; the network makes glucose from fat |
 | **Neither**, in `other_disagreements.tsv` | the lost reactions do not handle the biomarker; other routes compensate; one of several reactions can stay idle; the biomarker is a mineral or gas |
-| **Curation lead**, in `curation_leads.tsv` | the entry lacks the biomarker, states it for the wrong genes, or does not say which way it moves |
+| **Curation lead**, in `curation_leads.tsv` | the biomarker is missing, has no `biochemical` row, has no direction a tool can read, or is limited to some genes only in prose |
 
 `fix_confirmed` in the gaps table is `yes` only where supplying the missing piece
 produced the recorded direction. The others are real defects that would not, on their
@@ -142,7 +143,9 @@ own, make the prediction right.
 
 A model never puts an entry on the leads list by itself. Every lead in
 `conf/fba_curation_leads.yaml` was read against the entry and quotes a cached reference,
-and `just fba-check-leads` checks the quotes. Two tables are unreviewed starting points:
+and `just fba-check-leads` checks the quotes. Its `entry_has` field says what the entry
+already records, because the finding is often there in prose. Three tables are unreviewed
+starting points: `direction_conflicts.tsv`, where the lost reaction implies the other direction,
 `unattributed_biomarkers.tsv`, where a biomarker moves for some of an entry's genes and
 not others, and `rows_without_direction.tsv`.
 
@@ -162,7 +165,7 @@ just test-fba                           # tests and doctests, on a toy model
 
 `fba-run` takes one to two minutes. `fba-survey` solves tens of thousands of linear
 programs and takes from ten minutes to over an hour, depending on what else the machine
-is doing. It uses HiGHS, which restarts from the last solution and is about ten times as
+is doing. A restart that stalls is cut off and solved from scratch. It uses HiGHS, which restarts from the last solution and is about ten times as
 fast here as COBRApy with GLPK; a test checks that the two give the same readings. COBRApy needs pandas 2, so the recipes that solve
 a model add a pinned copy with `uv run --with` and the locked environment is
 unchanged. The coverage and gold-standard commands need no solver.

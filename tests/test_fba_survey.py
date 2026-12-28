@@ -55,9 +55,37 @@ def test_limits_are_undone_and_forgotten_optima_are_not_reused(network: Network)
     assert network.maximum_without("EX_B_e", []) == 2
 
 
+def test_a_reading_does_not_depend_on_what_was_read_before(network: Network):
+    """D has no way out, and the one opened to read it must not outlast the reading."""
+    for procedure in survey.PROCEDURES.values():
+        alone = procedure(network, ["AD"], ["A"], SETTINGS)
+        assert alone["A"].direction == "NOT_TESTABLE"
+        assert procedure(network, ["AD"], ["D"], SETTINGS)["D"].direction == "DECREASED"
+        assert procedure(network, ["AD"], ["A"], SETTINGS) == alone
+        assert procedure(network, ["AD"], ["D", "A"], SETTINGS)["A"] == alone["A"]
+
+
 def test_an_impossible_requirement_reads_as_not_a_number(network: Network):
     with network.total_at_least({"AB": 1.0}, 50.0):
         assert network.maximum(["EX_B_e"]) != network.maximum(["EX_B_e"])
+    assert network.maximum(["EX_B_e"]) == 10
+
+
+def test_a_restart_that_goes_nowhere_is_solved_from_scratch(
+    network: Network, monkeypatch: pytest.MonkeyPatch
+):
+    import highspy
+
+    from dismech.fba import network as module
+
+    assert network.maximum(["EX_B_e"]) == 10
+    monkeypatch.setattr(module, "RESTART_ITERATIONS", 0)
+    network._solver.setOptionValue("simplex_iteration_limit", 0)
+    network._solver.changeColCost(network.columns["EX_C_e"], 2.0)
+    network._solver.run()
+    stopped = network._solver.getModelStatus()
+    assert stopped == highspy.HighsModelStatus.kIterationLimit
+    assert network.maximum(["EX_C_e"]) == 10
     assert network.maximum(["EX_B_e"]) == 10
 
 
@@ -120,7 +148,8 @@ def test_a_match_is_strong_only_when_unrelated_genes_do_not_do_the_same():
 
 def test_the_background_is_seeded_and_leaves_out_excluded_genes(network: Network):
     plan = survey.Background(seed=3, draws=2, genes_per_draw=1)
-    network.drain("D_c")
+    # A drain for D lets gene 4 carry flux, so that it can serve as background.
+    network.add_boundary("DRAIN", "D_c", 0.0, 1000.0)
     drawn = survey.draw_background(network, plan, set())
     assert drawn == survey.draw_background(network, plan, set())
     # Genes 2 and 3 replace each other, so losing either stops nothing.
@@ -150,7 +179,7 @@ def test_run_grades_every_test_with_both_procedures():
     ("change", "test", "cause", "piece"),
     [
         ({"EX_A_e": None}, toy_test("1", "B", "DECREASED"), "NO_SOURCE", "A [c]"),
-        ({}, toy_test("4", "D", "DECREASED"), "DEAD_END", "D [c]"),
+        ({}, toy_test("4", "A", "INCREASED"), "DEAD_END", "D [c]"),
         ({}, toy_test("3", "C", "DECREASED"), "ISOZYME", "AC"),
         ({}, toy_test("1", "C", "DECREASED"), "NOT_CONNECTED", ""),
     ],
@@ -177,7 +206,7 @@ def test_diagnosis_finds_a_nutrient_that_caps_the_biomarker():
     by_id["AB"]["metabolites"] = {"A_c": -1.0, "C_c": -1.0, "B_c": 1.0}
     by_id["AC"]["metabolites"] = {"A_c": -1.0}
     network = Network(document)
-    network.drain("D_c")
+    network.add_boundary("DRAIN", "D_c", 0.0, 1000.0)
     network.feed({"A": 10, "C": 1})
     found = diagnose.explain(network, toy_test("4", "B", "INCREASED"), SETTINGS)
     assert (found.cause, found.missing_piece) == ("MEDIUM", "a larger supply of C")
