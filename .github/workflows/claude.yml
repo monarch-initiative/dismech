@@ -16,27 +16,34 @@ jobs:
     # association rather than the assigner. Assigning an externally-authored
     # issue should not turn untrusted issue text into an agent trigger.
     if: |
+      !contains(github.event.pull_request.labels.*.name, 'safety-flagged') &&
+      !contains(github.event.issue.labels.*.name, 'safety-flagged') &&
       (
-        github.event_name == 'issue_comment' &&
-        contains(github.event.comment.body, '@claude') &&
-        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
-      ) ||
-      (
-        github.event_name == 'pull_request_review_comment' &&
-        contains(github.event.comment.body, '@claude') &&
-        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
-      ) ||
-      (
-        github.event_name == 'pull_request_review' &&
-        contains(github.event.review.body, '@claude') &&
-        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.review.author_association)
-      ) ||
-      (
-        github.event_name == 'issues' &&
-        (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')) &&
-        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
+        (
+          github.event_name == 'issue_comment' &&
+          contains(github.event.comment.body, '@claude') &&
+          contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+        ) ||
+        (
+          github.event_name == 'pull_request_review_comment' &&
+          contains(github.event.comment.body, '@claude') &&
+          contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+        ) ||
+        (
+          github.event_name == 'pull_request_review' &&
+          contains(github.event.review.body, '@claude') &&
+          contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.review.author_association)
+        ) ||
+        (
+          github.event_name == 'issues' &&
+          (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')) &&
+          contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
+        )
       )
     runs-on: ubuntu-latest
+    outputs:
+      safety-pr: ${{ steps.safety.outputs.pr_number }}
+      safety-category: ${{ steps.safety.outputs.category }}
     permissions:
       contents: write
       pull-requests: write
@@ -105,3 +112,36 @@ jobs:
             --dangerously-skip-permissions
             --model ${{ env.AGENT_MODEL }}
             --mcp-config '{"mcpServers": {"ols": {"command": "uvx", "args": ["ols-mcp"]}}}'
+
+      # Last on purpose: reads the finished run. The script comes from the
+      # default branch, since the workspace may hold a PR's files by now.
+      - name: Checkout safeguard check
+        if: always()
+        continue-on-error: true
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: .safety-flag
+          persist-credentials: false
+          sparse-checkout: scripts/safety_flag.py
+          sparse-checkout-cone-mode: false
+      - name: Check whether safeguards stopped the agent
+        id: safety
+        if: always()
+        continue-on-error: true
+        env:
+          PRS: ${{ github.event.pull_request.number || (github.event.issue.pull_request && github.event.issue.number) || '' }}
+        run: >-
+          python3 -I .safety-flag/scripts/safety_flag.py detect
+          "$RUNNER_TEMP/claude-execution-output.json" --prs "$PRS"
+
+  flag-safety:
+    needs: claude
+    if: always() && needs.claude.outputs.safety-pr != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/apply-safety-flag.yml
+    with:
+      pr_number: ${{ needs.claude.outputs.safety-pr }}
+      category: ${{ needs.claude.outputs.safety-category }}
+    secrets: inherit
