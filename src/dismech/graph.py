@@ -468,7 +468,11 @@ def collect_graph_nodes(disorder: dict[str, Any]) -> dict[str, NodeInfo]:
 
 
 class NameCollision(NamedTuple):
-    """Several node rows sharing one ``name``, so they render as one node.
+    """Several node rows sharing one ``name``, up to capitalisation.
+
+    Rows spelling it identically render as one node, so all but the last are
+    dropped; rows differing only in case render as one node each, so one
+    feature is drawn twice (#21687). ``case_differing`` tells those apart.
 
     ``kind`` says why, because the three have different fixes:
 
@@ -478,13 +482,14 @@ class NameCollision(NamedTuple):
         Usually an accident: the rows should be merged or renamed.
     ``STRATIFIED``
         Rows in one section, each with a different ``subtype:``, which is the
-        stratification CLAUDE.md asks for. The flat name namespace cannot show
-        them as separate nodes; that is a limit of the graph, not a curation
-        defect.
+        stratification CLAUDE.md asks for. Where the rows spell the name
+        identically the flat name namespace cannot show them as separate
+        nodes; that is a limit of the graph, not a curation defect.
     ``CROSS_SECTION``
         Rows in different sections (most often a pathophysiology node and a
-        phenotype with the same name). Also one node, and an edge between the
-        two becomes a self-loop.
+        phenotype with the same name). Where the rows spell the name
+        identically that is also one node, and an edge between the two becomes
+        a self-loop.
 
     ``name`` is the first colliding row's name. Rows are grouped case
     insensitively (issue #21687), so when ``case_differing`` is true the other
