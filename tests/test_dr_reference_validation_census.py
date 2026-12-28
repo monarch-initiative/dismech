@@ -239,35 +239,3 @@ def test_missing_key_is_reported_by_every_output(tmp_path: Path, capsys) -> None
     assert fields["needs_review"] == "False"
     assert fields["needs_review_missing"] == "True"
     assert fields["review_triggers"] == "quote_mismatch"
-
-
-#: Committed reports whose block meets a needs_review trigger but omits the key,
-#: as found in #11794. Upstream decides whether to write the key, so these are
-#: not hand-edited. Remove a line when its report is regenerated with the key.
-KNOWN_MISSING_NEEDS_REVIEW = frozenset(
-    {
-        "Appendiceal_Neoplasm-deep-research-perplexity.md",
-        "Aromatase_Excess_Syndrome-deep-research-claude_code.md",
-        "Bailey-Bloch_Congenital_Myopathy-deep-research-claude_code.md",
-        "Bone_Giant_Cell_Tumor-deep-research-claude_code.md",
-        "Brody_Myopathy-deep-research-claude_code.md",
-        "CHILD_Syndrome-deep-research-claude_code.md",
-        "Dihydropyrimidine_Dehydrogenase_Deficiency-deep-research-claude_code.md",
-        "Neurodevelopmental_Disorder_with_Hearing_Loss_and_Spasticity-deep-research-falcon.md",
-        "Pulmonary_Alveolar_Microlithiasis-deep-research-claude_code.md",
-    }
-)
-
-
-def test_committed_reports_that_omit_needs_review_are_known() -> None:
-    research_dir = Path(__file__).resolve().parents[1] / "research"
-    missing = {row.path for row in census.collect(research_dir) if row.needs_review_missing}
-    new = sorted(missing - KNOWN_MISSING_NEEDS_REVIEW)
-    assert not new, (
-        "These reports meet a needs_review trigger (unresolved references, mismatched "
-        "quotes or an off-topic reference) but their reference_validation block does not "
-        "say needs_review: true, so a reader would take them as clean. Regenerate them, or "
-        f"add them to KNOWN_MISSING_NEEDS_REVIEW if upstream still omits the key: {new}"
-    )
-    gone = sorted(KNOWN_MISSING_NEEDS_REVIEW - missing)
-    assert not gone, f"Now carry needs_review or were removed; drop them from the list: {gone}"

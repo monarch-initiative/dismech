@@ -19,10 +19,11 @@ from dismech.groupings import (
     compute_nesting_report,
     declared_nestings,
     evaluate_grouping,
+    expanded_disease_members,
     iter_disease_targets,
     nested_disease_members,
 )
-from dismech.render import render_all_groupings
+from dismech.render import _build_grouping_tree, render_all_groupings
 
 
 def _grouping(name: str, members: list[tuple[str, str]], criteria=None) -> dict:
@@ -114,6 +115,38 @@ def test_nesting_report_separates_declared_from_undeclared_containment() -> None
     assert ("Partial", "Parent") in near
     assert near[("Partial", "Parent")].missing_members == ("Z",)
     assert near[("Partial", "Parent")].fraction == 0.5
+
+
+def test_declared_nesting_counts_at_any_depth_and_in_either_direction() -> None:
+    """Nothing that declared nesting already explains is reported as undeclared."""
+    groupings = {
+        g["name"]: g
+        for g in (
+            _grouping("Top", [("A", "DISEASE"), ("Middle", "GROUPING")]),
+            _grouping("Middle", [("B", "DISEASE"), ("Bottom", "GROUPING")]),
+            _grouping("Bottom", [("C", "DISEASE")]),
+            # Holds exactly what Bottom does, by nesting it.
+            _grouping("Wrapper", [("Bottom", "GROUPING")]),
+        )
+    }
+    expected = {("Wrapper", "Top"), ("Wrapper", "Middle")}
+
+    report = compute_nesting_report(groupings)
+    assert {(c.child, c.parent) for c in report.containments} == expected
+
+    # The index page shows the same list.
+    tree = _build_grouping_tree(
+        [
+            {
+                "name": name,
+                "child_grouping_names": report.children_by_parent.get(name, ()),
+                "disease_member_names": expanded_disease_members(name, groupings),
+            }
+            for name in groupings
+        ]
+    )
+    shown = {(c["child"], c["parent"]) for c in tree["undeclared_containments"]}
+    assert shown == expected
 
 
 def test_declared_nestings_reports_dangling_refs() -> None:
