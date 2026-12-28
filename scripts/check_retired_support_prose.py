@@ -98,6 +98,7 @@ if str(ROOT / "src") not in sys.path:  # pragma: no cover - import bootstrap
 
 from dismech import kb_cache
 from dismech.kb_cache import load_document
+from dismech.ref_delta import findings_at_ref
 from dismech.yaml_io import safe_load
 
 SCAN_DIR = ROOT / "kb"
@@ -270,9 +271,23 @@ def write_baseline(counts: Counter, path: Path = BASELINE_PATH) -> None:
     path.write_text(header + "\n".join(lines) + "\n", encoding="utf-8")
 
 
-def baseline_from_ref(ref: str, root: Path = ROOT) -> Counter | None:
+def baseline_from_ref(
+    ref: str, root: Path = ROOT, head_findings=None
+) -> Counter | None:
     """Baseline derived live from ``kb/`` at a git *ref*, or ``None``."""
     scan_rel = SCAN_DIR.relative_to(ROOT).as_posix()
+    if head_findings is not None:
+        # Same baseline, without re-scanning files the ref and the working tree
+        # hold byte for byte: see dismech.ref_delta.
+        at_ref = findings_at_ref(
+            ref,
+            root,
+            scan_rel,
+            head_findings,
+            lambda scan_dir, rel_to: scan_repo(scan_dir=scan_dir, rel_to=rel_to),
+        )
+        if at_ref is not None:
+            return count_by_key(at_ref)
     try:
         proc = subprocess.run(
             ["git", "-C", str(root), "archive", "--format=tar", ref, "--", scan_rel],
@@ -311,12 +326,12 @@ def baseline_from_ref(ref: str, root: Path = ROOT) -> Counter | None:
     return count_by_key(findings)
 
 
-def resolve_baseline(ref: str | None = None) -> Counter:
+def resolve_baseline(ref: str | None = None, head_findings=None) -> Counter:
     """Live from *ref* when given and readable, else the committed baseline."""
     if ref is None:
         ref = os.environ.get(BASELINE_REF_ENV) or None
     if ref:
-        from_ref = baseline_from_ref(ref)
+        from_ref = baseline_from_ref(ref, head_findings=head_findings)
         if from_ref is not None:
             print(
                 f"retired-support-prose baseline: grandfathered against ref {ref!r} "
@@ -398,7 +413,7 @@ def main(argv=None) -> int:
         return 0
 
     if args.count:
-        baseline = resolve_baseline(args.against_ref)
+        baseline = resolve_baseline(args.against_ref, head_findings=findings)
         files = {rel for rel, _, _ in findings}
         fields = Counter(
             re.sub(r"\[\d+\]$", "", location.rsplit(".", 1)[-1])
@@ -410,7 +425,7 @@ def main(argv=None) -> int:
         print(f"new (non-baselined): {len(new_findings(findings, baseline))}")
         return 0
 
-    baseline = resolve_baseline(args.against_ref)
+    baseline = resolve_baseline(args.against_ref, head_findings=findings)
     new = new_findings(findings, baseline)
     if new:
         print("New prose naming a retired `supports` grade detected.")
