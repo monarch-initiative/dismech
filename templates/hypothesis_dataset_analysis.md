@@ -48,15 +48,26 @@ results, or present proposed code as executed.
 
 If the run succeeds, the artifact directory must contain:
 
-- `MANIFEST.yaml`: `schema_version: '1.0'`, `status: SUCCEEDED`,
-  `fallback_used: false`, `direct_analysis_completed: true`, UTC start/end
-  times, every input
-  accession and retrieval URL/date/checksum/byte count, all output paths and
-  checksums, the exact comparison, and limitations. Store each manifest
-  `sha256` as exactly 64 lowercase hexadecimal characters (the field name
-  supplies the algorithm). Give every output a `role`; the bundle must include
-  distinct `CODE`, `ENVIRONMENT`, and `TABULAR_RESULT` roles. Other useful roles
-  include `METHODS`, `SUMMARY`, `FIGURE`, `INPUT_MANIFEST`, and `PREFLIGHT`.
+- `MANIFEST.yaml`: `schema_version: '1.0'`, `status: SUCCEEDED`, `provider`
+  (your own provider slug, which must match the report's), `fallback_used:
+  false`, `direct_analysis_completed: true`, UTC start/end times, the exact
+  comparison, and limitations, plus a nonempty `inputs` list and a nonempty
+  `outputs` list. These field names are checked literally, so use exactly
+  these spellings and no synonyms:
+  - every entry of `inputs` requires `identifier` (the accession or other
+    stable identifier), `canonical_url` or `uri` (an absolute,
+    credential-free URL), `retrieved_at` or `retrieval_time_utc`, a positive
+    `byte_count`, and `sha256`. Write `identifier`, not `accession`;
+    `canonical_url`, not `retrieval_url`; `retrieved_at`, not
+    `retrieval_date_utc`. Add `local_path` for an input bundled beneath the
+    artifact directory.
+  - every entry of `outputs` requires `role`, `path`, a positive
+    `byte_count`, and `sha256`. The bundle must include distinct `CODE`,
+    `ENVIRONMENT`, and `TABULAR_RESULT` roles. Other useful roles include
+    `METHODS`, `SUMMARY`, `FIGURE`, `INPUT_MANIFEST`, and `PREFLIGHT`.
+
+  Store each manifest `sha256` as exactly 64 lowercase hexadecimal characters
+  (the field name supplies the algorithm).
 - `analysis.py`: standalone deterministic analysis accepting `--output-dir`
   and optionally `--cache-dir`; it must retrieve or reuse exact inputs and
   regenerate all tabular outputs without an LLM.
