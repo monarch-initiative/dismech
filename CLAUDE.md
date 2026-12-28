@@ -232,7 +232,8 @@ One folder per model, `models/<model_id>/`, with fixed file names:
 authored in this repository with its own runner (the rosacea Boolean network,
 the neuronal-migration agent-based model), or `fba.yaml` for a constraint-based
 model shared by many disorders (Recon3D gene knockouts for inborn errors, whose
-genome-scale model file is downloaded and never committed; `just fba-run`, see
+genome-scale model file is downloaded and never committed; `just fba-run`, and `just fba-survey` for every
+scorable entry, see
 `docs/flux-balance-models.md`). A folder holds exactly one of `config.yaml`,
 `spec.yaml` or `fba.yaml`, and the folder name is the `model_id` the KB record
 points at. An FBA prediction is a hypothesis, never `evidence:`. `src/dismech/model_registry.py` is the only place that
