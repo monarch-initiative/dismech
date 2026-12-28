@@ -259,7 +259,7 @@ they prioritize relevant papers, summaries, snippets, and metadata such as PMID/
 
 Best for quick contributions — no local setup required.
 
-1. Link your GitHub account to your Claude account, and ensure it has push access to this repository. New contributors: [open an issue](https://github.com/monarch-initiative/dismech/issues/new) to request push access (see [CONTRIBUTING.md](./CONTRIBUTING.md)).
+1. Link your GitHub account to your Claude account, and ensure it has push access to this repository. New contributors to request push access see [Issue 6833](../../issues/6833) and [CONTRIBUTING.md](./CONTRIBUTING.md).
 2. Go to **[claude.ai/code](https://claude.ai/code)**
 3. Open the `monarch-initiative/dismech` repository
 4. **Set up an environment** with the following settings:
