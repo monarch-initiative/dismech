@@ -3180,20 +3180,21 @@
 
 
 <h1 id="duplicate-issue-detection">Duplicate issue detection</h1>
-<p>New issues keep receiving the existing general research response from
-<code>claude-issue-summarize.yml</code>. Label triage and the interactive <code>@claude</code> responder
-also keep their existing behavior. Duplicate detection runs independently, so
-research does not have to wait for search or stop when a potential match exists.</p>
-<p><code>claude-dedupe-issues.yml</code> uses <code>anthropics/claude-code-action@v1</code> and the search
+<p><code>claude-issue-triage.yml</code> handles each new issue in one job: it searches for
+duplicates, applies labels, posts the general research response, then posts any
+duplicate notice. Labels and the response do not depend on the search. The
+notice comes last because labelling can replace the whole label list, and it
+waits for a retry if an earlier step failed.</p>
+<p>The duplicate search uses <code>anthropics/claude-code-action@v1</code> and the search
 method from <a href="https://github.com/anthropics/claude-code/blob/7974a70773fa229e4cc65aa1b356cc21f5c216c4/.claude/commands/dedupe.md">Anthropic's dedupe command</a>:
 five parallel searches with different approaches, followed by a separate agent
 that reads and verifies the candidates. Our <code>.claude/commands/dedupe.md</code> adapts
 the criteria to dismech's research-notebook use: related diseases, mechanisms,
 papers, and follow-up ideas are not automatically duplicates.</p>
-<p>The agent has a read-only GitHub token and returns structured candidates. A
-separate job checks that the issues are older and still open, and that no human
-has added context while the search ran, then posts up to three links with
-explanations and adds <code>duplicate-pending</code>. Unusable or repeated candidates are
+<p>The agent has a read-only GitHub token and returns structured candidates. The
+last step, which is plain code rather than an agent, checks that the issues are
+older and still open, and that no human has added context since the search
+began, then posts up to three links with explanations and adds <code>duplicate-pending</code>. Unusable or repeated candidates are
 discarded; valid remaining matches can still be posted. If the notice fails,
 no label is added; if labeling fails, the notice is rolled back for a retry.
 It records the oldest match as the canonical
