@@ -1,10 +1,7 @@
 """Tests for the semantic YAML diff tool."""
 
-import glob
 from datetime import date, datetime
-from pathlib import Path
 
-import pytest
 import yaml
 
 from dismech.diff import (
@@ -15,11 +12,7 @@ from dismech.diff import (
     diff_dicts,
     diff_lists,
 )
-from dismech.yaml_io import safe_load, safe_load_path
-
-ROOT_DIR = Path(__file__).parent.parent
-KB_DIR = ROOT_DIR / "kb" / "disorders"
-
+from dismech.yaml_io import safe_load
 
 # --- _find_key_field ---
 
@@ -235,34 +228,40 @@ class TestFileDiffResult:
         assert r.has_changes is False
 
 
-# --- Integration: roundtrip real YAML ---
+# --- Integration: YAML roundtrip ---
 
 
-DISORDER_FILES = [
-    f for f in glob.glob(str(KB_DIR / "*.yaml")) if not f.endswith(".history.yaml")
-]
+AWKWARD_YAML = """\
+name: 'Disorder: with a colon'
+creation_date: "2025-06-12T20:16:27Z"
+prevalence:
+- population: Worldwide
+  rate_per_100000: 20.0
+  notes: >-
+    A folded scalar
+    over two lines, 1-5 / 10 000.
+pathophysiology:
+- name: Node – with en dash
+  synonyms: ["no", "on", "1e3"]
+  downstream:
+  - target: B
+    evidence: []
+- name: B
+  description: |-
+    A literal
+      scalar
+genetic:
+"""
 
 
-@pytest.mark.parametrize(
-    "filepath",
-    DISORDER_FILES[:5],  # Test a sample for speed
-    ids=lambda p: Path(p).stem,
-)
-def test_roundtrip_zero_diff(filepath):
-    """Loading a YAML file and comparing it to itself should produce zero diffs."""
-    data = safe_load_path(filepath)
-    result = diff_dicts(data, data)
-    assert result == [], f"Self-diff should be empty for {filepath}"
+def test_self_diff_is_empty():
+    """Loading a YAML document and comparing it to itself gives zero diffs."""
+    data = safe_load(AWKWARD_YAML)
+    assert diff_dicts(data, data) == []
 
 
-@pytest.mark.parametrize(
-    "filepath",
-    DISORDER_FILES[:5],
-    ids=lambda p: Path(p).stem,
-)
-def test_dump_reload_zero_diff(filepath):
+def test_dump_reload_zero_diff():
     """Dumping and reloading YAML should not introduce spurious diffs."""
-    data = safe_load_path(filepath)
+    data = safe_load(AWKWARD_YAML)
     roundtripped = safe_load(yaml.dump(data, default_flow_style=False))
-    result = diff_dicts(data, roundtripped)
-    assert result == [], f"Roundtrip diff should be empty for {filepath}"
+    assert diff_dicts(data, roundtripped) == []
