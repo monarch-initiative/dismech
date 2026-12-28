@@ -1304,8 +1304,8 @@ counts rather than trusting a number written here.
 
 A curated vocabulary of *kinds of pathophysiology node*, ordered as a causal
 cascade (genomic, environmental, molecular activity, molecular substance,
-pathway, cellular, tissue/organ, systemic, outcome) plus cross-cutting classes
-(disposition, compensation, intervention point). It lives in
+pathway, cellular, tissue/organ, systemic, outcome) plus classes that are not
+cascade steps (disposition, intervention point, compensation). It lives in
 `kb/node_classes/pathograph_node_classes.txt` as an indented plain-text tree.
 Each line's kind is decided by its first non-space character: `#` comment,
 `[Disease_Entry] Node name` a worked example (a real pathophysiology node),
@@ -1323,8 +1323,11 @@ classes. Edit the tree by PR like any other `kb/` content.
 tree v1.0 (2026-11-04) the classes under the nine cascade tiers and DISPOSITION
 are the permissible values of an optional `Pathophysiology.node_class`
 (`PathographNodeClassEnum`, generated into
-`src/dismech/schema/pathograph_node_class.yaml`). ALSO CLASSES, DEBUNDLE
-TARGETS and STILL UNPLACED are not values. A change to a class or a gloss is
+`src/dismech/schema/pathograph_node_class.yaml`); v1.1 (2026-12-08) added
+INTERVENTION POINT, for a node that asserts no host pathology of its own (a
+pathogen process a drug hits, a requirement that gates therapy, resistance).
+ALSO CLASSES (now only COMPENSATION), DEBUNDLE TARGETS and STILL UNPLACED are
+not values. A change to a class or a gloss is
 therefore a schema change: run `just gen-node-class-enum` and bump the tree's
 `# VERSION` line by the rules in its header, in the same PR
 (`just node-classes --check-enum`, an ungated CI step, compares the tree with
@@ -1335,6 +1338,26 @@ Assigning `node_class`:
 - **The most specific class whose gloss fits the node's own claim**, judged
   against the worked examples under it. A tier is fine when no leaf fits;
   leave the slot absent when nothing does.
+- **A node named for a consequence is classified by the consequence.** The
+  head noun of the name decides. `X Inactivation`, `X Loss`, `X Loss of
+  Function` and `X Deficiency` are never `pathogenic sequence variant`, even
+  when the text names the variants. They take, in order: the activity class for
+  the activity the node says is lost; `protein abundance loss` when it says the
+  product is absent or reduced; a `signalling` class when it asserts a
+  pathway's output; otherwise the `MOLECULAR_ACTIVITY_EFFECT` tier, which is
+  where a generic `Tumor Suppressor Inactivation` goes. `pathogenic sequence
+  variant` is for a node whose head noun is the allele (`Biallelic X
+  Loss-of-Function Variants`). This was the boundary two blind annotators
+  hesitated over most on tree v1.0, and the one the first large classification
+  pass applied least consistently.
+- **Two-hit nodes are decided before the ordered list above.** The germline
+  first hit is `genetic predisposition`, whatever its name says. The
+  somatic second hit is `dosage` whatever its route (deletion, loss of
+  heterozygosity, a second variant, promoter methylation), because its claim is
+  that no functional copy is left. This matches the two-hit module nodes.
+- **A worked example must carry the class it is filed under.** `--verify-kb`
+  fails when a node cited under one class has a different `node_class`. Move
+  the example or correct the value; do not leave both.
 - **One value.** A node that needs two classes is making two claims; split it.
 - **Classify the claim, not the gene.** A lesion node is often bound to the
   wild-type molecular function of its gene; whether it is a GENOMIC class (the
@@ -1729,11 +1752,11 @@ be lost.
 
 `just grouping-nesting-audit` prints the declared forest and, next to it, the
 **undeclared containments** — pairs where every expanded disease member of one
-grouping is a member of another that does not list it. That is a lead, not a
-ruling: `Primary_Microcephaly_Spectrum` sits entirely inside `Centrosomopathies`,
-and the latter's rationale says the two cut the same diseases along different
-axes on purpose. Read both rationales before declaring the edge. The index page
-carries the same list as an advisory panel.
+grouping is a member of another and no declared nesting connects the two. That is
+a lead, not a ruling: `Primary_Microcephaly_Spectrum` sits entirely inside
+`Centrosomopathies`, and the latter's rationale says the two cut the same diseases
+along different axes on purpose. Read both rationales before declaring the edge.
+The index page carries the same list as an advisory panel.
 
 ### Pathophysiology Biological Scale Tag
 
@@ -4657,11 +4680,23 @@ Key MorPhiC anchor genes: ISL1, EOMES, GCM1, NKX2-1. Data available under CC BY 
 
 ## Testing
 
-Tests are in `tests/test_data.py`:
-- Schema validation for all 56 disorder files
-- Required field checks
-- Evidence reference validation
-- Unique name verification
+`tests/test_data.py` sweeps every KB file for what each one must satisfy: schema
+conformance, required fields, foreign keys, unique names.
+
+**Never write a test whose outcome depends on what curated data currently says.**
+A test that asserts a named entry has (or lacks) a node, term, flag or issue, or
+that a count of records is N, fails on the next correct curation PR. That PR
+touches only `kb/`, so the failure first shows in the merge queue, where it also
+fails every batch behind it. This covers `kb/`, `stubs/`, `references_cache/`,
+`research/`, `projects/` and `ontology_changes/`.
+
+- Test the code on a small input you own: an inline dict, a file under
+  `tmp_path`, or, when a whole entry is needed, a frozen copy in
+  `tests/fixtures/kb/`.
+- Reading live data is fine for an invariant every correct file must satisfy.
+  Assert the rule, never a particular file's content or a tally.
+- An issue about one entry is regression-tested by reproducing its *shape* in a
+  fixture. `pytest.skip` when the live file is gone does not make a test safe.
 
 ## Evidence and Reference Workflow
 
@@ -5696,6 +5731,26 @@ refresh, but every file is downloaded before it fails, so the rebuild runs; its
 `Source` line then carries the release date from `en_product1.xml`, not the
 manifest's `snapshot_date`, and a warning says so. While the files match the
 pin the stamp is the manifest date, as before.
+
+**A product file the parser does not recognise stops the rebuild** (#22121).
+Orphadata's release dated 2026-12-14 renamed most elements below `Disorder`
+(`Gene/Symbol` became `Gene/Smb`, `PrevalenceList` became
+`DisorderPrevalenceAssociationList`). The parser kept running, read every
+renamed field as empty, and wrote records with no definition, phenotypes or
+epidemiology and with gene rows made of dashes. It now reads both layouts, and
+checks each file before writing anything: the root element and its `model`,
+every element below a `Disorder` against the ones the December release had,
+and that no field it reads is missing from the whole file. A failure names the
+file, what was found and what was expected, exits 1 and writes no cache file,
+through `just fetch-reference ORPHA:…` as well. That message is not about the
+entry you are curating: report it, and do not commit an `ORPHA_*.md` built some
+other way. An element Orphanet merely adds stops the rebuild too, until it is
+listed in `orphanet.py`. A change in wording passes ("Obligate (100%)" is now
+"Always present (100%)"), as does a field missing from only some disorders.
+The layouts, the checks and how the December prevalence fields become the
+`Class | Region | Type | Source` row are in
+[`docs/orphanet-xml-layout.md`](docs/orphanet-xml-layout.md). The manifest
+still pins 2026-06-23, and the committed records were built from it.
 
 `data/orphadata/*.xml` is gitignored; `data/orphadata/MANIFEST.yaml` is
 committed and pins the snapshot date + sha256 of each bulk file. To verify

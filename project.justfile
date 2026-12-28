@@ -751,12 +751,22 @@ validate-groupings:
 # Structure and foreign keys always report; the membership audit evaluates
 # whether listed members satisfy NECESSARY criteria over the committed HP/GO
 # closure cache (cache/closure/). Pass a file to scope to one grouping;
-# --strict to gate on structure, dangling keys, uncached criterion terms and
-# NOT_SATISFIED members; --offline to never contact an ontology (what CI
-# runs). Use `--overlaps` to report all pairwise disease-member overlaps.
+# --strict to gate on structure, dangling keys, uncached criterion terms,
+# NOT_SATISFIED members and criteria that conflict; --offline to never contact
+# an ontology (what CI runs).
+# Use `--overlaps` to report all pairwise disease-member overlaps.
 [group('QC')]
 check-groupings *args="":
     uv run python -m dismech.groupings {{args}}
+
+# Builds formal/grouping_logic/ (needs Lean 4), then runs the model and the code
+# on every small criterion and on the whole KB. Run it after changing how
+# criteria, members or candidates are evaluated. Not part of `just qc`.
+# Check the Lean model of the grouping logic against src/dismech/groupings.py
+[group('QC')]
+check-grouping-logic:
+    cd formal/grouping_logic && lake build
+    uv run python formal/grouping_logic/crosscheck.py
 
 # Populate cache/closure/<prefix>.csv with the is_a/part_of closure of every
 # HP/GO term cited by grouping membership criteria. Append-only like the term
@@ -824,8 +834,8 @@ validate-grouping-batch *files:
     echo "✓ All ${#existing[@]} grouping file(s) passed validation."
 
 # Measure the CONFORMS_TO_MODULE `#Node` anchor gap (dismech#9403): how many
-# (member, criterion) pairs are satisfied on the module stem but not at the
-# node the criterion names, and how many of those would change a block verdict.
+# (member, criterion) pairs match on the module stem but not at the node the
+# criterion names, and how many of those would change a block verdict.
 # Report-only; `--format tsv` for machine-readable output.
 [group('QC')]
 grouping-anchor-audit *args="":
@@ -1245,6 +1255,29 @@ assay-inventory *args="":
 [group('QC')]
 model-inventory *args="":
     uv run python scripts/model_inventory.py {{args}}
+
+# Entries citing MODEL_ORGANISM evidence that no model record accounts for: the
+# animal is in the entry only inside a snippet, so no mechanism node knows it
+# exists. The worklist for dismech#22095, which counted 1,227 such entries.
+# A count here is NOT a defect count: a cited animal paper may be a model of the
+# disease (promote it to `animal_models` with a link), animal work that is not a
+# model of this disease (leave it as evidence), or evidence whose grading is
+# itself wrong (regrade it, add no model). Nothing in the report decides which,
+# so it is report-only and exits 0, for the reason
+# `just list-disconnected-phenotypes` is -- a model record added to clear a
+# report is worse than none. A reference a model record already cites is not in
+# the worklist. Species comes from the cited paper's animal MeSH descriptors,
+# since an evidence item cannot say which organism produced it (dismech#13120);
+# an uncached or unindexed reference carries no species signal rather than none.
+# `--sample N` draws the reproducible hand-read worklist, spread across file
+# kind and reference-count band. --format summary/list/tsv/sample, --seed,
+# --all-references, --out.
+#   just animal-evidence-without-model
+#   just animal-evidence-without-model --sample 20
+#   just animal-evidence-without-model kb/disorders/Netherton_Syndrome.yaml --format list
+[group('QC')]
+animal-evidence-without-model *args="":
+    uv run python scripts/animal_evidence_without_model.py {{args}}
 
 # Filter `computational_models` for quantitative medicine (QM) candidates: one
 # step per part of FDA's definition (mechanistic, rerunnable, outputs mapped to
