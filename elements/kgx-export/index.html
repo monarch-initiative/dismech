@@ -3657,8 +3657,66 @@ the frequency it would read as present. A subtype bound to the disease's own
 term counts as having no term of its own.</p>
 <p>The rules live in <code>src/dismech/export/subtype_scope.py</code>, shared with the
 synthetic-patient and tabular exporters.</p>
-<p>Subtype notes inside <code>phenotype_contexts[]</code> are not exported, so a frequency
-given only there appears on no edge.</p>
+<h3 id="subtype-contexts">Subtype contexts</h3>
+<p>A phenotype can stay on the parent and say, in a <code>phenotype_contexts[]</code> entry,
+how it shows in one subtype: Ataxia is <code>FREQUENT</code> in Cockayne syndrome, and
+3/8 in type A. Such a context is a claim that the subtype has the phenotype, so
+each context whose <code>subtype:</code> has a term of its own gives a <code>has_phenotype</code>
+edge from that subtype to the same phenotype term. The parent edge is kept as
+it is: the subtype edge is more specific, not a replacement.</p>
+<table>
+<thead>
+<tr>
+<th>The context</th>
+<th>The subtype edge</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>names a subtype with no term, or one bound to the disease's term</td>
+<td>not written</td>
+</tr>
+<tr>
+<td>says the phenotype is absent (<code>EXCLUDED</code>, <code>0/N</code>, <code>0%</code>), and no other context for that subtype says it is present</td>
+<td>not written</td>
+</tr>
+<tr>
+<td>the phenotype is itself scoped to that subtype</td>
+<td>not a second edge: the context's evidence is added to the existing one, and its frequency if that edge has none</td>
+</tr>
+<tr>
+<td>another phenotype row already puts the same term on that subtype</td>
+<td>not written</td>
+</tr>
+<tr>
+<td>otherwise</td>
+<td>one edge per subtype term, with the contexts' own <code>evidence:</code></td>
+</tr>
+</tbody>
+</table>
+<p>The frequency follows the context:</p>
+<ul>
+<li><code>OBLIGATE</code> ... <code>VERY_RARE</code>, or an HPO frequency term, becomes
+  <code>frequency_qualifier</code>; a count such as <code>3/8</code> becomes <code>has_count</code>,
+  <code>has_total</code> and <code>has_percentage</code>; a percentage such as <code>82%</code> becomes
+  <code>has_percentage</code>. Other text gives no frequency.</li>
+<li>A context also narrowed by <code>sex</code> or <code>age_range</code>, or by a gene outside the
+  subtype's <code>has_subtypes[].genes</code>, still gives the edge but no frequency: the
+  frequency is for a group within the subtype. A <code>genetic_context</code> repeating the
+  subtype's own gene, and a <code>population</code> naming the cohort, leave it standing,
+  and so does any gene context on a subtype that lists no genes, since there is
+  nothing to compare it with.</li>
+<li>When several contexts give the same subtype different frequencies (two
+  studies), the edge carries none, rather than one of them. A context saying
+  the phenotype is absent counts as disagreeing: with <code>0/5</code> in one study and
+  <code>3/8</code> in another, the edge is written with no frequency.</li>
+<li>A frequency starting with a zero count or zero percentage (<code>0/5</code>,
+  <code>0/5 confirmed</code>, <code>0%</code>) means absent, whatever follows. A count may carry its
+  percentage after it (<code>14/16 (88%)</code>); the percentage is computed from the
+  count.</li>
+</ul>
+<p>The context rules live in <code>subtype_scope.py</code> beside the scoping rules above.
+The HPOA export does not read subtype contexts.</p>
 <p>The <code>subclass_of</code> edge carries the <code>has_subtypes[]</code> row's own <code>evidence:</code> as its
 publications and supporting text; two subtypes bound to one term are written as
 one edge with both rows' evidence.</p>

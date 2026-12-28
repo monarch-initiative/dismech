@@ -153,6 +153,13 @@ Include the completed checklist (or a summary of it) in your review body.
 
 ## Common things to suggest fixing
 
+0. Tests That Read Live Curated Data
+Request changes on a new or edited test whose outcome depends on what `kb/` or
+another curated tree currently says (a named entry's nodes, terms or flags, or a
+record count). It breaks on the next correct curation PR and then blocks the merge
+queue. Ask for an inline, `tmp_path` or `tests/fixtures/kb/` input instead. A sweep
+asserting a rule every file must satisfy is fine. See "Testing" in `CLAUDE.md`.
+
 1. Debundle Pathophysiology Entries
 Each pathophysiology entry must be a single atomic event, not a chain or pathway.
 Example:
