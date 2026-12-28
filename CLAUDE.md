@@ -230,9 +230,12 @@ One folder per model, `models/<model_id>/`, with fixed file names:
 `config.yaml` + `model.xml` (+ `model.ant`, `extension.ant`) for a model
 `dismech-perturb` runs, or `spec.yaml` + `run.py` + `results.json` for a model
 authored in this repository with its own runner (the rosacea Boolean network,
-the neuronal-migration agent-based model). A folder holds exactly one of
-`config.yaml` or `spec.yaml`, and the folder name is the `model_id` the KB
-record points at. `src/dismech/model_registry.py` is the only place that
+the neuronal-migration agent-based model), or `fba.yaml` for a constraint-based
+model shared by many disorders (Recon3D gene knockouts for inborn errors, whose
+genome-scale model file is downloaded and never committed; `just fba-run`, see
+`docs/flux-balance-models.md`). A folder holds exactly one of `config.yaml`,
+`spec.yaml` or `fba.yaml`, and the folder name is the `model_id` the KB record
+points at. An FBA prediction is a hypothesis, never `evidence:`. `src/dismech/model_registry.py` is the only place that
 resolves these paths; route a new consumer through it rather than globbing.
 `tests/test_model_registry.py` gates the layout, so a branch still adding a
 flat `models/<id>.config.yaml` fails with a message. `just
@@ -1299,6 +1302,57 @@ exists", which is the overwhelming majority, reads differently from "something
 points at it, but not a mechanism", which is about a thousand. Both are
 unexplained; they are not the same curation job. Run the recipe for current
 counts rather than trusting a number written here.
+
+### Mechanisms That Explain Nothing, and Phenotypes Wired to the Lesion
+
+The mirror question — which **mechanism nodes** reach no phenotype — had no
+report at all until `just list-unexplaining-mechanisms`. It is the same
+metric's other end, and the two failures look nothing alike in the YAML: a
+stranded phenotype is a clinical feature with no mechanism, a stranded
+mechanism is a molecular story the entry tells and then does not use.
+
+```bash
+just list-unexplaining-mechanisms                          # census + worklists
+just list-unexplaining-mechanisms --format list            # one line per finding
+just list-unexplaining-mechanisms --format tsv             # one row per entry
+just list-unexplaining-mechanisms --finding HUB --format list
+just list-unexplaining-mechanisms kb/disorders/MyDisease.yaml
+```
+
+Three findings, all **report-only** (exit 0; `--strict` gates a selected one):
+
+- **`DEAD_END`** — a pathophysiology node with no causal path to any
+  phenotype. `BRPF1-Related_Intellectual_Disability` is the sharp case: a
+  genuine six-step chain whose four terminal neuronal nodes reach nothing,
+  while 43 phenotypes hang off the node above them. Two of the four are
+  electrophysiological and two are developmental, so they wire to different
+  phenotypes — read the node names before taking a dead end as one kind of gap.
+- **`ROOT_ATTACHED`** — a phenotype edge leaving a node with no causal
+  predecessor, i.e. the lesion itself. That edge says "patients with this
+  mutation have this feature", which is an association, not a mechanism.
+- **`HUB`** — one node carrying at least `--hub-share` (default 50%) of an
+  entry's phenotype edges, given at least 10 of them. Usually a node named for
+  its own output set (`Congenital Structural Anomalies`, `Multisystem
+  Developmental and Clinical Consequences`), which asserts nothing.
+
+**All three are invisible to the connectivity gate, and the last two are
+rewarded by it.** `just compliance-connectivity` counts a phenotype wired to
+the root lesion as connected, so an entry whose phenotypes all hang off the
+mutation scores 100%. `Baraitser-Winter_Cerebrofrontofacial_Syndrome` does
+exactly that with 70 root-attached edges, four of which name cortical
+malformations that the node one step below lists in its own `description`
+(#23280). This is the inverse of #16699: there, compliance ignores
+connectivity; here, connectivity is reached without mechanism.
+
+**Read the per-entry share, not the corpus total.** An entry with a long
+mechanism chain and few phenotype rows reports most of its nodes as dead ends
+by construction — the oncology entries are the clearest case, where the
+pathograph maps driver biology and therapeutic escape rather than clinical
+features. That is a different question from a node in a phenotype-rich entry
+that nobody wired. For the same reason the report never gates: wiring a
+mechanism to a phenotype asserts which step produces which feature, which is
+often exactly what the literature does not settle, and an edge added to clear
+a report is worse than no edge.
 
 ### Pathograph Node Classes (`kb/node_classes/`)
 

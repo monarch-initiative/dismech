@@ -2175,6 +2175,21 @@ update-shared-disease-term-baseline:
 list-disconnected-phenotypes *args="":
     uv run python scripts/check_disconnected_phenotypes.py {{args}}
 
+# The mirror of list-disconnected-phenotypes: mechanism nodes that explain no
+# phenotype (DEAD_END), phenotype edges leaving the lesion itself rather than a
+# mechanism (ROOT_ATTACHED), and one node carrying most of an entry's phenotype
+# edges (HUB). All three are invisible to the connectivity metric, which counts
+# a phenotype wired to the root as connected. Report-only, exit 0; --strict
+# gates a selected finding, --format list/tsv/json, --finding to filter,
+# --hub-share to move the threshold. Read the per-entry share rather than the
+# corpus total: an entry with a long chain and few phenotype rows reports most
+# of its nodes as dead ends by construction.
+#
+# Mechanism nodes that explain no phenotype: per-entry triage, exit 0.
+[group('QC')]
+list-unexplaining-mechanisms *args="":
+    uv run python scripts/check_unexplaining_mechanisms.py {{args}}
+
 # Infectious-disease entries against the granularity ladder (design decisions
 # §3e, issue #10115): deterministic classes (missing/unbound agent, missing
 # transmission, rung-0 anchor, double modelling, shared anchor, pathotype
@@ -5337,6 +5352,43 @@ sedml-export *args="":
 [group('Analysis')]
 gen-model-results *args="":
     uv run python -m dismech.perturb.results_export {{args}}
+
+# --- Flux-balance models of inborn errors (docs/flux-balance-models.md) ---
+# COBRApy needs pandas 2, so it is layered over the environment for the recipes
+# that solve a model instead of being locked for everything else.
+cobra := "cobra==0.32.1"
+
+# Download the pinned Recon3D file to data/recon3d/ (gitignored)
+[group('Analysis')]
+fba-fetch:
+    uv run dismech fba fetch
+
+# Count the inborn errors in kb/ and how much of them Recon3D can represent
+[group('Analysis')]
+fba-coverage *args="":
+    uv run dismech fba coverage {{args}}
+
+# Export gene, disease, biomarker, direction and KB reference as a table
+[group('Analysis')]
+fba-gold-standard *args="":
+    uv run dismech fba gold-standard {{args}}
+
+# Predict each pilot gene's biomarkers -> exports/fba_runs/Recon3D.json (~1 min)
+#   just fba-run
+#   just fba-run --healthy-fraction 0.5     # try a setting; prints, writes nothing
+[group('Analysis')]
+fba-run *args="":
+    uv run --with {{cobra}} dismech fba run {{args}}
+
+# Check that the KB records models/Recon3D/fba.yaml cites still say what it says
+[group('Analysis')]
+fba-check *args="":
+    uv run dismech fba check {{args}}
+
+# Tests and doctests of the flux-balance code, on a toy model; seconds, offline
+[group('Analysis')]
+test-fba *args="":
+    uv run --with {{cobra}} pytest --doctest-modules src/dismech/fba tests/test_fba.py {{args}}
 
 # Verify every repository-authored model (models/<id>/spec.yaml + run.py) has
 # current committed results: runs each run.py --check. Seconds, offline.
