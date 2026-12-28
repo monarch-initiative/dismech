@@ -10,7 +10,8 @@ is good evidence **that a feature occurs and how often**, which is what
 the feature. When such a row is the only evidence on a
 ``pathophysiology[].downstream[]`` edge, the edge asserts a causal step its own
 source does not make -- and when the edge is additionally typed
-``causal_link_type: DIRECT`` it asserts there are no intermediates either.
+``causal_link_type: DIRECT`` it additionally claims direct causal influence
+at the current graph granularity.
 
 Nothing saw this. The reference resolves, the snippet is an exact substring of
 the cached record, the HPO term is valid and the band is accurate, so
@@ -94,12 +95,19 @@ FINDING_FREQUENCY_ONLY = "FREQUENCY_ONLY"
 FINDING_DIRECT = "FREQUENCY_ONLY_DIRECT"
 FINDINGS = (FINDING_FREQUENCY_ONLY, FINDING_DIRECT)
 
-# The complete Orphadata frequency vocabulary, as it appears in a cached
-# `## Phenotypes` row. Counted across kb/disorders when this landed:
-# Frequent 3682, Very frequent 2346, Occasional 2214, Very rare 195,
-# Obligate 38, Excluded 18.
+# The Orphadata frequency vocabulary, as it appears in a cached `## Phenotypes`
+# row. Counted across kb/disorders when this landed: Frequent 3682, Very
+# frequent 2346, Occasional 2214, Very rare 195, Obligate 38, Excluded 18.
+#
+# `Always present` is the December 2026 release's name for the 100% band, which
+# used to be `Obligate` (docs/orphanet-xml-layout.md). Both spellings are
+# matched: no cached record carries the new one yet, so a pattern listing only
+# `Obligate` would keep passing and then silently drop those edges from the
+# report after the next `just refresh-orphadata --repin`. Add a spelling here
+# when Orphanet renames a band rather than assuming this list is closed.
 FREQUENCY_BAND = re.compile(
-    r"\b(?:Very frequent|Frequent|Occasional|Very rare|Obligate|Excluded)\s*"
+    r"\b(?:Very frequent|Frequent|Occasional|Very rare|Obligate"
+    r"|Always present|Excluded)\s*"
     r"\((?:\d|<|>)[^)]*\)"
 )
 

@@ -1,8 +1,8 @@
 """Tests for the frequency-row-as-cause report.
 
 An Orphanet frequency row says a feature occurs and how often. It cannot
-support a causal step, and ``causal_link_type: DIRECT`` additionally asserts
-there are no intermediates.
+support a causal step, and ``causal_link_type: DIRECT`` additionally claims
+direct causal influence at the current graph granularity.
 """
 
 from __future__ import annotations
@@ -59,11 +59,19 @@ phenotypes:
         "Occasional (29-5%)",
         "Very rare (<4-1%)",
         "Obligate (100%)",
+        "Always present (100%)",
         "Excluded (0%)",
     ],
 )
 def test_every_orphadata_band_is_recognised(band):
-    """The complete Orphadata vocabulary, as it appears in a cached row."""
+    """Each Orphadata band, as it appears in a cached row.
+
+    Both names for the 100% band are here: `Obligate` is what the cache holds
+    today and `Always present` is what the December 2026 release renamed it to
+    (docs/orphanet-xml-layout.md). Nothing cached carries the new spelling yet,
+    so only this case fails if the pattern stops matching it -- the report
+    would otherwise go quiet after the next Orphadata repin.
+    """
     assert FREQUENCY_BAND.search(f"| HP:0001250 | Seizure | {band} |")
 
 
@@ -256,14 +264,36 @@ phenotypes:
     assert "typed DIRECT:            1" in out
 
 
-def test_the_cli_runs_over_a_real_entry():
-    """Only that the walk completes and reports. Nothing here may depend on
-    what ``Alpha_Mannosidosis`` currently says: the entry is the worklist's own
-    top row, so curating it is expected to move every count (CLAUDE.md, *Never
-    write a test whose outcome depends on what curated data currently says*).
-    The findings themselves are pinned on synthetic documents above."""
+def test_the_cli_runs_as_a_subprocess(tmp_path):
+    """The script runs end to end from the command line and reports.
+
+    On an entry this test writes, not one in ``kb/``: the earlier version named
+    ``Alpha_Mannosidosis``, which asserted nothing about that entry's content
+    but still failed if it were ever renamed or merged away. A smoke test
+    should own its input (CLAUDE.md, *Never write a test whose outcome depends
+    on what curated data currently says*). The findings themselves are pinned
+    on the synthetic documents above; this only covers the CLI path that
+    ``main()`` is not exercised through -- argument parsing, the file walk and
+    the exit code.
+    """
+    path = tmp_path / "Smoke_Test_Disease.yaml"
+    path.write_text(
+        f"""name: Smoke Test Disease
+pathophysiology:
+- name: Mechanism
+  downstream:
+  - target: Direct feature
+    causal_link_type: DIRECT
+    evidence:
+    - reference: ORPHA:558
+      supports: SUPPORT
+      snippet: "{ROW}"
+phenotypes:
+- name: Direct feature
+"""
+    )
     proc = subprocess.run(
-        [sys.executable, str(SCRIPT), "kb/disorders/Alpha_Mannosidosis.yaml"],
+        [sys.executable, str(SCRIPT), str(path)],
         cwd=ROOT,
         capture_output=True,
         text=True,

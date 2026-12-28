@@ -2193,7 +2193,8 @@ list-unexplaining-mechanisms *args="":
 # Causal edges to a phenotype whose only evidence is an annotation-table
 # frequency row (`| HP:0002616 | Aortic root aneurysm | Very frequent (99-80%) |`).
 # Such a row says a feature occurs and how often; it cannot support a causal
-# step, and `causal_link_type: DIRECT` additionally asserts no intermediates.
+# step at all, and `DIRECT` claims direct causal influence at the current
+# graph granularity on top of that.
 # Nothing else sees it: the reference resolves, the snippet is exact, the term
 # is valid. FREQUENCY_ONLY_DIRECT is the worklist. The edge-level half of
 # issue #22248. Report-only, exit 0; --strict gates a selected finding.

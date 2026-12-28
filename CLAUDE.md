@@ -1210,8 +1210,10 @@ nothing causal. The common case is an annotation-table row —
 — as the **only** evidence on a `pathophysiology[].downstream[]` edge. The row
 is good evidence *that a feature occurs and how often*, which is what
 `phenotypes[].frequency` is for. It is not evidence that anything causes the
-feature, and `causal_link_type: DIRECT` additionally asserts there are no
-intermediates.
+feature. `causal_link_type: DIRECT` makes it worse rather than better: the
+schema defines it as direct causal influence *at the current graph
+granularity*, which is a positive claim about the step, and a frequency row
+supports no causal step at all.
 
 ```bash
 just list-frequency-only-edges                              # census + worklist
