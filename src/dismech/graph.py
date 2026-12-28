@@ -563,8 +563,9 @@ def find_name_collisions(disorder: dict[str, Any]) -> list[NameCollision]:
     an exact match and is not interchangeable with it: the graph keys on the
     literal string, so rows differing only in capitalisation stay separate
     nodes and nothing is dropped -- one feature is drawn twice, its edges split
-    between them. ``case_differing`` tells the two apart, and ``lost_rows``
-    says what it means for each.
+    between them. ``case_differing`` tells the two apart; a group can hold
+    both, so ``rows_merged_away`` and ``extra_nodes_drawn`` give one count
+    each rather than splitting ``lost_rows`` between them.
     """
     by_name: dict[str, list[GraphNodeRow]] = {}
     for row in iter_graph_node_rows(disorder):
