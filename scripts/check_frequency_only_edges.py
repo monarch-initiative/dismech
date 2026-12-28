@@ -49,7 +49,9 @@ Two findings
 What counts as an annotation table
 ----------------------------------
 A snippet carrying an Orphanet frequency band (``Very frequent (99-80%)`` and
-its five siblings, the complete Orphadata vocabulary). The band is matched
+the others listed at ``FREQUENCY_BAND``, which is not a closed set: Orphanet
+renamed the 100% band between releases, and the pattern needs the new spelling
+adding when that happens). The band is matched
 rather than the reference prefix, because an ``ORPHA:`` record also holds a
 definition, an inheritance row and a gene row, and quoting those is ordinary
 curation. A ``PHENODIST:`` weight is **not** matched: it is a different claim
