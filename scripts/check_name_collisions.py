@@ -31,6 +31,13 @@ Three classes, from :func:`dismech.graph.find_name_collisions`:
     becomes a self-loop (the case issue #9896 found). Common enough that it
     needs its own decision rather than a gate.
 
+Names are matched case insensitively (issue #21687): ``Short Stature`` and
+``Short stature`` are two nodes in the graph and one concept to a reader, so
+they fall in the class their sections put them in. ``--report`` counts those
+separately and prints each row's own spelling, because the fix differs -- an
+exact match is usually two curation passes adding the same row, a
+case-differing one is usually a node and the phenotype it restates.
+
 Usage::
 
     python scripts/check_name_collisions.py                 # gate, whole KB
@@ -139,8 +146,11 @@ def _baseline_lines(baseline: dict[str, int]) -> list[str]:
 def describe(collision: NameCollision) -> str:
     parts = []
     for row in collision.rows:
+        where = f"{row.source}[subtype={row.subtype}]" if row.subtype else row.source
+        # Spell the row's own name out when the group disagrees on it, so a
+        # reader can see which capitalisation sits in which section (#21687).
         parts.append(
-            f"{row.source}[subtype={row.subtype}]" if row.subtype else row.source
+            f"{where} as {row.name!r}" if collision.case_differing else where
         )
     return ", ".join(parts)
 
@@ -202,16 +212,22 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.report:
         if args.format == "tsv":
-            print("path\tkind\tname\tlost_rows\trows")
+            print("path\tkind\tname\tcase_differing\tlost_rows\trows")
             for path, c in found:
-                print(f"{path}\t{c.kind}\t{c.name}\t{c.lost_rows}\t{describe(c)}")
+                flag = "yes" if c.case_differing else "no"
+                print(
+                    f"{path}\t{c.kind}\t{c.name}\t{flag}\t{c.lost_rows}\t{describe(c)}"
+                )
             return 0
         for kind in KINDS:
             group = [(p, c) for p, c in found if c.kind == kind]
             lost = sum(c.lost_rows for _, c in group)
+            cased = sum(1 for _, c in group if c.case_differing)
             label = "gated" if kind == GATED else "reported"
+            suffix = f", {cased} differing only in case" if cased else ""
             print(
-                f"\n== {kind} ({label}): {len(group)} name(s), {lost} row(s) merged away =="
+                f"\n== {kind} ({label}): {len(group)} name(s), "
+                f"{lost} row(s) merged away{suffix} =="
             )
             for path, c in group:
                 print(f"  {path}: {c.name!r} <- {describe(c)}")
