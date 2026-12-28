@@ -2198,6 +2198,20 @@ list-unevidenced-phenotypes *args="":
 list-unexplaining-mechanisms *args="":
     uv run python scripts/check_unexplaining_mechanisms.py {{args}}
 
+# Causal edges to a phenotype whose only evidence is an annotation-table
+# frequency row (`| HP:0002616 | Aortic root aneurysm | Very frequent (99-80%) |`).
+# Such a row says a feature occurs and how often; it cannot support a causal
+# step at all, and `DIRECT` claims direct causal influence at the current
+# graph granularity on top of that.
+# Nothing else sees it: the reference resolves, the snippet is exact, the term
+# is valid. FREQUENCY_ONLY_DIRECT is the worklist. The edge-level half of
+# issue #22248. Report-only, exit 0; --strict gates a selected finding.
+#
+# Causal edges evidenced only by a frequency row: exit 0.
+[group('QC')]
+list-frequency-only-edges *args="":
+    uv run python scripts/check_frequency_only_edges.py {{args}}
+
 # Infectious-disease entries against the granularity ladder (design decisions
 # §3e, issue #10115): deterministic classes (missing/unbound agent, missing
 # transmission, rung-0 anchor, double modelling, shared anchor, pathotype
