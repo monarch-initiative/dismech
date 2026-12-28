@@ -9,7 +9,7 @@ import json
 import os
 import re
 from collections import defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from functools import cache, lru_cache
 from pathlib import Path
 from typing import TypedDict
@@ -4598,6 +4598,7 @@ def _coverage_conditions_cell(
     audit: dict[str, list[dict]],
     *,
     is_listed: bool,
+    conflicts: Collection[str] = (),
 ) -> dict:
     """Aggregate a row's membership-criteria verdict into a single cell.
 
@@ -4607,25 +4608,45 @@ def _coverage_conditions_cell(
     G" and "every member of G satisfies C". The cell reports that contradiction
     without interpreting it — the resolution may be to annotate the entry, to
     loosen the criteria, or to drop the member, and that is a curator's call.
+
+    For an entry in ``conflicts`` (see ``find_criteria_conflicts``) it is the
+    criteria that disagree with each other, whether or not the entry is listed,
+    so the cell says that instead.
     """
     entries = [
         (name, block) for name in names for block in audit.get(name, []) if block
     ]
-    if not entries:
+    conflict = any(name in conflicts for name in names)
+    if not entries and not conflict:
         return {
             "result": "",
             "label": "not evaluated",
             "contradiction": False,
+            "conflict": False,
             "anchor_advisory": False,
             "anchor_title": "",
             "title": "No membership criteria were evaluated for this row.",
         }
 
-    worst = min(entries, key=lambda item: AUDIT_ORDER.get(item[1].get("result"), 1))[1]
-    result = worst.get("result") or "UNKNOWN"
-    contradiction = is_listed and result == "NOT_SATISFIED"
+    result = min(
+        (block.get("result") or "UNKNOWN" for _name, block in entries),
+        key=lambda verdict: AUDIT_ORDER.get(verdict, 1),
+        default="NOT_SATISFIED",  # an unlisted conflict, which fails a block too
+    )
+    contradiction = is_listed and result == "NOT_SATISFIED" and not conflict
+    if conflict:
+        label = "criteria conflict"
+    elif contradiction:
+        label = "contradiction"
+    else:
+        label = result.replace("_", " ").lower()
 
     details = []
+    if conflict:
+        details.append(
+            "Criteria conflict: one criteria block makes this a member and "
+            "another rules it out, so the criteria or the entry must change."
+        )
     anchor_misses: list[str] = []
     # Only a block whose *verdict* would change is badged. A leaf miss under an
     # OR whose sibling passes just says which arm the member is on, and badging
@@ -4661,15 +4682,16 @@ def _coverage_conditions_cell(
         anchor_title += (
             "The verdict would change if the anchors were honoured."
             if anchor_advisory
-            else "The block verdict is unaffected (another arm of the "
-            "criteria is satisfied)."
+            else "The verdict is the same either way, because the rest of the "
+            "criteria decides it."
         )
         details.append(anchor_title)
 
     return {
         "result": result,
-        "label": "contradiction" if contradiction else result.replace("_", " ").lower(),
+        "label": label,
         "contradiction": contradiction,
+        "conflict": conflict,
         "anchor_advisory": anchor_advisory,
         "anchor_title": anchor_title,
         "title": " | ".join(details),
@@ -4805,6 +4827,7 @@ def _build_grouping_coverage_rows(
     identity_by_name: dict[str, dict],
     by_mondo: dict[str, list[dict]],
     nested_members: dict[str, dict] | None = None,
+    conflicts: Collection[str] = (),
 ) -> tuple[list[dict], dict]:
     """Build a unified DisMech/MONDO coverage table for a grouping page.
 
@@ -4904,9 +4927,9 @@ def _build_grouping_coverage_rows(
             row = add_mondo(term)
             add_dismech(row, entry, member_by_name.get(entry["name"]))
 
-    # Add all listed members and advisory candidates, including DisMech-only or
-    # outside-MONDO-scope rows.
-    for name in sorted(listed_names | candidate_names | set(nested_members)):
+    # Add all listed members, advisory candidates and criteria conflicts,
+    # including DisMech-only or outside-MONDO-scope rows.
+    for name in sorted(listed_names.union(candidate_names, nested_members, conflicts)):
         entry = identity_by_name.get(_normalize_disorder_lookup(name))
         if entry is None:
             entry = {
@@ -4941,6 +4964,7 @@ def _build_grouping_coverage_rows(
                 entry["member_state"] in ("listed", "nested")
                 for entry in row["dismech_entries"]
             ),
+            conflicts=conflicts,
         )
         row["mondo_scope"] = _mondo_scope_state(row, exact_scope_ids)
         status, status_label = _coverage_status(row, exact_scope_ids)
@@ -4997,6 +5021,9 @@ def _build_grouping_coverage_rows(
             "rows": len(sorted_rows),
             "contradictions": sum(
                 1 for r in sorted_rows if r["conditions_cell"].get("contradiction")
+            ),
+            "conflicts": sum(
+                1 for r in sorted_rows if r["conditions_cell"].get("conflict")
             ),
             "mapped": sum(1 for r in sorted_rows if r["status"] == "mapped"),
             "mondo_gap": sum(1 for r in sorted_rows if r["status"] == "mondo_gap"),
@@ -5134,10 +5161,12 @@ def _annotate_grouping(
     # Advisory membership audit (never let this break rendering).
     audit: dict[str, list[dict]] = {}
     candidates: list[dict] = []
+    conflicts: Collection[str] = ()
     try:
         from .groupings import (
             evaluate_grouping,
             find_candidate_members,
+            find_criteria_conflicts,
         )
 
         index = disorder_context["disease_index"]
@@ -5157,8 +5186,8 @@ def _annotate_grouping(
                     ],
                     "unmet": [d for d, r in ev.leaves if r.value != "SATISFIED"],
                     # Advisory only — see dismech#9403. `anchor_misses` lists
-                    # criteria satisfied on the module stem but not at the
-                    # named node; `anchor_exact_result` is set only when
+                    # criteria whose module the member conforms to, but not at
+                    # the named node; `anchor_exact_result` is set only when
                     # honouring the anchors would change this block's verdict.
                     "anchor_misses": list(ev.anchor_misses),
                     "anchor_exact_result": (
@@ -5173,6 +5202,11 @@ def _annotate_grouping(
             candidates.append(
                 {"name": name, "href": f"../disorders/{page}" if page else None}
             )
+        # Those that would stand with the `#Node` anchors honoured, too.
+        conflicts = (
+            find_criteria_conflicts(grouping, index).keys()
+            & find_criteria_conflicts(grouping, index, anchor_exact=True).keys()
+        )
     except Exception:
         audit = {}
         candidates = []
@@ -5189,6 +5223,7 @@ def _annotate_grouping(
             identity_by_name=disorder_context["identity_by_name"],
             by_mondo=disorder_context["by_mondo"],
             nested_members=nested_members,
+            conflicts=conflicts,
         )
     except Exception:
         coverage_rows = []
@@ -5326,7 +5361,7 @@ def _undeclared_containments(
     groupings: list[dict], declared: set[tuple[str, str]]
 ) -> list[dict]:
     """Pairs where every expanded disease member of ``child`` is also held by
-    ``parent`` but ``parent`` does not list ``child`` as a nested grouping.
+    ``parent`` and ``declared`` nesting does not already connect the two.
 
     Mirrors :func:`dismech.groupings.compute_nesting_report` over index
     summaries so the index can show the same advisory offline. Equal member
@@ -5423,11 +5458,9 @@ def _build_grouping_tree(groupings: list[dict]) -> dict:
     root_nodes = [make_node(name) for name in roots]
     nested_roots = [node for node in root_nodes if node["children"]]
     standalone = [node for node in root_nodes if not node["children"]]
-    declared = {
-        (parent, child)
-        for parent, children in children_by_parent.items()
-        for child in children
-    }
+    from .groupings import nested_pairs
+
+    declared = nested_pairs(children_by_parent)
     return {
         "roots": root_nodes,
         "nested_roots": nested_roots,
