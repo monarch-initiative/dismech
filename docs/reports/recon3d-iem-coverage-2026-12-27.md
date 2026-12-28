@@ -92,7 +92,7 @@ before adding a row.
 |---|---:|
 | Recorded elsewhere in the entry, but with no `biochemical` row | 6 |
 | The row holds for some causal genes, and only its prose says so: no `subtype` | 5 |
-| Not stated anywhere in the entry | 4 |
+| Not recorded as a finding | 4 |
 | The row has no `presence`, so its direction cannot be read | 1 |
 | The row's term names something other than what it measures | 1 |
 
