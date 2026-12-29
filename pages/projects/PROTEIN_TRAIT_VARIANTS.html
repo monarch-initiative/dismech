@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disease Variants at Protein Trait Sites - dismech Projects</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/project.css?v=99dbc200d6">
+</head>
+<body>
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+<p>
+<strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+<a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+</p>
+<button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+<span aria-hidden="true">&times;</span>
+</button>
+</aside>
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+<style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+<div class="dm-nav-inner">
+<a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+<ul class="dm-nav-links">
+<li><a href="../../app/index.html">Browse</a></li>
+<li>
+<details class="dm-nav-menu">
+<summary>Disorders</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+<li><a href="../../pages/classifications/index.html">Classifications</a></li>
+<li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Mechanisms</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../app/mechanisms/index.html" aria-label="Browse mechanisms">Browse</a></li>
+<li><a href="../../pages/modules/index.html">Modules</a></li>
+<li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+<li><a href="../../pages/genes/index.html">Genes</a></li>
+<li><a href="../../pages/models/index.html">Runnable models</a></li>
+<li><a href="../../app/models/index.html">Computational models</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu active">
+<summary>Research</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../pages/research/index.html">Research reports</a></li>
+<li><a href="../../app/discussions/index.html">Discussions</a></li>
+<li><a href="../../pages/projects/index.html" class="active" aria-current="true">Projects</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Data</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+<li><a href="../../downloads/index.html">Downloads</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Docs</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../details/index.html">Documentation</a></li>
+<li><a href="../../contributing/index.html">How to contribute</a></li>
+<li><a href="../../elements/index.html">Schema</a></li>
+</ul>
+</details>
+</li>
+<li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+</ul>
+</div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+<div class="hero-bg">
+<section class="hero">
+<h1>Disease Variants at Protein Trait Sites</h1>
+<div class="hero-meta">
+<span class="badge status-IN_PROGRESS">In progress</span>
+<span class="tag">MECHANISM</span><span class="tag">VARIANTS</span><span class="tag">PROTEIN_STRUCTURE</span><span class="tag">CROSS_KB</span><span class="tag">PROTEINTRAITSMECH</span>
+</div>
+</section>
+</div>
+<div class="layout">
+<div class="breadcrumb">
+<a href="../../">Home</a>
+<span> / </span>
+<a href="index.html">Projects</a>
+<span> / </span>
+<span>Disease Variants at Protein Trait Sites</span>
+</div>
+<aside class="sidebar">
+<div class="panel">
+<h2>Diseases (17)</h2>
+<div class="chip-list">
+<a class="chip" href="../disorders/Hemophilia_A.html">Hemophilia A</a>
+<a class="chip" href="../disorders/Hemophilia_B.html">Hemophilia B</a>
+<a class="chip" href="../disorders/Thrombophilia.html">Thrombophilia</a>
+<a class="chip" href="../disorders/Dravet_syndrome.html">Dravet syndrome</a>
+<a class="chip" href="../disorders/Familial_Hemiplegic_Migraine.html">Familial Hemiplegic Migraine</a>
+<a class="chip" href="../disorders/Dermatofibrosarcoma_Protuberans.html">Dermatofibrosarcoma Protuberans</a>
+<a class="chip" href="../disorders/Noonan_Syndrome.html">Noonan Syndrome</a>
+<a class="chip" href="../disorders/SNCA-Related_Parkinson_Disease.html">SNCA-Related Parkinson Disease</a>
+<a class="chip" href="../disorders/Familial_Hypercholesterolemia.html">Familial Hypercholesterolemia</a>
+<a class="chip" href="../disorders/Autosomal_Dominant_Hypercholesterolemia_3.html">Autosomal Dominant Hypercholesterolemia 3</a>
+<a class="chip" href="../disorders/Metaphyseal_Chondrodysplasia,_Jansen_Type.html">Metaphyseal Chondrodysplasia Jansen Type</a>
+<a class="chip" href="../disorders/Neuropathy_Hereditary_Motor_And_Sensory_Type_VIc_With_Optic_Atrophy.html">Neuropathy Hereditary Motor And Sensory Type VIc With Optic Atrophy</a>
+<a class="chip" href="../disorders/3-Methylglutaconic_Aciduria_Type_VIIA.html">3-methylglutaconic Aciduria Type VIIA</a>
+<a class="chip" href="../disorders/Complex_Cortical_Dysplasia_With_Other_Brain_Malformations_2.html">Complex Cortical Dysplasia With Other Brain Malformations 2</a>
+<a class="chip" href="../disorders/PLD1-Related_Congenital_Heart_Disease.html">Cardiac Valvular Defect Developmental</a>
+<a class="chip" href="../disorders/Subcutaneous_Panniculitis-like_T-cell_Lymphoma.html">Subcutaneous Panniculitis-like T-cell Lymphoma</a>
+<a class="chip" href="../disorders/Intellectual_Developmental_Disorder,_Autosomal_Dominant_72.html">Intellectual Developmental Disorder Autosomal Dominant 72</a>
+</div>
+</div>
+<div class="source-link">
+<a href="https://github.com/monarch-initiative/dismech/blob/main/projects/PROTEIN_TRAIT_VARIANTS.md">View source markdown &rarr;</a>
+</div>
+</aside>
+<article class="content">
+<h1 id="disease-variants-at-protein-trait-sites">Disease Variants at Protein Trait Sites</h1>
+<h2 id="overview">Overview</h2>
+<p><a href="https://github.com/CultureBotAI/proteintraitsmech">ProteinTraitsMech</a> (PTM)
+is a knowledge base of protein trait classes: active sites, metal and binding
+sites, disulfides, membrane spans, domains and families, with residue
+coordinates on the proteins that carry them. dismech records which genes cause
+which diseases and, through <code>functional_impact_category</code>, whether the disease
+mechanism is loss of function, gain of function or dominant negative.</p>
+<p>Put together, the two answer a question neither answers alone: does the place a
+pathogenic variant falls in a protein agree with the mechanism dismech records
+for that gene? A pilot run on 2 December 2026 says it does, and finds specific
+gaps in both knowledge bases along the way.</p>
+<ul>
+<li><strong>Results page:</strong> <a href="https://claude.ai/artifact/7PsT1VeHuHhy1MMMM6UeNz">Variants at Trait Sites</a>
+  (public).</li>
+<li><strong>Scripts, summary tables and full write-up:</strong>
+<code>research/dismech-variant-trait-pilot/</code> in <code>CultureBotAI/proteintraitsmech</code>,
+  branch <code>claude/modest-wright-fpfs7e</code>.</li>
+</ul>
+<p>Related project: <a href="STRUCTURAL_BIOLOGY.md">STRUCTURAL_BIOLOGY</a> covers diseases where
+structure determination drove mechanistic understanding; this project is the
+corpus-wide, variant-level counterpart.</p>
+<h2 id="pilot-results">Pilot results</h2>
+<p>Inputs: 1,025 dismech causal genes carrying a mechanism call; 24,186
+pathogenic/likely pathogenic and 35,141 benign/likely benign ClinVar missense
+variants on UniProt canonical coordinates (EBI Proteins API); UniProt site
+features routed into PTM trait categories by PTM's own mapping; PTM's qualified
+trait occurrences; AlphaFold DB v6 models; RCSB mutant entities aligned to
+UniProt; UniProt mutagenesis records.</p>
+<h3 id="pathogenic-variants-concentrate-on-annotated-sites">Pathogenic variants concentrate on annotated sites</h3>
+<p>Mantel–Haenszel odds ratios of pathogenic vs benign, stratified by gene:</p>
+<table>
+<thead>
+<tr>
+<th>Residue category</th>
+<th>Odds ratio [95% CI]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Disulfide cysteine</td>
+<td>182 [78–423]</td>
+</tr>
+<tr>
+<td>Active site</td>
+<td>67 [2.3–1,948] (29 vs 1 variant)</td>
+</tr>
+<tr>
+<td>Metal site</td>
+<td>17 [7.7–38]</td>
+</tr>
+<tr>
+<td>Zinc finger / DNA-binding region</td>
+<td>15 [12–19]</td>
+</tr>
+<tr>
+<td>Binding site</td>
+<td>10.5 [7.6–14.4]</td>
+</tr>
+<tr>
+<td>Transmembrane</td>
+<td>3.3 [2.9–3.7]</td>
+</tr>
+<tr>
+<td>Disordered region</td>
+<td>0.24 [0.22–0.26]</td>
+</tr>
+</tbody>
+</table>
+<p>Only 9.1% of pathogenic variants sit on an active, metal, binding or disulfide
+residue.</p>
+<h3 id="burial-follows-dismechs-mechanism-calls">Burial follows dismech's mechanism calls</h3>
+<p>49% of pathogenic variants are buried in the AlphaFold model, against 23% of
+benign ones. On genes whose every dismech disease carries the same mechanism
+call, the gene-weighted buried fraction is 51% for loss of function (187 genes)
+and 22% for gain of function (9 genes), p = 0.004. Gain-of-function pathogenic
+variants are no more buried than benign variants in the same genes, and lean
+toward binding sites (15.5% vs 2.9%, p = 0.08). Dominant negative (13 genes) is
+not distinguishable from loss of function. The GOF and DN sets are small.</p>
+<h3 id="pdb-structures-validate-site-annotations-not-variants">PDB structures validate site annotations, not variants</h3>
+<p>Under 1% of pathogenic variants have the exact substitution deposited in the PDB,
+mostly in heavily studied genes (TP53, SOD1, KRAS, PIK3CA, HBB). But 22% of
+annotated active-site residues carry an engineered PDB mutation, against 0.7% of
+other residues (odds ratio 40). UniProt mutagenesis agrees: 78% of single-residue
+mutations at active sites abolish activity, against 33% at unannotated residues.
+RCSB's <code>engineered mutation</code> label also covers deliberately introduced disease
+mutants (SNCA A53T, E46K, H50Q, G51D), so it does not separate artificial from
+pathogenic substitutions.</p>
+<h3 id="dismechs-own-variants">dismech's own variants</h3>
+<p>The 1,182 variant names on these genes: 634 parse to a substitution that matches
+UniProt, 34 mismatch the reference residue (transcript or legacy numbering), and
+514 do not parse. Of the 634, 396 are in ClinVar, 29 sit on a site residue and 21
+have an exact PDB mutant (SNCA A30P/E46K/H50Q/G51D/A53T in
+<a href="../disorders/SNCA-Related_Parkinson_Disease.html">SNCA-Related Parkinson Disease</a>, PCSK9 D374Y in <a href="../disorders/Familial_Hypercholesterolemia.html">Familial Hypercholesterolemia</a> and
+<a href="../disorders/Autosomal_Dominant_Hypercholesterolemia_3.html">Autosomal Dominant Hypercholesterolemia 3</a>, PTH1R H223R in
+<a href="../disorders/Metaphyseal_Chondrodysplasia,_Jansen_Type.html">Metaphyseal Chondrodysplasia Jansen Type</a>).</p>
+<h2 id="findings-that-need-curation-in-dismech">Findings that need curation in dismech</h2>
+<h3 id="mechanism-calls-are-per-disease">Mechanism calls are per disease</h3>
+<p><code>functional_impact_category</code> sits on a pathophysiology node, so a gene can carry a
+call in one entry and none in another. F9 is gain of function from
+<a href="../disorders/Thrombophilia.html">Thrombophilia</a>, while <a href="../disorders/Hemophilia_B.html">Hemophilia B</a> records no call. The same pattern holds for F8
+(<a href="../disorders/Hemophilia_A.html">Hemophilia A</a>), SCN1A (gain of function from <a href="../disorders/Familial_Hemiplegic_Migraine.html">Familial Hemiplegic Migraine</a>, no call
+in <a href="../disorders/Dravet_syndrome.html">Dravet syndrome</a>) and COL1A1 (gain of function from the fusion oncogene in
+<a href="../disorders/Dermatofibrosarcoma_Protuberans.html">Dermatofibrosarcoma Protuberans</a>). Of 1,174 genes with any call, 440 lack one in at
+least one of their dismech diseases, 71 carry different classes in different
+diseases and 32 are <code>UNKNOWN</code> only.</p>
+<h3 id="no-structured-protein-position-on-variant">No structured protein position on <code>Variant</code></h3>
+<p>43% of variant names on these genes could not be parsed, because the protein
+change is free text inside <code>name</code>. A slot holding the HGVS <code>p.</code> change and the
+UniProt accession it is numbered on would make variant-to-site links computable.
+This is a schema change and goes through the <code>extend-schema</code> skill.</p>
+<h3 id="variants-clinvar-calls-benign">Variants ClinVar calls benign</h3>
+<p>Four dismech variants recorded as pathogenic or likely pathogenic are benign or
+likely benign in ClinVar. ClinVar calls can be outdated or submitter-specific, so
+these are review leads:</p>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Gene</th>
+<th>Variant</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../disorders/Complex_Cortical_Dysplasia_With_Other_Brain_Malformations_2.html">Complex Cortical Dysplasia With Other Brain Malformations 2</a></td>
+<td>KIF5C</td>
+<td>A268S</td>
+</tr>
+<tr>
+<td><a href="../disorders/PLD1-Related_Congenital_Heart_Disease.html">Cardiac Valvular Defect Developmental</a></td>
+<td>PLD1</td>
+<td>I668F</td>
+</tr>
+<tr>
+<td><a href="../disorders/Subcutaneous_Panniculitis-like_T-cell_Lymphoma.html">Subcutaneous Panniculitis-like T-cell Lymphoma</a></td>
+<td>HAVCR2</td>
+<td>T101I</td>
+</tr>
+<tr>
+<td><a href="../disorders/Intellectual_Developmental_Disorder,_Autosomal_Dominant_72.html">Intellectual Developmental Disorder Autosomal Dominant 72</a></td>
+<td>SRRM2</td>
+<td>Q1554L</td>
+</tr>
+</tbody>
+</table>
+<p>Eleven more dismech variants are ClinVar benign and carry no dismech
+classification; the full list is in <code>results/dismech_variant_map.json</code> in the
+pilot folder.</p>
+<h2 id="findings-for-proteintraitsmech">Findings for ProteinTraitsMech</h2>
+<ul>
+<li>The trait occurrences PTM has qualified on human disease proteins are domain,
+  family and motif matches. The site traits carrying the disease signal (active,
+  metal, binding, disulfide) are not grounded on these proteins yet.</li>
+<li><code>scripts/fetch_residue_frame.py::entry_intervals</code> returns a disulfide bond, and
+  a cross-link, as one span from the first bonded residue to the second. UniProt
+  encodes the two bonded residues. Whether this reaches grounding as a
+<code>STRUCT_DISULFIDE</code> localization was not checked.</li>
+</ul>
+<h2 id="workstreams">Workstreams</h2>
+<h3 id="dismech-curation">dismech curation</h3>
+<ul>
+<li>[ ] Backfill <code>functional_impact_category</code> for genes that carry a call in some
+      of their diseases but not others, starting with <a href="../disorders/Hemophilia_A.html">Hemophilia A</a>, <a href="../disorders/Hemophilia_B.html">Hemophilia B</a>
+      and Dravet_syndrome.</li>
+<li>[ ] Review the four ClinVar-benign variants above against current ClinVar
+      submissions and the cited literature.</li>
+<li>[ ] Repair the 34 variant names whose residue does not match UniProt, or record
+      the transcript they are numbered on.</li>
+</ul>
+<h3 id="dismech-schema">dismech schema</h3>
+<ul>
+<li>[ ] Propose a structured protein-change slot on <code>Variant</code> (HGVS <code>p.</code> plus
+      UniProt accession), with a migration plan for the parseable names.</li>
+<li>[ ] Decide whether a variant may link to a PTM trait identifier, and in which
+      slot.</li>
+</ul>
+<h3 id="proteintraitsmech">ProteinTraitsMech</h3>
+<ul>
+<li>[ ] Ground active, metal, binding and disulfide traits on the human proteins of
+      dismech causal genes through PTM's qualification workflow.</li>
+<li>[ ] Use engineered PDB mutants at catalytic residues as corroboration for
+<code>STRUCT_ACTIVE_SITE</code> records.</li>
+<li>[ ] Check the disulfide interval handling in <code>fetch_residue_frame.py</code>.</li>
+<li>[ ] Add dismech to PTM's sibling-Mech protein scan, which needs an
+      HGNC-to-UniProt crosswalk because dismech names genes as <code>hgnc:</code>.</li>
+</ul>
+<h3 id="analysis">Analysis</h3>
+<ul>
+<li>[ ] Rerun the mechanism comparison once mechanism calls are backfilled, to
+      enlarge the gain-of-function and dominant-negative sets.</li>
+<li>[ ] Add interface annotations (quaternary structure) to test whether dominant
+      negative variants concentrate at oligomer interfaces.</li>
+<li>[ ] Replace the Cβ-count burial proxy with relative solvent accessibility.</li>
+</ul>
+<h2 id="limitations">Limitations</h2>
+<ul>
+<li>ClinVar benign variants are enriched for common, often disordered-region
+  variants. Stratifying by gene controls for the gene, not for ascertainment.</li>
+<li>Site categories come from UniProt features, so uneven curation between proteins
+  is part of the signal.</li>
+<li>External data were retrieved live on one date; rerunning gives slightly
+  different counts.</li>
+</ul>
+</article>
+</div>
+</body>
+</html>
