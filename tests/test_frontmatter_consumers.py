@@ -10,8 +10,6 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 
-import pytest
-
 from dismech.reference_cache_frontmatter import (
     check_cache_file,
     check_consumer_compatibility,
@@ -45,16 +43,14 @@ def test_warm_cache_sees_content_type_behind_triple_hyphen_title(tmp_path: Path)
     assert [reference_id for _, reference_id in targets] == ["PMID:1899320"]
 
 
-def test_warm_cache_sees_content_type_in_committed_record():
-    path = ROOT / "references_cache" / "PMID_1899320.md"
-    if not path.exists():  # pragma: no cover - corpus may be pruned
-        pytest.skip("PMID_1899320.md not present in this checkout")
+def test_warm_cache_reads_the_fields_after_a_triple_hyphen_title(tmp_path: Path):
+    """The fields that used to fall past the naive split point."""
+    path = _write(tmp_path, "PMID_1899320.md", NLM_ARROW_CACHE)
 
     frontmatter = warm._frontmatter(path)
 
     assert frontmatter is not None
     assert "content_type:" in frontmatter
-    # The fields that used to fall past the naive split point.
     assert "authors:" in frontmatter
     assert "journal:" in frontmatter
 

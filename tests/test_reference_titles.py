@@ -138,21 +138,22 @@ def test_no_new_mismatched_reference_titles(kb_findings):
 # --- the motivating case (#9111) -------------------------------------------
 
 
-def test_flags_the_known_cfeom_fabrications(tmp_path):
-    """The three PR #9111 titles are caught, against their real cache files.
+@pytest.fixture
+def cfeom_index(tmp_path):
+    """The real titles of the three PR #9111 papers, in a cache as the fetcher writes it."""
+    for reference_id, (_fabricated, real) in CFEOM_9111.items():
+        _cache(tmp_path, reference_id, real)
+    return crt.CachedReferenceIndex(tmp_path)
 
-    This is the regression this guard exists for, so it runs against the
-    *committed* references_cache/ rather than a fixture -- a synthetic cache
-    would prove only that the comparison works, not that it works on the data
-    that actually shipped.
-    """
-    index = crt.CachedReferenceIndex(CACHE_DIR)
+
+def test_flags_the_known_cfeom_fabrications(cfeom_index):
+    """The three PR #9111 titles are caught against the titles really cached."""
     for reference_id, (fabricated, expected_cached) in CFEOM_9111.items():
         findings = list(
             find_violations(
                 _doc(reference_id, fabricated),
                 REFERENCE_FIELDS,
-                index,
+                cfeom_index,
                 exempt_prefixes=frozenset(),
             )
         )
@@ -166,15 +167,14 @@ def test_flags_the_known_cfeom_fabrications(tmp_path):
         assert ratio < MIN_SIMILARITY
 
 
-def test_accepts_the_corrected_cfeom_titles(tmp_path):
+def test_accepts_the_corrected_cfeom_titles(cfeom_index):
     """The values PR #9111 fixed them *to* must pass, or the guard is useless."""
-    index = crt.CachedReferenceIndex(CACHE_DIR)
     for reference_id, (_fabricated, corrected) in CFEOM_9111.items():
         assert not list(
             find_violations(
                 _doc(reference_id, corrected),
                 REFERENCE_FIELDS,
-                index,
+                cfeom_index,
                 exempt_prefixes=frozenset(),
             )
         ), f"{reference_id} false-positived on its own cached title"

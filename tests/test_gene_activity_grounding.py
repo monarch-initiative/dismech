@@ -136,7 +136,7 @@ def test_ref_mode_honors_only_lines_the_branch_adds(monkeypatch):
     monkeypatch.setattr(
         check,
         "baseline_from_ref",
-        lambda ref, root=check.ROOT: Counter(
+        lambda ref, **_kw: Counter(
             {"kb/disorders/OnMain.yaml\tFOO": 2}  # live base-branch finding
         ),
     )
@@ -157,7 +157,7 @@ def test_ref_mode_honors_only_lines_the_branch_adds(monkeypatch):
     monkeypatch.setattr(
         check,
         "baseline_at_ref",
-        lambda ref, root=check.ROOT: Counter(
+        lambda ref, **_kw: Counter(
             {
                 "kb/disorders/Raised.yaml\tBAZ": 1,
                 "kb/disorders/Fixed.yaml\tOLD": 1,
@@ -185,7 +185,7 @@ def test_ref_mode_honors_only_lines_the_branch_adds(monkeypatch):
 
 def test_ref_mode_falls_back_to_committed_when_ref_unreadable(monkeypatch):
     """An unreadable ref still falls back to the committed baseline alone."""
-    monkeypatch.setattr(check, "baseline_from_ref", lambda ref, root=check.ROOT: None)
+    monkeypatch.setattr(check, "baseline_from_ref", lambda ref, **_kw: None)
     sentinel = Counter({"kb/disorders/X.yaml\tACP2": 1})
     monkeypatch.setattr(check, "load_baseline", lambda path=check.BASELINE_PATH: sentinel)
     assert check.resolve_baseline("origin/does-not-exist") == sentinel
@@ -196,7 +196,7 @@ def _stub_ref_mode(monkeypatch, calls):
     monkeypatch.setattr(
         check,
         "baseline_from_ref",
-        lambda ref, root=check.ROOT: (
+        lambda ref, **_kw: (
             calls.append(ref) or Counter({"kb/disorders/OnBase.yaml\tFOO": 1})
         ),
     )
@@ -227,7 +227,7 @@ def test_no_ref_and_no_merge_base_falls_back_to_committed(monkeypatch, capsys):
     monkeypatch.setattr(
         check,
         "baseline_from_ref",
-        lambda ref, root=check.ROOT: pytest.fail("no ref should be read"),
+        lambda ref, **_kw: pytest.fail("no ref should be read"),
     )
     sentinel = Counter({"kb/disorders/X.yaml\tACP2": 1})
     monkeypatch.setattr(check, "load_baseline", lambda path=check.BASELINE_PATH: sentinel)

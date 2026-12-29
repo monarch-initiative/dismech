@@ -16,6 +16,8 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlencode
 
+from safety_flag import SAFETY_LABEL, has_safety_label
+
 WORKFLOW = "claude-code-review.yml"
 RETRYABLE = {"failure", "timed_out"}
 REVIEWERS = {"ai4c-reviewer[bot]", "github-actions[bot]"}
@@ -25,8 +27,6 @@ RERUN_WINDOW_DAYS = 30
 # (typically a shared-account usage limit) is otherwise lost for good (#13150).
 ISSUE_WORKFLOWS = {
     "claude-issue-triage.yml": "Triage issue",
-    "claude-issue-summarize.yml": "Summarize issue",
-    "claude-dedupe-issues.yml": "Dedupe issue",
 }
 # An active run that cannot be tied to a PR may be a review about to start on
 # any PR, so it holds retries back. One with no activity for this long is
@@ -340,6 +340,8 @@ def skip_reason(run, pr, peers, reviews, now, minimum):
         return "GitHub's 50-attempt limit reached"
     if pr["state"] != "open":
         return "PR is closed"
+    if has_safety_label(pr):
+        return f"labelled {SAFETY_LABEL}; needs a human"
     if run["event"] == "pull_request" and run["head_sha"] != pr["head"]["sha"]:
         return "superseded by a new PR commit"
     # A failed pull_request run on the current head is the PR's own

@@ -13,6 +13,11 @@ from dismech.perturb.simulate import (
 )
 from dismech.yaml_io import safe_load_path
 
+# Frozen, cut-down entry; see tests/fixtures/kb/README.md.
+CKD_MBD = (
+    Path(__file__).resolve().parents[1] / "fixtures" / "kb" / "disorders" / "CKD-Mineral_Bone_Disorder.yaml"
+)
+
 
 def _tellurium_available():
     return importlib.util.find_spec("tellurium") is not None
@@ -21,10 +26,7 @@ def _tellurium_available():
 @pytest.fixture
 def ckd_disorder():
     """Load the CKD-MBD disorder YAML."""
-    yaml_path = Path("kb/disorders/CKD-Mineral_Bone_Disorder.yaml")
-    if not yaml_path.exists():
-        pytest.skip("CKD-MBD YAML not found")
-    return safe_load_path(yaml_path)
+    return safe_load_path(CKD_MBD)
 
 
 @pytest.fixture
@@ -72,13 +74,6 @@ def test_variable_mappings_loaded(model_config):
 
 def test_phenotype_thresholds_loaded(model_config):
     """Test phenotype thresholds extracted from YAML mappings_list."""
-    # The exact total changes as CKD phenotype mappings are curated, so assert a
-    # usable set plus the specific thresholds this test and downstream code rely
-    # on — not a magic total that any curation PR can invalidate. The previous
-    # `>= 8` broke when #7183's CKD-MBD review removed the Bone pain (HP:0002653)
-    # mapping, which was a deliberate quality fix, and the failure only surfaced
-    # on the next unrelated PR that happened to change src/ or tests/.
-    assert len(model_config.phenotype_thresholds) >= 5
     loaded = {pt.hp_id for pt in model_config.phenotype_thresholds}
     assert loaded.issuperset(
         {
@@ -104,11 +99,8 @@ def test_scenarios_loaded(model_config):
 
 def test_extract_variables_from_yaml():
     """Test extracting variable mappings and thresholds from disorder YAML."""
-    yaml_path = Path("kb/disorders/CKD-Mineral_Bone_Disorder.yaml")
-    if not yaml_path.exists():
-        pytest.skip("CKD-MBD YAML not found")
 
-    disorder = safe_load_path(yaml_path)
+    disorder = safe_load_path(CKD_MBD)
     var_mappings, thresholds = extract_model_variables(disorder, "BIOMD0000000613")
     assert len(var_mappings) > 0
     # Check dataset_identifier is populated
@@ -128,12 +120,9 @@ def test_extract_variables_from_yaml():
 
 def test_load_config_with_disorder_yaml():
     """Test that load_model_config with disorder YAML uses YAML variables."""
-    yaml_path = Path("kb/disorders/CKD-Mineral_Bone_Disorder.yaml")
     config_path = Path("models/BIOMD0000000613/config.yaml")
-    if not yaml_path.exists() or not config_path.exists():
-        pytest.skip("CKD-MBD files not found")
 
-    disorder = safe_load_path(yaml_path)
+    disorder = safe_load_path(CKD_MBD)
     config = load_model_config(config_path, disorder=disorder)
     # Should use YAML-derived mappings (dataset_identifier populated)
     assert config.variable_mappings["Plasma_Ca"].dataset_identifier == "P"
@@ -148,11 +137,8 @@ def test_run_baseline_with_yaml_variables():
     """Test simulation using YAML-derived variable mappings."""
     from dismech.perturb.simulate import run_perturbation
 
-    yaml_path = Path("kb/disorders/CKD-Mineral_Bone_Disorder.yaml")
     config_path = Path("models/BIOMD0000000613/config.yaml")
-    if not yaml_path.exists() or not config_path.exists():
-        pytest.skip("CKD-MBD files not found")
-    disorder = safe_load_path(yaml_path)
+    disorder = safe_load_path(CKD_MBD)
     config = load_model_config(config_path, disorder=disorder)
     result = run_perturbation(config, gfr=6.0)
     assert result.variables["Plasma_PTH"] > 0

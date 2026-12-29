@@ -123,6 +123,9 @@ prefixes:
   SGD:
     prefix_prefix: SGD
     prefix_reference: http://identifiers.org/sgd/
+  PomBase:
+    prefix_prefix: PomBase
+    prefix_reference: https://www.pombase.org/gene/
   NCBIGene:
     prefix_prefix: NCBIGene
     prefix_reference: http://identifiers.org/ncbigene/
@@ -2214,9 +2217,10 @@ enums:
     description: 'A gene or gene product in a model system or dataset, named in its
       own species. In priority order: HGNC for a human gene; the species'' Alliance
       of Genome Resources member database where one exists (MGI mouse, RGD rat, ZFIN
-      zebrafish, Xenbase Xenopus, FB Drosophila, WB C. elegans, SGD S. cerevisiae);
-      otherwise NCBI Gene. No hierarchy constraint. The schema does not restrict the
-      prefix: where each prefix may appear, and the priority, are enforced by scripts/check_gene_namespaces.py.'
+      zebrafish, Xenbase Xenopus, FB Drosophila, WB C. elegans, SGD S. cerevisiae)
+      or PomBase for S. pombe; otherwise NCBI Gene. No hierarchy constraint. The schema
+      does not restrict the prefix: where each prefix may appear, and the priority,
+      are enforced by scripts/check_gene_namespaces.py.'
     comments:
     - HGNC uses the lowercase `hgnc:` prefix, as everywhere in this repository, and
       is checked by the term validator.
@@ -3033,8 +3037,15 @@ enums:
         title: Targeted perturbation
       HUMAN_OBSERVATIONAL:
         text: HUMAN_OBSERVATIONAL
-        description: A cohort, registry, case-control, or natural-history study in
-          humans with no intervention assigned by the investigator.
+        description: 'A cohort, registry, case-control, or natural-history study in
+          humans with no intervention assigned by the investigator. Where such a study
+          also profiles tissue it competes with DESCRIPTIVE_PROFILING, and the discriminator
+          is the unit of analysis: use this value when the inference is about the
+          people (penetrance, prevalence, natural history, genotype-phenotype correlation,
+          case-control association), and DESCRIPTIVE_PROFILING when the inference
+          is about the specimens and the participants are only their source. A study
+          that merely observes participants undergoing routine care is still non-interventional;
+          what makes it INTERVENTIONAL_TRIAL is the investigator allocating the intervention.'
         title: Human observational study
       INTERVENTIONAL_TRIAL:
         text: INTERVENTIONAL_TRIAL
@@ -3043,8 +3054,12 @@ enums:
         title: Interventional trial
       DESCRIPTIVE_PROFILING:
         text: DESCRIPTIVE_PROFILING
-        description: Measurement or mapping without a deliberate perturbation, such
+        description: 'Measurement or mapping without a deliberate perturbation, such
           as single-cell atlasing, spatial profiling, or postmortem tissue characterization.
+          Not restricted to human material: profiling an animal or in-vitro system
+          without perturbing it belongs here too. Where the specimens come from an
+          ascertained human cohort, see HUMAN_OBSERVATIONAL for the unit-of-analysis
+          discriminator between the two.'
         title: Descriptive profiling
       IN_SILICO:
         text: IN_SILICO
@@ -9520,15 +9535,37 @@ enums:
         title: genome instability
       PATHOGENIC_SEQUENCE_VARIANT:
         text: PATHOGENIC_SEQUENCE_VARIANT
-        description: the coding lesion itself, where the entry draws it as a node
+        description: 'the sequence lesion itself, in a protein-coding or noncoding-RNA
+          gene, where the entry draws it as a node. Use it when the node is the allele:
+          the head noun of its name is variant, mutation or allele (`Biallelic X Loss-of-Function
+          Variants`), and a separate node carries the consequence. A node whose head
+          noun is the consequence (`X inactivation`, `X loss`, `X loss of function`,
+          `X deficiency`) is never this class, even when its text names the variants.
+          Two-hit nodes are decided first: the germline first hit is `genetic predisposition`
+          and the somatic second hit is `dosage`. Any other such node takes, in order:
+          the ACTIVITY class for the activity it says is lost; `protein abundance
+          loss` when it says the product is absent or reduced; a `signalling` class
+          when it asserts a pathway''s output; otherwise the MOLECULAR ACTIVITY EFFECT
+          tier, as for a generic `Tumor Suppressor Inactivation`; a node that asserts
+          allele and consequence as two claims is a debundle target'
         is_a: GENOMIC_EFFECT
         title: pathogenic sequence variant
       DOSAGE:
         text: DOSAGE
+        description: 'the claim is how many copies: deletion, duplication, aneuploidy,
+          haploinsufficiency or triplosensitivity stated as a dose. A second-hit node,
+          whose claim is that no functional copy is left, belongs here whatever the
+          route (deletion, loss of heterozygosity, a second variant, promoter methylation).
+          Whole-chromosome and segmental gains and losses belong here. Not `structural
+          variant`, where the rearrangement makes something new'
         is_a: GENOMIC_EFFECT
         title: dosage
       STRUCTURAL_VARIANT:
         text: STRUCTURAL_VARIANT
+        description: 'a rearrangement whose consequence is a new product or a new
+          juxtaposition rather than a dose: fusion, translocation, inversion, enhancer
+          hijacking by rearrangement. A deletion or duplication read as a change in
+          copy number is `dosage`'
         is_a: GENOMIC_EFFECT
         title: structural variant
       CIS_REGULATORY_VARIANT:
@@ -9554,6 +9591,10 @@ enums:
         title: ENVIRONMENTAL EFFECT
       INFECTIOUS_AGENT:
         text: INFECTIOUS_AGENT
+        description: 'the organism as an exposure: its presence, acquisition, colonization,
+          inoculum or burden. What the organism does to establish itself is `pathogen
+          virulence mechanism`; where in the host it has reached is TISSUE `pathogen
+          spread and tissue invasion`'
         is_a: ENVIRONMENTAL_EFFECT
         title: infectious agent
       CHEMICAL_DRUG_TOXIN:
@@ -9578,6 +9619,16 @@ enums:
         description: the resident community as an exposure, not a single pathogen
         is_a: ENVIRONMENTAL_EFFECT
         title: microbiome state
+      PATHOGEN_VIRULENCE_MECHANISM:
+        text: PATHOGEN_VIRULENCE_MECHANISM
+        description: 'what the organism itself does to establish and maintain infection:
+          adhesion and host-cell entry, intracellular survival, toxin delivery, antigenic
+          variation, evasion of host immunity. A property or action of the pathogen,
+          not a host response. Not `infectious agent`, which is its presence, and
+          not TISSUE `pathogen spread and tissue invasion`, which is where it has
+          reached'
+        is_a: ENVIRONMENTAL_EFFECT
+        title: pathogen virulence mechanism
       MOLECULAR_ACTIVITY_EFFECT:
         text: MOLECULAR_ACTIVITY_EFFECT
         description: what the gene product can no longer do; GO molecular_function
@@ -9586,6 +9637,11 @@ enums:
         title: MOLECULAR ACTIVITY EFFECT
       CATALYTIC_ACTIVITY:
         text: CATALYTIC_ACTIVITY
+        description: an enzyme's own catalytic step lost, reduced or constitutively
+          active. A constitutively active kinase is here when the node asserts the
+          enzyme's state, and `signalling increased` when it asserts the pathway's
+          output. More enzyme protein without a change in what each molecule does
+          is `protein abundance excess`
         is_a: MOLECULAR_ACTIVITY_EFFECT
         title: catalytic activity
       CHANNEL_CONDUCTANCE:
@@ -9606,6 +9662,17 @@ enums:
           to catalyse
         is_a: MOLECULAR_ACTIVITY_EFFECT
         title: structural-protein activity
+      BINDING_AND_COMPLEX_ASSEMBLY:
+        text: BINDING_AND_COMPLEX_ASSEMBLY
+        description: a gene product's interaction with its partner, ligand, cofactor
+          or nucleic-acid target, or its place in a complex, lost, weakened, gained
+          or abnormal, where the changed interaction is itself the claim. Includes
+          a viral or mutant protein binding a host partner it should not, a transcription
+          factor's DNA binding and a binding protein held away from its targets by
+          sequestration. A whole complex being absent is SUBSTANCE `protein abundance
+          loss`
+        is_a: MOLECULAR_ACTIVITY_EFFECT
+        title: binding and complex assembly
       MOLECULAR_SUBSTANCE_EFFECT:
         text: MOLECULAR_SUBSTANCE_EFFECT
         description: which molecules are now present in the wrong amount or the wrong
@@ -9613,6 +9680,11 @@ enums:
         title: MOLECULAR SUBSTANCE EFFECT
       METABOLITE_ACCUMULATION:
         text: METABOLITE_ACCUMULATION
+        description: 'a named small molecule or storage substrate present above normal,
+          whatever the compartment: plasma, one tissue, one cell type, or inside an
+          organelle. Lysosomal substrate storage is here. The organelle then failing
+          at its job is CELLULAR `organelle dysfunction`, and material visibly laid
+          down in tissue is TISSUE `material deposition`'
         is_a: MOLECULAR_SUBSTANCE_EFFECT
         title: metabolite accumulation
       METABOLITE_DEPLETION:
@@ -9652,17 +9724,42 @@ enums:
         title: signalling reduced / failed
       SIGNALLING_INCREASED:
         text: SIGNALLING_INCREASED
+        description: 'a signal-transduction pathway delivering more output than normal.
+          The pathway, not its endpoint: a transcription programme named as the output
+          of an upstream pathway stays here, and `transcript-level` is for a lesion
+          in the transcript or its processing. A cell type switching into an effector
+          state is `cell activation`; a hormone axis read at whole-body level is `endocrine
+          / homeostatic derangement`'
         is_a: PATHWAY_EFFECT
         title: signalling increased
       METABOLIC_FLUX_BLOCK:
         text: METABOLIC_FLUX_BLOCK
         is_a: PATHWAY_EFFECT
         title: metabolic flux block
+      METABOLIC_FLUX_INCREASED_REROUTED:
+        text: METABOLIC_FLUX_INCREASED_REROUTED
+        description: 'more flux through a pathway than normal, or flux diverted into
+          a different route: aerobic glycolysis, shunt pathways, metabolic reprogramming'
+        is_a: PATHWAY_EFFECT
+        title: metabolic flux increased / rerouted
+      PROTEOLYTIC_CASCADE_ACTIVITY:
+        text: PROTEOLYTIC_CASCADE_ACTIVITY
+        description: 'an extracellular enzyme cascade running too much or too little:
+          coagulation, complement, contact and kinin, fibrinolysis. Neither signal
+          transduction nor metabolic flux. The bleeding, thrombosis or oedema it causes
+          is TISSUE `circulatory disturbance`'
+        is_a: PATHWAY_EFFECT
+        title: proteolytic cascade activity
       CELLULAR_EFFECT:
         text: CELLULAR_EFFECT
         title: CELLULAR EFFECT
       CELL_DEATH:
         text: CELL_DEATH
+        description: 'a named death programme, or the loss of a named cell type by
+          death: apoptosis, necrosis, pyroptosis, ferroptosis, photoreceptor or hair-cell
+          loss. The cell is the unit. Progressive loss of tissue or organ substance
+          is TISSUE `degeneration / atrophy`; acute damage with no named death process
+          is TISSUE `injury`'
         is_a: CELLULAR_EFFECT
         title: cell death
       DIFFERENTIATION_IDENTITY:
@@ -9684,6 +9781,8 @@ enums:
         title: haemolysis
       PROLIFERATION_EXPANSION:
         text: PROLIFERATION_EXPANSION
+        description: a cell population dividing or expanding more than it should.
+          The opposite direction is `proliferation reduced / pool depletion`
         is_a: CELLULAR_EFFECT
         title: proliferation / expansion
       SENESCENCE:
@@ -9697,6 +9796,11 @@ enums:
         title: cell activation
       ORGANELLE_DYSFUNCTION:
         text: ORGANELLE_DYSFUNCTION
+        description: 'an organelle failing at its own job: mitochondrial respiration,
+          lysosomal degradation, ER folding capacity, ciliary function, autophagic
+          flux. Not the stored substrate (`metabolite accumulation`), not a cell-wide
+          stress state (`cellular stress`), and not one subunit failing to join its
+          complex (ACTIVITY `binding and complex assembly`)'
         is_a: CELLULAR_EFFECT
         title: organelle dysfunction
       MORPHOGENESIS_MIGRATION_AND_POSITIONING:
@@ -9719,6 +9823,21 @@ enums:
           it after the sixth draw showed that leaf carrying two scales
         is_a: CELLULAR_EFFECT
         title: cellular function disturbance
+      CELLULAR_STRESS:
+        text: CELLULAR_STRESS
+        description: 'the cell in a named stress state: oxidative or redox, osmotic,
+          replicative, nucleolar, metabolic. The stress itself, as distinct from a
+          failing organelle (`organelle dysfunction`) and from the death it may lead
+          to (`cell death`)'
+        is_a: CELLULAR_EFFECT
+        title: cellular stress
+      PROLIFERATION_REDUCED_POOL_DEPLETION:
+        text: PROLIFERATION_REDUCED_POOL_DEPLETION
+        description: 'a cell population dividing less than it should, arrested, or
+          running out: reduced proliferation, cell-cycle arrest, stem or progenitor
+          pool depletion. Loss by death is `cell death`'
+        is_a: CELLULAR_EFFECT
+        title: proliferation reduced / pool depletion
       TISSUE_ORGAN_EFFECT:
         text: TISSUE_ORGAN_EFFECT
         title: TISSUE / ORGAN EFFECT
@@ -9736,20 +9855,33 @@ enums:
         title: pathological structure formed
       DEGENERATION_ATROPHY:
         text: DEGENERATION_ATROPHY
+        description: 'progressive loss of the substance of a tissue or organ that
+          had formed normally: neurodegeneration, muscle atrophy, demyelination. A
+          tissue that never formed fully is `developmental malformation`; a named
+          cell type dying is CELLULAR `cell death`'
         is_a: TISSUE_ORGAN_EFFECT
         title: degeneration / atrophy
       DEVELOPMENTAL_MALFORMATION:
         text: DEVELOPMENTAL_MALFORMATION
+        description: 'a tissue or organ that formed wrongly, incompletely, late or
+          not at all: structural malformation, hypoplasia, aplasia, hypomyelination,
+          delayed maturation. The test is that the normal structure was never there.
+          A node that only restates a developmental clinical picture (`impaired neurodevelopment`)
+          is OUTCOME `clinical endpoint`'
         is_a: TISSUE_ORGAN_EFFECT
         title: developmental malformation
       BARRIER_FAILURE:
         text: BARRIER_FAILURE
+        description: 'a barrier letting through what it should hold back: skin, gut,
+          blood-brain, glomerular, endothelial. A permeability claim. Cells or layers
+          physically separating is `adhesion and cohesion failure`'
         is_a: TISSUE_ORGAN_EFFECT
         title: barrier failure
       INJURY:
         text: INJURY
-        description: generic tissue damage where the entry names no more specific
-          process
+        description: acute tissue damage where the entry names no more specific process.
+          Named necrosis or loss of a cell type is CELLULAR `cell death`; slow loss
+          of substance is `degeneration / atrophy`
         is_a: TISSUE_ORGAN_EFFECT
         title: injury
       CIRCULATORY_DISTURBANCE:
@@ -9808,11 +9940,20 @@ enums:
         title: neoplastic invasion and metastasis
       PATHOGEN_SPREAD_AND_TISSUE_INVASION:
         text: PATHOGEN_SPREAD_AND_TISSUE_INVASION
-        description: the host-side counterpart of the ENVIRONMENTAL agent node
+        description: 'where in the host the infection has reached: local tissue invasion,
+          extension to neighbouring structures, haematogenous or lymphatic dissemination,
+          organ seeding. Runs from tissue to whole-body scale. The organism''s own
+          adhesion, entry, intracellular survival and evasion machinery is ENVIRONMENTAL
+          `pathogen virulence mechanism`; the host response is `inflammation`'
         is_a: TISSUE_ORGAN_EFFECT
         title: pathogen spread and tissue invasion
       IMMUNE_EVASION_AND_IMMUNOSUPPRESSIVE_MICROENVIRONMENT:
         text: IMMUNE_EVASION_AND_IMMUNOSUPPRESSIVE_MICROENVIRONMENT
+        description: 'a host tissue state in which immune attack is blunted: tumour
+          immune escape, checkpoint-ligand expression, regulatory or exhausted infiltrates,
+          immune-privileged niches. A pathogen''s own evasion factors (capsule, antigenic
+          variation, interferon antagonism) are ENVIRONMENTAL `pathogen virulence
+          mechanism`'
         is_a: TISSUE_ORGAN_EFFECT
         title: immune evasion and immunosuppressive microenvironment
       IMPAIRED_REPAIR:
@@ -9844,6 +9985,13 @@ enums:
           tissues.
         is_a: TISSUE_ORGAN_EFFECT
         title: compression and mass effect
+      ADHESION_AND_COHESION_FAILURE:
+        text: ADHESION_AND_COHESION_FAILURE
+        description: 'cells or tissue layers coming apart: desmosomal or junctional
+          adhesion loss, acantholysis, blistering, layer detachment. A mechanical
+          claim. Not `barrier failure`, which is about what passes through'
+        is_a: TISSUE_ORGAN_EFFECT
+        title: adhesion and cohesion failure
       SYSTEMIC_EFFECT:
         text: SYSTEMIC_EFFECT
         title: SYSTEMIC EFFECT
@@ -9853,10 +10001,17 @@ enums:
         title: metabolic crisis
       ORGAN_FAILURE:
         text: ORGAN_FAILURE
+        description: 'an organ no longer sustaining its function for the body: renal,
+          hepatic, cardiac, respiratory, marrow failure. An organ working wrongly
+          but still working is TISSUE `functional disturbance`'
         is_a: SYSTEMIC_EFFECT
         title: organ failure
       ENDOCRINE_HOMEOSTATIC_DERANGEMENT:
         text: ENDOCRINE_HOMEOSTATIC_DERANGEMENT
+        description: 'a hormone axis or a whole-body regulated variable out of range:
+          glucose, calcium, sodium, fluid balance, thyroid or adrenal axis. A named
+          metabolite level in one compartment is SUBSTANCE `metabolite accumulation`
+          or `metabolite depletion`; receptor-level pathway output is PATHWAY'
         is_a: SYSTEMIC_EFFECT
         title: endocrine / homeostatic derangement
       SYSTEMIC_INFLAMMATORY_STATE:
@@ -9901,6 +10056,11 @@ enums:
         title: OUTCOME
       CLINICAL_ENDPOINT:
         text: CLINICAL_ENDPOINT
+        description: 'a node that restates the clinical picture: the syndrome, a symptom
+          complex or a named impairment, with phenotypes and no further mechanism
+          beneath it. If the node names a process and something other than phenotypes
+          depends on it, it is doing mechanistic work and takes its tier class (`functional
+          disturbance`, `organ failure`, `developmental malformation`)'
         is_a: OUTCOME
         title: clinical endpoint
       PROGRESSION_AND_TRANSFORMATION:
@@ -9918,6 +10078,10 @@ enums:
         title: DISPOSITION
       GENETIC_PREDISPOSITION:
         text: GENETIC_PREDISPOSITION
+        description: a constitutional lesion that raises the chance of disease without
+          being sufficient for it. The germline first hit of a two-hit tumour suppressor
+          belongs here whatever its name says (`Germline X Loss of Function`, `Germline
+          X Heterozygosity`); the somatic second hit is `dosage`
         is_a: DISPOSITION
         title: genetic predisposition
       TRIGGER_SPECIFIC_SUSCEPTIBILITY:
@@ -9943,6 +10107,26 @@ enums:
           background, or a residual activity level standing between them.'
         is_a: DISPOSITION
         title: penetrance and expressivity modifier
+      INTERVENTION_POINT:
+        text: INTERVENTION_POINT
+        description: 'where a therapy acts, or fails to. Not a cascade tier. Use it
+          as a node_class only when the node asserts no host pathology of its own:
+          normal pathogen or host biology that is in the graph because a drug hits
+          it, a property that gates the choice of therapy, or acquired resistance.
+          A drug target that is itself a pathological effect takes its tier class'
+        title: INTERVENTION POINT
+      DRUG_TARGET:
+        text: DRUG_TARGET
+        description: the process, structure or dependency a therapy acts on, including
+          a requirement that decides which therapies can work
+        is_a: INTERVENTION_POINT
+        title: drug target
+      RESISTANCE_ESCAPE:
+        text: RESISTANCE_ESCAPE
+        description: 'a therapy no longer working, or never able to: acquired or intrinsic
+          resistance, refractoriness, escape from a targeted pathway'
+        is_a: INTERVENTION_POINT
+        title: resistance / escape
 slots:
   gene_sets:
     name: gene_sets
@@ -14008,7 +14192,15 @@ slots:
       using the ExperimentalModel pattern and optional NAMO alignment. A whole-organism
       animal model belongs in the sibling `animal_models` slot and an in-silico model
       in `computational_models`; do not route either here via `experimental_model_type:
-      OTHER`.'
+      OTHER`. One case is still unresolved and should be left where it is rather than
+      forced: an in-vivo preparation whose record binds this class''s `organism`,
+      `tissue_term` or `cell_types`, such as the brain and microglia of an `Atp7b`
+      R778L knock-in mouse. AnimalModel has none of those slots and its `species`
+      is a plain string, so the move would discard annotation, including an NCBITaxon
+      binding. Such a row stays here until the experiment-level model sections are
+      settled. Judge it by the slots the record actually binds, not by whether its
+      name sounds like a preparation: a row that binds none of them is an ordinary
+      animal model, however it is named, and belongs in `animal_models`. See `docs/explanation/experiment-model.md`.'
     from_schema: https://w3id.org/monarch-initiative/dismech
     slot_uri: dismech:model_systems
     owner: ExperimentalControl
@@ -17452,7 +17644,7 @@ slots:
     name: GeneOrProductDescriptor_term
     definition_uri: https://w3id.org/monarch-initiative/dismech/term
     description: 'hgnc:, an Alliance MOD prefix (MGI:, RGD:, ZFIN:, Xenbase:, FB:,
-      WB:, SGD:) or NCBIGene: term reference'
+      WB:, SGD:), PomBase: or NCBIGene: term reference'
     from_schema: https://w3id.org/monarch-initiative/dismech
     is_a: term
     domain: GeneOrProductDescriptor
@@ -22372,8 +22564,8 @@ classes:
     definition_uri: https://w3id.org/monarch-initiative/dismech/GeneOrProductDescriptor
     description: A descriptor for a gene or gene product in a model system or dataset,
       bindable to HGNC for a human gene, to the species' Alliance MOD (MGI, RGD, ZFIN,
-      Xenbase, FB, WB, SGD) for a model-organism gene, or to NCBI Gene for a species
-      with no MOD.
+      Xenbase, FB, WB, SGD) or PomBase for a model-organism gene, or to NCBI Gene
+      for a species with no MOD.
     from_schema: https://w3id.org/monarch-initiative/dismech
     is_a: Descriptor
     slots:
@@ -22393,7 +22585,7 @@ classes:
       term:
         name: term
         description: 'hgnc:, an Alliance MOD prefix (MGI:, RGD:, ZFIN:, Xenbase:,
-          FB:, WB:, SGD:) or NCBIGene: term reference'
+          FB:, WB:, SGD:), PomBase: or NCBIGene: term reference'
         bindings:
         - range: GeneOrProductTerm
           obligation_level:
@@ -23473,7 +23665,12 @@ classes:
     comments:
     - 'Whole-organism animal models belong in `animal_models` as AnimalModel, which
       carries the same `modeled_mechanisms` pathograph link. Do not route an animal
-      model here via `experimental_model_type: OTHER`.'
+      model here via `experimental_model_type: OTHER`. The one exception is an in-vivo
+      preparation whose record binds `organism`, `tissue_term` or `cell_types`: AnimalModel
+      has none of those slots and its `species` is a plain string, so moving such
+      a row would discard annotation. Those stay here until the experiment-level model
+      sections are settled. A row that binds none of them is an ordinary animal model
+      and belongs in `animal_models`.'
     - Use `namo_type` to map to a corresponding NAMO class when applicable
     - Prefer `experimental_model_type` for broad local categorization and `description`
       or `notes` for disease-specific nuance
@@ -27049,6 +27246,6 @@ classes:
 metamodel_version: 1.7.0
 source_file: dismech.yaml
 source_file_date: '2025-01-01T00:00:00'
-source_file_size: 440706
+source_file_size: 443096
 generation_date: '2025-01-01T00:00:00'
 

@@ -46,7 +46,10 @@ from dismech.structured_sources.impc import IMPCSource
 from dismech.structured_sources.mygeneset import MyGenesetSource
 from dismech.structured_sources.oecd_tg import OECDTestGuidelineSource
 from dismech.structured_sources.ontology_edges import OntologyEdgeSource
-from dismech.structured_sources.orphanet import OrphanetSource
+from dismech.structured_sources.orphanet import (
+    OrphanetSource,
+    UnrecognisedBulkDataError,
+)
 from dismech.structured_sources.phekb import PheKBSource
 from dismech.structured_sources.strchive import StrchiveSource
 
@@ -323,8 +326,9 @@ def rebuild_cmd(
         written, skipped, targets = _rebuild(
             src, id_, source, cache_dir, progress_every
         )
-    except MissingBulkDataError as exc:
-        # The message names the refresh command; a traceback buries it (#13941).
+    except (MissingBulkDataError, UnrecognisedBulkDataError) as exc:
+        # The message names the refresh command (#13941), or the product file
+        # whose layout was not recognised (#22121); a traceback buries either.
         typer.echo(str(exc), err=True)
         raise typer.Exit(code=1) from exc
     typer.echo(f"wrote {written} cache files")
@@ -350,7 +354,7 @@ def list_cmd(
     src = _get_source(source)
     try:
         ids = list(src.identifiers())
-    except MissingBulkDataError as exc:
+    except (MissingBulkDataError, UnrecognisedBulkDataError) as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(code=1) from exc
     typer.echo(f"{len(ids)} identifiers in {source}")

@@ -19,11 +19,20 @@ jobs:
     # could only ever log "trusted" and exit. Bot comments, mostly automated
     # reviews, were 96 of the 100 most recent runs of this workflow.
     #
+    # Also skip the logins the gate trusts by name, without a permission lookup:
+    # .github/ai-controllers.json and dragon-ai-agent (DEFAULT_BOT_LOGINS).
+    # Agents comment as these users. An `if:` cannot read a file, so the list is
+    # repeated here; tests/test_comment_workflow_checkouts.py fails if it names
+    # anyone the gate does not. A login missing here only costs a no-op run.
+    #
     # Deliberately not author_association (OWNER/MEMBER/COLLABORATOR): that is
     # broader than the gate, which requires triage/write/maintain/admin
     # permission. A read-only collaborator or org member would be skipped by it
     # but is untrusted by the gate.
-    if: ${{ !endsWith(github.event.comment.user.login, '[bot]') }}
+    if: >-
+      ${{ !endsWith(github.event.comment.user.login, '[bot]') &&
+      !contains(fromJSON('["cmungall","balhoff","caufieldjh","kevinschaper","matentzn","mellybelly","cbizon","dragon-ai-agent"]'),
+      github.event.comment.user.login) }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository

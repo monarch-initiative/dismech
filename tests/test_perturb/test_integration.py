@@ -2,8 +2,14 @@
 
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
+
+# Frozen, cut-down entry; see tests/fixtures/kb/README.md.
+CKD_MBD = str(
+    Path(__file__).resolve().parents[1] / "fixtures" / "kb" / "disorders" / "CKD-Mineral_Bone_Disorder.yaml"
+)
 
 
 def _tellurium_available():
@@ -20,7 +26,7 @@ def test_cli_gene_perturbation():
             sys.executable,
             "-m",
             "dismech.perturb",
-            "kb/disorders/CKD-Mineral_Bone_Disorder.yaml",
+            CKD_MBD,
             "--gene",
             "CASR",
             "--effect",
@@ -44,7 +50,7 @@ def test_cli_named_scenario():
             sys.executable,
             "-m",
             "dismech.perturb",
-            "kb/disorders/CKD-Mineral_Bone_Disorder.yaml",
+            CKD_MBD,
             "--scenario",
             "calcimimetic",
         ],
@@ -65,7 +71,7 @@ def test_cli_param_perturbation():
             sys.executable,
             "-m",
             "dismech.perturb",
-            "kb/disorders/CKD-Mineral_Bone_Disorder.yaml",
+            CKD_MBD,
             "--param",
             "OralPhos=2.0",
             "--gfr",
@@ -88,7 +94,7 @@ def test_cli_phenotypes_activated():
             sys.executable,
             "-m",
             "dismech.perturb",
-            "kb/disorders/CKD-Mineral_Bone_Disorder.yaml",
+            CKD_MBD,
             "--gene",
             "CASR",
             "--effect",
