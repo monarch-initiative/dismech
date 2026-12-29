@@ -1199,6 +1199,65 @@ project: adding a missing edge citation while wiring or reviewing an entry
 does) shrinks the baseline as a side effect of the edit, the same way fixing a
 dangling target does for `check-causal-targets`.
 
+### A Frequency Row Is Not a Cause
+
+The complement of the rule above: an edge can carry evidence and still cite
+nothing causal. The common case is an annotation-table row —
+
+```
+| HP:0002616 | Aortic root aneurysm | Very frequent (99-80%) |
+```
+
+— as the **only** evidence on a `pathophysiology[].downstream[]` edge. The row
+is good evidence *that a feature occurs and how often*, which is what
+`phenotypes[].frequency` is for. It is not evidence that anything causes the
+feature. `causal_link_type: DIRECT` makes it worse rather than better: the
+schema defines it as direct causal influence *at the current graph
+granularity*, which is a positive claim about the step, and a frequency row
+supports no causal step at all.
+
+```bash
+just list-frequency-only-edges                              # census + worklist
+just list-frequency-only-edges --format list                # one line per edge
+just list-frequency-only-edges --finding FREQUENCY_ONLY_DIRECT --format list
+just list-frequency-only-edges kb/disorders/MyDisease.yaml
+```
+
+**Nothing else sees this.** The `ORPHA:` reference resolves, the snippet is an
+exact substring of the cached record, the HPO term is valid and the band is
+accurate, so `just validate`, `validate-terms`, `count-verified-snippets` and
+the whole offline gate battery are clean; `check-causal-edge-evidence` asks
+whether an edge carries evidence at all, and these edges do.
+
+`FREQUENCY_ONLY_DIRECT` is the worklist: `DIRECT` claims a step nobody
+recorded, so it should come off. **Retype to `UNKNOWN`, not to
+`INDIRECT_UNKNOWN_INTERMEDIATES`.** `CausalLinkTypeEnum` defines `UNKNOWN` as
+"Directness has not yet been determined" and `INDIRECT_UNKNOWN_INTERMEDIATES`
+as an *indirect* relationship "where at least one required intermediate
+mechanism is currently unknown". A frequency row says only that the phenotype
+occurs and how often; it bears on directness not at all. So `UNKNOWN` is the
+value it supports, and the other replaces one unsourced claim with another — an
+assertion that an intermediate step exists. Reach for
+`INDIRECT_UNKNOWN_INTERMEDIATES` only where you have separate grounds for
+thinking there is one, and say what they are.
+
+**Retyping does not supply the missing causal evidence.** The edge stays
+`FREQUENCY_ONLY` afterwards, and is still unexplained; it leaves the report only
+when it gains a citation for the step, or is removed. Retyping is the honest
+label for the gap, not the repair.
+
+The band is matched rather than the reference prefix, because an `ORPHA:` record
+also holds a definition, an inheritance row and a gene row, and quoting those is
+ordinary curation; a `PHENODIST:` weight is deliberately not matched, since
+`code_weight` is not a frequency.
+
+**Report-only.** An edge can legitimately carry a frequency row beside a
+mechanism stated and cited in the node's own `description`, so a finding is a
+question rather than a defect. This is the edge-level half of dismech#22248,
+which describes the same problem at the row level — a phenotype *section* that
+is largely a transcription of the Orphanet table, with nothing distinguishing
+it from curated content.
+
 ### Two Rows With One Name Are One Node (dismech#15443)
 
 `dismech.graph` keys pathograph nodes on `name`, so two rows that share a name
