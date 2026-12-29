@@ -11,10 +11,11 @@ Markdown docs remain the reference; an explainer is an illustrated companion.
   take a tier, and how the Jev decision model is used to prioritize evidence
   review. Companion to [Agent Model Config](../agent-config.md).
 
-- <a href="recon3d-iem-pilot.html" target="_self">Can a metabolic model predict the biomarkers dismech records?</a>:
-  removes the causal gene of five inborn errors of metabolism from Recon3D and
-  compares each recorded biomarker with the prediction, shows how many entries
-  could be tested, and says why the misses happen. Companion to
+- <a href="metabolic-models-for-inborn-errors.html" target="_self">Testing dismech against models of human metabolism</a>:
+  explains, for readers new to flux balance analysis, how removing a disease's
+  causal gene from a genome-scale metabolic model predicts its biomarkers, why
+  each prediction is compared with random genes, and what the agreements and
+  disagreements are used for. Companion to
   [Flux-balance models](../flux-balance-models.md).
 
 ## Disease cards
