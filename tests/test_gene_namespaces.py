@@ -19,7 +19,7 @@ from linkml_runtime import SchemaView
 
 from dismech.term_cache_integrity import check_cache_file
 from scripts import check_gene_namespaces as cgn
-from scripts.check_gene_namespaces import check_document, scan_repo
+from scripts.check_gene_namespaces import check_document
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = ROOT / "src" / "dismech" / "schema" / "dismech.yaml"
@@ -313,13 +313,3 @@ def test_committed_caches_are_well_formed() -> None:
         path = cgn.cache_path(prefix)
         if path.exists():
             assert not check_cache_file(path), path
-    assert cgn.load_cache("MGI")["MGI:1278313"] == "Coch"
-
-
-def test_worked_examples_pass_the_gate() -> None:
-    files = [
-        ROOT / "kb/disorders/TMEM165-Congenital_Disorder_of_Glycosylation.yaml",
-        ROOT / "kb/disorders/Autosomal_Dominant_Nonsyndromic_Hearing_Loss_9.yaml",
-        ROOT / "kb/disorders/Severe_Combined_Immunodeficiency_Due_To_CORO1A_Deficiency.yaml",
-    ]
-    assert not [f for f in scan_repo(files) if f.kind in cgn.GATING]

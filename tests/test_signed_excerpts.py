@@ -49,14 +49,14 @@ def source_digest_errors(name: str, data: dict) -> list[str]:
     >>> source_digest_errors("x", {"source_content_type": "full_text_pdf", "source_md_sha256": h})
     ['x: source_pdf_sha256 must be a 64-char lowercase hex SHA-256 digest']
     """
+    fields = list(REQUIRED_SOURCE_DIGESTS[data["source_content_type"]])
+    if "source_pdf_sha256" not in fields and data.get("source_pdf_sha256") is not None:
+        fields.append("source_pdf_sha256")  # optional, but must be valid when present
     errors = []
-    for sha_field in REQUIRED_SOURCE_DIGESTS[data["source_content_type"]]:
+    for sha_field in fields:
         digest = data.get(sha_field)
         if not (isinstance(digest, str) and HEX64_RE.match(digest)):
             errors.append(f"{name}: {sha_field} must be a 64-char lowercase hex SHA-256 digest")
-    digest = data.get("source_pdf_sha256")
-    if digest is not None and not (isinstance(digest, str) and HEX64_RE.match(digest)):
-        errors.append(f"{name}: source_pdf_sha256 must be a 64-char lowercase hex SHA-256 digest")
     return errors
 
 
@@ -69,6 +69,7 @@ HASH = "a" * 64
         ({"source_content_type": "full_text_pdf", "source_md_sha256": HASH, "source_pdf_sha256": HASH}, []),
         ({"source_content_type": "full_text_pdf", "source_md_sha256": HASH}, ["source_pdf_sha256"]),
         ({"source_content_type": "full_text_pdf", "source_pdf_sha256": HASH}, ["source_md_sha256"]),
+        ({"source_content_type": "full_text_pdf", "source_md_sha256": HASH, "source_pdf_sha256": "x"}, ["source_pdf_sha256"]),
         ({"source_content_type": "full_text_xml", "source_md_sha256": HASH}, []),
         ({"source_content_type": "full_text_xml"}, ["source_md_sha256"]),
         ({"source_content_type": "full_text_xml", "source_md_sha256": "ABC"}, ["source_md_sha256"]),

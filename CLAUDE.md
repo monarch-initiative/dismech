@@ -230,9 +230,13 @@ One folder per model, `models/<model_id>/`, with fixed file names:
 `config.yaml` + `model.xml` (+ `model.ant`, `extension.ant`) for a model
 `dismech-perturb` runs, or `spec.yaml` + `run.py` + `results.json` for a model
 authored in this repository with its own runner (the rosacea Boolean network,
-the neuronal-migration agent-based model). A folder holds exactly one of
-`config.yaml` or `spec.yaml`, and the folder name is the `model_id` the KB
-record points at. `src/dismech/model_registry.py` is the only place that
+the neuronal-migration agent-based model), or `fba.yaml` for a constraint-based
+model shared by many disorders (Recon3D gene knockouts for inborn errors, whose
+genome-scale model file is downloaded and never committed; `just fba-run`, and `just fba-survey` for every
+scorable entry, see
+`docs/flux-balance-models.md`). A folder holds exactly one of `config.yaml`,
+`spec.yaml` or `fba.yaml`, and the folder name is the `model_id` the KB record
+points at. An FBA prediction is a hypothesis, never `evidence:`. `src/dismech/model_registry.py` is the only place that
 resolves these paths; route a new consumer through it rather than globbing.
 `tests/test_model_registry.py` gates the layout, so a branch still adding a
 flat `models/<id>.config.yaml` fails with a message. `just
@@ -1195,6 +1199,65 @@ project: adding a missing edge citation while wiring or reviewing an entry
 does) shrinks the baseline as a side effect of the edit, the same way fixing a
 dangling target does for `check-causal-targets`.
 
+### A Frequency Row Is Not a Cause
+
+The complement of the rule above: an edge can carry evidence and still cite
+nothing causal. The common case is an annotation-table row —
+
+```
+| HP:0002616 | Aortic root aneurysm | Very frequent (99-80%) |
+```
+
+— as the **only** evidence on a `pathophysiology[].downstream[]` edge. The row
+is good evidence *that a feature occurs and how often*, which is what
+`phenotypes[].frequency` is for. It is not evidence that anything causes the
+feature. `causal_link_type: DIRECT` makes it worse rather than better: the
+schema defines it as direct causal influence *at the current graph
+granularity*, which is a positive claim about the step, and a frequency row
+supports no causal step at all.
+
+```bash
+just list-frequency-only-edges                              # census + worklist
+just list-frequency-only-edges --format list                # one line per edge
+just list-frequency-only-edges --finding FREQUENCY_ONLY_DIRECT --format list
+just list-frequency-only-edges kb/disorders/MyDisease.yaml
+```
+
+**Nothing else sees this.** The `ORPHA:` reference resolves, the snippet is an
+exact substring of the cached record, the HPO term is valid and the band is
+accurate, so `just validate`, `validate-terms`, `count-verified-snippets` and
+the whole offline gate battery are clean; `check-causal-edge-evidence` asks
+whether an edge carries evidence at all, and these edges do.
+
+`FREQUENCY_ONLY_DIRECT` is the worklist: `DIRECT` claims a step nobody
+recorded, so it should come off. **Retype to `UNKNOWN`, not to
+`INDIRECT_UNKNOWN_INTERMEDIATES`.** `CausalLinkTypeEnum` defines `UNKNOWN` as
+"Directness has not yet been determined" and `INDIRECT_UNKNOWN_INTERMEDIATES`
+as an *indirect* relationship "where at least one required intermediate
+mechanism is currently unknown". A frequency row says only that the phenotype
+occurs and how often; it bears on directness not at all. So `UNKNOWN` is the
+value it supports, and the other replaces one unsourced claim with another — an
+assertion that an intermediate step exists. Reach for
+`INDIRECT_UNKNOWN_INTERMEDIATES` only where you have separate grounds for
+thinking there is one, and say what they are.
+
+**Retyping does not supply the missing causal evidence.** The edge stays
+`FREQUENCY_ONLY` afterwards, and is still unexplained; it leaves the report only
+when it gains a citation for the step, or is removed. Retyping is the honest
+label for the gap, not the repair.
+
+The band is matched rather than the reference prefix, because an `ORPHA:` record
+also holds a definition, an inheritance row and a gene row, and quoting those is
+ordinary curation; a `PHENODIST:` weight is deliberately not matched, since
+`code_weight` is not a frequency.
+
+**Report-only.** An edge can legitimately carry a frequency row beside a
+mechanism stated and cited in the node's own `description`, so a finding is a
+question rather than a defect. This is the edge-level half of dismech#22248,
+which describes the same problem at the row level — a phenotype *section* that
+is largely a transcription of the Orphanet table, with nothing distinguishing
+it from curated content.
+
 ### Two Rows With One Name Are One Node (dismech#15443)
 
 `dismech.graph` keys pathograph nodes on `name`, so two rows that share a name
@@ -1300,12 +1363,63 @@ points at it, but not a mechanism", which is about a thousand. Both are
 unexplained; they are not the same curation job. Run the recipe for current
 counts rather than trusting a number written here.
 
+### Mechanisms That Explain Nothing, and Phenotypes Wired to the Lesion
+
+The mirror question — which **mechanism nodes** reach no phenotype — had no
+report at all until `just list-unexplaining-mechanisms`. It is the same
+metric's other end, and the two failures look nothing alike in the YAML: a
+stranded phenotype is a clinical feature with no mechanism, a stranded
+mechanism is a molecular story the entry tells and then does not use.
+
+```bash
+just list-unexplaining-mechanisms                          # census + worklists
+just list-unexplaining-mechanisms --format list            # one line per finding
+just list-unexplaining-mechanisms --format tsv             # one row per entry
+just list-unexplaining-mechanisms --finding HUB --format list
+just list-unexplaining-mechanisms kb/disorders/MyDisease.yaml
+```
+
+Three findings, all **report-only** (exit 0; `--strict` gates a selected one):
+
+- **`DEAD_END`** — a pathophysiology node with no causal path to any
+  phenotype. `BRPF1-Related_Intellectual_Disability` is the sharp case: a
+  genuine six-step chain whose four terminal neuronal nodes reach nothing,
+  while 43 phenotypes hang off the node above them. Two of the four are
+  electrophysiological and two are developmental, so they wire to different
+  phenotypes — read the node names before taking a dead end as one kind of gap.
+- **`ROOT_ATTACHED`** — a phenotype edge leaving a node with no causal
+  predecessor, i.e. the lesion itself. That edge says "patients with this
+  mutation have this feature", which is an association, not a mechanism.
+- **`HUB`** — one node carrying at least `--hub-share` (default 50%) of an
+  entry's phenotype edges, given at least 10 of them. Usually a node named for
+  its own output set (`Congenital Structural Anomalies`, `Multisystem
+  Developmental and Clinical Consequences`), which asserts nothing.
+
+**All three are invisible to the connectivity gate, and the last two are
+rewarded by it.** `just compliance-connectivity` counts a phenotype wired to
+the root lesion as connected, so an entry whose phenotypes all hang off the
+mutation scores 100%. `Baraitser-Winter_Cerebrofrontofacial_Syndrome` does
+exactly that with 70 root-attached edges, four of which name cortical
+malformations that the node one step below lists in its own `description`
+(#23280). This is the inverse of #16699: there, compliance ignores
+connectivity; here, connectivity is reached without mechanism.
+
+**Read the per-entry share, not the corpus total.** An entry with a long
+mechanism chain and few phenotype rows reports most of its nodes as dead ends
+by construction — the oncology entries are the clearest case, where the
+pathograph maps driver biology and therapeutic escape rather than clinical
+features. That is a different question from a node in a phenotype-rich entry
+that nobody wired. For the same reason the report never gates: wiring a
+mechanism to a phenotype asserts which step produces which feature, which is
+often exactly what the literature does not settle, and an edge added to clear
+a report is worse than no edge.
+
 ### Pathograph Node Classes (`kb/node_classes/`)
 
 A curated vocabulary of *kinds of pathophysiology node*, ordered as a causal
 cascade (genomic, environmental, molecular activity, molecular substance,
-pathway, cellular, tissue/organ, systemic, outcome) plus cross-cutting classes
-(disposition, compensation, intervention point). It lives in
+pathway, cellular, tissue/organ, systemic, outcome) plus classes that are not
+cascade steps (disposition, intervention point, compensation). It lives in
 `kb/node_classes/pathograph_node_classes.txt` as an indented plain-text tree.
 Each line's kind is decided by its first non-space character: `#` comment,
 `[Disease_Entry] Node name` a worked example (a real pathophysiology node),
@@ -1323,8 +1437,11 @@ classes. Edit the tree by PR like any other `kb/` content.
 tree v1.0 (2026-11-04) the classes under the nine cascade tiers and DISPOSITION
 are the permissible values of an optional `Pathophysiology.node_class`
 (`PathographNodeClassEnum`, generated into
-`src/dismech/schema/pathograph_node_class.yaml`). ALSO CLASSES, DEBUNDLE
-TARGETS and STILL UNPLACED are not values. A change to a class or a gloss is
+`src/dismech/schema/pathograph_node_class.yaml`); v1.1 (2026-12-08) added
+INTERVENTION POINT, for a node that asserts no host pathology of its own (a
+pathogen process a drug hits, a requirement that gates therapy, resistance).
+ALSO CLASSES (now only COMPENSATION), DEBUNDLE TARGETS and STILL UNPLACED are
+not values. A change to a class or a gloss is
 therefore a schema change: run `just gen-node-class-enum` and bump the tree's
 `# VERSION` line by the rules in its header, in the same PR
 (`just node-classes --check-enum`, an ungated CI step, compares the tree with
@@ -1335,6 +1452,26 @@ Assigning `node_class`:
 - **The most specific class whose gloss fits the node's own claim**, judged
   against the worked examples under it. A tier is fine when no leaf fits;
   leave the slot absent when nothing does.
+- **A node named for a consequence is classified by the consequence.** The
+  head noun of the name decides. `X Inactivation`, `X Loss`, `X Loss of
+  Function` and `X Deficiency` are never `pathogenic sequence variant`, even
+  when the text names the variants. They take, in order: the activity class for
+  the activity the node says is lost; `protein abundance loss` when it says the
+  product is absent or reduced; a `signalling` class when it asserts a
+  pathway's output; otherwise the `MOLECULAR_ACTIVITY_EFFECT` tier, which is
+  where a generic `Tumor Suppressor Inactivation` goes. `pathogenic sequence
+  variant` is for a node whose head noun is the allele (`Biallelic X
+  Loss-of-Function Variants`). This was the boundary two blind annotators
+  hesitated over most on tree v1.0, and the one the first large classification
+  pass applied least consistently.
+- **Two-hit nodes are decided before the ordered list above.** The germline
+  first hit is `genetic predisposition`, whatever its name says. The
+  somatic second hit is `dosage` whatever its route (deletion, loss of
+  heterozygosity, a second variant, promoter methylation), because its claim is
+  that no functional copy is left. This matches the two-hit module nodes.
+- **A worked example must carry the class it is filed under.** `--verify-kb`
+  fails when a node cited under one class has a different `node_class`. Move
+  the example or correct the value; do not leave both.
 - **One value.** A node that needs two classes is making two claims; split it.
 - **Classify the claim, not the gene.** A lesion node is often bound to the
   wild-type molecular function of its gene; whether it is a GENOMIC class (the
@@ -1729,11 +1866,11 @@ be lost.
 
 `just grouping-nesting-audit` prints the declared forest and, next to it, the
 **undeclared containments** — pairs where every expanded disease member of one
-grouping is a member of another that does not list it. That is a lead, not a
-ruling: `Primary_Microcephaly_Spectrum` sits entirely inside `Centrosomopathies`,
-and the latter's rationale says the two cut the same diseases along different
-axes on purpose. Read both rationales before declaring the edge. The index page
-carries the same list as an advisory panel.
+grouping is a member of another and no declared nesting connects the two. That is
+a lead, not a ruling: `Primary_Microcephaly_Spectrum` sits entirely inside
+`Centrosomopathies`, and the latter's rationale says the two cut the same diseases
+along different axes on purpose. Read both rationales before declaring the edge.
+The index page carries the same list as an advisory panel.
 
 ### Pathophysiology Biological Scale Tag
 
@@ -4657,11 +4794,23 @@ Key MorPhiC anchor genes: ISL1, EOMES, GCM1, NKX2-1. Data available under CC BY 
 
 ## Testing
 
-Tests are in `tests/test_data.py`:
-- Schema validation for all 56 disorder files
-- Required field checks
-- Evidence reference validation
-- Unique name verification
+`tests/test_data.py` sweeps every KB file for what each one must satisfy: schema
+conformance, required fields, foreign keys, unique names.
+
+**Never write a test whose outcome depends on what curated data currently says.**
+A test that asserts a named entry has (or lacks) a node, term, flag or issue, or
+that a count of records is N, fails on the next correct curation PR. That PR
+touches only `kb/`, so the failure first shows in the merge queue, where it also
+fails every batch behind it. This covers `kb/`, `stubs/`, `references_cache/`,
+`research/`, `projects/` and `ontology_changes/`.
+
+- Test the code on a small input you own: an inline dict, a file under
+  `tmp_path`, or, when a whole entry is needed, a frozen copy in
+  `tests/fixtures/kb/`.
+- Reading live data is fine for an invariant every correct file must satisfy.
+  Assert the rule, never a particular file's content or a tally.
+- An issue about one entry is regression-tested by reproducing its *shape* in a
+  fixture. `pytest.skip` when the live file is gone does not make a test safe.
 
 ## Evidence and Reference Workflow
 
@@ -5696,6 +5845,26 @@ refresh, but every file is downloaded before it fails, so the rebuild runs; its
 `Source` line then carries the release date from `en_product1.xml`, not the
 manifest's `snapshot_date`, and a warning says so. While the files match the
 pin the stamp is the manifest date, as before.
+
+**A product file the parser does not recognise stops the rebuild** (#22121).
+Orphadata's release dated 2026-12-14 renamed most elements below `Disorder`
+(`Gene/Symbol` became `Gene/Smb`, `PrevalenceList` became
+`DisorderPrevalenceAssociationList`). The parser kept running, read every
+renamed field as empty, and wrote records with no definition, phenotypes or
+epidemiology and with gene rows made of dashes. It now reads both layouts, and
+checks each file before writing anything: the root element and its `model`,
+every element below a `Disorder` against the ones the December release had,
+and that no field it reads is missing from the whole file. A failure names the
+file, what was found and what was expected, exits 1 and writes no cache file,
+through `just fetch-reference ORPHA:…` as well. That message is not about the
+entry you are curating: report it, and do not commit an `ORPHA_*.md` built some
+other way. An element Orphanet merely adds stops the rebuild too, until it is
+listed in `orphanet.py`. A change in wording passes ("Obligate (100%)" is now
+"Always present (100%)"), as does a field missing from only some disorders.
+The layouts, the checks and how the December prevalence fields become the
+`Class | Region | Type | Source` row are in
+[`docs/orphanet-xml-layout.md`](docs/orphanet-xml-layout.md). The manifest
+still pins 2026-06-23, and the committed records were built from it.
 
 `data/orphadata/*.xml` is gitignored; `data/orphadata/MANIFEST.yaml` is
 committed and pins the snapshot date + sha256 of each bulk file. To verify
