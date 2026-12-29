@@ -136002,7 +136002,7 @@ window.searchData = [
       "SPG61",
       "SPG35"
     ],
-    "description": "Complex (also \"complicated\") hereditary spastic paraplegia (HSP) is the clinical-genetic category of HSP in which the core corticospinal-tract syndrome of progressive lower-limb spasticity and weakness is accompanied by additional neurologic or systemic abnormalities \u2014 such as thin corpus callosum, cognitive impairment or intellectual disability, peripheral neuropathy, cerebellar ataxia, distal amyotrophy, epilepsy, optic atrophy, pigmentary retinopathy, or dysarthria. It is defined in contrast to \"pure\" (uncomplicated) HSP, in which lower-limb spasticity with subtle dorsal-column impairment and urinary urgency are the only features. Complex HSP is not a single disease but a syndromic grouping (MONDO:0015150) spanning many spastic paraplegia (SPG) genetic loci, and it is stratified by inheritance into autosomal dominant (MONDO:0015087), autosomal recessive, and X-linked complex forms. The shared substrate is the same length-dependent, distal-predominant degeneration of the longest corticospinal-tract upper motor neuron axons (maximal in the thoracic spinal cord) and dorsal-column sensory fibers seen in pure HSP; the \"complex\" features arise because many of the mutated SPG proteins have pleiotropic housekeeping roles (endoplasmic reticulum morphogenesis, axonal transport, mitochondrial quality control, myelination, endolysosomal and autophagic trafficking, lipid metabolism) whose loss injures additional neuronal and glial populations beyond the corticospinal tract. Correlation between the clinical pure-versus-complex split and the underlying genetic type is imperfect: several loci can present as either form. Autosomal recessive complex forms (e.g., SPG11/spatacsin, SPG15/ZFYVE26/spastizin) are classically associated with thin corpus callosum and cognitive decline; X-linked complex forms include SPG1 (L1CAM) and SPG2 (PLP1). Individual gene-defined complex forms are carried as `has_subtypes` rows bound to their own MONDO classes beneath the three inheritance-stratified rows; see `notes` for the rule that routes a given SPG form here rather than to the pure HSP entry.\n",
+    "description": "Complex (also \"complicated\") hereditary spastic paraplegia (HSP) is the clinical-genetic category of HSP in which the core corticospinal-tract syndrome of progressive lower-limb spasticity and weakness is accompanied by additional neurologic or systemic abnormalities \u2014 such as thin corpus callosum, cognitive impairment or intellectual disability, peripheral neuropathy, cerebellar ataxia, distal amyotrophy, epilepsy, optic atrophy, pigmentary retinopathy, or dysarthria. It is defined in contrast to \"pure\" (uncomplicated) HSP, in which lower-limb spasticity with subtle dorsal-column impairment and urinary urgency are the only features. Complex HSP is not a single disease but a syndromic grouping (MONDO:0015150) spanning many spastic paraplegia (SPG) genetic loci, and it is stratified by inheritance into autosomal dominant (MONDO:0015087), autosomal recessive, and X-linked complex forms. The shared substrate is the same length-dependent, distal-predominant degeneration of the longest corticospinal-tract upper motor neuron axons (maximal in the thoracic spinal cord) and dorsal-column sensory fibers seen in pure HSP; the \"complex\" features arise because many of the mutated SPG proteins have pleiotropic housekeeping roles (endoplasmic reticulum morphogenesis, axonal transport, mitochondrial quality control, myelination, endolysosomal and autophagic trafficking, lipid metabolism) whose loss injures additional neuronal and glial populations beyond the corticospinal tract. Correlation between the clinical pure-versus-complex split and the underlying genetic type is imperfect: several loci can present as either form. Autosomal recessive complex forms (e.g., SPG11/spatacsin, SPG15/ZFYVE26/spastizin) are classically associated with thin corpus callosum and cognitive decline; X-linked complex forms include SPG1 (L1CAM), SPG2 (PLP1) and a position effect at the SOX3 locus reported in one family. Individual gene-defined complex forms are carried as `has_subtypes` rows bound to their own MONDO classes beneath the three inheritance-stratified rows; see `notes` for the rule that routes a given SPG form here rather than to the pure HSP entry.\n",
     "pathophysiology": [
       "Length-Dependent Corticospinal-Tract Axonal Degeneration",
       "Pleiotropic SPG-Protein Dysfunction Beyond the Corticospinal Tract",
@@ -136015,7 +136015,10 @@ window.searchData = [
       "Pyrroline-5-Carboxylate Synthase Dysfunction",
       "IP3-Receptor-Dependent Endoplasmic Reticulum Calcium Release Dysregulation",
       "Purine Nucleotide Metabolic Imbalance",
-      "Tubular Endoplasmic Reticulum Membrane Shaping Failure"
+      "Tubular Endoplasmic Reticulum Membrane Shaping Failure",
+      "Interchromosomal Insertion Partitioning the SOX3 Regulatory Domain",
+      "Reduced Activation of SOX3 Expression in Neurons",
+      "Dysregulation of SOX3 Target Genes in Neurons"
     ],
     "cell_types": [
       "Corticospinal-tract upper motor neuron",
@@ -136039,7 +136042,8 @@ window.searchData = [
       "Release of sequestered calcium ion into cytosol",
       "ERAD pathway",
       "Purine nucleotide metabolic process",
-      "Endoplasmic reticulum tubular network organization"
+      "Endoplasmic reticulum tubular network organization",
+      "positive regulation of gene expression"
     ],
     "phenotypes": [
       "Lower-Limb Spastic Paraplegia",
@@ -136116,7 +136120,8 @@ window.searchData = [
       "NT5C2",
       "ARL6IP1",
       "KIF5A",
-      "ALDH18A1"
+      "ALDH18A1",
+      "SOX3"
     ],
     "treatments": [
       "Antispasticity Pharmacotherapy",
@@ -136128,10 +136133,10 @@ window.searchData = [
     "source_file": "Complex_Hereditary_Spastic_Paraplegia.yaml",
     "page_url": "../pages/disorders/Complex_Hereditary_Spastic_Paraplegia.html",
     "num_phenotypes": 12,
-    "num_pathophysiology": 12,
-    "num_genes": 38,
+    "num_pathophysiology": 15,
+    "num_genes": 39,
     "num_treatments": 3,
-    "causal_graph_edges": "64",
+    "causal_graph_edges": "70",
     "causal_graph_longest_path": "4"
   },
   {
@@ -569868,12 +569873,12 @@ window.searchMetrics = {
   "total_disorder_pages": 4944,
   "total_subtypes": 5960,
   "total_disorders_and_subtypes": 10904,
-  "total_unique_evidence_sources": 79998,
-  "total_unique_publications": 74731,
+  "total_unique_evidence_sources": 80001,
+  "total_unique_publications": 74734,
   "total_unique_disease_categories": 60,
   "total_unique_phenotype_categories": 332,
   "total_pathographs": 4940,
-  "total_unique_pathological_events": 32071,
+  "total_unique_pathological_events": 32074,
   "total_modules": 259,
   "total_research_reports": 5024,
   "total_classifications": 21,
