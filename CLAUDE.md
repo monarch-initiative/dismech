@@ -1266,6 +1266,16 @@ validates, renders, and passes `check-causal-targets`, because a target naming
 two rows still resolves. The sections involved are the eight node sections plus
 animal models and variants.
 
+**The check compares names case insensitively; the graph does not** (#21687).
+So two rows differing only in capitals are reported here, and the failure is
+the mirror image of the one above: `_sanitize_node_id` does not fold case, so
+`Sparse pubic hair` and `Sparse Pubic Hair` become two node ids and *nothing*
+is dropped. One feature is drawn twice instead, with its edges split between
+two nodes a reader reads as one. Merge the rows; recapitalising one does not
+clear the finding, and would not have fixed anything if it did. The gate's
+output marks these `[differing in case]` and states the remedy separately,
+because "all but the last are silently dropped" is false for them.
+
 ```bash
 just check-name-collisions                      # gate (in `just qc` and CI)
 just list-name-collisions                       # census of all three classes
