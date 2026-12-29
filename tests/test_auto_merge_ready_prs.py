@@ -488,8 +488,15 @@ def test_real_errors_are_not_benign(message):
 
 
 def _run_main(
-    monkeypatch, tmp_path, *, view, listed=None, extra_args=(), queue_payload=None,
-    ejection_payload=None, files_payloads=None,
+    monkeypatch,
+    tmp_path,
+    *,
+    view,
+    listed=None,
+    extra_args=(),
+    queue_payload=None,
+    ejection_payload=None,
+    files_payloads=None,
 ):
     """Drive main() against a stubbed gh, returning (exit code, gh calls)."""
     if listed is None:
@@ -514,12 +521,24 @@ def _run_main(
             "pullRequest(number:" in a for a in args
         ):
             return ejection_payload or json.dumps(
-                {"data": {"repository": {"pullRequest": {
-                    "commits": {"nodes": [
-                        {"commit": {"committedDate": "2026-09-04T00:00:00Z"}}
-                    ]},
-                    "timelineItems": {"nodes": []},
-                }}}}
+                {
+                    "data": {
+                        "repository": {
+                            "pullRequest": {
+                                "commits": {
+                                    "nodes": [
+                                        {
+                                            "commit": {
+                                                "committedDate": "2026-09-04T00:00:00Z"
+                                            }
+                                        }
+                                    ]
+                                },
+                                "timelineItems": {"nodes": []},
+                            }
+                        }
+                    }
+                }
             )
         if args[:2] == ["api", "graphql"]:
             # No queue by default, so existing tests keep the direct-merge path.
@@ -1456,17 +1475,28 @@ def test_summary_reports_queue_state_so_an_inert_fix_is_visible():
 
 
 def _ejection_payload(head_written, events):
-    return json.dumps({"data": {"repository": {"pullRequest": {
-        "commits": {"nodes": [{"commit": {"committedDate": head_written}}]},
-        "timelineItems": {"nodes": events},
-    }}}})
+    return json.dumps(
+        {
+            "data": {
+                "repository": {
+                    "pullRequest": {
+                        "commits": {
+                            "nodes": [{"commit": {"committedDate": head_written}}]
+                        },
+                        "timelineItems": {"nodes": events},
+                    }
+                }
+            }
+        }
+    )
 
 
 def test_one_ejection_does_not_block(monkeypatch):
     """A single failure is not evidence of guilt: it may be collateral damage
     from a PR ahead in the speculative stack, or a third-party outage."""
     monkeypatch.setattr(
-        auto_merge, "_gh",
+        auto_merge,
+        "_gh",
         lambda a, token=None: _ejection_payload(
             "2026-09-03T10:00:00Z",
             [{"createdAt": "2026-09-04T13:00:00Z", "reason": "failed_checks"}],
@@ -1481,7 +1511,8 @@ def test_repeated_ejection_on_unchanged_content_blocks(monkeypatch):
     """Collateral and infrastructure failures do not reproduce once the queue
     has moved on; a defect in the PR itself does."""
     monkeypatch.setattr(
-        auto_merge, "_gh",
+        auto_merge,
+        "_gh",
         lambda a, token=None: _ejection_payload(
             "2026-09-03T10:00:00Z",
             [
@@ -1498,7 +1529,8 @@ def test_repeated_ejection_on_unchanged_content_blocks(monkeypatch):
 def test_a_push_resets_the_strike_count(monkeypatch):
     """The content under test changed, so prior failures say nothing about it."""
     monkeypatch.setattr(
-        auto_merge, "_gh",
+        auto_merge,
+        "_gh",
         lambda a, token=None: _ejection_payload(
             "2026-09-04T20:00:00Z",
             [
@@ -1513,7 +1545,8 @@ def test_a_push_resets_the_strike_count(monkeypatch):
 def test_non_failure_removals_are_not_strikes(monkeypatch):
     """A manual dequeue or a merge_conflict removal is not a failed build."""
     monkeypatch.setattr(
-        auto_merge, "_gh",
+        auto_merge,
+        "_gh",
         lambda a, token=None: _ejection_payload(
             "2026-09-03T10:00:00Z",
             [
@@ -1534,7 +1567,8 @@ def test_an_unparseable_head_date_fails_open(monkeypatch):
     strikes are supplied so the test fails loudly if the guard ever holds here.
     """
     monkeypatch.setattr(
-        auto_merge, "_gh",
+        auto_merge,
+        "_gh",
         lambda a, token=None: _ejection_payload(
             "not-a-timestamp",
             [
@@ -1554,7 +1588,8 @@ def test_an_unparseable_event_date_is_skipped_not_counted(monkeypatch):
     skipping the bad event from abandoning the whole timeline.
     """
     monkeypatch.setattr(
-        auto_merge, "_gh",
+        auto_merge,
+        "_gh",
         lambda a, token=None: _ejection_payload(
             "2026-09-03T10:00:00Z",
             [
@@ -1570,6 +1605,7 @@ def test_an_unparseable_event_date_is_skipped_not_counted(monkeypatch):
 
 def test_ejection_lookup_failure_fails_open(monkeypatch):
     """A lookup failure must not hold back an otherwise ready PR."""
+
     def boom(args, token=None):
         raise subprocess.CalledProcessError(1, ["gh"], stderr="nope")
 
@@ -1588,28 +1624,54 @@ def test_main_holds_a_repeatedly_failing_pr_and_never_marks_it_ready(
     """
     acted, drafted = [], []
     monkeypatch.setattr(
-        auto_merge, "merge_pr",
+        auto_merge,
+        "merge_pr",
         lambda *a, **k: acted.append(a[1]) or False,
     )
     monkeypatch.setattr(
-        auto_merge, "mark_pr_ready",
+        auto_merge,
+        "mark_pr_ready",
         lambda *a, **k: drafted.append(("ready", a[1])),
     )
     monkeypatch.setattr(
-        auto_merge, "mark_pr_draft",
+        auto_merge,
+        "mark_pr_draft",
         lambda *a, **k: drafted.append(("draft", a[1])),
     )
     held = make_pr(number=42, mergeable="MERGEABLE")
     held["isDraft"] = True
-    two_strikes = json.dumps({"data": {"repository": {"pullRequest": {
-        "commits": {"nodes": [{"commit": {"committedDate": "2026-09-01T00:00:00Z"}}]},
-        "timelineItems": {"nodes": [
-            {"createdAt": "2026-09-03T01:00:00Z", "reason": "failed_checks"},
-            {"createdAt": "2026-09-03T02:00:00Z", "reason": "failed_checks"},
-        ]},
-    }}}})
+    two_strikes = json.dumps(
+        {
+            "data": {
+                "repository": {
+                    "pullRequest": {
+                        "commits": {
+                            "nodes": [
+                                {"commit": {"committedDate": "2026-09-01T00:00:00Z"}}
+                            ]
+                        },
+                        "timelineItems": {
+                            "nodes": [
+                                {
+                                    "createdAt": "2026-09-03T01:00:00Z",
+                                    "reason": "failed_checks",
+                                },
+                                {
+                                    "createdAt": "2026-09-03T02:00:00Z",
+                                    "reason": "failed_checks",
+                                },
+                            ]
+                        },
+                    }
+                }
+            }
+        }
+    )
     code, _calls = _run_main(
-        monkeypatch, tmp_path, view=held, listed=[held],
+        monkeypatch,
+        tmp_path,
+        view=held,
+        listed=[held],
         ejection_payload=two_strikes,
     )
     assert code == 0
@@ -1623,15 +1685,38 @@ def test_main_holds_a_repeatedly_failing_pr_and_never_marks_it_ready(
 
 HELD_HEAD = "cafe1234beef5678"
 
-TWO_STRIKES_WITH_OID = json.dumps({"data": {"repository": {"pullRequest": {
-    "commits": {"nodes": [{"commit": {
-        "oid": HELD_HEAD, "committedDate": "2026-09-01T00:00:00Z",
-    }}]},
-    "timelineItems": {"nodes": [
-        {"createdAt": "2026-09-03T01:00:00Z", "reason": "failed_checks"},
-        {"createdAt": "2026-09-03T02:00:00Z", "reason": "failed_checks"},
-    ]},
-}}}})
+TWO_STRIKES_WITH_OID = json.dumps(
+    {
+        "data": {
+            "repository": {
+                "pullRequest": {
+                    "commits": {
+                        "nodes": [
+                            {
+                                "commit": {
+                                    "oid": HELD_HEAD,
+                                    "committedDate": "2026-09-01T00:00:00Z",
+                                }
+                            }
+                        ]
+                    },
+                    "timelineItems": {
+                        "nodes": [
+                            {
+                                "createdAt": "2026-09-03T01:00:00Z",
+                                "reason": "failed_checks",
+                            },
+                            {
+                                "createdAt": "2026-09-03T02:00:00Z",
+                                "reason": "failed_checks",
+                            },
+                        ]
+                    },
+                }
+            }
+        }
+    }
+)
 
 
 def _held(strikes=2, head=HELD_HEAD):
@@ -1639,9 +1724,7 @@ def _held(strikes=2, head=HELD_HEAD):
 
 
 def test_ejection_memory_reports_the_head_it_counted_against(monkeypatch):
-    monkeypatch.setattr(
-        auto_merge, "_gh", lambda a, token=None: TWO_STRIKES_WITH_OID
-    )
+    monkeypatch.setattr(auto_merge, "_gh", lambda a, token=None: TWO_STRIKES_WITH_OID)
     memory = auto_merge.ejection_memory("o/r", 7)
     assert memory.blocked is True
     assert memory.head_oid == HELD_HEAD
@@ -1671,9 +1754,11 @@ def test_hold_notice_is_posted_once_with_the_writer(monkeypatch):
 
 def test_hold_notice_is_not_repeated_for_the_same_head(monkeypatch):
     """The hold persists across hourly sweeps; the notice must not."""
-    earlier = "some text\n" + auto_merge.EJECTION_HOLD_MARKER.format(
-        head=HELD_HEAD
-    ) + "\nmore text\n"
+    earlier = (
+        "some text\n"
+        + auto_merge.EJECTION_HOLD_MARKER.format(head=HELD_HEAD)
+        + "\nmore text\n"
+    )
     posts = []
 
     def fake_gh(args, *, token=None):
@@ -1723,6 +1808,7 @@ def test_hold_notice_is_not_posted_blind_when_comments_cannot_be_read(
 
 def test_a_failed_hold_notice_does_not_raise(monkeypatch):
     """The hold has already been applied; the notice is best-effort."""
+
     def fake_gh(args, *, token=None):
         if args[:2] == ["pr", "comment"]:
             raise subprocess.CalledProcessError(1, ["gh"], stderr="HTTP 403")
@@ -1745,7 +1831,10 @@ def test_hold_notice_needs_a_known_head(monkeypatch):
 def test_main_posts_the_hold_notice_and_does_not_merge(monkeypatch, tmp_path):
     held = make_pr(number=42, mergeable="MERGEABLE")
     code, calls = _run_main(
-        monkeypatch, tmp_path, view=held, listed=[held],
+        monkeypatch,
+        tmp_path,
+        view=held,
+        listed=[held],
         ejection_payload=TWO_STRIKES_WITH_OID,
     )
     assert code == 0
@@ -1755,13 +1844,15 @@ def test_main_posts_the_hold_notice_and_does_not_merge(monkeypatch, tmp_path):
     assert "notified on the PR" in (tmp_path / "summary.md").read_text()
 
 
-def test_dry_run_reports_but_does_not_post_the_hold_notice(
-    monkeypatch, tmp_path
-):
+def test_dry_run_reports_but_does_not_post_the_hold_notice(monkeypatch, tmp_path):
     held = make_pr(number=42, mergeable="MERGEABLE")
     code, calls = _run_main(
-        monkeypatch, tmp_path, view=held, listed=[held],
-        ejection_payload=TWO_STRIKES_WITH_OID, extra_args=("--dry-run",),
+        monkeypatch,
+        tmp_path,
+        view=held,
+        listed=[held],
+        ejection_payload=TWO_STRIKES_WITH_OID,
+        extra_args=("--dry-run",),
     )
     assert code == 0
     assert [c for c in calls if c[:2] == ["pr", "comment"]] == []
@@ -1771,9 +1862,16 @@ def test_dry_run_reports_but_does_not_post_the_hold_notice(
 # --- conflict-aware enqueue batching -------------------------------------
 
 ACTIVE_QUEUE = json.dumps(
-    {"data": {"repository": {"mergeQueue": {
-        "id": "MQ_x", "entries": {"totalCount": 0, "nodes": []},
-    }}}}
+    {
+        "data": {
+            "repository": {
+                "mergeQueue": {
+                    "id": "MQ_x",
+                    "entries": {"totalCount": 0, "nodes": []},
+                }
+            }
+        }
+    }
 )
 
 
@@ -1784,8 +1882,11 @@ def _files(*patches):
 
 def _insert(path, after, added, before, *, header=False):
     """A one-hunk unified diff inserting ``added`` between two existing rows."""
-    lines = (["@@ -1,3 +1,4 @@", " curie,label,retrieved_at"] if header
-             else ["@@ -10,2 +10,3 @@"])
+    lines = (
+        ["@@ -1,3 +1,4 @@", " curie,label,retrieved_at"]
+        if header
+        else ["@@ -10,2 +10,3 @@"]
+    )
     lines += [f" {after}"] if after else []
     lines += [f"+{row}" for row in added]
     lines += [f" {before}"] if before else []
@@ -1801,11 +1902,13 @@ ENUM = "cache/enums/diseaseterm_b84b03ef2175.csv"
 
 
 def _claim(*patches):
-    return auto_merge.RowClaim(frozenset(
-        change
-        for path, patch in patches
-        for change in auto_merge.parse_cache_patch(path, patch)
-    ))
+    return auto_merge.RowClaim(
+        frozenset(
+            change
+            for path, patch in patches
+            for change in auto_merge.parse_cache_patch(path, patch)
+        )
+    )
 
 
 def _holds(first, second):
@@ -1848,8 +1951,9 @@ def test_parse_cache_patch_ignores_a_new_files_header():
 
 def test_cache_rows_added_reads_cache_csv_patches_only(monkeypatch):
     payload = _files(
-        _insert(OMIMPS, "OMIMPS:157000,a,t", ["OMIMPS:157300,b,t"],
-                "OMIMPS:158000,c,t"),
+        _insert(
+            OMIMPS, "OMIMPS:157000,a,t", ["OMIMPS:157300,b,t"], "OMIMPS:158000,c,t"
+        ),
         ("kb/disorders/Asthma.yaml", "@@ -1 +1 @@\n-x: 1\n+x: 2"),
         ("references_cache/PMID_1.md", "@@ -1 +1 @@\n-a\n+b:c"),
     )
@@ -1861,6 +1965,7 @@ def test_cache_rows_added_reads_cache_csv_patches_only(monkeypatch):
 
 def test_cache_rows_added_fails_open(monkeypatch):
     """An API failure must not hold back an otherwise ready PR."""
+
     def boom(args, token=None):
         raise subprocess.CalledProcessError(1, ["gh"], stderr="nope")
 
@@ -1869,9 +1974,9 @@ def test_cache_rows_added_fails_open(monkeypatch):
     assert claim.readable is False
     assert claim.changes == frozenset()
     other = _claim(_insert(OMIMPS, "OMIMPS:1,a,t", ["OMIMPS:2,b,t"], None))
-    assert auto_merge.describe_collision(
-        7, claim, [(c, 1) for c in other.changes]
-    ) == ""
+    assert (
+        auto_merge.describe_collision(7, claim, [(c, 1) for c in other.changes]) == ""
+    )
 
 
 def test_different_curies_inserted_into_the_same_gap_are_held():
@@ -1893,13 +1998,19 @@ def test_the_same_curie_with_different_bytes_is_still_held():
 
 
 def test_an_insert_beside_a_rewritten_row_is_held():
-    rewrite = (OMIMPS, _diff(
-        "@@ -5,3 +5,3 @@", " OMIMPS:1,a,t", "-OMIMPS:2,old,t",
-        "+OMIMPS:2,new,t", " OMIMPS:3,c,t",
-    ))
+    rewrite = (
+        OMIMPS,
+        _diff(
+            "@@ -5,3 +5,3 @@",
+            " OMIMPS:1,a,t",
+            "-OMIMPS:2,old,t",
+            "+OMIMPS:2,new,t",
+            " OMIMPS:3,c,t",
+        ),
+    )
     assert _holds(
-        [rewrite], [_insert(OMIMPS, "OMIMPS:2,old,t", ["OMIMPS:25,x,t"],
-                            "OMIMPS:3,c,t")],
+        [rewrite],
+        [_insert(OMIMPS, "OMIMPS:2,old,t", ["OMIMPS:25,x,t"], "OMIMPS:3,c,t")],
     )
 
 
@@ -1957,9 +2068,7 @@ def test_inserts_at_the_start_of_two_files_do_not_collide():
 def test_describe_collision_names_the_holder_and_the_rows():
     first = _claim(_insert(OMIMPS, "OMIMPS:1,a,t", ["OMIMPS:2,x,t"], "OMIMPS:9,b,t"))
     second = _claim(_insert(OMIMPS, "OMIMPS:1,a,t", ["OMIMPS:3,y,t"], "OMIMPS:9,b,t"))
-    reason = auto_merge.describe_collision(
-        99, second, [(c, 88) for c in first.changes]
-    )
+    reason = auto_merge.describe_collision(99, second, [(c, 88) for c in first.changes])
     assert "#88" in reason
     assert f"{OMIMPS}:OMIMPS:3" in reason
 
@@ -1977,9 +2086,7 @@ def test_describe_collision_names_every_holder():
     )
 
 
-def test_queue_mode_holds_the_second_writer_of_a_contended_row(
-    monkeypatch, tmp_path
-):
+def test_queue_mode_holds_the_second_writer_of_a_contended_row(monkeypatch, tmp_path):
     """End-to-end guard for the wiring, not just the predicate.
 
     #11289 and #11288 were enqueued by one sweep, shared five CURIEs, and the
@@ -1993,14 +2100,21 @@ def test_queue_mode_holds_the_second_writer_of_a_contended_row(
         make_pr(number=42, headRefOid="head42"),
     ]
     shared = {
-        pr: _files(_insert(
-            "cache/hgnc/terms.csv", "hgnc:10005,A,t",
-            [f"hgnc:10006,RHAG,2026-08-16T00:00:{pr}"], "hgnc:10007,C,t",
-        ))
+        pr: _files(
+            _insert(
+                "cache/hgnc/terms.csv",
+                "hgnc:10005,A,t",
+                [f"hgnc:10006,RHAG,2026-08-16T00:00:{pr}"],
+                "hgnc:10007,C,t",
+            )
+        )
         for pr in (41, 42)
     }
     code, calls = _run_main(
-        monkeypatch, tmp_path, view=views, listed=listed,
+        monkeypatch,
+        tmp_path,
+        view=views,
+        listed=listed,
         queue_payload=ACTIVE_QUEUE,
         files_payloads=shared,
     )
@@ -2022,13 +2136,22 @@ def test_queue_mode_enqueues_prs_touching_disjoint_rows(monkeypatch, tmp_path):
         make_pr(number=42, headRefOid="head42"),
     ]
     code, calls = _run_main(
-        monkeypatch, tmp_path, view=views, listed=listed,
+        monkeypatch,
+        tmp_path,
+        view=views,
+        listed=listed,
         queue_payload=ACTIVE_QUEUE,
         files_payloads={
-            41: _files(_insert("cache/hgnc/terms.csv", "hgnc:1,A,t",
-                               ["hgnc:15,X,t"], "hgnc:2,B,t")),
-            42: _files(_insert("cache/hgnc/terms.csv", "hgnc:2,B,t",
-                               ["hgnc:25,Y,t"], "hgnc:3,C,t")),
+            41: _files(
+                _insert(
+                    "cache/hgnc/terms.csv", "hgnc:1,A,t", ["hgnc:15,X,t"], "hgnc:2,B,t"
+                )
+            ),
+            42: _files(
+                _insert(
+                    "cache/hgnc/terms.csv", "hgnc:2,B,t", ["hgnc:25,Y,t"], "hgnc:3,C,t"
+                )
+            ),
         },
     )
     assert code == 0
@@ -2052,15 +2175,23 @@ def test_dry_run_reports_the_same_conflict_hold_as_the_real_sweep(
         make_pr(number=42, headRefOid="head42"),
     ]
     shared = {
-        pr: _files(_insert(
-            "cache/hgnc/terms.csv", "hgnc:10005,A,t",
-            [f"hgnc:10006,RHAG,2026-08-16T00:00:{pr}"], "hgnc:10007,C,t",
-        ))
+        pr: _files(
+            _insert(
+                "cache/hgnc/terms.csv",
+                "hgnc:10005,A,t",
+                [f"hgnc:10006,RHAG,2026-08-16T00:00:{pr}"],
+                "hgnc:10007,C,t",
+            )
+        )
         for pr in (41, 42)
     }
     code, calls = _run_main(
-        monkeypatch, tmp_path, view=views, listed=listed,
-        queue_payload=ACTIVE_QUEUE, extra_args=["--dry-run"],
+        monkeypatch,
+        tmp_path,
+        view=views,
+        listed=listed,
+        queue_payload=ACTIVE_QUEUE,
+        extra_args=["--dry-run"],
         files_payloads=shared,
     )
     assert code == 0
@@ -2069,9 +2200,7 @@ def test_dry_run_reports_the_same_conflict_hold_as_the_real_sweep(
     assert "already claimed by #41 this run" in summary
 
 
-def test_no_conflict_batching_flag_restores_the_old_behavior(
-    monkeypatch, tmp_path
-):
+def test_no_conflict_batching_flag_restores_the_old_behavior(monkeypatch, tmp_path):
     listed = [make_pr(number=41), make_pr(number=42)]
     views = [
         make_pr(number=41, headRefOid="head41"),
@@ -2080,15 +2209,23 @@ def test_no_conflict_batching_flag_restores_the_old_behavior(
         make_pr(number=42, headRefOid="head42"),
     ]
     shared = {
-        pr: _files(_insert(
-            "cache/hgnc/terms.csv", "hgnc:10005,A,t",
-            [f"hgnc:10006,RHAG,2026-08-16T00:00:{pr}"], "hgnc:10007,C,t",
-        ))
+        pr: _files(
+            _insert(
+                "cache/hgnc/terms.csv",
+                "hgnc:10005,A,t",
+                [f"hgnc:10006,RHAG,2026-08-16T00:00:{pr}"],
+                "hgnc:10007,C,t",
+            )
+        )
         for pr in (41, 42)
     }
     code, calls = _run_main(
-        monkeypatch, tmp_path, view=views, listed=listed,
-        queue_payload=ACTIVE_QUEUE, extra_args=["--no-conflict-batching"],
+        monkeypatch,
+        tmp_path,
+        view=views,
+        listed=listed,
+        queue_payload=ACTIVE_QUEUE,
+        extra_args=["--no-conflict-batching"],
         files_payloads=shared,
     )
     assert code == 0

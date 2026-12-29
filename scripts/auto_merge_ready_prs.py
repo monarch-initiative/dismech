@@ -691,20 +691,32 @@ def ejection_memory(
         "{nodes{... on RemovedFromMergeQueueEvent{createdAt reason}}}}}}"
     )
     try:
-        payload = _gh([
-            "api", "graphql",
-            "-f", f"owner={owner}", "-f", f"name={name}",
-            "-F", f"number={number}", "-f", f"query={query}",
-        ])
+        payload = _gh(
+            [
+                "api",
+                "graphql",
+                "-f",
+                f"owner={owner}",
+                "-f",
+                f"name={name}",
+                "-F",
+                f"number={number}",
+                "-f",
+                f"query={query}",
+            ]
+        )
         data = json.loads(payload)
     except subprocess.CalledProcessError as exc:
         # Fail open: a lookup failure must not hold back a ready PR.
-        print(f"WARN  #{number}: could not read ejection history: "
-              f"{_gh_error(exc)}", file=sys.stderr)
+        print(
+            f"WARN  #{number}: could not read ejection history: {_gh_error(exc)}",
+            file=sys.stderr,
+        )
         return EjectionMemory(False)
     except (OSError, ValueError) as exc:
-        print(f"WARN  #{number}: could not read ejection history: {exc}",
-              file=sys.stderr)
+        print(
+            f"WARN  #{number}: could not read ejection history: {exc}", file=sys.stderr
+        )
         return EjectionMemory(False)
     if not isinstance(data, dict):
         return EjectionMemory(False)
@@ -719,17 +731,21 @@ def ejection_memory(
     if not head_written:
         # Without the head's write time a strike cannot be attributed to the
         # current content, so fail open rather than hold on a guess.
-        print(f"WARN  #{number}: no head commit date; not applying an "
-              "ejection hold", file=sys.stderr)
+        print(
+            f"WARN  #{number}: no head commit date; not applying an ejection hold",
+            file=sys.stderr,
+        )
         return EjectionMemory(False)
     try:
         head_at = _parse_ts(head_written)
     except ValueError:
-        # An unparseable head date cannot attribute a strike to the current
+        # An unparsable head date cannot attribute a strike to the current
         # content, so fail open for the same reason an absent one does.
-        print(f"WARN  #{number}: unparseable head commit date "
-              f"{head_written!r}; not applying an ejection hold",
-              file=sys.stderr)
+        print(
+            f"WARN  #{number}: unparsable head commit date "
+            f"{head_written!r}; not applying an ejection hold",
+            file=sys.stderr,
+        )
         return EjectionMemory(False)
     nodes = ((pr.get("timelineItems") or {}).get("nodes")) or []
     strikes = 0
@@ -744,8 +760,11 @@ def ejection_memory(
         try:
             when_at = _parse_ts(when)
         except ValueError:
-            print(f"WARN  #{number}: skipping ejection event with "
-                  f"unparseable date {when!r}", file=sys.stderr)
+            print(
+                f"WARN  #{number}: skipping ejection event with "
+                f"unparsable date {when!r}",
+                file=sys.stderr,
+            )
             continue
         if when_at <= head_at:
             continue  # predates the current content; a push has since reset it
@@ -811,19 +830,28 @@ def notify_ejection_hold(
     marker = EJECTION_HOLD_MARKER.format(head=head)
     try:
         # Read with the discovery token; only the post below gets the writer.
-        bodies = _gh([
-            "api", f"repos/{repo}/issues/{number}/comments",
-            "--paginate", "--jq", ".[].body",
-        ])
+        bodies = _gh(
+            [
+                "api",
+                f"repos/{repo}/issues/{number}/comments",
+                "--paginate",
+                "--jq",
+                ".[].body",
+            ]
+        )
     except (subprocess.CalledProcessError, OSError) as exc:
         detail = (
-            _gh_error(exc) if isinstance(exc, subprocess.CalledProcessError)
+            _gh_error(exc)
+            if isinstance(exc, subprocess.CalledProcessError)
             else str(exc)
         )
         # Fail closed on the comment, not on the hold: posting blind could
         # repeat the notice every hour.
-        print(f"WARN  #{number}: could not read comments to check for an "
-              f"existing hold notice: {detail}", file=sys.stderr)
+        print(
+            f"WARN  #{number}: could not read comments to check for an "
+            f"existing hold notice: {detail}",
+            file=sys.stderr,
+        )
         return "not notified (could not read existing comments)"
     if marker in bodies:
         return "already notified"
@@ -845,11 +873,14 @@ def notify_ejection_hold(
         )
     except (subprocess.CalledProcessError, OSError) as exc:
         detail = (
-            _gh_error(exc) if isinstance(exc, subprocess.CalledProcessError)
+            _gh_error(exc)
+            if isinstance(exc, subprocess.CalledProcessError)
             else str(exc)
         )
-        print(f"WARN  #{number}: held, but posting the hold notice failed: "
-              f"{detail}", file=sys.stderr)
+        print(
+            f"WARN  #{number}: held, but posting the hold notice failed: {detail}",
+            file=sys.stderr,
+        )
         return "not notified (posting failed)"
     return "notified on the PR"
 
@@ -938,9 +969,9 @@ def parse_cache_patch(path: str, patch: str) -> list[CacheChange]:
 
     def close(before: str | None) -> None:
         if removed or added:
-            changes.append(CacheChange(
-                path, after, before, tuple(removed), tuple(added)
-            ))
+            changes.append(
+                CacheChange(path, after, before, tuple(removed), tuple(added))
+            )
         removed.clear()
         added.clear()
 
@@ -1011,17 +1042,28 @@ def cache_rows_added(repo: str, number: int) -> RowClaim:
         '| [.filename, (.patch // "")] | @json'
     )
     try:
-        payload = _gh([
-            "api", f"repos/{repo}/pulls/{number}/files",
-            "--paginate", "--jq", jq,
-        ])
+        payload = _gh(
+            [
+                "api",
+                f"repos/{repo}/pulls/{number}/files",
+                "--paginate",
+                "--jq",
+                jq,
+            ]
+        )
     except subprocess.CalledProcessError as exc:
-        print(f"WARN  #{number}: could not read changed files for conflict "
-              f"batching: {_gh_error(exc)}", file=sys.stderr)
+        print(
+            f"WARN  #{number}: could not read changed files for conflict "
+            f"batching: {_gh_error(exc)}",
+            file=sys.stderr,
+        )
         return RowClaim(frozenset(), readable=False)
     except OSError as exc:
-        print(f"WARN  #{number}: could not read changed files for conflict "
-              f"batching: {exc}", file=sys.stderr)
+        print(
+            f"WARN  #{number}: could not read changed files for conflict "
+            f"batching: {exc}",
+            file=sys.stderr,
+        )
         return RowClaim(frozenset(), readable=False)
     changes: set[CacheChange] = set()
     for line in payload.splitlines():
@@ -1447,7 +1489,10 @@ def main(argv: list[str] | None = None) -> int:
                 reason += " [dry run: hold notice not posted]"
             else:
                 outcome = notify_ejection_hold(
-                    args.repo, number, memory, write_token,
+                    args.repo,
+                    number,
+                    memory,
+                    write_token,
                     base_branch=args.base_branch,
                 )
                 reason += f" [{outcome}]"
