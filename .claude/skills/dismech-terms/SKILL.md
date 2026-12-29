@@ -262,6 +262,10 @@ may fall outside the field's allowed ancestor closure. Inspect the field's
 dynamic enum and its `reachable_from` root rather than adding the CURIE directly
 to `cache/enums/*.csv`.
 
+If the rejected term is the right one and no admissible term says the same
+thing, raise an enum extension proposal in the same session: see *A right term
+the enum rejects gets an enum extension proposal* in `CLAUDE.md`.
+
 Use the full OAK-backed audit only when refreshing or investigating membership:
 
 ```bash

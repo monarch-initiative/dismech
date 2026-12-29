@@ -3010,6 +3010,29 @@ cell_types:
     label: regulatory T cell
 ```
 
+#### A right term the enum rejects gets an enum extension proposal
+
+When a term names your concept and `just validate-terms` rejects it as outside
+the slot's dynamic enum, do not stop at a workaround and a `notes:` line. **Raise
+an enum extension proposal in the same session, without waiting to be asked.**
+
+1. Check that it is an enum gap. A term of the wrong kind (a device where the
+   slot wants an action, a gene product where the source gave a drug) is a
+   binding to fix, not a proposal, and so is a case where an admissible term
+   says the same thing.
+2. Search open issues for the CURIE and for the enum name. If one covers it, add
+   your instance there as a comment; otherwise open an issue labelled `schema`
+   and `ontology`.
+3. Give the CURIE and canonical label, the slot and enum with its roots, the
+   root or branch you propose adding, the entry that needed it, and what you
+   did meanwhile.
+4. Cite the issue number beside the workaround, in the entry's `notes:` and in
+   the PR body, so the binding can be found and repaired later.
+
+Do not widen the enum inside a curation PR; that is a schema change for the
+`extend-schema` skill. A proposal may be declined, since some exclusions are
+deliberate (`HP:0001522` Death in infancy, #9496).
+
 #### Every CURIE is read from a source in the same step it is written
 
 **Never write an ontology identifier from memory.** A CURIE and its label come
@@ -3527,7 +3550,8 @@ reachable from `NCIT:C25218` (Clinical Intervention or Procedure). (The Medical 
 Ontology / MAXO was removed from dismech; every former MAXO treatment/diagnosis term was
 remapped to its NCIT equivalent.) Use the most specific and accurate NCIT term for the
 treatment; when NCIT has no suitable clinical-action term, omit `term:` and keep a
-free-text `preferred_term`.
+free-text `preferred_term`. If NCIT has the right term and the enum rejects it,
+[raise an enum extension proposal](#a-right-term-the-enum-rejects-gets-an-enum-extension-proposal).
 
 ```yaml
 # NCIT treatment example
