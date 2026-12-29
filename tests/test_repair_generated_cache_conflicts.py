@@ -190,18 +190,38 @@ def test_mixed_python_and_cache_conflicts_refuse_the_entire_repair(repo: Path):
     assert caller_state(repo) == before
 
 
-@pytest.mark.parametrize("field", ["label", "timestamp"])
-def test_same_curie_with_different_data_is_not_arbitrarily_selected(repo: Path, field):
+def test_same_curie_with_a_different_label_is_not_arbitrarily_selected(repo: Path):
     head_rows = labels(1, 2)
-    if field == "label":
-        base_rows = head_rows.replace("Fixture label 2", "Different label")
-    else:
-        base_rows = labels(1) + "HP:0000002,Fixture label 2,2026-09-18T01:00:00\n"
+    base_rows = head_rows.replace("Fixture label 2", "Different label")
     head, base = diverge(
         repo, {LABEL_PATH: labels(1)}, {LABEL_PATH: head_rows}, {LABEL_PATH: base_rows}
     )
     with pytest.raises(repair.UnsafeMerge):
         repair.build_merge(repair.GitRepo(repo), head, base)
+
+
+@pytest.mark.parametrize("base_stamp", ["2026-09-18T01:00:00", "2026-09-01T01:00:00"])
+def test_same_term_cached_twice_keeps_the_row_already_on_base(repo: Path, base_stamp):
+    """#14333: two PRs cache one term the same day; only ``retrieved_at`` differs.
+
+    Base's row is kept whether it is older or newer than the PR's, and the
+    PR's other additions survive.
+    """
+    base_row = f"HP:0000002,Fixture label 2,{base_stamp}\n"
+    head, base = diverge(
+        repo,
+        {LABEL_PATH: labels(1)},
+        {LABEL_PATH: labels(1, 2, 3)},
+        {LABEL_PATH: labels(1) + base_row},
+    )
+    before = caller_state(repo)
+
+    plan = repair.build_merge(repair.GitRepo(repo), head, base)
+
+    assert tree_file(repo, plan.tree, LABEL_PATH) == (
+        labels(1) + base_row + labels(3).removeprefix(HEADER)
+    )
+    assert caller_state(repo) == before
 
 
 @pytest.mark.parametrize("path,content", [(LABEL_PATH, labels), (ENUM_PATH, members)])

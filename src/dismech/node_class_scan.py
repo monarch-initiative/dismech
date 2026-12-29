@@ -87,6 +87,7 @@ TIER_LABELS = {
     "SYSTEMIC_EFFECT": "SYSTEMIC",
     "OUTCOME": "OUTCOME",
     "DISPOSITION": "DISPOSITION",
+    "INTERVENTION_POINT": "INTERVENTION",
 }
 
 #: ``biological_scale`` values compatible with each tier, for ``--format
@@ -108,7 +109,17 @@ TIER_SCALES = {
 }
 #: Classes whose compatible scales differ from their tier's: a single failing
 #: organ is TISSUE in BiologicalScaleEnum's terms.
-CLASS_SCALES = {"ORGAN_FAILURE": frozenset({"TISSUE", "ORGANISM"})}
+CLASS_SCALES = {
+    "ORGAN_FAILURE": frozenset({"TISSUE", "ORGANISM"}),
+    # a metabolite can be confined to one cell type or one organ compartment
+    "METABOLITE_ACCUMULATION": frozenset({"MOLECULAR", "CELLULAR", "TISSUE", "ORGANISM"}),
+    "METABOLITE_DEPLETION": frozenset({"MOLECULAR", "CELLULAR", "TISSUE", "ORGANISM"}),
+    # runs from local invasion to whole-body dissemination
+    "PATHOGEN_SPREAD_AND_TISSUE_INVASION": frozenset({"TISSUE", "ORGANISM"}),
+    # an acquired lesion rate and a loss of T-cell tolerance are cell-level states
+    "GENOME_INSTABILITY": frozenset({"MOLECULAR", "CELLULAR"}),
+    "AUTOIMMUNE_RESPONSE": frozenset({"CELLULAR", "ORGANISM"}),
+}
 
 #: Rule confidences, weakest first. A conformance pair is only as trustworthy
 #: as its weaker side, so the gate compares ranks rather than names. CURATED is

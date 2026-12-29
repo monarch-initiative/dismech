@@ -16,6 +16,7 @@ from dismech.deep_research_policy import (
     deep_research_subprocess_environment,
     explicitly_requests_biomni,
     requests_biomni_research,
+    with_openscientist_job_timeout,
 )
 
 ROOT = Path(__file__).parent.parent
@@ -110,3 +111,43 @@ def test_repository_wrapper_rejects_explicit_biomni_research_without_opt_in(
 
     assert result.returncode == 2
     assert "DISMECH_ENABLE_BIOMNI=1" in result.stderr
+
+
+BASE = ["research", "--template", "t.md", "--provider", "openscientist"]
+
+
+def test_openscientist_research_gets_the_two_hour_wait() -> None:
+    assert with_openscientist_job_timeout(BASE) == [*BASE, "--param", "timeout=7200"]
+    spelled = ["research", "--provider=OpenScientist"]
+    assert with_openscientist_job_timeout(spelled)[-2:] == ["--param", "timeout=7200"]
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        ["--param", "timeout=900"],
+        ["--param=timeout=900"],
+        ["--timeout", "900"],
+        ["--timeout=900"],
+    ],
+)
+def test_an_explicit_job_wait_is_left_alone(extra: list[str]) -> None:
+    assert with_openscientist_job_timeout([*BASE, *extra]) == [*BASE, *extra]
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ["research", "--provider", "falcon"],
+        ["research", "--provider", "falcon", "--fallback-provider", "openscientist"],
+        ["validate-references", "report.md", "--provider", "openscientist"],
+        ["research", "--use-cborg"],
+    ],
+)
+def test_other_runs_are_not_given_a_job_wait(arguments: list[str]) -> None:
+    assert with_openscientist_job_timeout(arguments) == arguments
+
+
+def test_the_client_wrapper_applies_the_openscientist_wait() -> None:
+    wrapper = (ROOT / "scripts" / "run_deep_research_client.sh").read_text()
+    assert "with_openscientist_job_timeout(sys.argv[1:])" in wrapper

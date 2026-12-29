@@ -14,7 +14,9 @@ import pytest
 from dismech.perturb.simulate import load_model_config
 
 CONFIG = Path("models/hpt_feedback_axis/config.yaml")
-CH = "kb/disorders/Congenital_Hypothyroidism.yaml"
+CH = str(
+    Path(__file__).resolve().parents[1] / "fixtures" / "kb" / "disorders" / "Congenital_Hypothyroidism.yaml"
+)
 
 
 def _tellurium_available():

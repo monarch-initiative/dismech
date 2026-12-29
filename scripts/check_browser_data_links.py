@@ -24,6 +24,11 @@ Usage::
     uv run python scripts/check_browser_data_links.py --data app/data.js --limit 25
     uv run python scripts/check_browser_data_links.py --data app/discussions/data.js
     uv run python scripts/check_browser_data_links.py --data app/models/data.js
+    uv run python scripts/check_browser_data_links.py --data app/mechanisms/data.js
+
+``app/mechanisms/data.js`` has a different shape: it carries no ``page_url``
+values, only disease slugs and module file stems the page builds its links
+from. Its links are derived here the same way (``extract_mechanism_page_urls``).
 
 Design invariant: **never silently pass.** A ``data.js`` whose structure this
 script cannot parse is an error, not a clean run — the same fail-safe stance
@@ -39,6 +44,7 @@ import subprocess
 from pathlib import Path
 
 SEARCH_DATA_MARKER = "window.searchData = "
+MECHANISM_DATA_MARKER = "window.mechanismData = "
 PAGE_URL_RE = re.compile(r'"page_url"\s*:\s*"([^"]+)"')
 
 
@@ -69,6 +75,40 @@ def parse_search_data(text: str) -> list[dict]:
     return records
 
 
+def extract_mechanism_page_urls(text: str) -> list[tuple[str, str]]:
+    """``(name, page_url)`` for every page ``app/mechanisms/data.js`` links to.
+
+    One link per disease (``diseases`` rows are ``[name, page_slug]``) and one
+    per module (the ``module`` file stem on each module and module-node
+    record), relative to ``app/mechanisms/`` as the page resolves them.
+    """
+    start = text.find(MECHANISM_DATA_MARKER)
+    if start < 0:
+        raise BrowserDataError(f"no {MECHANISM_DATA_MARKER!r} assignment found")
+    start += len(MECHANISM_DATA_MARKER)
+    end = text.find("};\n", start)
+    if end < 0:
+        raise BrowserDataError("unterminated window.mechanismData object")
+    try:
+        payload = json.loads(text[start : end + 1])
+        pairs = [
+            (str(name), f"../../pages/disorders/{slug}.html")
+            for name, slug in payload["diseases"]
+        ]
+        modules = {
+            str(record["module"]): str(record.get("module_name") or record["label"])
+            for record in payload["mechanisms"]
+            if record.get("module")
+        }
+    except (json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
+        raise BrowserDataError(f"window.mechanismData is malformed: {exc}") from exc
+    pairs.extend(
+        (name, f"../../pages/modules/{stem}.html")
+        for stem, name in sorted(modules.items())
+    )
+    return pairs
+
+
 def extract_page_urls(text: str) -> list[tuple[str, str]]:
     """Return ``(name, page_url)`` pairs for every record carrying a page link.
 
@@ -76,6 +116,8 @@ def extract_page_urls(text: str) -> list[tuple[str, str]]:
     fails, so a change to the generator's framing degrades the error message
     rather than turning the gate off.
     """
+    if MECHANISM_DATA_MARKER in text:
+        return extract_mechanism_page_urls(text)
     try:
         records = parse_search_data(text)
     except BrowserDataError:

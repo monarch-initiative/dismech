@@ -36,15 +36,23 @@ report and its artifacts sit beside the old ones instead of on top of them
 so re-running a provider destroyed the report it had produced last time, and a
 fallback then renamed that ruin -- with the previous run's ``_artifacts/`` -- onto
 the fallback provider's name.
+
+**Placement also says when a run's validation is missing** (dismech#18772).
+The client writes a report before validating it, so a run whose validation
+failed or never finished still leaves a report, and the run exits 3. Only the
+placement step knows where that report ends up, so
+:func:`validation_warnings` is called from there and names the placed report in
+its recovery command.
 """
 
 from __future__ import annotations
 
 import datetime as dt
 import re
+import shlex
 import shutil
 import subprocess
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -554,3 +562,122 @@ def align_report_provider(
         actual_provider=actual,
         moved=tuple(moves),
     )
+
+
+# --- Validation the run asked for (#18772) ----------------------------------
+
+
+@dataclass(frozen=True)
+class ValidationCheck:
+    """One of the two validators a research run can ask deep-research-client for.
+
+    Attributes:
+        key: The frontmatter key the client writes the validator's summary under.
+        checks: What the validator checks, for a message.
+        recipe: The ``just`` recipe that runs it on a report already on disk.
+    """
+
+    key: str
+    checks: str
+    recipe: str
+
+
+REFERENCE_VALIDATION = ValidationCheck(
+    key="reference_validation",
+    checks="citations",
+    recipe="just validate-research-reference",
+)
+TERM_VALIDATION = ValidationCheck(
+    key="term_validation",
+    checks="ontology terms",
+    recipe="just validate-research-terms",
+)
+
+
+def requested_validations(client_args: Sequence[str]) -> tuple[ValidationCheck, ...]:
+    """Say which validations a ``deep-research-client research`` run asked for.
+
+    Read from the flags the run passed, by the client's own rules (0.2.17).
+    References are validated unless ``--no-validate-references`` is given, and
+    of that flag and ``--validate-references`` the last one given wins, as for
+    any Click switch. Terms are validated when ``--validate-terms`` is given,
+    or ``--ontology-config``, which implies it; no flag turns that off again.
+    A bare ``--`` ends the options, so nothing after it counts.
+
+    Examples:
+        >>> [check.key for check in requested_validations([])]
+        ['reference_validation']
+        >>> requested_validations(["--no-validate-references"])
+        ()
+        >>> [check.key for check in requested_validations(
+        ...     ["--ontology-config", "conf/dr_ontologies.yaml"])]
+        ['reference_validation', 'term_validation']
+        >>> [check.key for check in requested_validations(
+        ...     ["--no-validate-references", "--validate-references"])]
+        ['reference_validation']
+    """
+    references = True
+    terms = False
+    for arg in client_args:
+        if arg == "--":
+            break
+        if arg == "--validate-references":
+            references = True
+        elif arg == "--no-validate-references":
+            references = False
+        elif arg in {"--validate-terms", "--ontology-config"} or arg.startswith(
+            "--ontology-config="
+        ):
+            terms = True
+    return tuple(
+        check
+        for check, wanted in (
+            (REFERENCE_VALIDATION, references),
+            (TERM_VALIDATION, terms),
+        )
+        if wanted
+    )
+
+
+def validation_warnings(
+    report: Path, requested: Iterable[ValidationCheck]
+) -> list[str]:
+    """Warn about each requested validation ``report`` does not record as done.
+
+    The client writes the report first and validates it afterwards. A validator
+    that raises is recorded as a ``status: failed`` block in place of its
+    results (deep-research-client 0.2.16+); a run stopped before that point
+    leaves no block at all. Either way the run exits 3, and nothing in what the
+    recipe printed said what was missing or how to recover (#18772). The
+    failed/complete distinction is the one ``just dr-validation-census`` makes.
+
+    The client's own failure section names the report by its staging path,
+    which is gone once the report is placed, so each warning gives the recipe
+    to run on ``report`` itself, where the report now is.
+
+    A report marked ``answer_status: unsuccessful`` gets no warning. The client
+    skips validation for it on purpose and has already said why.
+
+    Returns:
+        One message per gap, each ending in the command that fills it. Empty
+        when every requested validation completed.
+    """
+    frontmatter = read_frontmatter_only(report)
+    if is_unsuccessful(frontmatter):
+        return []
+    warnings = []
+    for check in requested:
+        block = frontmatter.get(check.key)
+        if isinstance(block, Mapping) and block.get("status") == "failed":
+            error = block.get("error") or "no error recorded"
+            problem = f"records {check.key} as failed ({error})"
+        elif isinstance(block, Mapping):
+            continue
+        else:
+            problem = f"has no {check.key} block"
+        warnings.append(
+            f"warning: {report} {problem}, so its {check.checks} have not been "
+            "checked. Check them without re-running the provider:\n"
+            f"  {check.recipe} {shlex.quote(str(report))}"
+        )
+    return warnings

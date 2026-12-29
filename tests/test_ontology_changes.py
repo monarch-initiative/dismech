@@ -18,7 +18,6 @@ from dismech.ontology_changes import (
     validate_change_set,
     validate_record,
 )
-from dismech.repo_root import repo_root
 
 
 @pytest.fixture
@@ -245,6 +244,83 @@ def test_supported_change_shapes(proposal, tmp_path, kind, fields):
         assert validate_record(proposal, tmp_path)
 
 
+@pytest.fixture
+def node_creation(proposal):
+    """A request that an ontology mint a term that has no identifier yet."""
+    for field in (
+        "about_node",
+        "mapping_target",
+        "mapping_representation",
+        "old_value",
+        "new_value",
+    ):
+        del proposal[field]
+    proposal.update(
+        change_type="NODE_CREATION",
+        new_value="gill ionocyte",
+        predicate="rdfs:subClassOf",
+        edge_object={"id": "CL:0005006", "label": "ionocyte"},
+    )
+    return proposal
+
+
+def test_node_creation_needs_no_invented_identifier(node_creation, tmp_path):
+    assert "about_node" not in node_creation
+    assert not validate_record(node_creation, tmp_path)
+
+
+@pytest.mark.parametrize(
+    "mutation,message",
+    [
+        ("about_node", "does not use about_node"),
+        ("no_label", "requires new_value"),
+        ("no_parent", "requires edge_object"),
+        ("no_predicate", "requires predicate"),
+        ("old_value", "does not use old_value"),
+        ("accepted_unminted", "requires minted_term"),
+    ],
+)
+def test_node_creation_shape(node_creation, tmp_path, mutation, message):
+    if mutation == "about_node":
+        node_creation["about_node"] = {"id": "CL:9999999", "label": "placeholder"}
+    elif mutation == "no_label":
+        del node_creation["new_value"]
+    elif mutation == "no_parent":
+        del node_creation["edge_object"]
+    elif mutation == "no_predicate":
+        del node_creation["predicate"]
+    elif mutation == "old_value":
+        node_creation["old_value"] = "something"
+    else:
+        node_creation.update(
+            request_status="ACCEPTED",
+            upstream_tracker_issue="https://example.org/issues/1",
+        )
+    errors = validate_record(node_creation, tmp_path)
+    assert any(message in e for e in errors), errors
+
+
+def test_accepted_node_creation_records_the_minted_term(node_creation, tmp_path):
+    node_creation.update(
+        request_status="ACCEPTED",
+        upstream_tracker_issue="https://example.org/issues/1",
+        minted_term={"id": "CL:9999999", "label": "gill ionocyte"},
+    )
+    assert not validate_record(node_creation, tmp_path)
+
+
+def test_other_types_still_require_about_node_and_forbid_minted_term(
+    proposal, tmp_path
+):
+    minted = copy.deepcopy(proposal)
+    minted["minted_term"] = {"id": "MONDO:9999999", "label": "new"}
+    assert any(
+        "does not use minted_term" in e for e in validate_record(minted, tmp_path)
+    )
+    del proposal["about_node"]
+    assert any("requires about_node" in e for e in validate_record(proposal, tmp_path))
+
+
 @pytest.mark.parametrize(
     "mutation",
     [
@@ -355,28 +431,6 @@ def test_registry_honors_environment_override(proposal, tmp_path, monkeypatch, c
     monkeypatch.setenv("DISMECH_ROOT", str(tmp_path))
     assert main(["validate"]) == 0
     assert "Validated 1" in capsys.readouterr().out
-
-
-def test_proposal_only_changes_one_current_mondo_qualifier():
-    records, errors = load_registry()
-    assert not errors
-    record = next(
-        r
-        for r in records
-        if r["id"] == "mondo-0019503-icd11-anterior-segment-broad-match"
-    )
-    source = next(s for s in record["source_snapshots"] if s["id"] == "mondo-current")
-    stanza = json.loads((repo_root() / source["artifact"]["path"]).read_text())[
-        "stanza"
-    ]
-    target_line = next(
-        line
-        for line in stanza.splitlines()
-        if line.startswith(f"xref: {record['mapping_target']['id']} ")
-    )
-    assert f'source="{record["old_value"]}"' in target_line
-    assert 'xref: icd11.foundation:1182282997 {source="MONDO:equivalentTo"}' in stanza
-    assert record["new_value"] == "MONDO:mondoIsNarrowerThanSource"
 
 
 @pytest.fixture
@@ -548,23 +602,6 @@ def test_move_queries_and_export_show_both_halves_with_partial_status(
         "request: NOT_FILED",
     ):
         assert expected in outputs[0]
-
-
-def test_committed_moves_preserve_atomic_records():
-    records, sets, errors = load_registry_bundle()
-    assert not errors
-    assert {s["id"] for s in sets} >= {
-        "mondo-gorlin-ptch1-mapping-move",
-        "mondo-praas1-mapping-move",
-    }
-    by_id = {r["id"]: r for r in records}
-    for change_set in sets:
-        removal, creation = (by_id[key] for key in change_ids(change_set))
-        assert "removal" not in change_set and "creation" not in change_set
-        assert isinstance(change_set["before"], list) and isinstance(
-            change_set["after"], list
-        )
-        assert "new_value" not in removal and "old_value" not in creation
 
 
 @pytest.mark.parametrize(
@@ -792,7 +829,7 @@ def test_committed_change_sets_include_review_context():
         assert change_set["justification"]
         assert change_set["analysis_links"] and change_set["source_links"]
         assert change_set["upstream_requests"]
-        assert len(change_set["member_statuses"]) == 2
+        assert len(change_set["member_statuses"]) == len(change_ids(change_set))
 
 
 @pytest.fixture

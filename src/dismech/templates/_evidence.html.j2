@@ -1,5 +1,5 @@
 {# One evidence list as a collapsible expander: linked reference, preprint
-   badge, supports / directness / quote_role / evidence_source badges, snippet,
+   badge, full-text availability badge, supports / directness / quote_role / evidence_source badges, snippet,
    explanation and artifact images. Wrapped by render_evidence on the disorder
    page and render_evidence_list on the module page (#10329); expects
    `evidence_list` and `max_visible` in context. Styles: _evidence.css.j2.
@@ -19,6 +19,10 @@
                     {% if is_preprint(ev.reference) %}
                     <span class="badge-preprint" title="This reference is a preprint and has not been peer-reviewed.">Preprint · not peer-reviewed</span>
                     {% endif %}
+                    {% set ft_badge = full_text_availability(ev.reference) %}
+                    {% if ft_badge %}
+                    <span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">{{ ft_badge }}</span>
+                    {% endif %}
                     {% if ev.supports %}
                     <span class="evidence-support support-{{ ev.supports }}">{{ ev.supports }}</span>
                     {% endif %}
@@ -34,6 +38,17 @@
                 </div>
                 {% if ev.snippet %}
                 <div class="evidence-snippet">"{{ ev.snippet | truncate(300) }}"</div>
+                {% endif %}
+                {% set ft_request = ev.get('full_text_request') if ev is mapping else ev.full_text_request %}
+                {% if ft_request %}
+                <div class="evidence-full-text-request">
+                    Full text requested: {{ ft_request.reason | enum_label('FullTextRequestReason') }}{% if ft_request.status == 'UNOBTAINABLE' %} (unobtainable){% endif %}{% if ft_request.note %}. {{ ft_request.note }}{% endif %}
+                    {% if ft_request.claims_to_check %}
+                    <ul class="evidence-claims-to-check">
+                        {% for claim in ft_request.claims_to_check %}<li>Check: {{ claim }}</li>{% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
                 {% endif %}
                 {% if ev.explanation %}
                 <div class="evidence-explanation">{{ ev.explanation }}</div>

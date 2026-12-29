@@ -24,6 +24,8 @@ exactly which of its files are stable.
 | Kind | What it analyses |
 |---|---|
 | [`boomer/`](boomer/) | Whether dismech's curated structure is logically consistent with MONDO's and with the external vocabularies MONDO confirms equivalencies into, resolved with the BOOMER probabilistic ontology-alignment solver. |
+| [`mondo_scope/`](mondo_scope/) | Whether a MONDO class's label, definition, parents and equivalence xrefs describe one disease. Saves the pinned MONDO stanzas, OMIM build rows and MedGen summaries behind an `ontology_changes/` proposal. |
+| [`single_cell_openscientist/`](single_cell_openscientist/) | Cell-type and gene-expression claims in dismech entries, tested against CELLxGENE Census single-cell data by OpenScientist jobs (cystic fibrosis ionocytes, Census coverage of dismech terms, disease-versus-normal claim checks). Holds prompts, the executed code and job outputs; the analyses run on the OpenScientist platform. |
 | [`ntc_abm/`](ntc_abm/) | Noggin dose-response in the published neural tube closure agent-based model (S-ONTX34), testing a spina bifida hypothesis. Scripts only; the simulations run on your own compute. |
 
 ## Running things

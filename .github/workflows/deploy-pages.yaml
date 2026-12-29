@@ -1,0 +1,67 @@
+---
+# Publish the site with GitHub Pages from an Actions artifact, instead of
+# the legacy "deploy from branch" build that published the whole repository.
+# Publishing all of main made a 1.7 GB artifact, over the 1 GB Pages limit
+# (#20632). The sparse checkout below leaves out files the site never links
+# to. Requires Settings > Pages > Source = "GitHub Actions".
+name: Deploy Pages
+on:  # yamllint disable-line rule:truthy
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+# One deployment at a time; a newer push replaces any queued run.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # Non-cone patterns: include everything, then drop paths the site does
+      # not serve. A dropped path that a page links to would 404, so check
+      # links before adding one here.
+      - name: Checkout site files
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/references_cache/
+            !/research/*.md
+            /research/pediatric_epilepsy_census.md
+            !/kb/hypotheses/
+            !/analyses/
+            !/tests/
+            !/scripts/
+            !/cache/
+            !/docs/
+            /docs/assets/
+            # Each report also exists as final_report.html in the same folder.
+            !/research/*_artifacts/final_report.pdf
+            # Disorder pages show their YAML inline; a few reports link here.
+            !/kb/disorders/
+            !/history/
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      # Excludes .git and .github itself.
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -328,6 +328,11 @@ deep-research-client 0.2.16 the failure is recorded in the report itself: its
 `reference_validation:` block reads `status: failed` with the error and
 `needs_review: true`, and the run exits 3. Re-run validation alone with
 `just validate-research-reference <report>`; do not re-run the provider.
+The recipe prints that command at the end of the run, with the path the report
+was placed at, whenever the report has no `reference_validation:` block or one that
+reads `status: failed` (#18772). The client's own failure section names the
+temporary staging path instead, which no longer exists once the report is in
+`research/`.
 `just dr-validation-census` counts such reports as
 `validation failed`, apart from the validated ones.
 

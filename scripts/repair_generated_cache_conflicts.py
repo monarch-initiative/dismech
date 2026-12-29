@@ -15,6 +15,7 @@ import os
 import re
 import subprocess
 import tempfile
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -26,9 +27,48 @@ OID = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?\Z")
 # in particular, the retired shared dataset cache must never be opened.
 PROTECTED_CACHE = re.compile(r"cache/[^/]+\.json\Z")
 FIELDS = (
-    "number,assignees,baseRefName,headRefName,headRefOid,"
+    "number,labels,assignees,baseRefName,headRefName,headRefOid,"
     "isCrossRepository,state,mergeable,updatedAt"
 )
+# GitHub computes mergeability lazily and answers UNKNOWN until it has finished,
+# so a PR can be listed as a candidate and examined without ever having been
+# answered. Asking is itself what starts the computation, which is why a single
+# read so often returns UNKNOWN. Wait briefly before deciding, and never let an
+# unanswered PR be reported as merge-clean: that reading made the job inert
+# across 212 candidates in one sweep without saying so.
+MERGEABILITY_TRIES = 5
+MERGEABILITY_BACKOFF = (2.0, 4.0, 8.0, 16.0)
+UNRESOLVED_MERGEABILITY = "mergeability not yet computed; will retry next sweep"
+# The per-PR wait says nothing about whether a sweep finishes. Measured on job
+# 155654668769: the full-history checkout takes 14m55s of the job's 20-minute
+# timeout and the candidate pass 3m29s for 212 candidates (0.99s each), leaving
+# about 91 seconds of headroom. So the waiting is capped for the whole run, not
+# per PR; candidates past the cap defer immediately with the same reason and are
+# reconsidered next sweep. A second priming pass would cost more than it saves,
+# because the per-PR read, not the sleep, is the dominant cost.
+#
+# The allowance buys reads as well as sleep: a candidate that keeps the budget
+# alive is read up to MERGEABILITY_TRIES times instead of once. At the default
+# that is 45s of sleep plus about 8 extra reads, roughly 53s of the 91s. Reduce
+# this before anything else if the job ever runs close to its timeout, since
+# checkout time varies between runs.
+SWEEP_WAIT_BUDGET = 45.0
+
+
+class WaitBudget:
+    """Sleep allowance shared by every candidate in one sweep."""
+
+    def __init__(self, seconds: float) -> None:
+        self.remaining = max(0.0, seconds)
+
+    def sleep(self, seconds: float) -> bool:
+        """Sleep up to ``seconds``; False once the sweep's allowance is gone."""
+        allowed = min(seconds, self.remaining)
+        if allowed <= 0:
+            return False
+        self.remaining -= allowed
+        time.sleep(allowed)
+        return True
 
 
 def process_env(*, write: bool = False) -> dict[str, str]:
@@ -177,7 +217,11 @@ def build_merge(repo: GitRepo, head: str, base: str) -> MergePlan:
             i: repo.git("cat-file", "blob", oid).stdout
             for i, (_, oid) in entries.items()
         }
-        replacements[path] = merge_cache_csv(path, blobs.get(1), blobs[2], blobs[3])
+        # merge-tree was given (head, base), so stage 3 is trusted main: a term
+        # both sides cached with different timestamps keeps main's row.
+        replacements[path] = merge_cache_csv(
+            path, blobs.get(1), blobs[2], blobs[3], base_branch_side="theirs"
+        )
 
     with tempfile.TemporaryDirectory(prefix="cache-merge-index-") as tmp:
         env = process_env()
@@ -226,7 +270,8 @@ def current_pr(repo: str, number: int) -> dict:
     )
 
 
-def repair_guard(pr: dict) -> None:
+def eligibility_guard(pr: dict) -> None:
+    """Refusals that do not depend on GitHub having computed mergeability."""
     decision = agent_candidate_decision(pr)
     if not decision.eligible:
         raise UnsafeMerge(decision.reason)
@@ -234,6 +279,35 @@ def repair_guard(pr: dict) -> None:
         raise UnsafeMerge("head must belong to this repository")
     if pr.get("headRefName") == "main" or not OID.fullmatch(pr.get("headRefOid", "")):
         raise UnsafeMerge("invalid head branch or SHA")
+
+
+def settled_pr(repo: str, number: int, budget: WaitBudget) -> dict:
+    """Read a PR, waiting briefly for GitHub to finish computing mergeability.
+
+    Raises rather than returning an UNKNOWN PR, so an unanswered candidate is
+    left for a later sweep instead of being mistaken for one that merges
+    cleanly. Waiting stops at the per-PR try limit or when the sweep's shared
+    allowance runs out, whichever comes first. Mergeability can stay UNKNOWN for
+    far longer than either, so giving up is an ordinary outcome, not an error.
+    """
+    for attempt in range(MERGEABILITY_TRIES):
+        pr = current_pr(repo, number)
+        if attempt == 0:
+            # Never spend the sweep's allowance on a PR refused on other grounds.
+            eligibility_guard(pr)
+        if pr.get("mergeable") != "UNKNOWN":
+            return pr
+        if attempt + 1 == MERGEABILITY_TRIES:
+            break
+        if not budget.sleep(MERGEABILITY_BACKOFF[attempt]):
+            break
+    raise UnsafeMerge(UNRESOLVED_MERGEABILITY)
+
+
+def repair_guard(pr: dict) -> None:
+    eligibility_guard(pr)
+    if pr.get("mergeable") == "UNKNOWN":
+        raise UnsafeMerge(UNRESOLVED_MERGEABILITY)
     if pr.get("mergeable") != "CONFLICTING":
         raise UnsafeMerge("PR is not currently conflicting")
     if not isinstance(pr.get("statusCheckRollup"), list):
@@ -255,8 +329,15 @@ def main_sha(repo: str) -> str:
     return sha
 
 
-def repair_one(local: GitRepo, repo: str, number: int, *, dry_run: bool) -> str:
-    pr = current_pr(repo, number)
+def repair_one(
+    local: GitRepo,
+    repo: str,
+    number: int,
+    *,
+    dry_run: bool,
+    budget: WaitBudget | None = None,
+) -> str:
+    pr = settled_pr(repo, number, budget or WaitBudget(SWEEP_WAIT_BUDGET))
     repair_guard(pr)
     head, branch, base = pr["headRefOid"], pr["headRefName"], main_sha(repo)
     ref = f"refs/heads/{branch}"
@@ -333,12 +414,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repo", required=True)
     parser.add_argument("--specific-pr", type=int)
     parser.add_argument("--max-repairs", type=int, default=3)
+    parser.add_argument(
+        "--max-wait-seconds",
+        type=float,
+        default=SWEEP_WAIT_BUDGET,
+        help="total seconds this sweep may spend waiting for mergeability",
+    )
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", args.repo):
         parser.error("expected owner/repository")
     if args.max_repairs < 0 or (args.specific_pr is not None and args.specific_pr < 1):
         parser.error("invalid repair limit or PR number")
+    if args.max_wait_seconds < 0:
+        parser.error("invalid mergeability wait budget")
     if args.max_repairs == 0:
         return 0
     if not args.dry_run and not os.environ.get("GH_CACHE_REPAIR_TOKEN"):
@@ -372,6 +461,7 @@ def main(argv: list[str] | None = None) -> int:
             key=lambda pr: (pr.get("updatedAt", ""), pr["number"]),
         )
     local = GitRepo(Path.cwd())
+    budget = WaitBudget(args.max_wait_seconds)
     lines, repaired, errors = [], 0, 0
     for pr in prs:
         if repaired >= args.max_repairs:
@@ -381,7 +471,9 @@ def main(argv: list[str] | None = None) -> int:
             break
         number = pr["number"]
         try:
-            result = repair_one(local, args.repo, number, dry_run=args.dry_run)
+            result = repair_one(
+                local, args.repo, number, dry_run=args.dry_run, budget=budget
+            )
             repaired += 1
         except UnsafeMerge as exc:
             result = f"DEFERRED: {exc}"

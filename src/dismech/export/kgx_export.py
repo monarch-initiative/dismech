@@ -50,6 +50,14 @@ from koza import KozaTransform
 
 from dismech.clinical_trial_status import _resolve_nct_id
 from dismech.export import sepio_export
+from dismech.export.subtype_scope import (
+    context_frequency,
+    context_is_absent,
+    for_one_subtype,
+    for_whole_disease,
+    subtype_contexts,
+    subtype_scopes,
+)
 from dismech.export.utils import (
     pathophysiology_node_names,
     phenotype_is_upstream_risk_state,
@@ -1456,8 +1464,9 @@ def subtype_disease_ids(record: dict[str, Any]) -> dict[str, tuple[str, str | No
     """Map each `has_subtypes[].name` to its bound `subtype_term` (#12316).
 
     Only subtypes carrying a `subtype_term.term.id` appear; a subtype without
-    one has no identifier to anchor an edge to, so items pointing at it keep
-    the parent disease. The value is `(term id, term label)`.
+    one has no identifier to anchor an edge to, so items pointing only at such
+    subtypes fall back to the parent disease (see `_edge_subjects`). The value
+    is `(term id, term label)`.
     """
     out: dict[str, tuple[str, str | None]] = {}
     for subtype in record.get("has_subtypes") or []:
@@ -1470,20 +1479,242 @@ def subtype_disease_ids(record: dict[str, Any]) -> dict[str, tuple[str, str | No
     return out
 
 
-def _edge_disease_id(
+def _edge_subjects(
     item: dict[str, Any], disease_id: str, subtypes: dict[str, tuple[str, str | None]]
-) -> str:
-    """The disease an item's edge should point at.
+) -> list[tuple[str, dict[str, Any]]]:
+    """The diseases an item's edges should name, each with the item as it holds there.
 
-    An item whose `subtype:` foreign key names a subtype with a bound term is
-    a claim about that subtype, so its edge goes to the subtype's term rather
-    than the parent's (#12316). Anything else, including a key naming a
-    subtype with no term, falls back to the parent `disease_term`.
+    An item scoped with `subtype:` or `subtypes:` is a claim about those
+    subtypes, so it gets one edge per subtype term and none on the parent
+    (#12316); the `subclass_of` edges already connect them. When it names
+    several, the frequency is not known for any one of them and is left off.
+
+    When no named subtype has a term of its own (unbound, undeclared, or bound
+    to the parent's own term), the edge falls back to the parent `disease_term`
+    without its frequency, which was measured in the subtype.
     """
-    key = item.get("subtype") if isinstance(item, dict) else None
-    if isinstance(key, str) and key in subtypes:
-        return subtypes[key][0]
-    return disease_id
+    names = subtype_scopes(item)
+    if not names:
+        return [(disease_id, item)]
+    targets = dict.fromkeys(subtypes[n][0] for n in names if n in subtypes)
+    targets.pop(disease_id, None)
+    if targets:
+        scoped = for_one_subtype(item)
+        return [(target, scoped) for target in targets]
+    whole = for_whole_disease(item)
+    return [(disease_id, whole)] if whole is not None else []
+
+
+# Slots of a phenotype that describe it in the parent disease, not in a subtype.
+_PARENT_ONLY_SLOTS = frozenset(
+    {"frequency", "description", "subtype", "subtypes", "phenotype_contexts", "evidence"}
+)
+# "3/8", or "14/16 (88%)": a count, optionally followed by its percentage.
+_RATIO_FREQUENCY = re.compile(r"^(\d+)\s*/\s*(\d+)(?:\s*\(\s*\d+(?:\.\d+)?\s*%\s*\))?$")
+_PERCENT_FREQUENCY = re.compile(r"^(\d+(?:\.\d+)?)\s*%$")
+_HP_FREQUENCY = re.compile(r"^HP[:_](\d{7})$")
+
+
+def context_frequency_fields(frequency: str | None) -> dict[str, Any]:
+    """Biolink frequency slots for a frequency written in a phenotype context.
+
+    Contexts record a frequency as the enum (``FREQUENT``), an HPO frequency
+    term, a count (``3/8``, or ``14/16 (88%)``) or a percentage (``82%``). The
+    enum and the HPO term become ``frequency_qualifier``; a count becomes
+    ``has_count`` / ``has_total`` / ``has_percentage`` (computed from the count,
+    not the rounded figure written beside it), and a percentage
+    ``has_percentage``. Anything else gives no frequency rather than a guessed one.
+
+    >>> context_frequency_fields("3/8")
+    {'has_count': 3, 'has_total': 8, 'has_percentage': 37.5}
+    >>> context_frequency_fields("14/16 (88%)")
+    {'has_count': 14, 'has_total': 16, 'has_percentage': 87.5}
+    >>> context_frequency_fields("Frequent")
+    {'frequency_qualifier': 'HP:0040282'}
+    >>> context_frequency_fields("about half")
+    {}
+    """
+    text = str(frequency or "").strip()
+    if not text:
+        return {}
+    hp = _HP_FREQUENCY.match(text)
+    if hp:
+        return {"frequency_qualifier": f"HP:{hp.group(1)}"}
+    key = re.sub(r"[\s\-]+", "_", text).upper()
+    if key in FREQUENCY_TO_HP:
+        return {"frequency_qualifier": FREQUENCY_TO_HP[key]}
+    ratio = _RATIO_FREQUENCY.match(text)
+    if ratio:
+        count, total = int(ratio.group(1)), int(ratio.group(2))
+        if 0 < total and count <= total:
+            return {
+                "has_count": count,
+                "has_total": total,
+                "has_percentage": round(100 * count / total, 2),
+            }
+        return {}
+    percent = _PERCENT_FREQUENCY.match(text)
+    if percent and float(percent.group(1)) <= 100:
+        return {"has_percentage": float(percent.group(1))}
+    return {}
+
+
+def subtype_gene_ids(record: dict[str, Any]) -> dict[str, set[str]]:
+    """Gene ids each ``has_subtypes[]`` row is defined by, keyed on its name."""
+    out: dict[str, set[str]] = {}
+    for subtype in record.get("has_subtypes") or []:
+        if isinstance(subtype, dict) and subtype.get("name"):
+            out[subtype["name"]] = {
+                gid
+                for gene in subtype.get("genes") or []
+                if (gid := _get_term_id(gene, ["term", "id"]))
+            }
+    return out
+
+
+def phenotype_context_claims(
+    phenotype: dict[str, Any],
+    disease_id: str,
+    subtypes: dict[str, tuple[str, str | None]],
+    subtype_genes: dict[str, set[str]],
+) -> dict[str, tuple[str | None, list[dict[str, Any]]]]:
+    """What a phenotype's ``phenotype_contexts`` say about each subtype term.
+
+    Maps a subtype term to ``(frequency, evidence)``: the frequency the contexts
+    give for that subtype (:func:`~dismech.export.subtype_scope.context_frequency`,
+    ``None`` when they give none or disagree) and the contexts' own evidence.
+
+    A subtype with no term of its own (or bound to the parent's term) is left
+    out: there is nothing to name. So is one whose every context says the
+    phenotype is absent.
+    """
+    by_term: dict[str, list[tuple[str, dict[str, Any]]]] = {}
+    absent_terms: set[str] = set()
+    for name, contexts in subtype_contexts(phenotype).items():
+        if name not in subtypes:
+            continue
+        term_id = subtypes[name][0]
+        if term_id == disease_id:
+            continue
+        for context in contexts:
+            if context_is_absent(context):
+                absent_terms.add(term_id)
+            else:
+                by_term.setdefault(term_id, []).append((name, context))
+
+    out: dict[str, tuple[str | None, list[dict[str, Any]]]] = {}
+    for term_id, named in by_term.items():
+        # Two subtype names bound to one term: their contexts count together,
+        # and a frequency only stands if every one of them gives it. A context
+        # saying the phenotype is absent disagrees with any frequency, so the
+        # edge is kept (another context saw it) but carries none.
+        frequencies = {
+            context_frequency([c for n, c in named if n == name], subtype_genes.get(name, set()))
+            for name in dict.fromkeys(n for n, _ in named)
+        }
+        frequency = (
+            frequencies.pop() if len(frequencies) == 1 and term_id not in absent_terms else None
+        )
+        evidence = [
+            e for _, c in named for e in c.get("evidence") or [] if isinstance(e, dict)
+        ]
+        out[term_id] = (frequency, evidence)
+    return out
+
+
+def _has_frequency(edge: Association) -> bool:
+    return any(
+        getattr(edge, slot, None) is not None
+        for slot in ("frequency_qualifier", "has_count", "has_total", "has_percentage")
+    )
+
+
+def _add_context(
+    edge: Association, frequency: str | None, evidence: list[dict[str, Any]]
+) -> None:
+    """Put a context's frequency and evidence on an edge.
+
+    The frequency is only set on a phenotype edge that has none of its own, so a
+    frequency curated on the phenotype is never overwritten.
+    """
+    if isinstance(edge, DiseaseToPhenotypicFeatureAssociation) and not _has_frequency(edge):
+        for slot, value in context_frequency_fields(frequency).items():
+            setattr(edge, slot, value)
+    publications, supporting_text = _format_evidence(evidence)
+    if publications:
+        edge.publications = list(dict.fromkeys([*(edge.publications or []), *publications]))
+    if supporting_text:
+        edge.supporting_text = [*(edge.supporting_text or []), *supporting_text]
+
+
+def phenotype_edges(
+    phenotypes: list[dict[str, Any]],
+    disease_id: str,
+    subtypes: dict[str, tuple[str, str | None]],
+    subtype_genes: dict[str, set[str]],
+    pathophysiology_names: set[str] | None = None,
+) -> Iterator["EdgeWithEvidence"]:
+    """All edges for an entry's ``phenotypes[]``, subtype contexts included.
+
+    Each phenotype's own edges come from its ``subtype:``/``subtypes:`` scope
+    (:func:`_edge_subjects`), as before. Each context naming a subtype with a
+    term then puts the phenotype on that subtype, with the context's frequency
+    and evidence. The parent edge is not changed.
+
+    A context never writes a second edge for a subtype and phenotype term the
+    entry already states:
+
+    * when the phenotype itself is scoped to that subtype, the context's
+      evidence is added to that edge, and its frequency too if the edge has
+      none (the case when the phenotype names several subtypes, and so has no
+      frequency for any one of them);
+    * when another phenotype row already puts the same term on that subtype,
+      that row is the curator's statement for the subtype, and the context
+      adds nothing.
+    """
+    rows: list[tuple[dict[str, Any], list[tuple[str, Association]]]] = []
+    stated: set[tuple[str, str]] = set()
+    for phenotype in phenotypes:
+        own: list[tuple[str, Association]] = []
+        for target_id, scoped in _edge_subjects(phenotype, disease_id, subtypes):
+            edge = phenotype_to_edge(
+                target_id, scoped, pathophysiology_names
+            ) or disease_comorbidity_to_edge(target_id, scoped)
+            if edge:
+                own.append((target_id, edge))
+                stated.add((edge.subject, edge.object))
+        rows.append((phenotype, own))
+
+    context_edges: list[EdgeWithEvidence] = []
+    for phenotype, own in rows:
+        claims = phenotype_context_claims(phenotype, disease_id, subtypes, subtype_genes)
+        own_targets = {target for target, _ in own}
+        for target_id, edge in own:
+            evidence = list(phenotype.get("evidence") or [])
+            if target_id in claims:
+                frequency, context_evidence = claims[target_id]
+                _add_context(edge, frequency, context_evidence)
+                evidence.extend(context_evidence)
+            yield EdgeWithEvidence(edge, evidence or None, "phenotypes")
+
+        # The phenotype as it holds in a subtype: its own frequency,
+        # description, scope and evidence are about the parent, so they stay.
+        base = {k: v for k, v in phenotype.items() if k not in _PARENT_ONLY_SLOTS}
+        for target_id, (frequency, evidence) in claims.items():
+            if target_id in own_targets:
+                continue
+            item = {**base, "evidence": evidence}
+            edge = phenotype_to_edge(target_id, item, pathophysiology_names) or (
+                disease_comorbidity_to_edge(target_id, item)
+            )
+            if edge is None or (edge.subject, edge.object) in stated:
+                continue
+            stated.add((edge.subject, edge.object))
+            _add_context(edge, frequency, [])
+            context_edges.append(
+                EdgeWithEvidence(edge, evidence or None, "phenotypes.phenotype_contexts")
+            )
+    yield from context_edges
 
 
 def subtype_evidence(record: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
@@ -1973,7 +2204,7 @@ def iter_edges_with_evidence(record: dict[str, Any]) -> Iterator[EdgeWithEvidenc
         return
 
     # Subtypes (#12316). Each bound subtype is linked to the parent, and any item
-    # whose `subtype:` key names one is exported against the subtype's term.
+    # whose `subtype:`/`subtypes:` names one is exported against the subtype's term.
     subtypes = subtype_disease_ids(record)
     # Two subtypes may share one term; link each term to the parent once,
     # carrying the subtypes' own `evidence:` as the edge's provenance.
@@ -1987,13 +2218,10 @@ def iter_edges_with_evidence(record: dict[str, Any]) -> Iterator[EdgeWithEvidenc
     # risk-state phenotypes (those driving a pathophysiology node) are routed to
     # a direction-neutral associated_with rather than has_phenotype.
     patho_names = pathophysiology_node_names(record)
-    for phenotype in record.get("phenotypes") or []:
-        target_id = _edge_disease_id(phenotype, disease_id, subtypes)
-        edge = phenotype_to_edge(
-            target_id, phenotype, patho_names
-        ) or disease_comorbidity_to_edge(target_id, phenotype)
-        if edge:
-            yield EdgeWithEvidence(edge, phenotype.get("evidence"), "phenotypes")
+    genes_by_subtype = subtype_gene_ids(record)
+    yield from phenotype_edges(
+        record.get("phenotypes") or [], disease_id, subtypes, genes_by_subtype, patho_names
+    )
 
     # Extract edges from pathophysiology
     for patho in record.get("pathophysiology") or []:
@@ -2097,9 +2325,10 @@ def iter_edges_with_evidence(record: dict[str, Any]) -> Iterator[EdgeWithEvidenc
 
     # Extract gene association edges
     for gene in record.get("genetic") or []:
-        edge = gene_to_edge(_edge_disease_id(gene, disease_id, subtypes), gene)
-        if edge:
-            yield EdgeWithEvidence(edge, gene.get("evidence"), "genetic")
+        for target_id, scoped in _edge_subjects(gene, disease_id, subtypes):
+            edge = gene_to_edge(target_id, scoped)
+            if edge:
+                yield EdgeWithEvidence(edge, gene.get("evidence"), "genetic")
 
     # Extract environmental exposure edges
     for environmental in record.get("environmental") or []:
@@ -2121,15 +2350,17 @@ def iter_edges_with_evidence(record: dict[str, Any]) -> Iterator[EdgeWithEvidenc
 
     # Extract histopathology edges
     for finding in record.get("histopathology") or []:
-        edge = histopathology_to_edge(_edge_disease_id(finding, disease_id, subtypes), finding)
-        if edge:
-            yield EdgeWithEvidence(edge, finding.get("evidence"), "histopathology")
+        for target_id, scoped in _edge_subjects(finding, disease_id, subtypes):
+            edge = histopathology_to_edge(target_id, scoped)
+            if edge:
+                yield EdgeWithEvidence(edge, finding.get("evidence"), "histopathology")
 
     # Extract biochemical/biomarker edges
     for biochemical in record.get("biochemical") or []:
-        edge = biomarker_to_edge(_edge_disease_id(biochemical, disease_id, subtypes), biochemical)
-        if edge:
-            yield EdgeWithEvidence(edge, biochemical.get("evidence"), "biochemical")
+        for target_id, scoped in _edge_subjects(biochemical, disease_id, subtypes):
+            edge = biomarker_to_edge(target_id, scoped)
+            if edge:
+                yield EdgeWithEvidence(edge, biochemical.get("evidence"), "biochemical")
 
     # Extract differential diagnosis edges (#2100)
     for differential in record.get("differential_diagnoses") or []:

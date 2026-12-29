@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse mechanisms - dismech</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+    /* Reader-facing AI-curation / not-medical-advice disclaimer.
+       Mirrors src/dismech/templates/_disclaimer.css.j2 — keep the two in step.
+       Palette variables carry literal fallbacks so the bar renders correctly
+       on pages that do not define the DisMech palette. */
+    /* Flex rather than an absolutely positioned button: the dismiss control stays
+       in flow, so it can never overlap the text however the bar wraps. */
+    .dismech-disclaimer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      box-sizing: border-box;
+      margin: 0;
+      padding: 10px 16px;
+      background: var(--gray-100, #f3f4f6);
+      color: var(--gray-700, #374151);
+      border-bottom: 1px solid var(--gray-300, #d1d5db);
+      font-family: inherit;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      text-align: center;
+    }
+    /* `display: flex` above outranks the UA rule for the `hidden` attribute. */
+    .dismech-disclaimer[hidden] { display: none; }
+    .dismech-disclaimer p {
+      flex: 1 1 auto; min-width: 0; max-width: var(--max-width, 960px); margin: 0 auto;
+    }
+    .dismech-disclaimer strong { color: var(--gray-900, #111827); }
+    .dismech-disclaimer a { color: var(--primary, #00838f); text-decoration: underline; }
+    /* Hidden until the script confirms it can act on a click, so a reader without
+       JavaScript is never shown a dead control. */
+    .dismech-disclaimer-dismiss { display: none; }
+    /* margin-right clears the Hypothes.is sidebar toolbar, which covers the
+       rightmost ~33px of the pages that embed the annotation client and swallows
+       clicks there. Applied everywhere for consistency; elsewhere it is whitespace. */
+    .dismech-disclaimer.is-dismissible .dismech-disclaimer-dismiss {
+      display: flex; flex: 0 0 auto; margin-right: 28px;
+      align-items: center; justify-content: center;
+      width: 28px; height: 28px; padding: 0; border: 0; border-radius: 4px;
+      background: none; color: inherit; font: inherit; font-size: 1.15rem;
+      line-height: 1; cursor: pointer;
+    }
+    .dismech-disclaimer-dismiss:hover { background: var(--gray-300, #d1d5db); }
+    .dismech-disclaimer-dismiss:focus-visible {
+      outline: 2px solid var(--primary, #00838f); outline-offset: 2px;
+    }
+    /* The button's footprint sits only on the right, so the centred text lands about
+       half that left of true centre. Mirroring it fixes that but costs the same width
+       again, so it applies only where there is room to spare. */
+    @media (min-width: 900px) {
+      .dismech-disclaimer.is-dismissible::before {
+        content: ""; flex: 0 0 auto; width: 28px; margin-left: 28px;
+      }
+    }
+
+        :root {
+            --teal: #00838f;
+            --teal-mid: #008c99;
+            --teal-light: #a6ecf2;
+            --teal-50: #e8f6f8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --font: 'Lora', Georgia, 'Times New Roman', serif;
+            /* Legacy / JS-used aliases */
+            --primary-color: var(--teal);
+            --primary-hover: #006e79;
+            --bg-color: var(--gray-50);
+            --card-bg: #ffffff;
+            --border-color: var(--gray-200);
+            --text-primary: var(--gray-800);
+            --text-secondary: var(--gray-600);
+            --tag-bg: var(--gray-100);
+            --tag-text: var(--gray-700);
+            --banner-bg: #fef3c7;
+            --banner-border: #f59e0b;
+            --banner-text: #92400e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font);
+            background-color: #fff;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .notice-banner {
+            background: var(--banner-bg);
+            color: var(--banner-text);
+            border-bottom: 1px solid var(--banner-border);
+            padding: 12px 16px;
+            text-align: center;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        /* Sticky nav */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: var(--teal-50);
+            border: 1px solid var(--gray-200);
+            padding: 2rem 1.5rem 1.5rem;
+            margin-bottom: 20px;
+            border-radius: 12px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            color: var(--teal);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        header p {
+            color: var(--gray-700);
+            font-size: 1rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .header-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: 1px solid var(--teal-light);
+            background: rgba(0, 131, 143, 0.08);
+            color: var(--teal);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .header-action:hover {
+            background: var(--teal-light);
+            border-color: var(--teal-mid);
+        }
+
+        .search-container {
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 20px;
+            font-size: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            /* minmax(0, 1fr), not 1fr: a 1fr track cannot shrink below its
+               content's min-content width, so one long nowrap facet label
+               widened the whole page past the screen. */
+            .main-content {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .sidebar {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            height: fit-content;
+            position: sticky;
+            top: 80px;
+            max-height: calc(100vh - 100px);
+            overflow-y: auto;
+        }
+
+        /* Below 900px the facets stack above the results, so they collapse behind a
+           toggle instead of staying sticky: a sticky panel capped at the viewport
+           height pinned itself over the results and the search box with no way to
+           close it. */
+        .facets-toggle {
+            display: none;
+            width: 100%;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            font: inherit;
+            font-weight: 600;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .facets-toggle::after {
+            content: "\25BE";
+            transition: transform 0.2s;
+        }
+
+        .facets-toggle[aria-expanded="true"]::after {
+            transform: rotate(180deg);
+        }
+
+        @media (max-width: 900px) {
+            .facets-toggle {
+                display: flex;
+            }
+
+            .sidebar {
+                position: static;
+                max-height: none;
+            }
+
+            .sidebar:not(.is-open) {
+                display: none;
+            }
+
+            /* Entry names, module slugs and source links are long unbroken tokens. */
+            .disorder-header,
+            .disorder-stats {
+                flex-wrap: wrap;
+                gap: 4px 12px;
+            }
+
+            .disorder-title,
+            .disorder-category,
+            .tag {
+                min-width: 0;
+                overflow-wrap: anywhere;
+            }
+        }
+
+        .facet-group {
+            margin-bottom: 20px;
+        }
+
+        .facet-group h3 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .facet-item {
+            display: flex;
+            align-items: center;
+            padding: 6px 0;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .facet-item:hover {
+            color: var(--primary-color);
+        }
+
+        .facet-item input {
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+
+        .facet-item span:first-of-type {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .facet-item .count {
+            margin-left: 8px;
+            background: var(--bg-color);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .results-count {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .clear-filters {
+            background: none;
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .clear-filters:hover {
+            background: var(--bg-color);
+            color: var(--text-primary);
+        }
+
+        .results-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .sort-control {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .sort-select {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            background: white;
+        }
+
+        .sort-select:focus {
+            outline: 2px solid var(--teal-light);
+            outline-offset: 1px;
+            border-color: var(--primary-color);
+        }
+
+        .results-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .no-results h3 {
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .facet-show-more {
+            background: none;
+            border: 0;
+            padding: 0;
+            font: inherit;
+            color: var(--primary-color);
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .facet-show-more:hover {
+            text-decoration: underline;
+        }
+
+        mark {
+            background: #fef08a;
+            color: inherit;
+            padding: 0 1px;
+            border-radius: 2px;
+        }
+
+        /* ---- mechanism browser ---- */
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+
+        header .header-stats {
+            margin-top: 12px;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        header .header-stats strong {
+            color: var(--gray-800);
+        }
+
+        .coverage-note {
+            margin-top: 10px;
+            padding: 10px 14px;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-left: 4px solid var(--teal);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: var(--gray-700);
+        }
+
+        .focus-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            background: var(--teal-50);
+            border: 1px solid var(--teal-light);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .text-button {
+            background: none;
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font: inherit;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            background: #fff;
+        }
+
+        .text-button:hover {
+            background: var(--bg-color);
+            color: var(--text-primary);
+        }
+
+        .text-button:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+
+        .mech-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px 20px;
+            min-width: 0;
+        }
+
+        .mech-head {
+            display: flex;
+            align-items: baseline;
+            gap: 6px 10px;
+            flex-wrap: wrap;
+        }
+
+        .mech-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .mech-id {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.78rem;
+            overflow-wrap: anywhere;
+        }
+
+        .mech-card a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .mech-card a:hover {
+            text-decoration: underline;
+        }
+
+        .kind {
+            display: inline-block;
+            padding: 1px 9px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+            border: 1px solid transparent;
+            position: relative;
+            top: -1px;
+        }
+
+        .kind-module { background: var(--teal); color: #fff; }
+        .kind-module_node { background: var(--teal-50); color: #00626b; border-color: var(--teal-light); }
+        .kind-disease_node { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
+
+        .mech-sub {
+            margin-top: 2px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .mech-desc {
+            margin-top: 8px;
+            font-size: 0.92rem;
+            color: var(--gray-700);
+        }
+
+        .mech-row {
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            max-width: 100%;
+            padding: 2px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--gray-300);
+            background: #fff;
+            font: inherit;
+            font-size: 0.82rem;
+            color: var(--gray-700);
+            overflow-wrap: anywhere;
+            text-align: left;
+        }
+
+        button.chip {
+            cursor: pointer;
+            color: var(--primary-color);
+            border-color: var(--teal-light);
+        }
+
+        button.chip:hover {
+            background: var(--teal-50);
+        }
+
+        .chip .n {
+            color: var(--gray-500);
+            font-size: 0.75rem;
+        }
+
+        .mech-why {
+            margin-top: 8px;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        .mech-foot {
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 16px;
+        }
+
+        .mech-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--teal-light);
+            background: var(--teal-50);
+            color: #00626b;
+            font: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .mech-toggle::before {
+            content: "\25B8";
+            transition: transform 0.15s;
+        }
+
+        .mech-toggle[aria-expanded="true"]::before {
+            transform: rotate(90deg);
+        }
+
+        .mech-toggle:hover {
+            background: var(--teal-light);
+        }
+
+        .model-group {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+            margin: 10px 0 6px;
+        }
+
+        .model-group:first-child { margin-top: 0; }
+
+        .model-group .n { font-weight: 400; }
+
+        .mech-none {
+            font-size: 0.88rem;
+            color: var(--gray-500);
+            font-style: italic;
+        }
+
+
+        .mech-instances {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .instances-tools {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 12px;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .instances-filter {
+            flex: 1 1 220px;
+            max-width: 360px;
+            padding: 6px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font: inherit;
+            font-size: 0.88rem;
+        }
+
+        .instances-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .instances-list li {
+            font-size: 0.9rem;
+            overflow-wrap: anywhere;
+        }
+
+        .instances-list .disease {
+            font-weight: 600;
+        }
+
+        .instances-list .node-sep {
+            color: var(--gray-500);
+        }
+
+        .instances-list .via {
+            color: var(--gray-500);
+            font-size: 0.8rem;
+        }
+
+        .pager {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .index-status {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+        }
+    </style>
+</head>
+<body>
+<!-- Reader-facing disclaimer. Mirrors src/dismech/templates/_disclaimer.html.j2 —
+     keep the wording here, in that partial, and in docs/disclaimer.md in step.
+     Deliberately not dismissible; see docs/explanation/design-decisions.md (§11).
+     The disclaimer URL is deliberately absolute — the canonical text is published
+     by a separate MkDocs build under /elements/, so no relative path is correct
+     from every page. Please do not "fix" it into a relative link. -->
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+  <p>
+    <strong>AI-curated research resource &mdash; not medical advice.</strong>
+    DisMech content is generated and maintained by AI curation agents under human
+    review, from publicly accessible literature and curated biomedical knowledge
+    resources. Nothing here is intended to inform medical diagnosis or treatment.
+    <a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+  </p>
+  <button type="button" class="dismech-disclaimer-dismiss"
+          aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+    <span aria-hidden="true">&times;</span>
+  </button>
+</aside>
+<!-- Runs synchronously, immediately after the bar, so an already-dismissed bar is
+     hidden before first paint rather than flashing and disappearing. Dismissal is
+     kept for the browsing session in sessionStorage; see design-decisions.md §11. -->
+<script>
+  (function () {
+    var KEY = 'dismech-disclaimer-dismissed';
+    var bar = document.querySelector('.dismech-disclaimer');
+    if (!bar) { return; }
+    // sessionStorage access itself throws when storage is blocked (Safari
+    // private browsing, cookies-disabled), so every use is guarded.
+    var store = null;
+    try { store = window.sessionStorage; } catch (err) { store = null; }
+    try {
+      if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+    } catch (err) { /* unreadable storage: show the bar */ }
+    var button = bar.querySelector('.dismech-disclaimer-dismiss');
+    if (!button) { return; }
+    bar.classList.add('is-dismissible');
+    button.addEventListener('click', function () {
+      bar.hidden = true;
+      try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+      // Focus would otherwise fall back to <body>, losing a keyboard reader's
+      // place. preventScroll keeps the viewport where it was.
+      var next = document.querySelector('main, h1');
+      if (next) {
+        if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+        try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+      }
+    });
+  })();
+</script>
+    <!-- site-nav:start -->
+    <style>
+        nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+            position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+        .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+            align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+        .dm-nav a { text-decoration: none; }
+        .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+        .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+        .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+        .dm-nav-links > li { position: relative; }
+        .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+        .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+        .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+        .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+        .dm-nav-menu > summary { list-style: none; user-select: none; }
+        .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+        .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+            border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+        .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+        .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+            padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+            border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+        .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+        .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+        .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+        .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+        .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+        .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+        .dm-nav-gh svg { width: 18px; height: 18px; }
+        @media (max-width: 640px) {
+            nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+            .dm-nav-links { gap: 0.25rem 0.75rem; }
+            .dm-nav-menu > summary::after { margin-left: 0.25em; }
+            /* Hang the open panel from the whole header (sticky, so it is the
+               containing block) rather than from its button, so it never covers
+               the links and always has the full width to use. */
+            .dm-nav-links > li { position: static; }
+            .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+        }
+    </style>
+    <nav class="dm-nav" aria-label="Site">
+        <div class="dm-nav-inner">
+            <a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+            <ul class="dm-nav-links">
+                <li><a href="../../app/index.html">Browse</a></li>
+                <li>
+                    <details class="dm-nav-menu">
+                        <summary>Disorders</summary>
+                        <ul class="dm-nav-panel">
+                            <li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+                            <li><a href="../../pages/classifications/index.html">Classifications</a></li>
+                            <li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+                        </ul>
+                    </details>
+                </li>
+                <li>
+                    <details class="dm-nav-menu active">
+                        <summary>Mechanisms</summary>
+                        <ul class="dm-nav-panel">
+                            <li><a href="../../app/mechanisms/index.html" aria-label="Browse mechanisms" class="active" aria-current="true">Browse</a></li>
+                            <li><a href="../../pages/modules/index.html">Modules</a></li>
+                            <li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+                            <li><a href="../../pages/genes/index.html">Genes</a></li>
+                            <li><a href="../../pages/models/index.html">Runnable models</a></li>
+                            <li><a href="../../app/models/index.html">Computational models</a></li>
+                        </ul>
+                    </details>
+                </li>
+                <li>
+                    <details class="dm-nav-menu">
+                        <summary>Research</summary>
+                        <ul class="dm-nav-panel">
+                            <li><a href="../../pages/research/index.html">Research reports</a></li>
+                            <li><a href="../../app/discussions/index.html">Discussions</a></li>
+                            <li><a href="../../pages/projects/index.html">Projects</a></li>
+                        </ul>
+                    </details>
+                </li>
+                <li>
+                    <details class="dm-nav-menu">
+                        <summary>Data</summary>
+                        <ul class="dm-nav-panel">
+                            <li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+                            <li><a href="../../downloads/index.html">Downloads</a></li>
+                        </ul>
+                    </details>
+                </li>
+                <li>
+                    <details class="dm-nav-menu">
+                        <summary>Docs</summary>
+                        <ul class="dm-nav-panel">
+                            <li><a href="../../details/index.html">Documentation</a></li>
+                            <li><a href="../../contributing/index.html">How to contribute</a></li>
+                            <li><a href="../../elements/index.html">Schema</a></li>
+                        </ul>
+                    </details>
+                </li>
+                <li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+            </ul>
+        </div>
+    </nav>
+    <script>
+        (function () {
+            var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+            function closeAll(except) {
+                for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+            }
+            for (var i = 0; i < menus.length; i++) {
+                menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+            }
+            document.addEventListener('click', function (event) {
+                if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+            });
+            document.addEventListener('keydown', function (event) {
+                if (event.key !== 'Escape') { return; }
+                var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+                if (open) { open.open = false; open.querySelector('summary').focus(); }
+            });
+        })();
+    </script>
+    <!-- site-nav:end -->
+    <div class="notice-banner" role="button" tabindex="0">This resource is in its pre-alpha development stage. Content is actively being curated and may be incomplete or subject to change.</div>
+    <div class="container">
+        <header>
+            <h1>Browse mechanisms</h1>
+            <p>Search the mechanisms recorded in DisMech. A result is a <strong>module</strong> (a mechanism shared across diseases), a <strong>module node</strong> (one step of a module, with the diseases whose own nodes curators have linked to it), or a <strong>disease node</strong> (one pathophysiology node of one disease).</p>
+            <div class="header-stats" id="headerStats"></div>
+            <div class="coverage-note" id="coverageNote" hidden></div>
+            <div class="header-actions">
+                <a class="header-action" href="../../pages/modules/index.html">Modules index</a>
+                <a class="header-action" href="../index.html">Browse disorders</a>
+                <a class="header-action" href="https://monarch-initiative.github.io/dismech-ont-scores/">Concept Explorer</a>
+            </div>
+        </header>
+
+        <div class="search-container">
+            <label class="visually-hidden" for="searchInput">Search mechanisms</label>
+            <input type="search" class="search-input" id="searchInput" autocomplete="off" placeholder="Search modules, module nodes and disease pathophysiology nodes...">
+        </div>
+
+        <div class="main-content">
+            <button type="button" class="facets-toggle" id="facetsToggle" aria-controls="facetsSidebar" aria-expanded="false">Filters</button>
+            <aside class="sidebar" id="facetsSidebar" aria-label="Filters">
+                <div class="loading">Loading filters...</div>
+            </aside>
+
+            <main id="resultsContainer">
+                <div class="loading">Loading mechanisms...</div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/minisearch@7.1.1/dist/umd/index.min.js"></script>
+    <script src="../browse_pagination.js"></script>
+    <script src="mechanism_index.js"></script>
+    <script src="data.js"></script>
+    <script>
+    (function () {
+        'use strict';
+
+        // Keep in step with the disorder browser (app/index.html).
+        const SEARCH_TOKEN_SPLIT = /[\s\-_/,;:()'’]+/;
+        const SITE_ROOT = '../../';
+        const PAGE_SIZE = 25;
+        const FACET_LIMIT = 8;
+        const DISEASES_SHOWN = 40;
+
+        const M = window.MechanismIndex;
+        const Paging = window.BrowsePagination;
+        const results = document.getElementById('resultsContainer');
+        const sidebar = document.getElementById('facetsSidebar');
+        const searchInput = document.getElementById('searchInput');
+
+        if (!window.mechanismData) {
+            sidebar.innerHTML = '';
+            results.innerHTML = '<div class="no-results"><h3>The mechanism index has not been built</h3>' +
+                '<p>The index is written by the page build of the site. To build it locally, run <code>just gen-mechanisms-data</code> and reload.</p></div>';
+            return;
+        }
+
+        const ctx = M.prepare(window.mechanismData);
+        const data = ctx.data;
+
+        const state = {
+            query: '',
+            sortChoice: '',          // '' = automatic
+            page: 1,
+            facets: {},              // field -> Set of checked values
+            facetsExpanded: new Set(),
+            expanded: new Set(),     // record ids whose disease list is open
+            expandedNodes: new Set(), // module ids whose node list is open
+            expandedModels: new Set(), // record ids whose model list is open
+            listFilter: new Map(),   // record id -> text typed into its filter
+            listAll: new Set(),      // record ids showing every disease
+            focusId: '',             // a single mechanism, by id
+        };
+        let miniSearch = null;
+        let indexReady = false;
+
+        // ---- helpers --------------------------------------------------
+
+        function esc(text) {
+            return String(text == null ? '' : text)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function fmt(n) { return Number(n).toLocaleString('en-US'); }
+
+        function plural(n, one, many) { return `${fmt(n)} ${n === 1 ? one : many}`; }
+
+        function queryWords() {
+            return state.query.toLowerCase().split(SEARCH_TOKEN_SPLIT).filter((t) => t.length > 1);
+        }
+
+        function highlight(text) {
+            const words = queryWords();
+            const escaped = esc(text);
+            if (!words.length) return escaped;
+            const pattern = words.map((w) => esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+            return escaped.replace(new RegExp(`(${pattern})`, 'gi'), '<mark>$1</mark>');
+        }
+
+        function modulePageUrl(stem, nodeName) {
+            const base = `${SITE_ROOT}pages/modules/${encodeURIComponent(stem)}.html`;
+            return nodeName ? `${base}#module-pathophysiology-${M.anchorSlug(nodeName)}` : base;
+        }
+
+        function diseasePageUrl(slug, anchor) {
+            const base = `${SITE_ROOT}pages/disorders/${encodeURIComponent(slug)}.html`;
+            return anchor ? `${base}#pathophysiology-${anchor}` : base;
+        }
+
+        function effectiveSort() {
+            if (state.sortChoice) return state.sortChoice;
+            return state.query.trim() ? 'relevance' : 'curated';
+        }
+
+        // ---- search ---------------------------------------------------
+
+        async function buildIndex() {
+            const index = new MiniSearch({
+                fields: M.SEARCH_FIELDS,
+                idField: '_id',
+                tokenize: (text) => text.toLowerCase().split(SEARCH_TOKEN_SPLIT).filter((t) => t.length > 1),
+                searchOptions: {
+                    boost: M.SEARCH_BOOSTS,
+                    prefix: true,
+                    // No fuzzy matching on tokens with digits: IL-6 and
+                    // IL-8 are one character apart and unrelated.
+                    fuzzy: (term) => (/\d/.test(term) ? false : 0.2),
+                    combineWith: 'AND',
+                    weights: { fuzzy: 0.45, prefix: 0.75 },
+                },
+            });
+            // In short slices, so the page keeps answering while it builds.
+            await Paging.addInSlices(ctx.records, (record) => index.add(M.toDocument(record, data)));
+            miniSearch = index;
+            indexReady = true;
+            render();
+        }
+
+        // Before the index is ready, match on a mechanism's own name and id.
+        function quickMatches(queryLower) {
+            const words = queryLower.split(SEARCH_TOKEN_SPLIT).filter((t) => t.length > 1);
+            return ctx.records.filter((record) => {
+                const hay = `${record.label} ${record.module_name || ''}`.toLowerCase();
+                return words.length > 0 && words.every((word) => hay.includes(word));
+            }).map((record) => {
+                record._score = M.documentBoost(record, queryLower);
+                record._match = null;
+                return record;
+            });
+        }
+
+        function matched() {
+            if (state.focusId) {
+                const record = ctx.byId.get(state.focusId);
+                return record ? [record] : [];
+            }
+            const query = state.query.trim();
+            if (!query) return ctx.records;
+            const queryLower = query.toLowerCase();
+            if (!miniSearch) return quickMatches(queryLower);
+            return miniSearch.search(query, {
+                boostDocument: (id) => M.documentBoost(ctx.records[id], queryLower),
+            }).map((hit) => {
+                const record = ctx.records[hit.id];
+                record._score = hit.score;
+                record._match = hit.match;
+                return record;
+            });
+        }
+
+        // ---- URL state ------------------------------------------------
+
+        function readUrl() {
+            const params = new URLSearchParams(window.location.search);
+            state.query = params.get('q') || '';
+            state.focusId = params.get('id') || '';
+            state.sortChoice = params.get('sort') || '';
+            state.page = parseInt(params.get('page'), 10) || 1;
+            state.facets = {};
+            M.FACETS.forEach(({ field }) => {
+                const values = params.getAll(`f.${field}`);
+                if (values.length) state.facets[field] = new Set(values);
+            });
+            searchInput.value = state.query;
+            if (state.focusId) state.expanded.add(state.focusId);
+        }
+
+        function writeUrl(push) {
+            const params = new URLSearchParams();
+            if (state.focusId) {
+                params.set('id', state.focusId);
+            } else {
+                if (state.query.trim()) params.set('q', state.query.trim());
+                if (state.sortChoice) params.set('sort', state.sortChoice);
+                if (state.page > 1) params.set('page', String(state.page));
+                Object.entries(state.facets).forEach(([field, values]) => {
+                    values.forEach((value) => params.append(`f.${field}`, value));
+                });
+            }
+            const query = params.toString();
+            const url = window.location.pathname + (query ? `?${query}` : '');
+            try {
+                if (push) window.history.pushState(null, '', url);
+                else window.history.replaceState(null, '', url);
+            } catch (err) { /* file:// in some browsers: the page still works */ }
+        }
+
+        // ---- rendering ------------------------------------------------
+
+        function renderHeader() {
+            const m = data.metrics;
+            document.getElementById('headerStats').innerHTML =
+                `<strong>${fmt(m.by_kind.module)}</strong> modules with <strong>${fmt(m.by_kind.module_node)}</strong> nodes &middot; ` +
+                `<strong>${fmt(m.by_kind.disease_node)}</strong> disease nodes in <strong>${fmt(m.diseases_indexed)}</strong> diseases`;
+            if (m.nodes_total) {
+                const share = Math.round(100 * m.nodes_with_module_node / m.nodes_total);
+                const note = document.getElementById('coverageNote');
+                note.innerHTML =
+                    `<strong>Most disease nodes are not linked to a module yet.</strong> ${fmt(m.nodes_with_module_node)} of ${fmt(m.nodes_total)} (${share}%) are. ` +
+                    'A disease missing from a module\'s list may have the mechanism under a node nobody has linked, so search for the node by name as well.';
+                note.hidden = false;
+            }
+        }
+
+        function renderFacets(counts) {
+            let html = '';
+            const anyActive = Object.values(state.facets).some((set) => set && set.size);
+            if (anyActive) {
+                html += '<p style="margin-bottom:14px"><button type="button" class="text-button" data-action="clear-facets">Clear filters</button></p>';
+            }
+            M.FACETS.forEach((facet) => {
+                const entries = M.facetEntries(facet, counts[facet.field]);
+                const active = state.facets[facet.field] || new Set();
+                if (!entries.length && !active.size) return;
+                const open = state.facetsExpanded.has(facet.field);
+                const view = Paging.facetWindow(entries, { shown: open ? entries.length : FACET_LIMIT, active });
+                html += `<div class="facet-group"><h3>${esc(facet.label)}</h3>`;
+                view.visible.forEach(([value, count]) => {
+                    html += `<label class="facet-item">
+                        <input type="checkbox" data-field="${esc(facet.field)}" data-value="${esc(value)}" ${active.has(value) ? 'checked' : ''}>
+                        <span title="${esc(value)}">${esc(value)}</span>
+                        <span class="count">${fmt(count)}</span>
+                    </label>`;
+                });
+                if (entries.length > FACET_LIMIT) {
+                    html += `<button type="button" class="facet-show-more" data-action="facet-more" data-field="${esc(facet.field)}">${open ? 'Show fewer' : `Show ${fmt(view.remaining)} more`}</button>`;
+                }
+                html += '</div>';
+            });
+            sidebar.innerHTML = html;
+        }
+
+        function renderInstances(record) {
+            const groups = M.groupInstances(record, data);
+            const needle = (state.listFilter.get(record.id) || '').trim().toLowerCase();
+            const visible = needle
+                ? groups.filter((group) => group.name.toLowerCase().includes(needle) ||
+                    group.nodes.some((node) => node.name.toLowerCase().includes(needle)))
+                : groups;
+            const showAll = state.listAll.has(record.id) || needle;
+            const shown = showAll ? visible : visible.slice(0, DISEASES_SHOWN);
+
+            let html = '<div class="mech-instances">';
+            html += '<div class="instances-tools">';
+            if (groups.length > 12) {
+                html += `<input type="search" class="instances-filter" data-action="filter-list" data-id="${esc(record.id)}"
+                    placeholder="Filter these diseases and nodes" aria-label="Filter the diseases under ${esc(record.label)}" value="${esc(state.listFilter.get(record.id) || '')}">`;
+            }
+            if (needle) html += `<span>${plural(visible.length, 'disease matches', 'diseases match')}.</span>`;
+            html += '</div>';
+
+            if (!shown.length) {
+                html += '<p class="mech-none">No disease matches.</p>';
+            } else {
+                html += '<ul class="instances-list">';
+                shown.forEach((group) => {
+                    const nodes = group.nodes.map((node) => {
+                        let part = `<a href="${diseasePageUrl(group.slug, node.anchor)}">${esc(node.name)}</a>`;
+                        if (node.via) part += ` <span class="via">as ${esc(node.via)}</span>`;
+                        return part;
+                    }).join('<span class="node-sep"> ; </span>');
+                    html += `<li><a class="disease" href="${diseasePageUrl(group.slug)}">${esc(group.name)}</a><span class="node-sep"> &mdash; </span>${nodes}</li>`;
+                });
+                html += '</ul>';
+            }
+            if (!showAll && visible.length > shown.length) {
+                html += `<p style="margin-top:10px"><button type="button" class="text-button" data-action="list-all" data-id="${esc(record.id)}">Show all ${fmt(visible.length)} diseases</button></p>`;
+            }
+            return html + '</div>';
+        }
+
+        function whyMatched(record) {
+            if (!state.query.trim() || !record._match || record.kind === 'disease_node') return '';
+            const fields = new Set();
+            Object.values(record._match).forEach((list) => list.forEach((field) => fields.add(field)));
+            if (fields.has('label') || fields.has('module_name') || !fields.has('node_names')) return '';
+            const names = M.matchingNodeNames(record, data, queryWords(), 3);
+            if (!names.length) return '';
+            return `<div class="mech-why">Matched the names of disease nodes filed here: ${names.map(highlight).join('; ')}</div>`;
+        }
+
+        const MODELS_SHOWN = 20;
+
+        function modelsToggle(record) {
+            if (!record.modelCount) return '';
+            return `<button type="button" class="mech-toggle" data-action="toggle-models" data-id="${esc(record.id)}" aria-expanded="${state.expandedModels.has(record.id)}">
+                ${plural(record.modelCount, 'model', 'models')}</button>`;
+        }
+
+        function modelPageUrl(model) {
+            const base = model.inModule
+                ? `${SITE_ROOT}pages/modules/${encodeURIComponent(model.slug)}.html`
+                : `${SITE_ROOT}pages/disorders/${encodeURIComponent(model.slug)}.html`;
+            return `${base}#${model.anchor}`;
+        }
+
+        // The models under a result: animal, then in vitro, then computational.
+        function renderModels(record) {
+            if (!state.expandedModels.has(record.id) || !record.modelCount) return '';
+            let html = '<div class="mech-instances">';
+            M.groupModels(record, data).forEach((group) => {
+                const key = `${record.id}|${group.key}`;
+                const shown = state.listAll.has(key) ? group.models : group.models.slice(0, MODELS_SHOWN);
+                html += `<h3 class="model-group">${esc(group.label)} <span class="n">${fmt(group.models.length)}</span></h3><ul class="instances-list">`;
+                shown.forEach((model) => {
+                    const where = model.inModule
+                        ? 'curated on this module'
+                        : (record.kind === 'disease_node' ? '' : `in ${esc(model.where)}`);
+                    const nodes = model.nodes.map((node) => {
+                        const parts = [];
+                        if (node.relationship) parts.push(esc(node.relationship.toLowerCase()));
+                        if (node.name) parts.push(esc(node.name));
+                        if (node.via) parts.push(`<span class="via">as ${esc(node.via)}</span>`);
+                        return parts.join(' ');
+                    }).filter(Boolean).join('<span class="node-sep"> ; </span>');
+                    html += `<li><a class="disease" href="${modelPageUrl(model)}">${esc(model.name)}</a>` +
+                        (where ? ` <span class="via">${where}</span>` : '') +
+                        (nodes ? `<span class="node-sep"> &mdash; </span>${nodes}` : '') + '</li>';
+                });
+                html += '</ul>';
+                if (shown.length < group.models.length) {
+                    html += `<p style="margin:6px 0 10px"><button type="button" class="text-button" data-action="list-all" data-id="${esc(key)}">Show all ${fmt(group.models.length)} ${esc(group.label.toLowerCase())} models</button></p>`;
+                }
+            });
+            return html + '</div>';
+        }
+
+        function renderDiseaseNode(record) {
+            let html = `<article class="mech-card" data-id="${esc(record.id)}">`;
+            html += '<div class="mech-head">';
+            html += `<span class="kind kind-disease_node">${esc(record.kindLabel)}</span>`;
+            html += `<h2 class="mech-title">${highlight(record.label)}</h2>`;
+            html += `<span class="mech-id"><a href="${diseasePageUrl(record.slug, record.anchor)}">node on disease page</a></span>`;
+            html += '</div>';
+            const sub = [`in disease <a href="${diseasePageUrl(record.slug)}">${highlight(record.disease)}</a>`];
+            if (record.scalesSeen.length) sub.push(esc(record.scalesSeen[0].toLowerCase()) + ' scale');
+            html += `<div class="mech-sub">${sub.join(' &middot; ')}</div>`;
+            if (record.desc) html += `<p class="mech-desc">${highlight(record.desc)}</p>`;
+            if (record.conforms.length) {
+                html += '<div class="mech-row"><span>Conforms to:</span>';
+                record.conforms.forEach((moduleNode) => {
+                    html += `<button type="button" class="chip" data-action="goto" data-id="${esc(moduleNode.id)}">${highlight(moduleNode.label)} <span class="n">${fmt(moduleNode.diseaseCount)}</span></button>`;
+                });
+                html += '</div>';
+            } else {
+                html += '<div class="mech-row"><span class="mech-none">Not linked to a module node.</span></div>';
+            }
+            if (record.modelCount) html += `<div class="mech-foot">${modelsToggle(record)}</div>` + renderModels(record);
+            return html + '</article>';
+        }
+
+        function renderCard(record) {
+            if (record.kind === 'disease_node') return renderDiseaseNode(record);
+            const isOpen = state.expanded.has(record.id);
+            let html = `<article class="mech-card" data-id="${esc(record.id)}">`;
+            html += '<div class="mech-head">';
+            html += `<span class="kind kind-${esc(record.kind)}">${esc(record.kindLabel)}</span>`;
+            html += `<h2 class="mech-title">${highlight(record.label)}</h2>`;
+            if (record.kind === 'module') {
+                html += `<span class="mech-id"><a href="${modulePageUrl(record.module)}">module page</a></span>`;
+            } else {
+                html += `<span class="mech-id"><a href="${modulePageUrl(record.module, record.label)}">node on module page</a></span>`;
+            }
+            html += '</div>';
+
+            const sub = [];
+            if (record.kind === 'module_node') {
+                sub.push(`in module <button type="button" class="chip" data-action="goto" data-id="${esc(record.module)}">${highlight(record.module_name)}</button>`);
+            }
+            if (record.collections.length) sub.push(`collection: ${record.collections.map(esc).join(', ')}`);
+            if (record.categories.length) sub.push(record.categories.map(esc).join(', '));
+            if (record.node_class) sub.push(`node class: ${esc(M.humanize(record.node_class))}`);
+            if (sub.length) html += `<div class="mech-sub">${sub.join(' &middot; ')}</div>`;
+
+            if (record.desc) html += `<p class="mech-desc">${highlight(record.desc)}</p>`;
+
+            html += whyMatched(record);
+
+            const children = record.kind === 'module'
+                ? (record.nodes || []).map((nodeId) => ctx.byId.get(nodeId)).filter(Boolean)
+                : [];
+            const nodesOpen = state.expandedNodes.has(record.id);
+
+            html += '<div class="mech-foot">';
+            html += modelsToggle(record);
+            if (children.length) {
+                html += `<button type="button" class="mech-toggle" data-action="toggle-nodes" data-id="${esc(record.id)}" aria-expanded="${nodesOpen}">
+                    ${plural(children.length, 'module node', 'module nodes')}</button>`;
+            }
+            if (record.nodeCount) {
+                html += `<button type="button" class="mech-toggle" data-action="toggle" data-id="${esc(record.id)}" aria-expanded="${isOpen}">
+                    ${plural(record.diseaseCount, 'disease', 'diseases')} &middot; ${plural(record.nodeCount, 'disease node', 'disease nodes')}</button>`;
+            } else {
+                html += `<span class="mech-none">${record.kind === 'module' ? 'No disease node conforms to this module yet.' : 'No disease node conforms to this module node yet.'}</span>`;
+            }
+            html += '</div>';
+
+            html += renderModels(record);
+            if (nodesOpen && children.length) {
+                html += '<div class="mech-instances"><div class="mech-row"><span>Nodes of this module, in order:</span>';
+                children.forEach((child) => {
+                    html += `<button type="button" class="chip" data-action="goto" data-id="${esc(child.id)}" title="${plural(child.diseaseCount, 'disease', 'diseases')}">${esc(child.label)} <span class="n">${fmt(child.diseaseCount)}</span></button>`;
+                });
+                html += '</div></div>';
+            }
+            if (isOpen && record.nodeCount) html += renderInstances(record);
+            return html + '</article>';
+        }
+
+        function render() {
+            const list = matched();
+            const counts = M.facetCounts(list, state.facets);
+            const filtered = state.focusId ? list : list.filter((record) => M.passesFacets(record, state.facets));
+            const sortBy = effectiveSort();
+            const sorted = M.sortRecords(filtered, sortBy);
+            const slice = Paging.pageSlice(sorted.length, state.page, PAGE_SIZE);
+            state.page = slice.page;
+
+            if (state.focusId) {
+                sidebar.innerHTML = '';
+            } else {
+                renderFacets(counts);
+            }
+
+            let html = '';
+            if (state.focusId) {
+                html += `<div class="focus-bar"><span>Showing one result.</span>
+                    <button type="button" class="text-button" data-action="clear-focus">Back to all results</button></div>`;
+            } else {
+                const countText = sorted.length > PAGE_SIZE
+                    ? `${Paging.rangeLabel(slice, sorted.length)} results`
+                    : plural(sorted.length, 'result', 'results');
+                html += `<div class="results-header">
+                    <div class="results-count" aria-live="polite">${countText}${
+                        state.query.trim() && !indexReady ? ' <span class="index-status">(names only while the full index loads)</span>' : ''}</div>
+                    <div class="results-controls">
+                        <label class="sort-control">Sort
+                            <select id="sortSelect" class="sort-select">
+                                ${state.query.trim() ? `<option value="relevance" ${sortBy === 'relevance' ? 'selected' : ''}>Best match</option>` : ''}
+                                <option value="curated" ${sortBy === 'curated' ? 'selected' : ''}>Modules first</option>
+                                <option value="diseases" ${sortBy === 'diseases' ? 'selected' : ''}>Most diseases</option>
+                                <option value="name" ${sortBy === 'name' ? 'selected' : ''}>A to Z</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>`;
+            }
+
+            if (!sorted.length) {
+                html += state.focusId
+                    ? '<div class="no-results"><h3>Nothing found</h3><p>The link names something that is not in the index.</p></div>'
+                    : '<div class="no-results"><h3>Nothing found</h3><p>Try fewer words, or clear the filters.</p></div>';
+            } else {
+                html += '<div class="results-list">';
+                for (let i = slice.start; i < slice.end; i += 1) html += renderCard(sorted[i]);
+                html += '</div>';
+                if (slice.pageCount > 1) {
+                    html += `<nav class="pager" aria-label="Result pages">
+                        <button type="button" class="text-button" data-action="page" data-page="${slice.page - 1}" ${slice.page <= 1 ? 'disabled' : ''}>Previous</button>
+                        <span>Page ${fmt(slice.page)} of ${fmt(slice.pageCount)}</span>
+                        <button type="button" class="text-button" data-action="page" data-page="${slice.page + 1}" ${slice.page >= slice.pageCount ? 'disabled' : ''}>Next</button>
+                    </nav>`;
+                }
+            }
+            results.innerHTML = html;
+        }
+
+        // ---- events ---------------------------------------------------
+
+        function update({ push = false, keepPage = false, top = false } = {}) {
+            if (!keepPage) state.page = 1;
+            writeUrl(push);
+            render();
+            if (top) window.scrollTo({ top: 0 });
+        }
+
+        let debounce = null;
+        searchInput.addEventListener('input', () => {
+            clearTimeout(debounce);
+            debounce = setTimeout(() => {
+                state.query = searchInput.value;
+                state.focusId = '';
+                update();
+            }, 150);
+        });
+
+        sidebar.addEventListener('change', (event) => {
+            const box = event.target;
+            if (!box.matches('input[type="checkbox"][data-field]')) return;
+            const set = state.facets[box.dataset.field] || (state.facets[box.dataset.field] = new Set());
+            if (box.checked) set.add(box.dataset.value); else set.delete(box.dataset.value);
+            update();
+        });
+
+        sidebar.addEventListener('click', (event) => {
+            const target = event.target.closest('[data-action]');
+            if (!target) return;
+            if (target.dataset.action === 'clear-facets') {
+                state.facets = {};
+                update();
+            } else if (target.dataset.action === 'facet-more') {
+                const field = target.dataset.field;
+                if (state.facetsExpanded.has(field)) state.facetsExpanded.delete(field);
+                else state.facetsExpanded.add(field);
+                render();
+            }
+        });
+
+        results.addEventListener('click', (event) => {
+            const target = event.target.closest('[data-action]');
+            if (!target) return;
+            const id = target.dataset.id;
+            switch (target.dataset.action) {
+                case 'toggle':
+                    if (state.expanded.has(id)) state.expanded.delete(id); else state.expanded.add(id);
+                    render();
+                    break;
+                case 'toggle-models':
+                    if (state.expandedModels.has(id)) state.expandedModels.delete(id); else state.expandedModels.add(id);
+                    render();
+                    break;
+                case 'toggle-nodes':
+                    if (state.expandedNodes.has(id)) state.expandedNodes.delete(id); else state.expandedNodes.add(id);
+                    render();
+                    break;
+                case 'goto':
+                    state.focusId = id;
+                    state.expanded.add(id);
+                    update({ push: true, top: true });
+                    break;
+                case 'clear-focus':
+                    state.focusId = '';
+                    update({ push: true, top: true });
+                    break;
+                case 'list-all':
+                    state.listAll.add(id);
+                    render();
+                    break;
+                case 'page':
+                    state.page = parseInt(target.dataset.page, 10) || 1;
+                    update({ keepPage: true, top: true });
+                    break;
+                default:
+            }
+        });
+
+        results.addEventListener('change', (event) => {
+            if (event.target.id !== 'sortSelect') return;
+            state.sortChoice = event.target.value;
+            update();
+        });
+
+        // Typing in a card's filter redraws that card only, so the box keeps focus.
+        results.addEventListener('input', (event) => {
+            const box = event.target;
+            if (box.dataset.action !== 'filter-list') return;
+            const id = box.dataset.id;
+            state.listFilter.set(id, box.value);
+            const record = ctx.byId.get(id);
+            const card = box.closest('.mech-card');
+            const panel = card && card.querySelector('.mech-instances');
+            if (!record || !panel) return;
+            const caret = box.selectionStart;
+            panel.outerHTML = renderInstances(record);
+            const fresh = card.querySelector('.instances-filter');
+            if (fresh) {
+                fresh.focus();
+                try { fresh.setSelectionRange(caret, caret); } catch (err) { /* type=search in some browsers */ }
+            }
+        });
+
+        window.addEventListener('popstate', () => { readUrl(); render(); });
+
+        const facetsToggle = document.getElementById('facetsToggle');
+        facetsToggle.addEventListener('click', () => {
+            const open = sidebar.classList.toggle('is-open');
+            facetsToggle.setAttribute('aria-expanded', String(open));
+        });
+
+        readUrl();
+        renderHeader();
+        render();
+        buildIndex();
+    })();
+    </script>
+    <script>
+        (function() {
+            const banner = document.querySelector('.notice-banner');
+            if (!banner) return;
+            const dismiss = () => banner.remove();
+            banner.addEventListener('click', dismiss);
+            banner.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    dismiss();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
