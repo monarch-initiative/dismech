@@ -293,8 +293,8 @@ def test_the_whole_sweep_waits_less_than_the_job_timeout_allows(monkeypatch):
     monkeypatch.setattr(repair.time, "sleep", slept.append)
     monkeypatch.setattr(
         repair,
-        "gh",
-        lambda *_: [
+        "list_open_prs",
+        lambda *_, **__: [
             eligible("a" * 40, number=n, mergeable="UNKNOWN") for n in range(200)
         ],
     )
@@ -322,8 +322,8 @@ def test_a_spent_wait_allowance_still_examines_every_candidate(monkeypatch):
     monkeypatch.setattr(repair.time, "sleep", lambda _: None)
     monkeypatch.setattr(
         repair,
-        "gh",
-        lambda *_: [
+        "list_open_prs",
+        lambda *_, **__: [
             eligible("a" * 40, number=n, mergeable="UNKNOWN") for n in range(25)
         ],
     )
@@ -388,10 +388,17 @@ def test_cache_discovery_excludes_fork_and_unknown_heads(monkeypatch):
     del missing["isCrossRepository"]
     prs.append(missing)
 
-    def discover(*args):
-        assert args[:2] == ("pr", "list")
-        assert "isCrossRepository" in args[args.index("--json") + 1].split(",")
+    def discover(repo, base, fields, *, gh):
+        assert (repo, base) == ("owner/repo", "main")
+        assert "isCrossRepository" in fields.split(",")
+        gh(["api", "graphql"])
         return prs
+
+    environments = []
+    monkeypatch.setenv("GH_CACHE_REPAIR_TOKEN", "writer")
+    monkeypatch.setattr(
+        repair, "run_gh", lambda _args, *, env: environments.append(env)
+    )
 
     repaired = []
 
@@ -399,10 +406,12 @@ def test_cache_discovery_excludes_fork_and_unknown_heads(monkeypatch):
         repaired.append(number)
         return "WOULD REPAIR"
 
-    monkeypatch.setattr(repair, "gh", discover)
+    monkeypatch.setattr(repair, "list_open_prs", discover)
     monkeypatch.setattr(repair, "repair_one", repair_one)
     assert repair.main(["--repo", "owner/repo", "--dry-run"]) == 0
     assert repaired == [same_repo["number"]]
+    # The listing runs without the write token.
+    assert ["GH_CACHE_REPAIR_TOKEN" in env for env in environments] == [False]
 
 
 def test_discovery_env_strips_writer_and_git_overrides(monkeypatch):
@@ -418,7 +427,7 @@ def test_discovery_env_strips_writer_and_git_overrides(monkeypatch):
 
 def test_zero_limit_needs_no_token_or_network(monkeypatch):
     monkeypatch.delenv("GH_CACHE_REPAIR_TOKEN", raising=False)
-    monkeypatch.setattr(repair, "gh", lambda *_: pytest.fail("network call"))
+    monkeypatch.setattr(repair, "run_gh", lambda *_, **__: pytest.fail("network call"))
     assert repair.main(["--repo", "owner/repo", "--max-repairs", "0"]) == 0
 
 
