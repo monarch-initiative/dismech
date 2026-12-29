@@ -6,8 +6,12 @@ from collections import defaultdict, deque
 from pathlib import Path
 
 import pytest
+import yaml
 
 from dismech.render import _build_hierarchy_path, render_disorder
+
+# Frozen, cut-down entries; see tests/fixtures/kb/README.md.
+FIXTURE_DISORDERS = Path(__file__).parent / "fixtures" / "kb" / "disorders"
 
 
 def _extract_graph_data(html: str) -> dict:
@@ -73,8 +77,7 @@ def test_hierarchy_path_returns_empty_when_adapter_lookup_fails() -> None:
 
 def test_rendered_crohn_pathograph_payload_is_connected(tmp_path: Path) -> None:
     """Crohn's rendered graph payload should remain a single connected graph."""
-    repo_root = Path(__file__).resolve().parents[1]
-    disorder_path = repo_root / "kb" / "disorders" / "Crohn_Disease.yaml"
+    disorder_path = FIXTURE_DISORDERS / "Crohn_Disease.yaml"
     output_path = tmp_path / "pages" / "disorders" / "Crohn_Disease.html"
 
     render_disorder(disorder_path, output_path=output_path)
@@ -112,8 +115,7 @@ def test_rendered_crohn_pathograph_payload_includes_experimental_model_nodes(
     tmp_path: Path,
 ) -> None:
     """Crohn's page should include explicit experimental model nodes and links."""
-    repo_root = Path(__file__).resolve().parents[1]
-    disorder_path = repo_root / "kb" / "disorders" / "Crohn_Disease.yaml"
+    disorder_path = FIXTURE_DISORDERS / "Crohn_Disease.yaml"
     output_path = tmp_path / "pages" / "disorders" / "Crohn_Disease.html"
 
     render_disorder(disorder_path, output_path=output_path)
@@ -140,8 +142,7 @@ def test_rendered_stargardt_pathograph_payload_includes_treatments_and_genetics(
     tmp_path: Path,
 ) -> None:
     """Stargardt's page should surface linked treatment and genetics content."""
-    repo_root = Path(__file__).resolve().parents[1]
-    disorder_path = repo_root / "kb" / "disorders" / "Stargardt_Disease.yaml"
+    disorder_path = FIXTURE_DISORDERS / "Stargardt_Disease.yaml"
     output_path = tmp_path / "pages" / "disorders" / "Stargardt_Disease.html"
 
     render_disorder(disorder_path, output_path=output_path)
@@ -162,13 +163,7 @@ def test_rendered_stargardt_pathograph_payload_includes_treatments_and_genetics(
 
 
 def test_rendered_aip_page_shows_structured_genetic_fields(tmp_path: Path) -> None:
-    repo_root = Path(__file__).resolve().parents[1]
-    disorder_path = (
-        repo_root
-        / "kb"
-        / "disorders"
-        / "AIP-related_pituitary_adenoma_predisposition.yaml"
-    )
+    disorder_path = FIXTURE_DISORDERS / "AIP-related_pituitary_adenoma_predisposition.yaml"
     output_path = (
         tmp_path
         / "pages"
@@ -250,10 +245,7 @@ def test_rendered_pdac_pathograph_payload_includes_histopathology_metadata(
     tmp_path: Path,
 ) -> None:
     """PDAC pathograph should surface histopathology and computational model links."""
-    repo_root = Path(__file__).resolve().parents[1]
-    disorder_path = (
-        repo_root / "kb" / "disorders" / "Pancreatic_Ductal_Adenocarcinoma.yaml"
-    )
+    disorder_path = FIXTURE_DISORDERS / "Pancreatic_Ductal_Adenocarcinoma.yaml"
     output_path = (
         tmp_path / "pages" / "disorders" / "Pancreatic_Ductal_Adenocarcinoma.html"
     )
@@ -303,13 +295,7 @@ def test_rendered_mediator_complex_pathograph_payload_is_hierarchical_and_subtyp
     tmp_path: Path,
 ) -> None:
     """Mediatoropathy graph should preserve branch hierarchy and subtype metadata."""
-    repo_root = Path(__file__).resolve().parents[1]
-    disorder_path = (
-        repo_root
-        / "kb"
-        / "disorders"
-        / "Mediator_Complex_Neurodevelopmental_Disorder.yaml"
-    )
+    disorder_path = FIXTURE_DISORDERS / "Mediator_Complex_Neurodevelopmental_Disorder.yaml"
     output_path = (
         tmp_path
         / "pages"
@@ -371,587 +357,125 @@ def test_rendered_mediator_complex_pathograph_payload_is_hierarchical_and_subtyp
     assert "Subtypes:" in pathograph_js
 
 
+def _gene(symbol: str, curie: str) -> dict:
+    return {"preferred_term": symbol, "term": {"id": curie, "label": symbol}}
+
+
+def _function(label: str, curie: str) -> dict:
+    return {"preferred_term": label, "term": {"id": curie, "label": label}}
+
+
+GENE_A = _gene("COL11A1", "hgnc:2186")
+GENE_B = _gene("COL11A2", "hgnc:2187")
+MATRIX = _function("extracellular matrix structural constituent", "GO:0005201")
+ADAPTOR = _function("protein-macromolecule adaptor activity", "GO:0030674")
+
+
 @pytest.mark.parametrize(
-    ("filename", "expected_edges", "expected_nodes", "expected_functions"),
+    ("disorder", "expected_edges", "expected_nodes", "expected_functions"),
     [
-        (
-            "Wilsons_Disease.yaml",
+        pytest.param(
             {
-                ("ATP7B", "Impaired Biliary Copper Excretion"),
-                ("ATP7B", "Impaired Ceruloplasmin Loading"),
-            },
-            {"ATP7B": "genetic"},
-            {
-                "Impaired Biliary Copper Excretion": [
-                    "P-type monovalent copper transporter activity"
-                ],
-                "Impaired Ceruloplasmin Loading": [
-                    "P-type monovalent copper transporter activity",
-                    "ceruloplasmin ferroxidase activity",
+                "genetic": [{"name": "Variants", "gene_term": GENE_A}],
+                "pathophysiology": [
+                    {
+                        "name": "Lesion",
+                        "gene": GENE_A,
+                        "molecular_functions": [MATRIX],
+                        "downstream": [{"target": "Unrelated"}],
+                    },
+                    {"name": "Unrelated"},
                 ],
             },
+            {("Variants", "Lesion"), ("Lesion", "Unrelated")},
+            {"Variants": "genetic", "Lesion": "pathophysiology"},
+            {"Lesion": [MATRIX["preferred_term"]]},
+            id="record-named-differently-from-its-gene",
         ),
-        (
-            "Danon_disease.yaml",
-            {("LAMP2 mutations", "LAMP2 protein deficiency")},
-            {"LAMP2 mutations": "genetic"},
-            {"LAMP2 protein deficiency": ["protein-macromolecule adaptor activity"]},
-        ),
-        (
-            "CACNA1A_Related_Disorder.yaml",
-            {("CACNA1A", "P/Q-type Calcium Channel Dysfunction")},
-            {"CACNA1A": "genetic"},
+        pytest.param(
             {
-                "P/Q-type Calcium Channel Dysfunction": [
-                    "P/Q-type calcium channel activity"
-                ]
-            },
-        ),
-        (
-            "Niemann_Pick_Disease_Type_C.yaml",
-            {
-                ("NPC1", "NPC1/NPC2-Mediated Cholesterol Egress Failure"),
-                ("NPC2", "NPC1/NPC2-Mediated Cholesterol Egress Failure"),
-            },
-            {"NPC1": "genetic", "NPC2": "genetic"},
-            {
-                "NPC1/NPC2-Mediated Cholesterol Egress Failure": [
-                    "cholesterol transfer activity"
-                ]
-            },
-        ),
-        (
-            "Gaucher_Disease.yaml",
-            {("GBA1", "Glucocerebrosidase Deficiency")},
-            {"GBA1": "genetic"},
-            {"Glucocerebrosidase Deficiency": ["glucocerebrosidase activity"]},
-        ),
-        (
-            "Lesch-Nyhan_Syndrome.yaml",
-            {("HPRT1 mutations", "HPRT1 Enzyme Deficiency and Purine Overproduction")},
-            {"HPRT1 mutations": "genetic"},
-            {
-                "HPRT1 Enzyme Deficiency and Purine Overproduction": [
-                    "hypoxanthine phosphoribosyltransferase activity",
-                    "guanine phosphoribosyltransferase activity",
-                ]
-            },
-        ),
-        (
-            "Diastrophic_Dysplasia.yaml",
-            {
-                (
-                    "SLC26A2 Pathogenic Variants",
-                    "Sulfate Transport Defect in Cartilage",
-                )
-            },
-            {"SLC26A2 Pathogenic Variants": "genetic"},
-            {
-                "Sulfate Transport Defect in Cartilage": [
-                    "sulfate transmembrane transporter activity"
-                ]
-            },
-        ),
-        (
-            "BEST1_Bestrophinopathies.yaml",
-            {("BEST1", "BEST1 Channel Dysfunction")},
-            {"BEST1": "genetic"},
-            {
-                "BEST1 Channel Dysfunction": [
-                    "calcium-activated chloride channel activity"
-                ]
-            },
-        ),
-        (
-            "Acromesomelic_Dysplasia_Maroteaux_Type.yaml",
-            {
-                (
-                    "Biallelic NPR2 Loss-of-Function Variants",
-                    "Biallelic NPR2 Loss of Function",
-                )
-            },
-            {"Biallelic NPR2 Loss-of-Function Variants": "genetic"},
-            {
-                "Reduced CNP-Stimulated Guanylyl Cyclase Activity and cGMP": [
-                    "guanylate cyclase activity",
-                    "natriuretic peptide receptor activity",
-                ]
-            },
-        ),
-        (
-            "CLOVES_Syndrome.yaml",
-            {("PIK3CA Somatic Mutations", "Constitutive PI3K Activation")},
-            {"PIK3CA Somatic Mutations": "genetic"},
-            {
-                "Constitutive PI3K Activation": [
-                    "phosphatidylinositol 3-kinase activity"
-                ]
-            },
-        ),
-        (
-            "Fibrochondrogenesis.yaml",
-            {
-                (
-                    "COL11A1 Mutations (Fibrochondrogenesis Type 1)",
-                    "COL11A1/COL11A2 Loss-of-Function",
-                ),
-                (
-                    "COL11A2 Mutations (Fibrochondrogenesis Type 2)",
-                    "COL11A1/COL11A2 Loss-of-Function",
-                ),
-            },
-            {
-                "COL11A1 Mutations (Fibrochondrogenesis Type 1)": "genetic",
-                "COL11A2 Mutations (Fibrochondrogenesis Type 2)": "genetic",
-            },
-            {
-                "COL11A1/COL11A2 Loss-of-Function": [
-                    "extracellular matrix structural constituent"
-                ]
-            },
-        ),
-        (
-            "Atelosteogenesis_Type_II.yaml",
-            {
-                (
-                    "SLC26A2 Pathogenic Variants",
-                    "Loss of SLC26A2 Sulfate Transport in Chondrocytes",
-                )
-            },
-            {"SLC26A2 Pathogenic Variants": "genetic"},
-            {
-                "Loss of SLC26A2 Sulfate Transport in Chondrocytes": [
-                    "sulfate transmembrane transporter activity"
-                ]
-            },
-        ),
-        (
-            "Carvajal_Syndrome.yaml",
-            {
-                (
-                    "DSP Biallelic Loss-of-Function Variants",
-                    "Biallelic DSP Deficiency — Desmosome-IF Uncoupling",
-                )
-            },
-            {"DSP Biallelic Loss-of-Function Variants": "genetic"},
-            {
-                "Biallelic DSP Deficiency — Desmosome-IF Uncoupling": [
-                    "structural constituent of cytoskeleton"
-                ]
-            },
-        ),
-        (
-            "Pelizaeus_Merzbacher_Disease.yaml",
-            {
-                ("PLP1", "PLP1 Missense Mutation Causing Protein Misfolding"),
-                ("PLP1", "PLP1 Gene Duplication Causing Overexpression"),
-            },
-            {"PLP1": "genetic"},
-            {
-                "PLP1 Missense Mutation Causing Protein Misfolding": [
-                    "structural constituent of myelin sheath"
-                ],
-                "PLP1 Gene Duplication Causing Overexpression": [
-                    "structural constituent of myelin sheath"
+                "genetic": [{"name": "COL11A1", "gene_term": GENE_A}],
+                "pathophysiology": [
+                    {
+                        "name": "Lesion 1",
+                        "genes": [GENE_A],
+                        "molecular_functions": [MATRIX, ADAPTOR],
+                    },
+                    {
+                        "name": "Lesion 2",
+                        "genes": [GENE_A],
+                        "molecular_functions": [ADAPTOR],
+                    },
                 ],
             },
-        ),
-        (
-            "Campomelic_Dysplasia.yaml",
+            {("COL11A1", "Lesion 1"), ("COL11A1", "Lesion 2")},
+            {"COL11A1": "genetic"},
             {
-                (
-                    "SOX9 Pathogenic Variation",
-                    "SOX9-Mediated Chondrogenesis Disruption",
-                ),
-                ("SOX9 Pathogenic Variation", "Disrupted 46,XY Sex Determination"),
+                "Lesion 1": [MATRIX["preferred_term"], ADAPTOR["preferred_term"]],
+                "Lesion 2": [ADAPTOR["preferred_term"]],
             },
-            {"SOX9 Pathogenic Variation": "genetic"},
+            id="one-gene-two-nodes-and-multiple-functions",
+        ),
+        pytest.param(
             {
-                "SOX9-Mediated Chondrogenesis Disruption": [
-                    "DNA-binding transcription factor activity, RNA polymerase II-specific"
+                "genetic": [
+                    {"name": "COL11A1 Mutations", "gene_term": GENE_A},
+                    {"name": "COL11A2 Mutations", "gene_term": GENE_B},
                 ],
-                "Disrupted 46,XY Sex Determination": [
-                    "DNA-binding transcription factor activity, RNA polymerase II-specific"
-                ],
-            },
-        ),
-        (
-            "Cleidocranial_Dysplasia.yaml",
-            {
-                (
-                    "RUNX2 Pathogenic Variants",
-                    "RUNX2 Haploinsufficiency and Osteoblast Differentiation Failure",
-                )
-            },
-            {"RUNX2 Pathogenic Variants": "genetic"},
-            {
-                "RUNX2 Haploinsufficiency and Osteoblast Differentiation Failure": [
-                    "DNA-binding transcription factor activity, RNA polymerase II-specific"
-                ]
-            },
-        ),
-        (
-            "Achondrogenesis_Type_II.yaml",
-            {
-                (
-                    "Heterozygous Pathogenic COL2A1 Variant",
-                    "Type II Collagen Triple-Helix Destabilization",
-                )
-            },
-            {"Heterozygous Pathogenic COL2A1 Variant": "pathophysiology"},
-            {
-                "Heterozygous Pathogenic COL2A1 Variant": [
-                    "extracellular matrix structural constituent"
-                ]
-            },
-        ),
-        (
-            "Alexander_Disease.yaml",
-            {
-                (
-                    "GFAP Gain-of-Function Mutations",
-                    "Mutant GFAP Proteotoxicity",
-                ),
-                (
-                    "GFAP Gain-of-Function Mutations",
-                    "Oxidative GFAP Crosslinking",
-                ),
-            },
-            {"GFAP Gain-of-Function Mutations": "genetic"},
-            {
-                "Mutant GFAP Proteotoxicity": [
-                    "structural constituent of cytoskeleton"
-                ],
-                "Oxidative GFAP Crosslinking": [
-                    "structural constituent of cytoskeleton"
+                "pathophysiology": [
+                    {"name": "Shared Lesion", "genes": [GENE_A, GENE_B]}
                 ],
             },
+            {
+                ("COL11A1 Mutations", "Shared Lesion"),
+                ("COL11A2 Mutations", "Shared Lesion"),
+            },
+            {"COL11A1 Mutations": "genetic", "COL11A2 Mutations": "genetic"},
+            {},
+            id="two-genes-one-node",
         ),
-        (
-            "Ataxia_Telangiectasia.yaml",
-            {("ATM", "ATM kinase deficiency and defective DNA-damage signaling")},
-            {"ATM": "genetic"},
+        pytest.param(
             {
-                "ATM kinase deficiency and defective DNA-damage signaling": [
-                    "protein serine/threonine kinase activity"
-                ]
-            },
-        ),
-        (
-            "DSP_Cardiomyopathy.yaml",
-            {
-                (
-                    "DSP Heterozygous Truncating Variants",
-                    "Desmoplakin Haploinsufficiency — Desmosomal Disruption",
-                )
-            },
-            {"DSP Heterozygous Truncating Variants": "genetic"},
-            {
-                "Desmoplakin Haploinsufficiency — Desmosomal Disruption": [
-                    "structural constituent of cytoskeleton"
-                ]
-            },
-        ),
-        (
-            "Atelosteogenesis_Type_I.yaml",
-            {
-                (
-                    "Heterozygous gain-of-function FLNB pathogenic variants",
-                    "Monoallelic FLNB gain-of-function and abnormal actin binding",
-                )
-            },
-            {"Heterozygous gain-of-function FLNB pathogenic variants": "genetic"},
-            {
-                "Monoallelic FLNB gain-of-function and abnormal actin binding": [
-                    "actin filament binding"
-                ]
-            },
-        ),
-        (
-            "Atelosteogenesis_Type_III.yaml",
-            {
-                (
-                    "Heterozygous gain-of-function FLNB pathogenic variants",
-                    "Monoallelic FLNB gain-of-function cytoskeletal disorder",
-                )
-            },
-            {"Heterozygous gain-of-function FLNB pathogenic variants": "genetic"},
-            {
-                "Monoallelic FLNB gain-of-function cytoskeletal disorder": [
-                    "actin filament binding"
-                ]
-            },
-        ),
-        (
-            "FLNA_Intestinal_Pseudoobstruction.yaml",
-            {
-                (
-                    "FLNA Loss-of-Function Variants",
-                    "FLNA Long-Isoform Loss-of-Function and Cytoskeletal Disorganization",
-                )
-            },
-            {"FLNA Loss-of-Function Variants": "genetic"},
-            {
-                "FLNA Long-Isoform Loss-of-Function and Cytoskeletal Disorganization": [
-                    "actin filament binding"
-                ]
-            },
-        ),
-        (
-            "FOXE3_Anterior_Segment_Dysgenesis.yaml",
-            {("FOXE3", "Failed Lens Placode Induction and Differentiation")},
-            {"FOXE3": "genetic"},
-            {
-                "Failed Lens Placode Induction and Differentiation": [
-                    "DNA-binding transcription factor activity, RNA polymerase II-specific"
-                ]
-            },
-        ),
-        (
-            "PKP2_Cardiomyopathy.yaml",
-            {("PKP2 Loss-of-Function Variants", "Desmosomal Disruption")},
-            {"PKP2 Loss-of-Function Variants": "genetic"},
-            {"Desmosomal Disruption": ["cadherin binding"]},
-        ),
-        (
-            "PRPS1_Deficiency_Spectrum.yaml",
-            {("PRPS1 Loss-of-Function Variants", "PRS-I loss of function")},
-            {"PRPS1 Loss-of-Function Variants": "genetic"},
-            {"PRS-I loss of function": ["ribose phosphate diphosphokinase activity"]},
-        ),
-        (
-            "PRPS1_Superactivity.yaml",
-            {
-                (
-                    "PRPS1 gain-of-function and overexpression mechanisms",
-                    "PRS-I allosteric gain of function",
-                )
-            },
-            {"PRPS1 gain-of-function and overexpression mechanisms": "genetic"},
-            {
-                "PRS-I allosteric gain of function": [
-                    "ribose phosphate diphosphokinase activity"
-                ]
-            },
-        ),
-        (
-            "Periventricular_Nodular_Heterotopia.yaml",
-            {
-                (
-                    "FLNA Loss-of-Function Variants",
-                    "FLNA Loss of Function and Neuronal Migration Failure",
-                )
-            },
-            {"FLNA Loss-of-Function Variants": "genetic"},
-            {
-                "FLNA Loss of Function and Neuronal Migration Failure": [
-                    "actin filament binding"
-                ]
-            },
-        ),
-        (
-            "Metaphyseal_Chondrodysplasia_Schmid_Type.yaml",
-            {("COL10A1 Pathogenic Variants", "Collagen X Misfolding and ER Stress")},
-            {"COL10A1 Pathogenic Variants": "genetic"},
-            {
-                "Collagen X Misfolding and ER Stress": [
-                    "extracellular matrix structural constituent conferring tensile strength"
-                ]
-            },
-        ),
-        (
-            "RYR2_CPVT.yaml",
-            # PR #7227 renamed the central-effector node "RYR2 Gain-of-Function
-            # Calcium Leak" to "Diastolic Sarcoplasmic Reticulum Calcium Leak",
-            # genericizing it so the non-RYR2 CPVT lesions (CASQ2, CALM1-3,
-            # TRDN, TECRL) converge on it. Same conforms_to, same
-            # role: central_effector, same hgnc:10484 gene link and GO:0005219
-            # molecular function, so the inferred gene edge is unchanged.
-            # The trigger node "RYR2 Gain-of-Function Variant" is a separate,
-            # pre-existing node — not a rename of the effector. Assert both so
-            # the central-effector coverage this case carried before #7227 is
-            # not silently dropped.
-            {
-                ("RYR2 gain-of-function variants", "RYR2 Gain-of-Function Variant"),
-                (
-                    "RYR2 gain-of-function variants",
-                    "Diastolic Sarcoplasmic Reticulum Calcium Leak",
-                ),
-            },
-            {"RYR2 gain-of-function variants": "genetic"},
-            {
-                "RYR2 Gain-of-Function Variant": [
-                    "ryanodine-sensitive calcium-release channel activity"
-                ],
-                "Diastolic Sarcoplasmic Reticulum Calcium Leak": [
-                    "ryanodine-sensitive calcium-release channel activity"
+                "pathophysiology": [
+                    {
+                        "name": "Variant",
+                        "genes": [GENE_A],
+                        "molecular_functions": [MATRIX],
+                        "downstream": [{"target": "Destabilized Helix"}],
+                    },
+                    {"name": "Destabilized Helix"},
                 ],
             },
-        ),
-        (
-            "MYO6_Hearing_Loss.yaml",
-            {
-                (
-                    "MYO6 heterozygous variants (DFNA22)",
-                    "Stereocilia Dysfunction in Cochlear Hair Cells",
-                ),
-                (
-                    "MYO6 biallelic variants (DFNB37)",
-                    "Stereocilia Dysfunction in Cochlear Hair Cells",
-                ),
-            },
-            {
-                "MYO6 heterozygous variants (DFNA22)": "genetic",
-                "MYO6 biallelic variants (DFNB37)": "genetic",
-            },
-            {
-                "Stereocilia Dysfunction in Cochlear Hair Cells": [
-                    "minus-end directed microfilament motor activity"
-                ]
-            },
-        ),
-        (
-            "Kosaki_Overgrowth_Syndrome.yaml",
-            {("PDGFRB Gain-of-Function Mutations", "Constitutive PDGFRB Activation")},
-            {"PDGFRB Gain-of-Function Mutations": "genetic"},
-            {
-                "Constitutive PDGFRB Activation": [
-                    "platelet-derived growth factor beta-receptor activity"
-                ]
-            },
-        ),
-        (
-            "Infantile_Myofibromatosis.yaml",
-            {("PDGFRB Gain-of-Function Mutations", "Constitutive PDGFRB Signaling")},
-            {"PDGFRB Gain-of-Function Mutations": "genetic"},
-            {
-                "Constitutive PDGFRB Signaling": [
-                    "platelet-derived growth factor beta-receptor activity"
-                ]
-            },
-        ),
-        (
-            "Penttinen_Premature_Aging_Syndrome.yaml",
-            {
-                (
-                    "PDGFRB Gain-of-Function Mutations",
-                    "Constitutive PDGFRB Receptor Tyrosine Kinase Activation",
-                )
-            },
-            {"PDGFRB Gain-of-Function Mutations": "genetic"},
-            {
-                "Constitutive PDGFRB Receptor Tyrosine Kinase Activation": [
-                    "platelet-derived growth factor beta-receptor activity"
-                ]
-            },
-        ),
-        (
-            "Metatropic_Dysplasia.yaml",
-            {
-                (
-                    "TRPV4",
-                    "TRPV4 Channel Hyperactivity in Growth Plate Chondrocytes",
-                )
-            },
-            {"TRPV4": "genetic"},
-            {
-                "TRPV4 Channel Hyperactivity in Growth Plate Chondrocytes": [
-                    "calcium channel activity"
-                ]
-            },
-        ),
-        (
-            "Otopalatodigital_Spectrum_Disorders.yaml",
-            {
-                (
-                    "FLNA Gain-of-Function Variants",
-                    "FLNA Gain-of-Function and Cytoskeletal Signaling Dysregulation",
-                )
-            },
-            {"FLNA Gain-of-Function Variants": "genetic"},
-            {
-                "FLNA Gain-of-Function and Cytoskeletal Signaling Dysregulation": [
-                    "actin filament binding"
-                ]
-            },
-        ),
-        (
-            "Larsen_Syndrome.yaml",
-            {
-                (
-                    "FLNB Pathogenic Variants",
-                    "Gain-of-Function Actin-Binding Dysregulation",
-                )
-            },
-            {"FLNB Pathogenic Variants": "genetic"},
-            {
-                "Gain-of-Function Actin-Binding Dysregulation": [
-                    "actin filament binding"
-                ]
-            },
-        ),
-        (
-            "Spondyloepimetaphyseal_Dysplasia_Strudwick_Type.yaml",
-            {("COL2A1", "Collagen Triple Helix Disruption")},
-            {"COL2A1": "genetic"},
-            {
-                "Collagen Triple Helix Disruption": [
-                    "extracellular matrix structural constituent"
-                ]
-            },
-        ),
-        (
-            "Spondyloepiphyseal_Dysplasia_Congenita.yaml",
-            {("COL2A1 Mutations", "Dominant-Negative Collagen Misfolding")},
-            {"COL2A1 Mutations": "genetic"},
-            {
-                "Dominant-Negative Collagen Misfolding": [
-                    "extracellular matrix structural constituent"
-                ]
-            },
-        ),
-        (
-            "TP63_Ectodermal_Dysplasia_Spectrum.yaml",
-            {
-                (
-                    "TP63 Heterozygous Mutations",
-                    "TP63 Mutations and p63 Transcription Factor Dysfunction",
-                )
-            },
-            {"TP63 Heterozygous Mutations": "genetic"},
-            {
-                "TP63 Mutations and p63 Transcription Factor Dysfunction": [
-                    "DNA-binding transcription factor activity, RNA polymerase II-specific"
-                ]
-            },
+            {("Variant", "Destabilized Helix")},
+            {"Variant": "pathophysiology"},
+            {"Variant": [MATRIX["preferred_term"]]},
+            id="gene-on-a-mechanism-node-with-no-genetic-record",
         ),
     ],
 )
-def test_rendered_pathograph_payload_includes_expected_rare_disease_gene_edges(
+def test_rendered_pathograph_payload_infers_gene_edges(
     tmp_path: Path,
-    filename: str,
+    disorder: dict,
     expected_edges: set[tuple[str, str]],
     expected_nodes: dict[str, str],
     expected_functions: dict[str, list[str]],
 ) -> None:
-    """Selected rare-disease pathographs should surface inferred HGNC gene links."""
-    repo_root = Path(__file__).resolve().parents[1]
-    disorder_path = repo_root / "kb" / "disorders" / filename
-    output_path = tmp_path / "pages" / "disorders" / filename.replace(".yaml", ".html")
+    """A genetic record links to every mechanism node carrying its HGNC gene."""
+    disorder_path = tmp_path / "disorders" / "Example.yaml"
+    disorder_path.parent.mkdir()
+    disorder_path.write_text(yaml.safe_dump({"name": "Example", **disorder}))
+    output_path = tmp_path / "pages" / "disorders" / "Example.html"
 
     render_disorder(disorder_path, output_path=output_path)
-    html = output_path.read_text()
-    graph_data = _extract_graph_data(html)
+    graph_data = _extract_graph_data(output_path.read_text())
     node_types = {node["id"]: node["node_type"] for node in graph_data["nodes"]}
     node_meta = {node["id"]: node.get("meta", {}) for node in graph_data["nodes"]}
     edges = {(edge["source"], edge["target"]) for edge in graph_data["edges"]}
 
-    for edge in expected_edges:
-        assert edge in edges
-
-    for node_name, node_type in expected_nodes.items():
-        assert node_types[node_name] == node_type
-
+    assert expected_edges <= edges
+    # A node that does not carry the gene stays unlinked.
+    assert ("Variants", "Unrelated") not in edges
+    assert expected_nodes.items() <= node_types.items()
     for node_name, molecular_functions in expected_functions.items():
         assert node_meta[node_name]["molecular_functions"] == molecular_functions
 
