@@ -62,6 +62,32 @@ module — consider a `Grouping` (`SHARED_PHENOTYPE`) instead.
   on. Model after `cellular_senescence` (senolytic) or `renal_cystogenesis`
   (tolvaptan).
 
+## A widened node must bind every arm it admits, or name the arm it binds
+
+A trigger or central node is often deliberately widened to cover several
+unrelated lesion arms that converge on one step — assembly *and* repair,
+three biochemical patterns, three chemical entry points. When it is, the bound
+GO/CL terms must either cover every arm or the node `description` must say
+which arm they describe. A node whose prose admits three arms and whose terms
+describe one asserts something false of the other two, and the defect is
+invisible to anyone reading the description: it surfaces only as a
+`process_absent` count on conformers, which looks exactly like the benign
+generic-versus-specific divergence that `check-conformance-content` tells you
+to discount.
+
+This was the single commonest defect found in the B06 module review
+(`experiments/module_review/2026-11-28`, finding `B06-X05`) — six of eleven
+modules, every one of them with carefully argued prose and under-inclusive
+annotation. Worked fixes: `xenobiotic_oxidative_phosphorylation_blockade`
+(names the terminal-oxidase arm its molecular function describes),
+`metabolic_intoxication_decompensation` (binds all three biochemical patterns
+and says they are alternatives), `heme_biosynthesis_porphyria` (split the
+increased-flux arm onto its own node rather than binding a decrease for it).
+
+Where no term exists for an arm, record the ontology gap in `notes` instead of
+leaving it to be inferred — `complex_i_deficiency` does this for the absence of
+any GO term for respiratory-chain complex repair.
+
 ## Evidence discipline (non-negotiable)
 
 Every `snippet` must be an **exact substring** of the cited paper's cached

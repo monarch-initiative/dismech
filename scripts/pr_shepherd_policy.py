@@ -10,6 +10,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from safety_flag import SAFETY_LABEL, has_safety_label
+
 AUTOMATED_HEAD_PREFIX = "auto/"
 
 
@@ -35,6 +37,8 @@ def agent_candidate_decision(pr: dict) -> Decision:
         return Decision(False, "base branch is not main")
     if pr.get("isCrossRepository") is not False:
         return Decision(False, "head does not belong to this repository")
+    if has_safety_label(pr):
+        return Decision(False, f"labelled {SAFETY_LABEL}; needs a human")
     assignees = pr.get("assignees")
     if not isinstance(assignees, list):
         return Decision(False, "PR response omitted or malformed assignees")
@@ -147,7 +151,7 @@ def list_agent_candidates(
         raise ValueError("candidate limit must be positive")
     fields = (
         "number,baseRefName,headRefName,isDraft,state,reviewDecision,"
-        "updatedAt,baseRefOid,headRefOid,mergeable,assignees,isCrossRepository"
+        "updatedAt,baseRefOid,headRefOid,mergeable,assignees,isCrossRepository,labels"
     )
     if specific_pr is not None:
         payload = _gh_json(

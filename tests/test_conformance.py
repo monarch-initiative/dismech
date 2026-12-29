@@ -12,6 +12,7 @@ from linkml.validator import Validator
 from linkml.validator.plugins import JsonschemaValidationPlugin
 
 from dismech.conformance import iter_conforms_to, module_stem, normalize_conforms_to
+from tests import test_data
 from tests.test_data import (
     SCHEMA_PATH,
     _iter_conforms_to,
@@ -20,6 +21,13 @@ from tests.test_data import (
 
 MTORC1 = "mtorc1_hyperactivation#Constitutive mTORC1 Hyperactivation"
 NUTRIENT = "deregulated_nutrient_sensing#mTORC1 Hyperactivation"
+
+
+@pytest.fixture
+def module_nodes(monkeypatch):
+    """Resolve against these two modules, not whatever kb/modules/ holds today."""
+    nodes = {ref.split("#")[0]: {ref.split("#")[1]} for ref in (MTORC1, NUTRIENT)}
+    monkeypatch.setattr(test_data, "_module_node_names", lambda: nodes)
 
 
 @pytest.mark.parametrize(
@@ -93,7 +101,7 @@ def test_every_list_item_is_yielded_with_its_own_path():
     ]
 
 
-def test_foreign_key_check_resolves_every_list_item():
+def test_foreign_key_check_resolves_every_list_item(module_nodes):
     check_conforms_to_module_node_references("Synthetic.yaml", _disease([MTORC1, NUTRIENT]))
     with pytest.raises(AssertionError, match=r"conforms_to\[1\].*no_such_module"):
         check_conforms_to_module_node_references(
@@ -101,14 +109,14 @@ def test_foreign_key_check_resolves_every_list_item():
         )
 
 
-def test_foreign_key_check_rejects_a_reference_listed_twice():
+def test_foreign_key_check_rejects_a_reference_listed_twice(module_nodes):
     with pytest.raises(AssertionError, match="listed twice on the same node"):
         check_conforms_to_module_node_references(
             "Synthetic.yaml", _disease([MTORC1, MTORC1])
         )
 
 
-def test_the_same_reference_on_two_nodes_is_not_a_duplicate():
+def test_the_same_reference_on_two_nodes_is_not_a_duplicate(module_nodes):
     data = {
         "name": "Synthetic",
         "pathophysiology": [

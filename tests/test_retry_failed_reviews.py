@@ -1041,3 +1041,7 @@ def test_issue_workflows_carry_run_name_and_manual_dispatch():
         assert dispatch["required"] is True
     job = yaml.safe_load((ROOT / ".github/workflows/pr-shepherd.yml").read_text())
     assert job["jobs"]["retry-reviews"]["permissions"]["issues"] == "read"
+
+
+def test_safety_flagged_pr_review_is_not_retried():
+    assert "safety-flagged" in reason(pull=pr(labels=[{"name": "safety-flagged"}]))

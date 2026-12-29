@@ -46,6 +46,10 @@ This module provides two tiers of tooling:
    resolving it may mean annotating the entry, loosening the criteria, or
    dropping the member. The tooling surfaces it; the curator decides which.
 
+   Dropping it is no answer when a SUFFICIENT block also makes D a member. Then
+   the criteria contradict each other and no member list satisfies them, so
+   :func:`find_criteria_conflicts` reports D separately, listed or not.
+
    ``CONFORMS_TO_MODULE`` is deliberately matched on the module **stem** only,
    even though most criteria name a ``#Node`` anchor. Honouring the anchor as a
    verdict would flip live results, and some of those flips are criteria bugs
@@ -61,7 +65,7 @@ This module provides two tiers of tooling:
 4. **Nesting reporting** (:func:`compute_nesting_report`) — the declared
    grouping-of-grouping forest (``member_type: GROUPING`` members) next to the
    *undeclared* containments: pairs where every expanded disease member of one
-   grouping is also a member of another that does not list it as nested. A
+   grouping is also a member of another and no declared nesting connects them. A
    containment is a lead, not a ruling — two groupings can deliberately cut the
    same diseases along different axes (a shared organelle versus a shared
    malformation), and the report says so rather than gating.
@@ -203,6 +207,9 @@ def lint_criterion(node: Any, path: str = "logic") -> list[str]:
         operator = node["operator"]
         if operator not in BRANCH_OPERATORS:
             errors.append(f"{path}: unknown operator {operator!r}")
+        if node.get("negated"):
+            # Read on leaves only, so here it would be ignored.
+            errors.append(f"{path}: negated on a branch; use a NOT operator instead")
         operands = node.get("operands") or []
         if not operands:
             errors.append(f"{path}: branch node {operator!r} has no operands")
@@ -702,6 +709,9 @@ class DiseaseFacts:
     inheritance_ids: set[str] = field(default_factory=set)
     # HP id -> best (strongest) known frequency band, if any.
     phenotype_freq: dict[str, str | None] = field(default_factory=dict)
+    # HP ids with a record that gives no band (blank, or text such as "6/7"), which
+    # `phenotype_freq` does not show when another record of the same term has one.
+    unbanded_phenotypes: set[str] = field(default_factory=set)
     # Normalized nosology/classification tags this disease carries. Holds both
     # the bare value ("combined immunodeficiency") and the keyed form
     # ("iuis_category:combined immunodeficiency") so a criterion may cite
@@ -788,6 +798,13 @@ def extract_disease_facts(name: str, data: dict) -> DiseaseFacts:
     """Extract genes, GO terms, module conformance, phenotypes, classifications."""
     facts = DiseaseFacts(name=name)
     facts.classification_tags = _classification_tags(data)
+    # The only records with a frequency slot. A phenotype_term elsewhere, such as
+    # on a reference-range band, says nothing about how often the feature occurs.
+    frequency_records = {
+        id(record)
+        for section in ("phenotypes", "imaging_findings")
+        for record in data.get(section) or []
+    }
 
     for node in _walk(data):
         if not isinstance(node, dict):
@@ -836,6 +853,11 @@ def extract_disease_facts(name: str, data: dict) -> DiseaseFacts:
                 facts.phenotype_freq[hp] = _stronger_freq(
                     facts.phenotype_freq.get(hp), node.get("frequency")
                 )
+                if (
+                    id(node) in frequency_records
+                    and node.get("frequency") not in FREQUENCY_RANK
+                ):
+                    facts.unbanded_phenotypes.add(hp)
     return facts
 
 
@@ -967,25 +989,22 @@ def _eval_leaf(
             # satisfies the criterion (e.g. HP:0007354 amyotrophic lateral
             # sclerosis satisfies HP:0007373 motor neuron atrophy).
             matched = closure & set(facts.phenotype_freq)
+            min_freq = node.get("min_frequency")
             if not matched:
                 result = Satisfaction.NOT_SATISFIED
+            elif not min_freq:
+                result = Satisfaction.SATISFIED
             else:
-                min_freq = node.get("min_frequency")
-                # Judge against the strongest frequency across matching terms.
-                have: str | None = None
-                for term_id in matched:
-                    have = _stronger_freq(have, facts.phenotype_freq[term_id])
-                if not min_freq:
+                # One match that is frequent enough settles it. Without one, a
+                # match with no recorded band could still be, so the leaf fails
+                # only when every match is recorded as too rare.
+                ranks = {FREQUENCY_RANK.get(facts.phenotype_freq[t]) for t in matched}
+                if any(r is not None and r <= FREQUENCY_RANK[min_freq] for r in ranks):
                     result = Satisfaction.SATISFIED
-                elif have is None or have not in FREQUENCY_RANK:
-                    # Phenotype present but frequency unrecorded -> can't compare.
+                elif None in ranks or matched & facts.unbanded_phenotypes:
                     result = Satisfaction.UNKNOWN
                 else:
-                    result = (
-                        Satisfaction.SATISFIED
-                        if FREQUENCY_RANK[have] <= FREQUENCY_RANK[min_freq]
-                        else Satisfaction.NOT_SATISFIED
-                    )
+                    result = Satisfaction.NOT_SATISFIED
     elif predicate == "HAS_CLASSIFICATION":
         wanted = node.get("classification")
         if isinstance(wanted, str) and wanted.strip():
@@ -1066,25 +1085,20 @@ def _term_ids(descriptors: Any) -> set[str]:
 
 
 def leaf_anchor_miss(node: dict, facts: DiseaseFacts) -> str | None:
-    """Return the criterion's module ref when it is satisfied only on the stem.
+    """Return the criterion's module ref when the member matches only its stem.
 
-    A ``CONFORMS_TO_MODULE`` leaf that names ``module#Node`` is satisfied today
+    A ``CONFORMS_TO_MODULE`` leaf that names ``module#Node`` is matched today
     by any ``conforms_to`` on that module, at any node. When the member has no
     ``conforms_to`` at the *named* node, this returns the criterion's ref so
-    callers can report it; otherwise ``None``.
+    callers can report it; otherwise ``None``. That includes a negated leaf,
+    where the stem match makes the member fail rather than pass.
 
     This is strictly advisory. In particular a miss under an ``OR`` usually just
     says which arm of a disjunction the member is on, which is the disjunction
     working as designed — not a pending contradiction. Callers must keep it
     visually distinct from ``NOT_SATISFIED``.
-
-    Negated leaves are skipped: under ``negated: true`` a stem match already
-    produces NOT_SATISFIED, so "satisfied, but not at the named node" is not a
-    coherent thing to say about them.
     """
     if node.get("criterion_predicate") != "CONFORMS_TO_MODULE":
-        return None
-    if node.get("negated"):
         return None
     ref = node.get("module")
     if not isinstance(ref, str):
@@ -1096,7 +1110,7 @@ def leaf_anchor_miss(node: dict, facts: DiseaseFacts) -> str | None:
         return None
     stem = normalized.split("#", 1)[0]
     if stem not in facts.module_stems:
-        return None  # already NOT_SATISFIED on the stem; nothing to advise
+        return None  # honouring the anchor could not change this leaf
     if normalized in facts.module_refs:
         return None
     return normalized
@@ -1110,8 +1124,8 @@ class MemberEvaluation:
     semantics: str | None
     result: Satisfaction
     leaves: list[tuple[str, Satisfaction]]  # (leaf description, result)
-    # Criteria refs this member satisfies on the module stem but not at the
-    # `#Node` the criterion names. Advisory: never folded into `result`.
+    # Criteria refs whose module this member conforms to, but not at the `#Node`
+    # the criterion names. Advisory: never folded into `result`.
     anchor_misses: list[str] = field(default_factory=list)
     # The verdict this block would get if every `#Node` anchor were honoured,
     # set only when it differs from `result`. This is the actionable subset of
@@ -1251,13 +1265,71 @@ def evaluate_grouping(
     return evaluations
 
 
+def _accepted_diseases(
+    grouping: dict, index: dict[str, DiseaseFacts], *, anchor_exact: bool = False
+) -> Iterable[tuple[str, list[int], list[int]]]:
+    """Yield each disease that a SUFFICIENT or N&S block makes a member, with the
+    indexes of the blocks that accept it and of the blocks that reject it."""
+    accepting: list[tuple[int, dict]] = []
+    rejecting: list[tuple[int, dict]] = []
+    for ci, criteria in enumerate(grouping.get("membership_criteria", []) or []):
+        semantics, logic = criteria.get("criteria_semantics"), criteria.get("logic")
+        if logic is None:
+            continue
+        if semantics in ("SUFFICIENT", "NECESSARY_AND_SUFFICIENT"):
+            accepting.append((ci, logic))
+        if semantics != "SUFFICIENT":
+            rejecting.append((ci, logic))
+    if not accepting:
+        return
+    for name, facts in sorted(index.items()):
+        accepted_by = [
+            ci
+            for ci, logic in accepting
+            if _eval_node(logic, facts, anchor_exact=anchor_exact)
+            is Satisfaction.SATISFIED
+        ]
+        if accepted_by:
+            rejected_by = [
+                ci
+                for ci, logic in rejecting
+                if _eval_node(logic, facts, anchor_exact=anchor_exact)
+                is Satisfaction.NOT_SATISFIED
+            ]
+            yield name, accepted_by, rejected_by
+
+
+def find_criteria_conflicts(
+    grouping: dict, index: dict[str, DiseaseFacts], *, anchor_exact: bool = False
+) -> dict[str, tuple[list[int], list[int]]]:
+    """Find disorders that one criteria block accepts and another rejects.
+
+    Maps each to the indexes of the blocks it satisfies (SUFFICIENT / N&S) and of
+    those it fails (NECESSARY / N&S). Listing the disease contradicts the second
+    and leaving it out contradicts the first, so the criteria or the entry has to
+    change, not the member list.
+
+    ``anchor_exact`` honours ``#Node`` anchors, as in :func:`_eval_node`. A conflict
+    found only without it may come from ignoring them (dismech#9403).
+    """
+    accepted = _accepted_diseases(grouping, index, anchor_exact=anchor_exact)
+    return {
+        name: (accepted_by, rejected_by)
+        for name, accepted_by, rejected_by in accepted
+        if rejected_by
+    }
+
+
 def find_candidate_members(
     grouping: dict,
     index: dict[str, DiseaseFacts],
     groupings_by_name: dict[str, dict] | None = None,
 ) -> list[str]:
     """For SUFFICIENT / N&S criteria, find disorders satisfying them that are
-    not already listed as direct or nested members (candidate additions)."""
+    not already listed as direct or nested members (candidate additions).
+
+    One that another block rejects is left to :func:`find_criteria_conflicts`.
+    """
     if groupings_by_name is None:
         groupings_by_name = load_groupings_by_name(
             sorted(glob.glob(str(_PATHS.get("GROUPINGS_DIR") / "*.yaml")))
@@ -1265,22 +1337,11 @@ def find_candidate_members(
         if grouping.get("name"):
             groupings_by_name[str(grouping["name"])] = grouping
     listed = grouping_disease_members(grouping, groupings_by_name)
-    candidates: set[str] = set()
-    for criteria in grouping.get("membership_criteria", []) or []:
-        if criteria.get("criteria_semantics") not in (
-            "SUFFICIENT",
-            "NECESSARY_AND_SUFFICIENT",
-        ):
-            continue
-        logic = criteria.get("logic")
-        if logic is None:
-            continue
-        for name, facts in index.items():
-            if name in listed:
-                continue
-            if _eval_node(logic, facts) is Satisfaction.SATISFIED:
-                candidates.add(name)
-    return sorted(candidates)
+    return [
+        name
+        for name, _accepted_by, rejected_by in _accepted_diseases(grouping, index)
+        if name not in listed and not rejected_by
+    ]
 
 
 # --------------------------------------------------------------------------- #
@@ -1418,7 +1479,7 @@ def compute_grouping_overlaps(
 @dataclass(frozen=True)
 class NestingCandidate:
     """A ``child`` grouping whose expanded disease members (mostly) sit inside
-    ``parent``'s, without ``parent`` listing ``child`` as a nested grouping."""
+    ``parent``'s, with no declared nesting between the two."""
 
     parent: str
     child: str
@@ -1490,6 +1551,24 @@ def declared_nestings(
     return children, tuple(unresolved)
 
 
+def nested_pairs(
+    children_by_parent: Mapping[str, Iterable[str]],
+) -> set[tuple[str, str]]:
+    """Every two groupings that declared nesting connects, at any depth, as a pair
+    in each order."""
+    pairs: set[tuple[str, str]] = set()
+    for top in children_by_parent:
+        below: set[str] = set()
+        queue = [top]
+        while queue:
+            for child in children_by_parent.get(queue.pop(), ()):
+                if child not in below:
+                    below.add(child)
+                    queue.append(child)
+        pairs |= {(top, name) for name in below} | {(name, top) for name in below}
+    return pairs
+
+
 def compute_nesting_report(
     groupings_by_name: dict[str, dict],
     *,
@@ -1498,18 +1577,15 @@ def compute_nesting_report(
     """Compare every grouping's expanded disease-member set with every other.
 
     A pair ``(parent, child)`` is a **containment** when every disease the
-    child holds is also held by the parent and the parent does not already
-    declare the child as a nested grouping; a **near-containment** when at
+    child holds is also held by the parent; a **near-containment** when at
     least ``threshold`` of them are. Two groupings with identical member sets
     are reported once, as ``equal_sets``, in name order — neither is obviously
-    the parent. Member sets are expanded through declared nesting, so a
-    grouping already reached via a nested member is not re-reported against
-    its grandparent unless the grandparent lists it directly.
+    the parent. A pair that declared nesting already connects is left out: at
+    any depth, because the containment follows from it, and in either
+    direction, because declaring the reverse too would make a cycle.
     """
     children_by_parent, unresolved = declared_nestings(groupings_by_name)
-    declared = {
-        (parent, child) for parent, kids in children_by_parent.items() for child in kids
-    }
+    declared = nested_pairs(children_by_parent)
     parents_by_child: dict[str, list[str]] = {}
     for parent, kids in children_by_parent.items():
         for child in kids:
@@ -1598,8 +1674,8 @@ def _report_nesting(paths: list[str], threshold: float) -> int:
     shown = [c for c in report.containments if wanted(c.parent, c.child)]
     print(
         f"\nUndeclared containment ({len(shown)}): every expanded disease member of "
-        "the first grouping is also a member of the second, which does not list "
-        "it as a nested grouping. A lead, not a ruling — read both rationales."
+        "the first grouping is also a member of the second, and no declared "
+        "nesting connects them. A lead, not a ruling — read both rationales."
     )
     for c in shown:
         rel = "=" if c.equal_sets else "⊆"
@@ -1749,11 +1825,16 @@ def _report(paths: list[str], strict: bool) -> int:
                 print(f"    ~ {a}")
 
         # Tier 2: advisory membership audit.
+        conflicts = find_criteria_conflicts(grouping, index)
         for ev in evaluate_grouping(grouping, index, groupings_by_name):
             via = f" (via {ev.via})" if ev.via else ""
+            failed = ev.result is Satisfaction.NOT_SATISFIED
+            note = ""
+            if failed and ev.member in conflicts:
+                note = " (criteria conflict, see below)"
             print(
                 f"  [criteria {ev.criteria_index} {ev.semantics or '-'}] "
-                f"{ev.member}{via}: {ev.result.value}"
+                f"{ev.member}{via}: {ev.result.value}{note}"
             )
             for desc, res in ev.leaves:
                 if res is not Satisfaction.SATISFIED:
@@ -1761,14 +1842,33 @@ def _report(paths: list[str], strict: bool) -> int:
             for miss in ev.anchor_misses:
                 # Never gating, including under --strict: an OR-sibling miss is
                 # the disjunction working as designed, not a contradiction.
-                print(f"      ~ SATISFIED_ELSEWHERE_IN_MODULE: {miss}")
+                print(f"      ~ CONFORMS_ELSEWHERE_IN_MODULE: {miss}")
             if ev.anchor_exact_result is not None:
                 print(
                     f"      ~ block verdict would be "
                     f"{ev.anchor_exact_result.value} if the #Node anchors were "
                     f"honoured (see #9403)"
                 )
-            if strict and ev.result is Satisfaction.NOT_SATISFIED:
+            if strict and failed:
+                exit_code = 1
+
+        if conflicts:
+            exact = find_criteria_conflicts(grouping, index, anchor_exact=True)
+            print(
+                "  criteria conflicts (no member list satisfies both blocks; change "
+                "the criteria or the entry):"
+            )
+            for name, (accepted_by, rejected_by) in conflicts.items():
+                print(
+                    f"    ! {name}: satisfies criteria {', '.join(map(str, accepted_by))}, "
+                    f"fails criteria {', '.join(map(str, rejected_by))}"
+                )
+                if name not in exact:
+                    print(
+                        "      ~ no conflict if the #Node anchors were honoured "
+                        "(see #9403)"
+                    )
+            if strict and conflicts.keys() & exact.keys():
                 exit_code = 1
 
         candidates = find_candidate_members(grouping, index, groupings_by_name)
@@ -1791,7 +1891,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--strict",
         action="store_true",
-        help="Exit non-zero on structural errors or NOT_SATISFIED members.",
+        help=(
+            "Exit non-zero on structural errors, NOT_SATISFIED members or "
+            "criteria that conflict."
+        ),
     )
     parser.add_argument(
         "--overlaps",
