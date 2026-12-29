@@ -275,7 +275,9 @@ evidence snippets** — one a reordered paraphrase of a sentence that was in the
 cache all along, one quoting the uncached "overall design" field. Expect the
 same shape of work when migrating the next prefix.
 
-Other prefixes (EGA, MassIVE, dbGaP, PRIDE, MetaboLights, …) still resolve
+MetaboLights followed the same route (`references_cache/METABOLIGHTS_<ID>.md`,
+fetched through the custom source in `.linkml-reference-validator-sources.yaml`).
+Other prefixes (EGA, MassIVE, dbGaP, PRIDE, …) still resolve
 against their repository API on every run and cache nothing. Migrating one means
 writing a reference fetcher for it and adding it to `REFERENCE_CACHED_PREFIXES`
 in `scripts/verify_dataset_accessions.py`.

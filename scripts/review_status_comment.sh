@@ -4,6 +4,7 @@
 # Usage: review_status_comment.sh <state>
 #   queued     the request was accepted; the run is waiting for a runner
 #   refused    the commenter is not allowed to request a review
+#   safety-flagged  the PR is labelled safety-flagged, so agents skip it
 #   started    the review job is running
 #   success    the review job finished and published a verdict
 #   failure    the review job finished without publishing a verdict
@@ -42,6 +43,8 @@ case "$state" in
 ${limitation}" ;;
   refused)
     text="🚫 **Review not started.** Only repository owners, members and collaborators can request a review with \`/review\`. The comment${who} came from an account with association \`${AUTHOR_ASSOCIATION:-unknown}\`. Ask a maintainer to comment \`/review\` instead." ;;
+  safety-flagged)
+    text="🚫 **Review not started.** This PR is labelled \`safety-flagged\`: Claude's safeguards stopped an agent working on it, so it needs a human. Remove the label to allow agent runs again." ;;
   started)
     text="⏳ **Review running.** [The review run](${run_url})${who} has started. This comment will be updated when it finishes.
 

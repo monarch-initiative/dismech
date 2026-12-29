@@ -7,15 +7,17 @@ build commits that site, so every byte in it is carried twice in git and
 served as-is. The convention (``docs/explainers/index.md``) is what this
 checks:
 
-* every ``docs/explainers/*.html`` file is at most ``MAX_BYTES``;
+* every ``.html`` file under ``docs/explainers/``, subfolders included (the
+  disease cards live in ``cards/``), is at most ``MAX_BYTES``;
 * it is a full document: a doctype, a ``<meta charset>``, a viewport meta and
   a ``<title>`` -- a claude.ai artifact has none of these until it is wrapped;
 * it embeds no ``data:`` URI longer than ``MAX_DATA_URI_CHARS``;
 * it loads nothing relative to itself (it must be one file), no external
   image, and no external script except a pinned version from an allowed CDN;
   the only external stylesheet allowed is Google Fonts;
-* it is linked from ``docs/explainers/index.md``, and every explainer that
-  page links to exists. That page is what makes an explainer findable: raw
+* it is linked from ``docs/explainers/index.md`` by its path relative to that
+  page (``cards/<slug>.html`` for a file in a subfolder), and every explainer
+  that page links to exists. That page is what makes an explainer findable: raw
   HTML is neither themed nor indexed by MkDocs search.
 
 Whole-tree and ungated in CI, like ``check-skill-files``: an explainer arrives
@@ -155,13 +157,18 @@ def check_explainer(path: Path) -> list[str]:
     return findings
 
 
+def _explainers(directory: Path) -> list[Path]:
+    """Every explainer under ``directory``, subfolders included."""
+    return sorted(directory.rglob("*.html"))
+
+
 def check_tree(root: Path) -> list[str]:
     """Check every explainer under ``root`` and their landing page."""
     directory = root / EXPLAINER_DIR
     if not directory.is_dir():
         return []
     findings: list[str] = []
-    explainers = sorted(directory.glob("*.html"))
+    explainers = _explainers(directory)
     for path in explainers:
         findings += [f"{path.relative_to(root)}: {f}" for f in check_explainer(path)]
     index = directory / INDEX_NAME
@@ -173,10 +180,11 @@ def check_tree(root: Path) -> list[str]:
         findings.append(
             f"{index.relative_to(root)}: missing; it is how explainers are found"
         )
+    names = {path.relative_to(directory).as_posix() for path in explainers}
     for path in explainers:
-        if path.name not in linked:
+        if path.relative_to(directory).as_posix() not in linked:
             findings.append(f"{path.relative_to(root)}: not linked from {INDEX_NAME}")
-    for name in sorted(linked - {p.name for p in explainers}):
+    for name in sorted(linked - names):
         findings.append(
             f"{index.relative_to(root)}: links to {name}, which does not exist"
         )
@@ -188,7 +196,7 @@ def main(
 ) -> None:
     """Gate the HTML explainers in docs/explainers/."""
     findings = check_tree(root)
-    count = len(list((root / EXPLAINER_DIR).glob("*.html")))
+    count = len(_explainers(root / EXPLAINER_DIR))
     for finding in findings:
         typer.echo(f"ERROR {finding}")
     typer.echo(f"{count} explainer(s) checked, {len(findings)} finding(s)")

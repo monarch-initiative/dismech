@@ -1,0 +1,10 @@
+| Case | Country; sex | Age in 2017 comparison table* | Biallelic *RNF168* cDNA variant(s) | Immunoglobulin deficit | Neurologic/developmental findings | Serum AFP | Respiratory failure | Immunoglobulin therapy |
+|---|---|---:|---|---|---|---|---|---|
+| 15-9BI | UK; male | 22 y | c.397dupG / c.1323_1326delACAA | Reduced IgG; IgA borderline in early childhood | Mild motor-control and learning difficulties; no established ataxia or microcephaly; mild facial dysmorphism | Not determined | No | Not reported |
+| RS66 | Turkey; male | 16 y | Homozygous c.391C>T | Reduced IgA; IgG not reduced | Mild ataxia and microcephaly; normal intelligence | Elevated (147 IU/mL reported in the primary study) | Yes; progressive pulmonary disease, oxygen dependence by age 28, and death from respiratory failure at age 30 | Not reported |
+| HA591 | Poland; female | 13 y | Homozygous c.295delG | Reduced IgA and IgG2 | Mild motor-control/psychomotor impairment and learning difficulties; mild facial dysmorphism; no established ataxia | Elevated (41.9 IU/mL) | No | Not reported |
+| HA592 | Poland; male | 21 y | Homozygous c.295delG | Reduced total IgG and IgA | Mild motor-control difficulties without established ataxia; no learning difficulties or microcephaly | Elevated (59.1 IU/mL) | No | Regular IVIG, later SCIG, begun after hypogammaglobulinemia was recognized |
+| *Interpretive note* | — | *These are ages listed in Pietrucha et al.’s comparison table, not ages of onset.* | All four had truncating biallelic variants and cellular radiosensitivity. | Immunoglobulin deficiency occurred in all four. | Neurologic expression was variable. | AFP was not tested in 15-9BI; elevated in the other three. | Only RS66 had documented terminal respiratory failure. | No disease-specific therapy was reported. (pqac-00000009, pqac-00000010, pqac-00000026, pqac-00000040, pqac-00000042) |
+
+
+*Table: Comparison of the four established RNF168-deficient RIDDLE syndrome cases summarized by Pietrucha et al. (2017), supplemented with RS66’s longitudinal outcome from Devgan et al. The table distinguishes reported age from onset and avoids disputed protein-level annotation for 15-9BI.*

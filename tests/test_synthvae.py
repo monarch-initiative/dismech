@@ -347,3 +347,21 @@ def test_patients_without_terms_are_left_out_of_the_coverage_mean() -> None:
     summary = qc.run([full, empty], [_prior()])["summary"]
     assert summary["mean_coverage_matched"] == 1.0
     assert summary["n_matched_without_terms"] == 1
+
+
+def test_frequency_to_probability_reads_decimals() -> None:
+    for text, expected in (
+        ("0.5%", 0.005),
+        ("about 7.2%", 0.072),
+        ("18.5%", 0.185),
+        ("9.677%", 0.09677),
+        ("2.5-10%", 0.0625),
+    ):
+        probability, source = sx.frequency_to_probability({"description": f"seen in {text}"})
+        assert source == "literal"
+        assert abs(probability - expected) < 1e-9, text
+
+
+def test_impossible_frequency_is_not_capped_to_certainty() -> None:
+    for text in ("above 120% of normal", "160/110 mmHg"):
+        assert sx.frequency_to_probability({"description": text}) == (None, "unknown")
