@@ -413,6 +413,11 @@ def _strip_bibliographic_noise(body: str) -> str:
     return "\n".join(kept)
 
 
+#: A decimal comma in a source ("80,95%"). The lookarounds skip longer comma runs
+#: such as the citation list "3,14,15", which hold no decimal.
+_DECIMAL_COMMA = re.compile(r"(?<![\d.,])\d+,\d{1,2}(?!\d|[.,]\d)")
+
+
 def reference_numbers(ref: str) -> set[str] | None:
     """Every numeric token in a cached reference body, or ``None`` if not cached."""
     if ref in _number_cache:
@@ -430,6 +435,8 @@ def reference_numbers(ref: str) -> set[str] | None:
     text = re.sub(r"(?<=\d)[·•](?=\d)", ".", text)
     text = re.sub(r"(?<=\d)[, \xa0 ](?=\d{3}\b)", "", text)
     numbers = {_clean_number(tok) for tok in re.findall(r"\d+(?:\.\d+)?", text)}
+    # Added to, not substituted for, the tokens above: "12,15" may be a list.
+    numbers |= {_clean_number(tok) for tok in _DECIMAL_COMMA.findall(text)}
     _number_cache[ref] = numbers
     return numbers
 

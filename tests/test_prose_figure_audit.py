@@ -195,6 +195,19 @@ def test_bibliographic_apparatus_is_not_searchable_evidence(cache):
         assert noise not in numbers, f"{noise} leaked from the bibliographic header"
 
 
+def test_decimal_commas_in_a_source_are_read_as_decimals(cache):
+    """A table printing "80,95%" supports prose that says 80.95%."""
+    cache("PMID:1", "|  | Clinodactyly (80,95%) |\n\nIt is also frequent (81,8%).")
+    assert {"80.95", "81.8"} <= audit.reference_numbers("PMID:1")
+
+
+def test_decimal_comma_reading_keeps_list_members_and_thousands(cache):
+    cache("PMID:1", "Exons 12,15 were lost in 25,000 alleles (refs 3,14,16).")
+    numbers = audit.reference_numbers("PMID:1")
+    assert {"12", "15", "25000", "3", "14", "16"} <= numbers
+    assert not {"25", "3.14", "14.16"} & numbers
+
+
 def test_uncached_reference_reports_none(cache):
     assert audit.reference_numbers("PMID:404") is None
 
