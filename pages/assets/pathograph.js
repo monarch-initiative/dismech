@@ -481,14 +481,23 @@ var MODEL_EDGE_STYLES = {
     fails_to_model:   {stroke: "#b91c1c", dash: "2 3",  marker: "pg-arrow-failed-model"}
 };
 
-function modelEdgeStyle(edgeData) {
-    return (edgeData && MODEL_EDGE_STYLES[edgeData.predicate]) || null;
+/* Treatment links curated as not working or as harmful (#10151). Same
+   styles as EDGE_STYLE_BY_PREDICATE in cx2_export.py. */
+var NEGATIVE_TREATMENT_EDGE_STYLES = {
+    no_effect_on: {stroke: "#b91c1c", dash: "2 3", marker: "pg-arrow-failed-model"},
+    worsens:      {stroke: "#b45309", dash: "5 3", marker: "pg-arrow-worsens"}
+};
+
+function predicateEdgeStyle(edgeData) {
+    if (!edgeData) return null;
+    return MODEL_EDGE_STYLES[edgeData.predicate]
+        || NEGATIVE_TREATMENT_EDGE_STYLES[edgeData.predicate] || null;
 }
 
 function edgeStroke(edgeData) {
     if (edgeData.is_orphan) return "#dc2626";
-    var modelStyle = modelEdgeStyle(edgeData);
-    if (modelStyle) return modelStyle.stroke;
+    var edgeStyle = predicateEdgeStyle(edgeData);
+    if (edgeStyle) return edgeStyle.stroke;
     if (isReadoutEdge(edgeData)) return "#4f46e5";
     if (isProtectiveEdge(edgeData)) return "#059669";
     if (hasHypothesisGroups(edgeData)) return "#7c3aed";
@@ -497,8 +506,8 @@ function edgeStroke(edgeData) {
 
 function edgeDashArray(edgeData) {
     if (edgeData.is_orphan) return "6 4";
-    var modelDash = modelEdgeStyle(edgeData);
-    if (modelDash) return modelDash.dash;
+    var styleDash = predicateEdgeStyle(edgeData);
+    if (styleDash) return styleDash.dash;
     if (isReadoutEdge(edgeData)) return "3 4";
     if (isProtectiveEdge(edgeData)) return "5 3";
     return "none";
@@ -506,8 +515,8 @@ function edgeDashArray(edgeData) {
 
 function edgeMarker(edgeData) {
     if (edgeData.is_orphan) return "url(#pg-arrow-orphan)";
-    var modelMarker = modelEdgeStyle(edgeData);
-    if (modelMarker) return "url(#" + modelMarker.marker + ")";
+    var styleMarker = predicateEdgeStyle(edgeData);
+    if (styleMarker) return "url(#" + styleMarker.marker + ")";
     if (isReadoutEdge(edgeData)) return "url(#pg-arrow-readout)";
     if (isProtectiveEdge(edgeData)) return "url(#pg-arrow-protective)";
     if (hasHypothesisGroups(edgeData)) return "url(#pg-arrow-hypothesis)";
@@ -669,6 +678,16 @@ function renderPathograph(containerId, data) {
         .append("path")
         .attr("d", "M8,0 L10,0 L10,6 L8,6 Z")
         .attr("fill", "#b91c1c");
+
+    svg.select("defs").append("marker")
+        .attr("id", "pg-arrow-worsens")
+        .attr("viewBox", "0 0 10 6")
+        .attr("refX", 10).attr("refY", 3)
+        .attr("markerWidth", 8).attr("markerHeight", 6)
+        .attr("orient", "auto")
+        .append("path")
+        .attr("d", "M0,0 L10,3 L0,6 Z")
+        .attr("fill", "#b45309");
 
     svg.select("defs").append("marker")
         .attr("id", "pg-arrow-model-tee")
@@ -927,8 +946,12 @@ function renderPathograph(containerId, data) {
 
             /* Interaction: hover */
             nodeG.on("mouseenter", function(event) {
-                /* A pinned tooltip stays put until the user dismisses it. */
-                if (pinnedNodeId && pinnedNodeId !== n.id) return;
+                /* A pinned tooltip stays put until the user dismisses it. That
+                   includes re-entering the pinned node while its tooltip is open:
+                   rebuilding it would move it and scroll it back to the top. A
+                   node can also be pinned with no tooltip showing (the return
+                   from a card does that), and hovering it then has to show one. */
+                if (pinnedNodeId && (pinnedNodeId !== n.id || tooltipEl.classList.contains("is-visible"))) return;
                 highlightNode(n.id, true);
                 showTooltip(event, n);
             }).on("mouseleave", function() {
@@ -1403,15 +1426,19 @@ function renderPathograph(containerId, data) {
         }
 
         var isPinned = pinnedNodeId === n.id;
+        /* The jump control sits in a footer outside the scrolling body, so
+           it stays reachable however long the node's content is. */
+        var foot = "";
         if (findCardForNode(n.id, n.node_type)) {
             if (isPinned) {
-                html.push('<button type="button" class="tt-jump">Jump to details \u2193</button>');
+                foot = '<button type="button" class="tt-jump">Jump to details \u2193</button>';
             } else {
-                html.push('<div class="tt-hint">Click to pin and jump to details</div>');
+                foot = '<div class="tt-hint">Click to pin and jump to details</div>';
             }
         }
 
-        tooltipEl.innerHTML = html.join("");
+        tooltipEl.innerHTML = '<div class="tt-body">' + html.join("") + '</div>'
+            + (foot ? '<div class="tt-foot">' + foot + '</div>' : "");
         tooltipEl.classList.toggle("is-pinned", isPinned);
         var jumpBtn = tooltipEl.querySelector(".tt-jump");
         if (jumpBtn) {
@@ -1450,12 +1477,11 @@ function renderPathograph(containerId, data) {
             }
         });
         html.push('</ul>');
-        if (isPinned) {
-            html.push('<button type="button" class="tt-jump tt-expand">Expand group</button>');
-        } else {
-            html.push('<div class="tt-hint">Click to pin and jump to a member; double-click to expand</div>');
-        }
-        tooltipEl.innerHTML = html.join("");
+        var foot = isPinned
+            ? '<button type="button" class="tt-jump tt-expand">Expand group</button>'
+            : '<div class="tt-hint">Click to pin and jump to a member; double-click to expand</div>';
+        tooltipEl.innerHTML = '<div class="tt-body">' + html.join("") + '</div>'
+            + '<div class="tt-foot">' + foot + '</div>';
         tooltipEl.classList.toggle("is-pinned", isPinned);
         Array.prototype.forEach.call(tooltipEl.querySelectorAll(".tt-member"), function(btn) {
             btn.addEventListener("click", function(clickEvent) {
@@ -1477,14 +1503,28 @@ function renderPathograph(containerId, data) {
     }
 
     function placeTooltip(event) {
-        /* Position relative to container */
+        /* Position relative to container. The tooltip is clamped to the
+           container (which clips its overflow) using its measured size, so
+           a long one scrolls inside itself instead of running off the edge
+           and taking the jump button with it. */
         var rect = container.getBoundingClientRect();
+        tooltipEl.style.maxHeight = Math.max(120, rect.height - 8) + "px";
+        /* Measure from the origin: a box still carrying the previous node's
+           left is shrunk to the space to its right, and measures too narrow. */
+        tooltipEl.style.left = "0px";
+        tooltipEl.style.top = "0px";
+        var ttWidth = tooltipEl.offsetWidth;
+        var ttHeight = tooltipEl.offsetHeight;
         var x = event.clientX - rect.left + 14;
         var y = event.clientY - rect.top + 14;
-        if (x + 330 > rect.width) x = x - 340;
-        if (y + 200 > rect.height) y = Math.max(4, y - 200);
+        if (x + ttWidth + 4 > rect.width) x = x - ttWidth - 28;
+        x = Math.max(4, Math.min(x, rect.width - ttWidth - 4));
+        if (y + ttHeight + 4 > rect.height) y = rect.height - ttHeight - 4;
+        y = Math.max(4, y);
         tooltipEl.style.left = x + "px";
         tooltipEl.style.top = y + "px";
+        var bodyEl = tooltipEl.querySelector(".tt-body");
+        if (bodyEl) bodyEl.scrollTop = 0;
     }
 
     function hideTooltip() {

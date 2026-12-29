@@ -73,9 +73,17 @@ just gen-dashboard
 ```
 
 Creates `dashboard/index.html` with:
-- Interactive charts showing compliance distribution
-- Priority curation targets (10 lowest-scoring files)
-- Trend analysis across the knowledge base
+- "Where the gaps are": the checks (a recommended slot at a path) with values
+  missing across the KB, most missing first
+- "Entries to work on": every entry, paginated and sortable, with its largest
+  gaps; an entry's details list all of its gaps and the sections it lacks.
+  The default order is the priority score (0 to 100, higher means more in need
+  of curation), a weighted aggregate of seven measures defined in
+  `docs/quality-control.md`
+
+`dashboard/reports.json` has the same per-entry data (`priority_score`,
+`gaps`, `absent_sections`) for scripts. `just gen-compliance-dashboard --limit 200`
+rebuilds only the front page, for a quick look.
 
 ### Graph-Derived Metrics (Connectivity)
 
@@ -187,6 +195,38 @@ asserts which mechanism produces which clinical feature, and some phenotypes
 legitimately have no upstream node in the entry. An edge added to clear a report
 is worse than no edge.
 
+#### The mechanism side: `just list-unexplaining-mechanisms`
+
+Both recipes above read the graph from the phenotype end. The mirror question --
+which *mechanism* nodes explain nothing -- is a different set, and the metric
+cannot see one of its findings at all:
+
+```bash
+just list-unexplaining-mechanisms                        # census + worklists
+just list-unexplaining-mechanisms --format list          # one line per finding
+just list-unexplaining-mechanisms --finding HUB          # select one finding
+just list-unexplaining-mechanisms kb/disorders/Asthma.yaml
+```
+
+- **`DEAD_END`** -- a pathophysiology node with no causal path to any phenotype.
+  An entry whose whole mechanism layer reaches nothing is marked separately,
+  since that is the case `list-disconnected-phenotypes` already covers from the
+  other side.
+- **`ROOT_ATTACHED`** -- a phenotype edge leaving the lesion itself. This is the
+  one `causal_inlink` structurally cannot report: such a phenotype counts as
+  connected, so an entry can score **100%** while asserting only an
+  association. `Baraitser-Winter_Cerebrofrontofacial_Syndrome`, `ATRX_Syndrome`
+  and `Cri-du-Chat_Syndrome` all do.
+- **`HUB`** -- one node carrying at least half the entry's phenotype edges,
+  usually a node named for its own output set.
+
+A mechanism node sharing a `name` with a phenotype row is absent from this
+report: `dismech.graph` keeps the last row, so the node becomes a phenotype.
+`just list-name-collisions` finds those (`CROSS_SECTION`).
+
+Report-only, for the same reason as its sibling: an intermediate node added to
+clear a dead end is a mechanistic claim needing its own citation.
+
 The `QCMetricPlugin` protocol in `src/dismech/qc_plugins.py` is the generic seam
 for further graph-derived metrics (orphan-target rate, dead-end nodes).
 
@@ -296,7 +336,7 @@ evidence:
 ### 1. Identify Lowest-Scoring Files
 ```bash
 just gen-dashboard
-# Check dashboard/index.html for "Priority Curation Targets"
+# Open dashboard/index.html and read "Entries to work on"
 ```
 
 Or use compliance-all and sort:
