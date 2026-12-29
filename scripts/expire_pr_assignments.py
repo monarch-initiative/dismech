@@ -10,6 +10,7 @@ import json
 import os
 import re
 import subprocess
+import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -19,6 +20,15 @@ REMINDER_DAYS = 7
 RELEASE_DAYS = 14
 BOT_LOGIN = "ai4c-agent[bot]"
 MARKER = "dismech-assignment-inactivity:v1"
+# A PR whose activity cannot be read is a warning, not a job failure: GitHub's
+# REST API returns transient 5xx responses on individual endpoints (#22541).
+# This many read failures, and more than half of the PRs inspected, look like
+# an outage and fail the job, as in retry_failed_reviews.py (#18766).
+OUTAGE_MIN_ERRORS = 3
+READ_RETRY_SECONDS = 5
+# Retries shared by one sweep, so an outage cannot stall the job on pauses.
+READ_RETRY_BUDGET = 10
+READ_ERRORS = (subprocess.SubprocessError, OSError, ValueError, KeyError, TypeError)
 
 
 class ActivityUnavailable(ValueError):
@@ -30,7 +40,17 @@ def error_detail(exc):
     detail = type(exc).__name__
     if isinstance(exc, subprocess.CalledProcessError):
         detail += f", exit code {exc.returncode}"
+        # gh ends its stderr with the HTTP status. Report only that number,
+        # never the surrounding text, which may echo request content.
+        status = re.findall(r"\(HTTP (\d{3})\)", str(exc.stderr or ""))
+        if status:
+            detail += f", HTTP {status[-1]}"
     return detail
+
+
+def lookup_outage(failed, inspected):
+    """Enough PR reads failed that the sweep itself cannot be trusted."""
+    return failed >= min(OUTAGE_MIN_ERRORS, inspected) and 2 * failed > inspected
 
 
 def timestamp(value):
@@ -245,7 +265,21 @@ def sweep(repo, now, *, dry_run=False, specific_pr=None, limit=10):
     )
     candidates = [p for p in prs if p["state"] == "open" and p["assignees"]]
     lines = [f"Open assigned PRs found: {len(candidates)}."]
-    actions = errors = deferred = inspected = 0
+    actions = errors = warnings = deferred = inspected = 0
+    retries = [READ_RETRY_BUDGET]
+
+    def read(number):
+        try:
+            return read_snapshot(repo, number)
+        except subprocess.CalledProcessError:
+            # Once, for a transient 5xx or secondary rate limit. Not for a
+            # timeout: a second 120-second wait would only delay the summary.
+            if retries[0] <= 0:
+                raise
+            retries[0] -= 1
+            time.sleep(READ_RETRY_SECONDS)
+            return read_snapshot(repo, number)
+
     for pr in candidates:
         if actions >= limit:
             lines.append(
@@ -254,8 +288,9 @@ def sweep(repo, now, *, dry_run=False, specific_pr=None, limit=10):
             break
         number = pr["number"]
         inspected += 1
+        writing = False
         try:
-            snapshot = read_snapshot(repo, number)
+            snapshot = read(number)
             plan = decide(snapshot, now)
             if plan.action == "skip":
                 lines.append(f"PR #{number}: {plan.reason}.")
@@ -268,7 +303,7 @@ def sweep(repo, now, *, dry_run=False, specific_pr=None, limit=10):
                 continue
             # Re-read comments, commits, assignment, and open state immediately
             # before either write. A changed head or metadata also defers it.
-            fresh = read_snapshot(repo, number)
+            fresh = read(number)
             if (
                 fingerprint(fresh["pr"]) != fingerprint(snapshot["pr"])
                 or decide(fresh, now) != plan
@@ -279,6 +314,7 @@ def sweep(repo, now, *, dry_run=False, specific_pr=None, limit=10):
                 )
                 continue
             path = f"repos/{repo}/issues/{number}"
+            writing = True
             if plan.action == "remind":
                 gh(
                     "api",
@@ -302,21 +338,29 @@ def sweep(repo, now, *, dry_run=False, specific_pr=None, limit=10):
         except ActivityUnavailable as exc:
             deferred += 1
             lines.append(f"PR #{number}: DEFERRED: {exc}; no action confirmed.")
-        except (
-            subprocess.SubprocessError,
-            OSError,
-            ValueError,
-            KeyError,
-            TypeError,
-        ) as exc:
+        except READ_ERRORS as exc:
             # Never print subprocess arguments/environment or untrusted bodies.
-            errors += 1
-            lines.append(
-                f"PR #{number}: ERROR ({error_detail(exc)}); no action confirmed."
-            )
+            if writing:
+                errors += 1
+                lines.append(
+                    f"PR #{number}: ERROR ({error_detail(exc)}); no action confirmed."
+                )
+            else:
+                # Nothing was written, and the next sweep reads it again.
+                warnings += 1
+                lines.append(
+                    f"PR #{number}: WARNING: could not read activity "
+                    f"({error_detail(exc)}); skipped until next sweep."
+                )
+    if lookup_outage(warnings, inspected):
+        errors += 1
+        lines.append(
+            f"ERROR: activity could not be read for {warnings} of {inspected} PRs; "
+            "treating this as a GitHub outage."
+        )
     lines.append(
         f"Inspected {inspected}; {'planned' if dry_run else 'completed'} actions {actions}; "
-        f"deferred {deferred}; errors {errors}."
+        f"deferred {deferred}; warnings {warnings}; errors {errors}."
     )
     return lines, errors
 
@@ -346,13 +390,7 @@ def main(argv=None):
             specific_pr=args.specific_pr,
             limit=args.max_actions,
         )
-    except (
-        subprocess.SubprocessError,
-        OSError,
-        ValueError,
-        KeyError,
-        TypeError,
-    ) as exc:
+    except READ_ERRORS as exc:
         lines = [f"ERROR ({error_detail(exc)}); assignment sweep could not finish."]
         errors = 1
     summary = "PR assignment inactivity\n\n" + "\n".join(lines) + "\n"

@@ -1,0 +1,191 @@
+# Knockout predictions on Recon3D, one model shared by many disorder entries.
+#
+# Each scenario removes one gene, on one diet, and reads the biomarkers the
+# disorder entry records. `gene_ref` cites the KB node that states the enzyme
+# loss; every readout's `kb_ref` cites the KB row that states the biomarker and
+# its direction. Nothing is fitted: the settings are those of the two published
+# procedures (see src/dismech/fba/biomarkers.py), and one diet serves every gene.
+#
+#   just fba-run      write exports/fba_runs/Recon3D.json
+#   just fba-check    check every citation here against kb/
+#
+# See docs/flux-balance-models.md.
+
+model_id: Recon3D
+name: Recon3D gene knockouts for inborn errors of metabolism
+formalism: constraint-based (flux balance) model
+description: >-
+  One genome-scale model of human metabolism, with one gene removed at a time.
+  The question asked of it is qualitative: does losing this enzyme let a known
+  biomarker build up, or run short?
+model_manifest: data/recon3d/MANIFEST.yaml
+
+settings:
+  secretion:
+    healthy_fraction: 0.75
+    minimum_change: 0.1
+    source: COBRA Toolbox performIEMAnalysis and checkIEM_WBM, commit fa094d826d
+  interval:
+    activity_threshold: 1.0
+    minimum_change: 0.1
+    source: PMID:19401675
+
+# Uptake limits in the model's arbitrary flux units. Every organic nutrient has
+# the same limit, so the diet says what is eaten and not how much. The basal set
+# holds what is never limiting.
+diets:
+  basal: &basal {h2o: 1000, o2: 1000, h: 1000, pi: 1000, so4: 1000, na1: 1000, k: 1000, fe2: 1000, fe3: 1000}
+  mixed:
+    description: Protein, starch, lactose, long-chain fat and vitamins.
+    uptake: &mixed
+      <<: *basal
+      gly: 10
+      ala__L: 10
+      arg__L: 10
+      asn__L: 10
+      asp__L: 10
+      cys__L: 10
+      glu__L: 10
+      gln__L: 10
+      his__L: 10
+      ile__L: 10
+      leu__L: 10
+      lys__L: 10
+      met__L: 10
+      phe__L: 10
+      pro__L: 10
+      ser__L: 10
+      thr__L: 10
+      trp__L: 10
+      tyr__L: 10
+      val__L: 10
+      glc__D: 10
+      gal: 10
+      hdca: 10
+      ocdca: 10
+      ocdcea: 10
+      lnlc: 10
+      lnlnca: 10
+      chol: 10
+      inost: 10
+      crn: 10
+      thm: 10
+      ribflv: 10
+      nac: 10
+      ncam: 10
+      pnto__R: 10
+      pydxn: 10
+      btn: 10
+      fol: 10
+      aqcobal: 10
+      ascb__L: 10
+      retinol: 10
+      vitd3: 10
+      avite1: 10
+      phllqne: 10
+  galactose_free:
+    description: The mixed diet without galactose, the treatment for classic galactosemia.
+    uptake: {<<: *mixed, gal: 0}
+  fasting:
+    description: The mixed diet without sugar, leaving fat and protein as fuel.
+    uptake: {<<: *mixed, gal: 0, glc__D: 0}
+
+scenarios:
+  PAH_knockout:
+    gene: PAH
+    hgnc_id: hgnc:8582
+    entrez_id: '5053'
+    effect: knockout
+    diet: mixed
+    entry: Phenylketonuria
+    gene_ref: Phenylketonuria:pathophysiology#Hepatic PAH Enzyme Deficiency
+    readouts: &pku
+    - {kb_ref: 'Phenylketonuria:biochemical#Blood Phenylalanine', metabolite: phe__L, known: INCREASED}
+    - {kb_ref: 'Phenylketonuria:biochemical#Blood Tyrosine', metabolite: tyr__L, known: DECREASED}
+    - {kb_ref: 'Phenylketonuria:biochemical#Phenylpyruvic Acid', metabolite: phpyr, known: INCREASED}
+    - {kb_ref: 'Phenylketonuria:biochemical#Phenylalanine to Tyrosine Ratio', known: INCREASED, not_modelled: 'a ratio of two metabolites, each read separately'}
+
+  OTC_knockout:
+    gene: OTC
+    hgnc_id: hgnc:8512
+    entrez_id: '5009'
+    effect: knockout
+    diet: mixed
+    entry: Ornithine_Carbamoyltransferase_Deficiency
+    gene_ref: Ornithine_Carbamoyltransferase_Deficiency:pathophysiology#Ornithine carbamoyltransferase molecular function deficiency
+    readouts:
+    - {kb_ref: 'Ornithine_Carbamoyltransferase_Deficiency:biochemical#Ammonia', metabolite: nh4, known: INCREASED}
+    - {kb_ref: 'Ornithine_Carbamoyltransferase_Deficiency:biochemical#Glutamine', metabolite: gln__L, known: INCREASED}
+    - {kb_ref: 'Ornithine_Carbamoyltransferase_Deficiency:biochemical#Citrulline', metabolite: citr__L, known: DECREASED}
+    - {kb_ref: 'Ornithine_Carbamoyltransferase_Deficiency:biochemical#Uracil', metabolite: ura, known: INCREASED}
+    - {kb_ref: 'Ornithine_Carbamoyltransferase_Deficiency:biochemical#Orotic acid', metabolite: orot, known: INCREASED}
+
+  ACADM_knockout:
+    gene: ACADM
+    hgnc_id: hgnc:89
+    entrez_id: '34'
+    effect: knockout
+    diet: mixed
+    entry: MCAD_Deficiency
+    gene_ref: MCAD_Deficiency:pathophysiology#ACADM molecular function deficiency
+    readouts: &mcad
+    - {kb_ref: 'MCAD_Deficiency:biochemical#C8 acylcarnitine', metabolite: c8crn, known: INCREASED}
+    - {kb_ref: 'MCAD_Deficiency:biochemical#Blood glucose', metabolite: glc__D, known: DECREASED}
+    - {kb_ref: 'MCAD_Deficiency:phenotypes#Hyperammonemia', metabolite: nh4, known: INCREASED}
+    - {kb_ref: 'MCAD_Deficiency:biochemical#Ketone bodies', known: DECREASED, not_modelled: 'a class of compounds, with no single model metabolite'}
+    - {kb_ref: 'MCAD_Deficiency:biochemical#Urinary dicarboxylic acids', known: INCREASED, not_modelled: 'a class of compounds, with no single model metabolite'}
+    - {kb_ref: 'MCAD_Deficiency:biochemical#Urinary acylglycines', known: INCREASED, not_modelled: 'a class of compounds, with no single model metabolite'}
+
+  ACADM_knockout_fasting:
+    gene: ACADM
+    hgnc_id: hgnc:89
+    entrez_id: '34'
+    effect: knockout
+    diet: fasting
+    entry: MCAD_Deficiency
+    gene_ref: MCAD_Deficiency:pathophysiology#ACADM molecular function deficiency
+    readouts: *mcad
+
+  GALT_knockout:
+    gene: GALT
+    hgnc_id: hgnc:4135
+    entrez_id: '2592'
+    effect: knockout
+    diet: mixed
+    entry: Galactosemia
+    gene_ref: Galactosemia:pathophysiology#GALT Deficiency in the Leloir Pathway
+    readouts: &galt
+    - {kb_ref: 'Galactosemia:biochemical#Erythrocyte galactose-1-phosphate', metabolite: gal1p, known: INCREASED}
+    - {kb_ref: 'Galactosemia:biochemical#Urinary galactitol', metabolite: galt, known: INCREASED}
+    - {kb_ref: 'Galactosemia:biochemical#Blood galactose', metabolite: gal, known: INCREASED}
+    - {kb_ref: 'Galactosemia:phenotypes#Hypoglycemia', metabolite: glc__D, known: DECREASED}
+
+  GALT_knockout_galactose_free:
+    gene: GALT
+    hgnc_id: hgnc:4135
+    entrez_id: '2592'
+    effect: knockout
+    diet: galactose_free
+    entry: Galactosemia
+    gene_ref: Galactosemia:pathophysiology#GALT Deficiency in the Leloir Pathway
+    readouts: *galt
+
+  BCKDHA_knockout: &msud
+    gene: BCKDHA
+    hgnc_id: hgnc:986
+    entrez_id: '593'
+    effect: knockout
+    diet: mixed
+    entry: Maple_Syrup_Urine_Disease
+    gene_ref: Maple_Syrup_Urine_Disease:pathophysiology#Branched-Chain Alpha-Ketoacid Dehydrogenase Complex Deficiency
+    readouts:
+    - {kb_ref: 'Maple_Syrup_Urine_Disease:biochemical#Plasma Leucine', metabolite: leu__L, known: INCREASED}
+    - {kb_ref: 'Maple_Syrup_Urine_Disease:biochemical#Plasma Isoleucine', metabolite: ile__L, known: INCREASED}
+    - {kb_ref: 'Maple_Syrup_Urine_Disease:biochemical#Plasma Valine', metabolite: val__L, known: INCREASED}
+    - {kb_ref: 'Maple_Syrup_Urine_Disease:biochemical#Alpha-Ketoisocaproic Acid (KIC)', metabolite: 4mop, known: INCREASED}
+    - {kb_ref: 'Maple_Syrup_Urine_Disease:biochemical#Alpha-Ketoisovaleric Acid (KIV)', metabolite: 3mob, known: INCREASED}
+    - {kb_ref: 'Maple_Syrup_Urine_Disease:biochemical#Alpha-Keto-beta-Methylvaleric Acid (KMV)', metabolite: 3mop, known: INCREASED, mapping_note: 'matched by hand; the KB term is the racemic acid and the model annotates only the S form'}
+    - {kb_ref: 'Maple_Syrup_Urine_Disease:biochemical#Alloisoleucine', known: INCREASED, not_modelled: 'Recon3D has no alloisoleucine'}
+
+  BCKDHB_knockout: {<<: *msud, gene: BCKDHB, hgnc_id: 'hgnc:987', entrez_id: '594'}
+  DBT_knockout: {<<: *msud, gene: DBT, hgnc_id: 'hgnc:2698', entrez_id: '1629'}

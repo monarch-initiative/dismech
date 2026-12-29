@@ -11,6 +11,7 @@ A PR is merged only when ALL of these hold:
 - open and targeting the expected base branch (``main``); a draft is treated as
   queue metadata and promoted immediately before the final verification
 - **not human-assigned** — bot/agent assignees do not hold a PR
+- **not labelled** ``safety-flagged`` (see ``scripts/safety_flag.py``)
 - **reviewer approved** — ``reviewDecision == "APPROVED"``
 - **no conflicts** — ``mergeable == "MERGEABLE"``
 - **green** — ``mergeStateStatus == "CLEAN"`` (GitHub's configured protection
@@ -97,10 +98,13 @@ import time
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
+from safety_flag import SAFETY_LABEL, has_safety_label
+
 # Fields fetched for the initial scan; a superset is re-fetched per candidate.
 # `mergeStateStatus` is deliberately NOT here — see the module docstring.
 LIST_FIELDS = (
-    "number,title,isDraft,createdAt,assignees,reviewDecision,mergeable,baseRefName"
+    "number,title,isDraft,createdAt,assignees,labels,reviewDecision,mergeable,"
+    "baseRefName"
 )
 # headRefOid pins the reviewed head for the merge request. `baseRefOid` is
 # intentionally absent: GitHub's field is the PR's associated base-ref OID, not
@@ -310,6 +314,8 @@ def evaluate(
         return Decision(
             False, f"base branch is {pr.get('baseRefName')!r}, not {base_branch!r}"
         )
+    if has_safety_label(pr):
+        return Decision(False, f"labelled {SAFETY_LABEL}; needs a human")
     assignees = pr.get("assignees") or []
     human_logins = [
         str(assignee.get("login") or "?")

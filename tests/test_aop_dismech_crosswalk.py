@@ -5,7 +5,7 @@ parkinsonism crosswalk (docs/reports/aop-parkinsonism-crosswalk-2026-10-25.md):
 read from the aop-wiki-cli cache, the five parkinsonian AOPs give the Key Events
 and Key Event Relationships that scripts/aop_parkinsonism_crosswalk.py transcribes,
 and with conf/aop_crosswalk/parkinsonism.yaml the general script matches the same
-nodes, on the same bases, as that script does on live entries. The second checks
+nodes, on the same bases, as that script does on frozen entries. The second checks
 the automatic matching on small synthetic entries.
 
 The cache is the extract in tests/data/aop_crosswalk/, laid out as an aop-wiki-cli
@@ -27,19 +27,12 @@ DATE = "10-03-2026"
 PARKINSONIAN_AOPS = ["3", "587", "588", "589", "593"]
 RULES_FILE = ROOT / "conf" / "aop_crosswalk" / "parkinsonism.yaml"
 
-# Entries the parkinsonism report found Key Events in; the rules are compared on
-# them. A renamed or removed entry is skipped rather than failed.
+# Frozen, cut-down entries (tests/fixtures/kb/README.md) that between them match
+# every Key Event the parkinsonism report found in the KB.
 PARKINSONISM_ENTRIES = [
     "Parkinsons_Disease",
-    "Multiple_System_Atrophy",
-    "PRKN-Related_Juvenile_Parkinson_Disease",
-    "PARK7-Related_Early-Onset_Parkinson_Disease",
-    "LRRK2-Related_Parkinson_Disease",
     "Manganism",
-    "Infantile_Parkinsonism-Dystonia",
     "FASTKD5-Related_COX_Deficiency",
-    "Autosomal_Dominant_Progressive_External_Ophthalmoplegia",
-    "Machado_Joseph_Disease",
 ]
 
 
@@ -95,9 +88,7 @@ def test_rules_file_covers_every_parkinsonism_rule():
 
 @pytest.mark.parametrize("slug", PARKINSONISM_ENTRIES)
 def test_rules_reproduce_the_parkinsonism_crosswalk(slug):
-    path = ROOT / "kb" / "disorders" / f"{slug}.yaml"
-    if not path.exists():
-        pytest.skip(f"{slug} is no longer in kb/disorders/")
+    path = ROOT / "tests" / "fixtures" / "kb" / "disorders" / f"{slug}.yaml"
     record = yaml.safe_load(path.read_text())
     events, aops = cache("events"), cache("aops")
     chosen = crosswalk.select_key_events(events, aops, PARKINSONIAN_AOPS, [])
@@ -107,6 +98,7 @@ def test_rules_reproduce_the_parkinsonism_crosswalk(slug):
     expected = parkinsonism.crosswalk(record, path)
     got = crosswalk.crosswalk(record, path, key_events, kers, rules(), crosswalk.Modules(ROOT))
 
+    assert any(expected["key_events"].values())
     assert {
         ke: {name: match["bases"] for name, match in found.items()}
         for ke, found in got["key_events"].items()
