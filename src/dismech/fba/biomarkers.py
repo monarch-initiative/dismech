@@ -24,7 +24,7 @@ from __future__ import annotations
 import gzip
 import math
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -123,18 +123,43 @@ def gene_reactions(model: cobra.Model, entrez_id: str) -> list[str]:
 
 
 def _maximum(
-    model: cobra.Model, reaction_ids: Iterable[str], sense: str = "max"
+    model: cobra.Model,
+    reactions: Iterable[str] | Mapping[str, float],
+    sense: str = "max",
 ) -> float:
-    """Optimal total flux through some reactions; NaN when the state is infeasible."""
-    model.objective = {model.reactions.get_by_id(r): 1 for r in reaction_ids}
+    """Optimal total flux through some reactions; NaN when the state is infeasible.
+
+    A mapping gives each reaction a weight; a plain list weighs them all as one.
+    """
+    weights = (
+        reactions if isinstance(reactions, Mapping) else dict.fromkeys(reactions, 1.0)
+    )
+    model.objective = {model.reactions.get_by_id(r): w for r, w in weights.items()}
     model.objective_direction = sense
     # Rounding hides solver noise, and adding zero turns -0.0 into 0.0.
     return round(model.slim_optimize(error_value=math.nan), 4) + 0.0
 
 
-def _hold_total(model: cobra.Model, reaction_ids: Iterable[str], low: float | None,
+def _orientation(model: cobra.Model, reaction_ids: Iterable[str]) -> dict[str, float]:
+    """1 for a reaction that can run left to right, -1 for one that only runs back.
+
+    Which way a reversible reaction is written is a convention of the model.
+    Reactions that cannot run at all are left out.
+    """
+    signs = {}
+    for rid in reaction_ids:
+        if _maximum(model, [rid]) > TOLERANCE:
+            signs[rid] = 1.0
+        elif _maximum(model, [rid], "min") < -TOLERANCE:
+            signs[rid] = -1.0
+    return signs
+
+
+def _hold_total(model: cobra.Model, weights: Mapping[str, float], low: float | None,
                 high: float | None) -> None:  # fmt: skip
-    total = sum(model.reactions.get_by_id(r).flux_expression for r in reaction_ids)
+    total = sum(
+        w * model.reactions.get_by_id(r).flux_expression for r, w in weights.items()
+    )
     model.add_cons_vars(model.problem.Constraint(total, lb=low, ub=high))
 
 
@@ -210,11 +235,12 @@ def predict_secretion(
     (5.0,)
     """
     with model:
-        capacity = _maximum(model, reactions) if reactions else 0.0
+        working = _orientation(model, reactions)
+        capacity = _maximum(model, working) if working else 0.0
     if not capacity > TOLERANCE:
         return dict.fromkeys(readouts, Call("NOT_TESTABLE"))
     with model:
-        _hold_total(model, reactions, settings.healthy_fraction * capacity, None)
+        _hold_total(model, working, settings.healthy_fraction * capacity, None)
         healthy = {r: _maximum(model, [r]) for r in readouts}
     with model:
         if residual:
@@ -226,7 +252,7 @@ def predict_secretion(
                     min(0.0, residual * low),
                     max(0.0, residual * high),
                 )
-            _hold_total(model, reactions, -residual * capacity, residual * capacity)
+            _hold_total(model, working, -residual * capacity, residual * capacity)
         else:
             for rid in reactions:
                 model.reactions.get_by_id(rid).bounds = (0, 0)

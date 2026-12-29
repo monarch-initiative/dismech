@@ -34,12 +34,13 @@ DISORDERS = Path("kb/disorders")
 CAUSAL = {"CAUSATIVE", None}
 
 SLICE = ("name", "disease_term", "classifications", "genetic", "biochemical",
-         "phenotypes", "has_subtypes")  # fmt: skip
+         "phenotypes", "has_subtypes", "pathophysiology")  # fmt: skip
 
 _UP = re.compile(r"\b(increase[sd]?|elevat\w*|high|raised)\b", re.IGNORECASE)
 _DOWN = re.compile(
     r"\b(decrease[sd]?|reduc\w*|low|absent|undetectable|deficient)\b", re.IGNORECASE
 )
+_NEGATED = re.compile(r"\b(not|no|never|without)\b", re.IGNORECASE)
 _OTHER = re.compile(
     r"\b(normal|variable|altered|abnormal|treatment\w*)\b", re.IGNORECASE
 )
@@ -50,7 +51,11 @@ _SPECIMEN = re.compile(
 )
 
 
-_RATIO = re.compile(r"\bratio\b", re.IGNORECASE)
+#: Rows that measure something other than how much of their metabolite there is.
+_NOT_AN_AMOUNT = re.compile(
+    r"\b(ratio|activity|oxidation|clearance|flux|turnover|fractional excretion)\b",
+    re.IGNORECASE,
+)
 _SPECIMENS = {
     "blood": re.compile(
         r"\b(blood|plasma|serum|erythrocyte|circulating)\b", re.IGNORECASE
@@ -92,10 +97,12 @@ def direction_of(presence: object) -> str | None:
     ['INCREASED', 'DECREASED', 'INCREASED']
     >>> [direction_of(p) for p in ("NORMAL_OR_DECREASED", "Variable elevation", "PRESENT", None)]
     [None, None, None, None]
+    >>> direction_of("NOT_INCREASED"), direction_of("Not elevated")
+    (None, None)
     """
     text = str(presence or "").replace("_", " ")
     up, down = bool(_UP.search(text)), bool(_DOWN.search(text))
-    if up == down or _OTHER.search(text):
+    if up == down or _OTHER.search(text) or _NEGATED.search(text):
         return None
     return "INCREASED" if up else "DECREASED"
 
@@ -245,11 +252,11 @@ def gold_rows(
             attribution = "SUBTYPE"
         else:
             owners, attribution = set(genes), "UNRESOLVED"
-        # A ratio is not a statement about its numerator.
-        is_ratio = _RATIO.search(marker["row"]["name"])
+        # A ratio says nothing about its numerator, nor "C26:0 oxidation" about C26:0.
+        not_an_amount = _NOT_AN_AMOUNT.search(marker["row"]["name"])
         metabolite, basis = (
             ("", "")
-            if is_ratio
+            if not_an_amount
             else map_biomarker(index, marker["term"], marker["names"])
         )
         for gene in sorted(owners):
