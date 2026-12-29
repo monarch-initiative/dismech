@@ -26,6 +26,36 @@ _SPEC.loader.exec_module(auto_merge)
 NOW = datetime(2026, 8, 5, 12, 0, 0, tzinfo=UTC)
 
 
+def is_list_call(args):
+    """Whether a gh call is the bulk listing of open PRs."""
+    return f"query={auto_merge.OPEN_PRS_QUERY}" in args
+
+
+def list_payload(*pages):
+    """What `gh api graphql --paginate --slurp` returns for the listing."""
+    return json.dumps(
+        [
+            {
+                "data": {
+                    "repository": {
+                        "pullRequests": {
+                            "nodes": [
+                                {
+                                    **pr,
+                                    "assignees": {"nodes": pr["assignees"]},
+                                    "labels": {"nodes": pr.get("labels", [])},
+                                }
+                                for pr in page
+                            ]
+                        }
+                    }
+                }
+            }
+            for page in pages
+        ]
+    )
+
+
 def make_pr(**overrides):
     """A PR payload that satisfies every criterion; override to break one."""
     pr = {
@@ -246,22 +276,43 @@ def test_non_negative_int_rejects_negatives(value):
         auto_merge.non_negative_int(value)
 
 
-def test_default_scan_limit_covers_the_large_backlog(monkeypatch, tmp_path):
+def test_listing_reads_every_page_in_small_requests(monkeypatch):
     calls = []
 
-    def fake_gh(args, *, token=None):
+    def fake_gh(args):
         calls.append(args)
-        if args[:2] == ["pr", "list"]:
-            return "[]"
-        return ""
+        return list_payload(
+            [make_pr(number=2, assignees=[{"login": "cmungall"}])],
+            [make_pr(number=1, labels=[{"name": "infra"}])],
+        )
 
     monkeypatch.setattr(auto_merge, "_gh", fake_gh)
-    code = auto_merge.main(
-        ["--repo", "o/r", "--dry-run", "--summary-file", str(tmp_path / "s.md")]
+    prs = auto_merge.list_open_prs("o/r", "main")
+
+    assert [pr["number"] for pr in prs] == [2, 1]
+    # The shape `evaluate` reads, as `gh pr view --json` returns it.
+    assert prs[0]["assignees"] == [{"login": "cmungall"}]
+    assert prs[1]["labels"] == [{"name": "infra"}]
+    (call,) = calls
+    assert "--paginate" in call
+    assert "owner=o" in call and "name=r" in call and "base=main" in call
+    # `gh pr list` asks for 100 per request, which GitHub ended early (#23909).
+    assert f"pageSize={auto_merge.LIST_PAGE_SIZE}" in call
+    assert auto_merge.LIST_PAGE_SIZE <= 25
+
+
+def test_gh_failure_prints_stderr_and_raises(monkeypatch, capsys):
+    monkeypatch.setattr(
+        auto_merge.subprocess,
+        "run",
+        lambda args, **_: subprocess.CompletedProcess(
+            args, 1, stdout="", stderr="HTTP 502: Bad Gateway"
+        ),
     )
-    assert code == 0
-    list_call = next(call for call in calls if call[:2] == ["pr", "list"])
-    assert list_call[list_call.index("--limit") + 1] == "1000"
+    with pytest.raises(subprocess.CalledProcessError) as raised:
+        auto_merge._gh(["pr", "view", "1"])
+    assert raised.value.stderr == "HTTP 502: Bad Gateway"
+    assert "HTTP 502: Bad Gateway" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("value", ["", "three", "3.5", "1e3"])
@@ -417,12 +468,9 @@ def test_gh_error_strips_status_markers():
 def test_discovery_subprocesses_cannot_inherit_the_writer_token(monkeypatch):
     environments = []
 
-    class Result:
-        stdout = ""
-
-    def fake_run(*args, **kwargs):
+    def fake_run(args, **kwargs):
         environments.append(kwargs["env"])
-        return Result()
+        return subprocess.CompletedProcess(args, 0, stdout="", stderr="")
 
     monkeypatch.setenv("GH_TOKEN", "reader")
     monkeypatch.setenv("GH_MERGE_TOKEN", "writer")
@@ -508,8 +556,8 @@ def _run_main(
     def fake_gh(args, *, token=None):
         nonlocal view_index
         calls.append(args)
-        if args[:2] == ["pr", "list"]:
-            return json.dumps(listed)
+        if is_list_call(args):
+            return list_payload(listed)
         if args[:2] == ["pr", "view"]:
             payload = views[min(view_index, len(views) - 1)]
             view_index += 1
@@ -581,7 +629,7 @@ def test_specific_pr_never_falls_back_to_a_global_scan(monkeypatch, tmp_path):
         extra_args=["--specific-pr", "99"],
     )
     assert code == 0
-    assert not [call for call in calls if call[:2] == ["pr", "list"]]
+    assert not [call for call in calls if is_list_call(call)]
     merges = [call for call in calls if call[:2] == ["pr", "merge"]]
     assert len(merges) == 1
     assert merges[0][2] == "99"
@@ -603,7 +651,7 @@ def test_specific_pr_reports_why_an_unapproved_target_was_skipped(
         extra_args=["--specific-pr", "99"],
     )
     assert code == 0
-    assert not [call for call in calls if call[:2] == ["pr", "list"]]
+    assert not [call for call in calls if is_list_call(call)]
     assert not [call for call in calls if call[:2] == ["pr", "merge"]]
     summary = (tmp_path / "summary.md").read_text()
     assert "#99 — review decision is review_required, not approved" in summary
@@ -891,9 +939,8 @@ def test_main_list_call_does_not_request_merge_state_status(monkeypatch, tmp_pat
     """Requesting mergeStateStatus for every open PR intermittently 502s and
     the list stage never reads it."""
     _, calls = _run_main(monkeypatch, tmp_path, view=make_pr(number=42))
-    list_call = next(c for c in calls if c[:2] == ["pr", "list"])
-    fields = list_call[list_call.index("--json") + 1]
-    assert "mergeStateStatus" not in fields
+    assert any(is_list_call(c) for c in calls)
+    assert "mergeStateStatus" not in auto_merge.OPEN_PRS_QUERY
     assert "mergeStateStatus" in auto_merge.VIEW_FIELDS
 
 
@@ -901,8 +948,8 @@ def test_main_reports_a_race_as_skipped_not_failed(monkeypatch, tmp_path):
     """A benign race must not turn the six-times-daily workflow red."""
 
     def fake_gh(args, *, token=None):
-        if args[:2] == ["pr", "list"]:
-            return json.dumps([make_pr(number=42)])
+        if is_list_call(args):
+            return list_payload([make_pr(number=42)])
         if args[:2] == ["pr", "view"]:
             return json.dumps(make_pr(number=42, headRefOid="cafe1234"))
         if args[:2] == ["pr", "merge"]:
@@ -922,8 +969,8 @@ def test_main_reports_a_race_as_skipped_not_failed(monkeypatch, tmp_path):
 
 def test_main_exits_nonzero_on_a_genuine_merge_error(monkeypatch, tmp_path):
     def fake_gh(args, *, token=None):
-        if args[:2] == ["pr", "list"]:
-            return json.dumps([make_pr(number=42)])
+        if is_list_call(args):
+            return list_payload([make_pr(number=42)])
         if args[:2] == ["pr", "view"]:
             return json.dumps(make_pr(number=42, headRefOid="cafe1234"))
         if args[:2] == ["pr", "merge"]:
@@ -945,8 +992,8 @@ def test_execute_merges_at_most_one(monkeypatch, tmp_path):
 
     def fake_gh(args, *, token=None):
         calls.append(args)
-        if args[:2] == ["pr", "list"]:
-            return json.dumps(listed)
+        if is_list_call(args):
+            return list_payload(listed)
         if args[:2] == ["pr", "view"]:
             number = int(args[2])
             return json.dumps(make_pr(number=number, headRefOid=f"head{number}"))
@@ -2247,4 +2294,4 @@ def test_direct_mode_does_not_read_changed_files(monkeypatch, tmp_path):
 def test_safety_flagged_pr_is_held(final):
     pr = make_pr(labels=[{"name": "safety-flagged"}])
     assert not decide(pr, final=final).eligible
-    assert "labels" in auto_merge.LIST_FIELDS.split(",")
+    assert "labels(" in auto_merge.OPEN_PRS_QUERY
