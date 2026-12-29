@@ -71,12 +71,21 @@ def handled(
     }
 
 
+PATTERN_NAME = re.compile("carbohydrate-deficient", re.IGNORECASE)
+
+
 def rows_without_direction(entries: dict[str, dict]) -> list[dict[str, str]]:
     """``biochemical`` rows whose name gives a direction their ``presence`` does not.
 
     >>> rows_without_direction({"CAH": {"biochemical": [
     ...     {"name": "Elevated 17-hydroxyprogesterone"}, {"name": "Cortisol", "presence": "Low"}]}})
     [{'entry': 'CAH', 'biomarker': 'Elevated 17-hydroxyprogesterone', 'presence': '', 'name_says': 'INCREASED'}]
+
+    A carbohydrate-deficient transferrin pattern is a shape, not a low amount.
+
+    >>> rows_without_direction({"CDG": {"biochemical": [
+    ...     {"name": "Carbohydrate-deficient transferrin profile", "presence": "ABNORMAL"}]}})
+    []
     """
     return [
         {
@@ -88,7 +97,7 @@ def rows_without_direction(entries: dict[str, dict]) -> list[dict[str, str]]:
         for stem, entry in sorted(entries.items())
         for row in entry.get("biochemical") or []
         if direction_of(row.get("presence")) is None
-        and (named := direction_of(row["name"]))
+        and (named := direction_of(PATTERN_NAME.sub("", row["name"])))
     ]
 
 

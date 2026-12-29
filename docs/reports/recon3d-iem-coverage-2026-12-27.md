@@ -46,7 +46,9 @@ once: 25% of background readings on Recon3D and 30% on Human-GEM were "raised", 
 **How firm the strong matches are.** The background is five draws of 20 random genes. 49
 of the 65 strong matches on Recon3D beat every gene in every draw, and 31 of the 78 on
 Human-GEM. On the entries both models score, Human-GEM does slightly better: 76 of 343
-strong against 63 of 316.
+strong against 63 of 316. This measure depends heavily on which genes are drawn: when the
+survey was repeated with a few different background genes, it rose to 59 of 93 on Human-GEM
+although only 15 strong matches were added. The strong grade itself moved much less.
 
 The 51 strong on both models fall in 31 entries. They include all three phenylketonuria
 biomarkers, four in OTC deficiency, five in CPS1 deficiency, three each in tyrosinemia
@@ -131,6 +133,47 @@ Two tables are starting points that nobody has reviewed:
   `presence` is empty or says only that the finding is present.
 - `unattributed_biomarkers.tsv`: 25 biomarkers that move for some of an entry's causal genes
   and not others.
+
+### After the leads were curated
+
+*2026-12-28. The tables above describe the entries before curation. The files in
+`exports/fba_survey/` are from the run described here.*
+
+16 of the 17 leads were curated, and 46 of the 53 rows with no direction were filled in. Of
+the other seven, four were misread by the tool: a carbohydrate-deficient transferrin pattern
+is a shape, not a low amount. The evidence for the last three conflicts, varies between
+patients or lacks a healthy comparison.
+
+**One lead had the wrong direction.** It expected galactosylceramide to be raised in Krabbe
+disease, from a background sentence in one paper. Measured in the brains of 18 patients
+(PMID:7354254), it was 10 to 20% of normal. The entry now records it as lowered.
+
+`Homocystinuria.yaml` was not changed. It covers CBS and MTHFR deficiency with no subtypes, and
+its 40 phenotypes describe CBS deficiency. It needs either subtypes throughout or a separate
+entry for MTHFR deficiency.
+
+| Entries that were edited | Recon3D before | after | Human-GEM before | after |
+|---|---:|---:|---:|---:|
+| Biomarkers tested | 13 | 33 | 22 | 46 |
+| Strong match | 3 | 16 | 5 | 20 |
+| Weak match | 1 | 3 | 2 | 3 |
+
+| All entries | Recon3D before | after | Human-GEM before | after |
+|---|---:|---:|---:|---:|
+| Biomarkers tested | 332 | 353 | 421 | 447 |
+| Strong match | 65 (20%) | 78 (22%) | 78 (19%) | 93 (21%) |
+| *Matches expected from an unrelated gene* | *54* | *60* | *75* | *82* |
+| Strong matches that beat every gene in every draw | 49 | 52 | 31 | 59 |
+| Model gaps | 109 | 110 | 155 | 158 |
+
+61 biomarkers are now strong on both models, up from 51.
+
+No biomarker that was already tested in an edited entry changed grade. The whole gain comes from
+biomarkers that could not be tested before. It is not independent support for the
+models: most leads were found by looking at what the models predicted, so the new tests
+favour them. Some of it is also one row counted once per gene: raised urinary porphobilinogen
+adds three strong matches on each model, for CPOX, HMBS and PPOX. In other entries six matches moved between strong and weak, three each way. A few
+new tests and the redrawn random genes come from unrelated curation merged in between.
 
 ## Coverage
 
@@ -274,8 +317,8 @@ galactose from glucose.
 
 ## What to do next
 
-1. Work through the 17 curation leads, then the 53 rows with no direction.
-2. Decide whether to record the 51 matches that are strong on both models, as proposed.
+1. Decide whether `Homocystinuria.yaml` gets subtypes or is split. It is the one lead still open.
+2. Decide whether to record the 61 matches that are strong on both models, as proposed.
 3. Bind the 488 `biochemical` rows that have no term, starting with entries whose gene is
    already in a model.
 4. Repeat the survey with gene rules restricted to the affected tissue. Stand-in enzymes are
