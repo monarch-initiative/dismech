@@ -3,7 +3,7 @@ provider: manual_pubmed_review
 model: n/a
 cached: false
 start_time: '2026-12-29T18:20:00Z'
-end_time: '2026-12-29T19:35:00Z'
+end_time: '2026-12-29T18:58:00Z'
 citation_count: 6
 notes: >
   No automated deep-research provider was used. This review was compiled by hand
@@ -75,9 +75,16 @@ Mechanism and models.
 
 - **PMID:37390204** (Sci Adv, 2023) builds the NplR63C knock-in and Npldel116
   knockout mice. Both lose all tissue NPL activity, accumulate free sialic acid,
-  lose muscle force and endurance, heal injured muscle slowly and with smaller
-  myofibers, raise glycolysis, partly lose mitochondrial function, and aberrantly
-  sialylate dystroglycan and LRP130. Oral ManNAc rescues the skeletal myopathy.
+  lose muscle force and endurance, raise glycolysis, partly lose mitochondrial
+  function, and carry increased sialylation of dystroglycan and LRP130. The
+  cardiotoxin regeneration experiment, which found slower healing and smaller new
+  myofibers, used the knock-in strain alone; the authors say so and say regeneration
+  was not studied in the knockout. Oral ManNAc rescues the skeletal myopathy and
+  restores strength in all four functional tests, dose-dependently, but it does not
+  reverse the free sialic acid accumulation and the authors cannot explain why it
+  works. The functional consequence of the sialylation change is untested for both
+  proteins: for dystroglycan they say further experiments are needed, and the LRP130
+  route they call speculation.
 - **PMID:42149948** (Glycobiology, 2026) shows human NPL cleaves Neu5Ac, Neu5Gc,
   KDN, KDO and KDX but not KDG, re-measures a patient's red blood cells against
   five controls and finds Neu5Ac and KDN raised, and shows the p.Arg63Cys allele
@@ -89,12 +96,17 @@ Mechanism and models.
   things the primary papers do not state plainly: that only one of the founding
   siblings took part in the full clinical examination, that no patient muscle
   biopsy has been obtainable, and that transferrin and apoC-III sialylation were
-  normal in the patient.
+  normal in the patient. It is also the only source here with onset information,
+  placing the cardiac complications of one sibling prenatally and the muscular
+  symptoms at sixteen years, and it names that sibling's cardiomyopathy as
+  progressive and dilated. Together with PMID:42149948 it means three cited sources,
+  not one, call the cardiomyopathy dilated.
 
 ## The cardiac discrepancy
 
-This is the most interesting unresolved thing in the literature and the entry
-records it as a knowledge gap. Cardiomyopathy is one of the two major human
+This is the most interesting unresolved thing in the literature. The entry records
+it as a HUMAN_MODEL_MISMATCH discussion and as a FAILS_TO_RECAPITULATE link on the
+knock-in strain, because model evidence exists and what is open is its fidelity. Cardiomyopathy is one of the two major human
 features, the zebrafish knockdown develops cardiac edema, and the knock-in mouse
 carrying the patient's own allele has a normal heart: normal mass at seven
 months, and heart rate, LVEF, LVEDD and LVESD not significantly different from
