@@ -175,6 +175,11 @@ jobs:
               - '.pre-commit-config.yaml'
               - 'tests/**/*.py'
               - 'tests/fixtures/**'
+              # tests/test_model_registry.py and tests/test_fba*.py read these.
+              - 'models/**'
+              - 'exports/fba_runs/**'
+              - 'exports/fba_survey/**'
+              - 'conf/fba_survey.yaml'
               - 'pyproject.toml'
               - 'uv.lock'
               - 'justfile'
@@ -1148,6 +1153,13 @@ jobs:
         # with an 8.2 GB memory peak, inside the runner's 16 GB. Explicit
         # rather than `-n auto` so a larger runner cannot multiply that peak.
         run: just test-python-code -n 4
+
+      # The flux-balance solver code needs COBRApy, which the locked environment
+      # leaves out (it holds pandas at 2), so its tests skip in the lane above
+      # and run here against a pinned copy. A toy model; seconds.
+      - name: Run flux-balance model tests
+        if: github.event_name == 'merge_group' || steps.changes.outputs.python == 'true'
+        run: just test-fba
 
       - name: Run LinkML example tests
         if: github.event_name == 'merge_group' || steps.changes.outputs.examples == 'true'
