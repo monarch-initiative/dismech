@@ -1400,7 +1400,8 @@ repository and synced into `signed_excerpts/<REF_ID>.yaml`.
 - **Never hand-authored in `dismech`.** `signed_excerpts/*.yaml` files are synced from
   `claimstore` and are governed by the same no-hand-editing rule as `references_cache/*.md`.
   `tests/test_signed_excerpts.py` enforces provenance metadata (`reference_id`,
-  `source_md_sha256`, `source_pdf_sha256`, `source_char_count`), per-excerpt `sha256` and
+  `source_md_sha256`, `source_char_count`, and `source_pdf_sha256` for a bundle built from
+  a PDF; a bundle built from publisher XML has no PDF to hash), per-excerpt `sha256` and
   `char_count` integrity, and fair-use bounds on every committed bundle, and `signed_excerpts/`
   is excluded from the routine curation PR scope allowlist in `.github/workflows/main.yaml`.
 
@@ -2263,8 +2264,13 @@ changes or invalidates curated values), and (1) was settled:
   `src/dismech/schema/pathograph_node_class.yaml`; a test fails while the two disagree.
   Values are the classes under the nine cascade tiers and DISPOSITION, each carrying
   the class it sits under as `is_a`. ALSO CLASSES are excluded because a compensating
-  or targeted node is also a cellular or tissue effect, which a single-valued slot
-  cannot say; DEBUNDLE TARGETS and STILL UNPLACED are worklists.
+  node is also a cellular or tissue effect, which a single-valued slot cannot say;
+  DEBUNDLE TARGETS and STILL UNPLACED are worklists. Tree v1.1 (2026-12-08) moved
+  INTERVENTION POINT out of ALSO CLASSES and made it a value, restricted by its gloss
+  to nodes that assert no host pathology of their own (a pathogen process a drug acts
+  on, a requirement that gates therapy, resistance). Those nodes had no tier to take,
+  which left every antimicrobial drug-target module unclassifiable; a drug target that
+  is itself a pathological effect still takes its tier class.
 - **It does not supersede `biological_scale`.** The two answer different questions
   (what kind of claim, and at what scale its substrate sits), and scale cannot be
   migrated into class mechanically: MOLECULAR alone covers four tiers. A report-only
