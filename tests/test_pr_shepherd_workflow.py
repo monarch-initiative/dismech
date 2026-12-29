@@ -203,6 +203,7 @@ def test_workflow_policy_changes_run_the_python_test_job():
         ".github/workflows/main.yaml",
         ".github/workflows/pr-shepherd.yml",
         "scripts/auto_merge_ready_prs.py",
+        "scripts/open_prs.py",
         "scripts/pr_shepherd_policy.py",
         "scripts/expire_pr_assignments.py",
     ):
