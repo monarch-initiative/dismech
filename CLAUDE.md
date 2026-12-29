@@ -230,9 +230,13 @@ One folder per model, `models/<model_id>/`, with fixed file names:
 `config.yaml` + `model.xml` (+ `model.ant`, `extension.ant`) for a model
 `dismech-perturb` runs, or `spec.yaml` + `run.py` + `results.json` for a model
 authored in this repository with its own runner (the rosacea Boolean network,
-the neuronal-migration agent-based model). A folder holds exactly one of
-`config.yaml` or `spec.yaml`, and the folder name is the `model_id` the KB
-record points at. `src/dismech/model_registry.py` is the only place that
+the neuronal-migration agent-based model), or `fba.yaml` for a constraint-based
+model shared by many disorders (Recon3D gene knockouts for inborn errors, whose
+genome-scale model file is downloaded and never committed; `just fba-run`, and `just fba-survey` for every
+scorable entry, see
+`docs/flux-balance-models.md`). A folder holds exactly one of `config.yaml`,
+`spec.yaml` or `fba.yaml`, and the folder name is the `model_id` the KB record
+points at. An FBA prediction is a hypothesis, never `evidence:`. `src/dismech/model_registry.py` is the only place that
 resolves these paths; route a new consumer through it rather than globbing.
 `tests/test_model_registry.py` gates the layout, so a branch still adding a
 flat `models/<id>.config.yaml` fails with a message. `just
@@ -1195,6 +1199,65 @@ project: adding a missing edge citation while wiring or reviewing an entry
 does) shrinks the baseline as a side effect of the edit, the same way fixing a
 dangling target does for `check-causal-targets`.
 
+### A Frequency Row Is Not a Cause
+
+The complement of the rule above: an edge can carry evidence and still cite
+nothing causal. The common case is an annotation-table row —
+
+```
+| HP:0002616 | Aortic root aneurysm | Very frequent (99-80%) |
+```
+
+— as the **only** evidence on a `pathophysiology[].downstream[]` edge. The row
+is good evidence *that a feature occurs and how often*, which is what
+`phenotypes[].frequency` is for. It is not evidence that anything causes the
+feature. `causal_link_type: DIRECT` makes it worse rather than better: the
+schema defines it as direct causal influence *at the current graph
+granularity*, which is a positive claim about the step, and a frequency row
+supports no causal step at all.
+
+```bash
+just list-frequency-only-edges                              # census + worklist
+just list-frequency-only-edges --format list                # one line per edge
+just list-frequency-only-edges --finding FREQUENCY_ONLY_DIRECT --format list
+just list-frequency-only-edges kb/disorders/MyDisease.yaml
+```
+
+**Nothing else sees this.** The `ORPHA:` reference resolves, the snippet is an
+exact substring of the cached record, the HPO term is valid and the band is
+accurate, so `just validate`, `validate-terms`, `count-verified-snippets` and
+the whole offline gate battery are clean; `check-causal-edge-evidence` asks
+whether an edge carries evidence at all, and these edges do.
+
+`FREQUENCY_ONLY_DIRECT` is the worklist: `DIRECT` claims a step nobody
+recorded, so it should come off. **Retype to `UNKNOWN`, not to
+`INDIRECT_UNKNOWN_INTERMEDIATES`.** `CausalLinkTypeEnum` defines `UNKNOWN` as
+"Directness has not yet been determined" and `INDIRECT_UNKNOWN_INTERMEDIATES`
+as an *indirect* relationship "where at least one required intermediate
+mechanism is currently unknown". A frequency row says only that the phenotype
+occurs and how often; it bears on directness not at all. So `UNKNOWN` is the
+value it supports, and the other replaces one unsourced claim with another — an
+assertion that an intermediate step exists. Reach for
+`INDIRECT_UNKNOWN_INTERMEDIATES` only where you have separate grounds for
+thinking there is one, and say what they are.
+
+**Retyping does not supply the missing causal evidence.** The edge stays
+`FREQUENCY_ONLY` afterwards, and is still unexplained; it leaves the report only
+when it gains a citation for the step, or is removed. Retyping is the honest
+label for the gap, not the repair.
+
+The band is matched rather than the reference prefix, because an `ORPHA:` record
+also holds a definition, an inheritance row and a gene row, and quoting those is
+ordinary curation; a `PHENODIST:` weight is deliberately not matched, since
+`code_weight` is not a frequency.
+
+**Report-only.** An edge can legitimately carry a frequency row beside a
+mechanism stated and cited in the node's own `description`, so a finding is a
+question rather than a defect. This is the edge-level half of dismech#22248,
+which describes the same problem at the row level — a phenotype *section* that
+is largely a transcription of the Orphanet table, with nothing distinguishing
+it from curated content.
+
 ### Two Rows With One Name Are One Node (dismech#15443)
 
 `dismech.graph` keys pathograph nodes on `name`, so two rows that share a name
@@ -1299,6 +1362,57 @@ exists", which is the overwhelming majority, reads differently from "something
 points at it, but not a mechanism", which is about a thousand. Both are
 unexplained; they are not the same curation job. Run the recipe for current
 counts rather than trusting a number written here.
+
+### Mechanisms That Explain Nothing, and Phenotypes Wired to the Lesion
+
+The mirror question — which **mechanism nodes** reach no phenotype — had no
+report at all until `just list-unexplaining-mechanisms`. It is the same
+metric's other end, and the two failures look nothing alike in the YAML: a
+stranded phenotype is a clinical feature with no mechanism, a stranded
+mechanism is a molecular story the entry tells and then does not use.
+
+```bash
+just list-unexplaining-mechanisms                          # census + worklists
+just list-unexplaining-mechanisms --format list            # one line per finding
+just list-unexplaining-mechanisms --format tsv             # one row per entry
+just list-unexplaining-mechanisms --finding HUB --format list
+just list-unexplaining-mechanisms kb/disorders/MyDisease.yaml
+```
+
+Three findings, all **report-only** (exit 0; `--strict` gates a selected one):
+
+- **`DEAD_END`** — a pathophysiology node with no causal path to any
+  phenotype. `BRPF1-Related_Intellectual_Disability` is the sharp case: a
+  genuine six-step chain whose four terminal neuronal nodes reach nothing,
+  while 43 phenotypes hang off the node above them. Two of the four are
+  electrophysiological and two are developmental, so they wire to different
+  phenotypes — read the node names before taking a dead end as one kind of gap.
+- **`ROOT_ATTACHED`** — a phenotype edge leaving a node with no causal
+  predecessor, i.e. the lesion itself. That edge says "patients with this
+  mutation have this feature", which is an association, not a mechanism.
+- **`HUB`** — one node carrying at least `--hub-share` (default 50%) of an
+  entry's phenotype edges, given at least 10 of them. Usually a node named for
+  its own output set (`Congenital Structural Anomalies`, `Multisystem
+  Developmental and Clinical Consequences`), which asserts nothing.
+
+**All three are invisible to the connectivity gate, and the last two are
+rewarded by it.** `just compliance-connectivity` counts a phenotype wired to
+the root lesion as connected, so an entry whose phenotypes all hang off the
+mutation scores 100%. `Baraitser-Winter_Cerebrofrontofacial_Syndrome` does
+exactly that with 70 root-attached edges, four of which name cortical
+malformations that the node one step below lists in its own `description`
+(#23280). This is the inverse of #16699: there, compliance ignores
+connectivity; here, connectivity is reached without mechanism.
+
+**Read the per-entry share, not the corpus total.** An entry with a long
+mechanism chain and few phenotype rows reports most of its nodes as dead ends
+by construction — the oncology entries are the clearest case, where the
+pathograph maps driver biology and therapeutic escape rather than clinical
+features. That is a different question from a node in a phenotype-rich entry
+that nobody wired. For the same reason the report never gates: wiring a
+mechanism to a phenotype asserts which step produces which feature, which is
+often exactly what the literature does not settle, and an edge added to clear
+a report is worse than no edge.
 
 ### Pathograph Node Classes (`kb/node_classes/`)
 
