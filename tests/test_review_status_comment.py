@@ -147,6 +147,13 @@ def test_refusal_names_the_association(tmp_path):
     assert "CONTRIBUTOR" in call
 
 
+def test_safety_flagged_refusal_says_how_to_lift_it(tmp_path):
+    _, calls = run_script(tmp_path, "safety-flagged", [])
+    (call,) = writes(calls)
+    assert "Review not started" in call
+    assert "Remove the label" in call
+
+
 def test_failures_never_fail_the_calling_job(tmp_path):
     result, calls = run_script(
         tmp_path, "started", [], extra_env={"FAKE_LIST_FAILS": "1"}
@@ -182,6 +189,7 @@ def test_acknowledge_job_runs_only_for_review_comments(workflow):
     assert step["continue-on-error"] is True
     assert "review_status_comment.sh queued" in step["run"]
     assert "review_status_comment.sh refused" in step["run"]
+    assert "review_status_comment.sh safety-flagged" in step["run"]
 
 
 def test_acknowledge_uses_the_same_author_rule_as_the_review(workflow):

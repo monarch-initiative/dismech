@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+import yaml
 from linkml.validator import Validator
 from linkml.validator.plugins import JsonschemaValidationPlugin
 
@@ -16,6 +17,47 @@ from phenoagent.matching import (
 ROOT_DIR = Path(__file__).resolve().parents[2]
 MATCHING_SCHEMA_PATH = ROOT_DIR / "src" / "phenoagent" / "schema" / "matching.yaml"
 PHENOPACKET_DIR = ROOT_DIR / "tests" / "phenoagent" / "data" / "phenopackets"
+
+
+def _model(name: str, phenotypes: dict[str, str]) -> str:
+    return yaml.safe_dump(
+        {
+            "name": name,
+            "disease_term": {"term": {"id": "MONDO:0000002", "label": name}},
+            "phenotypes": [
+                {
+                    "name": label,
+                    "phenotype_term": {
+                        "preferred_term": label,
+                        "term": {"id": curie, "label": label},
+                    },
+                }
+                for curie, label in phenotypes.items()
+            ],
+        }
+    )
+
+
+@pytest.fixture
+def kb_dir(tmp_path: Path) -> Path:
+    """Two disease models, so curating the live entries cannot change a match."""
+    (tmp_path / "Fanconi_Anemia.yaml").write_text(
+        _model(
+            "Fanconi Anemia",
+            {
+                "HP:0001873": "Thrombocytopenia",
+                # Narrower than the case's HP:0001903 Anemia.
+                "HP:0001915": "Aplastic anemia",
+                "HP:0002119": "Ventriculomegaly",
+            },
+        )
+    )
+    (tmp_path / "Galactosemia.yaml").write_text(
+        _model("Galactosemia", {"HP:0000952": "Jaundice", "HP:0000518": "Cataract"})
+    )
+    return tmp_path
+
+
 LOCAL_PHENOPACKET_STORE = ROOT_DIR / "projects" / "PHENOPACKETS" / "files" / "phenopacket-store"
 
 
@@ -26,13 +68,16 @@ LOCAL_PHENOPACKET_STORE = ROOT_DIR / "projects" / "PHENOPACKETS" / "files" / "ph
         ("PMID_35451551_proband.min.json", "Fanconi_Anemia"),
     ],
 )
-def test_build_matching_run_from_phenopacket_validates(fixture_name: str, disease_slug: str):
+def test_build_matching_run_from_phenopacket_validates(
+    fixture_name: str, disease_slug: str, kb_dir: Path
+):
     """Ensure phenopacket-derived runs validate against MatchingRun schema."""
     phenopacket = load_phenopacket(PHENOPACKET_DIR / fixture_name)
     run = build_matching_run_from_phenopacket(
         phenopacket,
         disease_slug=disease_slug,
         run_id=f"test-{phenopacket['id']}",
+        kb_dir=kb_dir,
     )
 
     assert run["matches"], "Expected at least one match row"
@@ -67,7 +112,9 @@ def test_excluded_features_become_case_present_false():
         ),
     ],
 )
-def test_local_phenopacket_store_examples_if_present(relative_path: str, disease_slug: str):
+def test_local_phenopacket_store_examples_if_present(
+    relative_path: str, disease_slug: str, kb_dir: Path
+):
     """Use local phenopacket-store examples directly when available."""
     phenopacket_path = LOCAL_PHENOPACKET_STORE / relative_path
     if not phenopacket_path.exists():
@@ -78,6 +125,7 @@ def test_local_phenopacket_store_examples_if_present(relative_path: str, disease
         phenopacket,
         disease_slug=disease_slug,
         run_id=f"test-{phenopacket.get('id', 'unknown')}",
+        kb_dir=kb_dir,
     )
 
     validator = Validator(
@@ -90,7 +138,9 @@ def test_local_phenopacket_store_examples_if_present(relative_path: str, disease
 
 
 @pytest.mark.parametrize("ancestry_available", [False, True])
-def test_fanconi_matching_has_exact_hits_for_known_terms(monkeypatch, ancestry_available):
+def test_fanconi_matching_has_exact_hits_for_known_terms(
+    monkeypatch, ancestry_available, kb_dir
+):
     """Shared terms match exactly; broad anemia must not equal aplastic anemia."""
     # Exercise both the offline fallback and the known HPO is-a relationship,
     # without depending on whether this machine has the optional HPO database.
@@ -105,6 +155,7 @@ def test_fanconi_matching_has_exact_hits_for_known_terms(monkeypatch, ancestry_a
         phenopacket,
         disease_slug="Fanconi_Anemia",
         run_id="test-fanconi-exact",
+        kb_dir=kb_dir,
     )
 
     by_case_id = {row["case_term_id"]: row for row in run["matches"] if row.get("case_term_id")}
@@ -125,13 +176,14 @@ def test_fanconi_matching_has_exact_hits_for_known_terms(monkeypatch, ancestry_a
         )
 
 
-def test_fanconi_unmatched_model_terms_are_emitted_as_model_only_rows():
+def test_fanconi_unmatched_model_terms_are_emitted_as_model_only_rows(kb_dir):
     """Model terms with no case match should appear as model-only rows."""
     phenopacket = load_phenopacket(PHENOPACKET_DIR / "PMID_35451551_proband.min.json")
     run = build_matching_run_from_phenopacket(
         phenopacket,
         disease_slug="Fanconi_Anemia",
         run_id="test-fanconi-model-only",
+        kb_dir=kb_dir,
     )
 
     model_only_rows = [row for row in run["matches"] if row.get("model_term_id") and not row.get("case_term_id")]
@@ -158,13 +210,14 @@ def test_fanconi_unmatched_model_terms_are_emitted_as_model_only_rows():
     assert run["pr_is_diagnosis"] == 0.0
 
 
-def test_all_non_exact_rows_have_default_explanation_pointer():
+def test_all_non_exact_rows_have_default_explanation_pointer(kb_dir):
     """All exact=false rows should carry an explanation pointer from initialization."""
     phenopacket = load_phenopacket(PHENOPACKET_DIR / "PMID_35451551_proband.min.json")
     run = build_matching_run_from_phenopacket(
         phenopacket,
         disease_slug="Fanconi_Anemia",
         run_id="test-fanconi-non-exact-explanation-pointer",
+        kb_dir=kb_dir,
     )
 
     non_exact_rows = [row for row in run["matches"] if row.get("exact") is False]

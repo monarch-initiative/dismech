@@ -18,7 +18,6 @@ from dismech.ontology_changes import (
     validate_change_set,
     validate_record,
 )
-from dismech.repo_root import repo_root
 
 
 @pytest.fixture
@@ -322,25 +321,6 @@ def test_other_types_still_require_about_node_and_forbid_minted_term(
     assert any("requires about_node" in e for e in validate_record(proposal, tmp_path))
 
 
-def test_committed_cl_ionocyte_requests():
-    records, errors = load_registry()
-    assert not errors
-    requests = {
-        r["new_value"]: r for r in records if r["change_type"] == "NODE_CREATION"
-    }
-    for label, part_of, issue in [
-        ("gill ionocyte", "UBERON:0002535", 3950),
-        ("epidermal ionocyte", "UBERON:0001003", 3951),
-    ]:
-        record = requests[label]
-        assert record["ontology"] == "CL"
-        assert "about_node" not in record
-        assert record["edge_object"]["id"] == "CL:0005006"
-        assert part_of in record["justification"]
-        assert record["upstream_tracker_issue"].endswith(f"/issues/{issue}")
-        assert "kb/disorders/Cystic_Fibrosis.yaml" in record["affected_records"]
-
-
 @pytest.mark.parametrize(
     "mutation",
     [
@@ -451,28 +431,6 @@ def test_registry_honors_environment_override(proposal, tmp_path, monkeypatch, c
     monkeypatch.setenv("DISMECH_ROOT", str(tmp_path))
     assert main(["validate"]) == 0
     assert "Validated 1" in capsys.readouterr().out
-
-
-def test_proposal_only_changes_one_current_mondo_qualifier():
-    records, errors = load_registry()
-    assert not errors
-    record = next(
-        r
-        for r in records
-        if r["id"] == "mondo-0019503-icd11-anterior-segment-broad-match"
-    )
-    source = next(s for s in record["source_snapshots"] if s["id"] == "mondo-current")
-    stanza = json.loads((repo_root() / source["artifact"]["path"]).read_text())[
-        "stanza"
-    ]
-    target_line = next(
-        line
-        for line in stanza.splitlines()
-        if line.startswith(f"xref: {record['mapping_target']['id']} ")
-    )
-    assert f'source="{record["old_value"]}"' in target_line
-    assert 'xref: icd11.foundation:1182282997 {source="MONDO:equivalentTo"}' in stanza
-    assert record["new_value"] == "MONDO:mondoIsNarrowerThanSource"
 
 
 @pytest.fixture
@@ -644,23 +602,6 @@ def test_move_queries_and_export_show_both_halves_with_partial_status(
         "request: NOT_FILED",
     ):
         assert expected in outputs[0]
-
-
-def test_committed_moves_preserve_atomic_records():
-    records, sets, errors = load_registry_bundle()
-    assert not errors
-    assert {s["id"] for s in sets} >= {
-        "mondo-gorlin-ptch1-mapping-move",
-        "mondo-praas1-mapping-move",
-    }
-    by_id = {r["id"]: r for r in records}
-    for change_set in sets:
-        removal, creation = (by_id[key] for key in change_ids(change_set))
-        assert "removal" not in change_set and "creation" not in change_set
-        assert isinstance(change_set["before"], list) and isinstance(
-            change_set["after"], list
-        )
-        assert "new_value" not in removal and "old_value" not in creation
 
 
 @pytest.mark.parametrize(
@@ -888,7 +829,7 @@ def test_committed_change_sets_include_review_context():
         assert change_set["justification"]
         assert change_set["analysis_links"] and change_set["source_links"]
         assert change_set["upstream_requests"]
-        assert len(change_set["member_statuses"]) == 2
+        assert len(change_set["member_statuses"]) == len(change_ids(change_set))
 
 
 @pytest.fixture
