@@ -7,7 +7,7 @@ each one comes from, the scenarios and sweeps it was run under, the full result
 tables, and how to run it. Each model whose files live in this repository gets
 a page of its own for that, at ``pages/models/<model_id>.html``, plus an index.
 
-Two kinds of model folder exist (see :mod:`dismech.model_registry`):
+Three kinds of model folder exist (see :mod:`dismech.model_registry`):
 
 * **authored** (``spec.yaml`` + ``run.py`` + ``results.json``): rules written in
   this repository, each with provenance into ``kb/``. The page lists the rules
@@ -16,6 +16,9 @@ Two kinds of model folder exist (see :mod:`dismech.model_registry`):
   inlines it so a reader can replay the committed scenarios and run new ones.
 * **dismech-perturb** (``config.yaml`` + SBML): the page lists the gene effects
   and renders the committed run from ``exports/model_runs/<model_id>.json``.
+* **constraint-based** (``fba.yaml``): one downloaded genome-scale model shared by
+  many entries. The page lists each gene knockout with its predicted and recorded
+  biomarker directions, from ``exports/fba_runs/<model_id>.json``.
 
 Pages are derived, like every other page under ``pages/``: they are written by
 the page build (``render_all_disorders`` calls :func:`render_all_model_pages`)
@@ -38,6 +41,8 @@ import yaml
 
 from dismech import model_registry
 from dismech.export.utils import slugify
+from dismech.fba.runs import METHODS as FBA_METHODS
+from dismech.fba.runs import results_path as fba_results_path
 from dismech.perturb.results_export import load_results as load_model_run_results
 
 MODEL_PAGES_DIR = Path("pages/models")
@@ -303,6 +308,22 @@ def build_model_context(
                     f"uv run python -m dismech.perturb {entry_files[0]} --all",
                     f"just gen-model-results --id {model_id}",
                 ],
+            }
+        )
+    elif (folder / model_registry.FBA_NAME).is_file():
+        config = yaml.safe_load((folder / model_registry.FBA_NAME).read_text())
+        results_path = fba_results_path(model_id)
+        run = json.loads(results_path.read_text()) if results_path.is_file() else {}
+        ctx.update(
+            {
+                "kind": "fba",
+                "name": config["name"],
+                "description": config["description"],
+                "formalism": config["formalism"],
+                "config": config,
+                "run": run,
+                "methods": FBA_METHODS,
+                "run_commands": ["just fba-fetch", "just fba-run", "just fba-check"],
             }
         )
     else:
