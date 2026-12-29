@@ -27,6 +27,8 @@ from dismech.perturb.simulate import load_model_config
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MODELS_DIR = REPO_ROOT / "models"
 EXPORT_DIR = REPO_ROOT / "exports" / "sedml"
+# Frozen, cut-down entries; see tests/fixtures/kb/README.md.
+FIXTURE_DISORDERS = Path(__file__).parent / "fixtures" / "kb" / "disorders"
 
 
 @pytest.fixture(scope="module")
@@ -214,7 +216,7 @@ def test_coupled_extension_configs_are_skipped_not_mis_exported(tmp_path):
     result = export_config(
         model_registry.config_path("BIOMD0000000613", MODELS_DIR),
         tmp_path,
-        disorders_dir=REPO_ROOT / "kb" / "disorders",
+        disorders_dir=FIXTURE_DISORDERS,
     )
     assert result.archive_dir is None
     assert "extension_file" in result.skipped_reason
@@ -224,7 +226,7 @@ def test_omex_archive_is_deterministic(tmp_path):
     result = export_config(
         model_registry.config_path("urate_homeostasis", MODELS_DIR),
         tmp_path,
-        disorders_dir=REPO_ROOT / "kb" / "disorders",
+        disorders_dir=FIXTURE_DISORDERS,
         write_archive=True,
     )
     first = result.omex_path.read_bytes()

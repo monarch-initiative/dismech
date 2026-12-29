@@ -12,6 +12,9 @@ import yaml
 from dismech.export import cx2_export
 from dismech.export.cx2_export import disorder_to_cx2, load_disorder
 
+# Frozen, cut-down entries; see tests/fixtures/kb/README.md.
+FIXTURE_DISORDERS = Path(__file__).parent / "fixtures" / "kb" / "disorders"
+
 
 def _aspect_map(cx2: list[dict]) -> dict:
     aspects: dict = {}
@@ -212,12 +215,11 @@ def test_disorder_to_cx2_regulatory_target_mechanism_fallback_has_evidence() -> 
 
 
 def test_disorder_to_cx2_exports_stargardt_with_layout_and_metadata() -> None:
-    repo_root = Path(__file__).resolve().parents[1]
-    disorder_path = repo_root / "kb" / "disorders" / "Stargardt_Disease.yaml"
+    disorder_path = FIXTURE_DISORDERS / "Stargardt_Disease.yaml"
 
     cx2 = disorder_to_cx2(
         load_disorder(disorder_path),
-        source_path=disorder_path,
+        source_path=Path("kb/disorders/Stargardt_Disease.yaml"),
         release_metadata={
             "version": "2026-09-test",
             "author": "DisMech contributors",
@@ -335,8 +337,7 @@ def test_disorder_to_cx2_skips_modifier_gene_mechanism_edges() -> None:
 
 
 def test_disorder_to_cx2_exports_crohn_model_edges() -> None:
-    repo_root = Path(__file__).resolve().parents[1]
-    disorder_path = repo_root / "kb" / "disorders" / "Crohn_Disease.yaml"
+    disorder_path = FIXTURE_DISORDERS / "Crohn_Disease.yaml"
 
     cx2 = disorder_to_cx2(
         load_disorder(disorder_path),
@@ -363,10 +364,7 @@ def test_disorder_to_cx2_exports_animal_model_edges() -> None:
     for animal models was unreachable while `animal_models` produced no graph
     nodes or `models` edges, so edge detail had nothing to attach to.
     """
-    repo_root = Path(__file__).resolve().parents[1]
-    disorder_path = (
-        repo_root / "kb" / "disorders" / "Amyotrophic_Lateral_Sclerosis.yaml"
-    )
+    disorder_path = FIXTURE_DISORDERS / "Amyotrophic_Lateral_Sclerosis.yaml"
 
     cx2 = disorder_to_cx2(
         load_disorder(disorder_path),
@@ -409,14 +407,29 @@ def test_disorder_to_cx2_exports_animal_model_edges() -> None:
 
 
 def test_disorder_to_cx2_exports_event_location_links() -> None:
-    repo_root = Path(__file__).resolve().parents[1]
-    disorder_path = repo_root / "kb" / "disorders" / "APL_PML_RARA.yaml"
-
-    cx2 = disorder_to_cx2(
-        load_disorder(disorder_path),
-        source_path=disorder_path,
-    )
-    aspects = _aspect_map(cx2)
+    disorder = {
+        "name": "Example Leukemia",
+        "pathophysiology": [
+            {
+                "name": "Promyelocyte Compartment Expansion",
+                "downstream": [{"target": "Coagulopathy"}],
+                "cell_types": [
+                    {
+                        "preferred_term": "promyelocyte",
+                        "term": {"id": "CL:0000836", "label": "promyelocyte"},
+                    }
+                ],
+                "locations": [
+                    {
+                        "preferred_term": "bone marrow",
+                        "term": {"id": "UBERON:0002371", "label": "bone marrow"},
+                    }
+                ],
+            },
+            {"name": "Coagulopathy"},
+        ],
+    }
+    aspects = _aspect_map(disorder_to_cx2(disorder))
     nodes, _ = _nodes_by_name(aspects)
 
     event_node = nodes["Promyelocyte Compartment Expansion"]
@@ -493,8 +506,7 @@ def test_disorder_to_cx2_uses_top_level_references_for_network_header(
 
 
 def test_cx2_export_cli_writes_json_file(tmp_path: Path) -> None:
-    repo_root = Path(__file__).resolve().parents[1]
-    disorder_path = repo_root / "kb" / "disorders" / "Stargardt_Disease.yaml"
+    disorder_path = FIXTURE_DISORDERS / "Stargardt_Disease.yaml"
     output_path = tmp_path / "stargardt.cx2.json"
 
     result = subprocess.run(
