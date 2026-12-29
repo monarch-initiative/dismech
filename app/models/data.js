@@ -5568,7 +5568,7 @@ window.searchData = [
     "notes": "",
     "creation_date": "2025-12-19T14:27:56Z",
     "page_url": "../../pages/disorders/Phenylketonuria.html#computational-model-recon3d-with-pah-knockout",
-    "model_page_url": "",
+    "model_page_url": "../../pages/models/Recon3D.html",
     "source_file": "kb/disorders/Phenylketonuria.yaml"
   },
   {

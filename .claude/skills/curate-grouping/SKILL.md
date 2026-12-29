@@ -58,7 +58,9 @@ optional `logic` is a `LogicalCriterion` tree:
   either in GO's annotations or as a core function in their ai-gene-review
   review. An `UNSUPPORTED` member is a lead: the member may not belong, its
   gene may not be reviewed yet, or the activity may sit on another gene.
-- Use `negated: true` to negate a leaf when clearer than a `NOT` branch.
+- Use `negated: true` to negate a leaf when clearer than a `NOT` branch. It is
+  for leaves only; the structural check rejects it on an `AND`, `OR` or `NOT`
+  node.
 
 Choose `criteria_semantics` deliberately:
 
@@ -69,6 +71,12 @@ Choose `criteria_semantics` deliberately:
 Do not encode an acknowledged exception to a necessary condition. A listed
 member that fails a necessary criterion is a contradiction to resolve by
 correcting the member annotation, criterion, or membership.
+
+If one block makes a disease a member and another rules it out, the audit
+reports a **criteria conflict**, whether or not the disease is listed. Changing
+the member list cannot resolve it: correct a criterion or the disease entry. One
+cause is a parent criterion that is narrower than the criterion of a grouping
+nested in it.
 
 HP and GO leaves are evaluated over `is_a`/`part_of` ontology closure;
 `HAS_GENE` remains exact. The closure is read from the committed
@@ -108,10 +116,11 @@ and nothing else (no MONDO inference).
 - Nest only when every disease member of the child belongs to the parent under
   the parent's own criteria, and both rationales agree on the relation. Run
   `just grouping-nesting-audit` first: it prints the declared tree and the
-  undeclared containments (child member set ⊆ parent member set). A
-  containment is a lead, not a ruling — orthogonal cross-cuts such as
-  `Centrosomopathies` vs `Primary_Microcephaly_Spectrum` contain each other's
-  members by design and must stay separate.
+  undeclared containments (child member set ⊆ parent member set, with no declared
+  nesting between the two at any depth). A containment is a lead, not a ruling —
+  orthogonal cross-cuts such as `Centrosomopathies` vs
+  `Primary_Microcephaly_Spectrum` contain each other's members by design and must
+  stay separate.
 - A nested grouping **replaces** the direct rows it covers; do not list a disease
   both directly and through a nested grouping. Keep the differentiating text by
   folding it into the GROUPING row's `differentiating_mechanisms` (one entry per
@@ -121,6 +130,8 @@ and nothing else (no MONDO inference).
   check-groupings` evaluates them against the parent's criteria and prints them
   as `(via <child>)`, and the parent page shows them as `nested via` rows that
   count toward coverage.
+- CI audits only the grouping files that a PR changes. After adding a member to a
+  nested grouping, run `just check-groupings` on the groupings above it too.
 - Record the change in the parent's `notes` and in a history record under
   `history/other/<Parent_slug>/`.
 
@@ -140,7 +151,8 @@ Use `just validate-groupings` for the full set. CI runs
 `validate-grouping-batch` on every changed grouping file: schema, terms,
 references, then the strict offline audit, which fails on a malformed
 criteria tree, a dangling member or module reference, an uncached criterion
-term, or a listed member that does not satisfy a `NECESSARY` criterion. Treat
-the evaluator's `UNKNOWN` as missing information, not failure; investigate
-every `NOT_SATISFIED` listed member. Generated `pages/groupings/*.html` files
-are derived and must not be committed with hand-authored changes.
+term, a listed member that does not satisfy a `NECESSARY` criterion, or a
+criteria conflict. Treat the evaluator's `UNKNOWN` as missing information, not
+failure; investigate every `NOT_SATISFIED` listed member. Generated
+`pages/groupings/*.html` files are derived and must not be committed with
+hand-authored changes.

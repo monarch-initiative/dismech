@@ -1,0 +1,202 @@
+# Frozen test fixture: a cut-down copy of an entry, not KB content.
+# Curation changes to the live entry must not be mirrored here.
+name: Microtubule-Dependent Neuronal Migration Failure Module
+category: Module
+description: Conserved cortical malformation mechanism in which pathogenic variants in microtubule-associated
+  proteins, tubulin subunits, gamma-tubulin nucleation machinery, dynein, or kinesin motors perturb ...
+pathophysiology:
+- name: Microtubule Apparatus Perturbation
+  biological_scale: MOLECULAR
+  downstream:
+  - target: Microtubule-Based Neuronal Motility Failure
+    description: Defective microtubule dynamics, MAP binding, and motor function impair the centrosome-nucleus
+      coupling and cytoskeletal remodeling required for radial neuronal migration.
+  - target: Axon Guidance and Projection Wiring Defects
+    description: Some tubulin variants, especially TUBB3 variants, primarily alter axon guidance or projection
+      maintenance rather than cortical cell migration. This is an optional branch for conforming entries,
+      not ...
+- name: Microtubule-Based Neuronal Motility Failure
+  biological_scale: CELLULAR
+  downstream:
+  - target: Cortical Dyslamination and Neuronal Ectopia
+    description: Failed or delayed neuronal migration prevents appropriate placement of cortical neurons,
+      producing abnormal lamination, heterotopia, or lissencephaly/pachygyria-like cortical organization.
+- name: Cortical Dyslamination and Neuronal Ectopia
+  biological_scale: TISSUE
+- name: Axon Guidance and Projection Wiring Defects
+  biological_scale: CELLULAR
+computational_models:
+- name: Microtubule-Dependent Radial Neuronal Migration Agent-Based Model
+  description: A one-dimensional, stochastic agent-based model of radial migration along a cortical column,
+    in which six birth cohorts of neurons move from the ventricular zone through the intermediate zone
+    to a ...
+  model_type: AGENT_BASED
+  model_id: neuronal_migration_abm
+  model_format: Agent-based rule specification (YAML)
+  model_software: Python (standard library and PyYAML)
+  variables:
+  - name: perturbation
+    description: Degree of microtubule-apparatus disruption in an affected neuron, 0 to 1. The scalar
+      input the module's trigger node becomes; it is not a measured quantity of any gene.
+    unit: dimensionless
+  - name: affected_fraction
+    description: Fraction of neurons carrying the perturbation. 1 for a constitutional variant; below
+      1 for a defect present in only some neurons, representable because the curated evidence states the
+      defect is ...
+    unit: dimensionless
+  - name: cortical_plate_fraction
+    description: Fraction of neurons settled in the cortical plate when the developmental window closes.
+    unit: dimensionless
+    mappings_list:
+    - preferred_term: Abnormality of neuronal migration
+      description: Fewer than 95% of neurons settled when the window closes. The threshold is a placeholder
+        equal to the runner's normal_min_plate_fraction, not a measured value; the term is the broadest
+        one that ...
+      term:
+        id: HP:0002269
+        label: Abnormality of neuronal migration
+      threshold: 0.95
+      threshold_direction: below
+  - name: arrested_fraction
+    description: Fraction of neurons permanently arrested in the intermediate zone when the window closes.
+      Only the arrest rule can raise it; slowing alone leaves it at zero.
+    unit: dimensionless
+    mappings_list:
+    - preferred_term: Gray matter heterotopia
+      description: Neurons arrested in the intermediate zone are ectopic gray matter. The 0.1 threshold
+        is a round placeholder, not a measured value.
+      term:
+        id: HP:0002282
+        label: Gray matter heterotopia
+      threshold: 0.1
+      threshold_direction: above
+  - name: lamination_fidelity
+    description: Fraction of settled neuron pairs from different birth cohorts whose depth order matches
+      birth order. 1 is perfect inside-out lamination, 0.5 is no relation between birth order and depth.
+      Deliberately ...
+    unit: dimensionless
+  - name: band_score
+    description: Among arrested affected neurons, the fraction lying within five depth units of their
+      median depth; high when they form a band rather than a diffuse scatter.
+    unit: dimensionless
+    mappings_list:
+    - preferred_term: Subcortical band heterotopia
+      description: A band of arrested affected neurons beneath a normally laminated cortex built by unaffected
+        neurons. The 0.6 threshold is the runner's band_min_band_score placeholder, and the runner additionally
+        ...
+      term:
+        id: HP:0032409
+        label: Subcortical band heterotopia
+      threshold: 0.6
+      threshold_direction: above
+  modeled_mechanisms:
+  - target: Microtubule Apparatus Perturbation
+    relationship: PERTURBS
+    fidelity: LOW
+    model_scale: CELLULAR
+    description: 'The node is the model''s input: a scalar in 0 to 1 that every rule reads through the
+      effective perturbation of each affected neuron. The model does not represent the apparatus itself.'
+    limitations: No microtubule, motor, MAP or tubulin isotype is represented; the node's DYSREGULATED
+      microtubule cytoskeleton organization is a single number whose only meaning is how much it slows
+      and arrests an ...
+    divergences:
+    - divergence_type: PROXY_QUANTITY
+      materiality: QUALIFYING
+      description: A scalar perturbation strength stands in for the state of the microtubule apparatus.
+        The curated node describes qualitatively different lesions (nucleation defects, heterodimer formation,
+        MAP ...
+    - divergence_type: CALIBRATION_PROVENANCE
+      materiality: QUALIFYING
+      description: Nothing is calibrated. No rate, threshold or window length is fitted to any dataset;
+        the scenario values are placeholders chosen around a wild-type run that completes migration. The
+        Pafah1b1 ...
+  - target: Microtubule-Based Neuronal Motility Failure
+    relationship: PARTIALLY_RECAPITULATES
+    fidelity: LOW
+    model_scale: CELLULAR
+    description: 'Reproduced as two per-agent rules read off the node: a per-step probability of nucleokinesis
+      that falls linearly with the effective perturbation (the node''s DECREASED neuron migration), and
+      a ...'
+    limitations: One-dimensional and cell-autonomous. Radial glia are the axis rather than agents; leading-process
+      stabilization, centrosome-nucleus coupling and the multipolar, locomotion and terminal-translocation
+      ...
+    divergences:
+    - divergence_type: STRUCTURAL_IDEALIZATION
+      materiality: QUALIFYING
+      description: Migration is a biased random walk along one axis with a constant step. Nucleokinesis
+        in the cited sources is a saltatory, phase-dependent movement with a leading process, and the
+        node's several ...
+    - divergence_type: BOUNDARY_OMISSION
+      materiality: QUALIFYING
+      description: The radial-glial scaffold the curated node names as the substrate of locomotion is
+        not in the model, so neither is any defect of the scaffold itself; the module's own notes route
+        pial and ...
+    - divergence_type: CALIBRATION_PROVENANCE
+      materiality: QUALIFYING
+      description: 'The base motility, arrest hazard and cohort timing are placeholders. Measured counterparts
+        for two of them are now curated on this module and the model is fitted to neither: the organoid
+        link''s ...'
+    readouts:
+    - name: Mean arrival delay from birth to settling
+      target: Microtubule-Based Neuronal Motility Failure
+      biological_processes:
+      - preferred_term: radial neuron migration
+        term:
+          id: GO:0021799
+          label: cerebral cortex radially oriented cell migration
+        modifier: DECREASED
+      direction: INCREASED
+      interpretation: Rises monotonically with the perturbation in both sweeps, from 76 steps at wild
+        type to over 200 where any neuron still settles.
+    - name: Fraction of neurons arrested in the intermediate zone
+      target: Microtubule-Based Neuronal Motility Failure
+      phenotype_term:
+        preferred_term: Gray matter heterotopia
+        term:
+          id: HP:0002282
+          label: Gray matter heterotopia
+      direction: INCREASED
+      interpretation: Zero without the arrest rule at any perturbation; with it, rises with the perturbation
+        and is the only route by which neurons end in the intermediate zone rather than merely late.
+  - target: Cortical Dyslamination and Neuronal Ectopia
+    relationship: PARTIALLY_RECAPITULATES
+    fidelity: LOW
+    model_scale: CELLULAR
+    description: 'Scored rather than simulated: when the developmental window closes, the settled neurons''
+      depth order is compared with their birth order and the unsettled neurons are counted as ectopic
+      by zone. The ...'
+    limitations: The tissue-level outcome is inferred from cell positions on one axis, so no gyral pattern,
+      plate thickness beyond a count, or cortical layering beyond rank order is represented. The window
+      length is ...
+    divergences:
+    - divergence_type: SCALE_EXTRAPOLATION
+      materiality: QUALIFYING
+      description: The model observes cell positions and settle order; dyslamination, heterotopia and
+        lissencephaly are tissue-scale outcomes it reaches by scoring those positions against fixed thresholds
+        stated in the ...
+    - divergence_type: BOUNDARY_OMISSION
+      materiality: INVALIDATING
+      description: The lissencephalic plate the node describes is thick and poorly laminated. The model
+        has no rule by which a delayed neuron fails to pass earlier-born neurons or by which the plate
+        thickens, so for ...
+    - divergence_type: TEMPORAL_SCOPE
+      materiality: QUALIFYING
+      description: Scoring at one fixed window end; the module says the outcome depends on the developmental
+        window, and a longer window would reclassify delayed neurons as settled.
+    readouts:
+    - name: Lamination fidelity across the perturbation sweep
+      target: Cortical Dyslamination and Neuronal Ectopia
+      direction: DECREASED
+      interpretation: Falls from 1.0 at wild type as slowed cohorts interleave, and is undefined once
+        no neuron settles.
+    - name: Band score in the mosaic scenarios
+      target: Cortical Dyslamination and Neuronal Ectopia
+      phenotype_term:
+        preferred_term: Subcortical band heterotopia
+        term:
+          id: HP:0032409
+          label: Subcortical band heterotopia
+      direction: INCREASED
+      interpretation: Between 0.63 and 0.73 across the affected-fraction sweep (fractions 0.1 to 0.9)
+        and 0.75 in the mosaic_severe scenario, whenever a fraction of neurons carries a severe perturbation
+        and the rest build ...
