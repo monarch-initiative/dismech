@@ -44,9 +44,11 @@ def test_each_model_folder_is_well_formed(model_dir: Path):
 
     has_config = reg.CONFIG_NAME in files
     has_spec = reg.SPEC_NAME in files
-    assert has_config != has_spec, (
+    has_fba = reg.FBA_NAME in files
+    assert [has_config, has_spec, has_fba].count(True) == 1, (
         f"{model_dir.name}: a model folder holds exactly one of "
-        f"{reg.CONFIG_NAME} (dismech-perturb) or {reg.SPEC_NAME} (authored runner)"
+        f"{reg.CONFIG_NAME} (dismech-perturb), {reg.SPEC_NAME} (authored runner) "
+        f"or {reg.FBA_NAME} (constraint-based)"
     )
 
     if has_config:
@@ -60,6 +62,12 @@ def test_each_model_folder_is_well_formed(model_dir: Path):
         )
         if config.get("extension_file"):
             assert (model_dir / config["extension_file"]).is_file()
+    elif has_fba:
+        config = yaml.safe_load((model_dir / reg.FBA_NAME).read_text())
+        assert config["model_id"] == model_dir.name, (
+            f"{model_dir.name}: fba model_id {config['model_id']!r} must equal the folder name"
+        )
+        assert (REPO_ROOT / config["model_manifest"]).is_file()
     else:
         spec = yaml.safe_load((model_dir / reg.SPEC_NAME).read_text())
         assert spec["model_id"] == model_dir.name, (
@@ -83,6 +91,7 @@ def test_registry_sees_the_committed_models():
     assert (
         reg.runnable_model_ids(MODELS_DIR)
         | {reg.model_id_of(p) for p in reg.iter_specs(MODELS_DIR)}
+        | {reg.model_id_of(p) for p in reg.iter_fba_configs(MODELS_DIR)}
         == ids
     )
     assert reg.find_config("not-a-model", MODELS_DIR) is None
