@@ -77,9 +77,12 @@ Mechanism and models.
   knockout mice. Both lose all tissue NPL activity, accumulate free sialic acid,
   lose muscle force and endurance, raise glycolysis, partly lose mitochondrial
   function, and carry increased sialylation of dystroglycan and LRP130. The
-  cardiotoxin regeneration experiment, which found slower healing and smaller new
-  myofibers, used the knock-in strain alone; the authors say so and say regeneration
-  was not studied in the knockout. Oral ManNAc rescues the skeletal myopathy and
+  cardiotoxin regeneration experiment, which found less advanced healing at days 14
+  and 21, smaller new fibers at day 21 and fewer myogenin-positive precursors at day
+  14, used the knock-in strain; the authors say they selected it, and they do not say
+  whether the knockout was injured, though the abstract credits both strains.
+  Myoblasts cultured from both strains fuse poorly and form thinner myotubes, which is
+  the experiment run to explain the delayed healing. Oral ManNAc rescues the skeletal myopathy and
   restores strength in all four functional tests, dose-dependently, but it does not
   reverse the free sialic acid accumulation and the authors cannot explain why it
   works. The functional consequence of the sialylation change is untested for both
