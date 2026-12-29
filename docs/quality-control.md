@@ -546,6 +546,28 @@ Report-only, like its siblings, and for the same reason: adding an intermediate
 node to clear a dead end is a mechanistic claim that needs its own citation.
 
 
+## Phenotype rows with no evidence: `just list-unevidenced-phenotypes`
+
+A phenotype row can carry a `frequency` band, a claim in its `description` and
+an HP term with no `evidence` at all. Evidence is `recommended`, so validation
+passes and the snippet checks have nothing to check (issue #22288).
+
+```bash
+just list-unevidenced-phenotypes                    # entries ranked by rows
+just list-unevidenced-phenotypes --with-frequency   # banded rows only
+just list-unevidenced-phenotypes --format list      # one line per row
+just list-unevidenced-phenotypes --format tsv
+```
+
+Read the banded rows first: `frequency` is queryable, so an unsourced band is
+consumed as data. A row is listed when its own `evidence` list is empty or
+absent. It is marked when a `phenotype_contexts` item carries evidence or when
+it has `review_notes`, so read those before searching for a source.
+
+The report exits 0 and there is no gate. Do not attach whichever reference
+mentions the phenotype; a citation about drug toxicity does not support a claim
+about the disease's own anaemia.
+
 ## Granularity ladder: `just check-granularity`
 
 Design decisions §3e fixes how finely an infectious disease is split — the

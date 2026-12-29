@@ -1,0 +1,881 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tau Proteinopathy Module - dismech</title>
+<link rel="canonical" href="https://dismech.monarchinitiative.org/pages/modules/tau_proteinopathy.html">
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/module.css?v=a531361fa8">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/dagre@0.8.5/dist/dagre.min.js" integrity="sha384-2IH3T69EIKYC4c+RXZifZRvaH5SRUdacJW7j6HtE5rQbvLhKKdawxq6vpIzJ7j9M" crossorigin="anonymous"></script>
+<script src="../assets/module_pathograph.js?v=56f5fe887e"></script>
+</head>
+<body>
+<aside class="dismech-disclaimer" aria-label="DisMech disclaimer">
+<p>
+<strong>AI-curated research resource &mdash; not medical advice.</strong>
+        DisMech content is generated and maintained by AI curation agents under human
+        review, from publicly accessible literature and curated biomedical knowledge
+        resources. Nothing here is intended to inform medical diagnosis or treatment.
+<a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+</p>
+<button type="button" class="dismech-disclaimer-dismiss"
+            aria-label="Dismiss this disclaimer" title="Dismiss this disclaimer">
+<span aria-hidden="true">&times;</span>
+</button>
+</aside>
+<script>
+    (function () {
+        var KEY = 'dismech-disclaimer-dismissed';
+        var bar = document.querySelector('.dismech-disclaimer');
+        if (!bar) { return; }
+        // sessionStorage access itself throws when storage is blocked (Safari
+        // private browsing, cookies-disabled), so every use is guarded.
+        var store = null;
+        try { store = window.sessionStorage; } catch (err) { store = null; }
+        try {
+            if (store && store.getItem(KEY) === '1') { bar.hidden = true; return; }
+        } catch (err) { /* unreadable storage: show the bar */ }
+        var button = bar.querySelector('.dismech-disclaimer-dismiss');
+        if (!button) { return; }
+        bar.classList.add('is-dismissible');
+        button.addEventListener('click', function () {
+            bar.hidden = true;
+            try { if (store) { store.setItem(KEY, '1'); } } catch (err) { /* not persisted */ }
+            // Focus would otherwise fall back to <body>, losing a keyboard
+            // reader's place. preventScroll keeps the viewport where it was.
+            var next = document.querySelector('main, h1');
+            if (next) {
+                if (!next.hasAttribute('tabindex')) { next.setAttribute('tabindex', '-1'); }
+                try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); }
+            }
+        });
+    })();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style>
+    nav.dm-nav { --dm-nav-teal: #00838f; --dm-nav-text: #4b5563; --dm-nav-line: #e5e7eb; --dm-nav-tint: #e8f6f8;
+        position: sticky; top: 0; z-index: 100; padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--dm-nav-line); font-size: 0.875rem; line-height: 1.4; }
+    .dm-nav-inner { max-width: var(--max-width, 1200px); margin: 0 auto; display: flex; flex-wrap: wrap;
+        align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .dm-nav a { text-decoration: none; }
+    .dm-nav-logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--dm-nav-teal); }
+    .dm-nav-logo img { height: 1.55rem; width: auto; display: block; }
+    .dm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+    .dm-nav-links > li { position: relative; }
+    .dm-nav-links > li > a, .dm-nav-menu > summary { color: var(--dm-nav-text); cursor: pointer; }
+    .dm-nav-links > li > a:hover, .dm-nav-menu > summary:hover,
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { color: var(--dm-nav-teal); }
+    .dm-nav-links > li > a.active, .dm-nav-menu.active > summary { font-weight: 600; }
+    .dm-nav-menu > summary { list-style: none; user-select: none; }
+    .dm-nav-menu > summary::-webkit-details-marker { display: none; }
+    .dm-nav-menu > summary::after { content: ""; display: inline-block; margin-left: 0.35em; vertical-align: 0.2em;
+        border: 0.3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+    .dm-nav-menu[open] > summary::after { border-top: 0; border-bottom: 0.3em solid currentColor; }
+    .dm-nav-panel { position: absolute; top: calc(100% + 0.6rem); left: -0.75rem; min-width: 12rem; margin: 0;
+        padding: 0.35rem 0; list-style: none; background: #fff; border: 1px solid var(--dm-nav-line);
+        border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12); }
+    .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { left: auto; right: -0.75rem; }
+    .dm-nav-panel a { display: block; padding: 0.4rem 1rem; color: var(--dm-nav-text); white-space: nowrap; }
+    .dm-nav-panel a:hover, .dm-nav-panel a:focus-visible { background: var(--dm-nav-tint); color: var(--dm-nav-teal); }
+    .dm-nav-panel a.active { color: var(--dm-nav-teal); font-weight: 600; }
+    .dm-nav-gh { display: inline-flex; color: var(--dm-nav-text); }
+    .dm-nav-gh:hover { color: var(--dm-nav-teal); }
+    .dm-nav-gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) {
+        nav.dm-nav { padding: 0.6rem 1rem; font-size: 0.84rem; }
+        .dm-nav-links { gap: 0.25rem 0.75rem; }
+        .dm-nav-menu > summary::after { margin-left: 0.25em; }
+        /* Hang the open panel from the whole header (sticky, so it is the
+           containing block) rather than from its button, so it never covers
+           the links and always has the full width to use. */
+        .dm-nav-links > li { position: static; }
+        .dm-nav-panel, .dm-nav-links > li:nth-last-child(-n+3) .dm-nav-panel { top: 100%; left: 1rem; right: 1rem; min-width: 0; }
+    }
+</style>
+<nav class="dm-nav" aria-label="Site">
+<div class="dm-nav-inner">
+<a href="../../index.html" class="dm-nav-logo"><img src="../../docs/assets/images/dismech_logo_color.png" alt="" width="605" height="835">DisMech</a>
+<ul class="dm-nav-links">
+<li><a href="../../app/index.html">Browse</a></li>
+<li>
+<details class="dm-nav-menu">
+<summary>Disorders</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../pages/groupings/index.html">Disorder groupings</a></li>
+<li><a href="../../pages/classifications/index.html">Classifications</a></li>
+<li><a href="../../pages/comorbidities/index.html">Trajectories</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu active">
+<summary>Mechanisms</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../app/mechanisms/index.html" aria-label="Browse mechanisms">Browse</a></li>
+<li><a href="../../pages/modules/index.html" class="active" aria-current="true">Modules</a></li>
+<li><a href="../../pages/module-collections/index.html">Module collections</a></li>
+<li><a href="../../pages/genes/index.html">Genes</a></li>
+<li><a href="../../pages/models/index.html">Runnable models</a></li>
+<li><a href="../../app/models/index.html">Computational models</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Research</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../pages/research/index.html">Research reports</a></li>
+<li><a href="../../app/discussions/index.html">Discussions</a></li>
+<li><a href="../../pages/projects/index.html">Projects</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Data</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../app/embeddings/index.html">Embeddings</a></li>
+<li><a href="../../downloads/index.html">Downloads</a></li>
+</ul>
+</details>
+</li>
+<li>
+<details class="dm-nav-menu">
+<summary>Docs</summary>
+<ul class="dm-nav-panel">
+<li><a href="../../details/index.html">Documentation</a></li>
+<li><a href="../../contributing/index.html">How to contribute</a></li>
+<li><a href="../../elements/index.html">Schema</a></li>
+</ul>
+</details>
+</li>
+<li><a href="https://github.com/monarch-initiative/dismech" class="dm-nav-gh" aria-label="DisMech on GitHub" title="DisMech on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+</ul>
+</div>
+</nav>
+<script>
+    (function () {
+        var menus = document.querySelectorAll('nav.dm-nav details.dm-nav-menu');
+        function closeAll(except) {
+            for (var i = 0; i < menus.length; i++) { if (menus[i] !== except) { menus[i].open = false; } }
+        }
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].addEventListener('toggle', function (event) { if (event.target.open) { closeAll(event.target); } });
+        }
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest || !event.target.closest('details.dm-nav-menu')) { closeAll(null); }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') { return; }
+            var open = document.querySelector('nav.dm-nav details.dm-nav-menu[open]');
+            if (open) { open.open = false; open.querySelector('summary').focus(); }
+        });
+    })();
+</script>
+<div class="container">
+<div class="breadcrumb">
+<a href="../../app/index.html">Browse All</a>
+<span> / </span>
+<a href="index.html">Modules</a>
+<span> / </span>
+<span>Tau Proteinopathy Module</span>
+</div>
+<header class="page-header">
+<h1>Tau Proteinopathy Module</h1>
+<div class="header-meta">
+<span class="badge badge-study-area"
+                      title="Nervous-system mechanism across the central, peripheral, and sensory systems: neurodegeneration, synaptic and circuit dysfunction, excitability, neurodevelopmental patterning of the brain, and neural waste clearance."
+                      style="background: hsl(343, 68%, 96%); border-color: hsl(343, 52%, 78%); color: hsl(343, 62%, 26%);">Neuroscience</span>
+<span class="badge badge-category">Module</span>
+<span class="badge badge-module">tau_proteinopathy</span>
+<span class="badge badge-count">3 disorders</span>
+<a class="badge badge-pathograph" href="#pathograph">Pathograph 4</a>
+</div>
+<div class="header-description">A conserved neurodegeneration mechanism module for the tauopathies (tau proteinopathies): disorders defined by intracellular filamentous inclusions of the microtubule-associated protein tau (encoded by MAPT). The causal chain is: tau is hyperphosphorylated and detaches from microtubules; the detached, natively unfolded protein misfolds and assembles into filamentous, amyloid-like aggregates; assembled tau is released, taken up by connected cells and templates the misfolding of their tau, so pathology spreads along neural circuits; and the affected neurons and glia lose function and die in a region- and cell-type-selective pattern. The key conformance target is &#34;Tau Misfolding and Filamentous Aggregation&#34;, the step every tauopathy funnels through whatever its upstream trigger. Scope: the primary tauopathies (progressive supranuclear palsy, corticobasal degeneration, Pick disease and the other forms of frontotemporal lobar degeneration with tau inclusions, including MAPT-mutation disease, argyrophilic grain disease, globular glial tauopathy) and the tau arm of disorders in which tau aggregation follows another lesion (Alzheimer disease, chronic traumatic encephalopathy). Isoform note: adult human brain expresses tau isoforms with three (3R) or four (4R) microtubule-binding repeats, and the tauopathies differ in which isoforms assemble: predominantly 4R in progressive supranuclear palsy and corticobasal degeneration, predominantly 3R in Pick disease, and mixed 3R plus 4R in Alzheimer disease and chronic traumatic encephalopathy. The module is isoform-agnostic; a conforming node should state its isoform class in prose. Conforming disorder nodes substitute (a) the upstream trigger (MAPT missense or exon 10 splicing mutation, amyloid-beta deposition, repetitive head trauma, ageing, or unknown), (b) the affected cell types and the lesion they carry (neurons with neurofibrillary tangles, globose tangles or Pick bodies; astrocytes with tufted astrocytes in progressive supranuclear palsy or astrocytic plaques in corticobasal degeneration; oligodendrocytes with coiled bodies), and (c) the vulnerable regions (brainstem, subthalamic nucleus and basal ganglia in progressive supranuclear palsy; frontoparietal cortex and striatum in corticobasal degeneration; frontotemporal cortex in Pick disease; entorhinal cortex, hippocampus and association neocortex in Alzheimer disease; depths of cortical sulci in chronic traumatic encephalopathy). Complementarity with sibling modules: loss_of_proteostasis models the generic, age-associated decline of the chaperone, proteasome and autophagy network and deliberately excludes protein-specific aggregate species and seeding, which is what this module supplies for tau; amyloidogenesis models extracellular cross-beta deposits (amyloid-beta in Alzheimer disease), whereas tau inclusions are intracellular, so an Alzheimer disease entry conforms its plaque nodes there and its tangle nodes here; tdp43_proteinopathy is the parallel module for TDP-43 inclusions, and frontotemporal lobar degeneration entries conform to one or the other according to the inclusion protein, never to both for the same node.</div>
+</header>
+<div class="section-grid">
+<div class="card">
+<div class="card-header">
+<div class="card-icon" style="background: #fef3c7; color: #d97706;">⚙</div>
+<h2 class="card-title">Pathophysiology Nodes</h2>
+<span class="card-count">4</span>
+</div>
+<div class="empty-state">
+                    4 shared nodes are defined in this module.
+</div>
+</div>
+<div class="card">
+<div class="card-header">
+<div class="card-icon" style="background: #fce7f3; color: #be185d;">◉</div>
+<h2 class="card-title">Cell Types</h2>
+<span class="card-count">3</span>
+</div>
+<div class="tag-list">
+<span class="tag tag-cell">
+                        neuron
+<a href="http://purl.obolibrary.org/obo/CL_0000540" target="_blank" class="curie-chip curie-chip-cl" aria-describedby="pill-tip-1">CL:0000540</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-1">Cell Ontology (CL)
+Relation: this mechanism module involves this cell type
+This mechanism module involves neuron (CL:0000540). CL:0000540 is a cell type from the Cell Ontology.</span>
+</span>
+<span class="tag tag-cell">
+                        astrocyte
+<a href="http://purl.obolibrary.org/obo/CL_0000127" target="_blank" class="curie-chip curie-chip-cl" aria-describedby="pill-tip-2">CL:0000127</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-2">Cell Ontology (CL)
+Relation: this mechanism module involves this cell type
+This mechanism module involves astrocyte (CL:0000127). CL:0000127 is a cell type from the Cell Ontology.</span>
+</span>
+<span class="tag tag-cell">
+                        oligodendrocyte
+<a href="http://purl.obolibrary.org/obo/CL_0000128" target="_blank" class="curie-chip curie-chip-cl" aria-describedby="pill-tip-3">CL:0000128</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-3">Cell Ontology (CL)
+Relation: this mechanism module involves this cell type
+This mechanism module involves oligodendrocyte (CL:0000128). CL:0000128 is a cell type from the Cell Ontology.</span>
+</span>
+</div>
+</div>
+<div class="card">
+<div class="card-header">
+<div class="card-icon" style="background: #fef3c7; color: #d97706;">⇄</div>
+<h2 class="card-title">Biological Processes</h2>
+<span class="card-count">8</span>
+</div>
+<div class="tag-list">
+<span class="tag tag-bio">
+                        tau protein phosphorylation
+<a href="http://purl.obolibrary.org/obo/GO_0006468" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-4">GO:0006468</a>
+<span class="tag-qual tag-qual-up">↑ INCREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-4">Gene Ontology (GO)
+Relation: this mechanism module involves this biological process
+This mechanism module involves increased tau protein phosphorylation (GO:0006468). GO:0006468 is a biological process from the Gene Ontology.</span>
+</span>
+<span class="tag tag-bio">
+                        microtubule stabilization by tau
+<a href="http://purl.obolibrary.org/obo/GO_0007026" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-5">GO:0007026</a>
+<span class="tag-qual tag-qual-down">↓ DECREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-5">Gene Ontology (GO)
+Relation: this mechanism module involves this biological process
+This mechanism module involves decreased microtubule stabilization by tau (GO:0007026). GO:0007026 is a biological process from the Gene Ontology.</span>
+</span>
+<span class="tag tag-bio">
+                        neurofibrillary tangle assembly
+<a href="http://purl.obolibrary.org/obo/GO_1902988" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-6">GO:1902988</a>
+<span class="tag-qual tag-qual-up">↑ INCREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-6">Gene Ontology (GO)
+Relation: this mechanism module involves this biological process
+This mechanism module involves increased neurofibrillary tangle assembly (GO:1902988). GO:1902988 is a biological process from the Gene Ontology.</span>
+</span>
+<span class="tag tag-bio">
+                        tau amyloid fibril formation
+<a href="http://purl.obolibrary.org/obo/GO_1990000" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-7">GO:1990000</a>
+<span class="tag-qual tag-qual-up">↑ INCREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-7">Gene Ontology (GO)
+Relation: this mechanism module involves this biological process
+This mechanism module involves increased tau amyloid fibril formation (GO:1990000). GO:1990000 is a biological process from the Gene Ontology.</span>
+</span>
+<span class="tag tag-bio">
+                        intercellular transfer of tau assemblies
+<a href="http://purl.obolibrary.org/obo/GO_0010496" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-8">GO:0010496</a>
+<span class="tag-qual tag-qual-up">↑ INCREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-8">Gene Ontology (GO)
+Relation: this mechanism module involves this biological process
+This mechanism module involves increased intercellular transfer of tau assemblies (GO:0010496). GO:0010496 is a biological process from the Gene Ontology.</span>
+</span>
+<span class="tag tag-bio">
+                        uptake of extracellular tau aggregates
+<a href="http://purl.obolibrary.org/obo/GO_0006897" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-9">GO:0006897</a>
+<span class="tag-qual tag-qual-up">↑ INCREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-9">Gene Ontology (GO)
+Relation: this mechanism module involves this biological process
+This mechanism module involves increased uptake of extracellular tau aggregates (GO:0006897). GO:0006897 is a biological process from the Gene Ontology.</span>
+</span>
+<span class="tag tag-bio">
+                        neuron death
+<a href="http://purl.obolibrary.org/obo/GO_0051402" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-10">GO:0051402</a>
+<span class="tag-qual tag-qual-up">↑ INCREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-10">Gene Ontology (GO)
+Relation: this mechanism module involves this biological process
+This mechanism module involves increased neuron death (GO:0051402). GO:0051402 is a biological process from the Gene Ontology.</span>
+</span>
+<span class="tag tag-bio">
+                        synapse loss
+<a href="http://purl.obolibrary.org/obo/GO_0050808" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-11">GO:0050808</a>
+<span class="tag-qual tag-qual-down">↓ DECREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-11">Gene Ontology (GO)
+Relation: this mechanism module involves this biological process
+This mechanism module involves decreased synapse loss (GO:0050808). GO:0050808 is a biological process from the Gene Ontology.</span>
+</span>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="card-header">
+<div class="card-icon" style="background: #e0f2fe; color: #0369a1;">i</div>
+<h2 class="card-title">Notes</h2>
+</div>
+<div class="item-desc">This is a mechanism module, not a specific disease; do not create a &#34;Tauopathy&#34; Disease entry from it. Disorder entries reference individual nodes via conforms_to (for example, &#34;tau_proteinopathy#Tau Misfolding and Filamentous Aggregation&#34;). Conforming nodes should carry the corresponding biological processes and causal edges, specialized to the disorder&#39;s isoform class, cell types and regions. The chain is drawn without a return edge from &#34;Trans-Cellular Tau Seed Propagation&#34; to &#34;Tau Misfolding and Filamentous Aggregation&#34; to keep the graph acyclic; the templated-seeding feedback, in which a propagated seed induces new aggregation in the recipient cell, is described on the propagation node instead. Two points of the chain are debated and a conformer should not state them more strongly than its own sources do: whether hyperphosphorylation precedes and causes assembly in vivo or accompanies it, and whether mature filamentous inclusions or smaller soluble assemblies are the toxic species (suppressing tau expression in a mouse model rescued memory and neuron number while tangles kept accumulating, PMID:16020737). Trans-cellular propagation is established in cell and mouse models; in human disease it is inferred from the stereotyped anatomical progression of lesions. Out of scope: alpha-synuclein, TDP-43, FUS and polyglutamine inclusions, and the upstream amyloid-beta cascade of Alzheimer disease. The inclusions are intracellular, so no Xogenesis anchor stanza is given.</div>
+</div>
+<!-- Animal Models -->
+<!-- Computational Models -->
+<div class="card">
+<div class="card-header">
+<div class="card-icon" style="background: #e0f2fe; color: #0369a1;">↗</div>
+<h2 class="card-title">Used By Disorder Entries</h2>
+<span class="card-count">3</span>
+</div>
+<div class="crosslink-list">
+<div class="crosslink-item">
+<a href="../disorders/Corticobasal_Syndrome.html">Corticobasal Syndrome</a>
+<span class="crosslink-desc">
+                        via
+
+
+
+                        4R-Tau Aggregation with Astrocytic Plaques → Tau Misfolding and Filamentous Aggregation
+
+
+                        ,
+
+                        Network-Specific Tau Propagation and Asymmetric Neurodegeneration → Trans-Cellular Tau Seed Propagation
+
+
+                        ,
+
+                        Network-Specific Tau Propagation and Asymmetric Neurodegeneration → Selective Neuronal and Glial Dysfunction and Loss
+</span>
+</div>
+<div class="crosslink-item">
+<a href="../disorders/Frontotemporal_Dementia.html">Frontotemporal Dementia</a>
+<span class="crosslink-desc">
+                        via
+
+
+
+                        Tau Proteinopathy → Tau Misfolding and Filamentous Aggregation
+</span>
+</div>
+<div class="crosslink-item">
+<a href="../disorders/Progressive_Supranuclear_Palsy.html">Progressive Supranuclear Palsy</a>
+<span class="crosslink-desc">
+                        via
+
+
+
+                        4R-Tau Aggregation in Neurons and Glia → Tau Misfolding and Filamentous Aggregation
+
+
+                        ,
+
+                        Neuronal Dysfunction and Loss → Selective Neuronal and Glial Dysfunction and Loss
+</span>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="card-header">
+<div class="card-icon" style="background: #e0e7ff; color: #4f46e5;">⬡</div>
+<h2 class="card-title">Pathograph</h2>
+</div>
+<div class="graph-note">Use the checkboxes to hide or show graph categories. Hover nodes for evidence-backed metadata.</div>
+<div class="pathograph-container" id="pathograph">
+<div class="pathograph-legend" id="pathograph-legend"></div>
+<svg id="pathograph-svg" role="img" aria-label="Pathograph: causal mechanism network for Tau Proteinopathy Module">
+<desc>Interactive directed graph showing how this shared module's pathophysiology nodes connect.</desc>
+</svg>
+<div class="pathograph-tooltip" id="pathograph-tooltip"></div>
+</div>
+<script>
+            (function() {
+                var graphData = JSON.parse("{\"nodes\": [{\"id\": \"Selective Neuronal and Glial Dysfunction and Loss\", \"node_type\": \"pathophysiology\", \"color\": \"#dbeafe\", \"is_orphan\": false, \"description\": \"The convergent effect of intracellular tau assembly and its circuit-based spread is dysfunction and death of specific neuronal and glial populations, despite tau being expressed throughout the brain. Synaptic loss and microglial activation are early, preceding mature tangles, and neuron loss in affected regions exceeds the tangle count, so cell loss is not a simple readout of inclusion burden. Each tauopathy loses a characteristic set of cells and regions, which determines its clinical picture: brainstem and basal-ganglia circuits in progressive supranuclear palsy, frontoparietal cortex in corticobasal degeneration, frontotemporal cortex in Pick disease, the entorhinal-hippocampal memory circuit in Alzheimer disease, and the depths of cortical sulci in chronic traumatic encephalopathy.\", \"meta\": {\"evidence_count\": 3, \"cell_types\": [\"neuron\", \"astrocyte\", \"oligodendrocyte\"], \"biological_processes\": [\"neuron death\", \"synapse loss\"], \"role\": \"effector\", \"locations\": [\"cerebral cortex\", \"brainstem\"]}}, {\"id\": \"Tau Hyperphosphorylation and Microtubule Detachment\", \"node_type\": \"pathophysiology\", \"color\": \"#dbeafe\", \"is_orphan\": false, \"description\": \"Tau normally binds and stabilizes axonal microtubules through its microtubule-binding repeats. In the tauopathies tau becomes abnormally hyperphosphorylated, binds microtubules less well and accumulates as a detached, soluble pool in the somatodendritic compartment. MAPT mutations reach the same state by a different route: missense mutations in or near the repeats reduce microtubule binding, and exon 10 splice-site mutations raise the proportion of 4R tau. Loss of tau from microtubules is the loss-of-function arm of the lesion, and the detached pool is the substrate for assembly.\", \"meta\": {\"evidence_count\": 3, \"cell_types\": [\"neuron\"], \"biological_processes\": [\"tau protein phosphorylation\", \"microtubule stabilization by tau\"], \"molecular_functions\": [\"tau microtubule binding\"], \"genes\": [\"MAPT\"], \"gene_terms\": [{\"label\": \"MAPT\", \"id\": \"hgnc:6893\"}], \"role\": \"trigger\"}}, {\"id\": \"Tau Misfolding and Filamentous Aggregation\", \"node_type\": \"pathophysiology\", \"color\": \"#dbeafe\", \"is_orphan\": false, \"description\": \"Detached tau converts from a natively unfolded monomer into an ordered, beta-sheet-rich assembly and elongates into insoluble filaments, which accumulate as intracellular inclusions: neurofibrillary tangles, Pick bodies, globose tangles, tufted astrocytes, astrocytic plaques and oligodendroglial coiled bodies. Filament folds differ between diseases and track the isoform composition (3R, 4R or both). This ordered assembly is the gain-of-toxic-function arm and the key conformance target of the module. Which assembly state is most toxic, small soluble assemblies or mature inclusions, is unresolved.\", \"meta\": {\"evidence_count\": 3, \"cell_types\": [\"neuron\", \"astrocyte\", \"oligodendrocyte\"], \"biological_processes\": [\"neurofibrillary tangle assembly\", \"tau amyloid fibril formation\"], \"genes\": [\"MAPT\"], \"gene_terms\": [{\"label\": \"MAPT\", \"id\": \"hgnc:6893\"}], \"role\": \"central_effector\"}}, {\"id\": \"Trans-Cellular Tau Seed Propagation\", \"node_type\": \"pathophysiology\", \"color\": \"#dbeafe\", \"is_orphan\": false, \"description\": \"Assembled tau is released from affected cells, is taken up by neighbouring and synaptically connected cells, and there acts as a template that converts the recipient cell\u0027s soluble tau into the same misfolded, filamentous conformation. This templated seeding is a self-amplifying feedback onto aggregation in each newly recruited cell (not drawn as a return edge, to keep the module acyclic), and it carries pathology along anatomical connections, which is the proposed basis of the stereotyped regional progression of each tauopathy. Distinct tau conformers (strains) propagate faithfully and differ in seeding potency and in whether they induce astroglial and oligodendroglial inclusions. Demonstrated in cell and mouse models; inferred in human disease.\", \"meta\": {\"evidence_count\": 2, \"cell_types\": [\"neuron\", \"astrocyte\", \"oligodendrocyte\"], \"biological_processes\": [\"intercellular transfer of tau assemblies\", \"uptake of extracellular tau aggregates\"], \"genes\": [\"MAPT\"], \"gene_terms\": [{\"label\": \"MAPT\", \"id\": \"hgnc:6893\"}], \"role\": \"amplifier\"}}], \"edges\": [{\"source\": \"Tau Hyperphosphorylation and Microtubule Detachment\", \"target\": \"Tau Misfolding and Filamentous Aggregation\", \"predicate\": \"causes\", \"is_orphan\": false, \"description\": \"Hyperphosphorylated tau released from microtubules self-associates and recruits normal tau into filaments.\"}, {\"source\": \"Tau Misfolding and Filamentous Aggregation\", \"target\": \"Trans-Cellular Tau Seed Propagation\", \"predicate\": \"causes\", \"is_orphan\": false, \"description\": \"Assembled tau acts as a seed: it is taken up by other cells, induces assembly of their tau and spreads to connected regions.\"}, {\"source\": \"Tau Misfolding and Filamentous Aggregation\", \"target\": \"Selective Neuronal and Glial Dysfunction and Loss\", \"predicate\": \"causes\", \"is_orphan\": false, \"description\": \"Ordered tau assembly within a cell is a toxic gain of function that is accompanied by synaptic failure and cell loss. The effect is attributed to the assembly process and not necessarily to the mature inclusion.\"}, {\"source\": \"Trans-Cellular Tau Seed Propagation\", \"target\": \"Selective Neuronal and Glial Dysfunction and Loss\", \"predicate\": \"causes\", \"is_orphan\": false, \"description\": \"Spread of seed-competent tau into new cell populations along connected circuits recruits further neurons and glia into dysfunction and loss, extending the lesion beyond the cells where it began.\"}], \"orphan_targets\": []}");
+                renderPathograph("pathograph", graphData);
+            })();
+            </script>
+</div>
+<div class="card" id="pathophysiology">
+<div class="card-header">
+<div class="card-icon" style="background: #fef3c7; color: #d97706;">⚙</div>
+<h2 class="card-title">Pathophysiology</h2>
+<span class="card-count">4</span>
+</div>
+<div class="item-box anchor-target" id="module-pathophysiology-tau-hyperphosphorylation-and-microtubule-detachment" data-dismech-node="Tau Hyperphosphorylation and Microtubule Detachment" data-dismech-type="pathophysiology">
+<div class="item-name">Tau Hyperphosphorylation and Microtubule Detachment</div>
+<div class="item-meta">
+<span class="tag tag-role">trigger</span>
+</div>
+<div class="item-desc">Tau normally binds and stabilizes axonal microtubules through its microtubule-binding repeats. In the tauopathies tau becomes abnormally hyperphosphorylated, binds microtubules less well and accumulates as a detached, soluble pool in the somatodendritic compartment. MAPT mutations reach the same state by a different route: missense mutations in or near the repeats reduce microtubule binding, and exon 10 splice-site mutations raise the proportion of 4R tau. Loss of tau from microtubules is the loss-of-function arm of the lesion, and the detached pool is the substrate for assembly.</div>
+<div class="item-meta">
+<span class="tag tag-cell">
+                        neuron
+<a href="http://purl.obolibrary.org/obo/CL_0000540" target="_blank" class="curie-chip curie-chip-cl" aria-describedby="pill-tip-12">CL:0000540</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-12">Cell Ontology (CL)
+Relation: this pathophysiological event involves this cell type
+This pathophysiological event involves neuron (CL:0000540). CL:0000540 is a cell type from the Cell Ontology.</span>
+</span>
+</div>
+<div class="item-meta">
+<span class="tag tag-bio">
+                        tau protein phosphorylation
+<a href="http://purl.obolibrary.org/obo/GO_0006468" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-13">GO:0006468</a>
+<span class="tag-qual tag-qual-up">↑ INCREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-13">Gene Ontology (GO)
+Relation: this pathophysiological event involves this biological process
+This pathophysiological event involves increased tau protein phosphorylation, annotated with protein phosphorylation (GO:0006468). GO:0006468 is a biological process from the Gene Ontology.</span>
+</span>
+<span class="tag tag-bio">
+                        microtubule stabilization by tau
+<a href="http://purl.obolibrary.org/obo/GO_0007026" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-14">GO:0007026</a>
+<span class="tag-qual tag-qual-down">↓ DECREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-14">Gene Ontology (GO)
+Relation: this pathophysiological event involves this biological process
+This pathophysiological event involves decreased microtubule stabilization by tau, annotated with negative regulation of microtubule depolymerization (GO:0007026). GO:0007026 is a biological process from the Gene Ontology.</span>
+</span>
+</div>
+<div class="crosslink-block">
+<div class="crosslink-title">Downstream</div>
+<ul class="flow-list">
+<li class="crosslink-item">
+<span class="flow-target">Tau Misfolding and Filamentous Aggregation</span>
+<span class="crosslink-desc">Hyperphosphorylated tau released from microtubules self-associates and recruits normal tau into filaments.</span>
+</li>
+</ul>
+</div>
+<details class="evidence-details">
+<summary class="evidence-toggle">
+            Show evidence (3 references)
+</summary>
+<div class="evidence-list">
+<div class="evidence-item" data-dismech-evidence="PMID:26631930" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/26631930" target="_blank">PMID:26631930</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">abstract only · not yet tried</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-source source-OTHER">Other</span>
+</div>
+<div class="evidence-snippet">"Tau is a microtubule-associated protein that has a role in stabilizing neuronal microtubules and thus in promoting axonal outgrowth."</div>
+<div class="evidence-explanation">Review statement of the normal microtubule-stabilizing function of tau, the function that is lost when tau detaches.</div>
+</div>
+<div class="evidence-item" data-dismech-evidence="PMID:8673924" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/8673924" target="_blank">PMID:8673924</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">abstract only</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-source source-IN_VITRO">In vitro / ex vivo</span>
+</div>
+<div class="evidence-snippet">"AD P-tau disassembles microtubules assembled from normal tau and tubulin."</div>
+<div class="evidence-explanation">Hyperphosphorylated tau isolated from Alzheimer disease brain disassembles microtubules in a cell-free assay, linking the phosphorylation state of tau to loss of microtubule stabilization.</div>
+</div>
+<div class="evidence-item" data-dismech-evidence="PMID:9641683" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/9641683" target="_blank">PMID:9641683</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">abstract only</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-source source-HUMAN_CLINICAL">Human clinical</span>
+</div>
+<div class="evidence-snippet">"The increase in exon 10+ messenger RNA will increase the proportion of Tau containing four microtubule-binding repeats, which is consistent with the neuropathology described in several families with FTDP-17."</div>
+<div class="evidence-explanation">MAPT mutations in families with inherited frontotemporal dementia show that a primary change in tau itself, here a shift toward 4R isoforms, is an upstream trigger of a tauopathy.</div>
+</div>
+</div>
+</details>
+</div>
+<div class="item-box anchor-target" id="module-pathophysiology-tau-misfolding-and-filamentous-aggregation" data-dismech-node="Tau Misfolding and Filamentous Aggregation" data-dismech-type="pathophysiology">
+<div class="item-name">Tau Misfolding and Filamentous Aggregation</div>
+<div class="item-meta">
+<span class="tag tag-role">central effector</span>
+</div>
+<div class="item-desc">Detached tau converts from a natively unfolded monomer into an ordered, beta-sheet-rich assembly and elongates into insoluble filaments, which accumulate as intracellular inclusions: neurofibrillary tangles, Pick bodies, globose tangles, tufted astrocytes, astrocytic plaques and oligodendroglial coiled bodies. Filament folds differ between diseases and track the isoform composition (3R, 4R or both). This ordered assembly is the gain-of-toxic-function arm and the key conformance target of the module. Which assembly state is most toxic, small soluble assemblies or mature inclusions, is unresolved.</div>
+<div class="item-meta">
+<span class="tag tag-cell">
+                        neuron
+<a href="http://purl.obolibrary.org/obo/CL_0000540" target="_blank" class="curie-chip curie-chip-cl" aria-describedby="pill-tip-15">CL:0000540</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-15">Cell Ontology (CL)
+Relation: this pathophysiological event involves this cell type
+This pathophysiological event involves neuron (CL:0000540). CL:0000540 is a cell type from the Cell Ontology.</span>
+</span>
+<span class="tag tag-cell">
+                        astrocyte
+<a href="http://purl.obolibrary.org/obo/CL_0000127" target="_blank" class="curie-chip curie-chip-cl" aria-describedby="pill-tip-16">CL:0000127</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-16">Cell Ontology (CL)
+Relation: this pathophysiological event involves this cell type
+This pathophysiological event involves astrocyte (CL:0000127). CL:0000127 is a cell type from the Cell Ontology.</span>
+</span>
+<span class="tag tag-cell">
+                        oligodendrocyte
+<a href="http://purl.obolibrary.org/obo/CL_0000128" target="_blank" class="curie-chip curie-chip-cl" aria-describedby="pill-tip-17">CL:0000128</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-17">Cell Ontology (CL)
+Relation: this pathophysiological event involves this cell type
+This pathophysiological event involves oligodendrocyte (CL:0000128). CL:0000128 is a cell type from the Cell Ontology.</span>
+</span>
+</div>
+<div class="item-meta">
+<span class="tag tag-bio">
+                        neurofibrillary tangle assembly
+<a href="http://purl.obolibrary.org/obo/GO_1902988" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-18">GO:1902988</a>
+<span class="tag-qual tag-qual-up">↑ INCREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-18">Gene Ontology (GO)
+Relation: this pathophysiological event involves this biological process
+This pathophysiological event involves increased neurofibrillary tangle assembly (GO:1902988). GO:1902988 is a biological process from the Gene Ontology.</span>
+</span>
+<span class="tag tag-bio">
+                        tau amyloid fibril formation
+<a href="http://purl.obolibrary.org/obo/GO_1990000" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-19">GO:1990000</a>
+<span class="tag-qual tag-qual-up">↑ INCREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-19">Gene Ontology (GO)
+Relation: this pathophysiological event involves this biological process
+This pathophysiological event involves increased tau amyloid fibril formation, annotated with amyloid fibril formation (GO:1990000). GO:1990000 is a biological process from the Gene Ontology.</span>
+</span>
+</div>
+<div class="item-meta">
+<span class="tag tag-component">
+                        neurofibrillary tangle
+<a href="http://purl.obolibrary.org/obo/GO_0097418" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-20">GO:0097418</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-20">Gene Ontology (GO)
+Relation: this pathophysiological event involves this cellular component
+This pathophysiological event involves neurofibrillary tangle (GO:0097418). GO:0097418 is a cellular component from the Gene Ontology.</span>
+</span>
+</div>
+<div class="crosslink-block">
+<div class="crosslink-title">Used by disorders</div>
+<div class="crosslink-list">
+<div class="crosslink-item">
+<a href="../disorders/Corticobasal_Syndrome.html">Corticobasal Syndrome</a>
+<span class="crosslink-desc">as 4R-Tau Aggregation with Astrocytic Plaques</span>
+</div>
+<div class="crosslink-item">
+<a href="../disorders/Frontotemporal_Dementia.html">Frontotemporal Dementia</a>
+<span class="crosslink-desc">as Tau Proteinopathy</span>
+</div>
+<div class="crosslink-item">
+<a href="../disorders/Progressive_Supranuclear_Palsy.html">Progressive Supranuclear Palsy</a>
+<span class="crosslink-desc">as 4R-Tau Aggregation in Neurons and Glia</span>
+</div>
+</div>
+</div>
+<div class="crosslink-block">
+<div class="crosslink-title">Downstream</div>
+<ul class="flow-list">
+<li class="crosslink-item">
+<span class="flow-target">Trans-Cellular Tau Seed Propagation</span>
+<span class="crosslink-desc">Assembled tau acts as a seed: it is taken up by other cells, induces assembly of their tau and spreads to connected regions.</span>
+</li>
+<li class="crosslink-item">
+<span class="flow-target">Selective Neuronal and Glial Dysfunction and Loss</span>
+<span class="crosslink-desc">Ordered tau assembly within a cell is a toxic gain of function that is accompanied by synaptic failure and cell loss. The effect is attributed to the assembly process and not necessarily to the mature inclusion.</span>
+</li>
+</ul>
+</div>
+<details class="evidence-details">
+<summary class="evidence-toggle">
+            Show evidence (3 references)
+</summary>
+<div class="evidence-list">
+<div class="evidence-item" data-dismech-evidence="PMID:28772101" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/28772101" target="_blank">PMID:28772101</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">abstract only · declined</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-source source-OTHER">Other</span>
+</div>
+<div class="evidence-snippet">"A pathway from the natively unfolded microtubule-associated protein Tau to a highly structured amyloid fibril underlies human Tauopathies."</div>
+<div class="evidence-explanation">Review statement that ordered assembly of tau into amyloid fibrils is the process common to the human tauopathies.</div>
+</div>
+<div class="evidence-item" data-dismech-evidence="PMID:28678775" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/28678775" target="_blank">PMID:28678775</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">abstract only · not yet tried</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-source source-HUMAN_CLINICAL">Human clinical</span>
+</div>
+<div class="evidence-snippet">"Neurofibrillary lesions comprise paired helical and straight tau filaments, whereas tau filaments with different morphologies characterize other neurodegenerative diseases."</div>
+<div class="evidence-explanation">Structural study of filaments from human brain: the lesions are made of tau filaments, and filament morphology differs between tauopathies.</div>
+</div>
+<div class="evidence-item" data-dismech-evidence="PMID:25495175" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/25495175" target="_blank">PMID:25495175</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">abstract only</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-source source-OTHER">Other</span>
+</div>
+<div class="evidence-snippet">"The neuropathological phenotypes are distinguished based on the involvement of different anatomical areas, cell types and presence of distinct isoforms of tau in the pathological deposits."</div>
+<div class="evidence-explanation">Supports the substitutions a conforming entry makes: the tauopathies share tau deposition and differ in region, cell type and isoform.</div>
+</div>
+</div>
+</details>
+</div>
+<div class="item-box anchor-target" id="module-pathophysiology-trans-cellular-tau-seed-propagation" data-dismech-node="Trans-Cellular Tau Seed Propagation" data-dismech-type="pathophysiology">
+<div class="item-name">Trans-Cellular Tau Seed Propagation</div>
+<div class="item-meta">
+<span class="tag tag-role">amplifier</span>
+</div>
+<div class="item-desc">Assembled tau is released from affected cells, is taken up by neighbouring and synaptically connected cells, and there acts as a template that converts the recipient cell&#39;s soluble tau into the same misfolded, filamentous conformation. This templated seeding is a self-amplifying feedback onto aggregation in each newly recruited cell (not drawn as a return edge, to keep the module acyclic), and it carries pathology along anatomical connections, which is the proposed basis of the stereotyped regional progression of each tauopathy. Distinct tau conformers (strains) propagate faithfully and differ in seeding potency and in whether they induce astroglial and oligodendroglial inclusions. Demonstrated in cell and mouse models; inferred in human disease.</div>
+<div class="item-meta">
+<span class="tag tag-cell">
+                        neuron
+<a href="http://purl.obolibrary.org/obo/CL_0000540" target="_blank" class="curie-chip curie-chip-cl" aria-describedby="pill-tip-21">CL:0000540</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-21">Cell Ontology (CL)
+Relation: this pathophysiological event involves this cell type
+This pathophysiological event involves neuron (CL:0000540). CL:0000540 is a cell type from the Cell Ontology.</span>
+</span>
+<span class="tag tag-cell">
+                        astrocyte
+<a href="http://purl.obolibrary.org/obo/CL_0000127" target="_blank" class="curie-chip curie-chip-cl" aria-describedby="pill-tip-22">CL:0000127</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-22">Cell Ontology (CL)
+Relation: this pathophysiological event involves this cell type
+This pathophysiological event involves astrocyte (CL:0000127). CL:0000127 is a cell type from the Cell Ontology.</span>
+</span>
+<span class="tag tag-cell">
+                        oligodendrocyte
+<a href="http://purl.obolibrary.org/obo/CL_0000128" target="_blank" class="curie-chip curie-chip-cl" aria-describedby="pill-tip-23">CL:0000128</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-23">Cell Ontology (CL)
+Relation: this pathophysiological event involves this cell type
+This pathophysiological event involves oligodendrocyte (CL:0000128). CL:0000128 is a cell type from the Cell Ontology.</span>
+</span>
+</div>
+<div class="item-meta">
+<span class="tag tag-bio">
+                        intercellular transfer of tau assemblies
+<a href="http://purl.obolibrary.org/obo/GO_0010496" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-24">GO:0010496</a>
+<span class="tag-qual tag-qual-up">↑ INCREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-24">Gene Ontology (GO)
+Relation: this pathophysiological event involves this biological process
+This pathophysiological event involves increased intercellular transfer of tau assemblies, annotated with intercellular transport (GO:0010496). GO:0010496 is a biological process from the Gene Ontology.</span>
+</span>
+<span class="tag tag-bio">
+                        uptake of extracellular tau aggregates
+<a href="http://purl.obolibrary.org/obo/GO_0006897" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-25">GO:0006897</a>
+<span class="tag-qual tag-qual-up">↑ INCREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-25">Gene Ontology (GO)
+Relation: this pathophysiological event involves this biological process
+This pathophysiological event involves increased uptake of extracellular tau aggregates, annotated with endocytosis (GO:0006897). GO:0006897 is a biological process from the Gene Ontology.</span>
+</span>
+</div>
+<div class="crosslink-block">
+<div class="crosslink-title">Used by disorders</div>
+<div class="crosslink-list">
+<div class="crosslink-item">
+<a href="../disorders/Corticobasal_Syndrome.html">Corticobasal Syndrome</a>
+<span class="crosslink-desc">as Network-Specific Tau Propagation and Asymmetric Neurodegeneration</span>
+</div>
+</div>
+</div>
+<div class="crosslink-block">
+<div class="crosslink-title">Downstream</div>
+<ul class="flow-list">
+<li class="crosslink-item">
+<span class="flow-target">Selective Neuronal and Glial Dysfunction and Loss</span>
+<span class="crosslink-desc">Spread of seed-competent tau into new cell populations along connected circuits recruits further neurons and glia into dysfunction and loss, extending the lesion beyond the cells where it began.</span>
+</li>
+</ul>
+</div>
+<details class="evidence-details">
+<summary class="evidence-toggle">
+            Show evidence (2 references)
+</summary>
+<div class="evidence-list">
+<div class="evidence-item" data-dismech-evidence="PMID:19282288" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/19282288" target="_blank">PMID:19282288</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">abstract only · not yet tried</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-source source-IN_VITRO">In vitro / ex vivo</span>
+</div>
+<div class="evidence-snippet">"Our data indicate that Tau aggregates can propagate a fibrillar, misfolded state from the outside to the inside of a cell."</div>
+<div class="evidence-explanation">Cell-culture demonstration of the node&#39;s core event: extracellular tau aggregates enter cells and induce fibrillization of intracellular tau.</div>
+</div>
+<div class="evidence-item" data-dismech-evidence="PMID:24857020" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/24857020" target="_blank">PMID:24857020</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">full text · green OA</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-source source-IN_VITRO">In vitro / ex vivo</span>
+</div>
+<div class="evidence-snippet">"We used the cell system to isolate tau strains from 29 patients with 5 different tauopathies, finding that different diseases are associated with different sets of strains."</div>
+<div class="evidence-explanation">Seed-competent tau isolated from patient brains propagates as distinct conformers (strains) that map to different tauopathies, supporting faithful trans-cellular propagation with disease-specific conformations.</div>
+</div>
+</div>
+</details>
+</div>
+<div class="item-box anchor-target" id="module-pathophysiology-selective-neuronal-and-glial-dysfunction-and-loss" data-dismech-node="Selective Neuronal and Glial Dysfunction and Loss" data-dismech-type="pathophysiology">
+<div class="item-name">Selective Neuronal and Glial Dysfunction and Loss</div>
+<div class="item-meta">
+<span class="tag tag-role">effector</span>
+</div>
+<div class="item-desc">The convergent effect of intracellular tau assembly and its circuit-based spread is dysfunction and death of specific neuronal and glial populations, despite tau being expressed throughout the brain. Synaptic loss and microglial activation are early, preceding mature tangles, and neuron loss in affected regions exceeds the tangle count, so cell loss is not a simple readout of inclusion burden. Each tauopathy loses a characteristic set of cells and regions, which determines its clinical picture: brainstem and basal-ganglia circuits in progressive supranuclear palsy, frontoparietal cortex in corticobasal degeneration, frontotemporal cortex in Pick disease, the entorhinal-hippocampal memory circuit in Alzheimer disease, and the depths of cortical sulci in chronic traumatic encephalopathy.</div>
+<div class="item-meta">
+<span class="tag tag-cell">
+                        neuron
+<a href="http://purl.obolibrary.org/obo/CL_0000540" target="_blank" class="curie-chip curie-chip-cl" aria-describedby="pill-tip-26">CL:0000540</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-26">Cell Ontology (CL)
+Relation: this pathophysiological event involves this cell type
+This pathophysiological event involves neuron (CL:0000540). CL:0000540 is a cell type from the Cell Ontology.</span>
+</span>
+<span class="tag tag-cell">
+                        astrocyte
+<a href="http://purl.obolibrary.org/obo/CL_0000127" target="_blank" class="curie-chip curie-chip-cl" aria-describedby="pill-tip-27">CL:0000127</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-27">Cell Ontology (CL)
+Relation: this pathophysiological event involves this cell type
+This pathophysiological event involves astrocyte (CL:0000127). CL:0000127 is a cell type from the Cell Ontology.</span>
+</span>
+<span class="tag tag-cell">
+                        oligodendrocyte
+<a href="http://purl.obolibrary.org/obo/CL_0000128" target="_blank" class="curie-chip curie-chip-cl" aria-describedby="pill-tip-28">CL:0000128</a>
+<span class="pill-tip" role="tooltip" id="pill-tip-28">Cell Ontology (CL)
+Relation: this pathophysiological event involves this cell type
+This pathophysiological event involves oligodendrocyte (CL:0000128). CL:0000128 is a cell type from the Cell Ontology.</span>
+</span>
+</div>
+<div class="item-meta">
+<span class="tag tag-bio">
+                        neuron death
+<a href="http://purl.obolibrary.org/obo/GO_0051402" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-29">GO:0051402</a>
+<span class="tag-qual tag-qual-up">↑ INCREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-29">Gene Ontology (GO)
+Relation: this pathophysiological event involves this biological process
+This pathophysiological event involves increased neuron death, annotated with neuron apoptotic process (GO:0051402). GO:0051402 is a biological process from the Gene Ontology.</span>
+</span>
+<span class="tag tag-bio">
+                        synapse loss
+<a href="http://purl.obolibrary.org/obo/GO_0050808" target="_blank" class="curie-chip curie-chip-go" aria-describedby="pill-tip-30">GO:0050808</a>
+<span class="tag-qual tag-qual-down">↓ DECREASED</span>
+<span class="pill-tip" role="tooltip" id="pill-tip-30">Gene Ontology (GO)
+Relation: this pathophysiological event involves this biological process
+This pathophysiological event involves decreased synapse loss, annotated with synapse organization (GO:0050808). GO:0050808 is a biological process from the Gene Ontology.</span>
+</span>
+</div>
+<div class="crosslink-block">
+<div class="crosslink-title">Used by disorders</div>
+<div class="crosslink-list">
+<div class="crosslink-item">
+<a href="../disorders/Corticobasal_Syndrome.html">Corticobasal Syndrome</a>
+<span class="crosslink-desc">as Network-Specific Tau Propagation and Asymmetric Neurodegeneration</span>
+</div>
+<div class="crosslink-item">
+<a href="../disorders/Progressive_Supranuclear_Palsy.html">Progressive Supranuclear Palsy</a>
+<span class="crosslink-desc">as Neuronal Dysfunction and Loss</span>
+</div>
+</div>
+</div>
+<details class="evidence-details">
+<summary class="evidence-toggle">
+            Show evidence (3 references)
+</summary>
+<div class="evidence-list">
+<div class="evidence-item" data-dismech-evidence="PMID:17270732" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/17270732" target="_blank">PMID:17270732</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">abstract only · declined</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-source source-MODEL_ORGANISM">Model organism</span>
+</div>
+<div class="evidence-snippet">"Remarkably, hippocampal synapse loss and impaired synaptic function were detected in 3 month old P301S Tg mice before fibrillary tau tangles emerged."</div>
+<div class="evidence-explanation">Synaptic loss and dysfunction appear before mature tangles in a tau transgenic mouse, placing synaptic failure early in the degenerative node and arguing it is not a consequence of the mature inclusion.</div>
+</div>
+<div class="evidence-item" data-dismech-evidence="PMID:9005861" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/9005861" target="_blank">PMID:9005861</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">abstract only</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-source source-HUMAN_CLINICAL">Human clinical</span>
+</div>
+<div class="evidence-snippet">"the amount of neuronal loss exceeded by manyfold the amount of neurofibrillary tangles accumulated."</div>
+<div class="evidence-explanation">In human association cortex, neuron loss is far greater than the tangle count, so the mature inclusion does not account for all neuronal loss in this tauopathy.</div>
+</div>
+<div class="evidence-item" data-dismech-evidence="PMID:29054878" data-dismech-supports="SUPPORT">
+<div class="evidence-header">
+<span class="evidence-ref">
+<a href="http://www.ncbi.nlm.nih.gov/pubmed/29054878" target="_blank">PMID:29054878</a>
+</span>
+<span class="badge-full-text" title="Full-text availability, worked out from the reference cache entry.">abstract only · not yet tried</span>
+<span class="evidence-support support-SUPPORT">SUPPORT</span>
+<span class="evidence-source source-MODEL_ORGANISM">Model organism</span>
+</div>
+<div class="evidence-snippet">"only PSP-tau and CBD-tau strains induce astroglial and oligodendroglial tau inclusions, recapitulating the diversity of neuropathology in human tauopathies."</div>
+<div class="evidence-explanation">Supports the glial arm of this node and the disorder-specific cell-type substitution: progressive supranuclear palsy and corticobasal degeneration strains induce astrocytic and oligodendroglial tau inclusions, the tufted astrocytes and astrocytic plaques conformers carry.</div>
+</div>
+</div>
+</details>
+</div>
+</div>
+<footer class="page-footer">
+<p>
+                Generated from <a href="https://github.com/monarch-initiative/dismech" target="_blank">dismech</a>
+                shared mechanism modules
+</p>
+<p style="margin-top: 8px;">
+<a href="https://github.com/monarch-initiative/dismech/blob/main/kb/modules/tau_proteinopathy.yaml" target="_blank">View source on GitHub</a>
+</p>
+<p class="dismech-disclaimer-footer">
+    DisMech is an AI-curated research resource and is <strong>not medical advice</strong>.
+<a href="https://dismech.monarchinitiative.org/elements/disclaimer/">Read the full disclaimer</a>.
+</p>
+</footer>
+</div>
+<!-- hypothes.is curator feedback — group ID can be changed to a private group once created at hypothes.is/groups -->
+<script type="application/json" class="js-hypothesis-config">
+    {
+      "openSidebar": false,
+      "showHighlights": "always",
+      "services": [
+        {
+          "apiUrl": "https://hypothes.is/api/",
+          "authority": "hypothes.is",
+          "groups": ["__world__"]
+        }
+      ]
+    }
+    </script>
+<script src="https://hypothes.is/embed.js" async></script>
+<script src="../assets/module.js?v=2b40a91c16"></script>
+</body>
+</html>
