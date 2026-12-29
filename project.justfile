@@ -751,12 +751,22 @@ validate-groupings:
 # Structure and foreign keys always report; the membership audit evaluates
 # whether listed members satisfy NECESSARY criteria over the committed HP/GO
 # closure cache (cache/closure/). Pass a file to scope to one grouping;
-# --strict to gate on structure, dangling keys, uncached criterion terms and
-# NOT_SATISFIED members; --offline to never contact an ontology (what CI
-# runs). Use `--overlaps` to report all pairwise disease-member overlaps.
+# --strict to gate on structure, dangling keys, uncached criterion terms,
+# NOT_SATISFIED members and criteria that conflict; --offline to never contact
+# an ontology (what CI runs).
+# Use `--overlaps` to report all pairwise disease-member overlaps.
 [group('QC')]
 check-groupings *args="":
     uv run python -m dismech.groupings {{args}}
+
+# Builds formal/grouping_logic/ (needs Lean 4), then runs the model and the code
+# on every small criterion and on the whole KB. Run it after changing how
+# criteria, members or candidates are evaluated. Not part of `just qc`.
+# Check the Lean model of the grouping logic against src/dismech/groupings.py
+[group('QC')]
+check-grouping-logic:
+    cd formal/grouping_logic && lake build
+    uv run python formal/grouping_logic/crosscheck.py
 
 # Populate cache/closure/<prefix>.csv with the is_a/part_of closure of every
 # HP/GO term cited by grouping membership criteria. Append-only like the term
@@ -824,8 +834,8 @@ validate-grouping-batch *files:
     echo "✓ All ${#existing[@]} grouping file(s) passed validation."
 
 # Measure the CONFORMS_TO_MODULE `#Node` anchor gap (dismech#9403): how many
-# (member, criterion) pairs are satisfied on the module stem but not at the
-# node the criterion names, and how many of those would change a block verdict.
+# (member, criterion) pairs match on the module stem but not at the node the
+# criterion names, and how many of those would change a block verdict.
 # Report-only; `--format tsv` for machine-readable output.
 [group('QC')]
 grouping-anchor-audit *args="":
@@ -1245,6 +1255,29 @@ assay-inventory *args="":
 [group('QC')]
 model-inventory *args="":
     uv run python scripts/model_inventory.py {{args}}
+
+# Entries citing MODEL_ORGANISM evidence that no model record accounts for: the
+# animal is in the entry only inside a snippet, so no mechanism node knows it
+# exists. The worklist for dismech#22095, which counted 1,227 such entries.
+# A count here is NOT a defect count: a cited animal paper may be a model of the
+# disease (promote it to `animal_models` with a link), animal work that is not a
+# model of this disease (leave it as evidence), or evidence whose grading is
+# itself wrong (regrade it, add no model). Nothing in the report decides which,
+# so it is report-only and exits 0, for the reason
+# `just list-disconnected-phenotypes` is -- a model record added to clear a
+# report is worse than none. A reference a model record already cites is not in
+# the worklist. Species comes from the cited paper's animal MeSH descriptors,
+# since an evidence item cannot say which organism produced it (dismech#13120);
+# an uncached or unindexed reference carries no species signal rather than none.
+# `--sample N` draws the reproducible hand-read worklist, spread across file
+# kind and reference-count band. --format summary/list/tsv/sample, --seed,
+# --all-references, --out.
+#   just animal-evidence-without-model
+#   just animal-evidence-without-model --sample 20
+#   just animal-evidence-without-model kb/disorders/Netherton_Syndrome.yaml --format list
+[group('QC')]
+animal-evidence-without-model *args="":
+    uv run python scripts/animal_evidence_without_model.py {{args}}
 
 # Filter `computational_models` for quantitative medicine (QM) candidates: one
 # step per part of FDA's definition (mechanistic, rerunnable, outputs mapped to
@@ -2141,6 +2174,43 @@ update-shared-disease-term-baseline:
 [group('QC')]
 list-disconnected-phenotypes *args="":
     uv run python scripts/check_disconnected_phenotypes.py {{args}}
+
+# Report-only (exit 0): evidence is `recommended`, and each row needs its own
+# judgement, so do not autofill. --with-frequency, --format list/tsv. #22288.
+#
+# Phenotype rows with no evidence: per-entry ranking, exit 0.
+[group('QC')]
+list-unevidenced-phenotypes *args="":
+    uv run python scripts/check_unevidenced_phenotypes.py {{args}}
+
+# The mirror of list-disconnected-phenotypes: mechanism nodes that explain no
+# phenotype (DEAD_END), phenotype edges leaving the lesion itself rather than a
+# mechanism (ROOT_ATTACHED), and one node carrying most of an entry's phenotype
+# edges (HUB). All three are invisible to the connectivity metric, which counts
+# a phenotype wired to the root as connected. Report-only, exit 0; --strict
+# gates a selected finding, --format list/tsv/json, --finding to filter,
+# --hub-share to move the threshold. Read the per-entry share rather than the
+# corpus total: an entry with a long chain and few phenotype rows reports most
+# of its nodes as dead ends by construction.
+#
+# Mechanism nodes that explain no phenotype: per-entry triage, exit 0.
+[group('QC')]
+list-unexplaining-mechanisms *args="":
+    uv run python scripts/check_unexplaining_mechanisms.py {{args}}
+
+# Causal edges to a phenotype whose only evidence is an annotation-table
+# frequency row (`| HP:0002616 | Aortic root aneurysm | Very frequent (99-80%) |`).
+# Such a row says a feature occurs and how often; it cannot support a causal
+# step at all, and `DIRECT` claims direct causal influence at the current
+# graph granularity on top of that.
+# Nothing else sees it: the reference resolves, the snippet is exact, the term
+# is valid. FREQUENCY_ONLY_DIRECT is the worklist. The edge-level half of
+# issue #22248. Report-only, exit 0; --strict gates a selected finding.
+#
+# Causal edges evidenced only by a frequency row: exit 0.
+[group('QC')]
+list-frequency-only-edges *args="":
+    uv run python scripts/check_frequency_only_edges.py {{args}}
 
 # Infectious-disease entries against the granularity ladder (design decisions
 # §3e, issue #10115): deterministic classes (missing/unbound agent, missing
@@ -5304,6 +5374,61 @@ sedml-export *args="":
 [group('Analysis')]
 gen-model-results *args="":
     uv run python -m dismech.perturb.results_export {{args}}
+
+# --- Flux-balance models of inborn errors (docs/flux-balance-models.md) ---
+# COBRApy needs pandas 2, so it is layered over the environment for the recipes
+# that solve a model instead of being locked for everything else.
+cobra := "cobra==0.32.1"
+highs := "highspy==1.16.1"
+
+# Download the pinned Recon3D and Human-GEM files (gitignored)
+[group('Analysis')]
+fba-fetch:
+    uv run dismech fba fetch
+
+# Count the inborn errors in kb/ and how much of them Recon3D can represent
+[group('Analysis')]
+fba-coverage *args="":
+    uv run dismech fba coverage {{args}}
+
+# Export gene, disease, biomarker, direction and KB reference as a table
+[group('Analysis')]
+fba-gold-standard *args="":
+    uv run dismech fba gold-standard {{args}}
+
+# Predict each pilot gene's biomarkers -> exports/fba_runs/Recon3D.json (~1 min)
+#   just fba-run
+#   just fba-run --healthy-fraction 0.5     # try a setting; prints, writes nothing
+[group('Analysis')]
+fba-run *args="":
+    uv run --with {{cobra}} dismech fba run {{args}}
+
+# Predict every scorable inborn error on Recon3D and Human-GEM, against random
+# genes -> exports/fba_survey/. Tens of thousands of solves: minutes, not seconds.
+[group('Analysis')]
+fba-survey *args="":
+    uv run --with {{highs}} dismech fba survey {{args}}
+
+# Rewrite the leads table after rewording conf/fba_curation_leads.yaml, in seconds.
+# A new gene, metabolite or direction needs `just fba-survey` instead.
+[group('Analysis')]
+fba-refresh-leads:
+    uv run dismech fba refresh-leads
+
+# Check that each reviewed curation lead still quotes the reference it cites
+[group('Analysis')]
+fba-check-leads:
+    uv run dismech fba check-leads
+
+# Check that the KB records models/Recon3D/fba.yaml cites still say what it says
+[group('Analysis')]
+fba-check *args="":
+    uv run dismech fba check {{args}}
+
+# Tests and doctests of the flux-balance code, on a toy model; seconds, offline
+[group('Analysis')]
+test-fba *args="":
+    uv run --with {{cobra}} --with {{highs}} pytest --doctest-modules src/dismech/fba tests/test_fba.py tests/test_fba_survey.py {{args}}
 
 # Verify every repository-authored model (models/<id>/spec.yaml + run.py) has
 # current committed results: runs each run.py --check. Seconds, offline.
