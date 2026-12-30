@@ -1,0 +1,55 @@
+---
+name: Regen PR Queued Check
+
+# Called by the page-regeneration workflows before they build anything. With a
+# deep merge queue, replacing a queued regen PR on every run meant none ever
+# reached the front. If one is queued, the caller skips its whole build; the
+# next run after it merges regenerates from fresh main.
+
+on:
+  workflow_call:
+    inputs:
+      branch-name:
+        type: string
+        required: true
+    outputs:
+      queued:
+        description: "'true' if an open PR from branch-name is in the merge queue"
+        value: ${{ jobs.check.outputs.queued }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      queued: ${{ steps.check.outputs.queued }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH_NAME: ${{ inputs.branch-name }}
+        shell: bash
+        run: |
+          # $owner, $name and $branch are GraphQL variables, not shell ones.
+          # shellcheck disable=SC2016
+          queued_pr="$(gh api graphql \
+            -f owner="${GITHUB_REPOSITORY%/*}" \
+            -f name="${GITHUB_REPOSITORY#*/}" \
+            -f branch="$BRANCH_NAME" \
+            -f query='query($owner: String!, $name: String!, $branch: String!) {
+              repository(owner: $owner, name: $name) {
+                pullRequests(headRefName: $branch, states: OPEN, first: 100) {
+                  nodes { number mergeQueueEntry { position } }
+                }
+              }
+            }' \
+            --jq '[.data.repository.pullRequests.nodes[] | select(.mergeQueueEntry != null) | .number][0] // empty')"
+
+          if [ -n "$queued_pr" ]; then
+            echo "::notice::Regen PR #$queued_pr is already in the merge queue; skipping this run."
+            echo "queued=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No queued PR from $BRANCH_NAME."
+            echo "queued=false" >> "$GITHUB_OUTPUT"
+          fi

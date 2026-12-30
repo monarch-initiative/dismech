@@ -268,13 +268,10 @@ _MAX_NAMED_DRIFT = 12
 def extract_page_revision(page_text: str) -> str | None:
     """Return the source-YAML revision stamp a rendered disorder page carries.
 
-    Takes the **last** match, not the first. The template emits the verbatim
-    source YAML (``yaml-preview``) *before* the ``OS_CONFIG`` block that carries
-    the stamp, so a KB entry whose own text happened to contain
-    ``"yamlRevision": "<hex>"`` would otherwise shadow the real one. No page in
-    the KB does today — all 1,871 yield exactly one match — but the failure
-    would be a silent wrong answer rather than an error, so it is worth not
-    depending on that.
+    Takes the **last** match, not the first, as a defensive guard: disorder
+    pages previously inlined the verbatim source YAML before ``OS_CONFIG``
+    (now lazy-loaded), and any KB text containing ``"yamlRevision": "<hex>"``
+    before ``OS_CONFIG`` would otherwise shadow the real stamp.
 
     ``None`` when the page has no stamp — a page rendered before the stamp
     existed, or a truncated write. The caller treats that as drift rather than

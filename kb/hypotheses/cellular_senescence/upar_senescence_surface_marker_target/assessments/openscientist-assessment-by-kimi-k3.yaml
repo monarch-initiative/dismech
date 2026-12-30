@@ -1,0 +1,464 @@
+schema_version: '1.0'
+provider: openscientist
+assessor: kimi-k3
+source_report: ../openscientist.md
+hypothesis_id: upar_senescence_surface_marker_target
+assessed_at: '2026-12-12T22:03:19Z'
+overall_verdict: PARTIALLY_SUPPORTED
+summary: >-
+  Blind re-review of the OpenScientist report on the EMERGING hypothesis that
+  uPAR (PLAUR) is a senescence-enriched surface marker and senolytic target in
+  the conserved cellular senescence module. The report's two-sided structure is
+  sound and verifies: the therapeutic-efficacy pillar (anti-uPAR CAR T in
+  multiple independent mouse studies), the documented on-target toxicity
+  (uPAR T-cell engager hepatotoxicity), the Dunedin suPAR aging correlate, and
+  the competing-marker landscape all check out against the primary sources. Its
+  four claimed database analyses (HPA baseline specificity, SenMayo membership,
+  ClinicalTrials.gov trial census, Open Targets genetics) are recorded as
+  query-response JSON artifacts without code, environment, or manifest, so they
+  are graded REPORTED_ONLY; the assessor independently re-ran the
+  ClinicalTrials.gov queries (zero uPAR/senolytic CAR-T hits confirmed;
+  "senolytic" drifted 31 to 32) and re-queried HPA (tissue-level classes match;
+  the single-cell class label now reads "Group enriched" rather than the
+  recorded "Cell type enhanced", consistent with an HPA release change, and the
+  substantive claim "not cell type specific" holds either way). Claims resting
+  on those analyses stay NEEDS_VERIFICATION. The report's closing claim that
+  "The MANIFEST records status/fallback flags and checksummed inputs/outputs"
+  is rejected: no MANIFEST.yaml exists in the committed bundle. The overall
+  judgment - therapeutic core correct, specificity quantitative not
+  categorical, human translation unproven, retain EMERGING - is well
+  calibrated to the checked evidence.
+artifact_root: ../openscientist_artifacts
+data_sources:
+  - data_source_id: hpa-consensus-rna
+    source_type: API
+    name: Human Protein Atlas consensus RNA (PLAUR + 11-gene senescence panel + MLANA control)
+    identifier: hpa:ENSG00000011422
+    uri: https://www.proteinatlas.org/api/search_download.php?search=PLAUR
+    retrieved_at: '2026-10-18T00:00:00Z'
+    access_status: ACCESSED
+    query: >-
+      search_download.php queries for PLAUR and each panel gene with columns
+      g,gs,eg,rnats,rnatsm,rnatd,rnascs,rnascsm,rnabcs,rnabcsm,scl; expression
+      class annotations and ranked single-cell nCPM.
+    organism: Homo sapiens
+    tissue: Cross-tissue consensus normal tissue
+    assay: Consensus RNA-seq expression classes and single-cell nCPM
+    source_artifacts:
+      - ../openscientist_artifacts/kb_hypotheses_cellular_senescence_upar_senescence_surface_marker_target_openscientist_artifacts_data_hpa_plaur_specificity.json
+      - ../openscientist_artifacts/kb_hypotheses_cellular_senescence_upar_senescence_surface_marker_target_openscientist_artifacts_data_hpa_senescence_marker_panel.json
+    notes: >-
+      Query-response JSONs are committed with the exact query URLs. Assessor
+      re-queried the PLAUR URL on 2026-12-12: "Tissue enriched" and "Detected
+      in all" still match, while "RNA single cell type specificity" now returns
+      "Group enriched" instead of the recorded "Cell type enhanced" - an HPA
+      release difference (the artifact itself warns the HPA version was not
+      pinned). The substantive reading, not cell-type-specific, is unchanged.
+  - data_source_id: msigdb-saul-sen-mayo
+    source_type: DATABASE
+    name: MSigDB SAUL_SEN_MAYO (SenMayo) gene set M45803
+    identifier: msigdb:M45803
+    uri: https://www.gsea-msigdb.org/gsea/msigdb/human/download_geneset.jsp?geneSetName=SAUL_SEN_MAYO&fileType=json
+    retrieved_at: '2026-10-18T00:00:00Z'
+    access_status: ACCESSED
+    query: download_geneset.jsp?geneSetName=SAUL_SEN_MAYO&fileType=json
+    source_artifacts:
+      - ../openscientist_artifacts/kb_hypotheses_cellular_senescence_upar_senescence_surface_marker_target_openscientist_artifacts_data_senmayo_plaur_membership.json
+    notes: >-
+      The committed JSON records 124 genes, PLAUR membership at index 99, and
+      the co-present fibrinolysis axis (PLAT, PLAU, PLAUR, SERPINE1). PLAUR
+      membership in SenMayo is independently corroborated by the source
+      publication (Saul et al. 2022, PMID:35974106) and by the module's own
+      seed evidence. MSigDB requires registration, so the assessor did not
+      re-download the set.
+  - data_source_id: clinicaltrials-gov-api-v2
+    source_type: API
+    name: ClinicalTrials.gov API v2
+    uri: https://clinicaltrials.gov/api/v2/studies
+    retrieved_at: '2026-10-18T00:00:00Z'
+    access_status: SEARCHED_NO_RESULT
+    query: >-
+      query.term over 7 terms ("senolytic", "senescent cell CAR T", "senolytic
+      CAR", "uPAR CAR", "PLAUR CAR", "urokinase CAR T", "uPAR senolytic") with
+      pageSize=15 and countTotal=true, plus non-zero calibration queries.
+    source_artifacts:
+      - ../openscientist_artifacts/kb_hypotheses_cellular_senescence_upar_senescence_surface_marker_target_openscientist_artifacts_data_clinicaltrials_search_log.json
+    notes: >-
+      Assessor replay on 2026-12-12: "uPAR CAR" = 0, "PLAUR CAR" = 0,
+      "senolytic CAR" = 0 (all matching the recorded zero), and "senolytic" =
+      32 versus the recorded 31, consistent with one new registration since
+      the search date. A documented, calibrated, and reproducible negative
+      result under the stated queries; the artifact itself notes free-text
+      nomenclature could hide a sponsor-coded trial.
+  - data_source_id: open-targets-graphql
+    source_type: API
+    name: Open Targets Platform GraphQL (PLAUR associated diseases)
+    identifier: opentargets:ENSG00000011422
+    uri: https://api.platform.opentargets.org/api/v4/graphql
+    retrieved_at: '2026-10-18T00:00:00Z'
+    access_status: ACCESSED
+    query: >-
+      target.associatedDiseases(page:{index:0,size:20}) with datatypeScores,
+      sorted by overall association score; 1616 associated diseases recorded.
+    source_artifacts:
+      - ../openscientist_artifacts/kb_hypotheses_cellular_senescence_upar_senescence_surface_marker_target_openscientist_artifacts_data_opentargets_plaur_associations.json
+    notes: >-
+      The committed JSON records top genetic-association scores (abdominal
+      aortic aneurysm 0.813, decreased total leukocyte count 0.747, MI 0.604)
+      and the absence of aging/longevity/senescence terms. Snapshot values are
+      release-dependent and were not re-pulled by the assessor.
+  - data_source_id: pubmed-search-pubmed-tool
+    source_type: DATABASE
+    name: PubMed via the provider's search_pubmed tool (33 papers reviewed)
+    uri: https://pubmed.ncbi.nlm.nih.gov/
+    access_status: UNVERIFIABLE
+    notes: >-
+      The report states 33 papers were reviewed via search_pubmed, but unlike
+      the other sources no query log or search-response artifact for the
+      literature search was committed to the bundle, so access cannot be
+      established from committed material. All 11 spot-checked PMIDs resolve
+      with titles matching the report's characterizations (assessor esummary
+      check, 2026-12-12).
+analyses:
+  - analysis_id: hpa-baseline-specificity-panel
+    status: REPORTED_ONLY
+    auditability: PARTIALLY_AUDITABLE
+    method: >-
+      Retrieve HPA consensus RNA tissue/single-cell/blood specificity classes
+      and top single-cell expressers (nCPM) for PLAUR plus an 11-gene
+      senescence panel (CDKN2A, CDKN1A, GPNMB, DPP4, B2M, TM4SF1, SERPINE1,
+      LMNB1, TSPAN8, NCAM1) with MLANA as a specificity positive control;
+      compare baseline classes across genes.
+    comparison: >-
+      Baseline expression-class and nCPM ranking of PLAUR versus competing
+      senescence surface-marker candidates and a positive-control gene.
+    input_data_source_ids:
+      - hpa-consensus-rna
+    software:
+      - software_name: OpenScientist execute_code sandbox
+        software_version: not recorded
+    output_artifacts:
+      - ../openscientist_artifacts/kb_hypotheses_cellular_senescence_upar_senescence_surface_marker_target_openscientist_artifacts_data_hpa_plaur_specificity.json
+      - ../openscientist_artifacts/kb_hypotheses_cellular_senescence_upar_senescence_surface_marker_target_openscientist_artifacts_data_hpa_senescence_marker_panel.json
+    status_reason: >-
+      Committed artifacts are provider-authored query-response JSONs (query
+      URLs, retrieved values, interpretations); no code, environment record,
+      or manifest was committed, so end-to-end rerun from the bundle is
+      impossible. Assessor replay of the PLAUR query on 2026-12-12 reproduced
+      the tissue-level classes and confirmed the not-cell-type-specific
+      reading, with a class-label drift ("Group enriched" now versus "Cell
+      type enhanced" recorded) attributable to an unpinned HPA release.
+    limitations: >-
+      HPA classes are baseline/bulk annotations not resolved by senescence
+      state, so they bound baseline specificity but cannot measure the
+      senescence-induced fold-change that is the actual discriminator; the
+      report states this limitation itself.
+  - analysis_id: senmayo-membership-check
+    status: REPORTED_ONLY
+    auditability: PARTIALLY_AUDITABLE
+    method: >-
+      Programmatic string-membership test of 'PLAUR' in the MSigDB
+      SAUL_SEN_MAYO symbol list, with composition review of the set.
+    input_data_source_ids:
+      - msigdb-saul-sen-mayo
+    software:
+      - software_name: OpenScientist execute_code sandbox
+        software_version: not recorded
+    output_artifacts:
+      - ../openscientist_artifacts/kb_hypotheses_cellular_senescence_upar_senescence_surface_marker_target_openscientist_artifacts_data_senmayo_plaur_membership.json
+    status_reason: >-
+      A single result JSON survives (124 genes, PLAUR at index 99); the
+      underlying gene-set download and check code are not committed. PLAUR
+      membership is independently corroborated by the SenMayo source
+      publication (PMID:35974106) and the module's seed evidence, so the
+      outcome is believed but the execution record is partial.
+  - analysis_id: clinicaltrials-car-t-census
+    status: REPORTED_ONLY
+    auditability: PARTIALLY_AUDITABLE
+    method: >-
+      ClinicalTrials.gov API v2 query.term searches with countTotal=true over
+      7 uPAR/senolytic-CAR-T terms plus non-zero calibration queries.
+    comparison: >-
+      Registered human trials of uPAR-directed or any senolytic CAR-T versus
+      small-molecule senolytic and oncology CAR-T controls.
+    input_data_source_ids:
+      - clinicaltrials-gov-api-v2
+    output_artifacts:
+      - ../openscientist_artifacts/kb_hypotheses_cellular_senescence_upar_senescence_surface_marker_target_openscientist_artifacts_data_clinicaltrials_search_log.json
+    status_reason: >-
+      The committed JSON records parameters, per-term total counts, and
+      calibration controls but no code. The assessor re-ran the API queries
+      on 2026-12-12 and confirmed zero hits for all uPAR/senolytic CAR-T
+      terms (the "senolytic" control count drifted 31 to 32, normal registry
+      growth). Per repository policy the assessor replay is verification
+      context, not retroactive provider execution.
+    limitations: >-
+      Free-text term matching; a sponsor-coded or differently named trial
+      could be missed, as the artifact itself records.
+  - analysis_id: opentargets-association-profile
+    status: REPORTED_ONLY
+    auditability: PARTIALLY_AUDITABLE
+    method: >-
+      Open Targets GraphQL associated-diseases query for PLAUR
+      (ENSG00000011422), ranked by overall association score, with
+      genetic-association datatype scores extracted.
+    comparison: >-
+      PLAUR genetic-association profile versus aging/longevity/
+      cellular-senescence terms.
+    input_data_source_ids:
+      - open-targets-graphql
+    software:
+      - software_name: OpenScientist execute_code sandbox
+        software_version: not recorded
+    output_artifacts:
+      - ../openscientist_artifacts/kb_hypotheses_cellular_senescence_upar_senescence_surface_marker_target_openscientist_artifacts_data_opentargets_plaur_associations.json
+    status_reason: >-
+      One query-response JSON survives; query text is recorded inside it, but
+      no code, environment, or manifest is committed. Snapshot values are
+      platform-release-dependent and were not re-pulled.
+    limitations: >-
+      Association scores aggregate heterogeneous evidence and reflect
+      strength of evidence, not proven causal direction; absence of an
+      aging-term association at one snapshot is not proof of no genetic
+      link.
+claims:
+  - claim_id: plaur-senmayo-member
+    statement: >-
+      PLAUR is a verified member of the SenMayo senescence gene signature
+      (MSigDB SAUL_SEN_MAYO, M45803), embedded in a secretory inflammatory
+      program that includes the plasminogen-activation/fibrinolysis axis.
+    disposition: RETAINED
+    report_quote: >-
+      A programmatic membership check confirmed **`'PLAUR' in geneSymbols = True`** (index 99 of 124 genes)
+    rationale: >-
+      PLAUR membership in SenMayo is independently corroborated by the source
+      publication (Saul et al. 2022, Nat Commun, PMID:35974106, verified via
+      esummary) and by the module's own seed evidence; the committed
+      membership JSON records the same result with the fibrinolysis-axis
+      composition note. The interpretive point that PLAUR sits inside a
+      SASP/secretory program rather than marking a senescence-specific surface
+      identity is well reasoned.
+    citations:
+      - PMID:35974106
+  - claim_id: upar-high-normal-myeloid-baseline
+    statement: >-
+      uPAR is constitutively high on normal myeloid cells (neutrophils,
+      monocytes, dendritic cells, macrophages) and detected in all tissues,
+      so its specificity for senescent cells has a low ceiling.
+    disposition: NEEDS_VERIFICATION
+    report_quote: >-
+      classify **PLAUR as "Tissue enriched" but "Detected in all" tissues**;
+      its single-cell class is "Cell type enhanced" (explicitly *not* "Cell
+      type specific")
+    rationale: >-
+      Assessor replay of the HPA query on 2026-12-12 reproduced "Tissue
+      enriched" and "Detected in all", but the single-cell class now returns
+      "Group enriched" rather than the recorded "Cell type enhanced" - the
+      HPA release was not pinned (the artifact itself flags this). The exact
+      recorded nCPM values (Neutrophils 7137.8 etc.) could not be
+      re-verified against the drifted release, and the provider analysis is
+      REPORTED_ONLY. The substantive direction (high myeloid baseline, not
+      cell-type-specific) holds in the current release, but the precise
+      values remain tied to an unpinned snapshot.
+    analysis_ids:
+      - hpa-baseline-specificity-panel
+  - claim_id: car-t-efficacy-mice
+    statement: >-
+      Anti-uPAR CAR T cells causally reverse age-related pathologies across
+      multiple independent mouse studies and tissues (metabolic, intestinal,
+      hepatic-fibrotic, arthritic).
+    disposition: RETAINED
+    report_quote: >-
+      senolytic anti-uPAR CAR T cells safely reverse senescence-associated
+      pathologies
+    rationale: >-
+      All four pillar references resolve with matching titles: PMID:32555459
+      (Amor et al., Nature 2020), PMID:38267706 (Nat Aging 2024, durable
+      single-dose efficacy), PMID:41291258 (Nat Aging 2026, aged gut), and
+      PMID:40602406 (Cell Rep Med 2025, in-vivo CAR-T for fibrosis/RA).
+      The causal, multi-group, multi-tissue interventional evidence is the
+      strongest pillar of the hypothesis and the report weights it as such,
+      while correctly scoping it to mouse.
+    citations:
+      - PMID:32555459
+      - PMID:38267706
+      - PMID:41291258
+      - PMID:40602406
+  - claim_id: supar-dunedin-aging-correlate
+    statement: >-
+      In the Dunedin cohort, elevated soluble uPAR was associated with
+      accelerated pace of biological aging, providing a human aging correlate
+      that is supportive but indirect (soluble, not membrane uPAR).
+    disposition: RETAINED
+    report_quote: >-
+      elevated plasma suPAR was associated with accelerated pace of
+      biological aging across multiple organ systems, older facial
+      appearance, older brain age, and greater decline in physical/cognitive
+      function
+    rationale: >-
+      PMID:32766674 (Rasmussen et al. 2021, "Association Between Elevated
+      suPAR, a New Biomarker of Inflammation, and Accelerated Aging")
+      resolves with a matching title. The report's own qualification - suPAR
+      is a shed inflammatory biomarker and correlation with aging pace does
+      not establish senescent-cell origin - is the correct reading and is
+      what keeps this at RETAINED rather than overstated.
+    citations:
+      - PMID:32766674
+  - claim_id: bite-hepatotoxicity
+    statement: >-
+      A uPAR-targeting T-cell engager caused dose-dependent hepatotoxicity
+      through T cell-mediated attack on hepatic endothelial cells,
+      documenting on-target, off-senescent-cell toxicity.
+    disposition: RETAINED
+    report_quote: >-
+      dose-dependent hepatotoxicity through T cell-mediated attack on hepatic
+      endothelial cells
+    rationale: >-
+      PMID:42806572 (Aging Cell 2026, "uPAR-Targeting T Cell Engager Exerts
+      Senolytic Effects in Mice and Non-Human Primates With Serum
+      Aminotransfer[ase]...") resolves with a title confirming both the
+      senolytic intent and the aminotransferase toxicity signal. This is the
+      key safety-caveat finding and the report correctly promotes it to a
+      first-class finding rather than burying it.
+    citations:
+      - PMID:42806572
+  - claim_id: no-human-senolytic-car-t-trial
+    statement: >-
+      As of the 2026-10-18 search date, there is no registered human trial
+      of a uPAR-directed senolytic CAR-T, or of any senolytic CAR-T.
+    disposition: NEEDS_VERIFICATION
+    report_quote: >-
+      As of the search date there is no registered human trial of a
+      uPAR-directed senolytic CAR-T (or any senolytic CAR-T).
+    rationale: >-
+      The negative result is documented in a committed search log with
+      queries, counts, and calibration controls, and the assessor re-ran the
+      API on 2026-12-12 confirming zero hits for all uPAR/senolytic CAR-T
+      terms. It stays NEEDS_VERIFICATION because the provider analysis is
+      REPORTED_ONLY (no code committed) and the search itself acknowledges a
+      free-text nomenclature blind spot; the claim should be re-dated whenever
+      it is reused, since the registry grows (the "senolytic" control count
+      has already drifted from 31 to 32).
+    analysis_ids:
+      - clinicaltrials-car-t-census
+  - claim_id: no-marker-specific-at-baseline
+    statement: >-
+      No candidate senescence surface marker in an 11-gene panel (PLAUR,
+      CDKN2A, CDKN1A, GPNMB, DPP4, B2M, TM4SF1, SERPINE1, LMNB1, TSPAN8,
+      NCAM1) is cell-type-specific at baseline; only the MLANA positive
+      control is, so senolytic specificity must come from upregulation above
+      baseline.
+    disposition: NEEDS_VERIFICATION
+    report_quote: >-
+      all of PLAUR, CDKN2A, CDKN1A, GPNMB, DPP4, B2M, TM4SF1, SERPINE1,
+      LMNB1, TSPAN8, and NCAM1 are classified "Cell type enhanced" (not
+      "Cell type specific")
+    rationale: >-
+      The panel JSON is committed and internally consistent, and the
+      structural conclusion (specificity must be quantitative, not
+      categorical) is sound and important. But the class labels come from an
+      unpinned HPA release (the PLAUR label has already drifted to "Group
+      enriched" in the current release), the panel queries were not re-run
+      for all 11 genes by the assessor, and the provider analysis is
+      REPORTED_ONLY. The claim should be re-verified against a pinned HPA
+      release before curation.
+    analysis_ids:
+      - hpa-baseline-specificity-panel
+  - claim_id: opentargets-no-senescence-association
+    statement: >-
+      Open Targets human genetics links PLAUR to cardiovascular/inflammatory
+      disease and leukocyte count, with no direct genetic association to
+      aging, longevity, or cellular-senescence terms.
+    disposition: NEEDS_VERIFICATION
+    report_quote: >-
+      There was **no direct genetic association with aging/longevity/cellular-senescence terms**
+    rationale: >-
+      The committed JSON records the ranked association list and the absent
+      senescence terms, and the interpretation (myeloid/vascular biology,
+      not a senescence nomination) is reasonable. It stays NEEDS_VERIFICATION
+      because the snapshot is release-dependent, was not re-pulled, and the
+      underlying analysis is REPORTED_ONLY; an absence at one platform
+      snapshot is also inherently weaker than a positive association.
+    analysis_ids:
+      - opentargets-association-profile
+  - claim_id: tissue-dependent-target-identity
+    statement: >-
+      The uPAR-positive target cell identity is tissue-dependent - endothelial/
+      myeloid/preadipocyte in prior work but mostly epithelial in the aging
+      gut - so uPAR marks a heterogeneous, context-dependent population.
+    disposition: RETAINED
+    report_quote: >-
+      the accumulating target cells being "mostly epithelial uPAR-positive
+      cells in the aging gut"
+    rationale: >-
+      PMID:41291258 (Nat Aging 2026, "Anti-uPAR CAR T cells reverse and
+      prevent aging-associated defects in intestinal regeneration and
+      fitness") resolves with a matching title and scope. The
+      tissue-dependence observation is a genuinely useful curation point:
+      it reconciles the efficacy data with the weak specificity data.
+    citations:
+      - PMID:41291258
+  - claim_id: upar-broad-tumor-expression
+    statement: >-
+      uPAR is broadly expressed in solid tumors enriched for TP53 and RAS
+      pathway mutations, confirming surface expression is broad rather than
+      senescence-restricted.
+    disposition: RETAINED
+    report_quote: >-
+      uPAR is broadly expressed in solid tumors enriched for TP53 and RAS
+      pathway mutations
+    rationale: >-
+      PMID:41916312 (Cell 2026, "A convergent uPAR-positive tumor ecosystem
+      creates broad vulnerability to CAR T cell therapy") resolves with a
+      matching title. The oncology finding independently supports the
+      "broad, not senescence-restricted" expression claim.
+    citations:
+      - PMID:41916312
+  - claim_id: verdict-calibration
+    statement: >-
+      The hypothesis is partially supported: correct in its therapeutic core
+      but overstated in its specificity claim; uPAR is senescence-enriched,
+      not senescence-specific; retain EMERGING with the specificity
+      qualifier strengthened.
+    disposition: RETAINED
+    report_quote: >-
+      **Verdict: PARTIALLY SUPPORTED** — the hypothesis is correct in its
+      therapeutic core but overstated in its specificity claim
+    rationale: >-
+      The verdict accurately integrates the checked evidence: strong causal
+      mouse efficacy, documented on-target toxicity, weak baseline
+      specificity, thin human evidence, and no registered human trial. The
+      reconciliation the report offers (senolysis exploits a therapeutic
+      window, not a binary marker) is the most parsimonious reading and does
+      not over-promote the hypothesis beyond EMERGING.
+  - claim_id: artifact-manifest-claim
+    statement: >-
+      The artifact bundle contains a MANIFEST recording status/fallback
+      flags and checksummed inputs/outputs.
+    disposition: REJECTED
+    report_quote: >-
+      The MANIFEST records status/fallback flags and checksummed
+      inputs/outputs.
+    rationale: >-
+      No MANIFEST.yaml exists anywhere in the committed bundle - only
+      final_report.html/pdf and five provider-authored data JSONs. The
+      sentence misdescribes the committed record and, because the analyses
+      are graded from what is committed, it is exactly the missing artifact
+      class (manifest, code, environment) that keeps them at REPORTED_ONLY.
+  - claim_id: human-evidence-summary
+    statement: >-
+      Human evidence is thin: a soluble-suPAR aging correlate and a single
+      rheumatoid-arthritis scRNA dataset, with zero registered human
+      senolytic/uPAR CAR-T trials as of the search date.
+    disposition: RETAINED
+    report_quote: >-
+      zero registered human senolytic/uPAR CAR-T trials
+    rationale: >-
+      An accurate summary of the human-evidence state given the Dunedin
+      correlate (PMID:32766674), the RA single-cell datapoint in
+      PMID:40602406 (Cell Rep Med 2025, verified), and the documented
+      ClinicalTrials.gov negative search that the assessor independently
+      confirmed. The scoping "as of the search date" is correctly stated.
+    citations:
+      - PMID:32766674
+      - PMID:40602406

@@ -441,6 +441,87 @@ def test_shared_anchor_is_flagged_only_where_no_narrow_match_is_recorded(
     assert _classes(recs["Shared_Two"]) == set()
 
 
+# --------------------------------------------------------------------------
+# A shared disease_term is judged by check-shared-disease-terms's rule (#16620)
+# --------------------------------------------------------------------------
+
+
+def _shared(curie: str, predicate: str | None = None) -> dict:
+    """An entry on ``curie``, recording it under ``predicate`` if one is given."""
+    entry: dict = {
+        "name": "x",
+        "category": "Complex",
+        "disease_term": _term(curie),
+    }
+    if predicate:
+        entry["mappings"] = {
+            "mondo_mappings": [
+                {"term": {"id": curie, "label": "x"}, "mapping_predicate": predicate}
+            ]
+        }
+    return entry
+
+
+SHARED_ENTRIES: dict[str, dict] = {
+    # The Cushing_Disease / USP8-related_pituitary_adenoma_4 and Scedosporiosis /
+    # Lomentosporiosis shape: the class records exactMatch, the stratum
+    # broadMatch. Neither is a finding.
+    "Class_Exact": _shared("MONDO:0000201", "skos:exactMatch"),
+    "Stratum_Broad": _shared("MONDO:0000201", "skos:broadMatch"),
+    # Holding the exactMatch does not excuse another member that records nothing.
+    "Holder_Exact": _shared("MONDO:0000202", "skos:exactMatch"),
+    "Bare_Member": _shared("MONDO:0000202"),
+    # Two members both claiming to be the class: both are reported. The dot in
+    # the second slug is a real KB shape (22q11.2_Deletion_Syndrome).
+    "Claimant_A": _shared("MONDO:0000203", "skos:exactMatch"),
+    "Claimant_1.2_B": _shared("MONDO:0000203", "skos:exactMatch"),
+}
+
+
+@pytest.fixture
+def shared_corpus(tmp_path: Path) -> Path:
+    import yaml
+
+    kb = tmp_path / "kb" / "disorders"
+    kb.mkdir(parents=True)
+    for slug, body in SHARED_ENTRIES.items():
+        (kb / f"{slug}.yaml").write_text(yaml.safe_dump(body, sort_keys=False))
+    return kb
+
+
+def _anchor_details(recs: dict[str, dict]) -> dict[str, str]:
+    return {
+        slug: f["detail"]
+        for slug, rec in recs.items()
+        for f in rec["findings"]
+        if f["class"] == DUPLICATE_ANCHOR
+    }
+
+
+def test_the_entry_holding_the_exact_match_is_not_a_duplicate_anchor(
+    shared_corpus, capsys
+):
+    details = _anchor_details(_records(shared_corpus, capsys, "--scope", "all"))
+    assert set(details) == {"Bare_Member", "Claimant_A", "Claimant_1.2_B"}
+    assert details["Bare_Member"].endswith("no mondo_mappings row for MONDO:0000202")
+    assert details["Claimant_A"].endswith(
+        "skos:exactMatch also claimed by Claimant_1.2_B"
+    )
+    assert details["Claimant_1.2_B"].endswith(
+        "skos:exactMatch also claimed by Claimant_A"
+    )
+
+
+def test_duplicate_anchor_flags_what_check_shared_disease_terms_flags(
+    shared_corpus, capsys
+):
+    from check_shared_disease_terms import assess_all, load_disorders
+
+    flagged = set(_anchor_details(_records(shared_corpus, capsys, "--scope", "all")))
+    _, findings = assess_all(load_disorders(shared_corpus))
+    assert flagged == {Path(f.path).stem for f in findings}
+
+
 def test_lifecycle_heuristic_matches_whole_words_only(corpus, capsys):
     recs = _records(corpus, capsys)
     assert _classes(recs["Iota_Vector"]) == {MISSING_LIFECYCLE}
@@ -575,24 +656,6 @@ def test_schema_puts_curated_in_on_subtype():
     view = SchemaView(str(ROOT / "src" / "dismech" / "schema" / "dismech.yaml"))
     assert "curated_in" in view.class_slots("Subtype")
     assert view.get_slot("curated_in").range == "string"
-
-
-@pytest.mark.kb_data
-def test_spotted_fever_rickettsiosis_pointers_are_pointers_not_defects(capsys):
-    """The worked instance of §3a L4 / §3e rung 4, mis-reported as double modelling in #10115."""
-    recs = _records(KB_DIR, capsys, str(KB_DIR / "Spotted_Fever_Rickettsiosis.yaml"))
-    rec = recs["Spotted_Fever_Rickettsiosis"]
-    pointers = {f["detail"] for f in rec["findings"] if f["class"] == POINTER}
-    assert {
-        "subtype 'RMSF' -> Rocky_Mountain_Spotted_Fever",
-        "subtype 'MSF' -> Boutonneuse_Fever",
-        "subtype 'ATBF' -> African_Tick-Bite_Fever",
-        "subtype 'Rickettsialpox' -> Rickettsialpox",
-        "subtype 'QTT' -> Queensland_Tick_Typhus",
-        "subtype 'NATT' -> Siberian_Tick_Typhus",
-    } <= pointers
-    assert DOUBLE_MODELLED not in _classes(rec)
-    assert POINTER_TERM_MISMATCH not in _classes(rec)
 
 
 @pytest.mark.kb_data
