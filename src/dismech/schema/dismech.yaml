@@ -68,6 +68,9 @@ prefixes:
   FB: http://identifiers.org/fb/
   WB: http://identifiers.org/wb/
   SGD: http://identifiers.org/sgd/
+  # Fission yeast. PomBase is not an Alliance member; it ranks with the MODs
+  # and resolves against PomBase's own gene-name file.
+  PomBase: https://www.pombase.org/gene/
   NCBIGene: http://identifiers.org/ncbigene/
   skos: http://www.w3.org/2004/02/skos/core#
   # Draft SEPIO LinkML model (sepio-framework/sepio-linkml). Its own
@@ -1558,7 +1561,7 @@ enums:
       species. In priority order: HGNC for a human gene; the species' Alliance
       of Genome Resources member database where one exists (MGI mouse, RGD rat,
       ZFIN zebrafish, Xenbase Xenopus, FB Drosophila, WB C. elegans, SGD
-      S. cerevisiae); otherwise NCBI Gene. No
+      S. cerevisiae) or PomBase for S. pombe; otherwise NCBI Gene. No
       hierarchy constraint. The schema does not restrict the prefix: where each
       prefix may appear, and the priority, are enforced by
       scripts/check_gene_namespaces.py.
@@ -2185,7 +2188,16 @@ enums:
         title: Human observational study
         description: >-
           A cohort, registry, case-control, or natural-history study in humans
-          with no intervention assigned by the investigator.
+          with no intervention assigned by the investigator. Where such a study
+          also profiles tissue it competes with DESCRIPTIVE_PROFILING, and the
+          discriminator is the unit of analysis: use this value when the
+          inference is about the people (penetrance, prevalence, natural
+          history, genotype-phenotype correlation, case-control association),
+          and DESCRIPTIVE_PROFILING when the inference is about the specimens
+          and the participants are only their source. A study that merely
+          observes participants undergoing routine care is still
+          non-interventional; what makes it INTERVENTIONAL_TRIAL is the
+          investigator allocating the intervention.
       INTERVENTIONAL_TRIAL:
         title: Interventional trial
         description: >-
@@ -2196,7 +2208,11 @@ enums:
         description: >-
           Measurement or mapping without a deliberate perturbation, such as
           single-cell atlasing, spatial profiling, or postmortem tissue
-          characterization.
+          characterization. Not restricted to human material: profiling an
+          animal or in-vitro system without perturbing it belongs here too.
+          Where the specimens come from an ascertained human cohort, see
+          HUMAN_OBSERVATIONAL for the unit-of-analysis discriminator between
+          the two.
       IN_SILICO:
         title: In-silico study
         description: >-
@@ -5608,7 +5624,17 @@ slots:
       using the ExperimentalModel pattern and optional NAMO alignment. A
       whole-organism animal model belongs in the sibling `animal_models` slot
       and an in-silico model in `computational_models`; do not route either here
-      via `experimental_model_type: OTHER`.
+      via `experimental_model_type: OTHER`. One case is still unresolved and
+      should be left where it is rather than forced: an in-vivo preparation
+      whose record binds this class's `organism`, `tissue_term` or `cell_types`,
+      such as the brain and microglia of an `Atp7b` R778L knock-in mouse.
+      AnimalModel has none of those slots and its `species` is a plain string,
+      so the move would discard annotation, including an NCBITaxon binding. Such
+      a row stays here until the experiment-level model sections are settled.
+      Judge it by the slots the record actually binds, not by whether its name
+      sounds like a preparation: a row that binds none of them is an ordinary
+      animal model, however it is named, and belongs in `animal_models`. See
+      `docs/explanation/experiment-model.md`.
     multivalued: true
     range: ExperimentalModel
     inlined_as_list: true
@@ -7132,13 +7158,13 @@ classes:
     description: >-
       A descriptor for a gene or gene product in a model system or dataset,
       bindable to HGNC for a human gene, to the species' Alliance MOD (MGI,
-      RGD, ZFIN, Xenbase, FB, WB, SGD) for a model-organism gene, or to NCBI
-      Gene for a species with no MOD.
+      RGD, ZFIN, Xenbase, FB, WB, SGD) or PomBase for a model-organism gene,
+      or to NCBI Gene for a species with no MOD.
     slot_usage:
       term:
         description: >-
           hgnc:, an Alliance MOD prefix (MGI:, RGD:, ZFIN:, Xenbase:, FB:, WB:,
-          SGD:) or NCBIGene: term reference
+          SGD:), PomBase: or NCBIGene: term reference
         bindings:
           - binds_value_of: id
             range: GeneOrProductTerm
@@ -7697,7 +7723,13 @@ classes:
       - >-
         Whole-organism animal models belong in `animal_models` as AnimalModel, which
         carries the same `modeled_mechanisms` pathograph link. Do not route an animal
-        model here via `experimental_model_type: OTHER`.
+        model here via `experimental_model_type: OTHER`. The one exception is an
+        in-vivo preparation whose record binds `organism`, `tissue_term` or
+        `cell_types`: AnimalModel has none of those slots and its `species` is a
+        plain string, so moving such a row would discard annotation. Those stay
+        here until the experiment-level model sections are settled. A row that
+        binds none of them is an ordinary animal model and belongs in
+        `animal_models`.
       - Use `namo_type` to map to a corresponding NAMO class when applicable
       - Prefer `experimental_model_type` for broad local categorization and `description` or `notes` for disease-specific nuance
       - Use `cell_source` to record whether the system is patient-derived, iPSC-derived, primary, immortalized, or mixed
