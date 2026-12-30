@@ -1,5 +1,5 @@
 # Auto generated from dismech.yaml by pythongen.py version: 0.0.1
-# Generation date: 2026-11-10T02:21:53
+# Generation date: 2026-12-26T02:45:51
 # Schema: dismech
 #
 # id: https://w3id.org/monarch-initiative/dismech
@@ -63,6 +63,7 @@ metamodel_version = "1.7.0"
 version = None
 
 # Namespaces
+ARO = CurieNamespace('ARO', 'http://purl.obolibrary.org/obo/ARO_')
 CHEBI = CurieNamespace('CHEBI', 'http://purl.obolibrary.org/obo/CHEBI_')
 CIVIC_ASSERTION = CurieNamespace('CIVIC_ASSERTION', 'https://civicdb.org/links/assertions/')
 CIVIC_EID = CurieNamespace('CIVIC_EID', 'https://civicdb.org/links/evidence_items/')
@@ -70,6 +71,7 @@ CL = CurieNamespace('CL', 'http://purl.obolibrary.org/obo/CL_')
 ECTO = CurieNamespace('ECTO', 'http://purl.obolibrary.org/obo/ECTO_')
 ENVO = CurieNamespace('ENVO', 'http://purl.obolibrary.org/obo/ENVO_')
 EXO = CurieNamespace('ExO', 'http://purl.obolibrary.org/obo/ExO_')
+FB = CurieNamespace('FB', 'http://identifiers.org/fb/')
 FOODON = CurieNamespace('FOODON', 'http://purl.obolibrary.org/obo/FOODON_')
 GENO = CurieNamespace('GENO', 'http://purl.obolibrary.org/obo/GENO_')
 GO = CurieNamespace('GO', 'http://purl.obolibrary.org/obo/GO_')
@@ -79,17 +81,25 @@ HP = CurieNamespace('HP', 'http://purl.obolibrary.org/obo/HP_')
 ICD10CM = CurieNamespace('ICD10CM', 'http://purl.obolibrary.org/obo/ICD10CM_')
 ICTRP = CurieNamespace('ICTRP', 'https://trialsearch.who.int/Trial2.aspx?TrialID=')
 LOINC = CurieNamespace('LOINC', 'https://loinc.org/')
+MGI = CurieNamespace('MGI', 'http://identifiers.org/mgi/')
 MONDO = CurieNamespace('MONDO', 'http://purl.obolibrary.org/obo/MONDO_')
 MRO = CurieNamespace('MRO', 'http://purl.obolibrary.org/obo/MRO_')
+NCBIGENE = CurieNamespace('NCBIGene', 'http://identifiers.org/ncbigene/')
 NCBITAXON = CurieNamespace('NCBITaxon', 'http://purl.obolibrary.org/obo/NCBITaxon_')
 NCIT = CurieNamespace('NCIT', 'http://purl.obolibrary.org/obo/NCIT_')
 OBI = CurieNamespace('OBI', 'http://purl.obolibrary.org/obo/OBI_')
+OMIMPS = CurieNamespace('OMIMPS', 'https://omim.org/phenotypicSeries/PS')
 OPL = CurieNamespace('OPL', 'http://purl.obolibrary.org/obo/OPL_')
 PATO = CurieNamespace('PATO', 'http://purl.obolibrary.org/obo/PATO_')
 PMID = CurieNamespace('PMID', 'http://www.ncbi.nlm.nih.gov/pubmed/')
+RGD = CurieNamespace('RGD', 'http://identifiers.org/rgd/')
+SGD = CurieNamespace('SGD', 'http://identifiers.org/sgd/')
 SO = CurieNamespace('SO', 'http://purl.obolibrary.org/obo/SO_')
 UBERON = CurieNamespace('UBERON', 'http://purl.obolibrary.org/obo/UBERON_')
+WB = CurieNamespace('WB', 'http://identifiers.org/wb/')
 XCO = CurieNamespace('XCO', 'http://purl.obolibrary.org/obo/XCO_')
+XENBASE = CurieNamespace('Xenbase', 'http://identifiers.org/xenbase/')
+ZFIN = CurieNamespace('ZFIN', 'http://identifiers.org/zfin/')
 ARRAYEXPRESS = CurieNamespace('arrayexpress', 'https://www.ebi.ac.uk/biostudies/arrayexpress/studies/')
 BIGG = CurieNamespace('bigg', 'https://bigg.ucsd.edu/models/')
 BIOMODELS = CurieNamespace('biomodels', 'https://www.ebi.ac.uk/biomodels/')
@@ -118,7 +128,7 @@ NAMO = CurieNamespace('namo', 'https://w3id.org/monarch-initiative/namo/')
 OSDR = CurieNamespace('osdr', 'https://osdr.nasa.gov/bio/repo/data/studies/')
 PHENOPACKET_STORE = CurieNamespace('phenopacket-store', 'https://github.com/monarch-initiative/phenopacket-store/tree/main/notebooks/')
 PRIDE = CurieNamespace('pride', 'https://www.ebi.ac.uk/pride/archive/projects/')
-PROTEOMEXCHANGE = CurieNamespace('proteomexchange', 'https://www.ebi.ac.uk/pride/archive/projects/')
+PROTEOMEXCHANGE = CurieNamespace('proteomexchange', 'https://proteomecentral.proteomexchange.org/dataset/')
 SCEA = CurieNamespace('scea', 'https://www.ebi.ac.uk/gxa/sc/experiments/')
 SEPIO = CurieNamespace('sepio', 'https://w3id.org/sepio-model/')
 SKOS = CurieNamespace('skos', 'http://www.w3.org/2004/02/skos/core#')
@@ -150,6 +160,10 @@ class TermId(URIorCURIE):
 
 
 class LoincCodeId(TermId):
+    pass
+
+
+class OMIMPSCodeId(TermId):
     pass
 
 
@@ -325,6 +339,18 @@ class CriteriaSetName(extended_str):
     pass
 
 
+class CodeListName(extended_str):
+    pass
+
+
+class ModelOrganismAlleleTermId(TermId):
+    pass
+
+
+class ModelOrganismGenotypeTermId(TermId):
+    pass
+
+
 class ComorbidityAssociationName(extended_str):
     pass
 
@@ -427,6 +453,30 @@ class LoincCode(Term):
             self.MissingRequiredField("id")
         if not isinstance(self.id, LoincCodeId):
             self.id = LoincCodeId(self.id)
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
+class OMIMPSCode(Term):
+    """
+    An OMIM phenotypic-series identifier, distinct from an individual OMIM phenotype or gene record even when their
+    six-digit numbers coincide.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = DISMECH["OMIMPSCode"]
+    class_class_curie: ClassVar[str] = "dismech:OMIMPSCode"
+    class_name: ClassVar[str] = "OMIMPSCode"
+    class_model_uri: ClassVar[URIRef] = DISMECH.OMIMPSCode
+
+    id: Union[str, OMIMPSCodeId] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self._is_empty(self.id):
+            self.MissingRequiredField("id")
+        if not isinstance(self.id, OMIMPSCodeId):
+            self.id = OMIMPSCodeId(self.id)
 
         super().__post_init__(**kwargs)
 
@@ -653,6 +703,30 @@ class ChemicalEntityDescriptor(Descriptor):
     class_class_curie: ClassVar[str] = "dismech:ChemicalEntityDescriptor"
     class_name: ClassVar[str] = "ChemicalEntityDescriptor"
     class_model_uri: ClassVar[URIRef] = DISMECH.ChemicalEntityDescriptor
+
+    preferred_term: str = None
+    term: Optional[Union[dict, Term]] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self.term is not None and not isinstance(self.term, Term):
+            self.term = Term(**as_dict(self.term))
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
+class GeneOrProductDescriptor(Descriptor):
+    """
+    A descriptor for a gene or gene product in a model system or dataset, bindable to HGNC for a human gene, to the
+    species' Alliance MOD (MGI, RGD, ZFIN, Xenbase, FB, WB, SGD) for a model-organism gene, or to NCBI Gene for a
+    species with no MOD.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = DISMECH["GeneOrProductDescriptor"]
+    class_class_curie: ClassVar[str] = "dismech:GeneOrProductDescriptor"
+    class_name: ClassVar[str] = "GeneOrProductDescriptor"
+    class_model_uri: ClassVar[URIRef] = DISMECH.GeneOrProductDescriptor
 
     preferred_term: str = None
     term: Optional[Union[dict, Term]] = None
@@ -1243,6 +1317,29 @@ class FoodDescriptor(Descriptor):
 
 
 @dataclass(repr=False)
+class AntibioticResistanceMechanismDescriptor(Descriptor):
+    """
+    A descriptor for a mechanism of antibiotic resistance, bindable to the mechanism branch of CARD's Antibiotic
+    Resistance Ontology (ARO).
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = DISMECH["AntibioticResistanceMechanismDescriptor"]
+    class_class_curie: ClassVar[str] = "dismech:AntibioticResistanceMechanismDescriptor"
+    class_name: ClassVar[str] = "AntibioticResistanceMechanismDescriptor"
+    class_model_uri: ClassVar[URIRef] = DISMECH.AntibioticResistanceMechanismDescriptor
+
+    preferred_term: str = None
+    term: Optional[Union[dict, Term]] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self.term is not None and not isinstance(self.term, Term):
+            self.term = Term(**as_dict(self.term))
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
 class OrganismDescriptor(Descriptor):
     """
     A descriptor for organisms, bindable to NCBITaxon
@@ -1537,9 +1634,7 @@ class PhenotypeContext(YAMLRoot):
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.genetic_context is not None and not isinstance(self.genetic_context, GeneticContext):
             self.genetic_context = GeneticContext(**as_dict(self.genetic_context))
@@ -1573,6 +1668,7 @@ class Dataset(YAMLRoot):
 
     accession: Union[str, DatasetAccession] = None
     title: Optional[str] = None
+    source_url: Optional[Union[str, URI]] = None
     description: Optional[str] = None
     organism: Optional[Union[dict, OrganismDescriptor]] = None
     data_type: Optional[Union[str, "DatasetTypeEnum"]] = None
@@ -1580,7 +1676,7 @@ class Dataset(YAMLRoot):
     sample_count: Optional[int] = None
     conditions: Optional[Union[str, list[str]]] = empty_list()
     exposures: Optional[Union[Union[dict, ExposureDescriptor], list[Union[dict, ExposureDescriptor]]]] = empty_list()
-    genes: Optional[Union[Union[dict, GeneDescriptor], list[Union[dict, GeneDescriptor]]]] = empty_list()
+    genes: Optional[Union[Union[dict, GeneOrProductDescriptor], list[Union[dict, GeneOrProductDescriptor]]]] = empty_list()
     platform: Optional[str] = None
     publication: Optional[str] = None
     findings: Optional[Union[Union[dict, "Finding"], list[Union[dict, "Finding"]]]] = empty_list()
@@ -1595,6 +1691,9 @@ class Dataset(YAMLRoot):
 
         if self.title is not None and not isinstance(self.title, str):
             self.title = str(self.title)
+
+        if self.source_url is not None and not isinstance(self.source_url, URI):
+            self.source_url = URI(self.source_url)
 
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
@@ -1616,7 +1715,7 @@ class Dataset(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="exposures", slot_type=ExposureDescriptor, key_name="preferred_term", keyed=False)
 
-        self._normalize_inlined_as_list(slot_name="genes", slot_type=GeneDescriptor, key_name="preferred_term", keyed=False)
+        self._normalize_inlined_as_list(slot_name="genes", slot_type=GeneOrProductDescriptor, key_name="preferred_term", keyed=False)
 
         if self.platform is not None and not isinstance(self.platform, str):
             self.platform = str(self.platform)
@@ -1626,9 +1725,7 @@ class Dataset(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="findings", slot_type=Finding, key_name="statement", keyed=False)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -1658,6 +1755,7 @@ class ExperimentalModel(YAMLRoot):
     organism: Optional[Union[dict, OrganismDescriptor]] = None
     tissue_term: Optional[Union[dict, AnatomicalEntityDescriptor]] = None
     cell_types: Optional[Union[Union[dict, CellTypeDescriptor], list[Union[dict, CellTypeDescriptor]]]] = empty_list()
+    genes: Optional[Union[Union[dict, GeneOrProductDescriptor], list[Union[dict, GeneOrProductDescriptor]]]] = empty_list()
     conditions: Optional[Union[str, list[str]]] = empty_list()
     cell_source: Optional[str] = None
     culture_system: Optional[str] = None
@@ -1690,6 +1788,8 @@ class ExperimentalModel(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="cell_types", slot_type=CellTypeDescriptor, key_name="preferred_term", keyed=False)
 
+        self._normalize_inlined_as_list(slot_name="genes", slot_type=GeneOrProductDescriptor, key_name="preferred_term", keyed=False)
+
         if not isinstance(self.conditions, list):
             self.conditions = [self.conditions] if self.conditions is not None else []
         self.conditions = [v if isinstance(v, str) else str(v) for v in self.conditions]
@@ -1707,9 +1807,7 @@ class ExperimentalModel(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="findings", slot_type=Finding, key_name="statement", keyed=False)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -1820,9 +1918,7 @@ class Experiment(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="datasets", slot_type=Dataset, key_name="accession", keyed=True)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -1891,9 +1987,7 @@ class ExperimentalPerturbation(YAMLRoot):
         if self.effect is not None and not isinstance(self.effect, str):
             self.effect = str(self.effect)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -1953,9 +2047,7 @@ class ExperimentalReadout(YAMLRoot):
         if self.interpretation is not None and not isinstance(self.interpretation, str):
             self.interpretation = str(self.interpretation)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -1996,9 +2088,7 @@ class ExperimentalControl(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="perturbations", slot_type=ExperimentalPerturbation, key_name="name", keyed=True)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -2064,9 +2154,7 @@ class ExecutableProtocol(YAMLRoot):
         if self.retrieved_date is not None and not isinstance(self.retrieved_date, XSDDate):
             self.retrieved_date = XSDDate(self.retrieved_date)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -2110,9 +2198,7 @@ class ClinicalTrial(YAMLRoot):
         if self.status is not None and not isinstance(self.status, ClinicalTrialStatusEnum):
             self.status = ClinicalTrialStatusEnum(self.status)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         self._normalize_inlined_as_list(slot_name="target_phenotypes", slot_type=PhenotypeDescriptor, key_name="preferred_term", keyed=False)
 
@@ -2191,9 +2277,7 @@ class ComputationalModel(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="findings", slot_type=Finding, key_name="statement", keyed=False)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -2344,9 +2428,7 @@ class DifferentialDiagnosis(YAMLRoot):
             self.distinguishing_features = [self.distinguishing_features] if self.distinguishing_features is not None else []
         self.distinguishing_features = [v if isinstance(v, str) else str(v) for v in self.distinguishing_features]
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -2400,9 +2482,7 @@ class Subtype(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.review_notes is not None and not isinstance(self.review_notes, str):
             self.review_notes = str(self.review_notes)
@@ -2470,8 +2550,8 @@ class EvidenceItem(YAMLRoot):
     class_name: ClassVar[str] = "EvidenceItem"
     class_model_uri: ClassVar[URIRef] = DISMECH.EvidenceItem
 
+    reference_title: str = None
     reference: Optional[str] = None
-    reference_title: Optional[str] = None
     supports: Optional[Union[str, "EvidenceItemSupportEnum"]] = None
     directness: Optional[Union[str, "DirectnessEnum"]] = None
     quote_role: Optional[Union[str, "QuoteRoleEnum"]] = None
@@ -2479,13 +2559,16 @@ class EvidenceItem(YAMLRoot):
     snippet: Optional[str] = None
     explanation: Optional[str] = None
     images: Optional[Union[str, list[str]]] = empty_list()
+    full_text_request: Optional[Union[dict, "FullTextRequest"]] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
+        if self._is_empty(self.reference_title):
+            self.MissingRequiredField("reference_title")
+        if not isinstance(self.reference_title, str):
+            self.reference_title = str(self.reference_title)
+
         if self.reference is not None and not isinstance(self.reference, str):
             self.reference = str(self.reference)
-
-        if self.reference_title is not None and not isinstance(self.reference_title, str):
-            self.reference_title = str(self.reference_title)
 
         if self.supports is not None and not isinstance(self.supports, EvidenceItemSupportEnum):
             self.supports = EvidenceItemSupportEnum(self.supports)
@@ -2508,6 +2591,52 @@ class EvidenceItem(YAMLRoot):
         if not isinstance(self.images, list):
             self.images = [self.images] if self.images is not None else []
         self.images = [v if isinstance(v, str) else str(v) for v in self.images]
+
+        if self.full_text_request is not None and not isinstance(self.full_text_request, FullTextRequest):
+            self.full_text_request = FullTextRequest(**as_dict(self.full_text_request))
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
+class FullTextRequest(YAMLRoot):
+    """
+    A request for someone with the full text to check this evidence. Only the request is stored. Whether the full text
+    is available is never written here: it is worked out from the reference's entry in references_cache/ when pages
+    render and when `just full-text-requests` runs. A request is resolved when its snippet validates against cached
+    full text or a signed excerpt; that is worked out too, never stored, and the request is then removed.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = DISMECH["FullTextRequest"]
+    class_class_curie: ClassVar[str] = "dismech:FullTextRequest"
+    class_name: ClassVar[str] = "FullTextRequest"
+    class_model_uri: ClassVar[URIRef] = DISMECH.FullTextRequest
+
+    reason: Union[str, "FullTextRequestReason"] = None
+    note: Optional[str] = None
+    requested_by: Optional[str] = None
+    claims_to_check: Optional[Union[str, list[str]]] = empty_list()
+    status: Optional[Union[str, "FullTextRequestStatus"]] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self._is_empty(self.reason):
+            self.MissingRequiredField("reason")
+        if not isinstance(self.reason, FullTextRequestReason):
+            self.reason = FullTextRequestReason(self.reason)
+
+        if self.note is not None and not isinstance(self.note, str):
+            self.note = str(self.note)
+
+        if self.requested_by is not None and not isinstance(self.requested_by, str):
+            self.requested_by = str(self.requested_by)
+
+        if not isinstance(self.claims_to_check, list):
+            self.claims_to_check = [self.claims_to_check] if self.claims_to_check is not None else []
+        self.claims_to_check = [v if isinstance(v, str) else str(v) for v in self.claims_to_check]
+
+        if self.status is not None and not isinstance(self.status, FullTextRequestStatus):
+            self.status = FullTextRequestStatus(self.status)
 
         super().__post_init__(**kwargs)
 
@@ -2540,9 +2669,7 @@ class CausalEdge(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if not isinstance(self.hypothesis_groups, list):
             self.hypothesis_groups = [self.hypothesis_groups] if self.hypothesis_groups is not None else []
@@ -2588,9 +2715,7 @@ class TreatmentMechanismTarget(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -2630,9 +2755,7 @@ class EnvironmentalMechanismTarget(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -2669,9 +2792,7 @@ class ModelDivergence(YAMLRoot):
         if self.materiality is not None and not isinstance(self.materiality, ModelDivergenceMaterialityEnum):
             self.materiality = ModelDivergenceMaterialityEnum(self.materiality)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -2725,9 +2846,7 @@ class ModelMechanismLink(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="divergences", slot_type=ModelDivergence, key_name="divergence_type", keyed=False)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -2782,9 +2901,7 @@ class BiomarkerReadout(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -2837,9 +2954,7 @@ class PhenotypeReadout(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -2938,9 +3053,7 @@ class ReferenceRange(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="interpretation_bands", slot_type=ReferenceRangeBand, key_name="name", keyed=True)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -3091,9 +3204,7 @@ class SurrogateEndpoint(YAMLRoot):
         if self.retrieved_date is not None and not isinstance(self.retrieved_date, XSDDate):
             self.retrieved_date = XSDDate(self.retrieved_date)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -3406,9 +3517,7 @@ class ExternalAssertion(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -3483,9 +3592,7 @@ class Finding(YAMLRoot):
         if self.supporting_text is not None and not isinstance(self.supporting_text, str):
             self.supporting_text = str(self.supporting_text)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -3536,9 +3643,7 @@ class Prevalence(YAMLRoot):
         if self.rate_denominator is not None and not isinstance(self.rate_denominator, RateDenominatorEnum):
             self.rate_denominator = RateDenominatorEnum(self.rate_denominator)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -3586,9 +3691,7 @@ class GeneCaseFraction(YAMLRoot):
         if self.cohort_size is not None and not isinstance(self.cohort_size, int):
             self.cohort_size = int(self.cohort_size)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -3635,9 +3738,7 @@ class GeneDiseaseValidityAssertion(YAMLRoot):
         if self.subtype is not None and not isinstance(self.subtype, str):
             self.subtype = str(self.subtype)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -3647,6 +3748,10 @@ class GeneDiseaseValidityAssertion(YAMLRoot):
 
 @dataclass(repr=False)
 class ProgressionInfo(YAMLRoot):
+    """
+    One phase of a disease's natural history: what happens during it, how long it lasts, and the age or incubation
+    interval at which it occurs.
+    """
     _inherited_slots: ClassVar[list[str]] = []
 
     class_class_uri: ClassVar[URIRef] = DISMECH["ProgressionInfo"]
@@ -3655,6 +3760,7 @@ class ProgressionInfo(YAMLRoot):
     class_model_uri: ClassVar[URIRef] = DISMECH.ProgressionInfo
 
     phase: Optional[Union[str, "PhaseTerm"]] = None
+    description: Optional[str] = None
     subtype: Optional[str] = None
     age_range: Optional[str] = None
     evidence: Optional[Union[Union[dict, EvidenceItem], list[Union[dict, EvidenceItem]]]] = empty_list()
@@ -3666,15 +3772,16 @@ class ProgressionInfo(YAMLRoot):
     duration: Optional[str] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
+        if self.description is not None and not isinstance(self.description, str):
+            self.description = str(self.description)
+
         if self.subtype is not None and not isinstance(self.subtype, str):
             self.subtype = str(self.subtype)
 
         if self.age_range is not None and not isinstance(self.age_range, str):
             self.age_range = str(self.age_range)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.incubation_days is not None and not isinstance(self.incubation_days, str):
             self.incubation_days = str(self.incubation_days)
@@ -3724,9 +3831,7 @@ class ClinicalBurden(YAMLRoot):
         if self.rationale is not None and not isinstance(self.rationale, str):
             self.rationale = str(self.rationale)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -3781,9 +3886,7 @@ class EpidemiologyInfo(YAMLRoot):
         if self.unit is not None and not isinstance(self.unit, str):
             self.unit = str(self.unit)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -3803,6 +3906,7 @@ class Pathophysiology(YAMLRoot):
     evidence: Optional[Union[Union[dict, EvidenceItem], list[Union[dict, EvidenceItem]]]] = empty_list()
     biological_processes: Optional[Union[Union[dict, BiologicalProcessDescriptor], list[Union[dict, BiologicalProcessDescriptor]]]] = empty_list()
     molecular_functions: Optional[Union[Union[dict, MolecularFunctionDescriptor], list[Union[dict, MolecularFunctionDescriptor]]]] = empty_list()
+    resistance_mechanisms: Optional[Union[Union[dict, AntibioticResistanceMechanismDescriptor], list[Union[dict, AntibioticResistanceMechanismDescriptor]]]] = empty_list()
     locations: Optional[Union[Union[dict, AnatomicalEntityDescriptor], list[Union[dict, AnatomicalEntityDescriptor]]]] = empty_list()
     examples: Optional[Union[str, list[str]]] = empty_list()
     role: Optional[str] = None
@@ -3843,13 +3947,13 @@ class Pathophysiology(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="cell_types", slot_type=CellTypeDescriptor, key_name="preferred_term", keyed=False)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         self._normalize_inlined_as_list(slot_name="biological_processes", slot_type=BiologicalProcessDescriptor, key_name="preferred_term", keyed=False)
 
         self._normalize_inlined_as_list(slot_name="molecular_functions", slot_type=MolecularFunctionDescriptor, key_name="preferred_term", keyed=False)
+
+        self._normalize_inlined_as_list(slot_name="resistance_mechanisms", slot_type=AntibioticResistanceMechanismDescriptor, key_name="preferred_term", keyed=False)
 
         self._normalize_inlined_as_list(slot_name="locations", slot_type=AnatomicalEntityDescriptor, key_name="preferred_term", keyed=False)
 
@@ -3973,9 +4077,7 @@ class Phenotype(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="sequelae", slot_type=CausalEdge, key_name="target", keyed=False)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.context is not None and not isinstance(self.context, str):
             self.context = str(self.context)
@@ -4053,9 +4155,7 @@ class Biochemical(YAMLRoot):
             self.reference_ranges = [self.reference_ranges] if self.reference_ranges is not None else []
         self.reference_ranges = [v if isinstance(v, ReferenceRange) else ReferenceRange(**as_dict(v)) for v in self.reference_ranges]
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.specificity is not None and not isinstance(self.specificity, str):
             self.specificity = str(self.specificity)
@@ -4124,9 +4224,7 @@ class HistopathologyFinding(YAMLRoot):
         if self.diagnostic is not None and not isinstance(self.diagnostic, Bool):
             self.diagnostic = Bool(self.diagnostic)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -4204,9 +4302,7 @@ class ImagingFinding(YAMLRoot):
         if self.modifier is not None and not isinstance(self.modifier, ModifierEnum):
             self.modifier = ModifierEnum(self.modifier)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -4266,9 +4362,7 @@ class Genetic(YAMLRoot):
         if self.presence is not None and not isinstance(self.presence, str):
             self.presence = str(self.presence)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.association is not None and not isinstance(self.association, str):
             self.association = str(self.association)
@@ -4347,9 +4441,7 @@ class Environmental(YAMLRoot):
         if self.presence is not None and not isinstance(self.presence, str):
             self.presence = str(self.presence)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -4619,9 +4711,7 @@ class Stage(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -4676,9 +4766,7 @@ class AgentLifeCycle(YAMLRoot):
             self.vectors = [self.vectors] if self.vectors is not None else []
         self.vectors = [v if isinstance(v, str) else str(v) for v in self.vectors]
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -4721,9 +4809,7 @@ class AgentLifeCycleStage(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -4753,13 +4839,16 @@ class AnimalModel(YAMLRoot):
     species: Optional[str] = None
     genotype: Optional[str] = None
     background: Optional[str] = None
-    genes: Optional[Union[Union[dict, GeneDescriptor], list[Union[dict, GeneDescriptor]]]] = empty_list()
+    genes: Optional[Union[Union[dict, GeneOrProductDescriptor], list[Union[dict, GeneOrProductDescriptor]]]] = empty_list()
     category: Optional[str] = None
     alleles: Optional[Union[str, list[str]]] = empty_list()
     description: Optional[str] = None
     publication: Optional[str] = None
     associated_phenotypes: Optional[Union[str, list[str]]] = empty_list()
     modeled_mechanisms: Optional[Union[Union[dict, ModelMechanismLink], list[Union[dict, ModelMechanismLink]]]] = empty_list()
+    allele_terms: Optional[Union[Union[dict, "AlleleDescriptor"], list[Union[dict, "AlleleDescriptor"]]]] = empty_list()
+    repository_stocks: Optional[Union[str, list[str]]] = empty_list()
+    model_mappings: Optional[Union[Union[dict, "AnimalModelMapping"], list[Union[dict, "AnimalModelMapping"]]]] = empty_list()
     evidence: Optional[Union[Union[dict, EvidenceItem], list[Union[dict, EvidenceItem]]]] = empty_list()
     notes: Optional[str] = None
     name: Optional[str] = None
@@ -4774,7 +4863,7 @@ class AnimalModel(YAMLRoot):
         if self.background is not None and not isinstance(self.background, str):
             self.background = str(self.background)
 
-        self._normalize_inlined_as_list(slot_name="genes", slot_type=GeneDescriptor, key_name="preferred_term", keyed=False)
+        self._normalize_inlined_as_list(slot_name="genes", slot_type=GeneOrProductDescriptor, key_name="preferred_term", keyed=False)
 
         if self.category is not None and not isinstance(self.category, str):
             self.category = str(self.category)
@@ -4795,9 +4884,15 @@ class AnimalModel(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="modeled_mechanisms", slot_type=ModelMechanismLink, key_name="target", keyed=False)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="allele_terms", slot_type=AlleleDescriptor, key_name="preferred_term", keyed=False)
+
+        if not isinstance(self.repository_stocks, list):
+            self.repository_stocks = [self.repository_stocks] if self.repository_stocks is not None else []
+        self.repository_stocks = [v if isinstance(v, str) else str(v) for v in self.repository_stocks]
+
+        self._normalize_inlined_as_list(slot_name="model_mappings", slot_type=AnimalModelMapping, key_name="mapping_predicate", keyed=False)
+
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -4884,9 +4979,7 @@ class Treatment(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="pdb_structures", slot_type=ProteinStructure, key_name="pdb_id", keyed=False)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -5039,9 +5132,7 @@ class TreatmentEffectModifier(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -5097,9 +5188,7 @@ class DeliverySystem(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -5135,9 +5224,7 @@ class InfectiousAgent(YAMLRoot):
         if self.food_source is not None and not isinstance(self.food_source, FoodDescriptor):
             self.food_source = FoodDescriptor(**as_dict(self.food_source))
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
@@ -5171,9 +5258,7 @@ class Transmission(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -5246,9 +5331,7 @@ class Diagnosis(YAMLRoot):
         if self.presence is not None and not isinstance(self.presence, str):
             self.presence = str(self.presence)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -5308,9 +5391,7 @@ class Inheritance(YAMLRoot):
         if self.parent_of_origin_effect is not None and not isinstance(self.parent_of_origin_effect, str):
             self.parent_of_origin_effect = str(self.parent_of_origin_effect)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
@@ -5365,9 +5446,7 @@ class Variant(YAMLRoot):
         if self.regulatory_target_gene is not None and not isinstance(self.regulatory_target_gene, GeneDescriptor):
             self.regulatory_target_gene = GeneDescriptor(**as_dict(self.regulatory_target_gene))
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if not isinstance(self.functional_effects, list):
             self.functional_effects = [self.functional_effects] if self.functional_effects is not None else []
@@ -5474,9 +5553,7 @@ class VariantPopulationEffect(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -5579,9 +5656,7 @@ class ModelingConsideration(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -5602,9 +5677,7 @@ class ClassificationAssignment(YAMLRoot):
     notes: Optional[str] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -6162,6 +6235,8 @@ class Definition(YAMLRoot):
     description: Optional[str] = None
     scope: Optional[str] = None
     attaches_to: Optional[Union[str, list[str]]] = empty_list()
+    source_reference: Optional[Union[str, URIorCURIE]] = None
+    criteria_set_logic: Optional[Union[str, "CriteriaSetLogicEnum"]] = None
     criteria_sets: Optional[Union[dict[Union[str, CriteriaSetName], Union[dict, "CriteriaSet"]], list[Union[dict, "CriteriaSet"]]]] = empty_dict()
     inclusion_criteria: Optional[Union[Union[dict, "CriteriaItem"], list[Union[dict, "CriteriaItem"]]]] = empty_list()
     exclusion_criteria: Optional[Union[Union[dict, "CriteriaItem"], list[Union[dict, "CriteriaItem"]]]] = empty_list()
@@ -6195,15 +6270,19 @@ class Definition(YAMLRoot):
             self.attaches_to = [self.attaches_to] if self.attaches_to is not None else []
         self.attaches_to = [v if isinstance(v, str) else str(v) for v in self.attaches_to]
 
+        if self.source_reference is not None and not isinstance(self.source_reference, URIorCURIE):
+            self.source_reference = URIorCURIE(self.source_reference)
+
+        if self.criteria_set_logic is not None and not isinstance(self.criteria_set_logic, CriteriaSetLogicEnum):
+            self.criteria_set_logic = CriteriaSetLogicEnum(self.criteria_set_logic)
+
         self._normalize_inlined_as_list(slot_name="criteria_sets", slot_type=CriteriaSet, key_name="name", keyed=True)
 
         self._normalize_inlined_as_list(slot_name="inclusion_criteria", slot_type=CriteriaItem, key_name="preferred_term", keyed=False)
 
         self._normalize_inlined_as_list(slot_name="exclusion_criteria", slot_type=CriteriaItem, key_name="preferred_term", keyed=False)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -6238,9 +6317,7 @@ class AlgorithmValidationStatus(YAMLRoot):
         if self.rationale is not None and not isinstance(self.rationale, str):
             self.rationale = str(self.rationale)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -6297,9 +6374,7 @@ class CriteriaSet(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="additional_requirements", slot_type=CriteriaItem, key_name="preferred_term", keyed=False)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -6320,6 +6395,64 @@ class CriteriaItem(Descriptor):
     class_model_uri: ClassVar[URIRef] = DISMECH.CriteriaItem
 
     preferred_term: str = None
+    code_lists: Optional[Union[dict[Union[str, CodeListName], Union[dict, "CodeList"]], list[Union[dict, "CodeList"]]]] = empty_dict()
+    minimum_occurrences: Optional[int] = None
+    minimum_interval_days: Optional[int] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        self._normalize_inlined_as_list(slot_name="code_lists", slot_type=CodeList, key_name="name", keyed=True)
+
+        if self.minimum_occurrences is not None and not isinstance(self.minimum_occurrences, int):
+            self.minimum_occurrences = int(self.minimum_occurrences)
+
+        if self.minimum_interval_days is not None and not isinstance(self.minimum_interval_days, int):
+            self.minimum_interval_days = int(self.minimum_interval_days)
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
+class CodeList(YAMLRoot):
+    """
+    A set of clinical codes from one code system, any one of which satisfies the criterion carrying the list. This is
+    how a computable phenotype's codelist (an HDR UK concept, a PheKB code table, an OHDSI concept set) is recorded:
+    each code is copied with the label its source gives it, so a list transcribed from a phenotype library can be
+    checked row by row against that library's cached record (`just check-codelists`).
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = DISMECH["CodeList"]
+    class_class_curie: ClassVar[str] = "dismech:CodeList"
+    class_name: ClassVar[str] = "CodeList"
+    class_model_uri: ClassVar[URIRef] = DISMECH.CodeList
+
+    name: Union[str, CodeListName] = None
+    code_system: Union[str, "CodeSystemEnum"] = None
+    code_system_version: Optional[str] = None
+    source_reference: Optional[Union[str, URIorCURIE]] = None
+    codes: Optional[Union[dict[Union[str, TermId], Union[dict, Term]], list[Union[dict, Term]]]] = empty_dict()
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self._is_empty(self.name):
+            self.MissingRequiredField("name")
+        if not isinstance(self.name, CodeListName):
+            self.name = CodeListName(self.name)
+
+        if self._is_empty(self.code_system):
+            self.MissingRequiredField("code_system")
+        if not isinstance(self.code_system, CodeSystemEnum):
+            self.code_system = CodeSystemEnum(self.code_system)
+
+        if self.code_system_version is not None and not isinstance(self.code_system_version, str):
+            self.code_system_version = str(self.code_system_version)
+
+        if self.source_reference is not None and not isinstance(self.source_reference, URIorCURIE):
+            self.source_reference = URIorCURIE(self.source_reference)
+
+        self._normalize_inlined_as_list(slot_name="codes", slot_type=Term, key_name="id", keyed=True)
+
+        super().__post_init__(**kwargs)
+
 
 @dataclass(repr=False)
 class TermMapping(YAMLRoot):
@@ -6465,6 +6598,151 @@ class NCITMapping(TermMapping):
 
 
 @dataclass(repr=False)
+class OMIMPSMapping(TermMapping):
+    """
+    Mapping to an OMIM phenotypic series, not an individual OMIM record
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = DISMECH["OMIMPSMapping"]
+    class_class_curie: ClassVar[str] = "dismech:OMIMPSMapping"
+    class_name: ClassVar[str] = "OMIMPSMapping"
+    class_model_uri: ClassVar[URIRef] = DISMECH.OMIMPSMapping
+
+    mapping_predicate: Union[str, URIorCURIE] = None
+    term: Union[dict, OMIMPSCode] = None
+    mapping_justification: str = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self._is_empty(self.term):
+            self.MissingRequiredField("term")
+        if not isinstance(self.term, OMIMPSCode):
+            self.term = OMIMPSCode(**as_dict(self.term))
+
+        if self._is_empty(self.mapping_justification):
+            self.MissingRequiredField("mapping_justification")
+        if not isinstance(self.mapping_justification, str):
+            self.mapping_justification = str(self.mapping_justification)
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
+class ModelOrganismAlleleTerm(Term):
+    """
+    A Term whose id is a model organism database allele record: an MGI allele, a ZFIN allele (ZDB-ALT-...), or an RGD
+    allele. MGI and RGD use one ID space for genes, alleles and genotypes, so the pattern cannot tell `MGI:1194504`
+    (the Kcnj10 gene) from `MGI:2182467` (the Kcnj10<tm1Lst> allele); `just check-model-alleles` checks the record
+    type against a committed cache instead.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = DISMECH["ModelOrganismAlleleTerm"]
+    class_class_curie: ClassVar[str] = "dismech:ModelOrganismAlleleTerm"
+    class_name: ClassVar[str] = "ModelOrganismAlleleTerm"
+    class_model_uri: ClassVar[URIRef] = DISMECH.ModelOrganismAlleleTerm
+
+    id: Union[str, ModelOrganismAlleleTermId] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self._is_empty(self.id):
+            self.MissingRequiredField("id")
+        if not isinstance(self.id, ModelOrganismAlleleTermId):
+            self.id = ModelOrganismAlleleTermId(self.id)
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
+class AlleleDescriptor(Descriptor):
+    """
+    A descriptor for an allele carried by an animal model, bound to its model organism database allele record.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = DISMECH["AlleleDescriptor"]
+    class_class_curie: ClassVar[str] = "dismech:AlleleDescriptor"
+    class_name: ClassVar[str] = "AlleleDescriptor"
+    class_model_uri: ClassVar[URIRef] = DISMECH.AlleleDescriptor
+
+    preferred_term: str = None
+    term: Optional[Union[dict, ModelOrganismAlleleTerm]] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self.term is not None and not isinstance(self.term, ModelOrganismAlleleTerm):
+            self.term = ModelOrganismAlleleTerm(**as_dict(self.term))
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
+class ModelOrganismGenotypeTerm(Term):
+    """
+    A Term whose id is a model organism database record for a whole-organism model: an MGI genotype, a ZFIN fish
+    (ZDB-FISH-...), or an RGD strain. These are the records the Alliance of Genome Resources calls affected genomic
+    models. MGI and RGD use one ID space for genes and for genotypes/strains, so the pattern cannot tell `MGI:1097716`
+    (the Arx gene) from `MGI:3844352` (an Arx genotype); `just check-model-mappings` checks the record type against a
+    committed cache instead.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = DISMECH["ModelOrganismGenotypeTerm"]
+    class_class_curie: ClassVar[str] = "dismech:ModelOrganismGenotypeTerm"
+    class_name: ClassVar[str] = "ModelOrganismGenotypeTerm"
+    class_model_uri: ClassVar[URIRef] = DISMECH.ModelOrganismGenotypeTerm
+
+    id: Union[str, ModelOrganismGenotypeTermId] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self._is_empty(self.id):
+            self.MissingRequiredField("id")
+        if not isinstance(self.id, ModelOrganismGenotypeTermId):
+            self.id = ModelOrganismGenotypeTermId(self.id)
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
+class AnimalModelMapping(TermMapping):
+    """
+    A curated link from a DisMech animal model to the record for the same model, or a narrower or related one, in a
+    model organism database.
+    """
+    _inherited_slots: ClassVar[list[str]] = []
+
+    class_class_uri: ClassVar[URIRef] = DISMECH["AnimalModelMapping"]
+    class_class_curie: ClassVar[str] = "dismech:AnimalModelMapping"
+    class_name: ClassVar[str] = "AnimalModelMapping"
+    class_model_uri: ClassVar[URIRef] = DISMECH.AnimalModelMapping
+
+    term: Union[dict, ModelOrganismGenotypeTerm] = None
+    mapping_predicate: Union[str, URIorCURIE] = None
+    mapping_justification: str = None
+    mapping_source: Optional[str] = None
+
+    def __post_init__(self, *_: str, **kwargs: Any):
+        if self._is_empty(self.term):
+            self.MissingRequiredField("term")
+        if not isinstance(self.term, ModelOrganismGenotypeTerm):
+            self.term = ModelOrganismGenotypeTerm(**as_dict(self.term))
+
+        if self._is_empty(self.mapping_predicate):
+            self.MissingRequiredField("mapping_predicate")
+        if not isinstance(self.mapping_predicate, URIorCURIE):
+            self.mapping_predicate = URIorCURIE(self.mapping_predicate)
+
+        if self._is_empty(self.mapping_justification):
+            self.MissingRequiredField("mapping_justification")
+        if not isinstance(self.mapping_justification, str):
+            self.mapping_justification = str(self.mapping_justification)
+
+        if self.mapping_source is not None and not isinstance(self.mapping_source, str):
+            self.mapping_source = str(self.mapping_source)
+
+        super().__post_init__(**kwargs)
+
+
+@dataclass(repr=False)
 class MappingConsistency(YAMLRoot):
     """
     Consistency assertion for a mapping relative to another source
@@ -6512,6 +6790,7 @@ class DiseaseMappings(YAMLRoot):
     icd10cm_mappings: Optional[Union[Union[dict, ICD10CMMapping], list[Union[dict, ICD10CMMapping]]]] = empty_list()
     icd11f_mappings: Optional[Union[Union[dict, ICD11FMapping], list[Union[dict, ICD11FMapping]]]] = empty_list()
     mondo_mappings: Optional[Union[Union[dict, MondoMapping], list[Union[dict, MondoMapping]]]] = empty_list()
+    omimps_mappings: Optional[Union[Union[dict, OMIMPSMapping], list[Union[dict, OMIMPSMapping]]]] = empty_list()
     ncit_mappings: Optional[Union[Union[dict, NCITMapping], list[Union[dict, NCITMapping]]]] = empty_list()
 
     def __post_init__(self, *_: str, **kwargs: Any):
@@ -6520,6 +6799,8 @@ class DiseaseMappings(YAMLRoot):
         self._normalize_inlined_as_list(slot_name="icd11f_mappings", slot_type=ICD11FMapping, key_name="mapping_predicate", keyed=False)
 
         self._normalize_inlined_as_list(slot_name="mondo_mappings", slot_type=MondoMapping, key_name="mapping_predicate", keyed=False)
+
+        self._normalize_inlined_as_list(slot_name="omimps_mappings", slot_type=OMIMPSMapping, key_name="mapping_predicate", keyed=False)
 
         self._normalize_inlined_as_list(slot_name="ncit_mappings", slot_type=NCITMapping, key_name="mapping_predicate", keyed=False)
 
@@ -6624,9 +6905,7 @@ class ComorbidityAssociation(YAMLRoot):
             self.association_signals = [self.association_signals] if self.association_signals is not None else []
         self.association_signals = [v if isinstance(v, AssociationSignal) else AssociationSignal(**as_dict(v)) for v in self.association_signals]
 
-        if not isinstance(self.literature_evidence, list):
-            self.literature_evidence = [self.literature_evidence] if self.literature_evidence is not None else []
-        self.literature_evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.literature_evidence]
+        self._normalize_inlined_as_list(slot_name="literature_evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if not isinstance(self.hypotheses, list):
             self.hypotheses = [self.hypotheses] if self.hypotheses is not None else []
@@ -6744,9 +7023,7 @@ class AssociationSignal(YAMLRoot):
         if self.go_enrichment is not None and not isinstance(self.go_enrichment, GOEnrichment):
             self.go_enrichment = GOEnrichment(**as_dict(self.go_enrichment))
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -6845,9 +7122,7 @@ class AssociationStatistics(YAMLRoot):
             self.metrics = [self.metrics] if self.metrics is not None else []
         self.metrics = [v if isinstance(v, AssociationMetric) else AssociationMetric(**as_dict(v)) for v in self.metrics]
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -6943,9 +7218,7 @@ class ComorbidityHypothesis(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         self._normalize_inlined_as_list(slot_name="pathophysiology", slot_type=Pathophysiology, key_name="name", keyed=True)
 
@@ -6975,9 +7248,7 @@ class UpstreamConditionHypothesis(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -7022,9 +7293,7 @@ class MechanisticHypothesis(YAMLRoot):
             self.applies_to_subtypes = [self.applies_to_subtypes] if self.applies_to_subtypes is not None else []
         self.applies_to_subtypes = [v if isinstance(v, str) else str(v) for v in self.applies_to_subtypes]
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -7089,9 +7358,7 @@ class Discussion(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="proposed_experiments", slot_type=Experiment, key_name="name", keyed=True)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.posed_by is not None and not isinstance(self.posed_by, str):
             self.posed_by = str(self.posed_by)
@@ -7257,9 +7524,7 @@ class GroupingCriteria(YAMLRoot):
         if self.logic is not None and not isinstance(self.logic, LogicalCriterion):
             self.logic = LogicalCriterion(**as_dict(self.logic))
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -7375,9 +7640,7 @@ class GroupingMember(YAMLRoot):
 
         self._normalize_inlined_as_list(slot_name="differentiating_mechanisms", slot_type=DifferentiatingMechanism, key_name="description", keyed=False)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -7427,9 +7690,7 @@ class DifferentiatingMechanism(YAMLRoot):
         if self.modifier is not None and not isinstance(self.modifier, ModifierEnum):
             self.modifier = ModifierEnum(self.modifier)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -7489,9 +7750,7 @@ class ModuleCollection(YAMLRoot):
             self.child_collections = [self.child_collections] if self.child_collections is not None else []
         self.child_collections = [v if isinstance(v, str) else str(v) for v in self.child_collections]
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -7531,9 +7790,7 @@ class ModuleCollectionMember(YAMLRoot):
         if self.description is not None and not isinstance(self.description, str):
             self.description = str(self.description)
 
-        if not isinstance(self.evidence, list):
-            self.evidence = [self.evidence] if self.evidence is not None else []
-        self.evidence = [v if isinstance(v, EvidenceItem) else EvidenceItem(**as_dict(v)) for v in self.evidence]
+        self._normalize_inlined_as_list(slot_name="evidence", slot_type=EvidenceItem, key_name="reference_title", keyed=False)
 
         if self.notes is not None and not isinstance(self.notes, str):
             self.notes = str(self.notes)
@@ -7587,6 +7844,42 @@ class DirectnessEnum(EnumDefinitionImpl):
     _defn = EnumDefinition(
         name="DirectnessEnum",
         description="""How directly the quoted evidence bears on the claim it is attached to. The evidential counterpart of CausalLinkTypeEnum, which records the same notion of directness for a causal edge.""",
+    )
+
+class FullTextRequestReason(EnumDefinitionImpl):
+    """
+    What a full-text request needs the full text for.
+    """
+    VERIFY_SNIPPET_IN_CONTEXT = PermissibleValue(
+        text="VERIFY_SNIPPET_IN_CONTEXT",
+        description="Read the snippet in context, to confirm it says what the claim needs.")
+    FIND_SUPPORT = PermissibleValue(
+        text="FIND_SUPPORT",
+        description="Find a quote that supports the claim, which the abstract lacks.")
+    CHECK_FIGURES_TABLES = PermissibleValue(
+        text="CHECK_FIGURES_TABLES",
+        description="Check a figure or table that the claim rests on.")
+
+    _defn = EnumDefinition(
+        name="FullTextRequestReason",
+        description="What a full-text request needs the full text for.",
+    )
+
+class FullTextRequestStatus(EnumDefinitionImpl):
+    """
+    Where a full-text request stands. There is no RESOLVED: a request is resolved when its snippet validates against
+    cached full text or a signed excerpt, which is worked out, not stored.
+    """
+    OPEN = PermissibleValue(
+        text="OPEN",
+        description="Waiting for someone with the full text.")
+    UNOBTAINABLE = PermissibleValue(
+        text="UNOBTAINABLE",
+        description="No one can get the full text. Not retried.")
+
+    _defn = EnumDefinition(
+        name="FullTextRequestStatus",
+        description="""Where a full-text request stands. There is no RESOLVED: a request is resolved when its snippet validates against cached full text or a signed excerpt, which is worked out, not stored.""",
     )
 
 class QuoteRoleEnum(EnumDefinitionImpl):
@@ -7662,6 +7955,60 @@ class DefinitionTypeEnum(EnumDefinitionImpl):
     _defn = EnumDefinition(
         name="DefinitionTypeEnum",
         description="The type of definition or criteria set",
+    )
+
+class CriteriaSetLogicEnum(EnumDefinitionImpl):
+    """
+    How the criteria sets of a definition combine.
+    """
+    ALL_OF = PermissibleValue(
+        text="ALL_OF",
+        description="A case must satisfy every criteria set (conjunction).")
+    ANY_OF = PermissibleValue(
+        text="ANY_OF",
+        description="Satisfying any one criteria set suffices (disjunction).")
+
+    _defn = EnumDefinition(
+        name="CriteriaSetLogicEnum",
+        description="How the criteria sets of a definition combine.",
+    )
+
+class CodeSystemEnum(EnumDefinitionImpl):
+    """
+    Clinical code systems a CodeList can draw from. The value is also the CURIE prefix of each code (`ICD10:D57.0`,
+    `SNOMEDCT:127040003`).
+    """
+    ICD9CM = PermissibleValue(
+        text="ICD9CM",
+        description="ICD-9-CM (US clinical modification of ICD-9)")
+    ICD10 = PermissibleValue(
+        text="ICD10",
+        description="""WHO ICD-10, as used in UK Hospital Episode Statistics. Not ICD-10-CM: the same code can carry a different label in each.""")
+    ICD10CM = PermissibleValue(
+        text="ICD10CM",
+        description="ICD-10-CM (US clinical modification of ICD-10)")
+    SNOMEDCT = PermissibleValue(
+        text="SNOMEDCT",
+        description="SNOMED CT concept identifiers")
+    READ2 = PermissibleValue(
+        text="READ2",
+        description="Read codes version 2 (UK primary care, 5-byte)")
+    CTV3 = PermissibleValue(
+        text="CTV3",
+        description="Read codes version 3 / Clinical Terms Version 3")
+    OPCS4 = PermissibleValue(
+        text="OPCS4",
+        description="OPCS-4 procedure codes (UK)")
+    LOINC = PermissibleValue(
+        text="LOINC",
+        description="LOINC observation codes")
+    RXNORM = PermissibleValue(
+        text="RXNORM",
+        description="RxNorm drug concepts")
+
+    _defn = EnumDefinition(
+        name="CodeSystemEnum",
+        description="""Clinical code systems a CodeList can draw from. The value is also the CURIE prefix of each code (`ICD10:D57.0`, `SNOMEDCT:127040003`).""",
     )
 
 class DefinitionDerivationBasisEnum(EnumDefinitionImpl):
@@ -8237,7 +8584,11 @@ class GeneDiseaseRelationshipEnum(EnumDefinitionImpl):
     DISPUTED = PermissibleValue(
         text="DISPUTED",
         title="Disputed",
-        description="""Reported gene-disease association whose validity is contested (corresponds to ClinGen \"Disputed\" or \"Refuted\").""")
+        description="""A reported gene-disease relationship whose validity is contested: the evidence for and against it conflicts, or the original report has not been replicated, and the question is open (corresponds to ClinGen/GenCC \"Disputed\"). Use this, not a subtype row, for a locus whose claim to cause the disease is unsettled. When an external body has graded the pair, copy its tier into `gene_disease_validity` as well; `relationship_type` is the curator's reading, `gene_disease_validity` is the source's.""")
+    REFUTED = PermissibleValue(
+        text="REFUTED",
+        title="Refuted",
+        description="""A reported gene-disease relationship that the evidence now contradicts: the refuting evidence significantly outweighs the original report, so the gene is recorded to stop the claim being re-made, not because it contributes to the disease (corresponds to ClinGen/GenCC \"Refuted\"). Distinct from DISPUTED, where the question is still open. Requires `evidence` citing the refutation, not only the original claim.""")
     UNKNOWN = PermissibleValue(
         text="UNKNOWN",
         title="Unknown",
@@ -8881,6 +9232,19 @@ class TriggerTerm(EnumDefinitionImpl):
         description="A trigger",
     )
 
+class GeneOrProductTerm(EnumDefinitionImpl):
+    """
+    A gene or gene product in a model system or dataset, named in its own species. In priority order: HGNC for a human
+    gene; the species' Alliance of Genome Resources member database where one exists (MGI mouse, RGD rat, ZFIN
+    zebrafish, Xenbase Xenopus, FB Drosophila, WB C. elegans, SGD S. cerevisiae); otherwise NCBI Gene. No hierarchy
+    constraint. The schema does not restrict the prefix: where each prefix may appear, and the priority, are enforced
+    by scripts/check_gene_namespaces.py.
+    """
+    _defn = EnumDefinition(
+        name="GeneOrProductTerm",
+        description="""A gene or gene product in a model system or dataset, named in its own species. In priority order: HGNC for a human gene; the species' Alliance of Genome Resources member database where one exists (MGI mouse, RGD rat, ZFIN zebrafish, Xenbase Xenopus, FB Drosophila, WB C. elegans, SGD S. cerevisiae); otherwise NCBI Gene. No hierarchy constraint. The schema does not restrict the prefix: where each prefix may appear, and the priority, are enforced by scripts/check_gene_namespaces.py.""",
+    )
+
 class GeneTerm(EnumDefinitionImpl):
     """
     A gene term from HGNC
@@ -8888,6 +9252,16 @@ class GeneTerm(EnumDefinitionImpl):
     _defn = EnumDefinition(
         name="GeneTerm",
         description="A gene term from HGNC",
+    )
+
+class OMIMPSTerm(EnumDefinitionImpl):
+    """
+    An OMIM phenotypic series. Validates identifier existence and the canonical label through the OMIM OAK adapter,
+    without a disease-hierarchy constraint. A series may describe a Mendelian disease family or susceptibility loci.
+    """
+    _defn = EnumDefinition(
+        name="OMIMPSTerm",
+        description="""An OMIM phenotypic series. Validates identifier existence and the canonical label through the OMIM OAK adapter, without a disease-hierarchy constraint. A series may describe a Mendelian disease family or susceptibility loci.""",
     )
 
 class LoincTerm(EnumDefinitionImpl):
@@ -9301,6 +9675,18 @@ class FoodTerm(EnumDefinitionImpl):
         description="A term representing a food, beverage, nutrient, mineral, or supplement source (from FOODON or CHEBI)",
     )
 
+class AntibioticResistanceMechanismTerm(EnumDefinitionImpl):
+    """
+    A mechanism of antibiotic resistance from CARD's Antibiotic Resistance Ontology (ARO): how a bacterium escapes a
+    drug, such as antibiotic inactivation (`ARO:0001004`), antibiotic target alteration (`ARO:0001001`), target
+    replacement (`ARO:0001002`), target protection (`ARO:0001003`), antibiotic efflux (`ARO:0010000`) or reduced
+    permeability to antibiotic (`ARO:3000244`).
+    """
+    _defn = EnumDefinition(
+        name="AntibioticResistanceMechanismTerm",
+        description="""A mechanism of antibiotic resistance from CARD's Antibiotic Resistance Ontology (ARO): how a bacterium escapes a drug, such as antibiotic inactivation (`ARO:0001004`), antibiotic target alteration (`ARO:0001001`), target replacement (`ARO:0001002`), target protection (`ARO:0001003`), antibiotic efflux (`ARO:0010000`) or reduced permeability to antibiotic (`ARO:3000244`).""",
+    )
+
 class OrganismTerm(EnumDefinitionImpl):
     """
     A term representing an organism from NCBITaxon
@@ -9366,6 +9752,14 @@ class OnsetEnum(EnumDefinitionImpl):
         text="PUERPERAL",
         description="Puerperal onset",
         meaning=HP["4000040"])
+    PERIMENOPAUSAL = PermissibleValue(
+        text="PERIMENOPAUSAL",
+        description="Perimenopausal onset",
+        meaning=HP["6000314"])
+    POSTMENOPAUSAL = PermissibleValue(
+        text="POSTMENOPAUSAL",
+        description="Postmenopausal onset",
+        meaning=HP["6000315"])
 
     _defn = EnumDefinition(
         name="OnsetEnum",
@@ -9636,9 +10030,10 @@ class ModelDivergenceTypeEnum(EnumDefinitionImpl):
     Typed kind of departure between a model and the mechanism node it is linked to. Values were fixed by reading all
     50 computational-model `limitations` strings in the KB and clustering them, with the animal and NAM sets probed to
     establish which kinds are shared -- see docs/superpowers/specs/2026-09-02-model-divergence-taxonomy.md. A single
-    link usually carries more than one, which is why `divergences` is multivalued. The set is deliberately
-    computational-model-first; extending it to animal models would add supraphysiological expression and incomplete
-    phenotype, each already evidenced in that set.
+    link usually carries more than one, which is why `divergences` is multivalued. The set was deliberately
+    computational-model-first; INCOMPLETE_PHENOTYPE was added when the animal set it was predicted from became the
+    dominant population (#11743). SUPRAPHYSIOLOGICAL_EXPRESSION remains the other predicted addition and has not been
+    added.
     """
     BOUNDARY_OMISSION = PermissibleValue(
         text="BOUNDARY_OMISSION",
@@ -9675,7 +10070,11 @@ class ModelDivergenceTypeEnum(EnumDefinitionImpl):
     SPECIES_MISMATCH = PermissibleValue(
         text="SPECIES_MISMATCH",
         title="Species mismatch",
-        description="""The model, or the data behind it, derives from a non-human system. Marginal among computational models and dominant among animal models, where it is the principal translational caveat.""")
+        description="""The model, or the data behind it, derives from a non-human system. Marginal among computational models and dominant among animal models, where it is the principal translational caveat. Use it when the organism structurally cannot express the node -- a mouse has no IgG4 subclass, Drosophila has no thalamus. Contrast INCOMPLETE_PHENOTYPE, where the organism could express it and the model does not.""")
+    INCOMPLETE_PHENOTYPE = PermissibleValue(
+        text="INCOMPLETE_PHENOTYPE",
+        title="Incomplete phenotype",
+        description="""The model reproduces part of the disease phenotype and not the rest, and nothing about the organism explains the missing part. A mouse can have seizures; a model that does not show them is incomplete rather than species-mismatched. It also covers a feature the model's reports are simply silent on, which is the commoner case: \"not shown\" and \"not looked for\" are rarely separable from a publication, and both leave the phenotype incomplete. The distinction from SPECIES_MISMATCH carries a consequence for a reader deciding what the model is worth: a species-structural gap will never close in that organism, while an incomplete phenotype may be a matter of background strain, age at assay, penetrance, or an assay nobody ran. Both can apply to one model for different features, which is why `divergences` is multivalued -- record each against the feature it concerns rather than choosing between them.""")
     POPULATION_MISMATCH = PermissibleValue(
         text="POPULATION_MISMATCH",
         title="Population mismatch",
@@ -9687,7 +10086,7 @@ class ModelDivergenceTypeEnum(EnumDefinitionImpl):
 
     _defn = EnumDefinition(
         name="ModelDivergenceTypeEnum",
-        description="""Typed kind of departure between a model and the mechanism node it is linked to. Values were fixed by reading all 50 computational-model `limitations` strings in the KB and clustering them, with the animal and NAM sets probed to establish which kinds are shared -- see docs/superpowers/specs/2026-09-02-model-divergence-taxonomy.md. A single link usually carries more than one, which is why `divergences` is multivalued. The set is deliberately computational-model-first; extending it to animal models would add supraphysiological expression and incomplete phenotype, each already evidenced in that set.""",
+        description="""Typed kind of departure between a model and the mechanism node it is linked to. Values were fixed by reading all 50 computational-model `limitations` strings in the KB and clustering them, with the animal and NAM sets probed to establish which kinds are shared -- see docs/superpowers/specs/2026-09-02-model-divergence-taxonomy.md. A single link usually carries more than one, which is why `divergences` is multivalued. The set was deliberately computational-model-first; INCOMPLETE_PHENOTYPE was added when the animal set it was predicted from became the dominant population (#11743). SUPRAPHYSIOLOGICAL_EXPRESSION remains the other predicted addition and has not been added.""",
     )
 
 class ModelDivergenceMaterialityEnum(EnumDefinitionImpl):
@@ -9775,14 +10174,26 @@ class CurationActionEnum(EnumDefinitionImpl):
 
 class ClinicalTrialPhaseEnum(EnumDefinitionImpl):
     """
-    Clinical trial phase categories per FDA/NIH standards
+    Clinical trial phase categories per FDA/NIH standards, plus the combined-phase designs ClinicalTrials.gov
+    registers in its own vocabulary. A combined-phase trial takes the combined value rather than either component:
+    rounding it to one phase makes a query for "phase III trials in X" include some phase 2/3 trials and silently
+    exclude others.
     """
+    EARLY_PHASE_I = PermissibleValue(
+        text="EARLY_PHASE_I",
+        description="""Early Phase I - exploratory first-in-human or pharmacodynamic study (ClinicalTrials.gov EARLY_PHASE1, formerly Phase 0)""")
     PHASE_I = PermissibleValue(
         text="PHASE_I",
         description="Phase I - Initial safety and dosage assessment in small group (20-100 participants)")
+    PHASE_I_II = PermissibleValue(
+        text="PHASE_I_II",
+        description="Combined Phase I/II design, registered by ClinicalTrials.gov as PHASE1|PHASE2")
     PHASE_II = PermissibleValue(
         text="PHASE_II",
         description="Phase II - Efficacy and side effects assessment in larger group (100-500 participants)")
+    PHASE_II_III = PermissibleValue(
+        text="PHASE_II_III",
+        description="Combined Phase II/III design, registered by ClinicalTrials.gov as PHASE2|PHASE3")
     PHASE_III = PermissibleValue(
         text="PHASE_III",
         description="Phase III - Efficacy confirmation and monitoring in large population (1000-5000 participants)")
@@ -9795,7 +10206,7 @@ class ClinicalTrialPhaseEnum(EnumDefinitionImpl):
 
     _defn = EnumDefinition(
         name="ClinicalTrialPhaseEnum",
-        description="Clinical trial phase categories per FDA/NIH standards",
+        description="""Clinical trial phase categories per FDA/NIH standards, plus the combined-phase designs ClinicalTrials.gov registers in its own vocabulary. A combined-phase trial takes the combined value rather than either component: rounding it to one phase makes a query for \"phase III trials in X\" include some phase 2/3 trials and silently exclude others.""",
     )
 
 class ClinicalTrialStatusEnum(EnumDefinitionImpl):
@@ -9967,6 +10378,14 @@ class TreatmentEffectEnum(EnumDefinitionImpl):
     RESTORES = PermissibleValue(
         text="RESTORES",
         description="Restores normal function of a disrupted mechanism (e.g., gene therapy, enzyme replacement)")
+    NO_EFFECT = PermissibleValue(
+        text="NO_EFFECT",
+        title="No effect",
+        description="""The treatment was given or tested for this mechanism or phenotype and did not improve it (e.g., anti-inflammatory drugs for the noninflammatory cartilage loss of progressive pseudorheumatoid arthropathy). A negative claim: the pathograph does not draw it as a treatment that works.""")
+    EXACERBATES = PermissibleValue(
+        text="EXACERBATES",
+        title="Exacerbates",
+        description="""The treatment worsens or adds to the mechanism or phenotype (e.g., beta blockade potentiating cocaine-induced coronary vasoconstriction). Includes a treatment given for one node that worsens another, which carries one link per node. A negative claim, distinct from MODULATES (no clear unidirectional effect) and from ACTIVATES (promotes a mechanism, as in restoring a deficient pathway).""")
 
     _defn = EnumDefinition(
         name="TreatmentEffectEnum",
@@ -14172,13 +14591,15 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
     PATHOGENIC_SEQUENCE_VARIANT = PermissibleValue(
         text="PATHOGENIC_SEQUENCE_VARIANT",
         title="pathogenic sequence variant",
-        description="the coding lesion itself, where the entry draws it as a node")
+        description="""the sequence lesion itself, in a protein-coding or noncoding-RNA gene, where the entry draws it as a node. Use it when the node is the allele: the head noun of its name is variant, mutation or allele (`Biallelic X Loss-of-Function Variants`), and a separate node carries the consequence. A node whose head noun is the consequence (`X inactivation`, `X loss`, `X loss of function`, `X deficiency`) is never this class, even when its text names the variants. Two-hit nodes are decided first: the germline first hit is `genetic predisposition` and the somatic second hit is `dosage`. Any other such node takes, in order: the ACTIVITY class for the activity it says is lost; `protein abundance loss` when it says the product is absent or reduced; a `signalling` class when it asserts a pathway's output; otherwise the MOLECULAR ACTIVITY EFFECT tier, as for a generic `Tumor Suppressor Inactivation`; a node that asserts allele and consequence as two claims is a debundle target""")
     DOSAGE = PermissibleValue(
         text="DOSAGE",
-        title="dosage")
+        title="dosage",
+        description="""the claim is how many copies: deletion, duplication, aneuploidy, haploinsufficiency or triplosensitivity stated as a dose. A second-hit node, whose claim is that no functional copy is left, belongs here whatever the route (deletion, loss of heterozygosity, a second variant, promoter methylation). Whole-chromosome and segmental gains and losses belong here. Not `structural variant`, where the rearrangement makes something new""")
     STRUCTURAL_VARIANT = PermissibleValue(
         text="STRUCTURAL_VARIANT",
-        title="structural variant")
+        title="structural variant",
+        description="""a rearrangement whose consequence is a new product or a new juxtaposition rather than a dose: fusion, translocation, inversion, enhancer hijacking by rearrangement. A deletion or duplication read as a change in copy number is `dosage`""")
     CIS_REGULATORY_VARIANT = PermissibleValue(
         text="CIS_REGULATORY_VARIANT",
         title="cis-regulatory variant",
@@ -14195,7 +14616,8 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         description="the insult from outside")
     INFECTIOUS_AGENT = PermissibleValue(
         text="INFECTIOUS_AGENT",
-        title="infectious agent")
+        title="infectious agent",
+        description="""the organism as an exposure: its presence, acquisition, colonization, inoculum or burden. What the organism does to establish itself is `pathogen virulence mechanism`; where in the host it has reached is TISSUE `pathogen spread and tissue invasion`""")
     CHEMICAL_DRUG_TOXIN = PermissibleValue(
         text="CHEMICAL_DRUG_TOXIN",
         title="chemical / drug / toxin")
@@ -14213,13 +14635,18 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         text="MICROBIOME_STATE",
         title="microbiome state",
         description="the resident community as an exposure, not a single pathogen")
+    PATHOGEN_VIRULENCE_MECHANISM = PermissibleValue(
+        text="PATHOGEN_VIRULENCE_MECHANISM",
+        title="pathogen virulence mechanism",
+        description="""what the organism itself does to establish and maintain infection: adhesion and host-cell entry, intracellular survival, toxin delivery, antigenic variation, evasion of host immunity. A property or action of the pathogen, not a host response. Not `infectious agent`, which is its presence, and not TISSUE `pathogen spread and tissue invasion`, which is where it has reached""")
     MOLECULAR_ACTIVITY_EFFECT = PermissibleValue(
         text="MOLECULAR_ACTIVITY_EFFECT",
         title="MOLECULAR ACTIVITY EFFECT",
         description="""what the gene product can no longer do; GO molecular_function territory. Not the allele (GENOMIC or `genetic:`), not the resulting pool (SUBSTANCE).""")
     CATALYTIC_ACTIVITY = PermissibleValue(
         text="CATALYTIC_ACTIVITY",
-        title="catalytic activity")
+        title="catalytic activity",
+        description="""an enzyme's own catalytic step lost, reduced or constitutively active. A constitutively active kinase is here when the node asserts the enzyme's state, and `signalling increased` when it asserts the pathway's output. More enzyme protein without a change in what each molecule does is `protein abundance excess`""")
     CHANNEL_CONDUCTANCE = PermissibleValue(
         text="CHANNEL_CONDUCTANCE",
         title="channel conductance")
@@ -14233,13 +14660,18 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         text="STRUCTURAL_PROTEIN_ACTIVITY",
         title="structural-protein activity",
         description="a structural protein failing to assemble, not an enzyme failing to catalyse")
+    BINDING_AND_COMPLEX_ASSEMBLY = PermissibleValue(
+        text="BINDING_AND_COMPLEX_ASSEMBLY",
+        title="binding and complex assembly",
+        description="""a gene product's interaction with its partner, ligand, cofactor or nucleic-acid target, or its place in a complex, lost, weakened, gained or abnormal, where the changed interaction is itself the claim. Includes a viral or mutant protein binding a host partner it should not, a transcription factor's DNA binding and a binding protein held away from its targets by sequestration. A whole complex being absent is SUBSTANCE `protein abundance loss`""")
     MOLECULAR_SUBSTANCE_EFFECT = PermissibleValue(
         text="MOLECULAR_SUBSTANCE_EFFECT",
         title="MOLECULAR SUBSTANCE EFFECT",
         description="""which molecules are now present in the wrong amount or the wrong form; one causal step below activity.""")
     METABOLITE_ACCUMULATION = PermissibleValue(
         text="METABOLITE_ACCUMULATION",
-        title="metabolite accumulation")
+        title="metabolite accumulation",
+        description="""a named small molecule or storage substrate present above normal, whatever the compartment: plasma, one tissue, one cell type, or inside an organelle. Lysosomal substrate storage is here. The organelle then failing at its job is CELLULAR `organelle dysfunction`, and material visibly laid down in tissue is TISSUE `material deposition`""")
     METABOLITE_DEPLETION = PermissibleValue(
         text="METABOLITE_DEPLETION",
         title="metabolite depletion")
@@ -14267,16 +14699,26 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         title="signalling reduced / failed")
     SIGNALLING_INCREASED = PermissibleValue(
         text="SIGNALLING_INCREASED",
-        title="signalling increased")
+        title="signalling increased",
+        description="""a signal-transduction pathway delivering more output than normal. The pathway, not its endpoint: a transcription programme named as the output of an upstream pathway stays here, and `transcript-level` is for a lesion in the transcript or its processing. A cell type switching into an effector state is `cell activation`; a hormone axis read at whole-body level is `endocrine / homeostatic derangement`""")
     METABOLIC_FLUX_BLOCK = PermissibleValue(
         text="METABOLIC_FLUX_BLOCK",
         title="metabolic flux block")
+    METABOLIC_FLUX_INCREASED_REROUTED = PermissibleValue(
+        text="METABOLIC_FLUX_INCREASED_REROUTED",
+        title="metabolic flux increased / rerouted",
+        description="""more flux through a pathway than normal, or flux diverted into a different route: aerobic glycolysis, shunt pathways, metabolic reprogramming""")
+    PROTEOLYTIC_CASCADE_ACTIVITY = PermissibleValue(
+        text="PROTEOLYTIC_CASCADE_ACTIVITY",
+        title="proteolytic cascade activity",
+        description="""an extracellular enzyme cascade running too much or too little: coagulation, complement, contact and kinin, fibrinolysis. Neither signal transduction nor metabolic flux. The bleeding, thrombosis or oedema it causes is TISSUE `circulatory disturbance`""")
     CELLULAR_EFFECT = PermissibleValue(
         text="CELLULAR_EFFECT",
         title="CELLULAR EFFECT")
     CELL_DEATH = PermissibleValue(
         text="CELL_DEATH",
-        title="cell death")
+        title="cell death",
+        description="""a named death programme, or the loss of a named cell type by death: apoptosis, necrosis, pyroptosis, ferroptosis, photoreceptor or hair-cell loss. The cell is the unit. Progressive loss of tissue or organ substance is TISSUE `degeneration / atrophy`; acute damage with no named death process is TISSUE `injury`""")
     DIFFERENTIATION_IDENTITY = PermissibleValue(
         text="DIFFERENTIATION_IDENTITY",
         title="differentiation / identity")
@@ -14290,7 +14732,8 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         description="""erythrocyte destruction as its own leaf; MeSH gives Hemolysis (D006461) top-level pathologic-process billing""")
     PROLIFERATION_EXPANSION = PermissibleValue(
         text="PROLIFERATION_EXPANSION",
-        title="proliferation / expansion")
+        title="proliferation / expansion",
+        description="""a cell population dividing or expanding more than it should. The opposite direction is `proliferation reduced / pool depletion`""")
     SENESCENCE = PermissibleValue(
         text="SENESCENCE",
         title="senescence")
@@ -14300,7 +14743,8 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         description="a cell type switching into an effector state")
     ORGANELLE_DYSFUNCTION = PermissibleValue(
         text="ORGANELLE_DYSFUNCTION",
-        title="organelle dysfunction")
+        title="organelle dysfunction",
+        description="""an organelle failing at its own job: mitochondrial respiration, lysosomal degradation, ER folding capacity, ciliary function, autophagic flux. Not the stored substrate (`metabolite accumulation`), not a cell-wide stress state (`cellular stress`), and not one subunit failing to join its complex (ACTIVITY `binding and complex assembly`)""")
     MORPHOGENESIS_MIGRATION_AND_POSITIONING = PermissibleValue(
         text="MORPHOGENESIS_MIGRATION_AND_POSITIONING",
         title="morphogenesis, migration and positioning")
@@ -14312,6 +14756,14 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         text="CELLULAR_FUNCTION_DISTURBANCE",
         title="cellular function disturbance",
         description="""a single cell type's physiological output running wrongly -- excitability, repolarization, transmitter release, contractility, secretion, transduction -- with no structural lesion at the cell. The cell-level counterpart of TISSUE/functional disturbance (an organ working wrongly); split out of it after the sixth draw showed that leaf carrying two scales""")
+    CELLULAR_STRESS = PermissibleValue(
+        text="CELLULAR_STRESS",
+        title="cellular stress",
+        description="""the cell in a named stress state: oxidative or redox, osmotic, replicative, nucleolar, metabolic. The stress itself, as distinct from a failing organelle (`organelle dysfunction`) and from the death it may lead to (`cell death`)""")
+    PROLIFERATION_REDUCED_POOL_DEPLETION = PermissibleValue(
+        text="PROLIFERATION_REDUCED_POOL_DEPLETION",
+        title="proliferation reduced / pool depletion",
+        description="""a cell population dividing less than it should, arrested, or running out: reduced proliferation, cell-cycle arrest, stem or progenitor pool depletion. Loss by death is `cell death`""")
     TISSUE_ORGAN_EFFECT = PermissibleValue(
         text="TISSUE_ORGAN_EFFECT",
         title="TISSUE / ORGAN EFFECT")
@@ -14326,17 +14778,20 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         title="pathological structure formed")
     DEGENERATION_ATROPHY = PermissibleValue(
         text="DEGENERATION_ATROPHY",
-        title="degeneration / atrophy")
+        title="degeneration / atrophy",
+        description="""progressive loss of the substance of a tissue or organ that had formed normally: neurodegeneration, muscle atrophy, demyelination. A tissue that never formed fully is `developmental malformation`; a named cell type dying is CELLULAR `cell death`""")
     DEVELOPMENTAL_MALFORMATION = PermissibleValue(
         text="DEVELOPMENTAL_MALFORMATION",
-        title="developmental malformation")
+        title="developmental malformation",
+        description="""a tissue or organ that formed wrongly, incompletely, late or not at all: structural malformation, hypoplasia, aplasia, hypomyelination, delayed maturation. The test is that the normal structure was never there. A node that only restates a developmental clinical picture (`impaired neurodevelopment`) is OUTCOME `clinical endpoint`""")
     BARRIER_FAILURE = PermissibleValue(
         text="BARRIER_FAILURE",
-        title="barrier failure")
+        title="barrier failure",
+        description="""a barrier letting through what it should hold back: skin, gut, blood-brain, glomerular, endothelial. A permeability claim. Cells or layers physically separating is `adhesion and cohesion failure`""")
     INJURY = PermissibleValue(
         text="INJURY",
         title="injury",
-        description="generic tissue damage where the entry names no more specific process")
+        description="""acute tissue damage where the entry names no more specific process. Named necrosis or loss of a cell type is CELLULAR `cell death`; slow loss of substance is `degeneration / atrophy`""")
     CIRCULATORY_DISTURBANCE = PermissibleValue(
         text="CIRCULATORY_DISTURBANCE",
         title="circulatory disturbance",
@@ -14375,10 +14830,11 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
     PATHOGEN_SPREAD_AND_TISSUE_INVASION = PermissibleValue(
         text="PATHOGEN_SPREAD_AND_TISSUE_INVASION",
         title="pathogen spread and tissue invasion",
-        description="the host-side counterpart of the ENVIRONMENTAL agent node")
+        description="""where in the host the infection has reached: local tissue invasion, extension to neighbouring structures, haematogenous or lymphatic dissemination, organ seeding. Runs from tissue to whole-body scale. The organism's own adhesion, entry, intracellular survival and evasion machinery is ENVIRONMENTAL `pathogen virulence mechanism`; the host response is `inflammation`""")
     IMMUNE_EVASION_AND_IMMUNOSUPPRESSIVE_MICROENVIRONMENT = PermissibleValue(
         text="IMMUNE_EVASION_AND_IMMUNOSUPPRESSIVE_MICROENVIRONMENT",
-        title="immune evasion and immunosuppressive microenvironment")
+        title="immune evasion and immunosuppressive microenvironment",
+        description="""a host tissue state in which immune attack is blunted: tumour immune escape, checkpoint-ligand expression, regulatory or exhausted infiltrates, immune-privileged niches. A pathogen's own evasion factors (capsule, antigenic variation, interferon antagonism) are ENVIRONMENTAL `pathogen virulence mechanism`""")
     IMPAIRED_REPAIR = PermissibleValue(
         text="IMPAIRED_REPAIR",
         title="impaired repair")
@@ -14394,6 +14850,10 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         text="COMPRESSION_AND_MASS_EFFECT",
         title="compression and mass effect",
         description="""one structure pressing on its neighbour. Not obstruction (no lumen is narrowed) and not invasion (nothing crosses a boundary); the damage is transmitted force, so the lesion and the injured tissue are different tissues.""")
+    ADHESION_AND_COHESION_FAILURE = PermissibleValue(
+        text="ADHESION_AND_COHESION_FAILURE",
+        title="adhesion and cohesion failure",
+        description="""cells or tissue layers coming apart: desmosomal or junctional adhesion loss, acantholysis, blistering, layer detachment. A mechanical claim. Not `barrier failure`, which is about what passes through""")
     SYSTEMIC_EFFECT = PermissibleValue(
         text="SYSTEMIC_EFFECT",
         title="SYSTEMIC EFFECT")
@@ -14402,10 +14862,12 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         title="metabolic crisis")
     ORGAN_FAILURE = PermissibleValue(
         text="ORGAN_FAILURE",
-        title="organ failure")
+        title="organ failure",
+        description="""an organ no longer sustaining its function for the body: renal, hepatic, cardiac, respiratory, marrow failure. An organ working wrongly but still working is TISSUE `functional disturbance`""")
     ENDOCRINE_HOMEOSTATIC_DERANGEMENT = PermissibleValue(
         text="ENDOCRINE_HOMEOSTATIC_DERANGEMENT",
-        title="endocrine / homeostatic derangement")
+        title="endocrine / homeostatic derangement",
+        description="""a hormone axis or a whole-body regulated variable out of range: glucose, calcium, sodium, fluid balance, thyroid or adrenal axis. A named metabolite level in one compartment is SUBSTANCE `metabolite accumulation` or `metabolite depletion`; receptor-level pathway output is PATHWAY""")
     SYSTEMIC_INFLAMMATORY_STATE = PermissibleValue(
         text="SYSTEMIC_INFLAMMATORY_STATE",
         title="systemic inflammatory state")
@@ -14435,7 +14897,8 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         description="what happens to the patient")
     CLINICAL_ENDPOINT = PermissibleValue(
         text="CLINICAL_ENDPOINT",
-        title="clinical endpoint")
+        title="clinical endpoint",
+        description="""a node that restates the clinical picture: the syndrome, a symptom complex or a named impairment, with phenotypes and no further mechanism beneath it. If the node names a process and something other than phenotypes depends on it, it is doing mechanistic work and takes its tier class (`functional disturbance`, `organ failure`, `developmental malformation`)""")
     PROGRESSION_AND_TRANSFORMATION = PermissibleValue(
         text="PROGRESSION_AND_TRANSFORMATION",
         title="progression and transformation",
@@ -14446,7 +14909,8 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         description="""a standing susceptibility rather than an event. Not a cascade tier: a disposition can sit at any tier, and it is the one node kind that describes what COULD happen rather than what did.""")
     GENETIC_PREDISPOSITION = PermissibleValue(
         text="GENETIC_PREDISPOSITION",
-        title="genetic predisposition")
+        title="genetic predisposition",
+        description="""a constitutional lesion that raises the chance of disease without being sufficient for it. The germline first hit of a two-hit tumour suppressor belongs here whatever its name says (`Germline X Loss of Function`, `Germline X Heterozygosity`); the somatic second hit is `dosage`""")
     TRIGGER_SPECIFIC_SUSCEPTIBILITY = PermissibleValue(
         text="TRIGGER_SPECIFIC_SUSCEPTIBILITY",
         title="trigger-specific susceptibility",
@@ -14463,6 +14927,18 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
         text="PENETRANCE_AND_EXPRESSIVITY_MODIFIER",
         title="penetrance and expressivity modifier",
         description="""what decides whether a disposition is expressed at all, and how severely. Not the disposition and not the effect: a second locus, a background, or a residual activity level standing between them.""")
+    INTERVENTION_POINT = PermissibleValue(
+        text="INTERVENTION_POINT",
+        title="INTERVENTION POINT",
+        description="""where a therapy acts, or fails to. Not a cascade tier. Use it as a node_class only when the node asserts no host pathology of its own: normal pathogen or host biology that is in the graph because a drug hits it, a property that gates the choice of therapy, or acquired resistance. A drug target that is itself a pathological effect takes its tier class""")
+    DRUG_TARGET = PermissibleValue(
+        text="DRUG_TARGET",
+        title="drug target",
+        description="""the process, structure or dependency a therapy acts on, including a requirement that decides which therapies can work""")
+    RESISTANCE_ESCAPE = PermissibleValue(
+        text="RESISTANCE_ESCAPE",
+        title="resistance / escape",
+        description="""a therapy no longer working, or never able to: acquired or intrinsic resistance, refractoriness, escape from a targeted pathway""")
 
     _defn = EnumDefinition(
         name="PathographNodeClassEnum",
@@ -14572,8 +15048,11 @@ slots.evidence_source = Slot(uri=DISMECH.evidence_source, name="evidence_source"
 slots.snippet = Slot(uri=DISMECH.snippet, name="snippet", curie=DISMECH.curie('snippet'),
                    model_uri=DISMECH.snippet, domain=None, range=Optional[str])
 
+slots.full_text_request = Slot(uri=DISMECH.full_text_request, name="full_text_request", curie=DISMECH.curie('full_text_request'),
+                   model_uri=DISMECH.full_text_request, domain=None, range=Optional[Union[dict, FullTextRequest]])
+
 slots.reference_title = Slot(uri=DISMECH.reference_title, name="reference_title", curie=DISMECH.curie('reference_title'),
-                   model_uri=DISMECH.reference_title, domain=None, range=Optional[str])
+                   model_uri=DISMECH.reference_title, domain=None, range=str)
 
 slots.explanation = Slot(uri=DISMECH.explanation, name="explanation", curie=DISMECH.curie('explanation'),
                    model_uri=DISMECH.explanation, domain=None, range=Optional[str])
@@ -14688,6 +15167,9 @@ slots.cell_types = Slot(uri=DISMECH.cell_types, name="cell_types", curie=DISMECH
 
 slots.biological_processes = Slot(uri=DISMECH.biological_processes, name="biological_processes", curie=DISMECH.curie('biological_processes'),
                    model_uri=DISMECH.biological_processes, domain=None, range=Optional[Union[Union[dict, BiologicalProcessDescriptor], list[Union[dict, BiologicalProcessDescriptor]]]])
+
+slots.resistance_mechanisms = Slot(uri=DISMECH.resistance_mechanisms, name="resistance_mechanisms", curie=DISMECH.curie('resistance_mechanisms'),
+                   model_uri=DISMECH.resistance_mechanisms, domain=None, range=Optional[Union[Union[dict, AntibioticResistanceMechanismDescriptor], list[Union[dict, AntibioticResistanceMechanismDescriptor]]]])
 
 slots.molecular_functions = Slot(uri=DISMECH.molecular_functions, name="molecular_functions", curie=DISMECH.curie('molecular_functions'),
                    model_uri=DISMECH.molecular_functions, domain=None, range=Optional[Union[Union[dict, MolecularFunctionDescriptor], list[Union[dict, MolecularFunctionDescriptor]]]])
@@ -14988,6 +15470,13 @@ slots.chemicals = Slot(uri=DISMECH.chemicals, name="chemicals", curie=DISMECH.cu
 
 slots.alleles = Slot(uri=DISMECH.alleles, name="alleles", curie=DISMECH.curie('alleles'),
                    model_uri=DISMECH.alleles, domain=None, range=Optional[Union[str, list[str]]])
+
+slots.allele_terms = Slot(uri=DISMECH.allele_terms, name="allele_terms", curie=DISMECH.curie('allele_terms'),
+                   model_uri=DISMECH.allele_terms, domain=None, range=Optional[Union[Union[dict, AlleleDescriptor], list[Union[dict, AlleleDescriptor]]]])
+
+slots.repository_stocks = Slot(uri=DISMECH.repository_stocks, name="repository_stocks", curie=DISMECH.curie('repository_stocks'),
+                   model_uri=DISMECH.repository_stocks, domain=None, range=Optional[Union[str, list[str]]],
+                   pattern=re.compile(r'^[A-Za-z][A-Za-z0-9]*:[A-Za-z0-9][A-Za-z0-9._-]*$'))
 
 slots.species = Slot(uri=DISMECH.species, name="species", curie=DISMECH.curie('species'),
                    model_uri=DISMECH.species, domain=None, range=Optional[str])
@@ -15661,8 +16150,14 @@ slots.icd11f_mappings = Slot(uri=DISMECH.icd11f_mappings, name="icd11f_mappings"
 slots.mondo_mappings = Slot(uri=DISMECH.mondo_mappings, name="mondo_mappings", curie=DISMECH.curie('mondo_mappings'),
                    model_uri=DISMECH.mondo_mappings, domain=None, range=Optional[Union[Union[dict, MondoMapping], list[Union[dict, MondoMapping]]]])
 
+slots.omimps_mappings = Slot(uri=DISMECH.omimps_mappings, name="omimps_mappings", curie=DISMECH.curie('omimps_mappings'),
+                   model_uri=DISMECH.omimps_mappings, domain=None, range=Optional[Union[Union[dict, OMIMPSMapping], list[Union[dict, OMIMPSMapping]]]])
+
 slots.ncit_mappings = Slot(uri=DISMECH.ncit_mappings, name="ncit_mappings", curie=DISMECH.curie('ncit_mappings'),
                    model_uri=DISMECH.ncit_mappings, domain=None, range=Optional[Union[Union[dict, NCITMapping], list[Union[dict, NCITMapping]]]])
+
+slots.model_mappings = Slot(uri=DISMECH.model_mappings, name="model_mappings", curie=DISMECH.curie('model_mappings'),
+                   model_uri=DISMECH.model_mappings, domain=None, range=Optional[Union[Union[dict, AnimalModelMapping], list[Union[dict, AnimalModelMapping]]]])
 
 slots.mapping_predicate = Slot(uri=DISMECH.mapping_predicate, name="mapping_predicate", curie=DISMECH.curie('mapping_predicate'),
                    model_uri=DISMECH.mapping_predicate, domain=None, range=Optional[Union[str, URIorCURIE]])
@@ -15708,6 +16203,27 @@ slots.additional_requirements = Slot(uri=DISMECH.additional_requirements, name="
 
 slots.minimum_required = Slot(uri=DISMECH.minimum_required, name="minimum_required", curie=DISMECH.curie('minimum_required'),
                    model_uri=DISMECH.minimum_required, domain=None, range=Optional[int])
+
+slots.criteria_set_logic = Slot(uri=DISMECH.criteria_set_logic, name="criteria_set_logic", curie=DISMECH.curie('criteria_set_logic'),
+                   model_uri=DISMECH.criteria_set_logic, domain=None, range=Optional[Union[str, "CriteriaSetLogicEnum"]])
+
+slots.source_reference = Slot(uri=DISMECH.source_reference, name="source_reference", curie=DISMECH.curie('source_reference'),
+                   model_uri=DISMECH.source_reference, domain=None, range=Optional[Union[str, URIorCURIE]])
+
+slots.code_lists = Slot(uri=DISMECH.code_lists, name="code_lists", curie=DISMECH.curie('code_lists'),
+                   model_uri=DISMECH.code_lists, domain=None, range=Optional[Union[dict[Union[str, CodeListName], Union[dict, CodeList]], list[Union[dict, CodeList]]]])
+
+slots.codes = Slot(uri=DISMECH.codes, name="codes", curie=DISMECH.curie('codes'),
+                   model_uri=DISMECH.codes, domain=None, range=Optional[Union[dict[Union[str, TermId], Union[dict, Term]], list[Union[dict, Term]]]])
+
+slots.code_system_version = Slot(uri=DISMECH.code_system_version, name="code_system_version", curie=DISMECH.curie('code_system_version'),
+                   model_uri=DISMECH.code_system_version, domain=None, range=Optional[str])
+
+slots.minimum_occurrences = Slot(uri=DISMECH.minimum_occurrences, name="minimum_occurrences", curie=DISMECH.curie('minimum_occurrences'),
+                   model_uri=DISMECH.minimum_occurrences, domain=None, range=Optional[int])
+
+slots.minimum_interval_days = Slot(uri=DISMECH.minimum_interval_days, name="minimum_interval_days", curie=DISMECH.curie('minimum_interval_days'),
+                   model_uri=DISMECH.minimum_interval_days, domain=None, range=Optional[int])
 
 slots.consistency = Slot(uri=DISMECH.consistency, name="consistency", curie=DISMECH.curie('consistency'),
                    model_uri=DISMECH.consistency, domain=None, range=Optional[Union[Union[dict, MappingConsistency], list[Union[dict, MappingConsistency]]]])
@@ -15961,6 +16477,21 @@ slots.geneSetAssociation__relationship = Slot(uri=DISMECH.relationship, name="ge
 slots.geneSetAssociation__note = Slot(uri=DISMECH.note, name="geneSetAssociation__note", curie=DISMECH.curie('note'),
                    model_uri=DISMECH.geneSetAssociation__note, domain=None, range=Optional[str])
 
+slots.fullTextRequest__reason = Slot(uri=DISMECH.reason, name="fullTextRequest__reason", curie=DISMECH.curie('reason'),
+                   model_uri=DISMECH.fullTextRequest__reason, domain=None, range=Union[str, "FullTextRequestReason"])
+
+slots.fullTextRequest__note = Slot(uri=DISMECH.note, name="fullTextRequest__note", curie=DISMECH.curie('note'),
+                   model_uri=DISMECH.fullTextRequest__note, domain=None, range=Optional[str])
+
+slots.fullTextRequest__requested_by = Slot(uri=DISMECH.requested_by, name="fullTextRequest__requested_by", curie=DISMECH.curie('requested_by'),
+                   model_uri=DISMECH.fullTextRequest__requested_by, domain=None, range=Optional[str])
+
+slots.fullTextRequest__claims_to_check = Slot(uri=DISMECH.claims_to_check, name="fullTextRequest__claims_to_check", curie=DISMECH.curie('claims_to_check'),
+                   model_uri=DISMECH.fullTextRequest__claims_to_check, domain=None, range=Optional[Union[str, list[str]]])
+
+slots.fullTextRequest__status = Slot(uri=DISMECH.status, name="fullTextRequest__status", curie=DISMECH.curie('status'),
+                   model_uri=DISMECH.fullTextRequest__status, domain=None, range=Optional[Union[str, "FullTextRequestStatus"]])
+
 slots.geneClassification__values = Slot(uri=DISMECH.values, name="geneClassification__values", curie=DISMECH.curie('values'),
                    model_uri=DISMECH.geneClassification__values, domain=None, range=Union[str, list[str]])
 
@@ -16007,6 +16538,10 @@ slots.LoincCode_id = Slot(uri=DISMECH.id, name="LoincCode_id", curie=DISMECH.cur
                    model_uri=DISMECH.LoincCode_id, domain=LoincCode, range=Union[str, LoincCodeId],
                    pattern=re.compile(r'^LOINC:(LP|LG)?[0-9]+-[0-9]$'))
 
+slots.OMIMPSCode_id = Slot(uri=DISMECH.id, name="OMIMPSCode_id", curie=DISMECH.curie('id'),
+                   model_uri=DISMECH.OMIMPSCode_id, domain=OMIMPSCode, range=Union[str, OMIMPSCodeId],
+                   pattern=re.compile(r'^OMIMPS:[0-9]{6}$'))
+
 slots.Descriptor_description = Slot(uri=DISMECH.description, name="Descriptor_description", curie=DISMECH.curie('description'),
                    model_uri=DISMECH.Descriptor_description, domain=Descriptor, range=Optional[str])
 
@@ -16024,6 +16559,9 @@ slots.AnatomicalEntityDescriptor_term = Slot(uri=DISMECH.term, name="AnatomicalE
 
 slots.ChemicalEntityDescriptor_term = Slot(uri=DISMECH.term, name="ChemicalEntityDescriptor_term", curie=DISMECH.curie('term'),
                    model_uri=DISMECH.ChemicalEntityDescriptor_term, domain=ChemicalEntityDescriptor, range=Optional[Union[dict, Term]])
+
+slots.GeneOrProductDescriptor_term = Slot(uri=DISMECH.term, name="GeneOrProductDescriptor_term", curie=DISMECH.curie('term'),
+                   model_uri=DISMECH.GeneOrProductDescriptor_term, domain=GeneOrProductDescriptor, range=Optional[Union[dict, Term]])
 
 slots.GeneDescriptor_term = Slot(uri=DISMECH.term, name="GeneDescriptor_term", curie=DISMECH.curie('term'),
                    model_uri=DISMECH.GeneDescriptor_term, domain=GeneDescriptor, range=Optional[Union[dict, Term]])
@@ -16097,6 +16635,9 @@ slots.EnvironmentDescriptor_term = Slot(uri=DISMECH.term, name="EnvironmentDescr
 slots.FoodDescriptor_term = Slot(uri=DISMECH.term, name="FoodDescriptor_term", curie=DISMECH.curie('term'),
                    model_uri=DISMECH.FoodDescriptor_term, domain=FoodDescriptor, range=Optional[Union[dict, Term]])
 
+slots.AntibioticResistanceMechanismDescriptor_term = Slot(uri=DISMECH.term, name="AntibioticResistanceMechanismDescriptor_term", curie=DISMECH.curie('term'),
+                   model_uri=DISMECH.AntibioticResistanceMechanismDescriptor_term, domain=AntibioticResistanceMechanismDescriptor, range=Optional[Union[dict, Term]])
+
 slots.OrganismDescriptor_term = Slot(uri=DISMECH.term, name="OrganismDescriptor_term", curie=DISMECH.curie('term'),
                    model_uri=DISMECH.OrganismDescriptor_term, domain=OrganismDescriptor, range=Optional[Union[dict, Term]])
 
@@ -16109,8 +16650,17 @@ slots.PhenotypeContext_sex = Slot(uri=DISMECH.sex, name="PhenotypeContext_sex", 
 slots.PhenotypeContext_evidence = Slot(uri=DISMECH.evidence, name="PhenotypeContext_evidence", curie=DISMECH.curie('evidence'),
                    model_uri=DISMECH.PhenotypeContext_evidence, domain=PhenotypeContext, range=Optional[Union[Union[dict, "EvidenceItem"], list[Union[dict, "EvidenceItem"]]]])
 
+slots.Dataset_source_url = Slot(uri=DISMECH.source_url, name="Dataset_source_url", curie=DISMECH.curie('source_url'),
+                   model_uri=DISMECH.Dataset_source_url, domain=Dataset, range=Optional[Union[str, URI]])
+
 slots.Dataset_description = Slot(uri=DISMECH.description, name="Dataset_description", curie=DISMECH.curie('description'),
                    model_uri=DISMECH.Dataset_description, domain=Dataset, range=Optional[str])
+
+slots.Dataset_genes = Slot(uri=DISMECH.genes, name="Dataset_genes", curie=DISMECH.curie('genes'),
+                   model_uri=DISMECH.Dataset_genes, domain=Dataset, range=Optional[Union[Union[dict, GeneOrProductDescriptor], list[Union[dict, GeneOrProductDescriptor]]]])
+
+slots.ExperimentalModel_genes = Slot(uri=DISMECH.genes, name="ExperimentalModel_genes", curie=DISMECH.curie('genes'),
+                   model_uri=DISMECH.ExperimentalModel_genes, domain=ExperimentalModel, range=Optional[Union[Union[dict, GeneOrProductDescriptor], list[Union[dict, GeneOrProductDescriptor]]]])
 
 slots.Experiment_experiment_id = Slot(uri=DISMECH.experiment_id, name="Experiment_experiment_id", curie=DISMECH.curie('experiment_id'),
                    model_uri=DISMECH.Experiment_experiment_id, domain=Experiment, range=str)
@@ -16421,6 +16971,9 @@ slots.GeneDiseaseValidityAssertion_external_id = Slot(uri=DISMECH.external_id, n
 slots.GeneDiseaseValidityAssertion_subtype = Slot(uri=DISMECH.subtype, name="GeneDiseaseValidityAssertion_subtype", curie=DISMECH.curie('subtype'),
                    model_uri=DISMECH.GeneDiseaseValidityAssertion_subtype, domain=GeneDiseaseValidityAssertion, range=Optional[str])
 
+slots.ProgressionInfo_description = Slot(uri=DISMECH.description, name="ProgressionInfo_description", curie=DISMECH.curie('description'),
+                   model_uri=DISMECH.ProgressionInfo_description, domain=ProgressionInfo, range=Optional[str])
+
 slots.ClinicalBurden_burden_level = Slot(uri=DISMECH.burden_level, name="ClinicalBurden_burden_level", curie=DISMECH.curie('burden_level'),
                    model_uri=DISMECH.ClinicalBurden_burden_level, domain=ClinicalBurden, range=Union[str, "ClinicalBurdenLevelEnum"])
 
@@ -16488,6 +17041,9 @@ slots.AnimalModel_publication = Slot(uri=DISMECH.publication, name="AnimalModel_
 
 slots.AnimalModel_modeled_mechanisms = Slot(uri=DISMECH.modeled_mechanisms, name="AnimalModel_modeled_mechanisms", curie=DISMECH.curie('modeled_mechanisms'),
                    model_uri=DISMECH.AnimalModel_modeled_mechanisms, domain=AnimalModel, range=Optional[Union[Union[dict, ModelMechanismLink], list[Union[dict, ModelMechanismLink]]]])
+
+slots.AnimalModel_genes = Slot(uri=DISMECH.genes, name="AnimalModel_genes", curie=DISMECH.curie('genes'),
+                   model_uri=DISMECH.AnimalModel_genes, domain=AnimalModel, range=Optional[Union[Union[dict, GeneOrProductDescriptor], list[Union[dict, GeneOrProductDescriptor]]]])
 
 slots.TreatmentEffectModifier_effect_modifier_type = Slot(uri=DISMECH.effect_modifier_type, name="TreatmentEffectModifier_effect_modifier_type", curie=DISMECH.curie('effect_modifier_type'),
                    model_uri=DISMECH.TreatmentEffectModifier_effect_modifier_type, domain=TreatmentEffectModifier, range=Union[str, "EffectModifierTypeEnum"])
@@ -16591,6 +17147,9 @@ slots.Definition_name = Slot(uri=DISMECH.name, name="Definition_name", curie=DIS
 slots.Definition_definition_type = Slot(uri=DISMECH.definition_type, name="Definition_definition_type", curie=DISMECH.curie('definition_type'),
                    model_uri=DISMECH.Definition_definition_type, domain=Definition, range=Union[str, "DefinitionTypeEnum"])
 
+slots.Definition_source_reference = Slot(uri=DISMECH.source_reference, name="Definition_source_reference", curie=DISMECH.curie('source_reference'),
+                   model_uri=DISMECH.Definition_source_reference, domain=Definition, range=Optional[Union[str, URIorCURIE]])
+
 slots.Definition_attaches_to = Slot(uri=DISMECH.attaches_to, name="Definition_attaches_to", curie=DISMECH.curie('attaches_to'),
                    model_uri=DISMECH.Definition_attaches_to, domain=Definition, range=Optional[Union[str, list[str]]])
 
@@ -16602,6 +17161,15 @@ slots.AlgorithmValidationStatus_rationale = Slot(uri=DISMECH.rationale, name="Al
 
 slots.CriteriaSet_name = Slot(uri=DISMECH.name, name="CriteriaSet_name", curie=DISMECH.curie('name'),
                    model_uri=DISMECH.CriteriaSet_name, domain=CriteriaSet, range=Union[str, CriteriaSetName])
+
+slots.CodeList_code_system = Slot(uri=DISMECH.code_system, name="CodeList_code_system", curie=DISMECH.curie('code_system'),
+                   model_uri=DISMECH.CodeList_code_system, domain=CodeList, range=Union[str, "CodeSystemEnum"])
+
+slots.CodeList_code_system_version = Slot(uri=DISMECH.code_system_version, name="CodeList_code_system_version", curie=DISMECH.curie('code_system_version'),
+                   model_uri=DISMECH.CodeList_code_system_version, domain=CodeList, range=Optional[str])
+
+slots.CodeList_source_reference = Slot(uri=DISMECH.source_reference, name="CodeList_source_reference", curie=DISMECH.curie('source_reference'),
+                   model_uri=DISMECH.CodeList_source_reference, domain=CodeList, range=Optional[Union[str, URIorCURIE]])
 
 slots.TermMapping_term = Slot(uri=DISMECH.term, name="TermMapping_term", curie=DISMECH.curie('term'),
                    model_uri=DISMECH.TermMapping_term, domain=TermMapping, range=Union[dict, Term])
@@ -16620,6 +17188,35 @@ slots.MondoMapping_term = Slot(uri=DISMECH.term, name="MondoMapping_term", curie
 
 slots.NCITMapping_term = Slot(uri=DISMECH.term, name="NCITMapping_term", curie=DISMECH.curie('term'),
                    model_uri=DISMECH.NCITMapping_term, domain=NCITMapping, range=Union[dict, Term])
+
+slots.OMIMPSMapping_term = Slot(uri=DISMECH.term, name="OMIMPSMapping_term", curie=DISMECH.curie('term'),
+                   model_uri=DISMECH.OMIMPSMapping_term, domain=OMIMPSMapping, range=Union[dict, OMIMPSCode])
+
+slots.OMIMPSMapping_mapping_justification = Slot(uri=DISMECH.mapping_justification, name="OMIMPSMapping_mapping_justification", curie=DISMECH.curie('mapping_justification'),
+                   model_uri=DISMECH.OMIMPSMapping_mapping_justification, domain=OMIMPSMapping, range=str)
+
+slots.ModelOrganismAlleleTerm_id = Slot(uri=DISMECH.id, name="ModelOrganismAlleleTerm_id", curie=DISMECH.curie('id'),
+                   model_uri=DISMECH.ModelOrganismAlleleTerm_id, domain=ModelOrganismAlleleTerm, range=Union[str, ModelOrganismAlleleTermId],
+                   pattern=re.compile(r'^(MGI:[0-9]+|ZFIN:ZDB-ALT-[0-9]{6}-[0-9]+|RGD:[0-9]+)$'))
+
+slots.AlleleDescriptor_term = Slot(uri=DISMECH.term, name="AlleleDescriptor_term", curie=DISMECH.curie('term'),
+                   model_uri=DISMECH.AlleleDescriptor_term, domain=AlleleDescriptor, range=Optional[Union[dict, ModelOrganismAlleleTerm]])
+
+slots.ModelOrganismGenotypeTerm_id = Slot(uri=DISMECH.id, name="ModelOrganismGenotypeTerm_id", curie=DISMECH.curie('id'),
+                   model_uri=DISMECH.ModelOrganismGenotypeTerm_id, domain=ModelOrganismGenotypeTerm, range=Union[str, ModelOrganismGenotypeTermId],
+                   pattern=re.compile(r'^(MGI:[0-9]+|ZFIN:ZDB-FISH-[0-9]{6}-[0-9]+|RGD:[0-9]+)$'))
+
+slots.AnimalModelMapping_term = Slot(uri=DISMECH.term, name="AnimalModelMapping_term", curie=DISMECH.curie('term'),
+                   model_uri=DISMECH.AnimalModelMapping_term, domain=AnimalModelMapping, range=Union[dict, ModelOrganismGenotypeTerm])
+
+slots.AnimalModelMapping_mapping_predicate = Slot(uri=DISMECH.mapping_predicate, name="AnimalModelMapping_mapping_predicate", curie=DISMECH.curie('mapping_predicate'),
+                   model_uri=DISMECH.AnimalModelMapping_mapping_predicate, domain=AnimalModelMapping, range=Union[str, URIorCURIE])
+
+slots.AnimalModelMapping_mapping_source = Slot(uri=DISMECH.mapping_source, name="AnimalModelMapping_mapping_source", curie=DISMECH.curie('mapping_source'),
+                   model_uri=DISMECH.AnimalModelMapping_mapping_source, domain=AnimalModelMapping, range=Optional[str])
+
+slots.AnimalModelMapping_mapping_justification = Slot(uri=DISMECH.mapping_justification, name="AnimalModelMapping_mapping_justification", curie=DISMECH.curie('mapping_justification'),
+                   model_uri=DISMECH.AnimalModelMapping_mapping_justification, domain=AnimalModelMapping, range=str)
 
 slots.MappingConsistency_reference = Slot(uri=DISMECH.reference, name="MappingConsistency_reference", curie=DISMECH.curie('reference'),
                    model_uri=DISMECH.MappingConsistency_reference, domain=MappingConsistency, range=str)

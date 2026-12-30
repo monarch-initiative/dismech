@@ -1,8 +1,11 @@
 # Publisher literature supplements
 
-These are transcriptions of published supplementary documents, not authored
-research reports. The manifest records each article identifier, publisher URL,
-DOCX filename, SHA-256 checksum and generated text filename.
+These are transcriptions of published documents, not authored research
+reports: publisher supplementary files (DOCX), and the full text of an article
+whose repository copy carries an open licence (PDF, with the licence recorded
+under `license` and repeated in the generated header). The manifest records each
+article identifier, source URL, filename, SHA-256 checksum and generated text
+filename. The format follows the filename suffix.
 
 Regenerate the visible text with:
 
@@ -10,37 +13,28 @@ Regenerate the visible text with:
 uv run python scripts/extract_literature_supplements.py
 ```
 
-For offline reproduction, download the publisher files under the manifest's
-`filename` values and pass `--source-dir /path/to/downloads`. Both routes check
+For offline reproduction, download the source files under the manifest's
+`filename` values and pass `--source-dir /path/to/downloads`; `--only <filename>`
+regenerates one record without needing the others. Both routes check
 the same document checksums before writing anything. Word/EndNote field
 instructions are omitted; displayed text and table-cell paragraphs retain their
-document order. The extraction test checks this distinction.
+document order. A PDF keeps pypdf's text layer page by page, under `## Page N`
+headings, without rejoining line-end hyphenation or removing running headers
+and footers; its table columns can run together, so quote prose from it. The
+extraction tests check both behaviours.
 
-The reference validator supports `file:` sources. Generate their caches through
-its normal CLI, using the repository root as the relative source base:
+The reference validator supports `file:` sources. A KB entry cites one by its
+path relative to the repository root, e.g.
+`reference: file:data/literature_supplements/CRADD_Polla_2019_Supplement.extracted.md`.
 
-```sh
-uv run python - <<'PY'
-from pathlib import Path
-import subprocess
-import tempfile
-import yaml
+Since linkml-reference-validator 0.8.0 the validator reads a `file:` source
+directly on every run and writes **no** copy to `references_cache/`
+(linkml/linkml-reference-validator#173). Do not generate one: the extracted text
+here is already the committed source, and a cache copy would only duplicate it
+and drift from it. `just count-verified-snippets` reads the file the same way.
+The relative path resolves against the working directory (the validator's
+`reference_base_dir` default), so run the `just` recipes from the checkout root.
 
-config = yaml.safe_load(Path('conf/reference_validator_config.yaml').read_text())
-config['reference_base_dir'] = '.'
-manifest = yaml.safe_load(Path('data/literature_supplements/manifest.yaml').read_text())
-with tempfile.NamedTemporaryFile(mode='w', suffix='.yaml') as stream:
-    yaml.safe_dump(config, stream)
-    stream.flush()
-    for record in manifest['supplements']:
-        ref = 'file:data/literature_supplements/' + record['output']
-        subprocess.run([
-            'scripts/run_reference_validator.sh', 'cache', 'reference', ref,
-            '--force', '--config', stream.name,
-        ], check=True)
-PY
-```
-
-No validation settings are weakened. The extracted source, manifest and generated
-cache travel together so the quotations remain verifiable without publisher
-network access. Do not edit generated source text or reference caches by hand.
+No validation settings are weakened. The extracted source and manifest travel
+together so the quotations remain verifiable without publisher network access.
+Do not edit generated source text by hand.

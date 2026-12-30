@@ -98,6 +98,18 @@ the condition has a distinct MONDO identity and a substantially independent mech
 otherwise prefer a subtype. See the subtype naming conventions in
 [`CLAUDE.md`](https://github.com/monarch-initiative/dismech/blob/main/CLAUDE.md).
 
+**OMIM phenotypic series have explicit mapping scope (2026-11-18).**
+`mappings.omimps_mappings` applies to Disease, Subtype, and Grouping records.
+Its separate type validates `OMIMPS:` identifiers against OMIM and prevents
+confusion with an individual `OMIM:` record sharing the same six-digit number.
+It also preserves a direct source alignment when a MONDO crosswalk has a
+different scope. A series can correspond to one syndrome Disease (BBS), a
+curated union of distinct diseases (hereditary tyrosinemias), or a susceptibility
+locus collection related to a complex Disease (celiac disease). The required
+justification explains that choice and the mapping predicate. Neither a
+series mapping nor its numbered members automatically establishes Mendelian
+inheritance, complete member curation, or a disease-grouping boundary.
+
 **Mechanism modules are conformance, not inheritance.** Modules in
 [`kb/modules/`](https://github.com/monarch-initiative/dismech/tree/main/kb/modules)
 capture conserved pathological processes (e.g. the fibrotic response) that recur across
@@ -720,6 +732,101 @@ conformance from `Post-Traumatic_Epilepsy`. Its finite-element head model is the
 **Still open.** Whether injury entries need their own `check-granularity`-style audit,
 or §3e's checks are enough to copy. Decide after the pilot.
 
+### 3g. Composite and multi-moiety chemical granularity (2026-11-25)
+
+**Status: PROPOSED.** Awaiting maintainer sign-off. Two entries were curated alongside
+it as its first test cases — `Sodium_Azide_Poisoning`, and a firing-range exposure record
+on `Lead_Poisoning` — and both stand under the pre-existing rules, so revising this
+section would not invalidate them.
+
+**Problem.** §1 puts environmental and exposure-related disease in scope, and §3a, §3e
+and §3f give granularity ladders for cancer, infection and injury. None covers a chemical
+that is a *composite*: a salt whose cation and anion are separately toxic, a mixture, an
+adulterated product, or a substance whose toxicity is carried by a metabolite. Lead azide
+is the case that raised the question. It is used industrially as a detonator initiator;
+its cation is the subject of `Lead_Poisoning`, and its anion inhibits cytochrome c
+oxidase, which is the mechanism `xenobiotic_oxidative_phosphorylation_blockade` already
+models for cyanide and carbon monoxide. Exposure routes exist for the intact compound and
+for each moiety, and nothing recorded which of the three is an entry.
+
+**Rule: the entry sits on the toxic moiety unless the composite has a mechanism of its own.**
+
+| Situation | Represent as | Examples |
+|---|---|---|
+| The composite's toxicity is its moieties' toxicity, differing only in how much of each is absorbed | An entry per **moiety**; the composite is an `environmental:` record on each, linked with `influences_mechanisms` | lead azide (lead + azide), most inorganic salts |
+| A metabolite or breakdown product carries the toxicity | An entry for the **parent substance**, with the toxic species as a pathophysiology node | methanol (formate), diethylene glycol (diglycolic acid) |
+| The composite produces a syndrome neither moiety produces | An entry for the **composite** | toxic oil syndrome (aniline-adulterated rapeseed oil) |
+| A class of agents sharing one mechanism | An entry at the **class** level, or a `GROUPING` | nerve agent poisoning, organophosphate poisoning |
+| A chemical category with no single mechanism | An `OUT_OF_SCOPE` stub, or — where the composite has no MONDO term — a note in this register | *azide*, *heavy metal poisoning* as a class |
+
+**Why the moiety is the default.** Mechanism and treatment both follow it. Chelation
+treats the lead; hemodynamic support and the candidate azide antidotes treat the azide;
+nothing treats the intact compound. This is §3e's reasoning applied to chemistry — the
+level the field diagnoses and treats as a unit — and the literature sits at the same
+level. A PubMed search on 2026-11-25 for `"lead azide"[tiab]` paired with toxicity,
+poisoning, exposure, occupational and health terms returned 16 records: 14 are
+materials-chemistry papers on replacing the compound, one is an NTP sodium azide rodent
+study (PMID:12637970), and one is a 1986 blast-physics paper. No clinical case, cohort or
+occupational-health study describes poisoning by the intact compound. The substitution
+programme is itself driven by the lead content, which is the moiety-level reading of the
+hazard.
+
+**What the composite contributes is usually ADME, not mechanism.** Speciation, solubility,
+particle size and route decide how much of each moiety is absorbed and how fast. That is a
+property of an exposure, so it belongs in an `environmental:` record with `exposure_term`
+bound and `influences_mechanisms` naming the node the exposure initiates — not in a new
+entry, and not in a new slot. This rule needs no schema change.
+
+**Duplication across the moiety entries is expected, not a defect.** Two entries each
+carrying their own copy of a shared chain is what `conforms_to` is for, and conformance is
+explicitly not DRY. Where the moieties' chains converge — lead and azide both reach
+mitochondrial dysfunction and oxidative stress — the convergence is held once in a module
+that both entries conform to, so modelling the composite adds nothing the modules do not
+already carry.
+
+**The ontology constraint points the same way.** Lead azide has no MONDO term (an OLS
+search scoped to `mondo` on 2026-11-25 returned 0 hits for each of `azide`, `hydrazoic`,
+`sodium azide` and `azide poisoning`), no ChEBI term and no ECTO term (an OLS search
+scoped to `chebi,ecto` on 2026-12-16 returned 0 hits for each of `lead azide`,
+`lead(II) azide` and `lead diazide`, while the same search for `sodium azide` returned
+`CHEBI:278547` and `ECTO:9001253`); the only identifier found for it was `mesh:C037372`.
+Both moieties bind cleanly: `MONDO:0018019` lead poisoning with `ECTO:9000945` exposure to
+lead, and `CHEBI:278547` sodium azide with `ECTO:9001253` exposure to sodium azide, all
+four of which are in the committed `cache/` term files. Under §4 and *no term beats a bad one*, a
+composite entry would have nothing correct to anchor on. Where a composite does earn an
+entry and MONDO lacks the term, the `Aconitine_Poisoning` precedent governs: no
+`disease_term`, an ONTOLOGY GAP `notes` field recording the exact searches run, and an
+ICD-10-CM `broadMatch` where a billing-level container exists.
+
+**A composite with no MONDO term cannot be recorded as a stub.** `CurationStub.mondo_id`
+is required and patterned `^MONDO:[0-9]{7}$`, so the `OUT_OF_SCOPE` route that normally
+retires a concept and stops it being re-nominated is unavailable for precisely the
+composites this section rules out. Lead azide is therefore recorded here, in the register,
+rather than in `stubs/`.
+
+**Co-exposure is not a comorbidity.** One exposure delivering two toxicants is a single
+environmental record referenced from two entries, not a disease-disease association.
+`kb/comorbidities/` is for co-occurring diseases, and a composite source does not make the
+two moiety poisonings comorbid.
+
+**Test cases.** The rule was checked against the entries the KB already holds.
+`Toxic_Oil_Syndrome` keeps its entry: the syndrome is not aniline poisoning.
+`Methanol_Poisoning` and `Diethylene_Glycol_Poisoning` keep theirs: the toxic species is a
+metabolite with its own mechanism, which is the second row rather than the first.
+`Nerve_Agent_Poisoning` keeps its class-level entry. Lead azide fails every row but the
+first, and gets no entry.
+
+**Still open.**
+
+- Whether `stubs/` should admit a non-MONDO key so that a composite ruled out here can be
+  retired through the normal queue rather than only in this register.
+- Whether azide's second mechanism — oxidation to nitric oxide, causing the hypotension
+  that distinguishes azide from cyanide clinically — earns a module. No module currently
+  covers xenobiotic NO-mediated vasodilation, so `Sodium_Azide_Poisoning` is where that
+  chain sits, entry-local.
+- Whether a `GROUPING` should collect moiety entries that share a composite exposure
+  source. Nothing needs it yet; revisit if a second composite reaches the same shape.
+
 ## 4. Ontology constraints
 
 **Decision.** Term validation is restricted to an explicit, curated set of ontologies.
@@ -737,7 +844,7 @@ the table below mirrors it.
 | Anatomy | UBERON | `UBERON:` |
 | Chemicals / drugs | ChEBI | `CHEBI:` |
 | Genes | HGNC | `hgnc:` (canonical lowercase), `HGNC:` (legacy) |
-| Non-human genes, on model and dataset genes only (`animal_models[].genes`, `experimental_models[].genes`, `datasets[].genes`) | Alliance of Genome Resources MODs first; NCBI Gene for a species without one | `MGI:`, `RGD:`, `ZFIN:`, `Xenbase:`, `FB:`, `WB:`, `SGD:`; then `NCBIGene:` |
+| Non-human genes, on model and dataset genes only (`animal_models[].genes`, `experimental_models[].genes`, `datasets[].genes`) | Alliance of Genome Resources MODs and PomBase first; NCBI Gene for a species without one | `MGI:`, `RGD:`, `ZFIN:`, `Xenbase:`, `FB:`, `WB:`, `SGD:`, `PomBase:`; then `NCBIGene:` |
 | Inheritance / variant effects | Genotype Ontology | `GENO:` |
 | Physical variant classes / genomic sequence contexts | Sequence Ontology | `SO:` |
 | Treatments / clinical interventions | NCI Thesaurus | `NCIT:` |
@@ -786,6 +893,14 @@ of fake identifiers.
   prefix on a species that has a MOD. A gene-product (`UniProtKB:`) accession is not an
   accepted namespace for now; a follow-up issue tracks adding it. Orthology to the human
   gene is prose for now; a structured link is a planned follow-up.
+- **Fission yeast genes (2026-12-04)**: *Schizosaccharomyces pombe* genes take `PomBase:`
+  with the systematic ID (`PomBase:SPCC338.17c`, label `rad21`), ranked with the Alliance
+  MODs. PomBase is not an Alliance member, so the Alliance API has no record of its genes;
+  `check_gene_namespaces.py` resolves them against PomBase's own gene-name file instead.
+  The prefix and its expansion are Biolink's, and the Monarch KG files its *S. pombe* gene
+  nodes under it, so the rule above (the organism database's ID is the gene node) is
+  unchanged. Before this, a fission yeast gene could only be bound to `NCBIGene:`, which
+  put one model organism on the fallback namespace while every other one had its own.
 - **`preferred_term` vs `term.label`**: `term.label` must exactly match the canonical
   ontology label (OAK-verified); `preferred_term` may be more specific/clinical when the
   ontology term is too broad.
@@ -1274,12 +1389,124 @@ repository and synced into `signed_excerpts/<REF_ID>.yaml`.
   normalization) a verified entry in `signed_excerpts/<REF_ID>.yaml`. Any local edit or
   paraphrase of a signed excerpt fails the exact-match check and falls through to normal
   `references_cache/` substring matching, failing validation.
+- **Synced with `just sync-signed-excerpts`.** The recipe runs
+  `linkml-reference-validator excerpts sync` against a local claimstore clone
+  (`../claimstore` or `$CLAIMSTORE_DIR`), so only people with claimstore read access can
+  run it; CI only validates the committed copy. The `signed_excerpts_sync` section of
+  `conf/reference_validator_config.yaml` selects a bundle if an excerpt is tagged
+  `target_repo: dismech:...` or its reference is cited anywhere under `kb/`, copies it
+  byte-for-byte, and prunes bundles no longer selected. `--check` reports drift without
+  writing.
 - **Never hand-authored in `dismech`.** `signed_excerpts/*.yaml` files are synced from
   `claimstore` and are governed by the same no-hand-editing rule as `references_cache/*.md`.
   `tests/test_signed_excerpts.py` enforces provenance metadata (`reference_id`,
-  `source_md_sha256`, `source_pdf_sha256`, `source_char_count`), per-excerpt `sha256` and
+  `source_md_sha256`, `source_char_count`, and `source_pdf_sha256` for a bundle built from
+  a PDF; a bundle built from publisher XML has no PDF to hash), per-excerpt `sha256` and
   `char_count` integrity, and fair-use bounds on every committed bundle, and `signed_excerpts/`
   is excluded from the routine curation PR scope allowlist in `.github/workflows/main.yaml`.
+
+
+### 6e. Regulatory test guidelines are leads, not evidence (2026-11-16)
+
+**Decision.** An OECD Test Guideline, and any comparable regulatory consensus
+document, may not be cited in an evidence `reference:`. It is a lead, on the same
+footing as AOP-Wiki: it points at a claim, and the claim is then sourced from the
+primary literature. `OECDTG:` is deliberately absent from
+`ALLOWED_REFERENCE_PREFIXES` in `tests/test_data.py`, as `AOP:` always has been.
+
+**Why.** A Test Guideline describes what an assay measures in the **key-event**
+terms of an Adverse Outcome Pathway. TG 442D is titled for the AOP key event on
+keratinocyte activation, and its methods are defined as addressing KE2 of the skin
+sensitisation AOP. A key event is not a dismech pathograph node. The two are
+different objects at different granularity, written by different communities for
+different purposes, and nothing in this repository records the correspondence
+between any particular pair of them.
+
+So an evidence item on a `modeled_mechanisms` link citing a guideline asserts that
+correspondence silently, under a citation that does not make it. The guideline
+says the assay reads KE2; the entry says the model recapitulates a named node; the
+step between is the curator's, and a reader following the citation finds no trace
+of it. That is a provenance skip, and it falls on exactly the claim a guideline is
+least entitled to support.
+
+EnviroMech already treats this step as something that must be written down rather
+than assumed: a `KeyEventAggregation` record carries an explicit
+`aggregation_relation`, a rationale, and any level mismatch between the key event
+and the node it is mapped onto. A guideline citation in `evidence` is the same
+step taken without any of that.
+
+**What this does not say.** A guideline is still worth reading, caching and
+recording. `references_cache/OECDTG_442D.md` and the committed paragraph index stay,
+and `just fetch-reference OECDTG:442D` still works — they are how a curator reads
+the guideline, and how `data/oecd_tg/*-methods.json` extraction is audited. What
+changes is only that the cached text may not appear behind an evidence
+`reference:`.
+
+**Where guideline-only facts go.** Some facts have no primary source: a method's
+Validated Reference Method standing, a guideline's own judgement that a result is
+shown only indirectly, a construct description that differs from the originating
+paper's. Record these in the record's `notes:`, attributed to the guideline and
+marked as a lead. `notes:` is curator prose and carries no evidence claim, which is
+the correct strength for a fact whose only source is a consensus document.
+
+**Worked example.** `Contact_Dermatitis`, which carries the TG 442D methods. The
+branch adding the last two of them (#18286) first cited `OECDTG:442D` in eleven
+evidence items; under this decision all eleven were removed. Two re-sourced to
+something stronger than the guideline — the marker-gene-to-response mapping behind
+EpiSensA and Epi2SensA now cites `PMID:27965148`, which reports the P2X7-antagonist
+and Nrf2-siRNA knockdowns that established it rather than asserting it — and the
+rest moved to `notes:`.
+
+### 6f. Every pathograph downstream edge requires its own evidence, enforced as a ratchet (2026-12-16)
+
+**Decision.** A `pathophysiology[].downstream[]` entry (a `CausalEdge`) must carry
+at least one edge-level `evidence` item of its own — not just the parent
+node's description or node-level evidence. The rule applies going forward,
+enforced by `scripts/check_causal_edge_evidence.py` (`just
+check-causal-edge-evidence`), not by a schema cardinality constraint.
+
+**Why a rule was needed.** A corpus-wide scan (dismech#21833, item 319) found
+that 49.8% of 80,575 downstream edges cited nothing at all, across 3,246
+entries (1,084 of them with not one cited edge), and the share was *rising* in
+newer entries — 12% in 2025 H1 curation versus 54% in 2026 H2. A causal edge is
+a specific mechanistic claim ("A causes B"), distinct from the claim that node
+A or node B individually exists; leaving it uncited was becoming the default
+rather than the exception.
+
+**Why it is a ratchet and not a schema constraint.** LinkML can express "at
+least one" on a multivalued slot with `minimum_cardinality: 1`, scoped to
+`CausalEdge.evidence` alone with no effect on any other class reusing
+`evidence` by name (`GenomicRegion.between_genes`, with
+`minimum_cardinality: 2` / `maximum_cardinality: 2`, is the existing precedent
+for a cardinality override scoped to one class). That part of the mechanism is
+clean. What is not clean is that `linkml-validate` has no notion of a
+grandfathered record: a hard cardinality minimum applies uniformly to every
+record, old and new alike, so it would fail `just validate` on most existing
+disorder files (half of all edges) and `just qc`'s whole-KB schema pass on
+every PR regardless of what it touches — the exact failure mode CLAUDE.md's
+"Retired Enum Values" note warns about for a schema narrowing applied with no
+exemption path. Turning a 40,000-edge backlog into an instant, everywhere, hard
+failure is not a rollout; it would only teach curators to work around the
+gate.
+
+So the rule is enforced the same way `check-causal-targets` enforces bare-name
+target resolution: an ungated, whole-KB, offline ratchet. The pre-existing
+backlog is grandfathered in `tests/causal_edge_evidence_baseline.txt`
+(shrink-only, regenerated with `just update-causal-edge-evidence-baseline`,
+never hand-edited); a downstream edge not already recorded there — including
+every edge in a brand-new disorder file — fails the guard with no exemption.
+
+**What this does not change.** The usual evidence-item rules — exact-quote
+`snippet`, a real resolvable `reference`, `evidence_source` classifying the
+cited study — are unchanged and unrelated; this only adds that a
+`CausalEdge`'s `evidence` list may not be empty. It does not ask for bulk
+backfilling of the legacy backlog: shrinking the baseline is ordinary curation
+(adding a missing edge citation while wiring or reviewing an entry, as the
+phenotype-wiring and series-curation work already in flight routinely does),
+not a dedicated project. It also does not touch the Jev evidence-claim-mismatch
+classifier, which is a separate quality layer assessing whether cited evidence
+actually supports its claim — this decision is only about whether an edge
+cites anything at all.
 
 
 ## 7. Curation process & governance
@@ -1749,6 +1976,7 @@ This section details decisions we have **not yet made or formalized**.
 | Noncoding region–disease representation | **Qualitative representation added (§15, PR #11943).** Regional `Genetic` records can name affected enhancers and intervals without substituting a host gene. Stable region identifiers and dedicated region nodes in external knowledge graphs remain separate follow-ups. | [#4394](https://github.com/monarch-initiative/dismech/issues/4394) |
 | Structural `knowledge_gaps:` schema slot | Deferred; knowledge gaps currently modeled via `discussions` (`kind: KNOWLEDGE_GAP`) | schema follow-up |
 | Measurement context on `ExperimentalReadout` (spatial position, sampling rate, named comparator) | **Open; narrower than first recorded.** `model_scale` and `divergences` now cover the *scale* and *shortfall* axes on `ModelMechanismLink`, and a NAM curation pass populated both across eight links. What they do not cover is positive metadata about how a measurement was made: an **internal spatial comparator** (organoid interior vs. edge in the same construct — `STRUCTURAL_IDEALIZATION` is the wrong shape, since the spatial structure is the model's strength), a **sampling rate** (20 ms light-sheet calcium imaging, currently in free-text `culture_system`; `TEMPORAL_SCOPE` types a mismatch, not a rate), and the **comparator arm** that `ModelReadoutDirectionEnum` is explicitly defined against but which no slot names — a readout reading `DECREASED` against epicardium-free tissue rather than untreated tissue is nearly meaningless without its prose. The comparator is the narrowest and most tractable piece and every readout in the KB inherits it. Weigh against sparse population of the slots that already exist. `assays` is populated on several hundred readouts but is **never ontology-bound**: every entry carries a bare `preferred_term` and not one carries a `term:`, because `OBI` is absent from `conf/oak_config.yaml` and has no `cache/enums/` membership cache, so a curator who tried could not validate it. Scale is near-universally `UNDETERMINED`. Both counts move with every curation pass and are deliberately not pinned in this register — read them from `just model-scale-audit` and from a `term:`-under-`assays:` scan of `kb/`. (An earlier revision of this row said `assays` was used on 0 of 289 readouts; the slot is used, it is the ontology binding that is at zero.) | [Spatially resolved in vitro models](../reports/spatially-resolved-in-vitro-models-2026-09-02.md) |
+| Cell-line identity on `ExperimentalModel` (Cellosaurus) | **Open; surfaced by brainstorm, no schema change proposed yet.** A model system or perturbation names a gene (`hgnc:`) and a cell *type* (`cell_types`, CL), but the specific **cell line** — K562 vs. an iPSC clone vs. SK-N-SH — has no bound slot, though it is identity-bearing: a CRISPRi screen in K562 is not the same experiment as one in an iPSC-derived cardiomyocyte, and the isogenic relationships NAM/MorPhiC work rests on are statements about *lines*, not types. Today it is free text only — `Neuroblastoma` records SH-SY5Y / SH-EP / SK-N-SH as `CVCL_0019` / `CVCL_0524` / `CVCL_0531` in a `notes` paragraph, and the [2026-10-15 maturity evaluation](../reports/dismech-maturity-evaluation-2026-10-15.md) lists "Cellosaurus disease cell lines" as "None yet". CL is a registry of cell *types*, not lines, so this is **not** reachable by widening an existing binding. Candidate: an optional `cell_line` descriptor on `ExperimentalModel` (and on a model/perturbation inside `proposed_experiments`) bound to Cellosaurus `CVCL_` accessions. Validation path undecided — Cellosaurus is absent from `conf/oak_config.yaml`, the same unbound-prefix state already recorded for OBI `assays` and RadLex imaging-findings; it ships as OBO and has its own API, so a routed adapter or an API-cached `cache/cellosaurus/terms.csv` would need adding. A compact derived signature rendered *from* the structured object (e.g. `CRISPRi(CVCL_0531, hgnc:7553)`) is a possible downstream dedup/index key, not a storage change. | [#22772](https://github.com/monarch-initiative/dismech/issues/22772) · [maturity eval](../reports/dismech-maturity-evaluation-2026-10-15.md) |
 | `would_support` / `would_refute` range | **ENACTED (#9224).** These two `Experiment` slots hold **entity references only** — the `[<file>:]<kind>#<name>` grammar shared with `attaches_to` — and name *what a result bears on*. A prose statement of *what would be observed* goes in the sibling `supporting_outcome` / `refuting_outcome` slots. The alternative (widen the reference slots to accept both forms and split on whitespace at render time) was rejected: the two are different **types**, not two spellings of one. "No enrichment of these lesions in tissue would indicate that the dominant clinical resistance mechanism lies outside the bypass lesions currently modeled at this node" is a conditional inference with no referent, and a slot whose meaning turns on whether its value contains a space cannot be exported. The ~51 prose values that motivated the issue have been migrated (zero remain across `kb/`), and the anchors now resolve: `render._build_semantic_ref_index` is driven by `entity_refs.SECTION_KEYS` (#9193), so **562 of 564** references in these slots render as live in-page links rather than dead chips — the 2 exceptions name `diagnosis` and `prevalence`, sections the disorder page renders no card for, which is a page-coverage gap rather than a modeling one. Gated by `check_entity_ref_foreign_keys`, which now fails a prose value, an unknown `<kind>`, or a dangling anchor in these slots, with **no baseline** — the backlog is zero, so a finding is always newly introduced. **Not precluded:** if a structural `knowledge_gaps:` slot (#2617) later wants a `ModelMechanismLink`-shaped object carrying a target *plus* qualifying prose *plus* its own evidence, this decision is compatible with it — the prose lives in a named slot either way. | [#9224](https://github.com/monarch-initiative/dismech/issues/9224) · [#9193](https://github.com/monarch-initiative/dismech/issues/9193) |
 | Hypothesis-exploration report assessments and reconciliation | **ENACTED (assessment: PR #7017; reconciliation: 2026-08-29; data/analysis provenance: 2026-08-29).** A focused hypothesis report is a research lead, not disease-level curated evidence. One standalone LinkML-validated YAML sidecar is stored for each `<provider>-assessment-by-<assessor>` pair under `kb/hypotheses/<Disease>/<hypothesis_id>/assessments/`; optional Markdown/PDF files with the same stem are human-readable renderings. Each sidecar captures an overall qualitative verdict plus claim-level `RETAINED` / `QUALIFIED` / `REJECTED` / `NEEDS_VERIFICATION` dispositions, each optionally anchored to the raw report. It also inventories material `data_sources` and provider `analyses`: data access distinguishes accessed, negative-search, cited-only, and unverifiable sources; execution status distinguishes succeeded, partial, failed, skipped, and reported-only work; and claims link to the analyses to which the provider attributes them. Status and auditability determine whether execution actually supports the claim. `SUCCEEDED` is intentionally limited to artifact-backed, reproducible execution with recorded inputs, method, versioned software, code, environment, and outputs. Failed-tool and lower-fidelity fallback lineage is explicit, so prose or model knowledge cannot silently replace computation. Manifests, code, environment records, and small derived outputs are committed; large recoverable raw data, provider lakes, controlled data, and secrets remain external with stable identifiers and checksums. When comparison is useful, one authoritative `reconciliation.yaml` at the hypothesis root reconciles at least two separately assessed reports; it never replaces the source assessments (which may share an assessor, but must review each report on its own). Each provider input links both its report and selected assessment, and every reconciled claim records all providers' stances; every non-silent position also records source assessment claim IDs, a verbatim report quote, and claim lineage. Lineage distinguishes new-source discovery, new extraction from a seed-cited source, provider analysis, provider inference, seed-derived repetition, and prior-provider-derived repetition. A provider-reported but unauditable analysis remains visible as `REPORTED_ONLY`, but is not verified execution or independent computational support. Inherited claims, shared code, shared derived results, and shared upstream outputs are not independent convergence; use of the same public accession requires comparison of cohort, method, parameters, and outputs before calling analyses independent. The reconciliation assigns its own evidence-based claim dispositions and overall verdict; provider majority and citation count do not determine truth. Validation enforces layout, source and artifact containment, metadata and foreign-key consistency, data/analysis/claim links, the execution-auditability matrix, fallback and claim lineage, all-provider claim coverage, and report-quote anchoring. Literature identifiers and provider-derived datasets in either artifact remain review context, not disease-YAML evidence; promotion still requires normal reference-cache, dataset, and evidence validation. This hypothesis-local artifact is distinct from the broad disorder-level `research/<Disease>-research-synthesis.yaml`. | `src/dismech/schema/hypothesis_assessment.yaml`; `src/dismech/schema/hypothesis_reconciliation.yaml`; `docs/hypothesis-report-assessments.md` |
 | Hypothesis-based phenotype algorithms | **ENACTED (2026-07-12, `@cmungall`-approved).** `definition_type: PHENOTYPE_ALGORITHM` previously assumed established/validated grounding. `Definition` now carries an orthogonal `derivation_basis` (`ESTABLISHED_CRITERIA` / `MECHANISTIC_HYPOTHESIS` / `MODEL_SYSTEM_EXTRAPOLATION`); **reuses the existing `attaches_to` slot** to link the pathograph node(s)/edge(s) it is predicated on (so the hypothesis basis is *inferred* from those edges' `hypothesis_groups` → `mechanistic_hypotheses[].status`, not stored as a drift-prone duplicate ID); and a **structured `validation_status` object** (`AlgorithmValidationStatus`: `status` enum `PROPOSED` / `UNVALIDATED` / `VALIDATED_AGAINST_GOLD_STANDARD` + free-text `rationale` + optional `evidence`). Net effect: a mechanism-predicated EHR case-finding query (e.g. fever-triggered arrhythmia surfacing latent CACNA1C carriers) is not conflated with a consensus/OHDSI-validated phenotype. Gated by `check_hypothesis_based_definition_attaches_to_foreign_keys` (a `MECHANISTIC_HYPOTHESIS` definition must have resolving `attaches_to` refs). Worked examples spanning the spectrum: `Timothy_Syndrome` (`fever_exacerbated_cav1.2`; `MECHANISTIC_HYPOTHESIS`/`PROPOSED`, zebrafish), `Brugada_Syndrome` (fever-unmasking of the type-1 ECG; `ESTABLISHED_CRITERIA`/`UNVALIDATED`), `Long_QT_Syndrome` (QT-prolonging-*drug* unmasking of latent congenital LQTS; `ESTABLISHED_CRITERIA`/`UNVALIDATED` — a pharmacological rather than physiological trigger), and `Malignant_Hyperthermia_of_Anesthesia` (*anesthetic* trigger, skeletal-muscle RYR1/CACNA1S; `ESTABLISHED_CRITERIA`/`UNVALIDATED` — the first non-cardiac example, whose definition `attaches_to` the entry's existing trigger node). See [hypothesis-based-phenotype-algorithms.md](../hypothesis-based-phenotype-algorithms.md) and the candidate register in [reports/hypothesis-driven-ehr-case-finding](../reports/hypothesis-driven-ehr-case-finding-2026-07-12.md). **Remaining follow-ups:** advisory declared-vs-inferred consistency lint; renderer badge; KGX/BioLink export treatment (suppress or specially mark). | [#6245](https://github.com/monarch-initiative/dismech/issues/6245) |
@@ -2036,8 +2264,13 @@ changes or invalidates curated values), and (1) was settled:
   `src/dismech/schema/pathograph_node_class.yaml`; a test fails while the two disagree.
   Values are the classes under the nine cascade tiers and DISPOSITION, each carrying
   the class it sits under as `is_a`. ALSO CLASSES are excluded because a compensating
-  or targeted node is also a cellular or tissue effect, which a single-valued slot
-  cannot say; DEBUNDLE TARGETS and STILL UNPLACED are worklists.
+  node is also a cellular or tissue effect, which a single-valued slot cannot say;
+  DEBUNDLE TARGETS and STILL UNPLACED are worklists. Tree v1.1 (2026-12-08) moved
+  INTERVENTION POINT out of ALSO CLASSES and made it a value, restricted by its gloss
+  to nodes that assert no host pathology of their own (a pathogen process a drug acts
+  on, a requirement that gates therapy, resistance). Those nodes had no tier to take,
+  which left every antimicrobial drug-target module unclassifiable; a drug target that
+  is itself a pathological effect still takes its tier class.
 - **It does not supersede `biological_scale`.** The two answer different questions
   (what kind of claim, and at what scale its substrate sits), and scale cannot be
   migrated into class mechanically: MOLECULAR alone covers four tiers. A report-only
@@ -2563,3 +2796,115 @@ syndrome of menopause, sibling to `MONDO:0001410`, and a class for genitourinary
 syndrome of menopause as a parent of `MONDO:0001410` and a sibling of the lower urinary
 tract classes. And whether the free-text status strings above should move to a bound
 vocabulary (§12).
+
+## 20. Computable phenotypes live on the disorder, and their codes are transcribed, not bound (2026-11-22)
+
+**Decision.** A computable phenotype (an EHR case-finding algorithm from PheKB, the HDR
+UK Phenotype Library, OHDSI or a paper) is a `definitions[]` entry on the disorder it
+identifies, with `definition_type: PHENOTYPE_ALGORITHM`. It is not a separate knowledge
+base. Its codes go in `CriteriaItem.code_lists` as `CodeList` objects, its counts and
+time windows go in `minimum_occurrences` / `minimum_interval_days`, and the way its
+criteria sets combine goes in `Definition.criteria_set_logic`. The library record it was
+transcribed from is cited as a structured-source reference (`HDRUK:`, `PHEKB:`) through
+`source_reference`. See [`docs/computable-phenotypes.md`](../computable-phenotypes.md).
+
+**Why the codes are not ontology bindings.** The codes come from ICD-9-CM, WHO ICD-10,
+SNOMED CT, Read v2/CTV3 and OPCS-4, and none of these is in the §4 ontology set. SNOMED
+CT in particular stays "never bound", for the reasons §13 gives. A code in a `CodeList`
+does not say what a dismech node or phenotype *is*. It records a code that a cited
+algorithm uses, together with the label that algorithm gives it, in the same way that a
+snippet records a sentence. So `codes` is an unbound `Term` list, and
+`just check-codelists` checks it against the cited record instead of against a
+vocabulary. That check confirms the code was copied from the source; it does not show
+that the vocabulary still contains the code. For ICD-10-CM codes, the label is also
+compared with the committed term cache.
+
+**Licensing.** HDR UK records are CC BY-SA 4.0 for non-commercial use, or they carry
+their own notice in the definition text (OpenSAFELY codelists drawn from NHS Digital
+refsets are under the Open Government Licence). The cached records keep that text.
+PheKB states no licence, so its cache transcribes only the phenotype page and PDF
+algorithm documents, not journal articles.
+
+**Still open.** Whether SNOMED CT identifiers drawn from UK refsets can be
+redistributed this way at the scale of a bulk import. The pilot entries carry 109
+SNOMED codes. Also open: a vocabulary check for the code systems that have no adapter.
+WHO ICD-10 and SNOMED builds exist outside `conf/oak_config.yaml`.
+
+## 21. Proposed ontology edits have a separate registry (2026-11-25)
+
+An upstream mapping correction can be supported before an issue is filed.
+Disease mappings and `tracked_issues` express current bindings and ticket
+pointers; neither identifies a proposed external edit with its old and new
+values. Curation history records sessions rather than a request lifecycle.
+
+Store one independently reviewable edit in `ontology_changes/<id>.yaml`,
+using a standalone LinkML schema adapted from ai-gene-review's
+`ProposedOntologyChange`. This keeps proposals out of the asserted biological
+knowledge graph and avoids adding slots to every disease. `affected_records`
+provides links to diseases, groupings and analyses; queries supply the reverse
+links without duplicating status. Origin, outbound-request status and local
+adoption are separate axes. Source snapshots identify what was verified and
+when. Curator confidence is qualitative and never derived from solver scores.
+
+Mapping changes identify both endpoints and their source representation. For
+MONDO the requested edit may replace an xref qualifier; a Boomer subclass
+hypothesis representing that mapping is not the literal ontology patch.
+The first population is the anterior segment dysgenesis ICD-11 qualifier
+correction. The registry supports validation, JSON queries and a reviewable
+Markdown export; KGCL execution and automatic ticket filing are not implemented.
+See the [registry guide](../../ontology_changes/README.md).
+
+Coordinated mapping changes are recorded in `ontology_changes/change_sets/`,
+with a `changes` list referencing all atomic edit IDs. Membership is stored once;
+reverse links are derived. Each change-set YAML materializes the complete
+`before` and `after` lists of mapping assertions, with IDs and labels, so a GitHub reader
+can understand the move in one file. The atomic proposals remain authoritative:
+a deterministic refresh command populates the view and validation rejects any
+disagreement, including labels. A curated justification explains the complete move.
+The review view also materializes analysis/source links, affected paths and the
+individual member statuses with verification dates. These are checked projections
+of the atomic records, not independently maintained status or evidence. The
+justification is preserved by refresh and reviewed against the linked sources;
+it is not inferred from solver scores. Legacy context-free sets remain valid,
+while a populated context must be complete and match the members.
+`MAPPING_RESTRUCTURE` supports N-to-M mapping deltas using removals, creations
+and predicate changes. `MAPPING_MOVE` is a constrained special case with one
+removal and one creation, preserving target and qualifier while changing subject.
+The views include withdrawn/introduced assertions rather than unchanged context;
+empty sides are valid. Duplicate assertions and remove/add cancellation are
+rejected because the set describes one transition, not a sequential edit script.
+All atomic lifecycles remain authoritative, so partial upstream application is
+visible without an aggregate status. These sets group edits for review; they do
+not promise transactional execution or imply concept merges/splits. Those require
+explicit operations that this registry does not yet model. The legacy pairwise
+shape remains readable; refresh migrates it to the general representation.
+
+## 22. A treatment that failed or did harm is a typed link with its own predicate (2026-11-24)
+
+**Decision.** `TreatmentEffectEnum` has two negative values, `NO_EFFECT` and
+`EXACERBATES`. The pathograph draws them as `no_effect_on` and `worsens`; every
+other value, and an absent one, still draws `targets`. Both need evidence on the
+link, and `supports` is graded against the link as typed, so a paper reporting
+that a drug failed is `SUPPORT` for a `NO_EFFECT` link.
+
+**Why.** `graph.py` drew every `target_mechanisms` link as `targets`, so an entry
+that curated a drug because it does not work rendered the opposite claim
+([#10151](https://github.com/monarch-initiative/dismech/issues/10151)). Entries
+reached for `MODULATES` with the denial in prose, or `ACTIVATES` with the harm in
+prose ([#10004](https://github.com/monarch-initiative/dismech/issues/10004)).
+Environmental and model links already carried their direction in the predicate.
+
+**Rejected.**
+
+- *Infer the sign from `REFUTE` grades.* 23 links carry both `SUPPORT` and
+  `REFUTE` evidence, and a refuting trial does not settle which way the link
+  should read.
+- *Reuse `exacerbates`.* It is in `qc_plugins.CAUSAL_PREDICATES`, so a drug would
+  count as the mechanism that explains a phenotype.
+- *A `CONTRAINDICATED` value.* A contraindication is a claim about the treatment
+  record, not about one link, and stays open on #10151.
+
+**Not settled here.** Existing links were not migrated in bulk. Prose that denies
+its link ([#10048](https://github.com/monarch-initiative/dismech/issues/10048))
+is reported by `just list-treatment-effects` and repaired entry by entry. KGX
+does not export `target_mechanisms`, so no Biolink predicate was chosen.

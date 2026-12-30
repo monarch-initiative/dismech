@@ -192,76 +192,72 @@ def test_at_risk_detection_does_not_fire_on_a_longer_pmid(tmp_path: Path) -> Non
     assert [h[2] for h in hits] == ["PMID:11344308"]
 
 
-# --- end-to-end over the real repository ----------------------------------
+# --- end-to-end over controlled source fixtures ---------------------------
 
 
-@pytest.fixture(scope="module")
-def real_audit():
-    return audit_mod.audit(_REPO_ROOT)
-
-
-def test_audit_resolves_every_orpha_snippet(real_audit) -> None:
-    """No ORPHA-sourced prevalence snippet should be unresolvable.
-
-    An ``UNMATCHED`` snippet means the quoted text is nowhere in the cache it
-    cites, which the fast snippet check would also flag; ``AMBIGUOUS`` means a
-    recitation cannot be attributed to one row. Both want a human, so this test
-    guards the audit's own coverage rather than the KB's correctness.
-    """
-    assert real_audit.needs_review == []
-    assert real_audit.missing_cache_files == []
-
-
-def test_audit_finds_the_known_bad_tokens(real_audit) -> None:
-    """The tokens #7518 was filed about are still present and still flagged."""
-    by_token = {f.token: f.classification for f in real_audit.findings}
-    assert by_token.get("PMID:2012") == audit_mod.YEAR_SUSPECT
-    assert by_token.get("PMID:0870684507") == audit_mod.ISBN_SUSPECT
-    assert by_token.get("ORPHANET_16928994[PMID") == audit_mod.STRANDED_PMID
-
-
-def test_no_flagged_token_is_ever_cached_as_a_reference(real_audit) -> None:
-    """A year or ISBN must never have been fetched as if it were a paper."""
-    for finding in real_audit.findings:
-        if finding.classification in audit_mod.NON_PUBLICATION:
-            assert not finding.cached_locally, finding
-
-
-def test_report_is_deterministic(real_audit) -> None:
-    """The committed report must regenerate byte-identically."""
-    first = audit_mod.render_markdown(real_audit)
-    second = audit_mod.render_markdown(audit_mod.audit(_REPO_ROOT))
-    assert first == second
-
-
-def test_committed_report_is_current(real_audit) -> None:
-    """Advisory only: a stale report can under-report, never hide a defect (#8434).
-
-    The report's input is the live KB -- 157 `kb/disorders/*.yaml` files and all
-    344 `references_cache/ORPHA_*.md` files -- so any curation PR that edits an
-    ORPHA-sourced prevalence record, or adds an ORPHA cache file, makes it stale.
-
-    Asserting currency here would land that bill on the wrong author. This test
-    carries no `kb_data` marker, so it runs under `just test-python-code`, which
-    `.github/workflows/main.yaml` gates on a path filter covering `src/**`,
-    `tests/**/*.py`, `pyproject.toml`, `uv.lock`, `justfile` and
-    `project.justfile` -- no `kb/**` and no `references_cache/**`. The curation
-    PR that invalidates the report therefore never runs this test and merges
-    green; the red build arrives on the next unrelated `src/` or `tests/` PR.
-
-    The repo has already been burned by exactly this pattern and removed it in
-    #8434 -- see `tests/test_title_snippets.py` for the postmortem, where #8334
-    and #8346 each correctly fixed a snippet, neither regenerated the baseline,
-    and a dependency bump paid for it.
-
-    So this skips rather than fails. `test_report_is_deterministic` above is the
-    real guard on the generator and is pure, with no KB coupling.
-    """
-    report = _REPO_ROOT / "research" / "orphanet_prevalence_source_audit.md"
-    assert report.exists(), "run `just orphanet-prevalence-source-audit`"
-    if report.read_text(encoding="utf-8") != audit_mod.render_markdown(real_audit):
-        pytest.skip(
-            "research/orphanet_prevalence_source_audit.md is stale -- the KB moved "
-            "under it. Harmless; regenerate with "
-            "`just orphanet-prevalence-source-audit`."
+@pytest.mark.parametrize(
+    "expected",
+    [
+        pytest.param(
+            [
+                ("PMID:2012", audit_mod.YEAR_SUSPECT),
+                ("PMID:0870684507", audit_mod.ISBN_SUSPECT),
+                ("ORPHANET_16928994[PMID", audit_mod.STRANDED_PMID),
+            ],
+            id="historical",
+        ),
+        pytest.param(
+            [("PMID:16928994", audit_mod.PMID_CANDIDATE)],
+            id="cleaned",
+        ),
+    ],
+)
+def test_audit_classifies_fixture_sources(
+    tmp_path: Path, expected: list[tuple[str, str]]
+) -> None:
+    """Recognize historical tokens without requiring current KB defects."""
+    # Historical token provenance is recorded in test_classify_token above.
+    # PR #19920 normalized the stranded token to PMID:16928994. These table
+    # rows and records are synthetic scaffolding, not disease assertions.
+    kb_dir = tmp_path / "kb" / "disorders"
+    kb_dir.mkdir(parents=True)
+    cache_dir = tmp_path / "references_cache"
+    cache_dir.mkdir()
+    cache_lines = [
+        "# ORPHA:1 Synthetic audit fixture",
+        "",
+        "## Epidemiology",
+        "",
+        "| Class | Region | Type | Source |",
+        "|---|---|---|---|",
+    ]
+    kb_lines = ["name: Example", "prevalence:"]
+    for index, (token, _) in enumerate(expected):
+        row = f"Unknown | Fixture region {index} | Point prevalence | {token}"
+        cache_lines.append(f"| {row} |")
+        kb_lines.extend(
+            [
+                f"- population: Fixture region {index}",
+                "  evidence:",
+                "  - reference: ORPHA:1",
+                f'    snippet: "{row}"',
+            ]
         )
+    (kb_dir / "Example.yaml").write_text("\n".join(kb_lines) + "\n", encoding="utf-8")
+    (cache_dir / "ORPHA_1.md").write_text("\n".join(cache_lines) + "\n", encoding="utf-8")
+
+    result = audit_mod.audit(tmp_path)
+
+    assert sorted(
+        (finding.token, finding.classification, finding.match_status)
+        for finding in result.findings
+    ) == sorted((token, classification, "MATCHED") for token, classification in expected)
+    assert result.orpha_evidence_items == len(expected)
+    assert result.records_with_orpha_evidence == len(expected)
+    assert result.unresolved_snippets == []
+    assert result.needs_review == []
+    assert result.missing_cache_files == []
+    # The committed report must regenerate byte-identically from the same tree.
+    assert audit_mod.render_markdown(result) == audit_mod.render_markdown(
+        audit_mod.audit(tmp_path)
+    )
