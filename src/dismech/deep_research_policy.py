@@ -78,3 +78,55 @@ def explicitly_requests_biomni(arguments: Sequence[str]) -> bool:
 def requests_biomni_research(arguments: Sequence[str]) -> bool:
     """Return whether a deep-research CLI execution explicitly requests Biomni."""
     return "research" in arguments and explicitly_requests_biomni(arguments)
+
+
+# OpenScientist jobs routinely run 60-90 minutes. deep-research-client waits
+# 3600 s by default and then *cancels* the job, so a run that would have
+# finished is lost at the one-hour mark. 7200 s is the largest value the
+# client's OpenScientistParams.timeout accepts.
+OPENSCIENTIST_JOB_TIMEOUT_SECONDS = 7200
+
+
+def _primary_provider(arguments: Sequence[str]) -> str | None:
+    """Return the value of ``--provider``, in either spelling, if present."""
+    for index, argument in enumerate(arguments):
+        if argument == "--provider":
+            return arguments[index + 1] if index + 1 < len(arguments) else None
+        flag, separator, value = argument.partition("=")
+        if separator and flag == "--provider":
+            return value
+    return None
+
+
+def _sets_job_timeout(arguments: Sequence[str]) -> bool:
+    """Return whether the caller already chose a job-wait limit."""
+    for index, argument in enumerate(arguments):
+        if argument == "--timeout" or argument.startswith("--timeout="):
+            return True
+        if argument.startswith("--param=timeout="):
+            return True
+        if (
+            argument == "--param"
+            and index + 1 < len(arguments)
+            and arguments[index + 1].startswith("timeout=")
+        ):
+            return True
+    return False
+
+
+def with_openscientist_job_timeout(arguments: Sequence[str]) -> list[str]:
+    """Give an OpenScientist research run the two-hour wait unless one is set.
+
+    Applies only to ``research`` with ``--provider openscientist``; an explicit
+    ``--timeout`` or ``--param timeout=`` from the caller is left alone.
+    """
+    result = list(arguments)
+    provider = _primary_provider(result)
+    if (
+        "research" in result
+        and provider is not None
+        and provider.casefold() == "openscientist"
+        and not _sets_job_timeout(result)
+    ):
+        result += ["--param", f"timeout={OPENSCIENTIST_JOB_TIMEOUT_SECONDS}"]
+    return result

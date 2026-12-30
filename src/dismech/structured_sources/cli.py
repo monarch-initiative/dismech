@@ -8,6 +8,8 @@ Exposes operations to refresh bulk data and (re)build cache files.
     uv run python -m dismech.structured_sources.cli rebuild clingen --id CGGV:assertion_...
     uv run python -m dismech.structured_sources.cli rebuild clingen-dosage --id HGNC:25662
     uv run python -m dismech.structured_sources.cli rebuild civic --id CIVIC_EID:260
+    uv run python -m dismech.structured_sources.cli rebuild impc --id IMPC:MGI:1353510
+    uv run python -m dismech.structured_sources.cli rebuild gwas-catalog --id GCST:GCST90476178
 
 ``data/``, ``references_cache/`` and ``kb/disorders/`` default to the checkout
 containing the working directory, or to ``$DISMECH_ROOT`` when that is set
@@ -36,13 +38,18 @@ from dismech.structured_sources.clingen_yaml_audit import (
     format_summary,
     format_tsv,
 )
+from dismech.structured_sources.gwas_catalog import GWASCatalogSource
 from dismech.structured_sources.hdruk import HDRUKSource
 from dismech.structured_sources.icees import ICEESSource
 from dismech.structured_sources.ictrp import ICTRPSource
+from dismech.structured_sources.impc import IMPCSource
 from dismech.structured_sources.mygeneset import MyGenesetSource
 from dismech.structured_sources.oecd_tg import OECDTestGuidelineSource
 from dismech.structured_sources.ontology_edges import OntologyEdgeSource
-from dismech.structured_sources.orphanet import OrphanetSource
+from dismech.structured_sources.orphanet import (
+    OrphanetSource,
+    UnrecognisedBulkDataError,
+)
 from dismech.structured_sources.phekb import PheKBSource
 from dismech.structured_sources.strchive import StrchiveSource
 
@@ -92,6 +99,8 @@ _MANIFEST_DIRS: dict[str, str] = {
     "icees": "icees-kg",
     "icees-kg": "icees-kg",
     "icees_kg": "icees-kg",
+    "impc": "impc",
+    "mousephenotype": "impc",
     "strchive": "strchive",
     "str": "strchive",
     "strchive-loci": "strchive",
@@ -157,10 +166,19 @@ def _get_source(name: str) -> StructuredSource:
         if manifest.exists():
             StrchiveSource.load_manifest(manifest)
         return StrchiveSource(data_dir / "strchive")
+    if name in {"impc", "mousephenotype"}:
+        manifest = data_dir / "impc" / "MANIFEST.yaml"
+        if manifest.exists():
+            IMPCSource.load_manifest(manifest)
+        return IMPCSource(data_dir / "impc")
     if name in {"ictrp", "who-ictrp", "chictr"}:
         # No bulk file: ICTRP records are fetched per identifier on demand, so
         # the cache directory *is* the index of what this source knows about.
         return ICTRPSource(data_dir / "ictrp", cache_dir=_cache_dir())
+    if name in {"gwas-catalog", "gwas_catalog", "gwascatalog", "gcst"}:
+        # No bulk file: studies are fetched per GCST accession from the REST
+        # API, so the cache directory is the index of what is known.
+        return GWASCatalogSource(data_dir / "gwas-catalog", cache_dir=_cache_dir())
     if name in {"hdruk", "hdr-uk", "hdruk-phenotypes"}:
         # No bulk file: phenotypes are fetched per identifier from the API.
         return HDRUKSource(data_dir / "hdruk", cache_dir=_cache_dir())
@@ -308,8 +326,9 @@ def rebuild_cmd(
         written, skipped, targets = _rebuild(
             src, id_, source, cache_dir, progress_every
         )
-    except MissingBulkDataError as exc:
-        # The message names the refresh command; a traceback buries it (#13941).
+    except (MissingBulkDataError, UnrecognisedBulkDataError) as exc:
+        # The message names the refresh command (#13941), or the product file
+        # whose layout was not recognised (#22121); a traceback buries either.
         typer.echo(str(exc), err=True)
         raise typer.Exit(code=1) from exc
     typer.echo(f"wrote {written} cache files")
@@ -335,7 +354,7 @@ def list_cmd(
     src = _get_source(source)
     try:
         ids = list(src.identifiers())
-    except MissingBulkDataError as exc:
+    except (MissingBulkDataError, UnrecognisedBulkDataError) as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(code=1) from exc
     typer.echo(f"{len(ids)} identifiers in {source}")
