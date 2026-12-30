@@ -189,7 +189,19 @@ def build_merge(repo: GitRepo, head: str, base: str) -> MergePlan:
         if head_entry in (ancestor_entry, base_entry):
             continue
         raise UnsafeMerge(f"protected cache changed: {path}")
-    merged = repo.git("merge-tree", "--write-tree", "-z", head, base, check=False)
+    # Looking for renames would download every file main added since the PR
+    # branched, up to 3 minutes for one PR. Without it, a file one side renamed
+    # and the other edited is a modify/delete conflict, which is refused below.
+    merged = repo.git(
+        "-c",
+        "merge.renames=false",
+        "merge-tree",
+        "--write-tree",
+        "-z",
+        head,
+        base,
+        check=False,
+    )
     if merged.returncode == 0:
         raise UnsafeMerge("no conflicts to repair")
     if merged.returncode != 1:
@@ -400,6 +412,38 @@ def repair_one(
     return f"REPAIRED {', '.join(plan.paths)}; pushed {commit[:12]}, fresh CI/review follows"
 
 
+def conflicting_prs(repo: str) -> tuple[list[dict], int]:
+    """Return the eligible conflicting PRs, oldest first, and how many are UNKNOWN.
+
+    Just after a merge to main nearly every PR is listed as UNKNOWN. The first
+    listing makes GitHub start computing, so the answers come from a second one.
+    Two listings take under a minute; reading each PR took about a second apiece.
+    """
+    for _ in range(2):
+        prs = list_open_prs(
+            repo,
+            "main",
+            FIELDS,
+            gh=lambda command: run_gh(command, env=process_env()),
+        )
+    eligible = [pr for pr in prs if agent_candidate_decision(pr).eligible]
+    conflicting = [pr for pr in eligible if pr.get("mergeable") == "CONFLICTING"]
+    conflicting.sort(key=lambda pr: (pr.get("updatedAt", ""), pr["number"]))
+    return conflicting, sum(pr.get("mergeable") == "UNKNOWN" for pr in eligible)
+
+
+def changes_no_cache(local: GitRepo, head: str) -> bool:
+    """Whether the PR changed no supported cache, so no conflict is repairable.
+
+    Uses only local commits and trees. False when Git cannot tell.
+    """
+    diff = local.git(
+        "diff", "--name-only", "--no-renames", "-z", f"HEAD...{head}", check=False
+    )
+    paths = diff.stdout.decode("utf-8").split("\0")
+    return diff.returncode == 0 and not any(map(is_supported_cache_path, paths))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--repo", required=True)
@@ -423,29 +467,16 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if not args.dry_run and not os.environ.get("GH_CACHE_REPAIR_TOKEN"):
         parser.error("execution requires GH_CACHE_REPAIR_TOKEN")
-    prs = (
-        [{"number": args.specific_pr}]
-        if args.specific_pr
-        else list_open_prs(
-            args.repo,
-            "main",
-            FIELDS,
-            gh=lambda command: run_gh(command, env=process_env()),
-        )
-    )
-    if not args.specific_pr:
-        prs = sorted(
-            (
-                pr
-                for pr in prs
-                if agent_candidate_decision(pr).eligible
-                and pr.get("mergeable") in {"CONFLICTING", "UNKNOWN"}
-            ),
-            key=lambda pr: (pr.get("updatedAt", ""), pr["number"]),
-        )
+    lines, repaired, errors = [], 0, 0
+    if args.specific_pr:
+        prs = [{"number": args.specific_pr}]
+    else:
+        prs, unanswered = conflicting_prs(args.repo)
+        if unanswered:
+            lines.append(f"{unanswered} PRs: {UNRESOLVED_MERGEABILITY}")
+            print(lines[-1], flush=True)
     local = GitRepo(Path.cwd())
-    conflicting = [pr for pr in prs if pr.get("mergeable") == "CONFLICTING"]
-    if conflicting:
+    if not args.specific_pr and prs:
         # One request for all of them is much cheaper than one each. It is only
         # a shortcut: if it fails or is slow, repair_one still fetches exactly
         # what it needs.
@@ -456,13 +487,12 @@ def main(argv: list[str] | None = None) -> int:
                 "--no-write-fetch-head",
                 "--filter=blob:none",
                 "origin",
-                *(pr["headRefOid"] for pr in conflicting),
+                *(pr["headRefOid"] for pr in prs),
                 check=False,
             )
         except subprocess.TimeoutExpired:
             print("Bulk fetch timed out; fetching each PR separately.")
     budget = WaitBudget(args.max_wait_seconds)
-    lines, repaired, errors = [], 0, 0
     for pr in prs:
         if repaired >= args.max_repairs:
             lines.append(
@@ -471,6 +501,8 @@ def main(argv: list[str] | None = None) -> int:
             break
         number = pr["number"]
         try:
+            if not args.specific_pr and changes_no_cache(local, pr["headRefOid"]):
+                raise UnsafeMerge("PR changes no supported cache file")
             result = repair_one(
                 local, args.repo, number, dry_run=args.dry_run, budget=budget
             )
@@ -482,7 +514,7 @@ def main(argv: list[str] | None = None) -> int:
             result = f"ERROR: {type(exc).__name__}; no repair confirmed"
             errors += 1
         line = f"PR #{number}: {result}"
-        print(line)
+        print(line, flush=True)
         lines.append(line)
     summary = (
         "Generated cache conflict repair\n\n"

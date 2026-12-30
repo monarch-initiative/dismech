@@ -617,6 +617,12 @@ lifecycle, and head-repository guards as the agent regardless of author:
 reported on the PR are unfinished. It never marks ready, approves, or merges a
 PR into main.
 
+A sweep examines only PRs GitHub reports as conflicting. It lists the open PRs
+twice, because the first listing after a merge to `main` mostly answers
+`UNKNOWN`; PRs still `UNKNOWN` are counted in the run summary and wait for the
+next sweep. A PR that changed no supported cache file cannot have a repairable
+conflict, so it is deferred from the local commit data without an API call.
+
 Agent tending waits for this run's cache job. Cache sweeps serialize with
 `cancel-in-progress: false`, so an earlier sweep can add queueing time before
 this run's own repair job, whose execution is limited to 20 minutes. A delayed
