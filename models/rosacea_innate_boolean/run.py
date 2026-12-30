@@ -218,10 +218,11 @@ def scan_interventions(model: BooleanModel) -> dict:
     scan_inputs = model.spec["scenarios"][scan_key]["active_inputs"]
     baseline = model.run(scan_inputs)
     baseline_active = model.active_outputs(baseline["state"])
-    combos: list[tuple[str, ...]] = [()]
-    combos += [(name,) for name in model.interventions]
-    combos += list(itertools.combinations(model.interventions, 2))
-    combos.append(tuple(model.interventions))
+    combos = [
+        combo
+        for size in range(len(model.interventions) + 1)
+        for combo in itertools.combinations(model.interventions, size)
+    ]
 
     scan = {}
     for combo in combos:
