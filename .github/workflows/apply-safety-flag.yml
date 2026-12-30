@@ -1,0 +1,52 @@
+name: Apply safety flag
+
+# Hands a PR to a human after Claude's safeguards stopped an agent working on it.
+# Called by each workflow that runs Claude on a PR. It is a separate job so the
+# App token never reaches a runner the agent, or a PR's own code, has used.
+on:
+  workflow_call:
+    inputs:
+      pr_number:
+        required: true
+        type: string
+      category:
+        required: false
+        default: ""
+        type: string
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: apply-safety-flag-${{ inputs.pr_number }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout trusted default branch
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: scripts/safety_flag.py
+          sparse-checkout-cone-mode: false
+      - name: Generate scoped token
+        id: token
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1
+        with:
+          app-id: ${{ secrets.AI4C_AGENT_APP_ID }}
+          private-key: ${{ secrets.AI4C_AGENT_PRIVATE_KEY }}
+          # contents: write is what the merge-queue mutations need.
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+      - name: Label, assign, dequeue and comment
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          CATEGORY: ${{ inputs.category }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: >-
+          python3 scripts/safety_flag.py apply --repo "$GITHUB_REPOSITORY"
+          --pr "$PR_NUMBER" --category "$CATEGORY" --run-url "$RUN_URL"
