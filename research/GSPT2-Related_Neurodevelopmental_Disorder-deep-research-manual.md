@@ -136,7 +136,7 @@ and neither full text was read here. All of both routes is cell-line work.
 A `Gspt2` p.Y420C knock-in, the residue orthologous to human p.Y416C, shows
 cognitive deficits in memory-related behavioural tests, reduced dendritic
 complexity in hippocampal neurons and decreased GSPT2 protein in the brain
-(PMID:43111884). This is the only in vivo evidence in the literature and it is
+(PMID:43111884). This is the only in vivo evidence in the papers reviewed here and it is
 consistent with either proposed route.
 
 The cached abstract gives no zygosity, sex, age, cohort size or test name, and
