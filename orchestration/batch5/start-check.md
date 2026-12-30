@@ -18,6 +18,6 @@ Rules that hold whatever else you read (the brief repeats them):
 - Do not file or prepare anything for MONDO or any other upstream ontology.
 - Push only this branch. Do not create other branches, and do not merge, rebase or force-push.
 - Do not edit other existing entries, groupings, modules or stubs.
-- Do not fetch, rebuild, add or cite any new Orphanet (ORPHA) reference file.
+- Never rebuild or change an Orphanet (ORPHA) reference file that is already on main; a new one is built only as the brief's Orphanet rule says.
 - Name no model in anything you write to the repository or to GitHub, apart from attribution lines your own harness requires.
 - When you finish, or if you stop early for any reason, send exactly one report to ORCHESTRATOR with the send_message tool, as the brief's last section describes.

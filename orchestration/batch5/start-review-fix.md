@@ -19,7 +19,7 @@ Rules that hold whatever else you read (the brief repeats them):
 - Post exactly one comment on the pull request, after the push, as the brief describes. Correct the pull-request description only where the brief says to. Nothing else on GitHub.
 - Do not run any deep-research recipe, and never edit or write a research report or its sidecar.
 - Do not edit other existing entries, groupings, modules or stubs.
-- Do not fetch, rebuild, add or cite any new Orphanet (ORPHA) reference file.
+- Never rebuild or change an Orphanet (ORPHA) reference file that is already on main; a new one is built only as the brief's Orphanet rule says.
 - Do not file or prepare anything for MONDO or any other upstream ontology.
 - Name no model and mention nobody with an @ sign in anything you write to the repository or to GitHub, apart from attribution lines your own harness requires.
 - When you finish, or if you stop early for any reason, send exactly one report to ORCHESTRATOR with the send_message tool, as the brief's last section describes.
