@@ -230,7 +230,9 @@ def build_merge(repo: GitRepo, head: str, base: str) -> MergePlan:
                 .strip()
             )
             repo.git("update-index", "--cacheinfo", f"100644,{oid},{path}", env=env)
-        tree = repo.git("write-tree", env=env).stdout.decode().strip()
+        # Without --missing-ok, git would download every file in the tree, which
+        # takes minutes in the job's clone without file contents.
+        tree = repo.git("write-tree", "--missing-ok", env=env).stdout.decode().strip()
     before, after = repo.tree(initial_tree), repo.tree(tree)
     for path in set(before) | set(after):
         if path not in replacements and before.get(path) != after.get(path):
@@ -444,18 +446,21 @@ def main(argv: list[str] | None = None) -> int:
     local = GitRepo(Path.cwd())
     conflicting = [pr for pr in prs if pr.get("mergeable") == "CONFLICTING"]
     if conflicting:
-        # One request for all of them is much cheaper than one each. A head that
-        # has gone since the listing only fails this shortcut: repair_one still
-        # fetches exactly what it needs.
-        local.git(
-            "fetch",
-            "--no-tags",
-            "--no-write-fetch-head",
-            "--filter=blob:none",
-            "origin",
-            *(pr["headRefOid"] for pr in conflicting),
-            check=False,
-        )
+        # One request for all of them is much cheaper than one each. It is only
+        # a shortcut: if it fails or is slow, repair_one still fetches exactly
+        # what it needs.
+        try:
+            local.git(
+                "fetch",
+                "--no-tags",
+                "--no-write-fetch-head",
+                "--filter=blob:none",
+                "origin",
+                *(pr["headRefOid"] for pr in conflicting),
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            print("Bulk fetch timed out; fetching each PR separately.")
     budget = WaitBudget(args.max_wait_seconds)
     lines, repaired, errors = [], 0, 0
     for pr in prs:

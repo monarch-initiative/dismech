@@ -435,6 +435,19 @@ def test_cache_discovery_excludes_fork_and_unknown_heads(monkeypatch):
     assert ["GH_CACHE_REPAIR_TOKEN" in env for env in environments] == [False]
 
 
+def test_slow_bulk_fetch_does_not_stop_the_sweep(monkeypatch, capsys):
+    """The bulk fetch is a shortcut; each repair fetches what it needs anyway."""
+
+    def times_out(*args, **_):
+        raise subprocess.TimeoutExpired("git", 180)
+
+    monkeypatch.setattr(repair, "list_open_prs", lambda *_, **__: [eligible("a" * 40)])
+    monkeypatch.setattr(repair.GitRepo, "git", times_out)
+    monkeypatch.setattr(repair, "repair_one", lambda *_, **__: "WOULD REPAIR")
+    assert repair.main(["--repo", "owner/repo", "--dry-run"]) == 0
+    assert "WOULD REPAIR" in capsys.readouterr().out
+
+
 def test_sweep_without_conflicts_fetches_nothing(monkeypatch):
     """`git fetch origin` with no commit named would download every branch."""
     monkeypatch.setattr(repair, "list_open_prs", lambda *_, **__: [])
