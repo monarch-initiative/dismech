@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from generated_cache_merge import UnsafeMerge, is_supported_cache_path, merge_cache_csv
+from open_prs import list_open_prs, run_gh
 from pr_shepherd_policy import agent_candidate_decision
 
 OID = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?\Z")
@@ -247,15 +248,7 @@ def build_merge(repo: GitRepo, head: str, base: str) -> MergePlan:
 
 
 def gh(*args: str) -> object:
-    result = subprocess.run(
-        ["gh", *args],
-        check=True,
-        capture_output=True,
-        text=True,
-        env=process_env(),
-        timeout=60,
-    )
-    return json.loads(result.stdout)
+    return json.loads(run_gh(list(args), env=process_env(), timeout=60))
 
 
 def current_pr(repo: str, number: int) -> dict:
@@ -435,19 +428,11 @@ def main(argv: list[str] | None = None) -> int:
     prs = (
         [{"number": args.specific_pr}]
         if args.specific_pr
-        else gh(
-            "pr",
-            "list",
-            "--repo",
+        else list_open_prs(
             args.repo,
-            "--state",
-            "open",
-            "--base",
             "main",
-            "--limit",
-            "1000",
-            "--json",
             FIELDS,
+            gh=lambda command: run_gh(command, env=process_env()),
         )
     )
     if not args.specific_pr:

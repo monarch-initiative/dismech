@@ -50,7 +50,7 @@ Two things about "approved" that are load-bearing here:
   approving review's commit equals ``headRefOid``.
 
 Eligibility is evaluated in two stages. The list stage applies the criteria
-that a bulk ``gh pr list`` can answer; the final stage re-applies all of them
+that a bulk listing can answer; the final stage re-applies all of them
 to a freshly fetched per-PR view immediately before merging, so a PR whose
 state changed mid-run is not merged on stale data. The split is not just an
 optimization; two independent forces require it:
@@ -61,9 +61,8 @@ optimization; two independent forces require it:
 2. Asking for ``mergeStateStatus`` across hundreds of PRs in one query makes
    GitHub's GraphQL API intermittently return **HTTP 502** — measured on this
    repo at ~200 open PRs. It is therefore in ``VIEW_FIELDS`` only. Keep it out
-   of ``LIST_FIELDS``: the list stage never reads it (``evaluate`` returns
-   before the merge-state check when ``final=False``), so its only effect
-   there is to make the one unguarded call in the script flaky.
+   of ``OPEN_PRS_QUERY``: the list stage never reads it (``evaluate`` returns
+   before the merge-state check when ``final=False``).
 
 The list stage therefore defers the mergeability, merge-state, and status-check
 criteria rather than rejecting on them. Immediately before merging, the
@@ -100,16 +99,37 @@ from datetime import UTC, datetime, timedelta
 
 from safety_flag import SAFETY_LABEL, has_safety_label
 
-# Fields fetched for the initial scan; a superset is re-fetched per candidate.
-# `mergeStateStatus` is deliberately NOT here — see the module docstring.
-LIST_FIELDS = (
-    "number,title,isDraft,createdAt,assignees,labels,reviewDecision,mergeable,"
-    "baseRefName"
-)
+# GitHub computes reviewDecision and mergeable per PR, so the time one request
+# takes grows with its page size, and GitHub ends a request that runs too long.
+# `gh pr list` always asks for 100 PRs per request (#23909); 25 takes about a
+# third of the time. `mergeStateStatus` is deliberately NOT here -- see the
+# module docstring.
+LIST_PAGE_SIZE = 25
+OPEN_PRS_QUERY = """
+query($owner: String!, $name: String!, $base: String!, $pageSize: Int!,
+      $endCursor: String) {
+  repository(owner: $owner, name: $name) {
+    pullRequests(states: OPEN, baseRefName: $base, first: $pageSize,
+                 after: $endCursor,
+                 orderBy: {field: CREATED_AT, direction: DESC}) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        number title isDraft createdAt reviewDecision mergeable baseRefName
+        assignees(first: 100) { nodes { login } }
+        labels(first: 100) { nodes { name } }
+      }
+    }
+  }
+}
+"""
+
 # headRefOid pins the reviewed head for the merge request. `baseRefOid` is
 # intentionally absent: GitHub's field is the PR's associated base-ref OID, not
 # proof that the head contains it, and exact-base ancestry is not a policy gate.
-VIEW_FIELDS = LIST_FIELDS + ",state,statusCheckRollup,headRefOid,mergeStateStatus"
+VIEW_FIELDS = (
+    "number,title,isDraft,createdAt,assignees,labels,reviewDecision,mergeable,"
+    "baseRefName,state,statusCheckRollup,headRefOid,mergeStateStatus"
+)
 
 # Check conclusions that do not count as a failure. SKIPPED/NEUTRAL are how
 # conditional workflow jobs report "not applicable to this PR".
@@ -300,7 +320,7 @@ def evaluate(
     against a single-PR view, can decide those, and only that pass gates a
     merge.
     """
-    # `state` is absent from LIST_FIELDS (the list call already filters to open
+    # `state` is absent from OPEN_PRS_QUERY (the list call already filters to open
     # PRs) but present in VIEW_FIELDS, so in the final stage a missing value
     # means the response was not what we think it was — fail closed.
     state = (pr.get("state") or "").upper()
@@ -366,14 +386,21 @@ def evaluate(
 
 
 def _gh(args: list[str], *, token: str | None = None) -> str:
-    """Run ``gh`` without exposing the dedicated writer to discovery calls."""
+    """Run ``gh`` without exposing the dedicated writer to discovery calls.
+
+    A failure prints gh's own stderr before raising, because the exception's
+    message names only the command and the exit code.
+    """
     env = os.environ.copy()
     env.pop("GH_MERGE_TOKEN", None)
     if token is not None:
         env["GH_TOKEN"] = token
     result = subprocess.run(
-        ["gh", *args], check=True, capture_output=True, text=True, env=env
+        ["gh", *args], check=False, capture_output=True, text=True, env=env
     )
+    if result.returncode:
+        print(result.stderr, file=sys.stderr)
+    result.check_returncode()
     return result.stdout
 
 
@@ -431,24 +458,38 @@ def is_pr_gone_merge_failure(stderr: str) -> bool:
     )
 
 
-def list_open_prs(repo: str, limit: int, base_branch: str) -> list[dict]:
-    out = _gh(
-        [
-            "pr",
-            "list",
-            "--repo",
-            repo,
-            "--state",
-            "open",
-            "--base",
-            base_branch,
-            "--limit",
-            str(limit),
-            "--json",
-            LIST_FIELDS,
-        ]
+def list_open_prs(repo: str, base_branch: str) -> list[dict]:
+    """List every open PR on the base branch, in ``gh pr view --json`` shape."""
+    owner, _, name = repo.partition("/")
+    pages = json.loads(
+        _gh(
+            [
+                "api",
+                "graphql",
+                "--paginate",
+                "--slurp",
+                "-f",
+                f"owner={owner}",
+                "-f",
+                f"name={name}",
+                "-f",
+                f"base={base_branch}",
+                "-F",
+                f"pageSize={LIST_PAGE_SIZE}",
+                "-f",
+                f"query={OPEN_PRS_QUERY}",
+            ]
+        )
     )
-    return json.loads(out)
+    return [
+        {
+            **pr,
+            "assignees": pr["assignees"]["nodes"],
+            "labels": pr["labels"]["nodes"],
+        }
+        for page in pages
+        for pr in page["data"]["repository"]["pullRequests"]["nodes"]
+    ]
 
 
 def view_pr(
@@ -691,20 +732,32 @@ def ejection_memory(
         "{nodes{... on RemovedFromMergeQueueEvent{createdAt reason}}}}}}"
     )
     try:
-        payload = _gh([
-            "api", "graphql",
-            "-f", f"owner={owner}", "-f", f"name={name}",
-            "-F", f"number={number}", "-f", f"query={query}",
-        ])
+        payload = _gh(
+            [
+                "api",
+                "graphql",
+                "-f",
+                f"owner={owner}",
+                "-f",
+                f"name={name}",
+                "-F",
+                f"number={number}",
+                "-f",
+                f"query={query}",
+            ]
+        )
         data = json.loads(payload)
     except subprocess.CalledProcessError as exc:
         # Fail open: a lookup failure must not hold back a ready PR.
-        print(f"WARN  #{number}: could not read ejection history: "
-              f"{_gh_error(exc)}", file=sys.stderr)
+        print(
+            f"WARN  #{number}: could not read ejection history: {_gh_error(exc)}",
+            file=sys.stderr,
+        )
         return EjectionMemory(False)
     except (OSError, ValueError) as exc:
-        print(f"WARN  #{number}: could not read ejection history: {exc}",
-              file=sys.stderr)
+        print(
+            f"WARN  #{number}: could not read ejection history: {exc}", file=sys.stderr
+        )
         return EjectionMemory(False)
     if not isinstance(data, dict):
         return EjectionMemory(False)
@@ -719,17 +772,21 @@ def ejection_memory(
     if not head_written:
         # Without the head's write time a strike cannot be attributed to the
         # current content, so fail open rather than hold on a guess.
-        print(f"WARN  #{number}: no head commit date; not applying an "
-              "ejection hold", file=sys.stderr)
+        print(
+            f"WARN  #{number}: no head commit date; not applying an ejection hold",
+            file=sys.stderr,
+        )
         return EjectionMemory(False)
     try:
         head_at = _parse_ts(head_written)
     except ValueError:
-        # An unparseable head date cannot attribute a strike to the current
+        # An unparsable head date cannot attribute a strike to the current
         # content, so fail open for the same reason an absent one does.
-        print(f"WARN  #{number}: unparseable head commit date "
-              f"{head_written!r}; not applying an ejection hold",
-              file=sys.stderr)
+        print(
+            f"WARN  #{number}: unparsable head commit date "
+            f"{head_written!r}; not applying an ejection hold",
+            file=sys.stderr,
+        )
         return EjectionMemory(False)
     nodes = ((pr.get("timelineItems") or {}).get("nodes")) or []
     strikes = 0
@@ -744,8 +801,11 @@ def ejection_memory(
         try:
             when_at = _parse_ts(when)
         except ValueError:
-            print(f"WARN  #{number}: skipping ejection event with "
-                  f"unparseable date {when!r}", file=sys.stderr)
+            print(
+                f"WARN  #{number}: skipping ejection event with "
+                f"unparsable date {when!r}",
+                file=sys.stderr,
+            )
             continue
         if when_at <= head_at:
             continue  # predates the current content; a push has since reset it
@@ -811,19 +871,28 @@ def notify_ejection_hold(
     marker = EJECTION_HOLD_MARKER.format(head=head)
     try:
         # Read with the discovery token; only the post below gets the writer.
-        bodies = _gh([
-            "api", f"repos/{repo}/issues/{number}/comments",
-            "--paginate", "--jq", ".[].body",
-        ])
+        bodies = _gh(
+            [
+                "api",
+                f"repos/{repo}/issues/{number}/comments",
+                "--paginate",
+                "--jq",
+                ".[].body",
+            ]
+        )
     except (subprocess.CalledProcessError, OSError) as exc:
         detail = (
-            _gh_error(exc) if isinstance(exc, subprocess.CalledProcessError)
+            _gh_error(exc)
+            if isinstance(exc, subprocess.CalledProcessError)
             else str(exc)
         )
         # Fail closed on the comment, not on the hold: posting blind could
         # repeat the notice every hour.
-        print(f"WARN  #{number}: could not read comments to check for an "
-              f"existing hold notice: {detail}", file=sys.stderr)
+        print(
+            f"WARN  #{number}: could not read comments to check for an "
+            f"existing hold notice: {detail}",
+            file=sys.stderr,
+        )
         return "not notified (could not read existing comments)"
     if marker in bodies:
         return "already notified"
@@ -845,11 +914,14 @@ def notify_ejection_hold(
         )
     except (subprocess.CalledProcessError, OSError) as exc:
         detail = (
-            _gh_error(exc) if isinstance(exc, subprocess.CalledProcessError)
+            _gh_error(exc)
+            if isinstance(exc, subprocess.CalledProcessError)
             else str(exc)
         )
-        print(f"WARN  #{number}: held, but posting the hold notice failed: "
-              f"{detail}", file=sys.stderr)
+        print(
+            f"WARN  #{number}: held, but posting the hold notice failed: {detail}",
+            file=sys.stderr,
+        )
         return "not notified (posting failed)"
     return "notified on the PR"
 
@@ -938,9 +1010,9 @@ def parse_cache_patch(path: str, patch: str) -> list[CacheChange]:
 
     def close(before: str | None) -> None:
         if removed or added:
-            changes.append(CacheChange(
-                path, after, before, tuple(removed), tuple(added)
-            ))
+            changes.append(
+                CacheChange(path, after, before, tuple(removed), tuple(added))
+            )
         removed.clear()
         added.clear()
 
@@ -1011,17 +1083,28 @@ def cache_rows_added(repo: str, number: int) -> RowClaim:
         '| [.filename, (.patch // "")] | @json'
     )
     try:
-        payload = _gh([
-            "api", f"repos/{repo}/pulls/{number}/files",
-            "--paginate", "--jq", jq,
-        ])
+        payload = _gh(
+            [
+                "api",
+                f"repos/{repo}/pulls/{number}/files",
+                "--paginate",
+                "--jq",
+                jq,
+            ]
+        )
     except subprocess.CalledProcessError as exc:
-        print(f"WARN  #{number}: could not read changed files for conflict "
-              f"batching: {_gh_error(exc)}", file=sys.stderr)
+        print(
+            f"WARN  #{number}: could not read changed files for conflict "
+            f"batching: {_gh_error(exc)}",
+            file=sys.stderr,
+        )
         return RowClaim(frozenset(), readable=False)
     except OSError as exc:
-        print(f"WARN  #{number}: could not read changed files for conflict "
-              f"batching: {exc}", file=sys.stderr)
+        print(
+            f"WARN  #{number}: could not read changed files for conflict "
+            f"batching: {exc}",
+            file=sys.stderr,
+        )
         return RowClaim(frozenset(), readable=False)
     changes: set[CacheChange] = set()
     for line in payload.splitlines():
@@ -1244,9 +1327,6 @@ def main(argv: list[str] | None = None) -> int:
         help="only merge PRs targeting this base branch (default: main)",
     )
     parser.add_argument(
-        "--limit", type=int, default=1000, help="max open PRs to scan (default: 1000)"
-    )
-    parser.add_argument(
         "--specific-pr",
         type=int,
         help="evaluate only this PR instead of scanning all open PRs",
@@ -1304,14 +1384,7 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 1
     else:
-        prs = list_open_prs(args.repo, args.limit, args.base_branch)
-    if args.specific_pr is None and len(prs) >= args.limit:
-        # Silent truncation would look identical to "nothing else was eligible".
-        print(
-            f"WARNING: hit the --limit of {args.limit} open PRs; older PRs were "
-            f"not scanned. Raise --limit.",
-            file=sys.stderr,
-        )
+        prs = list_open_prs(args.repo, args.base_branch)
 
     candidates: list[dict] = []
     skipped: list[dict] = []
@@ -1447,7 +1520,10 @@ def main(argv: list[str] | None = None) -> int:
                 reason += " [dry run: hold notice not posted]"
             else:
                 outcome = notify_ejection_hold(
-                    args.repo, number, memory, write_token,
+                    args.repo,
+                    number,
+                    memory,
+                    write_token,
                     base_branch=args.base_branch,
                 )
                 reason += f" [{outcome}]"

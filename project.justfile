@@ -164,6 +164,10 @@ validate-pre-edit file:
     # block only on real errors there, such as a wrong label on a cached CURIE.
     # Terms the cache cannot answer for are listed as "not checked"
     # (dismech#12658; see scripts/classify_offline_term_results.py).
+    #
+    # No outage retries here: the hook runs on every edit, and an outage only
+    # warns, so waiting for the service would slow each edit for nothing.
+    export DISMECH_TERM_OUTAGE_RETRIES=0
     term_rc=0
     {{term_validator}} validate-data {{file}} -s {{schema_path}} -t Disease --labels -c {{oak_config}} || term_rc=$?
     if [ "$term_rc" -eq 75 ]; then
@@ -502,6 +506,8 @@ validate-comorbidities-all:
     fi
     just fix-references-cache "${files[@]}"
     just check-enum-cache-offline
+    # One validator call per file: retrying each would multiply an outage's delay.
+    export DISMECH_TERM_OUTAGE_RETRIES=0
     failed_files=()
     echo "Validating all comorbidity files..."
     for f in "${files[@]}"; do
@@ -705,6 +711,8 @@ validate-groupings:
     fi
     just fix-references-cache "${files[@]}"
     just check-enum-cache-offline
+    # One validator call per file: retrying each would multiply an outage's delay.
+    export DISMECH_TERM_OUTAGE_RETRIES=0
     failed_files=()
     echo "Validating all disease grouping files..."
     for f in "${files[@]}"; do
