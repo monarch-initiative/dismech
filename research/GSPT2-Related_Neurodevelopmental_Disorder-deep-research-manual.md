@@ -57,7 +57,14 @@ lumped:
 1. **Hemizygous protein-altering variants in GSPT2**, in 13 males across two
    2026 cohorts (PMID:41420488, PMID:43111884). This is what the new entry
    curates.
-2. **Xp11.22 deletions of about 430 kb** that remove CENPVL1, CENPVL2, GSPT2
+2. **A whole-gene tandem duplication of GSPT2** in one XLID family (family
+   463 of PMID:20655035), which is where the gene's candidacy came from in
+   2010. It is a copy-number gain, the opposite dosage direction from the loss
+   of function the 2026 cohorts propose, and the authors say that whether it
+   alters expression at the relevant developmental stages remains to be
+   determined. The entry records it on the gene record rather than on the
+   loss-of-function variant node for that reason.
+3. **Xp11.22 deletions of about 430 kb** that remove CENPVL1, CENPVL2, GSPT2
    and MAGED1 together (PMID:28414775, PMID:31555424). These patients share
    intellectual disability and developmental delay but are also reported with
    hypotonia, joint hypermobility and relative macrocephaly, and the deleted
@@ -106,7 +113,8 @@ routes rather than choosing.
 - **Not shared:** reduced GSPT2 protein. Only the second cohort measures it,
   in variant-carrying cells and in the brain of its knock-in mouse. The first
   cohort's abstract reports structural modelling of its variants and
-  experiments in deficient and knockout cells, and no protein measurement, so
+  experiments in deficient and knockout cells, including proteomic profiling of
+  those cells' gene findings, but no GSPT2 protein level for its variants, so
   the step from the variants to a lower protein level rests on the second
   cohort alone.
 - **First cohort's route** (PMID:41420488): downregulated cell-cycle genes,
@@ -120,8 +128,8 @@ routes rather than choosing.
   associative, so the entry marks that step
   `INDIRECT_UNKNOWN_INTERMEDIATES`.
 
-Neither paper tests the other's route or cites its mechanism. All of both
-routes is cell-line work.
+Neither abstract reports a test of the other's route or cites its mechanism,
+and neither full text was read here. All of both routes is cell-line work.
 
 ## The animal model
 
