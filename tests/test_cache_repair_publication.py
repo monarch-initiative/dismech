@@ -48,24 +48,39 @@ def publication(tmp_path, monkeypatch):
     monkeypatch.setenv("GH_CACHE_REPAIR_TOKEN", "test-writer")
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
     monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
-    local, remote = tmp_path / "local", tmp_path / "remote.git"
-    local.mkdir()
-    git(local, "init", "-q", "-b", "main")
-    git(local, "config", "user.name", "Test")
-    git(local, "config", "user.email", "test@example.invalid")
-    git(local, "config", "commit.gpgSign", "false")
-    git(local, "config", "core.hooksPath", "/dev/null")
+    seed, remote = tmp_path / "seed", tmp_path / "remote.git"
+    seed.mkdir()
+    git(seed, "init", "-q", "-b", "main")
+    git(seed, "config", "user.name", "Test")
+    git(seed, "config", "user.email", "test@example.invalid")
+    git(seed, "config", "commit.gpgSign", "false")
+    git(seed, "config", "core.hooksPath", "/dev/null")
     for name in ("ancestor", "head", "base", "concurrent"):
-        (local / "example.txt").write_text(name)
-        git(local, "add", "example.txt")
-        git(local, "commit", "-qm", name)
-    concurrent = git(local, "rev-parse", "HEAD")
-    base = git(local, "rev-parse", "HEAD~1")
-    head = git(local, "rev-parse", "HEAD~2")
-    ancestor = git(local, "rev-parse", "HEAD~3")
-    git(local, "clone", "--bare", str(local), str(remote))
+        (seed / "example.txt").write_text(name)
+        git(seed, "add", "example.txt")
+        git(seed, "commit", "-qm", name)
+    concurrent = git(seed, "rev-parse", "HEAD")
+    base = git(seed, "rev-parse", "HEAD~1")
+    head = git(seed, "rev-parse", "HEAD~2")
+    ancestor = git(seed, "rev-parse", "HEAD~3")
+    git(seed, "clone", "--bare", str(seed), str(remote))
     git(remote, "update-ref", "refs/heads/repair-me", head)
-    tree = git(local, "rev-parse", f"{base}^{{tree}}")
+    git(remote, "config", "uploadpack.allowFilter", "true")
+    git(remote, "config", "uploadpack.allowAnySHA1InWant", "true")
+    # As in the job: history without file contents, which git fetches on demand.
+    local = tmp_path / "local"
+    git(
+        seed,
+        "clone",
+        "-q",
+        "--no-checkout",
+        "--single-branch",
+        "--filter=blob:none",
+        remote.as_uri(),
+        str(local),
+    )
+    assert "?" in git(local, "rev-list", "--objects", "--missing=print", "HEAD")
+    tree = git(seed, "rev-parse", f"{base}^{{tree}}")
     monkeypatch.setattr(
         repair,
         "build_merge",
@@ -199,6 +214,166 @@ def test_rechecks_mutation_guards_before_publishing(
     assert git(remote, "rev-parse", "refs/heads/repair-me") == head
 
 
+def test_unanswered_mergeability_defers_without_publishing(publication, monkeypatch):
+    """An UNKNOWN PR is left for a later sweep, not called merge-clean."""
+    repo, remote, head, *_ = publication
+    calls = 0
+
+    def never_answers(*_):
+        nonlocal calls
+        calls += 1
+        return eligible(head, mergeable="UNKNOWN")
+
+    monkeypatch.setattr(repair, "current_pr", never_answers)
+    monkeypatch.setattr(repair.time, "sleep", lambda _: None)
+    with pytest.raises(repair.UnsafeMerge) as raised:
+        repair.repair_one(repo, "owner/repo", 12, dry_run=False)
+    assert str(raised.value) == repair.UNRESOLVED_MERGEABILITY
+    assert calls == repair.MERGEABILITY_TRIES, "the wait must be bounded"
+    assert repo.pushes == 0
+    assert git(remote, "rev-parse", "refs/heads/repair-me") == head
+
+
+def test_unanswered_mergeability_is_not_reported_as_not_conflicting():
+    """The two states have different causes and must read differently.
+
+    Reporting UNKNOWN as "not currently conflicting" is what let one sweep
+    defer 145 candidates while appearing to have found nothing to do.
+    """
+    unanswered = eligible("a" * 40, mergeable="UNKNOWN")
+    with pytest.raises(repair.UnsafeMerge) as unknown:
+        repair.repair_guard(unanswered)
+    merge_clean = eligible("a" * 40, mergeable="MERGEABLE")
+    with pytest.raises(repair.UnsafeMerge) as clean:
+        repair.repair_guard(merge_clean)
+    assert str(unknown.value) == repair.UNRESOLVED_MERGEABILITY
+    assert str(clean.value) == "PR is not currently conflicting"
+    assert str(unknown.value) != str(clean.value)
+
+
+def test_mergeability_answered_on_a_later_try_is_still_repaired(
+    publication, monkeypatch
+):
+    """Polling exists to catch the answer that arrives a few seconds late."""
+    repo, _remote, head, *_ = publication
+    calls = 0
+
+    def answers_late(*_):
+        nonlocal calls
+        calls += 1
+        if calls < 3:
+            return eligible(head, mergeable="UNKNOWN")
+        return eligible(head)
+
+    monkeypatch.setattr(repair, "current_pr", answers_late)
+    monkeypatch.setattr(repair.time, "sleep", lambda _: None)
+    assert repair.repair_one(repo, "owner/repo", 12, dry_run=True).startswith(
+        "WOULD REPAIR"
+    )
+    assert calls == 3, "two unanswered reads, then the answer the guard accepts"
+
+
+def test_mergeability_lost_before_publication_defers_with_the_same_reason(
+    publication, monkeypatch
+):
+    """A push to main between the guard and the recheck resets mergeability."""
+    repo, remote, head, *_ = publication
+    calls = 0
+
+    def forgets(*_):
+        nonlocal calls
+        calls += 1
+        if calls > 1:
+            return eligible(head, mergeable="UNKNOWN")
+        return eligible(head)
+
+    monkeypatch.setattr(repair, "current_pr", forgets)
+    monkeypatch.setattr(repair.time, "sleep", lambda _: None)
+    with pytest.raises(repair.UnsafeMerge) as raised:
+        repair.repair_one(repo, "owner/repo", 12, dry_run=False)
+    assert str(raised.value) == repair.UNRESOLVED_MERGEABILITY
+    assert repo.pushes == 0
+    assert git(remote, "rev-parse", "refs/heads/repair-me") == head
+
+
+def test_the_whole_sweep_waits_less_than_the_job_timeout_allows(monkeypatch):
+    """The per-PR bound says nothing about a sweep over hundreds of candidates.
+
+    Waiting up to 30 seconds per PR rather than per sweep would overrun the
+    20-minute job timeout within 40 candidates.
+    """
+    slept, reads = [], []
+    monkeypatch.setattr(repair.time, "sleep", slept.append)
+    monkeypatch.setattr(
+        repair,
+        "list_open_prs",
+        lambda *_, **__: [
+            eligible("a" * 40, number=n, mergeable="UNKNOWN") for n in range(200)
+        ],
+    )
+
+    def current(_repo, n):
+        reads.append(n)
+        return eligible("a" * 40, number=n, mergeable="UNKNOWN")
+
+    monkeypatch.setattr(repair, "current_pr", current)
+    monkeypatch.setattr(
+        repair, "main_sha", lambda _: pytest.fail("no merge is planned")
+    )
+    assert repair.main(["--repo", "owner/repo", "--dry-run"]) == 0
+    assert sum(slept) <= repair.SWEEP_WAIT_BUDGET
+    assert repair.SWEEP_WAIT_BUDGET < 91, "must stay a small part of the job"
+    # Sleeping is not the only cost the allowance buys: a candidate that keeps
+    # the budget alive is read MERGEABILITY_TRIES times rather than once, and
+    # each read costs about a second against the same headroom.
+    assert len(reads) <= 200 + 2 * repair.MERGEABILITY_TRIES
+
+
+def test_a_spent_wait_allowance_still_examines_every_candidate(monkeypatch):
+    """Running out of allowance must defer, never stop the sweep early."""
+    seen = []
+    monkeypatch.setattr(repair.time, "sleep", lambda _: None)
+    monkeypatch.setattr(
+        repair,
+        "list_open_prs",
+        lambda *_, **__: [
+            eligible("a" * 40, number=n, mergeable="UNKNOWN") for n in range(25)
+        ],
+    )
+
+    def current(_repo, number):
+        seen.append(number)
+        return eligible("a" * 40, number=number, mergeable="UNKNOWN")
+
+    monkeypatch.setattr(repair, "current_pr", current)
+    assert (
+        repair.main(["--repo", "owner/repo", "--dry-run", "--max-wait-seconds", "0"])
+        == 0
+    )
+    assert sorted(set(seen)) == list(range(25))
+    assert len(seen) == 25, "with no allowance each candidate is read once and deferred"
+
+
+def test_waiting_is_never_spent_on_a_PR_refused_on_other_grounds(monkeypatch):
+    """A PR that is assigned or on a fork head should not cost 30 seconds."""
+    monkeypatch.setattr(repair.time, "sleep", lambda _: pytest.fail("waited anyway"))
+    for refusal in (
+        {"assignees": [{"login": "maintainer"}]},
+        {"isCrossRepository": True},
+    ):
+        pr = eligible("a" * 40, mergeable="UNKNOWN", **refusal)
+        monkeypatch.setattr(repair, "current_pr", lambda *_, pr=pr: pr)
+        with pytest.raises(repair.UnsafeMerge) as raised:
+            repair.settled_pr("owner/repo", 12, repair.WaitBudget(30))
+        assert str(raised.value) != repair.UNRESOLVED_MERGEABILITY
+
+
+def test_per_pr_wait_stays_within_its_own_try_limit():
+    """Five tries over about thirty seconds, bounded independently of the sweep."""
+    assert repair.MERGEABILITY_TRIES == len(repair.MERGEABILITY_BACKOFF) + 1
+    assert sum(repair.MERGEABILITY_BACKOFF) <= 30
+
+
 @pytest.mark.parametrize("author", ACTIVE_AUTHORS)
 def test_dry_run_never_needs_writer_or_publishes(publication, monkeypatch, author):
     repo, remote, head, *_ = publication
@@ -226,10 +401,17 @@ def test_cache_discovery_excludes_fork_and_unknown_heads(monkeypatch):
     del missing["isCrossRepository"]
     prs.append(missing)
 
-    def discover(*args):
-        assert args[:2] == ("pr", "list")
-        assert "isCrossRepository" in args[args.index("--json") + 1].split(",")
+    def discover(repo, base, fields, *, gh):
+        assert (repo, base) == ("owner/repo", "main")
+        assert "isCrossRepository" in fields.split(",")
+        gh(["api", "graphql"])
         return prs
+
+    environments = []
+    monkeypatch.setenv("GH_CACHE_REPAIR_TOKEN", "writer")
+    monkeypatch.setattr(
+        repair, "run_gh", lambda _args, *, env: environments.append(env)
+    )
 
     repaired = []
 
@@ -237,10 +419,42 @@ def test_cache_discovery_excludes_fork_and_unknown_heads(monkeypatch):
         repaired.append(number)
         return "WOULD REPAIR"
 
-    monkeypatch.setattr(repair, "gh", discover)
+    commands = []
+    monkeypatch.setattr(
+        repair.GitRepo, "git", lambda _self, *args, **_: commands.append(args)
+    )
+    monkeypatch.setattr(repair, "list_open_prs", discover)
     monkeypatch.setattr(repair, "repair_one", repair_one)
     assert repair.main(["--repo", "owner/repo", "--dry-run"]) == 0
+    # Eligible conflicting heads are fetched together, and nothing else is.
+    (fetch,) = commands
+    assert fetch[0] == "fetch" and "--filter=blob:none" in fetch
+    assert fetch[fetch.index("origin") + 1 :] == (same_repo["headRefOid"],)
     assert repaired == [same_repo["number"]]
+    # The listing runs without the write token.
+    assert ["GH_CACHE_REPAIR_TOKEN" in env for env in environments] == [False]
+
+
+def test_slow_bulk_fetch_does_not_stop_the_sweep(monkeypatch, capsys):
+    """The bulk fetch is a shortcut; each repair fetches what it needs anyway."""
+
+    def times_out(*args, **_):
+        raise subprocess.TimeoutExpired("git", 180)
+
+    monkeypatch.setattr(repair, "list_open_prs", lambda *_, **__: [eligible("a" * 40)])
+    monkeypatch.setattr(repair.GitRepo, "git", times_out)
+    monkeypatch.setattr(repair, "repair_one", lambda *_, **__: "WOULD REPAIR")
+    assert repair.main(["--repo", "owner/repo", "--dry-run"]) == 0
+    assert "WOULD REPAIR" in capsys.readouterr().out
+
+
+def test_sweep_without_conflicts_fetches_nothing(monkeypatch):
+    """`git fetch origin` with no commit named would download every branch."""
+    monkeypatch.setattr(repair, "list_open_prs", lambda *_, **__: [])
+    monkeypatch.setattr(
+        repair.GitRepo, "git", lambda *_, **__: pytest.fail("unneeded fetch")
+    )
+    assert repair.main(["--repo", "owner/repo", "--dry-run"]) == 0
 
 
 def test_discovery_env_strips_writer_and_git_overrides(monkeypatch):
@@ -256,7 +470,7 @@ def test_discovery_env_strips_writer_and_git_overrides(monkeypatch):
 
 def test_zero_limit_needs_no_token_or_network(monkeypatch):
     monkeypatch.delenv("GH_CACHE_REPAIR_TOKEN", raising=False)
-    monkeypatch.setattr(repair, "gh", lambda *_: pytest.fail("network call"))
+    monkeypatch.setattr(repair, "run_gh", lambda *_, **__: pytest.fail("network call"))
     assert repair.main(["--repo", "owner/repo", "--max-repairs", "0"]) == 0
 
 
@@ -290,6 +504,11 @@ def test_cache_job_runs_trusted_code_before_agent_and_without_project_install():
     checkout = steps["Checkout trusted default branch"]["with"]
     assert checkout["ref"] == "${{ github.event.repository.default_branch }}"
     assert checkout["persist-credentials"] is False
+    # Full history of every branch took 11-20 of the job's 20 minutes.
+    assert "fetch-depth" not in checkout
+    assert (
+        "--filter=blob:none" in steps["Fetch main history without file contents"]["run"]
+    )
     token = steps["Generate scoped cache repair token"]["with"]
     assert {k: v for k, v in token.items() if k.startswith("permission-")} == {
         "permission-contents": "write"

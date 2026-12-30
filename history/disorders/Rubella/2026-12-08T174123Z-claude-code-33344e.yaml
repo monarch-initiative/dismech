@@ -1,0 +1,131 @@
+history_version: 1
+target:
+  kind: disorder
+  slug: Rubella
+  path: kb/disorders/Rubella.yaml
+session:
+  id: 2026-12-08T174123Z-claude-code-33344e
+  timestamp: '2026-12-08T17:41:23Z'
+  actors:
+  - type: ai_agent
+    name: claude-code
+    model: claude-opus-5
+    agent_tool: claude-code
+links:
+  issues: []
+  prs:
+  - https://github.com/monarch-initiative/dismech/pull/20672
+  urls: []
+events:
+- type: REVIEW
+  outcome: changed
+  sections:
+  - has_subtypes
+  - discussions
+  - pathophysiology
+  summary: 'Review round 1: add CRS pointer subtype, rewrite both gaps'
+  details: |
+    Review round on PR #20672. The reviewer found that the first knowledge gap
+    rested on a false premise, and it did.
+
+    The gap as written asked whether congenital rubella syndrome should become a
+    subtype or an entry of its own. It already has one.
+    `kb/disorders/Congenital_Rubella_Syndrome.yaml` is bound to MONDO:0017361 and
+    is the fuller of the two records: it carries its own pathophysiology chain
+    through placental chorionic villus endothelial infection, fetal cytopathic
+    apoptosis during organogenesis, disseminated reticuloendothelial infection and
+    postnatal viral persistence with delayed autoimmune endocrinopathy, and it holds
+    every congenital phenotype this entry holds plus several it does not, including
+    pigmentary retinopathy, intrauterine growth restriction, neonatal jaundice and
+    delayed thyroid disease. Committing a discussion telling the next curator to
+    consider creating that entry would have sent them to build something that
+    exists. The premise was not checked before the gap was written, which is the
+    defect.
+
+    So the real situation is DOUBLE_MODELLED under the infectious-disease
+    granularity ladder, design decisions section 3e, and this round applies the
+    ladder's remedy rather than restating the question.
+
+    A has_subtypes row named CRS was added, display name Congenital rubella
+    syndrome, classification acquisition_route, carrying curated_in:
+    Congenital_Rubella_Syndrome. The axis is the route and timing of infection,
+    transplacental in utero against postnatal respiratory, which is what separates
+    the two entities: the congenital form is a fetal malformation syndrome and not
+    a phase of the acquired illness, its lesions are organogenetic, two of them
+    present years after birth, and its clinical, diagnostic and management pathways
+    share almost nothing with postnatal rubella. The row is a pointer, not a disease
+    record, and its description says so. Two evidence items, both reusing quotes
+    already verified on this entry: the Lancet seminar naming congenital rubella
+    syndrome as a distinct entity with its own manifestations, and the review
+    establishing the first-trimester gestational window that defines the subtype.
+
+    just check-granularity now reports POINTER 1 and DANGLING_POINTER 0 for this
+    entry, so the pointer resolves, and DOUBLE_MODELLED 0 both per-file and with
+    --scope all, where Rubella no longer appears among the 197 entries carrying that
+    class corpus-wide. That backlog is pre-existing and nothing to do with this
+    change.
+
+    No subtype_term is bound on the pointer row, and that is a recorded limitation
+    rather than an omission. Congenital_Rubella_Syndrome.yaml binds MONDO:0017361
+    as its own disease_term, so the CURIE and label were available from inside the
+    repository and not from memory. What could not be done is validate the binding:
+    the DiseaseOrSubtypeTerm enum closure is not materialized in cache/enums/, and
+    the ontology service needed to materialize it is unreachable from this
+    environment. Running linkml-term-validator validate-data with --offline reports
+    "Cannot validate 'MONDO:0017361' against dynamic enum 'DiseaseOrSubtypeTerm'
+    offline: enum closure not materialized in cache (materialize it online first
+    with --saturate-enum-caches or --cache-strategy greedy, then re-run offline)".
+    Binding a term that no gate in this environment can check, and that would need
+    an enum-cache row this environment cannot generate, is exactly the case the
+    repository's term rule covers, so the field is left absent and the failing
+    command and its message are recorded in the row's own description.
+    check-granularity reports UNBOUND_SUBTYPE 1 for that row, which is advisory and
+    is the correct state. Adding the binding needs one online term-validation run
+    with the resulting enum-cache row committed alongside it.
+
+    Both gaps were rewritten. The first is now
+    gap_rubella_congenital_arm_is_modelled_twice and asks the one question the
+    pointer does not settle: whether the nine congenital phenotype rows and the
+    transplacental node should now be deleted from this entry. Its rationale states
+    the case both ways rather than presuming the answer. Deleting them is the
+    ladder's default reading, since a pointer subtype is not a disease record and
+    the transplacental node is true only of the congenital cases, which is the test
+    the ladder applies. Against that, the rows are wired into this entry's
+    pathograph and carry verified evidence, an entry for an infection transmissible
+    in utero arguably should say so in its own mechanism section even when the fetal
+    disease is curated elsewhere, and the two entries would need reconciling rather
+    than one being truncated, since they cite overlapping sources and their
+    phenotype names differ. The proposed experiment asks for a row-by-row comparison
+    and for check-granularity --scope all before and after, since DOUBLE_MODELLED
+    and DUPLICATE_ANCHOR gate under --strict.
+
+    The second gap keeps its subject, the unrecorded latency of the delayed
+    manifestations, and now says that the question applies at least as much to
+    Congenital_Rubella_Syndrome.yaml, which carries the latency in a name rather
+    than a slot in three rows instead of two and which does model the mechanism,
+    postnatal rubella viral persistence with delayed autoimmune endocrinopathy, that
+    this entry does not. Whichever convention is chosen should be applied there; the
+    discussion is raised here because this is where the wiring pass met it.
+
+    Two review suggestions taken in the same push.
+
+    The patent ductus arteriosus edge said that disrupted organogenesis in the
+    developing outflow tract leaves the ductus patent. The ductus arteriosus derives
+    from the sixth pharyngeal arch artery, not the outflow tract, so the description
+    now says the developing great arteries and makes no claim about which structure.
+
+    The parallel-edge argument on that same edge said that the catheterisation
+    series found both lesions at different rates, 62% and 78%, so neither produces
+    the other. Differing co-occurrence rates do not show that. The placement is
+    still right, but for a different reason, and the description now gives that
+    reason: nothing cited supports a step from one lesion to the other, the series
+    reports both in the same cohort as two findings of one fetal insult, and the
+    parallel placement rests on the absence of a sourced series step rather than on
+    the numbers. The branch pulmonary artery stenosis edge, which referred back to
+    that argument, now names the same ground.
+
+    Validation after the round: linkml-validate passes, offline term validation
+    passes, 64/64 snippets verified against the cached references, all ten per-file
+    gates pass, and all nine whole-tree gates pass. No references_cache/ or cache/
+    change: both new evidence items reuse quotes already verified on this entry with
+    their existing evidence_source grading.

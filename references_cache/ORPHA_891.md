@@ -85,6 +85,7 @@ Familial exudative vitreoretinopathy (FEVR) is a rare hereditary vitreoretinal d
 | GARD:1613 | Exact |
 | ICD-10:H35.0 | Narrower |
 | ICD-11:LA13.3 | Narrower |
+| MONDO:19516 | Exact |
 | MeSH:D000080345 | Exact |
 | OMIM:133780 | Broader |
 | OMIM:305390 | Broader |
@@ -97,6 +98,6 @@ Familial exudative vitreoretinopathy (FEVR) is a rare hereditary vitreoretinal d
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=891)

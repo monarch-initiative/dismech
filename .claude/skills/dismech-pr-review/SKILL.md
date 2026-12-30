@@ -89,6 +89,9 @@ Always check the deep research markdown file. Occasionally agents will cheat and
 with metadata about the run, and after some rote repetition of the original prompt, should have dense narrative results, with citations.
 
 For NEW dismech entries, there MUST be at least one deep research entry in the PR. A dismech entry that lacks this will likely be highly incomplete.
+A `research/*-deep-research-toxindex.md` file does not count: ToxIndex is a
+document search that returns ranked passages and writes no report, so it can
+only sit beside a real deep-research report.
 
 ### Content-Completeness Checklist
 
@@ -149,6 +152,13 @@ Include the completed checklist (or a summary of it) in your review body.
 - As a rough heuristic: if the research artifact surfaces N major themes and the YAML covers fewer than half, the entry is likely under-consumed unless the PR description explains the scoping decision.
 
 ## Common things to suggest fixing
+
+0. Tests That Read Live Curated Data
+Request changes on a new or edited test whose outcome depends on what `kb/` or
+another curated tree currently says (a named entry's nodes, terms or flags, or a
+record count). It breaks on the next correct curation PR and then blocks the merge
+queue. Ask for an inline, `tmp_path` or `tests/fixtures/kb/` input instead. A sweep
+asserting a rule every file must satisfy is fine. See "Testing" in `CLAUDE.md`.
 
 1. Debundle Pathophysiology Entries
 Each pathophysiology entry must be a single atomic event, not a chain or pathway.
@@ -390,9 +400,10 @@ is **blocking** under the same threshold as the Content-Completeness Checklist.
 a title**, and the reviewer must use that title to judge whether the publication is
 actually relevant to the claim it is attached to.
 
-This is a review requirement, not a validator one, and it is deliberately stricter than
-the `recommended: true` flags on `EvidenceItem.reference_title` and
-`PublicationReference.title`. Two gaps make the human read necessary:
+`EvidenceItem.reference_title` is `required` in the schema, and
+`just check-reference-titles-present` gates its absence; `PublicationReference.title` is
+still only `recommended`, so check new disease-level publications by eye. Presence is not
+the point of this section, though. Two gaps make the human read necessary:
 
 - Nothing checks an `EvidenceItem.reference_title` against the real publication. A
   deliberately wrong `reference_title` passes `linkml-reference-validator` with "All
@@ -433,6 +444,17 @@ Record the outcome in the review body — e.g. "12 new evidence items, all title
 
 After completing the review, you MUST submit a formal GitHub review (not just a comment).
 Use `gh pr review` with one of the three events below.
+
+**Every review run ends in a submitted review, including a re-review.** Never
+decline because the PR "was already reviewed". In particular, do not read a
+review's `commit_id` as the commit it reviewed: GitHub reports it as the PR's
+*current* head, so after a rebase every earlier review appears to be a review
+of the new head (dismech#18298). To tell whether an earlier review covers the
+head, compare that review's `submitted_at` with the head commit's committer
+date — a review submitted before the commit existed cannot be a review of it —
+and read `gh pr diff` rather than commit ids. If nothing material changed,
+submit the same verdict again (re-approve, or re-request the outstanding
+changes); a run with no verdict leaves a red check that nothing can clear.
 
 ### APPROVE
 Submit `--approve` when **all** of the following hold:

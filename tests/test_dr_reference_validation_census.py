@@ -43,6 +43,13 @@ def _populate(research_dir: Path) -> None:
         "title: Baz\n",
         "# Baz\n\n## Reference Validation\n\n| Checked | 3 |\n",
     )
+    # deep-research-client >= 0.2.16: the validator stopped, and says so.
+    _write(
+        research_dir / "Quux-deep-research-falcon.md",
+        "title: Quux\nreference_validation:\n  status: failed\n"
+        "  error: 'Reference validation failed: timed out'\n  needs_review: true\n",
+        "# Quux\n",
+    )
     # Never validated, and no frontmatter at all.
     _write(research_dir / "Qux-deep-research-claude_code.md", None, "# Qux\n")
     # `just research-module` / `research-surrogacy` write into subdirectories;
@@ -70,6 +77,7 @@ def test_classification_and_sums(tmp_path: Path) -> None:
         "Bar-deep-research-openscientist-2026-07-30.md",
         "Baz-deep-research-falcon.md",
         "Qux-deep-research-claude_code.md",
+        "Quux-deep-research-falcon.md",
         "modules/fibrotic_response-deep-research-falcon.md",
     }
     module = by_name["modules/fibrotic_response-deep-research-falcon.md"]
@@ -86,9 +94,11 @@ def test_classification_and_sums(tmp_path: Path) -> None:
     assert bar.counters["unverifiable"] == 0
     assert by_name["Baz-deep-research-falcon.md"].status == census.STATUS_BODY_ONLY
     assert by_name["Qux-deep-research-claude_code.md"].status == census.STATUS_UNVALIDATED
+    assert by_name["Quux-deep-research-falcon.md"].status == census.STATUS_FAILED
 
     overall, by_provider = census.summarize(rows)
-    assert (overall.reports, overall.frontmatter, overall.body_only, overall.unvalidated) == (5, 3, 1, 1)
+    assert (overall.reports, overall.frontmatter, overall.body_only, overall.unvalidated) == (6, 3, 1, 1)
+    assert overall.failed == 1
     assert overall.needs_review == 1
     assert overall.coercion_failures == 2
     assert overall.counters["total_references"] == 17
@@ -98,7 +108,8 @@ def test_classification_and_sums(tmp_path: Path) -> None:
     assert overall.rate("quotes_unsupported", "quotes_checked") == 1 / 4
     assert overall.rate("off_topic", "nonexistent") is None
     assert set(by_provider) == {"falcon", "openscientist", "claude_code"}
-    assert by_provider["falcon"].reports == 3
+    assert by_provider["falcon"].reports == 4
+    assert by_provider["falcon"].failed == 1
     assert by_provider["falcon"].frontmatter == 2
     assert by_provider["falcon"].body_only == 1
 
@@ -110,6 +121,7 @@ def test_summary_output_mentions_each_bucket(tmp_path: Path) -> None:
     census.write_summary(out, overall, by_provider)
     text = out.getvalue()
     assert "validated (frontmatter block):  3" in text
+    assert "validation failed (no results): 1" in text
     assert "retro-fitted (body section only): 1" in text
     assert "unvalidated:                    1" in text
     assert "not found:          2  (11.8%)" in text
@@ -131,7 +143,8 @@ def test_tsv_json_and_needs_review_via_main(tmp_path: Path, capsys) -> None:
     assert census.main(["--research-dir", str(tmp_path), "--format", "tsv", "--validated-only"]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert lines[0].split("\t")[:4] == ["path", "disorder", "provider", "status"]
-    assert len(lines) == 5  # header + Foo + Bar + Baz + module (Qux dropped by --validated-only)
+    # header + Foo + Bar + Baz + Quux (a failure is a record) + module; Qux dropped
+    assert len(lines) == 6
 
     out_file = tmp_path / "census.json"
     assert census.main(["--research-dir", str(tmp_path), "--format", "json", "--out", str(out_file)]) == 0
@@ -140,13 +153,16 @@ def test_tsv_json_and_needs_review_via_main(tmp_path: Path, capsys) -> None:
     assert payload["totals"]["relevance_undecided"] == 2
     assert payload["totals"]["rates"]["not_found_rate"] == 2 / 17
     assert payload["by_provider"]["openscientist"]["counters"]["verified"] == 5
-    assert len(payload["reports"]) == 5
+    assert len(payload["reports"]) == 6
 
     assert census.main(["--research-dir", str(tmp_path), "--needs-review"]) == 0
     text = capsys.readouterr().out
     assert "1 report(s) flagged needs_review" in text
     assert "Foo-deep-research-falcon.md" in text
     assert "Bar-deep-research" not in text
+    # A failed validator is listed on its own, not among the flagged findings.
+    assert "1 report(s) whose reference validation failed" in text
+    assert "  Quux-deep-research-falcon.md\n" in text
     assert census.main(["--research-dir", str(tmp_path), "--all-providers"]) == 0
     assert "claude_code" in capsys.readouterr().out
 
@@ -223,35 +239,3 @@ def test_missing_key_is_reported_by_every_output(tmp_path: Path, capsys) -> None
     assert fields["needs_review"] == "False"
     assert fields["needs_review_missing"] == "True"
     assert fields["review_triggers"] == "quote_mismatch"
-
-
-#: Committed reports whose block meets a needs_review trigger but omits the key,
-#: as found in #11794. Upstream decides whether to write the key, so these are
-#: not hand-edited. Remove a line when its report is regenerated with the key.
-KNOWN_MISSING_NEEDS_REVIEW = frozenset(
-    {
-        "Appendiceal_Neoplasm-deep-research-perplexity.md",
-        "Aromatase_Excess_Syndrome-deep-research-claude_code.md",
-        "Bailey-Bloch_Congenital_Myopathy-deep-research-claude_code.md",
-        "Bone_Giant_Cell_Tumor-deep-research-claude_code.md",
-        "Brody_Myopathy-deep-research-claude_code.md",
-        "CHILD_Syndrome-deep-research-claude_code.md",
-        "Dihydropyrimidine_Dehydrogenase_Deficiency-deep-research-claude_code.md",
-        "Neurodevelopmental_Disorder_with_Hearing_Loss_and_Spasticity-deep-research-falcon.md",
-        "Pulmonary_Alveolar_Microlithiasis-deep-research-claude_code.md",
-    }
-)
-
-
-def test_committed_reports_that_omit_needs_review_are_known() -> None:
-    research_dir = Path(__file__).resolve().parents[1] / "research"
-    missing = {row.path for row in census.collect(research_dir) if row.needs_review_missing}
-    new = sorted(missing - KNOWN_MISSING_NEEDS_REVIEW)
-    assert not new, (
-        "These reports meet a needs_review trigger (unresolved references, mismatched "
-        "quotes or an off-topic reference) but their reference_validation block does not "
-        "say needs_review: true, so a reader would take them as clean. Regenerate them, or "
-        f"add them to KNOWN_MISSING_NEEDS_REVIEW if upstream still omits the key: {new}"
-    )
-    gone = sorted(KNOWN_MISSING_NEEDS_REVIEW - missing)
-    assert not gone, f"Now carry needs_review or were removed; drop them from the list: {gone}"
