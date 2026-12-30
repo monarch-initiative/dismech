@@ -27,10 +27,12 @@
                 <span class="stat">Authored in this repository</span>
                 {% elif m.kind == 'perturb' %}
                 <span class="stat">Runs through dismech-perturb</span>
+                {% elif m.kind == 'fba' %}
+                <span class="stat">Model file downloaded on demand</span>
                 {% endif %}
                 {% if m.formalism %}<span class="stat">{{ m.formalism }}</span>{% elif m.model_type %}<span class="stat">{{ m.model_type | replace('_', ' ') | lower }}</span>{% endif %}
                 {% if m.column_viewer %}<span class="stat">Runs in this page</span>{% endif %}
-                {% if m.kind == 'authored' %}<span class="stat stat-warn">Not fitted to data</span>{% endif %}
+                {% if m.kind in ('authored', 'fba') %}<span class="stat stat-warn">Not fitted to data</span>{% endif %}
             </div>
         </section>
     </div>
@@ -248,6 +250,43 @@
             </div>
         </section>
         {% endif %}
+        {% endif %}
+
+        {% if m.kind == 'fba' and m.run %}
+        {# --- Constraint-based results: one table per gene knockout --- #}
+        <section class="panel" id="knockouts">
+            <h2>Predicted and recorded biomarkers</h2>
+            <p class="section-intro">From <code>exports/fba_runs/{{ m.model_id }}.json</code>. Each prediction is a hypothesis about direction, not a concentration, and is not evidence for the entry. <strong>Agrees</strong> means the model moves the biomarker the way the entry records; <strong>missed</strong>, that it predicts no change; <strong>opposite</strong>, that it moves it the other way.</p>
+            <div class="table-scroll">
+            <table class="data">
+                <thead><tr><th>Procedure</th><th>Recorded biomarkers</th><th>Biomarkers of the other diseases (control)</th></tr></thead>
+                <tbody>
+                {% for method in m.methods %}
+                <tr><td><code>{{ method }}</code></td>
+                    {% for group in ('recorded', 'unrelated') %}<td class="small">{% for k, v in m.run.summary[method][group].items() %}{{ k | replace('_', ' ') | lower }} {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}</td>{% endfor %}</tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            {% for name, s in m.run.scenarios.items() %}
+            <h3><code>{{ name }}</code> <span class="muted small">{{ s.gene }} {{ s.effect | replace('_', ' ') }}, {{ s.diet | replace('_', ' ') }} diet; reactions lost: {{ s.reactions_lost | length }}; gene cited from {{ s.gene_ref }}</span></h3>
+            <div class="table-scroll">
+            <table class="data">
+                <thead><tr><th>KB record</th><th>Recorded</th>{% for method in m.methods %}<th>{{ method | capitalize }}</th>{% endfor %}</tr></thead>
+                <tbody>
+                {% for r in s.readouts %}
+                <tr>
+                    <td class="small">{{ r.kb_ref }}</td>
+                    <td class="small">{{ r.known | lower }}</td>
+                    {% if r.not_modelled %}<td class="small muted" colspan="{{ m.methods | length }}">not modelled: {{ r.not_modelled }}</td>
+                    {% else %}{% for method in m.methods %}<td class="small">{% if r[method] %}{{ r[method].predicted | replace('_', ' ') | lower }} ({{ r[method].score | replace('_', ' ') | lower }}){% else %}not run{% endif %}</td>{% endfor %}{% endif %}
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            {% endfor %}
+        </section>
         {% endif %}
 
         <section class="panel" id="run-locally">
