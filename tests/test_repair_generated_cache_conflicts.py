@@ -229,6 +229,19 @@ def test_repair_and_push_download_only_the_conflicting_files(
     assert unrelated <= missing
 
 
+def test_file_renamed_differently_on_each_side_is_refused(repo: Path):
+    """Otherwise the repair would keep one copy under each new name."""
+    entry = "".join(f"line {n}\n" for n in range(40))
+    head, base = diverge(
+        repo,
+        {LABEL_PATH: labels(1), "kb/Old.yaml": entry},
+        {LABEL_PATH: labels(1, 2), "kb/Old.yaml": None, "kb/PrName.yaml": entry},
+        {LABEL_PATH: labels(1, 3), "kb/Old.yaml": None, "kb/MainName.yaml": entry},
+    )
+    with pytest.raises(repair.UnsafeMerge, match="on both sides"):
+        repair.build_merge(repair.GitRepo(repo), head, base)
+
+
 def test_file_deleted_on_main_does_not_download_every_file_main_added(
     repo: Path, tmp_path: Path
 ):

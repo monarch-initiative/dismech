@@ -531,14 +531,12 @@ def test_cache_job_runs_trusted_code_before_agent_and_without_project_install():
     job = workflow["jobs"]["repair-caches"]
     steps = {step["name"]: step for step in job["steps"]}
     assert set(job["permissions"].values()) == {"read"}
-    checkout = steps["Checkout trusted default branch"]["with"]
-    assert checkout["ref"] == "${{ github.event.repository.default_branch }}"
-    assert checkout["persist-credentials"] is False
+    assert not any("actions/checkout" in step.get("uses", "") for step in job["steps"])
+    clone = steps["Clone trusted default branch without file contents"]
+    assert clone["env"]["BRANCH"] == "${{ github.event.repository.default_branch }}"
     # Full history of every branch took 11-20 of the job's 20 minutes.
-    assert "fetch-depth" not in checkout
-    assert (
-        "--filter=blob:none" in steps["Fetch main history without file contents"]["run"]
-    )
+    assert "--single-branch" in clone["run"]
+    assert "--filter=blob:none" in clone["run"]
     token = steps["Generate scoped cache repair token"]["with"]
     assert {k: v for k, v in token.items() if k.startswith("permission-")} == {
         "permission-contents": "write"

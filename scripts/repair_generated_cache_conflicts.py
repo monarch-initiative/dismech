@@ -42,10 +42,9 @@ MERGEABILITY_TRIES = 5
 MERGEABILITY_BACKOFF = (2.0, 4.0, 8.0, 16.0)
 UNRESOLVED_MERGEABILITY = "mergeability not yet computed; will retry next sweep"
 # The per-PR wait says nothing about whether a sweep finishes, so the waiting is
-# capped for the whole run, not per PR; candidates past the cap defer immediately
-# with the same reason and are reconsidered next sweep. A second priming pass
-# would cost more than it saves, because the per-PR read (about 0.6s, for up to
-# 600 candidates just after a merge to main), not the sleep, is the dominant cost.
+# capped for the whole run, not per PR. A sweep starts from PRs already listed as
+# conflicting, but a merge to main partway through makes them all UNKNOWN again;
+# candidates past the cap then defer at once and are reconsidered next sweep.
 #
 # The allowance buys reads as well as sleep: a candidate that keeps the budget
 # alive is read up to MERGEABILITY_TRIES times instead of once.
@@ -179,29 +178,31 @@ def build_merge(repo: GitRepo, head: str, base: str) -> MergePlan:
     trees = [repo.tree(rev) for rev in (ancestors[0], head, base)]
     all_paths = set().union(*trees)
     for path in all_paths:
-        if not PROTECTED_CACHE.fullmatch(path):
-            continue
         ancestor_entry, head_entry, base_entry = (t.get(path) for t in trees)
-        # Trusted main rewrites these files (the page build does) and deletes
-        # them. When the PR left the file alone, or already matches main, Git
-        # takes main's version from tree metadata. Only a change made by the PR
-        # itself fails closed.
-        if head_entry in (ancestor_entry, base_entry):
-            continue
-        raise UnsafeMerge(f"protected cache changed: {path}")
-    # Looking for renames would download every file main added since the PR
-    # branched, up to 3 minutes for one PR. Without it, a file one side renamed
-    # and the other edited is a modify/delete conflict, which is refused below.
-    merged = repo.git(
-        "-c",
-        "merge.renames=false",
-        "merge-tree",
-        "--write-tree",
-        "-z",
-        head,
-        base,
-        check=False,
-    )
+        if PROTECTED_CACHE.fullmatch(path):
+            # Trusted main rewrites these files (the page build does) and deletes
+            # them. When the PR left the file alone, or already matches main, Git
+            # takes main's version from tree metadata. Only a change made by the
+            # PR itself fails closed.
+            if head_entry in (ancestor_entry, base_entry):
+                continue
+            raise UnsafeMerge(f"protected cache changed: {path}")
+        # Refuse conflicts that file lists alone show cannot be repaired. Merging
+        # first can take minutes: Git downloads and merges every file changed on
+        # both sides, and reads every file main added to look for renames.
+        if ancestor_entry is None:
+            if (
+                None not in (head_entry, base_entry)
+                and head_entry != base_entry
+                and not is_supported_cache_path(path)
+            ):
+                raise UnsafeMerge(f"added differently on both sides: {path}")
+        elif None in (head_entry, base_entry) and ancestor_entry not in (
+            head_entry,
+            base_entry,
+        ):
+            raise UnsafeMerge(f"deleted or renamed, and changed on both sides: {path}")
+    merged = repo.git("merge-tree", "--write-tree", "-z", head, base, check=False)
     if merged.returncode == 0:
         raise UnsafeMerge("no conflicts to repair")
     if merged.returncode != 1:
