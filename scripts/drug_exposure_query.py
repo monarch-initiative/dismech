@@ -121,12 +121,24 @@ PROBES = [
 ]
 
 # Proposed, not asserted: reported separately so it never mixes with curated claims.
+# A perturbation's treatment_term is the same TreatmentDescriptor as a treatment's,
+# so it takes the therapy probe's agent and action paths: the drug goes in
+# therapeutic_agent, and treatment_term.term is only the kind of therapy (#15184).
 PROPOSED_PROBE = {
     "block": "discussions", "role": "proposed",
     "nested": "proposed_experiments[].perturbations[]",
     "term_paths": [
-        "chemical_entities[].term", "exposure_term.term", "treatment_term.term",
+        "chemical_entities[].term",
+        "exposure_term.term",
+        "treatment_term.therapeutic_agent[].term",       # the drug itself
+        "treatment_term.term",                           # the action, not the drug
     ],
+    "agent_paths": [
+        "chemical_entities[].term",
+        "exposure_term.term",
+        "treatment_term.therapeutic_agent[].term",
+    ],
+    "action_paths": ["treatment_term.term"],
 }
 
 
@@ -310,13 +322,16 @@ def collect(repo: Path, globs: list[str], q: Query) -> dict:
                 if not isinstance(pert, dict):
                     continue
                 for tp in PROPOSED_PROBE["term_paths"]:
-                    for term in walk_path(pert, tp):
+                    trust_preferred = tp not in PROPOSED_PROBE["action_paths"]
+                    for term, preferred in walk_terms(pert, tp):
                         curie, label = term_id_label(term)
-                        why = q.matches_term(curie, label, disc.get("prompt", ""))
+                        why = q.matches_term(curie, label, disc.get("prompt", ""),
+                                             preferred if trust_preferred else "")
                         if why:
                             proposed.append({
                                 "file": rel, "entry": entry, "curie": curie,
                                 "label": label, "term_path": tp, "matched_by": why,
+                                "is_agent_slot": tp in PROPOSED_PROBE["agent_paths"],
                             })
 
     return {
@@ -366,8 +381,12 @@ def render_md(res: dict) -> str:
         "",
     ]
     if not hits:
-        out += ["No binding or named holder matched the query.", ""]
-        return "\n".join(out)
+        if res["proposed"]:
+            out += [("No asserted binding or named holder matched the query. The "
+                     "matches below are in proposed experiments only."), ""]
+        else:
+            out += ["No binding or named holder matched the query.", ""]
+        return "\n".join(out + _md_proposed_and_errors(res))
 
     out += ["## Resolved terms", "", "| CURIE | Label(s) |", "|---|---|"]
     for curie, labels in res["resolved"].items():
@@ -444,17 +463,27 @@ def render_md(res: dict) -> str:
         )
     out.append("")
 
+    return "\n".join(out + _md_proposed_and_errors(res))
+
+
+def _md_proposed_and_errors(res: dict) -> list[str]:
+    """The sections printed whether or not anything asserted matched."""
+    out: list[str] = []
     if res["proposed"]:
         out += ["## Proposed only (discussions, not asserted)", ""]
         for p in res["proposed"]:
-            out.append(f"- {p['entry']} — `{p['curie'] or p['label']}` at `{p['term_path']}`")
+            agent = ", agent slot" if p["is_agent_slot"] else ""
+            out.append(
+                f"- {p['entry']} — `{p['curie'] or p['label']}` at `{p['term_path']}` "
+                f"(matched by {p['matched_by']}{agent})"
+            )
         out.append("")
 
     if res["parse_errors"]:
         out += ["## Parse errors", ""]
         out += [f"- `{e['file']}`: {e['error']}" for e in res["parse_errors"]]
         out.append("")
-    return "\n".join(out)
+    return out
 
 
 def render_tsv(res: dict) -> str:

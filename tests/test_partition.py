@@ -402,6 +402,7 @@ def test_cli_writes_link_files(tmp_path, series_kb, monkeypatch):
     )
     assert result.exit_code == 0, result.output
     assert sorted(p.name for p in (tmp_path / "series").iterdir()) == [
+        "_links.tsv",
         "_thematic-series.tsv",
         "participant-1.links.md",
         "participant-1.txt",

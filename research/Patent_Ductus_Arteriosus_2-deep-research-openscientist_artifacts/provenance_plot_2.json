@@ -1,0 +1,8 @@
+{
+  "filename": "plot_2.png",
+  "iteration": 2,
+  "description": "GTEx tissue expression of TFAP2B (corrected gene id)",
+  "timestamp": "2026-12-09 19:06:29",
+  "code": "\nimport requests, pandas as pd, matplotlib.pyplot as plt\nS=requests.Session(); S.headers.update({\"User-Agent\":\"openscientist/1.0\"})\n# find correct gencode id\ng=S.get(\"https://gtexportal.org/api/v2/reference/gene\", params={\"geneId\":\"TFAP2B\"}, timeout=90).json()\nprint([ (x.get(\"gencodeId\"), x.get(\"geneSymbol\"), x.get(\"datasetId\")) for x in g.get(\"data\",[])])\ngid=[x[\"gencodeId\"] for x in g[\"data\"] if x[\"geneSymbol\"]==\"TFAP2B\"][0]\nprint(\"using\", gid)\nfor ds in [\"gtex_v10\",\"gtex_v8\"]:\n    r=S.get(\"https://gtexportal.org/api/v2/expression/medianGeneExpression\",\n            params={\"gencodeId\":gid,\"datasetId\":ds,\"itemsPerPage\":100}, timeout=120).json()\n    d=pd.DataFrame(r[\"data\"]); print(ds, d.shape, d.columns.tolist()[:8])\n    if len(d): break\nd=d.sort_values(\"median\", ascending=False)\nprint(d[[\"tissueSiteDetailId\",\"median\"]].head(25).to_string(index=False))\ntop=d.head(20).iloc[::-1]\nplt.figure(figsize=(8.5,6.5))\nplt.barh(top.tissueSiteDetailId.str.replace(\"_\",\" \"), top[\"median\"], color=\"#5b8ac4\")\nplt.xlabel(\"Median expression (TPM)\")\nplt.title(\"TFAP2B expression across adult human tissues (GTEx, top 20)\", fontsize=10.5)\nplt.tight_layout(); plt.show()\nart = d[d.tissueSiteDetailId.str.contains(\"Artery|Heart|Lung|Kidney\", case=False)]\nprint(\"\\nCardiovascular/renal tissues:\\n\", art[[\"tissueSiteDetailId\",\"median\"]].to_string(index=False))\n",
+  "plot_number": 2
+}

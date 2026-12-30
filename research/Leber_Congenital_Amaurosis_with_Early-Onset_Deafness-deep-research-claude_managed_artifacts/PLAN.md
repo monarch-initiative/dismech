@@ -1,0 +1,16 @@
+# PLAN — Leber Congenital Amaurosis with Early-Onset Deafness (LCAEOD)
+
+## Interpretation
+The target is the disease with **MONDO:0060650 / OMIM:617879**, caused by heterozygous (typically de novo) variants in **TUBB4B** (tubulin beta-4B class IVb, chr 9q34). It is *not* TUBB4A-related disease (hypomyelinating leukodystrophy / DYT4), nor the many recessive LCA subtypes (LCA1–LCA19) caused by other genes, nor Usher syndrome. Where the template asks for items that do not exist for this ultra-rare Mendelian disorder (environmental risk factors, infectious agents, GWAS, epigenetics, natural animal disease), the report states that explicitly. Because the TUBB4B literature now describes a broader "TUBB4B ciliopathy/sensorineural spectrum" (retina, inner ear, kidney, airway cilia), this spectrum is covered as context, clearly separated from the core LCAEOD phenotype.
+
+## Sub-questions and likely sources
+1. **Definition, identifiers, synonyms** — OMIM 617879, Orphanet, MONDO, MeSH/ICD-10/ICD-11 (LCA codes H35.5 / Q-codes), MedGen, GARD; disease-level aggregated resources.
+2. **Clinical phenotype of LCAEOD** (retinal dystrophy, ERG, OCT/fundus, sensorineural hearing loss onset/severity, other features; frequencies, age of onset, progression; HPO terms) — founding paper (Luscan et al. 2017, AJHG) and later case reports/series in PubMed; OMIM clinical synopsis; HPO annotations.
+3. **TUBB4B gene and pathogenic variants** (p.Arg391His, p.Arg391Cys and any others; de novo status; ClinVar classifications; gnomAD constraint/allele frequency; HGNC/NCBI Gene/UniProt IDs) — ClinVar, gnomAD, HGNC, primary papers.
+4. **Broader TUBB4B-related disease spectrum / genotype–phenotype** (cone-rod dystrophy, ciliopathy with kidney disease, primary ciliary dyskinesia; variant clustering) — recent 2022–2024 cohort papers (e.g., Mechaussier et al., Dodd et al.), preprints.
+5. **Molecular mechanism** (tubulin heterodimer, microtubule dynamics, dominant-negative vs gain-of-function, effects of Arg391 on tubulin–microtubule interaction, ciliary axoneme/centriole, photoreceptor connecting cilium, cochlear hair/supporting cells) — functional studies in cells, yeast, structural biology papers.
+6. **Expression and anatomy** (TUBB4B expression in retina, cochlea, airway epithelium; cell types) — Human Protein Atlas, single-cell atlases, mouse inner ear/retina expression studies, primary papers.
+7. **Model organisms and other species** (Tubb4b mouse knockouts/knock-ins, zebrafish, iPSC/organoids; orthologs; any natural animal disease in OMIA) — MGI, ZFIN, OMIA, PubMed.
+8. **Diagnostics and differential diagnosis** (genetic testing strategy, LCA/IRD panels, exome/genome; differential: Usher syndrome, other LCA genes, Alström, peroxisomal disorders) — PubMed, GTR, LCA reviews.
+9. **Management, prognosis, treatment** (cochlear implantation outcomes in LCAEOD/deaf-blindness, low-vision rehab, gene therapy status, clinical trials for dominant LCA/tubulinopathies) — case reports, LCA treatment reviews, ClinicalTrials.gov.
+10. **Epidemiology, inheritance, population genetics, counselling** (number of reported families, LCA prevalence context, AD inheritance, de novo rate, germline mosaicism, recurrence risk, prenatal/PGT) — Orphanet, PubMed, LCA epidemiology reviews.
