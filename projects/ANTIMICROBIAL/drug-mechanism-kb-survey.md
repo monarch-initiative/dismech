@@ -235,9 +235,9 @@ Sanford are recommendation systems; §0's "not a DSS" position stands.
   MurA, which belongs to the cell-wall precursor node; ceftriaxone in Pelvic
   Inflammatory Disease; benzathine penicillin in Yaws): these need their
   disease nodes to `conforms_to` the existing module, not a new module.
-- The §7 item saying `#Suppression of Toxin and Exoprotein Synthesis` has no
-  conformer is out of date: Toxic Shock Syndrome, Scarlet Fever and
-  Staphylococcal Scalded Skin Syndrome now conform to it.
+- The §7 item saying `#Suppression of Toxin and Exoprotein Synthesis` had no
+  conformer was out of date and has since been ticked: Toxic Shock Syndrome,
+  Scarlet Fever and Staphylococcal Scalded Skin Syndrome conform to it.
 
 ## 5. Recommendations
 
@@ -250,7 +250,8 @@ Sanford are recommendation systems; §0's "not a DSS" position stands.
    the acquired-resistance node of the cell-wall module (PBP2a/MRSA, β-lactamases)
    and on the ribosomal-target-resistance node, reusing ai-gene-review's ARO→GO
    SSSOM set. The topoisomerase, folate and RNA polymerase modules have
-   resistance nodes that could take ARO terms the same way. Link per-drug facts to AntibioticMech rather than duplicating them.
+   resistance nodes that could take ARO terms the same way. Link per-drug facts
+   to AntibioticMech rather than duplicating them.
 3. **Cross-reference DrugMechDB, don't import it.** Build a crosswalk
    (MONDO↔MeSH disease, CHEBI↔MeSH/DrugBank drug) and record matching
    DrugMechDB path IDs on treatments. Optionally export dismech
