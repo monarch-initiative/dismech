@@ -24,8 +24,9 @@ from open_prs import list_open_prs, run_gh
 from pr_shepherd_policy import agent_candidate_decision
 
 OID = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?\Z")
-# Root-level JSON caches are never merge inputs. Inspect tree metadata only;
-# in particular, the retired shared dataset cache must never be opened.
+# Root-level JSON caches are never merge inputs: a repair may only carry main's
+# version forward. Inspect tree metadata only; in particular, the retired shared
+# dataset cache must never be opened.
 PROTECTED_CACHE = re.compile(r"cache/[^/]+\.json\Z")
 FIELDS = (
     "number,labels,assignees,baseRefName,headRefName,headRefOid,"
@@ -181,12 +182,11 @@ def build_merge(repo: GitRepo, head: str, base: str) -> MergePlan:
         if not PROTECTED_CACHE.fullmatch(path):
             continue
         ancestor_entry, head_entry, base_entry = (t.get(path) for t in trees)
-        if ancestor_entry == head_entry == base_entry:
-            continue
-        # A deletion already on trusted main must carry forward into older PRs
-        # that left the file alone (or also deleted it). Git resolves this from
-        # tree metadata; a PR modification or reintroduction still fails closed.
-        if base_entry is None and head_entry in (ancestor_entry, None):
+        # Trusted main rewrites these files (the page build does) and deletes
+        # them. When the PR left the file alone, or already matches main, Git
+        # takes main's version from tree metadata. Only a change made by the PR
+        # itself fails closed.
+        if head_entry in (ancestor_entry, base_entry):
             continue
         raise UnsafeMerge(f"protected cache changed: {path}")
     merged = repo.git("merge-tree", "--write-tree", "-z", head, base, check=False)
