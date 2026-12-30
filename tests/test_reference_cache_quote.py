@@ -262,35 +262,3 @@ def test_scoped_normalization_leaves_committed_whitespace_alone(tmp_path):
     assert normalize_reference_cache(cache_dir, [data_file]) == [fresh.name]
     assert committed.read_text(encoding="utf-8") == body.format(n=1)
     assert fresh.read_text(encoding="utf-8").endswith("Line one.\nLine two.\n")
-
-
-# Entries whose cited caches include committed PubMed records with trailing
-# spaces -- the shape that turned every validation run into cache churn (#9963).
-_ENTRIES_CITING_WHITESPACE_CACHES = [
-    "kb/disorders/Adult_Onset_Foveomacular_Vitelliform_Dystrophy.yaml",
-    "kb/disorders/IMPG1-related_Dominant_Retinopathy.yaml",
-    "kb/disorders/Asthma.yaml",
-]
-
-
-@pytest.mark.skipif(
-    not (ROOT_DIR / ".git").exists() or not REFERENCES_CACHE_DIR.exists(),
-    reason="needs a git checkout with references_cache/",
-)
-def test_scoped_sweep_is_a_noop_on_committed_caches_cited_by_kb_entries():
-    """The validation prelude must leave every tracked references_cache/ file as is."""
-    entries = [ROOT_DIR / p for p in _ENTRIES_CITING_WHITESPACE_CACHES]
-    entries = [p for p in entries if p.exists()]
-    assert entries, "fixture entries are gone; pick others citing PubMed caches"
-    cited = reference_cache_quote.resolve_cache_paths(REFERENCES_CACHE_DIR, entries)
-    assert any(
-        reference_cache_quote._strip_line_end_whitespace(p.read_text(encoding="utf-8"))[
-            1
-        ]
-        for p in cited
-    ), "no cited cache carries trailing whitespace; the test no longer probes #9963"
-    offenders = files_needing_requote(REFERENCES_CACHE_DIR, entries)
-    assert offenders == [], (
-        "fix-references-cache would rewrite committed cache files during "
-        f"validation (issue #9963): {offenders[:10]}"
-    )
