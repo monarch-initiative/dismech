@@ -1,5 +1,7 @@
 ---
 reference_id: DOI:10.1080/00015458.2022.2136047
+extractor_version: 1
+absent_content_version: 1
 title: Mechanical ileus of the small bowel due to an inflamed Meckel’s diverticulum with an enterolith – a case report with literature review
 authors:
 - Stephan De Dyn
@@ -12,6 +14,7 @@ journal: Acta Chirurgica Belgica
 year: '2023'
 doi: 10.1080/00015458.2022.2136047
 content_type: unavailable
+is_preprint: false
 full_text_attempted: true
 ---
 

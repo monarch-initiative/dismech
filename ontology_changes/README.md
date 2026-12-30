@@ -1,7 +1,8 @@
 # Ontology change proposals
 
-This registry records precise proposed edits to external ontologies before a
-ticket exists, and tracks what happens after filing. Each independently
+This registry records precise proposed edits to external ontologies, and
+requests that an ontology mint a new term, before a ticket exists, and tracks
+what happens after filing. Each independently
 reviewable edit has one `ontology_changes/<id>.yaml` record. Its stable `id`
 matches the filename. The owning ontology can be MONDO or another resource.
 
@@ -287,6 +288,7 @@ change belongs in `MAPPING_RESTRUCTURE`, not the subject-only `MAPPING_MOVE` typ
    | `REMOVE_MAPPING` | `mapping_target`, `mapping_representation`, `old_value` |
    | `NODE_RENAME`, `NODE_TEXT_DEFINITION_CHANGE` | `old_value`, `new_value` |
    | `EDGE_CREATION`, `EDGE_DELETION` | `predicate`, `edge_object` |
+   | `NODE_CREATION` | `new_value`, `predicate`, `edge_object`; no `about_node` |
 
    Edges run from `about_node` to `edge_object`. A mapping target remains
    explicit even when only its precision changes. `MONDO_XREF_QUALIFIER` means
@@ -320,6 +322,31 @@ change belongs in `MAPPING_RESTRUCTURE`, not the subject-only `MAPPING_MOVE` typ
    owning ontology. It says when the state was checked, not that it is current
    forever. Recheck before filing or applying an old proposal.
 
+## Requesting a new term (`NODE_CREATION`)
+
+A `NODE_CREATION` record asks the owning ontology to mint a term that does not
+exist yet. It has no `about_node`, and none is invented: a placeholder ID would
+read as a real term. The proposed label is `new_value`, and the intended parent
+is `edge_object`, reached by `predicate` (normally `rdfs:subClassOf`). The
+registry has one slot for one edge, so any further axiom of the proposed
+logical definition, such as a `part_of` location, goes in the `justification`
+and in the upstream request itself. Link the filed request in
+`upstream_tracker_issue`.
+
+When the ontology assigns an identifier, record it in `minted_term` and set
+`request_status` to `ACCEPTED`; an `ACCEPTED` creation without `minted_term`
+fails validation. Other change types may not carry `minted_term`, and still
+require `about_node`. The value maps to KGCL `NodeCreation`, whose subtype
+`ClassCreation` needs no separate value here.
+
+The first two records are filed Cell Ontology requests for
+[gill ionocyte](cl-new-term-gill-ionocyte.yaml)
+([CL #3950](https://github.com/obophenotype/cell-ontology/issues/3950)) and
+[epidermal ionocyte](cl-new-term-epidermal-ionocyte.yaml)
+([CL #3951](https://github.com/obophenotype/cell-ontology/issues/3951)), both
+subclasses of ionocyte (CL:0005006), the parent of pulmonary ionocyte
+(CL:0017000).
+
 ## Two independent lifecycles
 
 `SELF_PROPOSED` requires curator confidence and `request_status`:
@@ -347,9 +374,9 @@ adapts ai-gene-review's
 [`ProposedOntologyChange` at b2696a6](https://github.com/ai4curation/ai-gene-review/blob/b2696a68614d4c57abbf5a663d82a681880c69b0/src/ai_gene_review/schema/gene_review.yaml#L804),
 including the separation of origin, request progress and local adoption.
 The mapping-target field closes the gap that schema documents for
-`MAPPING_PREDICATE_CHANGE`. This pilot supports seven edit kinds; add new kinds
+`MAPPING_PREDICATE_CHANGE`. This pilot supports eight edit kinds; add new kinds
 with concrete cases and validation rules rather than parking them in OTHER.
-New-term requests, merges and obsoletions are not modeled yet.
+Merges and obsoletions are not modeled yet.
 
 KGCL class meanings describe the kind of edit. They do not make this proposal
 envelope valid executable KGCL. `MAPPING_CREATION` is a registry extension with
