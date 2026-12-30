@@ -367,8 +367,8 @@ def test_sensitive_source_urls_fail(tmp_path):
     assert any("sensitive query key 'api_key'" in problem for problem in problems)
 
 
-def test_template_names_every_manifest_key_the_gate_requires():
-    """The execution-gated template must spell the keys this gate checks literally.
+def test_template_names_the_manifest_keys_the_gate_reads():
+    """The execution-gated template must spell this gate's manifest keys literally.
 
     The gate matches manifest field names exactly, so a template that describes
     the manifest only in prose lets a provider write a semantically correct
@@ -376,51 +376,100 @@ def test_template_names_every_manifest_key_the_gate_requires():
     following the phrase "every input accession and retrieval URL/date" wrote
     ``accession``, ``retrieval_url`` and ``retrieval_date_utc`` with correct
     values and failed 25 checks, while ``provider`` was absent because the
-    template never mentioned it. Adding a requirement to the gate without
-    naming its key in the template reintroduces that failure, so this test
-    fails until both move together.
+    template never mentioned it.
+
+    ``sections`` below is hand-maintained rather than derived from this module,
+    so it does **not** go red when a key is added to the gate; keeping it
+    current is part of changing the gate. What it does catch is the template
+    dropping or rewording a spelling the gate still reads. Each record is
+    checked against the slice of the template describing that record, so a key
+    named only under ``outputs`` does not count as naming it for replay assets.
     """
     template = (
         Path(__file__).resolve().parents[1]
         / "templates"
         / "hypothesis_dataset_analysis.md"
     ).read_text(encoding="utf-8")
-    required_keys = (
-        # manifest root
-        "schema_version",
-        "status",
-        "provider",
-        "fallback_used",
-        "direct_analysis_completed",
-        "inputs",
-        "outputs",
-        "replay",
-        # inputs[]
-        "identifier",
-        "canonical_url",
-        "uri",
-        "retrieved_at",
-        "retrieval_time_utc",
-        "byte_count",
-        "sha256",
-        "local_path",
-        # outputs[]
-        "role",
-        "path",
-        # replay
-        "command",
-        "verified",
-        "byte_identity",
-        "assets",
+    # Collapse wrapping so an anchor need not match the template's line breaks.
+    flat = re.sub(r"\s+", " ", template)
+
+    # (record, slice start anchor, slice end anchor, keys the gate reads).
+    # Alternatives (canonical_url/uri, retrieved_at/retrieval_time_utc) and the
+    # optional local_path are listed too: the gate reads all of those spellings,
+    # so the template has to offer them even though no one record needs them all.
+    sections = (
+        (
+            "manifest root",
+            "`MANIFEST.yaml`:",
+            "every entry of `inputs`",
+            (
+                "schema_version",
+                "status",
+                "provider",
+                "fallback_used",
+                "direct_analysis_completed",
+                "inputs",
+                "outputs",
+                "replay",
+            ),
+        ),
+        (
+            "inputs[]",
+            "every entry of `inputs`",
+            "every entry of `outputs`",
+            (
+                "identifier",
+                "canonical_url",
+                "uri",
+                "retrieved_at",
+                "retrieval_time_utc",
+                "byte_count",
+                "sha256",
+                "local_path",
+            ),
+        ),
+        (
+            "outputs[]",
+            "every entry of `outputs`",
+            "Store each manifest",
+            ("role", "path", "byte_count", "sha256"),
+        ),
+        (
+            "replay",
+            "Under `replay`",
+            "Every replay asset entry",
+            ("command", "verified", "byte_identity", "assets"),
+        ),
+        (
+            "replay.assets[]",
+            "Every replay asset entry",
+            "Include a replay asset",
+            ("path", "byte_count", "sha256"),
+        ),
     )
-    # A key is named either on its own (`provider`) or inside a backticked
-    # key-value pair (`status: SUCCEEDED`, `verified: true`).
-    unnamed = [
-        key
-        for key in required_keys
-        if not re.search(rf"`{re.escape(key)}(?:`|:)", template)
-    ]
+
+    unnamed: list[str] = []
+    for record, begin, end, keys in sections:
+        begin_at = flat.find(begin)
+        assert begin_at != -1, (
+            f"templates/hypothesis_dataset_analysis.md no longer contains the "
+            f"anchor {begin!r} that introduces the {record} record"
+        )
+        end_at = flat.find(end, begin_at + len(begin))
+        assert end_at != -1, (
+            f"templates/hypothesis_dataset_analysis.md no longer contains the "
+            f"anchor {end!r} that closes the {record} record"
+        )
+        section = flat[begin_at:end_at]
+        # A key is named on its own (`provider`) or in a backticked key-value
+        # pair (`status: SUCCEEDED`, `verified: true`).
+        unnamed += [
+            f"{record}.{key}"
+            for key in keys
+            if not re.search(rf"`{re.escape(key)}(?:`|:)", section)
+        ]
+
     assert not unnamed, (
         "templates/hypothesis_dataset_analysis.md does not name these manifest "
-        f"keys the gate requires: {unnamed}"
+        f"keys where it describes their record: {unnamed}"
     )

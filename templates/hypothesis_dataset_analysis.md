@@ -49,11 +49,12 @@ results, or present proposed code as executed.
 If the run succeeds, the artifact directory must contain:
 
 - `MANIFEST.yaml`: `schema_version: '1.0'`, `status: SUCCEEDED`, `provider`
-  (your own provider slug, which must match the report's), `fallback_used:
+  (your provider slug: the `{artifact_dir}` folder name without its
+  `_artifacts` suffix, which must match the report's), `fallback_used:
   false`, `direct_analysis_completed: true`, UTC start/end times, the exact
-  comparison, and limitations, plus a nonempty `inputs` list and a nonempty
-  `outputs` list. These field names are checked literally, so use exactly
-  these spellings and no synonyms:
+  comparison, and limitations, plus a nonempty `inputs` list, a nonempty
+  `outputs` list, and a `replay` block (described below). These field names
+  are checked literally, so use exactly these spellings and no synonyms:
   - every entry of `inputs` requires `identifier` (the accession or other
     stable identifier), `canonical_url` or `uri` (an absolute,
     credential-free URL), `retrieved_at` or `retrieval_time_utc`, a positive
@@ -96,11 +97,12 @@ download raw inputs beneath the replay directory. Verify that the replayed
 `samples.csv` and `gene_results.csv` are byte-identical to the primary outputs.
 Under `replay`, record the exact nonempty replay `command`, `verified: true`, a
 `byte_identity` mapping naming every `TABULAR_RESULT` primary path with value
-`true`, and an `assets` list. Every replay asset entry must use its path beneath
-`replay/`, a role, positive `byte_count`, and exact lowercase SHA-256. Include a
-replay asset corresponding to every primary `TABULAR_RESULT`. Record checksum
-and byte-count entries for every input, primary output, and replay asset in the
-manifest.
+`true`, and an `assets` list. Every replay asset entry requires `path` (beneath
+`replay/`), a positive `byte_count`, and `sha256` as exact lowercase
+hexadecimal; `role` is conventional here (`REPLAY_RESULTS`) but is not checked.
+Include a replay asset corresponding to every primary `TABULAR_RESULT`. Record
+checksum and byte-count entries for every input, primary output, and replay
+asset in the manifest.
 
 Do not expose another provider's numerical results, derived tables, code, or
 interpretation to this analysis before its primary outputs and checksums are
