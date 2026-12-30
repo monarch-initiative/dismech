@@ -95,13 +95,20 @@ with the reasoning in its notes.
 
 ## Mechanism: two proposals, not one
 
-Both cohorts agree on the proximal step and then diverge, and the entry keeps
-both rather than choosing.
+The two cohorts share one readout and then diverge, and the entry keeps both
+routes rather than choosing.
 
-- **Shared:** the variants lower GSPT2 protein and slow proliferation of
-  cultured cells. The second cohort attributes this mainly to p.Y416C; the
-  first shows it in GSPT2-deficient H4 neuroglioma cells, which bears on loss
-  of the gene rather than on a particular allele.
+- **Shared:** slower proliferation of cultured cells, in different
+  preparations. The second cohort reports it in cells carrying the variants and
+  attributes it mainly to p.Y416C; the first reports it in GSPT2-deficient H4
+  neuroglioma cells, which bears on loss of the gene rather than on a
+  particular allele.
+- **Not shared:** reduced GSPT2 protein. Only the second cohort measures it,
+  in variant-carrying cells and in the brain of its knock-in mouse. The first
+  cohort's abstract reports structural modelling of its variants and
+  experiments in deficient and knockout cells, and no protein measurement, so
+  the step from the variants to a lower protein level rests on the second
+  cohort alone.
 - **First cohort's route** (PMID:41420488): downregulated cell-cycle genes,
   then GABAergic and calcium-signalling genes, with CACNA1B confirmed by
   RT-PCR and proteomics. Its supporting argument for a neurological phenotype
@@ -136,9 +143,13 @@ unreachable from this environment.
 
 ## Phenotypes
 
-Intellectual disability is the one feature every reported patient shares, in
-both cohorts and in the deletion patients. Developmental delay and impaired or
-delayed speech are reported by both cohorts. Autism spectrum disorder, epilepsy
+Intellectual disability appears in both cohorts and in the deletion patients,
+and it is the nearest thing to a shared feature. All seven of the second cohort
+are reported with it, while the first cohort's abstract lists it among features
+joined by "or", so it is not known to be present in every one of its six.
+Impaired or delayed speech is reported by both cohorts; developmental delay is
+named by the second, the first naming delayed speech and language development
+instead. Autism spectrum disorder, epilepsy
 and abnormal fetal neurodevelopment come only from the first cohort, and appear
 there in a list of alternatives rather than as features of all six individuals.
 
