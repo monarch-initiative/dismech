@@ -177,6 +177,58 @@ def test_additive_conflicts_preserve_both_branches_and_unrelated_code(repo: Path
     assert caller_state(repo) == before
 
 
+def test_repair_and_push_download_only_the_conflicting_files(
+    repo: Path, tmp_path: Path, monkeypatch
+):
+    """The job's clone has no file contents; downloading them all takes minutes."""
+    head, base = diverge(
+        repo,
+        {LABEL_PATH: labels(1), **{f"docs/{n}.txt": f"{n}\n" for n in range(20)}},
+        {LABEL_PATH: labels(1, 2)},
+        {LABEL_PATH: labels(1, 3)},
+    )
+    unrelated = {
+        git(repo, "rev-parse", f"{base}:docs/{n}.txt").decode().strip()
+        for n in range(20)
+    }
+    git(repo, "config", "uploadpack.allowFilter", "true")
+    git(repo, "config", "uploadpack.allowAnySHA1InWant", "true")
+    local = tmp_path / "local"
+    git(
+        tmp_path,
+        "clone",
+        "--no-checkout",
+        "--single-branch",
+        "--filter=blob:none",
+        repo.as_uri(),
+        str(local),
+    )
+    github = "https://github.com/owner/repo.git"
+    git(local, "config", f"url.{repo.as_uri()}.insteadOf", github)
+    pr = {
+        "labels": [],
+        "assignees": [],
+        "baseRefName": "main",
+        "headRefName": "pr",
+        "headRefOid": head,
+        "isCrossRepository": False,
+        "state": "OPEN",
+        "mergeable": "CONFLICTING",
+        "statusCheckRollup": [],
+    }
+    monkeypatch.setenv("GH_CACHE_REPAIR_TOKEN", "test-writer")
+    monkeypatch.setattr(repair, "current_pr", lambda *_: pr)
+    monkeypatch.setattr(repair, "main_sha", lambda _: base)
+
+    result = repair.repair_one(repair.GitRepo(local), "owner/repo", 12, dry_run=False)
+
+    assert result.startswith(f"REPAIRED {LABEL_PATH}")
+    assert tree_file(repo, "pr", LABEL_PATH) == labels(1, 2, 3)
+    objects = git(local, "rev-list", "--objects", "--missing=print", base).decode()
+    missing = {line[1:] for line in objects.splitlines() if line.startswith("?")}
+    assert unrelated <= missing
+
+
 def test_mixed_python_and_cache_conflicts_refuse_the_entire_repair(repo: Path):
     head, base = diverge(
         repo,

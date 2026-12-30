@@ -40,19 +40,14 @@ FIELDS = (
 MERGEABILITY_TRIES = 5
 MERGEABILITY_BACKOFF = (2.0, 4.0, 8.0, 16.0)
 UNRESOLVED_MERGEABILITY = "mergeability not yet computed; will retry next sweep"
-# The per-PR wait says nothing about whether a sweep finishes. Measured on job
-# 155654668769: the full-history checkout takes 14m55s of the job's 20-minute
-# timeout and the candidate pass 3m29s for 212 candidates (0.99s each), leaving
-# about 91 seconds of headroom. So the waiting is capped for the whole run, not
-# per PR; candidates past the cap defer immediately with the same reason and are
-# reconsidered next sweep. A second priming pass would cost more than it saves,
-# because the per-PR read, not the sleep, is the dominant cost.
+# The per-PR wait says nothing about whether a sweep finishes, so the waiting is
+# capped for the whole run, not per PR; candidates past the cap defer immediately
+# with the same reason and are reconsidered next sweep. A second priming pass
+# would cost more than it saves, because the per-PR read (about 0.6s, for up to
+# 600 candidates just after a merge to main), not the sleep, is the dominant cost.
 #
 # The allowance buys reads as well as sleep: a candidate that keeps the budget
-# alive is read up to MERGEABILITY_TRIES times instead of once. At the default
-# that is 45s of sleep plus about 8 extra reads, roughly 53s of the 91s. Reduce
-# this before anything else if the job ever runs close to its timeout, since
-# checkout time varies between runs.
+# alive is read up to MERGEABILITY_TRIES times instead of once.
 SWEEP_WAIT_BUDGET = 45.0
 
 
@@ -235,7 +230,9 @@ def build_merge(repo: GitRepo, head: str, base: str) -> MergePlan:
                 .strip()
             )
             repo.git("update-index", "--cacheinfo", f"100644,{oid},{path}", env=env)
-        tree = repo.git("write-tree", env=env).stdout.decode().strip()
+        # Without --missing-ok, git would download every file in the tree, which
+        # takes minutes in the job's clone without file contents.
+        tree = repo.git("write-tree", "--missing-ok", env=env).stdout.decode().strip()
     before, after = repo.tree(initial_tree), repo.tree(tree)
     for path in set(before) | set(after):
         if path not in replacements and before.get(path) != after.get(path):
@@ -344,7 +341,8 @@ def repair_one(
         "fetch",
         "--no-tags",
         "--no-write-fetch-head",
-        url,
+        "--filter=blob:none",
+        "origin",
         head,
         base,
     )
@@ -446,6 +444,23 @@ def main(argv: list[str] | None = None) -> int:
             key=lambda pr: (pr.get("updatedAt", ""), pr["number"]),
         )
     local = GitRepo(Path.cwd())
+    conflicting = [pr for pr in prs if pr.get("mergeable") == "CONFLICTING"]
+    if conflicting:
+        # One request for all of them is much cheaper than one each. It is only
+        # a shortcut: if it fails or is slow, repair_one still fetches exactly
+        # what it needs.
+        try:
+            local.git(
+                "fetch",
+                "--no-tags",
+                "--no-write-fetch-head",
+                "--filter=blob:none",
+                "origin",
+                *(pr["headRefOid"] for pr in conflicting),
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            print("Bulk fetch timed out; fetching each PR separately.")
     budget = WaitBudget(args.max_wait_seconds)
     lines, repaired, errors = [], 0, 0
     for pr in prs:
