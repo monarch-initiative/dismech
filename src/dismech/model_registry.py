@@ -23,9 +23,12 @@ File                    Meaning
                         model's generated page so it can run there; it must
                         reproduce ``results.json`` exactly (a per-model parity
                         test holds it to that)
+``fba.yaml``            a constraint-based model: gene knockouts, diets and
+                        biomarker readouts on a genome-scale model that is
+                        downloaded, not committed (:mod:`dismech.fba`)
 ======================  =====================================================
 
-A folder holds exactly one of ``config.yaml`` or ``spec.yaml``. There are no
+A folder holds exactly one of ``config.yaml``, ``spec.yaml`` or ``fba.yaml``. There are no
 model files at the top of ``models/``; ``tests/test_model_registry.py`` keeps it
 that way, so an in-flight branch still using the old flat
 ``models/<id>.config.yaml`` layout fails with a message rather than being
@@ -49,6 +52,7 @@ BROWSER_RUNNER_NAME = "run.js"
 SBML_NAME = "model.xml"
 ANTIMONY_NAME = "model.ant"
 EXTENSION_NAME = "extension.ant"
+FBA_NAME = "fba.yaml"
 
 #: Files a model folder may contain. Anything else is reported by the layout test.
 KNOWN_FILES = frozenset(
@@ -61,6 +65,7 @@ KNOWN_FILES = frozenset(
         SBML_NAME,
         ANTIMONY_NAME,
         EXTENSION_NAME,
+        FBA_NAME,
         "README.md",
     }
 )
@@ -106,6 +111,13 @@ def iter_specs(models_dir: Path = MODELS_DIR) -> list[Path]:
     """Every repository-authored model spec, sorted by model id."""
     return [
         d / SPEC_NAME for d in iter_model_dirs(models_dir) if (d / SPEC_NAME).is_file()
+    ]
+
+
+def iter_fba_configs(models_dir: Path = MODELS_DIR) -> list[Path]:
+    """Every constraint-based model config, sorted by model id."""
+    return [
+        d / FBA_NAME for d in iter_model_dirs(models_dir) if (d / FBA_NAME).is_file()
     ]
 
 
