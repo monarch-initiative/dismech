@@ -93,7 +93,7 @@ Do this only after the push succeeded and `just validate-disorders <ENTRY>` pass
 
 1. Read `.claude/skills/github-communication/SKILL.md`. The description is for a maintainer who has not seen this work.
 2. Fetch the two helper files (do not check out, merge or commit that branch):
-   git fetch origin claude/brave-mayer-qtkpzt
+   git fetch --depth 1 origin claude/brave-mayer-qtkpzt
    git show FETCH_HEAD:orchestration/batch5/entry_counts.py > /tmp/entry_counts.py
    git show FETCH_HEAD:orchestration/batch5/pr-body-example.md
    Run `uv run python /tmp/entry_counts.py <ENTRY>` and take every count in the description from its output, not from memory.
