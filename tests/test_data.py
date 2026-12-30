@@ -103,12 +103,14 @@ ALLOWED_REFERENCE_PREFIXES = (
     "CIVIC_ASSERTION:",
     "CIVIC_EID:",
     "ICEES:",  # ICEES KG comorbidity pairs
+    "IMPC:",  # IMPC knockout phenotyping, one record per mouse gene (IMPC:MGI:<n>)
     "ICTRP:",  # WHO ICTRP trial registrations (ChiCTR, ISRCTN, EUCTR, JPRN, ...)
+    "GCST:",  # GWAS Catalog studies (references_cache/GCST_*.md)
     "HDRUK:",  # HDR UK Phenotype Library computable phenotypes (references_cache/HDRUK_*.md)
     "PHEKB:",  # PheKB phenotype algorithm pages (references_cache/PHEKB_*.md)
     "NCIT:",  # NCI Thesaurus predicate edges (e.g. NCIT:P302 therapeutic use)
     "STRCHIVE:",  # STRchive tandem-repeat disease loci (references_cache/STRCHIVE_*.md)
-    "metabolights:",  # dataset accession; skip_prefixes in the validator config
+    "metabolights:",  # dataset accession, cached as references_cache/METABOLIGHTS_*.md
 )
 
 
@@ -2274,6 +2276,13 @@ def test_grouping_lint_catches_bad_nodes():
     assert lint_criterion({"criterion_predicate": "HAS_GENE"})
     # Branch operator with no operands.
     assert lint_criterion({"operator": "AND", "operands": []})
+    # `negated` on a branch, which the evaluator would silently ignore.
+    leaf = {"criterion_predicate": "OTHER", "description": "x"}
+    for operator in ("AND", "OR", "NOT"):
+        branch = {"operator": operator, "operands": [leaf]}
+        assert lint_criterion(branch) == []
+        assert lint_criterion({**branch, "negated": True})
+    assert lint_criterion({**leaf, "negated": True}) == []
     # A well-formed expression yields no errors.
     good = {
         "operator": "AND",

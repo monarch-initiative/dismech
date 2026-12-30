@@ -51,7 +51,12 @@ Names compared are the entry `name`, its `synonyms`, and the `disease_term`
 preferred term and ontology label. Normalisation drops case, diacritics,
 punctuation and hyphens, a leading `<GENE>-Related`, and a trailing `Overview`,
 so `Aicardi-Goutieres Syndrome` finds *Aicardi-Goutières Syndrome* and `Marfan
-Syndrome` finds *FBN1-Related Marfan Syndrome* as `EXACT`.
+Syndrome` finds *FBN1-Related Marfan Syndrome* as `EXACT`. Only a gene symbol,
+or a chromosome band (*6q24-Related Transient Neonatal Diabetes Mellitus*), is
+dropped. When the word before `-Related` is a disease, as in
+*Nephronophthisis-Related Ciliopathies*, it is kept, because it is the word
+that names the chapter; dropping it made the chapter an `EXACT` match, and so a
+gating `UNTAGGED_CHAPTER`, for any entry named `Ciliopathies` (#12684).
 
 `CANDIDATE_CHAPTER` is the judgement half. `Alpha Thalassemia` sits inside
 *Alpha-Thalassemia X-Linked Intellectual Disability Syndrome* and is not that
@@ -62,6 +67,17 @@ below) and leaves the call to a
 reader. Two guards keep this list short: a numbered title never stands in for a
 differently numbered name (*Usher Syndrome Type I* is not a candidate for `Usher
 Syndrome Type 4`), and two `<GENE>-Related …` forms must name the same gene.
+
+A one-word name is tested for `CONTAINS` only when it is at least 10 characters
+long after normalisation (`SINGLE_TOKEN_CONTAINS_MIN_LENGTH` in
+`src/dismech/bookshelf.py`). Before #12684 a one-word name could only ever
+match exactly, so `Nephronophthisis` got `NO_CHAPTER` although
+*Nephronophthisis-Related Ciliopathies* is in the index. It, `Hemophilia`
+(*Hemophilia A*, *Hemophilia B*) and `Mucopolysaccharidosis` (one chapter per
+MPS type) now get their chapters as candidates. Shorter one-word names are
+mostly clinical categories: `Epilepsy`, `Glaucoma` and `Lymphoma` each sit
+inside 19 to 28 titles for narrower diseases in the 2026-09-10 snapshot, so
+they still match only exactly.
 
 A few chapters put the gene *after* the disease, set off by a spaced dash:
 *Autosomal Dominant Tubulointerstitial Kidney Disease – REN*, with sibling
