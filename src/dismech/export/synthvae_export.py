@@ -19,9 +19,13 @@ each MONDO-anchored disorder into a compact, sampleable prior:
   within-branch co-occurrence (the structure the VAE otherwise has to learn from
   sparse case data) rather than sampling every phenotype independently. It is
   ``None`` when no causal edge reaches the phenotype.
-* ``subtype`` carries the curated ``phenotypes[].subtype`` /
-  ``genetic[].subtype`` scope, so a sampler can keep one patient within one
-  subtype instead of pooling mutually exclusive presentations.
+* ``subtype`` carries the curated ``subtype`` / ``subtypes`` scope of a phenotype
+  or gene, so a sampler can keep one patient within one subtype instead of
+  pooling mutually exclusive presentations. A phenotype naming several subtypes
+  is written once per subtype, with an unknown probability: the curated number
+  was measured across them together and is not known for any one. ``excluded``
+  items carry ``subtype`` too, since a feature absent from one subtype is not
+  absent from the disease.
 * ``genes`` lists the ``relationship_type: CAUSATIVE`` genes from
   ``genetic[]`` (or, for an entry with none, its untyped rows) -- modifier and
   susceptibility loci, and genes named on mechanism nodes, are not diagnoses.
@@ -56,6 +60,7 @@ from typing import Any
 
 from dismech import kb_cache
 from dismech.export.hpoa_export import normalize_frequency_enum, parse_frequency
+from dismech.export.subtype_scope import for_one_subtype, subtype_scopes
 
 # HP Frequency band -> representative (midpoint) probability for sampling.
 # Ranges are the HPO canonical bands; midpoints are used so the curated marginal
@@ -69,8 +74,8 @@ HP_FREQ_TO_PROB: dict[str, float] = {
     "HP:0040285": 0.0,    # Excluded (0%)
 }
 
-_PCT_RANGE = re.compile(r"^(\d+)\s*[-–]\s*(\d+)\s*%$")
-_PCT_SINGLE = re.compile(r"^(\d+)\s*%$")
+_PCT_RANGE = re.compile(r"^(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*%$")
+_PCT_SINGLE = re.compile(r"^(\d+(?:\.\d+)?)\s*%$")
 _RATIO = re.compile(r"^(\d+)\s*/\s*(\d+)$")
 
 # Causal predicates along which disease progression flows (used to walk a
@@ -87,26 +92,27 @@ def frequency_to_probability(phenotype: dict[str, Any]) -> tuple[float | None, s
     Probability is ``None`` when the frequency is genuinely unspecified, leaving
     the choice of a default to the sampler.
     """
-    freq = parse_frequency(phenotype)  # "X%" | "X-Y%" | "X/N" | "HP:00402xx" | None
+    # "X%" | "X-Y%" | "X/N" | "HP:00402xx" | None; never above 100%.
+    freq = parse_frequency(phenotype)
     if freq is None:
         return None, "unknown"
     if freq in HP_FREQ_TO_PROB:
         return HP_FREQ_TO_PROB[freq], "band"
     m = _PCT_RANGE.match(freq)
     if m:
-        return (int(m.group(1)) + int(m.group(2))) / 200.0, "literal"
+        return (float(m.group(1)) + float(m.group(2))) / 200.0, "literal"
     m = _PCT_SINGLE.match(freq)
     if m:
-        return min(int(m.group(1)) / 100.0, 1.0), "literal"
+        return float(m.group(1)) / 100.0, "literal"
     m = _RATIO.match(freq)
     if m and int(m.group(2)):
-        return min(int(m.group(1)) / int(m.group(2)), 1.0), "literal"
+        return int(m.group(1)) / int(m.group(2)), "literal"
     return None, "unknown"
 
 
-def _subtype(entry: dict[str, Any]) -> str | None:
-    value = entry.get("subtype")
-    return value if isinstance(value, str) and value else None
+def _scopes(entry: dict[str, Any]) -> list[str | None]:
+    """Subtypes to record ``entry`` under; ``[None]`` when it holds for all of them."""
+    return [*subtype_scopes(entry)] or [None]
 
 
 def _case_fraction(entry: dict[str, Any]) -> float | None:
@@ -138,15 +144,17 @@ def _genes(data: dict[str, Any]) -> list[dict[str, Any]]:
         gid = term.get("id")
         if not gid:
             continue
-        key = (gid, _subtype(entry))
-        if key not in seen:
-            seen[key] = {
-                "id": gid,
-                "label": term.get("label") or "",
-                "relationship_type": entry.get("relationship_type"),
-                "subtype": key[1],
-                "case_fraction": _case_fraction(entry),
-            }
+        for subtype in _scopes(entry):
+            seen.setdefault(
+                (gid, subtype),
+                {
+                    "id": gid,
+                    "label": term.get("label") or "",
+                    "relationship_type": entry.get("relationship_type"),
+                    "subtype": subtype,
+                    "case_fraction": _case_fraction(entry),
+                },
+            )
     return list(seen.values())
 
 
@@ -253,7 +261,7 @@ def disease_prior(
     branches = _branch_index(pg) if pg else {}
 
     phenotypes: list[dict[str, Any]] = []
-    excluded: list[dict[str, str]] = []
+    excluded: list[dict[str, str | None]] = []
     for phen in data.get("phenotypes") or []:
         term = ((phen.get("phenotype_term") or {}).get("term") or {})
         hpo_id = term.get("id") or ""
@@ -261,10 +269,13 @@ def disease_prior(
             continue  # untyped/comorbidity entries are not sampleable HP features
         label = term.get("label") or phen.get("name") or ""
         if normalize_frequency_enum(phen.get("frequency")) == "EXCLUDED":
-            excluded.append({"hpo_id": hpo_id, "label": label})
+            excluded.extend(
+                {"hpo_id": hpo_id, "label": label, "subtype": subtype}
+                for subtype in _scopes(phen)
+            )
             continue
-        prob, source = frequency_to_probability(phen)
-        phenotypes.append(
+        prob, source = frequency_to_probability(for_one_subtype(phen))
+        phenotypes.extend(
             {
                 "hpo_id": hpo_id,
                 "label": label,
@@ -272,8 +283,9 @@ def disease_prior(
                 "probability": prob,
                 "frequency_source": source,
                 "branch": branches.get(hpo_id),
-                "subtype": _subtype(phen),
+                "subtype": subtype,
             }
+            for subtype in _scopes(phen)
         )
 
     if not phenotypes:
