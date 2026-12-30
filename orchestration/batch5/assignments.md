@@ -1481,3 +1481,83 @@ Pointers (leads, not facts):
 - Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
 - SALL2 is mentioned in 1 existing file(s) under kb/ (ocular_morphogenesis_failure.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 24224
+
+- DISEASE: isolated cerebellar hypoplasia/agenesis
+- MONDO synonyms: Cerebellar Agenesis; Chiari 4 malformation; Chiari IV malformation; cerebellar hypoplasia/atrophy, epilepsy, and global developmental delay; congenital cerebellar Hypoplasia; near total absence of cerebellum; subtotal absence of cerebellum
+- MONDO: MONDO:0008939
+- GENE: OXR1 (expected causal gene)
+- ISSUE: 24224
+- BRANCH: claude/curate-oxr1-24224
+- STUB: stubs/Isolated_Cerebellar_Hypoplasia_Agenesis.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with OXR1 in its title. That is not proof: run `just check-genereviews` on the entry and the `OXR1 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- OXR1 is mentioned in 1 existing file(s) under kb/ (Developmental_And_Epileptic_Encephalopathy_16.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 24225
+
+- DISEASE: heterotaxy, visceral, 11, autosomal, with male infertility
+- MONDO synonyms: HTX11
+- MONDO: MONDO:0030475
+- GENE: CFAP45 (expected causal gene)
+- ISSUE: 24225
+- BRANCH: claude/curate-cfap45-24225
+- STUB: stubs/Heterotaxy_Visceral_11_Autosomal_With_Male_Infertility.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with CFAP45 in its title. That is not proof: run `just check-genereviews` on the entry and the `CFAP45 AND genereviews[book]` PubMed search.
+- The MONDO label is a numbered series name. Apply the entry-naming skill: a CFAP45-related name must be established (MONDO label or exact synonym, ClinGen, GeneReviews, OMIM, or recurring literature use). Otherwise keep the MONDO label, title-cased as the sibling entries are.
+- CFAP45 is mentioned in 2 existing file(s) under kb/ (Visceral_Heterotaxy_10.yaml, Visceral_Heterotaxies.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 24226
+
+- DISEASE: lymphatic malformation 9
+- MONDO synonyms: LMPHM9
+- MONDO: MONDO:0030270
+- GENE: CELSR1 (expected causal gene)
+- ISSUE: 24226
+- BRANCH: claude/curate-celsr1-24226
+- STUB: stubs/Lymphatic_Malformation_9.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with CELSR1 in its title. That is not proof: run `just check-genereviews` on the entry and the `CELSR1 AND genereviews[book]` PubMed search.
+- The MONDO label is a numbered series name. Apply the entry-naming skill: a CELSR1-related name must be established (MONDO label or exact synonym, ClinGen, GeneReviews, OMIM, or recurring literature use). Otherwise keep the MONDO label, title-cased as the sibling entries are.
+- CELSR1 is mentioned in 3 existing file(s) under kb/ (Anencephaly.yaml, Lymphedema-Posterior_Choanal_Atresia_Syndrome.yaml, Phelan-McDermid_Syndrome.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 24227
+
+- DISEASE: familial cavitary optic disk anomaly
+- MONDO synonyms: familial CODA
+- MONDO: MONDO:0012687
+- GENE: MMP19 (expected causal gene)
+- ISSUE: 24227
+- BRANCH: claude/curate-mmp19-24227
+- STUB: stubs/Familial_Cavitary_Optic_Disk_Anomaly.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with MMP19 in its title. That is not proof: run `just check-genereviews` on the entry and the `MMP19 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- MMP19 is mentioned in 1 existing file(s) under kb/ (PKDCC-Related_Skeletal_Dysplasia.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 24228
+
+- DISEASE: microcephaly-facial dysmorphism-ocular anomalies-multiple congenital anomalies syndrome
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0035027
+- GENE: ADAMTSL1 (expected causal gene)
+- ISSUE: 24228
+- BRANCH: claude/curate-adamtsl1-24228
+- STUB: stubs/Microcephaly-facial_Dysmorphism-ocular_Anomalies-multiple_Congenital_Anomalies_Syndrome.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with ADAMTSL1 in its title. That is not proof: run `just check-genereviews` on the entry and the `ADAMTSL1 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- ADAMTSL1 is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
