@@ -51,7 +51,7 @@ not cover this.
 
 ## Disease framing
 
-Two things have been called GSPT2-related disease and they should not be
+Three things have been called GSPT2-related disease and they should not be
 lumped:
 
 1. **Hemizygous protein-altering variants in GSPT2**, in 13 males across two
