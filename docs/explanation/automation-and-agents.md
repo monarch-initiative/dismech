@@ -151,8 +151,8 @@ deterministically merges ready PRs through one common closing controller).
 
 **Interactive agents** — `claude.yml` and `dragon-ai.yml` respond to `@`-mentions
 on issues, PRs, and review comments (`dragon-ai.yml` is summoned as `@ai4c-agent`;
-the file keeps its old name). `claude-issue-triage` and
-`claude-issue-summarize` process new issues.
+the file keeps its old name). `claude-issue-triage` looks for duplicates of each
+new issue, labels it and summarizes it.
 
 **Derived artifacts** — `generate-pages`, `generate-grouping-pages`,
 `generate-project-pages` render HTML; `warm-reference-cache` pre-resolves
@@ -340,17 +340,15 @@ just review-retry-preview
 
 ### Failed issue-opened workflows
 
-The same job then reruns failed issue-opened workflows: issue triage
-(`claude-issue-triage.yml`), issue summarize (`claude-issue-summarize.yml`) and
-dedupe (`claude-dedupe-issues.yml`). These are the ones with no other recovery:
-the `issues: opened` event cannot fire again for an issue that already exists, so
-an issue opened while the shared agent account is rate-limited, or while a
+The same job then reruns failed runs of `claude-issue-triage.yml`, which
+dedupes, labels and summarizes each new issue. It has no other recovery: the
+`issues: opened` event cannot fire again for an issue that already exists, so an
+issue opened while the shared agent account is rate-limited, or while a
 credential is failing, otherwise gets no triage at all, and nothing records that
 it is missing (#13150).
 
-Each of the three workflows names its runs `Triage issue #N`, `Summarize issue
-#N` or `Dedupe issue #N`, and the sweep reads the issue number from that name
-only, never from an issue title. Runs from before the run name was added are
+The workflow names its runs `Triage issue #N`, and the sweep reads the issue
+number from that name only, never from an issue title. Runs from before the run name was added are
 not retried; the summary gives one count per workflow rather than listing them. For each workflow and issue, only the
 latest run is considered. It is rerun with `gh run rerun RUN_ID --failed` when it
 failed or timed out, the issue is still open, no newer or active run of that
@@ -358,19 +356,17 @@ workflow exists for the issue, and the backoff above has elapsed. The budget is
 `max_review_retries`, counted separately from review retries and per run rather
 than per issue, and `dry_run` applies. A `pr_number` request skips this pass.
 
-A rerun repeats the whole failed job, including anything it did before it
-failed. For triage this is harmless, because applying the same labels again
-changes nothing. A summarize run that posted its comment and then failed would
-post a second one, so the summarize prompt first reads the issue's comments and
-stops if `github-actions[bot]` has already summarized the issue.
+A rerun repeats the whole job, including the steps that succeeded. The issue is
+labelled again. The summarize prompt first reads the issue's comments and stops
+if `github-actions[bot]` has already summarized it. The duplicate notice is
+posted last, and only when every earlier step succeeded, so a failed run has not
+posted one and relabelling cannot drop its `duplicate-pending` label.
 
-The triage and summarize workflows also accept a manual `issue_number`
-dispatch, like dedupe, so an issue can be re-triaged without finding its
-original run:
+The workflow also accepts a manual `issue_number` dispatch, so an issue can be
+re-triaged without finding its original run:
 
 ```bash
 gh workflow run claude-issue-triage.yml -f issue_number=13101
-gh workflow run claude-issue-summarize.yml -f issue_number=13101
 ```
 
 ## Review states and merge state
@@ -546,9 +542,15 @@ uv run python scripts/expire_pr_assignments.py --repo monarch-initiative/dismech
 ```
 
 The summary distinguishes assigned PRs found, PRs inspected, actions, deferrals,
-and errors. Changed or incomplete histories are reported as deferrals without
-failing the job. API and other unexpected failures fail the job; CLI errors
-include the exit code without exposing command arguments or response bodies.
+warnings and errors. Changed or incomplete histories are reported as deferrals
+without failing the job. A PR whose activity cannot be read, typically a
+transient GitHub 5xx on one endpoint, is read once more after a short pause and
+then reported as a warning and skipped until the next sweep; nothing is written
+for it (#22541). The job fails when a write fails, when the open-PR listing
+fails, or when reads fail for at least three PRs and more than half of those
+inspected, which looks like an outage rather than one bad response. CLI errors
+include the exit code and gh's HTTP status without exposing command arguments
+or response bodies.
 Releasing an assignment does not close or merge the PR or change reviews. It
 makes an otherwise eligible PR available for repair regardless of its author;
 the repair jobs' remaining lifecycle and branch-ownership guards still apply.
@@ -633,11 +635,13 @@ structural validator checks the CSVs, then serialization is checked by parsing
 it back. Labels, timestamps and memberships are never invented. Reference
 markdown, hierarchy caches, other generated artifacts, competing values,
 deletions, mode changes, renames, and mixed source conflicts remain agent work.
-Root-level cache JSON changes are rejected using tree metadata before merge
-planning, so the retired dataset cache is never opened or changed. A deletion
-already on trusted main is carried forward if the PR left the file unchanged
-or also deleted it. PRs that modified it still need their delete/edit conflict
-resolved by keeping the deletion.
+Root-level cache JSON (`cache/*.json`) is never merged and never opened. A PR
+that changed one of these files itself is refused, using tree metadata, before
+merge planning. If only trusted `main` changed or deleted the file, `main`'s
+version is carried forward: the page build rewrites
+`cache/pathograph_stats.json` there, and refusing on that change blocked every
+PR branched before it (#22110). A PR that modified a file `main` has deleted
+still needs that conflict resolved by keeping the deletion.
 
 The controller does not check out PR files or run their code, generators,
 dependencies, or tests. Git computes the ordinary merge in its object database;
@@ -910,9 +914,9 @@ Two consequences for anyone writing a PR body:
 Run it yourself with
 `python3 .github/scripts/open_pr_issue_index.py --repo monarch-initiative/dismech --check <issue>`.
 
-Finally, two automations need no prompting at all: `claude-issue-triage` and
-`claude-issue-summarize` both fire on `issues: [opened]`. If a bot commented on
-your issue moments after you filed it and you did nothing, that was one of these.
+Finally, one automation needs no prompting at all: `claude-issue-triage` fires on
+`issues: [opened]`. If a bot commented on your issue moments after you filed it
+and you did nothing, that was this one.
 
 ---
 
