@@ -161,6 +161,7 @@ if str(ROOT / "src") not in sys.path:  # pragma: no cover - import bootstrap
     sys.path.insert(0, str(ROOT / "src"))
 
 from dismech.disk_full import reports_disk_full
+from dismech.ref_delta import ref_delta
 from dismech.reference_snippet_audit import (
     DEFAULT_SCHEMA,
     discover_field_names,
@@ -581,18 +582,24 @@ def write_cross_file_baseline(findings, path: Path = CROSS_FILE_BASELINE_PATH) -
 _REF_FINDINGS: dict[tuple[str, str, tuple[str, ...]], tuple[list, list] | None] = {}
 
 
-def _findings_at_ref(ref: str, root: Path, fields) -> tuple[list, list] | None:
+def _findings_at_ref(
+    ref: str, root: Path, fields, documents=None
+) -> tuple[list, list] | None:
     """``(within_file, cross_file)`` findings for ``kb/`` at *ref*, or ``None``."""
     memo_key = (ref, str(root), tuple(fields))
     if memo_key in _REF_FINDINGS:
         return _REF_FINDINGS[memo_key]
-    result = _scan_ref(ref, root, fields)
+    result = _scan_ref(ref, root, fields, documents)
     _REF_FINDINGS[memo_key] = result
     return result
 
 
 def baseline_from_ref(
-    ref: str, root: Path = ROOT, fields=GATED_FIELDS, cross_file: bool = False
+    ref: str,
+    root: Path = ROOT,
+    fields=GATED_FIELDS,
+    cross_file: bool = False,
+    documents=None,
 ) -> Counter | None:
     """Grandfather baseline derived live from a git *ref* (e.g. ``origin/main``).
 
@@ -601,14 +608,14 @@ def baseline_from_ref(
     committed baseline. With ``cross_file`` the gated cross-file pairs at the
     ref are returned instead of the per-file divergences.
     """
-    found = _findings_at_ref(ref, root, fields)
+    found = _findings_at_ref(ref, root, fields, documents)
     if found is None:
         return None
     within, cross = found
     return count_cross_file(cross) if cross_file else count_by_key(within)
 
 
-def _scan_ref(ref: str, root: Path, fields) -> tuple[list, list] | None:
+def _scan_ref(ref: str, root: Path, fields, documents=None) -> tuple[list, list] | None:
     """git-archive ``kb/`` at *ref* and scan it both ways.
 
     git's own stderr is surfaced on failure so a CI misconfiguration is
@@ -617,6 +624,29 @@ def _scan_ref(ref: str, root: Path, fields) -> tuple[list, list] | None:
     # Relative to the real ROOT (always ``kb``), not *root*: tests pass a
     # throwaway repo as *root* while the layout under it is still ``kb/``.
     scan_rel = SCAN_DIR.relative_to(ROOT).as_posix()
+    if documents is not None:
+        # *documents* is the working tree, already parsed. The corpus at the ref
+        # is that list with the differing files swapped for their ref copies
+        # (see dismech.ref_delta), so only those are parsed again. The pair
+        # analysis below still runs over the whole corpus, which the cross-file
+        # comparison needs.
+        with ref_delta(ref, root, scan_rel) as delta:
+            if delta is not None:
+                base_documents = sorted(
+                    [item for item in documents if item[0] in delta.identical]
+                    + collect_items(delta.scan_dir, rel_to=delta.base_dir),
+                    key=lambda item: Path(item[0]),
+                )
+                excerpt_fields, reference_fields = _field_names(None)
+                within = within_file_findings(
+                    base_documents, excerpt_fields, reference_fields, fields
+                )
+                cross = sorted(
+                    find_cross_file_violations(
+                        base_documents, excerpt_fields, reference_fields
+                    )
+                )
+                return within, cross
     try:
         proc = subprocess.run(
             ["git", "-C", str(root), "archive", "--format=tar", ref, "--", scan_rel],
@@ -664,7 +694,10 @@ def _scan_ref(ref: str, root: Path, fields) -> tuple[list, list] | None:
 
 
 def resolve_baseline(
-    ref: str | None = None, fields=GATED_FIELDS, cross_file: bool = False
+    ref: str | None = None,
+    fields=GATED_FIELDS,
+    cross_file: bool = False,
+    documents=None,
 ) -> Counter:
     """Live from *ref* when given (env ``SNIPPET_GRADING_BASELINE_REF``), else file.
 
@@ -675,9 +708,9 @@ def resolve_baseline(
         ref = os.environ.get(BASELINE_REF_ENV) or None
     if ref:
         from_ref = (
-            baseline_from_ref(ref, fields=fields, cross_file=True)
+            baseline_from_ref(ref, fields=fields, cross_file=True, documents=documents)
             if cross_file
-            else baseline_from_ref(ref, fields=fields)
+            else baseline_from_ref(ref, fields=fields, documents=documents)
         )
         if from_ref is not None:
             # State which baseline engaged: the gate behaves differently
@@ -870,9 +903,7 @@ def main(argv=None) -> int:
         selected,
     )
     scope = (
-        ""
-        if selected is None
-        else f" (restricted to {len(selected)} selected file(s))"
+        "" if selected is None else f" (restricted to {len(selected)} selected file(s))"
     )
 
     if args.update_baseline:
@@ -903,7 +934,9 @@ def main(argv=None) -> int:
 
     if args.count:
         if args.cross_file:
-            baseline = resolve_baseline(args.against_ref, cross_file=True)
+            baseline = resolve_baseline(
+                args.against_ref, cross_file=True, documents=documents
+            )
             pairs = Counter("|".join(sorted((f.value_a, f.value_b))) for f in cross)
             gated = sum(1 for finding in cross if finding.gated)
             print(
@@ -920,7 +953,9 @@ def main(argv=None) -> int:
                 f"new (non-baselined): {len(new_cross_file_findings(cross, baseline))}"
             )
             return 0
-        baseline = resolve_baseline(args.against_ref, fields=fields)
+        baseline = resolve_baseline(
+            args.against_ref, fields=fields, documents=documents
+        )
         files = {finding[0] for finding in findings}
         fields = Counter(finding[1] for finding in findings)
         print(f"total findings: {len(findings)} across {len(files)} file(s){scope}")
@@ -933,9 +968,11 @@ def main(argv=None) -> int:
         print(f"new (non-baselined): {len(new_findings(findings, baseline))}")
         return 0
 
-    baseline = resolve_baseline(args.against_ref, fields=fields)
+    baseline = resolve_baseline(args.against_ref, fields=fields, documents=documents)
     new = new_findings(findings, baseline)
-    cross_baseline = resolve_baseline(args.against_ref, cross_file=True)
+    cross_baseline = resolve_baseline(
+        args.against_ref, cross_file=True, documents=documents
+    )
     new_cross = new_cross_file_findings(cross, cross_baseline)
     against_ref = bool(args.against_ref or os.environ.get(BASELINE_REF_ENV))
     if new:
