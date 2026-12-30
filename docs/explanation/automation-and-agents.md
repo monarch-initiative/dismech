@@ -635,11 +635,13 @@ structural validator checks the CSVs, then serialization is checked by parsing
 it back. Labels, timestamps and memberships are never invented. Reference
 markdown, hierarchy caches, other generated artifacts, competing values,
 deletions, mode changes, renames, and mixed source conflicts remain agent work.
-Root-level cache JSON changes are rejected using tree metadata before merge
-planning, so the retired dataset cache is never opened or changed. A deletion
-already on trusted main is carried forward if the PR left the file unchanged
-or also deleted it. PRs that modified it still need their delete/edit conflict
-resolved by keeping the deletion.
+Root-level cache JSON (`cache/*.json`) is never merged and never opened. A PR
+that changed one of these files itself is refused, using tree metadata, before
+merge planning. If only trusted `main` changed or deleted the file, `main`'s
+version is carried forward: the page build rewrites
+`cache/pathograph_stats.json` there, and refusing on that change blocked every
+PR branched before it (#22110). A PR that modified a file `main` has deleted
+still needs that conflict resolved by keeping the deletion.
 
 The controller does not check out PR files or run their code, generators,
 dependencies, or tests. Git computes the ordinary merge in its object database;
