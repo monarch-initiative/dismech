@@ -9,6 +9,8 @@ content_type: "structured_record"
 
 **ORPHA:3265** — Isolated humero-radial synostosis (Morphological anomaly, Disorder)
 
+**Status:** Historical entity
+
 ## Synonyms
 
 - Isolated congenital humeroradial fusion
@@ -61,8 +63,15 @@ Humero-radial synostosis is a rare, genetic, congenital joint formation defect d
 | OMIM:236400 | Exact |
 | UMLS:C5925001 | Exact |
 
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:295209 | OBSOLETE: Humero-radial synostosis, unilateral | Referred to | ORPHA:3265 | Isolated humero-radial synostosis |
+| ORPHA:295211 | OBSOLETE: Humero-radial synostosis, bilateral | Referred to | ORPHA:3265 | Isolated humero-radial synostosis |
+
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=3265)

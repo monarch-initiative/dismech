@@ -12,7 +12,6 @@ content_type: "structured_record"
 ## Synonyms
 
 - Bassen-Kornzweig disease
-- Homozygous familial hypobetalipoproteinemia
 
 ## Definition
 
@@ -119,12 +118,10 @@ A severe, familial hypobetalipoproteinemia characterized by permanently low leve
 | MeSH:D000012 | Exact |
 | MedDRA:10083851 | Exact |
 | OMIM:200100 | Broader |
-| OMIM:605019 | Broader |
-| OMIM:615558 | Broader |
 | UMLS:C0000744 | Exact |
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=14)
