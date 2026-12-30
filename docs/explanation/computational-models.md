@@ -376,6 +376,14 @@ the disorder YAML (Hyperuricemia → Crystal Deposition → Inflammasome Activat
 … → Acute Arthritis), linking the quantitative urate readout to the qualitative
 gout mechanism graph.
 
+## Constraint-based models: one network, many diseases
+
+The exemplars above each simulate one disease over time. Inborn errors of metabolism
+suit a different kind of model: one genome-scale network with a gene removed, asked
+whether the known biomarker can rise or fall. Those live in `models/<model_id>/fba.yaml`,
+are run with COBRApy instead of tellurium, and are described in
+[Flux-balance models](../flux-balance-models.md).
+
 ## Adding Perturbation Support to Other Disorders
 
 A disorder becomes perturbable when it has:
