@@ -48,24 +48,39 @@ def publication(tmp_path, monkeypatch):
     monkeypatch.setenv("GH_CACHE_REPAIR_TOKEN", "test-writer")
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
     monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
-    local, remote = tmp_path / "local", tmp_path / "remote.git"
-    local.mkdir()
-    git(local, "init", "-q", "-b", "main")
-    git(local, "config", "user.name", "Test")
-    git(local, "config", "user.email", "test@example.invalid")
-    git(local, "config", "commit.gpgSign", "false")
-    git(local, "config", "core.hooksPath", "/dev/null")
+    seed, remote = tmp_path / "seed", tmp_path / "remote.git"
+    seed.mkdir()
+    git(seed, "init", "-q", "-b", "main")
+    git(seed, "config", "user.name", "Test")
+    git(seed, "config", "user.email", "test@example.invalid")
+    git(seed, "config", "commit.gpgSign", "false")
+    git(seed, "config", "core.hooksPath", "/dev/null")
     for name in ("ancestor", "head", "base", "concurrent"):
-        (local / "example.txt").write_text(name)
-        git(local, "add", "example.txt")
-        git(local, "commit", "-qm", name)
-    concurrent = git(local, "rev-parse", "HEAD")
-    base = git(local, "rev-parse", "HEAD~1")
-    head = git(local, "rev-parse", "HEAD~2")
-    ancestor = git(local, "rev-parse", "HEAD~3")
-    git(local, "clone", "--bare", str(local), str(remote))
+        (seed / "example.txt").write_text(name)
+        git(seed, "add", "example.txt")
+        git(seed, "commit", "-qm", name)
+    concurrent = git(seed, "rev-parse", "HEAD")
+    base = git(seed, "rev-parse", "HEAD~1")
+    head = git(seed, "rev-parse", "HEAD~2")
+    ancestor = git(seed, "rev-parse", "HEAD~3")
+    git(seed, "clone", "--bare", str(seed), str(remote))
     git(remote, "update-ref", "refs/heads/repair-me", head)
-    tree = git(local, "rev-parse", f"{base}^{{tree}}")
+    git(remote, "config", "uploadpack.allowFilter", "true")
+    git(remote, "config", "uploadpack.allowAnySHA1InWant", "true")
+    # As in the job: history without file contents, which git fetches on demand.
+    local = tmp_path / "local"
+    git(
+        seed,
+        "clone",
+        "-q",
+        "--no-checkout",
+        "--single-branch",
+        "--filter=blob:none",
+        remote.as_uri(),
+        str(local),
+    )
+    assert "?" in git(local, "rev-list", "--objects", "--missing=print", "HEAD")
+    tree = git(seed, "rev-parse", f"{base}^{{tree}}")
     monkeypatch.setattr(
         repair,
         "build_merge",
@@ -284,10 +299,8 @@ def test_mergeability_lost_before_publication_defers_with_the_same_reason(
 def test_the_whole_sweep_waits_less_than_the_job_timeout_allows(monkeypatch):
     """The per-PR bound says nothing about a sweep over hundreds of candidates.
 
-    Measured on job 155654668769, a sweep leaves about 91 seconds of headroom
-    inside the 20-minute job timeout: 14m55s of it goes to the full-history
-    checkout and 3m29s to the candidate pass. Waiting per PR rather than per
-    sweep would overrun that on the second candidate.
+    Waiting up to 30 seconds per PR rather than per sweep would overrun the
+    20-minute job timeout within 40 candidates.
     """
     slept, reads = [], []
     monkeypatch.setattr(repair.time, "sleep", slept.append)
@@ -309,7 +322,7 @@ def test_the_whole_sweep_waits_less_than_the_job_timeout_allows(monkeypatch):
     )
     assert repair.main(["--repo", "owner/repo", "--dry-run"]) == 0
     assert sum(slept) <= repair.SWEEP_WAIT_BUDGET
-    assert repair.SWEEP_WAIT_BUDGET < 91, "must fit the measured sweep headroom"
+    assert repair.SWEEP_WAIT_BUDGET < 91, "must stay a small part of the job"
     # Sleeping is not the only cost the allowance buys: a candidate that keeps
     # the budget alive is read MERGEABILITY_TRIES times rather than once, and
     # each read costs about a second against the same headroom.
@@ -406,12 +419,42 @@ def test_cache_discovery_excludes_fork_and_unknown_heads(monkeypatch):
         repaired.append(number)
         return "WOULD REPAIR"
 
+    commands = []
+    monkeypatch.setattr(
+        repair.GitRepo, "git", lambda _self, *args, **_: commands.append(args)
+    )
     monkeypatch.setattr(repair, "list_open_prs", discover)
     monkeypatch.setattr(repair, "repair_one", repair_one)
     assert repair.main(["--repo", "owner/repo", "--dry-run"]) == 0
+    # Eligible conflicting heads are fetched together, and nothing else is.
+    (fetch,) = commands
+    assert fetch[0] == "fetch" and "--filter=blob:none" in fetch
+    assert fetch[fetch.index("origin") + 1 :] == (same_repo["headRefOid"],)
     assert repaired == [same_repo["number"]]
     # The listing runs without the write token.
     assert ["GH_CACHE_REPAIR_TOKEN" in env for env in environments] == [False]
+
+
+def test_slow_bulk_fetch_does_not_stop_the_sweep(monkeypatch, capsys):
+    """The bulk fetch is a shortcut; each repair fetches what it needs anyway."""
+
+    def times_out(*args, **_):
+        raise subprocess.TimeoutExpired("git", 180)
+
+    monkeypatch.setattr(repair, "list_open_prs", lambda *_, **__: [eligible("a" * 40)])
+    monkeypatch.setattr(repair.GitRepo, "git", times_out)
+    monkeypatch.setattr(repair, "repair_one", lambda *_, **__: "WOULD REPAIR")
+    assert repair.main(["--repo", "owner/repo", "--dry-run"]) == 0
+    assert "WOULD REPAIR" in capsys.readouterr().out
+
+
+def test_sweep_without_conflicts_fetches_nothing(monkeypatch):
+    """`git fetch origin` with no commit named would download every branch."""
+    monkeypatch.setattr(repair, "list_open_prs", lambda *_, **__: [])
+    monkeypatch.setattr(
+        repair.GitRepo, "git", lambda *_, **__: pytest.fail("unneeded fetch")
+    )
+    assert repair.main(["--repo", "owner/repo", "--dry-run"]) == 0
 
 
 def test_discovery_env_strips_writer_and_git_overrides(monkeypatch):
@@ -461,6 +504,11 @@ def test_cache_job_runs_trusted_code_before_agent_and_without_project_install():
     checkout = steps["Checkout trusted default branch"]["with"]
     assert checkout["ref"] == "${{ github.event.repository.default_branch }}"
     assert checkout["persist-credentials"] is False
+    # Full history of every branch took 11-20 of the job's 20 minutes.
+    assert "fetch-depth" not in checkout
+    assert (
+        "--filter=blob:none" in steps["Fetch main history without file contents"]["run"]
+    )
     token = steps["Generate scoped cache repair token"]["with"]
     assert {k: v for k, v in token.items() if k.startswith("permission-")} == {
         "permission-contents": "write"
