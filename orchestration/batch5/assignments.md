@@ -1561,3 +1561,84 @@ Pointers (leads, not facts):
 - Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
 - ADAMTSL1 is not mentioned anywhere under kb/.
 - Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 24241
+
+- DISEASE: inflammatory bowel disease (infantile ulcerative colitis) 31, autosomal recessive
+- MONDO synonyms: IBD31; inflammatory bowel disease 31; IL37 deficiency
+- MONDO: MONDO:0030314
+- GENE: IL37 (expected causal gene)
+- ISSUE: 24241
+- BRANCH: claude/curate-il37-24241
+- STUB: stubs/Inflammatory_Bowel_Disease_Infantile_Ulcerative_Colitis_31_Autosomal_Recessive.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with IL37 in its title. That is not proof: run `just check-genereviews` on the entry and the `IL37 AND genereviews[book]` PubMed search.
+- The MONDO label is a numbered series name. Apply the entry-naming skill: a IL37-related name must be established (MONDO label or exact synonym, ClinGen, GeneReviews, OMIM, or recurring literature use). Otherwise keep the MONDO label, title-cased as the sibling entries are.
+- IL37 is mentioned in 1 existing file(s) under kb/ (Inflammatory_Bowel_Diseases.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 24242
+
+- DISEASE: autoinflammation with pulmonary and cutaneous vasculitis
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0957204
+- GENE: HCK (expected causal gene)
+- ISSUE: 24242
+- BRANCH: claude/curate-hck-24242
+- STUB: stubs/Autoinflammation_With_Pulmonary_And_Cutaneous_Vasculitis.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with HCK in its title. That is not proof: run `just check-genereviews` on the entry and the `HCK AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- HCK is mentioned in 2 existing file(s) under kb/ (Caveolinopathy.yaml, Distal_Myopathy_Tateyama_Type.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 24244
+
+- DISEASE: congenital cataract-severe neonatal hepatopathy-global developmental delay syndrome
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0033853
+- GENE: CYP51A1 (expected causal gene)
+- ISSUE: 24244
+- BRANCH: claude/curate-cyp51a1-24244
+- STUB: stubs/Congenital_Cataract-severe_Neonatal_Hepatopathy-global_Developmental_Delay_Syndrome.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with CYP51A1 in its title. That is not proof: run `just check-genereviews` on the entry and the `CYP51A1 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- CYP51A1 is mentioned in 2 existing file(s) under kb/ (Cytochrome_P450_Oxidoreductase_Deficiency.yaml, Lathosterolosis.yaml), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Several numbered cataract loci already have entries (for example kb/disorders/Cataract_9_Multiple_Types.yaml). Use one as a model. Keep susceptibility to age-related cataract out of a Mendelian entry, or describe it as such.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 24245
+
+- DISEASE: lymphatic malformation 10
+- MONDO synonyms: LMPHM10
+- MONDO: MONDO:0023662
+- GENE: ANGPT2 (expected causal gene)
+- ISSUE: 24245
+- BRANCH: claude/curate-angpt2-24245
+- STUB: stubs/Lymphatic_Malformation_10.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with ANGPT2 in its title. That is not proof: run `just check-genereviews` on the entry and the `ANGPT2 AND genereviews[book]` PubMed search.
+- The MONDO label is a numbered series name. Apply the entry-naming skill: a ANGPT2-related name must be established (MONDO label or exact synonym, ClinGen, GeneReviews, OMIM, or recurring literature use). Otherwise keep the MONDO label, title-cased as the sibling entries are.
+- ANGPT2 is mentioned in 4 existing file(s) under kb/ (Congenital_Glaucoma.yaml, Diabetic_Retinopathy.yaml, Lymphatic_Malformation_6.yaml, and others), none of which binds it as a causal gene. Do not edit them. A sibling entry in the same series is a good model of shape and naming.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
+
+## Issue 24246
+
+- DISEASE: inflammatory poikiloderma with hair abnormalities and acral keratoses
+- MONDO synonyms: none listed in the stub
+- MONDO: MONDO:0859355
+- GENE: LTV1 (expected causal gene)
+- ISSUE: 24246
+- BRANCH: claude/curate-ltv1-24246
+- STUB: stubs/Inflammatory_Poikiloderma_With_Hair_Abnormalities_And_Acral_Keratoses.yaml
+
+Pointers (leads, not facts):
+- The offline GeneReviews index shows no chapter with LTV1 in its title. That is not proof: run `just check-genereviews` on the entry and the `LTV1 AND genereviews[book]` PubMed search.
+- Choose the entry name with the entry-naming skill. The name must be no broader than this MONDO term, and any name other than the MONDO label must be established.
+- LTV1 is not mentioned anywhere under kb/.
+- Rare-disease literature is thin: give exact counts per paper and scope each claim to its source.
