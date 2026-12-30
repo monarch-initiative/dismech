@@ -10,6 +10,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from open_prs import list_open_prs, run_gh
 from safety_flag import SAFETY_LABEL, has_safety_label
 
 AUTOMATED_HEAD_PREFIX = "auto/"
@@ -54,8 +55,7 @@ def agent_candidate_decision(pr: dict) -> Decision:
 
 
 def _gh_json(args: list[str]) -> object:
-    result = subprocess.run(["gh", *args], check=True, capture_output=True, text=True)
-    return json.loads(result.stdout)
+    return json.loads(run_gh(args))
 
 
 def _rollup_disposition(rollup: list[dict] | None) -> str:
@@ -159,24 +159,7 @@ def list_agent_candidates(
         )
         prs = [payload]
     else:
-        prs = _gh_json(
-            [
-                "pr",
-                "list",
-                "--repo",
-                repo,
-                "--state",
-                "open",
-                "--base",
-                "main",
-                "--limit",
-                "1000",
-                "--json",
-                fields,
-            ]
-        )
-    if not isinstance(prs, list):
-        raise ValueError("GitHub PR response was not a list")
+        prs = list_open_prs(repo, "main", fields)
     safe = [pr for pr in prs if agent_candidate_decision(pr).eligible]
     if specific_pr is not None:
         return safe[:1]
