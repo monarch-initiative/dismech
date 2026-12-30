@@ -16,11 +16,14 @@ note: >
   Provenance record for the curation of MONDO:0013803 (claim dismech#23140). No
   deep-research provider could be run from this curation environment: the
   claude_code provider reports that Claude Code is not signed in inside the
-  container, and no other provider credentials are configured. The maintainer
-  decided that the curating agent should run its own literature sweep and commit
-  it as the research record, which is this file. Every reference listed here was
-  fetched into references_cache/ with `just fetch-reference` and every snippet
-  used in the entry was copied from the cached body.
+  container, and no other provider credentials are configured. The person
+  directing this curation asked for the curating agent to run its own literature
+  sweep and commit it as the research record, which is this file. That route is
+  not yet written into the repository's own rules, which still require a
+  provider-generated deep-research report; dismech#24211 asks the maintainers to
+  decide, and is open. Every reference listed here was fetched into
+  references_cache/ with `just fetch-reference` and every snippet used in the
+  entry was copied from the cached body.
 ---
 
 # Leukoencephalopathy with calcifications and cysts (LCC, Labrune syndrome) — literature sweep
@@ -140,9 +143,17 @@ VEGFR finding (PMID:42725622).
   quoted. The barrier claim is sourced from PMID:42804799 and PMID:31447356
   instead.
 - **PMID:38989370** reports a *SNORD118*-negative Labrune phenotype and
-  **PMID:25034270** a dominantly inherited LCC-like family without *CTC1*; both
-  are genetically unresolved entities and are cited only in the differential
-  diagnosis discussion, not as evidence about this disease.
+  **PMID:25034270** a dominantly inherited LCC-like family without *CTC1*. Both
+  are genetically unresolved entities, so neither is used as evidence about this
+  disease; they are cited together on the `SNORD118-negative LCC-like phenotype`
+  differential diagnosis, which was added in review round 1 after the reviewer
+  pointed out that the entry cited neither.
+- **Five references were cached and initially cited nowhere** (PMID 20404093,
+  25034270, 33879794, 38989370, 41623704). All five are now cited, after review
+  round 1: the Ddx51 study (20404093) and the PARIS2 structurome study
+  (33879794) on the U8 and rRNA-maturation nodes, the surgical case and review
+  (41623704) on the cyst-decompression treatment, and the two phenocopy reports
+  on the new differential diagnosis above.
 - **No ontology term** was found for cerebral microhaemorrhage (HPO), for
   maturation of 5.8S rRNA or box C/D snoRNA 3' end processing (GO), or for cyst
   aspiration or drainage as a clinical action (NCIT). Those claims are carried by
