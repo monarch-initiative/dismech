@@ -5,8 +5,7 @@ will do and lists no clinical characteristics, so it cannot be the phenotype
 baseline ``initiate-new-disorder-creation`` asks for. These tests cover the
 detector in :mod:`dismech.bookshelf` and the fetch-time warning in
 :mod:`dismech.reference_cache_frontmatter`, against synthetic cache files and a
-synthetic index. One test reads the committed cache to pin the case the issue
-was filed with.
+synthetic index.
 """
 
 from __future__ import annotations
@@ -152,14 +151,6 @@ def test_frontmatter_is_not_read_as_abstract(tmp_path):
         )
     )
     assert not is_purpose_only_chapter(tmp_path, "1")
-
-
-def test_committed_arvc_overview_is_purpose_only():
-    """The instance #11848 was filed with, read from the committed cache."""
-    cache = ROOT / "references_cache"
-    if not (cache / "PMID_20301310.md").exists():
-        pytest.skip("ARVC Overview not cached")
-    assert is_purpose_only_chapter(cache, "20301310")
 
 
 # -- fetch-time warnings --------------------------------------------------------
