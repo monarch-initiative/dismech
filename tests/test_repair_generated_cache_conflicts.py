@@ -229,6 +229,84 @@ def test_repair_and_push_download_only_the_conflicting_files(
     assert unrelated <= missing
 
 
+def test_file_renamed_differently_on_each_side_is_refused(repo: Path):
+    """Otherwise the repair would keep one copy under each new name."""
+    entry = "".join(f"line {n}\n" for n in range(40))
+    head, base = diverge(
+        repo,
+        {LABEL_PATH: labels(1), "kb/Old.yaml": entry},
+        {LABEL_PATH: labels(1, 2), "kb/Old.yaml": None, "kb/PrName.yaml": entry},
+        {LABEL_PATH: labels(1, 3), "kb/Old.yaml": None, "kb/MainName.yaml": entry},
+    )
+    with pytest.raises(repair.UnsafeMerge, match="on both sides"):
+        repair.build_merge(repair.GitRepo(repo), head, base)
+
+
+def test_file_deleted_on_main_does_not_download_every_file_main_added(
+    repo: Path, tmp_path: Path
+):
+    """Git would read each added file to see whether the deleted one was renamed."""
+    lines = "".join(f"line {n}\n" for n in range(40))
+    added = {f"docs/{n}.txt": lines + f"added {n}\n" for n in range(20)}
+    head, base = diverge(
+        repo,
+        {"docs/old.txt": lines},
+        {"docs/old.txt": lines + "from the PR\n"},
+        {"docs/old.txt": None, **added},
+    )
+    git(repo, "config", "uploadpack.allowFilter", "true")
+    git(repo, "config", "uploadpack.allowAnySHA1InWant", "true")
+    local = tmp_path / "local"
+    git(
+        tmp_path,
+        "clone",
+        "--no-checkout",
+        "--filter=blob:none",
+        repo.as_uri(),
+        str(local),
+    )
+    with pytest.raises(repair.UnsafeMerge):
+        repair.build_merge(repair.GitRepo(local), head, base)
+    objects = git(local, "rev-list", "--objects", "--missing=print", base).decode()
+    missing = {line[1:] for line in objects.splitlines() if line.startswith("?")}
+    for path in added:
+        assert git(repo, "rev-parse", f"{base}:{path}").decode().strip() in missing
+
+
+@pytest.mark.parametrize("path", [LABEL_PATH, ENUM_PATH, "kb/disorders/New.yaml"])
+def test_only_a_pr_that_changed_a_cache_reaches_the_api(
+    repo: Path, monkeypatch, path: str
+):
+    """Main's own cache changes must not make an unrelated PR look repairable."""
+    head, _ = diverge(
+        repo,
+        {"README.md": "x\n"},
+        {path: "from the PR\n"},
+        {"cache/go/terms.csv": labels(1)},
+    )
+    listed = {
+        "number": 12,
+        "headRefOid": head,
+        "headRefName": "pr",
+        "baseRefName": "main",
+        "state": "OPEN",
+        "labels": [],
+        "assignees": [],
+        "isCrossRepository": False,
+        "mergeable": "CONFLICTING",
+    }
+    examined = []
+    monkeypatch.chdir(repo)
+    monkeypatch.setattr(repair, "list_open_prs", lambda *_, **__: [listed])
+    monkeypatch.setattr(
+        repair,
+        "repair_one",
+        lambda _local, _repo, number, **_: examined.append(number) or "WOULD REPAIR",
+    )
+    assert repair.main(["--repo", "owner/repo", "--dry-run"]) == 0
+    assert examined == ([12] if path.startswith("cache/") else [])
+
+
 def test_mixed_python_and_cache_conflicts_refuse_the_entire_repair(repo: Path):
     head, base = diverge(
         repo,

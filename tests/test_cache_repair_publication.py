@@ -299,7 +299,8 @@ def test_mergeability_lost_before_publication_defers_with_the_same_reason(
 def test_the_whole_sweep_waits_less_than_the_job_timeout_allows(monkeypatch):
     """The per-PR bound says nothing about a sweep over hundreds of candidates.
 
-    Waiting up to 30 seconds per PR rather than per sweep would overrun the
+    A merge to main mid-sweep makes every listed conflict UNKNOWN again. Waiting
+    up to 30 seconds per PR rather than per sweep would then overrun the
     20-minute job timeout within 40 candidates.
     """
     slept, reads = [], []
@@ -307,10 +308,10 @@ def test_the_whole_sweep_waits_less_than_the_job_timeout_allows(monkeypatch):
     monkeypatch.setattr(
         repair,
         "list_open_prs",
-        lambda *_, **__: [
-            eligible("a" * 40, number=n, mergeable="UNKNOWN") for n in range(200)
-        ],
+        lambda *_, **__: [eligible("a" * 40, number=n) for n in range(200)],
     )
+    monkeypatch.setattr(repair.GitRepo, "git", lambda *_, **__: None)
+    monkeypatch.setattr(repair, "changes_no_cache", lambda *_: False)
 
     def current(_repo, n):
         reads.append(n)
@@ -336,10 +337,10 @@ def test_a_spent_wait_allowance_still_examines_every_candidate(monkeypatch):
     monkeypatch.setattr(
         repair,
         "list_open_prs",
-        lambda *_, **__: [
-            eligible("a" * 40, number=n, mergeable="UNKNOWN") for n in range(25)
-        ],
+        lambda *_, **__: [eligible("a" * 40, number=n) for n in range(25)],
     )
+    monkeypatch.setattr(repair.GitRepo, "git", lambda *_, **__: None)
+    monkeypatch.setattr(repair, "changes_no_cache", lambda *_: False)
 
     def current(_repo, number):
         seen.append(number)
@@ -419,6 +420,7 @@ def test_cache_discovery_excludes_fork_and_unknown_heads(monkeypatch):
         repaired.append(number)
         return "WOULD REPAIR"
 
+    monkeypatch.setattr(repair, "changes_no_cache", lambda *_: False)
     commands = []
     monkeypatch.setattr(
         repair.GitRepo, "git", lambda _self, *args, **_: commands.append(args)
@@ -432,7 +434,34 @@ def test_cache_discovery_excludes_fork_and_unknown_heads(monkeypatch):
     assert fetch[fetch.index("origin") + 1 :] == (same_repo["headRefOid"],)
     assert repaired == [same_repo["number"]]
     # The listing runs without the write token.
-    assert ["GH_CACHE_REPAIR_TOKEN" in env for env in environments] == [False]
+    assert ["GH_CACHE_REPAIR_TOKEN" in env for env in environments] == [False, False]
+
+
+def test_only_prs_the_second_listing_calls_conflicting_are_examined(
+    monkeypatch, capsys
+):
+    """Just after a merge nearly every PR is UNKNOWN; listing again answers most."""
+    answers = {1: "MERGEABLE", 2: "CONFLICTING", 3: "UNKNOWN"}
+    listings = iter([dict.fromkeys(answers, "UNKNOWN"), answers])
+    monkeypatch.setattr(
+        repair,
+        "list_open_prs",
+        lambda *_, **__: [
+            eligible("a" * 40, number=n, mergeable=state)
+            for n, state in next(listings).items()
+        ],
+    )
+    monkeypatch.setattr(repair.GitRepo, "git", lambda *_, **__: None)
+    monkeypatch.setattr(repair, "changes_no_cache", lambda *_: False)
+    examined = []
+    monkeypatch.setattr(
+        repair,
+        "repair_one",
+        lambda _local, _repo, number, **_: examined.append(number) or "WOULD REPAIR",
+    )
+    assert repair.main(["--repo", "owner/repo", "--dry-run"]) == 0
+    assert examined == [2]
+    assert f"1 PRs: {repair.UNRESOLVED_MERGEABILITY}" in capsys.readouterr().out
 
 
 def test_slow_bulk_fetch_does_not_stop_the_sweep(monkeypatch, capsys):
@@ -443,6 +472,7 @@ def test_slow_bulk_fetch_does_not_stop_the_sweep(monkeypatch, capsys):
 
     monkeypatch.setattr(repair, "list_open_prs", lambda *_, **__: [eligible("a" * 40)])
     monkeypatch.setattr(repair.GitRepo, "git", times_out)
+    monkeypatch.setattr(repair, "changes_no_cache", lambda *_: False)
     monkeypatch.setattr(repair, "repair_one", lambda *_, **__: "WOULD REPAIR")
     assert repair.main(["--repo", "owner/repo", "--dry-run"]) == 0
     assert "WOULD REPAIR" in capsys.readouterr().out
@@ -501,14 +531,12 @@ def test_cache_job_runs_trusted_code_before_agent_and_without_project_install():
     job = workflow["jobs"]["repair-caches"]
     steps = {step["name"]: step for step in job["steps"]}
     assert set(job["permissions"].values()) == {"read"}
-    checkout = steps["Checkout trusted default branch"]["with"]
-    assert checkout["ref"] == "${{ github.event.repository.default_branch }}"
-    assert checkout["persist-credentials"] is False
+    assert not any("actions/checkout" in step.get("uses", "") for step in job["steps"])
+    clone = steps["Clone trusted default branch without file contents"]
+    assert clone["env"]["BRANCH"] == "${{ github.event.repository.default_branch }}"
     # Full history of every branch took 11-20 of the job's 20 minutes.
-    assert "fetch-depth" not in checkout
-    assert (
-        "--filter=blob:none" in steps["Fetch main history without file contents"]["run"]
-    )
+    assert "--single-branch" in clone["run"]
+    assert "--filter=blob:none" in clone["run"]
     token = steps["Generate scoped cache repair token"]["with"]
     assert {k: v for k, v in token.items() if k.startswith("permission-")} == {
         "permission-contents": "write"
