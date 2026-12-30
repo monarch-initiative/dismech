@@ -101,6 +101,16 @@ def test_perturb_page_shows_the_committed_run(pages: dict[str, str]) -> None:
     assert "uv run python -m dismech.perturb" in html
 
 
+def test_fba_page_shows_predictions_beside_the_recorded_directions(
+    pages: dict[str, str],
+) -> None:
+    html = pages["Recon3D"]
+    assert 'id="knockouts"' in html
+    assert "Phenylketonuria:biochemical#Blood Phenylalanine" in html
+    assert "not modelled: a ratio of two metabolites" in html
+    assert "control" in html  # agreement is never shown without its control
+
+
 def test_usage_links_to_the_card_on_the_entry_page(pages: dict[str, str]) -> None:
     html = pages["urate_homeostasis"]
     assert re.search(
