@@ -1,5 +1,7 @@
 """Wiring guards for the PR-shepherd workflow policy boundary."""
 
+import os
+import subprocess
 from pathlib import Path
 
 import yaml
@@ -75,6 +77,8 @@ def test_agent_token_is_scoped_and_cannot_outlive_the_job():
     checkout = step(job, "Checkout trusted default branch")
     assert checkout["with"]["ref"] == ("${{ github.event.repository.default_branch }}")
     assert checkout["with"]["persist-credentials"] is False
+    # Full history of every branch took 16-19 of the job's 55 minutes.
+    assert "fetch-depth" not in checkout["with"]
     restore = step(job, "Restore trusted default branch checkout")
     assert restore["with"]["ref"] == ("${{ github.event.repository.default_branch }}")
     assert restore["with"]["persist-credentials"] is False
@@ -241,3 +245,79 @@ def test_assignment_inactivity_is_an_independent_trusted_job_with_scoped_writes(
     assert "python scripts/expire_pr_assignments.py" in action["run"]
     assert "uv " not in action["run"]
     assert not any("claude-code-action" in uses for uses in action_uses(job))
+
+
+def test_agent_clone_can_merge_candidates_without_fetching_everything(
+    tmp_path, monkeypatch
+):
+    """Run the job's own fetch step on a shallow clone, then tend a PR with it."""
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    for role in ("AUTHOR", "COMMITTER"):
+        monkeypatch.setenv(f"GIT_{role}_NAME", "Test")
+        monkeypatch.setenv(f"GIT_{role}_EMAIL", "test@example.invalid")
+    remote, clone = tmp_path / "remote", tmp_path / "clone"
+    remote.mkdir()
+
+    def git(path, *args):
+        return subprocess.run(
+            ["git", "-C", str(path), *args], check=True, capture_output=True, text=True
+        ).stdout.strip()
+
+    def commit(name, content):
+        (remote / name).write_text(content)
+        git(remote, "add", name)
+        git(remote, "commit", "-qm", f"{name}: {content}")
+        return git(remote, "rev-parse", f"HEAD:{name}")
+
+    git(remote, "init", "-q", "-b", "main")
+    git(remote, "config", "uploadpack.allowFilter", "true")
+    git(remote, "config", "uploadpack.allowAnySHA1InWant", "true")
+    old_file = commit("main.txt", "old")
+    for branch in ("candidate", "merged", "unrelated"):
+        git(remote, "checkout", "-q", "-b", branch, "main")
+        commit(f"{branch}.txt", branch)
+    git(remote, "checkout", "-q", "main")
+    commit("main.txt", "new")
+    # The merged PR's branch is gone, as GitHub leaves it.
+    git(remote, "branch", "-D", "merged")
+    git(tmp_path, "clone", "-q", "--depth=1", remote.as_uri(), str(clone))
+    git(clone, "config", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*")
+
+    # `gh pr view`: PR 1 is open, PR 2 was merged since the shortlist was built.
+    stub = tmp_path / "bin" / "gh"
+    stub.parent.mkdir()
+    stub.write_text('#!/bin/sh\nif [ "$3" = 1 ]; then echo candidate; fi\n')
+    stub.chmod(0o755)
+    job = workflow(SHEPHERD)["jobs"]["shepherd"]
+    fetch = step(job, "Fetch main and candidate history without old file contents")
+    subprocess.run(
+        ["bash", "-c", fetch["run"]],
+        cwd=clone,
+        check=True,
+        env={
+            **os.environ,
+            "PATH": f"{stub.parent}{os.pathsep}{os.environ['PATH']}",
+            "GITHUB_REPOSITORY": "o/r",
+            "PR_NUMBERS": "1,2",
+        },
+    )
+
+    def remote_branches():
+        refs = git(
+            clone, "for-each-ref", "--format=%(refname:lstrip=3)", "refs/remotes"
+        )
+        return set(refs.split()) - {"HEAD"}
+
+    assert remote_branches() == {"main", "candidate"}
+    missing = git(clone, "rev-list", "--objects", "--all", "--missing=print")
+    assert f"?{old_file}" in missing.splitlines()
+    # What `gh pr checkout` does, then the merge and push of a repair.
+    git(clone, "checkout", "-q", "-b", "candidate", "--track", "origin/candidate")
+    git(clone, "merge", "-q", "--no-edit", "origin/main")
+    git(clone, "push", "-q", "origin", "candidate")
+    assert git(remote, "show", "candidate:main.txt") == "new"
+    assert git(remote, "show", "candidate:candidate.txt") == "candidate"
+    # The routine refresh does not bring in the other branches either.
+    git(clone, "fetch", "-q", "origin")
+    assert remote_branches() == {"main", "candidate"}

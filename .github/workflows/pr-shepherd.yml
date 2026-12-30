@@ -252,7 +252,6 @@ jobs:
         uses: actions/checkout@v6
         with:
           ref: ${{ github.event.repository.default_branch }}
-          fetch-depth: 0
           token: ${{ steps.ai4c-token.outputs.token }}
           # Do not write the token into .git/config; the agent step authenticates
           # git via the gh credential helper (configured below) using GH_TOKEN.
@@ -309,6 +308,26 @@ jobs:
             args+=(--specific-pr "$SPECIFIC_PR")
           fi
           uv run --no-project python scripts/pr_shepherd_policy.py "${args[@]}"
+
+      # The agent needs the history of main and of the PRs it may tend, to merge
+      # them. A full checkout also fetched every other branch and every old file
+      # version, which took 16-19 minutes; git downloads old files on demand.
+      - name: Fetch main and candidate history without old file contents
+        if: ${{ steps.pr-candidates.outputs.pr_numbers != '' }}
+        env:
+          GH_TOKEN: ${{ steps.ai4c-token.outputs.token }}
+          PR_NUMBERS: ${{ steps.pr-candidates.outputs.pr_numbers }}
+        run: |
+          set -euo pipefail
+          git remote set-branches origin main
+          for number in ${PR_NUMBERS//,/ }; do
+            branch="$(gh pr view "$number" --repo "$GITHUB_REPOSITORY" \
+              --json state,headRefName --jq 'select(.state == "OPEN").headRefName')"
+            if [ -n "$branch" ]; then
+              git remote set-branches --add -- origin "$branch"
+            fi
+          done
+          git fetch --unshallow --no-tags --filter=blob:none origin
 
       - name: Set up latest Claude Code
         id: setup-claude-code
@@ -390,6 +409,11 @@ jobs:
             Start by reading the full contents of CLAUDE.md. Follow all repository conventions,
             especially the rule that references_cache/*.md must never be created or hand-edited.
             If a reference cache entry is needed, regenerate it with `just fetch-reference <ID>`.
+
+            This clone has the history of main and of the CANDIDATE_PRS branches only, and
+            `git fetch origin` refreshes just those. Old file versions are downloaded when a
+            command needs them, so avoid commands that read contents across the whole history
+            (`git log -p`, `git log -S`, `git blame`).
 
             Candidate PRs:
             - The deterministic policy step has selected open PRs targeting main with heads in
