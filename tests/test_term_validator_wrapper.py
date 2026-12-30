@@ -48,8 +48,15 @@ def _fake_uv(tmp_path: Path, stdout: str, exit_code: int = 0) -> Path:
     return log
 
 
-def _run(tmp_path: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    env = dict(os.environ, PATH=f"{tmp_path / 'bin'}:{os.environ['PATH']}")
+def _run(
+    tmp_path: Path, *args: str, retries: str = "0", delay: str = "0"
+) -> subprocess.CompletedProcess[str]:
+    env = dict(
+        os.environ,
+        PATH=f"{tmp_path / 'bin'}:{os.environ['PATH']}",
+        DISMECH_TERM_OUTAGE_RETRIES=retries,
+        DISMECH_TERM_OUTAGE_DELAY=delay,
+    )
     return subprocess.run(
         [str(WRAPPER), *args], capture_output=True, text=True, env=env, check=False
     )
@@ -111,6 +118,70 @@ def test_ontology_service_outage_gets_its_own_exit_code(
     assert result.returncode == expected, result.stdout + result.stderr
     # The validator's own output is always passed through for the caller.
     assert stdout.splitlines()[-1] in result.stdout
+
+
+def _fake_uv_sequence(tmp_path: Path, runs: list[tuple[str, int]]) -> Path:
+    """A ``uv`` shim that answers each call with the next (stdout, exit code)."""
+    log = _fake_uv(tmp_path, "unused")
+    for number, (stdout, exit_code) in enumerate(runs, start=1):
+        (tmp_path / f"run{number}.out").write_text(stdout + "\n")
+        (tmp_path / f"run{number}.rc").write_text(str(exit_code))
+    (tmp_path / "bin" / "uv").write_text(
+        "#!/usr/bin/env bash\n"
+        f'printf \'%s\\n\' "$*" >> "{log}"\n'
+        f'n=$(wc -l < "{log}")\n'
+        f'cat "{tmp_path}/run$((n)).out"\n'
+        f'exit "$(cat "{tmp_path}/run$((n)).rc")"\n'
+    )
+    return log
+
+
+PASS = ("✅ Validation passed", 0)
+BAD_TERM = ("❌ ERROR: Term 'HP:1' not found in ontology", 1)
+OUTAGE = (OUTAGE_OUTPUT, 2)
+
+
+@pytest.mark.parametrize(
+    ("runs", "expected", "calls"),
+    [
+        ([OUTAGE, PASS], 0, 2),
+        ([OUTAGE, OUTAGE, PASS], 0, 3),
+        # A bad term found on a retry still fails, and is not retried itself.
+        ([OUTAGE, BAD_TERM], 1, 2),
+        ([BAD_TERM, PASS], 1, 1),
+        ([("⚠️  WARN: Label mismatch\n✅ Validation passed", 0), PASS], 1, 1),
+        ([("Error: No such option: --bogus", 2), PASS], 2, 1),
+        # A service that never answers is still a failure.
+        ([OUTAGE, OUTAGE, OUTAGE, PASS], 75, 3),
+    ],
+    ids=[
+        "recovers-on-first-retry",
+        "recovers-on-second-retry",
+        "bad-term-on-retry",
+        "bad-term-not-retried",
+        "warning-not-retried",
+        "usage-error-not-retried",
+        "gives-up",
+    ],
+)
+def test_only_an_outage_is_retried(
+    tmp_path: Path, runs: list[tuple[str, int]], expected: int, calls: int
+) -> None:
+    log = _fake_uv_sequence(tmp_path, runs)
+    result = _run(tmp_path, "validate-data", "x.yaml", retries="2")
+    assert result.returncode == expected, result.stdout + result.stderr
+    assert log.read_text().splitlines() == [
+        "run linkml-term-validator validate-data x.yaml"
+    ] * calls
+
+
+@pytest.mark.parametrize("bad", ["-1", "two", "1.5", "08"])
+def test_malformed_retry_setting_is_a_usage_error(tmp_path: Path, bad: str) -> None:
+    log = _fake_uv(tmp_path, "✅ Validation passed")
+    result = _run(tmp_path, "validate-data", "x.yaml", retries=bad)
+    assert result.returncode == 2
+    assert "must be whole numbers" in result.stderr
+    assert not log.exists()
 
 
 def test_other_subcommands_pass_straight_through(tmp_path: Path) -> None:
