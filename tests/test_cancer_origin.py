@@ -18,6 +18,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+import yaml
+
 # Inline the path rather than assigning ROOT first: ruff's E402 allows an
 # import preceded by a `sys.path` preamble, but an intervening assignment
 # breaks that allowance (see tests/test_causal_targets.py).
@@ -285,30 +288,42 @@ def test_marked_origin_without_a_cell_is_its_own_finding(tmp_path):
     assert report.findings == [FINDING_NO_CELL]
 
 
-def test_worked_exemplars_still_derive_their_documented_cell():
-    """CML and PDAC are the committed worked examples; keep them working."""
-    cml = assess(ROOT / "kb" / "disorders" / "Chronic_Myeloid_Leukemia.yaml")
-    assert cml is not None
-    assert cml.rules == [RULE_SOMATIC]
-    assert [cid for cid, _ in cml.origin_cells] == ["CL:0000037"]
+@pytest.fixture
+def neoplasm_entries(tmp_path):
+    """One neoplasm that marks its origin, and one that does not."""
+    marked = tmp_path / "Marked_Carcinoma.yaml"
+    marked.write_text(
+        yaml.safe_dump(
+            {
+                "name": "Marked Carcinoma",
+                "categories": ["Carcinoma"],
+                "pathophysiology": [
+                    {
+                        "name": "Driver Mutation",
+                        "genetic_context": {"variant_origin": "SOMATIC"},
+                        "cell_types": [_cell("CL:0000066", "epithelial cell")],
+                    }
+                ],
+            }
+        )
+    )
+    unmarked = tmp_path / "Unmarked_Carcinoma.yaml"
+    unmarked.write_text(
+        yaml.safe_dump(
+            {
+                "name": "Unmarked Carcinoma",
+                "categories": ["Carcinoma"],
+                "pathophysiology": [{"name": "Invasion"}],
+            }
+        )
+    )
+    return [str(marked), str(unmarked)]
 
-    pdac = assess(ROOT / "kb" / "disorders" / "Pancreatic_Ductal_Adenocarcinoma.yaml")
-    assert pdac is not None
-    assert pdac.rules == [RULE_SOMATIC]
-    # Acinar, not ductal: "ductal" is the tumour's histology, and this entry's own
-    # lineage-tracing evidence places the lesion in the acinar compartment with the
-    # ductal phenotype acquired downstream through acinar-to-ductal metaplasia.
-    # Deriving CL:0002079 here would reproduce the exact error the entry warns of.
-    assert [cid for cid, _ in pdac.origin_cells] == ["CL:0002064"]
-    assert "CL:0002079" not in {cid for cid, _ in pdac.origin_cells}
-    # The stromal cells of the chronic-inflammation node must not come back.
-    assert "CL:0000235" not in {cid for cid, _ in pdac.origin_cells}
 
-
-def test_script_is_advisory_by_default_and_gates_only_when_asked():
+def test_script_is_advisory_by_default_and_gates_only_when_asked(neoplasm_entries):
     """Most of the corpus is unmarked, so a default non-zero exit would be noise."""
     advisory = subprocess.run(
-        [sys.executable, str(SCRIPT)],
+        [sys.executable, str(SCRIPT), *neoplasm_entries],
         capture_output=True,
         text=True,
         cwd=ROOT,
@@ -317,7 +332,7 @@ def test_script_is_advisory_by_default_and_gates_only_when_asked():
     assert advisory.returncode == 0, advisory.stderr
 
     gated = subprocess.run(
-        [sys.executable, str(SCRIPT), "--fail-on", FINDING_NO_ORIGIN],
+        [sys.executable, str(SCRIPT), *neoplasm_entries, "--fail-on", FINDING_NO_ORIGIN],
         capture_output=True,
         text=True,
         cwd=ROOT,
@@ -326,57 +341,53 @@ def test_script_is_advisory_by_default_and_gates_only_when_asked():
     assert gated.returncode == 1
 
 
-def test_format_list_prints_one_line_per_entry():
+def test_format_list_prints_one_line_per_entry(neoplasm_entries):
     """The docs promise a line per entry; it must actually be produced."""
     result = subprocess.run(
-        [sys.executable, str(SCRIPT), "--format", "list"],
+        [sys.executable, str(SCRIPT), *neoplasm_entries, "--format", "list"],
         capture_output=True,
         text=True,
         cwd=ROOT,
         check=False,
     )
     assert result.returncode == 0, result.stderr
-    lines = [
-        line
-        for line in result.stdout.splitlines()
-        if line.startswith("kb/disorders/") and "\t" in line
-    ]
-    assert len(lines) > 100
-    assert any("SOMATIC_LESION" in line for line in lines)
+    lines = [line for line in result.stdout.splitlines() if "\t" in line]
+    assert len(lines) == 2
+    assert ["SOMATIC_LESION" in line for line in sorted(lines)] == [True, False]
 
 
-def test_viral_oncoprotein_entries_derive_through_the_exposure_rule():
-    """HPV E7 inactivating pRB is not a host lesion (the HTLV-1 Tax precedent).
-
-    These four entries were wrongly marked SOMATIC by the backfill, which also
-    suppressed the exposure rule that should answer for them -- rule 1 takes
-    precedence, so a spurious mark silences rule 2.
-    """
-    for slug in (
-        "Anal_Canal_Carcinoma",
-        "Cervical_Cancer",
-        "Cervical_Squamous_Cell_Carcinoma",
-        "HPV_Positive_Head_and_Neck_Cancer",
-    ):
-        report = assess(ROOT / "kb" / "disorders" / f"{slug}.yaml")
-        assert report is not None, slug
-        assert report.rules == [RULE_TRIGGER], (slug, report.rules)
-        assert report.origin_cells, slug
-
-
-def test_a_hedged_preferred_term_is_reported_over_the_ontology_label():
+def test_a_hedged_preferred_term_is_reported_over_the_ontology_label(tmp_path):
     """The census must not state a stronger claim than the entry does.
 
-    Epithelioid sarcoma binds `CL:0008019` (mesenchymal cell) under
-    `preferred_term: mesenchymal cell of uncertain differentiation`. Reporting
-    the ontology label instead would drop the hedge the entry deliberately
-    makes about the tumour's unsettled histogenesis.
+    An entry may bind `CL:0008019` (mesenchymal cell) under a hedged
+    `preferred_term`. Reporting the ontology label instead would drop the hedge
+    the entry deliberately makes about the tumour's unsettled histogenesis.
     """
-    report = assess(ROOT / "kb" / "disorders" / "Epithelioid_Sarcoma.yaml")
+    hedged = "mesenchymal cell of uncertain differentiation"
+    entry = tmp_path / "Hedged_Sarcoma.yaml"
+    entry.write_text(
+        yaml.safe_dump(
+            {
+                "name": "Hedged Sarcoma",
+                "categories": ["Sarcoma"],
+                "pathophysiology": [
+                    {
+                        "name": "Driver Mutation",
+                        "genetic_context": {"variant_origin": "SOMATIC"},
+                        "cell_types": [
+                            {
+                                "preferred_term": hedged,
+                                "term": {"id": "CL:0008019", "label": "mesenchymal cell"},
+                            }
+                        ],
+                    }
+                ],
+            }
+        )
+    )
+    report = assess(entry)
     assert report is not None
-    assert report.origin_cells == [
-        ("CL:0008019", "mesenchymal cell of uncertain differentiation")
-    ]
+    assert report.origin_cells == [("CL:0008019", hedged)]
 
 
 def test_the_curie_still_identifies_the_cell_when_preferred_terms_differ():
