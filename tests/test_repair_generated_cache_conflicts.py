@@ -344,18 +344,10 @@ def test_clean_merge_does_not_create_a_branch_freshness_update(repo: Path):
     assert caller_state(repo) == before
 
 
-@pytest.mark.parametrize(
-    "changed_side,change",
-    [
-        ("head", "modify"),
-        ("base", "modify"),
-        ("head", "delete"),
-        ("head", "add"),
-        ("base", "add"),
-    ],
-)
-def test_root_json_changes_refuse_before_merge_or_blob_reads(
-    repo: Path, monkeypatch, changed_side, change
+@pytest.mark.parametrize("change", ["modify", "delete", "add"])
+@pytest.mark.parametrize("main_also_changed", [False, True])
+def test_root_json_changes_by_the_pr_refuse_before_merge_or_blob_reads(
+    repo: Path, monkeypatch, change, main_also_changed
 ):
     # An ordinary synthetic JSON file exercises the protected path family;
     # the actual retired dataset cache is never opened, copied, or written.
@@ -365,8 +357,9 @@ def test_root_json_changes_refuse_before_merge_or_blob_reads(
         ancestor[protected] = '{"version": 1}\n'
     head_changes = {LABEL_PATH: labels(1, 2)}
     base_changes = {LABEL_PATH: labels(1, 3)}
-    changed = head_changes if changed_side == "head" else base_changes
-    changed[protected] = None if change == "delete" else '{"version": 2}\n'
+    head_changes[protected] = None if change == "delete" else '{"version": 2}\n'
+    if main_also_changed:
+        base_changes[protected] = '{"version": 3}\n'
     head, base = diverge(repo, ancestor, head_changes, base_changes)
     local = repair.GitRepo(repo)
     original_git = local.git
@@ -380,6 +373,33 @@ def test_root_json_changes_refuse_before_merge_or_blob_reads(
     before = caller_state(repo)
     with pytest.raises(repair.UnsafeMerge, match="protected cache"):
         repair.build_merge(local, head, base)
+    assert caller_state(repo) == before
+
+
+@pytest.mark.parametrize("change", ["modify", "add"])
+@pytest.mark.parametrize("pr_matches_main", [False, True])
+def test_root_json_rewritten_on_main_does_not_block_other_prs(
+    repo: Path, change, pr_matches_main
+):
+    """#22110: each page build on main made every older PR unrepairable."""
+    protected = "cache/legacy.json"
+    ancestor = {LABEL_PATH: labels(1)}
+    if change == "modify":
+        ancestor[protected] = '{"version": 1}\n'
+    rewritten = {protected: '{"version": 2}\n'}
+    head, base = diverge(
+        repo,
+        ancestor,
+        {LABEL_PATH: labels(1, 2), **(rewritten if pr_matches_main else {})},
+        {LABEL_PATH: labels(1, 3), **rewritten},
+    )
+    before = caller_state(repo)
+
+    plan = repair.build_merge(repair.GitRepo(repo), head, base)
+
+    assert plan.paths == (LABEL_PATH,)
+    assert tree_file(repo, plan.tree, LABEL_PATH) == labels(1, 2, 3)
+    assert tree_file(repo, plan.tree, protected) == rewritten[protected]
     assert caller_state(repo) == before
 
 
