@@ -25,6 +25,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
+from dismech.export.subtype_scope import subtype_scopes
 from dismech.yaml_io import safe_load
 
 ASSERTION_BASE_COLUMNS = [
@@ -302,7 +303,7 @@ class TabularExporter:
                         "frequency": scalar_fields.get("frequency", "") or "",
                         "diagnostic": scalar_fields.get("diagnostic", ""),
                         "context": scalar_fields.get("context", "") or "",
-                        "subtype": scalar_fields.get("subtype", "") or "",
+                        "subtype": "",
                         "role": scalar_fields.get("role", "") or "",
                         "presence": scalar_fields.get("presence", "") or "",
                         "association": scalar_fields.get("association", "") or "",
@@ -313,6 +314,9 @@ class TabularExporter:
                     }
                     for scalar_key, scalar_value in scalar_fields.items():
                         assertion_row[scalar_key] = scalar_value
+                    # `subtype:` and the multivalued `subtypes:` together, so a
+                    # row about several subtypes does not read as disease-wide.
+                    assertion_row["subtype"] = "; ".join(subtype_scopes(item))
                     assertions.append(assertion_row)
 
                     descriptor_hits: list[tuple[tuple[str | int, ...], dict[str, Any]]] = []

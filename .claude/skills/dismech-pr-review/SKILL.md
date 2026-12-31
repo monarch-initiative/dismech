@@ -89,6 +89,9 @@ Always check the deep research markdown file. Occasionally agents will cheat and
 with metadata about the run, and after some rote repetition of the original prompt, should have dense narrative results, with citations.
 
 For NEW dismech entries, there MUST be at least one deep research entry in the PR. A dismech entry that lacks this will likely be highly incomplete.
+A `research/*-deep-research-toxindex.md` file does not count: ToxIndex is a
+document search that returns ranked passages and writes no report, so it can
+only sit beside a real deep-research report.
 
 ### Content-Completeness Checklist
 
@@ -149,6 +152,13 @@ Include the completed checklist (or a summary of it) in your review body.
 - As a rough heuristic: if the research artifact surfaces N major themes and the YAML covers fewer than half, the entry is likely under-consumed unless the PR description explains the scoping decision.
 
 ## Common things to suggest fixing
+
+0. Tests That Read Live Curated Data
+Request changes on a new or edited test whose outcome depends on what `kb/` or
+another curated tree currently says (a named entry's nodes, terms or flags, or a
+record count). It breaks on the next correct curation PR and then blocks the merge
+queue. Ask for an inline, `tmp_path` or `tests/fixtures/kb/` input instead. A sweep
+asserting a rule every file must satisfy is fine. See "Testing" in `CLAUDE.md`.
 
 1. Debundle Pathophysiology Entries
 Each pathophysiology entry must be a single atomic event, not a chain or pathway.

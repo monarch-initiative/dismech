@@ -1,5 +1,6 @@
 """Tests for D2P phenotype-completeness audit helpers."""
 
+from dismech.compare import d2p
 from dismech.compare.d2p import (
     _is_genetic_disease,
     _match_type,
@@ -227,11 +228,17 @@ def test_compute_venn_summary_counts_all_source_combinations():
     }
 
 
-def test_resolve_disease_ref_uses_dismech_resolution_without_phenoagent():
+def test_resolve_disease_ref_uses_dismech_resolution_without_phenoagent(
+    tmp_path, monkeypatch
+):
+    entry = tmp_path / "ANK2_Ankyrin_B_Syndrome.yaml"
+    entry.write_text("name: ANK2 Ankyrin-B Syndrome\n")
+    monkeypatch.setattr(d2p, "_default_kb_dir", lambda: tmp_path)
+
     slug, path = _resolve_disease_ref("ANK2 Ankyrin-B Syndrome")
 
     assert slug == "ANK2_Ankyrin_B_Syndrome"
-    assert path.name == "ANK2_Ankyrin_B_Syndrome.yaml"
+    assert path == entry
 
 
 def test_disease_audit_payload_records_checkpoint_metadata():
