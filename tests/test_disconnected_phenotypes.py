@@ -23,8 +23,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 # Inline the path rather than assigning ROOT first: ruff's E402 allows an
 # import preceded by a `sys.path` preamble, but an intervening assignment
 # breaks that allowance (see tests/test_causal_targets.py). That allowance is
@@ -385,11 +383,21 @@ def test_an_unreadable_path_reports_rather_than_tracebacks(tmp_path, capsys):
     assert "causally connected:                1 (50.0%)" in captured.out
 
 
-def test_the_script_runs_over_the_real_kb_entry_that_prompted_the_issue():
-    """End-to-end through the CLI, on the instance named in issue #11935."""
-    entry = ROOT / "kb/disorders/SLC35A1-Congenital_Disorder_of_Glycosylation.yaml"
-    if not entry.exists():  # pragma: no cover - entry renamed or retargeted
-        pytest.skip(f"{entry.name} is no longer in kb/disorders")
+def test_the_script_flags_an_entry_with_every_phenotype_stranded(tmp_path):
+    """End-to-end through the CLI, on the shape issue #11935 was filed for."""
+    entry = tmp_path / "Stranded.yaml"
+    entry.write_text(
+        "name: Stranded\n"
+        "pathophysiology:\n"
+        "- name: Lesion\n"
+        "  downstream:\n"
+        "  - target: Consequence\n"
+        "- name: Consequence\n"
+        "phenotypes:\n"
+        "- name: Seizure\n"
+        "- name: Ataxia\n",
+        encoding="utf-8",
+    )
     result = subprocess.run(
         [sys.executable, str(SCRIPT), str(entry), "--format", "json"],
         capture_output=True,
