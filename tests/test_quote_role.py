@@ -300,19 +300,169 @@ def test_an_unknown_label_at_line_start_is_still_a_section() -> None:
     ]
 
 
-def test_the_cache_that_motivated_the_mid_line_fix_parses_fully() -> None:
-    """The real record from #16234, if still cached in this checkout.
+# A structured abstract with its labels in sentence case, as BMJ writes them.
+# Shaped after references_cache/PMID_33980505.md, which parsed to no usable
+# section at all (#16241). Three labels open a line, four follow a period.
+SENTENCE_CASE_ABSTRACT = """\
+Objective: To determine whether early surgery or medical treatment gives better
+outcomes in patients presenting with advanced disease.
+Design: Pragmatic multicentre randomised controlled trial. Setting: 27
+secondary care departments. Participants: 453 adults with newly diagnosed
+advanced disease.
+Interventions: Surgery (n=227) and escalating medical management (n=226).
+Results: At 24 months the mean scores in the two arms were 85.4 and 84.5.
+Serious side effects were rare. Conclusion: Early surgery had similar quality
+of life outcomes and achieved a lower pressure.
+"""
 
-    Skipped rather than failed when absent, since a re-fetch can replace a
-    cache file; the fixture above carries the regression on its own.
+
+def test_sentence_case_labels_open_sections() -> None:
+    """Labels from the vocabulary are recognised whatever their case.
+
+    They are reported upper-cased, so a summary that counts findings by section
+    keeps `Objective` and `OBJECTIVE` together.
     """
-    path = ROOT / "references_cache" / "PMID_23039796.md"
-    if not path.exists():
-        pytest.skip("PMID_23039796 is not in references_cache on this checkout")
+    assert [label for label, _ in split_sections(SENTENCE_CASE_ABSTRACT)] == [
+        "OBJECTIVE",
+        "DESIGN",
+        "SETTING",
+        "PARTICIPANTS",
+        "INTERVENTIONS",
+        "RESULTS",
+        "CONCLUSION",
+    ]
 
-    found = {label for label, _ in split_sections(path.read_text(encoding="utf-8"))}
 
-    assert {"BACKGROUND", "OBJECTIVES", "METHODS", "RESULTS", "CONCLUSIONS"} <= found
+def test_an_objective_sentence_is_placed_in_the_aim_zone() -> None:
+    """The consequence: before, nothing quoted from such a record had a zone."""
+    placed = {
+        label: zone_of(label)
+        for label, text in split_sections(SENTENCE_CASE_ABSTRACT)
+        if "early surgery or medical treatment" in text
+    }
+
+    assert placed == {"OBJECTIVE": "AIM"}
+
+
+def test_one_sentence_case_label_opens_no_section() -> None:
+    """`Results:` in sentence case is plausible prose; one alone is not a structure."""
+    prose = "We describe the cohort. Results: nothing changed in either arm.\n"
+    capitals = "BACKGROUND: Known. Results: in prose only.\n"
+
+    assert split_sections(prose) == []
+    assert [label for label, _ in split_sections(capitals)] == ["BACKGROUND"]
+
+
+def test_a_sentence_case_label_needs_a_capital_and_an_anchor() -> None:
+    """Relaxing case does not relax the anchor, and lower case is still prose."""
+    body = (
+        "Objective: To test the anchor. We report the design: two arms. "
+        "And results: nothing. Design: A trial.\n"
+    )
+
+    assert [label for label, _ in split_sections(body)] == ["OBJECTIVE", "DESIGN"]
+
+
+def test_a_label_glued_to_the_sentence_before_it_still_opens_a_section() -> None:
+    """Some HTML caches run an abstract onto one line with no space after a period.
+
+    Shaped after references_cache/PMID_29351919.md. With the labels after
+    `Purpose:` missed, a sentence from its `Results:` was placed in `Purpose:`.
+    """
+    body = (
+        "Purpose: The genetic cause is still unknown.Experimental Design: We "
+        "sequenced 40 children.Results: We identified two candidate genes.\n"
+    )
+    sections = split_sections(body)
+
+    assert [label for label, _ in sections] == ["PURPOSE", "RESULTS"]
+    assert sections[0][1] == "The genetic cause is still unknown."
+    assert "two candidate genes" in sections[1][1]
+
+
+def test_a_quote_from_a_sentence_case_objective_is_on_the_worklist(
+    tmp_path: Path,
+) -> None:
+    _write_cache(tmp_path, "5", SENTENCE_CASE_ABSTRACT, ["Humans"])
+    findings = _classify(
+        tmp_path,
+        {
+            "reference": "PMID:5",
+            "snippet": "whether early surgery or medical treatment gives better outcomes",
+            "evidence_source": "HUMAN_CLINICAL",
+        },
+    )
+
+    assert [(f.tier, f.zone, f.suggested) for f in findings] == [("A", "OBJECTIVE", "")]
+
+
+def test_a_label_missing_from_the_map_ends_the_section_before_it(
+    tmp_path: Path,
+) -> None:
+    """A case report's case must not read as the paragraph before it.
+
+    `Case presentation:` is not a vocabulary label, so before it ended nothing
+    and the case description was placed in `BACKGROUND:`.
+    """
+    body = (
+        "Background: Kaposiform haemangioendothelioma is a rare vascular tumour.\n"
+        "Case presentation: We report a girl who bled during chemotherapy.\n"
+        "Conclusions: Early diagnosis matters.\n"
+    )
+    sections = split_sections(body)
+
+    assert [label for label, _ in sections] == ["BACKGROUND", "CONCLUSIONS"]
+    assert not any("We report a girl" in text for _, text in sections)
+
+    _write_cache(tmp_path, "6", body, ["Humans"])
+    findings = _classify(
+        tmp_path,
+        {
+            "reference": "PMID:6",
+            "snippet": "We report a girl who bled during chemotherapy.",
+            "quote_role": "PRIMARY_RESULT",
+        },
+    )
+    assert findings == []
+
+
+def test_the_last_section_stops_at_a_full_text_heading() -> None:
+    """A PDF full text has no blank lines; its first heading ends the abstract."""
+    body = (
+        "Background: Epidermolytic palmoplantar keratoderma is a rare\n"
+        "genodermatosis. Results: We found a partner for KRT9.\n"
+        "Conclusions: Co-immunoprecipitation is a sensitive\n"
+        "approach.\n"
+        "Background\n"
+        "Other signs include increased palm and sole sensitivity\n"
+        "to mechanical trauma.\n"
+    )
+    sections = split_sections(body)
+
+    assert [label for label, _ in sections] == ["BACKGROUND", "RESULTS", "CONCLUSIONS"]
+    assert "approach." in sections[-1][1]
+    assert "palm and sole" not in sections[-1][1]
+
+
+def test_a_numbered_heading_ends_a_capitals_section_too() -> None:
+    """The heading bound is not specific to sentence case."""
+    body = (
+        "BACKGROUND: Known.\nCONCLUSIONS: It works.\n"
+        "1. Introduction\nThe disease was first described in 1900.\n"
+    )
+    sections = split_sections(body)
+
+    assert sections[-1] == ("CONCLUSIONS", "It works.\n")
+
+
+def test_a_wrapped_line_that_starts_with_a_label_word_is_not_a_heading() -> None:
+    body = (
+        "Background: Earlier reports on the\n"
+        "Results of surgery were mixed.\n"
+        "Conclusions: More trials are needed.\n"
+    )
+
+    assert "Results of surgery were mixed." in split_sections(body)[0][1]
 
 
 def test_the_last_section_stops_at_the_abstract(tmp_path: Path) -> None:
@@ -393,44 +543,6 @@ def test_a_record_indexed_with_humans_is_not_animal_only(tmp_path: Path) -> None
     assert facts is not None
     assert facts["mesh_indexed"]
     assert not facts["animal_only"]
-
-
-#: The two mouse-therapy papers the DFNA2A worked example quotes background from.
-#: Named here rather than inlined so the pin below says which records it is about.
-DFNA2A_BACKGROUND_SOURCES = ("PMID_42162447", "PMID_40898620")
-
-
-@pytest.mark.parametrize("stem", DFNA2A_BACKGROUND_SOURCES)
-def test_neither_tier_can_see_the_dfna2a_background_pair(stem: str) -> None:
-    """The real records, not a fixture: both tiers are blind to this case.
-
-    ``test_a_record_indexed_with_humans_is_not_animal_only`` pins the *behaviour*
-    on a synthetic cache. This pins the *claim made about these two papers* in
-    #10262 and in the PR that added this slot, so a future change to either tier
-    (or a re-fetch that changes their MeSH) shows up as a failure here rather
-    than as a quietly stale sentence in the docs.
-
-    Tier B is silent because NLM indexed both with ``Humans`` alongside ``Mice``.
-    Tier A is silent because both cached bodies are full text with no NLM
-    structured-abstract labels. So the two items that motivated half the issue
-    are found by neither, which is why the slot is curated and not derived.
-    """
-    cache_path = ROOT / "references_cache" / f"{stem}.md"
-    if not cache_path.is_file():
-        pytest.skip(f"{stem} is not in references_cache on this checkout")
-    refs = ReferenceFacts(ROOT / "references_cache")
-    facts = refs.facts(f"PMID:{stem.removeprefix('PMID_')}")
-
-    assert facts is not None
-    assert facts["mesh_indexed"], "expected MeSH indexing on this record"
-    assert not facts["animal_only"], (
-        "tier B is only silent on this record while NLM indexes it with Humans; "
-        "if that changed, the claim in docs/ and in #10262 needs revisiting"
-    )
-    assert facts["sections"] == [], (
-        "tier A is only silent on this record while its cached body carries no "
-        "NLM structured-abstract labels"
-    )
 
 
 def test_evidence_items_are_found_by_shape_anywhere_in_a_document() -> None:

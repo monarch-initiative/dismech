@@ -38,6 +38,7 @@ def _fetch_reference_recipe() -> str:
         ("ICEES", "icees"),
         ("NCIT", "ncit"),
         ("OECDTG", "oecd-tg"),
+        ("GCST", "gwas-catalog"),
     ],
 )
 def test_fetch_reference_routes_structured_prefix_to_its_rebuild(
@@ -157,3 +158,13 @@ def test_oecd_tg_lowercase_arm_is_deliberate():
     assert _normalize_identifier("oecdtg:442d") == "OECDTG:442D"
     assert _normalize_identifier("OECDTG:442D") == "OECDTG:442D"
     assert "oecdtg:*" in _fetch_reference_recipe()
+
+
+def test_gcst_lowercase_arm_is_deliberate():
+    """`gcst:` is routed like `oecdtg:`: the GWAS Catalog source normalizes its
+    own identifier, so the lowercase arm reaches a record, not a KeyError."""
+    from dismech.structured_sources.gwas_catalog import normalize_identifier
+
+    assert normalize_identifier("gcst:gcst004549") == "GCST004549"
+    assert normalize_identifier("GCST:GCST004549") == "GCST004549"
+    assert "gcst:*" in _fetch_reference_recipe()
