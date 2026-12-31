@@ -111,3 +111,12 @@ Whatever the triage says, the edge still needs its own primary literature before
 it can be curated. **AOP-Wiki is never a dismech reference**: there is no `AOP:`
 prefix in `references_cache/`, no fetcher, and no cacheable body for a snippet to
 match. See `dismech-references`.
+
+For a KER driven by a chemical stressor, a ToxIndex search for the disorder
+entry can supply leads toward that literature:
+`just research-disorder toxindex <Slug>`,
+which searches ToxIndex for `<disease name> pathophysiology`. It returns ranked
+documents and matched passages, not a report, so each hit is a lead: cite the
+paper behind it through `just fetch-reference`, and never a regulatory opinion
+or agency bulletin itself (design decisions §6e). Needs `TOXINDEX_API_KEY`. See
+*ToxIndex* in the `initiate-new-disorder-creation` skill.

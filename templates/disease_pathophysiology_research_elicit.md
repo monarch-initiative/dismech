@@ -1,0 +1,1 @@
+What are the pathophysiological mechanisms of {disease_name} ({mondo_id})? Cover the causal genes or triggers (recorded causal genes: {causal_genes}), the molecular and cellular pathways, the cell types and tissues involved, how these mechanisms produce the major clinical phenotypes and complications, and which mechanisms current or experimental treatments target.
