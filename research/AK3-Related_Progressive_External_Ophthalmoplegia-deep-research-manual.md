@@ -81,9 +81,11 @@ deletions are different measurements.
 
 ## What the sources do not settle
 
-- What connects the disturbed purine pool to the deletions. No nucleotide pool
-  measurement in patient muscle, no replication assay and no breakpoint
-  analysis has been published. The authors put the role as possible, and the
+- What connects the disturbed purine pool to the deletions. The abstract reports
+  no nucleotide pool measurement in patient muscle, no replication assay and no
+  breakpoint analysis, and names its functional work only as "including whole RNA
+  sequencing", so other assays may have been done and not named; the full text
+  would settle it. The authors put the role as possible, and the
   reasoning rests on the other nucleotide-pool genes.
 - Whether the alleles that leave some protein give a milder illness. The
   abstract separates the two allele classes by protein level and says nothing
@@ -95,7 +97,7 @@ deletions are different measurements.
 | PMID | What it contributes | Cached as |
 | --- | --- | --- |
 | 43142209 | The cohort of seven, the genotypes by class, protein and transcript levels, the transcriptomic finding | abstract only |
-| 35457131 | The enzyme's reaction and compartment, and the only published knockout cell model | full text |
+| 35457131 | The enzyme's reaction and compartment, and the only knockout cell model found in this search | full text |
 
 ## Searches run
 
