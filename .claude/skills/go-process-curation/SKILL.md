@@ -156,9 +156,11 @@ just node-class-scan --format debundle                # nodes spanning two class
 Each verdict below is what the test gives for that node as it stands, whether
 or not the binding has been corrected yet.
 
-- `Kennedy_Disease`, "Motor neuron degeneration": the description and the
-  evidence say lower motor neurons are lost, and no mode of death is given, so
-  no cell death term belongs here.
+- `Kennedy_Disease`, "Motor neuron degeneration": the description says the
+  lower motor neurons degenerate and are lost, while the node's own snippet says
+  only that they are "selectively affected" and the degeneration appears in
+  snippets elsewhere in the entry. No mode of death is given anywhere, so no
+  cell death term belongs here.
 - `Diphtheria`, "Diphtheritic Myocarditis": the biopsy shows patchy myocyte
   necrosis, so apoptosis is the wrong program and does not belong. The sibling
   node "Translational Arrest and Host Cell Death" keeps it, because its source
@@ -168,7 +170,9 @@ or not the binding has been corrected yet.
   the apoptosome. The program is blocked, so `DECREASED` apoptosis belongs. The
   node calls itself proposed and its snippet opens "We hypothesize", which does
   not make this the contested case ruled out above: what is hypothesised is the
-  switch to necrosis, while the blocked apoptosome is the measured part.
+  switch to necrosis. The authors take the block in cytochrome c-mediated
+  apoptosis as given, inferring it from the loss of cytochrome c; this paper
+  does not measure it.
 - `G6PC3_Deficiency`, "Neutrophil functional defects": this node bundles
   chemotaxis, respiratory burst and apoptosis, while the same entry has a
   separate node for myeloid apoptosis. The term belongs on that node only.
