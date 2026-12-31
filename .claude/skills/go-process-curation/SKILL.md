@@ -26,10 +26,14 @@ in such a node says so.
 
 ## The test
 
-Before binding a GO process, find the words in the node's own `description`
-or evidence `snippet`s that name the program or its machinery.
+Before binding a GO process, find the words that name the program or its
+machinery in two places: the node's own `description`, which has to make the
+claim, and a cited `snippet`, which has to support it. Either alone is not
+enough. A `description` is curator-written, so on its own it can assert
+anything; a snippet that names the program while the node's own text does not
+is a claim the node is not making.
 
-| The node's text or evidence says | Binding |
+| The node says, with a cited snippet behind it | Binding |
 |---|---|
 | names the program or its machinery (apoptosis, caspase activation, Fas-FasL, cytochrome c release, TUNEL or annexin V positivity) | bind it, with a `modifier` |
 | says a block in the program is the lesion ("cannot assemble the apoptosome", "BCL2 overexpression prevents apoptosis") | bind it, `modifier: DECREASED` |
@@ -39,6 +43,12 @@ or evidence `snippet`s that name the program or its machinery.
 
 Leaving `biological_processes` absent is a correct outcome. An unbound node
 is a smaller defect than one that asserts a mechanism its sources do not.
+
+What an unbound death node can still record is `node_class: CELL_DEATH`, whose
+class in `kb/node_classes/pathograph_node_classes.txt` covers "the loss of a
+named cell type by death" and not only a named programme. Set it explicitly:
+that class's automatic definition is `biological_processes some GO:0008219`,
+so an unbound node matches it only when the slot says so.
 
 The same test applies to every GO process, not only cell death.
 `inflammatory response` on any node in an inflamed tissue, or
@@ -104,8 +114,8 @@ A stressor and the death it causes are two claims, and `biological_scale` and
 `node_class` are single-valued for that reason. Signs that a node bundles:
 
 - the name joins a cause and a death with "and", a comma or "-induced"
-  ("Mutant Myocilin Misfolding and Trabecular Cell Stress", "Cell Cycle
-  Arrest and Apoptosis");
+  ("Cell Cycle Arrest and Apoptosis" in `Parvovirus_B19_Infection`,
+  "Enterocyte apoptosis, villus blunting, and surface loss");
 - three or more entries in `biological_processes`, one of them a death term;
 - a cellular death plus its tissue consequence in one node ("Enterocyte
   apoptosis, villus blunting, and surface loss").
@@ -118,6 +128,13 @@ reference to it, so search the file for the old name and run
 
 If the sources do not support a separate death node, drop the death term from
 the bundled node instead of splitting.
+
+`Juvenile_Open_Angle_Glaucoma` shows what a finished split looks like. "Mutant
+Myocilin Misfolding and Trabecular Cell Stress" binds the unfolded protein
+response and protein folding, carries no death term, and points `downstream` at
+"Trabecular Meshwork Cell Apoptosis", which is where `GO:0006915` sits. Its name
+joins a cause to a stress rather than to a death, which is why the name alone
+never settles the question.
 
 ## Modifier
 
@@ -136,21 +153,29 @@ just node-class-scan --format debundle                # nodes spanning two class
 
 ## Worked examples
 
+Each verdict below is what the test gives for that node as it stands, whether
+or not the binding has been corrected yet.
+
 - `Kennedy_Disease`, "Motor neuron degeneration": the description and the
-  evidence say lower motor neurons are lost. No mode of death is given, so
-  the node carries no cell death term.
+  evidence say lower motor neurons are lost, and no mode of death is given, so
+  no cell death term belongs here.
 - `Diphtheria`, "Diphtheritic Myocarditis": the biopsy shows patchy myocyte
-  necrosis. Apoptosis was the wrong program and was removed. The sibling node
-  "Translational Arrest and Host Cell Death" keeps it, because its source
+  necrosis, so apoptosis is the wrong program and does not belong. The sibling
+  node "Translational Arrest and Host Cell Death" keeps it, because its source
   says the toxin "provokes cell death by apoptosis".
 - `Linear_Skin_Defects_with_Multiple_Congenital_Anomalies_1`, "Diversion of
   Cell Death Toward Necrosis": cytochrome c-deficient cells cannot assemble
-  the apoptosome. The program is blocked, so `DECREASED` apoptosis is right.
-- `G6PC3_Deficiency`, "Neutrophil functional defects": this node bundled
+  the apoptosome. The program is blocked, so `DECREASED` apoptosis belongs. The
+  node calls itself proposed and its snippet opens "We hypothesize", which does
+  not make this the contested case ruled out above: what is hypothesised is the
+  switch to necrosis, while the blocked apoptosome is the measured part.
+- `G6PC3_Deficiency`, "Neutrophil functional defects": this node bundles
   chemotaxis, respiratory burst and apoptosis, while the same entry has a
-  separate node for myeloid apoptosis. The term stays on that node only.
-- `Hepatocellular_Carcinoma`, "TP53 Pathway Inactivation": kept. The
-  description says loss of p53 allows "survival of cells with DNA damage",
-  which is a claim that the death program is disabled. `Choroid_Plexus_Carcinoma`,
-  "TP53 Tumor Suppressor Loss" speaks only of a checkpoint barrier, and lost
-  the term.
+  separate node for myeloid apoptosis. The term belongs on that node only.
+- `Hepatocellular_Carcinoma`, "TP53 Pathway Inactivation", and
+  `Choroid_Plexus_Carcinoma`, "TP53 Tumor Suppressor Loss": neither keeps the
+  term. Both describe a lost checkpoint, the HCC node saying that it allows
+  "survival of cells with DNA damage", and neither names apoptosis or cites a
+  source that does; the HCC node has no `evidence` at all. Surviving DNA damage
+  is not the same claim as escaping the death program. What would keep the term
+  is a source naming the escape, as the apoptosome and BCL2 rows above do.
