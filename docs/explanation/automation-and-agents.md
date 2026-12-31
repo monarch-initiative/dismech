@@ -241,6 +241,21 @@ generating tool.
 
 ---
 
+## Merge-queue builds go ahead of pull-request jobs
+
+The organisation has 20 GitHub-hosted runners, and GitHub Actions has no job
+priority. To keep runners free for the merge queue, all `pull_request` builds
+(`main.yaml`) and automatic Claude reviews (`claude-code-review.yml`) share ten
+slots, so together they hold at most ten runners. Each slot is a job-level
+concurrency group picked by the last digit of the PR number, with `queue: max`
+so waiting jobs line up instead of cancelling each other.
+
+A PR check shown as pending may therefore be waiting for a slot, not for a
+runner. Merge-queue builds, builds of `main`, `/review` comments and dispatched
+reviews take no slot. GitHub keeps up to 100 jobs waiting per slot and cancels
+any beyond that. To change the cap, edit the slot names in both workflows;
+`tests/test_main_ci_concurrency.py` checks that they agree.
+
 ## Requesting a review with `/review`
 
 An `OWNER`, `MEMBER` or `COLLABORATOR` can comment exactly `/review` on a PR to
@@ -617,6 +632,12 @@ lifecycle, and head-repository guards as the agent regardless of author:
 reported on the PR are unfinished. It never marks ready, approves, or merges a
 PR into main.
 
+A sweep examines only PRs GitHub reports as conflicting. It lists the open PRs
+twice, because the first listing after a merge to `main` mostly answers
+`UNKNOWN`; PRs still `UNKNOWN` are counted in the run summary and wait for the
+next sweep. A PR that changed no supported cache file cannot have a repairable
+conflict, so it is deferred from the local commit data without an API call.
+
 Agent tending waits for this run's cache job. Cache sweeps serialize with
 `cancel-in-progress: false`, so an earlier sweep can add queueing time before
 this run's own repair job, whose execution is limited to 20 minutes. A delayed
@@ -635,11 +656,13 @@ structural validator checks the CSVs, then serialization is checked by parsing
 it back. Labels, timestamps and memberships are never invented. Reference
 markdown, hierarchy caches, other generated artifacts, competing values,
 deletions, mode changes, renames, and mixed source conflicts remain agent work.
-Root-level cache JSON changes are rejected using tree metadata before merge
-planning, so the retired dataset cache is never opened or changed. A deletion
-already on trusted main is carried forward if the PR left the file unchanged
-or also deleted it. PRs that modified it still need their delete/edit conflict
-resolved by keeping the deletion.
+Root-level cache JSON (`cache/*.json`) is never merged and never opened. A PR
+that changed one of these files itself is refused, using tree metadata, before
+merge planning. If only trusted `main` changed or deleted the file, `main`'s
+version is carried forward: the page build rewrites
+`cache/pathograph_stats.json` there, and refusing on that change blocked every
+PR branched before it (#22110). A PR that modified a file `main` has deleted
+still needs that conflict resolved by keeping the deletion.
 
 The controller does not check out PR files or run their code, generators,
 dependencies, or tests. Git computes the ordinary merge in its object database;
