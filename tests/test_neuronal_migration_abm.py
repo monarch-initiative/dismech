@@ -100,10 +100,9 @@ def test_stronger_perturbation_never_lands_more_neurons_in_the_plate(results):
 
 
 def test_band_requires_mosaicism(results):
-    """A heterotopic band appears only when unaffected neurons can build a
-    cortex above the arrested affected ones, never from a constitutional
-    perturbation. This is the model's central implication and the reason the
-    `affected_fraction` input exists."""
+    """The band label needs unaffected neurons to build a cortex above the
+    arrested ones, so a constitutional perturbation never gets it. That is part
+    of the label's definition; test_robustness_* covers what it depends on."""
     constitutional = results["sweeps"]["perturbation_with_arrest"]["rows"]
     assert all(row["pattern"] != "band_heterotopia" for row in constitutional)
     mosaic = results["sweeps"]["affected_fraction_severe"]["rows"]
@@ -112,6 +111,61 @@ def test_band_requires_mosaicism(results):
         results["scenarios"]["mosaic_severe"]["readouts"]["pattern"]
         == "band_heterotopia"
     )
+
+
+def test_robustness_rows_account_for_every_replicate(spec_dict, results):
+    robustness = results["robustness"]
+    assert robustness["replicates"] == spec_dict["robustness"]["replicates"]
+    assert set(robustness["checks"]) == set(spec_dict["robustness"]["checks"])
+    for name, check in robustness["checks"].items():
+        declared = spec_dict["robustness"]["checks"][name]
+        assert [row[check["vary"]] for row in check["rows"]] == declared["values"]
+        for row in check["rows"]:
+            assert sum(row["pattern_counts"].values()) == robustness["replicates"]
+            for key in ("band_score", "cortical_plate_fraction", "lamination_fidelity"):
+                spread = row[key]
+                if spread is not None:
+                    assert spread["min"] <= spread["median"] <= spread["max"], name
+
+
+def test_robustness_inputs_are_declared(spec_dict):
+    """A typo here would silently fall back to a default, as in a scenario."""
+    declared = set(spec_dict["inputs"])
+    for name, body in spec_dict["robustness"]["checks"].items():
+        assert body["vary"] in declared | {"migration_window"}, name
+        assert not set(body["fixed"]) - declared, name
+
+
+def test_robustness_shows_what_the_band_label_depends_on(results):
+    """The module record says the band label rests on the placeholder window and
+    perturbation strength, and that the arrested neurons cluster without any
+    mosaicism. If a rule change alters that, its prose has to change too."""
+    checks = results["robustness"]["checks"]
+    replicates = results["robustness"]["replicates"]
+
+    def bands(check: str) -> dict[float, int]:
+        vary = checks[check]["vary"]
+        return {
+            row[vary]: row["pattern_counts"].get("band_heterotopia", 0)
+            for row in checks[check]["rows"]
+        }
+
+    by_window = bands("window_mosaic")
+    assert by_window[140] > replicates / 2 > by_window[300]
+    by_perturbation = bands("perturbation_mosaic")
+    assert by_perturbation[0.85] > replicates / 2 > by_perturbation[0.8]
+    constitutional = checks["affected_fraction_severe"]["rows"][-1]
+    assert constitutional["affected_fraction"] == 1.0
+    assert constitutional["clustered_arrest_count"] > replicates / 2
+    assert "band_heterotopia" not in constitutional["pattern_counts"]
+
+
+def test_the_window_override_leaves_the_spec_alone(spec_dict):
+    runner = load_runner()
+    before = spec_dict["cohorts"]["migration_window"]
+    changed = runner.with_migration_window(spec_dict, before + 60)
+    assert changed["cohorts"]["migration_window"] == before + 60
+    assert spec_dict["cohorts"]["migration_window"] == before
 
 
 def test_every_node_maps_to_a_node_that_exists_in_the_module(spec_dict, module_entry):
