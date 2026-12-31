@@ -542,9 +542,15 @@ uv run python scripts/expire_pr_assignments.py --repo monarch-initiative/dismech
 ```
 
 The summary distinguishes assigned PRs found, PRs inspected, actions, deferrals,
-and errors. Changed or incomplete histories are reported as deferrals without
-failing the job. API and other unexpected failures fail the job; CLI errors
-include the exit code without exposing command arguments or response bodies.
+warnings and errors. Changed or incomplete histories are reported as deferrals
+without failing the job. A PR whose activity cannot be read, typically a
+transient GitHub 5xx on one endpoint, is read once more after a short pause and
+then reported as a warning and skipped until the next sweep; nothing is written
+for it (#22541). The job fails when a write fails, when the open-PR listing
+fails, or when reads fail for at least three PRs and more than half of those
+inspected, which looks like an outage rather than one bad response. CLI errors
+include the exit code and gh's HTTP status without exposing command arguments
+or response bodies.
 Releasing an assignment does not close or merge the PR or change reviews. It
 makes an otherwise eligible PR available for repair regardless of its author;
 the repair jobs' remaining lifecycle and branch-ownership guards still apply.
@@ -611,6 +617,12 @@ lifecycle, and head-repository guards as the agent regardless of author:
 reported on the PR are unfinished. It never marks ready, approves, or merges a
 PR into main.
 
+A sweep examines only PRs GitHub reports as conflicting. It lists the open PRs
+twice, because the first listing after a merge to `main` mostly answers
+`UNKNOWN`; PRs still `UNKNOWN` are counted in the run summary and wait for the
+next sweep. A PR that changed no supported cache file cannot have a repairable
+conflict, so it is deferred from the local commit data without an API call.
+
 Agent tending waits for this run's cache job. Cache sweeps serialize with
 `cancel-in-progress: false`, so an earlier sweep can add queueing time before
 this run's own repair job, whose execution is limited to 20 minutes. A delayed
@@ -629,11 +641,13 @@ structural validator checks the CSVs, then serialization is checked by parsing
 it back. Labels, timestamps and memberships are never invented. Reference
 markdown, hierarchy caches, other generated artifacts, competing values,
 deletions, mode changes, renames, and mixed source conflicts remain agent work.
-Root-level cache JSON changes are rejected using tree metadata before merge
-planning, so the retired dataset cache is never opened or changed. A deletion
-already on trusted main is carried forward if the PR left the file unchanged
-or also deleted it. PRs that modified it still need their delete/edit conflict
-resolved by keeping the deletion.
+Root-level cache JSON (`cache/*.json`) is never merged and never opened. A PR
+that changed one of these files itself is refused, using tree metadata, before
+merge planning. If only trusted `main` changed or deleted the file, `main`'s
+version is carried forward: the page build rewrites
+`cache/pathograph_stats.json` there, and refusing on that change blocked every
+PR branched before it (#22110). A PR that modified a file `main` has deleted
+still needs that conflict resolved by keeping the deletion.
 
 The controller does not check out PR files or run their code, generators,
 dependencies, or tests. Git computes the ordinary merge in its object database;
