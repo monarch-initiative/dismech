@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing dismech against models of human metabolism</title>
+<style>
+:root{color-scheme:light dark;--bg:#f9f9f7;--surface:#fff;--ink:#191919;--ink2:#5c5b57;--line:#deddd6;--bar:#257de0;--track:#e9e8e2;--dot:#cfcec7;--link:#1b64be;--warm:#f47230}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0d0d;--surface:#191919;--ink:#efefef;--ink2:#b5b4ab;--line:#33332f;--bar:#338ced;--track:#2c2c2a;--dot:#474743;--link:#84b9f3;--warm:#e76624}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:0 auto;padding:40px 18px 64px}
+h1{font-size:clamp(26px,4.5vw,38px);line-height:1.2;margin:0 0 12px;text-wrap:balance}
+h2{font-size:22px;line-height:1.3;margin:48px 0 8px}
+h3{font-size:16px;margin:0 0 8px}
+p,li{max-width:68ch}p{margin:0 0 12px}li{margin:0 0 6px}ul,ol{padding-left:22px}
+.note{color:var(--ink2);font-size:14px}a{color:var(--link)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:16px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px}
+.card p:last-child{margin-bottom:0}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface);margin:16px 0}
+.fig svg{display:block;width:100%;min-width:680px;height:auto}
+.fig text{font:14px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--ink)}
+.fig .t{font-weight:600;font-size:15px}.fig .q{fill:var(--ink2);font-size:13px}.fig .b{font-weight:700}
+.box{fill:var(--bg);stroke:var(--line)}.on{fill:none;stroke:var(--bar)}.off{fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:5 5}.ln{fill:none;stroke:var(--ink2);stroke-width:1.5}
+.ah{fill:var(--bar)}.ag{fill:var(--ink2)}
+.dots{width:150px;height:150px;display:block;margin:4px 0 12px}.hit{fill:var(--warm)}.miss{fill:var(--dot)}
+.row{display:grid;grid-template-columns:minmax(150px,330px) 1fr 44px;gap:12px;align-items:center;margin:9px 0;font-size:14px}
+.track{background:var(--track);border-radius:0 4px 4px 0}.track,.fill{height:16px}
+.fill{background:var(--bar);border-radius:0 4px 4px 0}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+.stack-row{display:grid;grid-template-columns:100px 1fr;gap:12px;align-items:center;margin:12px 0;font-size:14px}
+small{color:var(--ink2);font-size:13px}.stack{display:flex;gap:2px;height:28px}
+.stack div{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;min-width:0;border-radius:4px}
+.s1{background:#1b64be;color:#fff}.s2{background:#84b9f3;color:#0b0b0b}.s3{background:#c9c8c1;color:#0b0b0b}.s4{background:#f47230;color:#0b0b0b}.s5{border:1px solid var(--ink2);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink2);margin:10px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}
+th{color:var(--ink2);font-weight:600}
+summary{cursor:pointer;color:var(--link);font-size:14px}
+@media (max-width:620px){.row{grid-template-columns:1fr 44px}.row span{grid-column:1/-1}.stack-row{grid-template-columns:1fr;gap:4px}}
+</style>
+</head>
+<body><main>
+<h1>Testing dismech against models of human metabolism</h1>
+<p>dismech records which gene is lost in an inborn error of metabolism, and which biomarkers rise or fall as a result. We asked two published models of human metabolism to predict those biomarkers from the gene alone. They get about one in five right in a way that a random gene would not.</p>
+<p>The failures are useful too. They exposed 264 gaps in the models, and reading the results against dismech gave 17 places where an entry needs work. No direction recorded in dismech turned out to be wrong.</p>
+<p class="note">Numbers are from the survey of 27 December 2026.</p>
+
+<h2>Why add this kind of model?</h2>
+<p>dismech already has six models that can be run: four systems of differential equations, one Boolean network and one agent-based model. Each took its own work to build or adapt, and each covers one disease or one small system.</p>
+<p>A <b>genome-scale metabolic model</b> is a fourth kind. It is a list of the known chemical reactions in human cells, with the genes that each one needs. Recon3D has 10,600 reactions; Human-GEM is a similar, actively maintained model. The same network can be asked about any enzyme it contains, so one model can serve hundreds of diseases.</p>
+<p>The usual way to ask is <b>flux balance analysis</b>. Think of the network as pipes. Everything that flows into a junction must flow out, and the diet limits what comes in. The method then finds the largest flow that can reach a chosen outlet. It needs no reaction rates, which is why it scales to thousands of reactions. It also means that the answer is a possible flow, not a concentration in blood.</p>
+
+<h2>How one test works: phenylketonuria</h2>
+<p>The enzyme PAH turns phenylalanine from food into tyrosine. We compare a healthy state, where PAH must be busy, with one where it carries nothing. In each, we ask how much of a biomarker could leave the cell.</p>
+<div class="scroll fig"><svg viewBox="0 0 860 330" role="img" aria-labelledby="pt pd"><title id="pt">Phenylketonuria in the model</title><desc id="pd">In the healthy state 7.5 of 10 units of dietary phenylalanine must go through PAH to tyrosine, leaving at most 2.5 for phenylpyruvate. With PAH removed, all 10 units can leave as phenylalanine or as phenylpyruvate.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker><marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path class="ag" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="t" x="24" y="32">Healthy</text><text class="t" x="454" y="32">PAH removed</text>
+<path class="ln" d="M430 16V314" style="stroke:var(--line)"/>
+<g><rect class="box" x="24" y="130" width="132" height="56" rx="8"/><text class="b" x="90" y="154" text-anchor="middle">Phenylalanine</text><text class="q" x="90" y="173" text-anchor="middle">10 units eaten</text>
+<path class="on" stroke-width="7" d="M156 146C200 146 200 92 246 92" marker-end="url(#a)"/><text x="128" y="82">PAH, at least 7.5</text>
+<path class="on" stroke-width="2.5" d="M156 170C200 170 200 226 246 226" marker-end="url(#a)"/><text class="q" x="150" y="248">at most 2.5 left</text>
+<rect class="box" x="264" y="64" width="142" height="56" rx="8"/><text class="b" x="335" y="97" text-anchor="middle">Tyrosine</text>
+<rect class="box" x="264" y="198" width="142" height="56" rx="8"/><text class="b" x="335" y="231" text-anchor="middle">Phenylpyruvate</text>
+<text class="q" x="24" y="296">At most 2.5 units can leave as phenylalanine.</text></g>
+<g><rect class="box" x="454" y="130" width="132" height="56" rx="8"/><text class="b" x="520" y="154" text-anchor="middle">Phenylalanine</text><text class="q" x="520" y="173" text-anchor="middle">10 units eaten</text>
+<path class="off" d="M586 146C630 146 630 92 686 92" marker-end="url(#g)"/><text x="614" y="82">PAH, 0</text>
+<path class="on" stroke-width="8" d="M586 170C630 170 630 226 676 226" marker-end="url(#a)"/><text class="q" x="586" y="248">up to 10 left</text>
+<rect class="box" x="694" y="64" width="142" height="56" rx="8"/><text class="b" x="765" y="90" text-anchor="middle">Tyrosine ↓</text><text class="q" x="765" y="108" text-anchor="middle">none made</text>
+<rect class="box" x="694" y="198" width="142" height="56" rx="8"/><text class="b" x="765" y="231" text-anchor="middle">Phenylpyruvate ↑</text>
+<text class="q" x="454" y="296">All 10 units can leave as phenylalanine, so it rises too.</text></g>
+</svg></div>
+<p>The predictions are then compared with what the dismech entry records. Here all three agree, on both models:</p>
+<div class="scroll"><table><thead><tr><th>Phenylketonuria biomarker</th><th>dismech records</th><th>Models predict</th></tr></thead><tbody>
+<tr><td>Blood phenylalanine</td><td>raised</td><td>raised</td></tr><tr><td>Blood tyrosine</td><td>lowered</td><td>lowered</td></tr><tr><td>Phenylpyruvic acid</td><td>raised</td><td>raised</td></tr></tbody></table></div>
+<p class="note">Nothing is fitted to the diseases. Every gene is tested on the same diet with the same published settings, and a change under 10% does not count.</p>
+
+<h2>Would a random gene have done the same?</h2>
+<p>Agreeing on direction is not enough. Blocking almost any busy reaction frees up material, and the ceiling on many unrelated metabolites then goes up. Since most recorded biomarkers are raised, a model can look right by accident.</p>
+<p>So each biomarker was also read after removing 100 genes that cause no inborn error in dismech. Losing any of them does stop at least one working reaction, so they are a fair comparison. Each dot below is one of them; the coloured ones move the biomarker the recorded way by at least as much as the real gene does.</p>
+<div class="cards">
+<div class="card"><h3>Strong: phenylalanine, PAH</h3><svg viewBox="0 0 160 160" class="dots" role="img" aria-label="None of 100 random genes raises phenylalanine as much"><circle cx="8" cy="8" r="5.5" class="miss"/><circle cx="24" cy="8" r="5.5" class="miss"/><circle cx="40" cy="8" r="5.5" class="miss"/><circle cx="56" cy="8" r="5.5" class="miss"/><circle cx="72" cy="8" r="5.5" class="miss"/><circle cx="88" cy="8" r="5.5" class="miss"/><circle cx="104" cy="8" r="5.5" class="miss"/><circle cx="120" cy="8" r="5.5" class="miss"/><circle cx="136" cy="8" r="5.5" class="miss"/><circle cx="152" cy="8" r="5.5" class="miss"/><circle cx="8" cy="24" r="5.5" class="miss"/><circle cx="24" cy="24" r="5.5" class="miss"/><circle cx="40" cy="24" r="5.5" class="miss"/><circle cx="56" cy="24" r="5.5" class="miss"/><circle cx="72" cy="24" r="5.5" class="miss"/><circle cx="88" cy="24" r="5.5" class="miss"/><circle cx="104" cy="24" r="5.5" class="miss"/><circle cx="120" cy="24" r="5.5" class="miss"/><circle cx="136" cy="24" r="5.5" class="miss"/><circle cx="152" cy="24" r="5.5" class="miss"/><circle cx="8" cy="40" r="5.5" class="miss"/><circle cx="24" cy="40" r="5.5" class="miss"/><circle cx="40" cy="40" r="5.5" class="miss"/><circle cx="56" cy="40" r="5.5" class="miss"/><circle cx="72" cy="40" r="5.5" class="miss"/><circle cx="88" cy="40" r="5.5" class="miss"/><circle cx="104" cy="40" r="5.5" class="miss"/><circle cx="120" cy="40" r="5.5" class="miss"/><circle cx="136" cy="40" r="5.5" class="miss"/><circle cx="152" cy="40" r="5.5" class="miss"/><circle cx="8" cy="56" r="5.5" class="miss"/><circle cx="24" cy="56" r="5.5" class="miss"/><circle cx="40" cy="56" r="5.5" class="miss"/><circle cx="56" cy="56" r="5.5" class="miss"/><circle cx="72" cy="56" r="5.5" class="miss"/><circle cx="88" cy="56" r="5.5" class="miss"/><circle cx="104" cy="56" r="5.5" class="miss"/><circle cx="120" cy="56" r="5.5" class="miss"/><circle cx="136" cy="56" r="5.5" class="miss"/><circle cx="152" cy="56" r="5.5" class="miss"/><circle cx="8" cy="72" r="5.5" class="miss"/><circle cx="24" cy="72" r="5.5" class="miss"/><circle cx="40" cy="72" r="5.5" class="miss"/><circle cx="56" cy="72" r="5.5" class="miss"/><circle cx="72" cy="72" r="5.5" class="miss"/><circle cx="88" cy="72" r="5.5" class="miss"/><circle cx="104" cy="72" r="5.5" class="miss"/><circle cx="120" cy="72" r="5.5" class="miss"/><circle cx="136" cy="72" r="5.5" class="miss"/><circle cx="152" cy="72" r="5.5" class="miss"/><circle cx="8" cy="88" r="5.5" class="miss"/><circle cx="24" cy="88" r="5.5" class="miss"/><circle cx="40" cy="88" r="5.5" class="miss"/><circle cx="56" cy="88" r="5.5" class="miss"/><circle cx="72" cy="88" r="5.5" class="miss"/><circle cx="88" cy="88" r="5.5" class="miss"/><circle cx="104" cy="88" r="5.5" class="miss"/><circle cx="120" cy="88" r="5.5" class="miss"/><circle cx="136" cy="88" r="5.5" class="miss"/><circle cx="152" cy="88" r="5.5" class="miss"/><circle cx="8" cy="104" r="5.5" class="miss"/><circle cx="24" cy="104" r="5.5" class="miss"/><circle cx="40" cy="104" r="5.5" class="miss"/><circle cx="56" cy="104" r="5.5" class="miss"/><circle cx="72" cy="104" r="5.5" class="miss"/><circle cx="88" cy="104" r="5.5" class="miss"/><circle cx="104" cy="104" r="5.5" class="miss"/><circle cx="120" cy="104" r="5.5" class="miss"/><circle cx="136" cy="104" r="5.5" class="miss"/><circle cx="152" cy="104" r="5.5" class="miss"/><circle cx="8" cy="120" r="5.5" class="miss"/><circle cx="24" cy="120" r="5.5" class="miss"/><circle cx="40" cy="120" r="5.5" class="miss"/><circle cx="56" cy="120" r="5.5" class="miss"/><circle cx="72" cy="120" r="5.5" class="miss"/><circle cx="88" cy="120" r="5.5" class="miss"/><circle cx="104" cy="120" r="5.5" class="miss"/><circle cx="120" cy="120" r="5.5" class="miss"/><circle cx="136" cy="120" r="5.5" class="miss"/><circle cx="152" cy="120" r="5.5" class="miss"/><circle cx="8" cy="136" r="5.5" class="miss"/><circle cx="24" cy="136" r="5.5" class="miss"/><circle cx="40" cy="136" r="5.5" class="miss"/><circle cx="56" cy="136" r="5.5" class="miss"/><circle cx="72" cy="136" r="5.5" class="miss"/><circle cx="88" cy="136" r="5.5" class="miss"/><circle cx="104" cy="136" r="5.5" class="miss"/><circle cx="120" cy="136" r="5.5" class="miss"/><circle cx="136" cy="136" r="5.5" class="miss"/><circle cx="152" cy="136" r="5.5" class="miss"/><circle cx="8" cy="152" r="5.5" class="miss"/><circle cx="24" cy="152" r="5.5" class="miss"/><circle cx="40" cy="152" r="5.5" class="miss"/><circle cx="56" cy="152" r="5.5" class="miss"/><circle cx="72" cy="152" r="5.5" class="miss"/><circle cx="88" cy="152" r="5.5" class="miss"/><circle cx="104" cy="152" r="5.5" class="miss"/><circle cx="120" cy="152" r="5.5" class="miss"/><circle cx="136" cy="152" r="5.5" class="miss"/><circle cx="152" cy="152" r="5.5" class="miss"/></svg><p><b>0 of 100</b> random genes match it. The prediction is about this gene.</p></div>
+<div class="card"><h3>Weak: oxalate, AGXT</h3><svg viewBox="0 0 160 160" class="dots" role="img" aria-label="38 of 100 random genes raise oxalate as much"><circle cx="8" cy="8" r="5.5" class="hit"/><circle cx="24" cy="8" r="5.5" class="hit"/><circle cx="40" cy="8" r="5.5" class="hit"/><circle cx="56" cy="8" r="5.5" class="hit"/><circle cx="72" cy="8" r="5.5" class="hit"/><circle cx="88" cy="8" r="5.5" class="hit"/><circle cx="104" cy="8" r="5.5" class="hit"/><circle cx="120" cy="8" r="5.5" class="hit"/><circle cx="136" cy="8" r="5.5" class="hit"/><circle cx="152" cy="8" r="5.5" class="hit"/><circle cx="8" cy="24" r="5.5" class="hit"/><circle cx="24" cy="24" r="5.5" class="hit"/><circle cx="40" cy="24" r="5.5" class="hit"/><circle cx="56" cy="24" r="5.5" class="hit"/><circle cx="72" cy="24" r="5.5" class="hit"/><circle cx="88" cy="24" r="5.5" class="hit"/><circle cx="104" cy="24" r="5.5" class="hit"/><circle cx="120" cy="24" r="5.5" class="hit"/><circle cx="136" cy="24" r="5.5" class="hit"/><circle cx="152" cy="24" r="5.5" class="hit"/><circle cx="8" cy="40" r="5.5" class="hit"/><circle cx="24" cy="40" r="5.5" class="hit"/><circle cx="40" cy="40" r="5.5" class="hit"/><circle cx="56" cy="40" r="5.5" class="hit"/><circle cx="72" cy="40" r="5.5" class="hit"/><circle cx="88" cy="40" r="5.5" class="hit"/><circle cx="104" cy="40" r="5.5" class="hit"/><circle cx="120" cy="40" r="5.5" class="hit"/><circle cx="136" cy="40" r="5.5" class="hit"/><circle cx="152" cy="40" r="5.5" class="hit"/><circle cx="8" cy="56" r="5.5" class="hit"/><circle cx="24" cy="56" r="5.5" class="hit"/><circle cx="40" cy="56" r="5.5" class="hit"/><circle cx="56" cy="56" r="5.5" class="hit"/><circle cx="72" cy="56" r="5.5" class="hit"/><circle cx="88" cy="56" r="5.5" class="hit"/><circle cx="104" cy="56" r="5.5" class="hit"/><circle cx="120" cy="56" r="5.5" class="hit"/><circle cx="136" cy="56" r="5.5" class="miss"/><circle cx="152" cy="56" r="5.5" class="miss"/><circle cx="8" cy="72" r="5.5" class="miss"/><circle cx="24" cy="72" r="5.5" class="miss"/><circle cx="40" cy="72" r="5.5" class="miss"/><circle cx="56" cy="72" r="5.5" class="miss"/><circle cx="72" cy="72" r="5.5" class="miss"/><circle cx="88" cy="72" r="5.5" class="miss"/><circle cx="104" cy="72" r="5.5" class="miss"/><circle cx="120" cy="72" r="5.5" class="miss"/><circle cx="136" cy="72" r="5.5" class="miss"/><circle cx="152" cy="72" r="5.5" class="miss"/><circle cx="8" cy="88" r="5.5" class="miss"/><circle cx="24" cy="88" r="5.5" class="miss"/><circle cx="40" cy="88" r="5.5" class="miss"/><circle cx="56" cy="88" r="5.5" class="miss"/><circle cx="72" cy="88" r="5.5" class="miss"/><circle cx="88" cy="88" r="5.5" class="miss"/><circle cx="104" cy="88" r="5.5" class="miss"/><circle cx="120" cy="88" r="5.5" class="miss"/><circle cx="136" cy="88" r="5.5" class="miss"/><circle cx="152" cy="88" r="5.5" class="miss"/><circle cx="8" cy="104" r="5.5" class="miss"/><circle cx="24" cy="104" r="5.5" class="miss"/><circle cx="40" cy="104" r="5.5" class="miss"/><circle cx="56" cy="104" r="5.5" class="miss"/><circle cx="72" cy="104" r="5.5" class="miss"/><circle cx="88" cy="104" r="5.5" class="miss"/><circle cx="104" cy="104" r="5.5" class="miss"/><circle cx="120" cy="104" r="5.5" class="miss"/><circle cx="136" cy="104" r="5.5" class="miss"/><circle cx="152" cy="104" r="5.5" class="miss"/><circle cx="8" cy="120" r="5.5" class="miss"/><circle cx="24" cy="120" r="5.5" class="miss"/><circle cx="40" cy="120" r="5.5" class="miss"/><circle cx="56" cy="120" r="5.5" class="miss"/><circle cx="72" cy="120" r="5.5" class="miss"/><circle cx="88" cy="120" r="5.5" class="miss"/><circle cx="104" cy="120" r="5.5" class="miss"/><circle cx="120" cy="120" r="5.5" class="miss"/><circle cx="136" cy="120" r="5.5" class="miss"/><circle cx="152" cy="120" r="5.5" class="miss"/><circle cx="8" cy="136" r="5.5" class="miss"/><circle cx="24" cy="136" r="5.5" class="miss"/><circle cx="40" cy="136" r="5.5" class="miss"/><circle cx="56" cy="136" r="5.5" class="miss"/><circle cx="72" cy="136" r="5.5" class="miss"/><circle cx="88" cy="136" r="5.5" class="miss"/><circle cx="104" cy="136" r="5.5" class="miss"/><circle cx="120" cy="136" r="5.5" class="miss"/><circle cx="136" cy="136" r="5.5" class="miss"/><circle cx="152" cy="136" r="5.5" class="miss"/><circle cx="8" cy="152" r="5.5" class="miss"/><circle cx="24" cy="152" r="5.5" class="miss"/><circle cx="40" cy="152" r="5.5" class="miss"/><circle cx="56" cy="152" r="5.5" class="miss"/><circle cx="72" cy="152" r="5.5" class="miss"/><circle cx="88" cy="152" r="5.5" class="miss"/><circle cx="104" cy="152" r="5.5" class="miss"/><circle cx="120" cy="152" r="5.5" class="miss"/><circle cx="136" cy="152" r="5.5" class="miss"/><circle cx="152" cy="152" r="5.5" class="miss"/></svg><p><b>38 of 100</b> random genes do as well. The direction is right for primary hyperoxaluria type 1, but many genes would give it.</p></div>
+</div>
+<p class="note">Both examples are from Recon3D. A match is <b>strong</b> when at most 4 of the 100 random genes do as well, and <b>weak</b> otherwise.</p>
+<p>Weak matches are left out of the score. Counting them would give 94 correct on Recon3D, but an unrelated gene would be expected to match 54 of the same 332 tests.</p>
+
+<h2>Results</h2>
+<h3>How many entries can be tested</h3>
+<p>A test needs a causal gene and a biomarker that are both in the model. The second and third bars are separate requirements; the fourth is their overlap.</p>
+<div class="row "><span>Inborn errors of metabolism in dismech</span><div class="track"><div class="fill" style="width:100.0%"></div></div><b>781</b></div><div class="row "><span>Causal gene is in Recon3D</span><div class="track"><div class="fill" style="width:53.1%"></div></div><b>415</b></div><div class="row "><span>A recorded biomarker is in Recon3D</span><div class="track"><div class="fill" style="width:38.9%"></div></div><b>304</b></div><div class="row "><span>Both of the above</span><div class="track"><div class="fill" style="width:24.2%"></div></div><b>189</b></div><div class="row "><span>Both, and the biomarker is tied to that gene</span><div class="track"><div class="fill" style="width:20.7%"></div></div><b>162</b></div>
+<p class="note">Five of the 162 were left out because their gene is overactive, so removing it is the wrong experiment. That leaves 157 entries scored on Recon3D. Human-GEM contains more of the genes, and 192 entries were scored on it.</p>
+
+<h3 style="margin-top:32px">How often each model agrees</h3>
+<p>One test is one gene and one biomarker in one entry. <b>Strong matches: 65 of 332 (20%) on Recon3D and 78 of 421 (19%) on Human-GEM.</b> Chance alone would give at most 5%.</p>
+<div class="legend"><span><i class="s1"></i>strong match</span><span><i class="s2"></i>weak match</span><span><i class="s3"></i>no change predicted</span><span><i class="s4"></i>opposite direction</span><span><i class="s5"></i>not testable</span></div>
+<div class="stack-row"><span>Recon3D<br><small>332 tests</small></span><div class="stack"><div class="s1" style="flex:65" title="strong match: 65 of 332 (20%)">65</div><div class="s2" style="flex:29" title="weak match: 29 of 332 (9%)">29</div><div class="s3" style="flex:134" title="no change predicted: 134 of 332 (40%)">134</div><div class="s4" style="flex:20" title="opposite direction: 20 of 332 (6%)">20</div><div class="s5" style="flex:84" title="not testable: 84 of 332 (25%)">84</div></div></div><div class="stack-row"><span>Human-GEM<br><small>421 tests</small></span><div class="stack"><div class="s1" style="flex:78" title="strong match: 78 of 421 (19%)">78</div><div class="s2" style="flex:38" title="weak match: 38 of 421 (9%)">38</div><div class="s3" style="flex:136" title="no change predicted: 136 of 421 (32%)">136</div><div class="s4" style="flex:40" title="opposite direction: 40 of 421 (10%)">40</div><div class="s5" style="flex:129" title="not testable: 129 of 421 (31%)">129</div></div></div>
+<p class="note">"Not testable" means that losing the gene stops nothing in the model, usually because another enzyme is allowed to take over.</p>
+<details><summary>Show as a table</summary><div class="scroll"><table><thead><tr><th>Outcome</th><th>Recon3D</th><th>Human-GEM</th></tr></thead><tbody><tr><td>Strong match</td><td>65 (20%)</td><td>78 (19%)</td></tr><tr><td>Weak match</td><td>29 (9%)</td><td>38 (9%)</td></tr><tr><td>No change predicted</td><td>134 (40%)</td><td>136 (32%)</td></tr><tr><td>Opposite direction</td><td>20 (6%)</td><td>40 (10%)</td></tr><tr><td>Not testable</td><td>84 (25%)</td><td>129 (31%)</td></tr></tbody></table></div></details>
+
+<h3 style="margin-top:32px">Strong on both models: 51 biomarkers in 31 entries</h3>
+<p>These include five biomarkers in CPS1 deficiency, four in OTC deficiency, three each in phenylketonuria and tyrosinemia type I, and homogentisate in alkaptonuria. The two models share much of their history, so their agreement is not independent confirmation.</p>
+
+<h2>What the disagreements tell us</h2>
+<p>Together the two models gave 543 results that were not matches. Each was sorted by cause, by changing the model and predicting again where that could settle it: <b>264 were gaps in a model</b>. The other 279 were neither a model gap nor a dismech error. In most of those, the lost reactions never touch the biomarker, which changes through some later effect of the disease.</p>
+<h3>The 264 model gaps, by cause</h3>
+<div class="row "><span>Another enzyme is allowed to stand in</span><div class="track"><div class="fill" style="width:100.0%"></div></div><b>145</b></div><div class="row "><span>Glucose can be made from fat</span><div class="track"><div class="fill" style="width:45.5%"></div></div><b>66</b></div><div class="row "><span>A product has no way out, or a substrate no source</span><div class="track"><div class="fill" style="width:17.2%"></div></div><b>25</b></div><div class="row "><span>A nutrient is missing or limited</span><div class="track"><div class="fill" style="width:11.0%"></div></div><b>16</b></div><div class="row "><span>The biomarker cannot be made</span><div class="track"><div class="fill" style="width:4.8%"></div></div><b>7</b></div><div class="row "><span>The biomarker cannot leave the cell</span><div class="track"><div class="fill" style="width:3.4%"></div></div><b>5</b></div>
+<p class="note">Both models added together: 109 on Recon3D and 155 on Human-GEM. Supplying the missing piece gave the recorded direction in 51 of the 264; the rest are real defects, but fixing one alone is not enough.</p>
+<h3 style="margin-top:32px">The 17 curation leads for dismech</h3>
+<p>These came from reading the results, matches included, against each entry and a paper it can cite. Usually the fact is already there in prose, and the structured form that a tool reads is missing.</p>
+<div class="scroll"><table><thead><tr><th>What needs work</th><th>Leads</th><th>Example</th></tr></thead><tbody>
+<tr><td>Known elsewhere in the entry, but no <code>biochemical</code> row</td><td>6</td><td>Raised hypoxanthine in Lesch-Nyhan syndrome</td></tr>
+<tr><td>Holds for some genes only, and only the prose says so</td><td>5</td><td>Low citrulline in urea cycle disorder: true for OTC, the reverse for ASS1</td></tr>
+<tr><td>Not recorded as a finding</td><td>4</td><td>The fall in 3-hydroxyanthranilate in hydroxykynureninuria</td></tr>
+<tr><td>No direction recorded</td><td>1</td><td>17-hydroxyprogesterone in congenital adrenal hyperplasia</td></tr>
+<tr><td>Bound to the wrong term</td><td>1</td><td>Low <em>oxidation</em> of C26:0, bound to C26:0 itself, in peroxisomal acyl-CoA oxidase deficiency</td></tr></tbody></table></div>
+<p><strong>Since the survey, 16 of the 17 have been curated.</strong> The one still open, homocystinuria, needs a decision on whether to split the entry. One lead turned out to have the direction backwards: galactosylceramide in Krabbe disease is far below normal in patients’ brains, not raised. The report gives the results of repeating the survey on the corrected entries.</p>
+
+<h2>The loop: each side checks the other</h2>
+<div class="scroll fig"><svg viewBox="0 0 860 372" role="img" aria-labelledby="lt ld"><title id="lt">The two-way loop</title><desc id="ld">dismech genes and biomarkers are compared with model knockouts. Strong matches could mark pathograph edges, curation leads correct dismech entries, and model gaps go to work on metabolic models.</desc>
+<rect class="box" x="24" y="24" width="230" height="72" rx="8"/><text class="t" x="139" y="54" text-anchor="middle">dismech entries</text><text class="q" x="139" y="76" text-anchor="middle">lost gene, recorded biomarker</text>
+<rect class="box" x="606" y="24" width="230" height="72" rx="8"/><text class="t" x="721" y="54" text-anchor="middle">Metabolic models</text><text class="q" x="721" y="76" text-anchor="middle">gene removed, predicted change</text>
+<rect class="box" x="330" y="24" width="200" height="72" rx="8" style="stroke:var(--bar);stroke-width:2"/><text class="t" x="430" y="54" text-anchor="middle">Compare</text><text class="q" x="430" y="76" text-anchor="middle">with 100 random genes</text>
+<path class="ln" d="M254 60H324" marker-end="url(#g)"/><path class="ln" d="M606 60H536" marker-end="url(#g)"/>
+<path class="ln" d="M430 96V188" marker-end="url(#g)"/><path class="ln" d="M430 142H139V188" marker-end="url(#g)"/><path class="ln" d="M430 142H721V188" marker-end="url(#g)"/>
+<rect class="box" x="24" y="194" width="230" height="146" rx="8"/><text class="t" x="139" y="222" text-anchor="middle">17 curation leads</text><text class="q" x="139" y="250" text-anchor="middle">Check the paper, correct the</text><text class="q" x="139" y="269" text-anchor="middle">entry, add a history record</text><text class="b" x="139" y="312" text-anchor="middle">to improve dismech</text>
+<rect class="box" x="315" y="194" width="230" height="146" rx="8"/><text class="t" x="430" y="222" text-anchor="middle">51 strong on both</text><text class="q" x="430" y="250" text-anchor="middle">Could mark 49 pathograph</text><text class="q" x="430" y="269" text-anchor="middle">edges as reproduced</text><text class="b" x="430" y="312" text-anchor="middle">proposed, not decided</text>
+<rect class="box" x="606" y="194" width="230" height="146" rx="8"/><text class="t" x="721" y="222" text-anchor="middle">264 model gaps</text><text class="q" x="721" y="250" text-anchor="middle">Feed the comparison of GO gene</text><text class="q" x="721" y="269" text-anchor="middle">function with metabolic models</text><text class="b" x="721" y="312" text-anchor="middle">to improve the models</text>
+</svg></div>
+<ul>
+<li><b>Into dismech.</b> A lead goes into an entry only after a person or agent has read the cited paper. The model's prediction is never used as evidence.</li>
+<li><b>Out to the models.</b> Each gap names the gene, the metabolite and the likely missing piece. That is what the companion work comparing Gene Ontology annotations with metabolic models needs.</li>
+<li><b>Onto the pathograph.</b> 36 of the 51 biomarkers already end a causal edge, 49 edges in all. A model link could say that the edge is reproduced: the chemistry allows the change, which is weaker than showing that it happens. The edge would still need its own paper.</li>
+</ul>
+<p>So far these are lists. No dismech entry has been changed as a result of the survey.</p>
+
+<h2>What these models cannot show</h2>
+<ul>
+<li><b>Concentration or severity.</b> They say what could leave a cell, not how much is in blood.</li>
+<li><b>Organs.</b> There is one cell, with no traffic between liver, muscle, kidney and brain.</li>
+<li><b>Toxic effects.</b> A metabolite that builds up and inhibits another enzyme is outside the method.</li>
+<li><b>Partial loss.</b> Every gene here is removed completely.</li>
+<li><b>Diseases outside metabolism's enzymes and transporters.</b> 348 entries have a causal gene that Recon3D does not contain, for example genes for organelle assembly or protein trafficking.</li>
+</ul>
+
+<h2>Next steps</h2>
+<ol>
+<li>Decide whether the homocystinuria entry gets subtypes or is split. It is the one lead still open.</li>
+<li>Decide whether to record the strong matches on the pathograph. There were 51 on both models, and 61 once the leads had been curated.</li>
+<li>Give ontology terms to 488 biochemical rows that lack one. This is the largest gain in coverage that curation can make.</li>
+<li>Repeat the survey with each disease's own tissue in mind. An enzyme that stands in on paper may be absent from the organ that is ill.</li>
+</ol>
+<p class="note">Method: <a href="../flux-balance-models/">Flux-balance models</a>. Full counts, the five-disease pilot and the list of leads: <a href="../reports/recon3d-iem-coverage-2026-12-27/">coverage and results report</a>. Data: <code>exports/fba_survey/</code> in the repository.</p>
+</main></body></html>
