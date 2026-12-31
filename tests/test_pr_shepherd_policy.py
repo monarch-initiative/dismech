@@ -50,6 +50,19 @@ def test_agent_candidates_include_drafts():
     assert policy.agent_candidate_decision(make_pr(isDraft=True)).eligible
 
 
+def stub_listing(monkeypatch, prs):
+    """Serve ``prs`` as the open-PR listing; returns the fields requested."""
+    requested = []
+
+    def fake_list(repo, base, fields):
+        assert (repo, base) == ("o/r", "main")
+        requested.extend(fields.split(","))
+        return prs
+
+    monkeypatch.setattr(policy, "list_open_prs", fake_list)
+    return requested
+
+
 @pytest.mark.parametrize("author", AUTHORS)
 @pytest.mark.parametrize("branch", ["claude/fix", "codex/fix", "fix-tests"])
 def test_unassigned_prs_are_eligible_regardless_of_author_or_branch_prefix(
@@ -105,14 +118,15 @@ def test_forks_and_unknown_repositories_never_enter_shortlist(
     same_repo = make_pr(number=8)  # Identical branch names do not establish ownership.
 
     def fake_gh_json(args):
-        assert args[:2] == ["pr", "view" if specific_pr else "list"]
-        fields = args[args.index("--json") + 1].split(",")
-        assert "isCrossRepository" in fields
-        return pr if specific_pr else [pr, same_repo]
+        assert args[:2] == ["pr", "view"]
+        requested.extend(args[args.index("--json") + 1].split(","))
+        return pr
 
+    requested = stub_listing(monkeypatch, [pr, same_repo])
     monkeypatch.setattr(policy, "_gh_json", fake_gh_json)
     selected = policy.list_agent_candidates("o/r", specific_pr=specific_pr)
     assert selected == ([] if specific_pr else [same_repo])
+    assert "isCrossRepository" in requested
 
 
 @pytest.mark.parametrize("author", AUTHORS)
@@ -188,8 +202,6 @@ def test_scan_candidates_are_ranked_bounded_and_leave_ready_work_to_controller(
 
     def fake_gh_json(args):
         calls.append(args)
-        if args[0:2] == ["pr", "list"]:
-            return prs
         assert args[:2] == ["pr", "view"]
         number = int(args[2])
         return {
@@ -200,14 +212,13 @@ def test_scan_candidates_are_ranked_bounded_and_leave_ready_work_to_controller(
             "statusCheckRollup": [{"status": "COMPLETED", "conclusion": "SUCCESS"}],
         }
 
+    list_fields = stub_listing(monkeypatch, prs)
     monkeypatch.setattr(policy, "_gh_json", fake_gh_json)
     selected = policy.list_agent_candidates("o/r", limit=3)
     # The old review request gets attention before conflicts; approved clean
     # branches 1 and 5 belong to the closer even with an old baseRefOid.
     assert [pr["number"] for pr in selected] == [3, 2, 4]
-    assert not any(args[0] == "api" for args in calls)
-    assert [int(args[2]) for args in calls if args[:2] == ["pr", "view"]] == [1, 5]
-    list_fields = calls[0][calls[0].index("--json") + 1]
+    assert [int(args[2]) for args in calls] == [1, 5]
     assert "baseRefOid" in list_fields
     assert "headRefOid" in list_fields
     assert "reviewDecision" in list_fields
@@ -223,8 +234,6 @@ def test_aligned_approved_red_pr_stays_in_agent_lane(monkeypatch):
     )
 
     def fake_gh_json(args):
-        if args[0:2] == ["pr", "list"]:
-            return [red]
         return {
             "headRefOid": red["headRefOid"],
             "reviewDecision": "APPROVED",
@@ -233,6 +242,7 @@ def test_aligned_approved_red_pr_stays_in_agent_lane(monkeypatch):
             "statusCheckRollup": [{"status": "COMPLETED", "conclusion": "FAILURE"}],
         }
 
+    stub_listing(monkeypatch, [red])
     monkeypatch.setattr(policy, "_gh_json", fake_gh_json)
     assert [pr["number"] for pr in policy.list_agent_candidates("o/r")] == [8]
 
@@ -251,8 +261,6 @@ def test_changed_or_unknown_approved_state_is_not_silently_omitted(
     pr = make_pr(reviewDecision="APPROVED")
 
     def fake_gh_json(args):
-        if args[:2] == ["pr", "list"]:
-            return [pr]
         return {
             **pr,
             "mergeStateStatus": "CLEAN",
@@ -260,6 +268,7 @@ def test_changed_or_unknown_approved_state_is_not_silently_omitted(
             **overrides,
         }
 
+    stub_listing(monkeypatch, [pr])
     monkeypatch.setattr(policy, "_gh_json", fake_gh_json)
     assert [item["number"] for item in policy.list_agent_candidates("o/r")] == [7]
 
@@ -278,11 +287,11 @@ def test_python_review_work_is_not_starved_by_approved_branch_maintenance(monkey
         )
     )
 
-    def fake_gh_json(args):
-        assert args[:2] == ["pr", "list"], "known conflicts need no detail lookup"
-        return prs
+    def no_detail_lookup(args):
+        pytest.fail("known conflicts need no detail lookup")
 
-    monkeypatch.setattr(policy, "_gh_json", fake_gh_json)
+    stub_listing(monkeypatch, prs)
+    monkeypatch.setattr(policy, "_gh_json", no_detail_lookup)
     assert [pr["number"] for pr in policy.list_agent_candidates("o/r", limit=1)] == [
         9144
     ]
@@ -337,9 +346,10 @@ def test_abandoned_human_pr_is_selected_after_assignment_is_released(
     )
 
     def fake_gh_json(args):
-        assert args[:2] == ["pr", "view" if specific_pr else "list"]
-        return pr if specific_pr else [pr]
+        assert args[:2] == ["pr", "view"]
+        return pr
 
+    stub_listing(monkeypatch, [pr])
     monkeypatch.setattr(policy, "_gh_json", fake_gh_json)
     assert policy.list_agent_candidates("o/r", specific_pr=specific_pr) == []
     pr["assignees"] = []
