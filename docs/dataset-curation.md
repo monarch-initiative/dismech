@@ -49,6 +49,7 @@ Figures below are measured, not estimated.
 | **GEO** | `discover_datasets.py` | — | Common/complex disease. Poor for rare disease (see below) |
 | **dbGaP + ImmPort** | `discover_dbgap_immport.py` | 3,582 + 1,502 studies | The only repositories with **coded disease indexing** — see below |
 | **ArrayExpress** | `discover_arrayexpress.py` | 21,319 native of 80,697 | **73.6% are GEO re-imports** — native submissions only |
+| **Spatial Transcriptomics Data Atlas** | `discover_spatial_atlas.py` | 7,346 papers (snapshot 2026-12-28) | Spatial GEO series, which GEO's own `gdstype` cannot identify |
 | **OmicsDI** | `discover_omicsdi.py` | aggregator | **89% duplicates other sources** — used only as a router to Metabolomics Workbench / MassIVE / dbGaP |
 
 Two rules follow from the measurements:
@@ -136,6 +137,61 @@ OmicsDI nothing they return can duplicate an accession already in the KB.
 > `SUBJECT_ONLY` noise. It also supplies no PMID, organism, or sample count for
 > any repository. Full comparison:
 > [`reports/nlm-dataset-catalog-evaluation-2026-08-07.md`](reports/nlm-dataset-catalog-evaluation-2026-08-07.md).
+
+### Spatial transcriptomics: the Spatial Transcriptomics Data Atlas
+
+GEO search finds spatial series poorly, because GEO's `gdstype` has no value for
+a spatial assay: a Visium series is filed as "Expression profiling by high
+throughput sequencing", the same as bulk RNA-seq. The
+[Spatial Transcriptomics Data Atlas](https://spatial.kilianmaire.com) (Kilian
+Maire; annotations CC BY 4.0) instead started from the papers. A language model
+read each published spatial transcriptomics paper and recorded its tissue,
+platform and disease, and whether the authors deposited spatial data, with links.
+
+```bash
+just discover-spatial-atlas --refresh               # download the atlas index
+just discover-spatial-atlas Alzheimer_Disease       # candidates for one entry
+just discover-spatial-atlas --all                   # census across kb/disorders
+uv run python scripts/discover_spatial_atlas.py --all --tsv candidates.tsv   # every candidate, one row each
+uv run python scripts/discover_spatial_atlas.py --slugs-file batch.txt --out proposals/spatial.json
+```
+
+`--out` writes approved candidates in the proposals format that
+`build_dataset_records.py apply` reads (workflow below); `--tsv` lists every
+candidate with its tier, for triage.
+
+Every atlas field was written by a model, so the script uses the atlas to find
+candidates and takes the facts in each record from GEO:
+
+- **Only links the atlas marks as verified are read** (`--include-unverified`
+  adds the rest, never approved). In a 20-link spot check (2026-11-14), all 10
+  verified GEO links existed and were spatial, though one series' GEO title
+  described a different study from the paper the atlas linked it to. Of 10
+  unverified links, GEO did not return one, one was a bulk knockdown series and
+  one a genome-binding series.
+- **Each series is re-read from GEO.** Title, organism, sample count and, where
+  GEO has one, publication come from GEO. A series GEO does not return is
+  `GEO_MISSING`, one GEO could not be asked about (a rate limit) is
+  `GEO_UNREACHED`, and one whose GEO title and summary name no spatial assay is
+  `GEO_NOT_SPATIAL`. None of the three is approved.
+- **The disease must be named by the GEO title or the paper title**
+  (`TITLE_MATCH`), with the same matcher and sibling veto as EGA. A study named
+  only by the atlas's own disease field is `DISEASE_FIELD`, listed for a person
+  to read and never approved.
+- Studies the atlas classes as re-analysis of public data, controlled access or
+  "on request" are not read: the first is someone else's dataset and the other
+  two cannot be checked against GEO.
+
+Records carry `data_type: SPATIAL_TRANSCRIPTOMICS` (or `MULTI_OMICS` where GEO's
+text names several assays) and a `notes` line citing the atlas record ID and
+snapshot. Relevance triage is still required: an Alzheimer mouse-model series is
+a real Alzheimer candidate, and whether it belongs on the entry is a curator's
+call.
+
+Run over `kb/disorders` on 2026-12-31 (atlas snapshot 2026-12-28), it found 612
+candidate series for 176 entries. 326 were approvable, across 131 entries; 178
+were named only by the atlas's disease field, 91 were not described as spatial
+by GEO, and 17 were vetoed as sibling diseases. Run `--all` for current figures.
 
 ### Why GEO stops working for rare disease
 

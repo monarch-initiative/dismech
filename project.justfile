@@ -3780,6 +3780,15 @@ discover-ega *args="":
 discover-arrayexpress *args="":
     @uv run python scripts/discover_arrayexpress.py {{args}}
 
+# Find spatial transcriptomics GEO series in the Spatial Transcriptomics Data
+# Atlas (spatial.kilianmaire.com), re-checked against GEO before proposing.
+#   just discover-spatial-atlas --refresh
+#   just discover-spatial-atlas Alzheimer_Disease
+#   just discover-spatial-atlas --all        # which entries have candidates
+[group('Research')]
+discover-spatial-atlas *args="":
+    @uv run python scripts/discover_spatial_atlas.py {{args}}
+
 # Find datasets via OmicsDI, restricted to repositories with no other route
 # here (Metabolomics Workbench, MassIVE, dbGaP). 89% of OmicsDI duplicates
 # sources already covered and is filtered out.
