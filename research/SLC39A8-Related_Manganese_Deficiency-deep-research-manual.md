@@ -70,7 +70,7 @@ manganese deficiency, and from there along two arms.
 What is measured in patients: blood manganese, transferrin isoforms, the serum
 N-glycome, brain MRI, and in one patient respiratory chain enzymology.
 
-What is measured in cells: PMID:29453449 expressed four patient alleles in HeLa
+What is measured in cells: PMID:29453449 expressed four patient genotypes in HeLa
 cells, three from the glycosylation presentation and one from the Leigh-like
 presentation. All four failed to reach the cell surface, were held in the
 endoplasmic reticulum, abolished radiolabelled manganese uptake, lowered
@@ -132,7 +132,7 @@ All eight are in `references_cache/`.
 | 26637978 | Founding cohort of eight, clinical features, low blood and raised urine manganese and zinc | abstract only |
 | 27995398 | Leigh-like presentation, respiratory chain findings, proposes MnSOD | abstract only |
 | 28749473 | Manganese therapy in two patients, dose, monitoring | abstract only |
-| 29453449 | Functional work on four patient alleles in cells | full text |
+| 29453449 | Functional work on four patient genotypes in cells | full text |
 | 32852845 | N-glycome, normal transferrin in two patients, carrier changes | full text |
 | 39435657 | Neuron-specific knockout mouse, cerebellar development | full text |
 
@@ -150,8 +150,32 @@ All eight are in `references_cache/`.
 
 ## Not curated
 
-Per-patient tables, variant-by-variant biochemistry, treatment protocols beyond
-the 2018 pair, and the ancestry breakdown of the cohort are all in the body of
-PMID:43101988, which is abstract-only here. Frequencies and prevalence are not
+The per-patient table, variant-by-variant biochemistry, treatment protocols
+beyond the 2018 pair, and the ancestry breakdown of the 2026 cohort are all in
+the body of PMID:43101988, which is abstract-only here. Table 1 of
+PMID:32852845 does give per-patient data for the 14 patients published up to
+2020, and the counts in the entry's phenotype rows come from it. Frequencies and prevalence are not
 recorded. The common SLC39A8 p.Ala391T allele, which is associated with several
 common diseases, is outside the scope of this Mendelian entry.
+
+## Added after review (2026-12-31)
+
+This search missed the GeneReviews chapter for the disease, PMID:37023243
+"SLC39A8-CDG" (NBK590152), which `just check-genereviews` reports as an exact
+title match. A review of the PR found it. The chapter is abstract-only in the
+cache and still supplies four things no primary paper here carries plainly:
+
+- **Phenotypes.** Spasticity, feeding difficulties with poor weight gain,
+  cortical blindness, and hearing impairment named specifically as
+  sensorineural.
+- **Diagnosis.** The diagnostic route, with decreased whole blood manganese,
+  elevated xanthine on urinary purines and pyrimidines, and evidence of altered
+  glycosylation as the suggestive laboratory findings.
+- **Management.** Manganese titrated to an adequate dose before galactose is
+  added, the surveillance schedule, and the agents and circumstances to avoid.
+- **Genetic counselling.** The 25, 50 and 25 per cent sibling risks, and
+  testing of at-risk sibs of any age so that supplementation can start early.
+
+The lesson for the next entry: run `just check-genereviews` during the search,
+not after the PR is open. A chapter exists for a surprising share of these
+disorders, and an exact title match is free to find.
