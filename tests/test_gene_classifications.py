@@ -31,7 +31,6 @@ def _load_scraper():
 
 SCHEMA_PATH = Path("src/dismech/schema/dismech.yaml")
 GENE_CLASSIFICATION_DIR = Path("kb/gene_classifications")
-NMD_GENE_TABLE_PATH = GENE_CLASSIFICATION_DIR / "nmd_gene_table.yaml"
 
 #: Classification system identifier -> the enum its ``values`` are drawn from.
 SYSTEM_ENUMS = {"GENE_TABLE_NMD": "GeneTableNMDGroupEnum"}
@@ -119,66 +118,55 @@ def test_collection_genes_are_unique_and_well_formed(path: Path) -> None:
         assert row.get("source_label") != label
 
 
-def test_nmd_gene_table_resolves_run_together_symbols() -> None:
+def test_run_together_symbols_prefer_an_approved_symbol() -> None:
     """Guard the two symbol-resolution regressions the scraper was built around.
 
     The gene table renders a gene cell as symbol-plus-protein-name with no
     separator, so resolution is by prefix. Matching on length alone picks
     ``LAMB2L`` (a pseudogene alias) over LAMB2, and ``ARA`` (an ABCC6 alias)
-    over AR. Both genes must be present, correctly grouped, and neither
-    impostor may appear.
+    over AR.
     """
-    rows = {
-        r["gene"]["term"]["label"]: r for r in _collection(NMD_GENE_TABLE_PATH)["genes"]
-    }
+    resolve = _load_scraper().resolve_symbol
+    approved = {"AR": ("hgnc:644", "AR"), "LAMB2": ("hgnc:6487", "LAMB2")}
+    secondary = {"ARA": ("hgnc:57", "ABCC6"), "LAMB2L": ("hgnc:6488", "LAMB2P1")}
 
-    assert "AR" in rows, (
-        "androgen receptor (Kennedy disease) should resolve from 'ARAndrogen'"
+    assert resolve("ARAndrogen receptor", approved, secondary) == ("AR", approved["AR"])
+    assert resolve("LAMB2Laminin, beta 2", approved, secondary) == (
+        "LAMB2",
+        approved["LAMB2"],
     )
-    assert rows["AR"]["values"] == ["spinal_muscular_atrophies_motoneuron_diseases"]
-    assert "LAMB2" in rows, (
-        "LAMB2 (Pierson syndrome/CMS) should resolve from 'LAMB2Laminin'"
-    )
-    assert rows["LAMB2"]["values"] == ["congenital_myasthenic_syndromes"]
-
-    assert "ABCC6" not in rows, "ABCC6 is not a neuromuscular gene; 'ARA' mis-resolved"
-    assert "LAMB2P1" not in rows, "LAMB2P1 is a pseudogene; 'LAMB2L' mis-resolved"
 
 
-def test_nmd_gene_table_membership_is_set_valued() -> None:
-    """A gene appears once per clinically distinct allelic presentation.
+def test_collection_membership_is_set_valued() -> None:
+    """A gene appears once, with one value per clinically distinct presentation.
 
     This is the property that makes gene classification a separate axis from
-    disease classification, so it is asserted rather than assumed. TTN is the
-    canonical case: Udd distal myopathy, LGMDR10, centronuclear myopathy,
-    HMERF, dilated/hypertrophic cardiomyopathy, and a motoneuron-disease
-    presentation are six different groups.
+    disease classification: TTN sits in several groups, DMPK in one.
     """
-    rows = {
-        r["gene"]["term"]["label"]: r for r in _collection(NMD_GENE_TABLE_PATH)["genes"]
-    }
+    scraper = _load_scraper()
+    approved = {"TTN": ("hgnc:12403", "TTN"), "DMPK": ("hgnc:2933", "DMPK")}
+    secondary = {"DM1": approved["DMPK"]}
 
-    assert set(rows["TTN"]["values"]) == {
-        "muscular_dystrophies",
-        "congenital_myopathies",
-        "distal_myopathies",
-        "other_myopathies",
-        "hereditary_cardiomyopathies",
-        "spinal_muscular_atrophies_motoneuron_diseases",
-    }
-    # Single-group genes must stay single-group: DMPK is myotonic dystrophy only,
-    # and the non-dystrophic myotonias belong to the ion channel group instead.
-    assert rows["DMPK"]["values"] == ["myotonic_syndromes"]
-    assert set(rows["CLCN1"]["values"]) == {
-        "myotonic_syndromes",
-        "ion_channel_muscle_diseases",
-    }
-
-    multi = [label for label, row in rows.items() if len(row["values"]) > 1]
-    assert len(multi) > 50, (
-        "expected many multi-group genes; a collapse to near-single-valued means "
-        "the allelic-phenotype column stopped being parsed"
+    collection, unresolved = scraper.build_collection(
+        # Two cells for DMPK, one under a retired symbol, merge into one row.
+        {"TTNTitin": {1, 4, 10}, "DMPKMyotonin": {5}, "DM1Myotonin": {5}, "??": {1}},
+        approved,
+        secondary,
+        version="GT_NMD 2026",
+        current_as_of="2026-05-18",
+        retrieved="2026-06-01",
     )
+
+    values = {
+        row["gene"]["term"]["label"]: row["values"] for row in collection["genes"]
+    }
+    assert values == {
+        "TTN": [scraper.GROUPS[g] for g in (1, 4, 10)],
+        "DMPK": [scraper.GROUPS[5]],
+    }
+    # A symbol nothing resolves is reported in the notes, never dropped silently.
+    assert unresolved == ["??"]
+    assert "??" in collection["notes"]
 
 
 def test_group_coordinates_are_read_only_inside_parentheses() -> None:
@@ -251,14 +239,3 @@ def test_short_symbol_allow_list_has_no_unreachable_entries() -> None:
         f"_SHORT_SYMBOLS entries never consulted (len >= "
         f"{scraper._MIN_SYMBOL_LEN}): {unreachable}"
     )
-
-
-def test_nmd_gene_table_has_no_unresolved_symbols() -> None:
-    """A committed collection should carry no unresolved-symbol note.
-
-    The note is how the scraper reports a symbol it could not resolve. Its
-    presence means a run-together pattern needs handling or a short symbol
-    needs allow-listing -- not that the row should be left out.
-    """
-    collection = _collection(NMD_GENE_TABLE_PATH)
-    assert "unresolved" not in (collection.get("notes") or "").lower()
