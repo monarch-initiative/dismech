@@ -14,11 +14,8 @@ def _write_disorder(path: Path, data: dict) -> None:
 
 def _models_stat_pattern(count: int) -> str:
     return (
-        r'href="#models">\s*<div class="stat-item">\s*'
-        r'(?:<div class="stat-icon"[^>]*>[^<]*</div>\s*)?'
-        r'<div class="stat-value">'
-        f"{count}"
-        r"</div>\s*<div class=\"stat-label\">Models</div>"
+        r'<a class="page-index-pill" href="#models"><span>Models</span>'
+        rf'<span class="page-index-count">{count}</span>'
     )
 
 
@@ -216,8 +213,10 @@ def test_render_disorder_exposes_pathograph_icon_mappings_for_model_types(
 
     render_disorder(disorder_path, output_path=output_path)
     html = output_path.read_text()
+    assert "pathograph.js" in html
+    pathograph_js = (output_path.parent.parent / "assets" / "pathograph.js").read_text()
 
-    assert 'experimental_model: "🧫"' in html
-    assert 'CELL_LINE: "🧫"' in html
-    assert 'ORGANOID: "◍"' in html
-    assert 'ORGAN_ON_CHIP: "▣"' in html
+    assert 'experimental_model: "🧫"' in pathograph_js
+    assert 'CELL_LINE: "🧫"' in pathograph_js
+    assert 'ORGANOID: "◍"' in pathograph_js
+    assert 'ORGAN_ON_CHIP: "▣"' in pathograph_js

@@ -110,6 +110,7 @@ A rare lysosomal lipid storage disease characterized by variable clinical signs,
 | HP:0008765 | Auditory hallucinations | Occasional (29-5%) |
 | HP:0010318 | Aplasia/Hypoplasia of the abdominal wall musculature | Frequent (79-30%) |
 | HP:0011098 | Speech apraxia | Occasional (29-5%) |
+| HP:0011369 | Mongolian blue spot | Occasional (29-5%) |
 | HP:0011400 | Abnormal CNS myelination | Occasional (29-5%) |
 | HP:0011446 | Abnormality of higher mental function | Frequent (79-30%) |
 | HP:0011471 | Gastrostomy tube feeding in infancy | Occasional (29-5%) |
@@ -134,8 +135,14 @@ A rare lysosomal lipid storage disease characterized by variable clinical signs,
 | OMIM:607625 | Broader |
 | UMLS:C0220756 | Exact |
 
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:79289 | Niemann-Pick disease type D | Moved to | ORPHA:646 | Niemann-Pick disease type C |
+
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=646)

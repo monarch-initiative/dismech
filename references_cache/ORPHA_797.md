@@ -106,7 +106,7 @@ A rare multisystemic, autoinflammatory disorder of unknown etiology characterize
 | HP:0001824 | Weight loss | Frequent (79-30%) |
 | HP:0001873 | Thrombocytopenia | Frequent (79-30%) |
 | HP:0001878 | Hemolytic anemia | Very rare (<4-1%) |
-| HP:0001880 | Eosinophilia | Very rare (<4-1%) |
+| HP:0001880 | Increased total eosinophil count | Very rare (<4-1%) |
 | HP:0001882 | Leukopenia | Frequent (79-30%) |
 | HP:0001903 | Anemia | Occasional (29-5%) |
 | HP:0001945 | Fever | Frequent (79-30%) |
@@ -185,6 +185,6 @@ A rare multisystemic, autoinflammatory disorder of unknown etiology characterize
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=797)

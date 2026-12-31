@@ -222,3 +222,43 @@ def test_sweep_is_a_noop_on_the_committed_cache():
         f"normalization churn this guard exists to prevent -- revert it. "
         f"First few: {offenders[:10]}"
     )
+
+
+def _git(cwd, *args):
+    import subprocess
+
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@example.org", *args],
+        cwd=cwd,
+        check=True,
+        capture_output=True,
+    )
+
+
+def test_scoped_normalization_leaves_committed_whitespace_alone(tmp_path):
+    """Issue #9963: validating must not rewrite a committed cache record.
+
+    Committed PubMed records carry PubMed's own trailing spaces. Only a record git
+    does not track yet (a fresh fetch) has its line-end whitespace trimmed.
+    """
+    body = (
+        "---\nreference_id: PMID:{n}\ntitle: A paper\n---\n\nLine one. \nLine two.\t\n"
+    )
+    cache_dir = tmp_path / "cache"
+    cache_dir.mkdir()
+    committed = cache_dir / "PMID_1.md"
+    committed.write_text(body.format(n=1), encoding="utf-8")
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "add", "cache/PMID_1.md")
+    _git(tmp_path, "commit", "-q", "-m", "seed")
+    fresh = cache_dir / "PMID_2.md"
+    fresh.write_text(body.format(n=2), encoding="utf-8")
+    data_file = tmp_path / "Disease.yaml"
+    data_file.write_text(
+        "evidence:\n- reference: PMID:1\n- reference: PMID:2\n", encoding="utf-8"
+    )
+
+    assert files_needing_requote(cache_dir, [data_file]) == [fresh.name]
+    assert normalize_reference_cache(cache_dir, [data_file]) == [fresh.name]
+    assert committed.read_text(encoding="utf-8") == body.format(n=1)
+    assert fresh.read_text(encoding="utf-8").endswith("Line one.\nLine two.\n")

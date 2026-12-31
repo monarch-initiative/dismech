@@ -190,6 +190,22 @@ term directly on a mechanism node. Use `triggers` to annotate a node's exposure
 term; use `influences_mechanisms` to pull a disease-level `environmental:` entry
 into the graph as its own node.
 
+### Treatment `target_mechanisms` edges
+
+`treatment_effect` says how the treatment acts on the node. Five values draw a
+`targets` edge; the two negative ones draw their own, so a treatment that failed
+or did harm never reads as one that works:
+
+| `treatment_effect` | Edge predicate | Drawn as |
+|---|---|---|
+| `INHIBITS`, `ACTIVATES`, `MODULATES`, `BYPASSES`, `RESTORES`, *(omitted)* | `targets` | Solid arrow |
+| `NO_EFFECT` | `no_effect_on` | Red, dotted, tee head |
+| `EXACERBATES` | `worsens` | Amber, dashed arrow |
+
+When every link from a treatment to a node is negative, a `target_phenotypes` row
+naming the same node draws no `treats` edge. Neither negative predicate counts
+as mechanistically explaining its target.
+
 The `target` field must match the `name` of another entry in any section. Unresolved targets appear as orphan nodes with dashed red borders.
 
 ## Node Granularity and Debundling (case study: CSAN)
@@ -270,7 +286,7 @@ the *causal evidence* actually changes.
 
 The pathograph loads two libraries via CDN:
 
-- **D3.js v7** (`https://d3js.org/d3.v7.min.js`) — SVG rendering, zoom, event handling
+- **D3.js 7.9.0** (`https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js`) — SVG rendering, zoom, event handling
 - **dagre 0.8.5** (`https://cdn.jsdelivr.net/npm/dagre@0.8.5/dist/dagre.min.js`) — Hierarchical graph layout algorithm
 
 No build step or bundling is required. The libraries load directly in the browser.
@@ -290,7 +306,7 @@ The screenshot script uses Playwright with Chromium:
 
 ```bash
 # Ensure D3/dagre are cached locally for headless browser
-curl -sL https://d3js.org/d3.v7.min.js -o /tmp/d3.v7.min.js
+curl -sL https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js -o /tmp/d3.min.js
 curl -sL https://cdn.jsdelivr.net/npm/dagre@0.8.5/dist/dagre.min.js -o /tmp/dagre.min.js
 
 # Render disorder pages first

@@ -78,6 +78,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import bisect
 import re
 import sys
 from collections import Counter
@@ -239,6 +240,74 @@ _SECTION_LABEL_RE = re.compile(
     r"^(?P<label>[A-Z][A-Z0-9 ,/&'()\-]{2,60}):[ \t]+", re.MULTILINE
 )
 
+#: A label from the documented vocabulary appearing mid-line, after the end of a
+#: sentence.
+#:
+#: Cached abstracts are hard-wrapped at about 80 columns, so whether a given
+#: label begins a line is an accident of where the wrap fell. The anchor above
+#: sees only the ones that do, and the text after every label it misses is
+#: attributed to the preceding label's zone instead -- so a sentence quoted from
+#: ``CONCLUSIONS:`` reports as sitting in ``BACKGROUND``, which is the one thing
+#: a deterministic tier must not do (#16234).
+#:
+#: Unlike the line-start pattern this accepts only :data:`SECTION_ZONES` keys,
+#: never an arbitrary all-caps run. A sentence can end and be followed by
+#: capitals and a colon without a section having started (``GROUP ASSIGNMENT WAS
+#: AS FOLLOWS:``), and promoting that to a boundary would trade one wrong zone
+#: for another. The cost is that a publisher's own label is still missed
+#: mid-line; the remedy is to add it to the map, which is what that map is for.
+_MID_LINE_LABEL_RE = re.compile(
+    r"(?<=[.;?!])[ \t]+(?P<label>"
+    + "|".join(re.escape(label) for label in sorted(SECTION_ZONES, key=len, reverse=True))
+    + r"):[ \t]+"
+)
+
+#: A label written in sentence case, as BMJ writes them: ``Objective:``,
+#: ``Design:``, ``Case presentation:`` (#16241).
+#:
+#: The two patterns above match capitals only, so a record whose labels are
+#: written this way parsed to no sections, and Tier A had no opinion on
+#: anything quoted from it. Here a label is one to four words, the first
+#: capitalised, ending in a colon, that opens a line or follows
+#: sentence-ending punctuation (the mid-line pattern's anchor). No space is
+#: required after the punctuation: some HTML caches run a whole abstract onto
+#: one line as ``...children with cancer.Experimental Design: To identify``,
+#: and a label missed there leaves the next section's sentences in the
+#: ``Purpose:`` before it.
+#:
+#: That shape is common in prose as well (``Note:``), so
+#: :func:`split_sections` reads a body's sentence-case labels only when at
+#: least :data:`SENTENCE_CASE_MIN_LABELS` distinct :data:`SECTION_ZONES` keys
+#: are among them. A structured abstract has several; a stray ``Results:`` in
+#: a full text is one. In such a body each vocabulary label opens a section,
+#: and any other label only ends the section before it. Without that second
+#: rule, a label missing from the map would leave its text in the preceding
+#: section: a case report's ``Case presentation:`` paragraph would read as
+#: ``BACKGROUND``. The capitals patterns get the same protection from the
+#: open-ended line-start pattern, which takes any capitalised label.
+_SENTENCE_CASE_LABEL_RE = re.compile(
+    r"(?:^|(?<=[.;?!])[ \t]*)"
+    r"(?P<label>[A-Z][a-z][A-Za-z/-]*(?:[ \t]+[A-Za-z][A-Za-z/-]*){0,3}):[ \t]+",
+    re.MULTILINE,
+)
+SENTENCE_CASE_MIN_LABELS = 2
+
+#: A full text's own section heading: a :data:`SECTION_ZONES` key alone on its
+#: line, optionally numbered (``Introduction``, ``2. Methods``).
+#:
+#: HTML and PDF full texts do not put a blank line between paragraphs, so the
+#: paragraph bound in :func:`split_sections` never fires in them, and the
+#: abstract's last section ran on into the article. The article's first
+#: heading is where it starts.
+_HEADING_LINE_RE = re.compile(
+    r"^[ \t]*(?:\d+(?:\.\d+)*\.?[ \t]+)?(?=[A-Z])(?i:"
+    + "|".join(
+        re.escape(label) for label in sorted(SECTION_ZONES, key=len, reverse=True)
+    )
+    + r")[ \t]*$",
+    re.MULTILINE,
+)
+
 _TIERS = ("A", "B", "C")
 
 #: Column order of the ``--format tsv`` detail mode, in one place so the header
@@ -307,30 +376,67 @@ def split_sections(body: str) -> list[tuple[str, str]]:
     Returns ``[]`` when the body carries no labels at all, which is what makes a
     reference ineligible for Tier A rather than silently judged by it.
 
-    A section ends at the next label **or at the paragraph break that ends it**,
-    whichever comes first. The paragraph bound is load-bearing on a
-    ``content_type: full_text*`` cache: there the structured abstract is
-    followed by the whole article, and without it the final abstract section
-    (usually ``CONCLUSIONS:``) would swallow every later paragraph. A sentence
-    quoted from the article's own introduction would then be reported as
-    sitting in the abstract's conclusions -- confidently, deterministically, and
-    wrongly. Text outside any labelled section is left unclassified, which is
-    the honest answer for a full-text body: parsing its real section headings is
-    a separate problem (#9711).
+    A section ends at the next label, **at the paragraph break that ends it**,
+    or at the next section heading, whichever comes first. The two last bounds
+    are load-bearing on a ``content_type: full_text*`` cache: there the
+    structured abstract is followed by the whole article, and without them the
+    final abstract section (usually ``CONCLUSIONS:``) would swallow every later
+    paragraph. A sentence quoted from the article's own introduction would then
+    be reported as sitting in the abstract's conclusions -- confidently,
+    deterministically, and wrongly. The paragraph break bounds an XML full
+    text; HTML and PDF full texts have no blank lines between paragraphs, and
+    there the article's first heading does it. Text outside any labelled
+    section is left unclassified, which is the honest answer for a full-text
+    body: parsing its real section headings is a separate problem (#9711).
     """
-    matches = list(_SECTION_LABEL_RE.finditer(body))
+    found = {
+        match.start("label"): match
+        for pattern in (_SECTION_LABEL_RE, _MID_LINE_LABEL_RE)
+        for match in pattern.finditer(body)
+    }
+    sentence_case = [
+        match
+        for match in _SENTENCE_CASE_LABEL_RE.finditer(body)
+        if match.start("label") not in found
+    ]
+    known = [match for match in sentence_case if _label_of(match) in SECTION_ZONES]
+    ends: list[int] = []
+    if len({_label_of(match) for match in known}) >= SENTENCE_CASE_MIN_LABELS:
+        found.update((match.start("label"), match) for match in known)
+        ends = [
+            match.start()
+            for match in sentence_case
+            if _label_of(match) not in SECTION_ZONES
+        ]
+    matches = sorted(found.values(), key=lambda match: match.start("label"))
     if not matches:
         return []
+    boundaries = sorted([match.start() for match in matches] + ends)
     sections: list[tuple[str, str]] = []
-    for index, match in enumerate(matches):
-        end = matches[index + 1].start() if index + 1 < len(matches) else len(body)
+    for match in matches:
+        following = bisect.bisect_left(boundaries, match.end())
+        end = boundaries[following] if following < len(boundaries) else len(body)
         text = body[match.end() : end]
         paragraph_break = text.find("\n\n")
         if paragraph_break != -1:
             text = text[:paragraph_break]
-        label = " ".join(match.group("label").split())
-        sections.append((label, text))
+        line_end = text.find("\n")
+        heading = (
+            _HEADING_LINE_RE.search(text, line_end + 1) if line_end != -1 else None
+        )
+        if heading is not None:
+            text = text[: heading.start()]
+        sections.append((_label_of(match), text))
     return sections
+
+
+def _label_of(match: re.Match[str]) -> str:
+    """The label a match opened, upper-cased so ``Objective`` reads as ``OBJECTIVE``.
+
+    Upper-casing keeps the report's per-section counts together across the two
+    styles; :func:`zone_of` would give the same zone either way.
+    """
+    return " ".join(match.group("label").split()).upper()
 
 
 def zone_of(label: str) -> str:

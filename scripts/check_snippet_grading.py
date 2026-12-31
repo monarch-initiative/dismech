@@ -160,6 +160,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:  # pragma: no cover - import bootstrap
     sys.path.insert(0, str(ROOT / "src"))
 
+from dismech.disk_full import reports_disk_full
+from dismech.ref_delta import ref_delta
 from dismech.reference_snippet_audit import (
     DEFAULT_SCHEMA,
     discover_field_names,
@@ -580,18 +582,24 @@ def write_cross_file_baseline(findings, path: Path = CROSS_FILE_BASELINE_PATH) -
 _REF_FINDINGS: dict[tuple[str, str, tuple[str, ...]], tuple[list, list] | None] = {}
 
 
-def _findings_at_ref(ref: str, root: Path, fields) -> tuple[list, list] | None:
+def _findings_at_ref(
+    ref: str, root: Path, fields, documents=None
+) -> tuple[list, list] | None:
     """``(within_file, cross_file)`` findings for ``kb/`` at *ref*, or ``None``."""
     memo_key = (ref, str(root), tuple(fields))
     if memo_key in _REF_FINDINGS:
         return _REF_FINDINGS[memo_key]
-    result = _scan_ref(ref, root, fields)
+    result = _scan_ref(ref, root, fields, documents)
     _REF_FINDINGS[memo_key] = result
     return result
 
 
 def baseline_from_ref(
-    ref: str, root: Path = ROOT, fields=GATED_FIELDS, cross_file: bool = False
+    ref: str,
+    root: Path = ROOT,
+    fields=GATED_FIELDS,
+    cross_file: bool = False,
+    documents=None,
 ) -> Counter | None:
     """Grandfather baseline derived live from a git *ref* (e.g. ``origin/main``).
 
@@ -600,14 +608,14 @@ def baseline_from_ref(
     committed baseline. With ``cross_file`` the gated cross-file pairs at the
     ref are returned instead of the per-file divergences.
     """
-    found = _findings_at_ref(ref, root, fields)
+    found = _findings_at_ref(ref, root, fields, documents)
     if found is None:
         return None
     within, cross = found
     return count_cross_file(cross) if cross_file else count_by_key(within)
 
 
-def _scan_ref(ref: str, root: Path, fields) -> tuple[list, list] | None:
+def _scan_ref(ref: str, root: Path, fields, documents=None) -> tuple[list, list] | None:
     """git-archive ``kb/`` at *ref* and scan it both ways.
 
     git's own stderr is surfaced on failure so a CI misconfiguration is
@@ -616,6 +624,29 @@ def _scan_ref(ref: str, root: Path, fields) -> tuple[list, list] | None:
     # Relative to the real ROOT (always ``kb``), not *root*: tests pass a
     # throwaway repo as *root* while the layout under it is still ``kb/``.
     scan_rel = SCAN_DIR.relative_to(ROOT).as_posix()
+    if documents is not None:
+        # *documents* is the working tree, already parsed. The corpus at the ref
+        # is that list with the differing files swapped for their ref copies
+        # (see dismech.ref_delta), so only those are parsed again. The pair
+        # analysis below still runs over the whole corpus, which the cross-file
+        # comparison needs.
+        with ref_delta(ref, root, scan_rel) as delta:
+            if delta is not None:
+                base_documents = sorted(
+                    [item for item in documents if item[0] in delta.identical]
+                    + collect_items(delta.scan_dir, rel_to=delta.base_dir),
+                    key=lambda item: Path(item[0]),
+                )
+                excerpt_fields, reference_fields = _field_names(None)
+                within = within_file_findings(
+                    base_documents, excerpt_fields, reference_fields, fields
+                )
+                cross = sorted(
+                    find_cross_file_violations(
+                        base_documents, excerpt_fields, reference_fields
+                    )
+                )
+                return within, cross
     try:
         proc = subprocess.run(
             ["git", "-C", str(root), "archive", "--format=tar", ref, "--", scan_rel],
@@ -663,7 +694,10 @@ def _scan_ref(ref: str, root: Path, fields) -> tuple[list, list] | None:
 
 
 def resolve_baseline(
-    ref: str | None = None, fields=GATED_FIELDS, cross_file: bool = False
+    ref: str | None = None,
+    fields=GATED_FIELDS,
+    cross_file: bool = False,
+    documents=None,
 ) -> Counter:
     """Live from *ref* when given (env ``SNIPPET_GRADING_BASELINE_REF``), else file.
 
@@ -674,9 +708,9 @@ def resolve_baseline(
         ref = os.environ.get(BASELINE_REF_ENV) or None
     if ref:
         from_ref = (
-            baseline_from_ref(ref, fields=fields, cross_file=True)
+            baseline_from_ref(ref, fields=fields, cross_file=True, documents=documents)
             if cross_file
-            else baseline_from_ref(ref, fields=fields)
+            else baseline_from_ref(ref, fields=fields, documents=documents)
         )
         if from_ref is not None:
             # State which baseline engaged: the gate behaves differently
@@ -715,6 +749,74 @@ def _resolve_fields(choice: str) -> tuple[str, ...]:
     return (choice,)
 
 
+def resolve_selection(
+    paths, rel_to: Path = ROOT, scan_dir: Path = SCAN_DIR
+) -> tuple[frozenset[str] | None, list[str]]:
+    """``(selected relpaths, problems)`` for the paths named on the command line.
+
+    ``None`` means "no paths given, scan everything", which is not the same as
+    the empty set: a directory that happens to hold no YAML selects nothing and
+    must not silently widen back to the whole corpus. Each path may be a file
+    or a directory, and must live under *scan_dir*; anything else is reported
+    rather than quietly ignored, because a mistyped path that selected nothing
+    would otherwise read as a clean run.
+    """
+    if not paths:
+        return None, []
+    selected: set[str] = set()
+    problems: list[str] = []
+    for raw in paths:
+        path = Path(raw)
+        resolved = (path if path.is_absolute() else rel_to / path).resolve()
+        try:
+            resolved.relative_to(scan_dir.resolve())
+        except ValueError:
+            problems.append(f"{raw}: not under {scan_dir.relative_to(rel_to)}/")
+            continue
+        if resolved.is_dir():
+            found = sorted(resolved.rglob("*.yaml"))
+            if not found:
+                problems.append(f"{raw}: directory holds no .yaml files")
+            selected.update(f.relative_to(rel_to).as_posix() for f in found)
+        elif resolved.is_file():
+            selected.add(resolved.relative_to(rel_to).as_posix())
+        else:
+            problems.append(f"{raw}: no such file or directory")
+    return frozenset(selected), problems
+
+
+def select_documents(documents, selected: frozenset[str] | None):
+    """The parsed documents for the selected files.
+
+    Narrowing the *input* to the per-file comparison rather than filtering its
+    output is the one place a path restriction buys real time: the corpus still
+    has to be parsed, because a cross-file pair's other side can be any entry,
+    but comparing 4,700 files' sentences against themselves need not happen at
+    all when five were touched.
+    """
+    if selected is None:
+        return documents
+    return [item for item in documents if item[0] in selected]
+
+
+def restrict_cross_file(cross, selected: frozenset[str] | None):
+    """Cross-file pairs with at least one side in the selected files.
+
+    The other side is deliberately unrestricted: the whole corpus is still the
+    comparison set, because a quote the touched entry grades one way may be
+    graded another way in a file this change never opened, and that file may be
+    the one that is wrong.
+    """
+    if selected is None:
+        return cross
+    return [
+        finding
+        for finding in cross
+        if finding.path_a in selected or finding.path_b in selected
+    ]
+
+
+@reports_disk_full("check-snippet-grading")
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group()
@@ -760,14 +862,48 @@ def main(argv=None) -> int:
             "The default check always runs both."
         ),
     )
+    parser.add_argument(
+        "paths",
+        nargs="*",
+        help=(
+            "optional kb/ files or directories to report on. The whole corpus "
+            "is still indexed, because a cross-file pair's other side can be "
+            "any entry, but only findings touching these paths are reported "
+            "and gated. Omit to scan everything."
+        ),
+    )
     args = parser.parse_args(argv)
+
+    selected, problems = resolve_selection(args.paths)
+    for problem in problems:
+        print(f"error: {problem}", file=sys.stderr)
+    if problems:
+        return 2
+    if selected is not None and args.update_baseline:
+        # A partial write would drop every unselected file's grandfathered
+        # findings, turning a convenience flag into a silent baseline wipe.
+        print(
+            "error: --update-baseline rewrites both baselines from the whole "
+            "corpus and cannot be restricted to paths",
+            file=sys.stderr,
+        )
+        return 2
 
     fields = GATED_FIELDS if args.update_baseline else _resolve_fields(args.fields)
     excerpt_fields, reference_fields = _field_names(None)
     documents = collect_items()
-    findings = within_file_findings(documents, excerpt_fields, reference_fields, fields)
-    cross = sorted(
-        find_cross_file_violations(documents, excerpt_fields, reference_fields)
+    findings = within_file_findings(
+        select_documents(documents, selected),
+        excerpt_fields,
+        reference_fields,
+        fields,
+    )
+    cross = restrict_cross_file(
+        sorted(find_cross_file_violations(documents, excerpt_fields, reference_fields)),
+        selected,
+    )
+    scope = (
+        "" if selected is None else f" (restricted to {len(selected)} selected file(s))"
     )
 
     if args.update_baseline:
@@ -788,17 +924,19 @@ def main(argv=None) -> int:
             gated = sum(1 for finding in cross if finding.gated)
             print(
                 f"\n{len(cross)} cross-file divergence(s): {gated} gated, "
-                f"{len(cross) - gated} report-only."
+                f"{len(cross) - gated} report-only{scope}."
             )
             return 0
         for finding in findings:
             print(format_finding(finding))
-        print(f"\n{len(findings)} snippet-grading divergence(s).")
+        print(f"\n{len(findings)} snippet-grading divergence(s){scope}.")
         return 0
 
     if args.count:
         if args.cross_file:
-            baseline = resolve_baseline(args.against_ref, cross_file=True)
+            baseline = resolve_baseline(
+                args.against_ref, cross_file=True, documents=documents
+            )
             pairs = Counter("|".join(sorted((f.value_a, f.value_b))) for f in cross)
             gated = sum(1 for finding in cross if finding.gated)
             print(
@@ -815,10 +953,12 @@ def main(argv=None) -> int:
                 f"new (non-baselined): {len(new_cross_file_findings(cross, baseline))}"
             )
             return 0
-        baseline = resolve_baseline(args.against_ref, fields=fields)
+        baseline = resolve_baseline(
+            args.against_ref, fields=fields, documents=documents
+        )
         files = {finding[0] for finding in findings}
         fields = Counter(finding[1] for finding in findings)
-        print(f"total findings: {len(findings)} across {len(files)} file(s)")
+        print(f"total findings: {len(findings)} across {len(files)} file(s){scope}")
         for field, count in sorted(fields.items()):
             print(f"  {field}: {count}")
         print(
@@ -828,9 +968,11 @@ def main(argv=None) -> int:
         print(f"new (non-baselined): {len(new_findings(findings, baseline))}")
         return 0
 
-    baseline = resolve_baseline(args.against_ref, fields=fields)
+    baseline = resolve_baseline(args.against_ref, fields=fields, documents=documents)
     new = new_findings(findings, baseline)
-    cross_baseline = resolve_baseline(args.against_ref, cross_file=True)
+    cross_baseline = resolve_baseline(
+        args.against_ref, cross_file=True, documents=documents
+    )
     new_cross = new_cross_file_findings(cross, cross_baseline)
     against_ref = bool(args.against_ref or os.environ.get(BASELINE_REF_ENV))
     if new:
@@ -869,7 +1011,7 @@ def main(argv=None) -> int:
         return 1
     report_only = sum(1 for finding in cross if not finding.gated)
     print(
-        "OK: no new snippet-grading divergences "
+        f"OK: no new snippet-grading divergences{scope} "
         f"({sum(baseline.values())} occurrence(s) of {len(baseline)} distinct "
         "divergence(s) grandfathered in baseline; "
         f"{sum(cross_baseline.values())} gated cross-file pair(s) grandfathered, "

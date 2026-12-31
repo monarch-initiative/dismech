@@ -1,7 +1,7 @@
-"""Guard the social-media citation ban (design decision 6d).
+"""Guard the social-media citation ban (design decision 6g).
 
 Published patient-advocacy content is citable; user-generated social-media
-content is not. That half of 6d needs its own check because the corroboration
+content is not. That half of 6g needs its own check because the corroboration
 gate cannot carry it: the corroboration rule is opt-in by tagging, so an untagged
 forum URL is invisible to it, and every other gate passes a forum citation
 happily -- the URL resolves and the snippet is a real quote from the page.

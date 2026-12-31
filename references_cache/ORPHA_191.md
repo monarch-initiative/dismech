@@ -147,7 +147,7 @@ Cockayne syndrome (CS) is a multisystem condition characterized by short stature
 | HP:0008936 | Axial hypotonia | Occasional (29-5%) |
 | HP:0009830 | Peripheral neuropathy | Frequent (79-30%) |
 | HP:0011359 | Dry hair | Frequent (79-30%) |
-| HP:0011451 | Congenital microcephaly | Occasional (29-5%) |
+| HP:0011451 | Primary microcephaly | Occasional (29-5%) |
 | HP:0011471 | Gastrostomy tube feeding in infancy | Occasional (29-5%) |
 | HP:0011527 | Lentiglobus | Occasional (29-5%) |
 | HP:0012211 | Abnormal renal physiology | Occasional (29-5%) |
@@ -179,6 +179,6 @@ Cockayne syndrome (CS) is a multisystem condition characterized by short stature
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=191)

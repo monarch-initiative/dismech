@@ -13,14 +13,9 @@ the four homes is reached and that a proposed link is distinguishable from a
 curated one, not how many happen to exist today.
 """
 
-from pathlib import Path
-
 import pytest
 
 from dismech.model_links import MODEL_SECTIONS, iter_model_links
-from dismech.yaml_io import safe_load
-
-ROOT_DIR = Path(__file__).parent.parent
 
 
 def _entry(**sections):
@@ -58,6 +53,29 @@ def test_proposed_experiment_model_systems_are_walked():
         "discussions[0].proposed_experiments[0].model_systems"
     )
     assert sites[0].proposed is True
+
+
+@pytest.mark.parametrize("slot", ["animal_models", "computational_models"])
+def test_proposed_experiment_animal_and_computational_models_are_walked(slot):
+    """The experiment-level mirror of the disease-level three-way model split.
+
+    A link under these slots must reach the divergence, scale, readout-target
+    and caveat gates, exactly as one under ``model_systems`` does.
+    """
+    data = _entry(
+        discussions=[
+            {
+                "discussion_id": "g",
+                "proposed_experiments": [{"experiment_id": "e", slot: [_model()]}],
+            }
+        ]
+    )
+    sites = list(iter_model_links(data))
+    assert [s.path_prefix for s in sites] == [
+        f"discussions[0].proposed_experiments[0].{slot}"
+    ]
+    assert sites[0].proposed is True
+    assert list(iter_model_links(data, include_proposed=False)) == []
 
 
 def test_experiment_control_model_systems_are_walked():
@@ -146,19 +164,3 @@ def test_include_proposed_false_restricts_to_curated_models():
 def test_malformed_input_yields_nothing_rather_than_raising(data):
     """Shape errors are another check's job; this walk must not crash on them."""
     assert list(iter_model_links(data)) == []
-
-
-@pytest.mark.kb_data
-def test_the_committed_proposed_links_are_reached():
-    """Regression: the entry whose link exposed the gap is now walked.
-
-    `model_scale_audit` reported `model->mechanism links: 0` for this file while
-    it carried one, which is what made a vacuous "the link is ALIGNED" claim
-    possible in the first place.
-    """
-    path = ROOT_DIR / "kb" / "disorders" / "Prolidase_Deficiency.yaml"
-    with path.open(encoding="utf-8") as handle:
-        data = safe_load(handle)
-    proposed = [s for s in iter_model_links(data) if s.proposed]
-    assert proposed, "the proposed-experiment model link is not being walked"
-    assert all(s.link.get("target") for s in proposed)

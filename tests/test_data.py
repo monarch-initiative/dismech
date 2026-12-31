@@ -111,10 +111,14 @@ ALLOWED_REFERENCE_PREFIXES = (
     "CIVIC_ASSERTION:",
     "CIVIC_EID:",
     "ICEES:",  # ICEES KG comorbidity pairs
+    "IMPC:",  # IMPC knockout phenotyping, one record per mouse gene (IMPC:MGI:<n>)
     "ICTRP:",  # WHO ICTRP trial registrations (ChiCTR, ISRCTN, EUCTR, JPRN, ...)
+    "GCST:",  # GWAS Catalog studies (references_cache/GCST_*.md)
+    "HDRUK:",  # HDR UK Phenotype Library computable phenotypes (references_cache/HDRUK_*.md)
+    "PHEKB:",  # PheKB phenotype algorithm pages (references_cache/PHEKB_*.md)
     "NCIT:",  # NCI Thesaurus predicate edges (e.g. NCIT:P302 therapeutic use)
     "STRCHIVE:",  # STRchive tandem-repeat disease loci (references_cache/STRCHIVE_*.md)
-    "metabolights:",  # dataset accession; skip_prefixes in the validator config
+    "metabolights:",  # dataset accession, cached as references_cache/METABOLIGHTS_*.md
 )
 
 
@@ -414,12 +418,12 @@ def check_community_sourced_evidence_is_not_sole_support(filepath, data=None):
     assert not errors, (
         f"Community-sourced evidence is sole support in {Path(filepath).name}: {errors}. "
         "Add a non-community reference to the block, or move the claim to `discussions` "
-        "as an unvalidated lead (design decision 6d)."
+        "as an unvalidated lead (design decision 6g)."
     )
 
 
 def test_community_sole_support_check_catches_community_only_block():
-    """The 6d check fires on a community-only block and clears a corroborated one."""
+    """The 6g check fires on a community-only block and clears a corroborated one."""
     community_ref = "url:https://example.org/patient-org/symptoms/"
 
     def entry(phenotype_evidence):
@@ -478,7 +482,7 @@ def test_community_sole_support_check_skips_reference_provenance_records():
 
 
 def check_no_social_media_references(filepath, data=None):
-    """Public forums and social platforms are not citable sources (6d).
+    """Public forums and social platforms are not citable sources (6g).
 
     Second lane behind `scripts/check_social_media_references.py`, which runs
     ungated in CI for the same reason the corroboration gate does.
@@ -491,7 +495,7 @@ def check_no_social_media_references(filepath, data=None):
         f"Social-media references in {Path(filepath).name}: {errors}. "
         "An advocacy organization's published page is citable; a forum is not. "
         "Record an uncitable community signal in `discussions` as an "
-        "unvalidated lead (design decision 6d)."
+        "unvalidated lead (design decision 6g)."
     )
 
 
@@ -501,7 +505,7 @@ def test_social_media_check_matches_hosts_not_substrings():
     assert is_social_media_reference("url:https://www.facebook.com/groups/1")
     assert is_social_media_reference("url:https://x.com/someone/status/1")
 
-    # An advocacy organization's own page is the citable case 6d permits.
+    # An advocacy organization's own page is the citable case 6g permits.
     assert not is_social_media_reference(
         "url:https://www.fshdsociety.org/living-with-fshd/symptoms/"
     )
@@ -571,7 +575,9 @@ def check_orpha_evidence_is_graded_other(filepath, data=None):
                     f"record is a database entry, not a study, so it takes OTHER"
                 )
 
-    assert not errors, f"ORPHA evidence_source errors in {Path(filepath).name}: {errors}"
+    assert not errors, (
+        f"ORPHA evidence_source errors in {Path(filepath).name}: {errors}"
+    )
 
 
 def test_schema_validity(validator):
@@ -1957,6 +1963,7 @@ def test_reference_range_on_biochemical_validates(validator):
                         "evidence": [
                             {
                                 "reference": "PMID:12345678",
+                                "reference_title": "A placeholder title",
                                 "supports": "SUPPORT",
                                 "snippet": "serum potassium reference interval",
                             }
@@ -2401,6 +2408,13 @@ def test_grouping_lint_catches_bad_nodes():
     assert lint_criterion({"criterion_predicate": "HAS_GENE"})
     # Branch operator with no operands.
     assert lint_criterion({"operator": "AND", "operands": []})
+    # `negated` on a branch, which the evaluator would silently ignore.
+    leaf = {"criterion_predicate": "OTHER", "description": "x"}
+    for operator in ("AND", "OR", "NOT"):
+        branch = {"operator": operator, "operands": [leaf]}
+        assert lint_criterion(branch) == []
+        assert lint_criterion({**branch, "negated": True})
+    assert lint_criterion({**leaf, "negated": True}) == []
     # A well-formed expression yields no errors.
     good = {
         "operator": "AND",
@@ -2630,7 +2644,7 @@ DISORDER_CHECKS = (
     check_dataset_accession_prefix_and_shape,
     check_orpha_evidence_is_graded_other,
 )
-# Design decision 6d. Any entry carrying a top-level `references:` list:
+# Design decision 6g. Any entry carrying a top-level `references:` list:
 # disorders and modules (via DISORDER_CHECKS' callers), groupings, and
 # comorbidities, so a reference slot added to `ComorbidityAssociation` later is
 # covered by something rather than by nothing.

@@ -39,8 +39,14 @@ that does.
 from __future__ import annotations
 
 import os
+import sys
+from pathlib import Path
 
 import pytest
+
+# scripts/ is not a package. Its files import each other as siblings, which works
+# when one is run directly; appended (not prepended) so nothing is shadowed.
+sys.path.append(str(Path(__file__).resolve().parents[1] / "scripts"))
 
 # The real committed ancestries for two CURIEs, lifted verbatim out of
 # `cache/<prefix>/hierarchy.csv` so the stub agrees with what OAK actually
@@ -200,6 +206,32 @@ def preserve_kb_cache_environment():
         yield
     finally:
         _reset_kb_cache_env()
+
+
+@pytest.fixture(autouse=True)
+def clear_lazy_repo_path_overrides():
+    """Undo what ``monkeypatch`` leaves behind on a ``LazyRepoPaths`` name.
+
+    Patching a path constant served by a module ``__getattr__`` (such as
+    ``browser_export.HPO_CATEGORY_CACHE_PATH``) and then undoing the patch
+    writes the pre-patch value into the module's ``__dict__``, so for the rest
+    of the process that constant no longer follows the working directory. A
+    later test that changes directory then reads the repository's own file and
+    fails, but only when the two tests share a worker, which is how #15396
+    ejected PRs from the merge queue at random.
+
+    Cleared at setup as well as teardown, for the reason
+    ``preserve_kb_cache_environment`` gives: teardown runs after the test's own
+    ``monkeypatch`` undo only because of the order pytest happens to set
+    fixtures up in.
+    """
+    from dismech.repo_root import LazyRepoPaths
+
+    LazyRepoPaths.clear_all_overrides()
+    try:
+        yield
+    finally:
+        LazyRepoPaths.clear_all_overrides()
 
 
 @pytest.fixture(scope="session", autouse=True)

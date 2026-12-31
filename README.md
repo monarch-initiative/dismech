@@ -33,9 +33,9 @@ Related browsers:
 
 ### Project Overview Slides
 
-- [Unlocking Disease Mechanisms: Agentic AI for Clinical Knowledge](https://zenodo.org/records/18720444) - TMC AI Keynote
-- [Assembling mechanistic evidence for rare disease surrogate endpoints: the role of AI and NAMs](https://zenodo.org/records/18720444)
-- [ICBO 2026](https://docs.google.com/presentation/d/1QxoM2ngynnsAMs35O-nOC8yZ1ezSEkNttkwuv8pRXxU/edit)
+- [Unlocking Disease Mechanisms: Agentic AI for Clinical Knowledge](https://doi.org/10.5281/zenodo.18720444) - TMC AI Summit keynote
+- [Assembling mechanistic evidence for rare disease surrogate endpoints: the role of AI and NAMs](https://doi.org/10.5281/zenodo.20682988) - FDA / Triangle CERSI workshop
+- [All talks and posters](https://dismech.monarchinitiative.org/elements/talks/)
 
 ### Source of Truth: YAML Files
 
@@ -127,20 +127,19 @@ All evidence snippets must be **exact quotes** from paper abstracts, not paraphr
 
 When validation fails, either fix the snippet to match the actual abstract or remove the evidence item.
 
-### QC Dashboard
+### Curation Dashboard
 
-Generate a visual dashboard showing compliance metrics across all disorder files:
+Generate the dashboard that shows which entries most need further curation:
 
 ```bash
 just gen-dashboard
 ```
 
 This creates `dashboard/index.html` with:
-- Summary metrics (files analyzed, average compliance, violations)
+- Summary figures (entries analyzed, open gaps, share of recommended values filled, average weighted score)
+- "Where the gaps are": the checks with values missing, most missing first, leaving out checks every entry satisfies
+- "Entries to work on": a searchable, sortable, paginated list of every entry, ranked by a priority score that combines seven measures (largest single gap, checks below threshold, weighted score, open gaps, sections present, time since the last curation pass, references cited), with a details view listing the parts of an entry's score, all of its gaps and the sections it does not have
 - A dedicated `capability_metrics.html` report with aggregate coverage, evidence, ontology, mechanism, treatment, and compliance metrics
-- Slot compliance comparison chart
-- Detailed views of the 10 lowest-compliance files (priority curation targets)
-- Full table of all files sorted by compliance
 - A dedicated `not_yet_curated.html` report listing referenced MONDO diseases that do not yet have local DisMech pages
 - A dedicated `priority.html` report ranking MONDO curation candidates with action recommendations and coverage summaries
 
@@ -260,13 +259,14 @@ they prioritize relevant papers, summaries, snippets, and metadata such as PMID/
 
 Best for quick contributions — no local setup required.
 
-1. Go to **[claude.ai/code](https://claude.ai/code)**
-2. Open the `monarch-initiative/dismech` repository
-3. **Set up an environment** with the following settings:
+1. Link your GitHub account to your Claude account, and ensure it has push access to this repository. New contributors to request push access see [Issue 6833](../../issues/6833) and [CONTRIBUTING.md](./CONTRIBUTING.md).
+2. Go to **[claude.ai/code](https://claude.ai/code)**
+3. Open the `monarch-initiative/dismech` repository
+4. **Set up an environment** with the following settings:
    - **Allow access to external websites** — needed for fetching PubMed abstracts, ClinicalTrials.gov data, and ontology lookups
    - **Set `EDISON_API_KEY`** — for deep literature research via [Edison Scientific](https://platform.edisonscientific.com/) (sign up → Account → Profile → Create new token)
-4. Interact with the agent in the web UI — ask questions, request edits, or run `/curate`
-5. When you're done, click the **Create pull request** button to submit your changes for review
+5. Interact with the agent in the web UI — ask questions, request edits, or run `/curate`
+6. When you're done, click the **Create pull request** button to submit your changes for review
 
 That's it. The web UI handles git branching, commits, and PR creation automatically.
 

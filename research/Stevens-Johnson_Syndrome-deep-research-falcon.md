@@ -1280,3 +1280,55 @@ References
 23. (gong2023apoa4asa pages 1-2): Ting Gong, Peng Zhang, Shi-Fan Ruan, Zhixun Xiao, Wen Chen, Min Lin, Qingmei Zhong, Renwei Luo, Qiuyun Xu, Jiamei Peng, Bo Cheng, Fa Chen, Lihong Chen, Wen-Hung Chung, and Chao Ji. Apoa4 as a novel predictor of prognosis in stevens-johnson syndrome/toxic epidermal necrolysis: a proteomics analysis from two prospective cohorts. Journal of the American Academy of Dermatology, 89:45-52, Jul 2023. URL: https://doi.org/10.1016/j.jaad.2023.02.058, doi:10.1016/j.jaad.2023.02.058. This article has 15 citations and is from a domain leading peer-reviewed journal.
 
 24. (erduran2024evaluationofthe pages 4-6): Funda Erduran, Esra Adışen, Selma Emre, Yıldız Hayran, Emel Bülbül Başkan, Serkan Yazıcı, Aslı Bilgiç, Erkan Alpsoy, Sibel Doğan Günaydın, Leyla Elmas, Melih Akyol, RukiyeYasak Güner, Deniz Aksu Arıca, Yağmur Aypek, Tülin Ergun, Dilan Karavelioğlu, Ayça Cordan Yazıcı, Kübra Aydoğan, Dilek Bayramgürler, Rebiay Kıran, Hilal Kaya Erdoğan, Ersoy Acer, and Akın Aktaş. Evaluation of the factors influencing mortality in patients with stevens-johnson syndrome and toxic epidermal necrolysis: a multicenter study of 166 patients. Dermatology and Therapy, 14:1547-1560, May 2024. URL: https://doi.org/10.1007/s13555-024-01180-6, doi:10.1007/s13555-024-01180-6. This article has 8 citations.
+
+## Reference Validation
+
+Checked with `linkml-reference-validator` 0.8.0.
+
+| Outcome | Count |
+| --- | --- |
+| References checked | 13 |
+| Resolved | 12 |
+| Unresolved (possible confabulation) | 1 |
+| Unverifiable | 0 |
+| References weighed for topical relevance | 12 |
+| On topic | 5 |
+| Off topic | 0 |
+
+### Unresolved references
+
+These identifiers did not resolve to a record and may be fabricated. A lookup that failed for transport reasons is indistinguishable from one that failed because the record does not exist, so spot-check before acting on them:
+
+- `DOI:10.1007/s40123-023-00725-w` (2 mentions) - Identifier did not resolve to a record
+
+## Term Validation
+
+Checked with `linkml-term-validator` 0.4.5, through the `ols:` adapter.
+
+| Outcome | Count |
+| --- | --- |
+| Terms checked | 25 |
+| Resolved | 25 |
+| Unresolved (possible confabulation) | 0 |
+| Obsolete | 0 |
+| Unverifiable | 0 |
+| Terms whose name was checked | 7 |
+| Terms named correctly | 1 |
+| Terms named as a **different** term | 4 |
+| Terms whose name is worth a second look | 2 |
+
+### Terms the report names something else
+
+These identifiers resolve, so nothing about them looks wrong, and the ontology calls them something unrelated to what the report calls them. That usually means the identifier is not the one the sentence needs:
+
+- `HP:0001945` (1 mention) - the report calls it "HPO suggestions:** Fever"; HP calls it **Fever**
+- `HP:0008064` (1 mention) - the report calls it "HPO:** Skin blistering"; HP calls it **Ichthyosis**
+- `HP:0000217` (1 mention) - the report calls it "HPO:** Oral ulceration"; HP calls it **Xerostomia**
+- `CL:0000625` (1 mention) - the report calls it "Cytotoxic CD8+ T cells"; CL calls it **CD8-positive, alpha-beta T cell**
+
+### Terms whose name is worth a second look
+
+The report's name for these is recognisably related to the term's own name without being one of them. A loose paraphrase reads the same way as a citation of the wrong sibling term - and so does a *related* synonym, which the ontology records precisely because it names something adjacent rather than the same thing - so these are listed rather than judged:
+
+- `HP:0000613` (1 mention) - the report calls it "HPO:** Photophobia"; HP calls it **Photophobia**
+- `UBERON:0001003` (2 mentions) - the report calls it "UBERON suggestions:** Skin epidermis"; UBERON calls it **skin epidermis**

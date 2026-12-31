@@ -70,12 +70,12 @@ A rare severe, X-linked, neurodevelopmental disorder characterized by rapid deve
 | HP:0002650 | Scoliosis | Occasional (29-5%) |
 | HP:0002793 | Abnormal pattern of respiration | Very frequent (99-80%) |
 | HP:0003202 | Skeletal muscle atrophy | Frequent (79-30%) |
-| HP:0003542 | Increased serum pyruvate | Occasional (29-5%) |
+| HP:0003542 | Increased circulating pyruvate concentration | Occasional (29-5%) |
 | HP:0003763 | Bruxism | Frequent (79-30%) |
 | HP:0003808 | Abnormal muscle tone | Frequent (79-30%) |
 | HP:0007064 | Progressive language deterioration | Very frequent (99-80%) |
 | HP:0008947 | Floppy infant | Occasional (29-5%) |
-| HP:0011451 | Congenital microcephaly | Very rare (<4-1%) |
+| HP:0011451 | Primary microcephaly | Very rare (<4-1%) |
 | HP:0012171 | Stereotypical hand wringing | Very frequent (99-80%) |
 | HP:0012332 | Abnormal autonomic nervous system physiology | Occasional (29-5%) |
 | HP:0025430 | High-pitched cry | Very frequent (99-80%) |
@@ -99,6 +99,6 @@ A rare severe, X-linked, neurodevelopmental disorder characterized by rapid deve
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=778)

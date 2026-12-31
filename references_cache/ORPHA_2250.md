@@ -84,11 +84,19 @@ This syndrome is characterized by the association of severe nasal hypoplasia, hy
 |---|---|
 | ICD-10:Q87.0 | Narrower |
 | MONDO:0016393 | Exact |
+| MONDO:11323 | Exact |
+| MONDO:16393 | Exact |
 | OMIM:603457 | Narrower |
 | UMLS:C4510568 | Exact |
 
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:1135 | Arrhinia-choanal atresia-microphthalmia syndrome | Moved to | ORPHA:2250 | Hyposmia-nasal and ocular hypoplasia-hypogonadotropic hypogonadism syndrome |
+
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=2250)
