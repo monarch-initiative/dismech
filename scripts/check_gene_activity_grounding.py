@@ -95,6 +95,7 @@ if str(ROOT / "src") not in sys.path:  # pragma: no cover - import bootstrap
     sys.path.insert(0, str(ROOT / "src"))
 
 from dismech.qc_plugins import gene_activity_grounding_coverage
+from dismech.ref_delta import findings_at_ref
 from dismech.yaml_io import safe_load
 
 # Scan all of kb/, matching check_environmental_evidence.py: `genetic:` appears
@@ -230,7 +231,9 @@ def write_baseline(findings, path: Path = BASELINE_PATH) -> None:
     path.write_text(header + "\n".join(lines) + "\n", encoding="utf-8")
 
 
-def baseline_from_ref(ref: str, root: Path = ROOT) -> Counter | None:
+def baseline_from_ref(
+    ref: str, root: Path = ROOT, head_findings=None
+) -> Counter | None:
     """Grandfather baseline derived live from a git *ref* (e.g. ``origin/main``).
 
     Because the grandfather set is computed from the base branch rather than a
@@ -248,6 +251,18 @@ def baseline_from_ref(ref: str, root: Path = ROOT) -> Counter | None:
     checkout, ...), so the caller can fall back to the committed baseline.
     """
     scan_rel = SCAN_DIR.relative_to(ROOT).as_posix()
+    if head_findings is not None:
+        # Same baseline, without re-scanning files the ref and the working tree
+        # hold byte for byte: see dismech.ref_delta.
+        at_ref = findings_at_ref(
+            ref,
+            root,
+            scan_rel,
+            head_findings,
+            lambda scan_dir, rel_to: scan_repo(scan_dir=scan_dir, rel_to=rel_to),
+        )
+        if at_ref is not None:
+            return count_by_key(at_ref)
     try:
         proc = subprocess.run(
             ["git", "-C", str(root), "archive", "--format=tar", ref, "--", scan_rel],
@@ -313,7 +328,7 @@ def default_base_ref(root: Path = ROOT, base: str | None = None) -> str | None:
     return sha or None
 
 
-def resolve_baseline(ref: str | None = None) -> Counter:
+def resolve_baseline(ref: str | None = None, head_findings=None) -> Counter:
     """The grandfather baseline.
 
     In order: live from *ref* when given; else from ``$GENE_ACTIVITY_BASELINE_REF``;
@@ -339,7 +354,7 @@ def resolve_baseline(ref: str | None = None) -> Counter:
             file=sys.stderr,
         )
     if ref:
-        from_ref = baseline_from_ref(ref)
+        from_ref = baseline_from_ref(ref, head_findings=head_findings)
         if from_ref is not None:
             # The committed baseline doubles as an *acknowledged-exemption* list,
             # honored in ref mode too -- not only in local runs -- so that a PR
@@ -436,13 +451,13 @@ def main(argv=None) -> int:
 
     if args.count:
         files = {rel for rel, _ in findings}
-        baseline = resolve_baseline(args.against_ref)
+        baseline = resolve_baseline(args.against_ref, head_findings=findings)
         print(f"total findings: {len(findings)} across {len(files)} file(s)")
         print(f"baseline: {len(baseline)} distinct gene(s)")
         print(f"new (non-baselined): {len(new_findings(findings, baseline))}")
         return 0
 
-    baseline = resolve_baseline(args.against_ref)
+    baseline = resolve_baseline(args.against_ref, head_findings=findings)
     new = new_findings(findings, baseline)
     if new:
         print("Gene(s) newly wired into the pathograph with no molecular function")
