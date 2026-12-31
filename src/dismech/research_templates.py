@@ -1,8 +1,9 @@
 """Choose the prompt template a disease deep-research run uses.
 
 Every provider gets the full template unless the run asks for another. The
-one exception is Asta, which takes a bare topic string rather than
-instructions, so it always gets its own template unless told otherwise.
+exceptions are the providers in ``PROVIDER_TEMPLATES``: Asta takes a bare topic
+string rather than instructions, and Elicit and ToxIndex have their own
+templates. They get those unless told otherwise.
 
 Asking for another template is for an endpoint or model that cannot take the
 full prompt: a local model with a small context window, or a service that
@@ -32,6 +33,8 @@ NAMED_TEMPLATES = {
 #: Providers whose input is not the full template's instructions.
 PROVIDER_TEMPLATES = {
     "asta": "disease_pathophysiology_research_asta.md",
+    "elicit": "disease_pathophysiology_research_elicit.md",
+    "toxindex": "disease_pathophysiology_research_toxindex.md",
 }
 
 

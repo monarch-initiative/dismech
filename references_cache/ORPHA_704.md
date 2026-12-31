@@ -28,7 +28,7 @@ A rare autoimmune bullous skin diseases characterized by painful, flaccid bliste
 | Class | Region | Type | Source |
 |---|---|---|---|
 | 1-9 / 1 000 000 | Bulgaria | Annual incidence | PMID:10692058 |
-| 1-5 / 10 000 | Europe | Point prevalence | INST |
+| 1-5 / 10 000 | Europe | Point prevalence | OTHER |
 | <1 / 1 000 000 | Finland | Annual incidence | PMID:6187153 |
 | 1-9 / 1 000 000 | France | Annual incidence | PMID:7829889 |
 | 1-9 / 100 000 | Germany | Point prevalence | PMID:27456755 |
@@ -75,6 +75,6 @@ A rare autoimmune bullous skin diseases characterized by painful, flaccid bliste
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=704)

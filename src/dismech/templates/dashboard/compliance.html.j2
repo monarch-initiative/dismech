@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DisMech Curation Dashboard</title>
+<style>
+{% raw %}
+:root {
+    color-scheme: light;
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --text: #191919;
+    --text-2: #5f6368;
+    --border: #dfe2e8;
+    --bar: #257de0;
+    --track: #e6e9ef;
+    --link: #1757ac;
+    --flag: #dc3c3d;
+    --highlight: #eef5fe;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --bg: #101112;
+        --surface: #191919;
+        --text: #efefef;
+        --text-2: #a3a3a3;
+        --border: #353535;
+        --bar: #338ced;
+        --track: #2c2c2c;
+        --link: #84b9f3;
+        --flag: #eb6263;
+        --highlight: #1c2733;
+    }
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    padding: 1.5rem;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+}
+.container { max-width: 1240px; margin: 0 auto; }
+a { color: var(--link); }
+code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86em;
+    overflow-wrap: break-word;
+}
+h1 { font-size: 1.7rem; margin: 0 0 0.25rem; }
+h2 { font-size: 1.2rem; margin: 0 0 0.35rem; }
+h3 { font-size: 0.95rem; margin: 0 0 0.4rem; }
+header { margin-bottom: 1.25rem; }
+.subtitle { margin: 0; font-size: 1.02rem; color: var(--text-2); }
+.page-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.9rem 0 0.4rem; }
+.page-nav a {
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+.page-nav a:hover { border-color: var(--link); }
+.generated { margin: 0; font-size: 0.85rem; color: var(--text-2); }
+.card, .tile, .reports-grid .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+.card { padding: 1.25rem 1.35rem; margin-bottom: 1.25rem; }
+.lede { margin: 0 0 0.9rem; color: var(--text-2); max-width: 78ch; }
+
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.9rem;
+    margin-bottom: 1.25rem;
+}
+.tile { padding: 0.9rem 1.1rem; }
+.tile .label { font-size: 0.8rem; color: var(--text-2); }
+.tile .value { font-size: 1.75rem; font-weight: 650; line-height: 1.25; }
+.tile .note { font-size: 0.8rem; color: var(--text-2); }
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+    align-items: end;
+    margin-bottom: 0.75rem;
+}
+.controls label { display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.8rem; color: var(--text-2); }
+.controls label.inline { flex-direction: row; align-items: center; gap: 0.4rem; padding-bottom: 0.35rem; color: var(--text); font-size: 0.9rem; }
+.controls input[type="search"], .controls select {
+    font: inherit;
+    font-size: 0.9rem;
+    padding: 0.32rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text);
+    max-width: 100%;
+}
+.controls input[type="search"] { width: 13rem; }
+.controls select.wide { width: 17rem; }
+button {
+    font: inherit;
+    font-size: 0.88rem;
+    padding: 0.32rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--link); }
+button:disabled { opacity: 0.45; cursor: default; }
+button.link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--link);
+    text-decoration: underline;
+    font-size: inherit;
+}
+
+/* Corpus chart: one row per check that has something missing. */
+.gap-head, .gap-row {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) 6.5rem 7.5rem;
+    gap: 0.25rem 1rem;
+    align-items: center;
+}
+.gap-head {
+    padding: 0 0.5rem 0.35rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--text-2);
+}
+.gap-chart { list-style: none; margin: 0; padding: 0; }
+.gap-row { padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--border); }
+.gap-row.active { background: var(--highlight); }
+.js .gap-chart:not(.show-all) .gap-row.extra { display: none; }
+.gap-label code { display: block; }
+.hint { display: block; font-size: 0.8rem; color: var(--text-2); }
+.gap-bar-cell { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.gap-bar-track { flex: 1 1 auto; min-width: 0; }
+.gap-bar {
+    display: block;
+    height: 14px;
+    min-width: 2px;
+    background: var(--bar);
+    border-radius: 0 4px 4px 0;
+}
+.gap-value { flex: 0 0 5.2rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chart-foot { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: 0.8rem; }
+details.satisfied { margin-top: 0.8rem; color: var(--text-2); font-size: 0.9rem; }
+details.satisfied summary { cursor: pointer; }
+details.satisfied ul { margin: 0.5rem 0 0; padding-left: 1.2rem; columns: 2 24rem; }
+
+/* Entry table. */
+.list-head { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.status { margin: 0; font-size: 0.9rem; color: var(--text-2); }
+.filter-note { color: var(--text); }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--border); vertical-align: top; text-align: left; }
+th { font-size: 0.78rem; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+th.num, td.num { text-align: right; }
+th button.sort {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: inherit;
+    font-weight: inherit;
+    color: inherit;
+}
+th button.sort:hover { color: var(--link); }
+th[aria-sort="ascending"] button.sort::after { content: " \25B2"; }
+th[aria-sort="descending"] button.sort::after { content: " \25BC"; }
+td.rank { color: var(--text-2); }
+td.entry { min-width: 12rem; max-width: 20rem; }
+td.entry a { font-weight: 600; }
+.file { font-size: 0.78rem; color: var(--text-2); overflow-wrap: anywhere; }
+.meter {
+    display: inline-block;
+    width: 64px;
+    height: 6px;
+    margin-right: 0.45rem;
+    vertical-align: middle;
+    background: var(--track);
+    border-radius: 3px;
+    overflow: hidden;
+}
+.meter > span { display: block; height: 100%; background: var(--bar); }
+.flag::before { content: "\26A0\00A0"; color: var(--flag); }
+td.gaps { min-width: 24rem; }
+.gap-chip { display: flex; gap: 0.6rem; justify-content: space-between; align-items: baseline; }
+.gap-chip + .gap-chip { margin-top: 0.15rem; }
+.gap-chip code { min-width: 0; }
+.gap-chip .count { flex: 0 0 auto; color: var(--text-2); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.gap-chip.match code { font-weight: 700; }
+.more { margin-top: 0.3rem; font-size: 0.85rem; }
+tr.detail > td { background: var(--bg); padding: 0.9rem 1rem 1.1rem; }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.5rem; }
+.detail-gaps { list-style: none; margin: 0; padding: 0; }
+.detail-gaps li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 72px 12.5rem;
+    gap: 0.2rem 0.8rem;
+    align-items: center;
+    padding: 0.3rem 0;
+    border-bottom: 1px solid var(--border);
+}
+.detail-gaps .meter { width: 72px; margin: 0; }
+.detail-gaps .figures { font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.detail-side ul { margin: 0 0 0.8rem; padding-left: 1.1rem; }
+.detail-side p { margin: 0 0 0.6rem; font-size: 0.88rem; }
+.small { font-size: 0.82rem; color: var(--text-2); }
+td.priority { font-weight: 600; }
+table.parts { width: 100%; margin: 0 0 0.9rem; font-size: 0.85rem; }
+table.parts th, table.parts td { padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--border); vertical-align: baseline; }
+table.parts th { font-weight: 600; color: var(--text-2); text-align: left; }
+table.parts th.num { text-align: right; }
+table.parts tfoot td { border-bottom: 0; font-weight: 600; }
+footer table { margin: 0.4rem 0 0.8rem; font-size: 0.85rem; }
+footer th, footer td { padding: 0.2rem 1rem 0.2rem 0; text-align: left; vertical-align: baseline; }
+footer th.num, footer td.num { text-align: right; }
+.pager { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.9rem; }
+.pager.compact { margin-top: 0; }
+.pager .where { margin: 0 0.4rem; font-size: 0.9rem; }
+.empty { padding: 1.5rem 0.6rem; color: var(--text-2); }
+
+/* Links to the other dashboard reports; each generator fills its own block. */
+.reports-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.9rem; }
+.reports-grid .chart-card { padding: 1rem 1.1rem; }
+.reports-grid .chart-card h2 { font-size: 1rem; }
+.reports-grid .chart-card p { margin: 0 0 0.5rem; font-size: 0.88rem; }
+.reports-grid .priority-note { color: var(--text-2); }
+footer { margin: 1.5rem 0 0.5rem; font-size: 0.85rem; color: var(--text-2); }
+footer p { margin: 0 0 0.4rem; max-width: 90ch; }
+
+@media (max-width: 820px) {
+    body { padding: 0.8rem; }
+    .gap-head { display: none; }
+    .gap-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .gap-label, .gap-bar-cell { grid-column: 1 / -1; }
+    .detail-grid { grid-template-columns: minmax(0, 1fr); }
+    .detail-gaps li { grid-template-columns: minmax(0, 1fr) 72px; }
+    .detail-gaps .figures { grid-column: 1 / -1; }
+}
+{% endraw %}
+</style>
+</head>
+<body data-page-prefix="{{ page_prefix }}" data-source-prefix="{{ source_prefix }}" data-chart-rows="{{ chart_rows_shown }}">
+<div class="container">
+    <header>
+        <h1>DisMech Curation Dashboard</h1>
+        <p class="subtitle">Which entries most need further curation, and what each one is missing.</p>
+        <nav class="page-nav" aria-label="On this page">
+            <a href="#gaps">Where the gaps are</a>
+            <a href="#entries">Entries to work on</a>
+            <a href="#reports">More reports</a>
+        </nav>
+        <p class="generated">Generated {{ generated_at }} from <code>kb/disorders/</code>. Per-entry data: <a href="reports.json">reports.json</a>.</p>
+    </header>
+
+    <section class="tiles" aria-label="Summary">
+        <div class="tile">
+            <div class="label">Entries analyzed</div>
+            <div class="value">{{ "{:,}".format(summary.entries) }}</div>
+            <div class="note">{{ "{:,}".format(summary.entries_below_threshold) }} with a check below its threshold</div>
+        </div>
+        <div class="tile">
+            <div class="label">Open gaps</div>
+            <div class="value">{{ "{:,}".format(summary.open_gaps) }}</div>
+            <div class="note">recommended values not filled in, of {{ "{:,}".format(summary.values_checked) }} checked</div>
+        </div>
+        <div class="tile">
+            <div class="label">Values filled</div>
+            <div class="value">{% if summary.filled_percent is not none %}{{ "%.1f"|format(summary.filled_percent) }}%{% else %}&ndash;{% endif %}</div>
+            <div class="note">across the whole knowledge base</div>
+        </div>
+        <div class="tile">
+            <div class="label">Average weighted score</div>
+            <div class="value">{% if summary.average_weighted is not none %}{{ "%.1f"|format(summary.average_weighted) }}%{% else %}&ndash;{% endif %}</div>
+            <div class="note">mean over entries, weights from <code>conf/qc_config.yaml</code></div>
+        </div>
+    </section>
+
+    <section class="card" id="gaps">
+        <h2>Where the gaps are</h2>
+        <p class="lede">
+            Each row is one check: a recommended field at one place in an entry, pooled over every entry
+            that has something there. Rows are ordered by how many values are missing, so the top of the
+            list is where curation effort clears the most.
+            The {{ summary.checks_satisfied }} check{{ "" if summary.checks_satisfied == 1 else "s" }} that every entry already satisfies {{ "is" if summary.checks_satisfied == 1 else "are" }} left out.
+        </p>
+        {% if chart_rows %}
+        <div class="controls">
+            <label>Order by
+                <select id="chart-order">
+                    <option value="missing">Most values missing</option>
+                    <option value="pct">Lowest share filled</option>
+                    <option value="entries">Most entries affected</option>
+                </select>
+            </label>
+        </div>
+        <div class="gap-head" aria-hidden="true">
+            <div>Check</div>
+            <div>Values missing</div>
+            <div class="num">Share filled</div>
+            <div class="num">Entries affected</div>
+        </div>
+        <ol class="gap-chart" id="gap-chart">
+            {% for row in chart_rows %}
+            <li class="gap-row{% if loop.index > chart_rows_shown %} extra{% endif %}" data-check="{{ row.index }}" data-missing="{{ row.missing }}" data-pct="{{ "%.4f"|format(row.percentage) }}" data-entries="{{ row.entries_with_gap }}" title="{{ row.key }}: {{ "{:,}".format(row.missing) }} of {{ "{:,}".format(row.total) }} missing ({{ "%.1f"|format(row.percentage) }}% filled) in {{ "{:,}".format(row.entries_with_gap) }} entries">
+                <div class="gap-label">
+                    <code>{{ row.key|breakable }}</code>
+                    <span class="hint">{{ row.hint }}{% if row.computed %} &middot; computed from the causal graph{% endif %}{% if row.min_compliance is not none %} &middot; per-entry threshold {{ "%g"|format(row.min_compliance) }}%{% endif %}</span>
+                </div>
+                <div class="gap-bar-cell">
+                    <div class="gap-bar-track"><span class="gap-bar" style="width: {{ "%.2f"|format(row.width) }}%"></span></div>
+                    <span class="gap-value">{{ "{:,}".format(row.missing) }}</span>
+                </div>
+                <div class="num">{{ "%.1f"|format(row.percentage) }}%</div>
+                <div class="num"><button type="button" class="link-button" data-filter-check="{{ row.index }}" aria-label="List the {{ row.entries_with_gap }} entries with a gap in {{ row.key }}">{{ "{:,}".format(row.entries_with_gap) }}</button></div>
+            </li>
+            {% endfor %}
+        </ol>
+        <div class="chart-foot">
+            {% if chart_rows|length > chart_rows_shown %}
+            <button type="button" id="chart-toggle" hidden>Show all {{ chart_rows|length }} checks</button>
+            {% endif %}
+            <span class="small">Select an &ldquo;entries affected&rdquo; count to list those entries below.</span>
+        </div>
+        {% else %}
+        <p class="empty">No open gaps: every check is satisfied in every entry.</p>
+        {% endif %}
+        {% if satisfied_checks %}
+        <details class="satisfied">
+            <summary>{{ satisfied_checks|length }} check{{ "" if satisfied_checks|length == 1 else "s" }} with nothing missing</summary>
+            <ul>
+                {% for check in satisfied_checks %}
+                <li><code>{{ check.key }}</code> ({{ "{:,}".format(check.total) }} values)</li>
+                {% endfor %}
+            </ul>
+        </details>
+        {% endif %}
+    </section>
+
+    <section class="card" id="entries">
+        <h2>Entries to work on</h2>
+        <p class="lede">
+            Every entry, ranked by its priority score unless you choose another measure, with its largest gaps beside it.
+            The priority score runs from 0 to 100 and combines seven measures; <a href="#how-priority">how it is worked out</a>
+            is at the foot of the page. Open an entry&rsquo;s details for the seven parts of its score, the full list of
+            what it is missing and the sections it does not have.
+        </p>
+        <div class="controls">
+            <label>Find an entry
+                <input type="search" id="q" placeholder="Name or file" autocomplete="off">
+            </label>
+            <label>Rank by
+                <select id="sort">
+                    <option value="priority">Highest priority score</option>
+                    <option value="largest">Largest single gap</option>
+                    <option value="threshold">Most checks below threshold</option>
+                    <option value="score">Lowest weighted score</option>
+                    <option value="gaps">Most open gaps</option>
+                    <option value="sections">Fewest sections present</option>
+                    <option value="stale">Longest since a curation pass</option>
+                    <option value="refs">Fewest references cited</option>
+                    <option value="name">Name (A to Z)</option>
+                    <option value="check" hidden>Most missing in the selected check</option>
+                </select>
+            </label>
+            <label>With a gap in
+                <select id="check" class="wide">
+                    <option value="">any check</option>
+                    {% for row in chart_rows %}
+                    <option value="{{ row.index }}">{{ row.key }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="inline"><input type="checkbox" id="thr"> Below a threshold only</label>
+            <label>Per page
+                <select id="size">
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+            </label>
+            <button type="button" id="reset">Reset</button>
+        </div>
+        <div class="list-head">
+            <p class="status" id="status" aria-live="polite"></p>
+            <nav class="pager compact" aria-label="Pages of entries">
+                <button type="button" data-page="prev">Previous</button>
+                <span class="where"></span>
+                <button type="button" data-page="next">Next</button>
+            </nav>
+        </div>
+        <div class="table-wrap">
+            <table id="entries-table">
+                <thead>
+                    <tr>
+                        <th class="num" scope="col">#</th>
+                        <th scope="col" data-sort="name"><button type="button" class="sort">Entry</button></th>
+                        <th class="num" scope="col" data-sort="priority" title="0 to 100; higher means more in need of curation. A weighted aggregate of seven measures, explained at the foot of the page"><button type="button" class="sort">Priority</button></th>
+                        <th class="num" scope="col" data-sort="score" title="Weighted share of recommended values filled, including the pathograph-wiring checks"><button type="button" class="sort">Weighted score</button></th>
+                        <th class="num" scope="col" data-sort="gaps" title="Recommended values not filled in, summed over all checks"><button type="button" class="sort">Open gaps</button></th>
+                        <th class="num" scope="col" data-sort="threshold" title="Checks that fall below the minimum configured for them"><button type="button" class="sort">Below threshold</button></th>
+                        <th class="num" scope="col" data-sort="sections" title="Top-level sections with content, of those inventoried"><button type="button" class="sort">Sections</button></th>
+                        <th scope="col">Largest gaps</th>
+                    </tr>
+                </thead>
+                <tbody id="entries-body"></tbody>
+            </table>
+        </div>
+        <nav class="pager" aria-label="Pages of entries">
+            <button type="button" data-page="first">First</button>
+            <button type="button" data-page="prev">Previous</button>
+            <span class="where"></span>
+            <button type="button" data-page="next">Next</button>
+            <button type="button" data-page="last">Last</button>
+        </nav>
+        <noscript>
+            <p class="empty">The entry list needs JavaScript. The same data, one row per entry, is in <a href="reports.json">reports.json</a>.</p>
+        </noscript>
+    </section>
+
+    <section id="reports">
+        <h2>More reports</h2>
+        <div class="reports-grid">
+            {% for start, end in report_blocks %}
+            {{ start|safe }}{{ end|safe }}
+            {% endfor %}
+        </div>
+    </section>
+
+    <footer>
+        <p>
+            <strong>How to read the numbers.</strong>
+            A check counts a recommended field (an ontology term, an evidence block, a dataset list) on the items
+            that exist in an entry, so a section that is absent altogether raises no gap; the Sections column
+            reports that separately. Not every section applies to every disease, which is why the section count
+            carries a low weight in the priority score.
+            Three checks are computed from the causal graph instead of a field: phenotypes no causal edge points at,
+            causal genes not wired to a mechanism, and wired genes that reach no molecular function.
+        </p>
+        <p>
+            The weighted score applies the weights in <code>conf/qc_config.yaml</code>; a check is below threshold
+            when an entry falls under the minimum configured there. See
+            <a href="../elements/quality-control/">Quality control and compliance</a> for the definitions.
+        </p>
+        <p id="how-priority">
+            <strong>How the priority score is worked out.</strong>
+            For each of the seven measures below, an entry gets a standing: the share of all other entries that are
+            better off than it on that measure, from 0% to 100%. Entries that tie share a standing. The score is the
+            weighted average of the seven standings, so 0 means no entry is better off on anything and 100 would mean
+            every other entry is better off on everything.
+        </p>
+        <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th scope="col">Measure</th><th scope="col">An entry stands highest with the</th><th class="num" scope="col">Weight</th><th class="num" scope="col">Share of score</th></tr>
+            </thead>
+            <tbody>
+                {% for part in priority_components %}
+                <tr><td>{{ part.label }}</td><td>{{ part.neediest }}</td><td class="num">{{ part.weight }}</td><td class="num">{{ "%.1f"|format(part.share) }}%</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        <p>
+            The score is relative: it says where an entry sits among the entries on this page today, and it moves when
+            other entries are curated. The last curation pass is the newest record under <code>history/</code> that
+            changed the entry and was not part of a sweep over many entries; an entry with no such record counts as
+            the longest uncurated. References cited counts distinct references, however many times each is quoted.
+        </p>
+    </footer>
+</div>
+
+<script type="application/json" id="dashboard-data">{{ payload_json|safe }}</script>
+<script>
+{% raw %}
+(function () {
+    "use strict";
+    document.documentElement.classList.add("js");
+
+    var data = JSON.parse(document.getElementById("dashboard-data").textContent);
+    var checks = data.checks;
+    var sections = data.sections;
+    var pagePrefix = document.body.dataset.pagePrefix;
+    var sourcePrefix = document.body.dataset.sourcePrefix;
+    var chartRowsShown = parseInt(document.body.dataset.chartRows, 10) || 12;
+    var TOP_GAPS = 3;
+
+    var entries = data.entries.map(function (row) {
+        var open = 0;
+        for (var i = 0; i < row[7].length; i++) { open += row[7][i][2] - row[7][i][1]; }
+        return {
+            stem: row[0], name: row[1], weighted: row[2], global: row[3],
+            totalChecks: row[4], totalPopulated: row[5], violations: row[6],
+            gaps: row[7], absent: row[8], openGaps: open,
+            // Gaps arrive largest first, so the first one is the largest single gap.
+            largestGap: row[7].length ? row[7][0][2] - row[7][0][1] : 0,
+            page: row[9] || (row[0] + ".html"),
+            priority: row[10], standings: row[11], refs: row[12], lastPass: row[13],
+            present: sections.length - row[8].length,
+            haystack: (row[1] + " " + row[0]).toLowerCase()
+        };
+    });
+
+    var priorityParts = data.priority;
+    var DEFAULTS = { q: "", sort: "priority", dir: 1, check: "", thr: false, page: 1, size: 25 };
+    var state = Object.assign({}, DEFAULTS);
+    var expanded = new Set();
+
+    var el = function (id) { return document.getElementById(id); };
+    var fmt = function (n) { return n.toLocaleString("en-US"); };
+
+    function node(tag, attrs, children) {
+        var e = document.createElement(tag);
+        if (attrs) {
+            Object.keys(attrs).forEach(function (k) {
+                if (k === "class") { e.className = attrs[k]; }
+                else if (k === "text") { e.textContent = attrs[k]; }
+                else if (attrs[k] !== null && attrs[k] !== undefined) { e.setAttribute(k, attrs[k]); }
+            });
+        }
+        (children || []).forEach(function (c) {
+            if (c !== null && c !== undefined) { e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); }
+        });
+        return e;
+    }
+
+    // A check path, allowed to wrap after each dot (no characters added).
+    function keyNode(key) {
+        var code = node("code");
+        key.split(".").forEach(function (part, i, parts) {
+            code.appendChild(document.createTextNode(part + (i < parts.length - 1 ? "." : "")));
+            if (i < parts.length - 1) { code.appendChild(document.createElement("wbr")); }
+        });
+        return code;
+    }
+
+    function gapFor(entry, checkIndex) {
+        for (var i = 0; i < entry.gaps.length; i++) {
+            if (entry.gaps[i][0] === checkIndex) { return entry.gaps[i]; }
+        }
+        return null;
+    }
+
+    // Each ranking's natural order; a column header click reverses it.
+    var SORTS = {
+        priority: function (a, b) { return b.priority - a.priority || a.weighted - b.weighted; },
+        largest: function (a, b) { return b.largestGap - a.largestGap || b.priority - a.priority; },
+        // No pass on record sorts as the longest uncurated; ISO dates compare as text.
+        stale: function (a, b) { return (a.lastPass || "").localeCompare(b.lastPass || "") || b.priority - a.priority; },
+        refs: function (a, b) { return a.refs - b.refs || b.priority - a.priority; },
+        score: function (a, b) { return a.weighted - b.weighted || b.openGaps - a.openGaps; },
+        gaps: function (a, b) { return b.openGaps - a.openGaps || a.weighted - b.weighted; },
+        threshold: function (a, b) { return b.violations - a.violations || a.weighted - b.weighted; },
+        sections: function (a, b) { return a.present - b.present || a.weighted - b.weighted; },
+        name: function (a, b) { return a.name.localeCompare(b.name); },
+        check: function (a, b) {
+            var c = Number(state.check);
+            var ga = gapFor(a, c), gb = gapFor(b, c);
+            return (gb ? gb[2] - gb[1] : 0) - (ga ? ga[2] - ga[1] : 0) || a.weighted - b.weighted;
+        }
+    };
+
+    function currentRows() {
+        var q = state.q.trim().toLowerCase();
+        var check = state.check === "" ? null : Number(state.check);
+        var rows = entries.filter(function (e) {
+            if (q && e.haystack.indexOf(q) === -1) { return false; }
+            if (state.thr && !e.violations) { return false; }
+            if (check !== null && !gapFor(e, check)) { return false; }
+            return true;
+        });
+        var cmp = SORTS[state.sort] || SORTS.priority;
+        rows.sort(function (a, b) {
+            return state.dir * cmp(a, b) || a.name.localeCompare(b.name);
+        });
+        return rows;
+    }
+
+    function meter(percent) {
+        var fill = node("span");
+        fill.style.width = Math.max(0, Math.min(100, percent)) + "%";
+        return node("span", { class: "meter", "aria-hidden": "true" }, [fill]);
+    }
+
+    function gapChip(gap, highlight) {
+        var check = checks[gap[0]];
+        return node("div", { class: "gap-chip" + (highlight ? " match" : ""), title: check.hint }, [
+            keyNode(check.key),
+            node("span", { class: "count" + (gap[3] ? " flag" : ""), text: fmt(gap[2] - gap[1]) + " of " + fmt(gap[2]) + " missing" })
+        ]);
+    }
+
+    function detailRow(entry) {
+        var gapItems = entry.gaps.map(function (gap) {
+            var check = checks[gap[0]];
+            var figures = fmt(gap[1]) + " of " + fmt(gap[2]) + " filled, " + fmt(gap[2] - gap[1]) + " missing";
+            return node("li", null, [
+                node("div", null, [keyNode(check.key), node("span", { class: "hint", text: check.hint })]),
+                meter(gap[2] ? gap[1] / gap[2] * 100 : 100),
+                node("div", { class: "figures" }, [
+                    figures,
+                    gap[3] ? node("div", { class: "flag", text: "below the " + check.min + "% threshold" }) : null
+                ])
+            ]);
+        });
+        var absent = entry.absent.map(function (i) { return node("li", { text: sections[i][1] }); });
+        var partValues = {
+            largest_gap: entry.gaps.length ? fmt(entry.largestGap) + " missing" : "none",
+            below_threshold: fmt(entry.violations),
+            weighted_score: entry.weighted.toFixed(1) + "%",
+            open_gaps: fmt(entry.openGaps),
+            sections: entry.present + " of " + sections.length,
+            last_pass: entry.lastPass || "none on record",
+            references_cited: fmt(entry.refs)
+        };
+        var partRows = priorityParts.map(function (part, i) {
+            var standing = entry.standings[i] / 10;
+            return node("tr", null, [
+                node("td", { text: part.label }),
+                node("td", { class: "num", text: partValues[part.key] }),
+                node("td", { class: "num", text: Math.round(standing) + "%" }),
+                node("td", { class: "num", text: (standing * part.share / 100).toFixed(1) + " of " + part.share.toFixed(1) })
+            ]);
+        });
+        var parts = node("table", { class: "parts" }, [
+            node("thead", null, [node("tr", null, [
+                node("th", { scope: "col", text: "Measure" }),
+                node("th", { scope: "col", class: "num", text: "This entry" }),
+                node("th", { scope: "col", class: "num", title: "Share of other entries that are better off on this measure", text: "Standing" }),
+                node("th", { scope: "col", class: "num", title: "Points this measure adds to the score, of the most it can add", text: "Points" })
+            ])]),
+            node("tbody", null, partRows),
+            node("tfoot", null, [node("tr", null, [
+                node("td", { colspan: "3", text: "Priority score" }),
+                node("td", { class: "num", text: entry.priority.toFixed(1) + " of 100" })
+            ])])
+        ]);
+        var side = node("div", { class: "detail-side" }, [
+            node("h3", { text: "Priority score " + entry.priority.toFixed(1) }),
+            parts,
+            node("h3", { text: "Sections not present (" + entry.absent.length + " of " + sections.length + ")" }),
+            absent.length ? node("ul", null, absent) : node("p", { text: "Every inventoried section has content." }),
+            absent.length ? node("p", { class: "small", text: "Not a list of defects: not every section applies to every disease." }) : null,
+            node("p", null, [
+                "Recommended fields filled: " + fmt(entry.totalPopulated) + " of " + fmt(entry.totalChecks) +
+                " (" + entry.global.toFixed(1) + "%)."
+            ]),
+            node("p", null, [
+                node("a", { href: pagePrefix + encodeURIComponent(entry.page), text: "Open the entry page" }),
+                " · ",
+                node("a", { href: sourcePrefix + encodeURIComponent(entry.stem) + ".yaml", text: "View the YAML on GitHub" })
+            ])
+        ]);
+        var main = node("div", null, [
+            node("h3", { text: entry.gaps.length ? "All gaps (" + entry.gaps.length + " checks, " + fmt(entry.openGaps) + " values)" : "No open gaps" }),
+            entry.gaps.length ? node("ul", { class: "detail-gaps" }, gapItems) : null
+        ]);
+        return node("tr", { class: "detail" }, [
+            node("td", { colspan: "8" }, [node("div", { class: "detail-grid" }, [main, side])])
+        ]);
+    }
+
+    function entryRows(entry, rank) {
+        var check = state.check === "" ? null : Number(state.check);
+        var shown = entry.gaps.slice(0, TOP_GAPS);
+        var matched = check !== null ? gapFor(entry, check) : null;
+        if (matched && shown.indexOf(matched) === -1) { shown = [matched].concat(shown.slice(0, TOP_GAPS - 1)); }
+        var isOpen = expanded.has(entry.stem);
+        var toggle = node("button", {
+            type: "button", class: "link-button", "aria-expanded": String(isOpen),
+            text: isOpen ? "Hide details" : (entry.gaps.length > shown.length ? "All " + entry.gaps.length + " gaps and sections" : "Details and sections")
+        });
+        toggle.addEventListener("click", function () {
+            if (expanded.has(entry.stem)) { expanded.delete(entry.stem); } else { expanded.add(entry.stem); }
+            render();
+        });
+        var gapsCell = node("td", { class: "gaps" }, shown.map(function (gap) { return gapChip(gap, gap === matched); }));
+        if (!entry.gaps.length) { gapsCell.appendChild(node("span", { class: "small", text: "No open gaps" })); }
+        gapsCell.appendChild(node("div", { class: "more" }, [toggle]));
+
+        var main = node("tr", null, [
+            node("td", { class: "num rank", text: fmt(rank) }),
+            node("td", { class: "entry" }, [
+                node("a", { href: pagePrefix + encodeURIComponent(entry.page), text: entry.name }),
+                node("div", { class: "file", text: entry.stem + ".yaml" })
+            ]),
+            node("td", { class: "num priority", text: entry.priority.toFixed(1) }),
+            node("td", { class: "num" }, [meter(entry.weighted), entry.weighted.toFixed(1) + "%"]),
+            node("td", { class: "num", text: fmt(entry.openGaps) }),
+            node("td", { class: "num" }, [entry.violations ? node("span", { class: "flag", text: fmt(entry.violations) }) : "–"]),
+            node("td", { class: "num", text: entry.present + "/" + sections.length }),
+            gapsCell
+        ]);
+        return isOpen ? [main, detailRow(entry)] : [main];
+    }
+
+    function writeUrl() {
+        var params = new URLSearchParams();
+        Object.keys(DEFAULTS).forEach(function (k) {
+            if (state[k] !== DEFAULTS[k]) { params.set(k, state[k] === true ? "1" : String(state[k])); }
+        });
+        var query = params.toString();
+        try {
+            history.replaceState(null, "", location.pathname + (query ? "?" + query : "") + location.hash);
+        } catch (err) { /* file:// in some browsers; the page still works */ }
+    }
+
+    function readUrl() {
+        var params = new URLSearchParams(location.search);
+        if (params.has("q")) { state.q = params.get("q"); }
+        if (params.has("sort") && SORTS[params.get("sort")]) { state.sort = params.get("sort"); }
+        if (params.get("dir") === "-1") { state.dir = -1; }
+        if (params.has("check") && checks[Number(params.get("check"))]) { state.check = params.get("check"); }
+        if (params.get("thr") === "1") { state.thr = true; }
+        if ([25, 50, 100].indexOf(Number(params.get("size"))) !== -1) { state.size = Number(params.get("size")); }
+        if (Number(params.get("page")) > 1) { state.page = Math.floor(Number(params.get("page"))); }
+        if (state.sort === "check" && state.check === "") { state.sort = "priority"; }
+    }
+
+    function render() {
+        var rows = currentRows();
+        var pages = Math.max(1, Math.ceil(rows.length / state.size));
+        state.page = Math.max(1, Math.min(state.page, pages));
+        var start = (state.page - 1) * state.size;
+        var slice = rows.slice(start, start + state.size);
+
+        var body = el("entries-body");
+        body.textContent = "";
+        if (!slice.length) {
+            body.appendChild(node("tr", null, [node("td", { colspan: "8", class: "empty", text: "No entries match these filters." })]));
+        }
+        slice.forEach(function (entry, i) {
+            entryRows(entry, start + i + 1).forEach(function (tr) { body.appendChild(tr); });
+        });
+
+        var status = el("status");
+        status.textContent = "";
+        status.appendChild(document.createTextNode(
+            rows.length
+                ? "Showing " + fmt(start + 1) + "–" + fmt(start + slice.length) + " of " + fmt(rows.length) +
+                  (rows.length === entries.length ? " entries." : " matching entries (of " + fmt(entries.length) + ").")
+                : "No entries match."
+        ));
+        if (state.check !== "") {
+            status.appendChild(node("span", { class: "filter-note" }, [
+                " With a gap in ", node("code", { text: checks[Number(state.check)].key }), "."
+            ]));
+        }
+
+        document.querySelectorAll(".pager .where").forEach(function (span) {
+            span.textContent = "Page " + fmt(state.page) + " of " + fmt(pages);
+        });
+        document.querySelectorAll(".pager button[data-page]").forEach(function (button) {
+            var back = button.dataset.page === "first" || button.dataset.page === "prev";
+            button.disabled = back ? state.page <= 1 : state.page >= pages;
+        });
+
+        el("q").value = state.q;
+        el("check").value = state.check;
+        el("thr").checked = state.thr;
+        el("size").value = String(state.size);
+        var checkOption = el("sort").querySelector('option[value="check"]');
+        checkOption.hidden = state.check === "";
+        el("sort").value = state.sort;
+
+        document.querySelectorAll("#entries-table th[data-sort]").forEach(function (th) {
+            if (th.dataset.sort === state.sort) {
+                // "ascending" describes the visible column, not the ranking's natural order.
+                var natural = (state.sort === "score" || state.sort === "sections" || state.sort === "name") ? 1 : -1;
+                th.setAttribute("aria-sort", natural * state.dir === 1 ? "ascending" : "descending");
+            } else {
+                th.removeAttribute("aria-sort");
+            }
+        });
+        document.querySelectorAll("#gap-chart .gap-row").forEach(function (li) {
+            li.classList.toggle("active", state.check !== "" && li.dataset.check === state.check);
+        });
+        writeUrl();
+    }
+
+    function update(changes) {
+        Object.assign(state, changes);
+        if (!("page" in changes)) { state.page = 1; }
+        render();
+    }
+
+    el("q").addEventListener("input", function (ev) { update({ q: ev.target.value }); });
+    el("sort").addEventListener("change", function (ev) { update({ sort: ev.target.value, dir: 1 }); });
+    el("check").addEventListener("change", function (ev) {
+        var value = ev.target.value;
+        update({ check: value, sort: value === "" ? (state.sort === "check" ? "priority" : state.sort) : "check", dir: 1 });
+    });
+    el("thr").addEventListener("change", function (ev) { update({ thr: ev.target.checked }); });
+    el("size").addEventListener("change", function (ev) { update({ size: Number(ev.target.value) }); });
+    el("reset").addEventListener("click", function () { expanded.clear(); update(Object.assign({}, DEFAULTS)); });
+    var PAGE_MOVES = {
+        first: function () { return 1; },
+        prev: function () { return state.page - 1; },
+        next: function () { return state.page + 1; },
+        last: function () { return Infinity; }
+    };
+    document.querySelectorAll(".pager button[data-page]").forEach(function (button) {
+        button.addEventListener("click", function () { update({ page: PAGE_MOVES[button.dataset.page]() }); });
+    });
+    document.querySelectorAll("#entries-table th[data-sort] button.sort").forEach(function (button) {
+        button.addEventListener("click", function () {
+            var key = button.parentNode.dataset.sort;
+            update(state.sort === key ? { dir: -state.dir } : { sort: key, dir: 1 });
+        });
+    });
+
+    // Corpus chart: reorder, collapse, and jump from a check to its entries.
+    var chart = el("gap-chart");
+    if (chart) {
+        var chartRows = Array.prototype.slice.call(chart.children);
+        var ORDERS = {
+            missing: function (a, b) { return b.dataset.missing - a.dataset.missing; },
+            pct: function (a, b) { return a.dataset.pct - b.dataset.pct || b.dataset.missing - a.dataset.missing; },
+            entries: function (a, b) { return b.dataset.entries - a.dataset.entries || b.dataset.missing - a.dataset.missing; }
+        };
+        var orderChart = function (key) {
+            chartRows.sort(ORDERS[key] || ORDERS.missing);
+            chartRows.forEach(function (li, i) {
+                li.classList.toggle("extra", i >= chartRowsShown);
+                chart.appendChild(li);
+            });
+        };
+        el("chart-order").addEventListener("change", function (ev) { orderChart(ev.target.value); });
+        var toggle = el("chart-toggle");
+        if (toggle) {
+            toggle.hidden = false;
+            toggle.addEventListener("click", function () {
+                var all = chart.classList.toggle("show-all");
+                toggle.textContent = all ? "Show the top " + chartRowsShown + " only" : "Show all " + chartRows.length + " checks";
+            });
+        }
+        chart.addEventListener("click", function (ev) {
+            var button = ev.target.closest("button[data-filter-check]");
+            if (!button) { return; }
+            update({ check: button.dataset.filterCheck, sort: "check", dir: 1 });
+            el("entries").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+    }
+
+    readUrl();
+    render();
+})();
+{% endraw %}
+</script>
+</body>
+</html>

@@ -177,6 +177,136 @@ def test_additive_conflicts_preserve_both_branches_and_unrelated_code(repo: Path
     assert caller_state(repo) == before
 
 
+def test_repair_and_push_download_only_the_conflicting_files(
+    repo: Path, tmp_path: Path, monkeypatch
+):
+    """The job's clone has no file contents; downloading them all takes minutes."""
+    head, base = diverge(
+        repo,
+        {LABEL_PATH: labels(1), **{f"docs/{n}.txt": f"{n}\n" for n in range(20)}},
+        {LABEL_PATH: labels(1, 2)},
+        {LABEL_PATH: labels(1, 3)},
+    )
+    unrelated = {
+        git(repo, "rev-parse", f"{base}:docs/{n}.txt").decode().strip()
+        for n in range(20)
+    }
+    git(repo, "config", "uploadpack.allowFilter", "true")
+    git(repo, "config", "uploadpack.allowAnySHA1InWant", "true")
+    local = tmp_path / "local"
+    git(
+        tmp_path,
+        "clone",
+        "--no-checkout",
+        "--single-branch",
+        "--filter=blob:none",
+        repo.as_uri(),
+        str(local),
+    )
+    github = "https://github.com/owner/repo.git"
+    git(local, "config", f"url.{repo.as_uri()}.insteadOf", github)
+    pr = {
+        "labels": [],
+        "assignees": [],
+        "baseRefName": "main",
+        "headRefName": "pr",
+        "headRefOid": head,
+        "isCrossRepository": False,
+        "state": "OPEN",
+        "mergeable": "CONFLICTING",
+        "statusCheckRollup": [],
+    }
+    monkeypatch.setenv("GH_CACHE_REPAIR_TOKEN", "test-writer")
+    monkeypatch.setattr(repair, "current_pr", lambda *_: pr)
+    monkeypatch.setattr(repair, "main_sha", lambda _: base)
+
+    result = repair.repair_one(repair.GitRepo(local), "owner/repo", 12, dry_run=False)
+
+    assert result.startswith(f"REPAIRED {LABEL_PATH}")
+    assert tree_file(repo, "pr", LABEL_PATH) == labels(1, 2, 3)
+    objects = git(local, "rev-list", "--objects", "--missing=print", base).decode()
+    missing = {line[1:] for line in objects.splitlines() if line.startswith("?")}
+    assert unrelated <= missing
+
+
+def test_file_renamed_differently_on_each_side_is_refused(repo: Path):
+    """Otherwise the repair would keep one copy under each new name."""
+    entry = "".join(f"line {n}\n" for n in range(40))
+    head, base = diverge(
+        repo,
+        {LABEL_PATH: labels(1), "kb/Old.yaml": entry},
+        {LABEL_PATH: labels(1, 2), "kb/Old.yaml": None, "kb/PrName.yaml": entry},
+        {LABEL_PATH: labels(1, 3), "kb/Old.yaml": None, "kb/MainName.yaml": entry},
+    )
+    with pytest.raises(repair.UnsafeMerge, match="on both sides"):
+        repair.build_merge(repair.GitRepo(repo), head, base)
+
+
+def test_file_deleted_on_main_does_not_download_every_file_main_added(
+    repo: Path, tmp_path: Path
+):
+    """Git would read each added file to see whether the deleted one was renamed."""
+    lines = "".join(f"line {n}\n" for n in range(40))
+    added = {f"docs/{n}.txt": lines + f"added {n}\n" for n in range(20)}
+    head, base = diverge(
+        repo,
+        {"docs/old.txt": lines},
+        {"docs/old.txt": lines + "from the PR\n"},
+        {"docs/old.txt": None, **added},
+    )
+    git(repo, "config", "uploadpack.allowFilter", "true")
+    git(repo, "config", "uploadpack.allowAnySHA1InWant", "true")
+    local = tmp_path / "local"
+    git(
+        tmp_path,
+        "clone",
+        "--no-checkout",
+        "--filter=blob:none",
+        repo.as_uri(),
+        str(local),
+    )
+    with pytest.raises(repair.UnsafeMerge):
+        repair.build_merge(repair.GitRepo(local), head, base)
+    objects = git(local, "rev-list", "--objects", "--missing=print", base).decode()
+    missing = {line[1:] for line in objects.splitlines() if line.startswith("?")}
+    for path in added:
+        assert git(repo, "rev-parse", f"{base}:{path}").decode().strip() in missing
+
+
+@pytest.mark.parametrize("path", [LABEL_PATH, ENUM_PATH, "kb/disorders/New.yaml"])
+def test_only_a_pr_that_changed_a_cache_reaches_the_api(
+    repo: Path, monkeypatch, path: str
+):
+    """Main's own cache changes must not make an unrelated PR look repairable."""
+    head, _ = diverge(
+        repo,
+        {"README.md": "x\n"},
+        {path: "from the PR\n"},
+        {"cache/go/terms.csv": labels(1)},
+    )
+    listed = {
+        "number": 12,
+        "headRefOid": head,
+        "headRefName": "pr",
+        "baseRefName": "main",
+        "state": "OPEN",
+        "labels": [],
+        "assignees": [],
+        "isCrossRepository": False,
+        "mergeable": "CONFLICTING",
+    }
+    examined = []
+    monkeypatch.chdir(repo)
+    monkeypatch.setattr(repair, "list_open_prs", lambda *_, **__: [listed])
+    monkeypatch.setattr(
+        repair,
+        "repair_one",
+        lambda _local, _repo, number, **_: examined.append(number) or "WOULD REPAIR",
+    )
+    assert repair.main(["--repo", "owner/repo", "--dry-run"]) == 0
+    assert examined == ([12] if path.startswith("cache/") else [])
+
+
 def test_mixed_python_and_cache_conflicts_refuse_the_entire_repair(repo: Path):
     head, base = diverge(
         repo,
@@ -190,18 +320,38 @@ def test_mixed_python_and_cache_conflicts_refuse_the_entire_repair(repo: Path):
     assert caller_state(repo) == before
 
 
-@pytest.mark.parametrize("field", ["label", "timestamp"])
-def test_same_curie_with_different_data_is_not_arbitrarily_selected(repo: Path, field):
+def test_same_curie_with_a_different_label_is_not_arbitrarily_selected(repo: Path):
     head_rows = labels(1, 2)
-    if field == "label":
-        base_rows = head_rows.replace("Fixture label 2", "Different label")
-    else:
-        base_rows = labels(1) + "HP:0000002,Fixture label 2,2026-09-18T01:00:00\n"
+    base_rows = head_rows.replace("Fixture label 2", "Different label")
     head, base = diverge(
         repo, {LABEL_PATH: labels(1)}, {LABEL_PATH: head_rows}, {LABEL_PATH: base_rows}
     )
     with pytest.raises(repair.UnsafeMerge):
         repair.build_merge(repair.GitRepo(repo), head, base)
+
+
+@pytest.mark.parametrize("base_stamp", ["2026-09-18T01:00:00", "2026-09-01T01:00:00"])
+def test_same_term_cached_twice_keeps_the_row_already_on_base(repo: Path, base_stamp):
+    """#14333: two PRs cache one term the same day; only ``retrieved_at`` differs.
+
+    Base's row is kept whether it is older or newer than the PR's, and the
+    PR's other additions survive.
+    """
+    base_row = f"HP:0000002,Fixture label 2,{base_stamp}\n"
+    head, base = diverge(
+        repo,
+        {LABEL_PATH: labels(1)},
+        {LABEL_PATH: labels(1, 2, 3)},
+        {LABEL_PATH: labels(1) + base_row},
+    )
+    before = caller_state(repo)
+
+    plan = repair.build_merge(repair.GitRepo(repo), head, base)
+
+    assert tree_file(repo, plan.tree, LABEL_PATH) == (
+        labels(1) + base_row + labels(3).removeprefix(HEADER)
+    )
+    assert caller_state(repo) == before
 
 
 @pytest.mark.parametrize("path,content", [(LABEL_PATH, labels), (ENUM_PATH, members)])
@@ -324,18 +474,10 @@ def test_clean_merge_does_not_create_a_branch_freshness_update(repo: Path):
     assert caller_state(repo) == before
 
 
-@pytest.mark.parametrize(
-    "changed_side,change",
-    [
-        ("head", "modify"),
-        ("base", "modify"),
-        ("head", "delete"),
-        ("head", "add"),
-        ("base", "add"),
-    ],
-)
-def test_root_json_changes_refuse_before_merge_or_blob_reads(
-    repo: Path, monkeypatch, changed_side, change
+@pytest.mark.parametrize("change", ["modify", "delete", "add"])
+@pytest.mark.parametrize("main_also_changed", [False, True])
+def test_root_json_changes_by_the_pr_refuse_before_merge_or_blob_reads(
+    repo: Path, monkeypatch, change, main_also_changed
 ):
     # An ordinary synthetic JSON file exercises the protected path family;
     # the actual retired dataset cache is never opened, copied, or written.
@@ -345,8 +487,9 @@ def test_root_json_changes_refuse_before_merge_or_blob_reads(
         ancestor[protected] = '{"version": 1}\n'
     head_changes = {LABEL_PATH: labels(1, 2)}
     base_changes = {LABEL_PATH: labels(1, 3)}
-    changed = head_changes if changed_side == "head" else base_changes
-    changed[protected] = None if change == "delete" else '{"version": 2}\n'
+    head_changes[protected] = None if change == "delete" else '{"version": 2}\n'
+    if main_also_changed:
+        base_changes[protected] = '{"version": 3}\n'
     head, base = diverge(repo, ancestor, head_changes, base_changes)
     local = repair.GitRepo(repo)
     original_git = local.git
@@ -360,6 +503,33 @@ def test_root_json_changes_refuse_before_merge_or_blob_reads(
     before = caller_state(repo)
     with pytest.raises(repair.UnsafeMerge, match="protected cache"):
         repair.build_merge(local, head, base)
+    assert caller_state(repo) == before
+
+
+@pytest.mark.parametrize("change", ["modify", "add"])
+@pytest.mark.parametrize("pr_matches_main", [False, True])
+def test_root_json_rewritten_on_main_does_not_block_other_prs(
+    repo: Path, change, pr_matches_main
+):
+    """#22110: each page build on main made every older PR unrepairable."""
+    protected = "cache/legacy.json"
+    ancestor = {LABEL_PATH: labels(1)}
+    if change == "modify":
+        ancestor[protected] = '{"version": 1}\n'
+    rewritten = {protected: '{"version": 2}\n'}
+    head, base = diverge(
+        repo,
+        ancestor,
+        {LABEL_PATH: labels(1, 2), **(rewritten if pr_matches_main else {})},
+        {LABEL_PATH: labels(1, 3), **rewritten},
+    )
+    before = caller_state(repo)
+
+    plan = repair.build_merge(repair.GitRepo(repo), head, base)
+
+    assert plan.paths == (LABEL_PATH,)
+    assert tree_file(repo, plan.tree, LABEL_PATH) == labels(1, 2, 3)
+    assert tree_file(repo, plan.tree, protected) == rewritten[protected]
     assert caller_state(repo) == before
 
 

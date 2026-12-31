@@ -17,12 +17,13 @@ TEMPLATES = ROOT / "templates"
 
 
 @pytest.mark.parametrize("provider", ["unsloth", "falcon", "claude_code", "perplexity", "cborg"])
-def test_every_provider_but_asta_gets_the_full_template_by_default(provider):
+def test_other_providers_get_the_full_template_by_default(provider):
     assert template_for(provider, "", TEMPLATES) == TEMPLATES / "disease_pathophysiology_research.md"
 
 
-def test_asta_keeps_its_bare_topic_template_by_default():
-    assert template_for("asta", "", TEMPLATES) == TEMPLATES / "disease_pathophysiology_research_asta.md"
+@pytest.mark.parametrize("provider", ["asta", "elicit", "toxindex"])
+def test_a_provider_with_its_own_template_gets_it_by_default(provider):
+    assert template_for(provider, "", TEMPLATES) == TEMPLATES / f"disease_pathophysiology_research_{provider}.md"
 
 
 @pytest.mark.parametrize("name", sorted(NAMED_TEMPLATES))
