@@ -1185,7 +1185,7 @@ stub-obsolescence *args="":
 
 # Run all QC checks (cache contracts + validation + modules + deep-research report checks)
 [group('QC')]
-qc: validate-ontology-changes check-stubs check-skill-files check-explainers check-case-collisions check-unsuccessful-research check-reference-cache-nul-bytes check-reference-cache-welded-headings check-duplicate-keys check-block-scalar-comments check-enum-values check-hypothesis-links check-delivery-system check-treatment-effects check-model-mappings check-model-alleles check-gene-namespaces check-entity-refs check-logical-rules check-causal-targets check-causal-edge-evidence check-name-collisions check-shared-disease-terms compliance-connectivity check-gene-activity-grounding check-cancer-origin check-granularity check-knowledge-gap-targets check-qualifier-terms check-codelists check-coarse-phenotypes check-source-defect-claims check-snippet-boundaries check-reference-cache-frontmatter check-term-cache-integrity check-cache-order check-not4curation check-folded-hyphens check-folded-yaml check-snippet-length check-title-snippets check-reference-titles check-reference-titles-present check-snippet-grading check-retired-support-prose check-empty-snippets check-table-sign-cells check-environmental-evidence validate-all validate-modules validate-module-collections validate-groupings validate-synthesis-all validate-phenotype-distributions validate-hypothesis-assessment-all validate-hypothesis-reconciliation-all qc-deep-research
+qc: validate-ontology-changes check-stubs check-skill-files check-explainers check-case-collisions check-unsuccessful-research check-reference-cache-nul-bytes check-reference-cache-welded-headings check-duplicate-keys check-block-scalar-comments check-enum-values check-hypothesis-links check-delivery-system check-treatment-effects check-model-mappings check-model-alleles check-gene-namespaces check-entity-refs check-community-evidence check-social-media-references check-logical-rules check-causal-targets check-causal-edge-evidence check-name-collisions check-shared-disease-terms compliance-connectivity check-gene-activity-grounding check-cancer-origin check-granularity check-knowledge-gap-targets check-qualifier-terms check-codelists check-coarse-phenotypes check-source-defect-claims check-snippet-boundaries check-reference-cache-frontmatter check-term-cache-integrity check-cache-order check-not4curation check-folded-hyphens check-folded-yaml check-snippet-length check-title-snippets check-reference-titles check-reference-titles-present check-snippet-grading check-retired-support-prose check-empty-snippets check-table-sign-cells check-environmental-evidence validate-all validate-modules validate-module-collections validate-groupings validate-synthesis-all validate-phenotype-distributions validate-hypothesis-assessment-all validate-hypothesis-reconciliation-all qc-deep-research
     @echo "All QC checks passed!"
 
 # Deep research QC: provider coverage + citation/reference coverage
@@ -1954,6 +1954,27 @@ check-model-alleles-online *files:
 [group('QC')]
 check-entity-refs *files:
     uv run python scripts/check_entity_refs.py "$@"
+
+# Enforce the community-source corroboration rule (design decision 6g): a
+# reference tagged PatientOrganization may corroborate a curated claim but may
+# never be its sole support. Ungated in CI for the same reason check-entity-refs
+# is -- the matching pytest carries the `kb_data` marker, so a curation PR
+# touching only kb/ never runs it. Invisible to every other gate by
+# construction: the URL resolves and the snippet is a real quote from it, so
+# LinkML, terms and reference validation all pass. Offline.
+[group('QC')]
+check-community-evidence *files:
+    uv run python scripts/check_community_evidence.py "$@"
+
+# Fail any reference to a user-generated social-media host (design decision 6g).
+# A patient-advocacy organization's published page is citable; a public forum is
+# not. Separate from check-community-evidence because that rule is opt-in by
+# tagging, so an untagged forum URL is invisible to it -- and every other gate
+# passes a forum citation, since the URL resolves and the snippet is a real
+# quote from the page. Ungated in CI; offline.
+[group('QC')]
+check-social-media-references *files:
+    uv run python scripts/check_social_media_references.py "$@"
 
 # Check that a pathophysiology node's cell types and biological processes are
 # consistent WITH EACH OTHER (#9905). Every other gate validates one binding at
