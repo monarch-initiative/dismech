@@ -37,7 +37,7 @@ A rare, congenital, bone development disorder characterized by a spectrum of ter
 | 1-9 / 100 000 | Canada | Prevalence at birth | PMID:20506663 |
 | 1-5 / 10 000 | China | Prevalence at birth | PMID:20506663 |
 | 1-9 / 100 000 | Europe | Point prevalence | ORPHANET |
-| 1-9 / 100 000 | Europe | Prevalence at birth | PMID:8766141,REG |
+| 1-9 / 100 000 | Europe | Prevalence at birth | PMID:8766141,OTHER |
 | 1-9 / 100 000 | Hungary | Prevalence at birth | PMID:9630566311 |
 | 1-9 / 100 000 | United States | Prevalence at birth | PMID:11581472 |
 
@@ -84,8 +84,20 @@ A rare, congenital, bone development disorder characterized by a spectrum of ter
 | OMIM:606708 | Broader |
 | UMLS:C0265554 | Exact |
 
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:294935 | OBSOLETE: Split hand or/and split foot malformation | Referred to | ORPHA:2440 | Isolated split hand-split foot malformation |
+| ORPHA:294992 | OBSOLETE: Split hand | Referred to | ORPHA:2440 | Isolated split hand-split foot malformation |
+| ORPHA:294994 | OBSOLETE: Split foot | Referred to | ORPHA:2440 | Isolated split hand-split foot malformation |
+| ORPHA:295120 | OBSOLETE: Split hand, unilateral | Referred to | ORPHA:2440 | Isolated split hand-split foot malformation |
+| ORPHA:295122 | OBSOLETE: Split hand, bilateral | Referred to | ORPHA:2440 | Isolated split hand-split foot malformation |
+| ORPHA:295124 | OBSOLETE: Split foot, unilateral | Referred to | ORPHA:2440 | Isolated split hand-split foot malformation |
+| ORPHA:295126 | OBSOLETE: Split foot, bilateral | Referred to | ORPHA:2440 | Isolated split hand-split foot malformation |
+
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=2440)

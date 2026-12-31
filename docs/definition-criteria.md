@@ -5,24 +5,26 @@ A `definitions[]` entry can split published criteria into named
 those criteria had no slot of their own:
 
 - **How the sets combine.** A set's `minimum_required` says how many of *its*
-  criteria are needed. Nothing said whether a case must meet every set, any
-  one set, or is graded by which set it meets. That lived only in the
-  definition's `description`.
+  criteria are needed. Whether a case must meet every set, any one set, or is
+  graded by which set it meets is a separate fact about the definition.
+  `ALL_OF` and `ANY_OF` arrived with the computable-phenotype work (#18778),
+  for EHR algorithms; `GRADED` and `WEIGHTED_SCORE` cover published criteria
+  that are neither.
 - **Which phenotype a criterion is.** A criterion (`CriteriaItem`) could carry
   an HPO `term`, but its only link to the entry's phenotype of the same name
   was the shared CURIE. The criterion's term is not checked by
   `linkml-term-validator` either, because `CriteriaItem` has no ontology
   binding, the same gap `qualifiers` had (#10197).
 
-Two optional slots close these gaps: `Definition.criteria_set_logic` and
+Two optional slots carry these facts: `Definition.criteria_set_logic` and
 `CriteriaItem.attaches_to`.
 
 ## `criteria_set_logic`: how the sets combine
 
 | Value | Meaning | Worked example |
 |---|---|---|
-| `ALL_REQUIRED` | A case must satisfy every set. | `Antiphospholipid_Syndrome`, both the 2006 revised Sapporo and 2023 ACR/EULAR criteria |
-| `ANY_SUFFICIENT` | Satisfying any one set is enough. The sets are alternative routes to one diagnosis. | `Neuromyelitis_Optica_Spectrum_Disorder`, the AQP4-IgG-positive and -negative pathways |
+| `ALL_OF` | A case must satisfy every set. | `Antiphospholipid_Syndrome`, both the 2006 revised Sapporo and 2023 ACR/EULAR criteria; `Sickle_Cell_Disease`, PheKB 615 |
+| `ANY_OF` | Satisfying any one set is enough. The sets are alternative routes to one diagnosis. | `Neuromyelitis_Optica_Spectrum_Disorder`, the AQP4-IgG-positive and -negative pathways; `Postinfectious_Cerebellitis` |
 | `GRADED` | Each set defines its own grade, class or certainty level, and a case is classified by the set it meets. | `HELLP_Syndrome`, the Mississippi classes 1 to 3 |
 | `WEIGHTED_SCORE` | Criteria carry points and a total across the sets decides. | `Pyoderma_Gangrenosum`, the PARACELSUS score |
 
@@ -33,7 +35,7 @@ Rules:
   set's `evidence`. The Delphi pyoderma gangrenosum criteria are left unset
   because the cached abstract gives the major and minor criteria but not the
   rule joining them; the full paper does, and is not what the entry cites.
-- **Absent means not recorded.** It does not default to `ALL_REQUIRED`.
+- **Absent means not recorded.** It does not default to `ALL_OF`.
 - **Two or more sets only.** On a definition with one set the value says
   nothing, and `just check-entity-refs` reports it.
 - **It does not change `minimum_required`**, which still counts criteria
@@ -44,9 +46,11 @@ Rules:
 - **Points and thresholds have no slot yet.** For `WEIGHTED_SCORE`, state them
   in the definition's prose (its `description`, or the `validation_status`
   `rationale`, where PARACELSUS records its 10-point threshold).
-- **A mixed rule takes the value of its top level.** The 2023 APS criteria
-  require an entry criterion and then a points total within one set; the sets
-  are combined `ALL_REQUIRED`, and the points belong to the second set.
+- **The value describes how the sets combine, not what happens inside one.**
+  A points score kept inside one set does not make a definition
+  `WEIGHTED_SCORE`. The 2023 APS criteria require an entry criterion and then
+  a points total within one set, so the sets combine `ALL_OF`, even though the
+  definition's own description calls it a weighted system.
 
 ## `attaches_to` on a criterion: which phenotype it tests for
 
@@ -79,6 +83,9 @@ Rules:
   may carry either one's term.
 - **Leave it absent when nothing in the entry corresponds.** A criterion such
   as "Social or occupational impairment" has no phenotype to point at.
+- **Only a phenotype link is compared.** A criterion that points at a
+  biochemical, histopathology or genetic record has its reference resolved,
+  but its own `term`, if it keeps one, is still checked by nothing.
 
 ### Finding and backfilling links
 

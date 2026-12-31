@@ -220,6 +220,107 @@ the node file carries both. This is the same first-section-wins behaviour that
 already gives some CHEBI ids both `ChemicalEntity` and `MolecularEntity`, and is
 not specific to the new sections.
 
+## Gene edges follow `relationship_type` (#12320)
+
+A `genetic[]` record's predicate comes from its `relationship_type`, not from a
+single hardcoded value:
+
+| `relationship_type` | Association class | Predicate |
+|---|---|---|
+| `CAUSATIVE`, `SOMATIC_DRIVER`, `COOPERATING`, or absent | `GeneToDiseaseAssociation` | `biolink:contributes_to` |
+| `MODIFIER` | `GeneToDiseaseAssociation` | `biolink:affects` |
+| `UNKNOWN` | `GeneToDiseaseAssociation` | `biolink:associated_with` |
+| `RISK_FACTOR`, `SUSCEPTIBILITY` | `Association` | `biolink:associated_with_increased_likelihood_of` |
+| `PROTECTIVE` | `Association` | `biolink:associated_with_decreased_likelihood_of` |
+| `BIOMARKER` | `CorrelatedGeneToDiseaseAssociation` | `biolink:biomarker_for` |
+| `DISPUTED`, `REFUTED` | no edge (#16952) | |
+
+The class changes with the predicate because Biolink 4.4 limits
+`GeneToDiseaseAssociation` to `contributes_to`, `associated_with` and `affects`.
+The two likelihood predicates are the strings the exposure exporter already
+emits for a polarised exposure, so a protective gene and a protective exposure
+read the same way. `test_every_relationship_type_in_the_schema_is_handled` fails
+when a value is added to `GeneDiseaseRelationshipEnum` without a decision here.
+
+## Subtype-scoped items (#12316)
+
+Every `has_subtypes[]` row with a bound `subtype_term` becomes a
+`biolink:Disease` node, linked to the entry's own `disease_term` by
+`biolink:subclass_of`. A `genetic[]`, `phenotypes[]`, `biochemical[]` or
+`histopathology[]` item whose `subtype:` or `subtypes:` names such a row is
+exported against the subtype's term rather than the parent's, with one edge per
+subtype named. An item with neither key stays on the parent.
+
+A frequency is only exported for the group it was recorded for:
+
+| The item names | Edge subject | `frequency_qualifier` |
+|---|---|---|
+| no subtype | the disease | as curated |
+| one subtype with a term | that subtype | as curated |
+| several subtypes, at least one with a term | each of those with a term | only if `OBLIGATE` |
+| only subtypes with no term of their own | the disease | none |
+
+In the last row there is no node to carry the subtype. The edge is kept because
+a feature of one subtype is a feature of some cases of the disease, but its
+frequency is left off: agitation in most patients with the behavioral variant is
+not agitation in most patients with Alzheimer disease. An item saying the
+feature is absent from such a subtype (`EXCLUDED`) gets no edge, since without
+the frequency it would read as present. A subtype bound to the disease's own
+term counts as having no term of its own.
+
+The rules live in `src/dismech/export/subtype_scope.py`, shared with the
+synthetic-patient and tabular exporters.
+
+### Subtype contexts
+
+A phenotype can stay on the parent and say, in a `phenotype_contexts[]` entry,
+how it shows in one subtype: Ataxia is `FREQUENT` in Cockayne syndrome, and
+3/8 in type A. Such a context is a claim that the subtype has the phenotype, so
+each context whose `subtype:` has a term of its own gives a `has_phenotype`
+edge from that subtype to the same phenotype term. The parent edge is kept as
+it is: the subtype edge is more specific, not a replacement.
+
+| The context | The subtype edge |
+|---|---|
+| names a subtype with no term, or one bound to the disease's term | not written |
+| says the phenotype is absent (`EXCLUDED`, `0/N`, `0%`), and no other context for that subtype says it is present | not written |
+| the phenotype is itself scoped to that subtype | not a second edge: the context's evidence is added to the existing one, and its frequency if that edge has none |
+| another phenotype row already puts the same term on that subtype | not written |
+| otherwise | one edge per subtype term, with the contexts' own `evidence:` |
+
+The frequency follows the context:
+
+- `OBLIGATE` ... `VERY_RARE`, or an HPO frequency term, becomes
+  `frequency_qualifier`; a count such as `3/8` becomes `has_count`,
+  `has_total` and `has_percentage`; a percentage such as `82%` becomes
+  `has_percentage`. Other text gives no frequency.
+- A context also narrowed by `sex` or `age_range`, or by a gene outside the
+  subtype's `has_subtypes[].genes`, still gives the edge but no frequency: the
+  frequency is for a group within the subtype. A `genetic_context` repeating the
+  subtype's own gene, and a `population` naming the cohort, leave it standing,
+  and so does any gene context on a subtype that lists no genes, since there is
+  nothing to compare it with.
+- When several contexts give the same subtype different frequencies (two
+  studies), the edge carries none, rather than one of them. A context saying
+  the phenotype is absent counts as disagreeing: with `0/5` in one study and
+  `3/8` in another, the edge is written with no frequency.
+- A frequency starting with a zero count or zero percentage (`0/5`,
+  `0/5 confirmed`, `0%`) means absent, whatever follows. A count may carry its
+  percentage after it (`14/16 (88%)`); the percentage is computed from the
+  count.
+
+The context rules live in `subtype_scope.py` beside the scoping rules above.
+The HPOA export does not read subtype contexts.
+
+The `subclass_of` edge carries the `has_subtypes[]` row's own `evidence:` as its
+publications and supporting text; two subtypes bound to one term are written as
+one edge with both rows' evidence.
+
+This applies to the disease-level `has_subtypes` only. The taxonomic
+`infectious_agents[].has_subtypes` (organism strata, bound to `NCBITaxon:`) is
+not read, so no organism taxon becomes a `biolink:Disease` node or a
+`subclass_of` child of a disease.
+
 ## What is not exported
 
 - `cellular_components[].modifier` — `cellular_component_to_edge` never reads
@@ -234,6 +335,11 @@ not specific to the new sections.
   HTML card only.
 - `diagnosis[].measurements` (LOINC). Only the NCIT `diagnosis_term` is exported.
 - `datasets[].findings`. A dataset exports as one node and one edge.
+- An entry with no `disease_term` exports no edges at all. Neither does a
+  `skos:exactMatch` term in `mappings.mondo_mappings`: edges are anchored on
+  `disease_term` and its subtypes only.
+- The `subtype:` key on `imaging_findings[]`, `prevalence[]` and `progression[]`.
+  Those sections have no KGX edges to route.
 - A causal `target` that resolves to nothing (`just check-causal-targets`), or
   to a phenotype with no bound term. The edge is skipped; it is never given an
   invented id. Its SEPIO statement is still written, so these are the sidecar

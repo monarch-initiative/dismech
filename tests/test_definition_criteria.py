@@ -68,7 +68,7 @@ def _entry(definition, phenotypes=()):
     }
 
 
-def _two_set_definition(logic="ANY_SUFFICIENT", items=None):
+def _two_set_definition(logic="ANY_OF", items=None):
     items = items or [{"preferred_term": "Depressed mood"}]
     return {
         "name": "Test rule",
@@ -91,8 +91,8 @@ def _errors(report):
 def test_criteria_set_logic_enum_values(schema_view):
     enum = schema_view.get_enum("CriteriaSetLogicEnum")
     assert set(enum.permissible_values) == {
-        "ALL_REQUIRED",
-        "ANY_SUFFICIENT",
+        "ALL_OF",
+        "ANY_OF",
         "GRADED",
         "WEIGHTED_SCORE",
     }
@@ -289,7 +289,7 @@ phenotypes:
 definitions:
 - name: Test rule
   definition_type: DIAGNOSTIC_CRITERIA
-  criteria_set_logic: ANY_SUFFICIENT
+  criteria_set_logic: ANY_OF
   criteria_sets:
   - name: Seropositive
     core_clinical_characteristics:

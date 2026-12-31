@@ -177,8 +177,15 @@ A rare inborn error of amino acid metabolism characterized by elevated blood phe
 | OMIM:261600 | Narrower |
 | UMLS:C0031485 | Exact |
 
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:79253 | Mild phenylketonuria | Moved to | ORPHA:716 | Phenylketonuria |
+| ORPHA:79254 | Classic phenylketonuria | Moved to | ORPHA:716 | Phenylketonuria |
+
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=716)
