@@ -58,7 +58,7 @@ A rare lysosomal storage disease characterized by widespread tissue buildup of g
 | HP:0001257 | Spasticity | Frequent (79-30%) |
 | HP:0001263 | Global developmental delay | Very frequent (99-80%) |
 | HP:0001508 | Failure to thrive | Very frequent (99-80%) |
-| HP:0001597 | Abnormality of the nail | Occasional (29-5%) |
+| HP:0001597 | Abnormal nail morphology | Occasional (29-5%) |
 | HP:0001626 | Abnormality of the cardiovascular system | Frequent (79-30%) |
 | HP:0001640 | Cardiomegaly | Occasional (29-5%) |
 | HP:0001999 | Abnormal facial shape | Very frequent (99-80%) |
@@ -91,6 +91,6 @@ A rare lysosomal storage disease characterized by widespread tissue buildup of g
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=349)

@@ -74,7 +74,7 @@ A rare, genetic, cryopyrin-associated periodic syndrome (CAPS) characterized by 
 | HP:0001903 | Anemia | Frequent (79-30%) |
 | HP:0001911 | Abnormality of granulocytes | Very frequent (99-80%) |
 | HP:0001945 | Fever | Very frequent (99-80%) |
-| HP:0001974 | Leukocytosis | Frequent (79-30%) |
+| HP:0001974 | Increased total leukocyte count | Frequent (79-30%) |
 | HP:0002007 | Frontal bossing | Frequent (79-30%) |
 | HP:0002017 | Nausea and vomiting | Very frequent (99-80%) |
 | HP:0002076 | Migraine | Very frequent (99-80%) |
@@ -105,8 +105,15 @@ A rare, genetic, cryopyrin-associated periodic syndrome (CAPS) characterized by 
 | OMIM:607115 | Exact |
 | UMLS:C0409818 | Exact |
 
+## Related disorders
+
+| Root | Root Disorder | Relation | Target | Target Disorder |
+|---|---|---|---|---|
+| ORPHA:93365 | OBSOLETE: CINCA syndrome with NLRP3 mutations | Referred to | ORPHA:1451 | CINCA syndrome |
+| ORPHA:93367 | OBSOLETE: CINCA syndrome without NLRP3 mutations | Referred to | ORPHA:1451 | CINCA syndrome |
+
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=1451)

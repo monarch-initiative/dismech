@@ -36,7 +36,7 @@ An aggressive form of acute myeloid leukemia (AML), characterized by arrest of l
 
 | Class | Region | Type | Source |
 |---|---|---|---|
-| 1-9 / 1 000 000 | Europe | Annual incidence | REG |
+| 1-9 / 1 000 000 | Europe | Annual incidence | OTHER |
 | 1-9 / 1 000 000 | France | Annual incidence | PMID:2013 |
 | 1-9 / 1 000 000 | United States | Annual incidence | PMID:22707337,PMID:21653939 |
 | Unknown | Worldwide | Point prevalence | ORPHANET |
@@ -79,7 +79,7 @@ An aggressive form of acute myeloid leukemia (AML), characterized by arrest of l
 | HP:0001892 | Abnormal bleeding | Frequent (79-30%) |
 | HP:0001903 | Anemia | Frequent (79-30%) |
 | HP:0001945 | Fever | Frequent (79-30%) |
-| HP:0001974 | Leukocytosis | Occasional (29-5%) |
+| HP:0001974 | Increased total leukocyte count | Occasional (29-5%) |
 | HP:0002027 | Abdominal pain | Occasional (29-5%) |
 | HP:0002039 | Anorexia | Frequent (79-30%) |
 | HP:0002321 | Vertigo | Frequent (79-30%) |
@@ -116,6 +116,6 @@ An aggressive form of acute myeloid leukemia (AML), characterized by arrest of l
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=520)
