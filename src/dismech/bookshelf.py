@@ -88,6 +88,13 @@ MATCH_KINDS = (
     "ONLINE",
 )
 NEAR_THRESHOLD = 0.95
+#: A one-word name is tested for ``CONTAINS`` only when it is at least this
+#: long (normalised). A shorter word is usually a clinical category (Epilepsy,
+#: Glaucoma, Lymphoma) contained in many titles for narrower diseases. A
+#: longer one is usually the disease itself, and its chapter is often titled
+#: for a spectrum or a named form of it: *Nephronophthisis-Related
+#: Ciliopathies*, *Hemophilia A* (#12684).
+SINGLE_TOKEN_CONTAINS_MIN_LENGTH = 10
 
 #: Tokens that carry no disease identity on their own. A name made only of
 #: these ("hereditary disease") is never used for a containment match.
@@ -115,8 +122,10 @@ _STOPWORDS = frozenset(
         "linked",
     ]
 )
-_RELATED_PREFIX = re.compile(r"^[a-z0-9]+ related ")
 _RELATED_GENE = re.compile(r"^([a-z0-9]+) related ")
+#: A chromosome band, normalised: it scopes a ``-Related`` title the way a gene
+#: symbol does (*6q24-Related Transient Neonatal Diabetes Mellitus*).
+_CYTOBAND = re.compile(r"^(?:[1-9]|1[0-9]|2[0-2]|x|y)[pq][0-9]+$")
 _OVERVIEW_SUFFIX = re.compile(r"\s+overview$")
 #: A trailing gene symbol set off by a spaced dash, read from the *raw* title
 #: because normalisation drops the case that tells a gene symbol from a word:
@@ -205,6 +214,28 @@ def _related_genes(title: str) -> frozenset[str]:
     for span in _RELATED_SPAN.findall(title):
         found |= gene_symbols(span)
     return frozenset(found)
+
+
+def _strip_related_scope(norm_title: str, related: frozenset[str]) -> str:
+    """``norm_title`` without a leading ``<GENE>-Related``, when it names a gene.
+
+    Dropping the gene leaves the disease: *NF2-Related Schwannomatosis* is
+    indexed as ``schwannomatosis`` too, so the ``Schwannomatosis`` entry finds
+    it as ``EXACT``. When the leading word is a disease instead,
+    *Nephronophthisis-Related Ciliopathies*, that word is what identifies the
+    chapter, and dropping it would index the chapter as the ``EXACT`` title of
+    an entry named ``Ciliopathies`` (#12684). Whether the word is a gene is
+    read from the raw title (``related``, :func:`_related_genes`), because
+    normalisation drops the case that tells ``POLG`` from ``Nephronophthisis``.
+    A chromosome band (``6q24``) is kept as a gene would be.
+    """
+    found = _RELATED_GENE.match(norm_title)
+    if found is None:
+        return norm_title
+    lead = found.group(1)
+    if lead in {gene.lower() for gene in related} or _CYTOBAND.match(lead):
+        return norm_title[found.end() :]
+    return norm_title
 
 
 @dataclass(frozen=True)
@@ -309,10 +340,10 @@ class BookshelfIndex:
         norm_title = re.sub(
             r"\s+retired chapter for historical reference only$", "", norm_title
         )
-        stripped = _RELATED_PREFIX.sub("", norm_title)
+        related = _related_genes(chapter.title)
+        stripped = _strip_related_scope(norm_title, related)
         gene_stem, suffix_gene = _gene_suffix(chapter.title)
         idx = len(self.rows)
-        related = _related_genes(chapter.title)
         self.rows.append(
             _Row(chapter, norm_title, stripped, gene_stem, suffix_gene, related)
         )
@@ -363,7 +394,9 @@ class BookshelfIndex:
 
         ``EXACT``          normalised title == normalised name, optionally after
                            dropping a leading ``<GENE>-Related`` or trailing
-                           ``Overview`` on the title.
+                           ``Overview`` on the title. Only a gene symbol or a
+                           chromosome band is dropped: *Nephronophthisis-Related
+                           Ciliopathies* keeps the word that names it.
         ``GENE_SUFFIX``    a ``<Disease> – <GENE>`` title whose ``<Disease>``
                            (>= 2 tokens, >= 8 chars) occurs as a phrase in the
                            name, and whose ``<GENE>`` occurs as a phrase in the
@@ -374,8 +407,12 @@ class BookshelfIndex:
                            the gene the three ``Autosomal Dominant
                            Tubulointerstitial Kidney Disease – UMOD/REN/MUC1``
                            chapters would be candidates for each other's entries.
-        ``CONTAINS``       the name (>= 2 tokens, >= 8 chars, not all stopwords)
-                           occurs as a phrase inside the title.
+        ``CONTAINS``       the name (>= 8 chars, not all stopwords) occurs as a
+                           phrase inside the title. A one-word name must be
+                           at least ``SINGLE_TOKEN_CONTAINS_MIN_LENGTH`` chars:
+                           ``Nephronophthisis`` is a candidate for
+                           *Nephronophthisis-Related Ciliopathies*, while
+                           ``Epilepsy`` is not one for every epilepsy chapter.
         ``TITLE_IN_NAME``  the title occurs as a phrase inside the name.
         ``NEAR``           difflib ratio >= 0.95 and every number-like token in
                            the title also occurs in the name, so ``Usher Syndrome
@@ -415,8 +452,11 @@ class BookshelfIndex:
                     continue
                 row = self.rows[idx]
                 if (
-                    len(tokens) >= 2
-                    and len(norm_name) >= 8
+                    len(norm_name) >= 8
+                    and (
+                        len(tokens) >= 2
+                        or len(norm_name) >= SINGLE_TOKEN_CONTAINS_MIN_LENGTH
+                    )
                     and _phrase_in(norm_name, row.norm_title)
                 ):
                     found[idx] = "CONTAINS"

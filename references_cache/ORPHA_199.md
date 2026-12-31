@@ -42,6 +42,7 @@ A rare multiple congenital anomalies syndrome characterized by facial dysmorphis
 |---|---|---|---|
 | BRD4 | bromodomain containing 4 | hgnc:13575 | Disease-causing germline mutation(s) in |
 | HDAC8 | histone deacetylase 8 | hgnc:13315 | Disease-causing germline mutation(s) (loss of function) in |
+| MAU2 | MAU2 sister chromatid cohesion factor | hgnc:29140 | Disease-causing germline mutation(s) in |
 | NIPBL | NIPBL cohesin loading factor | hgnc:28862 | Disease-causing germline mutation(s) in |
 | RAD21 | RAD21 cohesin complex component | hgnc:9811 | Disease-causing germline mutation(s) in |
 | SMC1A | structural maintenance of chromosomes 1A | hgnc:11111 | Disease-causing germline mutation(s) in |
@@ -168,10 +169,11 @@ A rare multiple congenital anomalies syndrome characterized by facial dysmorphis
 | OMIM:610759 | Broader |
 | OMIM:614701 | Broader |
 | OMIM:620568 | Broader |
+| OMIM:621570 | Broader |
 | UMLS:C0270972 | Exact |
 
 ## Source
 
-Orphadata snapshot **2025-12-09** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Orphadata snapshot **2026-06-23** (`en_product1+4+6+9_prev+9_ages`). Licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Orpha.net entry](http://www.orpha.net/consor/cgi-bin/OC_Exp.php?lng=en&Expert=199)

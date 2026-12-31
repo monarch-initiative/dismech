@@ -106,12 +106,41 @@ def test_page_has_no_duplicate_element_ids(tmp_path: Path) -> None:
 def test_jump_affordance_is_rendered(tmp_path: Path) -> None:
     """The pathograph offers a jump affordance wired to the card attributes."""
     html = _render(tmp_path, DISORDER)
-    assert 'class="tt-jump"' in html
-    assert "Jump to details" in html
-    assert "dismech-jump-flash" in html
+    assets_dir = tmp_path / "pages" / "assets"
+    pathograph_js = (assets_dir / "pathograph.js").read_text()
+    disorder_css = (assets_dir / "disorder.css").read_text()
+    assert "pathograph.js" in html
+    assert "disorder.css" in html
+    assert 'class="tt-jump"' in pathograph_js
+    assert "Jump to details" in pathograph_js
+    assert "dismech-jump-flash" in pathograph_js
+    assert "dismech-jump-flash" in disorder_css
     # The handler resolves cards through the attribute pair the cards emit.
     assert "data-dismech-node" in html
     assert "data-dismech-type" in html
+
+
+def test_jump_affordance_stays_outside_the_scrolling_tooltip_body(
+    tmp_path: Path,
+) -> None:
+    """A long tooltip scrolls its body; the jump control sits in a fixed footer.
+
+    A node with many linked models used to grow the tooltip past the graph
+    container, which clips its overflow, so the button could not be reached.
+    """
+    _render(tmp_path, DISORDER)
+    assets_dir = tmp_path / "pages" / "assets"
+    pathograph_js = (assets_dir / "pathograph.js").read_text()
+    disorder_css = (assets_dir / "disorder.css").read_text()
+    assert 'class="tt-body"' in pathograph_js
+    assert 'class="tt-foot"' in pathograph_js
+    # The button is built for the footer, never pushed into the body's html.
+    assert 'html.push(\'<button type="button" class="tt-jump' not in pathograph_js
+    # The tooltip is capped to the container and placed by its measured size.
+    assert "tooltipEl.style.maxHeight" in pathograph_js
+    assert "tooltipEl.offsetHeight" in pathograph_js
+    body_rule = re.search(r"\.pathograph-tooltip \.tt-body \{([^}]*)\}", disorder_css)
+    assert body_rule and "overflow-y: auto" in body_rule.group(1)
 
 
 def test_semantic_ref_nodes_fall_back_to_the_named_card(tmp_path: Path) -> None:
@@ -127,6 +156,7 @@ def test_semantic_ref_nodes_fall_back_to_the_named_card(tmp_path: Path) -> None:
         }
     ]
     html = _render(tmp_path, disorder)
+    pathograph_js = (tmp_path / "pages" / "assets" / "pathograph.js").read_text()
 
     graph = build_causal_graph(disorder)
     payload = json.loads(graph_to_json(graph, disorder))
@@ -135,4 +165,4 @@ def test_semantic_ref_nodes_fall_back_to_the_named_card(tmp_path: Path) -> None:
 
     # The card the ref names is present, so the JS prefix fallback has a target.
     assert ("Pancreatic Insufficiency", "phenotype") in _cards(html)
-    assert 'var hash = nodeId.indexOf("#");' in html
+    assert 'var hash = nodeId.indexOf("#");' in pathograph_js

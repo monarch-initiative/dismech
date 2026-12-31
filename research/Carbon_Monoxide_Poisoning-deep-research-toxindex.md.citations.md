@@ -1,0 +1,27 @@
+# Citations for Research Query
+
+**Query:** Carbon Monoxide Poisoning pathophysiology
+**Provider:** toxindex
+**Generated:** 2026-12-10T15:38:34.631246
+
+1. Wafa Al-Batool (2025). Carbon monoxide poisoning: Pathophysiology, diagnosis, symptoms and advances in acute and chronic management. Medical Science. DOI:10.54905/disssi.v29i155.e9ms3482 | OpenAlex:W4407059389 | https://doi.org/10.54905/disssi.v29i155.e9ms3482
+2. Sitaram Shrestha (2020). Carbon monoxide poisoning. Journal of General Practice and Emergency Medicine of Nepal. DOI:10.59284/jgpeman73 | OpenAlex:W3186829447 | https://doi.org/10.59284/jgpeman73
+3. Rajesh Kumar Mandal (2022). Mass Carbon Monoxide Poisoning in a Family: A Case Report from Nepalgunj. Nepal Journal of Health Sciences. DOI:10.3126/njhs.v2i1.47184 | OpenAlex:W4289544539 | https://doi.org/10.3126/njhs.v2i1.47184
+4. Sunny Kumar Sah (2022). Delayed Neurological Sequelae of Carbon Monoxide poisoning: - a case report. Journal of General Practice and Emergency Medicine of Nepal. DOI:10.59284/jgpeman46 | OpenAlex:W4361801447 | https://doi.org/10.59284/jgpeman46
+5. Andia Taghdiri (2024). Cardiovascular biomarkers: exploring troponin and BNP applications in conditions related to carbon monoxide exposure. The Egyptian Heart Journal. PMID:38282021 | PMCID:PMC10822827 | DOI:10.1186/s43044-024-00446-w | OpenAlex:W4391295728 | https://doi.org/10.1186/s43044-024-00446-w
+6. Edit Gara (2017). Carbon Monoxide Intoxication: Experiences from Hungary. InTech eBooks. DOI:10.5772/intechopen.70010 | OpenAlex:W2777250719 | https://doi.org/10.5772/intechopen.70010
+7. Ya‐Ting Chang (2012). Neuroimaging Studies in Carbon Monoxide Intoxication. InTech eBooks. DOI:10.5772/24298 | OpenAlex:W1608136810 | https://doi.org/10.5772/24298
+8. Canan Bolcu Emir (2021). Hyperbaric Oxygen Therapy for Carbon Monoxide Poisoning can Lead a Perfect Result: A Case Report. Canadian Journal of Medicine. DOI:10.33844/cjm.2021.60510 | OpenAlex:W3192054059 | https://doi.org/10.33844/cjm.2021.60510
+9. Seung Jun Han (2020). Preterm labor in mild carbon monoxide poisoning: a case report. Clinical and Experimental Obstetrics & Gynecology. DOI:10.31083/j.ceog.2020.05.5473 | OpenAlex:W3093364731 | https://doi.org/10.31083/j.ceog.2020.05.5473
+10. Mohd Afzal (2025). Carbon Monoxide Poisoning: Diagnosis, Prognostic Factors, Treatment Strategies, and Future Perspectives. Diagnostics. PMID:40075828 | PMCID:PMC11899572 | DOI:10.3390/diagnostics15050581 | OpenAlex:W4407992330 | https://doi.org/10.3390/diagnostics15050581
+11. Kyle W. Leonard (2023). Unilateral Pulsatile Tinnitus and Intractable Vertigo as a Manifestation of Natural Gas Toxicity. OTO Open. PMID:37736121 | PMCID:PMC10509649 | DOI:10.1002/oto2.76 | OpenAlex:W4386891760 | https://doi.org/10.1002/oto2.76
+12. Yongjing Wang (2025). Predictors of delayed encephalopathy after acute carbon monoxide poisoning: a literature review. Frontiers in Medicine. PMID:40206479 | PMCID:PMC11979149 | DOI:10.3389/fmed.2025.1559264 | OpenAlex:W4408840685 | https://doi.org/10.3389/fmed.2025.1559264
+13. Aneta Dorota Petelska (2014). The Effect of Fatal Carbon Monoxide Poisoning on the Equilibria Between Cell Membranes and the Electrolyte Solution. The Journal of Membrane Biology. PMID:25416423 | PMCID:PMC4300427 | DOI:10.1007/s00232-014-9753-x | OpenAlex:W2050485438 | https://doi.org/10.1007/s00232-014-9753-x
+14. Schmidt Rc (2022). Hyperbaric Oxygen Therapy: A Quick Guide for Physicians and Surgeons. Global Surgery. DOI:10.15761/gos.1000240 | OpenAlex:W4382358233 | https://doi.org/10.15761/gos.1000240
+15. Sebastian Casillas (2019). Effectiveness of Hyperbaric Oxygenation Versus Normobaric Oxygenation Therapy in Carbon Monoxide Poisoning: A Systematic Review. Cureus. PMID:31788375 | PMCID:PMC6855999 | DOI:10.7759/cureus.5916 | OpenAlex:W2980481773 | https://doi.org/10.7759/cureus.5916
+16. Piotr Hydzik (2023). The Critical Assessment of Oxidative Stress Parameters as Potential Biomarkers of Carbon Monoxide Poisoning. International Journal of Molecular Sciences. PMID:37445969 | PMCID:PMC10341785 | DOI:10.3390/ijms241310784 | OpenAlex:W4382726150 | https://doi.org/10.3390/ijms241310784
+17. Sangun Nah (2021). Effects of smoking on delayed neuropsychiatric sequelae in acute carbon monoxide poisoning: A prospective observational study. Medicine. PMID:34011113 | PMCID:PMC8137110 | DOI:10.1097/md.0000000000026032 | OpenAlex:W3161018257 | https://doi.org/10.1097/md.0000000000026032
+18. Noori S. Dawood Al-Waili (2006). Effects of Hyperbaric Oxygen on Inflammatory Response to Wound and Trauma: Possible Mechanism of Action. The Scientific World JOURNAL. PMID:16604253 | PMCID:PMC5917171 | DOI:10.1100/tsw.2006.78 | OpenAlex:W2072159569 | https://doi.org/10.1100/tsw.2006.78
+19. Ashish Nair (2021). Gas Geyser Syndrome: A Case Series. International Journal of Science and Research (IJSR). DOI:10.21275/sr211106093603 | OpenAlex:W4405121170 | https://doi.org/10.21275/sr211106093603
+20. Mengyue Tang (2025). Abnormalities of Hippocampal Subfields in Individuals With Acute Carbon Monoxide Poisoning. CNS Neuroscience & Therapeutics. PMID:40548357 | PMCID:PMC12183523 | DOI:10.1111/cns.70482 | OpenAlex:W4411567474 | https://doi.org/10.1111/cns.70482
+21. Matthew R. Dent (2023). Carbon Monoxide Poisoning:From Microbes to Therapeutics. Annual Review of Medicine. PMID:37582490 | PMCID:PMC11160397 | DOI:10.1146/annurev-med-052422-020045 | OpenAlex:W4385830419 | https://doi.org/10.1146/annurev-med-052422-020045
