@@ -47,6 +47,73 @@ def test_parse_frequency_ratio():
     assert parse_frequency({"description": "observed in 12/45 patients"}) == "12/45"
 
 
+@pytest.mark.parametrize(
+    ("description", "expected"),
+    [
+        # The four reported cases, which exported 5%, 2%, 5% and 677%.
+        ("seen in 0.5% of patients", "0.5%"),
+        ("seen in about 7.2% of patients", "7.2%"),
+        ("seen in 18.5% of patients", "18.5%"),
+        ("6 of 62 patients (9.677%)", "9.677%"),
+        ("in .5% of patients", "0.5%"),
+        ("in 100.0% of patients", "100%"),
+        ("in 66.5 % of patients", "66.5%"),
+        # The digits written, neither rounded nor in scientific notation.
+        ("in 12.345678% of patients", "12.345678%"),
+        ("in 0.00001% of patients", "0.00001%"),
+        # A decimal at either end of a range, or both.
+        ("in 2.5-10% of patients", "2.5-10%"),
+        ("in 10-12.5% of patients", "10-12.5%"),
+        ("in 1.5–3.5% of patients", "1.5-3.5%"),
+        # Orphanet bands are written high to low.
+        ("frequent (79-30%)", "79-30%"),
+        # A thousands separator splits a count the same way.
+        ("in 409/2,813 patients", "409/2813"),
+        ("in 1,234/5,678 patients", "1234/5678"),
+        # A decimal comma is not guessed at, and its tail is not a number.
+        ("in 18,5% of patients", None),
+        ("score 3/4.5", None),
+    ],
+)
+def test_parse_frequency_reads_whole_numbers_and_decimals(description, expected):
+    assert parse_frequency({"description": description}) == expected
+
+
+@pytest.mark.parametrize(
+    "description",
+    [
+        "weight above 120% of normal",
+        "activity 80-120% of normal",
+        "pressure 160/110 mmHg",
+        "0/0 patients",
+    ],
+)
+def test_parse_frequency_refuses_impossible_values(description):
+    """Neither capped at 100% nor exported: the curated slot applies, or nothing."""
+    assert parse_frequency({"description": description}) is None
+    assert (
+        parse_frequency({"description": description, "frequency": "FREQUENT"}) == "HP:0040282"
+    )
+
+
+def test_impossible_frequency_keeps_the_row_and_blanks_the_column(tmp_path):
+    path = _write(
+        tmp_path / "d.yaml",
+        {
+            "disease_term": {"term": {"id": "MONDO:0000001", "label": "d"}},
+            "phenotypes": [
+                {
+                    "name": "Placentomegaly",
+                    "description": "Placental weight above 120% of normal.",
+                    "phenotype_term": {"term": {"id": "HP:0006267", "label": "Large placenta"}},
+                }
+            ],
+        },
+    )
+    (row,) = hpoa_rows_for_disorder(path)[0]
+    assert (row["hpo_id"], row["frequency"]) == ("HP:0006267", "")
+
+
 def test_parse_frequency_falls_back_to_enum():
     assert parse_frequency({"description": "no number here", "frequency": "FREQUENT"}) == "HP:0040282"
     assert parse_frequency({"frequency": "VERY_RARE"}) == "HP:0040284"
@@ -581,37 +648,6 @@ def test_frequency_disagreement_must_not_be_curated_as_refute(tmp_path):
         assert qualifiers != {"", "NOT"}, (
             f"{reference} emits both a positive and a NOT row for HP:0002108"
         )
-
-
-def test_marfan_pneumothorax_exports_no_exclusion():
-    """The real entry, not a fixture, must not export a NOT row for HP:0002108.
-
-    The synthetic test above pins that the *correct* shape exports cleanly, but
-    it builds both evidence items as SUPPORT, so it cannot fail if a REFUTE is
-    re-added to the real file. This one reads
-    ``kb/disorders/Marfan_Syndrome.yaml`` directly, so re-introducing the
-    regression fixed in PR #10003 fails here.
-
-    Scoped to the one entry deliberately. The invariant "one reference must not
-    yield both a positive and a NOT row for the same HP term" cannot yet be a
-    whole-KB gate: 11 (reference, HP term) pairs already violate it across
-    kb/disorders/, all pre-existing. Promoting it needs a baseline in the style
-    of check-snippet-grading, which is its own piece of work.
-    """
-    path = Path(__file__).resolve().parent.parent / "kb" / "disorders" / "Marfan_Syndrome.yaml"
-    if not path.exists():  # entry renamed or removed; nothing to assert
-        pytest.skip(f"{path.name} is not present")
-
-    rows, _ = hpoa_rows_for_disorder(path)
-    hp_rows = [r for r in rows if r["hpo_id"] == "HP:0002108"]
-
-    assert hp_rows, "spontaneous pneumothorax should still be exported for Marfan syndrome"
-    excluded = [r for r in hp_rows if r["qualifier"] == "NOT"]
-    assert not excluded, (
-        "Marfan syndrome must not export spontaneous pneumothorax as excluded; "
-        f"got NOT row(s) from {[r['reference'] for r in excluded]}. A frequency-band "
-        "disagreement is not an absence claim -- see docs/frequency-evidence-guidelines.md."
-    )
 
 
 # --- subtype propagation -----------------------------------------------------

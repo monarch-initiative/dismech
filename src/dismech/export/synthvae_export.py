@@ -74,8 +74,8 @@ HP_FREQ_TO_PROB: dict[str, float] = {
     "HP:0040285": 0.0,    # Excluded (0%)
 }
 
-_PCT_RANGE = re.compile(r"^(\d+)\s*[-–]\s*(\d+)\s*%$")
-_PCT_SINGLE = re.compile(r"^(\d+)\s*%$")
+_PCT_RANGE = re.compile(r"^(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*%$")
+_PCT_SINGLE = re.compile(r"^(\d+(?:\.\d+)?)\s*%$")
 _RATIO = re.compile(r"^(\d+)\s*/\s*(\d+)$")
 
 # Causal predicates along which disease progression flows (used to walk a
@@ -92,20 +92,21 @@ def frequency_to_probability(phenotype: dict[str, Any]) -> tuple[float | None, s
     Probability is ``None`` when the frequency is genuinely unspecified, leaving
     the choice of a default to the sampler.
     """
-    freq = parse_frequency(phenotype)  # "X%" | "X-Y%" | "X/N" | "HP:00402xx" | None
+    # "X%" | "X-Y%" | "X/N" | "HP:00402xx" | None; never above 100%.
+    freq = parse_frequency(phenotype)
     if freq is None:
         return None, "unknown"
     if freq in HP_FREQ_TO_PROB:
         return HP_FREQ_TO_PROB[freq], "band"
     m = _PCT_RANGE.match(freq)
     if m:
-        return (int(m.group(1)) + int(m.group(2))) / 200.0, "literal"
+        return (float(m.group(1)) + float(m.group(2))) / 200.0, "literal"
     m = _PCT_SINGLE.match(freq)
     if m:
-        return min(int(m.group(1)) / 100.0, 1.0), "literal"
+        return float(m.group(1)) / 100.0, "literal"
     m = _RATIO.match(freq)
     if m and int(m.group(2)):
-        return min(int(m.group(1)) / int(m.group(2)), 1.0), "literal"
+        return int(m.group(1)) / int(m.group(2)), "literal"
     return None, "unknown"
 
 
