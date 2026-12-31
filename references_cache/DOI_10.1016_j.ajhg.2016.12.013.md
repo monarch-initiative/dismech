@@ -1,0 +1,245 @@
+---
+reference_id: DOI:10.1016/j.ajhg.2016.12.013
+extractor_version: 1
+absent_content_version: 1
+title: "A Recurrent De Novo Variant in NACC1 Causes a Syndrome Characterized by Infantile Epilepsy, Cataracts, and Profound Developmental Delay"
+authors:
+- Kelly Schoch
+- Linyan Meng
+- Szabolcs Szelinger
+- David R. Bearden
+- Asbjorg Stray-Pedersen
+- Oyvind L. Busk
+- Nicholas Stong
+- Eriskay Liston
+- Ronald D. Cohn
+- Fernando Scaglia
+- Jill A. Rosenfeld
+- Jennifer Tarpinian
+- Cara M. Skraban
+- Matthew A. Deardorff
+- Jeremy N. Friedman
+- Zeynep Coban Akdemir
+- Nicole Walley
+- Mohamad A. Mikati
+- Peter G. Kranz
+- Joan Jasien
+- Allyn McConkie-Rosell
+- Marie McDonald
+- Stephanie Burns Wechsler
+- Michael Freemark
+- Sujay Kansagra
+- Sharon Freedman
+- Deeksha Bali
+- Francisca Millan
+- Sherri Bale
+- Stanley F. Nelson
+- Hane Lee
+- Naghmeh Dorrani
+- David B. Goldstein
+- Rui Xiao
+- Yaping Yang
+- Jennifer E. Posey
+- Julian A. Martinez-Agosto
+- James R. Lupski
+- Michael F. Wangler
+- Vandana Shashi
+- Stanley F. Nelson
+- Wayne W. Grody
+- Hane Lee
+- Samuel P. Strom
+- Eric Vilain
+- Joshua Deignan
+- Fabiola Quintero-Rivera
+- Sibel Kantarci
+- Naghmeh Dorrani
+- Sureni Mullegama
+- Sung-Hae Kang
+- Szabolcs Szelinger
+- Mercedes E. Alejandro
+- Carlos A. Bacino
+- Ashok Balasubramanyam
+- Lindsay C. Burrage
+- Gary D. Clark
+- William J. Craigen
+- Shweta U. Dhar
+- Lisa T. Emrick
+- Brett H. Graham
+- Neil A. Hanchard
+- Mahim Jain
+- Seema R. Lalani
+- Brendan H. Lee
+- Richard A. Lewis
+- Azamian S. Mashid
+- Paolo M. Moretti
+- Sarah K. Nicholas
+- Jordan S. Orange
+- Jennifer E. Posey
+- Lorraine Potocki
+- Jill A. Rosenfeld
+- Daryl A. Scott
+- Alyssa A. Tran
+- Hugo J. Bellen
+- Michael F. Wangler
+- Shinya Yamamoto
+- Christine M. Eng
+- Donna M. Muzny
+- Patricia A. Ward
+- Yaping Yang
+- Andrea L. Gropman
+- David B. Goldstein
+- Nicholas Stong
+- Yong-hui Jiang
+- Allyn McConkie-Rosell
+- Loren D.M. Pena
+- Kelly Schoch
+- Vandana Shashi
+- Rebecca C. Spillmann
+- Jennifer A. Sullivan
+- Nicole M. Walley
+- Alan H. Beggs
+- Lauren C. Briere
+- Cynthia M. Cooper
+- Laurel A. Donnell-Fink
+- Elizabeth L. Krieg
+- Joel B. Krier
+- Sharyn A. Lincoln
+- Joseph Loscalzo
+- Richard L. Maas
+- Calum A. MacRae
+- J. Carl Pallais
+- Lance H. Rodan
+- Edwin K. Silverman
+- Joan M. Stoler
+- David A. Sweetser
+- Chris A. Walsh
+- Cecilia Esteves
+- Ingrid A. Holm
+- Isaac S. Kohane
+- Paul Mazur
+- Alexa T. McCray
+- Matthew Might
+- Rachel B. Ramoni
+- Kimberly Splinter
+- David P. Bick
+- Camille L. Birch
+- Braden E. Boone
+- Donna M. Brown
+- Dan C. Dorset
+- Lori H. Handley
+- Howard J. Jacob
+- Angela L. Jones
+- Jozef Lazar
+- Shawn E. Levy
+- J. Scott Newberry
+- Molly C. Schroeder
+- Kimberly A. Strong
+- Elizabeth A. Worthey
+- Jyoti G. Dayal
+- David J. Eckstein
+- Sarah E. Gould
+- Ellen M. Howerton
+- Donna M. Krasnewich
+- Carson R. Loomis
+- Laura A. Mamounas
+- Teri A. Manolio
+- John J. Mulvihill
+- Anastasia L. Wise
+- Ariane G. Soldatos
+- Matthew Brush
+- Jean-Philippe F. Gourdine
+- Melissa Haendel
+- David M. Koeller
+- Jennifer E. Kyle
+- Thomas O. Metz
+- Katrina M. Waters
+- Bobbie-Jo M. Webb-Robertson
+- Euan A. Ashley
+- Jonathan A. Bernstein
+- Annika M. Dries
+- Paul G. Fisher
+- Jennefer N. Kohler
+- Daryl M. Waggott
+- Matt T. Wheeler
+- Patricia A. Zornio
+- Patrick Allard
+- Hayk Barseghyan
+- Esteban C. Dell’Angelica
+- Katrina M. Dipple
+- Naghmeh Dorrani
+- Matthew R. Herzog
+- Hane Lee
+- Stan F. Nelson
+- Christina G.S. Palmer
+- Jeanette C. Papp
+- Janet S. Sinsheimer
+- Eric Vilain
+- Christopher J. Adams
+- Elizabeth A. Burke
+- Katherine R. Chao
+- Mariska Davids
+- David D. Draper
+- Tyra Estwick
+- Trevor S. Frisby
+- Kate Frost
+- Valerie Gartner
+- Rena A. Godfrey
+- Mitchell Goheen
+- Gretchen A. Golas
+- Mary “Gracie” G. Gordon
+- Catherine A. Groden
+- Mary E. Hackbarth
+- Isabel Hardee
+- Jean M. Johnston
+- Alanna E. Koehler
+- Lea Latham
+- Yvonne L. Latour
+- C. Christopher Lau
+- Denise J. Levy
+- Adam P. Liebendorder
+- Ellen F. Macnamara
+- Valerie V. Maduro
+- Thomas C. Markello
+- Alexandra J. McCarty
+- Jennifer L. Murphy
+- Michele E. Nehrebecky
+- Donna Novacic
+- Barbara N. Pusey
+- Sarah Sadozai
+- Katherine E. Schaffer
+- Prashant Sharma
+- Sara P. Thomas
+- Nathanial J. Tolman
+- Camilo Toro
+- Zaheer M. Valivullah
+- Colleen E. Wahl
+- Mike Warburton
+- Alec A. Weech
+- Guoyun Yu
+- David R. Adams
+- William A. Gahl
+- May Christine V. Malicdan
+- Cynthia J. Tifft
+- Lynne A. Wolfe
+- Paul R. Lee
+- John H. Postlethwait
+- Monte Westerfield
+- Anna Bican
+- Rizwan Hamid
+- John H. Newman
+- John A. Phillips
+- Amy K. Robertson
+- Joy D. Cogan
+journal: The American Journal of Human Genetics
+year: '2017'
+doi: 10.1016/j.ajhg.2016.12.013
+content_type: unavailable
+is_preprint: false
+---
+
+# A Recurrent De Novo Variant in NACC1 Causes a Syndrome Characterized by Infantile Epilepsy, Cataracts, and Profound Developmental Delay
+**Authors:** Kelly Schoch, Linyan Meng, Szabolcs Szelinger, David R. Bearden, Asbjorg Stray-Pedersen, Oyvind L. Busk, Nicholas Stong, Eriskay Liston, Ronald D. Cohn, Fernando Scaglia, Jill A. Rosenfeld, Jennifer Tarpinian, Cara M. Skraban, Matthew A. Deardorff, Jeremy N. Friedman, Zeynep Coban Akdemir, Nicole Walley, Mohamad A. Mikati, Peter G. Kranz, Joan Jasien, Allyn McConkie-Rosell, Marie McDonald, Stephanie Burns Wechsler, Michael Freemark, Sujay Kansagra, Sharon Freedman, Deeksha Bali, Francisca Millan, Sherri Bale, Stanley F. Nelson, Hane Lee, Naghmeh Dorrani, David B. Goldstein, Rui Xiao, Yaping Yang, Jennifer E. Posey, Julian A. Martinez-Agosto, James R. Lupski, Michael F. Wangler, Vandana Shashi, Stanley F. Nelson, Wayne W. Grody, Hane Lee, Samuel P. Strom, Eric Vilain, Joshua Deignan, Fabiola Quintero-Rivera, Sibel Kantarci, Naghmeh Dorrani, Sureni Mullegama, Sung-Hae Kang, Szabolcs Szelinger, Mercedes E. Alejandro, Carlos A. Bacino, Ashok Balasubramanyam, Lindsay C. Burrage, Gary D. Clark, William J. Craigen, Shweta U. Dhar, Lisa T. Emrick, Brett H. Graham, Neil A. Hanchard, Mahim Jain, Seema R. Lalani, Brendan H. Lee, Richard A. Lewis, Azamian S. Mashid, Paolo M. Moretti, Sarah K. Nicholas, Jordan S. Orange, Jennifer E. Posey, Lorraine Potocki, Jill A. Rosenfeld, Daryl A. Scott, Alyssa A. Tran, Hugo J. Bellen, Michael F. Wangler, Shinya Yamamoto, Christine M. Eng, Donna M. Muzny, Patricia A. Ward, Yaping Yang, Andrea L. Gropman, David B. Goldstein, Nicholas Stong, Yong-hui Jiang, Allyn McConkie-Rosell, Loren D.M. Pena, Kelly Schoch, Vandana Shashi, Rebecca C. Spillmann, Jennifer A. Sullivan, Nicole M. Walley, Alan H. Beggs, Lauren C. Briere, Cynthia M. Cooper, Laurel A. Donnell-Fink, Elizabeth L. Krieg, Joel B. Krier, Sharyn A. Lincoln, Joseph Loscalzo, Richard L. Maas, Calum A. MacRae, J. Carl Pallais, Lance H. Rodan, Edwin K. Silverman, Joan M. Stoler, David A. Sweetser, Chris A. Walsh, Cecilia Esteves, Ingrid A. Holm, Isaac S. Kohane, Paul Mazur, Alexa T. McCray, Matthew Might, Rachel B. Ramoni, Kimberly Splinter, David P. Bick, Camille L. Birch, Braden E. Boone, Donna M. Brown, Dan C. Dorset, Lori H. Handley, Howard J. Jacob, Angela L. Jones, Jozef Lazar, Shawn E. Levy, J. Scott Newberry, Molly C. Schroeder, Kimberly A. Strong, Elizabeth A. Worthey, Jyoti G. Dayal, David J. Eckstein, Sarah E. Gould, Ellen M. Howerton, Donna M. Krasnewich, Carson R. Loomis, Laura A. Mamounas, Teri A. Manolio, John J. Mulvihill, Anastasia L. Wise, Ariane G. Soldatos, Matthew Brush, Jean-Philippe F. Gourdine, Melissa Haendel, David M. Koeller, Jennifer E. Kyle, Thomas O. Metz, Katrina M. Waters, Bobbie-Jo M. Webb-Robertson, Euan A. Ashley, Jonathan A. Bernstein, Annika M. Dries, Paul G. Fisher, Jennefer N. Kohler, Daryl M. Waggott, Matt T. Wheeler, Patricia A. Zornio, Patrick Allard, Hayk Barseghyan, Esteban C. Dell’Angelica, Katrina M. Dipple, Naghmeh Dorrani, Matthew R. Herzog, Hane Lee, Stan F. Nelson, Christina G.S. Palmer, Jeanette C. Papp, Janet S. Sinsheimer, Eric Vilain, Christopher J. Adams, Elizabeth A. Burke, Katherine R. Chao, Mariska Davids, David D. Draper, Tyra Estwick, Trevor S. Frisby, Kate Frost, Valerie Gartner, Rena A. Godfrey, Mitchell Goheen, Gretchen A. Golas, Mary “Gracie” G. Gordon, Catherine A. Groden, Mary E. Hackbarth, Isabel Hardee, Jean M. Johnston, Alanna E. Koehler, Lea Latham, Yvonne L. Latour, C. Christopher Lau, Denise J. Levy, Adam P. Liebendorder, Ellen F. Macnamara, Valerie V. Maduro, Thomas C. Markello, Alexandra J. McCarty, Jennifer L. Murphy, Michele E. Nehrebecky, Donna Novacic, Barbara N. Pusey, Sarah Sadozai, Katherine E. Schaffer, Prashant Sharma, Sara P. Thomas, Nathanial J. Tolman, Camilo Toro, Zaheer M. Valivullah, Colleen E. Wahl, Mike Warburton, Alec A. Weech, Guoyun Yu, David R. Adams, William A. Gahl, May Christine V. Malicdan, Cynthia J. Tifft, Lynne A. Wolfe, Paul R. Lee, John H. Postlethwait, Monte Westerfield, Anna Bican, Rizwan Hamid, John H. Newman, John A. Phillips, Amy K. Robertson, Joy D. Cogan
+**Journal:** The American Journal of Human Genetics (2017)
+**DOI:** [10.1016/j.ajhg.2016.12.013](https://doi.org/10.1016/j.ajhg.2016.12.013)
+
+## Content
