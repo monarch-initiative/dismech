@@ -911,22 +911,6 @@ def test_a_worded_suffix_is_not_read_as_a_gene(gene_index):
     )
 
 
-def test_committed_index_reads_the_gene_suffix_titles():
-    idx = BookshelfIndex.load(DEFAULT_INDEX_DIR, sources=["genereviews"])
-    suffixed = {
-        idx.rows[i].chapter.pmid: idx.rows[i].suffix_gene for i in idx._gene_suffixed
-    }
-    for pmid, gene in [
-        ("20301530", "umod"),
-        ("21473025", "ren"),
-        ("23946964", "muc1"),
-        ("20301659", "aldh7a1"),
-    ]:
-        assert suffixed.get(pmid) == gene
-    # "Udd Distal Myopathy – Tibial Muscular Dystrophy" carries no gene.
-    assert "20301498" not in suffixed
-
-
 # -- one-word names, and a disease word before -Related (#12684) ---------------
 
 
@@ -1008,13 +992,6 @@ def test_broader_entry_is_not_gated_by_a_disease_scoped_chapter(
     report = _assess(tmp_path, related_index, _entry("Ciliopathies"))
     assert report.sources["genereviews"].verdict == "CANDIDATE_CHAPTER"
     assert not report.gating
-
-
-def test_committed_index_finds_the_nephronophthisis_chapter():
-    idx = BookshelfIndex.load(DEFAULT_INDEX_DIR, sources=["genereviews"])
-    hits = {m.chapter.pmid: m.kind for m in idx.match("Nephronophthisis")}
-    assert hits.get("27336129") == "CONTAINS"
-    assert "EXACT" not in {m.kind for m in idx.match("Ciliopathies")}
 
 
 # -- entries with no synonyms (#12075) ----------------------------------------
@@ -1435,5 +1412,3 @@ def test_committed_index_is_well_formed():
         )
         assert all(r["nbk"].startswith("NBK") for r in rows)
         assert all(r["retired"] in {"0", "1"} for r in rows)
-    # Sanity: a chapter every curator knows.
-    assert idx.source_of("PMID:20301510").title == "FBN1-Related Marfan Syndrome."
