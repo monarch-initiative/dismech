@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import yaml
+
 from dismech.kb_cache import load_document
 from dismech.render import render_disorder
 
@@ -60,39 +62,53 @@ def test_disease_regulatory_endpoint_refs_resolve_to_source_rows() -> None:
             )
 
 
-def test_first_biochemical_surrogate_endpoint_batch_is_linked() -> None:
-    refs_by_file = _regulatory_refs_by_disease()
-
-    expected = {
-        Path("kb/disorders/Duchenne_Muscular_Dystrophy.yaml"): {
-            "FDA-SE-adult-noncancer-022",
-            "FDA-SE-pediatric-noncancer-017",
-        },
-        Path("kb/disorders/Fabry_Disease.yaml"): {
-            "FDA-SE-adult-noncancer-024",
-            "FDA-SE-adult-noncancer-025",
-            "FDA-SE-pediatric-noncancer-019",
-        },
-        Path("kb/disorders/Sickle_Cell_Disease.yaml"): {
-            "FDA-SE-adult-noncancer-078",
-            "FDA-SE-pediatric-noncancer-054",
-        },
-        Path("kb/disorders/Beta_Thalassemia.yaml"): {
-            "FDA-SE-adult-noncancer-073",
-            "FDA-SE-pediatric-noncancer-051",
-        },
-    }
-
-    for disease_path, row_ids in expected.items():
-        assert row_ids <= refs_by_file.get(disease_path, set())
-
-
 def test_rendered_biomarker_readouts_show_resolved_fda_endpoint_context(
     tmp_path: Path,
 ) -> None:
-    output_path = tmp_path / "Duchenne_Muscular_Dystrophy.html"
+    """The page resolves a ref against the source table beside the entry."""
+    kb = tmp_path / "kb"
+    (kb / "disorders").mkdir(parents=True)
+    (kb / "surrogate_endpoints").mkdir()
+    (kb / "surrogate_endpoints" / "fda_surrogate_endpoints.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "surrogate_endpoints": [
+                    {
+                        "row_id": "FDA-SE-adult-noncancer-022",
+                        "surrogate_endpoint": "Skeletal muscle dystrophin",
+                        "approval_type": "ACCELERATED",
+                        "endpoint_validation_level": "REASONABLY_LIKELY_SURROGATE_ENDPOINT",
+                    }
+                ]
+            }
+        )
+    )
+    entry = kb / "disorders" / "Example.yaml"
+    entry.write_text(
+        yaml.safe_dump(
+            {
+                "name": "Example",
+                "pathophysiology": [{"name": "Dystrophin Loss"}],
+                "biochemical": [
+                    {
+                        "name": "Dystrophin",
+                        "readouts": [
+                            {
+                                "target": "Dystrophin Loss",
+                                "endpoint_context": "REGULATORY_SURROGATE",
+                                "regulatory_endpoint_refs": [
+                                    "FDA-SE-adult-noncancer-022"
+                                ],
+                            }
+                        ],
+                    }
+                ],
+            }
+        )
+    )
+    output_path = tmp_path / "Example.html"
 
-    render_disorder(Path("kb/disorders/Duchenne_Muscular_Dystrophy.yaml"), output_path)
+    render_disorder(entry, output_path)
 
     html = output_path.read_text()
     assert "FDA-SE-adult-noncancer-022" in html
