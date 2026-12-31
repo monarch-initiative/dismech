@@ -14,7 +14,6 @@ These tests pin the classification, because the three classes have different
 causes and must not collapse into each other.
 """
 
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -107,80 +106,87 @@ def test_experiment_readout_targets_are_not_checked_here():
     assert "perturbations" not in slots
 
 
-def test_stale_baseline_rows_are_reported_without_failing(
-    tmp_path, monkeypatch, capsys
-):
-    """A fixed target's row must not silently inflate the grandfathered count.
-
-    The baseline's value is that its size measures remaining debt. A row left
-    behind after its target was repaired makes the backlog look larger than it
-    is, and before this nothing would ever have said so.
-    """
+@pytest.fixture
+def checkout(tmp_path, monkeypatch):
+    """A one-entry checkout with one grandfathered finding in its baseline."""
     import check_causal_targets as mod
 
-    committed = mod.BASELINE_PATH.read_text(encoding="utf-8")
-    real = len(
-        [
-            line
-            for line in committed.splitlines()
-            if line.strip() and not line.startswith("#")
-        ]
+    entry = tmp_path / "kb" / "disorders" / "Legacy.yaml"
+    entry.parent.mkdir(parents=True)
+    entry.write_text(
+        "name: Legacy\n"
+        "pathophysiology:\n"
+        "- name: Node A\n"
+        "  downstream:\n"
+        "  - target: Renamed Away\n"
+        "- name: Node B\n",
+        encoding="utf-8",
     )
+    baseline = tmp_path / "baseline.txt"
+    monkeypatch.setattr(mod, "ROOT", tmp_path)
+    monkeypatch.setattr(mod, "BASELINE_PATH", baseline)
+    findings, usage_errors = mod.collect([])
+    assert len(findings) == 1 and not usage_errors
+    mod.write_baseline(findings)
+    return mod, entry, baseline
 
-    ghost = "kb/disorders/Nonexistent.yaml\tpathophysiology.downstream\tGhost\tTarget"
-    padded = tmp_path / "baseline.txt"
-    padded.write_text(committed + ghost + "\n")
-    monkeypatch.setattr(mod, "BASELINE_PATH", padded)
+
+def test_a_grandfathered_finding_passes_and_a_new_one_fails(
+    checkout, monkeypatch, capsys
+):
+    mod, _entry_path, baseline = checkout
+    monkeypatch.setattr(sys, "argv", ["check_causal_targets.py"])
+    assert mod.main() == 0
+    assert "OK: no new broken pathograph targets" in capsys.readouterr().out
+
+    baseline.write_text("# emptied\n", encoding="utf-8")
+    assert mod.main() == 1
+
+
+def test_stale_baseline_rows_are_reported_without_failing(
+    checkout, monkeypatch, capsys
+):
+    """A fixed row must not silently inflate the grandfathered count.
+
+    The baseline's value is that its size measures remaining debt. A row left
+    behind after its finding was repaired makes the backlog look larger than it
+    is, and before this nothing would ever have said so.
+    """
+    mod, _entry_path, baseline = checkout
+    with baseline.open("a", encoding="utf-8") as handle:
+        handle.write("kb/disorders/Nonexistent.yaml\tpathophysiology.downstream\tGhost\tTarget\n")
     monkeypatch.setattr(sys, "argv", ["check_causal_targets.py"])
 
     exit_code = mod.main()
     out = capsys.readouterr().out
 
     assert exit_code == 0, (
-        "a stale row is not a failure — the tree is better, not worse"
+        "a stale row is not a failure -- the tree is better, not worse"
     )
-    # The ghost row must be reported, but it need not be the only stale row:
-    # a PR that legitimately repairs a baselined target makes its row stale
-    # too, and in a merge queue that is somebody else's PR in the same batch.
-    # Asserting an exact count of 1 made this test fail for every PR in such a
-    # batch, so assert the invariant instead — the stale row is named, and it
-    # is excluded from the grandfathered count rather than inflating it.
-    reported = re.search(r"note: (\d+) baseline row\(s\) no longer match", out)
-    assert reported, "the stale row was not reported at all"
-    stale_count = int(reported.group(1))
-    assert stale_count >= 1
+    assert "note: 1 baseline row(s) no longer match" in out
     assert "Ghost" in out
-    # The padded baseline holds `real + 1` rows, so the honest remaining count
-    # is that minus every row the scan found stale, ghost included.
-    assert f"({real + 1 - stale_count} dangling target(s) grandfathered)" in out
+    assert "(1 dangling target(s) grandfathered)" in out
 
 
-def test_single_file_invocation_reports_no_stale_rows(tmp_path, monkeypatch, capsys):
+def test_single_file_invocation_reports_no_stale_rows(checkout, monkeypatch, capsys):
     """Stale detection is only meaningful over the whole tree.
 
     `live` covers only the files scanned, so under explicit paths every baseline
     row outside that subset looks fixed. Before this was gated, a single-file run
-    reported all 126 rows as stale and then printed "0 grandfathered" — reading
-    as an empty backlog, which is the opposite of what the count is for.
+    reported every row as stale and then printed "0 grandfathered" — reading as
+    an empty backlog, which is the opposite of what the count is for.
     """
-    import check_causal_targets as mod
+    mod, entry, _baseline = checkout
+    clean = entry.with_name("Clean.yaml")
+    clean.write_text("name: Clean\n", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["check_causal_targets.py", str(clean)])
 
-    monkeypatch.setattr(
-        sys, "argv", ["check_causal_targets.py", "kb/disorders/Asthma.yaml"]
-    )
     exit_code = mod.main()
     out = capsys.readouterr().out
 
     assert exit_code == 0
     assert "no longer match" not in out, "per-file mode cannot judge staleness"
-    real = len(
-        [
-            line
-            for line in mod.BASELINE_PATH.read_text(encoding="utf-8").splitlines()
-            if line.strip() and not line.startswith("#")
-        ]
-    )
-    assert f"({real} dangling target(s) grandfathered)" in out
+    assert "(1 dangling target(s) grandfathered)" in out
 
 
 def test_update_baseline_refuses_to_be_scoped_to_paths():
@@ -247,10 +253,14 @@ def test_nonexistent_path_is_a_usage_error_not_a_pass(tmp_path, monkeypatch, cap
     assert "OK:" not in captured.out, "nothing was checked, so nothing is OK"
 
 
-def test_nonexistent_path_fails_even_beside_a_readable_one(monkeypatch, capsys):
+def test_nonexistent_path_fails_even_beside_a_readable_one(
+    tmp_path, monkeypatch, capsys
+):
     """One good argument must not mask one bad one."""
+    readable = tmp_path / "Readable.yaml"
+    readable.write_text("name: Readable\n", encoding="utf-8")
     exit_code = _run_main(
-        monkeypatch, "kb/disorders/Asthma.yaml", "kb/disorders/NotAnEntry.yaml"
+        monkeypatch, str(readable), str(tmp_path / "NotAnEntry.yaml")
     )
     captured = capsys.readouterr()
 
