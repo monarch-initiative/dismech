@@ -14,6 +14,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
+from open_prs import build_query
 
 _SPEC = importlib.util.spec_from_file_location(
     "auto_merge_ready_prs",
@@ -28,7 +29,7 @@ NOW = datetime(2026, 8, 5, 12, 0, 0, tzinfo=UTC)
 
 def is_list_call(args):
     """Whether a gh call is the bulk listing of open PRs."""
-    return f"query={auto_merge.OPEN_PRS_QUERY}" in args
+    return f"query={build_query(auto_merge.LIST_FIELDS)}" in args
 
 
 def list_payload(*pages):
@@ -274,45 +275,6 @@ def test_non_negative_int_rejects_negatives(value):
     loudly rather than widen the merge criteria."""
     with pytest.raises(argparse.ArgumentTypeError, match="zero or positive"):
         auto_merge.non_negative_int(value)
-
-
-def test_listing_reads_every_page_in_small_requests(monkeypatch):
-    calls = []
-
-    def fake_gh(args):
-        calls.append(args)
-        return list_payload(
-            [make_pr(number=2, assignees=[{"login": "cmungall"}])],
-            [make_pr(number=1, labels=[{"name": "infra"}])],
-        )
-
-    monkeypatch.setattr(auto_merge, "_gh", fake_gh)
-    prs = auto_merge.list_open_prs("o/r", "main")
-
-    assert [pr["number"] for pr in prs] == [2, 1]
-    # The shape `evaluate` reads, as `gh pr view --json` returns it.
-    assert prs[0]["assignees"] == [{"login": "cmungall"}]
-    assert prs[1]["labels"] == [{"name": "infra"}]
-    (call,) = calls
-    assert "--paginate" in call
-    assert "owner=o" in call and "name=r" in call and "base=main" in call
-    # `gh pr list` asks for 100 per request, which GitHub ended early (#23909).
-    assert f"pageSize={auto_merge.LIST_PAGE_SIZE}" in call
-    assert auto_merge.LIST_PAGE_SIZE <= 25
-
-
-def test_gh_failure_prints_stderr_and_raises(monkeypatch, capsys):
-    monkeypatch.setattr(
-        auto_merge.subprocess,
-        "run",
-        lambda args, **_: subprocess.CompletedProcess(
-            args, 1, stdout="", stderr="HTTP 502: Bad Gateway"
-        ),
-    )
-    with pytest.raises(subprocess.CalledProcessError) as raised:
-        auto_merge._gh(["pr", "view", "1"])
-    assert raised.value.stderr == "HTTP 502: Bad Gateway"
-    assert "HTTP 502: Bad Gateway" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("value", ["", "three", "3.5", "1e3"])
@@ -850,7 +812,7 @@ def _run_draft_controller(
     views = iter([initial, final])
     calls = []
 
-    monkeypatch.setattr(auto_merge, "list_open_prs", lambda *_: [initial])
+    monkeypatch.setattr(auto_merge, "list_open_prs", lambda *_, **__: [initial])
     monkeypatch.setattr(auto_merge, "view_pr", lambda *_, **__: next(views))
 
     def mark_ready(*_):
@@ -940,7 +902,7 @@ def test_main_list_call_does_not_request_merge_state_status(monkeypatch, tmp_pat
     the list stage never reads it."""
     _, calls = _run_main(monkeypatch, tmp_path, view=make_pr(number=42))
     assert any(is_list_call(c) for c in calls)
-    assert "mergeStateStatus" not in auto_merge.OPEN_PRS_QUERY
+    assert "mergeStateStatus" not in auto_merge.LIST_FIELDS
     assert "mergeStateStatus" in auto_merge.VIEW_FIELDS
 
 
@@ -2294,4 +2256,4 @@ def test_direct_mode_does_not_read_changed_files(monkeypatch, tmp_path):
 def test_safety_flagged_pr_is_held(final):
     pr = make_pr(labels=[{"name": "safety-flagged"}])
     assert not decide(pr, final=final).eligible
-    assert "labels(" in auto_merge.OPEN_PRS_QUERY
+    assert "labels" in auto_merge.LIST_FIELDS.split(",")
