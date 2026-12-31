@@ -504,6 +504,69 @@ lowering it, and `null` there silently disables the gate. The sibling
 *A resolving target is not a connected phenotype* carries the current figure and
 how to read a failure; this page deliberately does not restate it.
 
+### The mechanism side: `just list-unexplaining-mechanisms`
+
+Both recipes above read the graph from the phenotype end: which phenotypes are
+unexplained. The mirror question is which *mechanism* nodes explain nothing, and
+it is not the same set — an entry can have every phenotype connected and still
+carry a chain that reaches none of them.
+
+```bash
+just list-unexplaining-mechanisms                        # census + worklists
+just list-unexplaining-mechanisms --format list          # one line per finding
+just list-unexplaining-mechanisms --format tsv           # one row per entry
+just list-unexplaining-mechanisms --finding HUB          # select one finding
+just list-unexplaining-mechanisms --limit 0              # every row, not the top 25
+just list-unexplaining-mechanisms kb/disorders/Asthma.yaml
+```
+
+| Finding | Meaning |
+|---|---|
+| `DEAD_END` | a pathophysiology node with no causal path to any phenotype |
+| `ROOT_ATTACHED` | a phenotype edge leaving a node with no causal predecessor, i.e. the lesion itself |
+| `HUB` | one node carrying at least `--hub-share` (default 50%) of the entry's phenotype edges, given at least 10 of them |
+
+`ROOT_ATTACHED` is the finding the connectivity metric cannot see: a phenotype
+wired straight to the lesion counts as *connected*, so an entry can score 100%
+on `compliance-connectivity` while asserting only that patients with the
+mutation have the feature. `Baraitser-Winter_Cerebrofrontofacial_Syndrome`,
+`ATRX_Syndrome` and `Cri-du-Chat_Syndrome` all score 100% that way.
+
+Two limits are worth knowing. An entry whose mechanism layer reaches no
+phenotype **at all** is marked `[no mechanism->phenotype edge at all]` in the
+dead-end table and counted separately in the summary, because every node being
+a dead end is a different problem from a few stranded ones — and that case is
+largely what `list-disconnected-phenotypes` already reports from the other
+side. And a mechanism node that shares a `name` with a phenotype row is not in
+this report at all: `dismech.graph` keys nodes on `name` and keeps the last
+row, so the node becomes a phenotype and is neither counted nor assessed. Find
+those with `just list-name-collisions` (the `CROSS_SECTION` class).
+
+Report-only, like its siblings, and for the same reason: adding an intermediate
+node to clear a dead end is a mechanistic claim that needs its own citation.
+
+
+## Phenotype rows with no evidence: `just list-unevidenced-phenotypes`
+
+A phenotype row can carry a `frequency` band, a claim in its `description` and
+an HP term with no `evidence` at all. Evidence is `recommended`, so validation
+passes and the snippet checks have nothing to check (issue #22288).
+
+```bash
+just list-unevidenced-phenotypes                    # entries ranked by rows
+just list-unevidenced-phenotypes --with-frequency   # banded rows only
+just list-unevidenced-phenotypes --format list      # one line per row
+just list-unevidenced-phenotypes --format tsv
+```
+
+Read the banded rows first: `frequency` is queryable, so an unsourced band is
+consumed as data. A row is listed when its own `evidence` list is empty or
+absent. It is marked when a `phenotype_contexts` item carries evidence or when
+it has `review_notes`, so read those before searching for a source.
+
+The report exits 0 and there is no gate. Do not attach whichever reference
+mentions the phenotype; a citation about drug toxicity does not support a claim
+about the disease's own anaemia.
 
 ## Granularity ladder: `just check-granularity`
 
