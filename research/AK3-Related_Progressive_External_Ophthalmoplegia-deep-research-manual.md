@@ -38,7 +38,9 @@ came out of the 60-day journal sweep of 2026-12-31 in tier (a).
 ## What the cohort paper supports
 
 - Seven affected individuals from five unrelated families, identified by exome
-  sequencing after muscle showed multiple mitochondrial DNA deletions.
+  sequencing, in individuals with progressive external ophthalmoplegia and
+mitochondrial myopathy who all showed multiple mitochondrial DNA deletions. The
+abstract does not say in which tissue.
 - Three Italian families share one homozygous nonsense variant; a fourth
   Italian individual is homozygous for a different frameshift variant; a
   Spanish individual is compound heterozygous for an in-frame deletion and a
@@ -70,12 +72,12 @@ cycle metabolites lowered; mitochondrial DNA levels rose, which the authors read
 as a compensatory response.
 
 The entry records this as an experimental model with its limitations stated: a
-glycolytic carcinoma line is not post-mitotic skeletal muscle, a complete
-knockout is not the partial loss the missense alleles give, and a rise in
-mitochondrial DNA copy number is not the deletion phenotype of the patients.
-Copy number and deletions are different measurements, so the two findings do not
-contradict each other, but the model offers no counterpart to the genome
-instability that defines the disease.
+glycolytic carcinoma line is not post-mitotic skeletal muscle, and a complete
+knockout is not the partial loss the missense alleles give. On the genome
+instability that defines the disease the model is silent rather than
+contradictory: deletions were never tested in it, and the word does not appear
+in the paper. What was measured is copy number, which rose, and copy number and
+deletions are different measurements.
 
 ## What the sources do not settle
 
