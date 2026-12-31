@@ -31,6 +31,13 @@ Three classes, from :func:`dismech.graph.find_name_collisions`:
     becomes a self-loop (the case issue #9896 found). Common enough that it
     needs its own decision rather than a gate.
 
+Names are matched case insensitively (issue #21687): ``Short Stature`` and
+``Short stature`` are two nodes in the graph and one concept to a reader, so
+they fall in the class their sections put them in. ``--report`` counts those
+separately and prints each row's own spelling, because the fix differs -- an
+exact match is usually two curation passes adding the same row, a
+case-differing one is usually a node and the phenotype it restates.
+
 Usage::
 
     python scripts/check_name_collisions.py                 # gate, whole KB
@@ -139,8 +146,11 @@ def _baseline_lines(baseline: dict[str, int]) -> list[str]:
 def describe(collision: NameCollision) -> str:
     parts = []
     for row in collision.rows:
+        where = f"{row.source}[subtype={row.subtype}]" if row.subtype else row.source
+        # Spell the row's own name out when the group disagrees on it, so a
+        # reader can see which capitalisation sits in which section (#21687).
         parts.append(
-            f"{row.source}[subtype={row.subtype}]" if row.subtype else row.source
+            f"{where} as {row.name!r}" if collision.case_differing else where
         )
     return ", ".join(parts)
 
@@ -202,16 +212,34 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.report:
         if args.format == "tsv":
-            print("path\tkind\tname\tlost_rows\trows")
+            print("path\tkind\tname\tcase_differing\tlost_rows\trows")
             for path, c in found:
-                print(f"{path}\t{c.kind}\t{c.name}\t{c.lost_rows}\t{describe(c)}")
+                flag = "yes" if c.case_differing else "no"
+                print(
+                    f"{path}\t{c.kind}\t{c.name}\t{flag}\t{c.lost_rows}\t{describe(c)}"
+                )
             return 0
         for kind in KINDS:
             group = [(p, c) for p, c in found if c.kind == kind]
-            lost = sum(c.lost_rows for _, c in group)
+            # Both counts come from the number of distinct spellings, so a group
+            # mixing the two cases ('A', 'A', 'a') is counted correctly as one
+            # extra node and one dropped row (#21687). Branching on
+            # `case_differing` instead would call it two extra nodes and no
+            # dropped row: each distinct spelling is its own node, and only the
+            # repeats within one spelling are merged away.
+            lost = sum(c.rows_merged_away for _, c in group)
+            split = sum(c.extra_nodes_drawn for _, c in group)
+            cased = sum(1 for _, c in group if c.case_differing)
             label = "gated" if kind == GATED else "reported"
+            suffix = (
+                f", {cased} name(s) differing only in case drawn as "
+                f"{split} extra node(s)"
+                if cased
+                else ""
+            )
             print(
-                f"\n== {kind} ({label}): {len(group)} name(s), {lost} row(s) merged away =="
+                f"\n== {kind} ({label}): {len(group)} name(s), "
+                f"{lost} row(s) merged away{suffix} =="
             )
             for path, c in group:
                 print(f"  {path}: {c.name!r} <- {describe(c)}")
@@ -245,16 +273,28 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
 
-    print("Rows sharing a name collapse into one pathograph node (issue #15443).\n")
+    any_case_differing = any(c.case_differing for _, c in new)
+    print("Rows naming one feature twice (issues #15443, #21687).\n")
     print(
-        "The graph keys nodes on `name`, so these rows render as a single node and\n"
-        "all but the last are silently dropped. Merge the rows, or rename one so\n"
-        "every row has its own name. If the rows really are the same feature in\n"
-        "different subtypes, give each its own distinct `subtype:` instead.\n"
-        "Any bare `target:` naming a renamed row must be updated too.\n"
+        "The graph keys nodes on `name`, so rows spelling it identically render as\n"
+        "a single node and all but the last are silently dropped. Merge the rows,\n"
+        "or rename one so every row has its own name. If the rows really are the\n"
+        "same feature in different subtypes, give each its own distinct\n"
+        "`subtype:` instead. Any bare `target:` naming a renamed row must be\n"
+        "updated too.\n"
     )
+    if any_case_differing:
+        print(
+            "Rows marked `differing in case` below are the opposite failure, and the\n"
+            "remedy is not the same. The graph does not fold case, so those rows\n"
+            "render as SEPARATE nodes and nothing is dropped: one feature is drawn\n"
+            "twice, splitting its edges between two nodes a reader reads as one.\n"
+            "Merge them. Changing only the capitals will not clear the finding,\n"
+            "because this check compares names case insensitively.\n"
+        )
     for path, c in new:
-        print(f"  {path}: {c.name!r} <- {describe(c)}")
+        mark = " [differing in case]" if c.case_differing else ""
+        print(f"  {path}: {c.name!r} <- {describe(c)}{mark}")
     return 1
 
 
