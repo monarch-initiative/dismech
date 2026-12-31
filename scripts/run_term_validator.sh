@@ -30,11 +30,29 @@
 # every caller that only tests for success (`just validate`,
 # `just validate-disorders`, `just qc`, CI) stays strict. Only
 # `validate-pre-edit` treats it as a warning.
+#
+# An outage is retried before it is reported. The validator asks OLS about every
+# distinct term even when its label is cached, so a batch of ~180 entries makes
+# thousands of requests, and a single 5-second timeout among them discards the
+# whole run. Only the outage case is retried: a wrong term, a warning or a usage
+# error is reported on the first attempt.
+#   DISMECH_TERM_OUTAGE_RETRIES  extra attempts after the first (default 2; 0 = off)
+#   DISMECH_TERM_OUTAGE_DELAY    seconds before the first retry, doubled for each
+#                                later one (default 10)
 
 set -euo pipefail
 
 # Keep in sync with the check in project.justfile's `validate-pre-edit`.
 EXIT_SERVICE_UNAVAILABLE=75
+OUTAGE_RETRIES=${DISMECH_TERM_OUTAGE_RETRIES:-2}
+OUTAGE_DELAY=${DISMECH_TERM_OUTAGE_DELAY:-10}
+
+for setting in "$OUTAGE_RETRIES" "$OUTAGE_DELAY"; do
+    if [[ ! "$setting" =~ ^(0|[1-9][0-9]{0,3})$ ]]; then
+        echo "DISMECH_TERM_OUTAGE_RETRIES and DISMECH_TERM_OUTAGE_DELAY must be whole numbers, got '$setting'" >&2
+        exit 2
+    fi
+done
 
 if [[ $# -eq 0 ]]; then
     echo "Usage: $0 <linkml-term-validator subcommand> [args...]" >&2
@@ -48,17 +66,32 @@ if [[ "$subcommand" != "validate-data" ]]; then
     exec uv run linkml-term-validator "$subcommand" "$@"
 fi
 
-set +e
-output="$(uv run linkml-term-validator validate-data "$@" 2>&1)"
-exit_code=$?
-set -e
+service_unavailable() {
+    [[ $exit_code -eq 2 ]] && grep -qi 'ontology service unavailable' <<<"$output"
+}
 
-printf '%s\n' "$output"
+attempt=0
+delay=$OUTAGE_DELAY
+while true; do
+    set +e
+    output="$(uv run linkml-term-validator validate-data "$@" 2>&1)"
+    exit_code=$?
+    set -e
 
-if [[ $exit_code -eq 2 ]] && grep -qi 'ontology service unavailable' <<<"$output"; then
-    echo "Term validation could not run: ontology service unavailable (exit $EXIT_SERVICE_UNAVAILABLE)." >&2
-    exit "$EXIT_SERVICE_UNAVAILABLE"
-fi
+    printf '%s\n' "$output"
+
+    if ! service_unavailable; then
+        break
+    fi
+    if (( attempt >= OUTAGE_RETRIES )); then
+        echo "Term validation could not run: ontology service unavailable (exit $EXIT_SERVICE_UNAVAILABLE)." >&2
+        exit "$EXIT_SERVICE_UNAVAILABLE"
+    fi
+    attempt=$((attempt + 1))
+    echo "Ontology service unavailable; retry $attempt of $OUTAGE_RETRIES in ${delay}s." >&2
+    sleep "$delay"
+    delay=$((delay * 2))
+done
 
 if [[ $exit_code -ne 0 ]]; then
     exit "$exit_code"
