@@ -1215,6 +1215,75 @@ def test_adopted_request_requires_the_minted_term(
     assert validate_kb_references([node_creation], kb_references(tmp_path)) == []
 
 
+def test_adopted_request_rejects_a_binding_with_no_term(
+    node_creation, waiting_binding, tmp_path
+):
+    # Once adoption is COMPLETE, a binding still waiting with no term of its own
+    # must bind the minted term; the "no term beats a bad one" excuse only
+    # applies while adoption is pending.
+    del waiting_binding["term"]
+    del waiting_binding["mapping_predicate"]
+    node_creation["affected_records"] = [_write_entry(tmp_path, waiting_binding)]
+    node_creation.update(
+        request_status="ACCEPTED",
+        adoption_status="COMPLETE",
+        minted_term={"id": "HP:9999999", "label": "Rib hump"},
+    )
+    errors = validate_kb_references([node_creation], kb_references(tmp_path))
+    assert any("bind HP:9999999" in e and "no term" in e for e in errors)
+
+
+def test_adopted_request_rejects_a_leftover_approximate_predicate(
+    node_creation, waiting_binding, tmp_path
+):
+    # The binding holds the minted term but still carries the broadMatch it had
+    # while waiting, which would make the page call an exact match broader.
+    waiting_binding["term"] = {"id": "HP:9999999", "label": "Rib hump"}
+    waiting_binding["mapping_predicate"] = "skos:broadMatch"
+    node_creation["affected_records"] = [_write_entry(tmp_path, waiting_binding)]
+    node_creation.update(
+        request_status="ACCEPTED",
+        adoption_status="COMPLETE",
+        minted_term={"id": "HP:9999999", "label": "Rib hump"},
+    )
+    errors = validate_kb_references([node_creation], kb_references(tmp_path))
+    assert any("remove the skos:broadMatch predicate" in e for e in errors)
+
+
+def test_adopted_request_allows_a_termmapping_to_keep_a_non_exact_predicate(
+    node_creation, tmp_path
+):
+    # A TermMapping requires mapping_predicate, so a non-exact one is legitimate
+    # and must not be reported as a leftover even once the term is the minted one.
+    path = tmp_path / "kb" / "disorders" / "Mapped.yaml"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        yaml.safe_dump(
+            {
+                "name": "Mapped",
+                "mappings": {
+                    "mondo_mappings": [
+                        {
+                            "term": {"id": "HP:9999999", "label": "Rib hump"},
+                            "mapping_predicate": "skos:broadMatch",
+                            "ontology_change": "mondo-example-change",
+                        }
+                    ]
+                },
+            }
+        )
+    )
+    node_creation["affected_records"] = ["kb/disorders/Mapped.yaml"]
+    node_creation.update(
+        request_status="ACCEPTED",
+        adoption_status="COMPLETE",
+        minted_term={"id": "HP:9999999", "label": "Rib hump"},
+    )
+    refs = kb_references(tmp_path)
+    assert any(r["is_mapping"] for r in refs)
+    assert validate_kb_references([node_creation], refs) == []
+
+
 def test_committed_kb_references_resolve():
     records, errors = load_registry()
     assert not errors

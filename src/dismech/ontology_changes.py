@@ -596,6 +596,7 @@ def kb_references(root: Path | None = None) -> list[dict]:
                     "term_id": term.get("id"),
                     "term_label": term.get("label"),
                     "mapping_predicate": node.get("mapping_predicate"),
+                    "is_mapping": "_mappings[" in locator,
                 }
             )
     return refs
@@ -621,15 +622,35 @@ def validate_kb_references(records: list[dict], refs: list[dict]) -> list[str]:
             errors.append(
                 f"{where}: {record['id']} does not list {ref['path']} in affected_records"
             )
-        if record["change_type"] != "NODE_CREATION" or not ref["term_id"]:
+        if record["change_type"] != "NODE_CREATION":
             continue
         minted = record.get("minted_term", {}).get("id")
         if record.get("adoption_status") == "COMPLETE":
+            # Once adopted, every binding pointing at this record must hold the
+            # minted term -- including one that is still waiting with no term of
+            # its own, which the pending branch below would otherwise excuse.
             if ref["term_id"] != minted:
                 errors.append(
-                    f"{where}: {record['id']} is adopted; bind {minted} instead of {ref['term_id']}"
+                    f"{where}: {record['id']} is adopted; bind {minted} "
+                    f"instead of {ref['term_id'] or 'no term'}"
                 )
-        elif ref["term_id"] != minted and (
+            # ...and it must drop any approximate predicate it carried while
+            # waiting, or the page would call an exact match broader than the
+            # finding. A TermMapping requires mapping_predicate and may keep a
+            # non-exact one legitimately, so this is checked on descriptors only.
+            elif not ref.get("is_mapping") and (
+                ref["mapping_predicate"] in APPROXIMATE_PREDICATES
+            ):
+                errors.append(
+                    f"{where}: {record['id']} is adopted; remove the "
+                    f"{ref['mapping_predicate']} predicate now that {minted} is an exact match"
+                )
+            continue
+        # Pending adoption: a binding with no term of its own is the normal
+        # "no term beats a bad one" state for a finding waiting on a new term.
+        if not ref["term_id"]:
+            continue
+        if ref["term_id"] != minted and (
             ref["mapping_predicate"] not in APPROXIMATE_PREDICATES
         ):
             errors.append(

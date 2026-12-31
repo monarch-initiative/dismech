@@ -148,9 +148,14 @@ the coarse set; it is the pattern, not an instance.
 
 The claim is narrower than any available HPO term and the coarse parent is the
 best honest anchor. `preferred_term` must differ from the bound label — otherwise
-nothing narrower was actually claimed and the value is wrong. Record what you
-searched in `term_gap`, so a permanent gap becomes a term request rather than
-folklore.
+nothing narrower was actually claimed and the value is wrong.
+
+**For a new binding, say how the coarse term relates to the claim and turn the
+gap into a tracked request:** set `mapping_predicate: skos:broadMatch` and point
+`ontology_change` at a record in `ontology_changes/` requesting the missing term
+(see [`ontology_changes/README.md`](../ontology_changes/README.md)). That makes
+a permanent gap a structured, queryable request rather than folklore, and the
+page then shows the binding as waiting on it.
 
 ```yaml
   phenotype_term:
@@ -159,11 +164,14 @@ folklore.
       id: HP:0002664
       label: Neoplasm
     coarse_binding_basis: NO_HPO_TERM
-    term_gap: >-
-      HPO has no term for neoplasm multiplicity as such. Searches of "multiple
-      primary", "metachronous" and "second primary malignancy" return nothing;
-      the closest descendants are anatomically restricted (see notes).
+    mapping_predicate: skos:broadMatch
+    ontology_change: hp-new-term-neoplasm-multiplicity   # a record in ontology_changes/
 ```
+
+The free-text `term_gap` slot is **legacy**: it recorded the search in prose but
+created no tracked request. Existing bindings may keep it, but new ones should
+use `mapping_predicate` + `ontology_change` above. (A gap you have searched but
+not yet filed as a request can still be described in the node's `notes`.)
 
 Worked example: `Li-Fraumeni_Syndrome`. Multiplicity of primaries is the
 characteristic feature of the syndrome and HPO has no term for it; the closest
