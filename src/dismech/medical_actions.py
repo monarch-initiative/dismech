@@ -11,9 +11,10 @@ alone misses the commonest case: about 1,250 entries carry a Genetic
 Counseling treatment and only a few hundred categorize it. A small set of
 treatment terms is therefore taken to imply a category when none is recorded.
 The set is deliberately narrow: a term belongs here only when every use of it
-is informational. Behavioral and lifestyle counseling are interventions, and
-screening or imaging terms are often bundled with the treatment that follows a
-positive result, so neither is inferred.
+is informational. Behavioral and lifestyle counseling are interventions, and so
+is psychological therapy, so the general Counseling term is not inferred.
+Screening and imaging terms are not inferred either, because they are often bundled
+with the treatment that follows a positive result.
 
 An explicit ``action_category`` always wins. A treatment bound to Genetic
 Counseling that bundles a real intervention ("counseling and presymptomatic
@@ -29,7 +30,6 @@ NON_THERAPEUTIC_ACTION_CATEGORIES = frozenset(
 # treatment_term CURIE -> the action_category it implies when none is set.
 IMPLIED_ACTION_CATEGORIES = {
     "NCIT:C15240": "COUNSELING_INFORMATIONAL",  # Genetic Counseling
-    "NCIT:C61547": "COUNSELING_INFORMATIONAL",  # Counseling
     "NCIT:C171451": "COUNSELING_INFORMATIONAL",  # Fertility and Reproductive Counseling
 }
 

@@ -3650,9 +3650,10 @@ pathograph, and "genetic counseling modulates KIT signalling" is not a claim. Ke
 the supporting evidence on the treatment itself, and set `action_category`
 (`COUNSELING_INFORMATIONAL`, `SCREENING`, `DIAGNOSTIC`, `MONITORING`).
 
-A treatment bound to `NCIT:C15240` Genetic Counseling (or `NCIT:C61547`
-Counseling, `NCIT:C171451` Fertility and Reproductive Counseling) is treated as
-`COUNSELING_INFORMATIONAL` when it sets no category. An explicit category wins, so a
+A treatment bound to `NCIT:C15240` Genetic Counseling (or `NCIT:C171451` Fertility
+and Reproductive Counseling) is treated as `COUNSELING_INFORMATIONAL` when it sets
+no category. `NCIT:C61547` Counseling is not, because it also covers psychological
+therapy: set the category yourself. An explicit category wins, so a
 bundle that contains a real intervention ("counseling and avoidance of live BCG
 vaccination") sets `action_category: THERAPEUTIC` and keeps its links.
 
