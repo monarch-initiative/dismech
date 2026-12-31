@@ -78,8 +78,10 @@ def test_serialize_marfan_has_expected_blocks(orphanet_source: OrphanetSource):
         assert header in text, f"missing section {header!r}"
     # Identification line is markdown bold prose.
     assert "**ORPHA:558** — Marfan syndrome (Disease, Disorder)" in text
-    # Definition is plain prose.
-    assert "Marfan syndrome is a systemic disease of connective tissue" in text
+    # Definition is plain prose. Orphanet rewords definitions between releases
+    # ("Marfan syndrome is a systemic disease ..." became "A rare systemic
+    # disease ..."), so only the wording both releases share is pinned.
+    assert "systemic disease of connective tissue characterized by" in text
     # Inheritance is a bullet.
     assert "- Autosomal dominant" in text
     # Tabular data is in markdown tables — rows are quotable with pipe sep
