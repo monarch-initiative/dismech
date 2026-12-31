@@ -165,6 +165,27 @@ you bind one into a `kb/` entry.
   and "MONDO" is not what the ontology calls Hunter syndrome — a label mismatch,
   not a topic judgement.
 
+### MeSH and Orphanet identifiers are not checked
+
+OLS cannot look up a `MESH:`, `ORDO:` or `Orphanet:` identifier through OAK's
+adapter. Under the ontology config these prefixes are not listed, so they are
+reported as `NOT_CONFIGURED` and never looked up. In a run without the config
+(`--validate-terms` alone, or `validate-terms` with no `--ontology-config`),
+deep-research-client 0.2.19 and later report them as unverifiable, under
+"Prefixes with no resolver", with the message "the OLS adapter cannot look up
+MeSH identifiers". A label for one of these prefixes left in `terms_cache/` by
+an earlier version is ignored; delete `terms_cache/mesh` and `terms_cache/ordo`
+to clear them.
+
+Before 0.2.19 such a run counted every MeSH identifier as resolved with the
+label "bevonium" and every ORDO identifier with the label "CC BY 4.0", whether
+or not the identifier existed. Reports checked before the ontology config
+arrived can still carry those labels in their `## Term Validation` section,
+and usually in the `term_validation` block too. Ten committed reports do
+(`grep -lE 'calls it \*\*(bevonium|CC BY 4\.0)\*\*' research/*.md`). Read a MeSH or
+ORDO line in such a report as unchecked, and re-run
+`just validate-research-terms <report>` to replace the section.
+
 ### A CURIE printed with no label beside it is never label-compared
 
 The label check needs a label next to the identifier. A CURIE printed bare is

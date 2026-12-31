@@ -32,6 +32,9 @@ consumes — but grounded in curated biology rather than learned from sparse cas
    `relationship_type: null`. Rows typed as modifier, susceptibility, risk
    factor, somatic driver and so on, and genes named on mechanism nodes, are
    never treated as diagnoses. Each phenotype and gene carries its curated `subtype`, if any.
+   One curated for several subtypes is written once for each, and its probability
+   is `null` unless it is always present, because the curated number covers those
+   subtypes together.
 
    ```bash
    uv run python -m dismech.export.synthvae_export
