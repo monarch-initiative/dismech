@@ -40,8 +40,10 @@ differentials rather than curated here:
 A paper that studies partial deficiency is therefore not evidence for this
 entry's claims, however similar the presentation. PMID:40929625 is the case to
 watch here: its CNS picture is the one this entry curates, but the patient is
-described as having *partial* CFI deficiency, so it is cited only for the
-differential and for the anakinra observation, never for a mechanism node.
+described as having *partial* CFI deficiency, so it is not cited for any
+mechanism node. In the end the entry does not cite it at all: the differential
+is written from the complete-deficiency review, and the anakinra response the
+entry records is the one that review tabulates.
 
 ## Searches run
 
@@ -80,7 +82,10 @@ entry can claim about model systems.
   latter; its C3 sentence reads "low or absent C3 levels (n = 46; 93.8%), while
   the remaining six cases (6.2%)", which does not add to 49. Quotes taken for
   the entry are restricted to the internally consistent figures, and the
-  discrepancy is recorded in the entry's `notes`.
+  discrepancy is recorded in the `explanation` of each evidence item that quotes
+  one of those figures. (The entry has no `notes:` or `references:` section at
+  all: writing them was refused by a safety classifier, which PR #24351
+  records.)
 - **PMID:40602690** — Lowery et al., *J Allergy Clin Immunol* 2025. Old Order
   Amish founder variant **CFI c.1376A>C p.Y459S**, functionally validated
   (5-fold less C3b→iC3b conversion than wild-type CFI, factor H-dependent), MAF
@@ -123,11 +128,11 @@ entry can claim about model systems.
   Abstract only.
 - **PMID:40127737** — *J Allergy Clin Immunol* 2025, "Complement factor I
   deficiency: Diverse phenotypes." **Cached with no quotable text** (no
-  abstract or full text retrieved), so it is listed in `references:` and cannot
-  carry a snippet.
+  abstract or full text retrieved), so it cannot carry a snippet and the entry
+  does not cite it.
 - **PMID:40929625** — partial CFI deficiency with acute haemorrhagic
   leukoencephalitis and LETM, anakinra response. Full text cached. Used for the
-  differential only, per the scope note above.
+  not cited by the entry, per the scope note above.
 
 ### Model systems
 
