@@ -42,14 +42,17 @@ FGF3-related syndrome only. Two neighbouring concepts are deliberately out of sc
 | PMID:36934406 | Iranian consanguineous family, frameshift | Recessive segregation |
 | PMID:34719815 | Mouse *Fgf3*/*Fgf4* cis inactivation | Animal model; redundancy at otic placode induction |
 | PMID:20018768 | *Fgf3* dosage and mammalian dentition | The tooth arm of the mechanism |
-| PMID:39786576 | Human iPSC inner-ear organoids, FGF3 p.Arg165Gly knock-in | Non-animal model system |
+| PMID:39786576 | Human iPSC inner-ear organoids, FGF3 p.Arg165Gly knock-in | Non-animal model system; the donor has bilateral labyrinthine aplasia on CT and widely spaced lower incisors, read from the full text in review round 1 |
 | PMID:21752681 | FOLR1 plus FGF3, both 11q13 | Two recessive 11q13 disorders in one patient; not a LAMM feature |
 | PMID:25432227 | LAMM with hypophosphataemic rickets | Reported co-occurrence, mechanism not established |
 
 # Mechanism as the sources state it
 
-FGF3 is one of the FGFR2b ligands secreted by the hindbrain and periotic mesenchyme that induce
-the otic placode. Biallelic loss stops inner-ear development at or before otocyst formation, which
+FGF3 is one of the FGFR2b ligands secreted by the hindbrain, and in mouse by the otic tissue
+itself, that induce the otic placode. Correction, review round 1: this sweep first wrote
+"hindbrain and periotic mesenchyme", and the mesenchyme under the placode supplies Fgf10 rather
+than Fgf3 (PMID:31336982, which reports that only Fgf3/Fgf10 double mutants fail to form otic
+vesicles). Biallelic loss stops inner-ear development at or before otocyst formation, which
 is why the defect is *aplasia* rather than dysplasia: Tekin 2007 states that development "is
 completely disturbed at a very early stage — or the otic vesicle is not induced at all". The same
 ligand acts later in auricular and dental development, giving the triad. The mouse work
