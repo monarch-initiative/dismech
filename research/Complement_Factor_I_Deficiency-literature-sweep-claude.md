@@ -131,8 +131,8 @@ entry can claim about model systems.
   abstract or full text retrieved), so it cannot carry a snippet and the entry
   does not cite it.
 - **PMID:40929625** — partial CFI deficiency with acute haemorrhagic
-  leukoencephalitis and LETM, anakinra response. Full text cached. Used for the
-  not cited by the entry, per the scope note above.
+  leukoencephalitis and LETM, anakinra response. Full text cached. Not cited by
+  the entry, per the scope note above.
 
 ### Model systems
 
