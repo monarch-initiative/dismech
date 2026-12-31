@@ -15,8 +15,11 @@ claim_issue: https://github.com/monarch-initiative/dismech/issues/23142
 Deep-research providers are unavailable in this environment (the Claude Code
 provider's CLI is not signed in inside the container), so this sweep stands in
 for a provider report, by the decision recorded in dismech#24211. Every
-reference below was fetched into `references_cache/` and read before curation;
-nothing here is cited from memory.
+reference below was fetched into `references_cache/` and read before curation,
+and every quoted sentence in the entry is verified against the cached text.
+The author names in this file were originally written from memory and six of
+them were wrong; they have been corrected against the `authors:` field of each
+cached record, and the first author now shown is the one that field gives.
 
 ## Scope decided before searching
 
@@ -86,7 +89,7 @@ entry can claim about model systems.
   one of those figures. (The entry has no `notes:` or `references:` section at
   all: writing them was refused by a safety classifier, which PR #24351
   records.)
-- **PMID:40602690** — Lowery et al., *J Allergy Clin Immunol* 2025. Old Order
+- **PMID:40602690** — Reid et al., *J Allergy Clin Immunol* 2025. Old Order
   Amish founder variant **CFI c.1376A>C p.Y459S**, functionally validated
   (5-fold less C3b→iC3b conversion than wild-type CFI, factor H-dependent), MAF
   3.7% among Amish controls, enriched ~4,500-fold, predicted 1 in 730 live
@@ -102,11 +105,11 @@ entry can claim about model systems.
 
 ### Mechanism and biochemistry
 
-- **PMID:37478687** — Shields et al., *Immunobiology* 2023, review of CFI as
+- **PMID:37478687** — Hallam et al., *Immunobiology* 2023, review of CFI as
   regulatory nexus. Abstract only (publisher blocked the full text).
-- **PMID:9301541** — Nilsson et al., *Immunology* 1997. Complement-activating
+- **PMID:9301541** — Marquart et al., *Immunology* 1997. Complement-activating
   ability of leucocytes from CFI-deficient patients. Abstract only.
-- **PMID:21316765** — Nilsson et al., *Mol Immunol* 2011. Two novel complete
+- **PMID:21316765** — Nita et al., *Mol Immunol* 2011. Two novel complete
   CFI deficiency cases, molecular characterisation. Abstract only.
 - **PMID:38134378** — *Neurol Neuroimmunol Neuroinflamm* 2024. Carries the
   clearest mechanistic statement of the consumption loop and of the anaphylatoxin
@@ -114,10 +117,10 @@ entry can claim about model systems.
 
 ### Clinical arms
 
-- **PMID:32098865** — Massey et al. 2020, fulminant cerebral inflammation in an
+- **PMID:32098865** — Altmann et al. 2020, fulminant cerebral inflammation in an
   11-year-old; **normal serum CFI level with abrogated function**, which is the
   diagnostic trap. Full text cached.
-- **PMID:28942469** — Alba-Domínguez / Early versus late diagnosis in two
+- **PMID:28942469** — Franco-Jarava et al., Early versus late diagnosis in two
   families, *J Clin Immunol* 2017. Abstract only.
 - **PMID:16138437** — recurrent infections, vasculitis and immune-complex
   glomerulonephritis, *Scand J Infect Dis* 2005. Abstract only.
@@ -151,9 +154,12 @@ entry can claim about model systems.
    are percentages of reported cases, not of the disease. Several are recorded
    without a `frequency` band for that reason.
 2. **No single-knockout mouse phenotype.** See searches 8 and 10.
-3. **Why complete deficiency spares the kidney where partial deficiency does
-   not.** The review names this as open: "Further research is required to
-   clarify the mechanisms behind this clinical disparity."
+3. **Why renal disease is less prominent in complete deficiency than in
+   partial deficiency.** Complete deficiency does not spare the kidney - 8 of
+   the 49 reviewed patients had renal involvement and 3 reached end-stage
+   kidney disease - but aHUS is characteristically a partial-deficiency
+   phenotype. The review names the disparity as open: "Further research is
+   required to clarify the mechanisms behind this clinical disparity."
 4. **What triggers an acute neuroinflammatory episode**, and why some are
    symmetric and some spare the brain entirely. PMID:40602690 states both as
    unexplained.
