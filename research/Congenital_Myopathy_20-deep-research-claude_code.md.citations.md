@@ -466,21 +466,46 @@ This report will be used to populate a disease knowledge base entry with:
 - Epidemiology, prognosis, diagnostic, and prevention information
 - Animal model descriptions with phenotype recapitulation details
 
-**Provider:** claude_code
-**Generated:** 2026-12-04T06:42:03.124821
 
-1. https://thegencc.org/submissions/GENCC_000102-HGNC_10485-MONDO_0019952-HP_0000007-GENCC_100005
-2. https://www.ncbi.nlm.nih.gov/medgen/C5830393
-3. https://disease-ontology.org/term/DOID:0081352
-4. https://www.ncbi.nlm.nih.gov/gene/6263
-5. https://www.nature.com/articles/s41436-019-0680-1.pdf
-6. https://panelapp.genomicsengland.co.uk/panels/225/gene/RYR3
-7. https://panelapp-aus.org/panels/137/gene/RYR3/
-8. https://panelapp-aus.org/panels/202/gene/RYR3/
-9. https://www.institut-myologie.org/en/2018/03/17/ryr3-novel-gene-associated-myopathy-nemaline-bodies/
-10. https://www.informatics.jax.org/allele/MGI:2181794
-11. https://omim.org/entry/620310
-12. https://search.thegencc.org/genes/HGNC:10485
-13. https://www.pubmed.gov/29498452/
-14. https://pmc.ncbi.nlm.nih.gov/articles/PMC6612529
-15. https://www.informatics.jax.org/disease/OMIM:620310
+## Ontology terms
+
+Where a concept you discuss belongs to one of these ontologies, give its term as a CURIE followed by the term's label in brackets, in the form `PREFIX:ID (term label)`: MONDO, HP, GO, CL, UBERON, CHEBI, NCIT, NCBITaxon, HGNC. Put only the term's own label in the brackets, and any comment outside them. Use no other ontologies for this. Give only identifiers you have looked up, not ones recalled from memory, and leave a concept without a term rather than guess one.
+**Provider:** claude_code
+**Generated:** 2026-12-24T00:33:41.654443
+
+1. https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2024.1365314/full
+2. https://pmc.ncbi.nlm.nih.gov/articles/PMC11407453
+3. https://www.omim.org/entry/620310:
+4. https://git.lsit.ucsb.edu/publicdata/nih-gov/raw/branch/main/www.ncbi.nlm.nih.gov/omim/620310:
+5. https://www.ncbi.nlm.nih.gov/medgen/C5830393:
+6. https://pubmed.ncbi.nlm.nih.gov/29498452/
+7. https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:29498452&resultType=core&format=json
+8. https://pmc.ncbi.nlm.nih.gov/articles/PMC6612529/
+9. https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6612529/fullTextXML
+10. https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=Pehlivan%20arthrogryposis%20RYR3&format=json&pageSize=5
+11. https://europepmc.org/article/PMC/PMC6612529
+12. https://europepmc.org/article/PMC/PMC11362959
+13. https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11362959/fullTextXML
+14. https://search.clinicalgenome.org/kb/genes/HGNC:10485
+15. https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=RYR3%20developmental%20epileptic%20encephalopathy&resultType=core&format=json&pageSize=5
+16. https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11407453/fullTextXML
+17. https://www.ncbi.nlm.nih.gov/medgen/C5830393
+18. https://omim.org/entry/620310
+19. https://omim.org/entry/180903
+20. https://disease-ontology.org/term/DOID:0081352
+21. https://bioregistry.io/hgnc:10485
+22. https://www.ncbi.nlm.nih.gov/gene/6263
+23. https://search.thegencc.org/genes/HGNC:10485
+24. https://panelapp.genomicsengland.co.uk/panels/225/gene/RYR3
+25. https://panelapp-aus.org/panels/137/gene/RYR3/
+26. https://www.ncbi.nlm.nih.gov/medgen/C3808039
+27. https://genebe.net/gene/hg38/RYR3
+28. https://clinvarminer.genetics.utah.edu/variants-by-mondo-condition/700223/gene/RYR3
+29. https://rupress.org/jgp/article/154/9/e202213115/
+30. https://genecards.org/card/RYR3
+31. https://www.proteinatlas.org/Q15413
+32. https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8592924/
+33. https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8884115/
+34. https://www.informatics.jax.org/disease/OMIM:620310
+35. https://rupress.org/jgp/article/151/7/929/120440
+36. https://www.frontiersin.org/journals/behavioral-neuroscience/articles/10.3389/neuro.08.003.2009/full
