@@ -1,9 +1,12 @@
 # 4D Nucleome (4DN)
 
 Reviewed: 2026-05-29. Exemplar tables checked against `kb/` and the 4DN
-portal on 2026-11-13; every node name they cite re-checked against `kb/` on
-2027-01-01, and all still resolve. The portal side has not been re-checked
-since 2026-11-13.
+portal on 2026-11-13, and re-checked against both on 2027-01-01: every node
+name they cite resolves, the `TAD_BOUNDARY` query was re-run against the
+current KB, and each cited accession was re-fetched from the portal. When
+re-checking this page, do all three: confirming that the cited names still
+resolve will not surface an entry added to the query's results, nor evidence
+added to an entry already in the table.
 
 ## Why This Is Mechanistically Valuable
 
@@ -149,6 +152,11 @@ contact but cannot test a patient allele:
 - H3K4me3 HiChIP on sorted human cortical oligodendrocytes/OPCs (NeuN−
   OLIG2+), one donor:
   https://data.4dnucleome.org/experiment-set-replicates/4DNESC4J62CH/
+- Single-cell methyl Hi-C on human retina, and on pigmented retina and macula
+  from the same donor, for a boundary whose affected tissue is the eye:
+  https://data.4dnucleome.org/experiment-set-replicates/4DNESMZIX2FJ/
+  https://data.4dnucleome.org/experiment-set-replicates/4DNESA96BOTB/
+  https://data.4dnucleome.org/experiment-set-replicates/4DNESSZUZHUI/
 - The same HiChIP series across donors and cortical cell types (neurons,
   astrocytes, microglia, oligodendrocytes), with matching ATAC-seq and RNA-seq
   series:
@@ -280,10 +288,11 @@ apply at the orthologous locus.
 
 | Disease | Curated chain | What the entry's evidence measured | 4DN reference data to pair with it |
 |---------|---------------|------------------------------------|-------------------------------------|
-| `Cooks_Syndrome` | `Boundary-Crossing Duplication at 17q24.3` → `Neo-TAD Formation and Ectopic KCNJ2 Enhancer Contact` → `Ectopic KCNJ2 Expression in Developing Digits` → `Apical Digit Malformation with Anonychia` | Neo-TAD contacts and Kcnj2 misexpression in a mouse duplication model (limb, E12.5 and E17.5). No human contact data. | Mouse E12.5 limb CTCF ChIP-seq and H3K4me3 PLAC-seq at the Sox9–Kcnj2 boundary, the stage at which the model was assayed. |
+| `Cooks_Syndrome` | `Boundary-Crossing Duplication at 17q24.3` → `Neo-TAD Formation and Ectopic KCNJ2 Enhancer Contact` → `Ectopic KCNJ2 Expression in Developing Digits` → `Apical Digit Malformation with Anonychia` | Capture Hi-C and 4C-seq in engineered Dup-C mouse limb buds (E12.5 and E17.5), plus patient fibroblast 4C-seq showing ectopic KCNJ2 contacts with the duplicated SOX9 regulatory region. The human contact data are from fibroblasts, not developing digit, and a gene-free neo-TAD in the Dup-L control is phenotypically silent. | Mouse E12.5 limb CTCF ChIP-seq and H3K4me3 PLAC-seq at the Sox9–Kcnj2 boundary, the stage at which the model was assayed. HFFc6 Micro-C is the human fibroblast reference for the patient 4C viewpoint. |
 | `IHH-Related_Polysyndactyly` | `Large Tandem Duplication Encompassing IHH and Adjacent Regulatory Sequence` → `Ectopic IHH Contacts with the EPHA4 Regulatory Domain` → `Proposed Ectopic IHH Expression in Embryonic Limb Mesenchyme` → `Abnormal Embryonic Digit Patterning` | Patient fibroblast 4C-seq, which could not resolve the two duplicated copies. Ectopic expression is shown only in the Dbf mouse deletion model (E10.5–E11.5), so the human expression step is marked as proposed. | HFFc6 Micro-C and CTCF CUT&Tag as a human fibroblast reference for the 4C viewpoint; mouse E12.5 limb CTCF ChIP-seq and PLAC-seq for the limb stage. |
 | `Preaxial_Digit_Brachydactyly-Webbed_Fingers` | `Deletion of the EPHA4-PAX3 Regulatory Boundary` → `Ectopic PAX3 Contacts with EPHA4 Limb Enhancers` → `Ectopic PAX3 Expression in the Distal Anterior Limb` → `Abnormal Preaxial Digit Morphogenesis` | Human fibroblast 4C and mouse limb assays (DelB heterozygotes, E11.5). The downstream cellular mechanism is unresolved. | The same pair as the IHH entry. Both entries turn on the EPHA4 regulatory domain, so one analysis of that locus serves both. |
 | `Adult-Onset_Autosomal_Dominant_Demyelinating_Leukodystrophy` | `Upstream LMNB1 Regulatory Deletion` → `Forebrain Enhancer Adoption` and `Loss of Oligodendrocyte-Specific LMNB1 Silencer Control` → `LMNB1 Overexpression`; separately `LMNB1 Inverted Duplication` → `Predicted LMNB1 Promoter-Silencer Contact Disruption` | The silencer was characterized in CRISPR-edited cells and mouse models. For the inverted duplication, loss of the promoter–silencer contact is an Orca prediction, not a measurement. | H3K4me3 HiChIP, ATAC-seq and RNA-seq from sorted human cortical oligodendrocytes/OPCs, the cell type the silencer acts in. Note that PMID:39910058 already reports the silencer-promoter contact in human oligodendrocytes, from published PLAC-Seq and single-cell Hi-C, so 4DN HiChIP corroborates that contact rather than establishing it. What no public dataset carries is an ADLD allele in an oligodendrocyte-lineage cell, and PRC2/H3K27me3 occupancy at the silencer is shown only in mouse. |
+| `Autosomal_Dominant_Congenital_Nystagmus_7` | `Heterozygous Noncoding Deletion at 1q32.1` → `Reduced NR5A2 Expression` → `Infantile Instability of Horizontal Ocular Motor Control` → the nystagmus phenotypes | NR5A2 down and PROX1 up in patients against controls, in one five-generation family; the entry says the tissue is not established and does not claim the deletion causes the change. The boundary itself is read from Hi-C in a lymphoblastoid line and fetal brain, neither of which is the affected tissue. | Human retina single-cell methyl Hi-C (`4DNESMZIX2FJ`), with pigmented retina (`4DNESA96BOTB`) and macula (`4DNESSZUZHUI`) beside it, to ask whether the 1q32.1 boundary exists in eye tissue at all. 18 retina sets are released. Single-cell contacts at one locus are sparse, so treat a negative as uninformative until coverage is checked. |
 | `Mesomelic_Dysplasia_Savarirayan_Type` | `6p22.3 Deletion` or `6p22.3 Inversion` → `Enhancer Adoption by ID4 in the Limb Bud` → `Lower-Limb Mesomelic Shortening` | Nothing measured. Enhancer adoption is a hypothesis from genomic position and POSTRE prediction; ID4 expression and contacts were not assayed. | Mouse E12.5 limb CTCF ChIP-seq and PLAC-seq: do the deleted or inverted intervals hold limb CTCF boundaries, and does the Id4 promoter contact limb enhancers? This entry has no contact data of any kind. |
 
 ### Chromatin-regulator diseases and cancers
