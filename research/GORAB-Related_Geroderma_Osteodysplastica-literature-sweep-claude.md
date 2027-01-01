@@ -169,6 +169,13 @@ and scores hernia as occasional where the count is 2%. Where a counted
 frequency exists it should be preferred to the annotation band, and the band
 should be kept beside it as the figure it contradicts.
 
+The same table is not internally consistent for every feature. Its flat-feet
+row scores 1 of the authors' own 4 patients with this disorder and nothing in
+the published cases, while the paper's text says every patient it saw, across
+all three cutis laxa syndromes, had flat feet, and that the frequency has
+never been reported. Where a paper's table and its prose disagree, both go in
+the entry, labelled as what they are.
+
 ## Rescue, and what it is evidence for
 
 PMID:39234801 is the one study that intervenes. In Gorab-Prx1 mice the
