@@ -3,10 +3,10 @@
 The cell a cancer arises from is one of the strongest lump/split signals
 oncology has. WHO's taxonomy is a histogenesis backbone with molecular
 alterations promoted into it case by case (design decisions
-[§3a](explanation/design-decisions.md)), and the
-[cancer curation SOP](cancer-curation-sop.md) already names "different cell of
-origin" as its first split criterion. Until now nothing in the KB recorded it
-in a way you could query.
+[§3a](explanation/design-decisions.md#3a-cancer-granularity-ladder-2026-08-28),
+summarized in the [cancer curation SOP](cancer-curation-sop.md)), and two
+entities that start in different cells usually sit at different points on that
+ladder. Until now nothing in the KB recorded it in a way you could query.
 
 **There is no `cell_of_origin:` slot, and there should not be one.** The entry
 already carries both halves of the statement:
