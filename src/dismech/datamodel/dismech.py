@@ -14384,13 +14384,18 @@ class ExposureRouteEnum(EnumDefinitionImpl):
     matters mechanistically: the same agent produces different disease by different routes (inhaled versus ingested
     hexavalent chromium), which is why this is worth recording separately rather than leaving implicit in the ECTO
     label.
+    Values are grounded in the ExO exposure-route classes (under ``ExO:0000055``), the same classes ECTO composes into
+    its terms. ``meaning`` is used only where the two are equivalent; a partial fit is a mapping, and a value with no
+    ExO counterpart carries neither. ``just check-exposure-routes`` compares the two layers.
     """
     INHALATION = PermissibleValue(
         text="INHALATION",
-        description="""Uptake via the respiratory tract — gases, vapours, aerosols, dusts, fumes, fibres. The dominant route in occupational exposure.""")
+        description="""Uptake via the respiratory tract — gases, vapours, aerosols, dusts, fumes, fibres. The dominant route in occupational exposure.""",
+        meaning=EXO["0000057"])
     ORAL = PermissibleValue(
         text="ORAL",
-        description="""Uptake by ingestion, including incidental hand-to-mouth transfer and contaminated food or drinking water.""")
+        description="""Uptake by ingestion, including incidental hand-to-mouth transfer and contaminated food or drinking water.""",
+        meaning=EXO["0000056"])
     DERMAL = PermissibleValue(
         text="DERMAL",
         description="Uptake through intact or damaged skin, and local action on the skin itself.")
@@ -14416,7 +14421,8 @@ class ExposureRouteEnum(EnumDefinitionImpl):
     _defn = EnumDefinition(
         name="ExposureRouteEnum",
         description="""Route of exposure — the portal by which an agent reaches the organism. Standard toxicological/regulatory axis, used by ATSDR toxicological profiles, EPA risk assessment and the GHS alike, and post-composed into ECTO exposure terms (\"exposure to arsenic in water via ingestion\").
-The route is a property of the exposure event, so one agent commonly has several — the slot is multivalued. Route matters mechanistically: the same agent produces different disease by different routes (inhaled versus ingested hexavalent chromium), which is why this is worth recording separately rather than leaving implicit in the ECTO label.""",
+The route is a property of the exposure event, so one agent commonly has several — the slot is multivalued. Route matters mechanistically: the same agent produces different disease by different routes (inhaled versus ingested hexavalent chromium), which is why this is worth recording separately rather than leaving implicit in the ECTO label.
+Values are grounded in the ExO exposure-route classes (under ``ExO:0000055``), the same classes ECTO composes into its terms. ``meaning`` is used only where the two are equivalent; a partial fit is a mapping, and a value with no ExO counterpart carries neither. ``just check-exposure-routes`` compares the two layers.""",
     )
 
 class ExposureDurationEnum(EnumDefinitionImpl):
