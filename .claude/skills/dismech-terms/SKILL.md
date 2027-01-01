@@ -14,6 +14,11 @@ description: >
 Follow the session-wide ontology and cache contract in `CLAUDE.md`. Use this
 workflow for each concrete term decision.
 
+Choosing a term within a dynamic enum's existing `reachable_from` roots is this
+skill's job. Changing those roots to admit a correct term the enum rejects is a
+schema change — see `extend-schema`, and the enum-extension-proposal rule in
+`CLAUDE.md`.
+
 ## Core workflow
 
 ### 1. Inspect the field and its range
@@ -261,6 +266,10 @@ Term existence and enum membership are different checks. A valid ontology term
 may fall outside the field's allowed ancestor closure. Inspect the field's
 dynamic enum and its `reachable_from` root rather than adding the CURIE directly
 to `cache/enums/*.csv`.
+
+If the rejected term is the right one and no admissible term says the same
+thing, raise an enum extension proposal in the same session: see *A right term
+the enum rejects gets an enum extension proposal* in `CLAUDE.md`.
 
 Use the full OAK-backed audit only when refreshing or investigating membership:
 

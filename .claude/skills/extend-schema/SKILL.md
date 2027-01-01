@@ -4,8 +4,10 @@ description: >
   Use when changing the data model / schema in src/dismech/schema/*.yaml; when
   considering a schema change, including deciding whether a curation need
   warrants one at all; or when migrating KB content after a schema change. Not
-  for filling in an existing slot (see the curation skills) or for ontology
-  bindings inside the schema's dynamic enums (see dismech-terms).
+  for filling in an existing slot (see the curation skills) or for choosing an
+  ontology term within a dynamic enum's existing roots (see dismech-terms);
+  changing an enum's reachable_from roots is itself a schema change and belongs
+  here.
 ---
 
 # Extend the dismech LinkML Schema
@@ -14,12 +16,16 @@ description: >
 
 - Adding a class, slot, or enum to `src/dismech/schema/dismech.yaml`.
 - Narrowing, deprecating, or removing an existing one.
+- Widening or otherwise changing a dynamic enum's `reachable_from` roots — for
+  example to admit a correct term a slot's enum currently rejects.
 - Deciding whether a curation need warrants a schema change at all.
 - Migrating `kb/` content after a schema change lands.
 
 Do **not** use for: filling an existing slot (use the curation skills),
-ontology `meaning` / `reachable_from` bindings inside dynamic enums (use
-`dismech-terms`), or `kb/groupings/` membership logic (use `curate-grouping`).
+choosing or binding an ontology term within a dynamic enum's existing roots —
+including its `meaning` mapping — (use `dismech-terms`), or `kb/groupings/`
+membership logic (use `curate-grouping`). Changing an enum's `reachable_from`
+roots to admit a term it rejects is the reverse case and *does* belong here.
 
 ## The schema files
 
