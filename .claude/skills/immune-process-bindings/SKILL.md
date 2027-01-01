@@ -11,11 +11,13 @@ description: >
 
 # Immune process bindings: production terms and regulation terms
 
-> **Status: under review (dismech#18229, PR #18350).** The rules below are the
-> first proposal. A maintainer review questioned rule 1: an amount of cytokine may
-> be better recorded as a readout, with the node's GO term naming the mechanism
-> that changes it (an inflammasome step, a signalling pathway). Treat rule 1 as
-> provisional until that is settled.
+> **Status: rule 1 is an open question (dismech#18229, PR #18350).** Rules 2 and
+> 3, and the `is_a` point below, hold under either outcome and are safe to apply.
+> Rule 1 — how to record a changed cytokine *level* — is **not** settled: a
+> maintainer review questioned whether an amount of cytokine should use a
+> `<cytokine> production` term at all, rather than a readout whose node names the
+> mechanism that changes it (an inflammasome step, a signalling pathway). Do not
+> migrate existing bindings on the strength of this skill until #18229 resolves.
 
 "This disease runs elevated IL-6" can be bound three ways, and the corpus has
 used all three: `GO:0032635` *interleukin-6 production* with
@@ -32,18 +34,26 @@ The same choice applies to every `<cytokine> production` term (interleukins,
 TNF, the interferons, chemokines, `GO:0001816` *cytokine production* itself),
 not only interleukins.
 
-**1. The cytokine level changed → the production term, with the direction in
-`modifier`.** This is the default, and the large majority of existing bindings
-already follow it. "Serum IL-18 is elevated", "patient cells secrete more TNF",
-"IL-6 production was abolished" are all claims about how much cytokine appears,
-so bind the production term and set `INCREASED`, `DECREASED` or `ABSENT`. Do not
-bind `positive regulation of …production` with `modifier: INCREASED` to say the
-cytokine is elevated. That form says the direction twice and moves the claim to
-the regulation branch, where a query for the cytokine cannot find it.
-Inflammasome cleavage and secretion of IL-1β or IL-18 is part of how the
-cytokine is produced (GO defines production as "biosynthesis or secretion"), not
-a regulator of its production, so an inflammasome node reporting elevated mature
-IL-1β also takes the production term.
+**1. The cytokine level changed — open question (dismech#18229).** How to record
+"this disease runs elevated IL-6" is not settled, so this skill does not yet set
+a default. The large majority of existing bindings use the `<cytokine> production`
+term with a `modifier` (`INCREASED` / `DECREASED` / `ABSENT`), and a maintainer
+review questioned that: GO flags these production terms `gocheck_do_not_annotate`,
+and an amount of cytokine may be better recorded as a readout whose node names the
+mechanism that changes it (an inflammasome step, a signalling pathway) rather than
+as `<cytokine> production`. Until #18229 settles it:
+
+- **Do not migrate** existing `<cytokine> production` or `regulation of …`
+  bindings in either direction on the strength of this skill.
+- **Do not add** a new `positive regulation of …production` term with
+  `modifier: INCREASED` to mean only that the level is elevated — that form states
+  the direction twice and moves the claim to the regulation branch, where a query
+  for the cytokine cannot find it (the `is_a` point above).
+- The case the review turns on is the inflammasome: cleavage and secretion of
+  IL-1β or IL-18 is part of how the cytokine is produced under GO's definition
+  ("biosynthesis or secretion"), yet IL-1β is the most-bound production term in the
+  corpus, so whether such a node should carry the production term or a
+  readout/mechanism term is exactly what is undecided. Do not treat it as resolved.
 
 **2. A regulator of the cytokine changed → the regulation term, with `modifier`
 describing the regulation.** Bind `positive/negative regulation of
@@ -69,7 +79,11 @@ same node also binds `GO:0032640` *tumor necrosis factor production* +
 **3. A production term with no `modifier` means the direction was not recorded,
 not that it is unknown.** It is not a schema error and is not gated. But a
 disease node about cytokine production almost always has a direction, and often
-the entry's own evidence already states it (`Atopic_Dermatitis`, where the cited study reports that TOPK inhibition
-"reduces the levels of IgE, IL-6, IL-8 and IL-33"). When you touch such a
-binding, set the modifier the source supports. Leave it absent only when the
-source does not say which way the cytokine moves, and say so in `notes`.
+the entry's own evidence bears on it. In `Atopic_Dermatitis` the cited study
+reports that TOPK inhibition "reduces the levels of IgE, IL-6, IL-8 and IL-33" in
+a mouse model — which supports an elevated disease-level IL-6 only through an
+inference step (record it as `directness: INDIRECT`), not a directly measured
+disease-level value. When you touch such a binding, set the modifier the source
+supports, and prefer a source that reports the disease-level direction directly;
+leave the modifier absent only when no source says which way the cytokine moves,
+and say so in `notes`.
