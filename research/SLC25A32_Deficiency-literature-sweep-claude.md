@@ -101,9 +101,10 @@ glycine cleavage system rather than through failed folate import.
 | PMID:29666258 (2018) | 1 | biallelic loss of function | Cranial neural tube defect, found in a parallel human NTD study |
 
 Every patient in whom it was tried improved on oral riboflavin. That is five
-or six probands in total, so this disease is known from single reports rather
-than from a series, and almost every frequency statement in the entry has to
-be a count rather than a rate.
+patients in four families across the three clinical reports, plus the sixth
+patient whose two alleles are known only from the knock-in study, so this
+disease is known from single reports rather than from a series, and almost
+every frequency statement in the entry has to be a count rather than a rate.
 
 **A nuance in the index report worth carrying.** PMID:26933868 describes the
 patient as having *haploinsufficiency*: at cDNA level the missense variant
