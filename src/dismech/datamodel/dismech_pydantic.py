@@ -71,6 +71,7 @@ linkml_meta = LinkMLMeta({'default_prefix': 'dismech',
      'id': 'https://w3id.org/monarch-initiative/dismech',
      'imports': ['linkml:types',
                  'classifications/icdo_morphology',
+                 'classifications/ccdi_pediatric_oncology',
                  'classifications/harrisons_chapters',
                  'classifications/lysosomal_storage',
                  'classifications/mechanistic_nosology',
@@ -146,6 +147,8 @@ linkml_meta = LinkMLMeta({'default_prefix': 'dismech',
                            'prefix_reference': 'http://purl.obolibrary.org/obo/PATO_'},
                   'PMID': {'prefix_prefix': 'PMID',
                            'prefix_reference': 'http://www.ncbi.nlm.nih.gov/pubmed/'},
+                  'PomBase': {'prefix_prefix': 'PomBase',
+                              'prefix_reference': 'https://www.pombase.org/gene/'},
                   'RGD': {'prefix_prefix': 'RGD',
                           'prefix_reference': 'http://identifiers.org/rgd/'},
                   'SGD': {'prefix_prefix': 'SGD',
@@ -345,6 +348,136 @@ When no value fits, omit ``icdo_morphology`` and record why in the entry's ``not
     Histiocytic_and_Dendritic_Cell_Neoplasm = "Histiocytic and Dendritic Cell Neoplasm"
     """
     Neoplasm of histiocytes and accessory/dendritic cells
+    """
+
+
+class CCDIPediatricOncologyCategoryEnum(str, Enum):
+    """
+    Permissible values of caDSR CDE 16607972, Diagnosis Pediatric Oncology Grouping Category. Each value's ``description`` is the label of the NCIt concept caDSR binds it to; a residual value carries ``residual_of`` instead of ``meaning``, and a value bound to two concepts carries ``ncit_scope``.
+    """
+    Atypical_TeratoidSOLIDUSRhabdoid_Tumors = "Atypical Teratoid/Rhabdoid Tumors"
+    """
+    Atypical Teratoid/Rhabdoid Tumor
+    """
+    Choroid_Plexus_Tumors = "Choroid Plexus Tumors"
+    """
+    Choroid Plexus Neoplasm
+    """
+    CNS_Germ_Cell_Tumors = "CNS Germ Cell Tumors"
+    """
+    Central Nervous System Germ Cell Tumor
+    """
+    CNS_Sarcomas = "CNS Sarcomas"
+    """
+    Central Nervous System Sarcoma
+    """
+    Craniopharyngiomas = "Craniopharyngiomas"
+    """
+    Craniopharyngioma
+    """
+    Ependymoma = "Ependymoma"
+    """
+    Ependymoma
+    """
+    Glioneuronal_and_Neuronal_Tumors = "Glioneuronal and Neuronal Tumors"
+    """
+    Glioneuronal and Neuronal Tumors
+    """
+    High_Grade_Glioma = "High-Grade Glioma"
+    """
+    Malignant Glioma
+    """
+    Low_Grade_Gliomas = "Low-Grade Gliomas"
+    """
+    Low Grade Glioma
+    """
+    Medulloblastoma = "Medulloblastoma"
+    """
+    Medulloblastoma
+    """
+    Other_CNS_Embryonal_Tumors = "Other CNS Embryonal Tumors"
+    """
+    Central Nervous System Embryonal Tumor, Not Otherwise Specified
+    """
+    Myeloid_Leukemia = "Myeloid Leukemia"
+    """
+    Myeloid Leukemia
+    """
+    Lymphoblastic_Leukemia = "Lymphoblastic Leukemia"
+    """
+    Acute Lymphoblastic Leukemia
+    """
+    Hodgkin_Lymphoma = "Hodgkin Lymphoma"
+    """
+    Hodgkin Lymphoma
+    """
+    Non_Hodgkin_Lymphoma = "Non-Hodgkin Lymphoma"
+    """
+    Non-Hodgkin Lymphoma
+    """
+    Lymphoproliferative_Diseases = "Lymphoproliferative Diseases"
+    """
+    Lymphoproliferative Disorder
+    """
+    Soft_Tissue_Tumors = "Soft Tissue Tumors"
+    """
+    Soft Tissue Sarcoma
+    """
+    Neuroblastoma = "Neuroblastoma"
+    """
+    Neuroblastoma
+    """
+    Osteosarcoma = "Osteosarcoma"
+    """
+    Osteosarcoma
+    """
+    Renal_Tumors = "Renal Tumors"
+    """
+    Kidney Neoplasm
+    """
+    Germ_Cell_Tumors = "Germ Cell Tumors"
+    """
+    Germ Cell Tumor
+    """
+    Ewings_Sarcoma = "Ewings Sarcoma"
+    """
+    Ewing Sarcoma
+    """
+    Liver_Tumors = "Liver Tumors"
+    """
+    Liver Neoplasm
+    """
+    Other_Gliomas = "Other Gliomas"
+    """
+    Residual value. A glioma that is neither a high-grade nor a low-grade glioma nor an ependymoma under the CDE's own bindings.
+    """
+    Other_Brain_Tumors = "Other Brain Tumors"
+    """
+    Residual value. A brain neoplasm that falls under no specific CNS value and is not a glioma.
+    """
+    Other_Solid_Tumors = "Other Solid Tumors"
+    """
+    Residual value. caDSR binds it to Childhood Solid Neoplasm, which has few descendants in NCIt, so the audit rarely proposes it.
+    """
+    Rhabdomyosarcoma = "Rhabdomyosarcoma"
+    """
+    Rhabdomyosarcoma
+    """
+    Rhabdoid_Tumors = "Rhabdoid Tumors"
+    """
+    Rhabdoid Tumor
+    """
+    Retinoblastoma = "Retinoblastoma"
+    """
+    Retinoblastoma
+    """
+    Endocrine_and_Neuroendocrine_Tumors = "Endocrine and Neuroendocrine Tumors"
+    """
+    Bound by caDSR to two concepts, Neuroendocrine Neoplasm and Endocrine Neoplasm; a disease under either takes the value.
+    """
+    Other_Hematopoietic_Tumors = "Other Hematopoietic Tumors"
+    """
+    Residual value. A hematopoietic or lymphoid neoplasm that is not a myeloid leukemia, a lymphoblastic leukemia, a lymphoma or a lymphoproliferative disorder under the CDE's own bindings.
     """
 
 
@@ -4851,7 +4984,7 @@ class TriggerTerm(str):
 
 class GeneOrProductTerm(str):
     """
-    A gene or gene product in a model system or dataset, named in its own species. In priority order: HGNC for a human gene; the species' Alliance of Genome Resources member database where one exists (MGI mouse, RGD rat, ZFIN zebrafish, Xenbase Xenopus, FB Drosophila, WB C. elegans, SGD S. cerevisiae); otherwise NCBI Gene. No hierarchy constraint. The schema does not restrict the prefix: where each prefix may appear, and the priority, are enforced by scripts/check_gene_namespaces.py.
+    A gene or gene product in a model system or dataset, named in its own species. In priority order: HGNC for a human gene; the species' Alliance of Genome Resources member database where one exists (MGI mouse, RGD rat, ZFIN zebrafish, Xenbase Xenopus, FB Drosophila, WB C. elegans, SGD S. cerevisiae) or PomBase for S. pombe; otherwise NCBI Gene. No hierarchy constraint. The schema does not restrict the prefix: where each prefix may appear, and the priority, are enforced by scripts/check_gene_namespaces.py.
     """
     pass
 
@@ -5424,7 +5557,7 @@ class ExperimentDesignEnum(str, Enum):
     """
     Human_observational_study = "HUMAN_OBSERVATIONAL"
     """
-    A cohort, registry, case-control, or natural-history study in humans with no intervention assigned by the investigator.
+    A cohort, registry, case-control, or natural-history study in humans with no intervention assigned by the investigator. Where such a study also profiles tissue it competes with DESCRIPTIVE_PROFILING, and the discriminator is the unit of analysis: use this value when the inference is about the people (penetrance, prevalence, natural history, genotype-phenotype correlation, case-control association), and DESCRIPTIVE_PROFILING when the inference is about the specimens and the participants are only their source. A study that merely observes participants undergoing routine care is still non-interventional; what makes it INTERVENTIONAL_TRIAL is the investigator allocating the intervention.
     """
     Interventional_trial = "INTERVENTIONAL_TRIAL"
     """
@@ -5432,7 +5565,7 @@ class ExperimentDesignEnum(str, Enum):
     """
     Descriptive_profiling = "DESCRIPTIVE_PROFILING"
     """
-    Measurement or mapping without a deliberate perturbation, such as single-cell atlasing, spatial profiling, or postmortem tissue characterization.
+    Measurement or mapping without a deliberate perturbation, such as single-cell atlasing, spatial profiling, or postmortem tissue characterization. Not restricted to human material: profiling an animal or in-vitro system without perturbing it belongs here too. Where the specimens come from an ascertained human cohort, see HUMAN_OBSERVATIONAL for the unit-of-analysis discriminator between the two.
     """
     In_silico_study = "IN_SILICO"
     """
@@ -7895,7 +8028,7 @@ class ChemicalEntityDescriptor(Descriptor):
 
 class GeneOrProductDescriptor(Descriptor):
     """
-    A descriptor for a gene or gene product in a model system or dataset, bindable to HGNC for a human gene, to the species' Alliance MOD (MGI, RGD, ZFIN, Xenbase, FB, WB, SGD) for a model-organism gene, or to NCBI Gene for a species with no MOD.
+    A descriptor for a gene or gene product in a model system or dataset, bindable to HGNC for a human gene, to the species' Alliance MOD (MGI, RGD, ZFIN, Xenbase, FB, WB, SGD) or PomBase for a model-organism gene, or to NCBI Gene for a species with no MOD.
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/monarch-initiative/dismech',
          'slot_usage': {'term': {'bindings': [{'binds_value_of': 'id',
@@ -7903,7 +8036,8 @@ class GeneOrProductDescriptor(Descriptor):
                                                'range': 'GeneOrProductTerm'}],
                                  'description': 'hgnc:, an Alliance MOD prefix (MGI:, '
                                                 'RGD:, ZFIN:, Xenbase:, FB:, WB:, '
-                                                'SGD:) or NCBIGene: term reference',
+                                                'SGD:), PomBase: or NCBIGene: term '
+                                                'reference',
                                  'name': 'term'}}})
 
     preferred_term: str = Field(default=..., description="""The preferred human-readable term for this descriptor. This may be more specific or nuanced than the linked ontology term label when the ontology does not fully capture the desired granularity. Note that postcomposition using the modifier slot may be appropriate for capturing the semantics of the preferred term.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ConditionDescriptor']} })
@@ -7973,7 +8107,7 @@ class GeneOrProductDescriptor(Descriptor):
                        'ModuleCollection',
                        'ModuleCollectionMember'],
          'recommended': False} })
-    term: Optional[Term] = Field(default=None, description="""hgnc:, an Alliance MOD prefix (MGI:, RGD:, ZFIN:, Xenbase:, FB:, WB:, SGD:) or NCBIGene: term reference""", json_schema_extra = { "linkml_meta": {'bindings': [{'binds_value_of': 'id',
+    term: Optional[Term] = Field(default=None, description="""hgnc:, an Alliance MOD prefix (MGI:, RGD:, ZFIN:, Xenbase:, FB:, WB:, SGD:), PomBase: or NCBIGene: term reference""", json_schema_extra = { "linkml_meta": {'bindings': [{'binds_value_of': 'id',
                        'obligation_level': 'REQUIRED',
                        'range': 'GeneOrProductTerm'}],
          'domain_of': ['Descriptor',
@@ -11788,7 +11922,14 @@ class ExperimentalModel(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'comments': ['Whole-organism animal models belong in `animal_models` as '
                       'AnimalModel, which carries the same `modeled_mechanisms` '
                       'pathograph link. Do not route an animal model here via '
-                      '`experimental_model_type: OTHER`.',
+                      '`experimental_model_type: OTHER`. The one exception is an '
+                      'in-vivo preparation whose record binds `organism`, '
+                      '`tissue_term` or `cell_types`: AnimalModel has none of those '
+                      'slots and its `species` is a plain string, so moving such a row '
+                      'would discard annotation. Those stay here until the '
+                      'experiment-level model sections are settled. A row that binds '
+                      'none of them is an ordinary animal model and belongs in '
+                      '`animal_models`.',
                       'Use `namo_type` to map to a corresponding NAMO class when '
                       'applicable',
                       'Prefer `experimental_model_type` for broad local categorization '
@@ -12261,7 +12402,7 @@ class Experiment(ConfiguredBaseModel):
     experiment_design: Optional[ExperimentDesignEnum] = Field(default=None, description="""Broad design family of the experiment. Small, closed, and intended to be fillable on every experiment, in contrast to `experiment_type`, which takes an ontology-backed Descriptor for finer detail.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Experiment']} })
     experiment_type: Optional[Descriptor] = Field(default=None, description="""Ontology-backed descriptor for the overall experiment or study design. Prefer OBI terms when available; assay-level details should go in the `assays` slot.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Experiment']} })
     executability: Optional[ExperimentExecutabilityEnum] = Field(default=None, description="""How far this experiment has been specified, from a prose sketch through to a machine-runnable protocol. Records the state of the proposal; it is not a quality or priority judgement.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Experiment']} })
-    model_systems: Optional[list[ExperimentalModel]] = Field(default=None, description="""Non-animal experimental model systems used or proposed for an experiment, using the ExperimentalModel pattern and optional NAMO alignment. A whole-organism animal model belongs in the sibling `animal_models` slot and an in-silico model in `computational_models`; do not route either here via `experimental_model_type: OTHER`.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Experiment', 'ExperimentalControl']} })
+    model_systems: Optional[list[ExperimentalModel]] = Field(default=None, description="""Non-animal experimental model systems used or proposed for an experiment, using the ExperimentalModel pattern and optional NAMO alignment. A whole-organism animal model belongs in the sibling `animal_models` slot and an in-silico model in `computational_models`; do not route either here via `experimental_model_type: OTHER`. One case is still unresolved and should be left where it is rather than forced: an in-vivo preparation whose record binds this class's `organism`, `tissue_term` or `cell_types`, such as the brain and microglia of an `Atp7b` R778L knock-in mouse. AnimalModel has none of those slots and its `species` is a plain string, so the move would discard annotation, including an NCBITaxon binding. Such a row stays here until the experiment-level model sections are settled. Judge it by the slots the record actually binds, not by whether its name sounds like a preparation: a row that binds none of them is an ordinary animal model, however it is named, and belongs in `animal_models`. See `docs/explanation/experiment-model.md`.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Experiment', 'ExperimentalControl']} })
     animal_models: Optional[list[AnimalModel]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Experiment', 'Disease']} })
     computational_models: Optional[list[ComputationalModel]] = Field(default=None, description="""Computational models (metabolic, mechanistic, ML, digital twins) for this disease""", json_schema_extra = { "linkml_meta": {'domain_of': ['Experiment', 'Disease']} })
     perturbations: Optional[list[ExperimentalPerturbation]] = Field(default=None, description="""Interventions or manipulations applied in the experiment. These may target disease pathograph nodes, genes, chemical entities, treatments, exposures, triggers, or biological processes.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Experiment', 'ExperimentalControl', 'ComputationalModel']} })
@@ -13153,7 +13294,7 @@ class ExperimentalControl(ConfiguredBaseModel):
                        'DifferentiatingMechanism',
                        'ModuleCollection',
                        'ModuleCollectionMember']} })
-    model_systems: Optional[list[ExperimentalModel]] = Field(default=None, description="""Non-animal experimental model systems used or proposed for an experiment, using the ExperimentalModel pattern and optional NAMO alignment. A whole-organism animal model belongs in the sibling `animal_models` slot and an in-silico model in `computational_models`; do not route either here via `experimental_model_type: OTHER`.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Experiment', 'ExperimentalControl']} })
+    model_systems: Optional[list[ExperimentalModel]] = Field(default=None, description="""Non-animal experimental model systems used or proposed for an experiment, using the ExperimentalModel pattern and optional NAMO alignment. A whole-organism animal model belongs in the sibling `animal_models` slot and an in-silico model in `computational_models`; do not route either here via `experimental_model_type: OTHER`. One case is still unresolved and should be left where it is rather than forced: an in-vivo preparation whose record binds this class's `organism`, `tissue_term` or `cell_types`, such as the brain and microglia of an `Atp7b` R778L knock-in mouse. AnimalModel has none of those slots and its `species` is a plain string, so the move would discard annotation, including an NCBITaxon binding. Such a row stays here until the experiment-level model sections are settled. Judge it by the slots the record actually binds, not by whether its name sounds like a preparation: a row that binds none of them is an ordinary animal model, however it is named, and belongs in `animal_models`. See `docs/explanation/experiment-model.md`.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Experiment', 'ExperimentalControl']} })
     perturbations: Optional[list[ExperimentalPerturbation]] = Field(default=None, description="""Gene knockouts, reaction deletions, or parameter changes modeling the disease""", json_schema_extra = { "linkml_meta": {'domain_of': ['Experiment', 'ExperimentalControl', 'ComputationalModel']} })
     evidence: Optional[list[EvidenceItem]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['PhenotypeContext',
                        'Dataset',
@@ -26030,6 +26171,7 @@ class ICDOMorphologyAssignment(ClassificationAssignment):
                        'NIHResearchPriorityAssignment',
                        'ILOCausativeAgentAssignment',
                        'ILODiseaseCategoryAssignment',
+                       'CCDIPediatricOncologyAssignment',
                        'EUOccupationalScheduleAssignment',
                        'HazardAgentTypeAssignment',
                        'ExposureRouteAssignment',
@@ -26189,6 +26331,7 @@ class HarrisonsChapterAssignment(ClassificationAssignment):
                        'NIHResearchPriorityAssignment',
                        'ILOCausativeAgentAssignment',
                        'ILODiseaseCategoryAssignment',
+                       'CCDIPediatricOncologyAssignment',
                        'EUOccupationalScheduleAssignment',
                        'HazardAgentTypeAssignment',
                        'ExposureRouteAssignment',
@@ -26348,6 +26491,7 @@ class LysosomalStorageAssignment(ClassificationAssignment):
                        'NIHResearchPriorityAssignment',
                        'ILOCausativeAgentAssignment',
                        'ILODiseaseCategoryAssignment',
+                       'CCDIPediatricOncologyAssignment',
                        'EUOccupationalScheduleAssignment',
                        'HazardAgentTypeAssignment',
                        'ExposureRouteAssignment',
@@ -26507,6 +26651,7 @@ class MechanisticNosologyAssignment(ClassificationAssignment):
                        'NIHResearchPriorityAssignment',
                        'ILOCausativeAgentAssignment',
                        'ILODiseaseCategoryAssignment',
+                       'CCDIPediatricOncologyAssignment',
                        'EUOccupationalScheduleAssignment',
                        'HazardAgentTypeAssignment',
                        'ExposureRouteAssignment',
@@ -26666,6 +26811,7 @@ class IUISAssignment(ClassificationAssignment):
                        'NIHResearchPriorityAssignment',
                        'ILOCausativeAgentAssignment',
                        'ILODiseaseCategoryAssignment',
+                       'CCDIPediatricOncologyAssignment',
                        'EUOccupationalScheduleAssignment',
                        'HazardAgentTypeAssignment',
                        'ExposureRouteAssignment',
@@ -26825,6 +26971,7 @@ class ChannelopathyAssignment(ClassificationAssignment):
                        'NIHResearchPriorityAssignment',
                        'ILOCausativeAgentAssignment',
                        'ILODiseaseCategoryAssignment',
+                       'CCDIPediatricOncologyAssignment',
                        'EUOccupationalScheduleAssignment',
                        'HazardAgentTypeAssignment',
                        'ExposureRouteAssignment',
@@ -26984,6 +27131,7 @@ class ICIMDAssignment(ClassificationAssignment):
                        'NIHResearchPriorityAssignment',
                        'ILOCausativeAgentAssignment',
                        'ILODiseaseCategoryAssignment',
+                       'CCDIPediatricOncologyAssignment',
                        'EUOccupationalScheduleAssignment',
                        'HazardAgentTypeAssignment',
                        'ExposureRouteAssignment',
@@ -27143,6 +27291,7 @@ class ISDSNosologyAssignment(ClassificationAssignment):
                        'NIHResearchPriorityAssignment',
                        'ILOCausativeAgentAssignment',
                        'ILODiseaseCategoryAssignment',
+                       'CCDIPediatricOncologyAssignment',
                        'EUOccupationalScheduleAssignment',
                        'HazardAgentTypeAssignment',
                        'ExposureRouteAssignment',
@@ -27302,6 +27451,7 @@ class NIHResearchPriorityAssignment(ClassificationAssignment):
                        'NIHResearchPriorityAssignment',
                        'ILOCausativeAgentAssignment',
                        'ILODiseaseCategoryAssignment',
+                       'CCDIPediatricOncologyAssignment',
                        'EUOccupationalScheduleAssignment',
                        'HazardAgentTypeAssignment',
                        'ExposureRouteAssignment',
@@ -27461,6 +27611,7 @@ class ILOCausativeAgentAssignment(ClassificationAssignment):
                        'NIHResearchPriorityAssignment',
                        'ILOCausativeAgentAssignment',
                        'ILODiseaseCategoryAssignment',
+                       'CCDIPediatricOncologyAssignment',
                        'EUOccupationalScheduleAssignment',
                        'HazardAgentTypeAssignment',
                        'ExposureRouteAssignment',
@@ -27620,6 +27771,167 @@ class ILODiseaseCategoryAssignment(ClassificationAssignment):
                        'NIHResearchPriorityAssignment',
                        'ILOCausativeAgentAssignment',
                        'ILODiseaseCategoryAssignment',
+                       'CCDIPediatricOncologyAssignment',
+                       'EUOccupationalScheduleAssignment',
+                       'HazardAgentTypeAssignment',
+                       'ExposureRouteAssignment',
+                       'ExposureDurationAssignment',
+                       'IARCCarcinogenGroupAssignment',
+                       'GHSHealthHazardClassAssignment',
+                       'ExposomeDomainAssignment']} })
+    evidence: Optional[list[EvidenceItem]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['PhenotypeContext',
+                       'Dataset',
+                       'ExperimentalModel',
+                       'Experiment',
+                       'ExperimentalPerturbation',
+                       'ExperimentalReadout',
+                       'ExperimentalControl',
+                       'ExecutableProtocol',
+                       'ClinicalTrial',
+                       'ComputationalModel',
+                       'DifferentialDiagnosis',
+                       'Subtype',
+                       'CausalEdge',
+                       'TreatmentMechanismTarget',
+                       'EnvironmentalMechanismTarget',
+                       'ModelDivergence',
+                       'ModelMechanismLink',
+                       'BiomarkerReadout',
+                       'PhenotypeReadout',
+                       'ReferenceRange',
+                       'SurrogateEndpoint',
+                       'ExternalAssertion',
+                       'Finding',
+                       'Prevalence',
+                       'GeneCaseFraction',
+                       'GeneDiseaseValidityAssertion',
+                       'ProgressionInfo',
+                       'ClinicalBurden',
+                       'EpidemiologyInfo',
+                       'Pathophysiology',
+                       'Phenotype',
+                       'Biochemical',
+                       'HistopathologyFinding',
+                       'ImagingFinding',
+                       'Genetic',
+                       'Environmental',
+                       'Stage',
+                       'AgentLifeCycle',
+                       'AgentLifeCycleStage',
+                       'AnimalModel',
+                       'Treatment',
+                       'TreatmentEffectModifier',
+                       'DeliverySystem',
+                       'InfectiousAgent',
+                       'Transmission',
+                       'Diagnosis',
+                       'Inheritance',
+                       'Variant',
+                       'VariantPopulationEffect',
+                       'ModelingConsideration',
+                       'ClassificationAssignment',
+                       'Definition',
+                       'AlgorithmValidationStatus',
+                       'CriteriaSet',
+                       'AssociationSignal',
+                       'AssociationStatistics',
+                       'ComorbidityHypothesis',
+                       'UpstreamConditionHypothesis',
+                       'MechanisticHypothesis',
+                       'Discussion',
+                       'GroupingCriteria',
+                       'GroupingMember',
+                       'DifferentiatingMechanism',
+                       'ModuleCollection',
+                       'ModuleCollectionMember'],
+         'recommended': True} })
+    notes: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['GeneticContext',
+                       'OnsetDescriptor',
+                       'PhenotypeContext',
+                       'Dataset',
+                       'ExperimentalModel',
+                       'Experiment',
+                       'ExperimentalPerturbation',
+                       'ExperimentalReadout',
+                       'ExperimentalControl',
+                       'ExecutableProtocol',
+                       'ClinicalTrial',
+                       'ComputationalModel',
+                       'ModelVariable',
+                       'DifferentialDiagnosis',
+                       'ReferenceRange',
+                       'SurrogateEndpoint',
+                       'SurrogateEndpointCollection',
+                       'GeneClassification',
+                       'GeneClassificationCollection',
+                       'ExternalAssertion',
+                       'TrackedIssue',
+                       'Prevalence',
+                       'GeneCaseFraction',
+                       'GeneDiseaseValidityAssertion',
+                       'ProgressionInfo',
+                       'ClinicalBurden',
+                       'EpidemiologyInfo',
+                       'Pathophysiology',
+                       'Phenotype',
+                       'Biochemical',
+                       'HistopathologyFinding',
+                       'ImagingFinding',
+                       'Genetic',
+                       'Environmental',
+                       'Disease',
+                       'Stage',
+                       'AgentLifeCycle',
+                       'AgentLifeCycleStage',
+                       'AnimalModel',
+                       'Treatment',
+                       'TreatmentEffectModifier',
+                       'DeliverySystem',
+                       'Transmission',
+                       'Diagnosis',
+                       'VariantPopulationEffect',
+                       'ClassificationAssignment',
+                       'Definition',
+                       'CriteriaSet',
+                       'TermMapping',
+                       'MappingConsistency',
+                       'ComorbidityAssociation',
+                       'AssociationSignal',
+                       'AssociationMetric',
+                       'AssociationStatistics',
+                       'MechanisticHypothesis',
+                       'Discussion',
+                       'Grouping',
+                       'GroupingCriteria',
+                       'GroupingMember',
+                       'DifferentiatingMechanism',
+                       'ModuleCollection',
+                       'ModuleCollectionMember'],
+         'examples': [{'value': 'Contagious stage where symptoms appear and the '
+                                'bacteria can be spread to others.'}]} })
+
+
+class CCDIPediatricOncologyAssignment(ClassificationAssignment):
+    """
+    Assignment of a neoplastic disease to a permissible value of caDSR CDE 16607972 (Diagnosis Pediatric Oncology Grouping Category), the diagnosis grouping of the NCI Childhood Cancer Data Initiative. Record in ``notes`` the NCIt concept the assignment was derived from.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/monarch-initiative/dismech',
+         'slot_usage': {'classification_value': {'name': 'classification_value',
+                                                 'range': 'CCDIPediatricOncologyCategoryEnum',
+                                                 'required': True}}})
+
+    classification_value: CCDIPediatricOncologyCategoryEnum = Field(default=..., description="""The classification value assigned""", json_schema_extra = { "linkml_meta": {'domain_of': ['ICDOMorphologyAssignment',
+                       'HarrisonsChapterAssignment',
+                       'LysosomalStorageAssignment',
+                       'MechanisticNosologyAssignment',
+                       'IUISAssignment',
+                       'ChannelopathyAssignment',
+                       'ICIMDAssignment',
+                       'ISDSNosologyAssignment',
+                       'NIHResearchPriorityAssignment',
+                       'ILOCausativeAgentAssignment',
+                       'ILODiseaseCategoryAssignment',
+                       'CCDIPediatricOncologyAssignment',
                        'EUOccupationalScheduleAssignment',
                        'HazardAgentTypeAssignment',
                        'ExposureRouteAssignment',
@@ -27779,6 +28091,7 @@ class EUOccupationalScheduleAssignment(ClassificationAssignment):
                        'NIHResearchPriorityAssignment',
                        'ILOCausativeAgentAssignment',
                        'ILODiseaseCategoryAssignment',
+                       'CCDIPediatricOncologyAssignment',
                        'EUOccupationalScheduleAssignment',
                        'HazardAgentTypeAssignment',
                        'ExposureRouteAssignment',
@@ -27938,6 +28251,7 @@ class HazardAgentTypeAssignment(ClassificationAssignment):
                        'NIHResearchPriorityAssignment',
                        'ILOCausativeAgentAssignment',
                        'ILODiseaseCategoryAssignment',
+                       'CCDIPediatricOncologyAssignment',
                        'EUOccupationalScheduleAssignment',
                        'HazardAgentTypeAssignment',
                        'ExposureRouteAssignment',
@@ -28097,6 +28411,7 @@ class ExposureRouteAssignment(ClassificationAssignment):
                        'NIHResearchPriorityAssignment',
                        'ILOCausativeAgentAssignment',
                        'ILODiseaseCategoryAssignment',
+                       'CCDIPediatricOncologyAssignment',
                        'EUOccupationalScheduleAssignment',
                        'HazardAgentTypeAssignment',
                        'ExposureRouteAssignment',
@@ -28256,6 +28571,7 @@ class ExposureDurationAssignment(ClassificationAssignment):
                        'NIHResearchPriorityAssignment',
                        'ILOCausativeAgentAssignment',
                        'ILODiseaseCategoryAssignment',
+                       'CCDIPediatricOncologyAssignment',
                        'EUOccupationalScheduleAssignment',
                        'HazardAgentTypeAssignment',
                        'ExposureRouteAssignment',
@@ -28415,6 +28731,7 @@ class IARCCarcinogenGroupAssignment(ClassificationAssignment):
                        'NIHResearchPriorityAssignment',
                        'ILOCausativeAgentAssignment',
                        'ILODiseaseCategoryAssignment',
+                       'CCDIPediatricOncologyAssignment',
                        'EUOccupationalScheduleAssignment',
                        'HazardAgentTypeAssignment',
                        'ExposureRouteAssignment',
@@ -28574,6 +28891,7 @@ class GHSHealthHazardClassAssignment(ClassificationAssignment):
                        'NIHResearchPriorityAssignment',
                        'ILOCausativeAgentAssignment',
                        'ILODiseaseCategoryAssignment',
+                       'CCDIPediatricOncologyAssignment',
                        'EUOccupationalScheduleAssignment',
                        'HazardAgentTypeAssignment',
                        'ExposureRouteAssignment',
@@ -28733,6 +29051,7 @@ class ExposomeDomainAssignment(ClassificationAssignment):
                        'NIHResearchPriorityAssignment',
                        'ILOCausativeAgentAssignment',
                        'ILODiseaseCategoryAssignment',
+                       'CCDIPediatricOncologyAssignment',
                        'EUOccupationalScheduleAssignment',
                        'HazardAgentTypeAssignment',
                        'ExposureRouteAssignment',
@@ -28893,6 +29212,7 @@ class DiseaseClassifications(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/monarch-initiative/dismech'})
 
     icdo_morphology: Optional[ICDOMorphologyAssignment] = Field(default=None, title="ICD-O Morphology", description="""ICD-O morphology classification (for neoplastic diseases)""", json_schema_extra = { "linkml_meta": {'domain_of': ['DiseaseClassifications']} })
+    ccdi_pediatric_oncology_category: Optional[CCDIPediatricOncologyAssignment] = Field(default=None, title="CCDI Pediatric Oncology Group", description="""The Childhood Cancer Data Initiative diagnosis group a case of this disease is filed under (caDSR CDE 16607972, Diagnosis Pediatric Oncology Grouping Category). It does not assert that the disease is restricted to children. Assign the most specific value whose NCIt concept subsumes the entry's own NCIt concept, as computed by ``just ccdi-pediatric-oncology-audit``.""", json_schema_extra = { "linkml_meta": {'domain_of': ['DiseaseClassifications']} })
     harrisons_chapter: Optional[list[HarrisonsChapterAssignment]] = Field(default=None, title="Harrison's Part", description="""Harrison's internal medicine chapter classification""", json_schema_extra = { "linkml_meta": {'domain_of': ['DiseaseClassifications']} })
     lysosomal_storage_category: Optional[LysosomalStorageAssignment] = Field(default=None, title="Lysosomal Storage", description="""Lysosomal storage disease biochemical classification""", json_schema_extra = { "linkml_meta": {'domain_of': ['DiseaseClassifications']} })
     mechanistic_category: Optional[list[MechanisticNosologyAssignment]] = Field(default=None, title="Mechanistic Nosology", description="""Mechanistic/pathway-based disease classification""", json_schema_extra = { "linkml_meta": {'domain_of': ['DiseaseClassifications']} })
@@ -33837,6 +34157,7 @@ ISDSNosologyAssignment.model_rebuild()
 NIHResearchPriorityAssignment.model_rebuild()
 ILOCausativeAgentAssignment.model_rebuild()
 ILODiseaseCategoryAssignment.model_rebuild()
+CCDIPediatricOncologyAssignment.model_rebuild()
 EUOccupationalScheduleAssignment.model_rebuild()
 HazardAgentTypeAssignment.model_rebuild()
 ExposureRouteAssignment.model_rebuild()
