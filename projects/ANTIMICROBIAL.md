@@ -1,7 +1,7 @@
 ---
 title: 'Antimicrobial Therapy: Drug–Bug Mechanism Design Pattern'
 status: IN_PROGRESS
-description: 'Six antimicrobial mechanism modules now cover the major antibacterial target classes plus the lifestyle-gating axis:'
+description: 'Seven antimicrobial mechanism modules now cover the major antibacterial target classes, the lifestyle-gating axis and the anaerobe gate:'
 diseases:
 - Bacterial_meningitis
 - Ludwigs_Angina
@@ -15,6 +15,7 @@ modules:
 - bacterial_cell_wall_synthesis_inhibition
 - bacterial_dna_topoisomerase_inhibition
 - bacterial_folate_synthesis_inhibition
+- bacterial_nitroimidazole_reductive_activation
 - bacterial_protein_synthesis_inhibition
 - bacterial_rna_polymerase_inhibition
 - fibrotic_response
@@ -26,8 +27,8 @@ modules:
 
 ## Status: Phase 2 — Canonical Antibacterial Target-Class Module Set Complete
 
-Six antimicrobial mechanism modules now cover the major antibacterial target
-classes plus the lifestyle-gating axis:
+Seven antimicrobial mechanism modules now cover the major antibacterial target
+classes, the lifestyle-gating axis and the anaerobe gate:
 
 | Module | Target / principle | Drug classes | Example conformers |
 |---|---|---|---|
@@ -36,6 +37,7 @@ classes plus the lifestyle-gating axis:
 | `bacterial_dna_topoisomerase_inhibition` | DNA gyrase / topo IV | fluoroquinolones | Travelers' Diarrhea |
 | `bacterial_rna_polymerase_inhibition` | RpoB | rifamycins | Leprosy, Buruli Ulcer |
 | `bacterial_folate_synthesis_inhibition` | DHPS / DHFR | sulfonamides, dapsone, trimethoprim | Leprosy, Whipple |
+| `bacterial_nitroimidazole_reductive_activation` | reductive prodrug activation (the anaerobe gate) | nitroimidazoles | Bacterial Vaginosis, PID, Neonatal Tetanus, Anaerobic Meningitis, Lemierre, H. pylori |
 | `intracellular_pathogen_persistence` | PK gating (cell penetration) | doxycycline/macrolide/FQ/rifamycin required | Murine Typhus, Oroya, Leprosy |
 
 **Multi-module conformers** (the payoff — one disease, several independent
@@ -44,6 +46,8 @@ mechanistic constraints):
 - **Whipple**: cell wall (ceftriaxone) + ribosome (doxycycline) + folate (TMP-SMX)
 - **Murine Typhus / Oroya Fever**: ribosome (doxycycline/chloramphenicol) + intracellular niche
 - **Leptospirosis**: ribosome (doxycycline) + cell wall (penicillin/ceftriaxone)
+- **Bacterial Vaginosis**: nitroimidazole activation (metronidazole/tinidazole/secnidazole) + ribosome (clindamycin)
+- **Pelvic Inflammatory Disease**: nitroimidazole activation (metronidazole) + intracellular niche (doxycycline)
 
 ## 0. Scope and Positioning (what this is and is NOT)
 
@@ -239,4 +243,27 @@ conserved-mechanism layer, no new top-level class needed.
       map module nodes to ChEMBL targets, put CARD ARO terms on resistance nodes,
       cross-reference rather than import DrugMechDB, and add nitroimidazole and
       tRNA-synthetase coverage as the next gaps.
+- [x] Draft `bacterial_nitroimidazole_reductive_activation` module, the survey's
+      recommendation 6. Built at
+      `kb/modules/bacterial_nitroimidazole_reductive_activation.yaml`: four nodes
+      (reductive prodrug activation → DNA strand breakage and killing, plus the
+      intrinsic no-activation gate and acquired resistance). It is the first
+      module here whose target is a capacity of the organism rather than a
+      structure the drug binds, so the intrinsic node is the anaerobe axis of §4
+      and explains why a nitroimidazole is combined with an agent active against
+      aerobes. Evidence: Edwards 7000306, Dingsdag & Hunter 29077920, Sisson
+      10960092, Goodwin 9622362, Dachs 7628983, Alauzet 30316817, Leiros 15492014,
+      Paunkov 35756037, Boekhoud 32001686, Löfmark 20067388, Mitchell 6368609.
+      Two mechanistic hypotheses carry the unsettled question of whether the
+      reduced drug breaks DNA directly or blocks its synthesis and repair.
+- [x] Wired six conformers to it, each substituting the organism that does the
+      reducing: **Bacterial_Vaginosis** (metronidazole, tinidazole, secnidazole →
+      the consortium's anaerobes), **Pelvic_Inflammatory_Disease** (the
+      endometrial anaerobes), **Tetanus_Neonatorum** (C. tetani in the cord
+      stump), **Anaerobic_Meningitis** (CSF anaerobes),
+      **Lemierre_Syndrome** (F. necrophorum) and
+      **Helicobacter_Pylori_Infectious_Disease**, which conforms at two nodes —
+      RdxA activation and, via `#Acquired Nitroimidazole Resistance`, the
+      rdxA-mutation escape that drives the regional resistance rates its rescue
+      regimen is written around.
 - [ ] Record the per-disease-vs-module decision in the design register.
