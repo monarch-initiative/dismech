@@ -50,6 +50,7 @@ class Ontology:
 #: schema binds terms from, plus a handful of OBO prefixes that turn up in prose
 #: and mappings.
 ONTOLOGY_NAMES: dict[str, Ontology] = {
+    "ARO": Ontology("ARO", "Antibiotic Resistance Ontology"),
     "BFO": Ontology("BFO", "Basic Formal Ontology"),
     "CHEBI": Ontology(
         "CHEBI", "Chemical Entities of Biological Interest", definite=False
@@ -85,6 +86,7 @@ ONTOLOGY_NAMES: dict[str, Ontology] = {
     "OBI": Ontology("OBI", "Ontology for Biomedical Investigations"),
     "OPL": Ontology("OPL", "Ontology for Parasite Lifecycle"),
     "PATO": Ontology("PATO", "Phenotype And Trait Ontology"),
+    "POMBASE": Ontology("PomBase", "PomBase", definite=False),
     "PR": Ontology("PR", "Protein Ontology"),
     "RGD": Ontology("RGD", "Rat Genome Database"),
     "RO": Ontology("RO", "Relation Ontology"),
@@ -133,6 +135,9 @@ TERM_ROLES: dict[str, TermRole] = {
     ),
     "pathophysiology.molecular_functions": TermRole(
         "This pathophysiological event", "involves", "molecular function"
+    ),
+    "pathophysiology.resistance_mechanisms": TermRole(
+        "This pathophysiological event", "involves", "antibiotic resistance mechanism"
     ),
     "pathophysiology.cellular_components": TermRole(
         "This pathophysiological event", "involves", "cellular component"

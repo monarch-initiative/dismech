@@ -119,6 +119,49 @@ def model_edge_predicate(relationship: Any) -> str:
     return DEFAULT_MODEL_PREDICATE
 
 
+# TreatmentEffectEnum value to pathograph edge predicate. Only the two negative
+# values change the predicate: a treatment curated as not working, or as making
+# the node worse, must not be drawn as a "targets" arrow (#10151). The five
+# therapeutic values stay on "targets" and are told apart by export styling.
+# "worsens" rather than "exacerbates" because the latter is in
+# qc_plugins.CAUSAL_PREDICATES: a drug must not count as the mechanism that
+# explains a phenotype.
+NEGATIVE_TREATMENT_EFFECT_PREDICATES = {
+    "NO_EFFECT": "no_effect_on",
+    "EXACERBATES": "worsens",
+}
+
+DEFAULT_TREATMENT_PREDICATE = "targets"
+
+
+def treatment_edge_predicate(treatment_effect: Any) -> str:
+    """Map a target_mechanisms link's treatment_effect onto its edge predicate."""
+    if isinstance(treatment_effect, str):
+        return NEGATIVE_TREATMENT_EFFECT_PREDICATES.get(
+            treatment_effect, DEFAULT_TREATMENT_PREDICATE
+        )
+    return DEFAULT_TREATMENT_PREDICATE
+
+
+def negated_treatment_targets(treatment: dict[str, Any]) -> set[str]:
+    """Targets whose every link from this treatment is a negative claim.
+
+    A ``target_phenotypes`` row resolving to one of these would draw a "treats"
+    arrow the entry itself denies, so the graph omits it.
+    """
+    negative: set[str] = set()
+    other: set[str] = set()
+    for link in treatment.get("target_mechanisms", []) or []:
+        if not isinstance(link, dict) or "target" not in link:
+            continue
+        is_negative = (
+            treatment_edge_predicate(link.get("treatment_effect"))
+            != DEFAULT_TREATMENT_PREDICATE
+        )
+        (negative if is_negative else other).add(link["target"])
+    return negative - other
+
+
 def _sanitize_node_id(name: str) -> str:
     """Convert a node name to a valid Mermaid node ID."""
     # Replace problematic characters with underscores
@@ -425,7 +468,11 @@ def collect_graph_nodes(disorder: dict[str, Any]) -> dict[str, NodeInfo]:
 
 
 class NameCollision(NamedTuple):
-    """Several node rows sharing one ``name``, so they render as one node.
+    """Several node rows sharing one ``name``, up to capitalisation.
+
+    Rows spelling it identically render as one node, so all but the last are
+    dropped; rows differing only in case render as one node each, so one
+    feature is drawn twice (#21687). ``case_differing`` tells those apart.
 
     ``kind`` says why, because the three have different fixes:
 
@@ -435,13 +482,18 @@ class NameCollision(NamedTuple):
         Usually an accident: the rows should be merged or renamed.
     ``STRATIFIED``
         Rows in one section, each with a different ``subtype:``, which is the
-        stratification CLAUDE.md asks for. The flat name namespace cannot show
-        them as separate nodes; that is a limit of the graph, not a curation
-        defect.
+        stratification CLAUDE.md asks for. Where the rows spell the name
+        identically the flat name namespace cannot show them as separate
+        nodes; that is a limit of the graph, not a curation defect.
     ``CROSS_SECTION``
         Rows in different sections (most often a pathophysiology node and a
-        phenotype with the same name). Also one node, and an edge between the
-        two becomes a self-loop.
+        phenotype with the same name). Where the rows spell the name
+        identically that is also one node, and an edge between the two becomes
+        a self-loop.
+
+    ``name`` is the first colliding row's name. Rows are grouped case
+    insensitively (issue #21687), so when ``case_differing`` is true the other
+    rows spell it differently; ``names`` lists every spelling.
     """
 
     name: str
@@ -450,7 +502,55 @@ class NameCollision(NamedTuple):
 
     @property
     def lost_rows(self) -> int:
+        """Rows beyond the first sharing this name.
+
+        This is the raw row count and is **not** the number the graph drops --
+        a group holding both an exact repeat and a differing spelling splits
+        between the two consequences. Use ``rows_merged_away`` and
+        ``extra_nodes_drawn``, which separate them (#21687); this stays for the
+        TSV column of the same name.
+        """
         return len(self.rows) - 1
+
+    @property
+    def rows_merged_away(self) -> int:
+        """Rows the graph drops: repeats *within* one spelling.
+
+        Each distinct spelling is its own node id, so only the rows sharing a
+        spelling collapse into one another.
+        """
+        return len(self.rows) - len(self.names)
+
+    @property
+    def extra_nodes_drawn(self) -> int:
+        """Nodes beyond the first that one feature is drawn as.
+
+        Zero when every row spells the name identically. Otherwise the graph
+        keeps one node per spelling, so a reader sees the same feature repeated
+        with its edges split between the copies.
+        """
+        return len(self.names) - 1
+
+    @property
+    def names(self) -> tuple[str, ...]:
+        """Each distinct spelling, in the order the rows were read."""
+        seen: dict[str, None] = {}
+        for row in self.rows:
+            seen.setdefault(row.name, None)
+        return tuple(seen)
+
+    @property
+    def case_differing(self) -> bool:
+        """True when the rows do not spell the shared name identically.
+
+        These were invisible until #21687: ``dismech.graph`` keys on the
+        literal ``name``, so ``Short Stature`` and ``Short stature`` are two
+        nodes and the edge between them draws an arrow between what a reader
+        sees as one concept written twice -- while
+        ``list-disconnected-phenotypes`` counts the phenotype as *connected*,
+        because an edge does point at it.
+        """
+        return len(self.names) > 1
 
 
 def find_name_collisions(disorder: dict[str, Any]) -> list[NameCollision]:
@@ -461,14 +561,25 @@ def find_name_collisions(disorder: dict[str, Any]) -> list[NameCollision]:
     a pathophysiology node are reported as ``UNSTRATIFIED`` (the phenotype
     pair) *and* ``CROSS_SECTION`` (all three rows). Classifying the name as a
     whole would let the cross-section match hide the gated within-section one.
+
+    Names are grouped case insensitively (issue #21687), and such a group goes
+    in the same classes rather than a new one, because a reader of the page
+    cannot tell the spellings apart either way. The *consequence* differs from
+    an exact match and is not interchangeable with it: the graph keys on the
+    literal string, so rows differing only in capitalisation stay separate
+    nodes and nothing is dropped -- one feature is drawn twice, its edges split
+    between them. ``case_differing`` tells the two apart; a group can hold
+    both, so ``rows_merged_away`` and ``extra_nodes_drawn`` give one count
+    each rather than splitting ``lost_rows`` between them.
     """
     by_name: dict[str, list[GraphNodeRow]] = {}
     for row in iter_graph_node_rows(disorder):
-        by_name.setdefault(row.name, []).append(row)
+        by_name.setdefault(row.name.casefold(), []).append(row)
     collisions: list[NameCollision] = []
-    for name, rows in by_name.items():
+    for rows in by_name.values():
         if len(rows) < 2:
             continue
+        name = rows[0].name
         by_source: dict[str, list[GraphNodeRow]] = {}
         for row in rows:
             by_source.setdefault(row.source, []).append(row)
@@ -479,7 +590,9 @@ def find_name_collisions(disorder: dict[str, Any]) -> list[NameCollision]:
             distinct = all(subtypes) and len(set(subtypes)) == len(subtypes)
             kind = "STRATIFIED" if distinct else "UNSTRATIFIED"
             collisions.append(
-                NameCollision(name=name, kind=kind, rows=tuple(section_rows))
+                NameCollision(
+                    name=section_rows[0].name, kind=kind, rows=tuple(section_rows)
+                )
             )
         if len(by_source) > 1:
             collisions.append(
@@ -634,16 +747,20 @@ def build_causal_graph(disorder: dict[str, Any]) -> CausalGraph:
                     Edge(
                         source=source,
                         target=target_item["target"],
-                        predicate="targets",
+                        predicate=treatment_edge_predicate(
+                            target_item.get("treatment_effect")
+                        ),
                         source_type="treatment",
+                        description=target_item.get("description"),
                     )
                 )
 
+        negated_targets = negated_treatment_targets(item)
         for descriptor in item.get("target_phenotypes", []) or []:
             if not isinstance(descriptor, dict):
                 continue
             target = _resolve_descriptor_target(descriptor, phenotype_lookup)
-            if not target:
+            if not target or target in negated_targets:
                 continue
             graph.edges.append(
                 Edge(
@@ -908,6 +1025,10 @@ def generate_mermaid(graph: CausalGraph) -> str:
         # Use dashed line for edges to orphan targets
         if edge.target in graph.orphan_targets or edge.predicate == "readout":
             lines.append(f"    {source_id} -.-> {target_id}")
+        elif edge.predicate in NEGATIVE_TREATMENT_EFFECT_PREDICATES.values():
+            # Mermaid styles links by position; a label says it outright.
+            label = edge.predicate.replace("_", " ")
+            lines.append(f"    {source_id} -.->|{label}| {target_id}")
         else:
             lines.append(f"    {source_id} --> {target_id}")
 
