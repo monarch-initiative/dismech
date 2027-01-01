@@ -14,6 +14,11 @@ description: >
 Follow the session-wide ontology and cache contract in `CLAUDE.md`. Use this
 workflow for each concrete term decision.
 
+Choosing a term within a dynamic enum's existing `reachable_from` roots is this
+skill's job. Changing those roots to admit a correct term the enum rejects is a
+schema change — see `extend-schema`, and the enum-extension-proposal rule in
+`CLAUDE.md`.
+
 ## Core workflow
 
 ### 1. Inspect the field and its range

@@ -3020,18 +3020,21 @@ an enum extension proposal in the same session, without waiting to be asked.**
    slot wants an action, a gene product where the source gave a drug) is a
    binding to fix, not a proposal, and so is a case where an admissible term
    says the same thing.
-2. Search open issues for the CURIE and for the enum name. If one covers it, add
-   your instance there as a comment; otherwise open an issue labelled `schema`
-   and `ontology`.
+2. Search open and closed issues for the CURIE and for the enum name. If an open
+   one covers it, add your instance there as a comment; if a closed one declined
+   it, follow that decision and cite it instead of filing again; otherwise open
+   an issue labelled `schema` and `ontology`.
 3. Give the CURIE and canonical label, the slot and enum with its roots, the
    root or branch you propose adding, the entry that needed it, and what you
    did meanwhile.
 4. Cite the issue number beside the workaround, in the entry's `notes:` and in
    the PR body, so the binding can be found and repaired later.
 
-Do not widen the enum inside a curation PR; that is a schema change for the
-`extend-schema` skill. A proposal may be declined, since some exclusions are
-deliberate (`HP:0001522` Death in infancy, #9496).
+Do not widen the enum inside a curation PR. Changing a dynamic enum's
+`reachable_from` roots is a schema change and belongs to the `extend-schema`
+skill; choosing a term within the roots a slot already has is `dismech-terms`'
+job. A proposal may be declined, since some exclusions are deliberate
+(`HP:0001522` Death in infancy, #9496).
 
 #### Every CURIE is read from a source in the same step it is written
 
