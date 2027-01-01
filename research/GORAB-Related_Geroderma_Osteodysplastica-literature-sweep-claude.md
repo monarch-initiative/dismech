@@ -177,8 +177,9 @@ for that disorder, so they are common here and do not discriminate. Stature
 runs the other way: Orphanet scores severe short stature very frequent, while
 this review counts postnatal growth delay in 8 of 52 (15%), says stature is
 affected less often here than in the two cutis laxa syndromes, and saw short
-stature in 3 of its own 4 patients; a 2025 review adds tall stature to the
-atypical presentations. Growth delay and severe short stature are different
+stature in 3 of its own 4 patients; the 2026 report of two Saudi adults
+(PMID:42490798) adds tall stature instead of short stature to the atypical
+presentations that delay diagnosis. Growth delay and severe short stature are different
 HPO concepts, so the count qualifies the band rather than replacing it.
 
 The same table is not internally consistent for every feature. Its flat-feet
