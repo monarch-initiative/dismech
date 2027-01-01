@@ -241,6 +241,21 @@ generating tool.
 
 ---
 
+## Merge-queue builds go ahead of pull-request jobs
+
+The organisation has 20 GitHub-hosted runners, and GitHub Actions has no job
+priority. To keep runners free for the merge queue, all `pull_request` builds
+(`main.yaml`) and automatic Claude reviews (`claude-code-review.yml`) share ten
+slots, so together they hold at most ten runners. Each slot is a job-level
+concurrency group picked by the last digit of the PR number, with `queue: max`
+so waiting jobs line up instead of cancelling each other.
+
+A PR check shown as pending may therefore be waiting for a slot, not for a
+runner. Merge-queue builds, builds of `main`, `/review` comments and dispatched
+reviews take no slot. GitHub keeps up to 100 jobs waiting per slot and cancels
+any beyond that. To change the cap, edit the slot names in both workflows;
+`tests/test_main_ci_concurrency.py` checks that they agree.
+
 ## Requesting a review with `/review`
 
 An `OWNER`, `MEMBER` or `COLLABORATOR` can comment exactly `/review` on a PR to
