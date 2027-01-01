@@ -169,6 +169,18 @@ and scores hernia as occasional where the count is 2%. Where a counted
 frequency exists it should be preferred to the annotation band, and the band
 should be kept beside it as the figure it contradicts.
 
+Two rows of that table are worth knowing before curating the phenotype
+section. Wormian bones are counted in 15 of 36 published patients (42%), a
+figure nothing in Orphanet's annotation carries, and the same review counts
+them in 20 of 32 cutis laxa type 2B patients and calls them highly specific
+for that disorder, so they are common here and do not discriminate. Stature
+runs the other way: Orphanet scores severe short stature very frequent, while
+this review counts postnatal growth delay in 8 of 52 (15%), says stature is
+affected less often here than in the two cutis laxa syndromes, and saw short
+stature in 3 of its own 4 patients; a 2025 review adds tall stature to the
+atypical presentations. Growth delay and severe short stature are different
+HPO concepts, so the count qualifies the band rather than replacing it.
+
 The same table is not internally consistent for every feature. Its flat-feet
 row scores 1 of the authors' own 4 patients with this disorder and nothing in
 the published cases, while the paper's text says every patient it saw, across
