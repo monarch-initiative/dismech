@@ -219,9 +219,11 @@ are now placed:
 
 The parent grouping's GPI criterion also had to be repaired: it bound
 `GO:0006506` *GPI anchor biosynthetic process*, which the transamidase members
-(GPAA1, PIGS) do not annotate — they annotate `GO:0016255`. On `main` the strict
-audit fails for those two members; with the operand changed to `GO:0180046` *GPI
-anchored protein biosynthesis* it passes.
+(GPAA1, PIGS) do not annotate — they annotate `GO:0016255`. At the time of this
+review the strict audit failed on `main` for those two members; with the operand
+changed to `GO:0180046` *GPI anchored protein biosynthesis* it passes. `main` has
+since made the same change independently, which is why merging it into the review
+branch produced the criterion twice.
 
 **One placement reverses an existing decision and is worth a curator's eye.**
 CCDC115 moved from the N-linked grouping to the multiple-pathway grouping. The
