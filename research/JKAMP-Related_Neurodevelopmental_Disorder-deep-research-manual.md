@@ -56,11 +56,15 @@ but not of misfolded luminal or cytosolic proteins, and in the one patient
 fibroblast line available, procollagen I is still secreted on time, so general
 export through the ER and Golgi is intact.
 
-Truncating alleles reach no protein: patient fibroblasts show no band for the
-truncated product and reduced transcript, which the authors read as
-nonsense-mediated decay. The three missense alleles take a different route to
-the same end, forming self-association aggregates instead of distributing
-through the ER.
+One truncating allele reaches no protein: the fibroblasts of the single
+individual tested show no band for p.Arg188Ter and reduced transcript, which
+the authors phrase as suggesting nonsense-mediated decay. That was shown for
+that allele alone. Two of the cohort's other frameshifts, c.871dup and c.878del,
+change only the last residues of the 311-amino-acid protein, where decay is
+less likely, and neither they nor the two splice-site alleles were examined in
+patient cells. The three missense alleles take a different route to the same
+end, forming self-association aggregates instead of distributing through the
+ER.
 
 The downstream substrate the larger paper follows is GPR37, a brain-enriched
 orphan G protein-coupled receptor expressed in neurons and oligodendrocytes and
@@ -69,6 +73,20 @@ ER and reaches the plasma membrane less. The zebrafish knockout loses myelin
 basic protein expression while oligodendrocyte precursor markers stay
 unchanged, which the authors read as a defect in myelin sheath formation
 itself.
+
+The direction of that last step does not follow from GPR37 alone, and the paper
+says so in its own introduction and discussion. Deleting Gpr37 in mice gives
+precocious oligodendrocyte differentiation and hypermyelination, and GPR37 is
+described there as an inhibitor of late-stage oligodendrocyte differentiation
+and myelination; a second mouse study found reduced myelin-associated
+glycoprotein and greater vulnerability to demyelination instead. So losing
+surface GPR37 by itself would predict more myelin, not the delayed myelination
+seen on imaging. The authors' answer is that the sum of JKAMP's interactions
+tips the balance toward hypomyelination, and that its role in myelin formation
+may depend on further receptors that promote myelinating glial development.
+That is reasoning rather than a measurement, so the entry marks the edge from
+surface GPR37 to impaired myelination UNKNOWN and records the conflict on the
+edge and in the open question.
 
 ## What the entry deliberately does not say
 
@@ -79,12 +97,19 @@ itself.
   own count, and a knowledge gap records the question.
 - **It does not claim GPR37 explains the phenotype.** All the GPR37 work is in
   cell lines and one individual's fibroblasts; nothing in patients or in the
-  fish measures it, and JKAMP has other substrates.
+  fish measures it, JKAMP has other substrates, and the mouse literature the
+  paper cites points the other way on myelin.
+- **It does not say that heterozygotes are unaffected.** Eight of the ten
+  families are consanguineous and segregation went into the variant filtering,
+  but neither report describes the carrier parents' own phenotypes.
 - **No frequency or prevalence** is recorded; neither report gives one.
 - **No treatment** is described in either report, so the entry has no treatment
   section.
 - The **phenotype counts all come from PMID:41643666**, since that is the
-  report with a per-patient table.
+  report with a per-patient table. PMID:42992451 names developmental delay,
+  intellectual disability, hypotonia, seizures and urogenital manifestations as
+  cardinal features of its 10 individuals and gives no counts, so no
+  every-individual claim in the entry covers that cohort.
 
 ## Not curated
 
