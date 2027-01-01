@@ -297,7 +297,9 @@ Timing varies by provider. As a rule of thumb:
 - `openai` and `perplexity` usually complete within a few minutes
 - `falcon` may take 20 minutes or longer
 - `cyberian` runtime varies with workflow complexity and can also be long-running
-- `openscientist` typically takes 10–30 minutes depending on queue depth and iteration count
+- `openscientist` typically takes 60–90 minutes. The research recipes wait up to two
+  hours for it (the client's own default is one hour, after which it cancels the job);
+  pass `--param timeout=<seconds>` to choose another limit, 7200 at most
 - `claude_code` typically completes in a few minutes — it runs a single bounded
   agentic session of web searches/fetches rather than a long iterative pipeline,
   so it is usually faster than `falcon`/`openscientist` but with web-grounded

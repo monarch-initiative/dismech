@@ -124,7 +124,9 @@ TODO. Checklist to confirm and expand:
 - [ ] `src/dismech/qc_plugins.py` — compliance scoring.
 - [ ] A test in `tests/` (`test_clinical_burden_schema.py`,
       `test_genetic_schema.py`, `test_medical_action_schema.py` are the
-      existing per-area schema tests).
+      existing per-area schema tests). Validate small inline documents; never
+      assert what a live `kb/` entry says, even the worked example (see
+      "Testing" in `CLAUDE.md`).
 - [ ] `CLAUDE.md` — curator-facing semantics, if a curator will fill the slot.
 - [ ] `docs/explanation/design-decisions.md` — if this settles or reopens a
       recorded decision.

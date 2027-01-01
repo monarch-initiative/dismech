@@ -22,6 +22,10 @@
 # so a proxy idle timeout drops the request. The patch submits the request to
 # Perplexity's async API and polls for the result instead;
 # DISMECH_PERPLEXITY_TRANSPORT=stream selects the older streaming path.
+#
+# It also gives an OpenScientist research run a two-hour job wait unless the
+# caller set one: the client's default is one hour, after which it cancels a
+# job that typically needs 60-90 minutes.
 
 set -euo pipefail
 
@@ -33,6 +37,7 @@ from dismech.deep_research_policy import (
     BIOMNI_DISABLED_DETAIL,
     configure_biomni_environment,
     requests_biomni_research,
+    with_openscientist_job_timeout,
 )
 
 biomni_opted_in = configure_biomni_environment()
@@ -52,6 +57,8 @@ if not biomni_opted_in:
 from dismech.perplexity_streaming import install as install_perplexity_streaming
 
 install_perplexity_streaming()
+
+sys.argv[1:] = with_openscientist_job_timeout(sys.argv[1:])
 
 app()
 " "$@"
