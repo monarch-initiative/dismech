@@ -123,11 +123,17 @@ SCYL1BP1; it is the same gene.
    regarded as a CDG". PMID:30631079 goes further and proposes GO be included
    among the type II CDGs, the glycan-processing group that also holds the COG
    complex disorders. Neither claims a classical N-glycosylation defect, and
-   **no cached source here reports a transferrin isoelectric focusing result
-   in a GO patient**; PMID:28294978 only lists abnormal isoelectric focusing
-   among the features unique to ARCL2A. So the entry should record the
-   proposal as the authors' own, and must not assert a normal transferrin
-   result nobody published.
+   **a normal patient result is already in print**: PMID:18997784 reports, in
+   one clause crediting an earlier study, that serum transferrin glycosylation
+   was analysed in GO patients with no abnormality detected. It names no
+   assay, no cohort size and no data, and PMID:28294978 says from the other
+   side that biochemical analysis cannot be used to identify GO cases. So the
+   entry should record the proposal as the authors' own, should carry the
+   normal transferrin finding with its thinness stated, and should not
+   attribute any particular assay to it. (Corrected at review round 8: the
+   first version of this report said no cached source reported such a result.
+   The clause is at line 82 of the cached paper, which this entry cites
+   throughout.)
 5. **Undermodified proteoglycans disorganise the collagen matrix.**
    PMID:29561836 found disorganised collagen fibrils in null mouse skin, in
    Gorab-Prx1 bone, and in a bone biopsy from a patient.
