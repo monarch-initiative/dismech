@@ -122,18 +122,28 @@ SCYL1BP1; it is the same gene.
    while GO is not, and concludes that its data "suggest that GO might be
    regarded as a CDG". PMID:30631079 goes further and proposes GO be included
    among the type II CDGs, the glycan-processing group that also holds the COG
-   complex disorders. Neither claims a classical N-glycosylation defect, and
-   **a normal patient result is already in print**: PMID:18997784 reports, in
-   one clause crediting an earlier study, that serum transferrin glycosylation
-   was analysed in GO patients with no abnormality detected. It names no
-   assay, no cohort size and no data, and PMID:28294978 says from the other
-   side that biochemical analysis cannot be used to identify GO cases. So the
-   entry should record the proposal as the authors' own, should carry the
-   normal transferrin finding with its thinness stated, and should not
-   attribute any particular assay to it. (Corrected at review round 8: the
-   first version of this report said no cached source reported such a result.
-   The clause is at line 82 of the cached paper, which this entry cites
-   throughout.)
+   complex disorders, and it measures an N-glycan defect to say so:
+   N-glycomics of fibroblasts from GO donors shows a reduction in complex
+   terminally sialylated glycans, corroborated by SNA lectin staining and by
+   metabolic labelling with a sialic acid precursor, and the same analysis of
+   skin from the *Gorab* knockout mouse shows "a striking reduction in complex
+   N-glycans". PMID:29561836 measures the proteoglycan arm instead, and
+   PMID:30631079 expects the O-linked arm to be affected as well.
+   **A normal patient serum result is also in print**: PMID:18997784 reports,
+   in one clause crediting an earlier study, that serum transferrin
+   glycosylation was analysed in GO patients with no abnormality detected. It
+   names no assay, no cohort size and no data, and PMID:28294978 says from the
+   other side that biochemical analysis cannot be used to identify GO cases.
+   So the two patient-level readouts disagree by specimen: a normal serum
+   screen against abnormal patient fibroblasts. That mismatch, not an absence
+   of measurement, is what the proposed classification turns on, and it is
+   what the entry's knowledge gap should record. (Corrected at review rounds 8
+   and 9: the first version of this report said no cached source reported a
+   patient transferrin result, and the round-8 version still said neither
+   paper claims an N-glycosylation defect. Both are refuted by the cached text
+   of papers this entry cites throughout -- the transferrin clause at line 82
+   of PMID:18997784, and the N-glycomics results section at line 94 of
+   PMID:30631079.)
 5. **Undermodified proteoglycans disorganise the collagen matrix.**
    PMID:29561836 found disorganised collagen fibrils in null mouse skin, in
    Gorab-Prx1 bone, and in a bone biopsy from a patient.
