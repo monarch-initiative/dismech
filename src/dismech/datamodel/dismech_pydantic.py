@@ -3341,6 +3341,7 @@ class ExposureRouteEnum(str, Enum):
     """
     Route of exposure — the portal by which an agent reaches the organism. Standard toxicological/regulatory axis, used by ATSDR toxicological profiles, EPA risk assessment and the GHS alike, and post-composed into ECTO exposure terms ("exposure to arsenic in water via ingestion").
 The route is a property of the exposure event, so one agent commonly has several — the slot is multivalued. Route matters mechanistically: the same agent produces different disease by different routes (inhaled versus ingested hexavalent chromium), which is why this is worth recording separately rather than leaving implicit in the ECTO label.
+Values are grounded in the ExO exposure-route classes (under ``ExO:0000055``), the same classes ECTO composes into its terms. ``meaning`` is used only where the two are equivalent; a partial fit is a mapping, and a value with no ExO counterpart carries neither. ``just check-exposure-routes`` compares the two layers.
     """
     INHALATION = "INHALATION"
     """
