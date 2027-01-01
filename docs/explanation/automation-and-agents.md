@@ -241,6 +241,21 @@ generating tool.
 
 ---
 
+## Merge-queue builds go ahead of pull-request jobs
+
+The organisation has 20 GitHub-hosted runners, and GitHub Actions has no job
+priority. To keep runners free for the merge queue, all `pull_request` builds
+(`main.yaml`) and automatic Claude reviews (`claude-code-review.yml`) share ten
+slots, so together they hold at most ten runners. Each slot is a job-level
+concurrency group picked by the last digit of the PR number, with `queue: max`
+so waiting jobs line up instead of cancelling each other.
+
+A PR check shown as pending may therefore be waiting for a slot, not for a
+runner. Merge-queue builds, builds of `main`, `/review` comments and dispatched
+reviews take no slot. GitHub keeps up to 100 jobs waiting per slot and cancels
+any beyond that. To change the cap, edit the slot names in both workflows;
+`tests/test_main_ci_concurrency.py` checks that they agree.
+
 ## Requesting a review with `/review`
 
 An `OWNER`, `MEMBER` or `COLLABORATOR` can comment exactly `/review` on a PR to
@@ -616,6 +631,12 @@ lifecycle, and head-repository guards as the agent regardless of author:
 `isCrossRepository` must be explicitly false. It also defers while checks
 reported on the PR are unfinished. It never marks ready, approves, or merges a
 PR into main.
+
+A sweep examines only PRs GitHub reports as conflicting. It lists the open PRs
+twice, because the first listing after a merge to `main` mostly answers
+`UNKNOWN`; PRs still `UNKNOWN` are counted in the run summary and wait for the
+next sweep. A PR that changed no supported cache file cannot have a repairable
+conflict, so it is deferred from the local commit data without an API call.
 
 Agent tending waits for this run's cache job. Cache sweeps serialize with
 `cancel-in-progress: false`, so an earlier sweep can add queueing time before
