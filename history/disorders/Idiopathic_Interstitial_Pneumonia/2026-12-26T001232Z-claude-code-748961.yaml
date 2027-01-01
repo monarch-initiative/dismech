@@ -1,0 +1,104 @@
+history_version: 1
+target:
+  kind: disorder
+  slug: Idiopathic_Interstitial_Pneumonia
+  path: kb/disorders/Idiopathic_Interstitial_Pneumonia.yaml
+session:
+  id: 2026-12-26T001232Z-claude-code-748961
+  timestamp: '2026-12-26T00:12:32Z'
+  actors:
+  - type: ai_agent
+    name: claude-code
+    model: claude-opus-5
+    agent_tool: claude-code
+links:
+  issues:
+  - https://github.com/monarch-initiative/dismech/issues/23291
+  prs: []
+  urls: []
+events:
+- type: EDIT
+  outcome: changed
+  sections:
+  - phenotypes
+  - pathophysiology
+  summary: Record the granularity position on the record and convert the HRCT readout
+  details: |
+    This entry is a Disease whose root node is "Injury to the alveolar-interstitial
+    compartment of unknown cause", whose second node is "Resolution of injury into a
+    stereotyped histopathologic pattern", and which then branches into the eight ATS/ERS
+    entities, each bound to its own MONDO term, with no `genetic:` rows. By the granularity
+    ladder in `docs/explanation/design-decisions.md` that is a Grouping: a union of
+    diseases the field names and treats separately.
+
+    It is kept as a Disease entry, and the reason is recorded in entry-level
+    `review_notes` beginning "Deliberately lumped.", a convention borrowed by analogy from
+    the infectious disease ladder in design decisions section 3e. The conversion
+    is blocked rather than wrong: only one of the eight entities, IPF, has its own dismech
+    entry, which the `IPF` subtype already points at with `curated_in:
+    Idiopathic_Pulmonary_Fibrosis`. A Grouping whose members are one curated entry and
+    seven names would assert a union that does not yet exist. The note says what each
+    entity is -- organising pneumonia as intra-alveolar granulation tissue that resolves on
+    steroids, acute interstitial pneumonia as diffuse alveolar damage with ICU mortality,
+    RB-ILD and DIP as smoking-related macrophage diseases, LIP as lymphoproliferative,
+    IPPFE as upper-zone elastosis -- so the next reviewer re-opens the question against the
+    member entries rather than against the paragraph.
+
+    `just check-granularity` does not pick the waiver up, and that is correct rather than a
+    formatting failure: `LUMP_RECORDED` fires only for an entry with two or more
+    `infectious_agent` records and no subtypes, which is the taxonomic lump of the
+    infectious ladder. A nosological lump outside that ladder has no finding class, though
+    the shared waiver detector does read the paragraph.
+
+    `Ground-glass opacification on HRCT` was a `downstream` target of two different nodes,
+    which read as each lesion causing a CT finding. Both are converted to
+    `phenotypes[].reports_on` links with `READOUT_OF` and `endpoint_context: DIAGNOSTIC`,
+    carrying their own evidence. Keeping both is the point: two different lesions in this
+    family produce the same radiological appearance, which is part of why the finding
+    cannot be read as a consequence of either one. The first link's citation states the
+    readout relation outright -- the authors conclude the CT features "represent acute
+    alveolar damage".
+
+    The 32 unconnected phenotypes are not addressed.
+
+    Validation: `just validate` passes, 179/179 snippets verified against cached
+    references, and check-causal-targets / check-entity-refs / check-causal-edge-evidence /
+    check-name-collisions / check-enum-values / check-duplicate-keys all pass.
+
+    Review round. Four corrections, and one edge re-sourced.
+
+    The macrophage readout was cited to a guideline sentence that names ground-glass
+    opacities among the features of desquamative interstitial pneumonia without tying the
+    opacity to macrophage accumulation, so `directness: DIRECT` was wrong. PMID:11801899,
+    already cached and cited elsewhere in this entry, correlates the two directly in 21
+    pathologically proven cases; it is now the PRIMARY_RESULT on that link and the
+    guideline item is INDIRECT.
+
+    `notes` and `review_notes` gave two different conversion plans -- `notes` converting
+    once three or more of the remaining entities have entries and keeping this entry as the
+    umbrella Disease, `review_notes` waiting until all seven are written. `notes` owns the
+    scoping decision, and keeps its threshold and end state; `review_notes` now records only
+    that the lump is a decision rather than an oversight, and points at `notes` for the
+    plan.
+
+    The lump rationale never said what iNSIP is, which is the hardest case for the argument
+    since it is IPF's closest sibling; it is now described. The claim that the entities
+    share no mechanism below the initial injury was contradicted by this entry's own graph,
+    which models myofibroblast activation and progressive pulmonary fibrosis as shared and
+    gives RB-ILD and DIP one macrophage node, while IPPFE has no node at all. The claim is
+    narrowed to: no mechanism is common to all eight, though subsets converge.
+
+    The `Deliberately lumped.` convention is defined in design decisions section 3e for
+    infectious disease, and this entry says so rather than claiming the ladder requires it.
+    Worth noting that `just check-granularity` reports `LUMP_RECORDED 0` for this entry
+    both before and after the waiver was written, because the entry is not infectious and
+    so is not assessed on that axis -- the sentence is a convention borrowed for a human
+    reader here, not a recognized marker.
+
+    Two edges of the same shape as the converted one -- the DAD node to
+    `Parenchymal consolidation`, citing the same PMID:8351354 sentence, and the macrophage
+    node to `Centrilobular nodules`, citing a correlation its own explanation calls a
+    correlation -- are not converted. Both targets are stratified across subtype rows
+    (consolidation three, nodules two), so converting means deciding which row carries a
+    readout link, which is a decision about readouts and subtype stratification rather than
+    a mechanical edit. Tracked in dismech#23886.
