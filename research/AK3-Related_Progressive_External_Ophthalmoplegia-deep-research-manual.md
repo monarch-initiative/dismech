@@ -116,8 +116,10 @@ deletions are different measurements.
 ## Not curated
 
 The variants themselves, ages at onset, the per-patient clinical picture, the
-muscle biopsy findings behind the myopathy label, respiratory chain
-measurements and the detail of the transcriptomic work are all in the body of
-PMID:43142209, which is abstract-only here. Phenotypes beyond the three
+muscle biopsy findings behind the myopathy label, any respiratory chain
+measurements and the detail of the functional work may all be in the body of
+PMID:43142209, which is abstract-only here. The abstract gives none of them,
+and names its functional work only as "including whole RNA sequencing", so
+what else it holds cannot be told from here. Phenotypes beyond the three
 recorded, ptosis above all, are likely present and are left out rather than
 assumed. No frequency or prevalence is recorded.
