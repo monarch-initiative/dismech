@@ -228,6 +228,8 @@ them state the factor's activity.
 | Auriculocondylar_Syndrome | 18 | TWIST1 attached to a lesion that leaves it intact | None; TWIST1 protein activity was never measured |
 | MHC_Class_II_Deficiency | 6 to 10 | Four genes with three roles in one node | CIITA, which cannot dock without RFX |
 | Rubinstein-Taybi_Syndrome | 6 to 12 | Lost copy and lost enzyme activity in one node; coactivation only in prose | CREB1 and HSF2 |
+| Rhabdoid_Tumor | 6 to 8 | Lost copy, SMARCB1 and the complex's remodelling in one node | SMARCA4, the motor whose activity it is |
+| Atypical_Teratoid_Rhabdoid_Tumor | 4 to 6 | Nothing said about what SMARCB1 itself does | AP-1 (c-JUN), TEAD1 and ZIC2 |
 
 ### TWIST1: one gene, three diseases
 
@@ -259,6 +261,39 @@ via PubMed). HDAC9 itself is not recorded as causal.
 TCF12-related craniosynostosis is claimed in dismech#18740; TCF12 is a
 transcription factor and not a coactivator, and the TCF12 partner node in
 Saethre-Chotzen_Syndrome shows where it joins.
+
+### A subunit is not its complex: the ten SMARCB1 entries
+
+SMARCB1 causes ten entries, and before this pass they described it in six different ways: the
+complex's ATP-dependent remodelling activity (`GO:0140658`), chromatin binding, DNA binding,
+coregulator activity, combinations of those, and in four entries nothing at all. The reason the
+first of those is wrong is in ai-gene-review: SMARCB1 is a **noncatalytic** subunit, so the
+review records `GO:0140658` for it as `contributes_to_molecular_function` and its own activity as
+`GO:0031491` nucleosome binding. Its C-terminal basic helix grips the nucleosome acidic patch, and
+that grip is what brings the complex up to full strength
+([Valencia et al. 2019](https://doi.org/10.1016/j.cell.2019.10.044), PMID:31759698, via PubMed;
+[Phelan et al. 1999](https://doi.org/10.1016/s1097-2765%2800%2980315-9), PMID:10078207).
+
+So every SMARCB1 node now states nucleosome binding, and only a node about the **complex** states
+remodelling, with SMARCA4 named there as the motor. Two entries, Rhabdoid_Tumor and
+Atypical_Teratoid_Rhabdoid_Tumor, were split into the full chain; the other six gained the binding
+and the reason, without re-parenting edges that the uncited-edge baseline grandfathers.
+
+**The entries also disagreed with each other.** Rhabdoid_Tumor said the lesion "disables the core
+BAF/SWI-SNF ATP-dependent chromatin-remodeling complex", while Rhabdoid_Tumor_Predisposition_Syndrome_1
+said, correctly and with a citation, that the complex still assembles without SMARCB1 and that what
+suffers is where it goes. One lesion, two entries, opposite claims. The complex node now carries the
+second reading in both.
+
+**The partner rule applies to a chromatin regulator too.** In AT/RT, AP-1 (c-JUN), TEAD1 and ZIC2
+have intact genes and cannot hold their enhancers without SMARCB1-containing SWI/SNF
+([Nesvick et al. 2025](https://doi.org/10.1093/neuonc/noaf081), PMID:40121526, via PubMed).
+That fact was already quoted twice in the entry, on the lesion node and on a chromatin node; it now
+has a node about the partners, which is where a reader looks for it.
+
+Coffin_Siris_Syndrome still lumps ten BAF genes of four different roles under one node. It is a
+BAFopathy and the lump is arguable, so it was left alone; Chordoma, Schwannoma, Neurofibromatosis and
+Ossifying_Fibromyxoid_Tumor carry SMARCB1 as a minor or composite gene and were also left.
 
 ### Coactivators: what the partner nodes show
 
@@ -335,7 +370,7 @@ disease here and have no core function there; full list in `aigr_leads.tsv`):
 |---|---|---|
 | A | Make `GO:0000981` the normal floor instead of `GO:0003700`? | **Agreed.** It matches ai-gene-review and is true of nearly every human factor here. |
 | B | Add a node class for transcription regulator activity? | **Agreed and added** in node-class tree v1.2. Nodes that bind a transcription factor activity carried 26 different classes; the most common was binding and complex assembly (61 of 231). |
-| C | Add a "contributes to" relation for complex subunits? | Open; suggest not yet. Try the separate complex node on SWI/SNF and Mediator first. |
+| C | Add a "contributes to" relation for complex subunits? | Open; suggest not yet. The separate complex node was tried on SWI/SNF and works: the subunit node states `GO:0031491` and the complex node states `GO:0140658` with its motor, which is what `contributes_to_molecular_function` says in ai-gene-review without a new relation. Mediator is still untried. |
 | D | Create a Mediator module? | Open; suggest yes, after the SWI/SNF and Mediator entries use one pattern. The chromatin module does not fit subunits that only bridge. |
 | E | Create one grouping for all transcription factor diseases? | Open; suggest no. They share a molecular role, not a disease mechanism. Group by pathway or tissue instead. |
 
@@ -349,8 +384,8 @@ disease here and have no core function there; full list in `aigr_leads.tsv`):
 - [x] **Pilot 2, coactivators:** Rubinstein-Taybi_Syndrome and
       MHC_Class_II_Deficiency
 - [x] Partner recorded in ai-gene-review for the pilot coactivators
-- [ ] Settle decisions C to E
-- [ ] **Pilot 3, one complex:** the ten SMARCB1 entries, to one pattern
+- [ ] Settle decisions C to E (C now has the SWI/SNF result behind it)
+- [x] **Pilot 3, one complex:** the ten SMARCB1 entries, to one pattern (six changed, four left with reasons)
 - [ ] Split the remaining bundled activity nodes (98 pairs;
       `activity_node_also_states` in `pairs.tsv`)
 - [ ] Partner nodes for the remaining coactivator and corepressor entries
@@ -425,3 +460,10 @@ Three limits of the counts:
   so the figure is an upper bound.
 - "Bundled" looks at node class and process terms. It misses a node that joins
   two claims only in its name.
+- A **binding** term does not count as stating the role's activity, which is right
+  for a transcription factor and wrong for a noncatalytic subunit. So correcting
+  the ten SMARCB1 entries moved most of them from "states that activity" or "names
+  only another activity" to the latter: SMARCB1's own function is nucleosome
+  binding, and the remodelling activity now sits on a node about the complex,
+  which carries SMARCA4 rather than SMARCB1. Read those rows against the entries,
+  not as a regression.
