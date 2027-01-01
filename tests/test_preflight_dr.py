@@ -43,7 +43,7 @@ from dismech.preflight_dr import (
     strip_curies,
 )
 
-RESEARCH = Path(__file__).resolve().parent.parent / "research"
+RESEARCH = Path(__file__).resolve().parent / "fixtures" / "research"
 
 LICHTENSTEIN_KNORR = RESEARCH / "Lichtenstein-Knorr_Syndrome-deep-research-falcon.md"
 TEMTAMY = RESEARCH / "Temtamy_Syndrome-deep-research-falcon.md"
@@ -51,18 +51,9 @@ TEMTAMY_PREAXIAL = (
     RESEARCH / "Temtamy_Preaxial_Brachydactyly_Syndrome-deep-research-falcon.md"
 )
 
-# The fixtures are the *real* DR reports that produced the documented NEC
-# incidents, which is the point -- but two of them are wrong-entity reports and
-# are plausible candidates for future cleanup of research/. Skip loudly rather
-# than dying with a bare FileNotFoundError if that happens.
-requires_reports = pytest.mark.skipif(
-    not (
-        LICHTENSTEIN_KNORR.exists()
-        and TEMTAMY.exists()
-        and TEMTAMY_PREAXIAL.exists()
-    ),
-    reason="NEC incident reports are no longer present under research/",
-)
+# Excerpts of the real DR reports that produced the documented NEC incidents: the
+# frontmatter, the headings and every line naming a gene or an ontology/OMIM id.
+# Frozen here because a report under research/ can be regenerated or removed.
 
 # MONDO records as returned by the live adapter, frozen here for offline tests.
 REC_LIKNS = MondoRecord(
@@ -168,7 +159,6 @@ def test_heuristic_lexicon_rejects_common_non_gene_acronyms():
 # --------------------------------------------------------------------------
 
 
-@requires_reports
 def test_case1_pass_report_matches_mondo_canonical_gene():
     """Case 1: the report's dominant gene IS the MONDO canonical gene."""
     text = TEMTAMY_PREAXIAL.read_text(encoding="utf-8")
@@ -182,7 +172,6 @@ def test_case1_pass_report_matches_mondo_canonical_gene():
     assert result.expected_mentions["CHSY1"] > 0
 
 
-@requires_reports
 def test_case2_fail_lichtenstein_knorr_report_is_about_snx14():
     """Case 2: MONDO:0014572 is SLC9A1, but the DR report is entirely about SNX14."""
     text = LICHTENSTEIN_KNORR.read_text(encoding="utf-8")
@@ -198,7 +187,6 @@ def test_case2_fail_lichtenstein_knorr_report_is_about_snx14():
     assert "different disease entity" in " ".join(result.reasons)
 
 
-@requires_reports
 def test_case2_report_also_cites_the_wrong_entity_omim():
     """The SCAR20 report cites OMIM:616354, not Lichtenstein-Knorr's OMIM:616291."""
     report_omim = extract_omim_ids(LICHTENSTEIN_KNORR.read_text(encoding="utf-8"))
@@ -206,7 +194,6 @@ def test_case2_report_also_cites_the_wrong_entity_omim():
     assert "616291" not in report_omim
 
 
-@requires_reports
 def test_case3_warn_temtamy_report_mixes_a_second_eponymous_entity():
     """Case 3: C12orf57 dominates but CHSY1 (a different Temtamy disease) contaminates."""
     text = TEMTAMY.read_text(encoding="utf-8")
@@ -323,7 +310,6 @@ def test_matching_omim_leaves_the_pass_intact():
 # --------------------------------------------------------------------------
 
 
-@requires_reports
 def test_preflight_end_to_end_flags_the_known_nec_report(monkeypatch):
     _stub_adapter(monkeypatch, REC_LIKNS)
     result = preflight(LICHTENSTEIN_KNORR, "MONDO:0014572", lexicon=CASE_GENES)
@@ -339,7 +325,6 @@ def test_format_report_names_the_verdict_and_the_expected_gene():
     assert "SNX14" in rendered
 
 
-@requires_reports
 def test_cli_exits_nonzero_on_fail(monkeypatch, capsys):
     _stub_adapter(monkeypatch, REC_LIKNS)
     monkeypatch.setattr(
@@ -350,7 +335,6 @@ def test_cli_exits_nonzero_on_fail(monkeypatch, capsys):
     assert "FAIL" in capsys.readouterr().out
 
 
-@requires_reports
 def test_cli_warn_is_tolerated_unless_strict(monkeypatch):
     _stub_adapter(monkeypatch, REC_TEMTAMY)
     monkeypatch.setattr(
@@ -360,7 +344,6 @@ def test_cli_warn_is_tolerated_unless_strict(monkeypatch):
     assert main([str(TEMTAMY), "MONDO:0009033", "--strict"]) == 1
 
 
-@requires_reports
 def test_cli_emits_json(monkeypatch, capsys):
     import json
 
@@ -374,7 +357,6 @@ def test_cli_emits_json(monkeypatch, capsys):
     assert payload["expected_genes"] == ["SLC9A1"]
 
 
-@requires_reports
 def test_cli_rejects_a_non_mondo_identifier(monkeypatch):
     _stub_adapter(monkeypatch, REC_LIKNS)
     with pytest.raises(SystemExit):
@@ -457,7 +439,6 @@ def test_default_lexicon_can_hard_error_instead_of_degrading(monkeypatch):
         default_lexicon(allow_fallback=False)
 
 
-@requires_reports
 def test_a_dead_lexicon_still_produces_the_fail_verdict(monkeypatch):
     """The regression the reviewer flagged: FAIL must not degrade to WARN."""
     monkeypatch.setattr(
@@ -625,7 +606,6 @@ def test_without_a_rival_lookup_a_matching_omim_still_only_warns():
     assert "were not checked" in " ".join(result.reasons)
 
 
-@requires_reports
 def test_the_lichtenstein_knorr_fixture_still_fails_despite_the_new_rescues():
     """Neither rescue applies to the real NEC report: it cites 616354, not 616291."""
     counts = extract_gene_mentions(LICHTENSTEIN_KNORR.read_text(), CASE_GENES)
