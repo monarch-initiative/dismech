@@ -24,8 +24,9 @@ from open_prs import list_open_prs, run_gh
 from pr_shepherd_policy import agent_candidate_decision
 
 OID = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?\Z")
-# Root-level JSON caches are never merge inputs. Inspect tree metadata only;
-# in particular, the retired shared dataset cache must never be opened.
+# Root-level JSON caches are never merge inputs: a repair may only carry main's
+# version forward. Inspect tree metadata only; in particular, the retired shared
+# dataset cache must never be opened.
 PROTECTED_CACHE = re.compile(r"cache/[^/]+\.json\Z")
 FIELDS = (
     "number,labels,assignees,baseRefName,headRefName,headRefOid,"
@@ -40,19 +41,13 @@ FIELDS = (
 MERGEABILITY_TRIES = 5
 MERGEABILITY_BACKOFF = (2.0, 4.0, 8.0, 16.0)
 UNRESOLVED_MERGEABILITY = "mergeability not yet computed; will retry next sweep"
-# The per-PR wait says nothing about whether a sweep finishes. Measured on job
-# 155654668769: the full-history checkout takes 14m55s of the job's 20-minute
-# timeout and the candidate pass 3m29s for 212 candidates (0.99s each), leaving
-# about 91 seconds of headroom. So the waiting is capped for the whole run, not
-# per PR; candidates past the cap defer immediately with the same reason and are
-# reconsidered next sweep. A second priming pass would cost more than it saves,
-# because the per-PR read, not the sleep, is the dominant cost.
+# The per-PR wait says nothing about whether a sweep finishes, so the waiting is
+# capped for the whole run, not per PR. A sweep starts from PRs already listed as
+# conflicting, but a merge to main partway through makes them all UNKNOWN again;
+# candidates past the cap then defer at once and are reconsidered next sweep.
 #
 # The allowance buys reads as well as sleep: a candidate that keeps the budget
-# alive is read up to MERGEABILITY_TRIES times instead of once. At the default
-# that is 45s of sleep plus about 8 extra reads, roughly 53s of the 91s. Reduce
-# this before anything else if the job ever runs close to its timeout, since
-# checkout time varies between runs.
+# alive is read up to MERGEABILITY_TRIES times instead of once.
 SWEEP_WAIT_BUDGET = 45.0
 
 
@@ -183,17 +178,30 @@ def build_merge(repo: GitRepo, head: str, base: str) -> MergePlan:
     trees = [repo.tree(rev) for rev in (ancestors[0], head, base)]
     all_paths = set().union(*trees)
     for path in all_paths:
-        if not PROTECTED_CACHE.fullmatch(path):
-            continue
         ancestor_entry, head_entry, base_entry = (t.get(path) for t in trees)
-        if ancestor_entry == head_entry == base_entry:
-            continue
-        # A deletion already on trusted main must carry forward into older PRs
-        # that left the file alone (or also deleted it). Git resolves this from
-        # tree metadata; a PR modification or reintroduction still fails closed.
-        if base_entry is None and head_entry in (ancestor_entry, None):
-            continue
-        raise UnsafeMerge(f"protected cache changed: {path}")
+        if PROTECTED_CACHE.fullmatch(path):
+            # Trusted main rewrites these files (the page build does) and deletes
+            # them. When the PR left the file alone, or already matches main, Git
+            # takes main's version from tree metadata. Only a change made by the
+            # PR itself fails closed.
+            if head_entry in (ancestor_entry, base_entry):
+                continue
+            raise UnsafeMerge(f"protected cache changed: {path}")
+        # Refuse conflicts that file lists alone show cannot be repaired. Merging
+        # first can take minutes: Git downloads and merges every file changed on
+        # both sides, and reads every file main added to look for renames.
+        if ancestor_entry is None:
+            if (
+                None not in (head_entry, base_entry)
+                and head_entry != base_entry
+                and not is_supported_cache_path(path)
+            ):
+                raise UnsafeMerge(f"added differently on both sides: {path}")
+        elif None in (head_entry, base_entry) and ancestor_entry not in (
+            head_entry,
+            base_entry,
+        ):
+            raise UnsafeMerge(f"deleted or renamed, and changed on both sides: {path}")
     merged = repo.git("merge-tree", "--write-tree", "-z", head, base, check=False)
     if merged.returncode == 0:
         raise UnsafeMerge("no conflicts to repair")
@@ -235,7 +243,9 @@ def build_merge(repo: GitRepo, head: str, base: str) -> MergePlan:
                 .strip()
             )
             repo.git("update-index", "--cacheinfo", f"100644,{oid},{path}", env=env)
-        tree = repo.git("write-tree", env=env).stdout.decode().strip()
+        # Without --missing-ok, git would download every file in the tree, which
+        # takes minutes in the job's clone without file contents.
+        tree = repo.git("write-tree", "--missing-ok", env=env).stdout.decode().strip()
     before, after = repo.tree(initial_tree), repo.tree(tree)
     for path in set(before) | set(after):
         if path not in replacements and before.get(path) != after.get(path):
@@ -344,7 +354,8 @@ def repair_one(
         "fetch",
         "--no-tags",
         "--no-write-fetch-head",
-        url,
+        "--filter=blob:none",
+        "origin",
         head,
         base,
     )
@@ -402,6 +413,38 @@ def repair_one(
     return f"REPAIRED {', '.join(plan.paths)}; pushed {commit[:12]}, fresh CI/review follows"
 
 
+def conflicting_prs(repo: str) -> tuple[list[dict], int]:
+    """Return the eligible conflicting PRs, oldest first, and how many are UNKNOWN.
+
+    Just after a merge to main nearly every PR is listed as UNKNOWN. The first
+    listing makes GitHub start computing, so the answers come from a second one.
+    Two listings take under a minute; reading each PR took about a second apiece.
+    """
+    for _ in range(2):
+        prs = list_open_prs(
+            repo,
+            "main",
+            FIELDS,
+            gh=lambda command: run_gh(command, env=process_env()),
+        )
+    eligible = [pr for pr in prs if agent_candidate_decision(pr).eligible]
+    conflicting = [pr for pr in eligible if pr.get("mergeable") == "CONFLICTING"]
+    conflicting.sort(key=lambda pr: (pr.get("updatedAt", ""), pr["number"]))
+    return conflicting, sum(pr.get("mergeable") == "UNKNOWN" for pr in eligible)
+
+
+def changes_no_cache(local: GitRepo, head: str) -> bool:
+    """Whether the PR changed no supported cache, so no conflict is repairable.
+
+    Uses only local commits and trees. False when Git cannot tell.
+    """
+    diff = local.git(
+        "diff", "--name-only", "--no-renames", "-z", f"HEAD...{head}", check=False
+    )
+    paths = diff.stdout.decode("utf-8").split("\0")
+    return diff.returncode == 0 and not any(map(is_supported_cache_path, paths))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--repo", required=True)
@@ -425,29 +468,32 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if not args.dry_run and not os.environ.get("GH_CACHE_REPAIR_TOKEN"):
         parser.error("execution requires GH_CACHE_REPAIR_TOKEN")
-    prs = (
-        [{"number": args.specific_pr}]
-        if args.specific_pr
-        else list_open_prs(
-            args.repo,
-            "main",
-            FIELDS,
-            gh=lambda command: run_gh(command, env=process_env()),
-        )
-    )
-    if not args.specific_pr:
-        prs = sorted(
-            (
-                pr
-                for pr in prs
-                if agent_candidate_decision(pr).eligible
-                and pr.get("mergeable") in {"CONFLICTING", "UNKNOWN"}
-            ),
-            key=lambda pr: (pr.get("updatedAt", ""), pr["number"]),
-        )
-    local = GitRepo(Path.cwd())
-    budget = WaitBudget(args.max_wait_seconds)
     lines, repaired, errors = [], 0, 0
+    if args.specific_pr:
+        prs = [{"number": args.specific_pr}]
+    else:
+        prs, unanswered = conflicting_prs(args.repo)
+        if unanswered:
+            lines.append(f"{unanswered} PRs: {UNRESOLVED_MERGEABILITY}")
+            print(lines[-1], flush=True)
+    local = GitRepo(Path.cwd())
+    if not args.specific_pr and prs:
+        # One request for all of them is much cheaper than one each. It is only
+        # a shortcut: if it fails or is slow, repair_one still fetches exactly
+        # what it needs.
+        try:
+            local.git(
+                "fetch",
+                "--no-tags",
+                "--no-write-fetch-head",
+                "--filter=blob:none",
+                "origin",
+                *(pr["headRefOid"] for pr in prs),
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            print("Bulk fetch timed out; fetching each PR separately.")
+    budget = WaitBudget(args.max_wait_seconds)
     for pr in prs:
         if repaired >= args.max_repairs:
             lines.append(
@@ -456,6 +502,8 @@ def main(argv: list[str] | None = None) -> int:
             break
         number = pr["number"]
         try:
+            if not args.specific_pr and changes_no_cache(local, pr["headRefOid"]):
+                raise UnsafeMerge("PR changes no supported cache file")
             result = repair_one(
                 local, args.repo, number, dry_run=args.dry_run, budget=budget
             )
@@ -467,7 +515,7 @@ def main(argv: list[str] | None = None) -> int:
             result = f"ERROR: {type(exc).__name__}; no repair confirmed"
             errors += 1
         line = f"PR #{number}: {result}"
-        print(line)
+        print(line, flush=True)
         lines.append(line)
     summary = (
         "Generated cache conflict repair\n\n"
