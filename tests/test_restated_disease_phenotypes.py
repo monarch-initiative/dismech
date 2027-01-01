@@ -56,5 +56,12 @@ def test_connected_match_is_reported_as_connected():
     assert match.connected is True
 
 
+def test_name_shared_with_another_section_is_not_connected_without_an_edge():
+    data = _entry(name="Example disease")
+    data["treatments"] = [{"name": "Example disease"}]
+    [match] = find_matches(data, "x.yaml")
+    assert match.connected is False
+
+
 def test_unreadable_path_exits_2(tmp_path):
     assert main([str(tmp_path / "missing.yaml")]) == 2

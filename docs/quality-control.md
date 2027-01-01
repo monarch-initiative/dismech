@@ -487,33 +487,6 @@ and still leave every phenotype unexplained; the motivating instance,
 `SLC35A1-Congenital_Disorder_of_Glycosylation`, has 7 cleanly resolving edges,
 none of which reaches a phenotype.
 
-### Rows that restate the disease: `just list-restated-disease-phenotypes`
-
-Some stranded phenotypes are not wiring gaps. A row named for the entry's own
-disease has no possible upstream node, because every mechanism node is a step
-within that disease (issue #21635).
-
-```bash
-just list-restated-disease-phenotypes               # census, unconnected rows first
-just list-restated-disease-phenotypes --format tsv
-just list-restated-disease-phenotypes kb/disorders/Cone_Dystrophy.yaml
-```
-
-A row is listed when its `name` or `phenotype_term.preferred_term` equals the
-entry's `name`, a `synonyms` value, or the `disease_term` label, ignoring case,
-punctuation and spacing. The report says whether each row has a causal inlink.
-
-Read it as a list of leads, with two limits:
-
-- **It is a lower bound.** A row that restates the disease in other words is not
-  found. `Childhood-Onset Rod-Cone Dystrophy` in `MERTK-Related_Retinopathy`,
-  one of the two examples that prompted the check, is not matched.
-- **A match can be correct.** A synonym may name the cardinal feature, and some
-  entries are for a condition that is itself a clinical sign.
-
-Whether to remove or rebind a matched row is not decided. The report is
-report-only.
-
 `conf/qc_config.yaml` configures it like any other path:
 
 ```yaml
@@ -531,9 +504,39 @@ lowering it, and `null` there silently disables the gate. The sibling
 *A resolving target is not a connected phenotype* carries the current figure and
 how to read a failure; this page deliberately does not restate it.
 
+### Rows that restate the disease: `just list-restated-disease-phenotypes`
+
+Some stranded phenotypes are not wiring gaps. A row named for the entry's own
+disease often has no meaningful upstream node, because every mechanism node is a
+step within that disease (issue #21635). Many such rows are wired anyway.
+
+```bash
+just list-restated-disease-phenotypes               # census, unconnected rows first
+just list-restated-disease-phenotypes --format tsv
+just list-restated-disease-phenotypes kb/disorders/Cone_Dystrophy.yaml
+```
+
+A row is listed when its `name` or `phenotype_term.preferred_term` equals the
+entry's `name`, a `synonyms` value, or the `disease_term` label, ignoring case,
+punctuation and spacing. The report says whether each row has a causal inlink,
+meaning a causal edge from another node targets the row's name. Where another
+row shares that name, the graph treats them as one node, so the inlink may belong
+to the other row (see `just list-name-collisions`).
+
+Read it as a list of leads, with two limits:
+
+- **It is a lower bound.** A row that restates the disease in other words is not
+  found. `Childhood-Onset Rod-Cone Dystrophy` in `MERTK-Related_Retinopathy`,
+  one of the two examples that prompted the check, is not matched.
+- **A match can be correct.** A synonym may name the cardinal feature, and some
+  entries are for a condition that is itself a clinical sign.
+
+Whether to remove or rebind a matched row is not decided. The report is
+report-only.
+
 ### The mechanism side: `just list-unexplaining-mechanisms`
 
-Both recipes above read the graph from the phenotype end: which phenotypes are
+The connectivity and disconnected-phenotype recipes read the graph from the phenotype end: which phenotypes are
 unexplained. The mirror question is which *mechanism* nodes explain nothing, and
 it is not the same set — an entry can have every phenotype connected and still
 carry a chain that reaches none of them.

@@ -2,8 +2,8 @@
 """Report phenotype rows that only restate the entry's own disease (issue #21635).
 
 Every pathophysiology node in an entry is a step *within* that disease, so a
-phenotype row named for the disease itself has nothing that can be upstream of
-it. ``just list-disconnected-phenotypes`` reports such a row like any other
+phenotype row named for the disease itself often has no meaningful upstream
+node, though many are wired anyway. ``just list-disconnected-phenotypes`` reports such a row like any other
 wiring gap; this lists the ones a string test can recognise.
 
 A row matches when its ``name`` or ``phenotype_term.preferred_term``, after
@@ -37,8 +37,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from check_disconnected_phenotypes import _display_path, resolve_paths
 
 from dismech import kb_cache
+from dismech.graph import build_causal_graph
 from dismech.kb_cache import load_document
-from dismech.qc_plugins import causal_inlink_coverage
+from dismech.qc_plugins import CAUSAL_PREDICATES
 
 
 @dataclass
@@ -94,7 +95,14 @@ def find_matches(data: dict, path: str) -> list[Match]:
                 break
     if not rows:
         return []
-    unconnected = set(causal_inlink_coverage(data)[2])
+    # Read the edges, not causal_inlink_coverage's unconnected list: that list
+    # omits a row whose name another section (genetic, treatment, ...) also
+    # uses, which would report it as connected with no causal edge at all.
+    inbound = {
+        edge.target
+        for edge in build_causal_graph(data).edges
+        if edge.predicate in CAUSAL_PREDICATES and edge.source != edge.target
+    }
     return [
         Match(
             path=path,
@@ -102,7 +110,7 @@ def find_matches(data: dict, path: str) -> list[Match]:
             phenotype=phenotype,
             matched_field=field_name,
             matched_against=source,
-            connected=phenotype not in unconnected,
+            connected=phenotype in inbound,
         )
         for phenotype, field_name, source in rows
     ]
