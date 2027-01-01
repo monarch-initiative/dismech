@@ -46,11 +46,15 @@ bearing on the disorder.
 
 ## What the name should be
 
-The MONDO label is a phenotype, and it is narrower than the disease. The
-second reported patient presented with early-onset ataxia, myoclonus,
-dysarthria and weakness (PMID:28443623), and three later patients presented
-with hypoketotic hypoglycaemia and **no** neuromuscular phenotype at all
-(PMID:34764427). An entry named for exercise intolerance would exclude both.
+The MONDO label is a phenotype, and it is narrower than the disease. Three
+of the five reported patients — the three homozygous for p.Gly91Val, in two
+unrelated families — presented with hypoketotic hypoglycaemia and **no**
+neuromuscular phenotype at all (PMID:34764427), so two of the four reported
+families do not have the feature the label names. The second patient does
+have exercise intolerance, but as one item in a severe neuromuscular syndrome
+of early-onset ataxia, myoclonus, dysarthria and weakness (PMID:28443623), so
+the label is a poor description of his illness as well. An entry named for
+exercise intolerance would misdescribe three of the four families.
 `SLC25A32 deficiency` is the term the literature uses for the disease as a
 whole — it is the title phrase of PMID:34764427 — so the entry takes that
 name and keeps the MONDO label and `mitochondrial FAD transporter deficiency`
@@ -163,6 +167,20 @@ described as a modest effect.
   alongside a striking sertraline exposure in the adult patients. This is a
   modifier and confounder finding, not a second disease mechanism, and the
   entry should not read it as one.
+
+## The folate arm reaches one-carbon metabolism in both mouse genotypes
+
+The knock-in paper's result is usually summarised as "folate uptake is
+intact, FAD uptake is blocked", and that is what decides the entry's
+pathograph. But the same abstract reports that the patient-variant mice —
+`K235R/K235R` and `Y174C/K235R` — had no glycine accumulation, accumulated
+dimethylglycine instead, were formate deficient, and "suffered from the
+absence of all folate intermediates in mitochondria". So one-carbon
+metabolism is disturbed in those mice too, by a route that is not the null's
+damaged glycine cleavage system and is not a failure of folate import either.
+Both mouse genotypes therefore place the folate consequences downstream of
+the FAD deficit rather than outside it, and an entry that mentions the
+one-carbon disturbance only for the null understates how general it is.
 
 ## Caveats on this sweep
 
