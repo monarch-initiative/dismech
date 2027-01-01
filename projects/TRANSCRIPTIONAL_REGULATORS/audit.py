@@ -32,9 +32,17 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 CAUSAL = {"CAUSATIVE", "SOMATIC_DRIVER", None}
+HOPS = 3  # one step per claim: activity, partner or binding, target genes
 REGULATOR_MF = {"dbTF", "coregulator", "basal", "tf_inhibitor", "chromatin"}
 GENERIC_DBTF = "GO:0003700"
 EXPRESSION_CHANGE = {"LOE", "mLOE", "GOE"}
+LESION_CLASSES = {
+    "DOSAGE",
+    "PATHOGENIC_SEQUENCE_VARIANT",
+    "STRUCTURAL_VARIANT",
+    "CIS_REGULATORY_VARIANT",
+    "GENETIC_PREDISPOSITION",
+}
 
 
 def read_tsv(name: str) -> list[dict]:
@@ -86,6 +94,22 @@ def within(nodes: dict[str, dict], start: list[str], hops: int) -> list[dict]:
         ]
         seen += [t for t in dict.fromkeys(frontier)]
     return [nodes[name] for name in dict.fromkeys(seen)]
+
+
+def bundled_claims(node: dict) -> set[str]:
+    """Claims, besides the activity itself, that one activity node also makes.
+
+    ``lesion``: the node is classed as the variant or the dose. ``process``: it
+    also binds a biological process other than transcription, so it has already
+    jumped to the cell or tissue.
+    """
+    found = {"lesion"} if node.get("node_class") in LESION_CLASSES else set()
+    processes = {term_id(d) for d in node.get("biological_processes") or []} - {None}
+    if any(
+        TERMS.get(p, {}).get("family") != "transcription_process" for p in processes
+    ):
+        found.add("process")
+    return found
 
 
 def compare(stated: set[str], core: set[str]) -> str:
@@ -161,13 +185,27 @@ def audit(path: str) -> tuple[list[dict], list[dict], Counter]:
             state = "OTHER_ACTIVITY_ONLY"
         else:
             state = "NO_ACTIVITY"
-        near = within(nodes, landing, 2)
+        near = within(nodes, landing, HOPS)
         programme = any(
             n.get("node_class") == "TRANSCRIPT_LEVEL"
             or "transcription_process" in families(n, "biological_processes")
             for n in near
         )
         named_targets = any(node_genes(n) - set(causal) for n in near)
+        activity_nodes = [
+            nodes[n]
+            for n in landing
+            if families(nodes[n], "molecular_functions") & REGULATOR_MF
+        ]
+        bundles = set().union(*map(bundled_claims, activity_nodes), set())
+        # A partner is captured when a nearby node states a regulator activity, or
+        # the lost contact, for a gene that is not itself a cause of the disease
+        # on that node. Causal genes lumped together do not count as partners.
+        partner = any(
+            (node_genes(n) - set(causal) if gene in node_genes(n) else node_genes(n))
+            and families(n, "molecular_functions") & (REGULATOR_MF | {"tf_binding"})
+            for n in near
+        )
         core = set(
             filter(
                 None,
@@ -207,6 +245,8 @@ def audit(path: str) -> tuple[list[dict], list[dict], Counter]:
                 else "",
                 "transcription_step": "yes" if programme else "",
                 "names_target_gene": "yes" if named_targets else "",
+                "activity_node_also_states": "|".join(sorted(bundles)),
+                "partner_function_node": "yes" if partner else "",
                 "vs_aigr": compare({m[1] for m in mfs}, core)
                 if landing
                 else "ENTRY_UNWIRED",
@@ -281,6 +321,7 @@ def summarise(pairs: list[dict], cis: list[dict], classes: Counter) -> dict:
 
     def flags(rows: list[dict]) -> dict:
         wired = [r for r in rows if r["activity_state"] != "UNWIRED"]
+        stated = [r for r in rows if r["activity_state"] == "ROLE_ACTIVITY_STATED"]
         return {
             "pairs": len(rows),
             "genes": len({r["hgnc_id"] for r in rows}),
@@ -298,6 +339,19 @@ def summarise(pairs: list[dict], cis: list[dict], classes: Counter) -> dict:
                     "no_direction",
                 )
             },
+            "states_activity": len(stated),
+            "activity_node_bundled": sum(
+                bool(r["activity_node_also_states"]) for r in stated
+            ),
+            "activity_node_bundles_lesion": sum(
+                "lesion" in r["activity_node_also_states"] for r in stated
+            ),
+            "activity_node_bundles_process": sum(
+                "process" in r["activity_node_also_states"] for r in stated
+            ),
+            "partner_function_node": sum(
+                r["partner_function_node"] == "yes" for r in wired
+            ),
             "vs_aigr": count(rows, "vs_aigr"),
         }
 

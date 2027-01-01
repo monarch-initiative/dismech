@@ -1,5 +1,5 @@
 # Auto generated from dismech.yaml by pythongen.py version: 0.0.1
-# Generation date: 2026-12-26T02:45:51
+# Generation date: 2027-01-01T18:39:24
 # Schema: dismech
 #
 # id: https://w3id.org/monarch-initiative/dismech
@@ -92,6 +92,7 @@ OMIMPS = CurieNamespace('OMIMPS', 'https://omim.org/phenotypicSeries/PS')
 OPL = CurieNamespace('OPL', 'http://purl.obolibrary.org/obo/OPL_')
 PATO = CurieNamespace('PATO', 'http://purl.obolibrary.org/obo/PATO_')
 PMID = CurieNamespace('PMID', 'http://www.ncbi.nlm.nih.gov/pubmed/')
+POMBASE = CurieNamespace('PomBase', 'https://www.pombase.org/gene/')
 RGD = CurieNamespace('RGD', 'http://identifiers.org/rgd/')
 SGD = CurieNamespace('SGD', 'http://identifiers.org/sgd/')
 SO = CurieNamespace('SO', 'http://purl.obolibrary.org/obo/SO_')
@@ -718,8 +719,8 @@ class ChemicalEntityDescriptor(Descriptor):
 class GeneOrProductDescriptor(Descriptor):
     """
     A descriptor for a gene or gene product in a model system or dataset, bindable to HGNC for a human gene, to the
-    species' Alliance MOD (MGI, RGD, ZFIN, Xenbase, FB, WB, SGD) for a model-organism gene, or to NCBI Gene for a
-    species with no MOD.
+    species' Alliance MOD (MGI, RGD, ZFIN, Xenbase, FB, WB, SGD) or PomBase for a model-organism gene, or to NCBI Gene
+    for a species with no MOD.
     """
     _inherited_slots: ClassVar[list[str]] = []
 
@@ -9236,13 +9237,13 @@ class GeneOrProductTerm(EnumDefinitionImpl):
     """
     A gene or gene product in a model system or dataset, named in its own species. In priority order: HGNC for a human
     gene; the species' Alliance of Genome Resources member database where one exists (MGI mouse, RGD rat, ZFIN
-    zebrafish, Xenbase Xenopus, FB Drosophila, WB C. elegans, SGD S. cerevisiae); otherwise NCBI Gene. No hierarchy
-    constraint. The schema does not restrict the prefix: where each prefix may appear, and the priority, are enforced
-    by scripts/check_gene_namespaces.py.
+    zebrafish, Xenbase Xenopus, FB Drosophila, WB C. elegans, SGD S. cerevisiae) or PomBase for S. pombe; otherwise
+    NCBI Gene. No hierarchy constraint. The schema does not restrict the prefix: where each prefix may appear, and the
+    priority, are enforced by scripts/check_gene_namespaces.py.
     """
     _defn = EnumDefinition(
         name="GeneOrProductTerm",
-        description="""A gene or gene product in a model system or dataset, named in its own species. In priority order: HGNC for a human gene; the species' Alliance of Genome Resources member database where one exists (MGI mouse, RGD rat, ZFIN zebrafish, Xenbase Xenopus, FB Drosophila, WB C. elegans, SGD S. cerevisiae); otherwise NCBI Gene. No hierarchy constraint. The schema does not restrict the prefix: where each prefix may appear, and the priority, are enforced by scripts/check_gene_namespaces.py.""",
+        description="""A gene or gene product in a model system or dataset, named in its own species. In priority order: HGNC for a human gene; the species' Alliance of Genome Resources member database where one exists (MGI mouse, RGD rat, ZFIN zebrafish, Xenbase Xenopus, FB Drosophila, WB C. elegans, SGD S. cerevisiae) or PomBase for S. pombe; otherwise NCBI Gene. No hierarchy constraint. The schema does not restrict the prefix: where each prefix may appear, and the priority, are enforced by scripts/check_gene_namespaces.py.""",
     )
 
 class GeneTerm(EnumDefinitionImpl):
@@ -9906,7 +9907,7 @@ class ExperimentDesignEnum(EnumDefinitionImpl):
     HUMAN_OBSERVATIONAL = PermissibleValue(
         text="HUMAN_OBSERVATIONAL",
         title="Human observational study",
-        description="""A cohort, registry, case-control, or natural-history study in humans with no intervention assigned by the investigator.""")
+        description="""A cohort, registry, case-control, or natural-history study in humans with no intervention assigned by the investigator. Where such a study also profiles tissue it competes with DESCRIPTIVE_PROFILING, and the discriminator is the unit of analysis: use this value when the inference is about the people (penetrance, prevalence, natural history, genotype-phenotype correlation, case-control association), and DESCRIPTIVE_PROFILING when the inference is about the specimens and the participants are only their source. A study that merely observes participants undergoing routine care is still non-interventional; what makes it INTERVENTIONAL_TRIAL is the investigator allocating the intervention.""")
     INTERVENTIONAL_TRIAL = PermissibleValue(
         text="INTERVENTIONAL_TRIAL",
         title="Interventional trial",
@@ -9914,7 +9915,7 @@ class ExperimentDesignEnum(EnumDefinitionImpl):
     DESCRIPTIVE_PROFILING = PermissibleValue(
         text="DESCRIPTIVE_PROFILING",
         title="Descriptive profiling",
-        description="""Measurement or mapping without a deliberate perturbation, such as single-cell atlasing, spatial profiling, or postmortem tissue characterization.""")
+        description="""Measurement or mapping without a deliberate perturbation, such as single-cell atlasing, spatial profiling, or postmortem tissue characterization. Not restricted to human material: profiling an animal or in-vitro system without perturbing it belongs here too. Where the specimens come from an ascertained human cohort, see HUMAN_OBSERVATIONAL for the unit-of-analysis discriminator between the two.""")
     IN_SILICO = PermissibleValue(
         text="IN_SILICO",
         title="In-silico study",
@@ -14669,7 +14670,11 @@ class PathographNodeClassEnum(EnumDefinitionImpl):
     BINDING_AND_COMPLEX_ASSEMBLY = PermissibleValue(
         text="BINDING_AND_COMPLEX_ASSEMBLY",
         title="binding and complex assembly",
-        description="""a gene product's interaction with its partner, ligand, cofactor or nucleic-acid target, or its place in a complex, lost, weakened, gained or abnormal, where the changed interaction is itself the claim. Includes a viral or mutant protein binding a host partner it should not, a transcription factor's DNA binding and a binding protein held away from its targets by sequestration. A whole complex being absent is SUBSTANCE `protein abundance loss`""")
+        description="""a gene product's interaction with its partner, ligand, cofactor or nucleic-acid target, or its place in a complex, lost, weakened, gained or abnormal, where the changed interaction is itself the claim. Includes a viral or mutant protein binding a host partner it should not, a transcription factor's contact with DNA and a binding protein held away from its targets by sequestration. What a transcription factor or coregulator then does to transcription is `transcription regulator activity`. A whole complex being absent is SUBSTANCE `protein abundance loss`""")
+    TRANSCRIPTION_REGULATOR_ACTIVITY = PermissibleValue(
+        text="TRANSCRIPTION_REGULATOR_ACTIVITY",
+        title="transcription regulator activity",
+        description="""the power of a DNA-binding transcription factor, coactivator, corepressor or general transcription factor to switch genes on or off, lost, reduced, excessive, misdirected or released from restraint. The claim is about the regulator protein, including a partner it works through. Only its contact with DNA or a partner having changed is `binding and complex assembly`; a histone-modifying or remodelling enzyme's step is `catalytic activity`; the target genes' own expression is GENOMIC `transcript-level`; fewer copies of the gene is GENOMIC `dosage`""")
     MOLECULAR_SUBSTANCE_EFFECT = PermissibleValue(
         text="MOLECULAR_SUBSTANCE_EFFECT",
         title="MOLECULAR SUBSTANCE EFFECT",

@@ -35,18 +35,24 @@ groupings:
 
 # Transcription Factors, Coregulators and Their Regulatory Regions
 
-**Where this stands (2027-01-01):** the baseline audit is done and the
-conventions below are proposals. No disease entry has been changed.
+**Where this stands (2027-01-01):** the rules are agreed and live in the
+`transcriptional-regulators` skill. Five pilot entries follow them:
+Saethre-Chotzen_Syndrome, Sweeney-Cox_Syndrome, Auriculocondylar_Syndrome,
+MHC_Class_II_Deficiency and Rubinstein-Taybi_Syndrome. The other entries have not
+been changed.
 
 **What the audit found:** entries seldom give a gene the wrong kind of
-regulatory function. They leave the function out.
+regulatory function. They leave it out, or fold it into another claim.
 
 - Of 338 pairs of a disease and a germline causal transcription factor, 155
   (46%) say that transcription factor activity is what is affected.
-- For coactivators and corepressors it is 21 of 92 (23%).
-- Once a transcription factor is linked to a mechanism, 86 of 306 (28%) pass
-  through any step about transcription before reaching a cell, tissue or organ
-  defect.
+- For coactivators and corepressors it was 21 of 92 (23%).
+- When the activity is stated, about half of the nodes (99 of 204) also carry
+  another claim: the lesion itself, or a cell or tissue process.
+- A partner protein has its own function recorded in at most 15 of 456 linked
+  pairs.
+
+These are the figures before the pilots. The tables below are current.
 
 ## "Transcription factor" is several classes
 
@@ -75,14 +81,14 @@ states collagen binding.
 
 ## What the entries do today
 
-Counts are for genes typed `CAUSATIVE` with a germline lesion: 506 disease-gene
-pairs, 346 genes, 378 entries. A gene with two roles is counted once, in the
+Counts are for genes typed `CAUSATIVE` with a germline lesion: 505 disease-gene
+pairs, 346 genes, 377 entries. A gene with two roles is counted once, in the
 first row that fits.
 
 | Gene's role | Pairs | States that activity | Names no activity | Names only another activity | Gene not in the mechanism graph |
 |---|---|---|---|---|---|
-| Transcription factor | 338 | 155 (46%) | 131 (39%) | 20 (6%) | 32 (9%) |
-| Coregulator | 92 | 21 (23%) | 43 (47%) | 20 (22%) | 8 (9%) |
+| Transcription factor | 337 | 155 (46%) | 130 (39%) | 20 (6%) | 32 (9%) |
+| Coregulator | 92 | 23 (25%) | 41 (45%) | 20 (22%) | 8 (9%) |
 | Chromatin regulator | 70 | 26 (37%) | 24 (34%) | 10 (14%) | 10 (14%) |
 | General machinery or inhibitor | 6 | 2 | 1 | 3 | 0 |
 
@@ -94,43 +100,64 @@ How to read it:
 - **A coactivator called a transcription factor is rare on its own node.** The
   only single-gene contradiction is SKI in Shprintzen-Goldberg_Syndrome, and
   there the entry (corepressor) may be right and the reference list wrong.
-- **It happens when genes are lumped.** 36 entries have a node that puts
+- **It happens when genes are lumped.** 35 entries have a node that puts
   genes with different roles, or with no regulator role, under one regulator
-  activity. In
-  MHC_Class_II_Deficiency one node gives CIITA, RFXANK, RFXAP and RFX5 both
-  transcription factor and coactivator activity; only RFX5 is the former.
+  activity. MHC_Class_II_Deficiency did this for CIITA, RFXANK, RFXAP and RFX5
+  until the pilot split them; only RFX5 is a transcription factor.
+- **Activity nodes are often bundled.** In 98 of the 206 pairs that state the
+  activity, its node also carries something else: 50 are classed as the lesion and 52
+  bind a process such as differentiation or morphogenesis.
+- **Partners are usually prose.** At most 18 of 455 linked pairs have a nearby
+  node for another regulator's function, and some of those are a second causal
+  gene and not a partner.
 - **The same lesion is described in different ways.** Ten entries link SMARCB1
   loss to a mechanism. Three bind chromatin binding, one DNA binding, one
   remodeler activity, one chromatin binding plus coregulator activity, one
   chromatin binding plus an unrelated term, and three bind nothing.
-- **The generic term is common.** 71 of the 155 use `GO:0003700`. For 36 of
-  those, ai-gene-review's core function is the RNA polymerase II term or one of
-  its children.
+- **The generic term is common.** 70 of the 155 use `GO:0003700`. For 35 of
+  those, ai-gene-review's core function is more specific, usually `GO:0000981`
+  or one of its children.
 
 Somatic drivers (244 pairs) and untyped gene records (462 pairs) are in the
 results files but not in the table. They mix in association signals and
 tumour-specific questions.
 
-## Proposed conventions
+## Conventions
 
-### The chain
+The skill `.claude/skills/transcriptional-regulators/SKILL.md` is the working
+version. This section gives the reasons.
 
-State what the protein can no longer do before what the cell can no longer do:
+### One claim per node
+
+State what the protein can no longer do before what the cell can no longer do,
+and give each step its own node:
 
 ```text
-lesion  ->  regulator activity lost, gained or misplaced
+lesion  ->  contact with DNA or partner lost   (when measured)
+        ->  regulator activity lost, gained or misplaced
+        ->  partner's function changed
         ->  target genes up or down
         ->  cell or tissue consequence  ->  phenotype
 ```
 
-Sweeney-Cox_Syndrome and Langer_Mesomelic_Dysplasia already do this. Put the
-target genes on the third node in `genes:` with a `modifier`, when a source
-names them. If no source shows a target, say so in the node's description; do
-not invent one.
+A joined node hides which step a phenotype or a drug attaches to. It also cannot
+be given one node class. Leave out a step that no source supports and say so in
+the description; do not invent one.
 
-Direction matters. Losing a repressor switches its targets **on**. In
-Saethre-Chotzen_Syndrome, TWIST1 loss releases RUNX2, and that is the step to
-draw.
+### Partners get their own node
+
+A coactivator has no targets of its own, and a transcription factor that pairs
+with or inhibits others changes what they do. So the partner's function is a
+separate node: the partner in `genes:`, the partner's activity in
+`molecular_functions:`, and a `modifier` for its direction.
+
+- **The direction is often reversed.** Less TWIST1 means more RUNX2 activity.
+- **Inhibiting a protein is not repressing its gene.** TWIST1 binds RUNX2 and
+  holds the protein inactive ([Bialek et al. 2004](https://doi.org/10.1016/s1534-5807%2804%2900058-9),
+  PMID:15030764, via PubMed), so the node is about RUNX2 activity and not RUNX2
+  RNA.
+- **The partner is usually normal.** In Rubinstein-Taybi_Syndrome CREB1 is
+  intact and underpowered. The node says that, so nobody reads CREB1 as causal.
 
 ### Transcription factors
 
@@ -139,21 +166,20 @@ draw.
    direction.
 2. Add the DNA-binding term (for example `GO:0070888` E-box binding) when the
    source measured binding. Binding alone does not replace the activity term.
-3. For a dominant-negative variant, give the interference its own node, as
-   Sweeney-Cox_Syndrome does. Altered target choice is `DYSREGULATED`, not
-   `DECREASED` (Barber-Say_Syndrome).
+3. For a dominant-negative variant, give the interference its own node, and the
+   lost activity of the trapped partners another, as Sweeney-Cox_Syndrome does.
+   Altered target choice is `DYSREGULATED`, not `DECREASED`
+   (Barber-Say_Syndrome).
 
 ### Coactivators and corepressors
 
 1. **Never bind `GO:0003700` or its children to a coregulator.**
-2. **Name the transcription factor it works through**, in the description and,
-   where a source shows it, in `genes:` on the target-gene node. A coactivator
-   has no targets of its own. Without its partner the node explains nothing.
+2. **Give the transcription factor it works through its own node**, as above.
+   When no source names one, say that in the description.
 3. **If it is also an enzyme, state the activity that is lost.** Give recruitment
    and catalysis separate nodes when the evidence separates them.
-   Atrichia_With_Papular_Lesions and Menke-Hennekam_Syndrome are the models.
-   Rubinstein-Taybi_Syndrome names loss of acetyltransferase activity in the
-   title of its node but binds no activity.
+   Rubinstein-Taybi_Syndrome, Atrichia_With_Papular_Lesions and
+   Menke-Hennekam_Syndrome are the models.
 4. **In a complex, bind what the subunit does and record the complex** in
    `protein_complexes`. SMARCB1 is not the motor of SWI/SNF, so the remodeler
    activity belongs on a node about the complex. Nizon-Isidor_Syndrome shows
@@ -174,12 +200,15 @@ region and target gene. What is missing is how the lesion meets the factor:
    (`LOE`, `mLOE` or `GOE`) and the tissue.
 3. **Then one of two joins:**
     - Coding and regulatory lesions cause the **same disease**: both lead to one
-      shared activity node. Aniridia is the model.
+      shared activity node. Aniridia and Saethre-Chotzen_Syndrome are the models.
     - Only the regulatory lesion causes this disease: state the activity on the
       expression node. PAX3 in Preaxial_Digit_Brachydactyly-Webbed_Fingers is
       the model.
 
-17 entries record such a lesion for a regulator gene in structured fields; 9 of
+If nobody measured the protein's activity, stop at the expression node, as
+Auriculocondylar_Syndrome does.
+
+19 entries record such a lesion for a regulator gene in structured fields; 10 of
 them state the factor's activity.
 
 ### Two special cases
@@ -190,27 +219,62 @@ them state the factor's activity.
 - **Binding sites:** do not add the factor to `genetic:`. Name it in the
   description of the lesion node, as ANKRD26-Related_Thrombocytopenia does.
 
-## Worked case: TWIST1
+## The pilots
 
-TWIST1 shows why lesion class has to be explicit. One gene gives different
-diseases depending on whether its activity is reduced, blocked or increased.
-
-| Entry | Lesion | Effect on the factor | What needs work |
+| Entry | Mechanism nodes | What was joined before | Partner now recorded |
 |---|---|---|---|
-| Saethre-Chotzen_Syndrome | Coding loss of function, or deletion of the gene | Less TWIST1 activity | Uses `GO:0003700`; has no transcription step; RUNX2 release is only in prose; **regulatory lesions are missing** |
-| Sweeney-Cox_Syndrome | Substitution of Glu117 in the DNA-contacting region | Interferes with TWIST1 complexes | Model for the chain; only the generic `GO:0003700` needs refining |
-| Auriculocondylar_Syndrome (ARCND4) | 430-kb duplication of regulatory DNA inside HDAC9 | TWIST1 and HDAC9 RNA increased in patient-derived cells | No `affected_regions`, `regulatory_target_gene` or node class; the TWIST1 expression node leads nowhere; typed `CAUSATIVE` although its own note says mediation is unproven |
-| Barber-Say_Syndrome | TWIST2, the close relative | Altered choice of binding sites | Same small term change |
-| Not yet an entry: TCF12-related craniosynostosis | The partner TWIST1 pairs with | Fewer TWIST1 partner complexes expected | Claimed in dismech#18740; bind TCF12 as a transcription factor, not a coactivator |
+| Saethre-Chotzen_Syndrome | 7 to 17 | Lost copy, TWIST1 activity and osteoblast control in one node | TCF12 and TCF3; RUNX2; HAND2 |
+| Sweeney-Cox_Syndrome | 5 to 9 | Lost DNA contact, trapping and its effect in one node | TCF3, TCF4, TCF12; ALX1, ALX4, MSX1, PRRX1 |
+| Auriculocondylar_Syndrome | 18 | TWIST1 attached to a lesion that leaves it intact | None; TWIST1 protein activity was never measured |
+| MHC_Class_II_Deficiency | 6 to 10 | Four genes with three roles in one node | CIITA, which cannot dock without RFX |
+| Rubinstein-Taybi_Syndrome | 6 to 12 | Lost copy and lost enzyme activity in one node; coactivation only in prose | CREB1 and HSF2 |
 
-The missing piece in Saethre-Chotzen_Syndrome is well supported. TWIST1
-enhancers and a CTCF site lie inside the neighbouring gene HDAC9. Structural
-variants there are found in patients with craniosynostosis, and deleting the
-enhancers or the CTCF site in mice lowers *Twist1* expression and reproduces the
-*Twist1*<sup>+/-</sup> skull and digit changes
+### TWIST1: one gene, three diseases
+
+| Entry | Lesion | Effect on the factor | How it is modelled |
+|---|---|---|---|
+| Saethre-Chotzen_Syndrome | One copy lost, or its enhancers deleted | Less TWIST1 activity | Both lesions meet at one activity node. TWIST1 then shifts from E-protein pairs to homodimers, frees RUNX2 and stops opposing HAND2 |
+| Sweeney-Cox_Syndrome | Glu117 in the DNA-contacting region replaced | Altered TWIST1 traps its partners | Normal TWIST1 and its E-proteins both lose activity. Homeodomain factors then lose their shared sites in the face |
+| Auriculocondylar_Syndrome (ARCND4) | 430-kb duplication of regulatory DNA inside HDAC9 | TWIST1 and HDAC9 RNA increased in patient-derived cells | Stops at the RNA; no source links the extra TWIST1 to the cell defects |
+
+**Sweeney-Cox is the informative contrast.** Saethre-Chotzen mainly affects the
+coronal suture, with milder changes to the eyelids and digits. Sweeney-Cox
+severely affects the eyelids, nose and forehead. Work in human neural crest
+cells suggests why: TWIST1 holds open the DNA sites that face-specific
+homeodomain factors share with it, and ALX4 leaves those sites within an hour of
+TWIST1 removal
+([Kim et al. 2024](https://doi.org/10.1016/j.cell.2023.12.032), PMID:38262408,
+via PubMed). Two steps are still inferred and are marked provisional in the
+entry: nobody has tested DNA binding by a human Glu117 protein, or measured
+E-protein activity in cells carrying one.
+
+**Saethre-Chotzen gained its regulatory route.** TWIST1 enhancers and a CTCF
+site lie inside the neighbouring gene HDAC9. Structural variants there are found
+in patients with craniosynostosis, and deleting the elements in mice lowers
+*Twist1* expression and reproduces the skull and digit changes
 ([Hirsch et al. 2022](https://doi.org/10.1101/gr.276196.121), PMID:35710300,
-via PubMed). The entry should gain that route, joined to its existing TWIST1
-node as in Aniridia. HDAC9 itself must not become the causal gene.
+via PubMed). HDAC9 itself is not recorded as causal.
+
+**Related entries.** Barber-Say_Syndrome (TWIST2) still uses `GO:0003700`.
+TCF12-related craniosynostosis is claimed in dismech#18740; TCF12 is a
+transcription factor and not a coactivator, and the TCF12 partner node in
+Saethre-Chotzen_Syndrome shows where it joins.
+
+### Coactivators: what the partner nodes show
+
+- **MHC_Class_II_Deficiency:** the four genes end in the same silent promoters by
+  different routes. CIITA loss removes the activator. RFX loss leaves CIITA
+  normal but with nowhere to dock, because its recruitment depends on several
+  bound factors at once
+  ([Masternak et al. 2000](https://pmc.ncbi.nlm.nih.gov/articles/PMC316580/), PMID:10809673,
+  via PubMed).
+- **Rubinstein-Taybi_Syndrome:** enzyme and coactivator roles have separate
+  nodes because they have been separated experimentally. In *Cbp*<sup>+/-</sup>
+  mice, raising either CREB-dependent expression or histone acetylation improves
+  memory-related plasticity
+  ([Alarcón et al. 2004](https://doi.org/10.1016/j.neuron.2004.05.021),
+  PMID:15207239, via PubMed). The malformations stay on the dosage node, since
+  no source says which role they depend on.
 
 ## Alignment with ai-gene-review
 
@@ -224,24 +288,32 @@ gene page, or in the review), use that activity term unless your evidence
 supports a narrower one, and give it a `modifier`. ai-gene-review content is
 AI-generated: it helps choose a term and is never cited as evidence here.
 
-Across the 506 germline pairs:
+Across the 505 germline pairs:
 
 | Comparison | Pairs |
 |---|---|
-| Same term | 70 |
-| dismech broader (mostly `GO:0003700`) | 64 |
+| Same term | 73 |
+| dismech broader (mostly `GO:0003700`) | 63 |
 | dismech narrower | 8 |
 | Different terms | 19 |
-| ai-gene-review has a core function, dismech states none | 123 |
+| ai-gene-review has a core function, dismech states none | 120 |
 | No core function in ai-gene-review | 172 |
 | Gene not in the dismech mechanism graph, so not compared | 50 |
 
-| Topic | ai-gene-review | dismech today | Proposal |
+| Topic | Gene review | Module there | dismech |
 |---|---|---|---|
-| Role of the protein | Core function activity, following the GO classes | Free choice per entry | Same term |
-| Subunit of a complex | `contributes_to_molecular_function` plus `in_complex` | `protein_complexes`, no "contributes to" | Separate node for the complex; no schema change yet |
-| Partner factor | Binding term, or the description | Usually prose | Named in `genes:` on the target-gene node |
-| Direction | Positive or negative regulation process terms | `modifier` | Signed term for the normal role, `modifier` for the disease |
+| Role of the protein | `core_functions` activity | `function.term` of the annoton | The same term on the regulator's node |
+| **Partner factor** | `substrates` of the coregulator, as UniProtKB | `function.targets` | Its own node, with the partner's activity |
+| Target genes of a transcription factor | Not recorded | `function.targets` | `genes:` on the RNA node |
+| Subunit of a complex | `contributes_to_molecular_function` and `in_complex` | Complex-level annoton | Separate node for the complex; no schema change yet |
+| Direction | Positive or negative regulation process terms | Edge type | Signed term for the normal role, `modifier` for the disease |
+
+**Partners were missing there too.** None of the 152 human core functions for a
+coactivator or corepressor listed the transcription factor it works through.
+Six now do: CIITA, RFXANK and RFXAP (RFX5), CREBBP (CREB1, ALX1), EP300 (STAT3,
+HIF1A) and MRTFA (SRF). In modules, 7 of 71 coregulator activities name a target.
+No module covers the RFX and CIITA step or TWIST1, so those dismech chains have no
+counterpart to compare with yet.
 
 **Leads for ai-gene-review** (149 regulator genes, in 189 pairs, cause a germline
 disease here and have no core function there; full list in `aigr_leads.tsv`):
@@ -257,30 +329,34 @@ disease here and have no core function there; full list in `aigr_leads.tsv`):
 - TP53: the review accepts many `GO:0000981` annotations, but its core function
   names only binding to regulatory DNA (`GO:0000976`).
 
-## Decisions needed
+## Decisions
 
-| # | Question | Recommendation |
+| # | Question | Outcome |
 |---|---|---|
-| A | Make `GO:0000981` the normal floor instead of `GO:0003700`? | Yes. It matches ai-gene-review and is true of nearly every human factor here. |
-| B | Add a node class for transcription regulator activity? | Yes, as a minor version. Nodes that bind transcription factor activity carry 26 different classes today; the most common is binding and complex assembly (61 of 231). |
-| C | Add a "contributes to" relation for complex subunits? | Not yet. Try the separate complex node on SWI/SNF and Mediator first. |
-| D | Create a Mediator module? | Yes, after the SWI/SNF and Mediator entries use one pattern. The chromatin module does not fit subunits that only bridge. |
-| E | Create one grouping for all transcription factor diseases? | No. They share a molecular role, not a disease mechanism. Group by pathway or tissue instead. |
-
-B changes the schema, so it goes through `extend-schema`.
+| A | Make `GO:0000981` the normal floor instead of `GO:0003700`? | **Agreed.** It matches ai-gene-review and is true of nearly every human factor here. |
+| B | Add a node class for transcription regulator activity? | **Agreed and added** in node-class tree v1.2. Nodes that bind a transcription factor activity carried 26 different classes; the most common was binding and complex assembly (61 of 231). |
+| C | Add a "contributes to" relation for complex subunits? | Open; suggest not yet. Try the separate complex node on SWI/SNF and Mediator first. |
+| D | Create a Mediator module? | Open; suggest yes, after the SWI/SNF and Mediator entries use one pattern. The chromatin module does not fit subunits that only bridge. |
+| E | Create one grouping for all transcription factor diseases? | Open; suggest no. They share a molecular role, not a disease mechanism. Group by pathway or tissue instead. |
 
 ## Plan
 
 - [x] Role table for causal regulator genes, and baseline audit
 - [x] Proposed conventions and worked case
-- [ ] Settle decisions A to E; move the agreed rules into the curation skills
-- [ ] **Pilot 1, TWIST1:** Saethre-Chotzen_Syndrome and Auriculocondylar_Syndrome
-- [ ] **Pilot 2, coactivators:** Rubinstein-Taybi_Syndrome and the split of
-      MHC_Class_II_Deficiency by gene role
+- [x] Decisions A and B settled; agreed rules moved into a skill
+- [x] **Pilot 1, TWIST1:** Saethre-Chotzen_Syndrome, Sweeney-Cox_Syndrome and
+      Auriculocondylar_Syndrome
+- [x] **Pilot 2, coactivators:** Rubinstein-Taybi_Syndrome and
+      MHC_Class_II_Deficiency
+- [x] Partner recorded in ai-gene-review for the pilot coactivators
+- [ ] Settle decisions C to E
 - [ ] **Pilot 3, one complex:** the ten SMARCB1 entries, to one pattern
+- [ ] Split the remaining bundled activity nodes (98 pairs;
+      `activity_node_also_states` in `pairs.tsv`)
+- [ ] Partner nodes for the remaining coactivator and corepressor entries
 - [ ] Regulatory lesions recorded only in prose (table below)
-- [ ] Coregulator entries with no activity (43 pairs), then transcription
-      factor entries with no activity (131 pairs)
+- [ ] Coregulator entries with no activity (41 pairs), then transcription
+      factor entries with no activity (130 pairs)
 - [ ] Genes missing from the mechanism graph (50 pairs)
 - [ ] Re-run the audit after each batch
 
@@ -291,8 +367,6 @@ then read by hand. The search is not exhaustive.
 
 | Entry | Factor | Regulatory lesion mentioned |
 |---|---|---|
-| Saethre-Chotzen_Syndrome | TWIST1 | None; missing from the entry |
-| Auriculocondylar_Syndrome | TWIST1 | Duplication inside HDAC9 |
 | Alveolar_Capillary_Dysplasia_with_Misalignment_of_Pulmonary_Veins | FOXF1 | Upstream lung enhancer deletions |
 | 46_XY_complete_gonadal_dysgenesis | SOX9 | Testis enhancer deletions |
 | 46_XX_Testicular_DSD | SOX9 | Enhancer duplications; has a node but no variant or region |
@@ -342,6 +416,12 @@ with no review. For 41 causal genes, ai-gene-review finds no regulator role
 although GO annotates one; most of those annotations are coregulator terms on
 kinases, adhesion proteins and the like.
 
-The transcription-step count looks two steps past the gene's node for a
-transcription process term or the transcript-level node class. A step described
-only in prose is not counted.
+Three limits of the counts:
+
+- A regulator, partner or transcription step counts only if it is bound in
+  structured fields within three steps of the gene's node. Prose is not counted.
+- "Partner function" means a nearby node states a regulator activity or its DNA
+  contact for a different gene. That gene can be a second cause of the disease,
+  so the figure is an upper bound.
+- "Bundled" looks at node class and process terms. It misses a node that joins
+  two claims only in its name.

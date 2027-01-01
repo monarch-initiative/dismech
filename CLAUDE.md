@@ -36,6 +36,10 @@ Claude Code skills are available in `.claude/skills/`:
 - **[noncoding-variant-impact](.claude/skills/noncoding-variant-impact/SKILL.md)**:
   Use when curating noncoding variant effects, including regulatory structural
   variants, expression changes, and target-gene relationships.
+- **[transcriptional-regulators](.claude/skills/transcriptional-regulators/SKILL.md)**:
+  Use when a disease gene is a transcription factor, coactivator, corepressor or
+  chromatin regulator, or its regulatory DNA is hit: which activity to state,
+  how to split the node, and how to record the partner it works through.
 - **somatic-mosaicism**: Use when encoding a post-zygotic origin, or deciding
   whether `HP:0001442` applies.
 - **review-hypothesis-exploration**: Use when assessing or reconciling a
@@ -1449,7 +1453,10 @@ are the permissible values of an optional `Pathophysiology.node_class`
 (`PathographNodeClassEnum`, generated into
 `src/dismech/schema/pathograph_node_class.yaml`); v1.1 (2026-12-08) added
 INTERVENTION POINT, for a node that asserts no host pathology of its own (a
-pathogen process a drug hits, a requirement that gates therapy, resistance).
+pathogen process a drug hits, a requirement that gates therapy, resistance);
+v1.2 (2027-01-01) added `transcription regulator activity`, for what a
+transcription factor or coregulator does to its genes, as distinct from its
+contact with DNA or a partner (`binding and complex assembly`).
 ALSO CLASSES (now only COMPENSATION), DEBUNDLE TARGETS and STILL UNPLACED are
 not values. A change to a class or a gloss is
 therefore a schema change: run `just gen-node-class-enum` and bump the tree's

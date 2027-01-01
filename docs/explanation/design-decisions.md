@@ -2271,6 +2271,13 @@ changes or invalidates curated values), and (1) was settled:
   on, a requirement that gates therapy, resistance). Those nodes had no tier to take,
   which left every antimicrobial drug-target module unclassifiable; a drug target that
   is itself a pathological effect still takes its tier class.
+  Tree v1.2 (2027-01-01) added `transcription regulator activity` under MOLECULAR
+  ACTIVITY EFFECT. Nodes that bind a transcription factor activity were spread over 26
+  classes, most often `binding and complex assembly` (61 of 231), because no leaf said
+  what a regulator does to its genes once it is bound. Contact with DNA or a partner
+  stays in the binding class, and a histone-modifying enzyme's step stays in `catalytic
+  activity`. Only the five pilot entries in `projects/TRANSCRIPTIONAL_REGULATORS.md` use it
+  so far; the rest were not reclassified.
 - **It does not supersede `biological_scale`.** The two answer different questions
   (what kind of claim, and at what scale its substrate sits), and scale cannot be
   migrated into class mechanically: MOLECULAR alone covers four tiers. A report-only

@@ -146,6 +146,8 @@ linkml_meta = LinkMLMeta({'default_prefix': 'dismech',
                            'prefix_reference': 'http://purl.obolibrary.org/obo/PATO_'},
                   'PMID': {'prefix_prefix': 'PMID',
                            'prefix_reference': 'http://www.ncbi.nlm.nih.gov/pubmed/'},
+                  'PomBase': {'prefix_prefix': 'PomBase',
+                              'prefix_reference': 'https://www.pombase.org/gene/'},
                   'RGD': {'prefix_prefix': 'RGD',
                           'prefix_reference': 'http://identifiers.org/rgd/'},
                   'SGD': {'prefix_prefix': 'SGD',
@@ -3445,7 +3447,11 @@ class PathographNodeClassEnum(str, Enum):
     """
     binding_and_complex_assembly = "BINDING_AND_COMPLEX_ASSEMBLY"
     """
-    a gene product's interaction with its partner, ligand, cofactor or nucleic-acid target, or its place in a complex, lost, weakened, gained or abnormal, where the changed interaction is itself the claim. Includes a viral or mutant protein binding a host partner it should not, a transcription factor's DNA binding and a binding protein held away from its targets by sequestration. A whole complex being absent is SUBSTANCE `protein abundance loss`
+    a gene product's interaction with its partner, ligand, cofactor or nucleic-acid target, or its place in a complex, lost, weakened, gained or abnormal, where the changed interaction is itself the claim. Includes a viral or mutant protein binding a host partner it should not, a transcription factor's contact with DNA and a binding protein held away from its targets by sequestration. What a transcription factor or coregulator then does to transcription is `transcription regulator activity`. A whole complex being absent is SUBSTANCE `protein abundance loss`
+    """
+    transcription_regulator_activity = "TRANSCRIPTION_REGULATOR_ACTIVITY"
+    """
+    the power of a DNA-binding transcription factor, coactivator, corepressor or general transcription factor to switch genes on or off, lost, reduced, excessive, misdirected or released from restraint. The claim is about the regulator protein, including a partner it works through. Only its contact with DNA or a partner having changed is `binding and complex assembly`; a histone-modifying or remodelling enzyme's step is `catalytic activity`; the target genes' own expression is GENOMIC `transcript-level`; fewer copies of the gene is GENOMIC `dosage`
     """
     MOLECULAR_SUBSTANCE_EFFECT = "MOLECULAR_SUBSTANCE_EFFECT"
     """
@@ -4851,7 +4857,7 @@ class TriggerTerm(str):
 
 class GeneOrProductTerm(str):
     """
-    A gene or gene product in a model system or dataset, named in its own species. In priority order: HGNC for a human gene; the species' Alliance of Genome Resources member database where one exists (MGI mouse, RGD rat, ZFIN zebrafish, Xenbase Xenopus, FB Drosophila, WB C. elegans, SGD S. cerevisiae); otherwise NCBI Gene. No hierarchy constraint. The schema does not restrict the prefix: where each prefix may appear, and the priority, are enforced by scripts/check_gene_namespaces.py.
+    A gene or gene product in a model system or dataset, named in its own species. In priority order: HGNC for a human gene; the species' Alliance of Genome Resources member database where one exists (MGI mouse, RGD rat, ZFIN zebrafish, Xenbase Xenopus, FB Drosophila, WB C. elegans, SGD S. cerevisiae) or PomBase for S. pombe; otherwise NCBI Gene. No hierarchy constraint. The schema does not restrict the prefix: where each prefix may appear, and the priority, are enforced by scripts/check_gene_namespaces.py.
     """
     pass
 
@@ -5424,7 +5430,7 @@ class ExperimentDesignEnum(str, Enum):
     """
     Human_observational_study = "HUMAN_OBSERVATIONAL"
     """
-    A cohort, registry, case-control, or natural-history study in humans with no intervention assigned by the investigator.
+    A cohort, registry, case-control, or natural-history study in humans with no intervention assigned by the investigator. Where such a study also profiles tissue it competes with DESCRIPTIVE_PROFILING, and the discriminator is the unit of analysis: use this value when the inference is about the people (penetrance, prevalence, natural history, genotype-phenotype correlation, case-control association), and DESCRIPTIVE_PROFILING when the inference is about the specimens and the participants are only their source. A study that merely observes participants undergoing routine care is still non-interventional; what makes it INTERVENTIONAL_TRIAL is the investigator allocating the intervention.
     """
     Interventional_trial = "INTERVENTIONAL_TRIAL"
     """
@@ -5432,7 +5438,7 @@ class ExperimentDesignEnum(str, Enum):
     """
     Descriptive_profiling = "DESCRIPTIVE_PROFILING"
     """
-    Measurement or mapping without a deliberate perturbation, such as single-cell atlasing, spatial profiling, or postmortem tissue characterization.
+    Measurement or mapping without a deliberate perturbation, such as single-cell atlasing, spatial profiling, or postmortem tissue characterization. Not restricted to human material: profiling an animal or in-vitro system without perturbing it belongs here too. Where the specimens come from an ascertained human cohort, see HUMAN_OBSERVATIONAL for the unit-of-analysis discriminator between the two.
     """
     In_silico_study = "IN_SILICO"
     """
@@ -7895,7 +7901,7 @@ class ChemicalEntityDescriptor(Descriptor):
 
 class GeneOrProductDescriptor(Descriptor):
     """
-    A descriptor for a gene or gene product in a model system or dataset, bindable to HGNC for a human gene, to the species' Alliance MOD (MGI, RGD, ZFIN, Xenbase, FB, WB, SGD) for a model-organism gene, or to NCBI Gene for a species with no MOD.
+    A descriptor for a gene or gene product in a model system or dataset, bindable to HGNC for a human gene, to the species' Alliance MOD (MGI, RGD, ZFIN, Xenbase, FB, WB, SGD) or PomBase for a model-organism gene, or to NCBI Gene for a species with no MOD.
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/monarch-initiative/dismech',
          'slot_usage': {'term': {'bindings': [{'binds_value_of': 'id',
@@ -7903,7 +7909,8 @@ class GeneOrProductDescriptor(Descriptor):
                                                'range': 'GeneOrProductTerm'}],
                                  'description': 'hgnc:, an Alliance MOD prefix (MGI:, '
                                                 'RGD:, ZFIN:, Xenbase:, FB:, WB:, '
-                                                'SGD:) or NCBIGene: term reference',
+                                                'SGD:), PomBase: or NCBIGene: term '
+                                                'reference',
                                  'name': 'term'}}})
 
     preferred_term: str = Field(default=..., description="""The preferred human-readable term for this descriptor. This may be more specific or nuanced than the linked ontology term label when the ontology does not fully capture the desired granularity. Note that postcomposition using the modifier slot may be appropriate for capturing the semantics of the preferred term.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Descriptor', 'ConditionDescriptor']} })
@@ -7973,7 +7980,7 @@ class GeneOrProductDescriptor(Descriptor):
                        'ModuleCollection',
                        'ModuleCollectionMember'],
          'recommended': False} })
-    term: Optional[Term] = Field(default=None, description="""hgnc:, an Alliance MOD prefix (MGI:, RGD:, ZFIN:, Xenbase:, FB:, WB:, SGD:) or NCBIGene: term reference""", json_schema_extra = { "linkml_meta": {'bindings': [{'binds_value_of': 'id',
+    term: Optional[Term] = Field(default=None, description="""hgnc:, an Alliance MOD prefix (MGI:, RGD:, ZFIN:, Xenbase:, FB:, WB:, SGD:), PomBase: or NCBIGene: term reference""", json_schema_extra = { "linkml_meta": {'bindings': [{'binds_value_of': 'id',
                        'obligation_level': 'REQUIRED',
                        'range': 'GeneOrProductTerm'}],
          'domain_of': ['Descriptor',
@@ -11788,7 +11795,14 @@ class ExperimentalModel(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'comments': ['Whole-organism animal models belong in `animal_models` as '
                       'AnimalModel, which carries the same `modeled_mechanisms` '
                       'pathograph link. Do not route an animal model here via '
-                      '`experimental_model_type: OTHER`.',
+                      '`experimental_model_type: OTHER`. The one exception is an '
+                      'in-vivo preparation whose record binds `organism`, '
+                      '`tissue_term` or `cell_types`: AnimalModel has none of those '
+                      'slots and its `species` is a plain string, so moving such a row '
+                      'would discard annotation. Those stay here until the '
+                      'experiment-level model sections are settled. A row that binds '
+                      'none of them is an ordinary animal model and belongs in '
+                      '`animal_models`.',
                       'Use `namo_type` to map to a corresponding NAMO class when '
                       'applicable',
                       'Prefer `experimental_model_type` for broad local categorization '
@@ -12261,7 +12275,7 @@ class Experiment(ConfiguredBaseModel):
     experiment_design: Optional[ExperimentDesignEnum] = Field(default=None, description="""Broad design family of the experiment. Small, closed, and intended to be fillable on every experiment, in contrast to `experiment_type`, which takes an ontology-backed Descriptor for finer detail.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Experiment']} })
     experiment_type: Optional[Descriptor] = Field(default=None, description="""Ontology-backed descriptor for the overall experiment or study design. Prefer OBI terms when available; assay-level details should go in the `assays` slot.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Experiment']} })
     executability: Optional[ExperimentExecutabilityEnum] = Field(default=None, description="""How far this experiment has been specified, from a prose sketch through to a machine-runnable protocol. Records the state of the proposal; it is not a quality or priority judgement.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Experiment']} })
-    model_systems: Optional[list[ExperimentalModel]] = Field(default=None, description="""Non-animal experimental model systems used or proposed for an experiment, using the ExperimentalModel pattern and optional NAMO alignment. A whole-organism animal model belongs in the sibling `animal_models` slot and an in-silico model in `computational_models`; do not route either here via `experimental_model_type: OTHER`.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Experiment', 'ExperimentalControl']} })
+    model_systems: Optional[list[ExperimentalModel]] = Field(default=None, description="""Non-animal experimental model systems used or proposed for an experiment, using the ExperimentalModel pattern and optional NAMO alignment. A whole-organism animal model belongs in the sibling `animal_models` slot and an in-silico model in `computational_models`; do not route either here via `experimental_model_type: OTHER`. One case is still unresolved and should be left where it is rather than forced: an in-vivo preparation whose record binds this class's `organism`, `tissue_term` or `cell_types`, such as the brain and microglia of an `Atp7b` R778L knock-in mouse. AnimalModel has none of those slots and its `species` is a plain string, so the move would discard annotation, including an NCBITaxon binding. Such a row stays here until the experiment-level model sections are settled. Judge it by the slots the record actually binds, not by whether its name sounds like a preparation: a row that binds none of them is an ordinary animal model, however it is named, and belongs in `animal_models`. See `docs/explanation/experiment-model.md`.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Experiment', 'ExperimentalControl']} })
     animal_models: Optional[list[AnimalModel]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Experiment', 'Disease']} })
     computational_models: Optional[list[ComputationalModel]] = Field(default=None, description="""Computational models (metabolic, mechanistic, ML, digital twins) for this disease""", json_schema_extra = { "linkml_meta": {'domain_of': ['Experiment', 'Disease']} })
     perturbations: Optional[list[ExperimentalPerturbation]] = Field(default=None, description="""Interventions or manipulations applied in the experiment. These may target disease pathograph nodes, genes, chemical entities, treatments, exposures, triggers, or biological processes.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Experiment', 'ExperimentalControl', 'ComputationalModel']} })
@@ -13153,7 +13167,7 @@ class ExperimentalControl(ConfiguredBaseModel):
                        'DifferentiatingMechanism',
                        'ModuleCollection',
                        'ModuleCollectionMember']} })
-    model_systems: Optional[list[ExperimentalModel]] = Field(default=None, description="""Non-animal experimental model systems used or proposed for an experiment, using the ExperimentalModel pattern and optional NAMO alignment. A whole-organism animal model belongs in the sibling `animal_models` slot and an in-silico model in `computational_models`; do not route either here via `experimental_model_type: OTHER`.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Experiment', 'ExperimentalControl']} })
+    model_systems: Optional[list[ExperimentalModel]] = Field(default=None, description="""Non-animal experimental model systems used or proposed for an experiment, using the ExperimentalModel pattern and optional NAMO alignment. A whole-organism animal model belongs in the sibling `animal_models` slot and an in-silico model in `computational_models`; do not route either here via `experimental_model_type: OTHER`. One case is still unresolved and should be left where it is rather than forced: an in-vivo preparation whose record binds this class's `organism`, `tissue_term` or `cell_types`, such as the brain and microglia of an `Atp7b` R778L knock-in mouse. AnimalModel has none of those slots and its `species` is a plain string, so the move would discard annotation, including an NCBITaxon binding. Such a row stays here until the experiment-level model sections are settled. Judge it by the slots the record actually binds, not by whether its name sounds like a preparation: a row that binds none of them is an ordinary animal model, however it is named, and belongs in `animal_models`. See `docs/explanation/experiment-model.md`.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Experiment', 'ExperimentalControl']} })
     perturbations: Optional[list[ExperimentalPerturbation]] = Field(default=None, description="""Gene knockouts, reaction deletions, or parameter changes modeling the disease""", json_schema_extra = { "linkml_meta": {'domain_of': ['Experiment', 'ExperimentalControl', 'ComputationalModel']} })
     evidence: Optional[list[EvidenceItem]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['PhenotypeContext',
                        'Dataset',

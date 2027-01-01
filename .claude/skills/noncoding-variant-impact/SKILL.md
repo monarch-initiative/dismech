@@ -14,6 +14,9 @@ descriptions. A noncoding location alone does not establish a regulatory mechani
 Splicing, RNA stability, translation, and noncoding-RNA defects may require
 different causal steps.
 An SV can also overlap coding genes while acting primarily through regulation.
+When the gene being regulated is itself a transcription factor or coregulator, see
+[transcriptional-regulators](../transcriptional-regulators/SKILL.md) for the nodes that
+follow the expression change.
 
 ## Keep the claims separate
 
