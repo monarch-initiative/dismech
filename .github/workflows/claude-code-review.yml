@@ -182,6 +182,25 @@ jobs:
           contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
         ))
       }}
+    # Share ten runner slots with pull_request builds so the merge queue is not
+    # starved; see the same block in main.yaml, which explains it. The slot is
+    # shifted by five from the build's, so a PR's review does not wait for its own
+    # build. `/review` and dispatched reviews are explicit requests and take no slot.
+    concurrency:
+      group: >-
+        ${{ github.event_name == 'pull_request' && (
+        endsWith(github.event.pull_request.number, '0') && 'pr-runner-slot-5' ||
+        endsWith(github.event.pull_request.number, '1') && 'pr-runner-slot-6' ||
+        endsWith(github.event.pull_request.number, '2') && 'pr-runner-slot-7' ||
+        endsWith(github.event.pull_request.number, '3') && 'pr-runner-slot-8' ||
+        endsWith(github.event.pull_request.number, '4') && 'pr-runner-slot-9' ||
+        endsWith(github.event.pull_request.number, '5') && 'pr-runner-slot-0' ||
+        endsWith(github.event.pull_request.number, '6') && 'pr-runner-slot-1' ||
+        endsWith(github.event.pull_request.number, '7') && 'pr-runner-slot-2' ||
+        endsWith(github.event.pull_request.number, '8') && 'pr-runner-slot-3' ||
+        endsWith(github.event.pull_request.number, '9') && 'pr-runner-slot-4'
+        ) || github.run_id }}
+      queue: max
     runs-on: ubuntu-latest
     outputs:
       safety-pr: ${{ steps.safety.outputs.pr_number }}
