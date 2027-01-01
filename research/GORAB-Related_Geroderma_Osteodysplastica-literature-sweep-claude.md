@@ -157,6 +157,18 @@ SCYL1BP1; it is the same gene.
    tissue-level strain under the same load, and 46% less whole-bone strength,
    55% less stiffness and 61% less work-to-fracture.
 
+## Counted frequencies beat annotation bands
+
+PMID:28294978's Table 2 counts the published cases of this disorder feature by
+feature, against the two cutis laxa syndromes it is compared with: aged
+appearance 49/53 (92%), osteopenia 50/52 (96%), fractures 39/53 (74%), joint
+hyperextensibility 45/46 (98%), congenital hip dislocation 36/53 (68%),
+wrinkled skin 53/53 (100%), hernia 1/43 (2%). Orphanet scores a prematurely
+aged appearance as occasional (29-5%), which this count contradicts outright,
+and scores hernia as occasional where the count is 2%. Where a counted
+frequency exists it should be preferred to the annotation band, and the band
+should be kept beside it as the figure it contradicts.
+
 ## Rescue, and what it is evidence for
 
 PMID:39234801 is the one study that intervenes. In Gorab-Prx1 mice the
@@ -166,6 +178,29 @@ inactivation of Cdkn2a rescued it as well, normalising colony formation and
 the bone-marrow stromal subpopulations. None of this has been tried in a
 patient. It is `MODEL_ORGANISM` evidence for the mechanism and a hypothesis
 about treatment, and must not be curated as a human treatment.
+
+**The rescue is of one bone compartment only, and that is the single most
+important qualification in this corpus.** Cortical thickness and cortical
+osteocyte numbers did not respond to any of the three interventions. The
+authors say so explicitly — the cortical phenotype "is not caused by TGF-beta
+overactivation at the investigated age of 8-12 weeks" — while adding that an
+earlier developmental role is not excluded, since phospho-Smad2 is raised in
+that compartment at four weeks. They read the cortical phenotype instead as a
+consequence of the disorganised matrix itself. A chain drawn from TGF-beta
+through Nox4 and senescence to "bone fragility" as one thing would therefore
+assert something this paper disproves: trabecular loss and cortical thinning
+have to be separate nodes, with the senescence arm reaching only the first.
+
+**The human side of the axis is better attested than a first reading
+suggests.** Patients' own fibroblasts carry every step: raised p-SMAD2 and
+TGF-beta responsive genes (PMID:29561836), raised Nox4 and mitochondrial
+superoxide reversible with a receptor inhibitor, more 53BP1 foci, raised
+senescence-associated beta-galactosidase and reduced BrdU labelling
+(PMID:39234801). PMID:29561836 also reports a bone biopsy from a nine-year-old
+patient, with reduced trabecular bone volume, accumulated osteoid, raised
+osteoblast and osteocyte numbers and disorganised collagen. What is untested
+in patients is narrower than "no human data": it is the bone marrow stromal
+compartment, which has never been sampled, and the interventions.
 
 **What patients actually get** is supportive and skeletal. The 2026 narrative
 review (PMID:41457302) describes management as largely supportive and
