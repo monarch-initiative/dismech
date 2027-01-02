@@ -21,6 +21,10 @@ correct everywhere and merely slower.
 
 from __future__ import annotations
 
+import hashlib
+import os
+import pickle
+import tempfile
 from collections.abc import Iterator
 from pathlib import Path
 from typing import IO, Any
@@ -34,6 +38,7 @@ except ImportError:  # pragma: no cover - only when libyaml is not built
 
 __all__ = [
     "HAVE_LIBYAML",
+    "PARSE_CACHE_ENV",
     "SafeLoader",
     "find_duplicate_keys",
     "safe_load",
@@ -45,9 +50,62 @@ __all__ = [
 HAVE_LIBYAML = SafeLoader is not yaml.SafeLoader
 
 
+#: Environment variable naming a directory in which to share parses between
+#: processes. Unset (the default) means every call parses.
+#:
+#: CI runs some 45 whole-repo gates as separate processes, and most of them parse
+#: every KB file. Unpickling a parsed document is about 25 times faster than
+#: parsing its YAML, so with this set only the first process to reach a file pays
+#: for it. Entries are keyed on the text itself, so an edited file is a different
+#: entry and never a stale one. The directory holds pickles: point it at one that
+#: is private to the job, and do not carry it from one job to another.
+PARSE_CACHE_ENV = "DISMECH_PARSE_CACHE_DIR"
+
+#: Shorter documents are parsed directly; a file per tiny document is not worth it.
+_PARSE_CACHE_MIN_BYTES = 2048
+
+
 def safe_load(stream: str | bytes | IO[str] | IO[bytes]) -> Any:
-    """Drop-in replacement for :func:`yaml.safe_load` using the fastest safe loader."""
+    """Drop-in replacement for :func:`yaml.safe_load` using the fastest safe loader.
+
+    Every call returns its own copy of the document, whether or not
+    :data:`PARSE_CACHE_ENV` is set.
+    """
+    cache_dir = os.environ.get(PARSE_CACHE_ENV)
+    if cache_dir:
+        return _load_through_cache(stream, Path(cache_dir))
     return yaml.load(stream, Loader=SafeLoader)
+
+
+def _load_through_cache(
+    stream: str | bytes | IO[str] | IO[bytes], cache_dir: Path
+) -> Any:
+    if isinstance(stream, (str, bytes)):
+        content = stream
+    elif stream.seekable():
+        # Rewound so that a parse error still names the file it came from.
+        start = stream.tell()
+        content = stream.read()
+        stream.seek(start)
+    else:
+        return yaml.load(stream, Loader=SafeLoader)
+
+    raw = content.encode("utf-8") if isinstance(content, str) else content
+    if len(raw) < _PARSE_CACHE_MIN_BYTES:
+        return yaml.load(stream, Loader=SafeLoader)
+
+    entry = cache_dir / f"{hashlib.blake2b(raw, digest_size=20).hexdigest()}.pickle"
+    if entry.exists():
+        return pickle.loads(entry.read_bytes())
+
+    document = yaml.load(stream, Loader=SafeLoader)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    # Written under a temporary name and renamed, so that a process reading at
+    # the same moment sees a whole entry or none.
+    with tempfile.NamedTemporaryFile(dir=cache_dir, delete=False) as handle:
+        pickle.dump(document, handle, protocol=pickle.HIGHEST_PROTOCOL)
+    os.replace(handle.name, entry)
+    return document
 
 
 def safe_load_path(path: str | Path, encoding: str = "utf-8") -> Any:

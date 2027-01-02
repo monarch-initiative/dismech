@@ -18,12 +18,15 @@ lose builds when merges land close together. Non-PR runs therefore get a
 group of their own, keyed on ``github.run_id``.
 """
 
+import re
 from pathlib import Path
 
+import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 MAIN = ROOT / ".github" / "workflows" / "main.yaml"
+REVIEW = ROOT / ".github" / "workflows" / "claude-code-review.yml"
 
 
 def concurrency() -> dict:
@@ -58,3 +61,39 @@ def test_non_pr_runs_are_alone_in_their_group():
     assert "|| github.run_id" in group
     assert "github.ref" not in group
     assert "github.sha" not in group
+
+
+def slot_block(path: Path, job: str) -> dict:
+    return yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"][job]["concurrency"]
+
+
+def slots(path: Path, job: str) -> dict[str, str]:
+    """Map the last digit of a PR number to the runner slot its job waits for."""
+    pairs = re.findall(
+        r"endsWith\(github\.event\.pull_request\.number, '(\d)'\) && '([\w-]+)'",
+        slot_block(path, job)["group"],
+    )
+    assert len(pairs) == 10
+    return dict(pairs)
+
+
+@pytest.mark.parametrize("path,job", [(MAIN, "test"), (REVIEW, "claude-review")])
+def test_only_pull_request_jobs_take_a_runner_slot(path, job):
+    """A merge_group or push build must never wait for a PR's slot."""
+    block = slot_block(path, job)
+    assert block["group"].startswith("${{ github.event_name == 'pull_request' && (")
+    assert block["group"].endswith(") || github.run_id }}")
+    # Without queue: max GitHub cancels the job already waiting for the slot,
+    # which would be another PR's required check. It cannot be combined with
+    # cancel-in-progress: true.
+    assert block["queue"] == "max"
+    assert not block.get("cancel-in-progress")
+
+
+def test_builds_and_reviews_share_ten_runner_slots():
+    build, review = slots(MAIN, "test"), slots(REVIEW, "claude-review")
+    assert set(build) == set(review) == set("0123456789")
+    assert len(set(build.values())) == 10
+    assert set(build.values()) == set(review.values())
+    # A PR's own build and review must be able to run side by side.
+    assert all(build[digit] != review[digit] for digit in build)
