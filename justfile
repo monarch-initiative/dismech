@@ -192,8 +192,9 @@ test-examples: _test-examples
 
 # Whole-KB schema-conformance sweep (parametrized over every KB file), parallelized.
 # In CI this is gated on schema / conformance-test changes; run on demand locally.
+# Extra arguments go to pytest, e.g. `just test-kb -n 4` (CI).
 [group('model development')]
-test-kb: _test-python-kb
+test-kb *args: (_test-python-kb args)
 
 # Run linting
 [group('model development')]
@@ -307,8 +308,8 @@ _test-python-code *args: gen-python
   uv run python -m pytest -m "not kb_data and not oak_db" {{args}}
 
 # Run the whole-KB schema-conformance sweep (`kb_data`), parallelized with xdist
-_test-python-kb: gen-python
-  uv run python -m pytest -m "kb_data" -n auto
+_test-python-kb *args: gen-python
+  uv run python -m pytest -m "kb_data" -n auto {{args}}
 
 # Run example tests
 _test-examples: _ensure_examples_output
