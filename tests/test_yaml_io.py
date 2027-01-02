@@ -177,3 +177,74 @@ def test_libyaml_is_available_in_this_environment():
     if os.environ.get("CI", "").lower() not in ("", "0", "false"):
         pytest.fail(message)
     pytest.skip(message)
+
+
+@pytest.fixture
+def parse_cache(tmp_path, monkeypatch):
+    """A parse cache directory, with a counter of the real parses behind it."""
+    cache_dir = tmp_path / "parse-cache"
+    monkeypatch.setenv(yaml_io.PARSE_CACHE_ENV, str(cache_dir))
+    parses = []
+    real_load = yaml.load
+
+    def counting_load(stream, Loader):
+        parses.append(stream)
+        return real_load(stream, Loader=Loader)
+
+    monkeypatch.setattr(yaml_io.yaml, "load", counting_load)
+    return cache_dir, parses
+
+
+#: Over the size below which a document is parsed directly. The anchor and the
+#: date are the values a serializer is most likely to lose.
+LONG_DOC = (
+    DOC
+    + "shared: &s {k: v}\nagain: *s\nday: 2026-12-31\n"
+    + f"notes: {'é' * yaml_io._PARSE_CACHE_MIN_BYTES}\n"
+)
+
+
+@pytest.mark.parametrize(
+    "as_stream",
+    [str, str.encode, io.StringIO, lambda text: io.BytesIO(text.encode())],
+    ids=["str", "bytes", "text file", "binary file"],
+)
+def test_parse_cache_returns_what_a_parse_returns(parse_cache, as_stream):
+    _, parses = parse_cache
+    expected = yaml.safe_load(LONG_DOC)
+    parses.clear()
+    assert yaml_io.safe_load(as_stream(LONG_DOC)) == expected
+    assert yaml_io.safe_load(as_stream(LONG_DOC)) == expected
+    assert len(parses) == 1
+
+
+def test_parse_cache_hands_out_separate_copies(parse_cache):
+    yaml_io.safe_load(LONG_DOC)["phenotypes"].clear()
+    first = yaml_io.safe_load(LONG_DOC)
+    first["phenotypes"].clear()
+    assert len(yaml_io.safe_load(LONG_DOC)["phenotypes"]) == 2
+
+
+def test_parse_cache_never_serves_an_edited_document_its_old_parse(parse_cache):
+    yaml_io.safe_load(LONG_DOC)
+    edited = LONG_DOC.replace("Wheezing", "Coughing")
+    assert yaml_io.safe_load(edited)["phenotypes"][0]["name"] == "Coughing"
+
+
+def test_parse_cache_does_not_swallow_a_parse_error(parse_cache, tmp_path):
+    """A malformed file fails every time, and the error still names the file."""
+    path = tmp_path / "broken.yaml"
+    path.write_text(LONG_DOC + "bad: [1, 2\n", encoding="utf-8")
+    for _ in range(2):
+        with (
+            path.open(encoding="utf-8") as handle,
+            pytest.raises(yaml.YAMLError, match="broken.yaml"),
+        ):
+            yaml_io.safe_load(handle)
+
+
+def test_parse_cache_is_off_unless_asked_for(tmp_path, monkeypatch):
+    monkeypatch.delenv(yaml_io.PARSE_CACHE_ENV, raising=False)
+    monkeypatch.chdir(tmp_path)
+    assert yaml_io.safe_load(LONG_DOC)["name"] == "Example Disorder"
+    assert list(tmp_path.iterdir()) == []
