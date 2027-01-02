@@ -1,0 +1,235 @@
+---
+reference_id: DOI:10.1016/j.ajhg.2018.01.020
+extractor_version: 1
+absent_content_version: 1
+title: "Biallelic Mutations in ATP5F1D, which Encodes a Subunit of ATP Synthase, Cause a Metabolic Disorder"
+authors:
+- Monika Oláhová
+- Wan Hee Yoon
+- Kyle Thompson
+- Sharayu Jangam
+- Liliana Fernandez
+- Jean M. Davidson
+- Jennifer E. Kyle
+- Megan E. Grove
+- Dianna G. Fisk
+- Jennefer N. Kohler
+- Matthew Holmes
+- Annika M. Dries
+- Yong Huang
+- Chunli Zhao
+- Kévin Contrepois
+- Zachary Zappala
+- Laure Frésard
+- Daryl Waggott
+- Erika M. Zink
+- Young-Mo Kim
+- Heino M. Heyman
+- Kelly G. Stratton
+- Bobbie-Jo M. Webb-Robertson
+- David R. Adams
+- Mercedes E. Alejandro
+- Patrick Allard
+- Mahshid S. Azamian
+- Carlos A. Bacino
+- Ashok Balasubramanyam
+- Hayk Barseghyan
+- Gabriel F. Batzli
+- Alan H. Beggs
+- Babak Behnam
+- Anna Bican
+- David P. Bick
+- Camille L. Birch
+- Devon Bonner
+- Braden E. Boone
+- Bret L. Bostwick
+- Lauren C. Briere
+- Donna M. Brown
+- Matthew Brush
+- Elizabeth A. Burke
+- Lindsay C. Burrage
+- Shan Chen
+- Gary D. Clark
+- Terra R. Coakley
+- Joy D. Cogan
+- Cynthia M. Cooper
+- Heidi Cope
+- William J. Craigen
+- Precilla D’Souza
+- Mariska Davids
+- Jyoti G. Dayal
+- Esteban C. Dell’Angelica
+- Shweta U. Dhar
+- Ani Dillon
+- Katrina M. Dipple
+- Laurel A. Donnell-Fink
+- Naghmeh Dorrani
+- Daniel C. Dorset
+- Emilie D. Douine
+- David D. Draper
+- David J. Eckstein
+- Lisa T. Emrick
+- Christine M. Eng
+- Ascia Eskin
+- Cecilia Esteves
+- Tyra Estwick
+- Carlos Ferreira
+- Brent L. Fogel
+- Noah D. Friedman
+- William A. Gahl
+- Emily Glanton
+- Rena A. Godfrey
+- David B. Goldstein
+- Sarah E. Gould
+- Jean-Philippe F. Gourdine
+- Catherine A. Groden
+- Andrea L. Gropman
+- Melissa Haendel
+- Rizwan Hamid
+- Neil A. Hanchard
+- Lori H. Handley
+- Matthew R. Herzog
+- Ingrid A. Holm
+- Jason Hom
+- Ellen M. Howerton
+- Yong Huang
+- Howard J. Jacob
+- Mahim Jain
+- Yong-hui Jiang
+- Jean M. Johnston
+- Angela L. Jones
+- Isaac S. Kohane
+- Donna M. Krasnewich
+- Elizabeth L. Krieg
+- Joel B. Krier
+- Seema R. Lalani
+- C. Christopher Lau
+- Jozef Lazar
+- Brendan H. Lee
+- Hane Lee
+- Shawn E. Levy
+- Richard A. Lewis
+- Sharyn A. Lincoln
+- Allen Lipson
+- Sandra K. Loo
+- Joseph Loscalzo
+- Richard L. Maas
+- Ellen F. Macnamara
+- Calum A. MacRae
+- Valerie V. Maduro
+- Marta M. Majcherska
+- May Christine V. Malicdan
+- Laura A. Mamounas
+- Teri A. Manolio
+- Thomas C. Markello
+- Ronit Marom
+- Julian A. Martínez-Agosto
+- Shruti Marwaha
+- Thomas May
+- Allyn McConkie-Rosell
+- Colleen E. McCormack
+- Alexa T. McCray
+- Matthew Might
+- Paolo M. Moretti
+- Marie Morimoto
+- John J. Mulvihill
+- Jennifer L. Murphy
+- Donna M. Muzny
+- Michele E. Nehrebecky
+- Stan F. Nelson
+- J. Scott Newberry
+- John H. Newman
+- Sarah K. Nicholas
+- Donna Novacic
+- Jordan S. Orange
+- J. Carl Pallais
+- Christina G.S. Palmer
+- Jeanette C. Papp
+- Neil H. Parker
+- Loren D.M. Pena
+- John A. Phillips
+- Jennifer E. Posey
+- John H. Postlethwait
+- Lorraine Potocki
+- Barbara N. Pusey
+- Chloe M. Reuter
+- Amy K. Robertson
+- Lance H. Rodan
+- Jill A. Rosenfeld
+- Jacinda B. Sampson
+- Susan L. Samson
+- Kelly Schoch
+- Molly C. Schroeder
+- Daryl A. Scott
+- Prashant Sharma
+- Vandana Shashi
+- Edwin K. Silverman
+- Janet S. Sinsheimer
+- Kevin S. Smith
+- Rebecca C. Spillmann
+- Kimberly Splinter
+- Joan M. Stoler
+- Nicholas Stong
+- Jennifer A. Sullivan
+- David A. Sweetser
+- Cynthia J. Tifft
+- Camilo Toro
+- Alyssa A. Tran
+- Tiina K. Urv
+- Zaheer M. Valivullah
+- Eric Vilain
+- Tiphanie P. Vogel
+- Colleen E. Wahl
+- Nicole M. Walley
+- Chris A. Walsh
+- Patricia A. Ward
+- Katrina M. Waters
+- Monte Westerfield
+- Anastasia L. Wise
+- Lynne A. Wolfe
+- Elizabeth A. Worthey
+- Shinya Yamamoto
+- Yaping Yang
+- Guoyun Yu
+- Diane B. Zastrow
+- Allison Zheng
+- Michael Snyder
+- Jason D. Merker
+- Stephen B. Montgomery
+- Paul G. Fisher
+- René G. Feichtinger
+- Johannes A. Mayr
+- Julie Hall
+- Ines A. Barbosa
+- Michael A. Simpson
+- Charu Deshpande
+- Katrina M. Waters
+- David M. Koeller
+- Thomas O. Metz
+- Andrew A. Morris
+- Susan Schelley
+- Tina Cowan
+- Marisa W. Friederich
+- Robert McFarland
+- Johan L.K. Van Hove
+- Gregory M. Enns
+- Shinya Yamamoto
+- Euan A. Ashley
+- Michael F. Wangler
+- Robert W. Taylor
+- Hugo J. Bellen
+- Jonathan A. Bernstein
+- Matthew T. Wheeler
+journal: The American Journal of Human Genetics
+year: '2018'
+doi: 10.1016/j.ajhg.2018.01.020
+content_type: unavailable
+is_preprint: false
+---
+
+# Biallelic Mutations in ATP5F1D, which Encodes a Subunit of ATP Synthase, Cause a Metabolic Disorder
+**Authors:** Monika Oláhová, Wan Hee Yoon, Kyle Thompson, Sharayu Jangam, Liliana Fernandez, Jean M. Davidson, Jennifer E. Kyle, Megan E. Grove, Dianna G. Fisk, Jennefer N. Kohler, Matthew Holmes, Annika M. Dries, Yong Huang, Chunli Zhao, Kévin Contrepois, Zachary Zappala, Laure Frésard, Daryl Waggott, Erika M. Zink, Young-Mo Kim, Heino M. Heyman, Kelly G. Stratton, Bobbie-Jo M. Webb-Robertson, David R. Adams, Mercedes E. Alejandro, Patrick Allard, Mahshid S. Azamian, Carlos A. Bacino, Ashok Balasubramanyam, Hayk Barseghyan, Gabriel F. Batzli, Alan H. Beggs, Babak Behnam, Anna Bican, David P. Bick, Camille L. Birch, Devon Bonner, Braden E. Boone, Bret L. Bostwick, Lauren C. Briere, Donna M. Brown, Matthew Brush, Elizabeth A. Burke, Lindsay C. Burrage, Shan Chen, Gary D. Clark, Terra R. Coakley, Joy D. Cogan, Cynthia M. Cooper, Heidi Cope, William J. Craigen, Precilla D’Souza, Mariska Davids, Jyoti G. Dayal, Esteban C. Dell’Angelica, Shweta U. Dhar, Ani Dillon, Katrina M. Dipple, Laurel A. Donnell-Fink, Naghmeh Dorrani, Daniel C. Dorset, Emilie D. Douine, David D. Draper, David J. Eckstein, Lisa T. Emrick, Christine M. Eng, Ascia Eskin, Cecilia Esteves, Tyra Estwick, Carlos Ferreira, Brent L. Fogel, Noah D. Friedman, William A. Gahl, Emily Glanton, Rena A. Godfrey, David B. Goldstein, Sarah E. Gould, Jean-Philippe F. Gourdine, Catherine A. Groden, Andrea L. Gropman, Melissa Haendel, Rizwan Hamid, Neil A. Hanchard, Lori H. Handley, Matthew R. Herzog, Ingrid A. Holm, Jason Hom, Ellen M. Howerton, Yong Huang, Howard J. Jacob, Mahim Jain, Yong-hui Jiang, Jean M. Johnston, Angela L. Jones, Isaac S. Kohane, Donna M. Krasnewich, Elizabeth L. Krieg, Joel B. Krier, Seema R. Lalani, C. Christopher Lau, Jozef Lazar, Brendan H. Lee, Hane Lee, Shawn E. Levy, Richard A. Lewis, Sharyn A. Lincoln, Allen Lipson, Sandra K. Loo, Joseph Loscalzo, Richard L. Maas, Ellen F. Macnamara, Calum A. MacRae, Valerie V. Maduro, Marta M. Majcherska, May Christine V. Malicdan, Laura A. Mamounas, Teri A. Manolio, Thomas C. Markello, Ronit Marom, Julian A. Martínez-Agosto, Shruti Marwaha, Thomas May, Allyn McConkie-Rosell, Colleen E. McCormack, Alexa T. McCray, Matthew Might, Paolo M. Moretti, Marie Morimoto, John J. Mulvihill, Jennifer L. Murphy, Donna M. Muzny, Michele E. Nehrebecky, Stan F. Nelson, J. Scott Newberry, John H. Newman, Sarah K. Nicholas, Donna Novacic, Jordan S. Orange, J. Carl Pallais, Christina G.S. Palmer, Jeanette C. Papp, Neil H. Parker, Loren D.M. Pena, John A. Phillips, Jennifer E. Posey, John H. Postlethwait, Lorraine Potocki, Barbara N. Pusey, Chloe M. Reuter, Amy K. Robertson, Lance H. Rodan, Jill A. Rosenfeld, Jacinda B. Sampson, Susan L. Samson, Kelly Schoch, Molly C. Schroeder, Daryl A. Scott, Prashant Sharma, Vandana Shashi, Edwin K. Silverman, Janet S. Sinsheimer, Kevin S. Smith, Rebecca C. Spillmann, Kimberly Splinter, Joan M. Stoler, Nicholas Stong, Jennifer A. Sullivan, David A. Sweetser, Cynthia J. Tifft, Camilo Toro, Alyssa A. Tran, Tiina K. Urv, Zaheer M. Valivullah, Eric Vilain, Tiphanie P. Vogel, Colleen E. Wahl, Nicole M. Walley, Chris A. Walsh, Patricia A. Ward, Katrina M. Waters, Monte Westerfield, Anastasia L. Wise, Lynne A. Wolfe, Elizabeth A. Worthey, Shinya Yamamoto, Yaping Yang, Guoyun Yu, Diane B. Zastrow, Allison Zheng, Michael Snyder, Jason D. Merker, Stephen B. Montgomery, Paul G. Fisher, René G. Feichtinger, Johannes A. Mayr, Julie Hall, Ines A. Barbosa, Michael A. Simpson, Charu Deshpande, Katrina M. Waters, David M. Koeller, Thomas O. Metz, Andrew A. Morris, Susan Schelley, Tina Cowan, Marisa W. Friederich, Robert McFarland, Johan L.K. Van Hove, Gregory M. Enns, Shinya Yamamoto, Euan A. Ashley, Michael F. Wangler, Robert W. Taylor, Hugo J. Bellen, Jonathan A. Bernstein, Matthew T. Wheeler
+**Journal:** The American Journal of Human Genetics (2018)
+**DOI:** [10.1016/j.ajhg.2018.01.020](https://doi.org/10.1016/j.ajhg.2018.01.020)
+
+## Content
