@@ -93,6 +93,13 @@ A `research/*-deep-research-toxindex.md` file does not count: ToxIndex is a
 document search that returns ranked passages and writes no report, so it can
 only sit beside a real deep-research report.
 
+A `research/*-literature-sweep-*.md` file is the agent's own search, committed
+where no provider could run (see CONTRIBUTING.md). It does not count as a
+provider report either, and an entry resting on one is worth reading harder --
+but do not review such an entry as though it carried no research at all. Read
+the sweep, check that the claims the entry makes are the ones it records, and
+say in the summary which route the PR took.
+
 ### Content-Completeness Checklist
 
 When deep-research artifacts are present, the reviewer MUST walk through each dimension
