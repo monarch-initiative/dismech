@@ -3,12 +3,15 @@
 import copy
 import hashlib
 import json
+import re
 
 import pytest
 import yaml
 
 from dismech.ontology_changes import (
+    binding_rows,
     change_ids,
+    kb_references,
     load_registry,
     load_registry_bundle,
     main,
@@ -16,6 +19,7 @@ from dismech.ontology_changes import (
     mapping_set_view,
     render_request,
     validate_change_set,
+    validate_kb_references,
     validate_record,
 )
 
@@ -1062,3 +1066,191 @@ def test_members_are_not_an_execution_sequence(mapping_restructure):
         assert sorted(change_set[side], key=lambda a: a["subject"]["id"]) == sorted(
             original[side], key=lambda a: a["subject"]["id"]
         )
+
+
+# --- kb/ bindings that point at a registry record (ontology_change slot) ---
+
+
+def _write_entry(root, phenotype_term, name="Example.yaml"):
+    path = root / "kb" / "disorders" / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        yaml.safe_dump(
+            {
+                "name": "Example",
+                "phenotypes": [{"name": "Hump", "phenotype_term": phenotype_term}],
+            }
+        )
+    )
+    return f"kb/disorders/{name}"
+
+
+@pytest.fixture
+def waiting_binding():
+    return {
+        "preferred_term": "Rib hump",
+        "term": {"id": "HP:0001555", "label": "Asymmetry of the thorax"},
+        "mapping_predicate": "skos:broadMatch",
+        "ontology_change": "mondo-example-change",
+    }
+
+
+def test_kb_reference_resolves_and_is_mirrored(
+    node_creation, waiting_binding, tmp_path
+):
+    relpath = _write_entry(tmp_path, waiting_binding)
+    node_creation["affected_records"] = [relpath]
+    refs = kb_references(tmp_path)
+    assert [(r["path"], r["locator"]) for r in refs] == [
+        (relpath, "phenotypes[0].phenotype_term")
+    ]
+    assert validate_kb_references([node_creation], refs) == []
+    row = binding_rows([node_creation], refs)[0]
+    assert row["requested"] == "gill ionocyte" and row["term_id"] == "HP:0001555"
+
+
+def test_kb_reference_to_unknown_record(node_creation, waiting_binding, tmp_path):
+    waiting_binding["ontology_change"] = "hp-no-such-request"
+    _write_entry(tmp_path, waiting_binding)
+    errors = validate_kb_references([node_creation], kb_references(tmp_path))
+    assert any("unknown ontology_change" in e for e in errors)
+
+
+def test_kb_reference_must_be_listed_in_affected_records(
+    node_creation, waiting_binding, tmp_path
+):
+    _write_entry(tmp_path, waiting_binding)
+    errors = validate_kb_references([node_creation], kb_references(tmp_path))
+    assert any("affected_records" in e for e in errors)
+
+
+@pytest.mark.parametrize("predicate", [None, "skos:exactMatch"])
+def test_waiting_binding_must_say_how_its_term_relates(
+    node_creation, waiting_binding, tmp_path, predicate
+):
+    if predicate is None:
+        del waiting_binding["mapping_predicate"]
+    else:
+        waiting_binding["mapping_predicate"] = predicate
+    node_creation["affected_records"] = [_write_entry(tmp_path, waiting_binding)]
+    errors = validate_kb_references([node_creation], kb_references(tmp_path))
+    assert any("must set mapping_predicate" in e for e in errors)
+
+
+def test_adopted_request_requires_the_minted_term(
+    node_creation, waiting_binding, tmp_path
+):
+    node_creation["affected_records"] = [_write_entry(tmp_path, waiting_binding)]
+    node_creation.update(
+        request_status="ACCEPTED",
+        adoption_status="COMPLETE",
+        minted_term={"id": "HP:9999999", "label": "Rib hump"},
+    )
+    refs = kb_references(tmp_path)
+    assert any(
+        "bind HP:9999999" in e for e in validate_kb_references([node_creation], refs)
+    )
+    waiting_binding.update(term={"id": "HP:9999999", "label": "Rib hump"})
+    del waiting_binding["mapping_predicate"]
+    _write_entry(tmp_path, waiting_binding)
+    assert validate_kb_references([node_creation], kb_references(tmp_path)) == []
+
+
+def test_adopted_request_rejects_a_binding_with_no_term(
+    node_creation, waiting_binding, tmp_path
+):
+    # Once adoption is COMPLETE, a binding still waiting with no term of its own
+    # must bind the minted term; the "no term beats a bad one" excuse only
+    # applies while adoption is pending.
+    del waiting_binding["term"]
+    del waiting_binding["mapping_predicate"]
+    node_creation["affected_records"] = [_write_entry(tmp_path, waiting_binding)]
+    node_creation.update(
+        request_status="ACCEPTED",
+        adoption_status="COMPLETE",
+        minted_term={"id": "HP:9999999", "label": "Rib hump"},
+    )
+    errors = validate_kb_references([node_creation], kb_references(tmp_path))
+    assert any("bind HP:9999999" in e and "no term" in e for e in errors)
+
+
+def test_adopted_request_rejects_a_leftover_approximate_predicate(
+    node_creation, waiting_binding, tmp_path
+):
+    # The binding holds the minted term but still carries the broadMatch it had
+    # while waiting, which would make the page call an exact match broader.
+    waiting_binding["term"] = {"id": "HP:9999999", "label": "Rib hump"}
+    waiting_binding["mapping_predicate"] = "skos:broadMatch"
+    node_creation["affected_records"] = [_write_entry(tmp_path, waiting_binding)]
+    node_creation.update(
+        request_status="ACCEPTED",
+        adoption_status="COMPLETE",
+        minted_term={"id": "HP:9999999", "label": "Rib hump"},
+    )
+    errors = validate_kb_references([node_creation], kb_references(tmp_path))
+    assert any("remove the skos:broadMatch predicate" in e for e in errors)
+
+
+def test_adopted_request_allows_a_termmapping_to_keep_a_non_exact_predicate(
+    node_creation, tmp_path
+):
+    # A TermMapping requires mapping_predicate, so a non-exact one is legitimate
+    # and must not be reported as a leftover even once the term is the minted one.
+    path = tmp_path / "kb" / "disorders" / "Mapped.yaml"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        yaml.safe_dump(
+            {
+                "name": "Mapped",
+                "mappings": {
+                    "mondo_mappings": [
+                        {
+                            "term": {"id": "HP:9999999", "label": "Rib hump"},
+                            "mapping_predicate": "skos:broadMatch",
+                            "ontology_change": "mondo-example-change",
+                        }
+                    ]
+                },
+            }
+        )
+    )
+    node_creation["affected_records"] = ["kb/disorders/Mapped.yaml"]
+    node_creation.update(
+        request_status="ACCEPTED",
+        adoption_status="COMPLETE",
+        minted_term={"id": "HP:9999999", "label": "Rib hump"},
+    )
+    refs = kb_references(tmp_path)
+    assert any(r["is_mapping"] for r in refs)
+    assert validate_kb_references([node_creation], refs) == []
+
+
+def test_committed_kb_references_resolve():
+    records, errors = load_registry()
+    assert not errors
+    assert validate_kb_references(records, kb_references()) == []
+
+
+def test_bindings_cli_lists_the_rib_hump_example(capsys):
+    assert main(["bindings", "--ontology", "HP", "--change-type", "NODE_CREATION"]) == 0
+    out = capsys.readouterr().out
+    assert "hp-new-term-rib-hump" in out
+    assert "kb/disorders/Adolescent_Idiopathic_Scoliosis.yaml" in out
+
+
+@pytest.mark.parametrize(
+    "predicate, valid",
+    [
+        ("skos:broadMatch", True),
+        ("skos:relatedMatch", True),
+        ("skos:exactMatch", False),
+        ("broader", False),
+    ],
+)
+def test_descriptor_mapping_predicate_pattern(predicate, valid):
+    from linkml_runtime.utils.schemaview import SchemaView
+
+    view = SchemaView(str(repo_root() / "src/dismech/schema/dismech.yaml"))
+    pattern = view.induced_slot("mapping_predicate", "PhenotypeDescriptor").pattern
+    assert bool(re.fullmatch(pattern, predicate)) is valid
+    assert view.induced_slot("mapping_predicate", "MondoMapping").pattern is None

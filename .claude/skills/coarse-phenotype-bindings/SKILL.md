@@ -31,7 +31,7 @@ just update-coarse-phenotype-baseline         # only ever to SHRINK
 |---|---|---|
 | `VARIABLE_SPECTRUM` | involvement varies in form between patients | none — a bare declaration |
 | `SOURCE_UNSPECIFIED` | the cited source characterizes it no further | none — the snippet is the proof |
-| `NO_HPO_TERM` | narrower than any HP term | `preferred_term` ≠ the bound label; record `term_gap` |
+| `NO_HPO_TERM` | narrower than any HP term | `preferred_term` ≠ the bound label; for a new binding set `mapping_predicate: skos:broadMatch` and point `ontology_change` at a registry request (legacy: `term_gap`) |
 | `PATHOGRAPH_HUB` | a deliberately unqualified convergence node | ≥1 causal edge targets it; no `frequency` |
 
 Two take no companion at all. That is the point: the guard asks you to state a
