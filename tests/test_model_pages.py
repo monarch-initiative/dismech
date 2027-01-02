@@ -90,6 +90,16 @@ def test_boolean_page_shows_the_intervention_scan(pages: dict[str, str]) -> None
     assert 'id="interventions"' in html
     assert "Acaricide" in html
     assert 'id="run-in-browser"' not in html  # no run.js, so no runner
+    assert 'id="rule-alternatives"' in html
+
+
+def test_abm_page_shows_the_robustness_checks(pages: dict[str, str]) -> None:
+    section = pages["neuronal_migration_abm"].split('id="robustness"')[1]
+    spec = yaml.safe_load(
+        (MODELS_DIR / "neuronal_migration_abm" / "spec.yaml").read_text()
+    )
+    for name in spec["robustness"]["checks"]:
+        assert f"<code>{name}</code>" in section
 
 
 def test_perturb_page_shows_the_committed_run(pages: dict[str, str]) -> None:
