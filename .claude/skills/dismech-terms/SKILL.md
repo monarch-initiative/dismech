@@ -314,3 +314,7 @@ For MONDO coverage and epic-checklist synchronization, the primary
   alcohol-consumption-versus-ethanol binding rules.
 - Read [Term-cache recovery](references/cache-recovery.md) when an integrity,
   ordering, duplicate, malformed-row, or suspicious-label problem appears.
+- Read the `go-process-curation` skill before binding, reviewing or removing a
+  GO biological process on a pathophysiology node. It decides *whether* a
+  process belongs there at all, which this skill's specificity rules assume has
+  been settled.
