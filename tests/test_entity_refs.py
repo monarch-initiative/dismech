@@ -7,7 +7,6 @@ skipped rather than failed.
 """
 
 import json
-import pathlib
 import re
 
 import pytest
@@ -15,7 +14,6 @@ import yaml
 
 from dismech import render
 from dismech.entity_refs import (
-    DISEASE_KIND,
     SECTION_KEYS,
     SINGLETON_SECTIONS,
     EntityRef,
@@ -364,129 +362,107 @@ def test_whole_section_link_requires_a_card_to_jump_to():
     assert render._build_semantic_ref_index(with_content)["treatments#"] == "#treatments"
 
 
-def test_semantic_ref_index_covers_every_annotated_section(tmp_path):
-    """Guard the renderer's ordering dependency (#9193 review, suggestion 5).
+def _carded_entry() -> dict:
+    """An entry with an item in every section the disorder page draws a card for."""
 
-    `_build_semantic_ref_index` relies on the `_annotate_*` passes having run,
-    and silently emits no link for an item without an `_anchor_id` — a quietly
-    missing link rather than an error. This runs the same passes
-    `render_disorder` does, in the same order, over the two entries the issue
-    named as exercising the awkward prefixes, and checks two things: every href
-    the index emits is an id the rendered page actually carries — which catches
-    breakage from *any* of the passes on these fixtures — and that the seven ref
-    kinds listed below are actually exercised rather than silently absent.
-    Dropping or reordering a pass fails here rather than quietly losing links.
+    def bound(name, slot, curie):
+        return {
+            "name": name,
+            slot: {"preferred_term": name, "term": {"id": curie, "label": name}},
+        }
 
-    The kind list is not one-per-pass: `_annotate_variant_anchors`,
-    `_annotate_external_assertion_anchors` and `_annotate_model_links` are
-    covered only by the href-resolves assertion, because these two fixtures
-    carry no `variant#`, `external_assertions#` or model references to name.
-    """
-    # HPAH carries inheritance/clinical_trials/genetic; Gorlin carries the
-    # hypotheses. Neither has all of them, which is the point of using both.
-    sources = [
-        "kb/disorders/Heritable_Pulmonary_Arterial_Hypertension.yaml",
-        "kb/disorders/Gorlin_Syndrome.yaml",
-    ]
-    seen_kinds: set[str] = set()
-
-    for name in sources:
-        src = pathlib.Path(name)
-        disorder = render.load_disorder(src)
-
-        render._annotate_model_links(disorder)
-        render._annotate_card_anchors(disorder)
-        render._annotate_variant_anchors(disorder)
-        render._annotate_external_assertion_anchors(disorder)
-        render._annotate_ref_target_anchors(disorder)
-        render._annotate_hypothesis_group_links(disorder)
-        index = render._build_semantic_ref_index(disorder)
-
-        out = tmp_path / f"{src.stem}.html"
-        render.render_disorder(src, out)
-        ids = set(re.findall(r'\sid="([^"]+)"', out.read_text()))
-
-        for ref, href in index.items():
-            assert href.lstrip("#") in ids, f"{src.stem}: {ref} -> {href} not on page"
-            seen_kinds.add(ref.split("#", 1)[0])
-
-    # Kinds these two fixtures do carry, spanning the card-anchor and
-    # ref-target passes, the hypothesis pass, and the two the index
-    # resolves inline.
-    for kind in (
-        "pathophysiology",  # inline fallback in the index
-        "disease",  # virtual whole-entry anchor, also inline
-        "genetic",  # _annotate_card_anchors
-        "treatments",  # _annotate_card_anchors
-        "inheritance",  # _annotate_ref_target_anchors
-        "clinical_trials",  # _annotate_ref_target_anchors
-        "mechanistic_hypotheses",  # _annotate_hypothesis_group_links
-        # Sections that gained cards in #9505. Both fixtures carry all three,
-        # and `diagnosis` alone accounted for 42 of the 69 dead chips.
-        "diagnosis",
-        "progression",
-        "prevalence",
-    ):
-        assert kind in seen_kinds, f"no semantic-ref index entries for {kind}#"
+    return {
+        "name": "Carded Disorder",
+        "disease_term": {"term": {"id": "MONDO:0000002", "label": "carded disorder"}},
+        "pathophysiology": [
+            {"name": "Lesion", "downstream": [{"target": "Seizure"}]},
+        ],
+        "phenotypes": [bound("Seizure", "phenotype_term", "HP:0001250")],
+        "genetic": [{"name": "GENE1", "variants": [{"name": "p.Arg1Cys"}]}],
+        "variants": [{"name": "Regional deletion"}],
+        "treatments": [{"name": "Drug A", "description": "A drug."}],
+        "environmental": [{"name": "Exposure A"}],
+        "biochemical": [{"name": "Marker A"}],
+        "diagnosis": [{"name": "Test A"}],
+        "differential_diagnoses": [{"name": "Lookalike"}],
+        "imaging_findings": [{"name": "Finding A"}],
+        "epidemiology": [{"name": "Seasonality", "description": "Winter peak."}],
+        "transmission": [{"name": "Fecal-oral"}],
+        "infectious_agent": [{"name": "Agent A"}],
+        "inheritance": [{"name": "Autosomal dominant"}],
+        "clinical_trials": [{"name": "NCT00000001", "phase": "PHASE_II"}],
+        "stages": [{"name": "Stage I"}],
+        "prevalence": [{"population": "Worldwide"}],
+        "progression": [{"phase": "Acute phase"}],
+        "clinical_burden": {"description": "High."},
+        "mechanistic_hypotheses": [
+            {
+                "hypothesis_group_id": "canonical_model",
+                "hypothesis_label": "Canonical",
+                "status": "CANONICAL",
+            }
+        ],
+    }
 
 
-@pytest.mark.parametrize(
-    "source",
-    [
-        "kb/disorders/Heritable_Pulmonary_Arterial_Hypertension.yaml",
-        "kb/disorders/Chagas_Disease.yaml",
-        "kb/disorders/Acute_Flaccid_Myelitis.yaml",
-    ],
+#: Reference kinds that must link to a card, with the anchor naming the item in
+#: `_carded_entry`. Sections named here had no card until #9505.
+CARDED_REFS = (
+    "disease#Carded Disorder",
+    "pathophysiology#Lesion",
+    "phenotypes#Seizure",
+    "genetic#GENE1",
+    "treatments#Drug A",
+    "environmental#Exposure A",
+    "biochemical#Marker A",
+    "diagnosis#Test A",
+    "imaging_findings#Finding A",
+    "epidemiology#Seasonality",
+    "transmission#Fecal-oral",
+    "infectious_agent#Agent A",
+    "inheritance#Autosomal dominant",
+    "clinical_trials#NCT00000001",
+    "stages#Stage I",
+    "prevalence#Worldwide",
+    "progression#Acute phase",
+    "clinical_burden#",
+    "mechanistic_hypotheses#canonical_model",
 )
-def test_no_reference_renders_as_a_dead_chip(tmp_path, source):
-    """Every resolvable reference must become a link, not a dead chip (#9505).
 
-    `test_semantic_ref_index_covers_every_annotated_section` checks the
-    converse — that each href the index emits exists on the page. It passes
-    happily when a whole section is missing from the index, which is exactly
-    what happened: the disorder template rendered no card for `diagnosis`,
-    `prevalence`, `progression`, `imaging_findings`, `epidemiology`,
-    `infectious_agent`, `transmission`, `clinical_burden` or `stages`, so 69
-    references across `kb/` resolved as foreign keys and still drew as inert
-    grey text.
 
-    These three fixtures between them carry all nine sections.
-
-    The one accepted exception is a *whole-section* reference to a section the
-    entry does not have — a KNOWLEDGE_GAP attached to `treatments#` precisely
-    *because* nothing is curated there. That resolves (the section is real) but
-    has no card to jump to, which `entity_refs` documents as the deliberate
-    difference between "is this a real section" and "is there somewhere to go".
-    """
-    src = pathlib.Path(source)
-    disorder = render.load_disorder(src)
-
+def _semantic_ref_index(disorder: dict) -> dict[str, str]:
+    """Run the annotation passes `render_disorder` runs, in the same order."""
     render._annotate_model_links(disorder)
     render._annotate_card_anchors(disorder)
     render._annotate_variant_anchors(disorder)
     render._annotate_external_assertion_anchors(disorder)
     render._annotate_ref_target_anchors(disorder)
     render._annotate_hypothesis_group_links(disorder)
-    index = render._build_semantic_ref_index(disorder)
+    return render._build_semantic_ref_index(disorder)
 
-    dead = []
-    for site in iter_entity_refs(disorder):
-        parsed = parse_entity_ref(site.ref)
-        if parsed is None or parsed.file:
-            continue
-        known = (
-            parsed.kind == DISEASE_KIND
-            or parsed.kind in SECTION_KEYS
-            or parsed.kind in SINGLETON_SECTIONS
-        )
-        if not known or index.get(site.ref):
-            continue
-        slot = SECTION_KEYS.get(parsed.kind, (parsed.kind,))[0]
-        if not parsed.name and not disorder.get(slot):
-            continue  # the documented empty-section case
-        dead.append(f"{site.path}={site.ref!r}")
 
-    assert not dead, f"{src.stem}: references with no link target: {dead}"
+def test_semantic_ref_index_covers_every_annotated_section(tmp_path):
+    """Guard the renderer's ordering dependency (#9193 review, suggestion 5).
+
+    `_build_semantic_ref_index` relies on the `_annotate_*` passes having run,
+    and silently emits no link for an item without an `_anchor_id` — a quietly
+    missing link rather than an error. This checks that every href the index
+    emits is an id the rendered page actually carries, and that every carded
+    section is in the index at all (#9505): a missing section resolves as a
+    foreign key and still draws as inert grey text.
+    """
+    src = tmp_path / "Carded_Disorder.yaml"
+    src.write_text(yaml.safe_dump(_carded_entry()), encoding="utf-8")
+    index = _semantic_ref_index(render.load_disorder(src))
+
+    out = tmp_path / "Carded_Disorder.html"
+    render.render_disorder(src, out)
+    ids = set(re.findall(r'\sid="([^"]+)"', out.read_text()))
+
+    for ref, href in index.items():
+        assert href.lstrip("#") in ids, f"{ref} -> {href} not on page"
+    dead = [ref for ref in CARDED_REFS if not index.get(ref)]
+    assert not dead, f"references with no link target: {dead}"
 
 
 @pytest.mark.parametrize(
@@ -550,7 +526,17 @@ def test_aliases_still_resolve_after_normalisation():
         assert resolve_entity_ref(data, ref) is True, ref
 
 
-def test_jump_to_card_canonicalises_both_sides_of_the_section_comparison(tmp_path):
+@pytest.mark.parametrize(
+    ("renderer", "asset_name"),
+    [
+        (render.render_disorder, "pathograph.js"),
+        (render.render_module, "module_pathograph.js"),
+    ],
+    ids=["disorder", "module"],
+)
+def test_jump_to_card_canonicalises_both_sides_of_the_section_comparison(
+    tmp_path, renderer, asset_name
+):
     """The pathograph's jump-to-card must survive the #9394 normalisation.
 
     A card advertises its section in the singular (`data-dismech-type=
@@ -560,47 +546,36 @@ def test_jump_to_card_canonicalises_both_sides_of_the_section_comparison(tmp_pat
     name-only fallback, which returns whichever card matching that name comes
     first in the DOM. That is wrong precisely when the preference matters —
     when one name appears in two sections.
-
-    No live reference hits this today (all 17 refs pointing at a name that
-    occurs in two card sections are `pathophysiology#`/`environmental#`, whose
-    card type already equals the schema slot, so none was renamed), which is
-    exactly why it needs a test rather than a bug report: the first
-    `phenotypes#X` written against a name that is also a pathophysiology node
-    would jump to the wrong card, silently.
     """
-    for src, renderer, asset_name in (
-        ("kb/disorders/Gorlin_Syndrome.yaml", render.render_disorder, "pathograph.js"),
-        (
-            "kb/modules/fibrotic_response.yaml",
-            render.render_module,
-            "module_pathograph.js",
-        ),
-    ):
-        out = tmp_path / (pathlib.Path(src).stem + ".html")
-        renderer(pathlib.Path(src), out)
-        html = out.read_text()
-        assert f"assets/{asset_name}?v=" in html, f"{src}: {asset_name} not linked"
-        script = (tmp_path / "assets" / asset_name).read_text()
+    src = tmp_path / "Carded_Disorder.yaml"
+    src.write_text(yaml.safe_dump(_carded_entry()), encoding="utf-8")
+    out = tmp_path / "Carded_Disorder.html"
+    renderer(src, out)
+    html = out.read_text()
+    assert f"assets/{asset_name}?v=" in html, f"{asset_name} not linked"
+    script = (tmp_path / "assets" / asset_name).read_text()
 
-        match = re.search(r"var KIND_ALIASES = (\{.*?\});", script, re.DOTALL)
-        assert match, f"{src}: alias map not rendered"
-        aliases = json.loads(match.group(1))
-        # Rendered from SECTION_KEYS, so it cannot drift from the resolver.
-        assert aliases == {
-            kind: canonical_kind(kind)
-            for kind in SECTION_KEYS
-            if canonical_kind(kind) != kind
-        }
-        # The section comparison must run both sides through it.
-        assert (
-            'canonicalKind(el.getAttribute("data-dismech-type"))'
-            " === canonicalKind(nodeType)" in script
-        ), f"{src}: section comparison is not canonicalised"
+    match = re.search(r"var KIND_ALIASES = (\{.*?\});", script, re.DOTALL)
+    assert match, "alias map not rendered"
+    aliases = json.loads(match.group(1))
+    # Rendered from SECTION_KEYS, so it cannot drift from the resolver.
+    assert aliases == {
+        kind: canonical_kind(kind)
+        for kind in SECTION_KEYS
+        if canonical_kind(kind) != kind
+    }
+    # The section comparison must run both sides through it.
+    assert (
+        'canonicalKind(el.getAttribute("data-dismech-type"))'
+        " === canonicalKind(nodeType)" in script
+    ), "section comparison is not canonicalised"
 
-        # A card's advertised type must canonicalise onto a real schema slot,
-        # or the comparison silently never matches for that section.
-        for card_type in set(re.findall(r'data-dismech-type="([^"]+)"', html)):
-            assert canonical_kind(card_type) in SECTION_KEYS, card_type
+    # A card's advertised type must canonicalise onto a real schema slot, or
+    # the comparison silently never matches for that section.
+    card_types = set(re.findall(r'data-dismech-type="([^"]+)"', html))
+    assert card_types
+    for card_type in card_types:
+        assert canonical_kind(card_type) in SECTION_KEYS, card_type
 
 
 # --- entity_ref_errors: the rules the CI gate and the pytest sweep share ------
